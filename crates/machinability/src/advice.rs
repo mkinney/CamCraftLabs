@@ -6,6 +6,7 @@
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
+use crate::drill_first::{self, Block};
 use crate::geom::{Mesh, cross, dot, scale, unit};
 use crate::harden;
 use crate::holes;
@@ -20,6 +21,7 @@ pub const CONDITIONS: &[&str] = &[
     BLIND_HOLE,
     BEFORE_HARDENING,
     NOT_A_BORE,
+    DRILL_FIRST,
 ];
 /// MACH-DEEP-RADIUS: an upright corner of a pocket or a window, not the foot of an open step.
 pub const WALLED_CORNER: &str = "walled_corner";
@@ -31,12 +33,16 @@ pub const BLIND_HOLE: &str = "blind_hole";
 pub const BEFORE_HARDENING: &str = "before_hardening";
 /// MACH-FINISH: the finding is not about bores, which must fit something.
 pub const NOT_A_BORE: &str = "not_a_bore";
+/// MACH-HOLE-SLANTED, MACH-HOLE-EDGE: the hole can be drilled in the whole block, before the slope
+/// or the side is cut (`drill_first`, CamCraftLabs#1291).
+pub const DRILL_FIRST: &str = "drill_first";
 
 /// Axes within about 1 degree count as the same direction (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
 
 /// Adds the fixes whose condition is met. The places of one problem are one card, which shows the
-/// fixes of its first place, so a condition that one place meets counts for all of them.
+/// fixes of its first place, so a condition that one place meets counts for all of them; but
+/// [`DRILL_FIRST`] is said only when it is right for each of them.
 /// `floor`: the faces of the rounds that are floor edges, which get no advice for a corner.
 pub fn add(
     rules: &Rules,
@@ -55,6 +61,7 @@ pub fn add(
     let first_harden = (0..hits.len())
         .filter(|&i| hits[i].finding.rule_id == harden::RULE)
         .min_by_key(|&i| hits[i].finding.severity);
+    let block = Block::of(brep, s, hits);
     let met: Vec<Vec<&str>> = hits
         .iter()
         .enumerate()
@@ -67,13 +74,25 @@ pub fn add(
                 vec![BEFORE_HARDENING]
             }
             "MACH-FINISH" if !of(&groups, h).iter().any(|g| g.is_hole()) => vec![NOT_A_BORE],
+            drill_first::SLANTED | drill_first::EDGE
+                if block.as_ref().is_some_and(|block| {
+                    drill_first::helps((brep, mesh), s, block, h, &of(&groups, h))
+                }) =>
+            {
+                vec![DRILL_FIRST]
+            }
             _ => Vec::new(),
         })
         .collect();
     let all: Vec<Vec<&str>> = (0..hits.len())
         .map(|i| {
             let like = (0..hits.len()).filter(|&j| same_problem(&hits[i], &hits[j]));
-            like.flat_map(|j| met[j].iter().copied()).collect()
+            let like: Vec<&Vec<&str>> = like.map(|j| &met[j]).collect();
+            let right = |w: &&str| *w != DRILL_FIRST || like.iter().all(|met| met.contains(w));
+            like.iter()
+                .flat_map(|met| met.iter().copied())
+                .filter(right)
+                .collect()
         })
         .collect();
     for (h, met) in hits.iter_mut().zip(all) {

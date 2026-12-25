@@ -8,8 +8,10 @@
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
 use crate::holdways::{self, Way};
+use crate::loose;
 use crate::pair::{self, Pair};
 use crate::plan::{self, Setup};
+use crate::room_below;
 use crate::settings::Settings;
 use crate::sizes::{across, opening, square_to};
 use crate::text::{f1, sentences, tr};
@@ -21,6 +23,14 @@ pub const SHOWN: usize = 3;
 const SHORT: f64 = 0.5;
 /// Rays along each side of the grip that look for the air between the jaws.
 const RAYS: usize = 5;
+
+/// The ways that lay the part on a plate.
+const PLATES: [&str; 4] = [
+    holdways::TAPE_GLUE_VACUUM,
+    holdways::TOE_CLAMPS,
+    holdways::OWN_HOLES,
+    holdways::PLATE_CLAMPS,
+];
 
 /// One hint for the work in a setup.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -73,9 +83,36 @@ fn setup(
         .as_ref()
         .map(|held| opening(brep, unit(cross(held.normal, d))));
     let mut out = Vec::new();
+    // What the tool can throw comes first (CamCraftLabs#1291).
+    let free = loose::find(brep, mesh, p, after, s);
+    if !free.windows.is_empty() {
+        let faces = plan::faces_text(&free.windows);
+        out.push(hint(
+            "loose_window",
+            tr!("hints.loose_window", faces = faces),
+        ));
+    }
+    if free.part {
+        out.push(hint("loose_part", tr!("hints.loose_part")));
+    }
     let crushed = |held: &Pair| held.is_hollow(brep, d) && was_cut(mesh, held, d, before, rest);
     if held.as_ref().is_some_and(crushed) {
         out.push(hint("hollow", tr!("hints.hollow")));
+    }
+    // The room below the holes (CamCraftLabs#1291): over the parallels, or over a plate.
+    let below = if held.is_some() || PLATES.iter().any(|id| has(id)) {
+        room_below::holes(brep, mesh, before, p, held.as_ref())
+    } else {
+        Vec::new()
+    };
+    if !below.is_empty() {
+        let faces = plan::faces_text(&below);
+        let text = if held.is_some() {
+            tr!("hints.room_jaws", faces = faces)
+        } else {
+            tr!("hints.room_plate", faces = faces)
+        };
+        out.push(hint("room_below", text));
     }
     if has(holdways::TAPE_GLUE_VACUUM)
         && let Some(f) = plan::seat(brep, d, &p.faces, s.min_grip).and_then(|f| brep.faces.get(f))
