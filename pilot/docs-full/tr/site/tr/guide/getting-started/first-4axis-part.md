@@ -52,12 +52,12 @@ CamCraft her açı için ayrı bir bağlama oluşturmaz. Tek bir bağlama beş o
 
 1. **Tezgahı yükleyin.** Tarayıcıda **Machine** satırına tıklayın. **Library** listesinden `Tormach 770MX + microARC 4` öğesini seçin. Tezgah hemen yüklenir. Tezgah dosyası, X etrafında dönen ve eksen hareket sınırı olmayan, A adlı bir döner eksen belirtir (PathPilot, A eksenini yazılım sınırı olmayan sürekli eksen olarak ele alır). Dosya ayrıca `nose_to_axis` değerini 10.6 olarak belirtir (inç; Z en üstteyken mil burnundan A merkez çizgisine). [İndeksleme savrulması denetimi](@/guide/multi-axis/checks.md) bu sayıyı kullanır.
 2. **Post işlemciyi seçin.** Tarayıcıda **Post** satırına tıklayın ve listeden `Tormach PathPilot` öğesini seçin.
-3. **Birimi ayarlayın.** Şeritte {{ <icon name="tree-stock" /> }} **Stock** öğesine tıklayın. **Units** satırında **Inches** seçeneğini seçin. Belge birimi, post edilen programın da birimidir, bu nedenle bu program `G20` ile başlar.
+3. **Birimi ayarlayın.** Aynı sayfada, **Program units** satırında **Inches** seçeneğini seçin. Belge birimi, post edilen programın da birimidir, bu nedenle bu program `G20` ile başlar.
 
 ## Model, ham parça ve iş parçası sıfır noktası
 
-1. **Modeli içe aktarın.** {{ <icon name="folder-open" /> }} **Model** öğesine tıklayın ve `examples/models/first-4axis-part.obj` dosyasını seçin. OBJ dosyasında birim yoktur ve CamCraft dosyadaki sayıları milimetre olarak okur. Ham parça sayfası model boyutunu gösterir: 1.5 x 0.75 x 0.75 in. Çubuk ekseni X eksenidir. Serbest uç X 0 konumundadır ve eksen Y 0, Z 0 noktasından geçer.
-2. **Ham parçayı modele uydurun.** Ham parça sayfasında **Box** seçeneğini seçin, **Fit margin** değerini 0 yapın ve **Fit to Models** düğmesine tıklayın. Ham parça artık yuvarlak çubuğun içine sığdığı kutudur: **Length (X)** 1.5, **Width (Y)** 0.75 ve **Height (Z)** 0.75; **X center** -0.75, **Y center** 0 ve **Z bottom** -0.375. Silindir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz. Kutu, bu işte kesim yapılan dört yüzde çubuğa temas eder.
+1. **Modeli içe aktarın.** **File** > **Import model…** öğesini seçin ve `examples/models/first-4axis-part.obj` dosyasını seçin. OBJ dosyasında birim yoktur ve CamCraft dosyadaki sayıları milimetre olarak okur. Ham parça sayfası model boyutunu gösterir: 1.5 x 0.75 x 0.75 in. Çubuk ekseni X eksenidir. Serbest uç X 0 konumundadır ve eksen Y 0, Z 0 noktasından geçer.
+2. **Ham parçayı modele uydurun.** **Setup** grubunun menüsünü açın (düğmelerin altındaki grup adına tıklayın) ve {{ <icon name="tree-stock" /> }} **Stock** öğesini seçin. **Box** seçeneğini seçin, **Extra material** değerini 0 yapın ve **Fit to Models** düğmesine tıklayın. Ham parça artık yuvarlak çubuğun içine sığdığı kutudur: **Length (X)** 1.5, **Width (Y)** 0.75 ve **Height (Z)** 0.75; **X center** -0.75, **Y center** 0 ve **Z bottom** -0.375. Silindir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz. Kutu, bu işte kesim yapılan dört yüzde çubuğa temas eder.
 3. **İş parçası sıfır noktasını kontrol edin.** {{ <icon name="tree-wcs" /> }} **Origin** öğesine tıklayın. **X origin**, **Y origin** ve **Z origin** değerlerini 0 olarak bırakın. Böylece G54 iş parçası sıfır noktası, çubuğun serbest ucunda, A merkez çizgisi üzerinde olur.
 
 İş parçası sıfır noktası A merkez çizgisi üzerinde olmalıdır. `tormach.cps` her indeksli kesimi döndürülmüş parçanın koordinat sisteminde yazar ve bu, yalnızca G54 Y0 ve Z0 parçanın etrafında döndüğü çizgi üzerinde olduğunda doğrudur. Tezgahta:
@@ -86,7 +86,7 @@ Her biri için **Add tool** seçeneğini seçin. Aletler liste sırasına göre 
 
 ## Beş operasyon
 
-Her operasyon, **2D** iş akışı sekmesinden bir {{ <icon name="op-slot" /> }} **Slot** operasyonudur: elle girilen iki nokta arasında tek bir düz paso. Aşağıdaki tabloların her satırı için:
+Her operasyon, şeridin **2D** grubundan bir {{ <icon name="op-slot" /> }} **Slot** operasyonudur: elle girilen iki nokta arasında tek bir düz paso. Aşağıdaki tabloların her satırı için:
 
 1. Bir **Slot** ekleyin. **Tool** alanını ayarlayın ve **Source** alanını Stock (ham parça) olarak bırakın.
 2. **Rename** düğmesine tıklayın, adı yazın ve **Apply name** seçeneğini seçin.
@@ -311,4 +311,4 @@ Arayüzün ekransız (headless) olarak görüntülenip yakalanması mümkündür
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32).

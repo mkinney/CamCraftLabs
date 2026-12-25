@@ -1,98 +1,18 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "106a0237c2dba241cab2d8f9cd58a5fcc27d7f32",
  "languages": {
   "tr": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 6713,
-    "ok": 5795,
-    "other_sense": 901,
+    "uses": 6876,
+    "ok": 5958,
+    "other_sense": 917,
     "violations": [
      {
-      "page": "guide/automate/ai.md",
-      "hash": "2af4b4c6a0efa926",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/check-and-post/order-of-operations.md",
-      "hash": "38377212c241e4bf",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/check-and-post/order-of-operations.md",
-      "hash": "1312fa8e8ae0e10b",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/fundamentals/tool-selection.md",
-      "hash": "f9c3af57dd5c604c",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/fundamentals/toolpath-strategy.md",
-      "hash": "0b2b385154762855",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "6339ad1dab6691ea",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "24788dc0ea6bdcd9",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "1e59fc76fcfd2ee6",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "4c057bd5e62ba774",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "28291ef12c54f905",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "4b54d3d981d84838",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "acb04c06249aceb4",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "fdbc9c9a18741ff9",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "e9487a745d0a808b",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "5bc06a827934606e",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "1ca927d470d08219",
-      "term": "pocket"
-     },
-     {
-      "page": "guide/operations/operations-probing.md",
-      "hash": "89549f2872840243",
-      "term": "pocket"
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "plunge"
      }
     ]
    }

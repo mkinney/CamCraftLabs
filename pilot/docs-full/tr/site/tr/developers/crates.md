@@ -19,7 +19,7 @@ CamCraft bir Cargo çalışma alanıdır. Her crate tek bir konuyu üstlenir.
 | `crates/tools` | `camcraft-tools` | Alet kütüphanesi ve alet yasaları |
 | `crates/motion` | `camcraft-motion` | Takım yolu üreteçleri: 2D, 3D, delme, çok eksenli, tornalama |
 | `crates/sim` | `camcraft-sim` | Ham parça simülasyonu ve doğrulayıcı |
-| `crates/simview` | `camcraft-simview` | Bağımsız `camcraft-sim` ikili dosyası: `cl`, bir CLFile'ın kesimini bir ham parça kutusu içinde yapar; `check`, son işlemciden çıkmış 3 eksenli bir G kodu dosyasını bir makine dosyasına, bir son işlemciye ve ham parçaya göre değerlendirir |
+| `crates/simview` | `camcraft-simview` | Bağımsız `camcraft-sim` ikili dosyası: `cl`, bir CLFile'ın kesimini bir ham parça kutusu içinde yapar; `check`, son işlemciden çıkmış 3 eksenli bir G kodu dosyasını bir makine dosyasına, bir son işlemciye ve ham parçaya göre değerlendirir. `window` özelliği, bu denetimi programın yanında gösteren `camcraft-sim-window` dosyasını ekler |
 | `crates/post` | `camcraft-post` | `.cps` son işlemci motoru ve bağımsız `post` ikili dosyası |
 | `crates/kernel` | `camcraft-kernel` | B-rep çekirdek ek yeri: ince bir `Kernel` trait'i (ilkel cisimler, boole işlemleri, öteleme, geçiş yüzeyleri, ölçme) ve aday motorları karşılaştıran test düzeneği |
 | `crates/gcode` | `camcraft-gcode` | 3 eksenli frezeleme G kodunu (RS-274/NGC, ISO 6983) CL takım yollarına dönüştüren ayrıştırıcı |
@@ -54,4 +54,4 @@ CamCraft, kullanıcının gördüğü davranışı (operasyon türleri, parametr
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32).

@@ -1,12 +1,12 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "106a0237c2dba241cab2d8f9cd58a5fcc27d7f32",
  "languages": {
   "tr": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 443,
-    "ok": 336,
+    "uses": 444,
+    "ok": 337,
     "other_sense": 107,
     "violations": []
    }

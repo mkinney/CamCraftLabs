@@ -12,7 +12,7 @@ Bağlama plakası, alt plaka ve modüler mengene tedarikçileri, donanımların�
 
 1. **File > Model** (Ctrl+O) komutunu seçin ve `.step` (veya `.stp`) dosyasını seçin.
 2. Biriminin inç olduğunu bildiren bir STEP dosyası inç olarak okunur ve milimetre olarak gösterilir. Bilinen bir ölçüyü tedarikçinin teknik resmiyle karşılaştırın (örneğin bir plakanın toplam uzunluğunu). Ölçü 25.4 kat farklıysa dosyanın birimi teknik resimde belirtilen birim değildir; devam etmeden önce tedarikçiden metrik veya düzeltilmiş bir model isteyin.
-3. **Setup > Stock** altında bir **Units** seçeneği vardır: **Millimeters** veya **Inches**. Bu yalnızca sayıların nasıl gösterildiğini ve yazıldığını değiştirir. Modelin kendisi her zaman milimetre olarak saklanır.
+3. Bağlamanın **Post** sayfasında bir **Program units** seçeneği vardır: **Millimeters** veya **Inches**. Bu seçenek, sayıların nasıl gösterildiğini ve yazıldığını, ayrıca post işlemciden çıkan programın birimini değiştirir. Modelin kendisi her zaman milimetre olarak saklanır.
 4. Bir parçayı tekrar örnekleri (occurrences) aracılığıyla taşıyan, döndüren veya yineleyen bir STEP montajı reddedilir ve iletide gövdenin adı belirtilir. CamCraft montaj yerleştirmelerini henüz uygulamaz (#6707). #6707 numaralı değişiklikten önce böyle bir parça yanlış yere veya yalnızca tek kopya olarak geliyordu. Tedarikçiden modeli tek parça olarak isteyin ya da modeli bir CAD programından montaj yapısı olmadan tek parça olarak dışa aktarın.
 
 ## 2. Modeli tablaya oturacak şekilde yönlendirin
@@ -49,4 +49,4 @@ Model, montaj yüzü aşağı bakacak şekilde tezgah tablasına oturmalıdır.
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28tr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28tr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28tr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28tr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32).

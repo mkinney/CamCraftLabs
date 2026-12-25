@@ -46,7 +46,7 @@ microARC 4, X etrafında döndüğü için çubuk ekseni X eksenidir. İş parç
 
 1. **Makineyi yerleştirin.** Tarayıcıda **Machine** satırına tıklayın. **Library** listesinden `Tormach 770MX + microARC 4` seçeneğini seçin.
 2. **Post işlemciyi seçin.** Tarayıcıda **Post** satırına tıklayın ve listeden `Tormach PathPilot` öğesini seçin.
-3. **Birimi ayarlayın.** Şeritte {{ <icon name="tree-stock" /> }} **Stock** öğesine tıklayın. **Units** satırında **Inches** seçeneğini seçin. Bu program `G20` ile başlar.
+3. **Birimi ayarlayın.** Aynı sayfada, **Program units** satırında **Inches** seçeneğini seçin. Bu program `G20` ile başlar.
 
 Makine dosyası A ekseni hakkında dört şey belirtir. Bir programa güvenmeden önce her birini makinenizle karşılaştırın:
 
@@ -61,8 +61,8 @@ Dakikada 360 derecelik A hızı, PathPilot simülatörünün test hareketlerinde
 
 ## Model, ham parça ve iş parçası sıfır noktası
 
-1. **Modeli içe aktarın.** {{ <icon name="folder-open" /> }} **Model** öğesine tıklayın ve `examples/models/first-continuous-4axis-part.obj` dosyasını seçin. OBJ dosyasında birim bilgisi yoktur ve CamCraft dosyadaki sayıları milimetre olarak okur. Modelin ekseni X eksenidir. Serbest ucu X 0 konumundadır ve eksen Y 0, Z 0 noktasından geçer.
-2. **Ham parçayı ayarlayın.** Ham parça (Stock) sayfasında **Box** seçeneğini seçin. **Length (X)** için 2, **Width (Y)** için 0.75 ve **Height (Z)** için 0.75 yazın, ardından **X center** için -1, **Y center** için 0 ve **Z bottom** için -0.375 girin. **Apply** düğmesine tıklayın. Kutu, çubuğun ayna çenelerinin dışında kalan 2 in'lik bölümüdür. Cylinder tipi bir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz.
+1. **Modeli içe aktarın.** **File** > **Import model…** öğesini seçin ve `examples/models/first-continuous-4axis-part.obj` dosyasını seçin. OBJ dosyasında birim yoktur ve CamCraft dosyadaki sayıları milimetre olarak okur. Modelin ekseni X eksenidir. Serbest ucu X 0 konumundadır ve eksen Y 0, Z 0 noktasından geçer.
+2. **Ham parçayı ayarlayın.** **Setup** grubunun menüsünü açın (düğmelerin altındaki adına tıklayın) ve {{ <icon name="tree-stock" /> }} **Stock** öğesini seçin. **Box** seçeneğini seçin. **Length (X)** için 2, **Width (Y)** için 0.75 ve **Height (Z)** için 0.75 yazın, ardından **X center** için -1, **Y center** için 0 ve **Z bottom** için -0.375 girin. **Apply** düğmesine tıklayın. Kutu, çubuğun ayna çenelerinin dışında kalan 2 in'lik bölümüdür. Cylinder tipi bir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz.
 3. **İş parçası sıfır noktasını kontrol edin.** {{ <icon name="tree-wcs" /> }} **Origin** öğesine tıklayın. **X origin**, **Y origin** ve **Z origin** değerlerini 0 olarak bırakın.
 
 CamCraft'a döner eksenin nerede olduğunu siz bildirmezsiniz. Döner eksenli bir operasyon, dönme eksenini modelden hesaplayarak bulur ve bu eksen, makinenin A ekseninin doğrusu üzerinde olmalıdır. Post işlemci daha sonra her noktayı iş parçası sıfır noktası etrafında döndürür. Bu nedenle G54 Y0 ve Z0, tablanın etrafında döndüğü doğru üzerinde olmalıdır. Makinede:
@@ -94,7 +94,7 @@ Alet serbest uçtaki alın yüzü boyunca A merkez çizgisine kadar indiği içi
 
 ## Operasyon
 
-**Multi-axis** iş akışı sekmesinden bir {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** ekleyin. **Tool** ayarını bilye frezesi olan `BN 1/8` olarak, **Source** ayarını ise `first-continuous-4axis-part` modeli olarak belirleyin. **Rename** düğmesine tıklayın, `Journal` yazın ve **Apply name** seçeneğini seçin. Ardından şu değerleri ayarlayın:
+Şeridin **Multi-axis** grubundan bir {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** ekleyin. **Tool** ayarını bilye frezesi olan `BN 1/8` olarak, **Source** ayarını ise `first-continuous-4axis-part` modeli olarak belirleyin. **Rename** düğmesine tıklayın, `Journal` yazın ve **Apply name** seçeneğini seçin. Ardından şu değerleri ayarlayın:
 
 | Sekme | Ayar | Değer |
 |---|---|---|
@@ -323,4 +323,4 @@ Program ayna tarafındaki alın yüzeyini işlemeden bırakır, bu nedenle çubu
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=tr&commit=106a0237c2dba241cab2d8f9cd58a5fcc27d7f32).
