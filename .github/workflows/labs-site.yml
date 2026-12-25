@@ -175,7 +175,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT == 'on'
     runs-on: ubuntu-latest
     environment: labs-site
-    timeout-minutes: 15
+    timeout-minutes: 25 # room for the new tries of both uploads when ssh fails (CamCraftLabs#1280)
     permissions:
       contents: read
     env:
@@ -207,7 +207,7 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
       # A failed pass is checked once more after 30 s, so a brief 5xx or network error does not
@@ -231,7 +231,7 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules
       - name: After the way back, every old address serves its page again
