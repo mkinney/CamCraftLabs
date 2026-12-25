@@ -111,9 +111,11 @@ fn turned(g: &G, f: &Face) -> bool {
 }
 
 /// How far the mesh points of a freeform face may lie off the circle of a torus profile about the
-/// axis (mm): half the reader's mesh deflection, over the approximation a STEP writer gives a
-/// round whose torus would cross itself (our own choice, over the noise of the mesh).
-const PROFILE: f64 = 0.05;
+/// axis (mm): one and a half times the readers' mesh deflection of 0.1 mm. A point on the straight
+/// chord of a rim lies up to the whole deflection off the surface, and the fitted circle moves a
+/// little towards such points: the most is 0.114 mm on SolidCraft's rounds on bosses of 3 to
+/// 150 mm radius (our own choice, over the noise of the mesh).
+const PROFILE: f64 = 0.15;
 
 /// True when `f` is a round about the axis of the boss written as a freeform face. A torus whose
 /// major radius is under its tube radius crosses itself, and a STEP writer then gives the round
@@ -209,7 +211,9 @@ fn foot(g: &G, e: &Edge, cylinder: &Face, f: &Face) -> bool {
 /// over the edges, only faces within the radius, so a wall next to the boss does not raise the top.
 /// No flat is taken: one square to the axis is no higher than the edge that leads to it, and any
 /// other can run on up a post (the side of a slot or a flat that is cut through post and boss). The
-/// walk stops at an inside edge and at a hollow round: there a post starts that stands on the top.
+/// walk stops at an inside corner and at a hollow round: there a post starts that stands on the top.
+/// Only a sharp edge is a corner: over a tangent one the exact normals give no direction, and the
+/// leaning triangles of the mesh would make one of the start of a round (CamCraftLabs#1229).
 fn closed(brep: &Brep, g: &G) -> (f64, f64) {
     let closes = |f: &Face| {
         let within = f
@@ -233,7 +237,7 @@ fn closed(brep: &Brep, g: &G) -> (f64, f64) {
                 if have.contains(&cur.id)
                     && !have.contains(&next.id)
                     && closes(next)
-                    && !is_concave_edge(e, cur, next)
+                    && !(is_sharp_edge(e, cur, next) && is_concave_edge(e, cur, next))
                     && !hollow(g, e, next)
                 {
                     have.push(next.id);

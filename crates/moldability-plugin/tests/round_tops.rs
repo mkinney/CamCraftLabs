@@ -35,8 +35,10 @@ fn the_medallion_read_from_its_step_by_the_plugin_says_the_whole_height() {
 }
 
 /// The matrix of the audit: radius 3 to 12 mm, 1.6, 5 and 10 mm high, the top edge rounded by
-/// 0.5 to 2 mm, each part straight (pull +Z) and turned 30 degrees about Y with its pull. Every
-/// boss gives its whole height through the plugin's STEP path.
+/// 0.5 to 2 mm, each part straight (pull +Z) and turned 30 degrees about Y with its pull; and
+/// larger bosses, whose mesh lies further off the surface: B-spline rounds of 3 to 11.7 mm, a
+/// torus that starts with a leaning triangle (radius 20, rounded 3), and a post on a rounded boss,
+/// which does not raise it. Every boss gives its whole height through the plugin's STEP path.
 #[test]
 fn every_round_top_boss_gives_its_whole_height_straight_and_turned() {
     let dir = format!("{}/../../data/mold/round-tops", env!("CARGO_MANIFEST_DIR"));
@@ -68,16 +70,20 @@ fn every_round_top_boss_gives_its_whole_height_straight_and_turned() {
 
 /// The finding of the plugin carries the whole height too, straight and turned: a boss of
 /// radius 3, 5 mm high, rounded 1.5 (a round SolidCraft gives as a B-spline) and one of radius
-/// 12, rounded 1 (a torus), each say "5.0 mm high", with the pull turned with the part.
+/// 12, rounded 1 (a torus), each say "5.0 mm high", with the pull turned with the part. So do
+/// larger ones: radius 6 with a B-spline round of 3 and radius 20 with a torus of 3.
 #[test]
 fn the_finding_of_a_round_top_boss_says_the_whole_height() {
     // The pull turned 30 degrees about Y, as the turned parts are.
     let tilted = "0.5,0,0.8660254037844386";
-    for (name, pull) in [
-        ("boss_r3_h5_f1p5.step", "+z"),
-        ("boss_r3_h5_f1p5_t30.step", tilted),
-        ("boss_r12_h5_f1.step", "+z"),
-        ("boss_r12_h5_f1_t30.step", tilted),
+    for (name, pull, height) in [
+        ("boss_r3_h5_f1p5.step", "+z", "5.0 mm high"),
+        ("boss_r3_h5_f1p5_t30.step", tilted, "5.0 mm high"),
+        ("boss_r12_h5_f1.step", "+z", "5.0 mm high"),
+        ("boss_r12_h5_f1_t30.step", tilted, "5.0 mm high"),
+        ("boss_r6_h3p2_f3.step", "+z", "3.2 mm high"),
+        ("boss_r6_h10_f3_t30.step", tilted, "10.0 mm high"),
+        ("boss_r20_h3p2_f3_t30.step", tilted, "3.2 mm high"),
     ] {
         let step = std::fs::read_to_string(data(&format!("round-tops/{name}")))
             .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -92,11 +98,11 @@ fn the_finding_of_a_round_top_boss_says_the_whole_height() {
             .iter()
             .find(|f| f.rule_id == "MOLD-BOSS")
             .unwrap_or_else(|| panic!("{name}: no MOLD-BOSS finding"));
-        assert!(boss.what.contains("5.0 mm high"), "{name}: {}", boss.what);
+        assert!(boss.what.contains(height), "{name}: {}", boss.what);
     }
 }
 
-/// The radius and the height of a part from its name, boss_r3_h1p6_f0p5[_t30].step.
+/// The radius and the height of a part from its name, boss_r3_h1p6_f0p5[_post][_t30].step.
 fn from_name(f: &str) -> (f64, f64) {
     let stem = f.trim_end_matches(".step").trim_end_matches("_t30");
     let field = |tag: &str| -> f64 {
