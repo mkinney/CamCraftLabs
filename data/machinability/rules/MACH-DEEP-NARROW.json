@@ -20,7 +20,7 @@
       "trade_off": "A special tool and a long cycle time."
     },
     {
-      "fix": "Drill most of it away first, and drill the ends of a slot. Use a drill that is smaller than the slot, and stop above the floor.",
+      "fix": "Drill most of it away first, and drill the closed ends of a slot. Use a drill that is smaller than the slot, and stop above the floor.",
       "trade_off": "One more tool; the end mill still cuts the walls and the floor."
     }
   ]
