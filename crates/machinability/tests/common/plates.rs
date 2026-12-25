@@ -77,6 +77,18 @@ pub fn gusset(leg: f64, cut: f64) -> Vec<P> {
     vec![[cut - k, -k], [leg - k, -k], [-k, leg - k], [-k, cut - k]]
 }
 
+/// The outline of a regular polygon of `n` sides `wide` across its corners, with its first side
+/// along X and looking to -Y, as `cuts::with_hole` expects (CamCraftLabs#1255).
+pub fn polygon(n: usize, wide: f64) -> Vec<P> {
+    let start = 270.0 - 180.0 / n as f64;
+    (0..n)
+        .map(|k| {
+            let (s, c) = (start + 360.0 * k as f64 / n as f64).to_radians().sin_cos();
+            [wide / 2.0 * c, wide / 2.0 * s]
+        })
+        .collect()
+}
+
 /// A plate 20 thick with the convex `outline` round the origin; `pocket_and_foot` adds a pocket 14
 /// deep in the top (the outline times 0.6) and a foot 5 high under it (the outline times 0.15).
 pub fn plate(outline: &[P], pocket_and_foot: bool) -> Brep {

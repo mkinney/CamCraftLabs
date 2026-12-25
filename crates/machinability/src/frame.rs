@@ -103,14 +103,20 @@ fn is_middle(sides: &[Side], theta: f64) -> bool {
 }
 
 /// The directions midway between two sides that would face apart if they did not lean, each by at
-/// most `MAX_DEG`: a taper with round ends has no wall along its own axis.
+/// most the 45 degrees a direction can lean and still be its own square: a taper with round ends
+/// has no wall along its own axis, and the sides of a kite lean further than a draft
+/// (CamCraftLabs#1255). Past 90 degrees from facing apart, two sides face the same way rather
+/// than apart and have no midway between them. The midway is the bisector of the two sides, as a
+/// line turned to within 90 degrees of the X axis of the file: [`fold`] would turn a kite past 45
+/// degrees a quarter away from its axis, and [`is_middle`] would then look for the wrong mirror.
 fn midways(sides: &[Side]) -> Vec<f64> {
-    let most = 2.0 * MAX_DEG.to_radians();
+    let most = FRAC_PI_2;
     let mut out = Vec::new();
     for (i, (p, _)) in sides.iter().enumerate() {
         for (q, _) in &sides[i + 1..] {
             if between(*p, q + PI) <= most {
-                out.push(fold((p + q) / 2.0));
+                let m = ((p + q) / 2.0).rem_euclid(PI);
+                out.push(if m > FRAC_PI_2 { m - PI } else { m });
             }
         }
     }
@@ -226,6 +232,19 @@ impl Brep {
                 dominant(&all, &all)
             })?;
         Some([theta.cos(), theta.sin(), 0.0])
+    }
+
+    /// The outward normals of the part's outer walls: the flat walls, within [`MAX_DEG`] of the
+    /// vertical, that bound the part, in the directions of the file. A hole square to one of them
+    /// is square to the part itself, whatever angle the part lies at in the file
+    /// (CamCraftLabs#1255).
+    pub fn outer_wall_normals(&self) -> Vec<V> {
+        let upright = MAX_DEG.to_radians().sin();
+        self.faces
+            .iter()
+            .filter(|f| f.kind == "plane" && f.normal[2].abs() <= upright && self.bounds(f))
+            .map(|f| f.normal)
+            .collect()
     }
 
     /// True when `f` is a planar face on the boundary of the part's own stock box: a face of the

@@ -8,7 +8,7 @@ use crate::brep::Brep;
 use crate::cyl;
 use crate::drafts;
 use crate::frame::seen;
-use crate::geom::{V, add, scale};
+use crate::geom::{V, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, faces, tr};
@@ -84,7 +84,9 @@ fn same(a: V, b: V) -> bool {
 
 /// The odd angles of `brep`, and its drafted walls (drafts.rs, CamCraftLabs#426): a plane wall
 /// drafted from a tool direction of `s` is one finding per angle and direction, MACH-DRAFT at a
-/// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side.
+/// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side. A hole whose
+/// axis is square to an outer wall of the part is not reported: the wall may lie at an angle to
+/// the axes of the file, but the hole is square to the part itself (CamCraftLabs#1255).
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
@@ -116,6 +118,8 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
+    let outer_walls = brep.outer_wall_normals();
+    let square_cos = ALIGN_DEG.to_radians().cos();
     for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
         // a hole axis has no sign: use the one whose largest part is positive
         let k = (0..3)
@@ -127,8 +131,14 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             g.axis
         };
         if let Some(t) = tilt(seen(frame, dir)) {
-            for f in &g.faces {
-                add_to(dir, t, *f, true, g.centre);
+            // A hole square to an outer wall of the part is not at an odd angle (CamCraftLabs#1255):
+            // the wall may lie at an angle to the axes of the file, as the hypotenuse of a gusset
+            // does, but the hole is square to the part itself.
+            let square = outer_walls.iter().any(|n| dot(*n, dir).abs() >= square_cos);
+            if !square {
+                for f in &g.faces {
+                    add_to(dir, t, *f, true, g.centre);
+                }
             }
         }
     }

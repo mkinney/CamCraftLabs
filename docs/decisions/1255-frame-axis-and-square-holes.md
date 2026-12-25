@@ -1,0 +1,56 @@
+---
+issue: 1255
+summary: "The part's frame keeps the axis of a shape whose sides lean further than a draft, and a hole square to an outer wall of the part is not at an odd angle"
+---
+
+## CamCraftLabs#1255 - The frame keeps the axis, and a hole square to the part is not odd
+
+**Decided.** Two bounds of the part frame and of the odd-angle rule changed. In `midways`
+(`crates/machinability/src/frame.rs`), two sides count as a midway while their normals lie within
+90 degrees of facing apart, where before they had to lean at most `MAX_DEG` (15 degrees) each; the
+midway is the bisector of the two sides, turned to within 90 degrees of the X axis of the file
+instead of folded to within 45. In `angles::check`, a hole whose axis is within `ALIGN_DEG` (0.5
+degrees) of the normal of a face that is a wall bounding the part gets no MACH-ODD-ANGLE; the wall
+normals come from the new `Brep::outer_wall_normals` (`crates/machinability/src/frame.rs`), and the
+check compares in the directions of the file, so a turn cannot change it.
+
+**Why.** Both are the faults CamCraftLabs#1255 names, now that the part frame of CamCraftLabs#1217
+is merged. The kite of the issue has sides that lean 18.0 degrees off its long axis, further than
+the 15 degrees a draft may lean: the old bound never tried the pair of its long sides, the frame
+followed one of the sides, and the plate showed three notes (42.4, 36.0 and 11.6 degrees) instead
+of the two 18.0 degree angles it shows straight. Folding the bisector to within 45 degrees hid the
+axis of a kite turned past 45 degrees (`fold` turns 73 degrees into -17) and `is_middle` then
+looked for the wrong mirror, so the normalisation keeps the whole turn of the bisector, a line:
+the frame tests at every half degree from -44.5 to 44.5 still pass, and the taper's bisector is
+the turn itself. For the holes, the part's frame follows what a vise can close on, and that is
+right: the gusset is held on its long side and the cut (the issue calls the hold a gain over the
+old axes), and a regular hexagon or octagon has every pair of flats equal, so the hole's own area,
+taken from its own flat, lets another pair decide the direction. But a hole drilled square into an
+outer wall is square to the part itself: the gusset's hole (45.0 degrees), the chamfered, two-point
+and pointed plates' holes (45.0), the hexagon (30.0) and the octagon (45.0) all carried a false
+MACH-ODD-ANGLE from the frame, and the tests of this PR show none at every turn. The whole rating
+of the three snap-root parts and of the hexagon plate is now the same at every turn, which the
+earlier PR of this issue could only promise for its two rules. The straight answers of the stored
+parts do not change: the suites that pin them (`expected.json`, the score table, the cards) pass
+unchanged, and the whole machinability suite passes but one test that was already failing on
+`main` before this change (the ko locale lacks eight texts of CamCraftLabs#1290 and #1291; it is
+left to its own issue, not this PR).
+
+**Dropped.** Turning the frame back to the legs of the gusset or to another pair of flats of the
+polygons: the hold the frame found is the one a vise would use, the issue accepts it, and changing
+it would move the hold and the score of parts that are right today. Letting the hole's area not
+count towards the flat it is drilled into, so the frame tie-break stays as if the hole were not
+there: the tie-break already decides the same way at every turn, and the fault was the measuring,
+not the direction. Reporting the squareness for faces as well as hole axes: the faces of these
+parts that lie at 30 or 45 degrees from the frame are standard cutter angles and carry no note
+already, and a face of the part at a true odd angle is the part's own odd angle to report. A
+looser or tighter squareness than `ALIGN_DEG`: 0.5 degrees is this file's own bound for square to
+an axis, and the holes are built square to the wall to a rounding error.
+
+**Cost to change.** The 90 degree bound and the whole-turn normalisation are two lines in
+`midways`; the hole check is one `any` over `outer_wall_normals` at the `ALIGN_DEG` bound. A
+different bound (pairs within 60 degrees, say) is a one-line change, and `is_middle`, the mirror
+check, is the real guard against a wrong axis. The tests `the_kite_is_measured_from_its_axis_at_
+every_turn`, `a_large_chamfer_on_a_gusset_keeps_its_hole_and_slot`,
+`the_plates_with_45_degree_sides_keep_their_hole_and_slot` and
+`a_polygon_hole_square_to_its_flat_gets_no_odd_angle` are the guard.

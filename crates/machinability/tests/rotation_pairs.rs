@@ -1,5 +1,7 @@
 //! The direction of the part comes from the two sides that a vise can close on: walls that lie
-//! opposite each other, not walls that only face apart (CamCraftLabs#1212).
+//! opposite each other, not walls that only face apart (CamCraftLabs#1212). What the part's frame
+//! measures keeps its answer at every turn: a hole square to an outer wall of the part and a slot
+//! along a leg keep their findings whatever the frame follows (CamCraftLabs#1255).
 //! Provenance: our own geometry over plates built here, against the crate's own analysis.
 
 #[path = "common/cuts.rs"]
@@ -14,7 +16,7 @@ mod turned;
 use cuts::{chamfered, two_points, with_hole, with_slot};
 use machinability::geom::V;
 use machinability::plan::Hold;
-use plates::{gusset, plate};
+use plates::{gusset, plate, pointed, polygon};
 use shapes::P;
 use turned::{compare, has, rated, signature};
 
@@ -123,6 +125,128 @@ fn a_small_chamfer_on_a_gusset_tilts_no_hole() {
                         let n = directions.len();
                         fails.push(format!("cut {cut}, {n} directions, at {deg}: {}", f.what));
                     }
+                }
+            }
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// A chamfer wide enough for a vise turns the direction of the part to the hypotenuse and the cut,
+/// but the hole square to the leg and the slot along it keep their findings at every turn
+/// (CamCraftLabs#1255): the hole gets no odd angle, and the slot keeps MACH-DEEP-NARROW at
+/// 3.0 mm. Before the fix the hole was measured at 45 degrees from the part's own frame.
+#[test]
+fn a_large_chamfer_on_a_gusset_keeps_its_hole_and_slot() {
+    let up = &[[0.0, 0.0, 1.0]];
+    let mut fails = Vec::new();
+    for cut in [5.0, 10.0] {
+        let slot = with_slot(&gusset(60.0, cut), ([-12.0, -1.5], [12.0, 1.5]), 14.0);
+        let base = signature(&rated(&slot, up, 0.0));
+        for deg in TURNS {
+            let a = rated(&slot, up, deg);
+            let narrow = a
+                .report
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "MACH-DEEP-NARROW");
+            if !narrow.is_some_and(|f| f.what.contains("3.0 mm")) {
+                let what = narrow.map(|f| &f.what);
+                fails.push(format!("gusset cut {cut}, slot, at {deg}: {what:?}"));
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+        let hole = with_hole(&gusset(60.0, cut), 8.0, 15.0);
+        let base = signature(&rated(&hole, up, 0.0));
+        for deg in TURNS {
+            let a = rated(&hole, up, deg);
+            for f in a.report.findings.iter() {
+                if f.what.contains("hole axis") {
+                    fails.push(format!("gusset cut {cut}, hole, at {deg}: {}", f.what));
+                }
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The same for the three plates whose 45 degree sides would turn the direction of the part: the
+/// corner chamfers longer than the sides that are left, the two points with short side walls, and
+/// the point with side walls under 3 mm (CamCraftLabs#1255). The slot along X keeps its width and
+/// its finding; the hole square to the side gets no odd angle.
+#[test]
+fn the_plates_with_45_degree_sides_keep_their_hole_and_slot() {
+    let up = &[[0.0, 0.0, 1.0]];
+    let mut fails = Vec::new();
+    let outlines: [(&str, Vec<P>); 3] = [
+        ("chamfered", chamfered(60.0, 60.0, [18.0; 4])),
+        ("two points", two_points(24.0, 60.0)),
+        ("pointed", pointed(100.0, 2.0)),
+    ];
+    for (name, outline) in outlines {
+        let slot = with_slot(&outline, ([-10.0, -1.5], [10.0, 1.5]), 14.0);
+        let base = signature(&rated(&slot, up, 0.0));
+        for deg in TURNS {
+            let a = rated(&slot, up, deg);
+            let narrow = a
+                .report
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "MACH-DEEP-NARROW");
+            if !narrow.is_some_and(|f| f.what.contains("3.0 mm")) {
+                let what = narrow.map(|f| &f.what);
+                fails.push(format!("{name}, slot, at {deg}: {what:?}"));
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+        let hole = with_hole(&outline, 8.0, 15.0);
+        let base = signature(&rated(&hole, up, 0.0));
+        for deg in TURNS {
+            let a = rated(&hole, up, deg);
+            for f in a.report.findings.iter() {
+                if f.what.contains("hole axis") {
+                    fails.push(format!("{name}, hole, at {deg}: {}", f.what));
+                }
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// A regular hexagon or octagon with a hole square to one of its flats: all pairs of flats are
+/// equal, but the hole takes area away from its own flat, so another pair gives the direction of
+/// the part; the hole is square to the part itself and gets no odd angle at any turn, with the
+/// tool from the top, from the top and bottom, or from the six sides (CamCraftLabs#1255).
+#[test]
+fn a_polygon_hole_square_to_its_flat_gets_no_odd_angle() {
+    let six: [V; 6] = [
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, -1.0],
+        [1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, -1.0, 0.0],
+    ];
+    let mut fails = Vec::new();
+    for (name, n) in [("hexagon", 6usize), ("octagon", 8)] {
+        for wide in [56.0, 80.0, 120.0] {
+            let b = with_hole(&polygon(n, wide), 8.0, 12.0);
+            for directions in [&six[..1], &six[..2], &six[..]] {
+                let base = signature(&rated(&b, directions, 0.0));
+                for deg in TURNS {
+                    let a = rated(&b, directions, deg);
+                    for f in a.report.findings.iter() {
+                        if f.what.contains("hole axis") {
+                            let sides = directions.len();
+                            fails.push(format!(
+                                "{name} {wide}, {sides} directions, at {deg}: {}",
+                                f.what
+                            ));
+                        }
+                    }
+                    fails.extend(compare(&base, &signature(&a), deg));
                 }
             }
         }
