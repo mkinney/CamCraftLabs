@@ -375,13 +375,13 @@ Wall time: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the 
 ## Second run (2026-12-24)
 
 CamCraft's pages changed between `8384d13d6b` and `41717ed7a4`. The run translated the 107 segments that were new or changed, with
-steps 1 to 5 above. No older segment was changed or removed, so the reads and corrections above still hold for them. There was no
-third read: read 2 found no class A in 107 warning segments.
+steps 1 to 5 above. No older segment was changed or removed, so the reads and corrections above still hold for them. The
+third read came a day later: see "Read 3 of the second run".
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 1 | 1 | 0 | 0 / 0 (0) | 0 / 0 (0) | not run | 0 / 0 |
-| site/content | 106 | 106 | 0 | 0 / 4 (4) | 0 / 1 (1) | not run | 2 / 6 |
+| docs/user-guide | 1 | 1 | 0 | 0 / 0 (0) | 0 / 0 (0) | see below | 0 / 0 |
+| site/content | 106 | 106 | 0 | 0 / 4 (4) | 0 / 1 (1) | see below | 2 / 6 |
 
 ### Corrections after the reviews (2026-12-25)
 
@@ -401,6 +401,30 @@ the 107 segments changed. No more readers read them; the tool's text checks were
   `fa5dcdbb`, `c1756c39`, `0a710215`, `438c8717`, `23b285a1`, `d9cfbf6b`, `dc47ec08`), a ball-nose tool *сферическая фреза*
   (`d9cfbf6b`, `f9e704d4`, `aabcdda6`, `f7b81659`). Older segments still vary; that is for the native reader.
 - **Wording:** an addition that is not in the English (`20c8bb39`), a number in words (`23b285a1`), an awkward refusal (`9a69fea1`).
+
+### Read 3 of the second run (2026-12-25)
+
+The same script and the same words as in Read 3 above, at `41717ed7a4`. It lists 3917 of the 5296 segments with words. 3649 of
+them still have the exact text that Read 3 and Read 4 above left, so they were **not read again**. The other 268 had no fresh
+reader after their last change: 87 segments of the second run, and 181 that the corrections of 2026-12-24 changed.
+
+Five Claude Opus readers with no part in the earlier steps read these 268, in parts of about 54, with the rules and a list of 20
+returning errors. They were subagents of one session: `claude -p` was not permitted in it. The script found no segment missing
+in their logs, and each Russian word that they quoted is in the text. No faults were planted this time.
+
+| Read 3 of the second run (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 0 | 2 | 2 |
+| Two words for one thing, open from the reviews | 0 | 3 | 3 |
+
+- **B:** "It has no tab bar" (`67f40105`) had a pronoun that does not fit *окно просмотра*, left from the word before it. A search
+  for the same fault in the other viewport segments found none.
+- **B:** a finished wall (`5dcf3eaf`) was *чистовая*, the word for a finishing pass; now *готовая*. A review had named it too.
+- **From the reviews:** Lateral shift is *боковое смещение* in `3d7de395` too, and a tangential lead is *касательный* in `aabcdda6`
+  and `4a8f1ab4`.
+
+There is no class A, so there was no fourth read. No segment is refused or open. **Not read a third time:** 61 changed or new
+segments, and 1318 older ones, that the script did not list.
 
 ### Glossary flags kept, with the reason
 
