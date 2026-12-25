@@ -39,6 +39,8 @@ LANGS |= {"uk": "Українська", "cs": "Čeština", "ko": "한국어", "r
           "ca": "Català", "eu": "Euskara", "gl": "Galego", "hr": "Hrvatski", "ka": "ქართული", "lo": "ລາວ",
           "lv": "Latviešu", "ms": "Bahasa Melayu", "sr": "Српски", "el": "Ελληνικά", "fa": "فارسی", "th": "ไทย"}
 RTL = {"ar", "he", "fa"}  # written from right to left
+LANG_SCRIPT = "docs-lang.js"  # beside docs.css, on /docs/ and /docs/guide/ only (CamCraftLabs#1336)
+OTHERS = re.compile(r'<section id="docs-others">.*?</section>', re.S)  # others_box
 
 
 class DocsError(Exception):
@@ -296,6 +298,30 @@ def banner_html(paras: list[str], langs: list[str], here: str) -> str:
     r = docs_md.Renderer(lambda u: relative(u, here) if urlsplit(u).scheme == "https" else None, media_html)
     lines = "".join(f'<p lang="{escape(lang)}">{r.inline(para)}</p>' for para, lang in zip(paras, langs + ["en"]))
     return f'<div class="docs-wip" role="note">{lines}</div>'
+
+
+def line_html(para: str, here: str) -> str:
+    return re.sub(r"\A.*?<p[^>]*>|</p></div>\Z", "", banner_html([para], [], here))
+
+
+def others_box(lines: list[tuple[str, str]]) -> str:
+    """The banner in the other languages, below the list of the languages (CamCraftLabs#1336). LINES: (lang, HTML)."""
+    items = "".join(f'<p lang="{escape(lang)}">{html}</p>\n' for lang, html in lines)
+    return (f'<section id="docs-others">\n<h2>The same warning in other languages</h2>\n<div class="docs-wip">\n{items}</div>\n'
+            "</section>")
+
+
+def others_html(lines: list[tuple[str, str]], here: str) -> str:
+    return others_box([(lang, line_html(para, here)) for lang, para in lines])
+
+
+def other_lines(box: str) -> list[tuple[str, str]]:
+    return re.findall(r'<p lang="([^"]+)">(.*)</p>\n', box)
+
+
+def with_lang_script(html: str, here: str) -> str:
+    """The page with docs-lang.js, which puts the languages of the reader's browser first."""
+    return html.replace("</head>", f'\n<script src="{"../" * len(here.split("/"))}{SITE}/{LANG_SCRIPT}"></script></head>', 1)
 
 
 def unofficial(projects: list[Project], commit: str, depth: int) -> str:

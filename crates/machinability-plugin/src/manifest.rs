@@ -15,7 +15,7 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// The SolidCraft commands the plugin calls; nothing else is allowed to it. The ones that change
 /// the design are the "Apply fix" entries': `solid.fillet` (CamCraftLabs#264), and
 /// `solid.cylinder`, `solid.offset_face` and `timeline.edit` for the holes and radii
-/// (CamCraftLabs#312), which read the feature of a radius with `inspect.face_kernel_info` and
+/// (CamCraftLabs#312) and the corner reliefs (`solid.cylinder`, CamCraftLabs#1285), which read the feature of a radius with `inspect.face_kernel_info` and
 /// `timeline.inspect`. **Show jaws** (CamCraftLabs#1085) draws the fixture bodies of the jaws:
 /// `solid.box`, `solid.cylinder`, `solid.combine`, `solid.move`, `solid.remove` and
 /// `appearance.assign`, and `file.export` rates a design whose fixtures are left out of the
@@ -27,8 +27,8 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// (CamCraftLabs#398, `storage@0.1`) and the machining intent (CamCraftLabs#396); they are in no
 /// command group either, and reach no other plugin's data.
 /// `timeline.add` only tests a corner fix's fillet, and `timeline.delete` only takes back a
-/// fillet the same run made: each test, and the fix when the check after it fails
-/// (CamCraftLabs#461, partial.rs). `timeline.redefine` turns the Fillet feature of a round outside
+/// fillet or the reliefs that the same run made: each test, and the fix when the check after it
+/// fails (CamCraftLabs#461, partial.rs; CamCraftLabs#1285). `timeline.redefine` turns the Fillet feature of a round outside
 /// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
 /// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
 pub const COMMANDS: [&str; 22] = [
@@ -79,7 +79,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 26] = [
+pub const ENTRIES: [(&str, &str, &str); 28] = [
     ("rate", "entry.rate.title", "entry.rate.text"),
     ("show", "entry.show.title", "entry.show.text"),
     ("settings", "entry.settings.title", "entry.settings.text"),
@@ -88,6 +88,17 @@ pub const ENTRIES: [(&str, &str, &str); 26] = [
     ("fix-row", "entry.fix-row.title", "entry.fix-row.text"),
     ("fix-like", "entry.fix-like.title", "entry.fix-like.text"),
     ("fix-all", "entry.fix-all.title", "entry.fix-all.text"),
+    // The panel's corner relief buttons (CamCraftLabs#1285).
+    (
+        "fix-relieve-diagonal",
+        "entry.fix-relieve-diagonal.title",
+        "entry.fix-relieve-diagonal.text",
+    ),
+    (
+        "fix-relieve-side",
+        "entry.fix-relieve-side.title",
+        "entry.fix-relieve-side.text",
+    ),
     ("show-all", "entry.show-all.title", "entry.show-all.text"),
     ("log-save", "entry.log-save.title", "entry.log-save.text"),
     // The panel's Export report button (CamCraftLabs#574).
@@ -187,7 +198,8 @@ pub const TOP_BUTTONS: [(&str, &str); 7] = [
     (crate::intent::EDIT_ENTRY, "button.intent-edit"),
 ];
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
-/// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
+/// `machinability::holefix::Action` but the two corner reliefs, which are beside **Fix chosen**
+/// ([`FIX_BUTTONS`]), each acting on the row clicked last and only on rows of
 /// its own rule: `fix-<action id>`, named as the action's title.
 pub const HOLE_BUTTONS: [(&str, &str); 7] = [
     ("fix-through", "entry.fix-through.title"),
@@ -201,9 +213,12 @@ pub const HOLE_BUTTONS: [(&str, &str); 7] = [
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
 /// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:
 /// the button stands above the list whose chosen row it acts on (CamCraftLabs#309).
-pub const FIX_BUTTONS: [(&str, &str); 3] = [
+pub const FIX_BUTTONS: [(&str, &str); 5] = [
     ("fix-row", "button.fix-row"),
     ("fix-like", "button.fix-like"),
+    // A corner relief of the chosen row's corners in place of the round (CamCraftLabs#1285).
+    ("fix-relieve-diagonal", "entry.fix-relieve-diagonal.title"),
+    ("fix-relieve-side", "entry.fix-relieve-side.title"),
     ("show-all", "entry.show-all.title"),
 ];
 /// The button of the Log tab.
@@ -222,10 +237,12 @@ pub const RIBBON_LABELS: [(&str, &str); 4] = [
     (crate::intent::EDIT_ENTRY, "ribbon.intent-edit"),
 ];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
-pub const PANEL_ENTRIES: [&str; 6] = [
+pub const PANEL_ENTRIES: [&str; 8] = [
     "fix-row",
     "fix-like",
     "fix-all",
+    "fix-relieve-diagonal",
+    "fix-relieve-side",
     "show-all",
     "log-save",
     "report-save",

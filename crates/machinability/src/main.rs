@@ -7,8 +7,8 @@ use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::text::{t, tf};
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, material_list, mcp,
-    page, render, shop, textout,
+    Settings, analyze_file, analyze_with_brep, apply, finish, machines, material_list, mcp, page,
+    relief, relief_apply, render, shop, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
@@ -192,6 +192,8 @@ fn setting(
             .extend(numbers(&value(a)?).map_err(|_| t("cli.bored_hole"))?),
         "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
         "--hardened" => s.hardened = true,
+        "--square-fit" => s.square_fit = true,
+        "--seal-face" => s.seal_faces.extend(numbers(&value(a)?)?),
         "--own" => s.own = machinability::other_ways::parse_own(&value(a)?)?,
         "--prototype" => s.prototype = true,
         _ => return Ok(false),
@@ -213,6 +215,7 @@ fn run_fix(args: &[String]) -> Result<(), String> {
     let mut s = Settings::default();
     let (mut file, mut rule, mut out, mut save, mut radius, mut format) =
         (None, None, None, None, None, None);
+    let (mut shape, mut wall) = (None, None);
     let mut pick = Pick::All;
     let mut coolants = Coolants::default();
     let mut it = args.iter();
@@ -225,6 +228,8 @@ fn run_fix(args: &[String]) -> Result<(), String> {
             "--rule" => rule = Some(val("--rule")?),
             "--out" => out = Some(val("--out")?),
             "--save" => save = Some(val("--save")?),
+            "--shape" => shape = Some(val("--shape")?),
+            "--wall" => wall = Some(val("--wall")?),
             "--format" => format = Some(val("--format")?),
             "--radius" => {
                 radius = Some(
@@ -269,19 +274,23 @@ fn run_fix(args: &[String]) -> Result<(), String> {
             format!("{stem}.sc")
         })
     });
-    let done = apply::apply_file(&file, &s, &rule, &pick, radius, save.is_some())?;
+    let relief = relief::Options::parse(shape.as_deref(), wall.as_deref(), radius)?;
+    let done = match relief.filter(|_| rule == SHARP_CORNER) {
+        Some(o) => relief_apply::relieve_file(&file, &s, &pick, &o, save.is_some())?,
+        None => apply::apply_file(&file, &s, &rule, &pick, radius, save.is_some())?,
+    };
     std::fs::write(&out, &done.step).map_err(|e| format!("{out}: {e}"))?;
     if let (Some(path), Some(bytes)) = (&save, &done.design) {
         std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))?;
     }
     if format == "json" {
-        let v = serde_json::json!({ "out": out, "save": save, "outcome": done.outcome, "script": done.script });
+        let v = serde_json::json!({ "out": out, "save": save, "outcome": done.outcome, "left": done.left, "script": done.script });
         println!(
             "{}",
             serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?
         );
     } else {
-        print!("{}", fix::text(&done.outcome));
+        print!("{}", done.text);
         let wrote = match &save {
             Some(design) => tf("cli.fix.wrote_two", &[("file", &out), ("design", design)]),
             None => tf("cli.fix.wrote", &[("file", &out)]),

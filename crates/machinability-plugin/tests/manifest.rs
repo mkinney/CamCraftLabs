@@ -287,6 +287,8 @@ fn the_panel_and_listener_name_real_entries() {
             "intent-edit",
             "fix-row",
             "fix-like",
+            "fix-relieve-diagonal",
+            "fix-relieve-side",
             "show-all",
             "fix-through",
             "fix-shorten",
@@ -332,6 +334,8 @@ fn the_panel_and_listener_name_real_entries() {
         "fix-grow-radius",
         "fix-chamfer-edge",
         "fix-widen-slot",
+        "fix-relieve-diagonal",
+        "fix-relieve-side",
     ] {
         assert_eq!(effect(e), Some(json!("edit")), "{e}");
     }

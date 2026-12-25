@@ -17,6 +17,7 @@ sys.path.insert(0, str(HERE))
 
 import build_site as bs  # noqa: E402
 import check_site as cs  # noqa: E402
+import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import home  # noqa: E402
 import tool_registry  # noqa: E402
@@ -26,11 +27,11 @@ ROOT = HERE.parent.parent
 REPO = "mkinney/CamCraftLabs"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 RELEASES = {"mkinney/solidcraft-machinability": "v0.4.2", "mkinney/solidcraft-moldability": "v0.3.3"}
-LANGS = [("zh-CN", "简体中文"), ("de", "Deutsch"), ("ro", "Română"), ("ja", "日本語")]
+DOCS = home.Docs(32, [("zh-CN", "简体中文"), ("de", "Deutsch")])
 
 
-def build(releases=RELEASES, langs=LANGS, statuses=None) -> str:
-    return home.render(home.entries(), tool_registry.load(), statuses or {}, releases, langs, REPO, COMMIT)
+def build(releases=RELEASES, docs=DOCS, statuses=None) -> str:
+    return home.render(home.entries(), tool_registry.load(), statuses or {}, releases, docs, REPO, COMMIT)
 
 
 def items(html: str) -> list[str]:
@@ -83,18 +84,24 @@ class HomeTests(unittest.TestCase):
             (folder / "NOT-PUBLISHED.md").write_text("")
             self.assertEqual(home.plugin_names(Path(t)), [])
 
-    def test_docs_line_takes_its_languages_from_the_data(self):
+    def test_the_guide_is_the_first_docs_line_and_the_book_the_second(self):
+        """CamCraftLabs#1336; the number and the languages come from the data."""
         html = build()
-        line = next(li for li in items(html) if 'href="docs/"' in li)
-        for code, name in LANGS:
-            self.assertIn(f'<span lang="{code}">{name}</span> ({code})', line)
-        self.assertNotIn("Français", line)
-        self.assertNotIn("plugin", line.lower())  # no claim that a plugin is translated
-        self.assertNotIn('href="docs/"', build(langs=[]))
-        real = home.languages(ROOT)
-        self.assertEqual([c for c, _ in real], [c for c in dl.LANGS if c in {p.lang for p in dl.collect(ROOT)}])
-        self.assertIn("ro", dict(real))
-        self.assertIn("ja", dict(real))
+        guide, book, glossary = items(html[html.index("<h2>Docs in your language</h2>"):])[:3]
+        self.assertIn('<a class="tool" href="docs/guide/">The CamCraft guide in 32 languages</a>', guide)
+        self.assertIn('<a class="tool" href="docs/#solidcraft">The SolidCraft book</a>', book)
+        for line in (guide, book):
+            self.assertIn("not natively reviewed", line)
+            self.assertNotIn("plugin", line.lower())  # no claim that a plugin is translated
+        for code, name in DOCS.book:
+            self.assertIn(f'<span lang="{code}">{name}</span> ({code})', book)
+        self.assertNotIn("Français", book)
+        self.assertIn('href="docs/glossary/"', glossary)
+        self.assertNotIn("<h2>Docs in your language</h2>", build(docs=home.Docs()))
+        self.assertNotIn('href="docs/guide/"', build(docs=home.Docs(0, DOCS.book)))
+        real = home.docs(ROOT)
+        self.assertEqual(real.guide, len({p.lang for p in fl.collect(ROOT)}))
+        self.assertEqual({c for c, _ in real.book}, {p.lang for p in dl.collect(ROOT, (dl.SOLIDCRAFT,))})
 
     def test_short_notice_short_commit_at_the_bottom_and_no_evidence(self):
         html = build({}, statuses={"nclint-web": "partial"})
@@ -120,24 +127,27 @@ class HomeTests(unittest.TestCase):
             (out / "docs").mkdir(exist_ok=True)
             (out / "docs" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary").mkdir()
+            (out / "docs" / "guide").mkdir()
+            (out / "docs" / "guide" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "plugins").mkdir()
             (out / "plugins" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "status").mkdir()
             (out / "status" / "index.html").write_text(bs.status_html([], REPO, COMMIT))
-            langs = home.languages(ROOT)
-            (out / "index.html").write_text(build(langs=langs))
+            (out / "index.html").write_text(build(docs=home.docs(ROOT)))
             self.assertEqual([e for e in cs.check(out) if "commit" in e or "index.html" in e.split(":")[0]], [])
             self.assertEqual(home.problems(out), [])
             # A live tool, plugin or language that is missing from the home page fails the check.
             page = (out / "index.html").read_text()
             cut = re.sub(r'<li><a class="tool" href="(nclint-web/|https://github.com/mkinney/solidcraft-moldability'
                          r'|https://mkinney.github.io/nc2sc/)".*?</li>', "", page)
-            cut = cut.replace('<span lang="ja">', "<span>").replace('href="docs/glossary/"', "")
+            cut = cut.replace('<span lang="fr">', "<span>").replace('href="docs/glossary/"', "")
+            cut = cut.replace("The CamCraft guide in ", "")
             (out / "index.html").write_text(cut)
             bad = home.problems(out)
-            self.assertEqual(len(bad), 5, bad)
-            for what in ("web tool nclint-web", "web tool nc2sc", "plugin moldability", "name ja", "the glossary"):
+            self.assertEqual(len(bad), 6, bad)
+            for what in ("web tool nclint-web", "web tool nc2sc", "plugin moldability", "name fr", "the CamCraft guide in",
+                         "the glossary"):
                 self.assertTrue(any(what in b for b in bad), (what, bad))
 
     def test_a_different_short_commit_fails_the_output_check(self):
@@ -165,7 +175,7 @@ class HomeTests(unittest.TestCase):
                         home.entries(Path(t))
             (Path(t) / "a.toml").write_text('group = "check"\nname = "a"\nline = "b"\ntool = "none"\n')
             with self.assertRaises(home.HomeError):
-                home.render(home.entries(Path(t)), tool_registry.load(), {}, {}, [], REPO, COMMIT)
+                home.render(home.entries(Path(t)), tool_registry.load(), {}, {}, home.Docs(), REPO, COMMIT)
 
     def test_no_sideways_scroll_rules_for_a_phone(self):
         css = bs.sl.SITE_CSS

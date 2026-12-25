@@ -4,6 +4,7 @@ The README has the sections the issue asks for, in order, with the owner's links
 address is in one place. The screenshots have their own tests (test_screenshots.py). Original tests.
 """
 
+import glob
 import json
 import os
 import re
@@ -20,7 +21,7 @@ import test_workshop  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
 MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
-CATALOG = os.path.join(os.path.dirname(MANIFEST), "text", "en.rs")
+TEXTS = os.path.join(os.path.dirname(MANIFEST), "text")
 GUIDE = os.path.join(HERE, "..", "..", "docs", "machinability-plugin.md")
 WEB = "https://labs.craftydevs.org/machinability/"
 
@@ -32,8 +33,10 @@ def readme():
 
 def catalog():
     """The plugin's English texts by id (#711): manifest.rs names its titles and labels by id."""
-    with open(CATALOG, encoding="utf-8") as f:
-        rows = re.findall(r'(?m)^    \("([^"]+)", ("(?:[^"\\]|\\.)*")\),$', f.read())
+    rows = []
+    for path in [os.path.join(TEXTS, "en.rs"), *sorted(glob.glob(os.path.join(TEXTS, "en", "*.rs")))]:
+        with open(path, encoding="utf-8") as f:
+            rows += re.findall(r'(?m)^    \("([^"]+)", ("(?:[^"\\]|\\.)*")\),$', f.read())
     return {key: json.loads(text) for key, text in rows}
 
 

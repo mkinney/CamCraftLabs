@@ -50,10 +50,14 @@ pub enum Action {
     Chamfer,
     /// A deep narrow slot widened to a common cutter size (CamCraftLabs#573, slotfix.rs).
     Widen,
+    /// A sharp inside corner relieved by a round cut, on the diagonal or into one wall
+    /// (CamCraftLabs#1285, relief.rs).
+    RelieveDiagonal,
+    RelieveSide,
 }
 
 impl Action {
-    pub const ALL: [Action; 7] = [
+    pub const ALL: [Action; 9] = [
         Action::Through,
         Action::Shorten,
         Action::Smaller,
@@ -61,6 +65,8 @@ impl Action {
         Action::GrowRadius,
         Action::Chamfer,
         Action::Widen,
+        Action::RelieveDiagonal,
+        Action::RelieveSide,
     ];
 
     /// The name of the action in requests (`action`) and the plugin's entries (`fix-<id>`).
@@ -73,6 +79,8 @@ impl Action {
             Action::GrowRadius => "grow-radius",
             Action::Chamfer => "chamfer-edge",
             Action::Widen => "widen-slot",
+            Action::RelieveDiagonal => "relieve-diagonal",
+            Action::RelieveSide => "relieve-side",
         }
     }
 
@@ -90,6 +98,8 @@ impl Action {
             Action::GrowRadius => "fix.action.grow",
             Action::Chamfer => "fix.action.chamfer",
             Action::Widen => "fix.action.widen",
+            Action::RelieveDiagonal => "fix.action.relieve_diagonal",
+            Action::RelieveSide => "fix.action.relieve_side",
         })
     }
 
@@ -102,6 +112,18 @@ impl Action {
             Action::GrowRadius => &[SMALL_RADIUS],
             Action::Chamfer => &[EDGE_ROUND],
             Action::Widen => &[DEEP_NARROW],
+            Action::RelieveDiagonal | Action::RelieveSide => &[crate::fix::SHARP_CORNER],
+        }
+    }
+}
+
+impl Action {
+    /// The shape of the relief that the action cuts; none for the other actions.
+    pub fn relief(self) -> Option<crate::relief::Shape> {
+        match self {
+            Action::RelieveDiagonal => Some(crate::relief::Shape::Diagonal),
+            Action::RelieveSide => Some(crate::relief::Shape::Side),
+            _ => None,
         }
     }
 }

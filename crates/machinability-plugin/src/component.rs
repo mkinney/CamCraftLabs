@@ -4,7 +4,7 @@
 //! `fix-<action>` (CamCraftLabs#312), `set-intent`, `intent` (#395), `intent-edit` (#396) and
 //! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`:
-//! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
+//! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`, `relieve.rs`), list and log clicks
 //! (`clicks.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -381,6 +381,7 @@ mod intent;
 mod limits;
 mod make_it;
 mod panel;
+mod relieve;
 mod requirement;
 mod show_jaws;
 mod tapped;

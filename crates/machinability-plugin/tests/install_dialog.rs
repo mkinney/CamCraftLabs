@@ -88,6 +88,8 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
         ("fix-row", "Fix the chosen row"),
         ("fix-like", "Fix all like this"),
         ("fix-all", "Fix all sharp corners"),
+        ("fix-relieve-diagonal", "Relieve the corners"),
+        ("fix-relieve-side", "Relieve to one side"),
     ] {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(title), "{entry}");
     }
@@ -138,6 +140,8 @@ fn the_panel_only_entries_say_so() {
             "fix-row",
             "fix-like",
             "fix-all",
+            "fix-relieve-diagonal",
+            "fix-relieve-side",
             "show-all",
             "log-save",
             "report-save",
@@ -169,8 +173,12 @@ fn the_panel_buttons_read_as_their_entries() {
     // The top row's entries, in order, are checked in tests/tapped.rs (CamCraftLabs#616).
     assert_eq!(t(TOP_BUTTONS[0].1), "Rate again");
     // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
-    assert_eq!(HOLE_BUTTONS.len(), Action::ALL.len());
-    for ((entry, label), a) in HOLE_BUTTONS.into_iter().zip(Action::ALL) {
+    // The two corner reliefs are beside **Fix chosen** (CamCraftLabs#1285).
+    assert_eq!(HOLE_BUTTONS.len() + 2, Action::ALL.len());
+    let buttons = HOLE_BUTTONS
+        .into_iter()
+        .chain([FIX_BUTTONS[2], FIX_BUTTONS[3]]);
+    for ((entry, label), a) in buttons.zip(Action::ALL) {
         assert_eq!(entry, fixmore::entry(a));
         assert_eq!(t(label), a.title());
         assert_eq!(fixmore::action_of_entry(entry), Some(a));

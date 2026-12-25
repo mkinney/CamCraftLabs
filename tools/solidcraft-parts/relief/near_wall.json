@@ -1,0 +1,13 @@
+{
+  "note": "CamCraftLabs#1285 test part: the block with a sharp 20x20 pocket 8 deep, 4 mm from an outside wall.",
+  "commands": [
+    {"command": "solid.box", "params": {"corner": [-30, -20, 0], "length": "60 mm", "width": "40 mm", "height": "20 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [6, -10, 12], "length": "20 mm", "width": "20 mm", "height": "8 mm", "operation": "cut", "targets": ["Block"]}}
+  ],
+  "square": [
+    {"command": "solid.box", "params": {"corner": [6.05, -9.95, 12], "length": "19.9 mm", "width": "19.9 mm", "height": "16 mm", "body_name": "Key", "operation": "new"}}
+  ],
+  "up": [0, 0, 1],
+  "arguments": [],
+  "relieved": {"diagonal": 4, "side": 4}
+}

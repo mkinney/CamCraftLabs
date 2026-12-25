@@ -1,0 +1,15 @@
+{
+  "note": "CamCraftLabs#1285 test part: the block with the pocket, turned 30 degrees on the table.",
+  "commands": [
+    {"command": "solid.box", "params": {"corner": [-30, -20, 0], "length": "60 mm", "width": "40 mm", "height": "20 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [-10, -10, 12], "length": "20 mm", "width": "20 mm", "height": "8 mm", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.move", "params": {"bodies": ["Block"], "axis": [0, 0, 1], "angle": "30 deg", "origin": [0, 0, 0]}}
+  ],
+  "square": [
+    {"command": "solid.box", "params": {"corner": [-9.95, -9.95, 12], "length": "19.9 mm", "width": "19.9 mm", "height": "16 mm", "body_name": "Key", "operation": "new"}},
+    {"command": "solid.move", "params": {"bodies": ["Key"], "axis": [0, 0, 1], "angle": "30 deg", "origin": [0, 0, 0]}}
+  ],
+  "up": [0, 0, 1],
+  "arguments": [],
+  "relieved": {"diagonal": 4, "side": 4}
+}

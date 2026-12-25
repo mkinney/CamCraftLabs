@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1285 test part: a design in inches: a 3x2x1 inch block with a sharp 1 inch pocket 3/8 deep, and its square key.",
+  "commands": [
+    {"command": "document.units", "params": {"units": "in"}},
+    {"command": "solid.box", "params": {"corner": [-38.1, -25.4, 0], "length": "76.2 mm", "width": "50.8 mm", "height": "25.4 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [-12.7, -12.7, 15.875], "length": "25.4 mm", "width": "25.4 mm", "height": "9.525 mm", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.box", "params": {"corner": [-12.649999999999999, -12.649999999999999, 15.875], "length": "25.299999999999997 mm", "width": "25.299999999999997 mm", "height": "16 mm", "body_name": "Key", "operation": "new"}}
+  ],
+  "up": [0, 0, 1],
+  "arguments": [],
+  "relieved": {"diagonal": 4, "side": 4}
+}

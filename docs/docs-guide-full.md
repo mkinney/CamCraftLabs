@@ -8,12 +8,13 @@ The `labs/docs-<lang>` PRs of CamCraftLabs#768 translate all of CamCraft's docum
 
 | Address | What |
 |---|---|
-| `/docs/guide/` | start page: each language in its own name, and how many pages it has |
+| `/docs/guide/` | start page: each language in its own name as a large link, then how many pages it has; the languages of the reader's browser first ([how](docs-previews.md#the-start-pages-camcraftlabs1336)) |
 | `/docs/guide/<lang>/` | the contents of one language, in the order of the original |
 | `/docs/guide/<lang>/site/<address>/` | a page of the website, at its Zola address (`guide/set-up/tools.md` -> `site/guide/set-up/tools/`, `guide/set-up/_index.md` -> `site/guide/set-up/`) |
 | `/docs/guide/<lang>/user-guide/<page>/` | a page of `docs/user-guide` |
 
-`/docs/` gets a part that links the guide. Without `pilot/docs-full` the build writes nothing.
+The guide is the first part of `/docs/`, with a link to each language, and the old addresses of the CamCraft pilot go on to its pages
+([docs-previews.md](docs-previews.md#old-addresses-camcraftlabs1336)). Without `pilot/docs-full` the build writes nothing.
 
 Beside the pages, a language has files of the pipeline that are no pages, and the build leaves them out:
 `<lang>/REPORT.md`, `<lang>/site-check.json`, `<lang>/user-guide-check.json` and the `index.md` of each part (the
@@ -34,6 +35,8 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_full.py'
 |---|---|
 | `scripts/site/docs_full_lib.py` | reads the pages: front matter, banner, notice, footer, order, where a link goes |
 | `scripts/site/docs_full.py` | writes the pages and `docs/guide/guide.css` |
+| `scripts/site/docs_full_parts.py` | what the pages share: the notice, the path, the amounts |
+| `scripts/site/docs_start.py` | the start page, and the guide on `/docs/` |
 | `scripts/site/docs_full_check.py` | checks what a guide page needs beyond `docs_check.py` |
 | `scripts/site/docs_terms.py` | counts the shop terms with a source and writes the note |
 | `scripts/site/docs_full_sample.py` | a small sample in the layout of `pilot/docs-full` for the tests, made with tools/docs-i18n's own banner, notice, footer and index |
@@ -64,7 +67,7 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
 - Last, the page's "Suggest a change" line. The build stops when its links do not open the Labs form for this page
   and language at one 40-digit commit, or its words are not those of the translation memory.
 - `lang` on `<html>`. Japanese and Chinese name their own system fonts before `system-ui`, because the same code
-  points have other glyphs in each. No script; the contents wrap on a phone.
+  points have other glyphs in each. No script but on the start page; the contents wrap on a phone.
 
 - The language switch (the same page in each language that has it, and the English original) above the text, and "Report a
   wrong translation" (CamCraftLabs#1108): a link beside the notice, and a flag after each text, as on the
@@ -99,7 +102,7 @@ The user guide has no menu, so its pages are in the order of the folder (by name
 The full set of pages is every page that any language has. A language with fewer shows "Partly translated: N of M
 pages" on its contents and on the start page, and lists the missing pages with a link to the English page. A missing
 page is named by its place in CamCraft's docs (`guide/set-up/tools`), because the pages do not hold the English titles.
-`/docs/` gives the same numbers. When no language has any page of the website, or of the user guide, the pages say so.
+`/docs/` gives the same numbers for a language that lacks pages. When no language has any page of the website, or of the user guide, the pages say so.
 When no language has one single page yet, the build cannot see that it is missing: Labs has no list of CamCraft's
 English pages. So no page says that a language has "all pages": it gives the number, and the contents says that
 CamCraft may have more.

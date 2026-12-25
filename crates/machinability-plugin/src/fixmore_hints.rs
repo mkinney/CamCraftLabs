@@ -28,6 +28,7 @@ pub fn fix_lines(offers: &[holefix::Offer]) -> Vec<FixLines> {
             None => out.push(FixLines {
                 finding: o.finding,
                 lines: vec![line],
+                first: o.first,
             }),
         }
     }
