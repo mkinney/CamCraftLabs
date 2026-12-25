@@ -52,12 +52,12 @@ CamCraft nie tworzy osobnego zamocowania dla każdego kąta. Jedno zamocowanie o
 
 1. **Zamontuj maszynę.** W przeglądarce kliknij wiersz **Machine**. Na liście **Library** wybierz `Tormach 770MX + microARC 4`. Maszyna zostaje zamontowana od razu. Plik maszyny podaje oś obrotową o nazwie A wokół X bez ograniczenia przesuwu (PathPilot traktuje A jako oś ciągłą, bez programowego ograniczenia). Podaje też `nose_to_axis` 10.6 (w calach, od czoła wrzeciona do osi obrotu A, przy Z w górnym położeniu). [Kontrola przestrzeni obrotu przy indeksowaniu](@/guide/multi-axis/checks.md) korzysta z tej liczby.
 2. **Wybierz postprocesor.** W przeglądarce kliknij wiersz **Post** i wybierz z listy `Tormach PathPilot`.
-3. **Ustaw jednostkę.** Kliknij {{ <icon name="tree-stock" /> }} **Stock** na wstążce. W wierszu **Units** wybierz **Inches**. Jednostka dokumentu jest też jednostką programu wynikowego z postprocesora, więc ten program zaczyna się od `G20`.
+3. **Ustaw jednostkę.** Na tej samej stronie, w wierszu **Program units**, wybierz **Inches**. Jednostka dokumentu jest też jednostką programu wynikowego z postprocesora, więc ten program zaczyna się od `G20`.
 
 ## Model, półfabrykat i przesunięcie punktu zerowego
 
-1. **Zaimportuj model.** Kliknij {{ <icon name="folder-open" /> }} **Model** i wybierz `examples/models/first-4axis-part.obj`. Plik OBJ nie ma jednostki, a CamCraft odczytuje zawarte w nim liczby jako milimetry. Strona półfabrykatu pokazuje rozmiar modelu: 1.5 x 0.75 x 0.75 in. Osią pręta jest oś X. Swobodny koniec znajduje się w X 0, a oś przechodzi przez Y 0, Z 0.
-2. **Dopasuj półfabrykat.** Na stronie półfabrykatu wybierz **Box**, ustaw **Fit margin** na 0 i kliknij **Fit to Models**. Półfabrykat jest teraz prostopadłościanem, w którym mieści się okrągły pręt: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, przy czym **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Półfabrykat typu Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X. Prostopadłościan styka się z prętem na czterech ścianach, na których w tym zadaniu wykonywane są przejścia.
+1. **Zaimportuj model.** Wybierz **File** > **Import model…** i wskaż `examples/models/first-4axis-part.obj`. Plik OBJ nie ma jednostki, a CamCraft odczytuje zawarte w nim liczby jako milimetry. Strona półfabrykatu pokazuje rozmiar modelu: 1.5 x 0.75 x 0.75 in. Osią pręta jest oś X. Swobodny koniec znajduje się w X 0, a oś przechodzi przez Y 0, Z 0.
+2. **Dopasuj półfabrykat.** Otwórz menu grupy **Setup** (kliknij jej nazwę pod przyciskami) i wybierz {{ <icon name="tree-stock" /> }} **Stock**. Wybierz **Box**, ustaw **Extra material** na 0 i kliknij **Fit to Models**. Półfabrykat jest teraz prostopadłościanem, w którym mieści się okrągły pręt: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, przy czym **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Półfabrykat typu Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X. Prostopadłościan styka się z prętem na czterech ścianach, na których w tym zadaniu wykonywane są przejścia.
 3. **Sprawdź przesunięcie punktu zerowego.** Kliknij {{ <icon name="tree-wcs" /> }} **Origin**. Pozostaw **X origin**, **Y origin** i **Z origin** równe 0. Przesunięcie punktu zerowego G54 znajduje się wtedy na swobodnym końcu pręta, na osi obrotu A.
 
 Przesunięcie punktu zerowego musi leżeć na osi obrotu A. `tormach.cps` zapisuje każde indeksowane przejście w układzie obróconej części, a jest to poprawne tylko wtedy, gdy G54 Y0 i Z0 leżą na linii, wokół której obraca się część. Na maszynie:
@@ -86,7 +86,7 @@ Dla każdego narzędzia wybierz **Add tool**. Narzędzia trafiają do programu j
 
 ## Pięć operacji
 
-Każda operacja to {{ <icon name="op-slot" /> }} **Slot** z karty przepływu pracy **2D**: jedno proste przejście między dwoma wpisanymi punktami. Dla każdego wiersza poniższych tabel:
+Każda operacja to {{ <icon name="op-slot" /> }} **Slot** z grupy **2D** na wstążce: jedno proste przejście między dwoma wpisanymi punktami. Dla każdego wiersza poniższych tabel:
 
 1. Dodaj **Slot**. Ustaw **Tool** tej operacji, a **Source** pozostaw ustawione na półfabrykat (Stock).
 2. Kliknij **Rename**, wpisz nazwę i wybierz **Apply name**.
@@ -311,4 +311,4 @@ Dostępne jest przechwytywanie interfejsu w trybie headless. Te obrazy do przewo
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
