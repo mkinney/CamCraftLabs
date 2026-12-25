@@ -1,1 +1,1 @@
-- `mold air`: a pocket no wider than the grid says in its own finding that its volume is not reliable; a flat top the grid covers is measured by the grid's own columns, so a dense one takes seconds and not minutes; the note of small high points can still depend on the mesh, and now says so.
+- `mold air`: a pocket narrower than two steps of the grid says in its own finding how wide it is and that its volume is not reliable; a flat top with a very dense mesh takes seconds; the docs say that the count of small high points in the note can depend on the mesh.

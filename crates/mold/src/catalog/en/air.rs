@@ -13,7 +13,6 @@ pub const ENTRIES: Entries = &[
     ("air.pressed", "Under {bar} bar above the atmosphere the air shrinks to {left}, but it does not leave."),
     ("air.silicone.what", "silicone poured over the master with {up} up leaves {volume} of air, so the mold has a hole there"),
     ("air.thin", "The pocket is no wider than about {width} mm on a {step} mm grid, so its volume is not reliable: the grid can miss a thin rib, or read it a whole step wide."),
-    ("air.thin.unknown", "The pocket is no wider than the grid ({step} mm), so its volume is not reliable: the grid can miss a thin rib, or read it a whole step wide."),
     ("air.volume", "{v} cm3"),
     ("air.volume.small", "less than 0.01 cm3"),
     ("air.why", "Degassing before the pour takes out bubbles, not this air."),

@@ -223,3 +223,118 @@ fn a_pocket_of_ordinary_width_is_not_marked() {
         p.width_mm
     );
 }
+
+/// The plate of `ribbed` with one block on it between `from` and `to` (X and Y), `high` mm high,
+/// less the hole `hole` down to the plate.
+fn ribs(from: [f64; 2], to: [f64; 2], high: f64, hole: ([f64; 2], [f64; 2])) -> Brep {
+    let top = 3.0 + high;
+    let (a, b) = hole;
+    cut_box(
+        [200.0, 80.0, 23.0],
+        &[
+            ([3.0, 0.0, top], [200.0, 80.0, 23.0]),
+            ([3.0, 0.0, 3.0], [from[0], 80.0, top]),
+            ([to[0], 0.0, 3.0], [200.0, 80.0, top]),
+            ([from[0], 0.0, 3.0], [to[0], from[1], top]),
+            ([from[0], to[1], 3.0], [to[0], 80.0, top]),
+            ([a[0], a[1], 3.0], [b[0], b[1], top]),
+        ],
+    )
+}
+
+/// A pocket, or a note: never silence. A pocket says that its volume is not reliable, and that it
+/// is about `thick` wide.
+fn never_silent(p: &Pour, thick: f64, name: &str) {
+    assert!(
+        !p.pockets.is_empty() || !p.small.is_empty(),
+        "{name}: no pocket and no note"
+    );
+    for k in &p.pockets {
+        assert!(k.grid_limited, "{name}: {k:?} is not marked");
+        let wide = k.width_mm.expect("a marked pocket has a width");
+        // A room that is only the corner of two arms is wider than an arm, up to its diagonal.
+        let most = thick * std::f64::consts::SQRT_2;
+        assert!(
+            wide > 0.99 * thick && wide < 1.01 * most,
+            "{name}: {wide} mm"
+        );
+    }
+}
+
+/// The hull of a frame and of an L is wide, though every arm can stand between the grid lines
+/// (the review of the pull request #1259).
+#[test]
+fn a_thin_frame_and_a_thin_l_keep_a_pocket_or_a_note() {
+    let mut pockets = 0;
+    for thick in [0.4, 0.6, 0.8, 1.0, 1.5, 1.9] {
+        for d in [0.05, 0.3, 0.55] {
+            for degrees in [0.0, 20.0, 45.0] {
+                let (x, y) = (60.0 + d, 20.0 + d);
+                let (a, b) = ([x, y], [x + 50.0, y + 40.0]);
+                let inner = [x + thick, y + thick];
+                let frame = (inner, [b[0] - thick, b[1] - thick]);
+                for (shape, hole) in [("frame", frame), ("L", (inner, b))] {
+                    let fill = check(ribs(a, b, 11.0, hole), UP, degrees).fill;
+                    let name = format!("{shape}, {thick} mm at {d}, {degrees} degrees");
+                    never_silent(&fill, thick, &name);
+                    pockets += usize::from(!fill.pockets.is_empty());
+                }
+            }
+        }
+    }
+    // Only the thinnest ones can fall between the lines all round.
+    assert!(pockets >= 100, "{pockets} of 108 have a pocket");
+}
+
+#[test]
+fn a_thin_slot_in_the_shape_of_a_frame_keeps_a_pocket_or_a_note() {
+    for thick in [0.8, 1.5] {
+        for degrees in [0.0, 20.0, 45.0] {
+            // Four slots that open downward, 12 mm deep, round a block of 50 x 40 mm.
+            let (x, y, t) = (70.3, 20.3, thick);
+            let slot = |a: [f64; 2], b: [f64; 2]| ([a[0], a[1], 0.0], [b[0], b[1], 12.0]);
+            let cuts = [
+                slot([x, y], [x + 50.0, y + t]),
+                slot([x, y + 40.0 - t], [x + 50.0, y + 40.0]),
+                slot([x, y], [x + t, y + 40.0]),
+                slot([x + 50.0 - t, y], [x + 50.0, y + 40.0]),
+            ];
+            let a = check(cut_box([200.0, 80.0, 20.0], &cuts), UP, degrees);
+            never_silent(
+                &a.silicone,
+                thick,
+                &format!("{thick} mm, {degrees} degrees"),
+            );
+        }
+    }
+}
+
+/// A boss 50 x 40 x 20 mm is wide, whatever narrow faces its top has.
+#[test]
+fn a_wide_pocket_with_a_narrow_roof_face_is_not_marked() {
+    let (a, b) = ([60.3, 20.3], [110.3, 60.3]);
+    // Along one edge of the top: nothing, a line that only divides it, and a ledge 5 mm lower.
+    for (name, from, volume) in [
+        ("plain", None, 40.0),
+        ("divided", Some(23.0), 40.0),
+        ("ledge", Some(18.0), 39.8),
+    ] {
+        for degrees in [0.0, 20.0] {
+            let mut cuts = vec![
+                ([3.0, 0.0, 23.0], [200.0, 80.0, 26.0]),
+                ([3.0, 0.0, 3.0], [a[0], 80.0, 23.0]),
+                ([b[0], 0.0, 3.0], [200.0, 80.0, 23.0]),
+                ([a[0], 0.0, 3.0], [b[0], a[1], 23.0]),
+                ([a[0], b[1], 3.0], [b[0], 80.0, 23.0]),
+            ];
+            cuts.extend(from.map(|z| ([a[0], a[1], z], [a[0] + 1.0, b[1], 23.0])));
+            let p = check(cut_box([200.0, 80.0, 26.0], &cuts), UP, degrees).fill;
+            assert_eq!(p.pockets.len(), 1, "{name}, {degrees}: {p:?}");
+            let k = &p.pockets[0];
+            assert!((k.volume_cm3 - volume).abs() < 0.8, "{name}: {k:?}");
+            assert!(!k.grid_limited, "{name}: {k:?} is marked");
+            let least = 2.0 * p.step_mm;
+            assert!(k.width_mm.is_none_or(|w| w >= least), "{name}: {k:?}");
+        }
+    }
+}

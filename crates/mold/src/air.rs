@@ -5,9 +5,10 @@
 //! Provenance: our own geometry (`air_columns`). The size of the trapped air under pressure is
 //! Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
 
-use crate::air_columns::{Columns, Side, open_share};
-use crate::air_crowns::{Crown, Near, covered, crowns, join_corners, narrow_width};
+use crate::air_columns::{ASIDE_MM, Columns, Side, open_share};
+use crate::air_crowns::{Crown, Near, crowns, join_corners};
 use crate::air_mesh::join;
+use crate::air_width::{NARROW_STEPS, typical_width};
 use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{HitSpec, hit};
 use crate::mesh::frame;
@@ -30,9 +31,6 @@ const ROUND_MM: f64 = 1e-6;
 const OPEN_MM: f64 = 0.1;
 /// A mesh with more than this share of its edge length open is not closed.
 const OPEN_SHARE: f64 = 0.001;
-/// A pocket narrower than this many grid steps is no wider than the grid can tell, and its volume
-/// is not reliable (CamCraftLabs#1218).
-const NARROW_STEPS: f64 = 2.0;
 /// Standard atmosphere, bar.
 const ATMOSPHERE_BAR: f64 = 1.01325;
 const MM3_PER_CM3: f64 = 1000.0;
@@ -67,11 +65,11 @@ pub struct Pocket {
     /// From the level at which the liquid closes the way out up to the highest point.
     pub height_mm: f64,
     pub volume_cm3: f64,
-    /// The narrow width the check can tell, in mm: the least of what the roof faces of the
-    /// pocket and its volume on the grid read. None when neither says (CamCraftLabs#1218).
+    /// How wide the pocket is, mm, when at least half of its air stands where the part is narrower
+    /// than two steps of the grid. None for a wider pocket (CamCraftLabs#1218).
     pub width_mm: Option<f64>,
-    /// True when the pocket is no wider than the grid can tell, so its volume is not reliable:
-    /// the grid can miss a thin rib, or read it a whole step wide (CamCraftLabs#1218).
+    /// True when `width_mm` is given: the grid cannot measure so narrow a pocket, so its volume is
+    /// not reliable.
     pub grid_limited: bool,
 }
 
@@ -132,8 +130,7 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
             .collect(),
     };
     // A crown, a tip or a thin rib at the very top can lie between the columns.
-    let covered = covered(&tops, c.step);
-    let crowns = crowns(&c, (&mesh, &near), side, &tops, &covered);
+    let crowns = crowns(&c, (&mesh, &near), side, &tops);
     for (top, crowns) in tops.iter().zip(&crowns) {
         if top.iter().any(is_open) {
             open.extend(crowns.iter().flat_map(|k| k.joins.iter().copied()));
@@ -172,13 +169,8 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
     // The mesh alone is not enough: where two bodies touch along an edge, it hides a high point.
     let mut peaks: Vec<Option<V>> = vec![None; rooms.len()];
     let mut small = Vec::new();
-    for ((top, is_covered), crowns) in tops.iter().zip(&covered).zip(&crowns) {
+    for (top, crowns) in tops.iter().zip(&crowns) {
         if top.iter().any(is_open) {
-            continue;
-        }
-        // A plateau the grid covers: its own columns carry its high point, as exactly as a crown
-        // would (CamCraftLabs#1218).
-        if *is_covered {
             continue;
         }
         let mid = middle(top);
@@ -228,39 +220,20 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         let out = members.iter().map(|s| c.spans[*s].out);
         let air = |s: &usize| c.spans[*s].hi - c.spans[*s].out.max(c.spans[*s].lo);
         let faces: BTreeSet<usize> = members.iter().filter_map(|s| c.spans[*s].roof).collect();
-        let height = peak[2] - out.fold(f64::MAX, f64::min);
-        let volume = members.iter().map(air).sum::<f64>() * cell;
-        // The narrow width the check can tell (CamCraftLabs#1218): what the volume reads on the
-        // grid, and what the roof faces of the pocket are, take the least of the two.
-        let mut reach = [f64::MAX, f64::MIN, f64::MAX, f64::MIN];
-        for s in members {
-            let top = c.top(*s);
-            reach[0] = reach[0].min(top[0]);
-            reach[1] = reach[1].max(top[0]);
-            reach[2] = reach[2].min(top[1]);
-            reach[3] = reach[3].max(top[1]);
-        }
-        let long = (reach[1] - reach[0]).hypot(reach[3] - reach[2]);
-        let by_volume = if height > ROUND_MM && long > ROUND_MM {
-            volume * MM3_PER_CM3 / (height * long)
-        } else {
-            f64::INFINITY
-        };
-        let by_faces = faces
-            .iter()
-            .filter_map(|fi| b.faces.get(*fi))
-            .map(|f| narrow_width(&f.vertices))
-            .fold(f64::MAX, f64::min);
-        let width = by_volume.min(by_faces);
-        let width = width.is_finite().then_some(width);
-        let grid_limited = width.is_none_or(|w| w < NARROW_STEPS * c.step);
+        // Half way up the air of each column, moved off a wall that the column runs along.
+        let places = members.iter().map(|s| {
+            let ([x, y, top], air) = (c.top(*s), air(s));
+            ([x + ASIDE_MM[0], y + ASIDE_MM[1], top - air / 2.0], air)
+        });
+        let width = typical_width(&near, c.step, places);
+        let width = width.filter(|w| *w < NARROW_STEPS * c.step);
         pockets.push(Pocket {
             at: back(peak),
             faces: faces.into_iter().collect(),
-            height_mm: height,
-            volume_cm3: volume,
+            height_mm: peak[2] - out.fold(f64::MAX, f64::min),
+            volume_cm3: members.iter().map(air).sum::<f64>() * cell,
             width_mm: width,
-            grid_limited,
+            grid_limited: width.is_some(),
         });
     }
     pockets.sort_by(|a, b| b.volume_cm3.total_cmp(&a.volume_cm3));
@@ -311,14 +284,9 @@ pub fn air(rules: &Rules, brep: &Brep, s: &AirSettings) -> Result<Air, String> {
         for p in &one.pockets {
             let volume = volume_text(p.volume_cm3);
             let mut extra = t("air.why").to_string();
-            if p.grid_limited {
-                extra = format!(
-                    "{extra} {}",
-                    match p.width_mm {
-                        Some(w) => tr!("air.thin", width = f2(w), step = f2(one.step_mm)),
-                        None => tr!("air.thin.unknown", step = f2(one.step_mm)),
-                    }
-                );
+            if let Some(w) = p.width_mm {
+                let thin = tr!("air.thin", width = f2(w), step = f2(one.step_mm));
+                extra = format!("{extra} {thin}");
             }
             if let Some(bar) = s.pressure_bar {
                 let left = volume_text(pressed(p.volume_cm3, bar));

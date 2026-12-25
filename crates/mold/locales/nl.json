@@ -9,7 +9,6 @@
   "air.pressed": {"from": "78943703", "text": "Bij {bar} bar boven de atmosferische druk krimpt de lucht tot {left}, maar ze ontsnapt niet."},
   "air.silicone.what": {"from": "08392ab6", "text": "siliconen die met {up} naar boven over het model worden gegoten, laten {volume} lucht achter, dus de mal heeft daar een holte"},
   "air.thin": {"from": "dee33a70", "text": "De luchtkamer is niet breder dan ongeveer {width} mm op een raster van {step} mm, dus het volume is niet betrouwbaar: het raster kan een dunne rib missen of hem een hele stap breed lezen."},
-  "air.thin.unknown": {"from": "d68c292b", "text": "De luchtkamer is niet breder dan het raster ({step} mm), dus het volume is niet betrouwbaar: het raster kan een dunne rib missen of hem een hele stap breed lezen."},
   "air.volume": {"from": "22549466", "text": "{v} cm3"},
   "air.volume.small": {"from": "0c8c4189", "text": "minder dan 0.01 cm3"},
   "air.why": {"from": "4bc26f54", "text": "Ontgassen vóór het gieten verwijdert bellen, niet deze lucht."},
