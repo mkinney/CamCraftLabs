@@ -49,7 +49,8 @@ class HomeTests(unittest.TestCase):
         for raw in ("nclint-web", "postcheck-web", "support-tiers", "formulas-web"):
             self.assertNotIn(f">{raw}<", html)
         self.assertIn('<a class="tool" href="nclint-web/">nc-lint</a>', html)
-        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">G-code to SolidCraft</a>', html)
+        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">nc2sc</a>', html)
+        self.assertIn("G-code to SolidCraft: simulate", html)  # CamCraftLabs#1258: the longer text is the description
         for li in items(html):
             self.assertRegex(li, r'<span class="what">[^<]{20,}', li)
 
@@ -119,6 +120,8 @@ class HomeTests(unittest.TestCase):
             (out / "docs").mkdir(exist_ok=True)
             (out / "docs" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary").mkdir()
+            (out / "plugins").mkdir()
+            (out / "plugins" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "status").mkdir()
             (out / "status" / "index.html").write_text(bs.status_html([], REPO, COMMIT))

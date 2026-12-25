@@ -374,6 +374,15 @@ jobs:
           name: glossary-screenshots
           path: ${{ runner.temp }}/glossary
           if-no-files-found: ignore
+      # CamCraftLabs#1258: the page of the plugins and the menu at 390 and 1200 px, light and dark.
+      - name: The page of the plugins and the menu in headless Chrome (width, pictures, contrast)
+        run: node scripts/site/plugins-test.mjs target/site "$RUNNER_TEMP/plugins"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: plugins-screenshots
+          path: ${{ runner.temp }}/plugins
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-site
