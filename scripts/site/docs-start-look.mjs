@@ -58,13 +58,23 @@ function look(links) {
   };
 }
 
+// Runs in the page: each movement since the page began to load, with what moved, from where to where, and when.
 function shifts() {
+  const name = (n) => (n?.nodeType === 1 ? n.tagName.toLowerCase() + (n.id && `#${n.id}`) + [...n.classList].map((c) => `.${c}`).join("") : n?.nodeName ?? "?");
+  const at = (r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+  const rows = [];
   return new Promise((ok) => {
-    let sum = 0;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += e.value))).observe({ type: "layout-shift", buffered: true });
-    setTimeout(() => ok(sum), 200);
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => rows.push({
+      value: e.value,
+      ms: Math.round(e.startTime),
+      moved: e.sources.map((s) => `${name(s.node)} from ${at(s.previousRect)} to ${at(s.currentRect)}`),
+    }))).observe({ type: "layout-shift", buffered: true });
+    setTimeout(() => ok({ rows, load: Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd) }), 200);
   });
 }
+
+const told = ({ rows, load }) =>
+  rows.map((r) => `${r.value.toFixed(3)} at ${r.ms} ms (loaded at ${load} ms): ${r.moved.join("; ") || "no element named"}`).join("\n  ");
 
 function judge(what, seen, width) {
   const [size, ratio] = [tap(width), contrast(seen.path.slice(1))];
@@ -77,8 +87,9 @@ function judge(what, seen, width) {
   }
 }
 
-// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height, y)` writes a file.
-export async function startPages({ api, open, run, picture, size, scripts }) {
+// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height, y)` writes a file,
+// `how` says how the server answers (docs-phone-test.mjs).
+export async function startPages({ api, open, run, picture, size, scripts, how }) {
   const failed = [];
   const attempt = async (what, f) => {
     try {
@@ -131,6 +142,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
         await open(path);
         const seen = await run(look, LINKS);
         const what = `/${path} for ${wanted.join(", ")}`;
+        const moves = await run(shifts); // before the picture, which is no part of the load
         await picture(`${path.replaceAll("/", "-")}browser-${wanted[0]}`, 360, 740);
         judge(what, seen, 360);
         const rest = plain[path].langs.filter((l) => !first.includes(l));
@@ -141,7 +153,33 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
         assert.equal(seen.below.includes(first[0]), false, `${what}: a warning twice`);
         assert.equal(seen.path, `/${path}`, `${what}: it opened another page`);
         assert.equal(seen.stored, 0, `${what}: it stored something`);
-        assert.equal(await run(shifts), 0, `${what}: the page moves while it loads`);
+        assert.equal(moves.rows.length, 0, `${what}: the page moves while it loads:\n  ${told(moves)}`);
+      });
+    }
+  }
+  // The same pages in two parts: Chrome draws the first part before the script sorts the languages (CamCraftLabs#1354).
+  const inParts = async (path, wanted, style) => {
+    await api.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: wanted.join(",") });
+    Object.assign(how, { parts: true, style });
+    try {
+      await open(path);
+      return await run(shifts);
+    } finally {
+      Object.assign(how, { parts: false, style: null });
+    }
+  };
+  for (const [wanted, first] of READERS) {
+    for (const path of ["docs/", "docs/guide/"]) {
+      const what = `/${path} in two parts for ${wanted.join(", ")}`;
+      await attempt(what, async () => {
+        const moves = await inParts(path, wanted, null);
+        assert.equal(moves.rows.length, 0, `${what}: the page moves while it loads:\n  ${told(moves)}`);
+      });
+      if (!first.length) continue;
+      // A control, only told: with the old rule, text that is invisible but has a place, the same load moves.
+      await attempt(`${what}, the control`, async () => {
+        const old = await inParts(path, wanted, (css) => css.replace(".docs-wait .docs{display:none}", ".docs-wait .docs{visibility:hidden}"));
+        console.log(`docs-start: control, ${what}, text only invisible: ${told(old) || "no movement"}`);
       });
     }
   }

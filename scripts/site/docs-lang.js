@@ -1,8 +1,9 @@
 // The languages of the reader's browser first, on /docs/ and /docs/guide/ (CamCraftLabs#1336). Our own code.
 // It only changes the order of what the page has: the links of those languages move to the start of the list, and the
 // work-in-progress note in the first of them moves above the English one. It opens no page, sends nothing and stores
-// nothing. Without it the page is complete, in its own order. The class docs-wait (docs.css) hides the text until the
-// order is right, so that nothing moves under the reader's finger.
+// nothing. Without it the page is complete, in its own order. The class docs-wait (docs.css) keeps the text out of the
+// layout until the order is right, so that nothing moves under the reader's finger. Text that is only invisible has a
+// place already: when the page comes in parts, the new order would move it (CamCraftLabs#1354).
 (() => {
   // Codes that browsers send for a language that the site names otherwise.
   const SAME = { no: "nb", nn: "nb", iw: "he", in: "id" };

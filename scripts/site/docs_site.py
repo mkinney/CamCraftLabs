@@ -69,7 +69,7 @@ font-size:1.1rem;font-weight:600;text-decoration:none}
 .docs-big a{display:inline-flex}
 .docs-pick a:hover,.docs-pages a:hover,.docs-big a:hover{text-decoration:underline}
 .docs-pick .docs-yours{grid-column:1/-1}.docs-pick .docs-yours a{border-color:var(--labs-accent,#2a5bd7);font-size:1.3rem}
-.docs-wait .docs{visibility:hidden}
+.docs-wait .docs{display:none}
 .docs-note{display:block;font-size:14px;margin:.2rem 0 0}
 .docs :is(.docs-guide,.docs-project) :is(h2,h3) a{display:inline-block;min-width:44px;padding:.7rem 0;color:var(--labs-text,#1b1b1b)}
 :is(.docs-guide,.docs-project) h2{margin:1rem 0 0}.docs-project h3{margin:.4rem 0 0}
