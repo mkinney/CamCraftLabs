@@ -14,7 +14,8 @@ for that page and language); in <main> no picture, video, frame, form, inline st
 and no script but the shared top bar's (the two start pages: also docs-lang.js); and every link inside the site goes to a page that exists, and
 to an id on it when it has a #part. A start page, /docs/ and /docs/guide/ (CamCraftLabs#1336): the languages
 before the banner in the other languages. An old address of the CamCraft pilot goes on to a page of the guide
-(docs_moved.py), and no other page links one.
+(docs_moved.py), and no other page links one. A translated page, an old address and the contents of a language say
+"not natively reviewed", but for a page that the build marked as reviewed (docs_reviewed.py, CamCraftLabs#1346).
 Exit 0 when all pass, 1 otherwise, 2 for bad arguments.
 """
 
@@ -31,6 +32,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 
 import docs_lib as dl  # noqa: E402
 import docs_moved as dm  # noqa: E402
+import docs_reviewed as rv  # noqa: E402
 
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
@@ -160,7 +162,9 @@ def check_page(out: Path, page: Path, cache: dict, moved: frozenset[Path] = froz
     labels = [html.unescape(re.sub(r"<[^>]*>", "", a)) for a in LABEL.findall(foot.group(1))] if foot else []
     if not all(re.search(r"\w", label) for label in labels):
         errs.append(f'{rel}: a "Suggest a change" link without words to click')
-    if 'http-equiv="refresh"' in text.lower():
+    goes_on = 'http-equiv="refresh"' in text.lower()
+    errs += rv.errors(rel, text, body, goes_on)
+    if goes_on:
         errs += dm.errors(out, page, text, body)
     else:
         errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
