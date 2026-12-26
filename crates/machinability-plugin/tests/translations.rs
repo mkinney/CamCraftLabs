@@ -34,7 +34,7 @@ fn the_plugin_and_its_findings_have_the_same_languages() {
     );
     assert_eq!(language(), "en");
     machinability::text::with_language("de", || {
-        assert_eq!((language(), t("button.rate")), ("de", "Neu bewerten"));
+        assert_eq!((language(), t("button.rate")), ("de", "Teil prüfen"));
     });
 }
 

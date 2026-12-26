@@ -38,7 +38,9 @@ pub(super) fn set(params: &Value) -> Result<Value, PluginError> {
     if let Some(doc) = write {
         run("storage.set", &json!({ "document": doc }))?;
         // The panel's rating used the old intent (#396). Best effort: the intent is stored.
-        if let Err(e) = super::status(crate::text::t("status.intent_changed")) {
+        let told = super::status(crate::text::t("status.intent_changed"))
+            .and_then(|()| super::top(&crate::steps::unchecked()));
+        if let Err(e) = told {
             let why = format!("machinability: could not mark the panel's rating ({e:?})");
             super::say(log::Level::Warn, &why);
         }

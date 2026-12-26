@@ -10,8 +10,9 @@
 use plugin_panel::text::{Entries, count, join};
 
 mod p_to_z;
+mod steps;
 
-const PARTS: &[Entries] = &[A_TO_O, p_to_z::ENTRIES];
+const PARTS: &[Entries] = &[A_TO_O, p_to_z::ENTRIES, steps::ENTRIES];
 static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
 pub const ENTRIES: Entries = &ALL;
 
@@ -21,9 +22,10 @@ const A_TO_O: Entries = &[
     ("button.fix-like", "Fix all like chosen"),
     ("button.fix-row", "Fix chosen"),
     ("button.intent-edit", "Edit intent"),
-    ("button.rate", "Rate again"),
+    ("button.rate", "Check part"),
     ("button.report-save", "Export report"),
     ("button.show-jaws", "Show jaws"),
+    ("button.step-fix", "Fix this"),
     // The choices of the lists in the rating dialog.
     ("choice.coolant.machine", "As the machine (flood when it does not say)"),
     ("choice.directions.six", "Six sides (+X -X +Y -Y +Z -Z)"),
@@ -41,11 +43,13 @@ const A_TO_O: Entries = &[
     ("choice.yes", "Yes"),
     // Why corners are left as they are, in the panel's status and the fix's reply.
     ("corner.fillet_said", "SolidCraft's fillet said: {reason}"),
+    ("corner.half_round", "this arc is half a circle or more, not a corner; R{radius} needs a cut {need} mm wide"),
     ("corner.more", "{list} and {n} more"),
     ("corner.more_refused", "{n} more do not fit (findings {list})"),
     ("corner.narrow.one", "{n} at a {width} mm wide wall needs R{max} or less"),
     ("corner.narrow.other", "{n} at {width} mm wide walls need R{max} or less"),
     ("corner.refused", "finding {n} at {place}: {why}"),
+    ("corner.round_end", "the slot end is a full round, {width} mm wide; R{radius} needs a slot {need} mm wide"),
     ("corner.solidcraft.one", "SolidCraft refused {n} (finding {list})"),
     ("corner.solidcraft.other", "SolidCraft refused {n} (findings {list})"),
     ("corner.stopped", "{reason} (with other corners; the fix stopped after {n} tries)"),
@@ -107,6 +111,14 @@ const A_TO_O: Entries = &[
     ("entry.show-jaws.title", "Show jaws"),
     ("entry.show.text", "Panel only: selects and frames the faces of the clicked row; a rule shows only its findings, a group opens its places."),
     ("entry.show.title", "Show a finding"),
+    ("entry.step-back.text", "Panel only: shows the step before in the tab Fix."),
+    ("entry.step-back.title", "Back"),
+    ("entry.step-next.text", "Panel only: shows the next step in the tab Fix."),
+    ("entry.step-next.title", "Next"),
+    ("entry.step-other.text", "Panel only: shows another way to fix the step in the tab Fix, when there is one."),
+    ("entry.step-other.title", "Other way"),
+    ("entry.step-why.text", "Panel only: shows or hides the whole reason of the step in the tab Fix, with its source."),
+    ("entry.step-why.title", "Why?"),
     ("entry.tap-confirm.text", "Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again, checking those holes as threads."),
     ("entry.tap-confirm.title", "Confirm threads"),
     // Why a call was refused. The panel makes the first letter a capital and ends with a stop.
@@ -125,9 +137,10 @@ const A_TO_O: Entries = &[
     ("error.intent.unreadable", "the design's intent does not read ({reason}); set it again with set-intent, or remove it with remove \"all\""),
     ("error.jaws.badsetup", "the plan has no setup on the side {setup}"),
     ("error.jaws.badsetup_text", "the setup must be named by its side, as a word"),
-    ("error.jaws.badtype", "the jaws must be plain, step or v"),
+    ("error.jaws.badtype", "the jaws must be plain, step, v or soft"),
     ("error.jaws.lowgrip", "the jaws would touch only {grip} mm of the height of the part, and the settings ask for a grip of {min} mm"),
     ("error.jaws.narrowstep", "step jaws hold a part no narrower than {min} mm, and this one is {gap} mm across"),
+    ("error.jaws.nooutline", "this setup leaves no two opposite sides of the part for the soft jaws to close on: they are cut, too small for the grip, or a later setup cuts them"),
     ("error.jaws.nopair", "this setup has no pair of faces the jaws could close on: it machines the sides or holds the part on a face"),
     ("error.jaws.noparts", "the design has no part to draw jaws round: it holds fixtures only"),
     ("error.jaws.noround", "the V jaws need round stock, and this part is not round stock"),
@@ -165,7 +178,7 @@ const A_TO_O: Entries = &[
     ("error.row", "row `{row}` is not a finding of this panel; rate the design again"),
     ("error.size", "give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none"),
     ("error.size_list", "give [x, y, z] in mm"),
-    ("error.stale_row", "the design has changed since it was rated; press Rate again and click the corner"),
+    ("error.stale_row", "the design has changed since it was rated; press Check part and click the corner"),
     ("error.text", "give text"),
     ("error.threads.text", "give the threads as text, for example M5x0.8, 1/4-20"),
     ("error.threads.unreadable", "the design's confirmed threads do not read ({stored}); take them out with Confirm threads, remove \"{all}\""),
@@ -180,23 +193,23 @@ const A_TO_O: Entries = &[
     ("face.of_body", "{body} face {n}"),
     // A run that did not finish: what went wrong, and (`.todo`) what to do about it.
     ("failure.cancelled", "the run was cancelled"),
-    ("failure.cancelled.todo", "Press Rate again."),
+    ("failure.cancelled.todo", "Press Check part."),
     ("failure.command", "SolidCraft's command {command} failed: {reason}"),
-    ("failure.command.todo", "Press Rate again. If it fails again, report it with the plugin's lines of the SolidCraft log."),
+    ("failure.command.todo", "Press Check part. If it fails again, report it with the plugin's lines of the SolidCraft log."),
     ("failure.export", "SolidCraft could not export the design to STEP: {reason}"),
-    ("failure.export.todo", "Check that the work folder chosen at install still exists and can be written, then press Rate again."),
-    ("failure.input.todo", "Open Settings, correct the value and press Rate again."),
+    ("failure.export.todo", "Check that the work folder chosen at install still exists and can be written, then press Check part."),
+    ("failure.input.todo", "Open Settings, correct the value and press Check part."),
     ("failure.jaws.todo", "Change the part, the way to hold it or the settings, then press Show jaws again."),
     ("failure.limit", "the plugin reached a SolidCraft limit: {reason}"),
     ("failure.limit.todo", "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits."),
-    ("failure.no_body.todo", "Open a design with a solid body, then press Rate again."),
+    ("failure.no_body.todo", "Open a design with a solid body, then press Check part."),
     ("failure.noparts.todo", "Add a part or open a design with one, then press Show jaws again."),
     ("failure.permission", "SolidCraft did not allow the plugin to do this: {reason}"),
     ("failure.permission.todo", "Install the plugin again (Preferences > Plugins) and approve the file commands and a work folder."),
-    ("failure.row.todo", "Press Rate again, then click the finding."),
+    ("failure.row.todo", "Press Check part, then click the finding."),
     ("failure.trap", "the plugin stopped on an internal error: {reason}"),
-    ("failure.trap.todo", "Press Rate again. If it stops again, report it with the plugin's lines of the SolidCraft log."),
-    ("failure.unsupported.todo", "Change the design or the settings, then press Rate again."),
+    ("failure.trap.todo", "Press Check part. If it stops again, report it with the plugin's lines of the SolidCraft log."),
+    ("failure.unsupported.todo", "Change the design or the settings, then press Check part."),
     // The fields of the dialogs; `.help` is the longer text of a field.
     ("field.action", "Fix"),
     ("field.coolant", "Coolant"),
@@ -215,7 +228,7 @@ const A_TO_O: Entries = &[
     ("field.intent.square_fit.help", "yes: a part with square corners has to fit, so a sharp inside corner gets a corner relief before a round; no: nothing square. Empty: keep."),
     ("field.intent.stock", "Stock {axis} (0 = keep)"),
     ("field.intent.tool", "Smallest tool diameter (0 = keep)"),
-    ("field.jaws.kind.help", "The kind of jaw; the kind the first way to hold that is a jaw suggests when absent."),
+    ("field.jaws.kind.help", "The kind of jaw; the kind the first way to hold that is a jaw suggests when absent. Soft jaws come last."),
     ("field.jaws.setup.help", "The side of the setup the jaws close on (`top`, `right` ...); the first setup whose ways hold the part with jaws when absent."),
     ("field.like", "Every finding like number (0 = off)"),
     ("field.machine", "Machine"),
@@ -261,7 +274,7 @@ const A_TO_O: Entries = &[
     ("fix.area.chosen", "Fix chosen rounds {what} with R{radius}. Undo goes back."),
     ("fix.area.click", "Click a finding to see its fix. Fix all sharp corners rounds all {n} with R{radius}."),
     ("fix.area.like", "all {n} corners like this"),
-    ("fix.area.like_old", "every corner like this ({n} here; this list is older, so maybe more: press Rate again for an exact count)"),
+    ("fix.area.like_old", "every corner like this ({n} here; this list is older, so maybe more: press Check part for an exact count)"),
     ("fix.area.no_automatic", "No automatic fix applies to this rating; click a finding to see the suggested changes."),
     ("fix.area.nothing", "Nothing to fix."),
     ("fix.area.square", "Something square goes in here, or may: relieve the corners first."),

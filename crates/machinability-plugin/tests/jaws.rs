@@ -5,9 +5,11 @@
 use machinability::Analysis;
 use machinability::jaws::{JawType, Sizes};
 use machinability::settings::Settings;
+use machinability::text::with_language;
 use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::jaws::{draw, drawn, kind_word, pick, reply, status};
-use machinability_plugin::text::t;
+use machinability_plugin::panel::{STATUS_ROWS, rows_of};
+use machinability_plugin::text::{CATALOGS, t};
 use serde_json::json;
 
 fn part(name: &str) -> (machinability::brep::Brep, Analysis) {
@@ -41,17 +43,19 @@ fn sheet_holes(directions: &str) -> Analysis {
 
 #[test]
 fn the_settings_of_the_rating_decide_the_jaws() {
-    // CamCraftLabs#1273: on this part the plan has no pair of jaws with top only, but plain
-    // jaws on its right with six sides, so the button must use the settings the rating uses:
-    // the design's intent over the plugin's settings, the merge of `rate` (CamCraftLabs#395).
+    // CamCraftLabs#1273: on this part the plan has no pair of faces for plain jaws with top
+    // only — the ways to hold name soft jaws on its top setup (#1294) — but plain jaws on its
+    // right with six sides, so the button must use the settings the rating uses: the design's
+    // intent over the plugin's settings, the merge of `rate` (CamCraftLabs#395).
     let top = sheet_holes("3axis");
-    assert!(pick(&top, &json!({})).is_err());
+    assert_eq!(pick(&top, &json!({})), Ok((0, JawType::Soft)));
     let six = sheet_holes("6");
     assert_eq!(pick(&six, &json!({})), Ok((2, JawType::Plain)));
     assert_eq!(six.setup_plan[2].side, "right");
 
     // The settings say six sides, the design's intent says top only: the intent wins, as it
-    // does for the rating, and the button refuses as the rating does.
+    // does for the rating. The button picks the soft jaws of the top setup and refuses to draw
+    // them: the two sides they would press on, faces 1 and 24, share no length along the jaws.
     let kept = Intent {
         machine: Some("3axis".to_string()),
         ..Default::default()
@@ -61,8 +65,12 @@ fn the_settings_of_the_rating_decide_the_jaws() {
         "{}/../../data/machinability/parts/sheet_holes_bad.brep.json",
         env!("CARGO_MANIFEST_DIR")
     );
-    let (_, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
-    assert!(pick(&a, &json!({})).is_err());
+    let (brep, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
+    assert_eq!(pick(&a, &json!({})), Ok((0, JawType::Soft)));
+    match draw(&brep, 0, JawType::Soft, &s, &sizes(), &a) {
+        Ok(j) => panic!("jaws that turn the part: {:?}, {}", j.faces, j.grip_length),
+        Err(e) => assert_eq!(e, t("error.jaws.nooutline")),
+    }
 
     // The settings say top only, the design's intent says six sides: the button draws the
     // jaws of the rating's plan, not of the settings.
@@ -92,6 +100,51 @@ fn the_button_suggests_the_first_pair_of_jaws() {
         Ok((0, JawType::Plain))
     );
     assert!(pick(&a, &json!({"setup": ""})).is_err());
+}
+
+/// `no_clamp` with every face cut, the stock faces too: a top and a bottom setup, and the ways
+/// to hold name soft jaws on the bottom one (as tests/hold_ways.rs of the machinability crate).
+fn no_clamp_six() -> (machinability::brep::Brep, Analysis) {
+    let s = Settings {
+        directions: machinability::settings::six_axes(),
+        machine_stock_faces: true,
+        ..Settings::default()
+    };
+    let path = format!(
+        "{}/../../data/machinability/parts/no_clamp.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    machinability::analyze_with_brep(&path, &s).expect("analyze")
+}
+
+#[test]
+fn the_button_draws_soft_jaws_when_the_ways_name_them() {
+    // CamCraftLabs#1294: a part with no pair of parallel faces; the ways to hold name soft jaws
+    // on the bottom setup, and the button draws them without a `jaws` field.
+    let (brep, a) = no_clamp_six();
+    assert_eq!(pick(&a, &json!({})), Ok((1, JawType::Soft)));
+    // A script may ask for the kind on any setup.
+    let (_, block) = part("plain_block");
+    assert_eq!(
+        pick(&block, &json!({"jaws": "soft"})),
+        Ok((0, JawType::Soft))
+    );
+    let s = Settings::default();
+    let jaws = draw(&brep, 1, JawType::Soft, &s, &sizes(), &a).expect("the soft jaws fit");
+    assert_eq!(jaws.kind, JawType::Soft);
+    assert!(!jaws.faces.is_empty(), "the faces the jaws press on");
+    assert!(machinability::jaws::overlap(&brep, &jaws).is_none());
+    let line = status(&jaws);
+    assert!(line.starts_with("soft jaws drawn on "), "{line}");
+    let blanks = "blanks that the shop still has to mill to the shape of the part;";
+    assert!(line.contains(blanks), "{line}");
+    // The panel shows the whole line, in every language.
+    for (tag, _) in CATALOGS.others.iter().chain(&[("en", CATALOGS.english)]) {
+        let line = with_language(tag, || status(&jaws));
+        let rows = rows_of(&line, STATUS_ROWS + 1).len();
+        assert!(rows <= STATUS_ROWS, "{tag}: {rows} rows: {line}");
+    }
+    assert_eq!(kind_word(JawType::Soft), "soft");
 }
 
 #[test]

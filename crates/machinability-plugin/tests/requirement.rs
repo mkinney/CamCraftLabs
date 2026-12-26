@@ -155,7 +155,7 @@ fn a_call_keeps_sets_or_clears_the_design_line() {
     assert_eq!(change(&json!({})), Ok(Change::Keep));
     assert_eq!(change(&json!({"requirement": null})), Ok(Change::Keep));
     assert_eq!(change(&json!({"requirement": "  "})), Ok(Change::Keep));
-    // A click in the panel (Rate again) never changes it.
+    // A click in the panel (Check part) never changes it.
     let click = json!({"panel": "machinability", "event": "press", "requirement": "none"});
     assert_eq!(change(&click), Ok(Change::Keep));
     assert_eq!(change(&json!({"requirement": "None"})), Ok(Change::Clear));
@@ -224,7 +224,7 @@ fn the_clean_part_passes_the_issue_line() {
     let first = r
         .cells
         .iter()
-        .find(|(p, _)| p == "/summary/0/text")
+        .find(|(p, _)| p == "/rating/0/text")
         .expect("row 0");
     assert!(
         matches!(&first.1, machinability_plugin::report::Cell::Text(t) if t.starts_with("Passed."))

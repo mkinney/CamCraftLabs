@@ -1,0 +1,19 @@
+{
+  "entry": "step-back",
+  "description": "Back in the tab Fix on a design that was never checked: nothing changes, and one plain line says what to press (CamCraftLabs#1386).",
+  "design": "clean.sc",
+  "params": {
+    "panel": "machinability",
+    "event": "press",
+    "row": null,
+    "value": null
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "moved": false,
+        "status": "This design is not rated yet: press Check part at the top of this panel."
+      }
+    }
+  }
+}

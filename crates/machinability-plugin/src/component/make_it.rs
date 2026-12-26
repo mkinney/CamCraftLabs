@@ -5,7 +5,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, forms, user_storage};
-use super::{bodies, draw, invalid, keep, load, rate_run, shown, stored, token};
+use super::{bodies, draw, draw_kept, invalid, keep, load, rate_run, shown, stored, token};
 use crate::make_it::{self, FILE, KEY};
 use crate::options::PANEL;
 use crate::text::{t, tf};
@@ -63,7 +63,7 @@ pub(super) fn open(n: usize) -> Result<Value, PluginError> {
     let reply = json!({ "selected": null, "why": tab.open });
     saved.model.make_it = Some(tab);
     keep(&now, &saved)?;
-    draw(&saved)?;
+    draw_kept(&now, &saved)?;
     shown(&now)?;
     Ok(reply)
 }

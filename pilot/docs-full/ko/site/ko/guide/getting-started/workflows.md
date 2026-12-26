@@ -15,7 +15,7 @@ aliases = ["guide/workflows/"]
 
 이 작업 방법들은 샘플 부품 하나를 사용합니다. 저장소에 있는 작은 STEP 모델인 `testdata/models/Milling-test.step`입니다. 사용자의 STEP 부품도 같은 방식으로 작업할 수 있습니다.
 
-모든 작업 방법은 같은 순서로 시작합니다. **File > Import model…**로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
+모든 작업 방법은 같은 순서로 시작합니다. **File > Import model…** 항목으로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
 
 ## 소재 윗면 페이스 가공
 

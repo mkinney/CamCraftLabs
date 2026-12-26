@@ -202,7 +202,7 @@
   "mcp.input.path": "Sökväg till en .step-, .stp-, .solidcraft- eller .sc-fil (eller en .json från en läsare)",
   "mcp.input.prototype": "Detaljen är ett första försök med liten last (standard false); då kan other_ways råda att skriva ut den först.",
   "mcp.input.seal_faces": "Id för ytor som tätar (en packning eller en O-ring ligger på dem): apply_fix skär ingen hörnsläppning där",
-  "mcp.input.square_fit": "Något med skarpa hörn ska ned i detaljens fickor (standard false): rådet för ett skarpt innerhörn har då hörnsläppningen före avrundningen",
+  "mcp.input.square_fit": "Något med skarpa hörn ska ned i detaljens fickor. true: rådet för ett skarpt innerhörn har hörnsläppningen före avrundningen, där en släppning får plats; false: inget fyrkantigt, avrundningen står kvar först; utelämnat: kontrollen tittar själv i konstruktionen",
   "mcp.input.stock": "Råämnets mått X, Y, Z i mm",
   "mcp.input.threads": "Detaljens gängor (en STEP-fil har inga), var och en som SPEC:DEPTH eller SPEC:DEPTH:HOLE_DEPTH i mm, till exempel M6x1:12:16 eller 1/4-20 UNC:10",
   "mcp.input.tool_length": "Längsta verktyget med verktygshållare nedanför spindeln i mm, för utrymmet i Z i MACH-NEAR-TRAVEL (standard 100, högst en fjärdedel av rörelseområdet i Z)",

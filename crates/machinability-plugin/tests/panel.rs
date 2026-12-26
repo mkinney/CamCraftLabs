@@ -406,7 +406,7 @@ fn the_panel_is_drawn_again_from_its_saved_form() {
     assert_eq!(back, saved);
     let cells = screen(&saved);
     all_fit(&cells);
-    for bind in ["/summary/", "/fix/", "/findings/"] {
+    for bind in ["/summary/", "/step/", "/rating/", "/fix/", "/findings/"] {
         assert!(cells.iter().any(|(p, _)| p.starts_with(bind)), "{bind}");
     }
     let a = list::model_file("design-a");

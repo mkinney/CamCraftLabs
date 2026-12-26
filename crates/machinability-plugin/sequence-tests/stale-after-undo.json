@@ -12,7 +12,7 @@
     {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": true}},
     {"entry": "fix-like", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},
      "expect": {"applied": false, "corners": 0, "stale": true,
-                "status": "the design has changed since it was rated; press Rate again and click the corner"}},
+                "status": "the design has changed since it was rated; press Check part and click the corner"}},
     {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34944}}},
     {"command": "document.inspect", "fillets": 0}
   ]

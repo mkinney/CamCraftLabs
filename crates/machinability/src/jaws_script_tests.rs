@@ -38,7 +38,7 @@ fn jaws(kind: JawType) -> Jaws {
                 radius: s.relief_r,
                 height: s.jaw_w + 2.0,
             }),
-        JawType::Plain => Solid::blank([-hw, -50.0, 0.0], [hw, -12.0, s.jaw_h]),
+        JawType::Plain | JawType::Soft => Solid::blank([-hw, -50.0, 0.0], [hw, -12.0, s.jaw_h]),
     };
     Jaws {
         kind,
@@ -214,6 +214,31 @@ fn the_v_groove_is_two_turned_boxes_an_intersect_and_a_cut() {
         .expect("the V relief");
     assert_eq!(relief["radius"], s.v_relief_r);
     assert_eq!(relief["targets"], json!([v_jaw()]));
+}
+
+#[test]
+fn the_soft_jaws_are_two_blanks_like_a_plain_pair() {
+    // The soft jaws are the blocks the shop mills to the part's outline (CamCraftLabs#1294): the
+    // script draws two blanks and colours them, as a plain pair, with no cut of its own.
+    let script = commands_of(JawType::Soft, &[]);
+    let cmds: Vec<&str> = script.iter().map(|(c, _)| c.as_str()).collect();
+    assert_eq!(
+        cmds,
+        [
+            "solid.box",
+            "solid.move",
+            "solid.box",
+            "solid.move",
+            "appearance.assign"
+        ]
+    );
+    assert_eq!(script[0].1["body_name"], fixed_jaw());
+    let movable = script
+        .iter()
+        .find(|(c, p)| c == "solid.box" && p["body_name"] == movable_jaw())
+        .map(|(_, p)| p)
+        .expect("the movable jaw");
+    assert_eq!(movable["height"], sizes().jaw_h);
 }
 
 #[test]

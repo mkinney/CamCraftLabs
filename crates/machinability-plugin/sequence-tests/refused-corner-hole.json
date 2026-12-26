@@ -1,9 +1,9 @@
 {
-  "description": "CamCraftLabs#461: SolidCraft builds the fillet of the corner beside a cross hole (5, 28) alone, but no fillet that has it with other corners. The plugin leaves that one corner and rounds the 7 others in one fillet, not the other way round.",
+  "description": "CamCraftLabs#461: the corner beside a cross hole (5, 28). SolidCraft 0.60.2 refused the fillet of that corner alone, so the plugin left it and rounded the 7 others in one fillet. SolidCraft 0.73.0 builds that fillet, so the plugin rounds all 8 corners in one fillet, and the reply names two new findings.",
   "design": "machinability_demo.sc",
   "steps": [
     {"command": "solid.cylinder", "params": {"radius": 1, "height": 14, "base": [7.5, 27, 27.5], "axis": "Y", "operation": "cut", "name": "Cross hole"}},
-    {"entry": "fix", "params": {}, "expect": {"corners": 7, "chosen": 12, "status": "Rounded 7 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, SolidCraft refused 1 (finding 1), kept as they were. Score 0 → 0. Undo to go back."}},
+    {"entry": "fix", "params": {}, "expect": {"corners": 8, "chosen": 12, "status": "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, kept as they were. Score 0 → 0. 2 new finding(s). Undo to go back."}},
     {"command": "document.inspect", "fillets": 2}
   ]
 }

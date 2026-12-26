@@ -21,6 +21,7 @@ pub mod failure;
 pub mod fix;
 pub mod fixarea;
 pub mod fixmore;
+pub mod growroom;
 pub mod intent;
 pub mod jaws;
 pub mod list;
@@ -38,6 +39,7 @@ pub mod requirement;
 pub mod room;
 pub mod runlog;
 pub mod saved;
+pub mod steps;
 pub mod tapped;
 pub mod text;
 pub mod update;
@@ -182,8 +184,19 @@ pub fn rate_within(
     agent::add(&mut reply, &offers);
     reply["fixes"] = serde_json::json!(offers);
     let radius = machinability::fix::default_radius(s);
-    let (cells, mut model) = report::cells(&analysis, &brep, bodies, &ids, radius);
+    let (_, mut model) = report::cells(&analysis, &brep, bodies, &ids, radius);
     model.fixes = fixmore::fix_lines(&offers);
+    let rating = steps::make::Rating {
+        analysis: &analysis,
+        brep: &brep,
+        ids: &ids,
+        offers: &offers,
+        one_body: bodies.len() == 1,
+    };
+    let mut todo = steps::make::steps(&rating, &model);
+    let unread = steps::open::unread(bodies.len(), model_faces);
+    todo.open = steps::open::open(&analysis, s, &sc, unread)?;
+    model.steps = Some(todo);
     reply["groups"] = report::groups(&model);
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
     reply["list"] = serde_json::json!({
@@ -192,6 +205,12 @@ pub fn rate_within(
         "rows": list::rows(&model, &list::View::default()).len() / 3,
     });
     let report = machinability::shop::report(&analysis, &names).to_markdown();
+    let cells = report::screen(&list::Saved {
+        model: model.clone(),
+        view: Default::default(),
+        chosen: None,
+        status: t("status.rated").into(),
+    });
     let mut rated = Rated {
         analysis,
         reply,

@@ -202,7 +202,7 @@
   "mcp.input.path": "Pad van een .step-, .stp-, .solidcraft- of .sc-bestand (of een reader-.json)",
   "mcp.input.prototype": "Het onderdeel is een eerste poging met weinig belasting (standaard false); dan kan other_ways aanraden het eerst te printen.",
   "mcp.input.seal_faces": "Id's van vlakken die afdichten (er ligt een pakking of een O-ring op): apply_fix maakt daar geen hoekuitsparing",
-  "mcp.input.square_fit": "Iets met scherpe hoeken gaat in de kamers van het onderdeel (standaard false): het advies bij een scherpe binnenhoek noemt dan de hoekuitsparing vóór de afronding",
+  "mcp.input.square_fit": "Iets met scherpe hoeken gaat in de kamers van het onderdeel. true: het advies bij een scherpe binnenhoek noemt de hoekuitsparing vóór de afronding, waar een uitsparing ruimte heeft; false: niets vierkants, de afronding blijft eerst; weggelaten: de controle kijkt zelf in het ontwerp",
   "mcp.input.stock": "Afmetingen X, Y, Z van het ruwe materiaal in mm",
   "mcp.input.threads": "Schroefdraden van het onderdeel (een STEP-bestand heeft er geen), elk SPEC:DEPTH of SPEC:DEPTH:HOLE_DEPTH in mm, bijvoorbeeld M6x1:12:16 of 1/4-20 UNC:10",
   "mcp.input.tool_length": "Langste gereedschap met gereedschapshouder onder de spil in mm, voor de Z-ruimte van MACH-NEAR-TRAVEL (standaard 100, hoogstens een kwart van de Z-slag)",

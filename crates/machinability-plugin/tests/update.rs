@@ -24,7 +24,7 @@ fn after_an_update_the_note_stays_until_the_design_token_changes() {
     // 0.2.2 and older kept their ratings and settings but no version.
     let (record, due) = next(None, true, "0.2.3", &token("d", 1));
     assert!(due);
-    // Rate again on the unchanged design starts no listener: the banner and the note stay.
+    // Check part on the unchanged design starts no listener: the banner and the note stay.
     let (again, due) = next(Some(&record), true, "0.2.3", &token("d", 1));
     assert!(due);
     assert_eq!(again, record);

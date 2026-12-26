@@ -254,6 +254,7 @@
   "fix.relief.narrow": "constat {n} : la face {face} est large de {width} mm au coin, des dégagements de R{r} en prennent {need} mm et il doit en rester {land} mm ; R{max} ou moins peut s'ajuster",
   "fix.relief.new": "après le dégagement, le contrôle trouve de nouveaux problèmes ({list}) ; {nothing}",
   "fix.relief.no_body": "constat {n} : SolidCraft n'indique pas le corps de ce coin",
+  "fix.relief.no_face": "seal_faces : la pièce n'a pas de face {face}",
   "fix.relief.none": "aucun coin ne peut être dégagé : {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285) : {n} coin(s) intérieur(s) vif(s) dégagé(s)",
   "fix.relief.opens": "constat {n} : le dégagement R{r} ouvrirait la poche vers l'extérieur, un trou ou une autre poche",

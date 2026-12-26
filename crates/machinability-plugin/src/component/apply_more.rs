@@ -118,7 +118,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             }
         };
         let o = crate::relieve::options(params, Some(shape))
-            .map_err(|e| unchanged(invalid("wall", e)))?
+            .map_err(|(field, e)| unchanged(invalid(field, e)))?
             .unwrap_or_else(|| Options::new(shape));
         return relieve(params, of, o);
     }
@@ -211,24 +211,25 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     let mut rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     // As the corner fix (apply.rs): the requirement's verdict, best effort.
-    let requirement = super::requirement::current().unwrap_or_default();
-    crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::requirement::add_read(&mut rated, super::requirement::current());
     crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let status = fixmore::status(&edit, &outcome);
     let now = token()?;
     super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
+    let line = super::step::after_fix(&now, &mut rated.model, &status, !outcome.new.is_empty());
     let saved = crate::list::Saved {
         model: rated.model,
         view: Default::default(),
         chosen: None,
-        status: status.clone(),
+        status: line.clone(),
     };
+    super::step::select(&saved.model, false);
     keep(&now, &saved)?;
     draw(&saved)?;
     shown(&now)?;
     user_storage::remove("row")?;
     // As the corner fix (apply.rs): the rating of the fixed shape, with the design only.
-    remember(&crate::rated::design_only(&now), &status)?;
+    remember(&crate::rated::design_only(&now), &saved, &line)?;
     let mut reply = fixmore::reply(&edit, &outcome);
     reply["rating"] = rated.reply;
     say(log::Level::Info, &format!("machinability: {status}"));

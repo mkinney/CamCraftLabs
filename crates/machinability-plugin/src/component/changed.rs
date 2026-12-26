@@ -3,7 +3,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, user_storage};
-use super::{fingerprint, say, status, token};
+use super::{data, fingerprint, say, status, token, top};
 use crate::options;
 use serde_json::Value;
 
@@ -12,7 +12,8 @@ use serde_json::Value;
 /// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
 /// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
 /// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
-/// read-only command. It reads only its own small record (listen.rs, CamCraftLabs#384): the
+/// read-only command, and so is `storage.get`, which says whether the requirement or the intent
+/// changed (CamCraftLabs#1386). It reads only its own small record (listen.rs, CamCraftLabs#384): the
 /// whole `ratings` would cost too much of its fixed fuel.
 pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let now = match options::event_design(params) {
@@ -21,9 +22,13 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
-    let (reply, text) = crate::listen::check(&state, &now, fingerprint);
-    if let Some(text) = text {
-        status(&text)?;
+    let checked = crate::listen::check(&state, &now, fingerprint);
+    let (reply, shown) = crate::listen::shown(&state, checked, data);
+    if let Some(shown) = shown {
+        status(&shown.status)?;
+        if let Some(rows) = &shown.top {
+            top(rows)?;
+        }
     }
     Ok(reply)
 }

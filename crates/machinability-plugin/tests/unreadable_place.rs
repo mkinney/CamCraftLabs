@@ -10,7 +10,7 @@ use machinability_plugin::report::Cell;
 use machinability_plugin::saved::{self, Button};
 use machinability_plugin::{fix, list, panel};
 
-const PLACE_STILL_FIXES: &str = "Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Rate again: the saved list does not read.";
+const PLACE_STILL_FIXES: &str = "Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Check part: the saved list does not read.";
 use serde_json::json;
 
 fn read(rel: &str) -> String {

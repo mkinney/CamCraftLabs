@@ -300,14 +300,36 @@ pub fn add(rated: &mut Rated, text: Option<&str>) {
         .into_iter()
         .flat_map(char::to_lowercase)
         .collect();
-    let rows = crate::panel::rows_of(
-        &tf(
-            "requirement.row",
-            &[("verdict", &format!("{lower}{}", words.as_str()))],
-        ),
-        ROWS,
-    );
-    rating.splice(at..at, rows);
+    let verdict = format!("{lower}{}", words.as_str());
+    let sentence = tf("requirement.row", &[("verdict", &verdict)]);
+    rating.splice(at..at, crate::panel::rows_of(&sentence, ROWS));
+    if j.verdict != Verdict::Passed {
+        open(rated, sentence, j.verdict == Verdict::Failed);
+    }
+    draw(rated);
+}
+
+/// Puts the sentence first of what keeps the part from "Ready to make" (CamCraftLabs#1386).
+fn open(rated: &mut Rated, sentence: String, failed: bool) {
+    if let Some(steps) = rated.model.steps.as_mut() {
+        steps.open.insert(0, sentence);
+        steps.failed = failed;
+    }
+}
+
+/// [`add`] after a fix, with the requirement as it was read from the design. The fix is made, so
+/// a failed read does not take it back, but the panel says that the requirement is not checked.
+pub fn add_read<E>(rated: &mut Rated, text: Result<Option<String>, E>) {
+    match text {
+        Ok(text) => add(rated, text.as_deref()),
+        Err(_) => {
+            open(rated, t("step.open.requirement").into(), false);
+            draw(rated);
+        }
+    }
+}
+
+fn draw(rated: &mut Rated) {
     let saved = crate::list::Saved {
         model: rated.model.clone(),
         view: Default::default(),

@@ -23,15 +23,16 @@ pub fn schema() -> Result<Value, String> {
         json!({"type": "object", "additionalProperties": true, "properties": {
         "setup": {"type": "string",
                   "description": t("field.jaws.setup.help")},
-        "jaws": {"type": "string", "enum": ["plain", "step", "v"],
+        "jaws": {"type": "string", "enum": ["plain", "step", "v", "soft"],
                  "description": t("field.jaws.kind.help")}}}),
     )
 }
 
 /// The setup and the jaw kind the call asks for: the `setup` field names a setup by its side, the
-/// `jaws` field names the kind (`plain`, `step`, `v`). Without a `jaws` field the kind is the one
-/// the first way to hold that is a jaw suggests; without a `setup` field the setup is the first
-/// whose ways hold the part with jaws.
+/// `jaws` field names the kind (`plain`, `step`, `v` or `soft`). Without a `jaws` field the kind
+/// is the one the first way to hold that is a jaw suggests, the soft jaws last of all (they are
+/// the blocks the shop mills to the part, CamCraftLabs#1294); without a `setup` field the setup
+/// is the first whose ways hold the part with jaws.
 pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), String> {
     let kind = match params.get("jaws") {
         None | Some(Value::Null) => None,
@@ -39,6 +40,7 @@ pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), Str
             "plain" => JawType::Plain,
             "step" => JawType::Step,
             "v" => JawType::V,
+            "soft" => JawType::Soft,
             _ => return Err(field_error("jaws", t("error.jaws.badtype"))),
         }),
         Some(_) => return Err(field_error("jaws", t("error.jaws.badtype"))),
@@ -65,8 +67,15 @@ pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), Str
     match kind {
         Some(kind) => Ok((candidates[0], kind)),
         None => {
+            // The kinds that close on a pair of faces come first, in the order of the plan; the
+            // soft jaws are suggested only when no other kind of jaw fits the part (CamCraftLabs#1294).
             for &i in &candidates {
-                if let Some(kind) = jaw_way(&analysis.hold_ways[i]) {
+                if let Some(kind) = jaw_way(&analysis.hold_ways[i], false) {
+                    return Ok((i, kind));
+                }
+            }
+            for &i in &candidates {
+                if let Some(kind) = jaw_way(&analysis.hold_ways[i], true) {
                     return Ok((i, kind));
                 }
             }
@@ -75,9 +84,13 @@ pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), Str
     }
 }
 
-/// The kind of jaw the first way to hold that is a jaws suggests.
-fn jaw_way(ways: &[machinability::holdways::Way]) -> Option<JawType> {
-    ways.iter().find_map(|w| JawType::of_way(&w.id))
+/// The kind of jaw the first way to hold that is a jaws suggests, the soft jaws or not as `soft`
+/// says: `false` takes the kinds that close on a pair of faces, `true` the soft jaws.
+fn jaw_way(ways: &[machinability::holdways::Way], soft: bool) -> Option<JawType> {
+    ways.iter().find_map(|w| {
+        let kind = JawType::of_way(&w.id)?;
+        ((kind == JawType::Soft) == soft).then_some(kind)
+    })
 }
 
 /// The jaws of the kind `kind` round the part, on the setup `setup` of the plan: the placement
@@ -110,6 +123,7 @@ fn refusal(r: Refusal, sizes: &Sizes) -> String {
     match r {
         Refusal::NoPair => t("error.jaws.nopair").to_string(),
         Refusal::NoRound => t("error.jaws.noround").to_string(),
+        Refusal::NoOutline => t("error.jaws.nooutline").to_string(),
         Refusal::NarrowStep { gap } => tf(
             "error.jaws.narrowstep",
             &[
@@ -157,11 +171,13 @@ pub fn kind_word(kind: JawType) -> &'static str {
         JawType::Plain => "plain",
         JawType::Step => "step",
         JawType::V => "V",
+        JawType::Soft => "soft",
     }
 }
 
 /// The status line after the jaws are drawn: what they are, what they cover and how far they
-/// grip.
+/// grip. Of the soft jaws it says that they are blanks which the shop still has to mill; their
+/// faces are in the reply only, because the panel shows three rows.
 pub fn status(jaws: &jaws::Jaws) -> String {
     let faces = jaws
         .faces
@@ -169,14 +185,26 @@ pub fn status(jaws: &jaws::Jaws) -> String {
         .map(|f| f.to_string())
         .collect::<Vec<_>>()
         .join(", ");
+    let height = format_mm(jaws.grip_height);
+    let length = format_mm(jaws.grip_length);
+    if jaws.kind == JawType::Soft {
+        return tf(
+            "status.jaws.soft",
+            &[
+                ("side", &jaws.side),
+                ("height", &height),
+                ("length", &length),
+            ],
+        );
+    }
     tf(
         "status.jaws",
         &[
             ("kind", &kind_word(jaws.kind)),
             ("side", &jaws.side),
             ("faces", &faces),
-            ("height", &format_mm(jaws.grip_height)),
-            ("length", &format_mm(jaws.grip_length)),
+            ("height", &height),
+            ("length", &length),
         ],
     )
 }
