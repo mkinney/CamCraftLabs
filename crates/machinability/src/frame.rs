@@ -32,7 +32,7 @@ fn side(f: &Face) -> Side {
 
 /// The angle folded to within 45 degrees of zero: a direction and its square count as the same,
 /// as the sides of a block do.
-fn fold(a: f64) -> f64 {
+pub(crate) fn fold(a: f64) -> f64 {
     let r = a.rem_euclid(FRAC_PI_2);
     if r > FRAC_PI_4 { r - FRAC_PI_2 } else { r }
 }

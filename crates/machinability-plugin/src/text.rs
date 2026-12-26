@@ -111,6 +111,42 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "row.places.many",
         "row.places.other",
     ),
+    (
+        "step.place.corner.one",
+        "step.place.corner.few",
+        "step.place.corner.many",
+        "step.place.corner.other",
+    ),
+    (
+        "step.place.hole.one",
+        "step.place.hole.few",
+        "step.place.hole.many",
+        "step.place.hole.other",
+    ),
+    (
+        "step.place.pocket.one",
+        "step.place.pocket.few",
+        "step.place.pocket.many",
+        "step.place.pocket.other",
+    ),
+    (
+        "step.place.slot.one",
+        "step.place.slot.few",
+        "step.place.slot.many",
+        "step.place.slot.other",
+    ),
+    (
+        "step.round.one",
+        "step.round.few",
+        "step.round.many",
+        "step.round.other",
+    ),
+    (
+        "step.stay.one",
+        "step.stay.few",
+        "step.stay.many",
+        "step.stay.other",
+    ),
 ];
 
 /// The text for the number `n`, in the form of the language when its catalog holds it, with

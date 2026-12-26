@@ -1,0 +1,129 @@
+//! The buttons of the tab Fix (CamCraftLabs#1386): **Fix this** becomes the call of the fix that the
+//! step names, and **Back**, **Next**, **Why?** and **Other way** draw the panel again. A button
+//! that cannot work now changes nothing and says so in one plain line.
+//! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
+
+use super::craft::plugin::types::PluginError;
+use super::craft::plugin::{log, ui};
+use super::{
+    bodies, data, draw_kept, fingerprint, keep, load, run, say, shown, status, stored, token,
+};
+use crate::list::{Model, Saved};
+use crate::options::{self, PANEL};
+use crate::steps::{self, Steps};
+use crate::text::t;
+use serde_json::{Value, json};
+
+/// The entry that a press of **Fix this** on a step without a button runs: it only says so.
+pub(super) const NO_BUTTON: &str = "step-no-button";
+
+/// The entry and parameters to run: a press of **Fix this** (a panel event of the entry `fix`)
+/// runs the fix of the step that the panel shows; every other call is as it came.
+pub(super) fn resolve(entry: String, params: Value) -> Result<(String, Value), PluginError> {
+    if entry != steps::FIX || !options::is_panel_event(&params) {
+        return Ok((entry, params));
+    }
+    let saved = load(&token()?).unwrap_or_default();
+    let steps = saved.and_then(|s| s.model.steps);
+    Ok(match steps.as_ref().and_then(Steps::way) {
+        Some(way) => {
+            let event = json!({"panel": PANEL, "event": "press", "row": way.row});
+            (way.entry.clone(), event)
+        }
+        None => (NO_BUTTON.into(), params),
+    })
+}
+
+/// Selects the faces of the step that `model` shows, so that they are blue on the part, and with
+/// `fit` frames them. Only while the design has the rated shape: a command that SolidCraft refuses
+/// would fail the whole call ("Refused calls poison the transaction", 0.60.2
+/// `docs/plugin-runtime.md`).
+pub(super) fn select(model: &Model, fit: bool) {
+    let Some(step) = model.steps.as_ref().and_then(Steps::now) else {
+        return;
+    };
+    let selected = bodies().and_then(|all| {
+        match crate::select_params(&step.row, &machinability::jaws::parts(&all)) {
+            Ok(args) => run("select.set", &args).map(|_| true),
+            Err(_) => Ok(false),
+        }
+    });
+    let done = match selected {
+        Ok(true) if fit => run("view.fit", &json!({})).map(|_| ()),
+        Ok(_) => Ok(()),
+        Err(e) => Err(e),
+    };
+    if let Err(e) = done {
+        let why = format!("machinability: the step's faces are not selected ({e:?})");
+        say(log::Level::Warn, &why);
+    }
+}
+
+/// After a fix: the panel stays at its step, and the status counts places; `text` stands when the
+/// panel had no steps before. With `more`, the fix left corners or made a new finding, and the tab
+/// Fix keeps `text`.
+pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str, more: bool) -> String {
+    let old = load(now).unwrap_or_default();
+    old.and_then(|old| steps::follow(&old.model, model, more.then_some(text)))
+        .unwrap_or_else(|| text.to_string())
+}
+
+/// Whether the kept rating is of the design as it is now: its shape and the plugin's data in it.
+pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
+    let rated = crate::rated::of_design(stored("ratings")?.as_ref(), now).unwrap_or(Value::Null);
+    let used = rated.get("data").and_then(Value::as_str);
+    Ok(crate::rated::is_current(&rated, fingerprint().as_deref())
+        && crate::rated::same_data(used, data))
+}
+
+/// The button `entry` of the tab Fix.
+pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
+    let now = token()?;
+    let refuse = |line: &str| -> Result<Value, PluginError> {
+        status(line)?;
+        ui::show_panel(PANEL, true)?;
+        Ok(json!({"moved": false, "applied": false, "status": line}))
+    };
+    let mut saved: Saved = match load(&now) {
+        Ok(Some(saved)) => saved,
+        Ok(None) => return refuse(t("status.not_rated_yet")),
+        Err(why) => return refuse(&why),
+    };
+    let Some(steps) = saved.model.steps.as_mut() else {
+        return refuse(t("step.old"));
+    };
+    if entry == NO_BUTTON {
+        let line = match steps.now() {
+            Some(_) => t("step.no_button"),
+            None => steps.nothing(),
+        };
+        return refuse(line);
+    }
+    if let Err(line) = steps.press(entry) {
+        return refuse(line);
+    }
+    let current = is_current(&now)?;
+    saved.status = if current {
+        steps.resting()
+    } else {
+        t("status.stale")
+    }
+    .into();
+    let step = steps.now().map(|s| s.rule_id.clone());
+    let reply = json!({
+        "moved": true,
+        "step": steps.at + 1,
+        "of": steps.list.len(),
+        "rule": step,
+        "why": steps.why,
+        "fix": steps.way().map(|w| w.entry.clone()),
+        "status": saved.status,
+    });
+    if current {
+        select(&saved.model, matches!(entry, steps::BACK | steps::NEXT));
+    }
+    keep(&now, &saved)?;
+    draw_kept(&now, &saved)?;
+    shown(&now)?;
+    Ok(reply)
+}

@@ -254,6 +254,7 @@
   "fix.relief.narrow": "Befund {n}: Fläche {face} ist an der Ecke {width} mm breit, Freistellungen mit R{r} nehmen {need} mm davon und {land} mm müssen bleiben; R{max} oder weniger passt",
   "fix.relief.new": "nach der Freistellung findet die Prüfung neue Probleme ({list}); {nothing}",
   "fix.relief.no_body": "Befund {n}: SolidCraft nennt den Körper dieser Ecke nicht",
+  "fix.relief.no_face": "seal_faces: das Teil hat keine Fläche {face}",
   "fix.relief.none": "keine Ecke lässt sich freistellen: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): {n} scharfe Innenecke(n) freigestellt",
   "fix.relief.opens": "Befund {n}: die Freistellung R{r} würde die Tasche nach außen, zu einer Bohrung oder zu einer anderen Tasche öffnen",

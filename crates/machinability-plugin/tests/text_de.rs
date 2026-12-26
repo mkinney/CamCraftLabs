@@ -51,9 +51,9 @@ fn german_has_every_english_text_and_no_other() {
 #[test]
 fn a_german_tag_finds_the_german_catalog() {
     for tag in ["de", "DE", "de-CH", "de_AT"] {
-        assert_eq!(CATALOGS.text(tag, "button.rate"), "Neu bewerten", "{tag}");
+        assert_eq!(CATALOGS.text(tag, "button.rate"), "Teil prüfen", "{tag}");
     }
-    assert_eq!(CATALOGS.text("en", "button.rate"), "Rate again");
+    assert_eq!(CATALOGS.text("en", "button.rate"), "Check part");
 }
 
 /// The limits that tests/install_dialog.rs and tests/manifest.rs hold the English texts to.

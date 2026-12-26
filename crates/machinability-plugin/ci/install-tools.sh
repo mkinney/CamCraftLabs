@@ -2,7 +2,7 @@
 # Installs the two programs the plugin's CI needs, for Linux x86_64, into <folder>, each checked
 # against the SHA-256 that GitHub lists for its release asset (CamCraftLabs#220):
 #   wasm-tools 1.243.0     (Bytecode Alliance; wraps the core module as a component)
-#   solidcraft-cli 0.60.2  (SolidCraft headless; checks, tests and installs the plugin)
+#   solidcraft-cli 0.73.0  (SolidCraft headless; checks, tests and installs the plugin)
 # In GitHub Actions, the folders are added to PATH. To move to newer releases: change the
 # version and the digest that `gh release view <tag> -R <repo> --json assets` lists.
 # Original script.
@@ -20,8 +20,8 @@ fetch() { # url sha256 file
 
 fetch "https://github.com/bytecodealliance/wasm-tools/releases/download/v1.243.0/wasm-tools-1.243.0-x86_64-linux.tar.gz" \
   f261622f8015d38ebe9c3345cc2f7bb5de055d3a66ab44efdf78f11068ed9d9f wasm-tools.tar.gz
-fetch "https://github.com/bherbruck/solidcraft/releases/download/v0.60.2/solidcraft-cli-0.60.2-linux-x86_64.tar.gz" \
-  bd29ae9757c2266c3f3d6bddb87ee63736927cbc1c5c207f6be66dd3ca4ae88f solidcraft-cli.tar.gz
+fetch "https://github.com/bherbruck/solidcraft/releases/download/v0.73.0/solidcraft-cli-0.73.0-linux-x86_64.tar.gz" \
+  7ac0b38256450bc4579180b43885e1dad7d8a4d64adb0f0e459bbb84c2e9e168 solidcraft-cli.tar.gz
 
 for prog in wasm-tools solidcraft-cli; do
   bin=$(find "$dest" -type f -name "$prog" | head -n 1)

@@ -28,7 +28,7 @@ const page = {
   workholding: "",
   "tool-length": "",
   hardened: false,
-  "square-fit": false,
+  "square-fit": "",
   prototype: false,
   ...Object.fromEntries(OWN.map((word) => [`own-${word}`, false])),
 };
@@ -55,9 +55,10 @@ test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)"
   assert.equal(readOptions(form({ ...page, hardened: true })).hardened, true);
 });
 
-test("the square box sends square_fit only when it is ticked (CamCraftLabs#1285)", () => {
+test("the square choice sends yes and no, and nothing when it is not told (CamCraftLabs#1285, CamCraftLabs#1332)", () => {
   assert.equal(readOptions(form(page)).square_fit, undefined);
-  assert.equal(readOptions(form({ ...page, "square-fit": true })).square_fit, true);
+  assert.equal(readOptions(form({ ...page, "square-fit": "yes" })).square_fit, true);
+  assert.equal(readOptions(form({ ...page, "square-fit": "no" })).square_fit, false);
 });
 
 test("the machines that are there and a first try are sent only when they are ticked (CamCraftLabs#1296)", () => {

@@ -10,6 +10,8 @@ use crate::text::{f0, f1, tr};
 
 /// Below this share of the block the part is mostly chips.
 pub const MIN_KEPT: f64 = 0.15;
+/// Two areas closer than this (relative) are equal.
+const SAME_AREA: f64 = 1e-6;
 
 /// The part's volume over the volume of its smallest milling block (0 to 1); None for a part
 /// with no volume or no block.
@@ -75,7 +77,9 @@ fn rect_area(hull: &[(f64, f64)]) -> Option<f64> {
 }
 
 /// The sides of the least-area rectangle round the hull, the shorter first: one of its sides lies
-/// along one of the hull's edges, so every edge is tried with all the hull's points.
+/// along one of the hull's edges, so every edge is tried with all the hull's points. A right-angled
+/// triangle has the same area along its legs and along its long side: of equal areas the squarer
+/// rectangle counts, so rounding does not choose (CamCraftLabs#1357).
 pub(crate) fn rect_sides(hull: &[(f64, f64)]) -> Option<[f64; 2]> {
     let n = hull.len();
     let mut least: Option<[f64; 2]> = None;
@@ -102,7 +106,12 @@ pub(crate) fn rect_sides(hull: &[(f64, f64)]) -> Option<[f64; 2]> {
             bmax = bmax.max(b);
         }
         let (a, b) = (amax - amin, bmax - bmin);
-        if least.is_none_or(|[x, y]| a * b < x * y) {
+        let better = |[x, y]: [f64; 2]| {
+            let (new, old) = (a * b, x * y);
+            let same = (new - old).abs() <= SAME_AREA * old;
+            if same { a.min(b) > x } else { new < old }
+        };
+        if least.is_none_or(better) {
             least = Some([a.min(b), a.max(b)]);
         }
     }

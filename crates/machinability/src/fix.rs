@@ -114,7 +114,7 @@ pub fn is_other_rule(error: &str) -> bool {
 }
 
 /// The corner edge of a finding: the edge of its two faces at its point.
-fn corner(brep: &Brep, number: usize, at: V, faces: &[usize]) -> Result<Target, String> {
+pub(crate) fn corner(brep: &Brep, number: usize, at: V, faces: &[usize]) -> Result<Target, String> {
     let e = brep
         .edges
         .iter()

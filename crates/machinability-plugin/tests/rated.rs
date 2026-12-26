@@ -7,13 +7,13 @@ use machinability_plugin::rated;
 use serde_json::{Value, json};
 
 const RATED: &str = "Rated the design as it is now.";
-const STALE: &str = "The design has changed since this rating: press Rate again.";
+const STALE: &str = "The design has changed since this rating: press Check part.";
 const STALE_ROW: &str =
-    "the design has changed since it was rated; press Rate again and click the corner";
+    "the design has changed since it was rated; press Check part and click the corner";
 const NOT_RATED_YET: &str =
-    "This design is not rated yet: press Rate again at the top of this panel.";
+    "This design is not rated yet: press Check part at the top of this panel.";
 const OTHER_DESIGN: &str =
-    "The panel shows the rating of another open design: press Rate again to rate this one.";
+    "The panel shows the rating of another open design: press Check part to rate this one.";
 
 /// An `inspect.measure` reply of one body, as SolidCraft 0.60.2 gives it.
 fn measure(volume: f64) -> String {
@@ -62,7 +62,7 @@ fn a_rating_is_current_only_for_the_same_shape() {
     assert!(!rated::is_current(&record, shape(34945.45).as_deref()));
     assert!(!rated::is_current(&record, None), "an unmeasured design");
     // A rating stored by plugin 0.1.0 (the token alone, or the after-fix marker) or by 0.2.0
-    // (its shape as a JSON tree) has no fingerprint: press Rate again once.
+    // (its shape as a JSON tree) has no fingerprint: press Check part once.
     assert!(!rated::is_current(&token(1), shape(34944.0).as_deref()));
     let marker = json!({"after_fix": token(1), "status": "4 corner(s) rounded"});
     assert!(!rated::is_current(&marker, shape(34944.0).as_deref()));
@@ -125,7 +125,7 @@ fn a_stale_row_fix_is_a_refusal_with_its_reason() {
     assert_eq!(r["corners"], 0);
     assert_eq!(r["stale"], true);
     assert_eq!(r["status"], STALE_ROW);
-    assert!(STALE_ROW.contains("press Rate again"));
+    assert!(STALE_ROW.contains("press Check part"));
 }
 
 #[test]
@@ -240,7 +240,7 @@ fn another_design_says_so_in_a_sentence() {
     assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
     assert_eq!(text.as_deref(), Some(NOT_RATED_YET));
     for t in [NOT_RATED_YET, OTHER_DESIGN] {
-        assert!(t.ends_with('.') && t.contains("press Rate again"), "{t}");
+        assert!(t.ends_with('.') && t.contains("press Check part"), "{t}");
     }
 }
 

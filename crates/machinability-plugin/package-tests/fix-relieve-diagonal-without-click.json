@@ -11,7 +11,7 @@
       "result": {
         "applied": false,
         "error": "Click a sharp corner in the panel's findings first.",
-        "what_to_do": "Press Rate again, then click the finding."
+        "what_to_do": "Press Check part, then click the finding."
       }
     },
     "model": {

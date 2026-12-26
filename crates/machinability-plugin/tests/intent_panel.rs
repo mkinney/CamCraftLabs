@@ -8,7 +8,7 @@ use machinability_plugin::intent::{
     self, EDIT_ENTRY, Intent, KEY, MACHINES, SET_ENTRY, apply_change, change, dialog, edit_values,
     stored,
 };
-use machinability_plugin::manifest::{RIBBON_LABELS, TOP_BUTTONS, manifest};
+use machinability_plugin::manifest::{PART_BUTTONS, RIBBON_LABELS, manifest};
 use machinability_plugin::text::t;
 use machinability_plugin::{Rated, rate};
 
@@ -233,7 +233,7 @@ fn the_manifest_has_the_edit_button_and_its_entry() {
             .any(|(e, label)| (*e, t(label)) == (EDIT_ENTRY, "Intent"))
     );
     assert_eq!(
-        TOP_BUTTONS.last().map(|(e, label)| (*e, t(label))),
+        PART_BUTTONS.last().map(|(e, label)| (*e, t(label))),
         Some((EDIT_ENTRY, "Edit intent"))
     );
     // Every field the dialog is opened with is a field of set-intent's closed schema.

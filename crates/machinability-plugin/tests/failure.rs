@@ -133,22 +133,12 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
         todo: "Check the work folder.".into(),
     };
     let cells = rate_cells(&p);
-    // No score rows: the status is the table's first row.
+    // The answer is that it is not checked, and the status says so (CamCraftLabs#1386).
+    assert_eq!(text(&cells, "/summary/0/text"), "Not checked yet");
     let first = machinability_plugin::panel::STATUS_ROW;
     assert!(text(&cells, &format!("/summary/{first}/text")).starts_with("Not rated"));
-    assert!(
-        cells
-            .iter()
-            .filter(|(path, _)| path.starts_with("/summary/"))
-            .all(|(path, _)| {
-                let row: usize = path
-                    .split('/')
-                    .nth(2)
-                    .and_then(|r| r.parse().ok())
-                    .expect("row");
-                row >= first
-            })
-    );
+    let step = text(&cells, "/step/0/text");
+    assert!(p.problem.starts_with(&step), "the tab Fix says why: {step}");
     // The problem and what to do fill the list in whole rows (CamCraftLabs#309), each row at
     // most one panel row wide.
     let list: Vec<String> = (0..)
@@ -171,10 +161,11 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
     for row in first..first + 3 {
         assert!(!text(&cells, &format!("/summary/{row}/id")).is_empty());
     }
+    let tables = ["/summary/", "/step/", "/findings/"];
     assert!(
         cells
             .iter()
-            .all(|(path, _)| path.starts_with("/summary/") || path.starts_with("/findings/"))
+            .all(|(path, _)| tables.iter().any(|t| path.starts_with(t)))
     );
     let status = fix_status(&p);
     assert!(

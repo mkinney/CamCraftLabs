@@ -3,8 +3,8 @@
 
 use machinability::holefix::Action;
 use machinability_plugin::manifest::{
-    COMMANDS, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, LOG_BUTTONS, RIBBON_TAB, TOP_BUTTONS,
-    description, entry_text, manifest,
+    COMMANDS, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, LOG_BUTTONS, RIBBON_TAB, STEP_BUTTONS, STEP_FIX,
+    TOP_BUTTONS, description, entry_text, manifest,
 };
 use machinability_plugin::text::t;
 use machinability_plugin::{WORK_GRANT, fixmore};
@@ -145,6 +145,10 @@ fn the_panel_only_entries_say_so() {
             "show-all",
             "log-save",
             "report-save",
+            "step-back",
+            "step-next",
+            "step-why",
+            "step-other",
             "fix-through",
             "fix-shorten",
             "fix-smaller-drill",
@@ -160,18 +164,20 @@ fn the_panel_only_entries_say_so() {
 }
 
 /// The panel's buttons read as their entries, except **Fix chosen**, **Fix all like chosen** and
-/// the top row's **Rate again**, which have the panel's own words (CamCraftLabs#309).
+/// the top row's **Check part**, which have the panel's own words (CamCraftLabs#309).
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
     let shown = |(entry, label): (&'static str, &'static str)| (entry, t(label));
     assert_eq!(shown(FIX_BUTTONS[0]), ("fix-row", "Fix chosen"));
     assert_eq!(shown(FIX_BUTTONS[1]), ("fix-like", "Fix all like chosen"));
+    // CamCraftLabs#1386: Fix this calls `fix`, whose dialog rounds corners.
+    assert_eq!(shown(STEP_FIX[0]), ("fix", "Fix this"));
     let same = FIX_BUTTONS[2..].iter().chain(&LOG_BUTTONS);
-    for (entry, label) in same.chain(&HOLE_BUTTONS) {
+    for (entry, label) in same.chain(&HOLE_BUTTONS).chain(&STEP_BUTTONS) {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(t(label)), "{entry}");
     }
     // The top row's entries, in order, are checked in tests/tapped.rs (CamCraftLabs#616).
-    assert_eq!(t(TOP_BUTTONS[0].1), "Rate again");
+    assert_eq!(t(TOP_BUTTONS[0].1), "Check part");
     // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
     // The two corner reliefs are beside **Fix chosen** (CamCraftLabs#1285).
     assert_eq!(HOLE_BUTTONS.len() + 2, Action::ALL.len());

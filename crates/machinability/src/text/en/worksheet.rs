@@ -66,6 +66,8 @@ pub const ENTRIES: Entries = &[
     ("worksheet.picture", "The part in the vise, {side} side up"),
     ("worksheet.plate_room", "That is the finished size: take a plate that is larger all round."),
     ("worksheet.source", "Source: {source}"),
+    ("worksheet.start.angle", "This page has the part turned by {angle} degrees about the Z axis from how the drawing has it. Turn it the same way before you make the programs: then the sides on this page are the right ones."),
+    ("worksheet.start.angle.why", "The block lies straight in the vise, so the part must lie straight in the program. Seen from above, plus turns counterclockwise and minus clockwise. The places that this page names in a finding are those of the drawing before the turn."),
     ("worksheet.start.body", "Wear safety glasses; no gloves, no loose sleeves. Never reach in while the tool turns. If the part moves or something breaks: emergency stop."),
     ("worksheet.start.body.why", "A turning tool pulls gloves and sleeves in, and the hand with them. To pause without danger, press the feed hold first and then stop the spindle, the part that turns the tool."),
     ("worksheet.start.program", "Make a program for each clamping. Run it first in the air, well above the part, with a hand on the feed hold (the pause button). Take the handle off the vise each time you have tightened it, before the spindle starts."),
