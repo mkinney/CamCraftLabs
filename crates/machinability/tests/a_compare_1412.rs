@@ -17,7 +17,7 @@ fn parts(dir: &Path, out: &mut Vec<PathBuf>) {
 fn compare(files: &[PathBuf]) -> Vec<String> {
     let s = Settings::default();
     let one = |p: &PathBuf| {
-        let b = reader::load(p).ok()?;
+        let b = reader::load(&p.to_string_lossy()).ok()?;
         let a = new::make("part", &b, &s, &new::Answers::default());
         let o = old::make("part", &b, &s, &old::Answers::default());
         let a = a.map_or_else(
@@ -57,13 +57,12 @@ fn zz_compare() {
             .collect()
     });
     let changed: Vec<&String> = rows.iter().filter(|r| r.lines().count() > 1).collect();
+    let mut out = String::new();
     for r in &changed {
-        println!("COMPARE {r}");
+        out += &format!("COMPARE {r}\n");
     }
-    panic!(
-        "COMPARE {} files, {} read, {} changed",
-        files.len(),
-        rows.len(),
-        changed.len()
-    );
+    let (all, read, n) = (files.len(), rows.len(), changed.len());
+    out += &format!("COMPARE {all} files, {read} read, {n} changed\n");
+    // Not through the macros: the test runner would hide it.
+    std::io::Write::write_all(&mut std::io::stderr(), out.as_bytes()).expect("stderr");
 }

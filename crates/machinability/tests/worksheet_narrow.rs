@@ -36,6 +36,9 @@ fn stops(b: &Brep) -> String {
     text
 }
 
+/// A side of an outline: its points, and the middle and the radius of a round one.
+type Side = (Vec<P>, Option<(P, f64)>);
+
 /// Twice the area of the triangle; more than 0 when it turns to the left.
 fn turn(a: P, b: P, c: P) -> f64 {
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
@@ -73,7 +76,7 @@ fn prism(corners: &[(P, f64)], h: f64, lie: fn(V) -> V) -> Brep {
     };
     let mut line: Vec<P> = Vec::new();
     // Each side: its points, and the middle and the radius of a round one.
-    let mut sides: Vec<(Vec<P>, Option<(P, f64)>)> = Vec::new();
+    let mut sides: Vec<Side> = Vec::new();
     for (i, (p, r)) in corners.iter().enumerate() {
         let (before, after) = (corners[(i + n - 1) % n].0, corners[(i + 1) % n].0);
         let (u, v) = (to(*p, before), to(*p, after));
