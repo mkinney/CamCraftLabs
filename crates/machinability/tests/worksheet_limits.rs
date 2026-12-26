@@ -1,0 +1,135 @@
+//! What the Make it page says about slits, small end mills, holes that start lower than the top and a
+//! chuck (CamCraftLabs#1350).
+//! Provenance: our own tests, on our own parts and on parts built here; the depths are worked out by
+//! hand.
+
+mod common;
+#[path = "common/posts.rs"]
+mod posts;
+#[path = "common/shapes.rs"]
+mod shapes;
+
+use common::data;
+use machinability::brep::Brep;
+use machinability::worksheet::{Answers, Sheet, make, words};
+use machinability::{Settings, reader};
+use posts::near_wall;
+
+fn stored(name: &str) -> Brep {
+    reader::load(&data(&format!("{name}.brep.json"))).expect("load")
+}
+
+fn sheet(b: &Brep) -> Sheet {
+    make("part", b, &Settings::default(), &Answers::default()).expect("sheet")
+}
+
+fn text(b: &Brep) -> String {
+    words::text(&sheet(b), false)
+}
+
+/// The part with every height times `k`; its upright walls stay upright.
+fn lower(mut b: Brep, k: f64) -> Brep {
+    b.volume *= k;
+    for f in &mut b.faces {
+        f.vertices.iter_mut().for_each(|v| v[2] *= k);
+        if let Some(o) = &mut f.origin {
+            o[2] *= k;
+        }
+        if f.normal[2].abs() < 0.5 {
+            f.area *= k;
+        }
+    }
+    for e in &mut b.edges {
+        for v in [&mut e.a, &mut e.b, &mut e.mid] {
+            v[2] *= k;
+        }
+    }
+    b
+}
+
+/// The slit of the collar is 4 mm wide and has no floor. Only the 1/8 in end mill gets in, and it
+/// cuts 12.7 mm deep at most: the collar of 15 mm is too high for it, one of 10 mm is not.
+#[test]
+fn a_slit_without_a_floor_is_cut_or_stops_the_page() {
+    let collar = stored("other-ways/split_collar");
+    let s = sheet(&collar);
+    let page = words::text(&s, false);
+    assert!(!s.ready, "{page}");
+    assert!(page.contains("1/8 in (3.2 mm) end mill"), "{page}");
+    assert!(page.contains("would have to cut 16 mm deep"), "{page}");
+
+    let low = lower(collar, 10.0 / 15.0);
+    let s = sheet(&low);
+    let page = words::text(&s, false);
+    assert!(s.ready, "{page}");
+    assert!(
+        page.contains("Cut the opening through with the 1/8 in (3.2 mm) end mill"),
+        "{page}"
+    );
+    // The outline is still cut with the strong one.
+    assert!(
+        page.contains("Cut the outline with the 1/4 in (6.3 mm) end mill")
+            || page.contains("Cut the outline with the 1/4 in (6.4 mm) end mill"),
+        "{page}"
+    );
+}
+
+/// The round corner beside the step is 6 mm wide, and its opening is 16 mm deep: 16.5 mm for an end
+/// mill of 3.2 mm.
+#[test]
+fn an_opening_too_deep_for_the_small_end_mill_stops_the_page() {
+    let s = sheet(&stored("parts/cross_holes"));
+    let page = words::text(&s, false);
+    assert!(!s.ready, "{page}");
+    assert!(page.contains("would have to cut 17 mm deep"), "{page}");
+    assert!(!page.contains("too high for this page"), "{page}");
+}
+
+/// The same part from two programs; one file has no edge between the hole and the bottom. The tip:
+/// 20 + 0.3 x 6.3 + 1.
+#[test]
+fn a_through_hole_is_through_in_both_files() {
+    for name in ["parts/odd_hole", "solidcraft/odd_hole"] {
+        let page = text(&stored(name));
+        assert!(page.contains("tip is 22.9 mm below"), "{name}: {page}");
+        assert!(!page.contains("drill 13.87 mm"), "{name}: {page}");
+    }
+}
+
+/// A block 80 x 50 x 20 with a round pocket 30 mm wide and 10 mm deep, and in its floor a blind hole
+/// `d` wide and 5 mm deep.
+fn hole_in_a_pocket(d: f64) -> Brep {
+    let mut b = near_wall((80.0, 50.0, 20.0), (30.0, 10.0), (d, -5.0), 6.0);
+    b.faces[8].concave = Some(true);
+    b
+}
+
+#[test]
+fn a_hole_in_the_floor_of_a_pocket_counts_from_the_top() {
+    let drilled = text(&hole_in_a_pocket(4.5));
+    let want = "drill until the hole is 15 mm deep, counted from the top";
+    assert!(drilled.contains(want), "{drilled}");
+    assert!(!drilled.contains("drill 5 mm deep"), "{drilled}");
+    // A wide one is milled, and says the same.
+    let milled = text(&hole_in_a_pocket(14.0));
+    let want = "until they are 15 mm deep, counted from the top";
+    assert!(milled.contains(want), "{milled}");
+    assert!(milled.contains("mill them 10 mm deep"), "{milled}");
+}
+
+/// A round part is turned over into a chuck: the page says so before anything is bought.
+#[test]
+fn a_chuck_is_named_before_the_start() {
+    let named = |b: &Brep| {
+        let s = sheet(b);
+        assert!(s.ready, "{}", words::text(&s, false));
+        let start = s.sections.iter().find(|x| x.id == "start");
+        let lines = &start.expect("start").lines;
+        lines.iter().any(|l| l.text.contains("needs a chuck"))
+    };
+    assert!(named(&lower(
+        stored("other-ways/split_collar"),
+        10.0 / 15.0
+    )));
+    assert!(!named(&stored("make-it/bracket")));
+}

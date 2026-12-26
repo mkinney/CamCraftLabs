@@ -18,6 +18,8 @@ const RIM: f64 = 0.9;
 const RIM_RAYS: usize = 8;
 /// Distances within this (mm) count as the same.
 const TOL: f64 = 0.01;
+/// To see if a floor closes the hole, the rays start this far above its end at most, mm.
+const ABOVE: f64 = 1.0;
 
 /// The hole that the tool meets first along its line.
 pub struct Reach {
@@ -61,7 +63,12 @@ pub fn reach(brep: &Brep, mesh: &Mesh, g: &CylGroup, d: V, stepped: bool) -> Opt
         let middle = (from + to) / 2.0 - dot(g.centre, d);
         own.centre = add(g.centre, scale(d, middle));
     }
-    let through = holes::is_through(brep, &own) || stepped && ends(brep, &own).is_empty();
+    // A file can leave out the edge at the end of the hole (CamCraftLabs#1350). When nothing of the
+    // part is under it, on its axis and all round, no floor closes it.
+    let above = to + ((from - to) / 2.0).min(ABOVE);
+    let open = || nearest(mesh, g, d, above).is_none();
+    let edges = holes::is_through(brep, &own) || stepped && ends(brep, &own).is_empty();
+    let through = edges || open();
     let room = nearest(mesh, g, d, to).filter(|_| through);
     Some(Reach {
         faces: own.faces,

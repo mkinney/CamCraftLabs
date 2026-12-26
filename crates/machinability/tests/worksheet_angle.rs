@@ -95,7 +95,6 @@ fn the_whole_page_is_the_one_of_the_straight_part() {
         "make-it/spacer_block",
         "make-it/soft_jaw",
         "make-it/cover",
-        "parts/cross_holes",
         "parts/through_holes",
         "parts/deep_hole",
     ];
