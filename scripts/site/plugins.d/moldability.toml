@@ -16,3 +16,8 @@ text = "the file commands, to export the open design to a STEP file"
 [[asks]]
 permissions = ["files:read", "files:write"]
 text = "one folder that you choose, to write that STEP file and read it back, and to save the report when you click Export report"
+
+# Not a permission of the listing but a limit of the package (`MEMORY_MIB` in the crate's manifest.rs; a test compares).
+[[asks]]
+permissions = []
+text = "512 MiB of memory, more than SolidCraft's usual limit of 128 MiB, so the install screen asks you to allow it"
