@@ -10,7 +10,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	nl	lengtecorrectie	SIEMENS-840D-PGA-NL-2012 p. 448	high	sense: tool length offset; first pass 2026-12-19; word read in 11 documents
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	nl	eindbewerking	MARKOV-1984 p. 126	low	entry F129 finishing; also: nabewerking; was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	nl	passing	MARKOV-1984 p. 127	high	confirms termbase; entry F165; also: losse passing = clearance fit (p. 61)
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	nl	tekening	MARKOV-1984 p. 101	high	confirms termbase; entry D415 sense 3; also EURLEX-2023-1230-NL p. 60
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	nl	tekening	MARKOV-1984 p. 101	high	confirms termbase; entry D415 sense 3
 16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	MARKOV-1984 p. 123	medium	entry F49; also: aanvoer, toevoer; general feed/supply sense, termbase empty
 16	feed	the speed at which the tool moves through the material while cutting	nl	toevoer	EURLEX-2023-1230-NL p. 40	medium	manual feed of the workpiece
 16	feed	the speed at which the tool moves through the material while cutting	nl	aanzet	HEIDENHAIN-TNC640-SETUP-NL p. 208	medium	third pass 2026-12-19
@@ -22,7 +22,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 29	block	one line of an NC program; also a jaw block, title block or solid block	nl	blok	MARKOV-1984 p. 43	low	entry B196; general block, NC program block sense not stated
 31	pitch	distance between neighbouring thread crests or teeth	nl	spoed	MARKOV-1984 p. 244	high	entry P294 (pitch of a thread); differs from termbase: steek
 31	pitch	distance between neighbouring thread crests or teeth	nl	tandsteek	SCHLOMANN-I-NL-1921 PDF p. 17	low	gear pitch; old; supports termbase steek
-32	table	machine table the work is mounted on (also a data table or plasma table)	nl	tafel	MARKOV-1984 p. 281	medium	from draaitafel (rotary table, R484); also EURLEX-2023-1230-NL p. 40 (tafelblad); termbase has opspantafel
+32	table	machine table the work is mounted on (also a data table or plasma table)	nl	tafel	MARKOV-1984 p. 281	medium	from draaitafel (rotary table, R484); termbase has opspantafel
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	nl	spoed	MARKOV-1984 p. 244	medium	sense: thread lead (entry P294, Steigung); lead-in sense not found
 37	work offset	stored zero point of the work on the machine (G54 and others)	nl	nulpuntverschuiving	SIEMENS-828D-UNIV-NL-2025 p. 111	high	first pass 2026-12-19; word read in 15 documents
 37	work offset	stored zero point of the work on the machine (G54 and others)	nl	werkstuknulpunt	SIEMENS-840D-TURN-NL-2018 p. 116	high	first pass 2026-12-19; word read in 18 documents
@@ -77,7 +77,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 145	hatch	pattern of lines filling a cut area	nl	arcering	HEIDENHAIN-TNC640-CYC-NL p. 543	low	first pass 2026-12-19; uncertain sense, one weak context
 152	contour	operation that follows a profile wall with the tool side	nl	contour	MARKOV-1984 p. 73	high	entry C604
 154	entry	how the tool enters the material	nl	ingang	MARKOV-1984 p. 115	low	entry E294; program entry sense, not tool entry
-155	mill	milling machine, or to cut with a rotating cutter	nl	freesmachine	MARKOV-1984 p. 206	high	entry M350; also: freesbank; also EURLEX-2023-1230-NL p. 41 (freesmachines)
+155	mill	milling machine, or to cut with a rotating cutter	nl	freesmachine	MARKOV-1984 p. 206	high	entry M350; also: freesbank
 155	mill	milling machine, or to cut with a rotating cutter	nl	frees	MARKOV-1984 p. 206	high	milling cutter (entry M348)
 157	vise	machine vise: two jaws that clamp the work on the table	nl	bankschroef	MARKOV-1984 p. 344	high	entry V105; also SCHLOMANN-I-NL-1921 PDF p. 26
 158	chamfer	small angled cut that replaces a sharp edge	nl	afschuining	NL-INDPROD-5E p. 1	high	first pass 2026-12-19; word read in 16 documents
@@ -106,7 +106,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 201	chord	straight segment approximating an arc	nl	koorde	MARKOV-1984 p. 59	high	confirms termbase; entry C253
 204	sheet metal	parts made by bending flat sheet	nl	plaatijzer	MARKOV-1984 p. 291	medium	entry S217 (thin sheet)
 205	groove	narrow recess cut around or into a part	nl	groef	MARKOV-1984 p. 144	high	confirms termbase; entry G187; also: sponning
-207	collision	the tool, holder or machine hitting the part, clamps or itself	nl	botsing	MARKOV-1984 p. 64	high	entry C375; also EURLEX-2023-1230-NL p. 73
+207	collision	the tool, holder or machine hitting the part, clamps or itself	nl	botsing	MARKOV-1984 p. 64	high	entry C375
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	nl	tand	MARKOV-1984 p. 327	medium	confirms termbase; from tandprofiel / tandpunt entries
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	nl	freestand	SCHLOMANN-I-NL-1921 PDF p. 29	low	tooth of a milling cutter; old
 217	peck	drilling in steps, backing out to clear chips	nl	universeel-diepboren	HEIDENHAIN-ITNC530-KT-NL p. 346	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
@@ -115,7 +115,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 231	coolant	cutting fluid or air that cools and clears chips	nl	koelvloeistof	MARKOV-1984 p. 327	high	tool coolant (entry T269); also: koelemulsie
 235	milling	cutting with a rotating multi-tooth cutter	nl	frezen	MARKOV-1984 p. 206	high	confirms termbase; entry M347
 236	threading	cutting a screw thread	nl	schroefdraadsnijden	MARKOV-1984 p. 324	medium	thread chasing entry; also: tappen = tapping (p. 318)
-238	workpiece	the part being machined	nl	werkstuk	MARKOV-1984 p. 350	high	entry W98; also EURLEX-2023-1230-NL p. 40
+238	workpiece	the part being machined	nl	werkstuk	MARKOV-1984 p. 350	high	entry W98
 241	ID	inside diameter	nl	binnendiameter	MARKOV-1984 p. 207	medium	from minor diameter entry (M370)
 242	pipe	tubular routed body	nl	buis	MARKOV-1984 p. 244	high	confirms termbase; entry P279; also: pijp
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	verzinkboor	MARKOV-1984 p. 78	high	entry C730; x-check 2026-12-19: the tool, not the feature; suggested: cilindrische verzinking

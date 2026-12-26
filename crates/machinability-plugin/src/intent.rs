@@ -313,7 +313,7 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
         s.hardened = h;
     }
     if let Some(q) = i.square_fit {
-        s.square_fit = q;
+        s.square_fit = Some(q);
     }
     let mut from = Map::new();
     for f in FIELDS {
@@ -328,7 +328,7 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
         "tool_min_diameter": s.tool_min_radius * 2.0,
         "stock": s.stock,
         "hardened": s.hardened,
-        "square_fit": s.square_fit,
+        "square_fit": s.square_fit.unwrap_or(false),
         "from": from,
     });
     Ok((s, used))

@@ -202,7 +202,7 @@
   "mcp.input.path": ".step、.stp、.solidcraft、.sc ファイル（またはリーダーの .json）のパス",
   "mcp.input.prototype": "部品は荷重の小さい最初の試作です（既定値は false）。その場合、other_ways は先に印刷することを勧めることがあります。",
   "mcp.input.seal_faces": "シールする面の ID（ガスケットや O リングが載る面）。apply_fix はそこにコーナーリリーフを付けません",
-  "mcp.input.square_fit": "鋭利な角をもつものが部品のポケットに入ります（既定値は false）。鋭利な内側コーナーへの助言では、丸みより先にコーナーリリーフを示します",
+  "mcp.input.square_fit": "鋭利な角をもつものが部品のポケットに入るかどうか。true: 鋭利な内側コーナーへの助言で、リリーフを付ける余地があれば、丸みより先にコーナーリリーフを示します。false: 角形のものは入らず、丸みが先のままです。省略: チェックが設計そのものを調べます",
   "mcp.input.stock": "素材寸法 X、Y、Z（mm）",
   "mcp.input.threads": "部品のねじ（STEP ファイルには含まれません）。それぞれ SPEC:DEPTH または SPEC:DEPTH:HOLE_DEPTH を mm で指定。例: M6x1:12:16 や 1/4-20 UNC:10",
   "mcp.input.tool_length": "主軸より下の、ホルダを含む最長の工具の長さ（mm）。MACH-NEAR-TRAVEL の Z 方向の余裕に使います（既定値 100、最大で Z ストロークの四分の一）",

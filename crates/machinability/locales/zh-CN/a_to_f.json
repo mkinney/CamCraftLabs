@@ -254,6 +254,7 @@
   "fix.relief.narrow": "检查发现 {n}：面 {face} 在拐角处宽 {width} mm，R{r} 的避让占用 {need} mm，还必须留下 {land} mm；R{max} 或更小可放下",
   "fix.relief.new": "避让后检查查出新问题（{list}）；{nothing}",
   "fix.relief.no_body": "检查发现 {n}：SolidCraft 未给出该拐角所属的实体",
+  "fix.relief.no_face": "seal_faces：零件没有面 {face}",
   "fix.relief.none": "没有可做避让的拐角：{why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285)：已对 {n} 个内侧尖角做避让",
   "fix.relief.opens": "检查发现 {n}：避让 R{r} 会使型腔通向外部、孔或另一个型腔",

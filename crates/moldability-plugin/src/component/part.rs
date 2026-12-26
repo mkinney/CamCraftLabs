@@ -6,6 +6,7 @@ use super::{invalid, limits, parts, run, to_failure};
 use crate::check_part::{chosen, wanted};
 use crate::direct::Listed;
 use crate::failure;
+use crate::in_place::in_moved_component;
 use crate::mesh_size::chord;
 use crate::text::t;
 use serde_json::{Value, json};
@@ -20,6 +21,10 @@ fn checked(params: &Value) -> Result<Value, PluginError> {
         let edges = run("model.edges", &json!({ "body": name }))?;
         let mesh = run("model.mesh", &json!({"body": name, "tolerance": chord}))?;
         listed.push((Listed { faces, edges, mesh }, chord));
+    }
+    let list = || run("component.list", &json!({"compact": true, "bodies": true}));
+    if in_moved_component(&listed, list)? {
+        return Err(PluginError::Unsupported(t("error.direct.mesh").into()));
     }
     crate::check_part::check(&ask.settings, &names, &listed, Some(limits::memory()))
         .map(|c| c.reply)

@@ -254,6 +254,7 @@
   "fix.relief.narrow": "observația {n}: fața {face} are {width} mm lățime la colț, degajările cu R{r} iau {need} mm din ea și trebuie să rămână {land} mm; R{max} sau mai puțin încape",
   "fix.relief.new": "după degajare, verificarea găsește probleme noi ({list}); {nothing}",
   "fix.relief.no_body": "observația {n}: SolidCraft nu indică corpul acestui colț",
+  "fix.relief.no_face": "seal_faces: piesa nu are fața {face}",
   "fix.relief.none": "niciun colț nu poate fi degajat: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): {n} colț(uri) interioare ascuțite degajate",
   "fix.relief.opens": "observația {n}: degajarea R{r} ar deschide buzunarul spre exterior, spre o gaură sau spre alt buzunar",

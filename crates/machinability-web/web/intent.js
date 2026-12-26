@@ -135,7 +135,7 @@ export function pageSettings(i) {
   if (i.tool_min_diameter !== undefined) s.radius = String(i.tool_min_diameter / 2);
   if (i.stock !== undefined) s.stock = i.stock.join(", ");
   if (i.hardened !== undefined) s.hardened = i.hardened;
-  if (i.square_fit !== undefined) s.squareFit = i.square_fit;
+  if (i.square_fit !== undefined) s.squareFit = i.square_fit ? "yes" : "no";
   return s;
 }
 
@@ -184,7 +184,7 @@ export function applyIntent(r, get, showRotary) {
   if (s.radius !== undefined) get("radius").value = s.radius;
   if (s.stock !== undefined) get("stock").value = s.stock;
   if (s.hardened !== undefined) get("hardened").checked = s.hardened;
-  if (s.squareFit !== undefined) get("square-fit").checked = s.squareFit;
+  if (s.squareFit !== undefined) get("square-fit").value = s.squareFit;
   const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
   return `${intentNote(r.intent, name)}${kept.length ? ` (${kept.join("; ")})` : ""}`;
 }

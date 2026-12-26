@@ -1,6 +1,6 @@
 // The page of the SolidCraft plugins and the menu in headless Chrome (CamCraftLabs#1258): at 390 and 1200 px, light and
 // dark, the page does not scroll sideways, its pictures load, its text has enough contrast, and the open menu of a phone
-// leaves the page in view. CI runs it after the site build and uploads the pictures.
+// leaves the page in view. The menu has no loose line where its groups wrap (CamCraftLabs#1323). CI runs it after the site build and uploads the pictures.
 // Original code over headless Chrome's DevTools protocol; no npm packages: Node 22+.
 //
 // Usage: node scripts/site/plugins-test.mjs <site-dir> <picture-dir> [--chrome <path>]
@@ -71,6 +71,30 @@ async function look() {
   };
 }
 
+// Runs in the page: the rows of the menu's groups, and the lines that are seen with no group on one side of them.
+// The clip of the menu (topbar.css) hides a line beyond its edge.
+function dividers() {
+  const tools = document.getElementById("labs-tools");
+  const clip = getComputedStyle(tools).clipPath.match(/^inset\((.*)\)$/)?.[1].split(" ").map(parseFloat);
+  const [top, right = top, , left = right] = clip ?? [-Infinity];
+  const box = tools.getBoundingClientRect();
+  const groups = [...tools.querySelectorAll(".labs-group")].map((e) => {
+    const links = [...e.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
+    return { style: getComputedStyle(e), r: e.getBoundingClientRect(), from: links[0].left, to: links.at(-1).right };
+  });
+  const lines = groups.flatMap(({ style, r }) => [
+    ...(parseFloat(style.borderLeftWidth) > 0 ? [{ x: r.left, y: r.top }] : []),
+    ...(parseFloat(style.borderRightWidth) > 0 ? [{ x: r.right, y: r.top }] : []),
+  ]).filter(({ x }) => x >= box.left + left && x <= box.right - right);
+  const beside = (l) => groups.filter(({ r }) => Math.abs(r.top - l.y) < 2);
+  return {
+    rows: new Set(groups.map(({ r }) => Math.round(r.top))).size,
+    groups: groups.length,
+    lines: lines.length,
+    loose: lines.filter((l) => !beside(l).some((g) => g.to <= l.x) || !beside(l).some((g) => g.from >= l.x)),
+  };
+}
+
 async function main(argv) {
   const [dir, out] = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--chrome");
   assert.ok(dir && out, "usage: node scripts/site/plugins-test.mjs <site-dir> <picture-dir> [--chrome <path>]");
@@ -121,6 +145,17 @@ async function main(argv) {
         assert.ok(menu.wide <= width && menu.menu.every((a) => a.right <= width), `${at}: the menu is wider than the screen`);
         console.log(`plugins: ${at} ok (page ${page.tall} px, bar ${menu.bar} px, title at ${menu.title} px)`);
       }
+    }
+    // CamCraftLabs#1323: the home page is narrower than the window, so the groups of its menu wrap there.
+    for (const path of ["", "plugins/"]) {
+      const loaded = new Promise((ok) => loads.push(ok));
+      await api.send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/${path}` });
+      await Promise.race([loaded, sleep(15_000)]);
+      const menu = await run(`(${dividers})()`);
+      if (!path) await picture("menu-home-1200", 1200, 200);
+      assert.deepEqual(menu.loose, [], `/${path}: a line of the menu has no group on one side`);
+      assert.equal(menu.lines, menu.groups - menu.rows, `/${path}: lines between ${menu.groups} groups in ${menu.rows} row(s)`);
+      console.log(`plugins: /${path} at 1200 px: ${menu.groups} groups in ${menu.rows} row(s), ${menu.lines} lines, none loose`);
     }
     ws.close();
   } finally {

@@ -1,5 +1,0 @@
-- The advice that makes a blind pin hole deeper than the pin now waits for a hole that is proved blind, a face that closes an end of it, and asks where the hole is blind, so a through hole no longer gets it (CamCraftLabs#1290).
-- The advice to drill most of a deep slot or pocket away first says "the closed ends of a slot", so it no longer tells a slot that is open at its ends to drill ends that are not there (CamCraftLabs#1290).
-- The hint to start a low part from thicker stock stays silent on a part that hangs over, a plate on a foot or a channel in two sides, where the report calls the sides undercut (CamCraftLabs#1290).
-- The hint that the jaws can crush a part that is already hollow now also speaks on a part whose earlier setup cut some of the air between the jaws, as a housing with thin walls and a web in the middle (CamCraftLabs#1290).
-- The note on 303, 304 and 316 stainless steel says only what to do, keep the drill feeding and do not let it rub; the MACH-MATERIAL text already says the steel work-hardens (CamCraftLabs#1290).

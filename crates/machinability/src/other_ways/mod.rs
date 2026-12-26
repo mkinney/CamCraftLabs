@@ -10,6 +10,7 @@
 pub mod bend;
 mod pieces;
 mod plate;
+mod rings;
 mod turn;
 mod unroll;
 

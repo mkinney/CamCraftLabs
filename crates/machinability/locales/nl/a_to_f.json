@@ -254,6 +254,7 @@
   "fix.relief.narrow": "bevinding {n}: vlak {face} is bij de hoek {width} mm breed, uitsparingen met R{r} nemen daar {need} mm van en {land} mm moet blijven; R{max} of minder past",
   "fix.relief.new": "na de uitsparing vindt de controle nieuwe problemen ({list}); {nothing}",
   "fix.relief.no_body": "bevinding {n}: SolidCraft noemt het lichaam van deze hoek niet",
+  "fix.relief.no_face": "seal_faces: het onderdeel heeft geen vlak {face}",
   "fix.relief.none": "geen enkele hoek kan worden uitgespaard: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): {n} scherpe binnenhoek(en) uitgespaard",
   "fix.relief.opens": "bevinding {n}: de uitsparing R{r} zou de kamer openen naar buiten, naar een gat of naar een andere kamer",

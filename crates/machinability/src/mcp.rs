@@ -315,7 +315,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     }
     match args.get("square_fit") {
         None | Some(Value::Null) => {}
-        Some(Value::Bool(b)) => s.square_fit = *b,
+        Some(Value::Bool(b)) => s.square_fit = Some(*b),
         Some(_) => return Err(t("mcp.square_fit").into()),
     }
     if let Some(list) = args.get("seal_faces").filter(|v| !v.is_null()) {

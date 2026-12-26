@@ -40,7 +40,8 @@ were walked through on SolidCraft 0.60.2 on macOS.
    unzip it: SolidCraft installs the zip itself.
 2. Make an empty folder for the plugin's work files, for example
    `Documents/SolidCraft/machinability-work` in your home folder. All the files that the plugin
-   writes go there: the STEP file it rates, its saved panels and, when you save it, its log.
+   writes go there: the STEP file it rates, its saved panels, the page that **Make it** saves, the
+   report that **Export report** writes and, when you save it, its log.
 3. In SolidCraft, click **Home**: the house icon at the top left, next to the SolidCraft name.
 4. On the Start page, click **Preferences** in the left column. The shortcut is Cmd+, (comma) on
    macOS and Ctrl+, on Windows and Linux.
@@ -50,8 +51,8 @@ were walked through on SolidCraft 0.60.2 on macOS.
    - the `file` command group, to export the open design to STEP;
    - a folder, `work-folder-for-step-export`, to read and write: click **Browse…** and pick the
      empty folder of step 2 (**Install** stays off until a folder is chosen);
-   - data in the design: one small document of its own, the pass/fail requirement and the
-     machining intent, saved in the `.sc` file;
+   - data in the design: one small document of its own with the pass/fail requirement, the
+     machining intent and the threads that you confirm, saved in the `.sc` file;
    - twenty-two SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more
      than SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for
      this package only.

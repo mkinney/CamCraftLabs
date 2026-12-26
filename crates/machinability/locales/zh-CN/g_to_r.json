@@ -202,7 +202,7 @@
   "mcp.input.path": ".step、.stp、.solidcraft 或 .sc 文件（或读取器的 .json）的路径",
   "mcp.input.prototype": "零件是受力很小的初次试制（默认 false）；这时 other_ways 可能建议先打印。",
   "mcp.input.seal_faces": "密封面的 id（其上有密封垫或 O 形圈）：apply_fix 不在该处切出拐角避让",
-  "mcp.input.square_fit": "有带尖角的零件要装入本零件的型腔（默认 false）：此时对内侧尖角的建议会把拐角避让排在倒圆角之前",
+  "mcp.input.square_fit": "是否有带尖角的零件要装入本零件的型腔。true：在有空间做避让的地方，对内侧尖角的建议会把拐角避让排在倒圆角之前；false：没有方角零件，倒圆角仍排在最前；省略：由检查自行查看设计",
   "mcp.input.stock": "毛坯尺寸 X、Y、Z，单位 mm",
   "mcp.input.threads": "零件的螺纹（STEP 文件不含螺纹），每项格式为 SPEC:DEPTH 或 SPEC:DEPTH:HOLE_DEPTH，单位 mm，例如 M6x1:12:16 或 1/4-20 UNC:10",
   "mcp.input.tool_length": "主轴下方最长的刀具（含刀柄），单位 mm，用于 MACH-NEAR-TRAVEL 的 Z 向空间（默认 100，最多为 Z 行程的四分之一）",

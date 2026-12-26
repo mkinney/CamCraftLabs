@@ -114,7 +114,7 @@ pub fn across(brep: &Brep, u: V, v: V) -> f64 {
 /// The smallest width of the points in the plane of `u` and `v`: the smallest distance between two
 /// parallel lines with all of them between. One of the lines lies on an edge of the convex
 /// outline, so each edge is tried. With it, the direction out of that edge.
-fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> (f64, [f64; 2]) {
+pub(crate) fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> (f64, [f64; 2]) {
     let hull = hull(of, u, v);
     let width = hull
         .windows(2)
