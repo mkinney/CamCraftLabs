@@ -176,7 +176,8 @@ pub fn kind_word(kind: JawType) -> &'static str {
 }
 
 /// The status line after the jaws are drawn: what they are, what they cover and how far they
-/// grip.
+/// grip. Of the soft jaws it says that they are blanks which the shop still has to mill; their
+/// faces are in the reply only, because the panel shows three rows.
 pub fn status(jaws: &jaws::Jaws) -> String {
     let faces = jaws
         .faces
@@ -184,14 +185,26 @@ pub fn status(jaws: &jaws::Jaws) -> String {
         .map(|f| f.to_string())
         .collect::<Vec<_>>()
         .join(", ");
+    let height = format_mm(jaws.grip_height);
+    let length = format_mm(jaws.grip_length);
+    if jaws.kind == JawType::Soft {
+        return tf(
+            "status.jaws.soft",
+            &[
+                ("side", &jaws.side),
+                ("height", &height),
+                ("length", &length),
+            ],
+        );
+    }
     tf(
         "status.jaws",
         &[
             ("kind", &kind_word(jaws.kind)),
             ("side", &jaws.side),
             ("faces", &faces),
-            ("height", &format_mm(jaws.grip_height)),
-            ("length", &format_mm(jaws.grip_length)),
+            ("height", &height),
+            ("length", &length),
         ],
     )
 }

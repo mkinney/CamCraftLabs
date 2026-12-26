@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes：带尖角的零件必须能装入，因此内侧尖角优先做拐角避让而不是倒圆角；no：没有方角零件。留空：保持不变。",
   "field.intent.stock": "{axis} 轴毛坯（0 = 保持不变）",
   "field.intent.tool": "最小刀具直径（0 = 保持不变）",
-  "field.jaws.kind.help": "钳口的类型；缺省时，由第一个用钳口的夹持方式建议的类型。",
+  "field.jaws.kind.help": "钳口的类型；缺省时，由第一个用钳口的夹持方式建议的类型。软钳口排在最后。",
   "field.jaws.setup.help": "钳口闭合所在的装夹侧（`top`、`right` ...）；缺省时，由夹持方式用钳口夹持零件的第一个装夹。",
   "field.like": "与此编号同类的所有检查发现（0 = 关闭）",
   "field.machine": "机床",

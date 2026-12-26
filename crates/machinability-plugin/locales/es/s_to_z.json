@@ -13,6 +13,7 @@
   "size.travel": "recorrido de la máquina",
   "status.intent_changed": "La intención de mecanizado del diseño ha cambiado: pulse Volver a valorar para valorar con ella.",
   "status.jaws": "Mordazas {kind} dibujadas en {side}, cubren las caras {faces}; agarre {height} mm de alto, {length} mm de largo.",
+  "status.jaws.soft": "Mordazas blandas en {side}: en bruto, falta fresarlas a la forma de la pieza. Agarre {height} mm alto, {length} mm largo.",
   "status.make_it": "La página Fabricar la pieza está lista. Para imprimirla, abra {file} de la carpeta de trabajo en un navegador web.",
   "status.no_faces": "SolidCraft no ha encontrado ninguna cara de esta fila; sus lugares las nombran.",
   "status.no_fix": "Sin corrección automática para el hallazgo elegido ({reason}); sus cambios sugeridos están sobre la lista de hallazgos.",

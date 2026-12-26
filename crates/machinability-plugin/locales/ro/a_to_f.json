@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: trebuie să încapă o piesă cu colțuri ascuțite, deci un colț interior ascuțit primește o degajare de colț înaintea unei racordări; no: nimic pătrat. Gol: se păstrează.",
   "field.intent.stock": "Semifabricat {axis} (0 = păstrare)",
   "field.intent.tool": "Cel mai mic diametru de sculă (0 = păstrare)",
-  "field.jaws.kind.help": "Tipul bacurilor; când lipsește, tipul pe care îl sugerează primul mod de prindere care e o pereche de bacuri.",
+  "field.jaws.kind.help": "Tipul bacurilor; când lipsește, tipul pe care îl sugerează primul mod de prindere care e o pereche de bacuri. Bacurile moi vin ultimele.",
   "field.jaws.setup.help": "Partea așezării pe care se închid bacurile (`top`, `right` ...); când lipsește, prima așezare căreia modurile ei de prindere țin piesa cu bacuri.",
   "field.like": "Toate observațiile ca numărul (0 = dezactivat)",
   "field.machine": "Mașină",

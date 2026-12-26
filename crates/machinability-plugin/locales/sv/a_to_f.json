@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: en detalj med skarpa hörn måste få plats, så ett skarpt innerhörn får en hörnsläppning hellre än en avrundning; no: inget fyrkantigt. Tomt: behåll.",
   "field.intent.stock": "Råämne {axis} (0 = behåll)",
   "field.intent.tool": "Minsta verktygsdiameter (0 = behåll)",
-  "field.jaws.kind.help": "Backarnas slag; det slag som det första sättet att hålla som är ett par backar föreslår när det saknas.",
+  "field.jaws.kind.help": "Backarnas slag; det slag som det första sättet att hålla som är ett par backar föreslår när det saknas. Mjuka backar kommer sist.",
   "field.jaws.setup.help": "Sidan på uppspänningen som backarna sluter sig mot (`top`, `right` ...); den första uppspänning vars sätt att hålla håller detaljen med backar när det saknas.",
   "field.like": "Alla anmärkningar som liknar nummer (0 = av)",
   "field.machine": "Maskin",

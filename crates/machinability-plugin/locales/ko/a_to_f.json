@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: 코너가 각진 파트가 맞아야 하므로 날카로운 내부 코너에 둥글기보다 코너 릴리프를 먼저 제안. no: 각진 것 없음. 비어 있으면: 유지.",
   "field.intent.stock": "소재 {axis}(0 = 유지)",
   "field.intent.tool": "가장 작은 공구 직경(0 = 유지)",
-  "field.jaws.kind.help": "조의 종류. 비어 있으면: 조를 쓰는 첫 번째 고정 방법이 제안하는 종류.",
+  "field.jaws.kind.help": "조의 종류. 비어 있으면: 조를 쓰는 첫 번째 고정 방법이 제안하는 종류. 소프트 조는 마지막입니다.",
   "field.jaws.setup.help": "조가 물리는 셋업의 면(`top`, `right` ...). 비어 있으면: 조로 파트를 고정하는 방법이 있는 첫 번째 셋업.",
   "field.like": "이 번호와 비슷한 모든 지적 사항(0 = 끔)",
   "field.machine": "기계",

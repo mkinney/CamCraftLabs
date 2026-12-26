@@ -70,9 +70,14 @@ pub fn extent(brep: &Brep, d: V) -> f64 {
 /// How far the part reaches along the unit vector `a`: its extreme point, with a round side
 /// measured as the arc. `None` for a part with no points at all.
 pub fn reach(brep: &Brep, a: V) -> Option<f64> {
-    let points = || brep.faces.iter().flat_map(|f| f.vertices.iter());
-    let arcs = brep.faces.iter().filter_map(|f| over_arc(f, a));
-    points().map(|q| dot(*q, a)).chain(arcs).reduce(f64::max)
+    let faces = brep.faces.iter();
+    faces.filter_map(|f| face_reach(f, a)).reduce(f64::max)
+}
+
+/// The same for the one face `f`.
+pub(crate) fn face_reach(f: &Face, a: V) -> Option<f64> {
+    let points = f.vertices.iter().map(|q| dot(*q, a));
+    points.chain(over_arc(f, a)).reduce(f64::max)
 }
 
 /// How far jaws that close along the unit vector `a` must open for the part: its extent, with a round

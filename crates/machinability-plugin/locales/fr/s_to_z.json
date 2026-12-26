@@ -13,6 +13,7 @@
   "size.travel": "course de la machine",
   "status.intent_changed": "L'intention d'usinage de la conception a changé : appuyez sur Réévaluer pour évaluer avec elle.",
   "status.jaws": "Mors {kind} dessinées sur {side}, couvrent les faces {faces} ; serrage {height} mm de haut, {length} mm de long.",
+  "status.jaws.soft": "Mors doux sur {side} : bruts, encore à fraiser à la forme de la pièce. Serrage {height} mm de haut, {length} mm de long.",
   "status.make_it": "La page Fabriquer la pièce est prête. Pour l'imprimer, ouvrez {file} du dossier de travail dans un navigateur web.",
   "status.no_faces": "SolidCraft n'a trouvé aucune des faces de cette ligne ; ses endroits les nomment.",
   "status.no_fix": "Pas de correction auto du constat choisi ({reason}) ; ses changements proposés sont au-dessus de la liste.",

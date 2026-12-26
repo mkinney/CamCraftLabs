@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: 鋭利な角をもつ部品を収める必要があるため、鋭利な内側コーナーには丸みより先にコーナーリリーフを提案。no: 角形のものはない。空欄: 変更なし。",
   "field.intent.stock": "素材 {axis}（0 = 変更なし）",
   "field.intent.tool": "最小工具直径（0 = 変更なし）",
-  "field.jaws.kind.help": "ジョーの種類。空のときは、ジョーのペアである最初の固定方法が提案する種類。",
+  "field.jaws.kind.help": "ジョーの種類。空のときは、ジョーのペアである最初の固定方法が提案する種類。生爪は最後です。",
   "field.jaws.setup.help": "ジョーが閉じる段取りの側（`top`、`right` ...）。空のときは、その方法で部品をジョーで保持する最初の段取り。",
   "field.like": "この番号と同様の指摘事項すべて（0 = オフ）",
   "field.machine": "機械",

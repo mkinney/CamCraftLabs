@@ -216,7 +216,7 @@ const A_TO_O: Entries = &[
     ("field.intent.square_fit.help", "yes: a part with square corners has to fit, so a sharp inside corner gets a corner relief before a round; no: nothing square. Empty: keep."),
     ("field.intent.stock", "Stock {axis} (0 = keep)"),
     ("field.intent.tool", "Smallest tool diameter (0 = keep)"),
-    ("field.jaws.kind.help", "The kind of jaw; the kind the first way to hold that is a jaw suggests when absent."),
+    ("field.jaws.kind.help", "The kind of jaw; the kind the first way to hold that is a jaw suggests when absent. Soft jaws come last."),
     ("field.jaws.setup.help", "The side of the setup the jaws close on (`top`, `right` ...); the first setup whose ways hold the part with jaws when absent."),
     ("field.like", "Every finding like number (0 = off)"),
     ("field.machine", "Machine"),

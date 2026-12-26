@@ -93,6 +93,7 @@ pub const ENTRIES: Entries = &[
     // The status line of the panel: at most three rows of 44 characters, else it is cut.
     ("status.intent_changed", "The design's machining intent changed: Rate again to rate with it."),
     ("status.jaws", "{kind} jaws drawn on {side}, covering faces {faces}; grip {height} mm high, {length} mm long."),
+    ("status.jaws.soft", "soft jaws drawn on {side}: blanks that the shop still has to mill to the shape of the part; grip {height} mm high, {length} mm long."),
     ("status.make_it", "The Make it page is ready. To print it, open {file} in the work folder with a web browser."),
     ("status.no_faces", "SolidCraft found none of this row's faces; its places name them."),
     ("status.no_fix", "No automatic fix for the chosen finding ({reason}); its suggested changes are above the findings list."),

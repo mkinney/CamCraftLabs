@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: een onderdeel met scherpe hoeken moet passen, dus een scherpe binnenhoek krijgt eerder een hoekuitsparing dan een afronding; no: niets vierkants. Leeg: behouden.",
   "field.intent.stock": "Ruw materiaal {axis} (0 = behouden)",
   "field.intent.tool": "Kleinste gereedschapsdiameter (0 = behouden)",
-  "field.jaws.kind.help": "Het type bek; het type dat de eerste manier om vast te houden die een bekkenpaar is suggereert wanneer ontbreekt.",
+  "field.jaws.kind.help": "Het type bek; het type dat de eerste manier om vast te houden die een bekkenpaar is suggereert wanneer ontbreekt. Zachte bekken komen als laatste.",
   "field.jaws.setup.help": "De zijde van de opspanning waarop de bekken sluiten (`top`, `right` ...); de eerste opspanning waarvan de manieren het onderdeel met bekken houden wanneer ontbreekt.",
   "field.like": "Elke bevinding zoals nummer (0 = uit)",
   "field.machine": "Machine",

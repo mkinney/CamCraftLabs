@@ -5,9 +5,11 @@
 use machinability::Analysis;
 use machinability::jaws::{JawType, Sizes};
 use machinability::settings::Settings;
+use machinability::text::with_language;
 use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::jaws::{draw, drawn, kind_word, pick, reply, status};
-use machinability_plugin::text::t;
+use machinability_plugin::panel::{STATUS_ROWS, rows_of};
+use machinability_plugin::text::{CATALOGS, t};
 use serde_json::json;
 
 fn part(name: &str) -> (machinability::brep::Brep, Analysis) {
@@ -52,7 +54,8 @@ fn the_settings_of_the_rating_decide_the_jaws() {
     assert_eq!(six.setup_plan[2].side, "right");
 
     // The settings say six sides, the design's intent says top only: the intent wins, as it
-    // does for the rating, and the button draws the soft jaws of the top setup.
+    // does for the rating. The button picks the soft jaws of the top setup and refuses to draw
+    // them: the two sides they would press on, faces 1 and 24, share no length along the jaws.
     let kept = Intent {
         machine: Some("3axis".to_string()),
         ..Default::default()
@@ -62,8 +65,12 @@ fn the_settings_of_the_rating_decide_the_jaws() {
         "{}/../../data/machinability/parts/sheet_holes_bad.brep.json",
         env!("CARGO_MANIFEST_DIR")
     );
-    let (_, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
+    let (brep, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
     assert_eq!(pick(&a, &json!({})), Ok((0, JawType::Soft)));
+    match draw(&brep, 0, JawType::Soft, &s, &sizes(), &a) {
+        Ok(j) => panic!("jaws that turn the part: {:?}, {}", j.faces, j.grip_length),
+        Err(e) => assert_eq!(e, t("error.jaws.nooutline")),
+    }
 
     // The settings say top only, the design's intent says six sides: the button draws the
     // jaws of the rating's plan, not of the settings.
@@ -129,6 +136,14 @@ fn the_button_draws_soft_jaws_when_the_ways_name_them() {
     assert!(machinability::jaws::overlap(&brep, &jaws).is_none());
     let line = status(&jaws);
     assert!(line.starts_with("soft jaws drawn on "), "{line}");
+    let blanks = "blanks that the shop still has to mill to the shape of the part;";
+    assert!(line.contains(blanks), "{line}");
+    // The panel shows the whole line, in every language.
+    for (tag, _) in CATALOGS.others.iter().chain(&[("en", CATALOGS.english)]) {
+        let line = with_language(tag, || status(&jaws));
+        let rows = rows_of(&line, STATUS_ROWS + 1).len();
+        assert!(rows <= STATUS_ROWS, "{tag}: {rows} rows: {line}");
+    }
     assert_eq!(kind_word(JawType::Soft), "soft");
 }
 

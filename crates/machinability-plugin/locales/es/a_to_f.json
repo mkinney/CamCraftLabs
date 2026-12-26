@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes: tiene que encajar una pieza con esquinas vivas, así que una esquina viva interior recibe un alivio de esquina antes que un redondeo; no: nada cuadrado. Vacío: conservar.",
   "field.intent.stock": "Pieza en bruto {axis} (0 = conservar)",
   "field.intent.tool": "Diámetro mínimo de herramienta (0 = conservar)",
-  "field.jaws.kind.help": "El tipo de mordaza; cuando falta, el tipo que sugiere la primera forma de sujetar que es un par de mordazas.",
+  "field.jaws.kind.help": "El tipo de mordaza; cuando falta, el tipo que sugiere la primera forma de sujetar que es un par de mordazas. Las mordazas blandas van en último lugar.",
   "field.jaws.setup.help": "El lado del amarre sobre el que cierran las mordazas (`top`, `right` ...); cuando falta, el primer amarre cuyas formas de sujetar sostienen la pieza con mordazas.",
   "field.like": "Todos los hallazgos como el número (0 = desactivado)",
   "field.machine": "Máquina",

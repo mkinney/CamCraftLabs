@@ -6,7 +6,7 @@
 //! Provenance: our own geometry on the plan's faces and the `roundstock` round stock; a circle in a
 //! V is school trigonometry.
 
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 use crate::holdgeo;
 use crate::jaws::{JawType, Jaws, Refusal, Sizes};
@@ -14,7 +14,7 @@ use crate::jaws_geo::{Cut, Frame, Solid, TOUCH};
 use crate::pair;
 use crate::plan::Setup;
 use crate::settings::Settings;
-use crate::sizes::square_to;
+use crate::sizes::{face_reach, reach, square_to};
 
 /// The plain and step jaws, which close on the vise pair of the setup.
 pub(crate) fn pair_jaws(
@@ -78,10 +78,9 @@ pub(crate) fn pair_jaws(
 
 /// The soft jaws (CamCraftLabs#1294): two blocks that close on the two opposite sides of the
 /// outline at the outermost points of the part, for a part with no pair of parallel faces left.
-/// What is drawn are the blocks the shop mills to the part's own shape: they sit behind the
-/// tangent planes of the two sides, so the part lies between them and never enters them, and no
-/// cut of the plugin's commands can shape a face to a convex outline (`jaws_script` draws them as
-/// a plain pair).
+/// What is drawn are blanks that the shop still has to mill to the part's own shape: they stand
+/// outside the outermost points of the two sides, so the part never enters them (`jaws_script`
+/// draws them as a plain pair).
 pub(crate) fn soft_jaws(
     brep: &Brep,
     (setup, later): (&Setup, &[usize]),
@@ -107,27 +106,38 @@ pub(crate) fn soft_jaws(
         let vise = s.vise_width;
         return Err(Refusal::Wide { gap: w, vise });
     }
-    // A vise closes square to the tool, so the closing direction lies in the plane square to it;
-    // the outline measures the opening along the sides themselves, which may lean with the tool.
+    // The outline gives the closing direction square to the tool already; this takes out rounding.
     let z = unit(d);
     let y = unit(sub(c, scale(z, dot(c, z))));
     let x = unit(cross(y, z));
-    let plus = crate::sizes::reach(brep, y).unwrap_or_default();
-    let minus = crate::sizes::reach(brep, scale(y, -1.0)).unwrap_or_default();
+    let plus = reach(brep, y).unwrap_or_default();
+    let minus = reach(brep, scale(y, -1.0)).unwrap_or_default();
     let gap = plus + minus;
-    // The jaws press on the outline's two sides: their stretch along the tool levels the jaws, as
-    // in the plain pair, and their width along the jaws is the grip's length.
-    let pressed = |a: V| {
-        brep.faces
-            .iter()
+    // Each jaw presses on the faces of its side that reach its plane, not on those that lie behind
+    // it. The grip is what the two sides share, as in the plain pair: a side that leans or is round
+    // counts with its whole face, because the shop mills the block to it.
+    let touched = |a: V, far: f64| -> Vec<&Face> {
+        let listed = brep.faces.iter();
+        listed
             .filter(|f| shape.jaws_faces.contains(&f.id))
-            .flat_map(|f| f.vertices.iter())
-            .map(|v| dot(*v, a))
-            .fold([f64::MAX, f64::MIN], |[lo, hi], t| [lo.min(t), hi.max(t)])
+            .filter(|f| face_reach(f, a).is_some_and(|t| t > far - TOUCH))
+            .collect()
     };
-    let (bottom, grip) = level(brep, z, pressed(z), sizes);
+    let (one, other) = (touched(y, plus), touched(scale(y, -1.0), minus));
+    let shared = |a: V| {
+        let ([a0, a1], [b0, b1]) = (stretch(&one, a), stretch(&other, a));
+        [a0.max(b0), a1.min(b1)]
+    };
+    let across = shared(x);
+    if across[1] - across[0] < s.min_grip - TOUCH {
+        // The two sides do not lie opposite each other: the jaws would turn the part.
+        return Err(Refusal::NoOutline);
+    }
+    let (bottom, grip) = level(brep, z, shared(z), sizes);
     enough(grip, s)?;
-    let across = pressed(x);
+    let mut faces: Vec<usize> = one.iter().chain(&other).map(|f| f.id).collect();
+    faces.sort_unstable();
+    faces.dedup();
     let middle = (across[0] + across[1]) / 2.0;
     let hw = sizes.jaw_w / 2.0;
     let t = sizes.jaw_t;
@@ -140,7 +150,7 @@ pub(crate) fn soft_jaws(
         fixed,
         movable,
         side: setup.side.clone(),
-        faces: shape.jaws_faces.clone(),
+        faces,
         grip_height: grip,
         grip_length: sizes.jaw_w.min(across[1] - across[0]),
     })
@@ -154,6 +164,14 @@ fn level(brep: &Brep, z: V, held: [f64; 2], sizes: &Sizes) -> (f64, f64) {
     let top = held[1].min(lowest(brep, z) + sizes.jaw_h);
     let bottom = top - sizes.jaw_h;
     (bottom, top - bottom.max(held[0]))
+}
+
+/// From where to where the faces reach along `a`.
+fn stretch(faces: &[&Face], a: V) -> [f64; 2] {
+    let points = faces.iter().flat_map(|f| f.vertices.iter());
+    points
+        .map(|v| dot(*v, a))
+        .fold([f64::MAX, f64::MIN], |[lo, hi], t| [lo.min(t), hi.max(t)])
 }
 
 /// The jaws touch at least the grip of the settings.
@@ -287,13 +305,10 @@ pub(crate) fn v_jaws(
     let y = unit(cross(z, x));
     // The round faces along the axis of the stock.
     let axis = if standing { z } else { x };
-    let held = brep
-        .faces
-        .iter()
+    let round: Vec<&Face> = (brep.faces.iter())
         .filter(|f| stock.faces.contains(&f.id))
-        .flat_map(|f| f.vertices.iter())
-        .map(|v| dot(*v, axis))
-        .fold([f64::MAX, f64::MIN], |[a, b], t| [a.min(t), b.max(t)]);
+        .collect();
+    let held = stretch(&round, axis);
     let o = stock.origin;
     let (at, grip_height, grip_length) = if standing {
         let (bottom, grip) = level(brep, z, held, sizes);

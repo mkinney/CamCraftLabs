@@ -9,11 +9,13 @@ summary: "Show jaws draws the soft jaws way to hold: two blocks at the outline's
 entry's `jaws` field takes `soft`, and the placement closes on the two opposite sides of the
 part's outline at its outermost points (the outline module now also gives the closing direction
 and the faces the jaws press on). A new refusal, `NoOutline`, says when no two opposite sides
-stay; the wide and low refusals are the ones the other kinds use. The button suggests the soft
+stay, or when the two share less length along the jaws than the grip; the wide and low refusals
+are the ones the other kinds use. The grip is what both jaws touch: the faces of each side that
+reach its jaw, over the stretch that the two sides share. The button suggests the soft
 jaws last of all — only when no plain, step or V way fits the part — and a script can ask for
-them on any setup. The drawn jaws are two blank blocks at the outline's width, drawn as a plain
-pair: the shop mills their faces to the part's own shape, and the status line and the docs say
-so. The Make it page keeps naming the soft jaws in words and does not draw them.
+them on any setup. The drawn jaws are two blanks at the outline's width, drawn as a plain pair:
+the shop still has to mill them to the part's own shape, and the status line and the docs say so.
+The Make it page keeps naming the soft jaws in words and does not draw them.
 
 **Why.** The issue asks for the soft jaws way to hold to be drawn; #1250 and #1273, which it
 waited for, are closed, and the way to hold is already offered (#1084), so nothing new is needed.

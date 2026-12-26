@@ -191,7 +191,7 @@
   "field.intent.square_fit.help": "yes : une pièce à coins vifs doit s'ajuster, un coin intérieur vif reçoit donc un dégagement de coin plutôt qu'un arrondi ; no : rien de carré. Vide : conserver.",
   "field.intent.stock": "Brut {axis} (0 = conserver)",
   "field.intent.tool": "Plus petit diamètre d'outil (0 = conserver)",
-  "field.jaws.kind.help": "Le type de mors ; en son absence, le type que suggère la première prise de pièce qui est une paire de mors.",
+  "field.jaws.kind.help": "Le type de mors ; en son absence, le type que suggère la première prise de pièce qui est une paire de mors. Les mors doux viennent en dernier.",
   "field.jaws.setup.help": "Le côté du posage sur lequel les mors ferment (`top`, `right` ...) ; en son absence, le premier posage dont les prises de pièce tiennent la pièce avec des mors.",
   "field.like": "Tous les constats similaires au numéro (0 = désactivé)",
   "field.machine": "Machine",

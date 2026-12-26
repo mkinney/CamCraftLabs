@@ -13,6 +13,7 @@
   "size.travel": "機械のストローク",
   "status.intent_changed": "設計の加工意図が変更されました。これを反映して評価するには「再評価」を押してください。",
   "status.jaws": "{kind} ジョーを {side} に描画、面 {faces} を覆います；保持 {height} mm 高、{length} mm 長。",
+  "status.jaws.soft": "生爪を {side} に未加工のブロックとして描画。部品の形に合わせて削る作業が残っています。保持 {height} mm 高、{length} mm 長。",
   "status.make_it": "「作り方」ページができました。印刷するには、作業フォルダーの {file} を Web ブラウザーで開いてください。",
   "status.no_faces": "SolidCraftはこの行の面を見つけられませんでした。面の名前は各箇所に示されています。",
   "status.no_fix": "選択した指摘事項には自動修正がありません({reason})。推奨される変更は指摘事項一覧の上にあります。",

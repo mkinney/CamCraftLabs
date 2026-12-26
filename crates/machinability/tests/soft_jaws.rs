@@ -10,6 +10,9 @@
 //!   stay: the refusal `NoOutline`.
 //! - A hex across 150 mm: wider than the vise opens: the refusal `Wide`.
 //! - A hex 2 mm tall: the jaws would touch too little of the height: the refusal `LowGrip`.
+//! - A tapered plate with a wall along one side: the grip is what both jaws touch, the edge of the
+//!   plate, and not the height of the wall.
+//! - `sheet_holes_bad`: its two sides share no length along the jaws: the refusal `NoOutline`.
 
 #[path = "common/shapes.rs"]
 mod shapes;
@@ -20,7 +23,7 @@ use machinability::jaws::{self, JawType, Refusal, Sizes};
 use machinability::plan::{Hold, Setup};
 use machinability::settings::six_axes;
 use machinability::{Settings, analyze, holdways, reader};
-use shapes::{P, Shape, down, up, walls};
+use shapes::{P, Shape, band, down, up, walls};
 
 fn part(name: &str) -> Brep {
     let path = format!(
@@ -105,7 +108,10 @@ fn the_soft_jaws_close_on_the_sides_that_stay() {
     .expect("the soft jaws fit");
     assert_eq!(j.kind, JawType::Soft);
     assert!(j.grip_height >= s.min_grip, "{}", j.grip_height);
-    assert!(!j.faces.is_empty(), "the faces the jaws press on");
+    assert_eq!(j.faces, [1, 5], "the faces the jaws press on");
+    // Both jaws touch all 30 mm of the height, and share 56.16 mm of the length.
+    assert!((j.grip_height - 30.0).abs() < 1e-3, "{}", j.grip_height);
+    assert!((j.grip_length - 56.16).abs() < 1e-2, "{}", j.grip_length);
     assert!(jaws::overlap(&b, &j).is_none(), "the jaws clear the part");
 }
 
@@ -177,10 +183,66 @@ fn the_soft_jaws_refuse_when_the_part_is_low() {
         &s,
         &sizes(),
     ) {
-        Ok(j) => assert!(j.grip_height >= s.min_grip, "{}", j.grip_height),
+        Ok(j) => panic!("a grip of {} mm on a hex 2 mm tall", j.grip_height),
         Err(Refusal::LowGrip { grip, min }) => {
-            assert!(grip < min, "{grip} < {min}");
+            assert!((grip - 2.0).abs() < 1e-6, "{grip}");
+            assert!((min - s.min_grip).abs() < 1e-9, "{min}");
         }
         Err(e) => panic!("a low hex: {e:?}"),
+    }
+}
+
+/// A plate 150 mm long and `h` thick, 60 wide at one end and 40 at the other, with a wall 8 wide
+/// along its straight side, up to 20 above the bottom.
+fn bracket(h: f64) -> Brep {
+    let (o, w) = ([[0.0, 0.0], [150.0, 0.0], [150.0, 40.0], [0.0, 60.0]], 8.0);
+    let (i, k) = ([150.0, w], [0.0, w]);
+    let mut s = Shape::default();
+    s.plane([0.0, 0.0, -1.0], vec![down(&o, 0.0)]);
+    s.plane([0.0, 0.0, 1.0], vec![up(&[k, i, o[2], o[3]], h)]);
+    s.plane([0.0, 0.0, 1.0], vec![up(&[o[0], o[1], i, k], 20.0)]);
+    let wall = |a: P, b: P, z0: f64, z1: f64| band(&[a, b], &[a, b], z0, z1);
+    s.plane([0.0, -1.0, 0.0], wall(o[0], o[1], 0.0, 20.0));
+    s.plane([0.0, 1.0, 0.0], wall(i, k, h, 20.0));
+    s.plane(unit([20.0, 150.0, 0.0]), wall(o[2], o[3], 0.0, h));
+    let right = [wall(o[1], i, 0.0, 20.0), wall(i, o[2], 0.0, h)].concat();
+    s.plane([1.0, 0.0, 0.0], right);
+    let left = [wall(o[3], k, 0.0, h), wall(k, o[0], 0.0, 20.0)].concat();
+    s.plane([-1.0, 0.0, 0.0], left);
+    s.done()
+}
+
+#[test]
+fn the_grip_is_what_both_jaws_touch() {
+    let s = Settings::default();
+    // The ends of the bracket are cut, so the jaws close on its two long sides.
+    let ends = Setup {
+        faces: vec![6, 7],
+        ..setup([0.0, 0.0, -1.0])
+    };
+    let place = |h: f64| jaws::place(&bracket(h), (&ends, &[]), JawType::Soft, &s, &sizes());
+    let j = place(6.0).expect("a plate 6 thick");
+    assert!((j.grip_height - 6.0).abs() < 1e-6, "{}", j.grip_height);
+    // The straight side and the edge of the plate, not the inner face of the wall.
+    assert_eq!(j.faces, [3, 5]);
+    for h in [1.0, 2.0] {
+        match place(h) {
+            Ok(j) => panic!("a grip of {} mm on a plate {h} thick", j.grip_height),
+            Err(Refusal::LowGrip { grip, .. }) => assert!((grip - h).abs() < 1e-6, "{grip}"),
+            Err(e) => panic!("a plate {h} thick: {e:?}"),
+        }
+    }
+}
+
+#[test]
+fn the_soft_jaws_refuse_sides_that_share_no_length() {
+    let s = Settings::default();
+    let b = part("sheet_holes_bad");
+    let a = analyze("sheet_holes_bad", &b, &s).expect("analyze");
+    let (p, later) = a.setup_plan.split_first().expect("a setup");
+    // One jaw would touch 0 to 40 mm along the jaws, the other -3 to -1.5 mm.
+    match jaws::place(&b, (p, later), JawType::Soft, &s, &sizes()) {
+        Ok(j) => panic!("jaws that turn the part: {:?}, {}", j.faces, j.grip_length),
+        Err(e) => assert_eq!(e, Refusal::NoOutline),
     }
 }
