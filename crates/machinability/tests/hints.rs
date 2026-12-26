@@ -273,9 +273,15 @@ fn recess_over_pocket() -> Brep {
 fn a_recess_over_a_deep_pocket_is_not_yet_hollow_between_the_jaws() {
     // The plan cuts the top first, then the bottom. When the bottom setup starts, only the 3 mm
     // recess is cut, and the part is still nearly solid: the jaws hold material, not air, so no
-    // setup gets the hollow hint (CamCraftLabs#1290, the review of #1347).
+    // setup gets the hollow hint (CamCraftLabs#1290, the review of #1347). With the tool from the
+    // top only there is no bottom setup, and the bottom one is where the false hint was.
     let b = recess_over_pocket();
-    let a = rated(&b);
+    let s = Settings {
+        directions: six_axes(),
+        ..Settings::default()
+    };
+    let a = analyze("block", &b, &s).expect("analyze");
+    assert!(!has(&of(&a, "bottom"), "hollow"), "{:?}", a.setup_hints);
     assert!(
         !a.setup_hints.iter().flatten().any(|h| h.id == "hollow"),
         "{:?}",

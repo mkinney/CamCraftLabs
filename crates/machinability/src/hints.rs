@@ -189,8 +189,10 @@ fn open_sides(brep: &Brep, d: V, later: &[usize]) -> bool {
 /// (CamCraftLabs#1290, the review of #1298): a housing with thin walls and a web in the middle is
 /// half air between the jaws, and the old "most of the walls" stayed silent on it. But one row
 /// of rays is not enough either: a ray that meets no boundary inside the part (the material
-/// stands from jaw to jaw) says nothing, and the hint waits until the cut air is at least half of
-/// what the rays meet inside the part (CamCraftLabs#1290, the review of #1347).
+/// stands from jaw to jaw) says nothing, and the hint waits until at least half of the other rays
+/// first meet a wall that is cut (CamCraftLabs#1290, the review of #1347). Each ray starts at one
+/// jaw and counts only the first wall that it meets, not all air on its way: with two pockets side
+/// by side and one of them cut, the answer depends on which pocket is nearer to that jaw.
 fn was_cut(mesh: &Mesh, held: &Pair, d: V, before: &[Setup], rest: &[Setup]) -> bool {
     let along = unit(cross(held.normal, d));
     let [side, up, ends] = held.place();
