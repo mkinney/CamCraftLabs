@@ -61,7 +61,7 @@ microARC 4는 X를 중심으로 회전하므로 환봉의 축은 X축입니다. 
 
 ## 모델, 소재, 공작물 좌표계 오프셋
 
-1. **모델을 가져옵니다.** **File** > **Import model…**을 선택하고 `examples/models/first-continuous-4axis-part.obj`을 고릅니다. OBJ 파일에는 단위가 없으며 CamCraft는 파일의 숫자를 밀리미터로 읽습니다. 모델의 축은 X축입니다. 모델의 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
+1. **모델을 가져옵니다.** **File** > **Import model…** 항목을 선택하고 `examples/models/first-continuous-4axis-part.obj`을 고릅니다. OBJ 파일에는 단위가 없으며 CamCraft는 파일의 숫자를 밀리미터로 읽습니다. 모델의 축은 X축입니다. 모델의 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
 2. **소재를 설정하십시오.** **Setup** 그룹의 메뉴를 열고(버튼 아래에 있는 그룹 이름을 클릭) {{ <icon name="tree-stock" /> }} **Stock**을 선택하십시오. **Box**를 선택하십시오. **Length (X)** 값에 2, **Width (Y)** 값에 0.75, **Height (Z)** 값에 0.75를 입력한 다음 **X center**에 -1, **Y center**에 0, **Z bottom**에 -0.375를 입력하십시오. **Apply** 버튼을 클릭하십시오. 이 상자는 환봉 중 조 밖으로 나온 2 in 부분입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다.
 3. **공작물 좌표계 오프셋을 확인합니다.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭합니다. 원점 값인 **X origin**, **Y origin**, **Z origin**은 0으로 둡니다.
 

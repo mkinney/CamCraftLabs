@@ -59,7 +59,7 @@ def cmd_plan(a, src, pages) -> int:
         memory = Memory(a.memory, lang)
         todo = jobs.pending(pages, memory, src.ui(lang), _extra(a, src))
         changed.add_before(todo, pages, memory, _extra(a, src))
-        for name in jobs.write(a.jobs, lang, todo, Glossary(a.glossary, lang, src.project.skip_origins), a.words):
+        for name in jobs.write(a.jobs, lang, todo, Glossary(a.glossary, lang, src.project.skip_origins), a.words, a.rules or lang):
             print(name)
     return 0
 
@@ -265,6 +265,8 @@ def main(argv=None) -> int:
             p.add_argument('--layout', choices=['folder', 'suffix'], default='folder')
         if name == 'plan':
             p.add_argument('--words', type=int, default=1500, help='words of English text per job')
+            p.add_argument('--rules', type=language_tag, metavar='TAG',
+                           help='take rules.d/TAG.md, for a --lang with several: pt-BR or pt-PT for pt')
         if name == 'apply':
             p.add_argument('--model', required=True, help='who translated: nonblank UTF-8 text, written into each record')
             p.add_argument('--dry-run', action='store_true', help='check the answers only')
@@ -300,6 +302,9 @@ def main(argv=None) -> int:
             raise ValueError('--model must name the translator using nonblank UTF-8 text')
         if a.cmd == 'plan' and a.words <= 0:
             raise ValueError('--words must be a positive integer')
+        if a.cmd == 'plan' and a.rules and (len(a.lang) > 1 or a.rules.split('-')[0] != a.lang[0].split('-')[0]
+                                            or not os.path.exists(os.path.join(jobs.LANG_RULES, a.rules + '.md'))):
+            raise ValueError('--rules %s: rules.d has no such file for the one --lang' % a.rules)
         src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], getattr(a, 'page', []))
         if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
             raise ValueError('an mdBook has one folder for each language: use --layout folder')
