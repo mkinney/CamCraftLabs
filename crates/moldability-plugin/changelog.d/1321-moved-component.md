@@ -1,1 +1,1 @@
-- `check-part`, the check that other plugins call: a part with freeform sides in a moved component is refused and no longer checked in the wrong place, and a part with small roundings whose mesh is coarse, such as a fluted cup, is checked and no longer refused (CamCraftLabs#1321).
+- `check-part`, the check that other plugins call: a part with freeform sides in a moved or turned component is refused and no longer checked in the wrong place, and a part with small roundings whose mesh is coarse, such as a fluted cup, is checked and no longer refused (CamCraftLabs#1321).

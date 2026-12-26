@@ -26,7 +26,7 @@ pub mod fix;
 mod fix_out;
 pub mod hinge;
 pub mod hints;
-mod in_place;
+pub mod in_place;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;

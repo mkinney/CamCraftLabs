@@ -2,6 +2,7 @@
 //! package-tests/check-part-bottle*.json and check-part-cup.json.
 
 use moldability_plugin::direct::{Listed, brep};
+use moldability_plugin::in_place::in_moved_component;
 use serde_json::{Value, json};
 
 mod listed;
@@ -17,7 +18,7 @@ fn freeform_block() -> Listed {
 }
 
 /// CamCraftLabs#1321: a freeform face takes a triangle at any place, and the flat top and bottom
-/// take any move in their own plane, so only the ends of the edges show such a move.
+/// take any move in their own plane. The ends of the edges show such a shift.
 #[test]
 fn a_freeform_part_in_a_moved_component_is_refused() {
     let b = brep(&[(freeform_block(), 0.1)]).expect("in its place");
@@ -40,6 +41,78 @@ fn a_freeform_part_in_a_moved_component_is_refused() {
     let mut bare = freeform_block();
     bare.edges = json!({"edges": []});
     assert!(brep(&[(bare, 0.1)]).is_err());
+}
+
+/// Whether the bodies are in a moved component, with `list` as SolidCraft's `component.list`. None:
+/// the list was not asked for.
+fn moved(bodies: Vec<Listed>, list: &Value) -> Option<bool> {
+    let bodies: Vec<(Listed, f64)> = bodies.into_iter().map(|b| (b, 0.1)).collect();
+    let mut asked = false;
+    let reply = in_moved_component(&bodies, || {
+        asked = true;
+        Ok::<_, ()>(list.clone())
+    });
+    asked.then(|| reply.expect("a reply"))
+}
+
+fn within(mut b: Listed, component: u64) -> Listed {
+    b.mesh["component"] = json!(component);
+    b
+}
+
+/// CamCraftLabs#1321: a turn about the axis of a bottle can bring the ends of its edges to other
+/// corners of the same rims, so the placement of its component decides.
+#[test]
+fn the_placement_of_the_component_shows_a_turn() {
+    // A quarter turn about Z, column by column.
+    let turn = json!([[0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]);
+    let at =
+        |id: u64, parent: u64| json!({"id": id, "name": "P", "parent": parent, "grounded": false});
+    let turned = |id: u64, parent: u64| {
+        let mut o = at(id, parent);
+        o["transform"] = turn.clone();
+        o
+    };
+    // Component 1 is in the design, 2 is in 1, 3 is placed twice, 4 nowhere.
+    let list = |one: Value, two: Value, three: Value, pending: Value| {
+        json!({"components": [
+            {"id": 0, "parent": null, "occurrences": []},
+            {"id": 1, "parent": 0, "occurrences": [one]},
+            {"id": 2, "parent": 1, "occurrences": [two]},
+            {"id": 3, "parent": 0, "occurrences": [at(13, 0), three]},
+            {"id": 4, "parent": 0, "occurrences": []}
+        ], "pending_moves": pending})
+    };
+    let still = list(at(11, 0), at(12, 1), at(14, 0), json!([]));
+    let of = |c: u64, list: &Value| moved(vec![within(freeform_block(), c)], list);
+    // In the design itself, or without a freeform face, nothing is asked.
+    assert_eq!(of(0, &still), None);
+    assert_eq!(moved(vec![within(block(), 1)], &still), None);
+    for c in 1..=3 {
+        assert_eq!(of(c, &still), Some(false), "component {c}");
+    }
+    let one = list(turned(11, 0), at(12, 1), at(14, 0), json!([]));
+    assert_eq!(of(1, &one), Some(true), "turned");
+    assert_eq!(of(2, &one), Some(true), "in a turned one");
+    assert_eq!(of(3, &one), Some(false), "beside a turned one");
+    let two = list(at(11, 0), turned(12, 1), turned(14, 0), json!([]));
+    assert_eq!(of(1, &two), Some(false), "holds a turned one");
+    assert_eq!(of(2, &two), Some(true));
+    assert_eq!(of(3, &two), Some(true), "one of two placements is turned");
+    let both = vec![within(freeform_block(), 1), within(freeform_block(), 2)];
+    assert_eq!(moved(both, &two), Some(true), "one of two bodies");
+    // A move that is not captured yet is not in the transform.
+    let pending = list(at(11, 0), at(12, 1), at(14, 0), json!([11]));
+    assert_eq!(of(2, &pending), Some(true), "a pending move");
+    // What the list does not say is not trusted.
+    assert_eq!(of(4, &still), Some(true), "placed nowhere");
+    assert_eq!(of(9, &still), Some(true), "not in the list");
+    assert_eq!(of(1, &json!({})), Some(true), "no list");
+    assert_eq!(
+        moved(vec![freeform_block()], &still),
+        Some(true),
+        "no component"
+    );
 }
 
 /// CamCraftLabs#1321: on the fluted cup the mesh is asked for with a chord of 0.4 mm, and its

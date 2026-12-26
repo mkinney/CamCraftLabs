@@ -113,6 +113,14 @@ impl Surface {
     }
 }
 
+/// True when a face of the `model.faces` reply is freeform.
+pub(crate) fn freeform(reply: &Value) -> bool {
+    let free = |f| matches!(Surface::read(f), Some(Surface::Free));
+    reply["faces"]
+        .as_array()
+        .is_some_and(|l| l.iter().any(free))
+}
+
 /// The cross product of a triangle: its normal, twice its area long.
 fn wide(t: &[V; 3]) -> V {
     cross(sub(t[1], t[0]), sub(t[2], t[0]))
@@ -277,8 +285,7 @@ fn add_body(b: &mut Brep, body: &Listed, chord: f64) -> Option<()> {
         .or_else(|| coarse.then(|| cut(&surfaces, &solid, near, more)).flatten())?;
     let edges = body.edges["edges"].as_array()?;
     // Only a freeform face takes a triangle at any place: the other surfaces show a move already.
-    let free = surfaces.iter().any(|(s, _)| matches!(s, Surface::Free));
-    if free && !crate::in_place::in_place(edges, &corners, 5.0 * near) {
+    if freeform(&body.faces) && !crate::in_place::in_place(edges, &corners, 5.0 * near) {
         return None;
     }
     // The sides that two faces share: the mesh of the body's edges.

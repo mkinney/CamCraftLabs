@@ -64,9 +64,11 @@ The reply is the one above, worst findings first, with at most 100 findings and
 | `draft_used` | `outside_deg` and `inside_deg`, the draft asked for with this material; null for a process other than injection |
 
 Refused this way: bad parameters, a body that is not there, a mesh body, a part
-whose mesh does not fit its faces, a part in a moved or turned component, and a
-part that is estimated to be too fine for SolidCraft's mesh limit. Up to 0.3.9 a
-part with freeform sides in a moved component could come back as `checked: true`
+whose mesh does not fit its faces, a part with freeform sides in a moved or turned
+component (also when only one of its placed copies is moved), and a part that is
+estimated to be too fine for SolidCraft's mesh limit. A part without freeform sides
+in such a component is refused too, unless its faces fit where they are. Up to 0.3.9
+a part with freeform sides in such a component could come back as `checked: true`
 with the part in the wrong place (CamCraftLabs#1321): with those versions, call
 `check-part` only for a part whose component is not moved or turned.
 

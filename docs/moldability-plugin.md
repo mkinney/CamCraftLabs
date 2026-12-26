@@ -89,13 +89,15 @@ as a normal reply (`checked: false`, `error`, `what_to_do`).
 
 Two limits that a caller must know:
 
-- **A part in a moved component is refused** (`checked: false`). SolidCraft gives its mesh in the
-  component's own coordinates and its faces in those of the design, so the two do not fit. Up to
-  0.3.9 a part with freeform sides, moved parallel to its flat faces, was checked in the wrong
-  place: `bottle-shape` moved 100 mm in X gave its findings where the bottle was before. Now the
-  ends of its edges must be corners of the mesh (CamCraftLabs#1321). `check` does not refuse such
-  a part: it reads the STEP file, which is in the component's own coordinates too, so its points
-  are where the part was before the move.
+- **A part in a moved or turned component is refused** (`checked: false`). SolidCraft gives its
+  mesh in the component's own coordinates and its faces in those of the design, so the two do not
+  fit. Up to 0.3.9 a part with freeform sides, moved parallel to its flat faces or turned about its
+  own axis, could be checked in the wrong place: `bottle-shape` moved 100 mm in X gave its findings
+  where the bottle was before. Now `check-part` asks SolidCraft where the component of such a part
+  is (`component.list`) and refuses it when that component, or one that holds it, is moved or turned
+  (CamCraftLabs#1321). A component that is placed more than once is refused when one of its
+  placements is moved. `check` does not refuse such a part: it reads the STEP file, which is in the
+  component's own coordinates too, so its points are where the part was before the move.
 - **Some parts still end the caller's run**: those that need more fuel than the entry has, or whose
   mesh is over SolidCraft's limit although the estimate was under it
   ([measured parts](https://github.com/mkinney/CamCraftLabs/issues/1228#issuecomment-8056098888)).
@@ -115,15 +117,17 @@ the rules: both run the same `mold::check`.
 | `cup966`, `fluted_cup` | In 0.3.8 `check` checks them (score 76, costly: 1 MOLD-DRAFT and 19 MOLD-WALL-UNIFORM, 20 findings). `check-part` refuses with a normal reply: SolidCraft's mesh of the part does not fit its faces, and `what_to_do` says to check it in Moldability itself. The two scripts make the same part. |
 
 **The two cups.** After 0.3.9 `check-part` checks them (CamCraftLabs#1321). The cause was not a
-moved component, although the error text names it. For this part `check-part` asks for a coarse mesh (a chord of 0.4 mm), and on a small rounding of
-1.94 mm² the triangles cover less than 75 % of the face, which was the least it accepted (found with
-a model of the reader on SolidCraft's own lists). Now a mesh with such a coarse chord may cover down
-to half of a small face, when no cut fits with 75 %. `check-part` then gives the same two rules as
-`check`, both costly, but 5 wall changes against 13: its mesh is coarser, so some flute steps are not
-seen. The number of wall changes that `check` finds depends on the file: 19 on the
-design made from the script, 13 when the stored STEP file is opened in SolidCraft, and 18 in the
-review of CamCraftLabs#1263, which read the stored STEP file with a native build. `check-part` refuses the stored STEP
-files too, there because of the estimated size of the mesh.
+moved component, although the error text names it. For this part `check-part` asks for a coarse mesh
+(a chord of 0.4 mm), and on a small rounding of 1.94 mm² the triangles cover less than 75 % of the
+face, which was the least it accepted (found with a model of the reader on SolidCraft's own lists).
+Now a mesh with such a coarse chord may cover down to half of a small face, when no cut fits with
+75 %. `check-part` then gives the same two rules as `check`, both costly, but 5 wall changes against
+13 (`check` in the same CI run; the 19 of the table is 0.3.8 on SolidCraft 0.68.0): its mesh is
+coarser, so some flute steps are not seen. In 0.3.8 the number of wall changes that `check` finds
+depends on the file too: 19 on the design made from the script, 13 when the stored STEP file is
+opened in SolidCraft, and 18 in the review of CamCraftLabs#1263, which read the stored STEP file
+with a native build. `check-part` refuses the stored STEP files too, there because of the estimated
+size of the mesh.
 
 **Compared again after 0.3.9** (CamCraftLabs#1321), both entries on all 19 parts in the CI of this
 repository, with the SolidCraft that it installs: the 17 parts that `check-part` read before give the

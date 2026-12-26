@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#1321: the bottle of data/mold/examples/bottle-shape.step in a component that is not moved.",
+  "commands": [
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Bottle"], "component": "Part"}}
+  ]
+}
