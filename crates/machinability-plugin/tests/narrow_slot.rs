@@ -29,7 +29,7 @@ fn in_slot(t: &Target) -> bool {
 fn the_width_is_measured_at_the_corner_not_over_the_merged_wall() {
     let s = Settings::default();
     let all = fix::plan(&demo(), &s, &Pick::All, 3.9).unwrap();
-    assert_eq!(all.targets.len(), 11);
+    assert_eq!(all.targets.len(), 12);
     let blocked = fix::room(&all.brep, &all.targets, 3.9);
     let slot: Vec<usize> = all
         .targets
@@ -37,7 +37,7 @@ fn the_width_is_measured_at_the_corner_not_over_the_merged_wall() {
         .filter(|t| in_slot(t))
         .map(|t| t.number)
         .collect();
-    assert_eq!(slot.len(), 3);
+    assert_eq!(slot.len(), 4);
     assert_eq!(blocked.iter().map(|b| b.number).collect::<Vec<_>>(), slot);
     for b in &blocked {
         assert!(
@@ -128,7 +128,7 @@ fn the_panel_says_what_was_rounded_and_what_was_left() {
     let text = partial::status(&outcome(8), &left);
     assert_eq!(
         text,
-        "Rounded 8 of 11 corners with R3.9; 3 at 6 mm wide walls need R3 or less, kept as they were. Score 31 → 45. Undo to go back."
+        "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, kept as they were. Score 31 → 45. Undo to go back."
     );
     // All of it shows: the panel has three status rows.
     assert_eq!(panel::rows_of(&text, panel::STATUS_ROWS).join(" "), text);
@@ -136,9 +136,9 @@ fn the_panel_says_what_was_rounded_and_what_was_left() {
     assert_eq!(reply["applied"], true);
     assert_eq!(
         (&reply["corners"], &reply["chosen"]),
-        (&json!(8), &json!(11))
+        (&json!(8), &json!(12))
     );
-    assert_eq!(reply["refused"].as_array().map(Vec::len), Some(3));
+    assert_eq!(reply["refused"].as_array().map(Vec::len), Some(4));
     assert_eq!(reply["refused"][0]["finding"], left[0].number);
     assert_eq!(reply["status"], text);
     // One corner reads as one, and a fix that left none reads as before.
@@ -148,8 +148,8 @@ fn the_panel_says_what_was_rounded_and_what_was_left() {
     assert_eq!(partial::status(&outcome(8), &[]), fix::status(&outcome(8)));
 }
 
-/// R3, the radius the message gives, in the 6 mm slot: the corner across the slot, which the
-/// rating lists only after the fix, is a new finding, not the rounded corner still there.
+/// R3, the radius the message gives, in the 6 mm slot: a corner across the slot that
+/// only the rating after the fix lists is a new finding, not the rounded corner still there.
 #[test]
 fn a_corner_across_the_slot_is_not_the_rounded_one() {
     let all = fix::plan(&demo(), &Settings::default(), &Pick::All, 3.0).unwrap();

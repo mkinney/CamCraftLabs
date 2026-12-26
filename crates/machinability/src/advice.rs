@@ -195,7 +195,7 @@ fn corner(brep: &Brep, mesh: &Mesh, s: &Settings, arcs: &[&CylGroup]) -> Vec<&'s
 }
 
 /// The air at the corner is closed on at least three of four sides across its axis, as in
-/// `corners::sharp`: a pocket, a slot or a window, not a step.
+/// `corners::enclosed`: a pocket, a slot or a window, not a step.
 fn walled(brep: &Brep, mesh: &Mesh, g: &CylGroup) -> bool {
     let axis = unit(g.axis);
     let reference = if axis[2].abs() < 0.9 {
