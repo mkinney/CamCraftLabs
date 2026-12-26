@@ -16,7 +16,7 @@ mod shapes;
 #[path = "common/turned.rs"]
 mod turned;
 
-use cuts::{chamfered, hole_in, slotted, two_points, with_hole, with_slot};
+use cuts::{chamfered, hole_in_high, slotted, two_points, with_hole, with_slot};
 use machinability::geom::V;
 use machinability::plan::Hold;
 use open_slots::ears;
@@ -236,8 +236,9 @@ fn from_side(outline: &[P], k: usize) -> Vec<P> {
 /// A corner cut is an outer wall too, but a hole square to it needs the part tilted: the part keeps
 /// the direction of its long sides, and the hole keeps its odd angle at every turn. One cut, a cut
 /// at 20 degrees, two cuts beside each other, two opposite each other, and four, up to the size
-/// where the cuts are longer than the short sides that are left, also with an open slot in the sides
-/// (CamCraftLabs#1255).
+/// where the cuts are longer than the short sides that are left, also with an open slot in the sides,
+/// on a long plate where the opposite cuts lie past each other or nearly so, and on a plate thinner
+/// than a vise needs (CamCraftLabs#1255).
 #[test]
 fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
     let along = [[0.0, 0.0, 1.0], [0.0, -1.0, 0.0]];
@@ -266,6 +267,7 @@ fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
     };
     let four = |c: f64| chamfered(100.0, 80.0, [c; 4]);
     let square = || chamfered(100.0, 100.0, [20.0; 4]);
+    let long = |x: f64, y: f64, c: f64| chamfered(x, y, [c; 4]);
     // The sides of `chamfered` that are not cuts, the two along X first.
     let all = [0, 4, 2, 6];
     let slots = |o: Vec<P>, sides: &[usize], deep: f64| slotted(&o, sides, 10.0, deep);
@@ -287,9 +289,24 @@ fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
             slots(four(26.0), &all[..2], 8.0),
             "45.0 deg",
         ),
+        // Opposite cuts lie past each other, or are opposite each other for a few mm only.
+        ("long, 200 x 100", long(200.0, 100.0, 38.0), "45.0 deg"),
+        ("long, 150 x 90", long(150.0, 90.0, 30.0), "45.0 deg"),
+        ("long, 100 x 50", long(100.0, 50.0, 19.0), "45.0 deg"),
+        ("long, 160 x 100", long(160.0, 100.0, 33.0), "45.0 deg"),
+        ("long, 160 x 100, 31", long(160.0, 100.0, 31.0), "45.0 deg"),
+        ("thin", long(70.0, 56.0, 4.2), "45.0 deg"),
+        ("thin, large cuts", four(25.0), "45.0 deg"),
+        ("thin, long", long(200.0, 100.0, 38.0), "45.0 deg"),
     ] {
+        let thin = name.starts_with("thin");
+        let (high, hole) = if thin {
+            (2.8, [1.1, 4.0])
+        } else {
+            (20.0, [8.0, 15.0])
+        };
         let outline = from_side(&outline, outline.len() - 1);
-        let b = hole_in(&outline, &ears(&outline), 8.0, 15.0);
+        let b = hole_in_high(&outline, &ears(&outline), high, hole);
         for directions in [&along[..1], &along[..]] {
             let base = signature(&rated(&b, directions, 0.0));
             for deg in TURNS {

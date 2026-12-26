@@ -17,11 +17,15 @@ the frame follows: another outer wall lies opposite or square to it, and
 
 - where two walls of that direction lie opposite each other, they share at least 0.75 of the area
   that the best two walls of the frame share (`PAIR_SHARE`);
-- where no two do, its walls together have at least 0.7 of the area of the walls along the frame
-  (`LEG_SHARE`).
+- where no two face apart, its walls together have at least 0.7 of the area of the walls along the
+  frame (`LEG_SHARE`);
+- where two face apart but lie past each other (or share less than the 3 mm a vise needs), it is not
+  as good, whatever their size.
 
 The areas are those of the box round a wall, so the hole itself takes nothing away. All the faces of
-a side count together, so an open slot in a side does not make it look small beside a cut.
+a side count together, so an open slot does not split a side into two small ones; the width of the
+slot itself is still taken from the side. On a plate thinner than a vise needs, the walls compare by
+their length.
 
 **Why.** Both are the faults CamCraftLabs#1255 names, now that the part frame of CamCraftLabs#1217
 is merged. The kite of the issue has sides that lean 18.0 degrees off its long axis, further than
@@ -56,9 +60,16 @@ of a gusset face nothing, so all the walls count: the legs of a 60 mm gusset hav
 of the long side and the cut together at a cut of 20 mm, and more at a smaller one. Two cuts beside
 each other on the 100 x 80 plate have 0.27 at 25 mm and 0.54 at 39 mm.
 
+That last bound is for the legs of a gusset, and it must not judge the four cuts of a long plate.
+There the opposite cuts lie past each other, and all four together reach 0.73 of the sides on a
+200 x 100 plate with cuts of 38 mm, although each cut is less than half as long as the sides that
+hold the plate. So walls that face apart and miss each other never count as good.
+
 **What it can hide, and what it still reports.** A plate and its corner cuts pass into each other
 without a step: a square plate with two large opposite cuts is the plate with two points. So a hole
-in a cut that is nearly as large as the sides gets no note, and the bounds decide where. Two cuts
+in a cut that is nearly as large as the sides gets no note, and the bounds decide where. A slot in
+the sides can move a plate over the bound: 100 x 100 with four cuts of 25 mm keeps the note, and
+loses it with a slot 4 mm wide in all four sides (0.77). Two cuts
 that meet in a 90 degree point are such cuts: a plate 100 wide with a point and side walls up to
 about 50 mm long gets no note for a hole square to a side of the point, also where it is clearly
 held on its side walls. With short side walls the same outline is a gusset with its two tips cut

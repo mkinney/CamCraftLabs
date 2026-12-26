@@ -104,15 +104,20 @@ pub fn with_hole(outline: &[P], d: f64, deep: f64) -> Brep {
 
 /// The same for an outline that need not be convex; `pieces` are the convex pieces of its area.
 pub fn hole_in(outline: &[P], pieces: &[Vec<P>], d: f64, deep: f64) -> Brep {
+    hole_in_high(outline, pieces, HIGH, [d, deep])
+}
+
+/// The same for a plate `high` thick, more than `d` and no more than its first side is long.
+pub fn hole_in_high(outline: &[P], pieces: &[Vec<P>], high: f64, [d, deep]: P) -> Brep {
     let (a, b) = (outline[0], outline[1]);
     let (mid, half) = ((a[0] + b[0]) / 2.0, (b[0] - a[0]) / 2.0);
     // A point of the side: `u` along X from its middle, `v` up from half its height, `w` into it.
-    let at = |[u, v]: P, w: f64| -> V { [mid + u, a[1] + w, HIGH / 2.0 + v] };
+    let at = |[u, v]: P, w: f64| -> V { [mid + u, a[1] + w, high / 2.0 + v] };
     let flat = |p: &[P], w: f64| -> Vec<V> { p.iter().map(|q| at(*q, w)).collect() };
     let mut s = Shape::default();
     let bottom = pieces.iter().map(|p| down(p, 0.0)).collect();
     s.plane([0.0, 0.0, -1.0], bottom);
-    s.plane(Z, pieces.iter().map(|p| up(p, HIGH)).collect());
+    s.plane(Z, pieces.iter().map(|p| up(p, high)).collect());
     for k in 1..outline.len() {
         let (p, q) = (outline[k], outline[(k + 1) % outline.len()]);
         let long = (q[0] - p[0]).hypot(q[1] - p[1]);
@@ -120,8 +125,8 @@ pub fn hole_in(outline: &[P], pieces: &[Vec<P>], d: f64, deep: f64) -> Brep {
         let quad = vec![
             [p[0], p[1], 0.0],
             [q[0], q[1], 0.0],
-            [q[0], q[1], HIGH],
-            [p[0], p[1], HIGH],
+            [q[0], q[1], high],
+            [p[0], p[1], high],
         ];
         s.plane(n, vec![quad]);
     }
@@ -132,15 +137,15 @@ pub fn hole_in(outline: &[P], pieces: &[Vec<P>], d: f64, deep: f64) -> Brep {
         .collect();
     let square: Vec<P> = circle
         .iter()
-        .map(|p| p.map(|x| x * HIGH / 2.0 / p[0].abs().max(p[1].abs())))
+        .map(|p| p.map(|x| x * high / 2.0 / p[0].abs().max(p[1].abs())))
         .collect();
     let (i, o) = (closed(&circle), closed(&square));
     let mut side: Vec<Vec<V>> = (1..i.len())
         .map(|k| flat(&[o[k - 1], o[k], i[k], i[k - 1]], 0.0))
         .collect();
     for x in [-1.0, 1.0] {
-        let middle = x * (half + HIGH / 2.0) / 2.0;
-        let beside: Vec<P> = rect(half - HIGH / 2.0, HIGH)
+        let middle = x * (half + high / 2.0) / 2.0;
+        let beside: Vec<P> = rect(half - high / 2.0, high)
             .iter()
             .map(|p| [p[0] + middle, p[1]])
             .collect();

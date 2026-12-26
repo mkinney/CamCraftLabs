@@ -150,10 +150,19 @@ fn dominant(sides: &[Side], all: &[Side]) -> Option<f64> {
 /// What `a` and `b`, two parallel walls, have opposite each other, when a vise can close on it: at
 /// least the default least grip long and high.
 fn shared(a: &Face, b: &Face) -> Option<Overlap> {
-    let (s, c) = a.normal[1].atan2(a.normal[0]).sin_cos();
-    let both = overlap(a, b, ([-s, c, 0.0], [0.0, 0.0, 1.0]), 0.0);
-    let grips = |[lo, hi]: [f64; 2]| hi - lo >= default_grip() - STOCK_TOL;
+    let both = facing(a, b);
+    let grips = |range: [f64; 2]| long(range) >= default_grip() - STOCK_TOL;
     (grips(both.along) && grips(both.up)).then_some(both)
+}
+
+/// What `a` and `b`, two parallel walls, have opposite each other, however small.
+fn facing(a: &Face, b: &Face) -> Overlap {
+    let (s, c) = a.normal[1].atan2(a.normal[0]).sin_cos();
+    overlap(a, b, ([-s, c, 0.0], [0.0, 0.0, 1.0]), 0.0)
+}
+
+fn long([lo, hi]: [f64; 2]) -> f64 {
+    hi - lo
 }
 
 /// The area of [`shared`], 0 when there is none.
@@ -161,10 +170,20 @@ fn opposite(a: &Face, b: &Face) -> f64 {
     shared(a, b).map_or(0.0, |both| both.area)
 }
 
-/// The area of the box round [`shared`], 0 when there is none.
+/// The area of the box round what two walls have opposite each other, 0 when it is shorter than the
+/// default least grip, or lower than it and than both walls: the walls of a thin plate are all low,
+/// and still compare by their length.
 fn boxed(a: &Face, b: &Face) -> f64 {
-    let long = |[lo, hi]: [f64; 2]| hi - lo;
-    shared(a, b).map_or(0.0, |both| long(both.along) * long(both.up))
+    let both = facing(a, b);
+    let high = |f: &Face| long(facing(f, f).up);
+    let least = default_grip().min(high(a)).min(high(b));
+    let grips =
+        long(both.along) >= default_grip() - STOCK_TOL && long(both.up) >= least - STOCK_TOL;
+    if grips {
+        long(both.along) * long(both.up)
+    } else {
+        0.0
+    }
 }
 
 /// The direction along the two sides that have the most area opposite each other, of the walls
@@ -199,8 +218,8 @@ fn gripped(outer: &[&Face], all: &[Side]) -> Option<f64> {
 /// they share at least this part of the area. The short sides of a plate with large corner cuts
 /// have 0.94 of it, the cuts of a plate with clear sides less than half (CamCraftLabs#1255).
 const PAIR_SHARE: f64 = 0.75;
-/// With no two walls that face each other, the walls together must have at least this part of the
-/// area of those along the frame. The legs of a gusset have it up to a cut of a third of the leg;
+/// With no two walls that face apart, the walls together must have at least this part of the area of
+/// those along the frame. The legs of a gusset have it up to a cut of a third of the leg;
 /// two cuts beside each other on a plate have at most 0.54 of it (CamCraftLabs#1255).
 const LEG_SHARE: f64 = 0.7;
 
@@ -209,10 +228,13 @@ const LEG_SHARE: f64 = 0.7;
 struct Block {
     /// How many of the four sides have a wall.
     sides: usize,
-    /// All the walls together.
+    /// All the walls together, however small.
     total: f64,
-    /// The most that two sides have opposite each other, where a vise can close on them.
+    /// The most that two sides have opposite each other, long enough for a vise.
     pair: f64,
+    /// Two sides face apart, each long enough for a vise, but lie past each other, as the corner
+    /// cuts of a long plate do.
+    past: bool,
 }
 
 impl Block {
@@ -226,18 +248,23 @@ impl Block {
                 }
             }
         }
-        // A wall shares all of itself with itself.
-        let total = walls.iter().flatten().map(|f| boxed(f, f)).sum();
+        // A wall has all of itself opposite itself.
+        let whole = |f: &&Face| {
+            let all = facing(f, f);
+            long(all.along) * long(all.up)
+        };
         // A side may be in several faces, as in `gripped`: a slot must not make it look small.
-        let pairs = (0..2).map(|k| {
+        let pairs = [0, 1].map(|k| {
             let other = &walls[k + 2];
             let shared = |a: &&Face| other.iter().map(|b| boxed(a, b)).sum::<f64>();
             walls[k].iter().map(shared).sum::<f64>()
         });
+        let grips = |k: usize| walls[k].iter().any(|f| boxed(f, f) > 0.0);
         Block {
             sides: walls.iter().filter(|w| !w.is_empty()).count(),
-            total,
-            pair: pairs.fold(0.0, f64::max),
+            total: walls.iter().flatten().map(whole).sum(),
+            pair: pairs[0].max(pairs[1]),
+            past: (0..2).any(|k| pairs[k] <= 0.0 && grips(k) && grips(k + 2)),
         }
     }
 
@@ -247,7 +274,7 @@ impl Block {
             && if self.pair > 0.0 {
                 self.pair >= PAIR_SHARE * held.pair
             } else {
-                self.total >= LEG_SHARE * held.total
+                !self.past && self.total >= LEG_SHARE * held.total
             }
     }
 }
@@ -270,8 +297,8 @@ pub(crate) fn seen(frame: Option<V>, d: V) -> V {
 }
 
 impl Brep {
-    /// The part's own horizontal direction, within 45 degrees of the X axis of the file, from the
-    /// flat walls that bound the part: along the two sides with the most area opposite each other,
+    /// The part's own horizontal direction, within 45 degrees of the X axis of the file (90 for the
+    /// axis of a taper or a kite), from the flat walls that bound the part: along the two sides with the most area opposite each other,
     /// where a vise closes; else along two walls that face apart or are square to each other, else
     /// the axis of a taper, else along the largest wall; of equal fits, the one with the most area.
     /// So one slanted side does not turn the frame, however long it is, and neither do the two sides
