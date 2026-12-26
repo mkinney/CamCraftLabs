@@ -85,11 +85,60 @@ fn the_even_cups_give_no_wall_variance_on_the_fine_mesh() {
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
+/// At each pull and spacing the prism of `outline` gives one MOLD-WALL-VAR, whose range has `range`.
+fn assert_found(what: &str, outline: &[[f64; 2]], range: &str) {
+    let part = prism(outline, 40.0);
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for pull in [[0.0, 0.0, 1.0], [0.34202, 0.0, 0.93969], [half, 0.0, half]] {
+        for spacing in [1.0, 2.0] {
+            let s = Settings {
+                spacing,
+                pull,
+                ..Settings::default()
+            };
+            let c = mold::check("part", &part, &s).expect("check");
+            let found: Vec<_> = (c.report.findings.iter())
+                .filter(|f| f.rule_id == "MOLD-WALL-VAR")
+                .map(|f| f.why.measured.clone().unwrap_or_default())
+                .collect();
+            assert!(
+                found.len() == 1 && found[0].contains(range),
+                "{what}, {pull:?} at {spacing}: {found:?}"
+            );
+        }
+    }
+}
+
+/// The base of a narrow channel (a card guide) with side flanges a little above it is no foot ring
+/// either, though it is less than 3 times as wide as a wall and the flanges are as thick as the walls:
+/// two walls stand on it.
+#[test]
+fn the_thick_base_of_a_narrow_flanged_channel_keeps_its_finding() {
+    let outline = [
+        [-3.7, 0.0],
+        [3.7, 0.0],
+        [3.7, 1.0],
+        [13.7, 1.0],
+        [13.7, 3.5],
+        [3.7, 3.5],
+        [3.7, 12.0],
+        [1.2, 12.0],
+        [1.2, 3.125],
+        [-1.2, 3.125],
+        [-1.2, 12.0],
+        [-3.7, 12.0],
+        [-3.7, 3.5],
+        [-13.7, 3.5],
+        [-13.7, 1.0],
+        [-3.7, 1.0],
+    ];
+    assert_found("card guide", &outline, "2.50 to 3.13 mm");
+}
+
 /// The base of a deep channel with side flanges a little above it is no foot ring: it is 16 mm wide
 /// under walls of 1.5 mm, and twice as thick as they are.
 #[test]
 fn the_thick_base_of_a_flanged_channel_keeps_its_finding() {
-    let half = std::f64::consts::FRAC_1_SQRT_2;
     for up in [1.0, 5.0] {
         let outline = [
             [-8.0, 0.0],
@@ -109,24 +158,6 @@ fn the_thick_base_of_a_flanged_channel_keeps_its_finding() {
             [-16.0, up],
             [-8.0, up],
         ];
-        let part = prism(&outline, 40.0);
-        for pull in [[0.0, 0.0, 1.0], [half, 0.0, half]] {
-            for spacing in [1.0, 2.0] {
-                let s = Settings {
-                    spacing,
-                    pull,
-                    ..Settings::default()
-                };
-                let c = mold::check("part", &part, &s).expect("check");
-                let found: Vec<_> = (c.report.findings.iter())
-                    .filter(|f| f.rule_id == "MOLD-WALL-VAR")
-                    .map(|f| f.why.measured.clone().unwrap_or_default())
-                    .collect();
-                assert!(
-                    found.len() == 1 && found[0].contains("to 3.00 mm"),
-                    "flanges {up} up, {pull:?} at {spacing}: {found:?}"
-                );
-            }
-        }
+        assert_found(&format!("flanges {up} up"), &outline, "to 3.00 mm");
     }
 }

@@ -102,7 +102,8 @@ fn ring_side(
 /// nothing for the way to meet. Nor is the thick end of a plate: past its end the part does not end
 /// into a recess with a plate beyond it. Nor is a pad under the floor, or the floor beside a groove:
 /// the wall does not begin over it, or the land is more than RING_WIDEST times as wide as the wall. Nor
-/// is the raised face of a flange that is thicker than its tube: such a part is not even.
+/// is the base of a narrow channel with side flanges: a second wall stands over the same land. Nor is
+/// the raised face of a flange that is thicker than its tube: such a part is not even.
 fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
     let Some((w, d, (lo, hi))) = wa else {
         return false;
@@ -136,6 +137,12 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
             return false;
         };
         if u >= over || (p.mesh.tris.get(k)).is_none_or(|tri| dot(tri.n, way) >= 0.0) {
+            return false;
+        }
+        // A foot ring carries one wall. With a second wall over the same land, the other way, the land
+        // is the base of a channel.
+        let behind = if x <= 0.0 { -lo } else { hi };
+        if (p.mesh.hit(c, scale(way, -1.0))).is_some_and(|(o, _)| o < behind) {
             return false;
         }
         let Some((wall_t, m)) = p.mesh.hit(add(c, scale(way, u + SAME_LENGTH)), way) else {
