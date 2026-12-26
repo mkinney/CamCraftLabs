@@ -1,18 +1,27 @@
 //! The pull axis of a part, for the repeats of MOLD-WALL-UNIFORM about it (CamCraftLabs#967).
 //! Provenance: our own geometry (the normals of a turned face meet its axis); no outside source.
 
+use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::f64::consts::TAU;
 
 /// A face turns about an axis when its normals pass the axis within this share of its radius (our
 /// own choice: the flats of a meshed face do not pass it exactly).
 const TURNED_SHARE: f64 = 0.1;
+/// How far (mm) the centre of a ring may be from the middle of the surface and still be the same
+/// axis, better placed (our own choice: a ring is matched within `copies::COPY_MM`, so its centre
+/// lies within a few of those of the middle; CamCraftLabs#1342).
+const STEADY_MM: f64 = 1.0;
 
 /// A point on the axis, the pull, and two directions across it.
+#[derive(Debug)]
 pub(crate) struct Axis {
     at: V,
     pull: V,
     across: (V, V),
+    /// False when the axis is the middle of the surface, without a round face to place it.
+    turned: bool,
 }
 
 /// Sums over the triangles of one face, weighted by area, seen along the pull: of the lines along
@@ -102,7 +111,97 @@ impl Axis {
             at: add(middle, add(scale(e1, at[0]), scale(e2, at[1]))),
             pull,
             across: (e1, e2),
+            turned: most > 0.0,
         }
+    }
+
+    /// The axis every row of the wall rule serves (CamCraftLabs#1342). The middle of the surface
+    /// moves when one arm is low, and the step of another arm then stands on the ramp of this one
+    /// turned about it, so `copies::place` reads the copies as differing. The middles of the faces
+    /// that repeat about the axis put it where the repeats are: the least-squares centre of the
+    /// largest ring, when the ring turns about it within `copies::COPY_MM` and the centre lies
+    /// within `STEADY_MM` of the middle. A round face already places the axis, so this leaves it
+    /// alone.
+    pub(crate) fn steady(self, brep: &Brep, mesh: &Mesh) -> Axis {
+        if self.turned {
+            return self;
+        }
+        let middles = crate::copies::middles(brep, mesh);
+        let copies = crate::copies::copies(brep, mesh, &self);
+        let mut rings: Vec<&Vec<usize>> = Vec::new();
+        let mut seen: BTreeSet<BTreeSet<usize>> = BTreeSet::new();
+        for ring in copies.iter().flatten() {
+            let set: BTreeSet<usize> = ring.iter().copied().collect();
+            if seen.insert(set) {
+                rings.push(ring);
+            }
+        }
+        rings.sort_by(|a, b| b.len().cmp(&a.len()).then(a[0].cmp(&b[0])));
+        for ring in rings {
+            let Some((centre, worst)) = self.ring_centre(&middles, ring) else {
+                continue;
+            };
+            if worst <= crate::copies::COPY_MM && len(sub(centre, self.at)) <= STEADY_MM {
+                return Axis {
+                    at: centre,
+                    pull: self.pull,
+                    across: self.across,
+                    turned: false,
+                };
+            }
+        }
+        self
+    }
+
+    /// The centre about which the middles of `ring` turn into one another at the even turns of the
+    /// ring, and the most a middle is from its turn there. Middles are seen across the pull, from
+    /// this axis. The least squares of `m_k - R k m_0 = (I - R k) c` over the turns k: the normal
+    /// equations of the pairs are a multiple of the identity, so the centre is the sum of the
+    /// remainders over the sum of the turns.
+    fn ring_centre(&self, middles: &[(V, f64)], ring: &[usize]) -> Option<(V, f64)> {
+        let n = ring.len();
+        if n < 3 {
+            return None;
+        }
+        let at = |f: usize| {
+            let v = sub(middles[f].0, self.at);
+            (dot(v, self.across.0), dot(v, self.across.1))
+        };
+        let (a0, b0) = at(ring[0]);
+        let turn = |k: usize| {
+            let (sin, cos) = (TAU * k as f64 / n as f64).sin_cos();
+            let (ak, bk) = at(ring[k]);
+            // The middle m_k turned onto the first one, and the remainder of m_k beside it.
+            [
+                ak - (a0 * cos - b0 * sin),
+                bk - (a0 * sin + b0 * cos),
+                sin,
+                1.0 - cos,
+            ]
+        };
+        let (mut sum, mut bx, mut by) = (0.0, 0.0, 0.0);
+        for k in 1..n {
+            let [px, py, sin, u] = turn(k);
+            sum += u * u + sin * sin;
+            bx += u * px - sin * py;
+            by += sin * px + u * py;
+        }
+        if sum <= 1e-12 {
+            return None;
+        }
+        let (cx, cy) = (bx / sum, by / sum);
+        let mut worst = 0.0_f64;
+        for k in 1..n {
+            let [px, py, sin, u] = turn(k);
+            let rx = px - (u * cx + sin * cy);
+            let ry = py - (u * cy - sin * cx);
+            worst = worst.max(rx.hypot(ry));
+        }
+        let centre = add(
+            self.at,
+            add(scale(self.across.0, cx), scale(self.across.1, cy)),
+        );
+        Some((centre, worst))
     }
 
     /// A place about the axis: (distance from the axis, height along it, angle around it).
@@ -207,5 +306,80 @@ mod tests {
             (at[0] - 20.0).abs() < 1e-9 && (at[1] - 10.0).abs() < 1e-9,
             "{at:?}"
         );
+    }
+
+    /// Four arms of 8 mm about Z, evenly spaced, arm `low` with its top 0.15 mm lower: the part
+    /// of CamCraftLabs#1342, at each position of the low arm.
+    fn four_arms(low: usize) -> Brep {
+        use crate::ribbed_plate::{add_moved, prism, turned};
+        let empty = || Brep {
+            volume: 0.0,
+            faces: Vec::new(),
+            edges: Vec::new(),
+        };
+        let mut part = empty();
+        for k in 0..4usize {
+            let t = if k == low { 2.25 } else { 2.4 };
+            let outline = [
+                [0.0, 0.0],
+                [10.0, 0.0],
+                [10.0, t],
+                [2.4, t],
+                [2.0, 2.0],
+                [0.0, 2.0],
+            ];
+            let mut arm = empty();
+            add_moved(
+                &mut arm,
+                &prism(&outline.map(|p| (p, 0.0)), 8.0),
+                [20.0, 0.0, 0.0],
+            );
+            add_moved(
+                &mut part,
+                &turned(&arm, 90.0 * k as f64, 0.0),
+                [0.0, 0.0, 0.0],
+            );
+        }
+        part
+    }
+
+    /// The middle of the surface moves when one arm is low (CamCraftLabs#1342), and the middles of
+    /// the faces that repeat about the axis put the axis back where the repeats are.
+    #[test]
+    fn a_low_arm_does_not_move_the_axis_of_a_part_without_a_round_face() {
+        for low in 0..4usize {
+            let part = four_arms(low);
+            let mesh = Mesh::from_brep(&part);
+            let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
+            let off = axis.at[0].hypot(axis.at[1]);
+            assert!(
+                off > 0.05,
+                "arm {low}: the middle is not moved: {:?}",
+                axis.at
+            );
+            let steady = axis.steady(&part, &mesh);
+            let moved = steady.at[0].hypot(steady.at[1]);
+            assert!(moved < 1e-6, "arm {low}: {steady:?}");
+        }
+    }
+
+    /// A part whose faces do not repeat keeps the middle of its surface: there is no ring to place
+    /// the axis better.
+    #[test]
+    fn a_part_without_repeats_keeps_the_middle_of_its_surface() {
+        let plate = crate::ribbed_plate::prism(
+            &[
+                ([0.0, 0.0], 0.0),
+                ([40.0, 0.0], 0.0),
+                ([40.0, 20.0], 0.0),
+                ([0.0, 20.0], 0.0),
+            ],
+            5.0,
+        );
+        let mesh = Mesh::from_brep(&plate);
+        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
+        let middle = axis.at;
+        let steady = axis.steady(&plate, &mesh);
+        assert_eq!(steady.at, middle, "{steady:?} vs the middle {middle:?}");
     }
 }

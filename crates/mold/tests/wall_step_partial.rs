@@ -118,10 +118,7 @@ fn one_low_arm_leaves_one_row_for_the_others() {
 fn the_width_of_the_arms_gives_no_more_rows() {
     for (n, height) in [(4, 0.4), (4, 0.35), (5, 0.4), (5, 0.35)] {
         for width in [8.0, 12.0, 16.0, 20.0, 25.0, 40.0] {
-            // These arms have no round face, so the axis is the middle of their surface, and a low
-            // arm moves it. On this one part the step then stands on no other arm: a row per arm.
-            let off = |low: usize| (n, height, width, low) == (4, 0.4, 8.0, 0);
-            for low in (0..n).filter(|&k| !off(k)) {
+            for low in 0..n {
                 let high = (0..n).filter(|&k| k != low).collect();
                 one_row_of(&arms(n, height, &[low], 0.25), width, &high);
             }
@@ -150,15 +147,17 @@ fn a_row_that_joins_brings_its_faces() {
     assert_eq!(rows[0].1, BTreeSet::from([0, 2, 4, 16, 18, 20]));
 }
 
-/// The low arm's ramp starts 0.1 mm further out, so the row is made with a sample of 0.34 mm. The
-/// samples of 0.35 mm are the same step: they join, and the row shows one of them.
+/// The low arm's ramp starts 0.1 mm further out. On the middle of the surface as the axis, the
+/// row named a range of readings, 0.34 to 0.35 mm; with the axis of CamCraftLabs#1342 both
+/// places of the step read the same 0.35 mm change, the wall goes from 2.35 to 2.00 mm, and the
+/// row says so. The low arm is under the tolerance and is no place.
 #[test]
 fn a_little_larger_sample_joins_and_is_shown() {
     let rows = marks_of(&arms(3, 0.35, &[2], 0.25), 14.0, &[0.0, 0.0, 0.1]);
     assert_eq!(rows.len(), 1, "{rows:#?}");
     let what = &rows[0].0;
     assert!(what.contains("from 2.35 to 2.00 mm"), "{what}");
-    assert!(what.contains("of 0.34 to 0.35 mm is found at 2 places"));
+    assert!(what.contains("found at 2 places"), "{what}");
 }
 
 /// The rows of arms with two steps each: `a` mm over the 2 mm wall, `flat` mm of level wall, and `b`

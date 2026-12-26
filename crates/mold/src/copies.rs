@@ -13,7 +13,7 @@ use std::f64::consts::TAU;
 
 /// The middles of the copies of a face are the turned middle of the first one within this many mm
 /// (our own choice, for the tolerance of the mesh of a curved face).
-const COPY_MM: f64 = 0.5;
+pub(crate) const COPY_MM: f64 = 0.5;
 /// The wall at a turned point is the same when it differs by at most this (mm, for the flat
 /// triangles of a curved face) plus CHANGE_PART of the change of the step (our own choice).
 const WALL_TOL_MM: f64 = 0.1;

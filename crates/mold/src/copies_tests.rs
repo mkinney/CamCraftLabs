@@ -5,14 +5,10 @@ use super::*;
 use crate::sample::Field;
 use machinability::brep::Brep;
 
-#[path = "../tests/support/ribbed_plate.rs"]
-#[allow(dead_code)]
-mod ribbed_plate;
-
 /// Nine pads on a 2 mm wall about the Z axis, 40 degrees apart, the steps up to them repeating
 /// `heights`; each pad is the eight faces of a prism, pad `k` the faces `8 k` to `8 k + 7`.
 fn nine_pads(heights: [f64; 3]) -> Brep {
-    use ribbed_plate::{add_moved, prism, turned};
+    use crate::ribbed_plate::{add_moved, prism, turned};
     let empty = || Brep {
         volume: 0.0,
         faces: Vec::new(),
@@ -85,8 +81,8 @@ fn copies_that_differ_win_over_a_copy_under_the_tolerance_in_any_order() {
 /// between two pads, and keeps the axis in the middle.
 #[test]
 fn the_place_a_step_was_found_at_counts_beside_a_near_plate() {
+    use crate::ribbed_plate::{add_moved, prism, turned};
     use crate::{refine::find, ring::repeats};
-    use ribbed_plate::{add_moved, prism, turned};
     let mut brep = nine_pads([1.0; 3]);
     let outline = [[0.0, 0.0], [10.0, 0.0], [10.0, 1.0], [0.0, 1.0]];
     let flat = prism(&outline.map(|p| (p, 0.0)), 6.0);

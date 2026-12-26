@@ -1,0 +1,1 @@
+- Wall steps (MOLD-WALL-UNIFORM) on the arms of a part without a round face are one row with the number of places again, where a low arm moved the middle of the surface and the axis with it: the axis is the centre of the faces that repeat about the pull, and a part whose faces do not repeat keeps the middle of its surface (CamCraftLabs#1342).
