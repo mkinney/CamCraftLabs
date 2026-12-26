@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/ka` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/ka/user-guide` and `pilot/docs-full/ka/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/ka/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/ka-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -439,3 +439,40 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | wordlist | 8 | 152 | 577515 | 2635378 | 185057 | 10.88 | 32 |
 
 Wall time: 2026-12-23 19:22 PST to 2026-12-23 23:25 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## State when these pages came to main (2026-12-26)
+
+Compared with NeoTech/Camcraft `6656284c99`: the English of 25 of the 75 pages has changed since this translation, and
+these pages still say what the older English said. The other 50 are up to date. Nothing was translated again. Each page of
+the site names the CamCraft commit that it was translated from; the site has no other mark for a page that is behind.
+
+| Page | Segments whose English changed or is new |
+|---|---:|
+| `site/content/developers/crates.md` | 1 |
+| `site/content/guide/automate/cli.md` | 7 |
+| `site/content/guide/automate/mcp.md` | 5 |
+| `site/content/guide/check-and-post/machines.md` | 5 |
+| `site/content/guide/check-and-post/posting.md` | 12 |
+| `site/content/guide/fundamentals/post-and-machine.md` | 1 |
+| `site/content/guide/getting-started/first-4axis-part.md` | 5 |
+| `site/content/guide/getting-started/first-continuous-4axis-part.md` | 5 |
+| `site/content/guide/getting-started/first-run.md` | 23 |
+| `site/content/guide/getting-started/keyboard-and-mouse.md` | 2 |
+| `site/content/guide/getting-started/workflows.md` | 10 |
+| `site/content/guide/multi-axis/operations-multiaxis.md` | 6 |
+| `site/content/guide/operations/_index.md` | 3 |
+| `site/content/guide/operations/operations-2d.md` | 10 |
+| `site/content/guide/operations/operations-3d.md` | 13 |
+| `site/content/guide/operations/operations-probing.md` | 1 |
+| `site/content/guide/operations/operations-turning.md` | 1 |
+| `site/content/guide/reference/glossary.md` | 1 |
+| `site/content/guide/reference/units-and-coordinates.md` | 1 |
+| `site/content/guide/reference/windows-troubleshooting.md` | 2 |
+| `site/content/guide/set-up/setups.md` | 1 |
+| `site/content/guide/set-up/tools.md` | 12 |
+| `site/content/guide/set-up/workholding.md` | 11 |
+| `docs/user-guide/start-options.md` | 1 |
+| `docs/user-guide/vendor-fixtures.md` | 1 |
+
+The table "Numbers" says that 29 segments of `site/content` are still refused. None is open: `check` at the source commit
+gives 0 segments missing in both parts.

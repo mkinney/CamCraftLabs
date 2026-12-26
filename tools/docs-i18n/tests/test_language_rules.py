@@ -48,6 +48,11 @@ class LanguageRules(unittest.TestCase):
             jobs.rules('pt')
         self.assertNotEqual(jobs.rules('pt-BR'), jobs.rules('pt-PT'))
 
+    def test_norwegian_has_its_rules_under_the_name_of_its_pages(self):
+        with self.assertRaisesRegex(ValueError, 'no has rules for nb: name one with --rules'):
+            jobs.rules('no')
+        self.assertTrue(any(r.startswith('Norwegian, ') for r in jobs.rules('nb')))
+
 
 class PlanWithAVariant(test_pipeline.Pipeline):
     def plan(self, *more):
