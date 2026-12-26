@@ -69,7 +69,9 @@ function shifts() {
       ms: Math.round(e.startTime),
       moved: e.sources.map((s) => `${name(s.node)} from ${at(s.previousRect)} to ${at(s.currentRect)}`),
     }))).observe({ type: "layout-shift", buffered: true });
-    setTimeout(() => ok({ rows, load: Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd) }), 200);
+    const [nav] = performance.getEntriesByType("navigation");
+    const drawn = performance.getEntriesByType("paint").map((p) => `${p.name} ${Math.round(p.startTime)}`).join(", ");
+    setTimeout(() => ok({ rows, load: Math.round(nav.loadEventEnd), sorted: Math.round(nav.domContentLoadedEventEnd), drawn }), 200);
   });
 }
 
@@ -179,8 +181,31 @@ export async function startPages({ api, open, run, picture, size, scripts, how }
       // A control, only told: with the old rule, text that is invisible but has a place, the same load moves.
       await attempt(`${what}, the control`, async () => {
         const old = await inParts(path, wanted, (css) => css.replace(".docs-wait .docs{display:none}", ".docs-wait .docs{visibility:hidden}"));
-        console.log(`docs-start: control, ${what}, text only invisible: ${told(old) || "no movement"}`);
+        console.log(`docs-start: control, ${what}, text only invisible: ${told(old) || "no movement"} [${old.drawn}, sorted ${old.sorted} ms]`);
       });
+    }
+  }
+  // TEMPORARY, for CamCraftLabs#1354: how often does a load move, without and with a picture before the reading?
+  const OLD = (css) => css.replace(".docs-wait .docs{display:none}", ".docs-wait .docs{visibility:hidden}");
+  await api.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: "he-IL,en-US" });
+  for (const path of ["docs/guide/", "docs/"]) {
+    for (const [arm, style, shot] of [["old rule, no picture", OLD, false], ["old rule, picture", OLD, true], ["new rule, picture", null, true]]) {
+      how.style = style;
+      let moved = 0;
+      const examples = new Set();
+      for (let i = 0; i < 30; i += 1) {
+        await open(path);
+        await run(look, LINKS);
+        if (shot) await picture("probe", 360, 740);
+        const seen = await run(shifts);
+        if (seen.rows.length) {
+          moved += 1;
+          if (examples.size < 3) examples.add(`${told(seen)} [${seen.drawn}, sorted ${seen.sorted} ms]`);
+        }
+      }
+      how.style = null;
+      console.log(`docs-start: probe /${path} ${arm}: ${moved} of 30 loads moved`);
+      for (const e of examples) console.log(`docs-start: probe example: ${e.replaceAll("\n", " | ")}`);
     }
   }
   return failed;
