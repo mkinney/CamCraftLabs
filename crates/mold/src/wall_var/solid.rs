@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::near::Round;
-use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part, rises, taper};
+use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part, plate_rim, rises, taper};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use std::cell::OnceCell;
@@ -51,10 +51,20 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// Nor does the section make the width of a low foot ring under a cup a wall: from the inner side of the
 /// ring the ball lies under the floor, short of the wall of the cup, and the section there is the
 /// height of the ring and the floor (`rises::is_foot_ring`, CamCraftLabs#1230).
+/// Nor does the ball that fills it, nor does the section, make the height of a low rim with the
+/// plate a wall: the rim is a lip on the plate, the ball fills the rim and the plate together, and
+/// the part has a rim of that width left out as a lip on the plate
+/// (`plate_rim::is_rim_height`, CamCraftLabs#1322).
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
-    if region.iter().any(|&(i, t)| fills(p, i, t)) {
+    // Each asked only where the gates need it, and once.
+    let lip = OnceCell::new();
+    let is_lip = || *lip.get_or_init(|| plate_rim::is_rim_height(p, region, pairs));
+    // The ball that fills the region is a wall of the part, unless the region is the height of a
+    // low rim with the plate: there the ball fills the rim and the plate together, and the plate
+    // under the rim is the wall (CamCraftLabs#1322).
+    if region.iter().any(|&(i, t)| fills(p, i, t)) && !is_lip() {
         return true;
     }
     // A measure is beside a sample only within half its thickness: samples outside the box of
@@ -62,7 +72,6 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
     let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
     let round = Round::new(region.iter().map(|r| f.samples[r.0].p), most / 2.0);
     let in_region = member(f.samples.len(), region);
-    // Each asked only where the section needs it, and once.
     let tapered = OnceCell::new();
     let ring = OnceCell::new();
     (0..f.samples.len())
@@ -85,7 +94,8 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
                 let section = least_across(p, c, s.n);
                 section >= (1.0 - LIKE_SHARE) * t
                     && ((section <= END_SECTION * t
-                        && !*ring.get_or_init(|| rises::is_foot_ring(p, region, pairs)))
+                        && !*ring.get_or_init(|| rises::is_foot_ring(p, region, pairs))
+                        && !is_lip())
                         || *tapered.get_or_init(|| rises::rises_to(p, region, least, pairs)))
             }
         })

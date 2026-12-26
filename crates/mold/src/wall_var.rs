@@ -29,6 +29,7 @@ mod land;
 mod leader;
 mod near;
 mod pair;
+mod plate_rim;
 mod regions;
 mod rim;
 mod rises;
