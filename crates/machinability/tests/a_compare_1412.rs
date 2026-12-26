@@ -33,7 +33,9 @@ fn compare(files: &[PathBuf]) -> Vec<String> {
             gone.map(|l| format!("{sign} {l}\n")).collect()
         };
         let diff = less(&o, &a, "-") + &less(&a, &o, "+");
-        Some(format!("{}\n{diff}", p.display()))
+        let ready = u8::from(a.starts_with("ready true"));
+        let small = u8::from(a.contains("1/8 in"));
+        Some(format!("{} READY{ready} SMALL{small}\n{diff}", p.display()))
     };
     files.iter().filter_map(one).collect()
 }
@@ -63,6 +65,10 @@ fn zz_compare() {
     }
     let (all, read, n) = (files.len(), rows.len(), changed.len());
     out += &format!("COMPARE {all} files, {read} read, {n} changed\n");
+    for what in ["READY1", "SMALL1", "READY1 SMALL1"] {
+        let n = rows.iter().filter(|r| r.contains(what)).count();
+        out += &format!("COMPARE {what}: {n}\n");
+    }
     // Not through the macros: the test runner would hide it.
     std::io::Write::write_all(&mut std::io::stderr(), out.as_bytes()).expect("stderr");
 }
