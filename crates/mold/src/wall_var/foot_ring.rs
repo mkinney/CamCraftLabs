@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::rim;
-use super::rises::{Past, Side, past};
+use super::rises::{Past, Side, past_from};
 use super::skin::{Skins, Width};
 use super::solid::END_SECTION;
 use super::taper::Pairs;
@@ -14,6 +14,10 @@ use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 /// A foot ring is at most this many times as wide as the wall that stands on it (our own choice: the
 /// rings of CamCraftLabs#1284 are up to twice as wide). A wider land under a thin wall is the floor.
 const RING_WIDEST: f64 = 3.0;
+/// Where across the ring the wall over it is looked for: in its middle, and else two thirds of the
+/// way from the recess. The middle of a ring twice as wide as the wall is on the inner face of the wall,
+/// and on the flat strips of a mesh it is in the air inside the cup (CamCraftLabs#1380).
+const RING_PLACES: [f64; 2] = [0.5, 1.0 - 1.0 / RING_WIDEST];
 /// The air beside a foot ring is looked round over this many ways (our own choice: 30 degrees apart).
 /// One of them runs along the side of the ring: along a slot or a channel, it leaves by the open end.
 const WAYS_ROUND: usize = 12;
@@ -61,14 +65,19 @@ fn ring_side(
     b: (Side, Option<Width>),
 ) -> bool {
     let low = |land: Side, across: Side, on: V| {
-        let Some(Past::Wall { near, top }) = past(p, land, across, on) else {
-            return false;
-        };
-        // From the plate down to the tip.
+        // Down to the tip: one ray, asked before the way up past the plate, as it says no for nearly
+        // each measure of a tall wall (CamCraftLabs#1380).
         let down = p.mesh.hit(middle(&[land.1, across.1]), scale(on, -1.0));
-        let Some((_, tip)) = down.filter(|(d, _)| near + d < t - SAME_LENGTH) else {
+        let Some((d, tip)) = down.filter(|h| h.0 < t - SAME_LENGTH) else {
             return false;
         };
+        let Some(Past::Wall { near, top }) = past_from(p, land, across, on, &RING_PLACES) else {
+            return false;
+        };
+        // The whole height of the ring, from the plate down to the tip.
+        if near + d >= t - SAME_LENGTH {
+            return false;
+        }
         // Half way out into the recess beside the ring, as `past` looks for the plate, and in the
         // room over the plate there.
         let beside = |side: Side| {

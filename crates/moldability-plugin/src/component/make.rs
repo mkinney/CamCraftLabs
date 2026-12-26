@@ -5,16 +5,21 @@
 //! what the call made.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-use super::apply::{refuse, take_back};
+use super::apply::{Tab, refuse_in, take_back};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log};
+use super::drawn::{draw_kept, status};
 use super::{
-    Last, draw, export, fingerprint, hinge_marks, keep, limits, model_faces, parts, run, say,
-    settings_for, status, token, values_for, with_pick,
+    complete, export, fingerprint, hinge_marks, limits, model_faces, parts, run, say, settings_for,
+    token, values_for, with_pick,
 };
 use crate::text::{t, tf};
 use crate::{make_mold, options};
 use serde_json::{Value, json};
+
+fn refuse(why: &str) -> Result<Value, PluginError> {
+    refuse_in(Tab::Mold, why)
+}
 
 pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     let params = &with_pick(params)?;
@@ -30,7 +35,7 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, t("progress.planning"));
     let text = export()?;
     let gate = options::gate(&values);
-    let planned = match make_mold::plan_within(
+    let mut planned = match make_mold::plan_within(
         &text,
         &s,
         &marks,
@@ -45,8 +50,8 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     drop(text);
     // The rows name the faces of the part as it is now: after the mold is made the listener
     // marks them out of date, and an undo gives them back.
-    draw(planned.cells)?;
-    keep(Last::new(&token_before, shape_before, t("status.checked")))?;
+    complete(&mut planned.panel, values.clone(), &s, bodies.len());
+    draw_kept(&planned.panel, &token_before, shape_before)?;
     let mut reply = planned.reply;
     if let Some(why) = &planned.refusal {
         let mut refused = refuse(why)?;

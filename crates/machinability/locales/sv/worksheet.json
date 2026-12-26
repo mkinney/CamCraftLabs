@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "En borr skär ofta lite större än sitt mått. En skruv som inte går i är lätt att åtgärda nu och svårt senare.",
   "worksheet.check.outline": "Innan du vänder den: {long} x {wide} mm över sidorna.",
   "worksheet.check.pocket": "Ficka eller steg: {deep} mm djupt.",
+  "worksheet.check.round": "{d} mm mäts över den runda sidan, bredvid spåren eller urtagen: mätningens båda ändar måste ligga på rundningen.",
+  "worksheet.check.round.why": "Ett spår eller ett urtag tar bort en bit av den runda sidan. Rakt över det mäter du mindre, även på en detalj som är rätt.",
   "worksheet.check.tall": "Innan du tar ut den: {tall} mm hög.",
   "worksheet.check.why": "Så länge detaljen sitter i skruvstycket kan ett skär som lämnade för mycket göras om på samma plats. När den är ute är den platsen förlorad. Stoppa spindeln innan du mäter. Hur noggrann detaljen måste vara står på ritningen; den här sidan vet det inte.",
   "worksheet.coolant": "Borrmatningarna gäller med rinnande skärvätska. Utan den: multiplicera matningen med 0.6.",

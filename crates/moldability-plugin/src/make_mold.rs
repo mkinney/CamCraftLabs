@@ -7,11 +7,12 @@
 //! Provenance: our own code on the mold crate's `make` (docs/decisions/234-mold-make.md,
 //! docs/decisions/576-make-mold-action.md).
 
+use crate::kept::Kept;
 use crate::report;
+use crate::steps::make::{Checked, steps};
 use crate::text::{t, tf};
 use findings::{Report, Severity};
 use machinability_plugin::Memory;
-use machinability_plugin::report::Cell;
 use mold::make::{Made, MakeSettings, Plan};
 use mold::make_gate::GateKind;
 use serde_json::{Value, json};
@@ -96,7 +97,30 @@ pub struct Planned {
     pub refusal: Option<String>,
     pub commands: Vec<(String, Value)>,
     pub reply: Value,
-    pub cells: Vec<(String, Cell)>,
+    pub panel: Kept,
+}
+
+/// What the tab Make mold says of a design with `bodies` (CamCraftLabs#1386): what the button does,
+/// or why it cannot, which is what the button would say.
+pub fn about(
+    check: &mold::Settings,
+    machine: Option<&str>,
+    gate: Option<&str>,
+    bodies: usize,
+) -> Vec<String> {
+    let process = &check.process;
+    if mold::rotational::is_rotational(process) || mold::rubber::is_rubber(process) {
+        return vec![t("make.about.no_mold").into()];
+    }
+    let mut out = vec![t("make.about").to_string(), t("make.about.fit").into()];
+    if bodies != 1 {
+        out.push(tf("make.one_body", &[("n", &bodies)]));
+    }
+    match settings(check, machine, gate, "") {
+        Err(why) => out.push(why),
+        Ok(_) => out.push(t("make.about.undo").into()),
+    }
+    out
 }
 
 /// Why a design with none or several `bodies` is refused.
@@ -204,12 +228,23 @@ pub fn plan_within(
         // (CamCraftLabs#608); null for a two-plate mold.
         "three_plate": p.three_plate,
     });
-    let cells = report::cells(&shown, &rows, bodies, brep.faces.len());
+    let mut panel = report::panel(&shown, &rows, bodies, brep.faces.len());
+    panel.steps = steps(&Checked {
+        part: &made.check,
+        shown: &shown,
+        settings: s,
+        brep: &brep,
+        rows: &rows,
+        bodies: bodies.len(),
+    })?;
+    panel.status = panel.steps.resting().into();
+    let hint_rows = crate::hints::rows(&shown, &sc, &matched, bodies);
+    panel.hints = crate::hints::hint_rows(&shown, &hint_rows);
     Ok(Planned {
         made,
         refusal,
         commands,
         reply,
-        cells,
+        panel,
     })
 }

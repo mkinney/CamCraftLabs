@@ -1,0 +1,159 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "ka": {
+   "page_errors": [
+    "ka/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading",
+    "ka/agie-wire-edm.md: the reference to the section \"Post a straight open cutoff\" does not give its translated heading"
+   ],
+   "missing": 0,
+   "glossary": {
+    "uses": 508,
+    "ok": 441,
+    "other_sense": 39,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0a6aaadf6b265acc",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dcbbaafbdc2fd7e4",
+      "term": "plate"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "046a547cdd5bca1f",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "02431646c8990f66",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "20ecf5527eb643b6",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "828e1932ff25ac4c",
+      "term": "plate"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cc6d3d1f6dc0d456",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cab65056f564a26a",
+      "term": "verify"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "verify"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "cut"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "c3bcd29299abfa52",
+      "term": "cut"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "1d71fdafd150c0c9",
+      "term": "cut"
+     },
+     {
+      "page": "probe.md",
+      "hash": "ea95bc3366c1cd12",
+      "term": "slot"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "f99626a561f26920",
+      "term": "cut"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ff47272f42c098c4",
+      "term": "verify"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fbd5ef4180f00a78",
+      "term": "dimension"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a2b31a736f72dc2b",
+      "term": "slot"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "6ceb46b9a8ba48f5",
+      "term": "dimension"
+     },
+     {
+      "page": "themes.md",
+      "hash": "5c62b5386dc20d6c",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0037311facc2c445",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8dc38fab5e6fa73a",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "61a435650e322cdf",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0d00903fff2f31bf",
+      "term": "dimension"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8cbfda86efc476c4",
+      "term": "plate"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8dd7a1c2813b92ca",
+      "term": "plate"
+     }
+    ]
+   }
+  }
+ }
+}

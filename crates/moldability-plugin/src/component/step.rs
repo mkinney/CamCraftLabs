@@ -1,0 +1,93 @@
+//! The buttons of the tab Fix (CamCraftLabs#1386): **Fix this** runs the fix that the step names,
+//! and **Back**, **Next**, **Why?** and **Other way** draw the panel again. A button that cannot
+//! work now changes nothing and says so in one plain line.
+//! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2, after the machinability
+//! plugin's component/step.rs.
+
+use super::craft::plugin::types::PluginError;
+use super::craft::plugin::{log, ui};
+use super::drawn::{current, draw_kept, status};
+use super::{apply, bodies, fingerprint, run, say, stored, token};
+use crate::fix::Kind;
+use crate::options::PANEL;
+use crate::steps::{self, Steps};
+use crate::text::t;
+use serde_json::{Value, json};
+
+/// A press that changes nothing: the status says why.
+fn refuse(line: &str) -> Result<Value, PluginError> {
+    status(line)?;
+    ui::show_panel(PANEL, true)?;
+    Ok(json!({"moved": false, "applied": false, "status": line}))
+}
+
+/// Selects the faces of the step that `steps` shows, so that they are blue on the part, and with
+/// `fit` frames them. Only while the design has the checked shape: a command that SolidCraft
+/// refuses would fail the whole call.
+pub(super) fn select(steps: &Steps, fit: bool) {
+    let Some(step) = steps.now().filter(|s| steps::has_faces(&s.row)) else {
+        return;
+    };
+    let selected = bodies().and_then(|all| {
+        match crate::select_params(&step.row, &machinability::jaws::parts(&all)) {
+            Ok(args) => run("select.set", &args).map(|_| true),
+            Err(_) => Ok(false),
+        }
+    });
+    let done = match selected {
+        Ok(true) if fit => run("view.fit", &json!({})).map(|_| ()),
+        Ok(_) => Ok(()),
+        Err(e) => Err(e),
+    };
+    if let Err(e) = done {
+        let why = format!("moldability: the step's faces are not selected ({e:?})");
+        say(log::Level::Warn, &why);
+    }
+}
+
+/// **Fix this**: the fix of the step shown, as its button in the tab All makes it.
+pub(super) fn fix() -> Result<Value, PluginError> {
+    let panel = match current()? {
+        Ok(panel) => panel,
+        Err(line) => return refuse(line),
+    };
+    let entry = match panel.steps.button() {
+        Ok(entry) => entry,
+        Err(line) => return refuse(line),
+    };
+    // The fix checks with the stored settings: a check that a script ran with others is not theirs.
+    if panel.values != stored("settings")?.unwrap_or_else(|| json!({})) {
+        return refuse(t("step.settings"));
+    }
+    let kind = if entry == "fix-draft" {
+        Kind::Draft
+    } else {
+        Kind::Corners
+    };
+    apply::fix(&json!({"panel": PANEL, "event": "press"}), kind)
+}
+
+/// The button `entry` that moves through the steps.
+pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
+    let mut panel = match current()? {
+        Ok(panel) => panel,
+        Err(line) => return refuse(line),
+    };
+    if let Err(line) = panel.steps.press(entry) {
+        return refuse(line);
+    }
+    panel.status = panel.steps.resting().into();
+    draw_kept(&panel, &token()?, fingerprint())?;
+    select(&panel.steps, matches!(entry, steps::BACK | steps::NEXT));
+    let steps = &panel.steps;
+    Ok(json!({
+        "moved": true,
+        "step": steps.at + 1,
+        "of": steps.list.len(),
+        "rule": steps.now().map(|s| s.rule_id.clone()),
+        "why": steps.why,
+        "way": steps.way + 1,
+        "fix": steps.way().and_then(|w| w.entry.clone()),
+        "status": panel.status,
+    }))
+}

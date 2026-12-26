@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "Un foret coupe souvent un peu plus grand que son diamètre. Une vis qui n'entre pas est facile à corriger maintenant, et difficile plus tard.",
   "worksheet.check.outline": "Avant de la retourner : {long} x {wide} mm d'un côté à l'autre.",
   "worksheet.check.pocket": "Poche ou épaulement : {deep} mm de profondeur.",
+  "worksheet.check.round": "{d} mm se mesurent sur le côté rond, à côté des rainures ou des creux : les deux extrémités de la mesure doivent être sur le rond.",
+  "worksheet.check.round.why": "Une rainure ou un creux enlève un morceau du côté rond. Juste en travers, on mesure moins, même sur une pièce correcte.",
   "worksheet.check.tall": "Avant de la sortir : {tall} mm de haut.",
   "worksheet.check.why": "Tant que la pièce est dans l'étau, une coupe qui a laissé trop de matière peut être refaite au même endroit. Une fois la pièce sortie, cette position est perdue. Arrêtez la broche avant de mesurer. La précision nécessaire est sur le plan ; cette page ne la connaît pas.",
   "worksheet.coolant": "Les avances des forets valent pour un liquide de coupe qui coule en continu. Sans lui, multipliez-les par 0.6.",

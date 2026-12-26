@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "钻头钻出的孔常比其尺寸略大。螺钉装不进去，现在容易修正，以后就难了。",
   "worksheet.check.outline": "翻转之前：各侧面之间为 {long} x {wide} mm。",
   "worksheet.check.pocket": "型腔或台阶：深 {deep} mm。",
+  "worksheet.check.round": "{d} mm 是圆形侧面的尺寸，要避开槽或凹处测量：测量的两端都必须落在圆面上。",
+  "worksheet.check.round.why": "槽或凹处会去掉圆形侧面的一部分。正对着它测量，即使零件是对的，读数也会偏小。",
   "worksheet.check.tall": "取下之前：高 {tall} mm。",
   "worksheet.check.why": "零件还在虎钳里时，切得不够的地方可以在原位再切一次。一旦取下，这个位置就丢失了。测量前先停止主轴。需要多精确，图纸上有写；本页面并不知道。",
   "worksheet.coolant": "钻孔进给适用于持续流动的切削液。没有切削液时，把进给乘以 0.6。",

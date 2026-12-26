@@ -26,6 +26,7 @@ Each job holds the rules of [rules.md](rules.md) and, for a language that has th
 word decisions. The first line of the file says who made them: a native reader (only Dutch, [rules.d/nl.md](rules.d/nl.md))
 or the meaning reads of `pilot/docs-full/<lang>/REPORT.md`, which a model did. A native reader's answer replaces such a rule.
 Portuguese has two files, and the tool names both variants `pt`: `plan --lang pt --rules pt-BR` (or `pt-PT`).
+Norwegian is `no` in the tool and `nb` in its pages and rules: `plan --lang no --rules nb`.
 
 **After a run**, before its pull request:
 
