@@ -6,11 +6,10 @@
 // Usage: node crates/machinability-web/web/browsers-test.mjs <build-dir> firefox|safari
 
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { openSession, webDriver } from "./browser-session.mjs";
-import { sleep } from "./chrome.mjs";
+import { guarded, sleep, stop } from "./chrome.mjs";
 import { checkWheelAndFull } from "./full-checks.mjs";
 import { readDesign } from "./smoke-designs.mjs";
 import { DROP_IN_PAGE } from "./smoke-drop.mjs";
@@ -63,9 +62,9 @@ async function main() {
   assert.ok(dir && browser, "usage: node browsers-test.mjs <build-dir> firefox|safari");
   const watchdog = setTimeout(() => (console.error("browser test timed out"), process.exit(1)), 480_000);
   const { server, url } = await startServer(resolve(dir));
-  const child = spawn(browser.command[0], browser.command.slice(1), { stdio: "inherit" });
-  let failed = null; // the server program did not start
-  child.once("error", (e) => (failed = e));
+  const child = guarded(browser.command, { output: "inherit" });
+  let failed = null; // the server program did not start, or ended early
+  child.once("exit", (code) => (failed = new Error(`${browser.command[0]} ended (code ${code})`)));
   let session = null;
   try {
     const s = await openSession(call, browser.capabilities).catch((e) => {
@@ -99,7 +98,7 @@ async function main() {
     console.log("browser test passed");
   } finally {
     if (session) await call("DELETE", `/session/${session}`).catch(() => {});
-    child.kill();
+    await stop(child);
     server.close();
     server.closeAllConnections();
     clearTimeout(watchdog);
