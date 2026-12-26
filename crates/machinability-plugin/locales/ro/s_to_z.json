@@ -13,6 +13,7 @@
   "size.travel": "cursa mașinii",
   "status.intent_changed": "Intenția de prelucrare a proiectului s-a schimbat: apăsați Evaluează din nou ca să evaluați cu ea.",
   "status.jaws": "Bacuri {kind} desenate pe {side}, acoperă fețele {faces}; prindere {height} mm înălțime, {length} mm lungime.",
+  "status.jaws.soft": "Bacuri moi brute desenate pe {side}: mai trebuie frezate după forma piesei. Prindere {height} mm înălțime, {length} mm lungime.",
   "status.make_it": "Pagina „Execută piesa” este gata. Ca să o tipăriți, deschideți {file} din folderul de lucru cu un browser web.",
   "status.no_faces": "SolidCraft nu a găsit nicio față din acest rând; locurile din rând le numesc.",
   "status.no_fix": "Fără remediere automată pentru observația aleasă ({reason}); modificările sugerate sunt deasupra listei de observații.",

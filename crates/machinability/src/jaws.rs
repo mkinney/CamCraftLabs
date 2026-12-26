@@ -1,5 +1,5 @@
 //! The vise jaws the Machinability plugin draws round a part (CamCraftLabs#1085): the sizes of our
-//! 4 in vise jaws, the three jaw types, why they may be refused, and the check that they do not cut
+//! 4 in vise jaws, the four jaw types, why they may be refused, and the check that they do not cut
 //! into the part. The plugin draws the jaws itself; this module has no SolidCraft call in it (where
 //! each pair sits is in `jaws_fit`, the frame and the solid model in `jaws_geo`, the command script
 //! in `jaws_script`).
@@ -7,7 +7,7 @@
 //! mkinney/cam-tools-and-fixtures (fixtures/models, data/machinability/jaws-4in.json).
 
 use crate::brep::Brep;
-use crate::jaws_fit::{pair_jaws, v_jaws};
+use crate::jaws_fit::{pair_jaws, soft_jaws, v_jaws};
 use crate::jaws_geo::{Frame, Solid};
 use crate::plan::Setup;
 use crate::settings::Settings;
@@ -79,7 +79,7 @@ impl Sizes {
     }
 }
 
-/// The three kinds of jaw the plugin draws.
+/// The four kinds of jaw the plugin draws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum JawType {
@@ -89,6 +89,9 @@ pub enum JawType {
     Step,
     /// V jaws: round stock is centred in a V groove.
     V,
+    /// Soft jaws: two blocks cut to the part's own outline, for a part with no pair of parallel
+    /// faces left to close on (CamCraftLabs#1294).
+    Soft,
 }
 
 impl JawType {
@@ -98,6 +101,7 @@ impl JawType {
             "vise" => Some(JawType::Plain),
             "step_jaws" => Some(JawType::Step),
             "v_jaw" => Some(JawType::V),
+            "soft_jaws" => Some(JawType::Soft),
             _ => None,
         }
     }
@@ -114,6 +118,10 @@ pub enum Refusal {
     Wide { gap: f64, vise: f64 },
     /// V jaws need round stock that this setup and the later ones leave; there is none.
     NoRound,
+    /// The soft jaws need two opposite sides of the outline that this setup and the later ones
+    /// leave, of at least the grip's area; there are none, or the closest pair gave way (as in
+    /// holdgeo::facts, no soft jaws are offered on a boss).
+    NoOutline,
     /// Step jaws hold a part no narrower than twice the step's depth: the lower faces would meet.
     NarrowStep { gap: f64 },
     /// The jaws would touch only `grip` of the part's height, less than the `min` of the settings.
@@ -163,6 +171,7 @@ pub fn place(
     match kind {
         JawType::Plain | JawType::Step => pair_jaws(brep, (setup, &later), kind, s, sizes),
         JawType::V => v_jaws(brep, (setup, &later), s, sizes),
+        JawType::Soft => soft_jaws(brep, (setup, &later), s, sizes),
     }
 }
 
