@@ -1,0 +1,1741 @@
+{
+ "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
+ "languages": {
+  "ar": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7045,
+    "ok": 6150,
+    "other_sense": 550,
+    "violations": [
+     {
+      "page": "_index.md",
+      "hash": "ce46454f7de68578",
+      "term": "tool"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "2398dd336b85f1f7",
+      "term": "part"
+     },
+     {
+      "page": "developers/commands.md",
+      "hash": "574458eb5fb0fcb9",
+      "term": "mesh"
+     },
+     {
+      "page": "developers/crates.md",
+      "hash": "461431e0e036c1fc",
+      "term": "mesh"
+     },
+     {
+      "page": "developers/crates.md",
+      "hash": "955ab533f202d695",
+      "term": "tool"
+     },
+     {
+      "page": "guide/_index.md",
+      "hash": "1733b26a2dabb47c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/_index.md",
+      "hash": "3a12dc409447d4a8",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "30c4b214df1a9301",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "d9eef3c05c5bc9fb",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "2f3a32e7eb7f1a61",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "41d88f53ff2a0afa",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "2beb3054174e03dc",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "5b90db28f82d388b",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "bff33253e53c2d1a",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "7a7896aea8a4232d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "35e13c1110b66052",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "6328189a720770e0",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "8c0e07eae2c22661",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "76254081388c36b1",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "3e4ff002d6c8408b",
+      "term": "feature"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "ff5ad28997b968e2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "15c5a438d02ae5ee",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "075fb0df06338859",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "b232788c4d8832ef",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "02b8f2c4fdc50d33",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "a8fbb2ed815d97f0",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "49e126f0ea699ae3",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "2174ef50d93bd6ae",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "3ddab3db3a62de14",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "991edf7c40fca5fb",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "53e9aff845edf14d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "e4c4891e150cf735",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "e4c4891e150cf735",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "bc81e880698636c5",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "cc49d7569c09dbb5",
+      "term": "axis"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "f179920751f54150",
+      "term": "body"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "c77ba33fe7af5b6c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "69602e7024d88936",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "0f38be81ec87814d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "befa9d9748b06f91",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "12c96c5863b121d6",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "d0a10f6037cad2cc",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "bf925374b8543b5e",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "b5ef799d7c1f80e2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "28226bd9147ecda9",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "ea93d6a262ecb87a",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "e4758b21cdb704fa",
+      "term": "profile"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "e3edb178c326c009",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "2d8054113d65f0fe",
+      "term": "pattern"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "f178e846f804b87f",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "603ee349f7939bc2",
+      "term": "profile"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "603ee349f7939bc2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "e46f6735036df128",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "229c9b1b57abea3c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "8a4a686e616cbdd3",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "e14cf2cafa4d499e",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "61ff7a5d417af68c",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "9fd86c12979a564c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "68dcf3d3ebf380df",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "8af1cbae5b071054",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "7dec7a8bf52e367e",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "d096dbf6a42088f7",
+      "term": "condition"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "0a44881de2e01792",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "5733c83bbaa4728d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "28bfcb38ba7cd931",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "df2998311c1c52c9",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "941e86fdad4aa957",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "c7a68b3e9a53cfbe",
+      "term": "chord"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "aba59a8fa5754291",
+      "term": "condition"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "27a854cb8f7fbf4d",
+      "term": "condition"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "b393bea8b2981a39",
+      "term": "wall"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "b393bea8b2981a39",
+      "term": "rib"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "64471ffcb0b75b0a",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "cb5f166580e9f174",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "118029bfa78f6895",
+      "term": "tool"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "a2994f7a0f5b2d9e",
+      "term": "condition"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4b9e69583c095ae9",
+      "term": "feed"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4b9e69583c095ae9",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "d9bb6b8a02cd2485",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "d9bb6b8a02cd2485",
+      "term": "joint"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "139d21daccf29ec8",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "27c815ccd2ee916d",
+      "term": "peck"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "e047022e0b11e907",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "98032782bc1960e0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "c00c2936e9b8d223",
+      "term": "material"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "6ff121aa9ec95064",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "7652dbeb17aaeba2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "7aaf0eb7c6e9f89a",
+      "term": "axis"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "dc3e622965f0ecea",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "da2ebc93968269fa",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "77b2e5efdd42b2a2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "bbf2476487c729b7",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "bbf2476487c729b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "4ec667bb7eccfbb5",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "4ec667bb7eccfbb5",
+      "term": "feature"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "cc942d8b7b79fb31",
+      "term": "feature"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "c9a66807d9637bc8",
+      "term": "reach"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "13980a04157a9451",
+      "term": "feed"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "8fc8cda8f4d4cca3",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "wall"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "1c4bc1d750684e86",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "b8f2c2bd656b2808",
+      "term": "fit"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "1de2d4d5d50d9bd6",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "795b63ab45293cd3",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "04a33ca30f3f0257",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "04a33ca30f3f0257",
+      "term": "material"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "7bf61a7f7a82594d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "b0858ae617c17cd0",
+      "term": "reach"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "b81760f0a98441cd",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "dc68fa368f1e4dd1",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cebc4914d03fcafc",
+      "term": "condition"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "1f714edf0da1517c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "cf64d02b2b642951",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "0b1a08f68fdb16bf",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "c2f8dd6bf154c196",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b75a18537e476707",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "9b90df60c6c2dfeb",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "19c7ea17194c7234",
+      "term": "wall"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "d78639771de9d015",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "bb0ecadcf952390d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/install.md",
+      "hash": "bff567e520f59600",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "dede6a509e4dc2ce",
+      "term": "feature"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "41e4dfb9759cb3be",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "a0b524b2de97f727",
+      "term": "feature"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "fec910ffc12dff20",
+      "term": "feature"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "5eb146d731a2b8f9",
+      "term": "condition"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "c4055ad0a9dd0421",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "4060b5d511cacbca",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "336cbcdfff6b7b99",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "5a3962ed91c6d02d",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "27181b178486a36c",
+      "term": "profile"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "9dc0cc91a3c16c29",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "417c5f88217e26c2",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "e446b57df13a491a",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "477bb91dea5c80a4",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "294a3a8b73d59046",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b2fe61fa92c81757",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "a6c1e9f4d8f50a9d",
+      "term": "profile"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "232d142876991af1",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "c3036bf8778751ea",
+      "term": "condition"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "20967997b2b33c0d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "0e20f6b4fe2b3c46",
+      "term": "tool"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "8bb5c9a4cc6aa747",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "f7ec273446bd0e96",
+      "term": "joint"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fcd20f42aaa343c1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "b2e86c38ebb88c19",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "e8de5fbcc4729470",
+      "term": "feed"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "62d13a39f2f37367",
+      "term": "feature"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "e3cc94542755f36c",
+      "term": "chord"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "c193838398e7ec2c",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "dd92410f91d7e322",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "5219e3c6cc9315ce",
+      "term": "joint"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e38bc66199ca46c2",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b76171a456eaa2ba",
+      "term": "flank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b76171a456eaa2ba",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "60fcfeab728527ba",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d51fb27163c2827a",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "69f2a6299f5305d3",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "34579d176678f0af",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "34579d176678f0af",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e3b15c30ac57f2d6",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f18626c6f9acf9bf",
+      "term": "feature"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "af51598d694ffbdf",
+      "term": "chord"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "af51598d694ffbdf",
+      "term": "blank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b0164b41178512bd",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "0f859b1308eb6589",
+      "term": "blank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b4d8c487a6f837c",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b4d8c487a6f837c",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "stock to leave"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "971421962b749439",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "0b62cc762c88f4b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c557a57a99a3b009",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "55ab82be6e499b77",
+      "term": "flank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "26086e24b827bf65",
+      "term": "flank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e832227be6ff7c79",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a74cbbfa1fd32e4e",
+      "term": "setup"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "0d11a70f37a4c3f7",
+      "term": "joint"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "9bcdafae32b08022",
+      "term": "joint"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "b58c21d945994fa4",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "81494ea8e8db6df1",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "46e061c5f07aa109",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5424a29bdbc74749",
+      "term": "profile"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "57757270fec7258c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "26925375e2142a88",
+      "term": "profile"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "26925375e2142a88",
+      "term": "bore"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9c0b61be518a7a86",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "39eb2b908aee7006",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "41fca171d8c727fe",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "952894880c2cf712",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e49a9dd92fd95462",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "db349a577a7dcb94",
+      "term": "chord"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a0e9b38dc04a958b",
+      "term": "chord"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1e59fc76fcfd2ee6",
+      "term": "material"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "dc5d4acac4df6d1c",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5455083301c61d3e",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "20ff89e1a2f356e8",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66e3298033a17271",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9d3bcef0125c0a5c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cf0862074cd6beee",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b28e777358247b65",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7251f75c616b137",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "dde9900dd903a6b9",
+      "term": "material"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "385ae123edb933ef",
+      "term": "peck"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f3e799849c24c1a3",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c0d12a1be36ccd70",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "269a052f6509fb27",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c593038ff0924f3c",
+      "term": "through"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5b3fbdb4e9eb16f8",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "a670e19cc8f0451e",
+      "term": "shell"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "718381da37e1f5ff",
+      "term": "shell"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d1f84b9197cb0b37",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "66faf41a739b9156",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6ee07675cce83566",
+      "term": "condition"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "91d1d52a52c3e7e6",
+      "term": "condition"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7b1b78cda0bc5cc6",
+      "term": "condition"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a93f4cb4c86f3325",
+      "term": "condition"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a5581d0c7eeff23f",
+      "term": "profile"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "234e4f56cf31fe08",
+      "term": "profile"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "fe04e633ce2e499a",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "677220c40ffaafac",
+      "term": "condition"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "2e31c30b8993c825",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ca935e864484fdf4",
+      "term": "corner radius"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "11c4de87240bf35c",
+      "term": "pattern"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "4ee216b655c191de",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7e20ec005ee97d2d",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "08a39c675b61b7ef",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d791476ba5ae901b",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "d8750ee16c48caab",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e9541d32a1b25af4",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "ae7c7221fe0f164d",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c3067368cc26d972",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f53a6fa6f4efb6de",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "bcd9137df8421eac",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c52e74bf06f6b4ec",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "2747db1078ede722",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "eef167928871126b",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "8a369e2fc0e0922e",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "7bd77d0863e0af4b",
+      "term": "feed"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "03f81610f431f62a",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "afcd6410304f0510",
+      "term": "feature"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "5c27f511f153f941",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "da320e8f344edf69",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "739a28d1ceb1acbf",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "a386be1c7c8328cd",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "a386be1c7c8328cd",
+      "term": "shop"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "a386be1c7c8328cd",
+      "term": "setup"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "0dc0a2ba824b33e5",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "83f831b8f7e3bf5c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "d15b74e1a4d5d8f4",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "66edcc72f575ed64",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "dbc8dd9cbe59ba4c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "8de9517b5a900c14",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "5e75c0c8f84ed54d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "2da9c4bf37c09ea1",
+      "term": "mesh"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "502969753fdde416",
+      "term": "setup"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "64868ead0ef5bdb9",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "6cc189d73e99581e",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "fe0b3321e596a639",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "b893edd92d390684",
+      "term": "setup"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "01c1c496cb9c1d10",
+      "term": "chain"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "780c7db5facb92d4",
+      "term": "reach"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "23e032b79f19a45d",
+      "term": "peck"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "171dc6929582bbb2",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "7b8f33a8b712356c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "5c79d88f0eb3c8a3",
+      "term": "chain"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3bbdeefbcfb3ca27",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "96851b95f1cc5800",
+      "term": "facing"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "2dbe613e215c0af1",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a68e806ff756c0b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "358a8ac2b6ebecf2",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "fb915bd8b4b8ba32",
+      "term": "profile"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "c2e53bb6c77e2fa5",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "48f77b9eec6d3fb5",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "d9d7d849b0a27773",
+      "term": "feature"
+     },
+     {
+      "page": "guide/reference/windows-troubleshooting.md",
+      "hash": "f09852116a834f60",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/_index.md",
+      "hash": "a321495f609654b7",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/_index.md",
+      "hash": "ab8947adaa7e20f9",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "1bd79ff766a6560c",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e70ae5fbfe22235b",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "10b7c15d64df0b0e",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "efd17cbea794c2a8",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "ad49b7854b9a0d82",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "4e1d7c8eeba5fce5",
+      "term": "profile"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "819b3de316c246da",
+      "term": "chain"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "999e4afb14756a8a",
+      "term": "feature"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "057591e15a74298f",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e43a951767aa378c",
+      "term": "setup"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e43a951767aa378c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "b2bb7f6e83f360fa",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "8997d190eaa46dba",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "afae7d95f25a8c21",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "72b7288e973487c0",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "f140d80298473933",
+      "term": "body"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "f140d80298473933",
+      "term": "profile"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "18d582b7c581164c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "535451df061fe9d3",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "2430f37edf53a132",
+      "term": "material"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "07a1c1aacc744bac",
+      "term": "profile"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "063b7502208ffed3",
+      "term": "fit"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "bcfb250d3f4cdcbf",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "438ccd7f680ee75b",
+      "term": "bore"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "9e4692173e8bbc88",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "a8da0bff25a81a15",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "303112ef9c6fb22d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "303112ef9c6fb22d",
+      "term": "body"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "039f2e749d188f91",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "5394f983c31bb89d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "1aab8e1872d880ed",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "9c2251283e5712a8",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "4870c2c79664bf77",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "6743f81b0817b5b1",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "cd32ae148da0aae6",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "140f320fce2254f4",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "617df2961a0dce7c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "ccd7e78983ff28b8",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "37fc7666a748e596",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "ef3472e91ad34608",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "480308fcd6ea9a96",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b2437dc0a686bd92",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "4fcf5f959fd61298",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "19da6ba33ec867a6",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "f4ff534856740c04",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "07187487b9c526e0",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "6b38dac5615ac912",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "99d8f46847a41e22",
+      "term": "tool"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "e0cc2bc586a22b2d",
+      "term": "plate"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "12597bc5f3fc4349",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "91d701a2e5ab766d",
+      "term": "through"
+     }
+    ]
+   }
+  }
+ }
+}
