@@ -16,7 +16,7 @@
     {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
     {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"},
      "expect": {"applied": false, "corners": 0, "chosen": 4,
-                "status": "Rounded none of the 4 corner(s) with R3.9: 4 at 6 mm wide walls need R3 or less. The design is as it was. Details: finding 1 at (0.0, -17.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 2 at (30.0, -17.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 3 at (30.0, -23.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 4 at (0.0, -23.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits."}},
+                "status": "Rounded none of the 4 corner(s) with R3.9: 4 at 6 mm wide walls need R3 or less. The design is as it was. Details: finding 1 at (0.0, -17.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 2 at (30.0, -17.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 3 at (30.0, -23.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; 1 more do not fit (findings 4)."}},
     {"command": "document.inspect", "fillets": 2},
     {"command": "edit.undo"},
     {"command": "document.inspect", "fillets": 1},
