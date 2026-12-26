@@ -76,6 +76,8 @@
   "worksheet.picture": "Piesa în menghină, partea în sus: {side}",
   "worksheet.plate_room": "Aceasta este dimensiunea finită: luați o placă mai mare de jur împrejur.",
   "worksheet.source": "Sursă: {source}",
+  "worksheet.start.angle": "Piesa stă înclinat în desen. Înainte de a face programele, rotiți-o cu {angle} grade în jurul axei Z: atunci stă drept, iar laturile numite pe această pagină sunt cele corecte.",
+  "worksheet.start.angle.why": "Blocul stă drept în menghină, deci piesa trebuie să stea drept în program. Văzut de sus, plus rotește în sens antiorar și minus în sens orar. Locurile pe care această pagină le numește într-o constatare sunt cele din desen, înainte de rotire.",
   "worksheet.start.body": "Purtați ochelari de protecție; fără mănuși, fără mâneci largi. Nu băgați niciodată mâna lângă sculă cât timp se rotește. Dacă piesa se mișcă sau se rupe ceva: apăsați oprirea de urgență.",
   "worksheet.start.body.why": "O sculă în rotație trage înăuntru mănușile și mânecile, și mâna odată cu ele. Pentru o pauză fără pericol, opriți întâi avansul (feed hold), apoi arborele principal, adică partea care rotește scula.",
   "worksheet.start.program": "Faceți câte un program pentru fiecare așezare. Rulați-l întâi în aer, mult deasupra piesei, cu mâna pe butonul de oprire a avansului (feed hold, pauza). Scoateți manivela din menghină de fiecare dată după ce ați strâns, înainte să pornească arborele principal.",

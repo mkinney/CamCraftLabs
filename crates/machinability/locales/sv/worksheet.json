@@ -76,6 +76,8 @@
   "worksheet.picture": "Detaljen i skruvstycket, sida uppåt: {side}",
   "worksheet.plate_room": "Det är det färdiga måttet: ta en plåt som är större runt om.",
   "worksheet.source": "Källa: {source}",
+  "worksheet.start.angle": "Detaljen ligger snett i ritningen. Vrid den {angle} grader runt Z-axeln innan du gör programmen: då ligger den rakt, och de sidor av detaljen som nämns här stämmer.",
+  "worksheet.start.angle.why": "Blocket ligger rakt i skruvstycket, så detaljen måste ligga rakt i programmet. Sett uppifrån vrider plus moturs och minus medurs. De platser som nämns här i en anmärkning är ritningens, före vridningen.",
   "worksheet.start.body": "Bär skyddsglasögon; inga handskar, inga lösa ärmar. Stick aldrig in handen medan verktyget roterar. Om detaljen rör sig eller något går sönder: nödstopp.",
   "worksheet.start.body.why": "Ett roterande verktyg drar in handskar och ärmar, och handen med dem. För att pausa utan fara, tryck först på matningsstoppet och stoppa sedan spindeln, den del som roterar verktyget.",
   "worksheet.start.program": "Gör ett program för varje uppspänning. Kör det först i luften, högt över detaljen, med en hand på matningsstoppet (feed hold, pausknappen). Ta av handtaget från skruvstycket varje gång du har dragit åt, innan spindeln startar.",

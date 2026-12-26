@@ -6,11 +6,12 @@
 
 use super::table::{Bars, Row, inch};
 use super::{Answers, Line};
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::geom::{V, cross, dot, sub};
 use crate::material;
 use crate::text::{f0, f1, t, tr};
 use serde::Serialize;
+use std::f64::consts::{FRAC_PI_2, TAU};
 
 /// What the first clamping needs over the size of the part, in mm; all are our own choice. The top
 /// is cut clean by `SKIM`; under the part `CLEAR` stays free above the jaws, and at least `HELD`
@@ -47,13 +48,18 @@ pub fn choose(a: &Answers) -> &'static str {
     }
 }
 
+/// Up to whole mm; the rounding of a part that was turned adds none.
+fn whole(x: f64) -> f64 {
+    (x - 1e-6).ceil()
+}
+
 /// The block for a part of `size` (X, Y, Z) with the first tool along the axis `up`.
 pub fn block(brep: &Brep, size: V, up: usize, bars: Option<&Bars>) -> Stock {
     let tall = size[up];
     let mut plan = [size[(up + 1) % 3], size[(up + 2) % 3]];
     plan.sort_by(f64::total_cmp);
     let need = tall + SKIM + CLEAR + HELD.max(tall / 4.0);
-    let (narrow, length) = (plan[0] + SIDE, (plan[1] + SIDE).ceil());
+    let (narrow, length) = (plan[0] + SIDE, whole(plan[1] + SIDE));
     // The bar with the least material, lying flat or on its edge.
     let mut best: Option<([f64; 2], f64, f64)> = None;
     for bar in bars.iter().flat_map(|b| &b.sizes) {
@@ -67,7 +73,7 @@ pub fn block(brep: &Brep, size: V, up: usize, bars: Option<&Bars>) -> Stock {
             }
         }
     }
-    let (height, width) = best.map_or((need.ceil(), narrow.ceil()), |(_, h, w)| (h, w));
+    let (height, width) = best.map_or((whole(need), whole(narrow)), |(_, h, w)| (h, w));
     let chips = 100.0 * (1.0 - brep.volume / (height * width * length)).clamp(0.0, 1.0);
     let short = |x: f64| (x * 100.0).round() / 100.0;
     Stock {
@@ -156,6 +162,12 @@ pub fn level(brep: &Brep, d: V) -> f64 {
 
 fn full_box(brep: &Brep) -> (V, V) {
     let (mut lo, mut hi) = brep.bbox();
+    if let Some((c, r)) = round_outline(brep) {
+        for k in 0..2 {
+            (lo[k], hi[k]) = (c[k] - r, c[k] + r);
+        }
+        return (lo, hi);
+    }
     for f in brep.faces.iter().filter(|f| f.concave == Some(false)) {
         let (Some(axis), Some(c), Some(r)) = (f.axis, f.origin, f.radius) else {
             continue;
@@ -180,4 +192,30 @@ fn full_box(brep: &Brep) -> (V, V) {
         }
     }
     (lo, hi)
+}
+
+/// The middle and the radius of the outline, seen from above, of a part that has no side of its own
+/// and is round: a notch in the round, such as those of a knob, makes the part no smaller, however
+/// it is turned (CamCraftLabs#1357).
+fn round_outline(brep: &Brep) -> Option<(V, f64)> {
+    if brep.frame().is_some() {
+        return None;
+    }
+    let points = || brep.faces.iter().flat_map(|f| &f.vertices);
+    let upright = |f: &&Face| f.axis.is_some_and(|x| x[0].hypot(x[1]) < 1e-6);
+    let middles = brep.faces.iter().filter(upright).filter_map(|f| f.origin);
+    let mut circles = middles.map(|c| {
+        let away = |v: &V| (v[0] - c[0]).hypot(v[1] - c[1]);
+        (c, points().map(away).fold(0.0, f64::max))
+    });
+    // The part touches the circle all the way round, and not only with a shallow curve.
+    circles.find(|(c, r)| {
+        let out = points().map(|v| (v[0] - c[0], v[1] - c[1]));
+        let out = out.filter(|(x, y)| x.hypot(*y) > r - 0.01);
+        let mut at: Vec<f64> = out.map(|(x, y)| y.atan2(x)).collect();
+        at.sort_by(f64::total_cmp);
+        let last = at.first().map(|a| a + TAU);
+        at.extend(last);
+        at.len() > 2 && at.windows(2).all(|w| w[1] - w[0] < FRAC_PI_2 + 1e-6)
+    })
 }

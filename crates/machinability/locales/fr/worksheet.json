@@ -76,6 +76,8 @@
   "worksheet.picture": "La pièce dans l'étau, côté {side} en haut",
   "worksheet.plate_room": "C'est la taille finie : prenez une plaque plus grande tout autour.",
   "worksheet.source": "Source : {source}",
+  "worksheet.start.angle": "La pièce est de biais dans le dessin. Avant de faire les programmes, tournez-la de {angle} degrés autour de l'axe Z : elle est alors droite, et les côtés nommés sur cette page sont les bons.",
+  "worksheet.start.angle.why": "Le bloc est droit dans l'étau, donc la pièce doit être droite dans le programme. Vu de dessus, plus tourne dans le sens inverse des aiguilles d'une montre et moins dans le sens des aiguilles. Les endroits que cette page nomme dans un constat sont ceux du dessin avant la rotation.",
   "worksheet.start.body": "Portez des lunettes de sécurité ; pas de gants, pas de manches amples. Ne mettez jamais la main près de l'outil quand il tourne. Si la pièce bouge ou si quelque chose casse : arrêt d'urgence.",
   "worksheet.start.body.why": "Un outil qui tourne happe les gants et les manches, et la main avec. Pour faire une pause sans danger, appuyez d'abord sur l'arrêt d'avance (Feed Hold), puis arrêtez la broche, la partie qui fait tourner l'outil.",
   "worksheet.start.program": "Faites un programme pour chaque posage. Exécutez-le d'abord en l'air, bien au-dessus de la pièce, une main sur l'arrêt d'avance (Feed Hold, le bouton pause). Retirez la manivelle de l'étau après chaque serrage, avant que la broche démarre.",
