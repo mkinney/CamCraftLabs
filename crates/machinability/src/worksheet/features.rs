@@ -3,6 +3,7 @@
 //! Provenance: our own geometry on the B-rep faces, the hole groups and the piece that comes free.
 
 use super::depth;
+use super::places::Share;
 use super::route::{ALIGN, Clamp, Kind};
 use super::steps::BELOW;
 use super::{slit, stock, tools};
@@ -56,8 +57,14 @@ pub struct Features {
     pub holes: Vec<Holes>,
     /// The deepest pocket or step, from the top of this side, mm.
     pub pocket: Option<f64>,
+    /// The floors of all pockets and steps: the face, and how deep it is.
+    pub floors: Vec<(usize, f64)>,
+    /// Which end mill cuts how deep; known when the end mills are.
+    pub share: Share,
     /// An opening through the part that is no hole.
     pub opening: bool,
+    /// The walls of the openings.
+    pub windows: Vec<usize>,
     /// How wide the slits without a floor are, mm.
     pub slits: Vec<f64>,
     pub chamfer: bool,
@@ -153,6 +160,7 @@ pub fn find(
             "plane" if lean > ALIGN => {
                 let deep = top - level(std::iter::once(f), d);
                 if deep > 0.01 {
+                    out.floors.push((f.id, deep));
                     out.pocket = Some(out.pocket.map_or(deep, |p: f64| p.max(deep)));
                 }
             }
@@ -172,6 +180,7 @@ pub fn find(
         out.opening = found.windows.iter().any(|f| !done.contains(f));
         let own = |f: usize| cuts(&f) && !found.windows.contains(&f);
         out.slits = slit::find(brep, mesh, d, own);
+        out.windows = found.windows;
     }
     out
 }

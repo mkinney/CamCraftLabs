@@ -1,0 +1,3 @@
+- **Make it** gives a wide, deep step or hole to the thick end mill, and only the narrow places to the thin one (CamCraftLabs#1412). Before, a small slot somewhere else could stop the page of such a part.
+- **Make it** finds a slit between two flat walls also when they pass each other over a short piece only (CamCraftLabs#1412).
+- **Make it** cuts a small inside corner of the outline with the thin end mill, or says that metal stays there (CamCraftLabs#1412). Before, the page said nothing.
