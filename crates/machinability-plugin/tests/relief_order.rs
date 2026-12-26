@@ -142,13 +142,13 @@ fn stored(dir: &std::path::Path, out: &mut Vec<String>) {
 
 /// On every stored part, when something square goes in: the relief is the first advice of a corner
 /// exactly where one of its two shapes can be done.
-#[test]
-fn the_first_advice_is_one_that_can_be_done() {
+fn the_first_advice_can_be_done(material: &str) {
     let mut parts = Vec::new();
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/machinability");
     stored(root.as_ref(), &mut parts);
     let s = Settings {
         square_fit: Some(true),
+        material: material.into(),
         ..Settings::default()
     };
     let (mut with, mut without) = (0, 0);
@@ -162,8 +162,42 @@ fn the_first_advice_is_one_that_can_be_done() {
             *(if first { &mut with } else { &mut without }) += 1;
         }
     }
-    println!("{with} corners with room, {without} without");
+    println!("{material}: {with} corners with room, {without} without");
     assert!(with > 20 && without > 20, "{with} and {without}");
+}
+
+#[test]
+fn the_first_advice_can_be_done_in_aluminium() {
+    the_first_advice_can_be_done("aluminum-6061");
+}
+
+/// Titanium needs a thicker wall: its factor counts once, as in the offers.
+#[test]
+fn the_first_advice_can_be_done_in_titanium() {
+    the_first_advice_can_be_done("titanium-6al4v");
+}
+
+/// The same between the limit of the material and its factor taken twice: parts of many sizes.
+#[test]
+fn the_wall_factor_of_the_material_counts_once() {
+    for name in ["near_wall", "open_slot"] {
+        let p = start(name);
+        for material in ["titanium-6al4v", "acetal", "softwood"] {
+            let s = Settings {
+                square_fit: Some(true),
+                material: material.into(),
+                ..Settings::default()
+            };
+            for by in [[0.7, 0.6, 0.6], [0.7, 0.7, 0.6], [1.0, 0.8, 1.0], [1.2; 3]] {
+                let (list, first) = rated(&stretched(&p.brep, by), &s);
+                assert_eq!(list.len(), 2 * first.len(), "{name} {material} {by:?}");
+                for (two, first) in list.chunks(2).zip(first) {
+                    let ok = two.iter().any(|o| o.ok);
+                    assert_eq!(first, ok, "{name} {material} {by:?}: {two:?}");
+                }
+            }
+        }
+    }
 }
 
 /// A typing error in a seal face is said, and leaves no face without its protection.
