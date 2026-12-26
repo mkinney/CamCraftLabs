@@ -3,25 +3,29 @@
 //! start is a frame or a tube: no flat piece can be bent to it without a joined seam.
 //! Provenance: our own geometry. The bend allowance is plain arc length, angle x (R + k x t).
 
+use super::rings::{is_loop, is_tube};
 use crate::brep::{Brep, Face};
 use crate::checks::waste::{hull, rect_sides};
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::sheet::{Sheet, cylinder, neighbours, off_axis, wall_pieces};
 use crate::sheet_flat::bend_at;
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::TAU;
 
 /// Two surfaces touch within this, in mm.
-const ON: f64 = 0.02;
+pub(super) const ON: f64 = 0.02;
 /// The unrolled skin is at least this share of the whole surface, or a leg was missed: one of the
 /// two skins of a sheet is nearly half of it. Our own number.
 const SKIN: f64 = 0.35;
+/// A plate with no flat leg is rolled when its tightest inside radius is at least this many
+/// thicknesses, and else bent like a strip (CamCraftLabs#1335). Our own number.
+const ROLLED: f64 = 20.0;
 
 /// What the skin of a bent sheet is.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Skin {
     /// It comes back to its start: a frame or a tube.
     Closed,
-    /// Bends only, with no flat leg between them.
+    /// Wide bends only, with no flat leg: a plate to be rolled.
     Curved,
     /// The flat piece: thickness, width and length in mm.
     Flat([f64; 3]),
@@ -119,6 +123,43 @@ fn round_pieces(brep: &Brep, f: &Face) -> Vec<usize> {
     }
 }
 
+/// The mesh corners of these faces.
+fn corners<'a>(brep: &'a Brep, faces: &'a [usize]) -> impl Iterator<Item = &'a V> {
+    let faces = faces.iter().filter_map(|&i| brep.faces.get(i));
+    faces.flat_map(|f| f.vertices.iter())
+}
+
+/// A strip with no flat leg starts at an end of one of its bends (its pieces are `faces`): at the
+/// corner behind the widest open angle round the axis.
+fn from_roll(brep: &Brep, sh: &Sheet, k: f64, faces: &[usize]) -> Option<Laid> {
+    let (o, a, radius, neutral) = roll(brep, sh, brep.faces.get(*faces.first()?)?, k)?;
+    let from_axis = |p: V| sub(p, add(o, scale(a, dot(sub(p, o), a))));
+    let x = unit(from_axis(*corners(brep, faces).next()?));
+    let y = cross(a, x);
+    let angle = |p: V| dot(sub(p, o), y).atan2(dot(sub(p, o), x));
+    let mut round: Vec<(f64, V)> = corners(brep, faces).map(|p| (angle(*p), *p)).collect();
+    round.sort_by(|p, q| p.0.total_cmp(&q.0));
+    let last = round.last()?.0 - TAU;
+    let before = std::iter::once(last).chain(round.iter().map(|p| p.0));
+    let gaps = round.iter().zip(before).map(|(p, b)| (p.0 - b, p.1));
+    let (_, p) = gaps.max_by(|p, q| p.0.total_cmp(&q.0))?;
+    let out = unit(from_axis(p));
+    Some(Laid {
+        p,
+        a,
+        d: cross(a, out),
+        f: [0.0, 0.0],
+        a2: [1.0, 0.0],
+        d2: [0.0, 1.0],
+        round: Some(Roll {
+            centre: sub(p, from_axis(p)),
+            out,
+            radius,
+            neutral,
+        }),
+    })
+}
+
 /// The flat plane face `g` that starts where the bend `from` ends.
 fn to_plane(from: &Laid, g: &Face) -> Option<Laid> {
     let r = from.round.as_ref()?;
@@ -137,12 +178,11 @@ fn to_plane(from: &Laid, g: &Face) -> Option<Laid> {
     })
 }
 
-/// The bend face `g` (its pieces are `faces`) that starts where `from` ends.
+/// The bend face `g` (its pieces are `faces`) that starts where `from` ends; `behind` are the
+/// pieces of `from`.
 fn to_roll(
-    brep: &Brep,
-    sh: &Sheet,
-    k: f64,
-    from: &Laid,
+    (brep, sh, k): (&Brep, &Sheet, f64),
+    (from, behind): (&Laid, &[usize]),
     g: &Face,
     faces: &[usize],
 ) -> Option<Laid> {
@@ -166,10 +206,15 @@ fn to_roll(
             radius,
             neutral,
         });
+        // At the far end of `from` the skin runs on, and at its start the next bend lies behind it.
+        let end = corners(brep, behind).map(|q| from.turn(r, *q));
+        let back = from.turn(r, p) < end.fold(0.0, f64::max) / 2.0;
+        let way = if back { -1.0 } else { 1.0 };
         return Some(Laid {
             p,
-            d: from.heading(p),
+            d: scale(from.heading(p), way),
             f: from.flat(p),
+            d2: from.d2.map(|x| x * way),
             round,
             ..*from
         });
@@ -183,9 +228,7 @@ fn to_roll(
     }
     let p = sub(o, scale(n, gap));
     let d = unit(cross(n, axis));
-    let points = faces.iter().filter_map(|&i| brep.faces.get(i));
-    let points = points.flat_map(|f| f.vertices.iter());
-    let lean: f64 = points.map(|q| dot(sub(*q, p), d)).sum();
+    let lean: f64 = corners(brep, faces).map(|q| dot(sub(*q, p), d)).sum();
     let d = if lean < 0.0 { scale(d, -1.0) } else { d };
     let f = from.flat(p);
     let toward = |v: V| {
@@ -217,50 +260,24 @@ fn touches(f: &Face, g: &Face) -> bool {
     g.kind == "plane" && dot(n, a).abs() < 1e-3 && (dot(sub(o, p), n).abs() - r).abs() < ON
 }
 
-/// Whether two bend faces run on into each other: their axes are parallel, and as far apart as the
-/// sum or the difference of the radii.
-fn rolls_on(f: &Face, g: &Face) -> bool {
-    let (Some((o, a, r, _)), Some((o2, a2, r2, _))) = (cylinder(f), cylinder(g)) else {
-        return false;
+/// The flat leg `first`, where the unrolling starts.
+fn from_leg(first: &Face) -> Option<Laid> {
+    let n = unit(first.normal);
+    let edge = if n[0].abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
     };
-    let far = off_axis(o2, o, a);
-    let on = (far - (r + r2)).abs() < ON || (far - (r - r2).abs()).abs() < ON;
-    dot(a, a2).abs() > 0.999 && far > ON && on
-}
-
-/// Whether the pieces of one round face go nearly all the way round.
-fn is_tube(brep: &Brep, pieces: &[usize]) -> bool {
-    let faces = || pieces.iter().filter_map(|&i| brep.faces.get(i));
-    let Some((_, a, r, _)) = faces().next().and_then(cylinder) else {
-        return false;
-    };
-    let along = faces().flat_map(|f| f.vertices.iter()).map(|q| dot(*q, a));
-    let (lo, hi) = along.fold((f64::MAX, f64::MIN), |(x, y), t| (x.min(t), y.max(t)));
-    let area: f64 = faces().map(|f| f.area).sum();
-    hi > lo && area / (r * (hi - lo)) > 1.9 * PI
-}
-
-/// Whether bends with no flat leg between them make a loop, such as an oval ring.
-fn is_loop(brep: &Brep, rolls: &[Vec<usize>]) -> bool {
-    let first = |p: &[usize]| p.first().and_then(|&i| brep.faces.get(i));
-    let next = rolls.iter().map(|p| {
-        let near = neighbours(brep, p);
-        let on = |q: &Vec<usize>| {
-            let ends = first(p).zip(first(q));
-            q.iter().any(|i| near.contains(i)) && ends.is_some_and(|(f, g)| rolls_on(f, g))
-        };
-        (0..rolls.len()).filter(|&j| on(&rolls[j])).collect()
-    });
-    let next: Vec<Vec<usize>> = next.collect();
-    // What is left when every open end is taken off again and again is a loop.
-    let mut left = vec![true; rolls.len()];
-    loop {
-        let ends = |i: usize| next[i].iter().filter(|&&j| left[j]).count() < 2;
-        match (0..rolls.len()).find(|&i| left[i] && ends(i)) {
-            Some(i) => left[i] = false,
-            None => return left.contains(&true),
-        }
-    }
+    let a = unit(cross(n, edge));
+    Some(Laid {
+        p: first.origin?,
+        a,
+        d: cross(n, a),
+        f: [0.0, 0.0],
+        a2: [1.0, 0.0],
+        d2: [0.0, 1.0],
+        round: None,
+    })
 }
 
 /// One skin of the sheet unrolled, with the neutral axis `k` thicknesses from the inside of each
@@ -285,30 +302,30 @@ pub fn skin(brep: &Brep, sh: &Sheet, k: f64) -> Skin {
         };
         legs.extend(near.iter().filter_map(|&i| brep.faces.get(i)).filter(on));
     }
-    let Some(first) = legs.into_iter().max_by(|a, b| a.area.total_cmp(&b.area)) else {
-        let closed = is_loop(brep, &rolls);
-        return if closed { Skin::Closed } else { Skin::Curved };
+    let first = legs.into_iter().max_by(|a, b| a.area.total_cmp(&b.area));
+    let start = if let Some(first) = first {
+        from_leg(first).map(|l| (l, wall_pieces(brep, first)))
+    } else {
+        if is_loop(brep, &rolls) {
+            return Skin::Closed;
+        }
+        let inside = sh.bends.iter().filter_map(|b| brep.faces.get(b.0)?.radius);
+        if inside.fold(f64::MAX, f64::min) >= ROLLED * sh.thickness {
+            return Skin::Curved;
+        }
+        // From the largest bend: the narrow inside skin of a short strip is too small a share.
+        let area = |p: &Vec<usize>| -> f64 {
+            let faces = p.iter().filter_map(|&i| brep.faces.get(i));
+            faces.map(|f| f.area).sum()
+        };
+        let largest = rolls.into_iter().max_by(|a, b| area(a).total_cmp(&area(b)));
+        let pieces = largest.unwrap_or_default();
+        from_roll(brep, sh, k, &pieces).map(|l| (l, pieces))
     };
-    let Some(origin) = first.origin else {
+    let Some(start) = start else {
         return Skin::Unclear;
     };
-    let n = unit(first.normal);
-    let edge = if n[0].abs() < 0.9 {
-        [1.0, 0.0, 0.0]
-    } else {
-        [0.0, 1.0, 0.0]
-    };
-    let a = unit(cross(n, edge));
-    let start = Laid {
-        p: origin,
-        a,
-        d: cross(n, a),
-        f: [0.0, 0.0],
-        a2: [1.0, 0.0],
-        d2: [0.0, 1.0],
-        round: None,
-    };
-    let mut done = vec![(start, wall_pieces(brep, first))];
+    let mut done = vec![start];
     let mut points: Vec<(f64, f64)> = Vec::new();
     let (mut area, mut at) = (0.0, 0);
     while let Some((from, faces)) = done.get(at).cloned() {
@@ -324,7 +341,7 @@ pub fn skin(brep: &Brep, sh: &Sheet, k: f64) -> Skin {
             };
             let (next, pieces) = if bent(g) {
                 let pieces = round_pieces(brep, g);
-                (to_roll(brep, sh, k, &from, g, &pieces), pieces)
+                (to_roll((brep, sh, k), (&from, &faces), g, &pieces), pieces)
             } else if g.kind == "plane" {
                 (to_plane(&from, g), wall_pieces(brep, g))
             } else {
