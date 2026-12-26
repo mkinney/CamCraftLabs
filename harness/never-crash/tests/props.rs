@@ -8,13 +8,23 @@ use never_crash::guard::{default_limit, run};
 use never_crash::target;
 use proptest::prelude::*;
 
+/// How long a failure is shrunk before it is reported, in ms (our own choice).
+/// Each step on a slow input can take the whole time limit, so without a bound
+/// a finding of the nightly run is not printed for hours (CamCraftLabs#1383).
+const MAX_SHRINK_MS: u32 = 300_000;
+
 fn config() -> ProptestConfig {
     let cases = std::env::var("PROPTEST_CASES")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(48);
+    let max_shrink_time = std::env::var("PROPTEST_MAX_SHRINK_TIME")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(MAX_SHRINK_MS);
     ProptestConfig {
         cases,
+        max_shrink_time,
         failure_persistence: None,
         ..ProptestConfig::default()
     }
