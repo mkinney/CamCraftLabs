@@ -56,4 +56,11 @@ cp "$here"/package-tests/*.json "$out/tests/"
 for part in clean draft undercut boss; do
   solidcraft-cli run "$root/tools/mold-parts/$part.json" --save "$out/tests/$part.sc" --quiet
 done
+# For check-part (CamCraftLabs#1321): the fluted cup, whose mesh is coarse, and the bottle with
+# freeform sides, in its place and in a moved component.
+solidcraft-cli run "$root/tools/mold-parts/cup966.json" --save "$out/tests/cup966.sc" --quiet
+bottle="$root/data/mold/examples/bottle-shape.step"
+solidcraft-cli run "$bottle" --save "$out/tests/bottle.sc" --quiet
+solidcraft-cli run "$root/data/mold/check-part/scripts/bottle-moved.json" --in "$bottle" \
+  --save "$out/tests/bottle-moved.sc" --quiet
 echo "built $out"

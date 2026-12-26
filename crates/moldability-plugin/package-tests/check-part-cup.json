@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The fluted cup, whose coarse mesh covers less than three quarters of a small rounding: it is checked (CamCraftLabs#1321).",
+  "design": "cup966.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true, "score": 76, "finding_count": 20}}
+  }
+}
