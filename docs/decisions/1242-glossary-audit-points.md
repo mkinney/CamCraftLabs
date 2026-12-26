@@ -1,12 +1,12 @@
 ---
 issue: 1242
-summary: "The points left from the review of the glossary page: the EUR-Lex citations in notes are cut, one stale mark no longer stops a reader's whole text, the first click on the issue link is kept, nb and zh get their language on the first visit, the SURE label matches the legend, and the two old pictures are renewed"
+summary: "The points left from the review of the glossary page: the EUR-Lex citations in notes are cut, one stale mark no longer stops a reader's whole text, the first click on the issue link is kept, nb and zh get their language on the first visit, the SURE label matches the legend; the two old pictures are still to renew"
 ---
 
 <!-- provenance: decision record for the points left from the review of #1227 (CamCraftLabs#1242); our own text. -->
 ## CamCraftLabs#1242 - The points left from the review of the glossary page
 
-**Decided.** Each of the seven points, as one pull request:
+**Decided.** Six of the seven points, as one pull request. The pictures (point 7) remain, so the issue stays open:
 
 1. *Terms without a word.* Already done by CamCraftLabs#1243 before this PR: `load()` keeps every term of the term
    files, the page marks the 41 that have no word yet ("Open: no word in any language yet", the open count and the
@@ -32,10 +32,9 @@ summary: "The points left from the review of the glossary page: the EUR-Lex cita
    reader meant, and the first one must not become a native review. `suggestions.py` reads the same parse and follows.
 6. *The SURE label.* Grade 3 now reads "book, termbase, school, maker or reviewed catalog", the wording of the
    legend of `glossary_page.py`.
-7. *The two pictures.* `docs/images/glossary-390-light.png` and `glossary-1200-dark.png` were taken before the
-   languages got their web sources; they are renewed from the built page by the script CI runs,
-   `scripts/site/glossary-test.mjs`, through the artifact of this PR's own CI run (the runner has Chrome; the
-   agent's sandbox cannot start a browser). The two
+7. *The two pictures: not done here.* `docs/images/glossary-390-light.png` and `glossary-1200-dark.png` were taken
+   before the languages got their web sources, and they are still the old ones. CI makes new ones in each run of the
+   `site` job (`scripts/site/glossary-test.mjs`, artifact `glossary-screenshots`); somebody has to commit them. The two
    `glossary-suggestions-*` pictures are newer than that change and stay.
 
 **Why.** The audit of #1227 collected these points after three review rounds; each was reproduced before the fix.
