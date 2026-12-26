@@ -266,7 +266,7 @@ def main(argv=None) -> int:
         if name == 'plan':
             p.add_argument('--words', type=int, default=1500, help='words of English text per job')
             p.add_argument('--rules', type=language_tag, metavar='TAG',
-                           help='take rules.d/TAG.md, for a --lang with several: pt-BR or pt-PT for pt')
+                           help='take rules.d/TAG.md, for a --lang with another name there: pt-BR or pt-PT for pt, nb for no')
         if name == 'apply':
             p.add_argument('--model', required=True, help='who translated: nonblank UTF-8 text, written into each record')
             p.add_argument('--dry-run', action='store_true', help='check the answers only')

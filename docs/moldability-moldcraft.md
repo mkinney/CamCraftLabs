@@ -42,8 +42,8 @@ In the SolidCraft app:
 2. Open a part. On the **Inspect** tab, **Moldability** → **check**: the dialog defaults are the
    checks' defaults (injection, PP, pull +Z, the parting plane at the part's lowest point), and the
    panel lists the findings.
-3. Where a finding says draft is missing, **Fix draft** tapers the faces the check names, and the
-   part is checked again.
+3. Where a finding says draft is missing, **Fix draft** (tab **All**) tapers the faces the
+   check names, and the part is checked again.
 4. On the **Mold** tab (or Plugins › MoldCraft), **injection mold**: set **Opens along** to the
    check's pull (Z here) and **Parting** to **Height** with the check's parting height above the
    part's base — the check's parting coordinate minus the part's lowest point along the pull (the

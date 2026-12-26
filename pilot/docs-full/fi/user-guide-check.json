@@ -1,0 +1,73 @@
+{
+ "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "languages": {
+  "fi": {
+   "page_errors": [
+    "fi/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading"
+   ],
+   "missing": 0,
+   "glossary": {
+    "uses": 545,
+    "ok": 468,
+    "other_sense": 66,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "path"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd3c71d2e0f3bb8c",
+      "term": "contour"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "86323e0129a74a35",
+      "term": "contour"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "2e431e81935ac099",
+      "term": "path"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "3bed715e9c69615e",
+      "term": "path"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "rotary"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "badc9a9e8424f571",
+      "term": "retract"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "bore"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fe7ba3a7c85d0e28",
+      "term": "path"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -28,9 +28,30 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   ([decisions/626-hinge.md](decisions/626-hinge.md)).
 - The plugin exports the design to STEP in the approved folder, reads it with the web page's STEP
   reader, runs `mold::check`, names each finding's faces from SolidCraft's `model.faces` and draws
-  the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
-- A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
-  with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+  the **Moldability** panel.
+- **The panel** (CamCraftLabs#1386) has **Check part** (checks with the saved settings) and
+  **Settings** (entry `settings`, opens the dialog again) at the top. Under them stand one answer
+  ("Ready to make", "Can be made, but costly" or "Can't be made yet"), how many kinds of problems
+  there are to fix and to consider, and the status. When a part of the check could not run
+  (`src/steps/open.rs`: no wall was measured, no wall limit for the material, no strain limit for
+  snap-fit arms, or snap-fit arms, show faces or a texture that the process has no check for), the
+  answer is "Not ready: not everything is checked". Without a check of the
+  design as it is now it is "Not checked yet". Three tabs follow:
+  - **Fix**: one step at a time, a step for each rule that stops the part or makes it costly: what,
+    why, where in plain words (`src/steps/places.rs`), the measured value and the limit, and what
+    the button does, taken from the fix's own plan. **Fix this** runs it; **Back** and **Next**
+    move; **Why?** opens the whole reason with its source; **Other way** goes through the ways by
+    hand. A button that cannot work changes nothing and says so in one line. The faces of the step
+    are selected. A step whose fix can change another one comes before it (`PAIRS` in
+    `src/steps/make.rs`: the wall, then the draft, then the corners). After a fix the status counts
+    places: "Fixed. Places to consider: 3 → 1".
+  - **All**: **Fix draft**, **Round corners** and **Export report**, the score and the details, the
+    findings and the hints. A click on any row of a finding (entry `show`) selects and frames its
+    faces.
+  - **Make mold**: the button, what it does, and what is missing for it.
+
+  The panel of the last check is kept in the approved folder (`moldability-panel.json`,
+  `src/kept.rs`), so the step buttons draw it again without a new check.
 - **Export report** (entry `export-report`, a job; CamCraftLabs#574) checks again with the saved
   settings and writes a short Markdown report to send to a shop, `moldability-report.md`, in the
   approved folder: the part, the settings, the rating, and each finding with its faces and fix.
@@ -44,11 +65,11 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
-- Below the findings, the **Hints** table (bind `/hints`, CamCraftLabs#571) lists the gate,
-  weld-line and vent hints of the check (`mold check`'s hints, see [mold.md](mold.md)): each with
+- Below the findings in the tab **All**, the **Hints** table (bind `/hints`, CamCraftLabs#571)
+  lists the gate, weld-line and vent hints of the check (`mold check`'s hints, see [mold.md](mold.md)): each with
   its severity, what, where, the advice, and its rule and source. Its rows are numbered on from the
-  findings, so a click on a hint selects its faces through the same `show` entry. The summary
-  counts the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
+  findings, so a click on a hint selects its faces through the same `show` entry. The details
+  count the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
   the suggested gate, or the gate points of the dialog (`gate_at`); show and load faces are options
   of the command-line tool and MCP.
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
@@ -66,7 +87,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   ([decisions/576-make-mold-action.md](decisions/576-make-mold-action.md)).
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
-  CamCraftLabs#566). A click on a finding then selects nothing.
+  CamCraftLabs#566). The answer and the steps then go away, and an undo to the checked shape brings
+  them back. A click on a finding then selects nothing.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.
@@ -148,6 +170,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
 | Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `locales/` ([Texts and languages](#texts-and-languages)) |
 | Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
+| The answer, the tab Fix and the kept panel; host calls | `src/steps.rs`, `src/steps/`, `src/kept.rs`; `src/component/{step,drawn}.rs` |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |
@@ -160,7 +183,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 
 Each text that the plugin itself shows (buttons, dialog, status, summary, errors, the name and text of
 each command) is in the catalogs `locales/<tag>.json`, under a stable id (CamCraftLabs#711, #1107).
-The code asks for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders.
+The code asks for it with `t("status.clicked")`, or `tf` when it has `{name}` placeholders.
 `tests/text.rs` fails when a text is written in the code, an id has no text, or a text has no use;
 `tests/translations.rs` and `tests/translations_panel.rs` hold every translated catalog to the English
 one (every id, made from the English of today, the same placeholders, code words, numbers and units,

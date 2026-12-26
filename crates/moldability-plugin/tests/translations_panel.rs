@@ -92,7 +92,7 @@ fn each_translation_keeps_placeholders_code_words_numbers_and_units() {
     }
 }
 
-/// The buttons of the panel: six of them share one toolbar, at most [`WIDTH`] characters each.
+/// The buttons of the panel: at most [`WIDTH`] characters each.
 #[test]
 fn button_labels_fit_the_toolbar() {
     for (lang, _) in LANGUAGES {
@@ -144,6 +144,28 @@ fn status_lines_take_no_more_rows_than_english() {
     }
 }
 
+/// A text that sends the person to a tab must name it as the tab does.
+#[test]
+fn a_tab_is_named_as_its_label() {
+    let tabs = [
+        ("tab Fix", "panel.tab.fix"),
+        ("tab All", "panel.tab.all"),
+        ("tab Make mold", "button.make-mold"),
+    ];
+    let mut wrong = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        for (id, english) in CATALOGS.english {
+            for (name, label) in tabs {
+                let label = CATALOGS.text(tag, label);
+                if english.contains(name) && !CATALOGS.text(tag, id).contains(label) {
+                    wrong.push(format!("{tag}: {id} does not name the tab {label}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A message that tells the person to press a button must name it as the button does.
 #[test]
 fn a_message_names_a_button_by_its_label() {
@@ -154,6 +176,7 @@ fn a_message_names_a_button_by_its_label() {
         "button.fix-draft",
         "button.make-mold",
         "button.settings",
+        "button.step-fix",
     ];
     for (lang, _) in LANGUAGES {
         for (id, en, got) in pairs(lang) {
@@ -178,32 +201,32 @@ fn a_message_names_a_button_by_its_label() {
 fn a_language_tag_finds_its_catalog() {
     let scan = |lang: &str| CATALOGS.text(lang, "button.check");
     for (tag, label) in [
-        ("de", "Neu prüfen"),
-        ("DE", "Neu prüfen"),
-        ("de-CH", "Neu prüfen"),
-        ("de_AT", "Neu prüfen"),
-        ("nl", "Opnieuw controleren"),
-        ("NL", "Opnieuw controleren"),
-        ("nl-BE", "Opnieuw controleren"),
-        ("en", "Check again"),
-        ("EN", "Check again"),
-        ("fr", "Vérifier à nouveau"),
-        ("es-MX", "Comprobar de nuevo"),
-        ("sv", "Kontrollera igen"),
-        ("ro", "Verifică din nou"),
-        ("ja", "再検査"),
-        ("zh-CN", "重新检查"),
+        ("de", "Teil prüfen"),
+        ("DE", "Teil prüfen"),
+        ("de-CH", "Teil prüfen"),
+        ("de_AT", "Teil prüfen"),
+        ("nl", "Onderdeel controleren"),
+        ("NL", "Onderdeel controleren"),
+        ("nl-BE", "Onderdeel controleren"),
+        ("en", "Check part"),
+        ("EN", "Check part"),
+        ("fr", "Vérifier la pièce"),
+        ("es-MX", "Revisar pieza"),
+        ("sv", "Kontrollera detalj"),
+        ("ro", "Verifică piesa"),
+        ("ja", "部品をチェック"),
+        ("zh-CN", "检查零件"),
         // No catalog: English.
-        ("it", "Check again"),
-        ("zh-TW", "Check again"),
-        ("den", "Check again"),
-        ("", "Check again"),
+        ("it", "Check part"),
+        ("zh-TW", "Check part"),
+        ("den", "Check part"),
+        ("", "Check part"),
     ] {
         assert_eq!(scan(tag), label, "{tag:?}");
     }
     assert_eq!(
         t("button.check"),
-        "Check again",
+        "Check part",
         "English until the API names a language"
     );
 }

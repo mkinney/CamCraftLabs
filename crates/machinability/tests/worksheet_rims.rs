@@ -5,6 +5,8 @@
 mod common;
 #[path = "common/shapes.rs"]
 mod shapes;
+#[path = "common/slotted.rs"]
+mod slotted;
 #[path = "common/turned.rs"]
 mod turned;
 
@@ -12,7 +14,8 @@ use common::data;
 use machinability::brep::Brep;
 use machinability::worksheet::{Answers, Sheet, make, stock, words};
 use machinability::{Settings, reader};
-use shapes::{P, Shape, Z, band, closed, disc, down, flats, up, walls};
+use shapes::{P, Shape, Z, closed, disc, down, flats, up, walls};
+use slotted::slotted;
 use turned::turn;
 
 /// How the line that says how to turn the part starts.
@@ -35,80 +38,6 @@ fn said(s: &Sheet) -> Vec<f64> {
         .collect()
 }
 
-/// The points at the radius `r` from `from` to `to` degrees.
-fn arc(r: f64, from: f64, to: f64) -> Vec<P> {
-    let at = |k: usize| {
-        (from + (to - from) * k as f64 / 12.0)
-            .to_radians()
-            .sin_cos()
-    };
-    (0..=12).map(at).map(|(s, c)| [r * c, r * s]).collect()
-}
-
-/// A disc of the radius `r`, 12 mm high, with four slots `wide` and `deep` with a round end at 0,
-/// 90, 180 and 270 degrees; each arc of the rim is a face of its own. With `drive`, a square that
-/// wide stands on it, its corners at the slots.
-fn slotted(r: f64, wide: f64, deep: f64, drive: f64) -> Brep {
-    let (h, half) = (12.0, wide / 2.0);
-    let a = (half / r).asin().to_degrees();
-    let quarter = |p: P, k: usize| (0..k % 4).fold(p, |[x, y], _| [-y, x]);
-    let all = |p: &[P], k: usize| -> Vec<P> { p.iter().map(|p| quarter(*p, k)).collect() };
-    let floor = r - deep;
-    // The round end from +y to -y, and the square corners beside it.
-    let end: Vec<P> = arc(half, 90.0, 270.0)
-        .iter()
-        .map(|p| [p[0] + floor + half, p[1]])
-        .collect();
-    let (mid, low, high) = (end[6], [floor, -half], [floor, half]);
-    let corner = |k: usize| quarter([drive / 2.0_f64.sqrt(), 0.0], k);
-    let mut s = Shape::default();
-    let (mut flat, mut hub) = (Vec::new(), Vec::new());
-    for k in 0..4 {
-        let rim = all(&arc(r, a, 90.0 - a), k);
-        let (from, to) = (quarter(end[0], k), quarter(end[12], k + 1));
-        s.round(r, band(&rim, &rim, 0.0, h));
-        for w in [[from, rim[0]], [rim[12], to]] {
-            let (x, y) = (w[1][0] - w[0][0], w[1][1] - w[0][1]);
-            let n = [y / x.hypot(y), -x / x.hypot(y), 0.0];
-            s.plane(n, band(&w, &w, 0.0, h));
-        }
-        let round: Vec<P> = all(&end, k).into_iter().rev().collect();
-        s.round(half, band(&round, &round, 0.0, h));
-        let tail = [to, quarter(low, k + 1), quarter(high, k), from];
-        flat.push([&rim[..], &tail].concat());
-        for i in 0..12 {
-            let beside = if i < 6 { high } else { low };
-            flat.push(all(&[beside, end[i + 1], end[i]], k));
-        }
-        hub.extend(all(&[mid, high], k));
-        hub.push(quarter(low, k + 1));
-    }
-    let bottom = flat.iter().chain([&hub]).map(|p| down(p, 0.0));
-    s.plane([0.0, 0.0, -1.0], bottom.collect());
-    let mut top: Vec<_> = flat.iter().map(|p| up(p, h)).collect();
-    if drive > 0.0 {
-        for k in 0..4 {
-            let at = |p: P| quarter(p, k);
-            top.push(up(&[corner(k), at(low), at(mid), at(high)], h));
-            let next = [corner(k), at(high), quarter(low, k + 1), corner(k + 1)];
-            top.push(up(&next, h));
-        }
-        let square: Vec<P> = (0..4).map(corner).collect();
-        walls(&mut s, &square, &square, h, h + 8.0);
-        s.plane(Z, vec![up(&square, h + 8.0)]);
-    } else {
-        top.push(up(&hub, h));
-    }
-    s.plane(Z, top);
-    let mut b = s.done();
-    let ends = b.faces.iter_mut().filter(|f| f.radius == Some(half));
-    for (k, f) in ends.enumerate() {
-        let [x, y] = quarter([floor + half, 0.0], k);
-        (f.origin, f.concave) = (Some([x, y, 0.0]), Some(true));
-    }
-    b
-}
-
 /// A slot in the rim, with or without a square drive on the part, makes the part no smaller.
 #[test]
 fn a_disc_with_slots_has_its_full_diameter() {
@@ -118,7 +47,7 @@ fn a_disc_with_slots_has_its_full_diameter() {
         (20.0, 8.0, 7.0, 0.0),
         (20.0, 8.0, 5.0, 12.0),
     ] {
-        let b = slotted(r, wide, deep, drive);
+        let b = slotted([r, r], wide, deep, drive);
         let want = format!("{0} x {0} mm over the sides", 2.0 * r);
         for deg in [0.0, 17.0, 20.0, 45.0, 90.0] {
             let b = turn(&b, deg);

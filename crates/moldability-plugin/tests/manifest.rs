@@ -105,6 +105,7 @@ fn only_the_commands_the_code_calls_are_asked_for() {
         + &crate_file("src/component/apply.rs")
         + &crate_file("src/component/design.rs")
         + &crate_file("src/component/part.rs")
+        + &crate_file("src/component/step.rs")
         + &crate_file("src/fix.rs")
         + &crate_file("src/pick.rs")
         + &crate_file("../mold/src/draft.rs")
@@ -158,17 +159,19 @@ fn the_check_is_a_ribbon_button_and_the_panel_is_declared() {
     );
     // The panel's buttons and its row click call entries of the manifest.
     let entries: Vec<&str> = ENTRIES.iter().map(|(n, _, _)| *n).collect();
-    for (e, _) in moldability_plugin::report::TOP_BUTTONS {
-        assert!(entries.contains(&e), "{e}");
-    }
-    // Make mold (#576) and Export report (#574) both stay on the toolbar, and every manifest
-    // entry has a name and text in ENTRIES.
-    let top: Vec<&str> = moldability_plugin::report::TOP_BUTTONS
-        .iter()
-        .map(|(e, _)| *e)
+    let ui = m["runtime"]["ui"].to_string();
+    let buttons: Vec<&str> = ui
+        .split("\"entry\":\"")
+        .skip(1)
+        .filter_map(|x| x.split('"').next())
         .collect();
+    for e in &buttons {
+        assert!(entries.contains(e), "{e}");
+    }
+    // Make mold (#576) and Export report (#574) both stay in the panel, and every manifest
+    // entry has a name and text in ENTRIES.
     for e in ["make-mold", "export-report"] {
-        assert!(top.contains(&e), "{e} is not on the toolbar");
+        assert!(buttons.contains(&e), "{e} is not in the panel");
     }
     let names: Vec<&str> = m["runtime"]["entries"]
         .as_array()

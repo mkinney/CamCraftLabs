@@ -17,6 +17,7 @@ from glossary import Glossary
 from memory import Memory, key
 from pages import NOTICE, page_id
 from protect import has_words, hide, link_errors, restore, token_errors
+from report import TAGS
 
 RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
 LANG_RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.d')  # <lang>.md: more rules for one language
@@ -80,9 +81,11 @@ def batches(todo: list[dict], words: int) -> list[list[dict]]:
 def rules(lang: str) -> list[str]:
     """The rules for each language, then the word decisions of `lang`: of its native readers, or of the reads of its pages.
 
-    `pt` alone is an error: pt-BR and pt-PT each have a file, and a run that took neither would lose its decisions."""
+    `pt` alone is an error: pt-BR and pt-PT each have a file, and a run that took neither would lose its decisions.
+    So is `no`: its file has the name of its pages, nb."""
     if not os.path.exists(os.path.join(LANG_RULES, lang + '.md')):
-        several = sorted(n[:-3] for n in os.listdir(LANG_RULES) if n.startswith(lang + '-') and n.endswith('.md'))
+        several = sorted(n[:-3] for n in os.listdir(LANG_RULES) if n.endswith('.md')
+                         and (n.startswith(lang + '-') or TAGS.get(n[:-3]) == lang))
         if several:
             raise ValueError('%s has rules for %s: name one with --rules' % (lang, ' and '.join(several)))
     out = []

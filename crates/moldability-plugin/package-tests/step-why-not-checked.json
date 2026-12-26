@@ -1,0 +1,19 @@
+{
+  "entry": "step-why",
+  "description": "Why? in the tab Fix on a design that was never checked: nothing changes, and one plain line says what to press (CamCraftLabs#1386).",
+  "design": "draft.sc",
+  "params": {
+    "panel": "moldability",
+    "event": "press",
+    "row": null,
+    "value": null
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "moved": false,
+        "status": "This design is not checked yet: press Check part."
+      }
+    }
+  }
+}

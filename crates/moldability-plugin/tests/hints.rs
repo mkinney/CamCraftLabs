@@ -45,7 +45,7 @@ fn the_panel_lists_the_hints_with_their_rules_and_sources() {
             c.check.hints.iter().any(|h| h.rule_id == "MOLD-WELD"),
             "{name}: no weld-line hint"
         );
-        let rows = table(&c.cells, "hints");
+        let rows = table(&c.cells(), "hints");
         let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
         assert!(
             rows.values().all(|(_, t)| t.chars().count() <= WIDTH),
@@ -78,7 +78,7 @@ fn the_panel_lists_the_hints_with_their_rules_and_sources() {
             parse_row(id).expect("row parses");
         }
         // The summary counts the hints, and the reply has them with their source.
-        let summary = table(&c.cells, "summary");
+        let summary = table(&c.cells(), "rating");
         assert!(
             summary
                 .values()

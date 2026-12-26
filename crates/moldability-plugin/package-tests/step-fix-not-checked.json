@@ -1,0 +1,22 @@
+{
+  "entry": "step-fix",
+  "description": "Fix this in the tab Fix on a design that was never checked: nothing changes, and one plain line says what to press (CamCraftLabs#1386).",
+  "design": "draft.sc",
+  "params": {
+    "panel": "moldability",
+    "event": "press",
+    "row": null,
+    "value": null
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "applied": false,
+        "status": "This design is not checked yet: press Check part."
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

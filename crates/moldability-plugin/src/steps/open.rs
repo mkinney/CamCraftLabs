@@ -1,0 +1,48 @@
+//! What keeps a part from "Ready to make" though the check found nothing (CamCraftLabs#1386): each
+//! part of the check that could not run, as a whole sentence.
+//! Provenance: our own code; the checks are the mold crate's.
+
+use crate::text::t;
+use findings::Severity;
+use mold::{Check, Settings, cast, material, rotational, rubber, snap};
+
+/// The sentences for the check `c` with the settings `s`.
+pub fn open(c: &Check, s: &Settings) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    let injection = !cast::is_casting(&c.process)
+        && !rotational::is_rotational(&c.process)
+        && !rubber::is_rubber(&c.process);
+    if c.nominal_wall.is_none() && !rubber::is_rubber(&c.process) {
+        // The mold crate leaves out each rule that needs the nominal wall.
+        out.push(t("step.open.wall"));
+    } else if no_wall_limit(c, injection)? {
+        out.push(t("step.open.limit"));
+    }
+    if injection && !s.snap_arms.is_empty() {
+        let rules = mold::rules::rules()?;
+        if snap::limits(&rules, &c.material)?.is_none() {
+            out.push(t("step.open.snap"));
+        }
+    }
+    // The mold crate refuses the other marks that a process does not check (hinges, threads,
+    // shut-off faces); these it only leaves out.
+    if !injection && !s.snap_arms.is_empty() {
+        out.push(t("step.open.snap_process"));
+    }
+    if !injection && !s.cosmetic_faces.is_empty() {
+        out.push(t("step.open.show"));
+    }
+    if cast::is_casting(&c.process) && s.texture_depth.is_some() {
+        out.push(t("step.open.texture"));
+    }
+    Ok(out.into_iter().map(String::from).collect())
+}
+
+/// No source gives the wall range of the material, so the wall was measured and not judged.
+fn no_wall_limit(c: &Check, injection: bool) -> Result<bool, String> {
+    if injection {
+        return Ok(material::lookup(&c.material)?.1.wall_mm.is_none());
+    }
+    let unknown = |f: &findings::Finding| f.rule_id == "CAST-WALL" && f.severity == Severity::Note;
+    Ok(c.report.findings.iter().any(unknown))
+}
