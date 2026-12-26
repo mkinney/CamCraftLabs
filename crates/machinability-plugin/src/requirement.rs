@@ -307,6 +307,11 @@ pub fn add(rated: &mut Rated, text: Option<&str>) {
         ),
         ROWS,
     );
+    if let Some(steps) = rated.model.steps.as_mut()
+        && j.verdict != Verdict::Passed
+    {
+        steps.note = rows.clone();
+    }
     rating.splice(at..at, rows);
     let saved = crate::list::Saved {
         model: rated.model.clone(),

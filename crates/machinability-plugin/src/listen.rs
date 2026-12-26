@@ -56,7 +56,7 @@ pub struct Current {
 /// The stored record from its text (user storage [`KEY`]): an empty record when there is none,
 /// `Err` with the reason when the text is there but does not read. The listener then goes on
 /// with an empty record (the panel says "not rated yet"), and its caller logs the reason, so a
-/// broken record is never a silent "press Rate again" (review of CamCraftLabs#389).
+/// broken record is never a silent "press Check part" (review of CamCraftLabs#389).
 pub fn read(text: Option<&str>) -> Result<Listen, String> {
     match text {
         None => Ok(Listen::default()),

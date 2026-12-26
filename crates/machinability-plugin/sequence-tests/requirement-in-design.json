@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#398: the pass/fail requirement is kept in the design. Rate with the issue's line (Passed), read it back from the design with storage.get, Rate again from the panel (the design's line), give a line the part fails, undo that one step (the design's line is the first again), then remove it with none.",
+  "description": "CamCraftLabs#398: the pass/fail requirement is kept in the design. Rate with the issue's line (Passed), read it back from the design with storage.get, Check part from the panel (the design's line), give a line the part fails, undo that one step (the design's line is the first again), then remove it with none.",
   "design": "clean.sc",
   "steps": [
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "requirement": "score>=70 setups<=2 no \"cannot be made\""},

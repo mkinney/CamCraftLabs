@@ -64,6 +64,9 @@ pub struct Model {
     /// The Make it page, once it was asked for (CamCraftLabs#1295); a new rating drops it.
     #[serde(default)]
     pub make_it: Option<crate::make_it::Tab>,
+    /// The steps of the tab Fix (CamCraftLabs#1386); a panel of an older version has none.
+    #[serde(default)]
+    pub steps: Option<crate::steps::Steps>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -185,6 +188,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         fixes: Vec::new(),
         checks: a.checks.clone(),
         make_it: None,
+        steps: None,
     }
 }
 

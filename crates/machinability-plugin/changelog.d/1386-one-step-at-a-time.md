@@ -1,0 +1,5 @@
+- The panel now starts with one answer: "Ready to make", "Can be made, but costly" or "Can't be made yet", and under it how many kinds of problems there are to fix and to consider.
+- New tab **Fix**: one step at a time, with what is wrong, why, where, and what the button does. **Fix this** fixes the step, **Back** and **Next** move, **Why?** opens the whole reason with its source, and **Other way** shows a second way when there is one. A button that cannot work says so in one plain line.
+- The steps come in an order in which a fix does not undo the one before it, and the faces of the step are blue on the part.
+- After a fix the status counts places: "Fixed. Must-fix places: 17 → 9".
+- **Rate again** is now **Check part**. The full list, the score and all other buttons are in the tab **All**.
