@@ -2,7 +2,7 @@
 //! Provenance: our own geometry; the limits are rules of thumb (rules.json, settings).
 
 use crate::access::Access;
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
@@ -183,6 +183,14 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
     out
 }
 
+/// A floor at least this many times as long as it is wide gives the direction across itself. Our own
+/// choice: a round or square floor has no one narrow direction.
+const SLENDER: f64 = 2.0;
+
+/// And only when it fills at least this part of the rectangle round it. The narrowest direction of a
+/// slot with a bend (an L or a Z) lies across the bend, not across the slot. Our own choice.
+const FULL: f64 = 0.6;
+
 /// The floors of pockets and slots: planar faces that a direction reaches and that have a wall
 /// on both sides across them. Each probe gives the narrower of the two directions across the
 /// floor; the median probe counts.
@@ -212,6 +220,7 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
         if hole_bottom {
             continue;
         }
+        let axes = floor_axes(frame, f, *d);
         // ratio, width, depth, point, the two wall faces
         let mut probes: Vec<(f64, f64, f64, V, [usize; 2])> = Vec::new();
         for i in samples_of(acc, f.id)
@@ -219,7 +228,7 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let p = acc.samples[i].p;
-            let probe = across(brep, frame, mesh, p, *d);
+            let probe = across(brep, axes, mesh, p, *d);
             probes.extend(probe.map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -239,28 +248,19 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 
 /// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
 /// floor that have a wall on both sides, the narrower one: depth over width, the width, the depth
-/// (the lower wall) and the two wall faces. Each direction starts square to `d` and then follows
-/// the plane walls that it hits on both sides ([`follow`]), so a pocket turned in its plate is
-/// measured across its own walls (CamCraftLabs#1253). `frame` is [`Brep::frame`].
+/// (the lower wall) and the two wall faces. Each direction starts along one of `axes`
+/// ([`floor_axes`]) and then follows the plane walls that it hits on both sides ([`follow`]), so a
+/// pocket turned in its plate is measured across its own walls (CamCraftLabs#1253).
 pub fn across(
     brep: &Brep,
-    frame: Option<V>,
+    axes: [V; 2],
     mesh: &Mesh,
     p: V,
     d: V,
 ) -> Option<(f64, f64, f64, [usize; 2])> {
-    // The two directions across the floor start along the part's own sides, not along the axes
-    // of the file, so the width does not depend on how the part is turned (CamCraftLabs#1212).
-    let reference = if d[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        frame.unwrap_or([1.0, 0.0, 0.0])
-    };
-    let u = unit(cross(d, reference));
-    let v = cross(d, u);
     let o = add(p, scale(d, 0.05));
     let mut best: Option<(f64, f64, f64, [usize; 2])> = None;
-    for axis in [u, v] {
+    for axis in axes {
         let Some(start) = measure(mesh, o, axis, d) else {
             continue;
         };
@@ -270,6 +270,33 @@ pub fn across(
         }
     }
     best
+}
+
+/// The two directions, square to `d` and to each other, in which the width of `floor` is first
+/// measured. A long, narrow and straight floor gives its own, across and along itself, so a slot with
+/// no plane wall along it keeps its width when it is turned in its plate (CamCraftLabs#1311). Any
+/// other floor takes the part's own sides (`frame` is [`Brep::frame`]), not the axes of the file, so
+/// the width does not depend on how the part is turned (CamCraftLabs#1212).
+pub fn floor_axes(frame: Option<V>, floor: &Face, d: V) -> [V; 2] {
+    let reference = if d[2].abs() < 0.9 {
+        [0.0, 0.0, 1.0]
+    } else {
+        frame.unwrap_or([1.0, 0.0, 0.0])
+    };
+    let u = unit(cross(d, reference));
+    let v = cross(d, u);
+    let (wide, [x, y]) = crate::sizes::width(floor.vertices.iter(), u, v);
+    let long = add(scale(u, -y), scale(v, x));
+    let along = floor.vertices.iter().map(|q| dot(*q, long));
+    let (lo, hi) = along.fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)));
+    if wide < 1e-6 || hi - lo < SLENDER * wide || floor.area < FULL * wide * (hi - lo) {
+        return [u, v];
+    }
+    // The one of the two that lies nearest to `u` comes first and points the same way, so the two
+    // walls of a slot keep their order.
+    let (x, y) = if x.abs() < y.abs() { (y, -x) } else { (x, y) };
+    let first = scale(add(scale(u, x), scale(v, y)), x.signum());
+    [first, cross(d, first)]
 }
 
 /// The width, the depth (the lower wall), the two wall faces and their normals.

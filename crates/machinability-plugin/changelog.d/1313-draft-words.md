@@ -1,1 +1,0 @@
-- The advice of MACH-DRAFT for a draft that is not needed now says to make the walls parallel to the tool axis. It said "square to the tool axis", which is a floor, not a wall. The German, Spanish, Japanese, Dutch, Russian, Swedish and Chinese texts are corrected with it (CamCraftLabs#1313).
