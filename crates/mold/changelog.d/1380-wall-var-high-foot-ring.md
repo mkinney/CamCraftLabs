@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a foot ring for a wall at 2 mm spacing when the ring is about twice as wide as the wall of its cup and nearly as high as it is wide. With a floor thicker than the wall the finding stays, and its range ends at the floor, no longer at the width of the ring. The check of a cup is a little faster (CamCraftLabs#1380).
