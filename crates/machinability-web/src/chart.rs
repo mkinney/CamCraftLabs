@@ -134,32 +134,38 @@ impl<'a> GenericChart<'a> {
         best.map(|(uv, _)| uv)
     }
 
-    /// The exact (u, v) of a point on a cone, for the points that the search misses: the tip, where
-    /// the surface has no derivative along u and which can be far outside the range of v that the
-    /// coarse search covers (mkinney/nc2sc#47), and the point after it, whose search starts from
-    /// the tip (mkinney/nc2sc#140). u is the angle round the axis, and the lines of the cone are
-    /// straight in v and meet at the tip. Every u is right at the tip, so it takes the hint's.
-    fn on_cone(&self, q: V, hint: Option<(f64, f64)>) -> Option<(f64, f64)> {
+    /// The (u, v) of a cone's tip: every u is right there, so it takes the hint's. The point search
+    /// finds nothing at the tip, where the surface has no derivative along u, and the tip can be
+    /// far outside the range of v that the coarse search covers (mkinney/nc2sc#47). The lines of
+    /// the cone at u and half a turn on are straight in v and meet at the tip.
+    fn apex(&self, hint: Option<(f64, f64)>) -> Option<(f64, f64)> {
         let Surface::ElementarySurface(ElementarySurface::ConicalSurface(_)) = self.s else {
             return None;
         };
+        let u = hint.map_or(0.0, |h| h.0);
+        let across = |v: f64| sub(self.point(u, v), self.point(u + std::f64::consts::PI, v));
+        let (d0, d1) = (across(0.0), across(1.0));
+        let slope = sub(d1, d0);
+        let v = -dot(d0, slope) / dot(slope, slope);
+        v.is_finite().then_some((u, v))
+    }
+
+    /// The exact (u, v) of a point of a cone away from its tip: the point after the tip is searched
+    /// from the tip, where the search finds nothing (mkinney/nc2sc#140). u is the angle round the
+    /// axis and v comes from the height over the tip. Try it after [`Self::apex`]: a tip that is
+    /// rounded in the file gets a (u, v) beside the tip here, and the loop then has no pole.
+    fn on_cone(&self, q: V) -> Option<(f64, f64)> {
+        let (_, tip_v) = self.apex(None)?;
         // The way along the line at u for one unit of v.
         let line = |u: f64| sub(self.point(u, 1.0), self.point(u, 0.0));
         let (l0, l2) = (line(0.0), line(std::f64::consts::PI));
         let (axis, x) = (scale(add(l0, l2), 0.5), scale(sub(l0, l2), 0.5));
         let y = sub(line(std::f64::consts::FRAC_PI_2), axis);
-        let wide = sub(self.point(0.0, 0.0), self.point(std::f64::consts::PI, 0.0));
-        let tip_v = -dot(wide, x) / (2.0 * dot(x, x));
         let d = sub(q, self.point(0.0, tip_v));
         let dv = dot(d, axis) / dot(axis, axis);
         // Past the tip the lines are on the other side of the axis.
         let (dx, dy) = (dot(d, x) * dv.signum(), dot(d, y) * dv.signum());
-        let u = if dx.hypot(dy) <= 1e-6 * len(x) {
-            hint.map_or(0.0, |h| h.0)
-        } else {
-            dy.atan2(dx)
-        };
-        let v = tip_v + dv;
+        let (u, v) = (dy.atan2(dx), tip_v + dv);
         (u.is_finite() && v.is_finite()).then_some((u, v))
     }
 
@@ -224,7 +230,8 @@ impl Chart for GenericChart<'_> {
         let start = self.presearch(q);
         near(start.and_then(|s| search(Some(s))))
             .or_else(|| near(start))
-            .or_else(|| near(self.on_cone(q, hint)))
+            .or_else(|| near(self.apex(hint)))
+            .or_else(|| near(self.on_cone(q)))
     }
     fn point(&self, u: f64, v: f64) -> V {
         p(self.s.subs(u, v))

@@ -1,6 +1,6 @@
-//! The exact (u, v) of the points of a cone (`GenericChart::on_cone`, mkinney/nc2sc#140), against
-//! the cone of ISO 10303-42: a point at the height h over the placement is r + h tan(half) from the
-//! axis. Provenance: our own code on that textbook formula.
+//! The exact (u, v) of the points of a cone (`GenericChart::apex` and `on_cone`,
+//! mkinney/nc2sc#140), against the cone of ISO 10303-42: a point at the height h over the placement
+//! is r + h tan(half) from the axis. Provenance: our own code on that textbook formula.
 
 #[allow(dead_code)]
 #[path = "../tests/stepgen/mod.rs"]
@@ -59,7 +59,7 @@ fn each_point_of_a_cone_has_its_uv() {
                 let radius = h * half.tan();
                 let out = add(scale(x, t.cos()), scale(y, t.sin()));
                 let q = add(O, add(scale(axis, tip + h), scale(out, radius)));
-                let (u, v) = c.on_cone(q, Some((0.0, 0.0))).expect("a (u, v)");
+                let (u, v) = c.on_cone(q).expect("a (u, v)");
                 let off = c.dist(q, (u, v));
                 assert!(off < 1e-6, "axis {axis:?} r {r} h {h} t {t}: {off} off");
             }
@@ -72,14 +72,14 @@ fn the_tip_takes_the_u_of_the_point_before() {
     each(|c, axis, _, r, half| {
         let tip = add(O, scale(axis, -r / half.tan()));
         for u in [0.0, 2.0, 7.0] {
-            let uv = c.on_cone(tip, Some((u, 1.0))).expect("a (u, v)");
+            let uv = c.apex(Some((u, 1.0))).expect("a (u, v)");
             assert!((uv.0 - u).abs() < 1e-12 && c.dist(tip, uv) < 1e-6, "{uv:?}");
         }
-        assert!(c.dist(tip, c.on_cone(tip, None).expect("a (u, v)")) < 1e-6);
+        assert!(c.dist(tip, c.apex(None).expect("a (u, v)")) < 1e-6);
     });
 }
 
-/// The formula gives a (u, v) for a point off the cone too; `uv` keeps it only within the limit.
+/// The formulas give a (u, v) for a point off the cone too; `uv` keeps it only within the limit.
 #[test]
 fn a_point_off_the_cone_stays_refused() {
     use crate::mesh::Chart;
