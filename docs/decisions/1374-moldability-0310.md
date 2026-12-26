@@ -14,7 +14,8 @@ parts made in SolidCraft 0.61.0 for this comparison, each straight and at an ang
 rule of CamCraftLabs#1284 have it again since CamCraftLabs#1365. What stays lost is the limit that the decision
 file of CamCraftLabs#1365 accepts: a narrow box, or a channel with both ends closed for a part of their height,
 with a slot under its thick base that stops before the ends. On the parts of this comparison MOLD-WALL-UNIFORM
-stays there.
+stays there. The review of the release found others of this kind that get no wall finding at all, for example a box
+40 x 8 mm with walls of 2.5 mm, a base 5 mm thick and a slot 28 x 2 mm, 2.5 mm deep.
 
 **No new permission.** `component.list` (CamCraftLabs#1321) is one more command in the manifest. The permissions are
 those of 0.3.9.
