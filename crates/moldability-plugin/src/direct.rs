@@ -284,7 +284,8 @@ fn add_body(b: &mut Brep, body: &Listed, chord: f64) -> Option<()> {
     let ranges = cut(&surfaces, &solid, near, 0.0)
         .or_else(|| coarse.then(|| cut(&surfaces, &solid, near, more)).flatten())?;
     let edges = body.edges["edges"].as_array()?;
-    // Only a freeform face takes a triangle at any place: the other surfaces show a move already.
+    // A second look, for a freeform face takes a triangle at any place. What decides is the placement
+    // of the component (`in_moved_component`): no surface shows every turn.
     if freeform(&body.faces) && !crate::in_place::in_place(edges, &corners, 5.0 * near) {
         return None;
     }

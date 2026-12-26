@@ -1,9 +1,10 @@
 //! When `check-part` trusts SolidCraft's mesh of a part (CamCraftLabs#1321). The real host runs it in
-//! package-tests/check-part-bottle*.json and check-part-cup.json.
+//! package-tests/check-part-bottle*.json, check-part-half-pipe*.json and check-part-cup.json.
 
 use moldability_plugin::direct::{Listed, brep};
 use moldability_plugin::in_place::in_moved_component;
 use serde_json::{Value, json};
+use std::f64::consts::PI;
 
 mod listed;
 use listed::block;
@@ -85,9 +86,8 @@ fn the_placement_of_the_component_shows_a_turn() {
     };
     let still = list(at(11, 0), at(12, 1), at(14, 0), json!([]));
     let of = |c: u64, list: &Value| moved(vec![within(freeform_block(), c)], list);
-    // In the design itself, or without a freeform face, nothing is asked.
+    // In the design itself nothing is asked.
     assert_eq!(of(0, &still), None);
-    assert_eq!(moved(vec![within(block(), 1)], &still), None);
     for c in 1..=3 {
         assert_eq!(of(c, &still), Some(false), "component {c}");
     }
@@ -113,6 +113,102 @@ fn the_placement_of_the_component_shows_a_turn() {
         Some(true),
         "no component"
     );
+}
+
+/// Half a pipe as SolidCraft lists it: radius 20 and 17, 10 high along Z, on the side y >= 0, with no
+/// freeform face. Its mesh is turned about the pipe's axis by `turn`, as in a turned component.
+fn half_pipe(turn: f64) -> Listed {
+    const STEPS: usize = 18;
+    let at = |r: f64, a: f64, z: f64| json!([r * a.cos(), r * a.sin(), z]);
+    // Of each step four corners: outside and inside at the bottom, then the same at the top.
+    let (mut positions, mut parts) = (Vec::new(), vec![Vec::new(); 6]);
+    for k in 0..=STEPS {
+        let a = PI * k as f64 / STEPS as f64 + turn;
+        for (r, z) in [(20.0, 0.0), (17.0, 0.0), (20.0, 10.0), (17.0, 10.0)] {
+            positions.push(at(r, a, z));
+        }
+    }
+    let mut four = |face: usize, q: [usize; 4]| {
+        parts[face].extend([json!([q[0], q[1], q[2]]), json!([q[0], q[2], q[3]])]);
+    };
+    for k in (0..STEPS).map(|k| 4 * k) {
+        four(0, [k, k + 1, k + 5, k + 4]);
+        four(1, [k + 2, k + 6, k + 7, k + 3]);
+        four(2, [k, k + 4, k + 6, k + 2]);
+        four(3, [k + 5, k + 1, k + 3, k + 7]);
+    }
+    let last = 4 * STEPS;
+    four(4, [1, 0, 2, 3]);
+    four(5, [last, last + 1, last + 3, last + 2]);
+
+    let flat = |area: f64, n: [f64; 3], p: Value| json!({"surface_type": "plane", "area": area, "plane_normal": n, "point": p});
+    let round = |r: f64| {
+        json!({"surface_type": "cylinder", "area": PI * r * 10.0, "point": at(r, PI / 2.0, 5.0),
+            "cylinder": {"origin": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "radius": r}})
+    };
+    let ring = PI * (400.0 - 289.0) / 2.0;
+    let faces = json!([
+        flat(ring, [0.0, 0.0, -1.0], at(18.5, PI / 2.0, 0.0)),
+        flat(ring, [0.0, 0.0, 1.0], at(18.5, PI / 2.0, 10.0)),
+        round(20.0),
+        round(17.0),
+        flat(30.0, [0.0, -1.0, 0.0], json!([18.5, 0.0, 5.0])),
+        flat(30.0, [0.0, -1.0, 0.0], json!([-18.5, 0.0, 5.0])),
+    ]);
+    let edge = |a: Value, b: Value, mid: Value, length: f64| json!({"start": a, "end": b, "mid": mid, "length": length});
+    let mut edges = Vec::new();
+    for r in [20.0, 17.0] {
+        for z in [0.0, 10.0] {
+            edges.push(edge(
+                at(r, 0.0, z),
+                at(r, PI, z),
+                at(r, PI / 2.0, z),
+                PI * r,
+            ));
+        }
+        for a in [0.0, PI] {
+            edges.push(edge(at(r, a, 0.0), at(r, a, 10.0), at(r, a, 5.0), 10.0));
+        }
+    }
+    for a in [0.0, PI] {
+        for z in [0.0, 10.0] {
+            edges.push(edge(at(17.0, a, z), at(20.0, a, z), at(18.5, a, z), 3.0));
+        }
+    }
+    Listed {
+        faces: json!({ "faces": faces }),
+        edges: json!({ "edges": edges }),
+        mesh: json!({"positions": positions, "triangles": parts.concat()}),
+    }
+}
+
+/// CamCraftLabs#1321: turned over about its own axis, a half pipe lies on the same surfaces again, on
+/// the wrong side. Only the placement of its component shows it.
+#[test]
+fn a_part_without_freeform_faces_can_be_turned_onto_its_own_surfaces() {
+    let read = |turn: f64| brep(&[(half_pipe(turn), 0.1)]);
+    let right = read(0.0).expect("in its place");
+    assert_eq!((right.faces.len(), right.edges.len()), (6, 12));
+    assert_eq!(
+        (right.faces[2].concave, right.faces[3].concave),
+        (Some(false), Some(true))
+    );
+    for deg in [5.0_f64, 90.0] {
+        assert!(read(deg.to_radians()).is_err(), "turned {deg}");
+    }
+    // The surfaces take the half turn: the mesh alone does not refuse it.
+    let over = read(PI).expect("on the same surfaces");
+    let y = over.faces.iter().flat_map(|f| &f.vertices).map(|v| v[1]);
+    assert!(y.fold(f64::MIN, f64::max) < 1e-6, "on the wrong side");
+
+    let list = |transform: Value| {
+        json!({"components": [{"id": 1, "parent": 0, "occurrences": [
+            {"id": 11, "parent": 0, "transform": transform}]}], "pending_moves": []})
+    };
+    let half = json!([[-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]);
+    let of = |turn: f64, list: &Value| moved(vec![within(half_pipe(turn), 1)], list);
+    assert_eq!(of(PI, &list(half)), Some(true), "turned over");
+    assert_eq!(of(0.0, &list(Value::Null)), Some(false), "in its place");
 }
 
 /// CamCraftLabs#1321: on the fluted cup the mesh is asked for with a chord of 0.4 mm, and its

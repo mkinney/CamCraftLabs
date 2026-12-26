@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1321: half a pipe, radius 20 and 17 mm, 10 mm high along Z, with no freeform face, in a component that is turned over about the pipe's axis: each surface stays on itself.",
+  "commands": [
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "Wall"}},
+    {"command": "sketch.line", "params": {"points": [[17, 0], [20, 0], [20, 10], [17, 10], [17, 0]]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.revolve", "params": {"axis": "y", "angle": 180, "name": "Turned", "body_name": "Pipe"}},
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Pipe"], "component": "Part"}},
+    {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [0, 0, 1], "angle": "180 deg"}}
+  ]
+}

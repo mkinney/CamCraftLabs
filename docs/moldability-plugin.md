@@ -90,14 +90,15 @@ as a normal reply (`checked: false`, `error`, `what_to_do`).
 Two limits that a caller must know:
 
 - **A part in a moved or turned component is refused** (`checked: false`). SolidCraft gives its
-  mesh in the component's own coordinates and its faces in those of the design, so the two do not
-  fit. Up to 0.3.9 a part with freeform sides, moved parallel to its flat faces or turned about its
-  own axis, could be checked in the wrong place: `bottle-shape` moved 100 mm in X gave its findings
-  where the bottle was before. Now `check-part` asks SolidCraft where the component of such a part
-  is (`component.list`) and refuses it when that component, or one that holds it, is moved or turned
-  (CamCraftLabs#1321). A component that is placed more than once is refused when one of its
-  placements is moved. `check` does not refuse such a part: it reads the STEP file, which is in the
-  component's own coordinates too, so its points are where the part was before the move.
+  mesh in the component's own coordinates and its faces in those of the design. Up to 0.3.9 the two
+  could fit all the same, and the part was checked in the wrong place: `bottle-shape`, which has
+  freeform sides, moved 100 mm in X gave its findings where the bottle was before, and a half pipe
+  turned over about its axis is read on the wrong side. Now `check-part` asks SolidCraft where the
+  component of a part is (`component.list`) and refuses the part when that component, or one that
+  holds it, is moved or turned (CamCraftLabs#1321), also when the turn leaves its shape the same. A
+  component that is placed more than once is refused when one of its placements is moved. `check` does
+  not refuse such a part: it reads the STEP file, which is in the component's own coordinates too,
+  so its points are where the part was before the move.
 - **Some parts still end the caller's run**: those that need more fuel than the entry has, or whose
   mesh is over SolidCraft's limit although the estimate was under it
   ([measured parts](https://github.com/mkinney/CamCraftLabs/issues/1228#issuecomment-8056098888)).

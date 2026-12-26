@@ -2,7 +2,7 @@
 //! Provenance: our own geometry; the placements are those of SolidCraft's documented command
 //! `component.list` (its schema).
 
-use crate::direct::{Listed, freeform, v3};
+use crate::direct::{Listed, v3};
 use machinability::geom::{V, len, sub};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -44,10 +44,11 @@ fn unmoved(list: &Value, component: u64) -> bool {
     true
 }
 
-/// True when one of the bodies has a freeform face and is in a moved or turned component: its faces
-/// are in the coordinates of the design and its mesh is in those of the component, and a freeform
-/// face takes a triangle at any place. The other surfaces show a move already. `list` asks
-/// SolidCraft for `component.list`, only when a body is not in the design itself.
+/// True when one of the bodies is in a moved or turned component: its faces are in the coordinates of
+/// the design and its mesh is in those of the component. The surfaces do not show every move: a
+/// freeform face takes a triangle at any place, and a half pipe turned over about its axis has its
+/// cylinders and flat ends on the same surfaces again. `list` asks SolidCraft for `component.list`,
+/// only when a body is not in the design itself.
 pub fn in_moved_component<E>(
     bodies: &[(Listed, f64)],
     list: impl FnOnce() -> Result<Value, E>,
@@ -55,7 +56,6 @@ pub fn in_moved_component<E>(
     // A mesh that does not say its component: `None`, which is refused.
     let asked: Vec<Option<u64>> = bodies
         .iter()
-        .filter(|(b, _)| freeform(&b.faces))
         .map(|(b, _)| b.mesh["component"].as_u64())
         .filter(|c| *c != Some(0))
         .collect();

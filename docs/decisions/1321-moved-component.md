@@ -1,17 +1,17 @@
 ---
 issue: 1321
-summary: "check-part refuses a freeform part in a moved or turned component (component.list) or whose edge ends are not corners of SolidCraft's mesh, and a coarse mesh may cover down to half of a small face"
+summary: "check-part refuses a part in a moved or turned component (component.list) and a freeform part whose edge ends are not corners of SolidCraft's mesh, and a coarse mesh may cover down to half of a small face"
 ---
 
 ## CamCraftLabs#1321 - When check-part trusts SolidCraft's mesh
 
 **Decided.** Three changes in when `check-part` trusts the mesh.
-- When a body has a freeform face and is not in the design itself, SolidCraft is asked for the
-  placements (`component.list`, read-only, a new command in the manifest). When the body's component,
-  or one that holds it, has a placement that is not the identity or a move that is not captured yet,
-  the part is refused (`checked: false`). So is one whose component the list does not place. A
-  component placed more than once is refused when one placement is moved: the name of a body does
-  not say for certain which placement it is.
+- When a body, of any surfaces, is not in the design itself, SolidCraft is asked for the placements
+  (`component.list`, read-only, a new command in the manifest). When the body's component, or one
+  that holds it, has a placement that is not the identity or a move that is not captured yet, the
+  part is refused (`checked: false`). So is one whose component the list does not place. A component
+  placed more than once is refused when one placement is moved: the name of a body does not say for
+  certain which placement it is.
 - When a body has a freeform face, both ends of every listed edge must be corners of the mesh,
   within 0.05 mm. Otherwise the part is refused too.
 - When the mesh was asked for with a chord coarser than the usual 0.1 mm and no cut fits with each
@@ -20,12 +20,14 @@ summary: "check-part refuses a freeform part in a moved or turned component (com
   rounding counts less than a rounding that took a triangle of the face before it.
 
 **Why.** `model.mesh` is in the coordinates of the component, `model.faces` and `model.edges` are in
-those of the design. The surfaces show a move, except a freeform one, which takes a triangle at any
-place: a bottle moved along its flat faces was checked 100 mm away from where it is. The placement is
-exact and shows each move and turn. The ends of the edges are exact points of the part that a mesh
-keeps, so that test does not depend on the chord; it is a second look that needs no placement. Alone
-it is not enough: a turn about the axis of a bottle can bring the ends to other corners of the same
-rims (measured in the review of CamCraftLabs#1370).
+those of the design. The surfaces do not show every move. A freeform one takes a triangle at any
+place: a bottle moved along its flat faces was checked 100 mm away from where it is. Cylinders and
+flat faces show a shift, but not each turn: a half pipe turned over about its axis lies on the same
+surfaces again and was checked on the wrong side. The placement is exact and shows each move and
+turn. The ends of the edges are exact points of the part that a mesh keeps, so that test does not
+depend on the chord; it is a second look that needs no placement. Alone it is not enough: a turn
+about the axis of a bottle can bring the ends to other corners of the same rims. Both turns were
+measured in the reviews of CamCraftLabs#1370.
 
 The fluted cup was refused because its mesh, asked for with 0.4 mm, covers less than 75 % of a small
 rounding. The limits are our own choice, not values from a source.
@@ -33,9 +35,13 @@ rounding. The limits are our own choice, not values from a source.
 A part that was checked before is cut the same way, because the larger limit comes only after a
 refusal.
 
-**Dropped.** 50 % for every face: a large freeform face then took triangles of the freeform face
-beside it, and the part was read with wrong faces. Moving the mesh into the design with the
-placement: a component can have more than one, and a refusal is safe. The centroid and the point that
+**Accepted.** A part that a turn brings onto itself, such as a full round post, is refused too when
+its component is turned, although it could be checked. The caller gets a refusal, not a wrong place.
+
+**Dropped.** Asking for the placement only for a part with a freeform face: the half pipe above.
+50 % for every face: a large freeform face then took triangles of the freeform face beside it, and
+the part was read with wrong faces. Moving the mesh into the design with the placement: a component
+can have more than one, and a refusal is safe. The centroid and the point that
 `model.faces` gives of each face, against its triangles: the limit would follow the chord, and a
 shape with a mirror plane can be turned so that both still fit. The middle of each edge near a side
 that two faces share: the tolerance would follow the chord (over 1 mm for a coarse mesh), and a seam
@@ -43,4 +49,5 @@ has no such side. A finer mesh after a refusal: it costs fuel and a host call, a
 ends the caller's run.
 
 **Cost to change.** Contained in `direct::cut`, `in_place.rs` and `component/part.rs`. The tests are
-`tests/check_part_mesh.rs` and the package cases `check-part-bottle*.json` and `check-part-cup.json`.
+`tests/check_part_mesh.rs` and the package cases `check-part-bottle*.json`,
+`check-part-half-pipe*.json` and `check-part-cup.json`.
