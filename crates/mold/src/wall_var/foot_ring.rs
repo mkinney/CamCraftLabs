@@ -9,11 +9,16 @@ use super::solid::END_SECTION;
 use super::taper::Pairs;
 use super::{LIKE_MOST, Part, SAME_LENGTH};
 use crate::topo::middle;
-use machinability::geom::{V, add, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 
 /// A foot ring is at most this many times as wide as the wall that stands on it (our own choice: the
 /// rings of CamCraftLabs#1284 are up to twice as wide). A wider land under a thin wall is the floor.
 const RING_WIDEST: f64 = 3.0;
+/// The air beside a foot ring is looked round over this many ways (our own choice: 30 degrees apart).
+/// One of them runs along the side of the ring: along a slot or a channel, it leaves by the open end.
+const WAYS_ROUND: usize = 12;
+/// The ways round are turned by this angle, so that no ray runs along an edge of the mesh.
+const OFF_EDGE: f64 = 2.3e-4;
 
 /// True when the wall measure at sample `i` (thickness `t`) is the width of a low foot ring under a
 /// cup, at whichever pull the part is read (CamCraftLabs#1284): the ring stands on the plate that is
@@ -22,7 +27,8 @@ const RING_WIDEST: f64 = 3.0;
 /// measure), or it is up through the tip of the ring (`ring_column`), from the tip face or from the
 /// floor over the ring down to the tip. The rim of a wheel and the thick end of a plate are no such
 /// ring: the rim of a wheel goes on through the plate as the same wall (`Past::Rim`), and past the
-/// end of a plate there is no recess and plate for the ray to read.
+/// end of a plate there is no recess and plate for the ray to read. Nor is the base of a channel: a foot
+/// ring goes round the part, closed on itself (`goes_round`, CamCraftLabs#1365).
 pub(super) fn is_ring_measure(p: &Part, i: usize, t: f64, pairs: &Pairs) -> bool {
     let f = p.field;
     let Some(g) = pairs.far[i] else {
@@ -56,7 +62,20 @@ fn ring_side(
         };
         // From the plate down to the tip.
         let down = p.mesh.hit(middle(&[land.1, across.1]), scale(on, -1.0));
-        down.is_some_and(|(d, _)| near + d < t - SAME_LENGTH)
+        let Some((_, tip)) = down.filter(|(d, _)| near + d < t - SAME_LENGTH) else {
+            return false;
+        };
+        let Some(up) = p.mesh.tris.get(tip).map(|tri| scale(tri.n, -1.0)) else {
+            return false;
+        };
+        // Half way out into the recess beside the ring, as `past` looks for the plate, and in the
+        // room a little over the plate there.
+        let off = add(land.1, scale(land.2, SAME_LENGTH));
+        let free = p.mesh.hit(off, land.2).map_or(t, |h| h.0.min(t));
+        let recess = add(land.1, scale(land.2, free / 2.0));
+        goes_round(p, recess, up, land.2)
+            && over_plate(p, recess, up)
+                .is_some_and(|q| goes_round(p, add(q, scale(up, t / 4.0)), up, land.2))
     };
     // The way from the side of the ring to the skins beside it: the floor above and the tip below
     // are flat skins square to the side, so the way to them is their normal. The least chord of a
@@ -165,8 +184,37 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
         let mid = add(b.1, scale(way, u + wall_t / 2.0));
         let height = p.mesh.hit(mid, up).map_or(0.0, |(dd, _)| dd);
         height >= END_SECTION * wall_t - SAME_LENGTH
+            && goes_round(p, add(q, scale(up, SAME_LENGTH)), up, way)
+            && goes_round(p, c, up, way)
     };
     end(lo) || end(hi)
+}
+
+/// True when the part closes in the air at `q` on all sides, square to `up`: each ray meets a face from
+/// outside. A foot ring goes round, closed on itself, and so does the wall of the cup over it: the
+/// recess under the floor and the room over it are both closed in. A channel is open at its ends, and
+/// the air beside its flanges is open too, so its base is no foot ring (CamCraftLabs#1365).
+fn goes_round(p: &Part, q: V, up: V, way: V) -> bool {
+    let side = cross(up, way);
+    if len(side) < SAME_LENGTH {
+        return false;
+    }
+    let side = unit(side);
+    let way = cross(side, up);
+    (0..WAYS_ROUND).all(|k| {
+        let a = k as f64 * std::f64::consts::TAU / WAYS_ROUND as f64 + OFF_EDGE;
+        let to = add(scale(way, a.cos()), scale(side, a.sin()));
+        let met = (p.mesh.hit(q, to)).and_then(|(_, m)| p.mesh.tris.get(m));
+        met.is_some_and(|tri| dot(tri.n, to) < 0.0)
+    })
+}
+
+/// The point where the way `up` from `q`, in the recess beside a ring, leaves the plate over it.
+fn over_plate(p: &Part, q: V, up: V) -> Option<V> {
+    let (near, _) = p.mesh.hit(q, up)?;
+    let into = add(q, scale(up, near + SAME_LENGTH));
+    let (plate, far) = p.mesh.hit(into, up)?;
+    (dot(p.mesh.tris.get(far)?.n, up) > 0.0).then(|| add(into, scale(up, plate)))
 }
 
 /// The thickness, along `up`, of the plate beside a ring `w` wide: the least of four places from `q`, in
