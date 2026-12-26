@@ -11,6 +11,7 @@ use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use serde::{Deserialize, Serialize};
 
 pub mod make;
+pub mod open;
 pub mod places;
 pub mod whys;
 
@@ -70,8 +71,20 @@ pub struct Steps {
     pub must: usize,
     pub consider: usize,
     pub notes: usize,
-    /// The verdict of the design's requirement when it is not "Passed".
-    pub note: Vec<String>,
+    /// Why the part is not ready though nothing may be left to fix, in whole sentences: the
+    /// requirement that is not "Passed", and each part of the check that could not run (open.rs).
+    #[serde(default)]
+    pub open: Vec<String>,
+    /// The first of `open` is a requirement that failed.
+    #[serde(default)]
+    pub failed: bool,
+    /// What the last fix says when it left corners or made a new finding.
+    #[serde(default)]
+    pub told: Option<String>,
+    /// The design is no longer the one that was checked. Only for drawing, never kept: an undo
+    /// can bring the checked design back.
+    #[serde(skip)]
+    pub old: bool,
 }
 
 impl Steps {
@@ -87,7 +100,7 @@ impl Steps {
     /// Moves or opens as the button `entry` says; `Err` is the plain line that says why it cannot.
     pub fn press(&mut self, entry: &str) -> Result<(), &'static str> {
         if self.list.is_empty() {
-            return Err(t("step.count.none"));
+            return Err(self.nothing());
         }
         match entry {
             BACK if self.at == 0 => return Err(t("step.back.first")),
@@ -108,6 +121,16 @@ impl Steps {
 
     fn go(&mut self, at: usize) {
         (self.at, self.why, self.way, self.fixed) = (at, false, 0, false);
+        self.told = None;
+    }
+
+    /// The counts of a part without steps, also the line for a button that has no step to act on.
+    pub fn nothing(&self) -> &'static str {
+        if self.open.is_empty() {
+            t("step.count.none")
+        } else {
+            t("step.count.open")
+        }
     }
 
     /// The status under the counts when no action has more to say.
@@ -125,9 +148,10 @@ pub fn has_faces(row: &str) -> bool {
 }
 
 /// After a fix: `new` stays at the step of `old` when some of its places are left, else at the
-/// step that took its place. Gives the line that counts places, or `None` when the panel had no
-/// steps before.
-pub fn follow(old: &Model, new: &mut Model) -> Option<String> {
+/// step that took its place. `told` is what the fix says when it left corners or made a new
+/// finding: the tab Fix keeps it. Gives the line that counts places, or `None` when the panel had
+/// no steps before.
+pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String> {
     let old = old.steps.as_ref()?;
     let new = new.steps.as_mut()?;
     let rule = old.now().map(|s| s.rule_id.as_str());
@@ -137,6 +161,7 @@ pub fn follow(old: &Model, new: &mut Model) -> Option<String> {
         .position(|s| Some(s.rule_id.as_str()) == rule);
     new.at = same.unwrap_or_else(|| old.at.min(new.list.len().saturating_sub(1)));
     new.fixed = true;
+    new.told = told.map(String::from);
     let must = old.must != new.must || old.consider == new.consider && old.must > 0;
     let (id, before, after) = if must {
         ("step.fixed.must", old.must, new.must)
@@ -146,28 +171,51 @@ pub fn follow(old: &Model, new: &mut Model) -> Option<String> {
     Some(tf(id, &[("before", &before), ("after", &after)]))
 }
 
-/// The cells of the answer on top and of the tab Fix.
-pub fn cells(saved: &Saved) -> Vec<(String, Cell)> {
-    let Some(steps) = &saved.model.steps else {
-        // A panel that a version before the steps kept.
-        let mut out = answer_rows(t("step.answer.none"), "");
-        out.extend(step_rows("step", &[(false, t("step.old").into())]));
-        return out;
+/// The two rows on top while the panel has no answer for the design as it is now.
+pub fn unchecked() -> [String; 2] {
+    [t("step.answer.none").into(), String::new()]
+}
+
+/// The two rows on top: the answer and the counts. "Ready to make" and "Can be made" stand only
+/// when the whole check ran on this design and its requirement, if it has one, passed.
+pub fn top(model: &Model) -> [String; 2] {
+    let Some(steps) = model.steps.as_ref().filter(|s| !s.old) else {
+        return unchecked();
     };
     let must = steps.list.iter().filter(|s| s.to_fix).count();
     let consider = steps.list.len() - must;
     let word = match answer(must, consider) {
+        Answer::NotYet => t("step.answer.not_yet"),
+        _ if steps.failed => t("step.answer.failed"),
+        _ if !steps.open.is_empty() => t("step.answer.open"),
         Answer::Ready => t("step.answer.ready"),
         Answer::Costly => t("step.answer.costly"),
-        Answer::NotYet => t("step.answer.not_yet"),
     };
     let counts = if steps.list.is_empty() {
-        t("step.count.none").to_string()
+        steps.nothing().to_string()
     } else {
         tf("step.count", &[("fix", &must), ("consider", &consider)])
     };
-    let mut out = answer_rows(word, &counts);
-    out.extend(crate::panel::rating_rows(&steps.note));
+    [word.into(), counts]
+}
+
+/// The cells of the two rows on top.
+pub fn top_rows([answer, counts]: &[String; 2]) -> Vec<(String, Cell)> {
+    answer_rows(answer, counts)
+}
+
+/// The cells of the answer on top and of the tab Fix.
+pub fn cells(saved: &Saved) -> Vec<(String, Cell)> {
+    let mut out = top_rows(&top(&saved.model));
+    // A panel that a version before the steps kept, or a clean one of a design that changed.
+    let steps = saved.model.steps.as_ref();
+    let Some(steps) = steps.filter(|s| !(s.old && s.list.is_empty())) else {
+        out.extend(step_rows("step", &[(false, t("step.old").into())]));
+        return out;
+    };
+    let rows = |text: &String| crate::panel::rows_of(text, crate::requirement::ROWS);
+    let open: Vec<String> = steps.open.iter().flat_map(rows).collect();
+    out.extend(crate::panel::rating_rows(&open));
     out.extend(step_rows("step", &lines(steps, saved.model.checks.len())));
     out
 }
@@ -202,9 +250,7 @@ pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
             add(t("step.then").into());
         }
     }
-    if steps.fixed {
-        add(t("step.undo").into());
-    }
+    after(steps).into_iter().for_each(&mut add);
     if steps.why {
         // The first one stands above already when no button can fix the step.
         let shown = usize::from(s.ways.is_empty());
@@ -219,19 +265,32 @@ pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
         let book = s.source.split("; ").next().unwrap_or_default();
         add(tf("step.source", &[("n", &books), ("source", &book)]));
     }
+    out.extend(steps.open.iter().map(|x| (false, x.clone())));
     out
+}
+
+/// What stands after a fix: what it left or made new, a text that ends with Undo too, else only
+/// that Undo takes it back.
+fn after(steps: &Steps) -> Option<String> {
+    let plain = || steps.fixed.then(|| t("step.undo").to_string());
+    steps.told.clone().or_else(plain)
 }
 
 /// The tab Fix with nothing to fix and nothing to consider.
 fn clean(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
-    let mut out = vec![(false, tf("step.clean.checks", &[("n", &checks)]))];
+    // What is open stands alone: then nothing says "no problem" or sends the user on.
+    let mut out: Vec<(bool, String)> = steps.open.iter().map(|x| (false, x.clone())).collect();
+    let ready = out.is_empty();
+    if ready {
+        out.push((false, tf("step.clean.checks", &[("n", &checks)])));
+    }
     if steps.notes > 0 {
         out.push((false, tf("step.clean.notes", &[("n", &steps.notes)])));
     }
-    if steps.fixed {
-        out.push((false, t("step.undo").into()));
+    out.extend(after(steps).map(|x| (false, x)));
+    if ready {
+        out.push((false, t("step.clean.next").into()));
     }
-    out.push((false, t("step.clean.next").into()));
     out.push((false, t("step.clean.own").into()));
     out
 }

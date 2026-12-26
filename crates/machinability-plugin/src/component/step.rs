@@ -5,7 +5,9 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui};
-use super::{bodies, draw, fingerprint, keep, load, run, say, shown, status, stored, token};
+use super::{
+    bodies, data, draw_kept, fingerprint, keep, load, run, say, shown, status, stored, token,
+};
 use crate::list::{Model, Saved};
 use crate::options::{self, PANEL};
 use crate::steps::{self, Steps};
@@ -58,16 +60,20 @@ pub(super) fn select(model: &Model, fit: bool) {
 }
 
 /// After a fix: the panel stays at its step, and the status counts places; `text` stands when the
-/// panel had no steps before.
-pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str) -> String {
+/// panel had no steps before. With `more`, the fix left corners or made a new finding, and the tab
+/// Fix keeps `text`.
+pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str, more: bool) -> String {
     let old = load(now).unwrap_or_default();
-    old.and_then(|old| steps::follow(&old.model, model))
+    old.and_then(|old| steps::follow(&old.model, model, more.then_some(text)))
         .unwrap_or_else(|| text.to_string())
 }
 
-fn is_current(now: &Value) -> Result<bool, PluginError> {
+/// Whether the kept rating is of the design as it is now: its shape and the plugin's data in it.
+pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), now).unwrap_or(Value::Null);
-    Ok(crate::rated::is_current(&rated, fingerprint().as_deref()))
+    let used = rated.get("data").and_then(Value::as_str);
+    Ok(crate::rated::is_current(&rated, fingerprint().as_deref())
+        && crate::rated::same_data(used, data))
 }
 
 /// The button `entry` of the tab Fix.
@@ -89,7 +95,7 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     if entry == NO_BUTTON {
         let line = match steps.now() {
             Some(_) => t("step.no_button"),
-            None => t("step.count.none"),
+            None => steps.nothing(),
         };
         return refuse(line);
     }
@@ -117,7 +123,7 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
         select(&saved.model, matches!(entry, steps::BACK | steps::NEXT));
     }
     keep(&now, &saved)?;
-    draw(&saved)?;
+    draw_kept(&now, &saved)?;
     shown(&now)?;
     Ok(reply)
 }

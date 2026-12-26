@@ -21,6 +21,7 @@ pub mod failure;
 pub mod fix;
 pub mod fixarea;
 pub mod fixmore;
+pub mod growroom;
 pub mod intent;
 pub mod jaws;
 pub mod list;
@@ -192,7 +193,10 @@ pub fn rate_within(
         offers: &offers,
         one_body: bodies.len() == 1,
     };
-    model.steps = Some(steps::make::steps(&rating, &model));
+    let mut todo = steps::make::steps(&rating, &model);
+    let unread = steps::open::unread(bodies.len(), model_faces);
+    todo.open = steps::open::open(&analysis, s, &sc, unread)?;
+    model.steps = Some(todo);
     reply["groups"] = report::groups(&model);
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
     reply["list"] = serde_json::json!({

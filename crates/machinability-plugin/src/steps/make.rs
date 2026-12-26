@@ -8,18 +8,20 @@ use crate::list::{FIXABLE, Model, Rule};
 use crate::panel::mm;
 use crate::text::{t, tf, tn};
 use findings::{Finding, Severity};
-use machinability::Analysis;
 use machinability::brep::Brep;
 use machinability::fix::{Pick, targets};
-use machinability::holefix::Offer;
+use machinability::holefix::{Offer, Round, SMALL_RADIUS};
 use machinability::text::full_stop;
+use machinability::{Analysis, Settings};
 use plugin_panel::steps::{Rank, order};
 
 /// The pairs `(first, then)`: widening a slot or a pocket moves its walls, so it can make a
 /// neighbouring wall too thin. The wall is set first, and the slot is widened as far as it lets.
-pub const PAIRS: [(&str, &str); 2] = [
+/// A larger radius needs a wide enough slot, so the slot is widened before its radius grows.
+pub const PAIRS: [(&str, &str); 3] = [
     ("MACH-THIN-WALL", "MACH-DEEP-NARROW"),
     ("MACH-THIN-WALL", "MACH-SLOT-DEPTH"),
+    ("MACH-DEEP-NARROW", SMALL_RADIUS),
 ];
 
 /// What a rating gives the steps.
@@ -99,7 +101,7 @@ fn step(r: &Rating, rule: &Rule, radius: f64) -> Option<Step> {
     let (ways, blocked) = if rule.rule_id == FIXABLE {
         corner_ways(r, rule, radius)
     } else {
-        (hole_ways(r, &numbers), None)
+        hole_ways(r, rule, &numbers)
     };
     Some(Step {
         rule_id: rule.rule_id.clone(),
@@ -169,13 +171,24 @@ fn corner_ways(r: &Rating, rule: &Rule, radius: f64) -> (Vec<Way>, Option<String
 }
 
 /// The ways to fix the first of the findings `numbers` that a button can fix: these buttons take
-/// one place for each press.
-fn hole_ways(r: &Rating, numbers: &[usize]) -> Vec<Way> {
-    let fixable = |n: &&usize| r.offers.iter().any(|o| o.ok && o.finding == **n + 1);
-    let Some(&n) = numbers.iter().find(fixable).filter(|_| r.one_body) else {
-        return Vec::new();
+/// one place for each press. The second value says why no small radius can grow in its slot.
+fn hole_ways(r: &Rating, rule: &Rule, numbers: &[usize]) -> (Vec<Way>, Option<String>) {
+    let mut why = None;
+    let mut fixable = |n: &&usize| {
+        if !r.offers.iter().any(|o| o.ok && o.finding == **n + 1) {
+            return false;
+        }
+        let narrow = no_room(r, rule, **n);
+        let fits = narrow.is_none();
+        why = why.take().or(narrow);
+        fits
     };
-    r.offers
+    let found = numbers.iter().filter(|_| r.one_body).find(&mut fixable);
+    let Some(&n) = found else {
+        return (Vec::new(), why.map(|w| tf("step.blocked", &[("why", &w)])));
+    };
+    let ways = r
+        .offers
         .iter()
         .filter(|o| o.ok && o.finding == n + 1)
         .map(|o| {
@@ -190,5 +203,19 @@ fn hole_ways(r: &Rating, numbers: &[usize]) -> Vec<Way> {
                 text,
             }
         })
-        .collect()
+        .collect();
+    (ways, None)
+}
+
+/// Why the radius of finding `n` (from 0) cannot grow to the tool, when it is one (growroom.rs).
+fn no_room(r: &Rating, rule: &Rule, n: usize) -> Option<String> {
+    if rule.rule_id != SMALL_RADIUS {
+        return None;
+    }
+    let s = Settings {
+        tool_min_radius: r.analysis.tool_min_radius,
+        ..Settings::default()
+    };
+    let round: Round = machinability::holefix::round(r.brep, r.analysis, n + 1, &s).ok()?;
+    crate::growroom::blocked(r.brep, &round)
 }

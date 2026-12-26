@@ -130,5 +130,12 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
         .map_err(PluginError::Unsupported)?;
     let reply = rules::reply(&outcome, &plan, o.shape);
     let status = rules::status(&outcome, &plan);
-    Ok(show_fixed(rated, used, design.as_ref(), reply, &status)?)
+    let more = !plan.left.is_empty() || !outcome.new.is_empty();
+    Ok(show_fixed(
+        rated,
+        used,
+        design.as_ref(),
+        reply,
+        (&status, more),
+    )?)
 }

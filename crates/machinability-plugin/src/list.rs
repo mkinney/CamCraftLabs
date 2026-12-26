@@ -103,13 +103,14 @@ pub struct View {
 /// The work-folder file that keeps the list of the design `document_id`: one file per open design,
 /// named by a hash of its id (SolidCraft's ids are opaque strings).
 pub fn model_file(document_id: &str) -> String {
-    // FNV-1a, 64 bit.
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in document_id.bytes() {
-        h ^= u64::from(b);
-        h = h.wrapping_mul(0x0100_0000_01b3);
-    }
-    format!("machinability-panel-{h:016x}.json")
+    format!("machinability-panel-{:016x}.json", fnv(document_id))
+}
+
+/// The FNV-1a hash of `text`, 64 bit.
+pub fn fnv(text: &str) -> u64 {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325, |h: u64, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    })
 }
 
 /// The row id of a rule or problem: its kind, the number of its first finding and the faces of

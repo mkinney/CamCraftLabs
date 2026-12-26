@@ -59,10 +59,20 @@ fn fingerprint() -> Option<String> {
         .and_then(|m| crate::rated::fingerprint(&m))
 }
 
+/// The plugin's data in the design now (rated.rs `data`), as text for the listener's budget;
+/// `None` when SolidCraft cannot give it, which never counts as the data of the rating.
+fn data() -> Option<String> {
+    let reply = commands::run("storage.get", "{}").ok()?;
+    crate::rated::data(&reply)
+}
+
 /// Stores the rating the panel now shows as the rating of the design `token` names, with its
-/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309).
-fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
-    store_rating(token, crate::rated::record(token, fingerprint(), status))
+/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309), the answer on
+/// top and the design's data that it used.
+fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginError> {
+    let record = crate::rated::record(token, fingerprint(), status);
+    let top = crate::steps::top(&saved.model);
+    store_rating(token, crate::rated::with_top(record, top, data()))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
@@ -133,6 +143,24 @@ fn draw(saved: &Saved) -> Result<(), PluginError> {
     cells.extend(crate::runlog::rows(&log_lines()?));
     ui::set_data(PANEL, &to_wit(cells))?;
     ui::show_panel(PANEL, true)
+}
+
+/// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
+/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
+fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
+    if step::is_current(now)? {
+        return draw(saved);
+    }
+    let mut old = saved.clone();
+    if let Some(steps) = old.model.steps.as_mut() {
+        steps.old = true;
+    }
+    draw(&old)
+}
+
+/// The two rows on top.
+fn top(rows: &[String; 2]) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::steps::top_rows(rows)))
 }
 
 fn status(text: &str) -> Result<(), PluginError> {
@@ -223,7 +251,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, Made), PluginError>
     }
     draw(&saved)?;
     shown(&now)?;
-    remember(&now, resting)?;
+    remember(&now, &saved, resting)?;
     user_storage::remove("row")?;
     let used = usage();
     // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.

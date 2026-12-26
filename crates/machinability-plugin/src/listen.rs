@@ -18,7 +18,9 @@
 //! read every stored rating and the whole `inspect.measure` reply as JSON trees, and ran out of
 //! fuel after Rate and after Fix chosen. Now it reads one small record, kept next to the
 //! ratings by every call that stores one, and from `inspect.measure` only the fields of the
-//! shape's fingerprint (rated.rs), and only when the design's token is not the rated one.
+//! shape's fingerprint (rated.rs), and only when the design's token is not the rated one. For the
+//! rated shape it also reads the plugin's own small data in the design (`storage.get`), because a
+//! changed requirement or intent makes the answer old too (CamCraftLabs#1386).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
 use crate::rated;
@@ -51,6 +53,13 @@ pub struct Current {
     pub fingerprint: Option<String>,
     #[serde(default)]
     pub status: String,
+    /// The two rows on top, the answer and the counts (CamCraftLabs#1386); none for a rating of an
+    /// older version.
+    #[serde(default)]
+    pub top: Option<[String; 2]>,
+    /// The design's data that the rating used (rated.rs `data`).
+    #[serde(default)]
+    pub data: Option<String>,
 }
 
 /// The stored record from its text (user storage [`KEY`]): an empty record when there is none,
@@ -106,6 +115,10 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
             .and_then(Value::as_str)
             .unwrap_or(t("status.rated"))
             .to_string(),
+        top: r
+            .get("top")
+            .and_then(|t| serde_json::from_value(t.clone()).ok()),
+        data: r.get("data").and_then(Value::as_str).map(String::from),
     });
     Listen {
         shown: shown.map(String::from),
@@ -167,4 +180,38 @@ fn fresh(
             Some(t("status.stale").into()),
         ),
     }
+}
+
+/// What the listener writes on the panel: the status line and the two rows on top.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Shown {
+    pub status: String,
+    pub top: Option<[String; 2]>,
+}
+
+/// [`check`]'s result with the answer that goes with it (CamCraftLabs#1386): "Ready to make" stands
+/// only on the design that was checked. For another design, one that is not rated, and one whose
+/// shape or data changed, the top says "Not checked yet"; when the rated design is back, its own
+/// answer is too. `data` gives the design's data now (rated.rs `data`) and is called only for the
+/// rated shape under a new token.
+pub fn shown(
+    state: &Listen,
+    (mut reply, status): (Value, Option<String>),
+    data: impl FnOnce() -> Option<String>,
+) -> (Value, Option<Shown>) {
+    let Some(mut status) = status else {
+        return (reply, None);
+    };
+    let mut top = Some(crate::steps::unchecked());
+    if reply["stale"] == false
+        && let Some(c) = &state.current
+    {
+        if rated::same_data(c.data.as_deref(), data) {
+            top.clone_from(&c.top);
+        } else {
+            reply["stale"] = true.into();
+            status = t("status.stale").into();
+        }
+    }
+    (reply, Some(Shown { status, top }))
 }

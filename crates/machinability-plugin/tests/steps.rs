@@ -102,14 +102,47 @@ fn the_demo_part_has_two_to_fix_and_six_to_consider() {
 /// beside it is widened.
 #[test]
 fn a_step_comes_after_the_one_that_it_could_undo() {
-    let steps = demo().steps.unwrap();
-    let at = |rule: &str| steps.list.iter().position(|s| s.rule_id == rule);
+    let parts = [demo(), rated("deep_slot", &Settings::default())];
     for (first, then) in make::PAIRS {
-        let (Some(a), Some(b)) = (at(first), at(then)) else {
-            panic!("the demo part has {first} and {then}");
-        };
-        assert!(a < b, "{first} at {a}, {then} at {b}");
+        let mut seen = 0;
+        for part in &parts {
+            let list = &part.steps.as_ref().unwrap().list;
+            let at = |rule: &str| list.iter().position(|s| s.rule_id == rule);
+            if let (Some(a), Some(b)) = (at(first), at(then)) {
+                assert!(a < b, "{first} at {a}, {then} at {b}");
+                seen += 1;
+            }
+        }
+        assert!(seen > 0, "no part has {first} and {then}");
     }
+}
+
+/// The tab Fix offers no radius that does not fit in its slot: R3 at both ends needs 6 mm. It
+/// says why, and offers the radius where there is room.
+#[test]
+fn a_radius_is_offered_only_where_the_slot_has_room() {
+    let radius = |model: Model| {
+        let list = model.steps.unwrap().list;
+        let step = list.into_iter().find(|s| s.rule_id == "MACH-SMALL-RADIUS");
+        step.unwrap()
+    };
+    let s = Settings::default();
+    for (part, wall) in [("deep_slot", "3.00"), ("../fixed/slot_plate", "4.00")] {
+        let step = radius(rated(part, &s));
+        assert_eq!(step.ways, [], "{part}");
+        let why = step.blocked.unwrap();
+        let start = format!("No button rounds a corner here: its wall is {wall} mm wide");
+        assert!(why.starts_with(&start), "{why}");
+        assert!(why.contains("the 2 fillets of R3 "), "{why}");
+    }
+    let step = radius(rated("../fixed/sharp_corner", &s));
+    assert_eq!((step.ways.len(), step.blocked), (1, None));
+    // A tool that fits the slot: R1.3 to R2 in the 4 mm slot is just enough.
+    let small = Settings {
+        tool_min_radius: 2.0,
+        ..Settings::default()
+    };
+    assert_eq!(radius(rated("../fixed/slot_plate", &small)).ways.len(), 1);
 }
 
 /// No row is cut: each fits the width of the panel, none ends in "...", and no step names a face.
@@ -180,7 +213,7 @@ fn a_fix_keeps_the_step_and_counts_places() {
     let before = demo();
     let mut after = demo();
     after.steps.as_mut().unwrap().must = 9;
-    let line = follow(&before, &mut after).unwrap();
+    let line = follow(&before, &mut after, None).unwrap();
     assert_eq!(line, "Fixed. Must-fix places: 17 → 9");
     assert!(line.chars().count() <= WIDTH);
     let steps = after.steps.unwrap();
@@ -191,13 +224,32 @@ fn a_fix_keeps_the_step_and_counts_places() {
     let list = &mut gone.steps.as_mut().unwrap().list;
     let next = list[1].rule_id.clone();
     list.remove(0);
-    follow(&before, &mut gone);
+    follow(&before, &mut gone, None);
     let now = gone.steps.unwrap();
     assert_eq!(now.now().unwrap().rule_id, next);
     // A panel of an older version has no steps to count from.
     let mut old = demo();
     old.steps = None;
-    assert_eq!(follow(&old, &mut demo()), None);
+    assert_eq!(follow(&old, &mut demo(), None), None);
+}
+
+/// A fix that left corners or made a new finding: the tab Fix keeps its words until the user goes
+/// on, also when nothing is left to fix. They end with Undo, so that line does not come twice.
+#[test]
+fn the_tab_fix_says_what_a_fix_left() {
+    let told = "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, \
+                kept as they were. Score 31 → 45. 1 new finding(s). Undo to go back.";
+    let mut after = demo();
+    follow(&demo(), &mut after, Some(told)).unwrap();
+    let words = rows(&saved(after.clone()), "step").join(" ");
+    assert!(words.contains(told), "{words}");
+    assert!(!words.contains("Undo takes the fix back."), "{words}");
+    let steps = after.steps.as_mut().unwrap();
+    assert_eq!(steps.press(NEXT), Ok(()));
+    assert!(!text(steps).contains("Rounded 8"));
+    let mut clean = rated("clean", &Settings::default());
+    follow(&demo(), &mut clean, Some(told)).unwrap();
+    assert!(text(&clean.steps.unwrap()).contains(told));
 }
 
 #[test]
