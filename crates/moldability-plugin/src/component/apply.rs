@@ -6,19 +6,52 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
+use super::drawn::{current, draw_kept, status};
 use super::{
-    Last, checked, draw, export, fingerprint, hinge_marks, invalid, keep, limits, parts, run, say,
-    settings_for, status, status_after_fix, token, with_pick,
+    checked, complete, export, fingerprint, hinge_marks, invalid, limits, parts, run, say,
+    settings_for, step, token, values_for, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
+use crate::report::LATER_STATUS_ROWS;
 use crate::text::{t, tf};
+use plugin_panel::{WIDTH, wrap};
 use serde_json::{Value, json};
 
+/// The tab that says why nothing was changed, when the reason is too long for the status rows.
+#[derive(Clone, Copy)]
+pub(super) enum Tab {
+    Fix,
+    Mold,
+}
+
 /// A fix that changes nothing: the panel says why.
-pub(super) fn refuse(why: &str) -> Result<Value, PluginError> {
+fn refuse(why: &str) -> Result<Value, PluginError> {
+    refuse_in(Tab::Fix, why)
+}
+
+/// [`refuse`] for the buttons of `tab`.
+pub(super) fn refuse_in(tab: Tab, why: &str) -> Result<Value, PluginError> {
     let text = tf("fix.nothing", &[("why", &why)]);
-    status(&text)?;
+    let long = wrap(&text, WIDTH).len() > LATER_STATUS_ROWS;
+    let panel = if long { current()?.ok() } else { None };
+    match panel {
+        Some(mut panel) => {
+            panel.status = match tab {
+                Tab::Fix => {
+                    panel.steps.told = Some(text.clone());
+                    t("fix.nothing.see_fix")
+                }
+                Tab::Mold => {
+                    panel.mold_told = Some(text.clone());
+                    t("fix.nothing.see_mold")
+                }
+            }
+            .into();
+            draw_kept(&panel, &token()?, fingerprint())?;
+        }
+        None => status(&text)?,
+    }
     ui::show_panel(PANEL, true)?;
     say(log::Level::Warn, &format!("moldability: {text}"));
     Ok(crate::reply::refused(&text))
@@ -38,13 +71,16 @@ pub(super) fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
-    let s = settings_for(&with_pick(params)?)?;
+    let params = &with_pick(params)?;
+    let (s, values) = (settings_for(params)?, values_for(params)?);
     let marks = hinge_marks(params)?;
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
     let bodies = parts()?;
     if bodies.len() != 1 {
         return refuse(&tf("fix.one_body", &[("n", &bodies.len())]));
     }
+    // The steps to go on from: of this shape, checked with the same settings.
+    let old = current()?.ok().filter(|k| k.values == values);
     control::progress(0.1, t("progress.checking"));
     let text = export()?;
     // The second check uses the memory of the first again: WebAssembly memory never shrinks, so
@@ -74,7 +110,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     }
     control::progress(0.6, t("progress.checking_again"));
     let after = export().and_then(|text| checked(&text, &s, &marks, &bodies, memory));
-    let after = match after {
+    let mut after = match after {
         Ok(after) => after,
         Err(e @ PluginError::Cancelled) => return Err(e),
         Err(e) => {
@@ -87,10 +123,16 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         return refuse(&tf("fix.after", &[("why", &why)]));
     }
     let text = fix::status(&plan);
-    draw(after.cells)?;
-    status_after_fix(&text)?;
+    let panel = &mut after.panel;
+    panel.status = match &old {
+        Some(old) => panel.steps.follow(&old.steps),
+        None => text.clone(),
+    };
+    panel.steps.told = Some(text.clone());
+    complete(panel, values, &s, bodies.len());
     // The panel now shows the check of the changed design: the listener must not call it stale.
-    keep(Last::new(&token()?, fingerprint(), &text))?;
+    draw_kept(panel, &token()?, fingerprint())?;
+    step::select(&panel.steps, false);
     say(log::Level::Info, &format!("moldability: {text}"));
     Ok(crate::reply::fixed(
         &plan,

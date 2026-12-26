@@ -1,0 +1,7 @@
+- The panel now starts with one answer: "Ready to make", "Can be made, but costly" or "Can't be made yet", and under it how many kinds of problems there are to fix and to consider.
+- "Ready to make" stands only when the whole check ran on the design as it is now. Else the panel says "Not ready: not everything is checked" (for example, no wall was measured, or there is no wall limit for the material) or "Not checked yet", and the tab **Fix** says why. An undo to the checked shape brings the answer back.
+- New tab **Fix**: one step at a time, with what is wrong, why, where in plain words, and what the button does. **Fix this** fixes the step, **Back** and **Next** move, **Why?** opens the whole reason with its source, and **Other way** shows how to do it by hand. A button that cannot work says so in one plain line.
+- The steps come in an order in which a fix does not undo the one before it: the wall, then the draft, then the corners. The faces of the step are blue on the part.
+- After a fix the status counts places: "Fixed. Places to consider: 3 → 1". The tab **Fix** says what was changed and what is left.
+- New tab **Make mold** with its button, what it does, and what is missing for it, such as the machine.
+- **Check again** is now **Check part**. The score, the findings, the hints, **Fix draft**, **Round corners** and **Export report** are in the tab **All**.

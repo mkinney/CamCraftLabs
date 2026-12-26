@@ -1,0 +1,198 @@
+{
+  "description": "CamCraftLabs#1386: the tab Fix on the open box, the way a person clicks through it. Check part (2 steps: the draft, then the corners), Back on the first step (a plain line), Why? twice, Other way (by hand, where Fix this changes nothing), Next, Next on the last step (a plain line), Back, Fix this (the draft), the check stays current, Fix this on the step that took its place (the corners), Next with nothing left, and an undo, after which no step button acts on the old check.",
+  "design": "draft.sc",
+  "steps": [
+    {
+      "entry": "check",
+      "params": {},
+      "expect": {
+        "finding_count": 3,
+        "rules": {
+          "MOLD-DRAFT": 2,
+          "MOLD-CORNER": 1
+        }
+      }
+    },
+    {
+      "entry": "step-back",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "This is the first step."
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "of": 2,
+        "rule": "MOLD-DRAFT",
+        "why": true,
+        "fix": "fix-draft",
+        "status": "Blue on the part: the place of this step"
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "why": false
+      }
+    },
+    {
+      "entry": "step-other",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "way": 2,
+        "fix": null
+      }
+    },
+    {
+      "entry": "step-fix",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": false,
+        "status": "No button can fix this one."
+      }
+    },
+    {
+      "entry": "step-next",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 2,
+        "rule": "MOLD-CORNER",
+        "way": 1,
+        "fix": "fix-corners",
+        "status": "Blue on the part: the place of this step"
+      }
+    },
+    {
+      "entry": "step-next",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "This is the last step."
+      }
+    },
+    {
+      "entry": "step-back",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "rule": "MOLD-DRAFT"
+      }
+    },
+    {
+      "entry": "step-fix",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": true,
+        "left_of_this_kind": 0
+      }
+    },
+    {
+      "entry": "changed",
+      "params": {
+        "design": null
+      },
+      "expect": {
+        "checked": true,
+        "stale": false
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "of": 1,
+        "rule": "MOLD-CORNER",
+        "fix": "fix-corners"
+      }
+    },
+    {
+      "entry": "step-fix",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": true,
+        "left_of_this_kind": 0
+      }
+    },
+    {
+      "entry": "step-next",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "Nothing to fix"
+      }
+    },
+    {
+      "command": "edit.undo"
+    },
+    {
+      "entry": "step-fix",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": false,
+        "status": "The design has changed since this check: press Check part."
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "moldability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "The design has changed since this check: press Check part."
+      }
+    }
+  ]
+}
