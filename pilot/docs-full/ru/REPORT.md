@@ -399,7 +399,8 @@ the 107 segments changed. No more readers read them; the tool's text checks were
 - **Drafted** (`da8d25cb`) is *предварительная версия*, as in the other new segments.
 - **One name for a tool, in the new segments:** a bull-nose tool is *фреза с радиусом при вершине* (`03dc75ef`, `c2c8f0eb`,
   `fa5dcdbb`, `c1756c39`, `0a710215`, `438c8717`, `23b285a1`, `d9cfbf6b`, `dc47ec08`), a ball-nose tool *сферическая фреза*
-  (`d9cfbf6b`, `f9e704d4`, `aabcdda6`, `f7b81659`). Older segments still vary; that is for the native reader.
+  (`d9cfbf6b`, `f9e704d4`, `aabcdda6`, `f7b81659`). Older segments varied: see
+  "Uneven words in older segments".
 - **Wording:** an addition that is not in the English (`20c8bb39`), a number in words (`23b285a1`), an awkward refusal (`9a69fea1`).
 
 ### Read 3 of the second run (2026-12-25)
@@ -425,6 +426,20 @@ in their logs, and each Russian word that they quoted is in the text. No faults 
 
 There is no class A, so there was no fourth read. No segment is refused or open. **Not read a third time:** 61 changed or new
 segments, and 1318 older ones, that the script did not list.
+
+### Uneven words in older segments (2026-12-25)
+
+CamCraftLabs#1315 named older segments whose words differ from the decisions above. 18 segments changed, by one Claude Opus agent; no
+more readers read them. The tool's text checks were run on each, then `build` and `check`.
+
+- **Bull-nose tool**, 14 segments: *фреза с радиусом при вершине*, now in the whole guide. It was also *тороидальная* (`78c2a113`,
+  `a4f837a4`, `e4c4891e`), *со скруглёнными углами* or *кромками* (`197b4188`, `c93301a1`, `da2ebc93`, `6ee6e052`), *с угловым радиусом*
+  (`0e766251`, `a307acfc`, `0b9543c8`, `1c7d3811`, `16b775f5`) and *с радиусом на торце* (`d5a3c854`, `15ba5c84`).
+- **Drafted**, 3 segments (`414e63b7`, `5733c83b`, `b0be3e9a`): *предварительная версия*.
+- **Flute length**, 1 segment (`7563b94f`): a contour deeper than the flute length is deeper than the *режущая часть*, not than grooves.
+
+**For the native reader**, as cards in `data/glossary/questions/ru.md`: gauge length, flute length and ball-nose still have two or three
+words each, and no source that we read settles them. Bull-nose is a card too, because a model chose its word.
 
 ### Glossary flags kept, with the reason
 

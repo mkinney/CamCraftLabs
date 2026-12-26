@@ -202,7 +202,7 @@
   "mcp.input.path": "Chemin d'un fichier .step, .stp, .solidcraft ou .sc (ou d'un .json de lecteur)",
   "mcp.input.prototype": "La pièce est un premier essai avec peu de charge (false par défaut) ; other_ways peut alors conseiller de l'imprimer d'abord.",
   "mcp.input.seal_faces": "Identifiants des faces d'étanchéité (un joint plat ou un joint torique y repose) : apply_fix n'y taille aucun dégagement de coin",
-  "mcp.input.square_fit": "Une pièce à coins vifs entre dans les poches de la pièce (false par défaut) : le conseil pour un coin intérieur vif place alors le dégagement de coin avant l'arrondi",
+  "mcp.input.square_fit": "Quelque chose à coins vifs entre dans les poches de la pièce. true : le conseil pour un coin intérieur vif place le dégagement de coin avant l'arrondi, là où un dégagement a de la place ; false : rien de carré, l'arrondi reste en premier ; omis : le contrôle examine lui-même la conception",
   "mcp.input.stock": "Dimensions du brut X, Y, Z en mm",
   "mcp.input.threads": "Filetages de la pièce (un fichier STEP n'en contient aucun), chacun sous la forme SPEC:DEPTH ou SPEC:DEPTH:HOLE_DEPTH en mm, par exemple M6x1:12:16 ou 1/4-20 UNC:10",
   "mcp.input.tool_length": "Outil le plus long avec son porte-outil sous la broche, en mm, pour la place en Z de MACH-NEAR-TRAVEL (100 par défaut, au plus un quart de la course Z)",

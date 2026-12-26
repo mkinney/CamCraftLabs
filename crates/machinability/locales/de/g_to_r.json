@@ -202,7 +202,7 @@
   "mcp.input.path": "Pfad einer .step-, .stp-, .solidcraft- oder .sc-Datei (oder einer Reader-.json)",
   "mcp.input.prototype": "Das Teil ist ein erster Versuch mit wenig Last (Standard false); dann kann other_ways raten, es zuerst zu drucken.",
   "mcp.input.seal_faces": "IDs der Flächen, die abdichten (eine Dichtung oder ein O-Ring liegt darauf): apply_fix schneidet dort keine Eckenfreistellung",
-  "mcp.input.square_fit": "Etwas mit scharfen Ecken kommt in die Taschen des Teils (Standard false): der Rat zu einer scharfen Innenecke nennt dann die Eckenfreistellung vor der Verrundung",
+  "mcp.input.square_fit": "Etwas mit scharfen Ecken kommt in die Taschen des Teils. true: der Rat zu einer scharfen Innenecke nennt die Eckenfreistellung vor der Verrundung, wo eine Freistellung Platz hat; false: nichts Eckiges, die Verrundung bleibt vorn; weggelassen: die Prüfung sieht selbst in der Konstruktion nach",
   "mcp.input.stock": "Rohteilmaße X, Y, Z in mm",
   "mcp.input.threads": "Gewinde des Teils (eine STEP-Datei enthält keine), jeweils SPEC:DEPTH oder SPEC:DEPTH:HOLE_DEPTH in mm, zum Beispiel M6x1:12:16 oder 1/4-20 UNC:10",
   "mcp.input.tool_length": "Längstes Werkzeug mit Werkzeughalter unterhalb der Arbeitsspindel in mm, für den Z-Freiraum von MACH-NEAR-TRAVEL (Standard 100, höchstens ein Viertel des Z-Verfahrwegs)",

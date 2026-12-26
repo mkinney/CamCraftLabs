@@ -118,7 +118,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             }
         };
         let o = crate::relieve::options(params, Some(shape))
-            .map_err(|e| unchanged(invalid("wall", e)))?
+            .map_err(|(field, e)| unchanged(invalid(field, e)))?
             .unwrap_or_else(|| Options::new(shape));
         return relieve(params, of, o);
     }

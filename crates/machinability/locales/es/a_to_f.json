@@ -254,6 +254,7 @@
   "fix.relief.narrow": "hallazgo {n}: la cara {face} tiene {width} mm de ancho en la esquina, los alivios de R{r} ocupan {need} mm y deben quedar {land} mm; cabe R{max} o menos",
   "fix.relief.new": "tras el alivio, la comprobación encuentra problemas nuevos ({list}); {nothing}",
   "fix.relief.no_body": "hallazgo {n}: SolidCraft no indica el cuerpo de esta esquina",
+  "fix.relief.no_face": "seal_faces: la pieza no tiene la cara {face}",
   "fix.relief.none": "no se puede aliviar ninguna esquina: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): {n} esquina(s) viva(s) interior(es) aliviada(s)",
   "fix.relief.opens": "hallazgo {n}: el alivio R{r} abriría la cajera al exterior, a un agujero o a otra cajera",

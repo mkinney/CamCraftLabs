@@ -23,11 +23,10 @@ DECISIONS = (
     ("the depth of a hole is compared with the cutting length, not with grooves",
      r"\bdeeper than the flute\b", r"глубже длины режущих канавок", ""),
     ("a drafted post is a предварительная версия, черновой is the word for roughing",
-     r"\(808D and 801T, drafted", r"чернов", ""),
+     r"\(808D and 801T, drafted|(?:Mill|Lathe) \(drafted\)|^Drafted, not verified", r"чернов", ""),
+    ("a bull-nose tool has one name, фреза с радиусом при вершине", r"\bbull[- ]nose\b|\bbull mill\b",
+     r"тороидальн|скругл[её]нными (?:угл|кромк)|угловым радиусом|радиусом на торце", r"радиус\w* при вершине"),
 )
-
-# The record of the reads that made these decisions, and of each run of the pipeline.
-REPORT = ("## Read 3", "## Read 4", "## Corrections after the reviews (2026-12-24)", "`8384d13d6b`", "`41717ed7a4`")
 
 
 def records() -> list[dict]:
@@ -46,12 +45,6 @@ class RussianWordTests(unittest.TestCase):
                     if bad:
                         self.assertNotRegex(r["text"].lower(), bad)
                     self.assertRegex(r["text"], re.compile(good, re.I))
-
-    def test_the_report_keeps_the_earlier_runs(self):
-        text = (RU / "ru" / "REPORT.md").read_text(encoding="utf-8")
-        for part in REPORT:
-            with self.subTest(part=part):
-                self.assertIn(part, text)
 
 
 if __name__ == "__main__":

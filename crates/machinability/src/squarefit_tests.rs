@@ -80,7 +80,7 @@ fn a_plain_pocket_gets_the_round_first_and_then_the_relief() {
 #[test]
 fn the_intent_and_a_deep_closed_pocket_put_the_relief_first() {
     let square = Settings {
-        square_fit: true,
+        square_fit: Some(true),
         ..Settings::default()
     };
     // The pocket is 8 mm deep, more than 4 x a 1.8 mm tool.

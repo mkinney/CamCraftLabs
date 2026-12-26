@@ -186,7 +186,7 @@ fn the_intent_sets_the_rating_settings_over_the_plugins() {
     assert_eq!(s.stock, Some([60.0, 40.0, 30.0]));
     assert!(s.hardened);
     assert_eq!(used["hardened"], true);
-    assert!(s.square_fit);
+    assert_eq!(s.square_fit, Some(true));
     assert_eq!(used["square_fit"], true);
     for f in intent::FIELDS {
         assert_eq!(used["from"][f], "design", "{f}");
