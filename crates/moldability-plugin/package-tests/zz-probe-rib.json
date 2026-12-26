@@ -1,0 +1,7 @@
+{
+  "entry": "check-part",
+  "description": "Temporary probe of CamCraftLabs#1321: rib is still checked.",
+  "design": "probe-rib.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {"reply": {"result": {"checked": true}}}
+}

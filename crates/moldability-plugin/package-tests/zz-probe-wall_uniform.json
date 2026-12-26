@@ -1,0 +1,7 @@
+{
+  "entry": "check-part",
+  "description": "Temporary probe of CamCraftLabs#1321: wall_uniform is still checked.",
+  "design": "probe-wall_uniform.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {"reply": {"result": {"checked": true}}}
+}

@@ -1,0 +1,7 @@
+{
+  "entry": "check-part",
+  "description": "Temporary probe of CamCraftLabs#1321: wheel1194 is still checked.",
+  "design": "probe-wheel1194.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {"reply": {"result": {"checked": true}}}
+}
