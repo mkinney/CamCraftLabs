@@ -1,0 +1,1531 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "ka": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 6024,
+    "ok": 5303,
+    "other_sense": 418,
+    "violations": [
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "8c0e07eae2c22661",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "c2c8f0ebf34e30a2",
+      "term": "cut"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "91c6df1ebf914a10",
+      "term": "cut"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "b91edfa442c415c4",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "61ff7a5d417af68c",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "96a3ea15735d816b",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "09bb87512244105e",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "15c4a1fabf3497d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "df2998311c1c52c9",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "27a854cb8f7fbf4d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "ba7e7df2c5feb5e0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "edbd2b01c6add0bf",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "b393bea8b2981a39",
+      "term": "wall"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "d44b3158f41eadb8",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "69b57a146f0269d5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "fd3f094c308ecdac",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "fe94cb688c26dfc8",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "43a799ea3acadad1",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4c2fadb533901aa2",
+      "term": "verify"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "2ffe1b267f7fc371",
+      "term": "verify"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "98032782bc1960e0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "db748af1d1c0a5d8",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "db748af1d1c0a5d8",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "25e6fa8bb4128102",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "829ffc0790facf11",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "dfd02a7d435df612",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "8c64f90aac6d0191",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "8c5827d8e5ce7e72",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "02a604544e09bcc3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "d3c6b09c59159f0f",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "dbb27a040b9a5ce3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "276a78b7d19f7a32",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "1ef3125946c68e61",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "bbf2476487c729b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "bbf2476487c729b7",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "5e6c058a018fe018",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "4ec667bb7eccfbb5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "7c56774cc5a77578",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "cc942d8b7b79fb31",
+      "term": "datum"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "79219c0b5625672a",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "f9c3af57dd5c604c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "13980a04157a9451",
+      "term": "cut"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "wall"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "2dde9b35252e2c96",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2589455e59dd10fd",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "3b377fa009d2ea92",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "b8f2c2bd656b2808",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "55c37f14f3f08104",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "fc8f0dfb3572334e",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c30b537f2f585d18",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "b20a03cb6e885d0c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2d5e49b5e9f435dd",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "795b63ab45293cd3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "b9215ba549e3dfb6",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "fd747726829d254c",
+      "term": "groove"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "144614c44b7fddd7",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "081fe60f250cdaa5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "516d403e881176d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "f658398576f69716",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4e277e03a8a976b1",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "f54ac4b24925749d",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "7898544935d52bd5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "5f4b8597b0ebb7a1",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "e27789487fefe1c6",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "d1198fa8f707b538",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "796cc2e7715d4ab5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "b2d7df422b4585ca",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cebc4914d03fcafc",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "9ff4eb8bcf933bc0",
+      "term": "view"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "0714c0f7f6d08f02",
+      "term": "view"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "9338a482bfa99724",
+      "term": "view"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "19c7ea17194c7234",
+      "term": "wall"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "d78639771de9d015",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "c7408f17a7f16bd2",
+      "term": "view"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "6c25037dc7b22a2c",
+      "term": "view"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "66823e41fdd0b933",
+      "term": "wall"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f2b4bd1ed5050751",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "52c4ea4d75d518c1",
+      "term": "cut"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "c3036bf8778751ea",
+      "term": "cut"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "f4a7c5e24ce73c79",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "3a69f72c29ea8b60",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ac79cb5f37df53e4",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "2cf3eb8651d20a38",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ff38692d4ff530d3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "8c0ac12563a04138",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3563a144edf01e0b",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "c193838398e7ec2c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f8289a2e4920f479",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b76171a456eaa2ba",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7d87df8b8dc4158f",
+      "term": "view"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "0edc1b4ca2289c7c",
+      "term": "view"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "operation"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "69f2a6299f5305d3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "34579d176678f0af",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "30a9eac70e99ceb1",
+      "term": "solid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3cabc4fbf22072bf",
+      "term": "groove"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52a29dd0ac8e3318",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a4f837a478ef024a",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "2bb7187a1bdf740e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "65716263cfed985c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b4d8c487a6f837c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b4d8c487a6f837c",
+      "term": "groove"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "datum"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stock to leave"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "0b62cc762c88f4b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "3d09c1fcfcd16b40",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "7a30fdff3c98d06d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "b58c21d945994fa4",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "c7a9ff00ae0db82c",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "c7a9ff00ae0db82c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "a445ded5e5617366",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "859b12efadf51311",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1545a530931d1f3c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1545a530931d1f3c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f889a7577997e5cb",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f5a138553060eacd",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f5a138553060eacd",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ba8994850fe548f",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9c96355d74b01915",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "48229dbff4bac008",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9c0b61be518a7a86",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7a226cffd7bb61a",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e49a9dd92fd95462",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e49a9dd92fd95462",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a5883648d8468020",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d24beb001e6e72f1",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1e4ec04b17f0c9ef",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c99fde650c9fa77b",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "556480b0b82ae924",
+      "term": "verify"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b05da172a6276fad",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e5da80d9e9f98937",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4141db0db4230a2e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4141db0db4230a2e",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3ca0472ac96f3ab8",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "28291ef12c54f905",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "acde5e0476a46f08",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f969380ca80a471d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d4d58070b8a2efc",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "377f5ce67aeff18a",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "15069b5d1c6b05ec",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d8d3a657bbb3a899",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b2688729327d177d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "591e6811f41c6f24",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b225c77d1050df3d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "373eb99b1531d075",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5455083301c61d3e",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5455083301c61d3e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5455083301c61d3e",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cd819a2d666578eb",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "655ed7ec17bf9cc2",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "92e0fd29f01970f4",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "59f4c74d03f99873",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cf0862074cd6beee",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ad45bafcccb0e24",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f39a3b040cf79fd5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6fb1aea2116eff09",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ae3a997f7c8bdf40",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8b6368cce07d3222",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f3e799849c24c1a3",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd7933ddaaad1f07",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "operation"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "a07c6788fb0fb4eb",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b4894a2e1d5c142a",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fdfbcab3bb82246a",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "02c6cf4aba73c5e0",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "45a8e7a8e0b88515",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f85df33819f96696",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f36eac5c86dd7c67",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "tolerance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "surface"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "op"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "937510b5b7d28aeb",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "91d1d52a52c3e7e6",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e9b35d16b35a82b6",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a5581d0c7eeff23f",
+      "term": "verify"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "041c3e25b9b64c71",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "fe04e633ce2e499a",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "fdbfbef695f4aa1a",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "de1f1fcf5524f3e8",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "816d00e94844b902",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "eb83dd88f21d0d41",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7e20ec005ee97d2d",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "08a39c675b61b7ef",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d791476ba5ae901b",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "acd14d30a4b16908",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "d9c4dc551af584f2",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "ddbc6f5077eab1c9",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "7acd7bbd232beef1",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "5862e7240ec984d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "cdd1d85e12c36688",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "cdd1d85e12c36688",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "853c821ca8d15037",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "853c821ca8d15037",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "5697fe8bb7283602",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4831e0a629b2c417",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "9ef4c3f12c516ec6",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "28adb0c52fe2992f",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "28adb0c52fe2992f",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4e49f787bf1ee3a1",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "339e865a48cf9056",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "08062638b8473207",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "cff443764aa666e0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "ef31afe5b5e0787b",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "023186168f3c2d3c",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "023186168f3c2d3c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "23e24e45b6f5c6f9",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "6b3f339d8605929c",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "9dd4d59dd0d7a341",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "cd5db6d55d7c9d67",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "96b7619012ad56be",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "8cd19f1cd4c7e7aa",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "a9e1b8ebe996fa19",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "2825d8b55ec82fd0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "3b027cfe8e84545d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "3b027cfe8e84545d",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "89549f2872840243",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f53a6fa6f4efb6de",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "ef7338366cc94560",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c83e0986ea649140",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "28f3ec060be600f3",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "eef167928871126b",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "b21a2b2f6479f3b6",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "cb2f5180fbd4bce0",
+      "term": "wall"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "6363a8b3cc487e32",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "1c2b0dca11f3a64f",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "3d0b0b72f2977829",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "75e51b9e1799d22e",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "f7fbc1e91b025612",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "de860f3aac72b491",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "de860f3aac72b491",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "7bd77d0863e0af4b",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "7bd77d0863e0af4b",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "8790e08bc8ad6e3a",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "76d507d7c3fe1cdc",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "779d9cf0e212473d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "6a97b4688cdee799",
+      "term": "view"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "da320e8f344edf69",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "afffd6258e72640e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "35c6b8461c72abb3",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "32e72649706a9664",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "9b6864575d50481f",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "8dc040b863184b6c",
+      "term": "verify"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "63558435973c3763",
+      "term": "verify"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "6cc92139deffca5e",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "9829c1b4d21071dc",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "ccb7d5303b6be154",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "c80d636522e2151e",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "171dc6929582bbb2",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "7b8f33a8b712356c",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "531a69df64bf8362",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "9e84c67cfdafabc4",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "16b775f54dd06156",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "2dbe613e215c0af1",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a68e806ff756c0b7",
+      "term": "wall"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "f604ba96eb9d7e91",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "15e98d062d9b4cc5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "fb915bd8b4b8ba32",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/windows-troubleshooting.md",
+      "hash": "5b942dde3818f1d4",
+      "term": "view"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "819b3de316c246da",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "fdf5f766864746be",
+      "term": "verify"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "95e45f7665d5e576",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "86d80ab4af3c3068",
+      "term": "view"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e43a951767aa378c",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "bf3e9511b3cfe5cb",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b767009c371ce6be",
+      "term": "order"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b767009c371ce6be",
+      "term": "view"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "bcfb250d3f4cdcbf",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "8c6f13abb552d84f",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "4fcf5f959fd61298",
+      "term": "pitch"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "07187487b9c526e0",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "e0cc2bc586a22b2d",
+      "term": "plate"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "12597bc5f3fc4349",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "2aa76d08b931e040",
+      "term": "cut"
+     }
+    ]
+   }
+  }
+ }
+}

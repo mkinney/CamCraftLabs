@@ -23,6 +23,9 @@ KEEPS = {
     "pt-BR": ("`8384d13d6b`", "`c39e07785e`", "## Read 3", "## Second run (2026-12-25)"),
 }
 
+# Their only run had no third read, and the report says so. A language leaves this list with its third read.
+NO_THIRD_READ = {"ar", "fi", "ka", "sr"}
+
 # (language, the decision, the English text has this, the translation must not have this)
 DECISIONS = (
     ("it", "a clearance height or plane is not a distance", r"\bclearance (?:height|plane)",
@@ -53,7 +56,8 @@ class ReportTests(unittest.TestCase):
         # The report that a run writes has no such section, so one that replaced the older records fails here.
         for lang in languages():
             with self.subTest(lang=lang):
-                self.assertTrue(re.search(r"^## Read 3\b", report(lang), re.M), "the records of the earlier reads are gone")
+                want = r"^Third meaning read: no\." if lang in NO_THIRD_READ else r"^## Read 3\b"
+                self.assertTrue(re.search(want, report(lang), re.M), "the records of the earlier reads are gone")
 
     def test_a_report_keeps_each_run(self):
         for lang, parts in KEEPS.items():
