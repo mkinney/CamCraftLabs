@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The same bottle in a component turned about the bottle's own axis: the ends of its edges do not show every turn, the placement of the component does, and the part is refused (CamCraftLabs#1321).",
+  "design": "bottle-turned.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"checked": false}}
+  }
+}

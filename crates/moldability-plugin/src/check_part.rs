@@ -62,7 +62,7 @@ pub fn chosen(asked: &[String], design: Vec<String>) -> Result<Vec<String>, Stri
     } else {
         asked.to_vec()
     };
-    // Three host calls each: more bodies would pass SolidCraft's 256 calls of one run.
+    // Three host calls each and one for the components: more bodies would pass SolidCraft's 256 calls of one run.
     if chosen.len() > crate::MAX_NAMED_BODIES {
         return Err(tf(
             "error.check_part.many",

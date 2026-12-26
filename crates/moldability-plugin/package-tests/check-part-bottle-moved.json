@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The same bottle in a component moved 100 mm in X: SolidCraft's mesh is not where the part is, so the part is refused and not checked in the wrong place (CamCraftLabs#1321).",
+  "design": "bottle-moved.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"checked": false}}
+  }
+}
