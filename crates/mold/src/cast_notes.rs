@@ -5,7 +5,7 @@
 //! preheat of the Zamak alloys (OPEN-ZAMAK-GRAVITY), is reported as not known with its open
 //! question. Provenance: our own code; the values and sources are in data/mold/.
 
-use crate::cast_part::{cite, machining_stock_in, show, shrink_pct};
+use crate::cast_part::{cite, show, shrink_pct};
 use crate::catalog::{f1, f2, tr};
 use crate::data::Row;
 use crate::fit::MM_PER_IN;
@@ -128,4 +128,28 @@ pub fn notes(
         out.push(note(rules, "CAST-DRY", what, at));
     }
     Ok(out)
+}
+
+/// The stock per surface for the part's largest size (CAST-MACHINING, Batesville p. 9).
+pub fn machining_stock_in(rules: &Rules, largest_mm: f64) -> Result<Option<f64>, String> {
+    let l = |k: &str| rules.limit("CAST-MACHINING", k);
+    let table = [
+        (6.0, l("stock_to_6in")?),
+        (12.0, l("stock_to_12in")?),
+        (18.0, l("stock_to_18in")?),
+        (24.0, l("stock_to_24in")?),
+    ];
+    let s = largest_mm / MM_PER_IN;
+    Ok(table
+        .iter()
+        .find(|(up_to, _)| s <= up_to + 1e-9)
+        .map(|(_, x)| *x))
+}
+
+/// Adds the source `id` of the registry to the sources of a finding.
+pub fn also_from(rules: &Rules, h: &mut Hit, id: &str) {
+    if let (Some(doc), Some(s)) = (&mut h.finding.why.source.document, rules.sources.get(id)) {
+        doc.push_str("; ");
+        doc.push_str(&s.cite);
+    }
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a core that is held at one end only is lifted by the metal; a core that is held at both ends stays in place">
+<title>A core that is held at one end only is lifted by the metal; a core that is held at both ends stays in place</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M24 46 H104 V110 H24 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M10 72 L88 58 L91 74 L13 88 Z" fill="#ffffff" stroke="#d55e00" stroke-width="2"/>
+<path d="M80 104 V84 M75 90 L80 84 L85 90" fill="none" stroke="#d55e00" stroke-width="2"/>
+<path d="M142 46 H222 V110 H142 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M130 70 H234 V86 H130 Z" fill="#ffffff" stroke="#2f4f7f" stroke-width="2"/>
+<text x="12" y="24" font-family="sans-serif" font-size="11" fill="#d55e00">one end: it lifts</text>
+<text x="134" y="24" font-family="sans-serif" font-size="11" fill="#2f4f7f">both ends: held</text>
+<text x="12" y="134" font-family="sans-serif" font-size="11" fill="#222222">sand is lighter than metal</text>
+</svg>

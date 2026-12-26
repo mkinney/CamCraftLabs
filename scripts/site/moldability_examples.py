@@ -52,10 +52,12 @@ SHOWS = (
     ("cast-thick-zamak", "The thick block poured in Zamak 3 by gravity: the block needs a feeder."),
     ("cast-rib", "The plate with a rib as thick as itself in aluminium: the metal freezes last where the rib joins, and can shrink inside."),
     ("cast-draft-sand", "The straight box in a sand mold: no draft, so the pattern breaks the sand."),
-    ("cast-wall-plaster", "The box with 0.5 mm walls in a plaster mold: the metal freezes before it fills the wall."),
+    ("cast-core-sand", "The straight box cast on its side in a sand mold: the hollow needs a sand core, and the metal lifts it."),
+    ("cast-wall-plaster","The box with 0.5 mm walls in a plaster mold: the metal freezes before it fills the wall."),
 )
 
 FLAGS = {
+    "pull": "--pull",
     "process": "--process",
     "material": "--material",
     "texture_depth": "--texture",

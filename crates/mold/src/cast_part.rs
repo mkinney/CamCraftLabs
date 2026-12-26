@@ -6,7 +6,7 @@
 //! Provenance: our own code; the numbers and their sources are in data/mold/rules.json and
 //! materials.json.
 
-use crate::catalog::{f1, f2, faces_near, t, tr};
+use crate::catalog::{f1, f2, faces_near, sentences, t, tr};
 use crate::data::{Row, Value};
 use crate::draft::{draft_step, face_draft, is_inside};
 use crate::fit::{MM_PER_IN, known, mm};
@@ -92,6 +92,10 @@ pub fn draft_need(rules: &Rules, draw_mm: f64, sand: bool) -> Result<f64, String
     Ok(by_draw.max(l("workable_deg")?))
 }
 
+/// The most draft of the general range for an inside face, 2 to 5 deg (eFunda, Permanent Mold
+/// Casting, https://www.efunda.com/processes/metal_processing/permanent_mold.cfm, read 2026-12-26).
+const INSIDE_MOST_DEG: f64 = 5.0;
+
 type Group = (Vec<usize>, f64, Vec<V>, f64);
 
 /// CAST-DRAFT or CAST-DRAFT-SAND: each face's draft (as the injection check measures it)
@@ -166,7 +170,11 @@ pub fn draft(
                 extra: if sand {
                     t("cast_part.draft.sand").into()
                 } else {
-                    tr!("cast_part.draft.why", draw = f1(draw), need = need)
+                    let table = tr!("cast_part.draft.why", draw = f1(draw), need = need);
+                    // Above this the table already asks for the most that the range gives.
+                    let grips = core && need <= INSIDE_MOST_DEG;
+                    let grip = if grips { t("cast_part.draft.grip") } else { "" };
+                    sentences(&[table, grip.to_string()])
                 },
                 first_fix: Some(Suggestion {
                     fix: crate::catalog::draft_fix(need, &step),
@@ -177,6 +185,13 @@ pub fn draft(
                 at,
             },
         ));
+        if core
+            && !sand
+            && need <= INSIDE_MOST_DEG
+            && let Some(h) = hits.last_mut()
+        {
+            also_from(rules, h, "w-efunda-permanent-mold");
+        }
         steps.push(step);
     }
     Ok((hits, steps))
@@ -377,20 +392,4 @@ pub fn wall(
     )]
 }
 
-/// The stock per surface for the part's largest size (CAST-MACHINING, Batesville p. 9).
-pub fn machining_stock_in(rules: &Rules, largest_mm: f64) -> Result<Option<f64>, String> {
-    let l = |k: &str| rules.limit("CAST-MACHINING", k);
-    let table = [
-        (6.0, l("stock_to_6in")?),
-        (12.0, l("stock_to_12in")?),
-        (18.0, l("stock_to_18in")?),
-        (24.0, l("stock_to_24in")?),
-    ];
-    let s = largest_mm / MM_PER_IN;
-    Ok(table
-        .iter()
-        .find(|(up_to, _)| s <= up_to + 1e-9)
-        .map(|(_, x)| *x))
-}
-
-pub use crate::cast_notes::notes;
+pub use crate::cast_notes::{also_from, machining_stock_in, notes};
