@@ -29,10 +29,12 @@ summary: "The Make it page: one way to make a small part on one sheet; speeds, l
   start at the top of the part says that it counts from there. A hole with nothing of the part under its end, out to
   its wall, is open, also when the file has no edge there (CamCraftLabs#1350). A hole a little narrower under it is a
   step, and the drill stops there.
-- *Each end mill has its own limit of depth* (CamCraftLabs#1350). The first one is checked and printed with the outline,
-  the last one with the pockets, openings, slits and milled holes. A part gets no steps when the last one is too short for
-  the deepest of these, also when the first one could cut that place: the careful side, and CamCraftLabs#1412 is to
-  narrow it.
+- *Each end mill has its own limit of depth* (CamCraftLabs#1350). The first one is checked and printed with the outline
+  and the wide places, the last one with the openings, slits and narrow places. A place is wide only when it is sure
+  (CamCraftLabs#1412): a tool from above reaches the whole floor, the first end mill fits at each point where the width
+  is measured, and no smaller corner stands on it. A part gets no steps when an end mill is too short for its places.
+- *Metal that stays is said, and does not stop the page* (CamCraftLabs#1412). This is for a small corner of the outline
+  that the last end mill is too short for: the part is safe to make, but it is not the part of the drawing.
 - *A number only from a page that was opened*, in `data/machinability/worksheet.json`, each with its source:
   - End mills: RedLine Tools, *General Purpose Carbide Endmills Speeds & Feeds*, p. 216 (uncoated, the low end).
   - Drills, half speed for a first run, half feed in a deep hole, 0.6 of the feed without flood coolant: University of

@@ -137,6 +137,8 @@ pub struct Floor {
     /// Depth over width of the median probe.
     pub ratio: f64,
     pub width: f64,
+    /// The narrowest probe.
+    pub least: f64,
     pub depth: f64,
     pub at: V,
     /// The faces on the two sides of the median probe (the walls of the pocket).
@@ -232,11 +234,13 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             probes.extend(probe.map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let least = probes.iter().map(|p| p.1).fold(f64::MAX, f64::min);
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
             out.push(Floor {
                 face: f.id,
                 ratio,
                 width,
+                least,
                 depth,
                 at,
                 walls: walls.to_vec(),

@@ -12,6 +12,7 @@ pub mod features;
 mod grip;
 pub mod page;
 mod picture;
+pub mod places;
 mod rims;
 pub mod route;
 mod slit;
@@ -202,11 +203,18 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
         .map(|(i, c)| features::find((brep, &mesh), &a, c, &clamps[i + 1..], &s))
         .collect();
     let acc = access::compute(&mesh, &s);
-    let floors = walls::pocket_floors(brep, &mesh, &acc, &s).into_iter();
-    let floors: Vec<f64> = floors.map(|f| f.width).collect();
-    let mills = tools::end_mills(&table, &features::narrow(brep, &floors, &clamps, &all));
+    let floors = walls::pocket_floors(brep, &mesh, &acc, &s);
+    let widths: Vec<f64> = floors.iter().map(|f| f.width).collect();
+    let mills = tools::end_mills(&table, &features::narrow(brep, &widths, &clamps, &all));
     if let Ok(mills) = &mills {
         features::cut_slits(&mut all, mills);
+        let part = places::Part {
+            brep,
+            floors: &floors,
+            acc: &acc,
+            directions: &s.directions,
+        };
+        places::share(&mut all, &clamps, &part, mills, s.max_depth_ratio);
     }
     let part = steps::Part {
         stock: &stock,
@@ -218,7 +226,8 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
 
     let mut first = fix_first(&a);
     let tall = full[axis];
-    let far = far::Far::of(&clamps, &all, tall);
+    let own = mills.as_deref().unwrap_or_default();
+    let far = far::Far::of(&clamps, &all, tall, own);
     match &mills {
         Err(narrow) => {
             let text = tr!("worksheet.narrow", d = tools::size(*narrow));

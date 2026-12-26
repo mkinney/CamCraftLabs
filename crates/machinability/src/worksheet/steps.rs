@@ -7,7 +7,7 @@ use super::depth::{PAST, POINT};
 use super::features::Features;
 use super::route::{Clamp, Kind};
 use super::stock::{CLEAR, Stock};
-use super::tools::{Tool, size};
+use super::tools::{Tool, fits, size};
 use crate::geom::V;
 use crate::holdways::{CHUCK_COLLET, SOFT_JAWS};
 use crate::settings::Settings;
@@ -36,6 +36,14 @@ impl Mills {
 
     fn last(&self) -> Tool {
         Tool::Mill(self.all.last().copied().unwrap_or_default())
+    }
+
+    /// The one for a round hole of `d` mm.
+    fn hole(&self, d: f64) -> Tool {
+        match self.all.first() {
+            Some(first) if fits(*first, d) => self.first(),
+            _ => self.last(),
+        }
     }
 }
 
@@ -230,10 +238,32 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
         }
         Kind::Side => {}
     }
-    if let Some(deep) = f.pocket {
-        let tool = take(mills.last());
+    // One end mill cuts all floors; of two, the first one those where it fits.
+    let floors = match (&mills.all[..], f.share.wide) {
+        ([_, _, ..], Some(wide)) => Some((mills.first(), wide)),
+        _ => f.pocket.map(|deep| (mills.last(), deep)),
+    };
+    if let Some((mill, deep)) = floors {
+        let tool = take(mill);
         let text = tr!("worksheet.step.pocket", tool = tool, deep = size(deep));
         out.push(line(text, "worksheet.step.pocket.why"));
+    }
+    if let ([_, _, ..], Some(_), Some(deep)) = (&mills.all[..], f.share.wide, f.share.tight) {
+        let (first, tool) = (mills.first().name(), take(mills.last()));
+        let id = "worksheet.step.narrow";
+        let text = tr!(id, first = first, tool = tool, deep = size(deep));
+        out.push(line(text, "worksheet.step.pocket.why"));
+    }
+    if let Some(deep) = f.share.corners {
+        let (first, tool) = (mills.first().name(), take(mills.last()));
+        let id = "worksheet.step.corners";
+        let text = tr!(id, first = first, tool = tool, deep = size(deep));
+        out.push(line(text, "worksheet.step.corners.why"));
+    }
+    if let Some(r) = f.share.stay {
+        let first = mills.first().name();
+        let text = tr!("worksheet.step.corners.stay", r = size(r), first = first);
+        out.push(line(text, "worksheet.step.corners.stay.why"));
     }
     if f.opening {
         let tool = take(mills.last());
@@ -283,7 +313,7 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
         }
     }
     for h in f.holes.iter().filter(|h| h.milled) {
-        let tool = take(mills.last());
+        let tool = take(mills.hole(h.diameter));
         // As for a drill: a hole that starts lower than the top has its depth from the top.
         let (id, deep) = if h.start > LOWER {
             ("worksheet.step.bore.low", h.end)
