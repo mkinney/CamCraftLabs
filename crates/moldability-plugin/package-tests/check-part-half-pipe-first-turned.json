@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "A half pipe in a component placed twice, the first placement turned over: it is refused, although the copy is in place (CamCraftLabs#1321).",
+  "design": "half-pipe-first-turned.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z", "bodies": ["Pipe"]},
+  "expect": {
+    "reply": {"result": {"checked": false}}
+  }
+}

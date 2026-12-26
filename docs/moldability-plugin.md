@@ -95,10 +95,12 @@ Two limits that a caller must know:
   freeform sides, moved 100 mm in X gave its findings where the bottle was before, and a half pipe
   turned over about its axis is read on the wrong side. Now `check-part` asks SolidCraft where the
   component of a part is (`component.list`) and refuses the part when that component, or one that
-  holds it, is moved or turned (CamCraftLabs#1321), also when the turn leaves its shape the same. A
-  component that is placed more than once is refused when one of its placements is moved. `check` does
-  not refuse such a part: it reads the STEP file, which is in the component's own coordinates too,
-  so its points are where the part was before the move.
+  holds it, is moved or turned (CamCraftLabs#1321), also when the turn leaves its shape the same. Of
+  a component that is placed more than once, the first placement counts for a body under its own name
+  (`Block`), so a copy at another place does not refuse it. A copy (`Block (Part:2)`) is refused when
+  one of the placements is moved. Without `bodies` the copies are checked too, so name the body.
+  `check` does not refuse such a part: it reads the STEP file, which is in the component's own
+  coordinates too, so its points are where the part was before the move.
 - **Some parts still end the caller's run**: those that need more fuel than the entry has, or whose
   mesh is over SolidCraft's limit although the estimate was under it
   ([measured parts](https://github.com/mkinney/CamCraftLabs/issues/1228#issuecomment-8056098888)).

@@ -58,6 +58,7 @@ fn moved(bodies: Vec<Listed>, list: &Value) -> Option<bool> {
 
 fn within(mut b: Listed, component: u64) -> Listed {
     b.mesh["component"] = json!(component);
+    b.faces["body"] = json!("Block");
     b
 }
 
@@ -98,7 +99,7 @@ fn the_placement_of_the_component_shows_a_turn() {
     let two = list(at(11, 0), turned(12, 1), turned(14, 0), json!([]));
     assert_eq!(of(1, &two), Some(false), "holds a turned one");
     assert_eq!(of(2, &two), Some(true));
-    assert_eq!(of(3, &two), Some(true), "one of two placements is turned");
+    assert_eq!(of(3, &two), Some(true), "a copy whose name is not known");
     let both = vec![within(freeform_block(), 1), within(freeform_block(), 2)];
     assert_eq!(moved(both, &two), Some(true), "one of two bodies");
     // A move that is not captured yet is not in the transform.
@@ -113,6 +114,82 @@ fn the_placement_of_the_component_shows_a_turn() {
         Some(true),
         "no component"
     );
+}
+
+/// CamCraftLabs#1321: a body under its own name is at the first placement of its component, so a copy
+/// at another place does not refuse it. The name of a copy can be any placement but the first.
+#[test]
+fn a_moved_copy_does_not_refuse_the_first_placement() {
+    let there = json!([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [200, 0, 0, 1]]);
+    let at = |id: u64, parent: u64, moved: bool| {
+        let transform = if moved { there.clone() } else { Value::Null };
+        json!({"id": id, "parent": parent, "transform": transform})
+    };
+    // The block is in component 2, and that one is in component 1.
+    let list = |outer: Value, inner: Value, pending: Value| {
+        json!({"components": [
+            {"id": 1, "parent": 0, "bodies": [], "occurrences": outer},
+            {"id": 2, "parent": 1, "bodies": ["Block"], "occurrences": inner}
+        ], "pending_moves": pending})
+    };
+    let of = |name: &str, list: &Value| {
+        let mut b = within(freeform_block(), 2);
+        b.faces["body"] = json!(name);
+        moved(vec![b], list)
+    };
+    let (own, copy) = ("Block", "Block (Part:2)");
+    let one = json!([at(11, 0, false)]);
+    for (outer, inner, pending, own_moved, case) in [
+        (
+            one.clone(),
+            json!([at(21, 1, false), at(22, 1, true)]),
+            json!([]),
+            false,
+            "second",
+        ),
+        (
+            one.clone(),
+            json!([at(21, 1, true), at(22, 1, false)]),
+            json!([]),
+            true,
+            "first",
+        ),
+        (
+            one.clone(),
+            json!([at(21, 1, false), at(22, 1, false)]),
+            json!([22]),
+            false,
+            "second, pending",
+        ),
+        (
+            one.clone(),
+            json!([at(21, 1, false), at(22, 1, false)]),
+            json!([21]),
+            true,
+            "first, pending",
+        ),
+        (
+            json!([at(11, 0, false), at(12, 0, true)]),
+            json!([at(21, 1, false)]),
+            json!([]),
+            false,
+            "second outer",
+        ),
+        (
+            json!([at(11, 0, true), at(12, 0, false)]),
+            json!([at(21, 1, false)]),
+            json!([]),
+            true,
+            "first outer",
+        ),
+    ] {
+        let list = list(outer, inner, pending);
+        assert_eq!(of(own, &list), Some(own_moved), "{case} moved");
+        assert_eq!(of(copy, &list), Some(true), "{case} moved, the copy");
+    }
+    let still = list(one, json!([at(21, 1, false), at(22, 1, false)]), json!([]));
+    assert_eq!(of(own, &still), Some(false));
+    assert_eq!(of(copy, &still), Some(false), "no placement is moved");
 }
 
 /// Half a pipe as SolidCraft lists it: radius 20 and 17, 10 high along Z, on the side y >= 0, with no

@@ -9,9 +9,9 @@ use std::collections::BTreeSet;
 
 /// True when `component` and each component that holds it are where they were made, in the reply
 /// `list` of `component.list` with `compact`: it leaves out the transform of a placement that is not
-/// moved or turned, and a move that is not captured yet is in `pending_moves`. A component that is
-/// placed more than once counts as moved when one of its placements is.
-fn unmoved(list: &Value, component: u64) -> bool {
+/// moved or turned, and a move that is not captured yet is in `pending_moves`. With `first` only the
+/// first placement at each level counts, otherwise each one.
+fn unmoved(list: &Value, component: u64, first: bool) -> bool {
     let (Some(components), Some(pending)) = (
         list["components"].as_array(),
         list["pending_moves"].as_array(),
@@ -28,7 +28,7 @@ fn unmoved(list: &Value, component: u64) -> bool {
         let Some(placed) = own.and_then(|c| c["occurrences"].as_array()) else {
             return false;
         };
-        for o in placed {
+        for o in placed.iter().take(if first { 1 } else { usize::MAX }) {
             let Some(parent) = o["parent"].as_u64() else {
                 return false;
             };
@@ -44,26 +44,41 @@ fn unmoved(list: &Value, component: u64) -> bool {
     true
 }
 
+/// True when `component` has a body of this name in `list`. SolidCraft gives a body its own name at
+/// the first placement of its component, and a name such as `Block (Part:2)` at each other one.
+fn own_name(list: &Value, component: u64, name: &Value) -> bool {
+    let components = list["components"].as_array();
+    let mut all = components.into_iter().flatten();
+    all.find(|c| c["id"] == component)
+        .and_then(|c| c["bodies"].as_array())
+        .is_some_and(|b| name.is_string() && b.contains(name))
+}
+
 /// True when one of the bodies is in a moved or turned component: its faces are in the coordinates of
 /// the design and its mesh is in those of the component. The surfaces do not show every move: a
 /// freeform face takes a triangle at any place, and a half pipe turned over about its axis has its
-/// cylinders and flat ends on the same surfaces again. `list` asks SolidCraft for `component.list`,
+/// cylinders and flat ends on the same surfaces again. A body under its own name is at the first
+/// placement of its component; the name of a copy does not say for certain which placement it is, so
+/// then all of them count. `list` asks SolidCraft for `component.list` with `compact` and `bodies`,
 /// only when a body is not in the design itself.
 pub fn in_moved_component<E>(
     bodies: &[(Listed, f64)],
     list: impl FnOnce() -> Result<Value, E>,
 ) -> Result<bool, E> {
     // A mesh that does not say its component: `None`, which is refused.
-    let asked: Vec<Option<u64>> = bodies
+    let asked: Vec<(Option<u64>, &Value)> = bodies
         .iter()
-        .map(|(b, _)| b.mesh["component"].as_u64())
-        .filter(|c| *c != Some(0))
+        .map(|(b, _)| (b.mesh["component"].as_u64(), &b.faces["body"]))
+        .filter(|(c, _)| *c != Some(0))
         .collect();
     if asked.is_empty() {
         return Ok(false);
     }
     let list = list()?;
-    Ok(!asked.iter().all(|c| c.is_some_and(|c| unmoved(&list, c))))
+    let here = |c: u64, name: &Value| unmoved(&list, c, own_name(&list, c, name));
+    Ok(!asked
+        .iter()
+        .all(|(c, name)| c.is_some_and(|c| here(c, name))))
 }
 
 /// True when each end of the listed edges is a corner of the mesh: a second look at a freeform part,

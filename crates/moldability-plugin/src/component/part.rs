@@ -22,7 +22,7 @@ fn checked(params: &Value) -> Result<Value, PluginError> {
         let mesh = run("model.mesh", &json!({"body": name, "tolerance": chord}))?;
         listed.push((Listed { faces, edges, mesh }, chord));
     }
-    let list = || run("component.list", &json!({"compact": true}));
+    let list = || run("component.list", &json!({"compact": true, "bodies": true}));
     if in_moved_component(&listed, list)? {
         return Err(PluginError::Unsupported(t("error.direct.mesh").into()));
     }

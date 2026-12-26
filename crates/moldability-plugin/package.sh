@@ -58,7 +58,8 @@ for part in clean draft undercut boss; do
 done
 # For check-part (CamCraftLabs#1321): the fluted cup, whose mesh is coarse, and the bottle with
 # freeform sides, in its place and in a component that is not moved, moved and turned; then half a
-# pipe, with no freeform side, in a component that is not moved and turned over.
+# pipe, with no freeform side, in a component that is not moved, turned over, and placed twice with
+# the second or the first placement turned over.
 solidcraft-cli run "$root/tools/mold-parts/cup966.json" --save "$out/tests/cup966.sc" --quiet
 bottle="$root/data/mold/examples/bottle-shape.step"
 solidcraft-cli run "$bottle" --save "$out/tests/bottle.sc" --quiet
@@ -66,7 +67,7 @@ for design in bottle-in-component bottle-moved bottle-turned; do
   solidcraft-cli run "$root/data/mold/check-part/scripts/$design.json" --in "$bottle" \
     --save "$out/tests/$design.sc" --quiet
 done
-for design in half-pipe-in-component half-pipe-turned; do
+for design in half-pipe-in-component half-pipe-turned half-pipe-copy-turned half-pipe-first-turned; do
   solidcraft-cli run "$root/data/mold/check-part/scripts/$design.json" --save "$out/tests/$design.sc" --quiet
 done
 echo "built $out"

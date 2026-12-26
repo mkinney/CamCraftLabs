@@ -64,12 +64,14 @@ The reply is the one above, worst findings first, with at most 100 findings and
 | `draft_used` | `outside_deg` and `inside_deg`, the draft asked for with this material; null for a process other than injection |
 
 Refused this way: bad parameters, a body that is not there, a mesh body, a part
-whose mesh does not fit its faces, a part in a moved or turned component (also when
-only one of its placed copies is moved), and a part that is estimated to be too fine
-for SolidCraft's mesh limit. Up to 0.3.9 a part in a moved or turned component could
-come back as `checked: true` with the part in the wrong place (CamCraftLabs#1321):
-with those versions, call `check-part` only for a part whose component is not moved
-or turned.
+whose mesh does not fit its faces, a part in a moved or turned component, and a part
+that is estimated to be too fine for SolidCraft's mesh limit. Of a component placed
+more than once, the first placement counts for a body under its own name (`Block`);
+a copy (`Block (Part:2)`) is refused when one of the placements is moved. Without
+`bodies` the copies are checked too, so name the body in such a design. Up to 0.3.9
+a part in a moved or turned component could come back as `checked: true` with the
+part in the wrong place (CamCraftLabs#1321): with those versions, call `check-part`
+only for a part whose component is not moved or turned.
 
 The caller needs the `plugin` command group, `named: true`, and `path` as the full path of
 Moldability's own folder. Moldability needs its memory approved, and no folder.

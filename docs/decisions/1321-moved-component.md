@@ -5,13 +5,16 @@ summary: "check-part refuses a part in a moved or turned component (component.li
 
 ## CamCraftLabs#1321 - When check-part trusts SolidCraft's mesh
 
-**Decided.** Three changes in when `check-part` trusts the mesh.
+**Decided.** Four rules on when `check-part` trusts the mesh.
 - When a body, of any surfaces, is not in the design itself, SolidCraft is asked for the placements
   (`component.list`, read-only, a new command in the manifest). When the body's component, or one
   that holds it, has a placement that is not the identity or a move that is not captured yet, the
-  part is refused (`checked: false`). So is one whose component the list does not place. A component
-  placed more than once is refused when one placement is moved: the name of a body does not say for
-  certain which placement it is.
+  part is refused (`checked: false`). So is one whose component the list does not place.
+- Of a component placed more than once, the first placement counts for a body under its own name, at
+  each level: SolidCraft gives that name to the body at the first placement (its source, `placed_name`
+  in `crates/doc/src/assembly.rs`, and measured in the third review of CamCraftLabs#1370). A copy has
+  a name such as `Block (Part:2)`. The list does not say which placement that is, so a copy is refused
+  when one of the placements is moved.
 - When a body has a freeform face, both ends of every listed edge must be corners of the mesh,
   within 0.05 mm. Otherwise the part is refused too.
 - When the mesh was asked for with a chord coarser than the usual 0.1 mm and no cut fits with each
@@ -38,7 +41,10 @@ refusal.
 **Accepted.** A part that a turn brings onto itself, such as a full round post, is refused too when
 its component is turned, although it could be checked. The caller gets a refusal, not a wrong place.
 
-**Dropped.** Asking for the placement only for a part with a freeform face: the half pipe above.
+**Dropped.** Refusing a part when any placement of its component is moved: a copy is nearly always at
+another place, so every part that is used twice was refused. Reading the placement out of a copy's
+name: SolidCraft changes the form of the name when it is not unique. Asking for the placement only for
+a part with a freeform face: the half pipe above.
 50 % for every face: a large freeform face then took triangles of the freeform face beside it, and
 the part was read with wrong faces. Moving the mesh into the design with the placement: a component
 can have more than one, and a refusal is safe. The centroid and the point that
