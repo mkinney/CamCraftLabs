@@ -1,0 +1,1 @@
+- The moldability page can also show its findings, fixes, lists and data texts in Korean (machine translation, not reviewed by a native speaker) (CamCraftLabs#1107). The plugin in SolidCraft stays English until SolidCraft tells plugins its language (tangency-labs/solidcraft#34120).

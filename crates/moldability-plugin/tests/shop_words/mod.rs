@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 18] = [
+const WORDS: [(&str, &str, &str); 20] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -28,6 +28,10 @@ const WORDS: [(&str, &str, &str); 18] = [
     ("ru", "rib", "ребр"),
     ("ru", "rib", "рёбр"),
     ("ru", "ejector", "выталкив"),
+    // Korean: the glossary's ejector is the phrase 이젝터 장치, and the plugin says 이젝터;
+    // the glossary's plane is 평면, and a parting plane is 분형면, as the senses say.
+    ("ko", "ejector", "이젝터"),
+    ("ko", "plane", "분형면"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.
