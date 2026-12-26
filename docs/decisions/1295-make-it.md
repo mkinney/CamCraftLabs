@@ -26,11 +26,13 @@ summary: "The Make it page: one way to make a small part on one sheet; speeds, l
 - *A drill goes as deep as this hole, and not as this part.* A hole through one wall stops 1 mm after the point of the
   drill is out of the wall. Without 1 mm more of air behind that, the hole is named under "Not on this page". A bore
   under a counterbore is blind when it has a floor. Two blind holes on one line are two holes. A depth that does not
-  start at the top of the part says that it counts from there. A hole with nothing of the part under its end, on its
-  axis and all round, is open, also when the file has no edge there (CamCraftLabs#1350).
+  start at the top of the part says that it counts from there. A hole with nothing of the part under its end, out to
+  its wall, is open, also when the file has no edge there (CamCraftLabs#1350). A hole a little narrower under it is a
+  step, and the drill stops there.
 - *Each end mill has its own limit of depth* (CamCraftLabs#1350). The first one is checked and printed with the outline,
-  the last one with the pockets, openings, slits and milled holes. A part that only a thin end mill too short for it can
-  finish gets no steps.
+  the last one with the pockets, openings, slits and milled holes. A part gets no steps when the last one is too short for
+  the deepest of these, also when the first one could cut that place: the careful side, and CamCraftLabs#1412 is to
+  narrow it.
 - *A number only from a page that was opened*, in `data/machinability/worksheet.json`, each with its source:
   - End mills: RedLine Tools, *General Purpose Carbide Endmills Speeds & Feeds*, p. 216 (uncoated, the low end).
   - Drills, half speed for a first run, half feed in a deep hole, 0.6 of the feed without flood coolant: University of

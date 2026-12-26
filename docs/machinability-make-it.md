@@ -56,7 +56,8 @@ These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at m
 
 - A small part, held in a vise. Not a part with more than 150 faces in the plugin, not a round part on a lathe, not clamps on a table.
 - It does not know the condition of the machine, the real size of the bar, the force of the vise or the program.
-- A slit without a floor counts as a narrow place when its two walls are flat. One between round walls is not found, so look at it yourself.
+- A slit without a floor counts as a narrow place when its two walls are flat and lie opposite each other for most of their length. One between round walls, or between two walls that pass each other over a short part only, is not found, so look at it yourself ([#1412](https://github.com/mkinney/CamCraftLabs/issues/1412)).
+- The depth of the last end mill is the deepest of all the pockets, openings, slits and milled holes, and an opening counts with the full height of the part. So a small, shallow slot beside a deep, wide hole or step stops the page, although the first end mill could cut the deep place ([#1412](https://github.com/mkinney/CamCraftLabs/issues/1412)).
 - Without coolant that runs, the page lowers the feed of a drill and not its speed, which is half of the source's already.
 - Only a turn about the Z axis is taken out: a part that is tilted must be laid flat first. A part with no flat side and no round outline, or with a sloped round side only (a cup), can get a block 1 mm longer at another angle. A part whose sides are neither flat nor round can get another page when it is turned past 45 degrees, since its front and its side then change places.
 - It names the faces that it has no step for (rounds and slopes) and does not say how to cut them.

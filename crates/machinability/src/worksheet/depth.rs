@@ -5,7 +5,7 @@
 
 use crate::brep::{Brep, Face};
 use crate::cyl::CylGroup;
-use crate::geom::{Mesh, V, add, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, Tri, V, add, dot, len, scale, sub, unit};
 use crate::holes;
 use crate::sizes::square_to;
 
@@ -64,9 +64,9 @@ pub fn reach(brep: &Brep, mesh: &Mesh, g: &CylGroup, d: V, stepped: bool) -> Opt
         own.centre = add(g.centre, scale(d, middle));
     }
     // A file can leave out the edge at the end of the hole (CamCraftLabs#1350). When nothing of the
-    // part is under it, on its axis and all round, no floor closes it.
+    // part is under it, out to its wall, no floor and no step closes it.
     let above = to + ((from - to) / 2.0).min(ABOVE);
-    let open = || nearest(mesh, g, d, above).is_none();
+    let open = || nearest(mesh, g, d, above).is_none() && clear(mesh, &own, d, above);
     let edges = holes::is_through(brep, &own) || stepped && ends(brep, &own).is_empty();
     let through = edges || open();
     let room = nearest(mesh, g, d, to).filter(|_| through);
@@ -101,6 +101,61 @@ fn nearest(mesh: &Mesh, g: &CylGroup, d: V, from: f64) -> Option<f64> {
     let hits = std::iter::once(middle).chain(rim);
     let hits = hits.filter_map(|o| mesh.hit(o, scale(d, -1.0)));
     hits.map(|(t, _)| t).reduce(f64::min)
+}
+
+/// No triangle under the level `top` reaches in past the wall of the hole `g`. The rays of
+/// [`nearest`] fall through a hole that is only a little narrower than this one; its rim does not
+/// get past this. A mesh vertex on a chord of the wall counts as in the way: the stricter reading.
+fn clear(mesh: &Mesh, g: &CylGroup, d: V, top: f64) -> bool {
+    let d = unit(d);
+    let flat = |p: V| {
+        let q = sub(p, g.centre);
+        sub(q, scale(d, dot(q, d)))
+    };
+    let on = |p: V| (len(flat(p)) - g.radius).abs() < TOL;
+    let sides = |t: &Tri| [(t.a, t.b), (t.b, t.c), (t.c, t.a)];
+    // The wall of the mesh has flat sides, which come nearer to the axis than its corners.
+    let wall = mesh.tris.iter().filter(|t| g.faces.contains(&t.face));
+    let wall = wall.flat_map(sides).filter(|(a, b)| on(*a) && on(*b));
+    let wall = wall.map(|(a, b)| off(flat(a), flat(b)));
+    let near = wall.fold(g.radius, f64::min) - TOL;
+    !mesh.tris.iter().flat_map(sides).any(|(a, b)| {
+        let (low, high) = if dot(a, d) <= dot(b, d) {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        let (from, to) = (dot(low, d), dot(high, d));
+        if from >= top {
+            return false;
+        }
+        if len(flat(low)) < g.radius - TOL {
+            return true;
+        }
+        if on(low) && on(high) {
+            return false;
+        }
+        // Only the piece of the side that is under the level.
+        let share = if to > top {
+            (top - from) / (to - from)
+        } else {
+            1.0
+        };
+        let end = add(low, scale(sub(high, low), share));
+        off(flat(low), flat(end)) < near
+    })
+}
+
+/// How near the line from `a` to `b` comes to the origin.
+fn off(a: V, b: V) -> f64 {
+    let along = sub(b, a);
+    let whole = dot(along, along);
+    let share = if whole < 1e-18 {
+        0.0
+    } else {
+        (-dot(a, along) / whole).clamp(0.0, 1.0)
+    };
+    len(add(a, scale(along, share)))
 }
 
 /// The floor and the drill point of a hole: the faces that touch its wall and reach no farther out.

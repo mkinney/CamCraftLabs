@@ -13,7 +13,8 @@ use common::data;
 use machinability::brep::Brep;
 use machinability::worksheet::{Answers, Sheet, make, words};
 use machinability::{Settings, reader};
-use posts::near_wall;
+use posts::{circle, near_wall, square_ring};
+use shapes::{P, Shape, Z, band, closed, rect, up, walls};
 
 fn stored(name: &str) -> Brep {
     reader::load(&data(&format!("{name}.brep.json"))).expect("load")
@@ -93,6 +94,64 @@ fn a_through_hole_is_through_in_both_files() {
         let page = text(&stored(name));
         assert!(page.contains("tip is 22.9 mm below"), "{name}: {page}");
         assert!(!page.contains("drill 13.87 mm"), "{name}: {page}");
+    }
+}
+
+/// A plate 60 x 40 x 20 with a hole `wide` across and 10 mm deep, then a step down to a hole
+/// `narrow` across that goes through: the cone that a drill of 118 degrees leaves, or a flat step
+/// in a file that has no edge between the wide hole and the step.
+fn stepped_hole(wide: f64, narrow: f64, cone: bool) -> Brep {
+    let (o, w, n) = (rect(60.0, 40.0), circle(wide / 2.0), circle(narrow / 2.0));
+    let back = |c: &[P]| -> Vec<P> { closed(c).into_iter().rev().collect() };
+    let drop = if cone {
+        (wide - narrow) / 2.0 / 59f64.to_radians().tan()
+    } else {
+        0.0
+    };
+    let mut s = Shape::default();
+    let bottom = square_ring(&o, &n).into_iter();
+    let bottom = bottom.map(|p| up(&p, 0.0).into_iter().rev().collect());
+    s.plane([0.0, 0.0, -1.0], bottom.collect());
+    walls(&mut s, &o, &o, 0.0, 20.0);
+    s.plane(Z, square_ring(&o, &w).iter().map(|p| up(p, 20.0)).collect());
+    s.round(wide / 2.0, band(&back(&w), &back(&w), 10.0, 20.0));
+    let step = band(&back(&n), &back(&w), 10.0 - drop, 10.0);
+    s.round(wide / 2.0, step);
+    s.round(narrow / 2.0, band(&back(&n), &back(&n), 0.0, 10.0 - drop));
+    let mut b = s.done();
+    // The bottom, four sides and the top come before the hole.
+    let (hole, step, small) = (6, 7, 8);
+    for f in [hole, small] {
+        b.faces[f].concave = Some(true);
+    }
+    b.faces[step].radius = None;
+    b.faces[step].concave = None;
+    if cone {
+        b.faces[step].kind = "cone".into();
+    } else {
+        b.faces[step].kind = "plane".into();
+        b.faces[step].normal = Z;
+        b.faces[step].axis = None;
+        b.edges.retain(|e| !e.faces.contains(&step));
+    }
+    b
+}
+
+/// The hole under the step is wider than 0.9 of the one over it, so no ray round the axis meets
+/// the step. Drilled through with the wide drill, the narrow hole is gone.
+#[test]
+fn a_hole_over_one_a_little_narrower_stops_at_the_step() {
+    let sizes = [
+        (8.0, 7.5, true),
+        (6.6, 6.0, true),
+        (10.2, 9.5, true),
+        (12.0, 11.0, true),
+        (10.5, 9.8, false),
+    ];
+    for (wide, narrow, cone) in sizes {
+        let page = text(&stepped_hole(wide, narrow, cone));
+        let want = format!("Holes of {wide} mm (1 x): drill 10 mm deep");
+        assert!(page.contains(&want), "{wide} over {narrow}: {page}");
     }
 }
 
