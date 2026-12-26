@@ -1,0 +1,6 @@
+# Home page entry of the external tool pdf2sc (tools.d/pdf2sc.toml).
+group = "drawing"
+order = 10
+name = "pdf2sc"
+line = "Open a shop drawing (PDF or picture), set its scale, then mark its dimensions and save them. A first version: it does not read the numbers by itself yet. The drawing stays in your browser."
+tool = "pdf2sc"

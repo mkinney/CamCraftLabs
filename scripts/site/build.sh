@@ -64,6 +64,8 @@ python3 -I "$here/check_site.py" "$out"
 # CamCraftLabs#997: every live web tool, plugin and docs language is on the home page.
 python3 -I "$here/home.py" --check "$out"
 python3 -I "$here/plugins_page.py" --check "$out"
+# The short addresses of external tools (/pdf2sc/) lead to the address of the registry, and nowhere else.
+python3 -I "$here/short_address.py" --check "$out"
 python3 -I "$here/docs_check.py" "$out"
 python3 -I "$here/docs_full_check.py" "$out"
 python3 -I "$here/glossary_page.py" --check "$out"

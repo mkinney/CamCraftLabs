@@ -6,7 +6,7 @@
 #           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
 # `label`   the link text of a web tool in the shared top bar of every page (CamCraftLabs#427);
 #           `row` when it is not given. The bar lists every web tool.
-# `menu`    the group of a web tool in that bar (CamCraftLabs#1258): program, part, plugins, language or help
+# `menu`    the group of a web tool in that bar (CamCraftLabs#1258): program, part, drawing, plugins, language or help
 #           (MENU in topbar.py); in a group the tools keep the order of this file. Default: help.
 # `title`   optional: a longer text for the tool's link in the bar, shown when the pointer is on it.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).

@@ -32,6 +32,7 @@ GROUPS = (
     ("check", "Check G-code"),
     ("model", "G-code to a model"),
     ("part", "Check a part"),
+    ("drawing", "Shop drawings"),
     ("plugins", "SolidCraft plugins"),
     ("formulas", "Formulas"),
     ("docs", "Docs in your language"),

@@ -42,7 +42,7 @@ class HomeTests(unittest.TestCase):
     def test_groups_in_the_order_of_the_issue(self):
         html = build()
         heads = re.findall(r"<h2>([^<]*)</h2>", html)
-        self.assertEqual(heads, ["Check G-code", "G-code to a model", "Check a part", "SolidCraft plugins",
+        self.assertEqual(heads, ["Check G-code", "G-code to a model", "Check a part", "Shop drawings", "SolidCraft plugins",
                                  "Formulas", "Docs in your language", "Support for your machine"])
 
     def test_plain_names_and_no_crate_names(self):
@@ -51,6 +51,7 @@ class HomeTests(unittest.TestCase):
             self.assertNotIn(f">{raw}<", html)
         self.assertIn('<a class="tool" href="nclint-web/">nc-lint</a>', html)
         self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">nc2sc</a>', html)
+        self.assertIn('<a class="tool" href="https://mkinney.github.io/pdf2sc/">pdf2sc</a>', html)
         self.assertIn("G-code to SolidCraft: simulate", html)  # CamCraftLabs#1258: the longer text is the description
         for li in items(html):
             self.assertRegex(li, r'<span class="what">[^<]{20,}', li)
@@ -111,6 +112,10 @@ class HomeTests(unittest.TestCase):
         self.assertIn('<a class="st st-pilot" href="status/#nclint-web">pilot</a>', html)
         nc2sc = next(li for li in items(html) if "nc2sc" in li)
         self.assertNotIn('class="st', nc2sc)  # tracks no issue in this repository: no status to show
+        pdf2sc = next(li for li in items(html) if "pdf2sc" in li)
+        self.assertNotIn('class="st', pdf2sc)
+        for words in ("first version", "does not read the numbers by itself yet", "stays in your browser"):
+            self.assertIn(words, pdf2sc)
         self.assertNotRegex(html, r">#\d+<")
         self.assertNotIn("<table", html)
         self.assertIn('<a href="status/">', html)
@@ -140,13 +145,13 @@ class HomeTests(unittest.TestCase):
             # A live tool, plugin or language that is missing from the home page fails the check.
             page = (out / "index.html").read_text()
             cut = re.sub(r'<li><a class="tool" href="(nclint-web/|https://github.com/mkinney/solidcraft-moldability'
-                         r'|https://mkinney.github.io/nc2sc/)".*?</li>', "", page)
+                         r'|https://mkinney.github.io/(?:nc2sc|pdf2sc)/)".*?</li>', "", page)
             cut = cut.replace('<span lang="fr">', "<span>").replace('href="docs/glossary/"', "")
             cut = cut.replace("The CamCraft guide in ", "")
             (out / "index.html").write_text(cut)
             bad = home.problems(out)
-            self.assertEqual(len(bad), 6, bad)
-            for what in ("web tool nclint-web", "web tool nc2sc", "plugin moldability", "name fr", "the CamCraft guide in",
+            self.assertEqual(len(bad), 7, bad)
+            for what in ("web tool nclint-web", "web tool nc2sc", "web tool pdf2sc", "plugin moldability", "name fr", "the CamCraft guide in",
                          "the glossary"):
                 self.assertTrue(any(what in b for b in bad), (what, bad))
 

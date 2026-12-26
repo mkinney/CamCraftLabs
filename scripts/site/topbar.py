@@ -39,8 +39,8 @@ HTML_TAG = re.compile(r"<html\b[^>]*>", re.I)
 
 
 # The groups of the menu, in their order (CamCraftLabs#1258): key -> the name that a narrow screen shows.
-MENU = {"program": "Check a program", "part": "Check a part", "plugins": "SolidCraft", "language": "Language",
-        "help": "Help"}
+MENU = {"program": "Check a program", "part": "Check a part", "drawing": "Shop drawings", "plugins": "SolidCraft",
+        "language": "Language", "help": "Help"}
 
 
 class TopbarError(Exception):
