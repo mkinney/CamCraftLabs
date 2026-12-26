@@ -58,6 +58,20 @@ pub fn slotted(outline: &[P], sides: &[usize], wide: f64, deep: f64) -> Vec<P> {
     out
 }
 
+/// The `outline` turned so that its side `k` is the first one, along X and looking to -Y, as
+/// `with_hole` expects.
+pub fn from_side(outline: &[P], k: usize) -> Vec<P> {
+    let n = outline.len();
+    let (a, b) = (outline[k], outline[(k + 1) % n]);
+    let (x, y) = (b[0] - a[0], b[1] - a[1]);
+    let long = x.hypot(y);
+    let (c, s) = (x / long, y / long);
+    (0..n)
+        .map(|i| outline[(k + i) % n])
+        .map(|p| [c * p[0] + s * p[1], c * p[1] - s * p[0]])
+        .collect()
+}
+
 /// The part of a convex polygon where `n . p` is at least `least`.
 fn clip(p: &[P], n: P, least: f64) -> Vec<P> {
     let over = |q: P| n[0] * q[0] + n[1] * q[1] - least;

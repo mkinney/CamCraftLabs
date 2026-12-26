@@ -16,7 +16,7 @@ mod shapes;
 #[path = "common/turned.rs"]
 mod turned;
 
-use cuts::{chamfered, hole_in_high, slotted, two_points, with_hole, with_slot};
+use cuts::{chamfered, from_side, hole_in_high, slotted, two_points, with_hole, with_slot};
 use machinability::geom::V;
 use machinability::plan::Hold;
 use open_slots::ears;
@@ -217,20 +217,6 @@ fn the_plates_with_45_degree_sides_keep_their_hole_and_slot() {
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
-}
-
-/// The `outline` turned so that its side `k` is the first one, along X and looking to -Y, as
-/// `with_hole` expects.
-fn from_side(outline: &[P], k: usize) -> Vec<P> {
-    let n = outline.len();
-    let (a, b) = (outline[k], outline[(k + 1) % n]);
-    let (x, y) = (b[0] - a[0], b[1] - a[1]);
-    let long = x.hypot(y);
-    let (c, s) = (x / long, y / long);
-    (0..n)
-        .map(|i| outline[(k + i) % n])
-        .map(|p| [c * p[0] + s * p[1], c * p[1] - s * p[0]])
-        .collect()
 }
 
 /// A corner cut is an outer wall too, but a hole square to it needs the part tilted: the part keeps
