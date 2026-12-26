@@ -126,6 +126,8 @@ mod verdict;
 pub mod walls;
 pub mod workhold;
 pub mod worksheet;
+#[allow(dead_code)]
+pub mod worksheet_old;
 
 pub use analysis::{Analysis, analyze};
 pub use settings::Settings;
