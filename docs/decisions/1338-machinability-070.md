@@ -15,11 +15,17 @@ change with a turn about the vertical axis; with the tool from the sides too it 
 are those of the design. The page **Make it** is not right for every part at an angle
 (CamCraftLabs#1357), so the notes tell the user to lay the part along the axes first.
 
-The notes name the known limits that are open at this release: CamCraftLabs#1255, CamCraftLabs#1262,
-CamCraftLabs#1311, CamCraftLabs#1313, CamCraftLabs#1332, CamCraftLabs#1335, CamCraftLabs#1350,
-CamCraftLabs#1356 and CamCraftLabs#1357. One of them is a finding that 0.6.0 gave on some parts at an
-angle and 0.7.0 does not give: a sharp inside corner that is open on two sides (CamCraftLabs#1356).
-0.6.0 never gave it on the same part lying straight.
+The notes name the known limits that are open at this release: CamCraftLabs#1255, CamCraftLabs#1311,
+CamCraftLabs#1313, CamCraftLabs#1332, CamCraftLabs#1335, CamCraftLabs#1350, CamCraftLabs#1356 and
+CamCraftLabs#1357. One of them is a finding that 0.6.0 gave on some parts at an angle and 0.7.0 does
+not give: a sharp inside corner that is open on two sides (CamCraftLabs#1356). 0.6.0 never gave it on
+the same part lying straight. The page **Make it** relies on the rating, so for such a part, an L
+outline for example, it can give steps and no warning, and the end mill leaves its own radius in the
+corner. The notes say so, at the promise that the page stops and in the limits.
+
+The notes also tell the user to check the area of a suggested vise grip. That is a choice and not an
+open fault: CamCraftLabs#1262 is closed, and [its decision](1262-firm-grip-fill.md) keeps that grip on
+purpose.
 
 The commands that the plugin asks for are the same as in 0.6.0, and the oldest SolidCraft version stays
 0.60.2.

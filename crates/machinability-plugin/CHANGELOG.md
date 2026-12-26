@@ -11,7 +11,7 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 - New tab **Make it**: one way to make a small part, for a person who has never made one. Press **Make it** and answer up to three questions: heavy load, wet, sliding. You get the material and the bar to buy, how to hold the part, the steps in order with their tools, a careful first speed and feed, what to watch, the finish, and what to measure. Click a line to see why (CamCraftLabs#1295).
 - **Make it** also writes `machinability-make-it.html` in the work folder. Open it with a web browser and print it on one side of Letter or A4. The jaws are drawn on it (CamCraftLabs#1295).
-- **Make it** gives no steps when the part cannot be made as drawn, when no end mill of the page fits, or when it knows no safe hold. It then says what to solve first. It takes parts of at most 150 faces. It is advice: it does not promise that the part holds or that a program is safe (CamCraftLabs#1295).
+- **Make it** gives no steps when the rating finds something that cannot be made as drawn, when no end mill of the page fits, or when it knows no safe hold. It then says what to solve first. It does not see every such place: an L outline can get steps with no warning about its sharp inside corner, see the known limits below. It takes parts of at most 150 faces. It is advice: it does not promise that the part holds or that a program is safe (CamCraftLabs#1295).
 - **Lay the part along the X and Y axes before you press Make it.** For a part at an angle, the page can name a bar that is larger than needed, give a wrong size to measure over the sides, or give no steps (CamCraftLabs#1357).
 - New: the rating says when a part is better made another way than milled. It stands right under the score. It can say: cut and bend a strip, with the size of the flat piece; turn it on a lathe; cut it from plate; make simple pieces and join them; or print it first. It also says how much of the block becomes chips, from 80 % on. Each says what it costs. It takes no points (CamCraftLabs#1296).
 - Two new settings for this advice. **Machines you have**, for example `lathe, vise`, puts a way that you can do first. **First try with little load** lets the advice say to print the part first (CamCraftLabs#1296).
@@ -32,12 +32,13 @@ publishes as the release notes. An entry that waits for a release is a file in `
 - Moldability 0.3.9 leaves the jaws out too. Make Parametric 0.2.0 still counts them as part of the design, so undo the jaws before you use it.
 - Known limits, at any angle:
   - A sharp upright inside corner that is open on two sides, such as the one of an L outline, gets no finding, although an end mill from the top cannot make it sharp. 0.6.0 found it on some parts at an angle, never on straight ones (CamCraftLabs#1356).
+  - **Make it** does not see that corner either. It can give steps all the same, and "Watch out" does not name the corner. The end mill leaves its own radius there: 6.35 mm with the 1/2 in (12.7 mm) end mill. If the corner must be sharp, do not follow the page (CamCraftLabs#1356).
   - A hole in a side of a hexagon, an octagon or a plate with large cut corners can get a false note that it lies at an odd angle (MACH-ODD-ANGLE) and lose up to 2 points (CamCraftLabs#1255).
   - A slot with no flat wall can still be measured too wide when it lies at an angle in its plate (CamCraftLabs#1311).
   - The advice to cut a part from plate can come or go with the angle of the part (CamCraftLabs#1357).
   - A bent strip whose bends touch gets no advice to bend it (CamCraftLabs#1335).
   - The relief can be the first advice where it has no room, or when the intent says that nothing square goes in (CamCraftLabs#1332).
-  - The **Make it** page can leave out a slit without a floor and not say so, and for a hole in the floor of a pocket it does not say where the depth starts. Check these on your drawing (CamCraftLabs#1350).
+  - The **Make it** page can leave out a slit without a floor and not say so. For a hole wider than 12.7 mm that starts below the top of the part, for example in the floor of a pocket, it gives the depth from where the hole starts and does not say so. Check these on your drawing (CamCraftLabs#1350).
   - The advice for a drafted wall says to make it "square to the tool axis". It means parallel to the tool axis (CamCraftLabs#1313).
   - A suggested vise grip can still touch only a small part of the faces. The advice gives the area, so check it (CamCraftLabs#1262).
 - The update needs no new SolidCraft permission. The oldest SolidCraft version it runs on is still 0.60.2.
