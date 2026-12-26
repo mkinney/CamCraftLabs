@@ -14,6 +14,9 @@ use machinability::holefix::Round;
 /// How far from a half turn an arc still counts as one, about 1 degree (radians).
 const HALF_TURN_SLACK: f64 = 0.02;
 
+/// A length along an axis that is only rounding, mm; cyl.rs leaves out a face no longer than this.
+const THINNEST: f64 = 1e-6;
+
 /// The angle that the arc `g` turns by at one place along its axis (radians). `g.angle` adds all its
 /// faces, so the same corner in two legs of a bracket would count as half a turn
 /// (CamCraftLabs#1397): only faces beside each other along the axis add up here.
@@ -25,15 +28,19 @@ fn turn(brep: &Brep, g: &CylGroup) -> f64 {
             let face = brep.faces.get(f)?;
             let along = face.vertices.iter().map(|v| dot(*v, g.axis));
             let (lo, hi) = along.fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
-            (hi - lo > 1e-6).then_some((lo, hi, face.area / (g.radius * (hi - lo))))
+            (hi - lo > THINNEST).then_some((lo, hi, face.area / (g.radius * (hi - lo))))
         })
         .collect();
     let at = |z: f64| -> f64 {
         let here = arcs.iter().filter(|(lo, hi, _)| *lo <= z && *hi > z);
         here.map(|(_, _, angle)| angle).sum()
     };
-    arcs.iter()
-        .map(|(lo, _, _)| at(lo + 1e-3))
+    // Between two ends that follow each other the same faces are there, so its middle stands for all.
+    let mut ends: Vec<f64> = arcs.iter().flat_map(|(lo, hi, _)| [*lo, *hi]).collect();
+    ends.sort_by(f64::total_cmp);
+    ends.windows(2)
+        .filter(|w| w[1] - w[0] > THINNEST)
+        .map(|w| at((w[0] + w[1]) / 2.0))
         .fold(0.0, f64::max)
 }
 

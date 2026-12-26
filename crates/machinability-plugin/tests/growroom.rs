@@ -48,16 +48,16 @@ fn arc(id: usize, angle: f64, z: (f64, f64)) -> Face {
     }
 }
 
-/// A flat wall 20 mm long from `at` along `to`, over the whole depth.
-fn wall(id: usize, normal: V, at: [f64; 2], to: [f64; 2]) -> Face {
+/// A flat wall 20 mm long from `at` along `to`, from Z 0 to `depth`.
+fn wall(id: usize, normal: V, at: [f64; 2], to: [f64; 2], depth: f64) -> Face {
     let end = [at[0] + 20.0 * to[0], at[1] + 20.0 * to[1]];
     let corners = vec![
         [at[0], at[1], 0.0],
         [end[0], end[1], 0.0],
-        [end[0], end[1], DEPTH],
-        [at[0], at[1], DEPTH],
+        [end[0], end[1], depth],
+        [at[0], at[1], depth],
     ];
-    face(id, "plane", normal, 20.0 * DEPTH, corners)
+    face(id, "plane", normal, 20.0 * depth, corners)
 }
 
 /// The line along Z where the round `f` meets the wall `w`.
@@ -86,60 +86,74 @@ fn grown(brep: &Brep, faces: Vec<usize>, new_radius: f64) -> Option<String> {
     blocked(brep, &round)
 }
 
-/// A 6 mm slot with a full round end, of one face or of two quarters.
-#[test]
-fn a_full_round_slot_end_asks_for_a_wider_slot() {
-    let whole = (0.0, DEPTH);
-    for angles in [vec![PI], vec![FRAC_PI_2, FRAC_PI_2]] {
-        let mut faces = vec![
-            wall(0, [0.0, -1.0, 0.0], [0.0, R], [1.0, 0.0]),
-            wall(1, [0.0, 1.0, 0.0], [0.0, -R], [1.0, 0.0]),
-        ];
-        faces.extend(
-            angles
-                .iter()
-                .enumerate()
-                .map(|(i, a)| arc(2 + i, *a, whole)),
-        );
-        let last = faces.len() - 1;
-        let brep = Brep {
-            volume: 0.0,
-            edges: vec![seam(2, 0, [0.0, R], whole), seam(last, 1, [0.0, -R], whole)],
-            faces,
-        };
-        assert_eq!(
-            grown(&brep, (2..=last).collect(), 6.0).as_deref(),
-            Some("the slot end is a full round, 6.00 mm wide; R6 needs a slot 12.00 mm wide")
-        );
-    }
-}
-
-/// The same square corner at two heights, with a gap between them: two quarter turns on one axis
-/// are no half turn, and the walls have room.
-#[test]
-fn a_corner_at_two_heights_is_still_a_corner() {
-    let (low, high) = ((0.0, 4.0), (6.0, DEPTH));
-    let (left, front) = ([-R, 0.0], [0.0, -R]);
+/// A 6 mm slot, `depth` deep, whose end is made of `arcs`: the turn of each and its place along Z.
+fn slot(arcs: &[(f64, (f64, f64))], depth: f64) -> Option<String> {
+    let mut faces = vec![
+        wall(0, [0.0, -1.0, 0.0], [0.0, R], [1.0, 0.0], depth),
+        wall(1, [0.0, 1.0, 0.0], [0.0, -R], [1.0, 0.0], depth),
+    ];
+    let round = |(i, (angle, z)): (usize, &(f64, (f64, f64)))| arc(2 + i, *angle, *z);
+    faces.extend(arcs.iter().enumerate().map(round));
+    let last = faces.len() - 1;
     let brep = Brep {
         volume: 0.0,
-        faces: vec![
-            wall(0, [1.0, 0.0, 0.0], left, [0.0, 1.0]),
-            wall(1, [0.0, 1.0, 0.0], front, [1.0, 0.0]),
-            arc(2, FRAC_PI_2, low),
-            arc(3, FRAC_PI_2, high),
-        ],
         edges: vec![
-            seam(2, 0, left, low),
-            seam(2, 1, front, low),
-            seam(3, 0, left, high),
-            seam(3, 1, front, high),
+            seam(2, 0, [0.0, R], arcs[0].1),
+            seam(last, 1, [0.0, -R], arcs[arcs.len() - 1].1),
         ],
+        faces,
     };
-    assert_eq!(grown(&brep, vec![2, 3], 6.0), None);
-    assert_eq!(
-        grown(&brep, vec![2, 3], 30.0).as_deref(),
-        Some("its wall is 23.00 mm wide and a fillet of R30 needs 30.00 mm; R23 or less fits")
-    );
+    grown(&brep, (2..=last).collect(), 6.0)
+}
+
+/// A slot with a full round end, of one face or of two quarters, however shallow it is, and with
+/// quarters that are beside each other over a short piece only.
+#[test]
+fn a_full_round_slot_end_asks_for_a_wider_slot() {
+    let wider = "the slot end is a full round, 6.00 mm wide; R6 needs a slot 12.00 mm wide";
+    for depth in [DEPTH, 0.001, 0.0005] {
+        let whole = (0.0, depth);
+        for arcs in [vec![(PI, whole)], vec![(FRAC_PI_2, whole); 2]] {
+            assert_eq!(slot(&arcs, depth).as_deref(), Some(wider), "{depth}");
+        }
+    }
+    let short = [(FRAC_PI_2, (0.0, 6.0)), (FRAC_PI_2, (5.9995, DEPTH))];
+    assert_eq!(slot(&short, DEPTH).as_deref(), Some(wider));
+}
+
+/// The same square corner at two heights, with a gap between them or end to end: two quarter turns
+/// on one axis are no half turn, and the walls have room.
+#[test]
+fn a_corner_at_two_heights_is_still_a_corner() {
+    let (left, front) = ([-R, 0.0], [0.0, -R]);
+    let heights = [
+        ((0.0, 4.0), (6.0, DEPTH)),
+        ((0.0, 5.0), (5.0, DEPTH)),
+        // The ends of two faces that meet differ by rounding.
+        ((0.0, 5.0 + 1e-9), (5.0, DEPTH)),
+    ];
+    for (low, high) in heights {
+        let brep = Brep {
+            volume: 0.0,
+            faces: vec![
+                wall(0, [1.0, 0.0, 0.0], left, [0.0, 1.0], DEPTH),
+                wall(1, [0.0, 1.0, 0.0], front, [1.0, 0.0], DEPTH),
+                arc(2, FRAC_PI_2, low),
+                arc(3, FRAC_PI_2, high),
+            ],
+            edges: vec![
+                seam(2, 0, left, low),
+                seam(2, 1, front, low),
+                seam(3, 0, left, high),
+                seam(3, 1, front, high),
+            ],
+        };
+        assert_eq!(grown(&brep, vec![2, 3], 6.0), None);
+        assert_eq!(
+            grown(&brep, vec![2, 3], 30.0).as_deref(),
+            Some("its wall is 23.00 mm wide and a fillet of R30 needs 30.00 mm; R23 or less fits")
+        );
+    }
 }
 
 /// The step for the small radius of a stored part, with a smallest tool radius of 6 mm.
