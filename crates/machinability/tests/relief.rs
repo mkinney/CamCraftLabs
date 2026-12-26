@@ -126,6 +126,10 @@ fn bad_words_and_corners_without_room_are_refused_before_solidcraft_runs() {
             "is not a wall of this corner",
         ),
         (
+            vec!["--shape", "diagonal", "--seal-face", "999"],
+            "the part has no face 999",
+        ),
+        (
             vec!["--shape", "side", "--radius", "9.9"],
             "no corner can be relieved",
         ),
@@ -162,6 +166,7 @@ fn the_mcp_tool_takes_the_same_words() {
     // Every face seals: no corner is left to relieve.
     let sealed = call(json!({"shape": "side", "wall": "long",
                              "seal_faces": (0..11).collect::<Vec<usize>>()}));
+    let no_face = call(json!({"shape": "diagonal", "seal_faces": [999]}));
     for (k, _) in &vars {
         unsafe { std::env::remove_var(k) };
     }
@@ -170,7 +175,13 @@ fn the_mcp_tool_takes_the_same_words() {
     let v: Value = serde_json::from_str(said).expect("result json");
     assert_eq!(v["outcome"]["corners"], 4);
     assert_eq!(v["outcome"]["new"], json!([]));
-    for (reply, want) in [(&bad, "the shape is round"), (&sealed, "seals")] {
+    // The chosen corners without room; every one of these had it.
+    assert_eq!(v["left"], json!([]));
+    for (reply, want) in [
+        (&bad, "the shape is round"),
+        (&sealed, "seals"),
+        (&no_face, "the part has no face 999"),
+    ] {
         assert!(reply.to_string().contains(want), "{reply}");
         assert!(
             reply["result"]["isError"] == true || reply.get("error").is_some(),
