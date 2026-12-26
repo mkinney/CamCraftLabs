@@ -77,7 +77,7 @@
 .labs-bar .labs-brand { color: var(--labs-text); }
 .labs-logo { fill: currentColor; }
 .labs-logo .labs-flute { fill: none; stroke: var(--labs-card); stroke-width: 1.4; }
-/* The links have a row of their own, in five groups with a line between them (CamCraftLabs#1258). */
+/* The links have a row of their own, in groups with a line between them (CamCraftLabs#1258). */
 .labs-tools { flex: 1 1 100%; }
 .labs-tools, .labs-tools ul { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; list-style: none; margin: 0; padding: 0; }
 .labs-tools li { margin: 0; padding: 0; }

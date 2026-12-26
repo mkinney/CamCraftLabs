@@ -1,0 +1,13 @@
+# External tool entry: the page of mkinney/pdf2sc. `short` also gives it the address <site>/pdf2sc/ (short_address.py).
+[[tool]]
+id = "pdf2sc"
+row = "pdf2sc"
+label = "pdf2sc"
+title = "Mark the dimensions of a shop drawing"
+group = "review"
+menu = "drawing"
+web = true
+url = "https://mkinney.github.io/pdf2sc/"
+short = true
+description = "Open a shop drawing, set its scale, and mark and save its dimensions. A first version: it does not read the numbers by itself yet. Independent of Tangency Labs."
+issues = []

@@ -35,14 +35,17 @@ class ExternalTools(unittest.TestCase):
             up = '../' * (len(Path(path).parts) - 1)
             self.assertIn(f'href="{up}docs/" aria-current="{mark}"', bar)
             self.assertIn('href="https://mkinney.github.io/nc2sc/"', bar)
+            self.assertIn('href="https://mkinney.github.io/pdf2sc/"', bar)
 
     def test_index_lists_external_tool_without_local_page(self):
         entries = bs.compute_entries('', registry.load(), {'issues': [], 'prs': []})
-        entry = next(e for e in entries if e['id'] == 'nc2sc')
-        html = bs.status_html([entry], 'mkinney/CamCraftLabs', 'abc1234')
-        self.assertIn('href="https://mkinney.github.io/nc2sc/"', html)
-        self.assertIn('independent of Tangency Labs', html)
-        self.assertNotIn('href="nc2sc/"', html)
+        for name in ('nc2sc', 'pdf2sc'):
+            with self.subTest(name=name):
+                entry = next(e for e in entries if e['id'] == name)
+                html = bs.status_html([entry], 'mkinney/CamCraftLabs', 'abc1234')
+                self.assertIn(f'href="https://mkinney.github.io/{name}/"', html)
+                self.assertIn('independent of tangency labs', html.lower())
+                self.assertNotIn(f'href="{name}/"', html)
 
     def test_checker_limits_the_external_exception_to_registered_anchors(self):
         import tempfile

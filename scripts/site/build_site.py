@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
 import home  # noqa: E402
+import short_address  # noqa: E402
 import tool_registry  # noqa: E402
 import sitelib as sl  # noqa: E402
 import status as stt  # noqa: E402
@@ -232,6 +233,7 @@ def main(argv: list[str]) -> int:
     page = home.render(home.entries(), registry, statuses, data.get("releases", {}), home.docs(a.root),
                        data["repo"], commit, a.root)
     (a.out / "index.html").write_text(page, encoding="utf-8")
+    short_address.write(a.out, commit, registry)
     print(f"built {a.out}: {len(entries)} web tools")
     return 0
 

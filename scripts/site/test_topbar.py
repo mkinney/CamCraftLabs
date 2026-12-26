@@ -92,7 +92,7 @@ class TopBarSiteTests(unittest.TestCase):
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
         self.assertEqual([t.id for t in tools],
-                         ["nclint-web", "postcheck-web", "https://mkinney.github.io/nc2sc/", "machinability", "moldability", "plugins", "docs", "docs/glossary", "formulas-web", "support"])
+                         ["nclint-web", "postcheck-web", "https://mkinney.github.io/nc2sc/", "machinability", "moldability", "https://mkinney.github.io/pdf2sc/", "plugins", "docs", "docs/glossary", "formulas-web", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")
@@ -199,15 +199,16 @@ class TopBarUnitTests(unittest.TestCase):
             tb.inject("<p>no head</p>", Path("x/index.html"), x)
 
     def test_the_menu_has_groups_and_nc2sc_under_its_name(self):
-        """CamCraftLabs#1258: five named groups, and the longer text of nc2sc as the title of its link."""
+        """CamCraftLabs#1258: named groups, and the longer text of nc2sc as the title of its link."""
         bar = tb.render(Path("index.html"), tb.web_tools())
         groups = re.findall(r'<li class="labs-group"><span class="labs-group-name" id="([^"]+)">([^<]+)</span>\n'
                             r'<ul aria-labelledby="([^"]+)">(.*?)</ul></li>', bar, re.S)
         self.assertEqual([(name, re.findall(r">([^<]+)</a>", links)) for _, name, _, links in groups], [
             ("Check a program", ["nc-lint", "post checker", "nc2sc"]), ("Check a part", ["machinability", "moldability"]),
-            ("SolidCraft", ["plugins"]), ("Language", ["translations", "glossary"]), ("Help", ["formulas", "support"])])
+            ("Shop drawings", ["pdf2sc"]), ("SolidCraft", ["plugins"]), ("Language", ["translations", "glossary"]), ("Help", ["formulas", "support"])])
         self.assertTrue(all(own == by for own, _, by, _ in groups))
         self.assertIn('<a href="https://mkinney.github.io/nc2sc/" title="G-code to SolidCraft">nc2sc</a>', bar)
+        self.assertIn('<a href="https://mkinney.github.io/pdf2sc/" title="Mark the dimensions of a shop drawing">pdf2sc</a>', bar)
         with self.assertRaises(tb.TopbarError):
             tb.web_tools({"tool": [{"id": "a", "row": "a", "web": True, "menu": "x"}]})
 

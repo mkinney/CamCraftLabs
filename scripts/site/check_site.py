@@ -33,6 +33,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import short_address  # noqa: E402
 import tool_registry  # noqa: E402
 
 EXTERNAL_TOOLS = {t["url"] for t in tool_registry.load()["tool"] if "url" in t}
@@ -246,8 +247,10 @@ def check(out: Path) -> list[str]:
                 if not (docs and rx is HOME_PATH and DOCS_HOME_PATH.match(m.group(0))):
                     errs.append(f"{rel}: {what}: {m.group(0)!r}")
                     break
-        # External tool addresses are allowed only as exact anchor destinations.
+        # External tool addresses are allowed only as exact anchor destinations, and in the refresh tag of the page
+        # that is the short address of that tool (short_address.py).
         if f.suffix == ".html":
+            text = short_address.without_refresh(rel, text)
             text = ANCHOR.sub(lambda m: m.group(0).replace(HREF.search(m.group(0)).group(1), "")
                               if HREF.search(m.group(0)) and HREF.search(m.group(0)).group(1) in EXTERNAL_TOOLS
                               else m.group(0), text)
