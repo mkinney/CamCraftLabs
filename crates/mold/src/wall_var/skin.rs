@@ -281,6 +281,25 @@ impl Skins {
         self.width_over(mesh, skin, (p, n), |_, ends| ends)
     }
 
+    /// The two chords of `skin` through the point `p` (outward normal `n`): along the nearest edge
+    /// of the skin, and square to it. The least chord through the point can be cut short by the end
+    /// of the part near the point -- a long narrow skin, the top of a rim along the part, ends with
+    /// the part -- where these two are the ways across the band of the skin (CamCraftLabs#1322).
+    /// None when the skin has no outline or that edge runs along `n`.
+    pub(super) fn across_widths(
+        &self,
+        mesh: &Mesh,
+        skin: usize,
+        (p, n): (V, V),
+    ) -> Option<[Width; 2]> {
+        let e1 = self.along_the_edge(skin, p, n)?;
+        let chord = |d| {
+            let (lo, hi) = self.chord(mesh, skin, p, d)?;
+            Some((hi - lo, d, (lo, hi)))
+        };
+        Some([chord(e1)?, chord(cross(n, e1))?])
+    }
+
     /// The least width as `width` gives it, with the ends of each chord as `ends` changes them: it
     /// gets the direction and the two ends, and makes no chord shorter.
     pub(super) fn width_over(

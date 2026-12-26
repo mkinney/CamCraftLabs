@@ -29,6 +29,10 @@ pub(super) struct Pairs {
     /// The samples whose measure is the height of a rim or a ledge (`super::rim::is_ledge`): they
     /// are in no region.
     pub(super) ledge: Vec<bool>,
+    /// The thicknesses of the measures left out as the width of a low rim on one face of a plate
+    /// (`plate_rim::is_plate_rim_measure`, CamCraftLabs#1322): they tell `plate_rim::is_rim_height`
+    /// which heights are the height of the rim with the plate.
+    pub(super) rim_widths: Vec<f64>,
 }
 
 /// The pairs of the field's rays, by the skin they come from and the skin they meet.
@@ -42,6 +46,7 @@ pub(super) fn pairs(p: &Part) -> Pairs {
         thinnest: BTreeMap::new(),
         narrow: vec![false; field.samples.len()],
         ledge: Vec::new(),
+        rim_widths: Vec::new(),
         skins,
     };
     for i in 0..field.samples.len() {
