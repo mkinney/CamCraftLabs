@@ -45,14 +45,21 @@
   const order = Object.keys(D.langs).sort((a, b) => D.langs[b][3] - D.langs[a][3]);
 
   // The languages: the address first, then the last visit, then the browser's language, then four that show the range.
-  // The glossary has "no" and "zh-CN": a browser that asks for nb, nn or a plain or simplified zh gets those (CamCraftLabs#1242).
+  // The glossary has "no" and "zh-CN": a browser that asks for nb, nn or a plain or simplified zh gets those. One that asks
+  // for Traditional Chinese does not: its plain "zh" is only the short form of "zh-TW" (CamCraftLabs#1242).
   const ALIAS = { nb: "no", nn: "no", zh: "zh-CN" };
+  const TRADITIONAL = /^zh-(?:hant|tw|hk|mo)\b/i;
+  function wanted(asked) {
+    const skip = asked.some((l) => TRADITIONAL.test(l));
+    return asked.filter((l) => !TRADITIONAL.test(l) && !(skip && l === "zh"))
+      .flatMap((l) => [l, l.split("-")[0]]).map((l) => ALIAS[l] ?? l);
+  }
   function firstChoice() {
     const asked = new URLSearchParams(location.search).get("lang");
     if (asked !== null) return known(asked.split(","));
     const last = read(LANGS_KEY);
     if (Array.isArray(last)) return known(last);
-    const own = known((navigator.languages || []).flatMap((l) => [l, l.split("-")[0]]).map((l) => ALIAS[l] ?? l));
+    const own = known(wanted(navigator.languages || []));
     return own.length ? own : known(["sv", "nl", "ro", "zh-CN"]);
   }
   let on = firstChoice();

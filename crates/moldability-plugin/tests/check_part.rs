@@ -193,3 +193,128 @@ fn the_draft_follows_the_material() {
         Value::Null
     );
 }
+
+/// The two parts of CamCraftLabs#1304 as SolidCraft 0.68.0 lists them, kept in
+/// data/mold/check-part: a round part of 18 mm radius with 3 mm roundings and a step out to
+/// 18.3 mm, and the same with a collar 0.2 mm out and 2 mm high at mid height. The false
+/// MOLD-STRIP of the issue came from SolidCraft's own mesh: its coarse cylinder twists its
+/// triangles into a lean of their chords alone, and a ray from a chord sliver of the narrow
+/// ring meets them from inside. Provenance: SolidCraft headless 0.68.0's replies of the
+/// issue's parts, read back through `check-part`.
+fn round_listed(name: &str) -> Listed {
+    let path = format!(
+        "{}/../../data/mold/check-part/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&path).expect("the lists read"))
+        .expect("the lists are json");
+    Listed {
+        faces: v["faces"].clone(),
+        edges: v["edges"].clone(),
+        mesh: v["mesh"].clone(),
+    }
+}
+
+/// Turn about y by `th`, right-handed: the part turned with the pull, as a CAD system writes
+/// a turned part.
+fn turn_v(v: [f64; 3], th: f64) -> [f64; 3] {
+    let (c, s) = (th.cos(), th.sin());
+    [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]
+}
+
+fn turn(v: &Value, th: f64) -> Value {
+    match v {
+        Value::Array(a) if a.len() == 3 && a.iter().all(|x| x.is_f64()) => {
+            let p = [
+                a[0].as_f64().expect("x"),
+                a[1].as_f64().expect("y"),
+                a[2].as_f64().expect("z"),
+            ];
+            Value::Array(turn_v(p, th).into_iter().map(Value::from).collect())
+        }
+        Value::Array(a) => Value::Array(a.iter().map(|x| turn(x, th)).collect()),
+        Value::Object(o) => {
+            Value::Object(o.iter().map(|(k, x)| (k.clone(), turn(x, th))).collect())
+        }
+        other => other.clone(),
+    }
+}
+
+/// The undercut findings of `check-part` on one of the parts of the issue, at a turn `th` with
+/// the pull turned with it: "RULE: what", with the face names in brackets.
+fn undercuts(name: &str, th: f64, pull: [f64; 3]) -> Vec<(String, String, Vec<String>)> {
+    let listed = if th == 0.0 {
+        round_listed(name)
+    } else {
+        let l = round_listed(name);
+        Listed {
+            faces: turn(&l.faces, th),
+            edges: turn(&l.edges, th),
+            mesh: turn(&l.mesh, th),
+        }
+    };
+    let s = mold::Settings {
+        pull,
+        material: "pp".into(),
+        ..mold::Settings::default()
+    };
+    let c = check(&s, &["Body1".to_string()], &[(listed, 0.1)], None).expect("the check runs");
+    c.reply["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter(|f| f["rule_id"] == "MOLD-STRIP" || f["rule_id"] == "MOLD-UNDERCUT")
+        .map(|f| {
+            (
+                f["rule_id"].as_str().expect("rule").to_string(),
+                f["what"].as_str().expect("what").to_string(),
+                f["faces"]
+                    .as_array()
+                    .expect("faces")
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(String::from)
+                    .collect(),
+            )
+        })
+        .collect()
+}
+
+/// The issue's example: the narrow step of the round part gives no MOLD-STRIP, upright and
+/// turned with the pull, as `check` gives none on the same part.
+#[test]
+fn the_narrow_step_gives_no_strip() {
+    for th in [0.0, 0.3, 0.6] {
+        let found = undercuts("step1304", th, turn_v([0.0, 0.0, -1.0], th));
+        assert!(found.is_empty(), "tilt {th}: false undercut: {found:?}");
+    }
+}
+
+/// The real undercut of the collar keeps its finding, upright and turned with the pull: one
+/// finding of 1.11 % on the ring that faces against the pull, and no false one on the free
+/// side, as `check` gives.
+#[test]
+fn the_collar_keeps_its_real_undercut() {
+    for th in [0.0, 0.3, 0.6] {
+        // An up pull holds the collar's bottom ring, a down one its top ring.
+        for (pull, ring) in [
+            (turn_v([0.0, 0.0, 1.0], th), "F3:bottom"),
+            (turn_v([0.0, 0.0, -1.0], th), "F3:top"),
+        ] {
+            let found = undercuts("collar1304", th, pull);
+            assert_eq!(found.len(), 1, "tilt {th}, pull {pull:?}: {found:?}");
+            assert_eq!(
+                found[0].0, "MOLD-STRIP",
+                "tilt {th}, pull {pull:?}: {found:?}"
+            );
+            assert!(
+                found[0].1.contains("1.11"),
+                "tilt {th}, pull {pull:?}: {found:?}"
+            );
+            assert!(
+                found[0].2.iter().any(|f| f == ring),
+                "tilt {th}, pull {pull:?}: no finding on the real ring {ring}: {found:?}"
+            );
+        }
+    }
+}

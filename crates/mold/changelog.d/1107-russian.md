@@ -1,0 +1,1 @@
+- The moldability page can also show its findings, fixes, lists and data texts in Russian (machine translation, not reviewed by a native speaker), with the one, few and many forms of the counts (CamCraftLabs#1107). The plugin in SolidCraft stays English until SolidCraft tells plugins its language (tangency-labs/solidcraft#34120).

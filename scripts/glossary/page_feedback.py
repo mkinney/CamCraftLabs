@@ -67,11 +67,12 @@ def columns(path):
 def convert(text, glossary, reviewed_on):
     """({file name: (columns, rows)}, [line skipped, with the reason]). A line that does not fit the glossary --
     an unknown language or term, a mark whose word has changed since, a term with a native review already -- is
-    listed and skipped, and the other lines are converted (CamCraftLabs#1242)."""
+    listed and skipped, and the other lines are converted (CamCraftLabs#1242). When two lines that fit name one term,
+    nobody can tell which one the reader meant: both are listed and skipped."""
     name, native, marks = parse(text)
     if not native:
         raise ValueError('the reader did not say that they are a native speaker: these are hints, not a native review')
-    gdir, files, seen, cache, skipped = Path(glossary), {}, set(), {}, []
+    gdir, files, fit, cache, skipped = Path(glossary), {}, {}, {}, []
     terms = {r['term']: (r, kind) for file, kind in (('terms.tsv', 'review'), ('terms-more.tsv', 'review'),
                                                     ('terms-products.tsv', 'products-review'))
              for r in tb.tsv(str(gdir / file))}
@@ -84,9 +85,6 @@ def convert(text, glossary, reviewed_on):
                 cache[lang] = tb.language_rows(glossary, lang)
             if term not in terms:
                 raise ValueError('unknown term: ' + where)
-            if where in seen:
-                raise ValueError('two lines for one term: ' + where)
-            seen.add(where)
             rows = [r for r in cache[lang] if r['term'] == term]
             if any(r['origin'] == 'native-review' for r in rows):
                 raise ValueError('the term has a native review already; compare the two by hand: ' + where)
@@ -98,19 +96,25 @@ def convert(text, glossary, reviewed_on):
                 present = same[0]
             if not present and not better:
                 raise ValueError('right, but no word: ' + where)
-            base, kind = terms[term]
-            file = '%s-%s.tsv' % (lang, kind)
-            cols = files.setdefault(file, (columns(gdir / file), []))[0]
-            if name and 'reviewer_source' not in cols:
-                note = '; '.join(filter(None, [note, 'reviewer: ' + name]))
-            row = dict(rank=base['rank'], term=term, meaning=base['meaning'], language=lang, shown_term=present,
-                       verdict='replace' if better else 'correct', reviewer_term=better,
-                       status='reviewer-term' if better else 'confirmed', note=note, reviewer_source=name,
-                       review_date=reviewed_on)
-            files[file][1].append([row.get(c, '') for c in cols])
+            fit.setdefault((lang, term), []).append((number, present, better, note))
         except ValueError as error:
-            skipped.append('line %d (%s): %s' % (number, where, error))
-    return files, skipped
+            skipped.append((number, where, error))
+    for (lang, term), found in fit.items():
+        if len(found) > 1:
+            skipped += [(number, '%s | %s' % (lang, term), 'two lines for one term') for number, *_ in found]
+            continue
+        (_, present, better, note), = found
+        base, kind = terms[term]
+        file = '%s-%s.tsv' % (lang, kind)
+        cols = files.setdefault(file, (columns(gdir / file), []))[0]
+        if name and 'reviewer_source' not in cols:
+            note = '; '.join(filter(None, [note, 'reviewer: ' + name]))
+        row = dict(rank=base['rank'], term=term, meaning=base['meaning'], language=lang, shown_term=present,
+                   verdict='replace' if better else 'correct', reviewer_term=better,
+                   status='reviewer-term' if better else 'confirmed', note=note, reviewer_source=name,
+                   review_date=reviewed_on)
+        files[file][1].append([row.get(c, '') for c in cols])
+    return files, ['line %d (%s): %s' % line for line in sorted(skipped, key=lambda line: line[0])]
 
 
 def main(argv=None):

@@ -19,7 +19,7 @@ import { offerHardened, readOptions } from "./options.js";
 import { showOtherWays } from "./otherways.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
-import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
+import { doneCard, fixTextBox, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
 import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
 import { cardWhat, fixPicks, fixTexts } from "./list.js";
 import { createFullScreen } from "./fullscreen.js";
@@ -60,18 +60,10 @@ function el(tag, className, text) {
 // a card of list.js (one finding, or the places of a group); findings: all findings of the part.
 function fixButtons(card, findings) {
   const texts = fixTexts(card, fixes);
-  if (texts.length) {
-    // The hole and radius fixes (CamCraftLabs#312): text, since the page does not change holes
-    // or radii in a STEP file; the SolidCraft plugin makes them as undoable edits.
-    const box = el("div", "fix-text");
-    box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"));
-    const ul = el("ul", "fix");
-    for (const t of texts) ul.append(el("li", "", t));
-    box.append(ul, el("p", "", "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD."));
-    return box;
-  }
   const picks = fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b), FIX_RULE);
-  if (!picks.length) return null;
+  // Fixes that only SolidCraft makes, as text: holes, radii (CamCraftLabs#312), corner relief (#1285).
+  const more = texts.length ? fixTextBox(texts, picks.length > 0) : null;
+  if (!picks.length) return more;
   // The buttons, and under them the outcome of the fix (CamCraftLabs#334).
   const wrap = el("div", "fix-card");
   const buttons = el("p", "fixes");
@@ -88,6 +80,7 @@ function fixButtons(card, findings) {
     buttons.append(b);
   }
   wrap.append(buttons, box);
+  if (more) wrap.append(more);
   return wrap;
 }
 

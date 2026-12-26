@@ -306,7 +306,8 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
 }
 
 /// The finding that stands in place of every number when no face lies at the opening for the part
-/// to stand on (CamCraftLabs#1219).
+/// to stand on (CamCraftLabs#1219). The faces inside are then not all named, and the text says so,
+/// also when none is named (CamCraftLabs#1275).
 fn unmeasured_hit(rules: &Rules, out: V) -> Hit {
     hit(
         rules,

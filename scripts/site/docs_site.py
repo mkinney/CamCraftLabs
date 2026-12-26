@@ -12,7 +12,9 @@ writes OUT/docs/:
     /docs/<project>/<lang>/<page>/      one translated page (`guide/parameters.md` -> `guide/parameters/`)
     /docs/review/                       for reviewers: the state of each language (docs_report.py)
     /docs/solidcraft/licence/           NOTICE and the licences of the SolidCraft text (pilot/scbook)
-    /docs/docs.css                      the style of these pages
+    /docs/docs.css, docs-lang.js        the style of these pages; the reader's languages first on /docs/
+
+docs_full.py puts the full CamCraft guide on top of /docs/ after it, and sends the old addresses of its pages there.
 
 FILE: the issues of this repository (fetch_gh.py), for the open reports of /docs/review/.
 
@@ -35,6 +37,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_report as dr  # noqa: E402
+import docs_reviewed as rv  # noqa: E402
 import suggest  # noqa: E402
 
 SITE = dl.SITE
@@ -56,8 +59,25 @@ color:var(--labs-text)}
 html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",
 "Noto Sans CJK SC","Source Han Sans SC",sans-serif;line-height:1.7}
 html[data-labs-page] .docs blockquote,html[data-labs-page] .docs-unofficial{border-color:var(--labs-border)}
+/* The start pages, /docs/ and /docs/guide/ (CamCraftLabs#1336): large links, at least 44 px high. */
+.docs-pick,.docs-pages{list-style:none;padding:0;margin:.8rem 0}
+.docs-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.6rem}
+.docs-pick a,.docs-pages a,.docs-big a{display:flex;align-items:center;box-sizing:border-box;min-height:3rem;
+padding:.4rem .8rem;border:2px solid var(--labs-field-border,#767676);border-radius:8px;background:var(--labs-card,#fff);
+font-size:1.1rem;font-weight:600;text-decoration:none}
+.docs-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.6rem}
+.docs-big a{display:inline-flex}
+.docs-pick a:hover,.docs-pages a:hover,.docs-big a:hover{text-decoration:underline}
+.docs-pick .docs-yours{grid-column:1/-1}.docs-pick .docs-yours a{border-color:var(--labs-accent,#2a5bd7);font-size:1.3rem}
+.docs-wait .docs{visibility:hidden}
+.docs-note{display:block;font-size:14px;margin:.2rem 0 0}
+.docs :is(.docs-guide,.docs-project) :is(h2,h3) a{display:inline-block;min-width:44px;padding:.7rem 0;color:var(--labs-text,#1b1b1b)}
+:is(.docs-guide,.docs-project) h2{margin:1rem 0 0}.docs-project h3{margin:.4rem 0 0}
 @media (max-width:40rem){body{padding:0 .6rem;margin-top:.6rem}h1{font-size:1.5rem}.docs pre{font-size:12px}}
 """ + dr.CSS + suggest.CSS
+
+
+HEADINGS = {"camcraft": "The CamCraft user guide: pilot pages", "solidcraft": "The SolidCraft book"}
 
 
 def nav(here: str, crumbs: list[tuple[str, str]], others: list[tuple[str, str, str]]) -> str:
@@ -164,21 +184,23 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
     """SOURCES: project -> a footer line of its pages (it names the commit of the English pages)."""
     here = SITE
     paras, langs = joint_banner(projects, banners)
-    out = ["<h1>Translated docs: an unofficial preview</h1>",
-           "<p>CamCraft Labs tries a translation pipeline "
-           f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on a few pages of the CamCraft user '
-           "guide and of the SolidCraft book. A model translated them into the languages below; no one has reviewed "
-           "them yet. They are here so that readers of these languages can say what is wrong: a flag after each "
-           "paragraph opens an issue form in the Labs repository. "
-           '<a href="review/">The state of each language, for reviewers</a>.</p>',
-           "<p>The official documentation is in English: "
-           + ", ".join(f'<a href="{escape(p.home)}">{escape(p.title)}</a>' for p in projects)
-           + ". Use it for real work. Search engines are asked not to list these pages.</p>"]
+    out = ["<h1>Translated docs: an unofficial preview</h1>"]
+    about = ["<h2>About these pages</h2>",
+             "<p>CamCraft Labs tries a translation pipeline "
+             f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on '
+             "CamCraft's guide and on pages of the SolidCraft book. A model translated them; no one has reviewed them "
+             "yet. They are here so that readers of these languages can say what is wrong: a flag after each paragraph "
+             'opens an issue form in the Labs repository. <a href="review/">The state of each language, for '
+             "reviewers</a>.</p>",
+             "<p>The official documentation is in English: "
+             + ", ".join(f'<a href="{escape(p.home)}">{escape(p.title)}</a>' for p in projects)
+             + ". Use it for real work. Search engines are asked not to list these pages.</p>"]
     for p in projects:
         mine = [pg for pg in pages.values() if pg.project is p]
         src = re.search(r"commit=([0-9a-f]{7,40})", sources.get(p.name, ""))
-        out.append(f'<h2 id="{p.name}"><a href="{p.name}/">{escape(p.title)}</a></h2>')
-        out.append(f"<p>Pages of <code>{escape(p.root)}</code> in the {escape(p.title)} repository"
+        out.append(f'<section class="docs-project">\n<h2 id="{p.name}"><a href="{p.name}/">{HEADINGS[p.name]}</a></h2>')
+        out.append('<p class="docs-review">Unofficial and machine translated. No native speaker has reviewed it.</p>')
+        source = (f"<p>Pages of <code>{escape(p.root)}</code> in the {escape(p.title)} repository"
                    + (f", at commit <code>{src.group(1)[:10]}</code>" if src else "")
                    + f'. The pilot folder: <a href="{dl.LABS}/tree/main/{escape(p.pages)}">{escape(p.pages)}</a>.'
                    + (f' <a href="{p.name}/licence/">Licences and notices</a>.' if p.notice else "") + "</p>")
@@ -186,10 +208,12 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
             items = "".join(f'<li><a href="{escape(dl.relative(pg.site + "/", here))}">{escape(pg.title)}</a></li>'
                             for pg in mine if pg.lang == lang)
             out.append(f'<h3 lang="{lang}"><a href="{p.name}/{lang}/">{escape(dl.LANGS[lang])}</a> '
-                       f'<span lang="en">({lang})</span></h3>\n<ul lang="{lang}">{items}</ul>')
-    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial(list(projects), commit, 1), "\n".join(out),
+                       f'<span lang="en">({lang})</span></h3>\n<ul class="docs-pages" lang="{lang}">{items}</ul>')
+        out.append(f"{source}\n</section>")
+    html = "\n".join([dl.banner_html(paras[-1:], [], here), *out, dl.unofficial(list(projects), commit, 1), *about,
+                      dl.others_html(list(zip(langs, paras)), here),
                       footer(dl.labs_footer("docs index", commit), here)])
-    return dl.shell("en", "Translated docs: an unofficial preview", "", here, html)
+    return dl.with_lang_script(dl.shell("en", "Translated docs: an unofficial preview", "", here, html), here)
 
 
 def review_page(projects, states: dict, banners: dict, known: bool, commit: str) -> str:
@@ -225,7 +249,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
               for lang in langs_of[p.name]}
     for pg in pages:
         links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
-        dl.write(out, pg.site, translated(pg, parsed, by_key, commit, links))
+        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links), rv.complete(links.segments)))
         written.append(pg.site)
         state = states[pg.project.name, pg.lang]
         state.pages += 1
@@ -246,6 +270,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
     written.append(dr.REVIEW)
     dl.write(out, SITE, docs_index(projects, by_key, banners, sources, commit))
     (out / SITE / "docs.css").write_text(CSS, encoding="utf-8")
+    (out / SITE / dl.LANG_SCRIPT).write_text((HERE / dl.LANG_SCRIPT).read_text(encoding="utf-8"), encoding="utf-8")
     return [SITE, *written]
 
 

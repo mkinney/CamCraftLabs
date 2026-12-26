@@ -19,7 +19,7 @@ CamCraft — это рабочее пространство Cargo. Каждый 
 | `crates/tools` | `camcraft-tools` | Библиотека инструментов и законы инструмента |
 | `crates/motion` | `camcraft-motion` | Генераторы траекторий: 2D, 3D, сверление, многоосевая обработка, токарная обработка |
 | `crates/sim` | `camcraft-sim` | Симуляция заготовки и верификатор |
-| `crates/simview` | `camcraft-simview` | Отдельный исполняемый файл `camcraft-sim`: `cl` выполняет проходы из CLFile в прямоугольной заготовке; `check` проверяет выданный постпроцессором файл G-кода для 3-осевой обработки по файлу станка, постпроцессору и заготовке |
+| `crates/simview` | `camcraft-simview` | Отдельный исполняемый файл `camcraft-sim`: `cl` выполняет проходы из CLFile в прямоугольной заготовке; `check` проверяет выданный постпроцессором файл G-кода для 3-осевой обработки по файлу станка, постпроцессору и заготовке. Функциональная возможность Cargo `window` добавляет `camcraft-sim-window`, который показывает эту проверку рядом с программой |
 | `crates/post` | `camcraft-post` | Движок постпроцессоров `.cps` и отдельный исполняемый файл `post` |
 | `crates/kernel` | `camcraft-kernel` | Абстракция над ядром B-rep: тонкий трейт `Kernel` (примитивы, булевы операции, эквидистантное смещение, сопряжения, измерения) и стенд для сравнения движков-кандидатов |
 | `crates/gcode` | `camcraft-gcode` | Парсер G-кода для 3-осевого фрезерования (RS-274/NGC, ISO 6983) в траектории CL |
@@ -54,4 +54,4 @@ CamCraft заново реализует видимое пользователю
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).

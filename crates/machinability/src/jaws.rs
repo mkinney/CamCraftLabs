@@ -142,6 +142,13 @@ pub struct Jaws {
     pub grip_length: f64,
 }
 
+impl Jaws {
+    /// The direction along the jaws.
+    pub(crate) fn along(&self) -> crate::geom::V {
+        self.frame.x
+    }
+}
+
 /// The jaws of the kind `kind` round the part, closing on `setup`, which the setups `later` come
 /// after: jaws do not close on a face that a later setup still cuts, as in the ways to hold. It
 /// refuses with a reason when they cannot hold the part; [`overlap`] says whether they cut into it.

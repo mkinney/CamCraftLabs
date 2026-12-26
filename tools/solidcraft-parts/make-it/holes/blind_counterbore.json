@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1295 test part 'blind_counterbore': a 50x40x25 block with a D11 counterbore 6 deep over a D6.6 bore that ends 15 below the top. The bore is blind. Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 50, "width": 40, "height": 25, "corner": [0, 0, 0], "name": "Block" } },
+    { "command": "solid.cylinder", "params": { "diameter": 6.6, "height": 11, "base": [25, 20, 10], "operation": "cut", "name": "Bore" } },
+    { "command": "solid.cylinder", "params": { "diameter": 11, "height": 7, "base": [25, 20, 19], "operation": "cut", "name": "Counterbore" } }
+  ]
+}

@@ -46,6 +46,8 @@ def part(text_id: str) -> str:
     """The locale file that holds an id: small files, so that two changes seldom meet."""
     if text_id.startswith('machinability.rule.MACH-'):
         return 'rules_a_to_h' if text_id[len('machinability.rule.MACH-')] <= 'H' else 'rules_i_to_z'
+    if text_id.startswith(('worksheet.', 'machinability.worksheet.')):
+        return 'worksheet'  # the Make it page (CamCraftLabs#1295)
     if text_id.startswith('machinability.'):
         return 'tables'
     return 'a_to_f' if text_id[0] <= 'f' else 'g_to_r' if text_id[0] <= 'r' else 's_to_z'

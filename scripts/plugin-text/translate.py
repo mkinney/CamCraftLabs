@@ -21,7 +21,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 RULES = Path(__file__).with_name("translate-rules.md")
 NAMES = {"de": "Deutsch", "es": "Español", "fr": "Français", "ja": "日本語", "nl": "Nederlands",
-         "ro": "Română", "sv": "Svenska", "zh-CN": "简体中文"}
+         "ro": "Română", "ru": "Русский", "sv": "Svenska", "zh-CN": "简体中文"}
+# The languages whose catalogs hold `x.few` and `x.many` beside `x.one` and `x.other`: the same
+# set as `findings::plural::has_forms` (CamCraftLabs#1106, #1107).
+FORM_LANGS = ("ru",)
 NOTE = ("Not reviewed by a native speaker. Agent translation ({by}) of the English texts, with the shop "
         "terms of data/glossary; each text was read once more beside the English by another agent. "
         "Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a "
@@ -80,24 +83,47 @@ def where(crate, key):
     return "; ".join(p for p in (place, ENDS.get(end, "")) if p)
 
 
-def wanted(texts, lang, root=ROOT):
-    """(crate, id, English) of each text to translate."""
+def counted_pairs(texts, lang):
+    """(crate, base) of each English counted pair `base.one`/`base.other`, for a language whose
+    counts need the forms (CamCraftLabs#1107)."""
+    if lang not in FORM_LANGS:
+        return []
     out = []
+    for crate, entries in texts.items():
+        out += [(crate, key[: -len(".one")]) for key in entries
+                if key.endswith(".one") and f"{key[: -len('.one')]}.other" in entries]
+    return out
+
+
+def wanted(texts, lang, root=ROOT):
+    """(crate, id, English, form) of each text to translate; `form` is None, "few" or "many" for a
+    derived id of a language whose counts need them (CamCraftLabs#1107)."""
+    out = []
+    pairs = counted_pairs(texts, lang)
     for crate, entries in texts.items():
         have = read(locale(crate, lang, root))
         for key, text in entries.items():
             old = have.get(key)
             if not old or (old["from"] != text["from"] and not old.get("reviewed")):
-                out.append((crate, key, text["en"]))
+                out.append((crate, key, text["en"], None))
+        for base in [b for c, b in pairs if c == crate]:
+            other = texts[crate][f"{base}.other"]
+            for form in ("few", "many"):
+                old = have.get(f"{base}.{form}")
+                if not old or (old["from"] != other["from"] and not old.get("reviewed")):
+                    out.append((crate, f"{base}.{form}", other["en"], form))
     return out
 
 
 def outdated(texts, lang, root=ROOT):
-    """crate/id of each reviewed text whose English has changed: a person must read it again."""
-    out = []
+    """crate/id of each reviewed text whose English has changed: a person must read it again. The
+    English of a derived `x.few` or `x.many` is that of `x.other`."""
+    out, pairs = [], counted_pairs(texts, lang)
     for crate, entries in texts.items():
         have = read(locale(crate, lang, root))
-        out += [f"{crate}/{k}" for k, t in entries.items() if have.get(k, {}).get("reviewed") and have[k]["from"] != t["from"]]
+        forms = {f"{b}.{form}": entries[f"{b}.other"] for c, b in pairs if c == crate for form in ("few", "many")}
+        out += [f"{crate}/{k}" for k, t in (entries | forms).items()
+                if have.get(k, {}).get("reviewed") and have[k]["from"] != t["from"]]
     return out
 
 
@@ -123,9 +149,14 @@ def jobs(texts, lang, out):
     out.mkdir(parents=True, exist_ok=True)
     for n, start in enumerate(range(0, len(todo), SIZE), 1):
         cards, groups, items = {}, [], []
-        for crate, key, en in todo[start:start + SIZE]:
+        for crate, key, en, form in todo[start:start + SIZE]:
             cards.update((t, terms.card(t)) for t in terms.find(en) if t in terms.entries and t not in covered)
             item = {"id": f"{crate}/{key}", "en": en, "where": where(crate, key)}
+            if form:
+                # Made from the pair's other English text, it holds the forms of `n`
+                # (CamCraftLabs#1107, as catalog_jobs.py does for Machinability).
+                item["form"] = form
+                item["pair"] = f"{key[: -len('.' + form)]}.other"
             if note := notes.get(key):
                 groups += [] if note in groups else [note]
                 item["group"] = groups.index(note) + 1
@@ -146,11 +177,16 @@ def ends(text):
 def merge(texts, lang, answers, by, root=ROOT):
     """Puts answer-*.json ({"crate/id": "text"}) in the catalogs; returns what was refused."""
     catalogs = {crate: read(locale(crate, lang, root)) for crate in texts}
+    pairs = counted_pairs(texts, lang)
     problems = []
     for path in sorted(answers.glob("answer-*.json")):
         for full, text in read(path).items():
             crate, _, key = full.partition("/")
             source = texts.get(crate, {}).get(key)
+            if source is None and lang in FORM_LANGS:
+                base, _, suffix = key.rpartition(".")
+                if suffix in ("few", "many") and f"{base}.other" in texts.get(crate, {}):
+                    source = texts[crate][f"{base}.other"]
             if source is None:
                 problems.append(f"{path.name}: {full}: no such text")
             elif not isinstance(text, str) or not text.strip() or ends(text) != ends(source["en"]):
@@ -160,7 +196,8 @@ def merge(texts, lang, answers, by, root=ROOT):
             else:
                 catalogs[crate][key] = {"from": source["from"], "text": text}
     for crate, catalog in catalogs.items():
-        for key in [k for k in catalog if k[0] != "_" and k not in texts[crate]]:
+        derived = {f"{base}.{form}" for c, base in pairs if c == crate for form in ("few", "many")}
+        for key in [k for k in catalog if k[0] != "_" and k not in texts[crate] and k not in derived]:
             del catalog[key]
         catalog["_language"] = NAMES[lang]
         if by or "_note" not in catalog:
@@ -187,6 +224,10 @@ def pairs(texts, lang, out, size=350):
     for crate, entries in texts.items():
         have = read(locale(crate, lang))
         rows += [(f"{crate}/{k}", t["en"], have[k]["text"]) for k, t in entries.items() if k in have]
+        for base in [b for c, b in counted_pairs(texts, lang) if c == crate]:
+            other = texts[crate][f"{base}.other"]["en"]
+            rows += [(f"{crate}/{base}.{form}", other, have[f"{base}.{form}"]["text"])
+                     for form in ("few", "many") if f"{base}.{form}" in have]
     warns = [r for r in rows if WARNS.search(r[1])]
     for kind, some in (("read", rows), ("warn", warns)):
         for n, start in enumerate(range(0, len(some), size), 1):

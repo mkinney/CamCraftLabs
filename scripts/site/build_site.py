@@ -229,7 +229,7 @@ def main(argv: list[str]) -> int:
     (a.out / "status").mkdir()
     (a.out / "status" / "index.html").write_text(status_html(entries, data["repo"], commit), encoding="utf-8")
     statuses = {e["id"]: e["status"] for e in entries}
-    page = home.render(home.entries(), registry, statuses, data.get("releases", {}), home.languages(a.root),
+    page = home.render(home.entries(), registry, statuses, data.get("releases", {}), home.docs(a.root),
                        data["repo"], commit, a.root)
     (a.out / "index.html").write_text(page, encoding="utf-8")
     print(f"built {a.out}: {len(entries)} web tools")

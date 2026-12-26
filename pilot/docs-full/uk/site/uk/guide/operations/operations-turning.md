@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **Два значення терміна «mill-turn».**
 >
-> - **Mill-turn (приводний інструмент)**: токарний верстат або багатозадачний токарний центр, який також фрезерує приводними інструментами у своїй револьверній головці, зазвичай з віссю C, а іноді й з віссю Y. Це той тип верстата, який CamCraft називає **Mill-turn**: вбудований `millturn.mch` (Multitasking 5-axis) і вкладка **Mill-turning** на стрічці.
+> - **Mill-turn (приводний інструмент)**: токарний верстат або багатозадачний токарний центр, який також фрезерує приводними інструментами у своїй револьверній головці, зазвичай з віссю C, а іноді й з віссю Y. Це той тип верстата, який CamCraft називає **Mill-turn**: вбудований `millturn.mch` (Multitasking 5-axis) і тип верстата **Mill-turning**.
 > - **Точіння на фрезерному верстаті**: фрезерний верстат, який використовується як токарний. Деталь обертається у фрезерному шпинделі, токарні інструменти стоять на столі, і кожен інструмент має власне зміщення нуля. Такий режим установа доступний через MCP за результатами дослідження в #2580. Він дозволяє точіння та свердління по центру, але відхиляє фрезерування й свердління поперечних отворів. Повний робочий процес в інтерфейсі та постпроцесуванні ще не доступний.
 >
 > У цьому посібнику «mill-turn» завжди означає тип із приводним інструментом.
@@ -339,4 +339,4 @@ Profile Rough приймає деталь обертання з конусом �
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).

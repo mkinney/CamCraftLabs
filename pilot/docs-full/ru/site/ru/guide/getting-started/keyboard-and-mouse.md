@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 Создание, открытие, сохранение, вывод через постпроцессор, выход, копирование, вставка и удаление не выполняются, пока ввод с клавиатуры идёт в текстовое поле, поэтому набранная буква никогда не открывает диалог. Отмена и повтор работают везде.
 
+Клавиши, которые изменяют документ за окном (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P и I), также ничего не делают, пока открыто окно библиотеки, редактора, настроек или запроса, например Tool library, а строка состояния сообщает, какое окно удерживает клавишу; клавиши File (New, Open, Save, Post, Quit) по-прежнему работают.
+
 ## Окна и запросы
 
 Escape закрывает верхнее окно в стопке: **Tips**, **Keyboard shortcuts**, **Panel setups**, окно ввода **Set API key** и подобные окна. Одно нажатие закрывает одно окно и никогда не закрывает окно под ним, а пока открыт запрос, Escape не действует на эти окна. При закрытии окна ввода **Set API key** ничего не сохраняется.
@@ -160,4 +162,4 @@ Enter никогда не отвечает на запрос, требующий
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).

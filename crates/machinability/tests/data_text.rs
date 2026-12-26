@@ -6,7 +6,9 @@
 mod data_ids;
 
 use data_ids::check::{file, files_of, problems};
-use machinability::data_texts::{FINISH, FREEFORM, HOLD_WAYS, MACHINES, MATERIALS, PLAIN, RULE};
+use machinability::data_texts::{
+    FINISH, FREEFORM, HOLD_WAYS, MACHINES, MATERIALS, PLAIN, RULE, WORKSHEET,
+};
 use serde_json::Value;
 
 fn assert_good(found: Vec<String>) {
@@ -157,4 +159,12 @@ fn english_reads_the_tables_as_they_are_written() {
     let read = machinability::material::table().expect("table");
     let written = machinability::material::table_as_written().expect("table");
     assert_eq!(format!("{read:?}"), format!("{written:?}"));
+}
+
+#[test]
+fn the_make_it_table_has_its_texts_by_id() {
+    let table = file("data/machinability/worksheet.json");
+    assert_good(problems::<machinability::worksheet::table::Table>(
+        &WORKSHEET, &table,
+    ));
 }

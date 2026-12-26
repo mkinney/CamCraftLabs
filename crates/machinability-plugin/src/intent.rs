@@ -21,13 +21,14 @@ use serde_json::{Map, Value, json};
 /// The key of the intent in the plugin's design document.
 pub const KEY: &str = "intent";
 /// The fields of an intent, in the order the reply and the panel give them.
-pub const FIELDS: [&str; 6] = [
+pub const FIELDS: [&str; 7] = [
     "material",
     "machine",
     "finish_ra",
     "tool_min_diameter",
     "stock",
     "hardened",
+    "square_fit",
 ];
 /// The machines an intent may name, as the tool directions of
 /// `machinability::settings::parse_directions`, with the text id of what each one is.
@@ -59,6 +60,9 @@ pub struct Intent {
     pub stock: Option<[f64; 3]>,
     /// The part is hardened after machining (MACH-HARDEN, CamCraftLabs#617).
     pub hardened: Option<bool>,
+    /// Something square goes into the part's pockets: a sharp inside corner is then relieved
+    /// rather than rounded (CamCraftLabs#1285).
+    pub square_fit: Option<bool>,
 }
 
 fn material(m: &str) -> Result<String, String> {
@@ -104,15 +108,12 @@ fn stock(v: [f64; 3]) -> Result<[f64; 3], String> {
     machinability::settings::size("stock", v)
 }
 
-/// `yes` or `no` (the dialog's words for the hardened field).
-fn yes_no(t: &str) -> Result<bool, String> {
+/// `yes` or `no` (the dialog's words for the field `key`).
+fn yes_no(key: &str, t: &str) -> Result<bool, String> {
     match t.trim().to_ascii_lowercase().as_str() {
         "yes" => Ok(true),
         "no" => Ok(false),
-        _ => Err(field_error(
-            "hardened",
-            &tf("error.yes_no", &[("value", &t)]),
-        )),
+        _ => Err(field_error(key, &tf("error.yes_no", &[("value", &t)]))),
     }
 }
 
@@ -140,6 +141,7 @@ impl Intent {
             "tool_min_diameter" => self.tool_min_diameter.is_some(),
             "stock" => self.stock.is_some(),
             "hardened" => self.hardened.is_some(),
+            "square_fit" => self.square_fit.is_some(),
             _ => false,
         }
     }
@@ -152,6 +154,7 @@ impl Intent {
             "tool_min_diameter" => self.tool_min_diameter = None,
             "stock" => self.stock = None,
             "hardened" => self.hardened = None,
+            "square_fit" => self.square_fit = None,
             _ => {}
         }
     }
@@ -168,6 +171,7 @@ impl Intent {
         self.tool_min_diameter = other.tool_min_diameter.or(self.tool_min_diameter);
         self.stock = other.stock.or(self.stock);
         self.hardened = other.hardened.or(self.hardened);
+        self.square_fit = other.square_fit.or(self.square_fit);
     }
 
     /// The intent as the design keeps it and the replies give it: only the fields it sets.
@@ -190,6 +194,9 @@ impl Intent {
         }
         if let Some(v) = self.hardened {
             m.insert("hardened".into(), json!(v));
+        }
+        if let Some(v) = self.square_fit {
+            m.insert("square_fit".into(), json!(v));
         }
         Value::Object(m)
     }
@@ -216,6 +223,14 @@ impl Intent {
                 number(&a[2], "stock")?,
             ])
         };
+        let flag = |key: &str| {
+            o.get(key)
+                .map(|v| {
+                    v.as_bool()
+                        .ok_or_else(|| field_error(key, t("error.true_false")))
+                })
+                .transpose()
+        };
         Ok(Intent {
             material: o
                 .get("material")
@@ -234,13 +249,8 @@ impl Intent {
                 .map(|v| number(v, "tool_min_diameter").and_then(tool))
                 .transpose()?,
             stock: o.get("stock").map(stock_of).transpose()?,
-            hardened: o
-                .get("hardened")
-                .map(|v| {
-                    v.as_bool()
-                        .ok_or_else(|| field_error("hardened", t("error.true_false")))
-                })
-                .transpose()?,
+            hardened: flag("hardened")?,
+            square_fit: flag("square_fit")?,
         })
     }
 }
@@ -302,6 +312,9 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
     if let Some(h) = i.hardened {
         s.hardened = h;
     }
+    if let Some(q) = i.square_fit {
+        s.square_fit = q;
+    }
     let mut from = Map::new();
     for f in FIELDS {
         let source = if i.has(f) { "design" } else { "settings" };
@@ -315,6 +328,7 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
         "tool_min_diameter": s.tool_min_radius * 2.0,
         "stock": s.stock,
         "hardened": s.hardened,
+        "square_fit": s.square_fit,
         "from": from,
     });
     Ok((s, used))
@@ -345,6 +359,9 @@ pub fn schema() -> Value {
         "hardened": {"type": "string", "title": t("field.intent.hardened"), "default": "",
             "enum": ["", "yes", "no"],
             "description": t("field.intent.hardened.help")},
+        "square_fit": {"type": "string", "title": t("field.intent.square_fit"), "default": "",
+            "enum": ["", "yes", "no"],
+            "description": t("field.intent.square_fit.help")},
         "remove": {"type": "string", "title": t("field.intent.remove"), "default": "",
             "description": tf("field.intent.remove.help", &[("all", &REMOVE_ALL)])}
     }})

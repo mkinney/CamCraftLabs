@@ -180,8 +180,8 @@ def sequence(seq, sc, installed, approval, designs, scratch):
             return check_steps(steps[:todo], results, error)
 
 
-def sequences(zip_path, folder, designs, solidcraft, scratch):
-    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
+def sequences(zip_path, folder, designs, solidcraft, scratch, plugin_id="machinability"):
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch, plugin_id)
     names = sorted(f for f in os.listdir(folder) if f.endswith(".json"))
     if not names:
         fails.append(f"no sequence in {folder}")

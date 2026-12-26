@@ -370,6 +370,7 @@ fn a_clean_part_says_so() {
     assert_eq!(rows(&list::rows(&r.model, &closed_again)), shown);
     let old = list::Model {
         checks: Vec::new(),
+        make_it: None,
         ..r.model.clone()
     };
     assert_eq!(

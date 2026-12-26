@@ -3,8 +3,9 @@
 
 **Machine translation, not natively reviewed.** Made by Claude agents; a native reader comes after.
 
-- Source: NeoTech/Camcraft `8384d13d6b`, `docs/user-guide` and `site/content`.
-- Memory: `pilot/docs-full/memory/ru` (no pilot memory: it started empty).
+- Source: NeoTech/Camcraft `41717ed7a4`, `docs/user-guide` and `site/content`. The first run was at `8384d13d6b`; the second run,
+  at the end of this page, translated what changed since.
+- Memory: `pilot/docs-full/memory/ru` (no pilot memory: the first run started empty, the second one with the 5227 segments of the first).
 - Pages: `pilot/docs-full/ru/user-guide` and `pilot/docs-full/ru/site` (`build --target labs`).
 
 ## Steps
@@ -370,3 +371,84 @@ Before the merge of main on 2026-12-24 the check counted 9 and 188 violations. M
 | retry | 13 | 52 | 119057 | 216773 | 17386 | 0.67 | 2 |
 
 Wall time: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-24)
+
+CamCraft's pages changed between `8384d13d6b` and `41717ed7a4`. The run translated the 107 segments that were new or changed, with
+steps 1 to 5 above. No older segment was changed or removed, so the reads and corrections above still hold for them. The
+third read came a day later: see "Read 3 of the second run".
+
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|
+| docs/user-guide | 1 | 1 | 0 | 0 / 0 (0) | 0 / 0 (0) | see below | 0 / 0 |
+| site/content | 106 | 106 | 0 | 0 / 4 (4) | 0 / 1 (1) | see below | 2 / 6 |
+
+### Corrections after the reviews (2026-12-25)
+
+The two reviews of `3bedc13c` found that the run had lost some of the decisions above, because its translator did not get them. 21 of
+the 107 segments changed. No more readers read them; the tool's text checks were run on each, then `build` and `check`.
+`scripts/site/test_docs_ru_words.py` now looks for the first six points in the whole memory.
+
+- **A, a blocked post as a delay**, in the seat check of a vise (`63a840fc`, `2aa76d08`): *задерживается*, now *блокируется* and
+  *блокирует вывод*.
+- **Lead and plunge** (`c80328a3`): a lead is *подвод* and *отвод* again.
+- **Clearance height and plane** (`0954e768`, `23b285a1`): *безопасная высота*, *безопасная плоскость*, declared as another sense.
+- **Flat clearing** (`a428e6e7`) has its name, so the reader can tell which option refuses.
+- **Flute length** (`a2b06200`): a plunge deeper than the flute is deeper than the *режущая часть*, not than grooves. Found while
+  the new segments were compared with the decisions above.
+- **Drafted** (`da8d25cb`) is *предварительная версия*, as in the other new segments.
+- **One name for a tool, in the new segments:** a bull-nose tool is *фреза с радиусом при вершине* (`03dc75ef`, `c2c8f0eb`,
+  `fa5dcdbb`, `c1756c39`, `0a710215`, `438c8717`, `23b285a1`, `d9cfbf6b`, `dc47ec08`), a ball-nose tool *сферическая фреза*
+  (`d9cfbf6b`, `f9e704d4`, `aabcdda6`, `f7b81659`). Older segments still vary; that is for the native reader.
+- **Wording:** an addition that is not in the English (`20c8bb39`), a number in words (`23b285a1`), an awkward refusal (`9a69fea1`).
+
+### Read 3 of the second run (2026-12-25)
+
+The same script and the same words as in Read 3 above, at `41717ed7a4`. It lists 3917 of the 5296 segments with words. 3649 of
+them still have the exact text that Read 3 and Read 4 above left, so they were **not read again**. The other 268 had no fresh
+reader after their last change: 87 segments of the second run, and 181 that the corrections of 2026-12-24 changed.
+
+Five Claude Opus readers with no part in the earlier steps read these 268, in parts of about 54, with the rules and a list of 20
+returning errors. They were subagents of one session: `claude -p` was not permitted in it. The script found no segment missing
+in their logs, and each Russian word that they quoted is in the text. No faults were planted this time.
+
+| Read 3 of the second run (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 0 | 2 | 2 |
+| Two words for one thing, open from the reviews | 0 | 3 | 3 |
+
+- **B:** "It has no tab bar" (`67f40105`) had a pronoun that does not fit *окно просмотра*, left from the word before it. A search
+  for the same fault in the other viewport segments found none.
+- **B:** a finished wall (`5dcf3eaf`) was *чистовая*, the word for a finishing pass; now *готовая*. A review had named it too.
+- **From the reviews:** Lateral shift is *боковое смещение* in `3d7de395` too, and a tangential lead is *касательный* in `aabcdda6`
+  and `4a8f1ab4`.
+
+There is no class A, so there was no fourth read. No segment is refused or open. **Not read a third time:** 61 changed or new
+segments, and 1318 older ones, that the script did not list.
+
+### Glossary flags kept, with the reason
+
+- `site/content` 03dc75ef96c37646: "pattern" here is an operation repeated in a row or circle; the Russian CAD/CAM term is "массив", while the glossary word "шаблон" means a template and would read as a posted template file, so it has the wrong technical sense. (other sense: pattern)
+- `site/content` 0260eb3d1051be87: "path" here is the file path whose extension selects the format ("расширению в пути"), not the toolpath of an operation, so "траектория" would be wrong. (other sense: path)
+- `site/content` fa5dcdbbfd4c8096: "Contour" occurs only in the operation name Rotary Contour, which stays in English. (other sense: contour)
+- `site/content` c1756c39ece1e257: "Contour" occurs only in the operation name Rotary Contour inside a printed message, which stays in English. (other sense: contour)
+- `site/content` 60ad8d0c4eb91139: "Rotary" occurs only in the operation name Rotary Flow inside a printed message, which stays in English. (other sense: rotary)
+- `site/content` 976b1d14ad728596: "Rotary" occurs only in the operation name Rotary Flow (link text), which stays in English. (other sense: rotary)
+- `site/content` c80328a3ffa4bcc4: **lead-in**, for the same reason as the 15 segments above.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 581 uses, 461 ok, 120 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8514 uses, 7185 ok, 1308 other sense, 21 violations.
+
+### Time and tokens (without the corrections)
+
+| Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| draft | 6 | 24 | 175195 | 168554 | 39544 | 1.11 | 4 |
+| glossary | 2 | 8 | 21740 | 33990 | 4058 | 0.26 | 1 |
+| read1 | 6 | 24 | 126741 | 150283 | 8144 | 1.21 | 1 |
+| read2 | 6 | 24 | 115955 | 158999 | 5881 | 1.08 | 1 |
+| retry | 1 | 4 | 9622 | 16978 | 1484 | 0.06 | 0 |
+
+Wall time: 2026-12-24 13:14 PST to 2026-12-24 13:18 PST. List price is what the tokens would cost on the API; the run used a subscription.

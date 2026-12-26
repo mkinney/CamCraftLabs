@@ -18,7 +18,7 @@ You need SolidCraft 0.60.2 or newer (desktop). The plugin's own README has the s
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
-The plugin calls only these twenty-two SolidCraft commands. Only the Apply fix entries and **Show jaws** change the design's shape: each fix with one of the five commands marked "Fix", as one undo step, and **Show jaws** by drawing its `Fixture:` bodies, also as one undo step (CamCraftLabs#1085); `timeline.add` only tests a fillet and `timeline.delete` only takes back a fillet that the same run made; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement or machining intent. None of the twenty-two is in a command group except the two `file` commands, so `file` stays the only group the plugin asks for:
+The plugin calls only these twenty-two SolidCraft commands. Only the Apply fix entries and **Show jaws** change the design's shape: each fix with one of the five commands marked "Fix", as one undo step, and **Show jaws** by drawing its `Fixture:` bodies, also as one undo step (CamCraftLabs#1085); `timeline.add` only tests a fillet and `timeline.delete` only takes back a fillet or a corner relief that the same run made; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement or machining intent. None of the twenty-two is in a command group except the two `file` commands, so `file` stays the only group the plugin asks for:
 
 | Command | Why |
 |---|---|
@@ -34,13 +34,13 @@ The plugin calls only these twenty-two SolidCraft commands. Only the Apply fix e
 | `select.set` | Selects the faces of the finding you click |
 | `solid.fillet` | Fix: rounds sharp inside corners |
 | `view.fit` | Frames the selected faces after a click on a row, keeping the view direction |
-| `solid.cylinder` | Fix: cuts a hole's floor away (through hole) or fills its bottom (shorter hole); Show jaws: cuts the relief grooves at the corners of the V jaws' groove (CamCraftLabs#1085) |
+| `solid.cylinder` | Fix: cuts a hole's floor away (through hole) or fills its bottom (shorter hole), and cuts a corner relief (CamCraftLabs#1285); Show jaws: cuts the relief grooves at the corners of the V jaws' groove (CamCraftLabs#1085) |
 | `solid.offset_face` | Fix: moves a hole's wall to the nearest common drill size, or a deep narrow slot's walls back to a common cutter width |
 | `inspect.face_kernel_info` | Reads which feature made a small radius or a round outside edge, to change it there |
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
 | `timeline.add` | Tests a corner fix's fillet before it is made, to find the corners SolidCraft cannot round; each test is deleted again (CamCraftLabs#461) |
-| `timeline.delete` | Takes back a fillet the same run made: each test, and the fix itself when the check after it fails; it deletes nothing else (CamCraftLabs#461) |
+| `timeline.delete` | Takes back what the same run made: each test fillet, and the fillet or the corner reliefs of a fix when the check after it fails; it deletes nothing else (CamCraftLabs#461, #1285) |
 | `timeline.redefine` | Fix: makes the Fillet feature of a round outside edge a Chamfer feature of the same edges (CamCraftLabs#573) |
 | `storage.get` | Reads the pass/fail requirement, the machining intent and the confirmed threads kept in the design (CamCraftLabs#398, #395, #396, #616) |
 | `storage.set` | Keeps a new pass/fail requirement, machining intent or confirmed thread in the design, only when it differs (one undo step) |
@@ -50,7 +50,7 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | Entry | Name | What it does |
 |---|---|---|
 | `rate` | Rate this design | Rates the open design and shows the panel (Inspect tab, Plugins menu) |
-| `fix` | Fix sharp corners | Asks which sharp inside corners to round, then rounds them: every one, one finding, or all like one (Inspect tab, Plugins menu) |
+| `fix` | Fix sharp corners | Asks which sharp inside corners to round or to relieve, then does it: every one, one finding, or all like one (Inspect tab, Plugins menu) |
 | `show` | Show a finding | Panel only: selects and frames the faces of the clicked row; a rule row shows only its findings, a group row opens its places |
 | `show-all` | Show all | Panel only: lists every rule's findings again |
 | `log-save` | Save the log to a file | Panel only: writes the last runs to `machinability-log.txt` in the work folder |
@@ -59,7 +59,9 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-row` | Fix the chosen row | Panel only: rounds the corners of the chosen row: one place, a group, or the whole rule (the **Fix chosen** button) |
 | `fix-like` | Fix all like this | Panel only: rounds every corner like the chosen row (the **Fix all like chosen** button) |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
-| `fix-finding` | Fix a hole or a small radius | Fixes one hole, small-radius, round-edge or deep-slot finding: an action and the finding's number or a point near it (Inspect tab as **Fix finding**, Plugins menu, a tool for agents) |
+| `fix-relieve-diagonal` | Relieve the corners | Panel only: relieves the corners of the chosen row with a round cut through the corner point, on the diagonal, so that a square part fits (see **Apply fix: corner relief**) |
+| `fix-relieve-side` | Relieve to one side | Panel only: relieves the corners of the chosen row into the shorter wall; the other wall stays whole |
+| `fix-finding` | Fix a hole or a small radius | Fixes one hole, small-radius, round-edge, deep-slot or sharp-corner finding: an action and the finding's number or a point near it (Inspect tab as **Fix finding**, Plugins menu, a tool for agents) |
 | `fix-through` | Make it a through hole | Panel only: cuts the chosen hole's floor away when it is within 3 mm of the other side |
 | `fix-shorten` | Shorten the hole | Panel only: makes the chosen deep hole as deep as the rule's limit |
 | `fix-smaller-drill` | Smaller common drill | Panel only: makes the chosen hole the next smaller common drill size |
@@ -68,11 +70,13 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-chamfer-edge` | Chamfer instead of the round | Panel only: makes the chosen round outside edge a 45 degree chamfer of the same width, in its Fillet feature |
 | `fix-widen-slot` | Widen to a common cutter | Panel only: widens the chosen deep narrow slot to the smallest common end mill that reaches its depth |
 | `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
-| `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool, stock and hardened in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
+| `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool, stock, hardened and square fit in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
 | `intent` | Show the machining intent | Reads the machining intent kept in the design; changes nothing (Plugins menu, a tool for agents) |
 | `intent-edit` | Edit the machining intent | Opens **Set the machining intent** filled with the design's intent (Inspect tab as **Intent**, Plugins menu, **Edit intent** in the panel; see **Edit intent**) |
 | `tap-confirm` | Confirm threads | Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again (the **Confirm threads** button; see **Tapped holes**) |
 | `show-jaws` | Show jaws | Panel only: draws the vise jaws of the ways to hold round the part as `Fixture:` bodies, in one undo step; a second press replaces them (the **Show jaws** button; see **Show jaws**) |
+| `make-it` | Make it | Asks three questions about the use of the part, rates the design and makes one page that says how to make it (Plugins menu, a tool for agents; see **Make it**) |
+| `make-it-ask` | Ask for the Make it page | Panel only: opens the questions of **Make it** with the last answers (the **Make it** button) |
 
 SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed`, `set-intent` and `intent` too: `"model_group": false` only keeps their buttons out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
@@ -84,7 +88,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
   - **The status:** what the last action did or why it did nothing, in up to three short rows (for example "Rounded 72 corners with R4. Score 39 → 91. Undo to go back.", the issue's example). Errors are shown here too, not only in SolidCraft's message box.
   - **The intent:** the first rows under the status say what the rating used: "Rated with the design's intent: titanium-6al4v, 3-axis mill, from the top only, finish Ra 0.8 µm, smallest tool 12 mm." or "No intent in the design: rated with the plugin settings (Edit intent)." (see **Edit intent**).
   - **The rest of the rating:** the requirement's verdict when there is one, setups and material, the part (bodies, size, face count), the tools that are no finding, and the ways to hold each setup (`hold <side>: ...`, the best way first with its reason and one thing to watch, CamCraftLabs#1084), each with up to three hints for the work under it (`<side>: Good to know: ...`, CamCraftLabs#1290; the exported report has the rest); scroll the table to see them.
-  - **The Findings tab:** **Fix chosen**, **Fix all like chosen** and **Show all**, the hole and radius buttons (see **Apply fix: holes and small radii**), then the fix area for the chosen row, then the list. The list has one row per rule with its title, places and the points it takes off ("Sharp inside corner: 72 places, -<points> points"), most points first; under it one row per group of like findings with the page's severity words ("Cannot be made as designed: 72 places (…)"); under a group one row per place ("12. faces 10 and 13 at (18, 26, 2)"). A group of one place shows the place at once. A text longer than 44 characters goes on in the next row; a click on either row is the same click. A part with no finding shows just "No problems found." (CamCraftLabs#337), then a closed "What was checked (17 checks)" row that a click opens to one row per check (a second click closes it), then "Not checked: see docs/machinability.md, section Limits."
+  - **The Findings tab:** **Fix chosen**, **Relieve the corners**, **Relieve to one side**, **Fix all like chosen** and **Show all**, the hole and radius buttons (see **Apply fix: holes and small radii**), then the fix area for the chosen row, then the list. The list has one row per rule with its title, places and the points it takes off ("Sharp inside corner: 72 places, -<points> points"), most points first; under it one row per group of like findings with the page's severity words ("Cannot be made as designed: 72 places (…)"); under a group one row per place ("12. faces 10 and 13 at (18, 26, 2)"). A group of one place shows the place at once. A text longer than 44 characters goes on in the next row; a click on either row is the same click. A part with no finding shows just "No problems found." (CamCraftLabs#337), then a closed "What was checked (17 checks)" row that a click opens to one row per check (a second click closes it), then "Not checked: see docs/machinability.md, section Limits."
   - **The Log tab:** the last 50 runs, newest first (see **Log**).
 - **Click a row** to select its faces in the model and frame them. Faces behind others are hard to see: the status then says to set SolidCraft's **Visual Style** to **Wireframe** (a plugin cannot change the view style after its run; SolidCraft applies only a fit or home view). A click on a group opens its places (a second click closes it); a click on a rule shows only that rule's findings, until **Show all**. The fix area then says what **Fix chosen** does to that row, or, for a rule with no automatic fix, its suggested changes (the same as the web page's).
 - **Rate again** rates the design again with the saved settings. **Settings** opens the dialog.
@@ -110,7 +114,20 @@ A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your small
 - **Checked before it stays.** The rounded corners are one `solid.fillet` in the design. The plugin exports the changed design, rates it again, and keeps the change only when every rounded corner is gone and the volume grew by the fillets. Otherwise it takes the fillet back, so the design is as it was, and the panel's status says "Not fixed, the design is as it was." with the reason. (From the ribbon, the menu or a script the run fails with that reason.)
 - **The result.** The panel shows the new rating, and its status says how many corners were rounded, with what radius, and the score before and after ("Rounded 4 corners with R3.9. Score <before> → <after>. Undo to go back."), and any new finding. The reply has how many findings are gone, still there and new, with the lists and `sharp_corners_left`. The panel's rating is now the fixed design, so you can click another finding and fix again without **Rate again**.
 - **Undo.** A fix is one step: one **Undo** takes it back. Save the design to keep it, and use SolidCraft's STEP export for the changed STEP.
-- **One body.** The fix takes a design with one body; rate and fix a design with several bodies one body at a time, or use the CLI (`machinability fix`).
+- **One body.** The round takes a design with one body; rate and fix a design with several bodies one body at a time, or use the CLI (`machinability fix`). The corner relief takes a design with several bodies.
+
+### Apply fix: corner relief
+
+Where a square part has to go into a pocket (a key, a bar, a square insert, a tongue in a slot), a round corner holds it off. A corner relief is a small round cut that goes past the corner, as deep as the pocket: the cutter makes it, and the square part fits (CamCraftLabs#1285).
+
+- **Two shapes.** **Relieve the corners** (`diagonal`) puts the round on the line that halves the corner, through the corner point, so it takes the least out of both walls. **Relieve to one side** (`side`) puts it in one wall and leaves the other one whole; the button takes the shorter wall. Of two equal walls it takes the one that looks less along X, so a square pocket is cut in two opposite walls.
+- **In the panel**, both buttons act on the whole chosen row, as **Fix chosen** does: a place, a group or the rule. **Fix corners** has the same in its dialog: **Shape at the corner** (round, on the diagonal, to one side), **Wall that the relief lies in** (`short`, `long` or the number of a face) and **Radius**. Agents use `fix` with `shape`, `wall` and `radius`, or `fix-finding` with `relieve-diagonal` or `relieve-side`.
+- **The radius** is 1.3 times the radius of the smallest cutter that reaches the depth: your smallest tool, or the smallest common end mill that is long enough (the depth at most 4 x its diameter).
+- **Which fix is first.** The round stays first, and the relief second. The relief goes first when a body of the design, or the same body moved, fits there with a square corner; when the design's intent says that something square goes in (**Edit intent**, `square_fit`); and in a closed pocket whose corners are all sharp and alike and that is deeper than 4 x your smallest tool. The fix area then says so, and when to take which.
+- **Left as they are**, each with its reason in the status line and in the reply's `refused`: a corner that is not between two flat walls at about 90 degrees or does not end on a flat floor, one where the wall behind would get thinner than the thin-wall limits or the cut would open the pocket, one without 1 mm of wall left beside the relief, and one on a face that seals (a face with "seal", "gasket" or "O-ring" in its SolidCraft name). The others are relieved.
+- **Checked before it stays.** The plugin exports the changed design and rates it again. It keeps the reliefs only when the chosen corners are gone, the part lost their volume and no rule finds more than before; else it takes them back and says why.
+- **Several bodies.** Each cut names its own body, so a key that stands in the pocket stays whole. The rating still takes all bodies as one part: a key in its pocket hides walls from the tool, so rate the part without its key.
+- **The cost.** The ears can be seen, and they weaken a thin corner under load. One **Undo** takes all of them back. One call relieves at most 150 corners.
 
 ### Apply fix: holes and small radii
 
@@ -131,7 +148,7 @@ More findings have an automatic fix (CamCraftLabs#312, #573). Each is one ordina
 - **Refused.** A button pressed on a row of another rule, or a fix that cannot be done there, changes nothing; the status line says why ("… not applied: … The design is as it was."), and the reply has `applied: false` and `why`.
 - **Checked before it stays.** After the command the plugin exports the design, rates it again and keeps the change only when the finding is gone and the volume changed by the fix's own amount (a grown radius: at least its own arcs' and at most every arc of that radius; a chamfer the same, with every round of that radius). Else the call fails and SolidCraft takes it back.
 - **Undo.** One **Undo** takes a fix back. The panel then shows the new rating, as after a corner fix.
-- **Agents and scripts** use `fix-finding` with `action` (`through`, `shorten`, `smaller-drill`, `larger-drill`, `grow-radius`, `chamfer-edge`, `widen-slot`) and `finding` (its number in the rating) or `near` ([x, y, z] in mm: the finding of the action's rules nearest that point, within 10 mm; for a hole, its axis). The reply of `rate` lists in `fixes` what each fix would do on each finding.
+- **Agents and scripts** use `fix-finding` with `action` (`through`, `shorten`, `smaller-drill`, `larger-drill`, `grow-radius`, `chamfer-edge`, `widen-slot`, `relieve-diagonal`, `relieve-side`) and `finding` (its number in the rating) or `near` ([x, y, z] in mm: the finding of the action's rules nearest that point, within 10 mm; for a hole, its axis). The reply of `rate` lists in `fixes` what each fix would do on each finding.
 
 ### Settings
 
@@ -152,7 +169,7 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | vise_width | 101.6 mm (4 in) | Width of the vise jaws; the ways to hold offer a vise while the two gripped faces are no farther apart (1 < w ≤ 10000 mm); a 6 in vise is 152.4 mm (CamCraftLabs#1084) |
 | requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
-The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock, hardened; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
+The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock, hardened, square fit; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
 
 ### Edit intent
 
@@ -217,6 +234,10 @@ The rating and the check that follows a press ignore the bodies whose name begin
 
 **Show jaws** uses the settings of the rating: the intent kept in the design comes before the plugin settings, as for **Rate** (CamCraftLabs#1273).
 
+### Make it
+
+The **Make it** tab (CamCraftLabs#1295) says how to make a small part, one way, for a person who has never made one: [machinability-make-it.md](machinability-make-it.md) describes the page. The **Make it** button asks at most three questions (a heavy load, wet, something slides on it; **Not sure** is an answer), rates the design again and fills the tab, one row for each line. A click on a line opens its why and its source, and a second click closes it. The same page with the jaws drawn is written to `machinability-make-it.html` in the work folder: open it with a web browser and print it, on one side of Letter or A4. With no answer the material is the one of the settings or of the design's intent. A new rating empties the tab, so an old page never stands beside a changed part. A design with more than 150 faces is refused.
+
 ### Log
 
 The panel's **Log** tab lists the last 50 runs of **Rate**, the fixes and their buttons, newest first: the time (UTC), the entry, the bodies, the faces, the memory used of the limit, the seconds taken and the result or the error in plain words. **Save the log to a file** writes them, oldest first, to `machinability-log.txt` in the work folder, to attach to a bug report (SolidCraft gives a plugin no clipboard). A run that SolidCraft stops (out of memory or fuel, or cancelled) leaves no line: SolidCraft keeps a run's settings and files only when it ends well. A run that worked but whose line could not be stored stands as it is (a fix is not taken back); only SolidCraft's plugin log then has a line ("the … run worked but is not in the panel's Log tab"), not the panel's Log tab.
@@ -228,13 +249,14 @@ SolidCraft lists every entry of an installed plugin as a tool for agents and MCP
 | Tool | Arguments | Reply |
 |---|---|---|
 | `machinability.rate` | Optional: the rating settings (see **Settings**) and `requirement` | The rating: [rate.schema.json](schemas/machinability-plugin/rate.schema.json) |
-| `machinability.set-intent` | Optional: `material`, `machine`, `finish_ra`, `tool_min_diameter`, `stock_x`, `stock_y`, `stock_z`, `hardened`, `remove` | `{"intent": {...} or null, "changed": true or false}`: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
+| `machinability.set-intent` | Optional: `material`, `machine`, `finish_ra`, `tool_min_diameter`, `stock_x`, `stock_y`, `stock_z`, `hardened`, `square_fit`, `remove` | `{"intent": {...} or null, "changed": true or false}`: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
 | `machinability.intent` | None | `{"intent": {...} or null}`, and `error` when the stored intent does not read: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
-| `machinability.fix` | `finding` (its number), `like`, `radius` | What changed, and the new rating under `rating` (see **Apply fix: round sharp inside corners**) |
+| `machinability.fix` | `finding` (its number), `like`, `radius`, `shape` (`round`, `diagonal` or `side`), `wall` | What changed, and the new rating under `rating` (see **Apply fix: round sharp inside corners** and **Apply fix: corner relief**) |
 | `machinability.fix-finding` | `action` and `finding` or `near` | What changed, and the new rating under `rating` (see **Apply fix: holes and small radii**) |
 | `machinability.show-jaws` | Optional: `setup` (a setup's side) and `jaws` (`plain`, `step` or `v`) | `jaws` (the kind, the side, the faces covered, the grip's height and length, the bodies drawn) and `status` (see **Show jaws**) |
+| `machinability.make-it` | Optional: `load`, `wet`, `slide` (each `yes` or `no`) | The rating, the page under `make_it` (`machinability-worksheet/1`), and the name of the written file in `saved` (see **Make it**) |
 
-**The rating** (`rate`, and `rating` in a fix's reply) is the object of [rate.schema.json](schemas/machinability-plugin/rate.schema.json), `reply_format` 1: `score` (0 to 100), `verdict`, `setups` and `setup_directions`, `material`, `finding_count` and `findings`. Each finding has its `rule_id`, `severity`, `what`, the SolidCraft names of its `faces`, its point `at` (mm), its panel `row`, and `fix_calls`: the calls that fix it, ready to send, such as `{"entry": "fix", "params": {"finding": 3}}` for a sharp inside corner or `{"entry": "fix-finding", "params": {"action": "shorten", "finding": 5}}` for a deep hole. An empty `fix_calls` means no automatic fix; `fixes` says why for the hole and radius rules, and the web page's suggested changes are in the panel. `requirement` is the verdict of the design's pass/fail requirement (see **Pass/fail requirement**), and `intent` the settings used and where each came from. A field may be added without a new `reply_format`; one removed or renamed, or a changed type, raises it. CI checks every reply of the test parts against the schema (`tests/agent.rs`).
+**The rating** (`rate`, and `rating` in a fix's reply) is the object of [rate.schema.json](schemas/machinability-plugin/rate.schema.json), `reply_format` 1: `score` (0 to 100), `verdict`, `setups` and `setup_directions`, `material`, `finding_count` and `findings`. Each finding has its `rule_id`, `severity`, `what`, the SolidCraft names of its `faces`, its point `at` (mm), its panel `row`, and `fix_calls`: the calls that fix it, ready to send, the one to take first at the head, such as `{"entry": "fix", "params": {"finding": 3}}` for a sharp inside corner or `{"entry": "fix-finding", "params": {"action": "shorten", "finding": 5}}` for a deep hole. An empty `fix_calls` means no automatic fix; `fixes` says why for the hole and radius rules, and the web page's suggested changes are in the panel. `requirement` is the verdict of the design's pass/fail requirement (see **Pass/fail requirement**), and `intent` the settings used and where each came from. A field may be added without a new `reply_format`; one removed or renamed, or a changed type, raises it. CI checks every reply of the test parts against the schema (`tests/agent.rs`).
 
 ### Machining intent
 
@@ -248,6 +270,7 @@ The intent is what the part is to be made with, kept in the design itself beside
 | `tool_min_diameter` | The diameter of the smallest end mill, mm (above 0, at most 200): the rating's smallest tool radius is half of it |
 | `stock` | The stock block, X, Y and Z in mm (`stock_x`, `stock_y`, `stock_z` together in `set-intent`) |
 | `hardened` | `true`: the part is hardened after machining, so a steel gets MACH-HARDEN; `false`: it is not (`yes` or `no` in `set-intent`, empty keeps it) |
+| `square_fit` | `true`: something with square corners goes into the pockets, so the corner relief is offered before the round; `false`: nothing square (`yes` or `no` in `set-intent`, empty keeps it) |
 
 - **`set-intent`** sets the fields it is given and keeps the others; an empty text or a 0 keeps a field too, so its dialog (Plugins menu) changes only what you fill in. `remove` takes fields out: `"finish_ra stock"`, or `all`. Every value is checked before anything is stored, and a bad one is refused with the field named ("machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"). Storing a new intent is one undo step; a call that changes nothing (`changed: false`) adds none.
 - **`intent`** reads it, and changes nothing. Scripts can also read it with SolidCraft's `storage.get {"plugin": "machinability"}` (`document.intent`).
@@ -304,6 +327,8 @@ changes: long rows of the list ended in "..." then and now go on in the next row
 | Rounded n of N corners with R…; n at … mm wide walls need R… or less, kept as they were | The others are rounded. For the ones left, use **Fix corners** with the radius the message gives, when your tool can cut it. |
 | Rounded none of the N corner(s) with R…: n at … mm wide walls need R… or less. The design is as it was. Details: … | The radius fits none of the chosen corners; use the radius the message gives. The design is as it was. |
 | Rounded none of the N corner(s) with R…: … SolidCraft's fillet said: … | SolidCraft's fillet could build none of the chosen corners; the design is as it was. |
+| Relieved n corners with R…; n corners are as they were: … | The others are relieved. Each corner left has its reason; a smaller **Radius** or the other wall may fit. |
+| Relieved none of the N corner(s): … | No chosen corner has room for the relief; the design is as it was. |
 | the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |
 | after the fix the check still finds sharp corners … nothing was changed | SolidCraft's fillet did not remove the corner (for example, a radius too small for the tool); the design is as it was. |
 | the changed part's volume grew by … nothing was changed | The fillet did not add the material it should; the design is as it was. |

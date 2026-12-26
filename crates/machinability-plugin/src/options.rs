@@ -8,6 +8,7 @@
 
 use crate::text::{field_error, t, tf};
 use machinability::Settings;
+use machinability::relief;
 use machinability::settings::parse_directions;
 use serde_json::{Map, Value, json};
 
@@ -217,7 +218,16 @@ pub fn fix_schema() -> Value {
         "like": {"type": "integer", "title": t("field.like"),
                  "default": 0, "minimum": 0},
         "radius": {"type": "number", "title": t("field.radius"),
-                   "default": 0, "minimum": 0, "maximum": 100, "unit": "mm"}
+                   "default": 0, "minimum": 0, "maximum": 100, "unit": "mm"},
+        // The corner relief (CamCraftLabs#1285), in the words of the CLI and the MCP tool.
+        "shape": {"type": "string", "title": t("field.shape"), "default": relief::ROUND, "oneOf": [
+            {"const": relief::ROUND, "title": t("choice.shape.round")},
+            {"const": relief::Shape::Diagonal.id(), "title": t("choice.shape.diagonal")},
+            {"const": relief::Shape::Side.id(), "title": t("choice.shape.side")}
+        ]},
+        "wall": {"type": "string", "title": t("field.wall"), "default": "",
+                 "description": t("field.wall.help"),
+                 "x-solidcraft-visible-when": {"field": "shape", "eq": relief::Shape::Side.id()}}
     }})
 }
 

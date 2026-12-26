@@ -31,6 +31,7 @@ const directions = (get) => directionsValue(get("directions").value, get("rotary
 export function readOptions(get) {
   const o = { directions: directions(get), tool_min_radius: Number(get("radius").value), material: get("material").value, coolant: get("coolant").value, finish: get("finish").value };
   if (get("hardened").checked && !get("hardened").disabled) o.hardened = true;
+  if (get("square-fit").checked) o.square_fit = true;
   const own = ownWords(get);
   if (own.length) o.own = own;
   if (get("prototype").checked) o.prototype = true;

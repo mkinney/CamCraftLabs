@@ -15,13 +15,13 @@ weight = 6
 Попробуйте другой графический бэкенд: способ, которым CamCraft отрисовывает своё окно. Закройте CamCraft, щёлкните правой кнопкой по его ярлыку Windows, выберите **Properties** и измените поле **Target**. Оставьте путь к исполняемому файлу в кавычках и добавьте параметр после закрывающей кавычки. Например, заменив путь на путь вашей установки:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Нажмите **Apply** и запустите этот ярлык. Пробуйте по одному бэкенду за раз:
 
-- `--gpu-backend dx12` использует Direct3D 12, собственный графический интерфейс Windows.
-- `--gpu-backend vulkan` использует Vulkan, альтернативный графический интерфейс, предоставляемый совместимым графическим драйвером.
+- `--gpu-backend vulkan` использует Vulkan. На встроенном адаптере AMD CamCraft и так пробует Vulkan раньше, чем Direct3D 12. Если при автоматическом выборе экран становится чёрным, начните с этого параметра.
+- `--gpu-backend dx12` использует Direct3D 12, собственный графический интерфейс Windows. На дискретной видеокарте и на гибридном ноутбуке этот бэкенд всё равно пробуется первым.
 - `--gpu-backend gl` использует OpenGL, ещё один графический интерфейс, который может помочь, если у драйвера есть проблемы с другими бэкендами.
 
 Эти параметры не исправляют драйвер и не гарантируют, что бэкенд будет работать на вашем ПК. Запишите, с какими из них программа успешно запускается. Чтобы вернуться к автоматическому выбору, удалите параметр. Если появляется конкретное сообщение об ошибке, см. [Устранение неполадок](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft ведёт файл журнала `%APPDATA%\camcraft\camcraft.log` и
 Чтобы попробовать другой графический бэкенд, откройте **Command Prompt** (`cmd.exe`) и выполните следующую команду, указав путь к своему исполняемому файлу:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Воспроизведите проблему и закройте CamCraft. Прежде чем передавать журнал, проверьте, нет ли в нём личной информации. При зависании всего ПК последние сообщения могут не записаться.
@@ -75,4 +75,4 @@ CamCraft ведёт файл журнала `%APPDATA%\camcraft\camcraft.log` и
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).

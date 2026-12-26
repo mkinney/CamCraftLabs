@@ -96,6 +96,20 @@ class FeedbackTests(unittest.TestCase):
                 files, skipped = pf.convert(text, GLOSSARY, DAY)
                 self.assertTrue(any(why in line for line in skipped), skipped)
 
+    def test_two_lines_that_fit_one_term_are_both_skipped(self):
+        # Nobody can tell which one the reader meant: "right" must not become a native review (CamCraftLabs#1242).
+        right, better = 'sv | chuck | %s | right\n' % self.sv, 'sv | chuck | %s | better: annat\n' % self.sv
+        for lines in (right + better, better + right):
+            files, skipped = pf.convert(HEAD + lines + 'sv | mold | %s | right' % self.mold, GLOSSARY, DAY)
+            self.assertEqual([line.split(' (')[0] for line in skipped], ['line 4', 'line 5'])
+            self.assertEqual(sorted(files), ['sv-products-review.tsv'])
+        # A line that does not fit is not counted: the good one of the same term goes in, before it or after it.
+        old = 'sv | chuck | qqq | right\n'
+        for lines in (old + better, better + old):
+            files, skipped = pf.convert(HEAD + lines, GLOSSARY, DAY)
+            self.assertEqual(len(skipped), 1, skipped)
+            cols, rows = files['sv-review.tsv']
+            self.assertEqual([r[cols.index('reviewer_term')] for r in rows], ['annat'])
 
     def test_the_command_prints_a_whole_new_file_and_writes_nothing(self):
         before = sorted(os.listdir(GLOSSARY))

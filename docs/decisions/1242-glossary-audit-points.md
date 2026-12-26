@@ -22,11 +22,14 @@ summary: "The points left from the review of the glossary page: the EUR-Lex cita
    types, and no longer replaces the issue link between the first press and release of the click on it. The
    native-speaker box keeps `change`.
 4. *First-visit languages.* `firstChoice()` maps `nb` and `nn` to `no`, and a plain or simplified `zh` to `zh-CN`,
-   the two codes the glossary has.
+   the two codes the glossary has. A browser that asks for Traditional Chinese (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant`)
+   does not get the simplified column for it, also not through the plain `zh` that such a browser lists as well: with
+   no other language of the glossary it shows the four default columns, as before.
 5. *One stale mark.* `page_feedback.py` lists every line that does not fit the glossary (unknown language or term, a
    word that has changed since, a review already there, "right" without a word) on standard error, skips it, and
    converts the rest; it refuses the whole text only when the reader is not a native speaker or a line does not fit
-   the form. `suggestions.py` reads the same parse and follows.
+   the form. When two lines that fit name one term, both are listed and skipped: the tool cannot know which one the
+   reader meant, and the first one must not become a native review. `suggestions.py` reads the same parse and follows.
 6. *The SURE label.* Grade 3 now reads "book, termbase, school, maker or reviewed catalog", the wording of the
    legend of `glossary_page.py`.
 7. *The two pictures.* `docs/images/glossary-390-light.png` and `glossary-1200-dark.png` were taken before the
@@ -39,8 +42,9 @@ summary: "The points left from the review of the glossary page: the EUR-Lex cita
 The EUR-Lex decision of CamCraftLabs#1225 says the terms of that source are not on the page, and a note that quotes
 them publishes the very words the decision leaves out, so cutting them is the fix that keeps the decision true.
 
-**Dropped.** Letting the decision say that citations in notes stay: the notes would still carry the EUR-Lex words
-("toevoer", "besturingssysteem") that the page must not show. Skipping only the exact stale-mark case in
+**Dropped.** Letting the decision say that citations in notes stay: the notes would still quote EUR-Lex for its words
+("toevoer", "besturingssysteem"). A word that another source has as well can stay in a note under that source, as
+"toevoer" does in the notes of nl `feed` that cite MARKOV-1984 and IATE. Skipping only the exact stale-mark case in
 `page_feedback.py` and keeping the other refusals whole: every per-line mismatch has the same shape, and the reader
 loses the same good lines.
 

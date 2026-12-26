@@ -87,7 +87,7 @@ pub const ENTRIES: Entries = &[
     ("fit.size.stack", "The block is {height} mm along the pull; the {machine} takes {max} mm"),
     ("fit.size.stack.limit", "{max} mm stack"),
     ("fit.size.unknown", "No source gives the {machine}'s mold size as numbers; check the block of {block} by hand"),
-    ("fit.where.many", "{material} on the {machine}, {n} cavities, pull {pull}"),
+    ("fit.where.other", "{material} on the {machine}, {n} cavities, pull {pull}"),
     ("fit.where.one", "{material} on the {machine}, {n} cavity, pull {pull}"),
     // The floor of a blind hole. `{limit}` is one of the three `.limit` texts.
     ("floor.cost", "A through hole changes function; coring the other side changes its surface."),

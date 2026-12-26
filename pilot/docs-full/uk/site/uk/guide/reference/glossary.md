@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **Токарно-фрезерна обробка (Mill-turn).** У CamCraft це токарний верстат (багатозадачний токарний центр), який також фрезерує приводним інструментом, зазвичай по осі C, тож фрезерує і точить в одному установі. Mill-turning у групі Setup показує і групи фрезерних, і групи токарних операцій. Вбудований верстат — `millturn.mch` (Multitasking 5-axis). Цим самим словом іноді називають точіння на фрезерному верстаті, а це інший установ: див. відповідну статтю. Див. [Установи](@/guide/set-up/setups.md#machines).
 
-**Модель.** Імпортована 3D-сітка, файл STEP або проєкт SolidCraft (STL, OBJ, STEP, `.sc` чи `.solidcraft`), що описує деталь. Імпортуйте її за допомогою **Model** у групі File. Див. [Перший запуск](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Модель.** Імпортована 3D-сітка, файл STEP або проєкт SolidCraft (STL, OBJ, STEP, `.sc` чи `.solidcraft`), що описує деталь. Імпортуйте її через **File > Import model…**. Див. [Перший запуск](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Рідний файл.** Власний файл CAD-програми (`.f3d`, `.sldprt`) з редагованою історією побудови. CamCraft його не відкриває: експортуйте STEP або перетворіть файл за допомогою Dutchman. Див. [Від моделі до верстата](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).

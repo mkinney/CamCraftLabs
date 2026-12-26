@@ -17,7 +17,7 @@ use crate::text::{one_or, sentences, tr};
 use serde::Serialize;
 
 /// A hole from this diameter on (mm) can hold a bearing, a bush or a shaft. Our own number.
-const WIDE: f64 = 16.0;
+pub(crate) const WIDE: f64 = 16.0;
 /// A size within this (mm) of a step is that step. The tap drills use a wider one, for a drill cuts
 /// no better than that; here 22.01 is not 22.
 const EXACT: f64 = 0.002;

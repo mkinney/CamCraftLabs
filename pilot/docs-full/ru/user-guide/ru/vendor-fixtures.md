@@ -12,7 +12,7 @@
 
 1. Выберите **File > Model** (Ctrl+O) и укажите файл `.step` (или `.stp`).
 2. STEP-файл, в котором объявлены дюймы, читается в дюймах, а отображается в миллиметрах. Проверьте один известный размер по чертежу производителя (например, общую длину плиты). Если он отличается в 25.4 раза, единица измерения в файле не та, что указана на чертеже; прежде чем продолжать, запросите у производителя метрическую или исправленную модель.
-3. В **Setup > Stock** есть выбор **Units**: **Millimeters** или **Inches**. Он изменяет только то, как числа отображаются и вводятся. Сама модель всегда хранится в миллиметрах.
+3. На странице **Post** установа есть выбор **Program units**: **Millimeters** или **Inches**. Он изменяет то, как числа отображаются и вводятся, а также единицы выводимой постпроцессором программы. Сама модель всегда хранится в миллиметрах.
 4. STEP-сборка, которая перемещает, поворачивает или повторяет деталь через её вхождения, отклоняется, и в сообщении называется тело. CamCraft пока не применяет размещения компонентов сборки (#6707). До #6707 такая деталь загружалась не в то место или только в одном экземпляре. Запросите у производителя модель в виде одной детали или экспортируйте её из CAD-программы как одну деталь без структуры сборки.
 
 ## 2. Сориентируйте модель так, чтобы она стояла на столе
@@ -49,4 +49,4 @@
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ru%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ru%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ru%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ru%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).

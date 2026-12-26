@@ -28,7 +28,7 @@ pub const ENTRIES: Entries = &[
     ("stretch.limit.none", "not compared: give the silicone (--silicone) or its elongation at break (--elongation)"),
     ("stretch.measure", "at least {pct} % (a loop of {from} mm must let {to} mm pass)"),
     ("stretch.no_mesh", "mold stretch: the part has no surface mesh"),
-    ("stretch.unsquare.why", "The part has no flat face to stand on at the opening, as on a round end or a sharp edge: only the last point or line counts as the opening, and the number for the stretch is not to be used. Let the part stand on a flat face, or type the way out square to it."),
+    ("stretch.unsquare.why", "The part has no flat face to stand on at the opening, as on a round end or a sharp edge: only the last point or line counts as the opening, and the number for the stretch is not to be used. Let the part stand on a flat face, or type the way out square to it. On a round end or an edge the list of faces is not complete: only the faces where the silicone stands between two walls of the part are named."),
     ("stretch.unsquare.what", "the stretch is not measured along {out}: the way out is not square to a flat face at the opening"),
     ("stretch.what", "to come straight off along {out}, with no side peeled first, the silicone must stretch by at least {pct} % over an undercut {depth} mm deep"),
 ];

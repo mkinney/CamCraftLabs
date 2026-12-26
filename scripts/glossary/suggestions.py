@@ -25,7 +25,7 @@ import page_feedback as pf  # noqa: E402
 import suggestion_form as form  # noqa: E402
 import termbase as tb  # noqa: E402
 import word_case  # noqa: E402
-from suggestion_langs import codes  # noqa: E402
+from suggestion_langs import NAMES, codes, fold  # noqa: E402
 
 READER_COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'note']
 READER_NOTE = "a reader's suggestion: no book, no native reader"
@@ -36,9 +36,13 @@ TALK = frozenset('a all bad correct fine good great hello hi is it no nice not o
                  'very what why word wrong yes you better worse incorrect strange weird nonsense idea know sure unsure '
                  "maybe should think don't isn't it's would say bra stämmer".split())
 # Of TALK, but words of other languages in the glossary have them too: `fine corsa` is a word. A text of nothing but
-# opinion words, `is fine`, is a remark all the same.
-IN_WORDS = frozenset(('a', 'bad', 'fine', 'is', 'no', 'test'))
-FILLER = frozenset('by for me one to too translation'.split())  # beside an opinion, `bad translation`; no opinion by themselves
+# opinion words, `is fine`, is a remark all the same. `is` is no word of any language of the glossary, so it is an
+# opinion wherever it stands: `nyttord is more common` is a remark.
+IN_WORDS = frozenset(('a', 'bad', 'fine', 'no', 'test'))
+FILLER = frozenset('by for me one to too translation looks seems'.split())  # beside an opinion, `bad translation`; no opinion by themselves
+FINE = ('it', 'fr', 'da', 'no')  # `fine` is a word of these languages: `filettatura a passo fine`, `meget fine gevind`
+ENGLISH = frozenset('by for looks seems to too'.split())  # beside `fine`, the text is an English opinion in those languages too;
+# in da and no, `for` and `to` are words of the language too, so remark() sets them aside there
 CUT = re.compile(r'\+ \d+ more marks did not fit\b')
 # The last two signs are the full-width ones of a Chinese or Japanese keyboard; a dash with a space on each side is a
 # separator too, and a hyphen inside a word is not
@@ -49,8 +53,9 @@ BULLET = re.compile(r'(?:[-*+\u2022\u00b7]|\d{1,2}[.)])\s+')
 QUOTES = ('""', "''", '\u201c\u201d', '\u201e\u201c', '\u201e\u201d', '\u201d\u201d', '\u2018\u2019', '\u00ab\u00bb',
           '\u00bb\u00ab', '\u300c\u300d')
 
-# better: '' when the reader says that PRESENT is right; free: taken from the free text, so it can be a remark
-Idea = namedtuple('Idea', 'lang term present better free')
+# better: '' when the reader says that PRESENT is right; free: taken from the free text, so it can be a remark;
+# orig: the text as the reader wrote it, before a note in brackets or a full stop was cut, for the rejected files
+Idea = namedtuple('Idea', 'lang term present better free orig')
 # native: True, False, or None when the reader says Yes and it is not clear for which language
 Result = namedtuple('Result', 'number day native rows person question')
 
@@ -65,11 +70,31 @@ def bare(text):
 
 def remark(text, lang):
     """TEXT, given as the word for a term, is an English opinion: `this is wrong`, `is fine`, `bad translation`. `not` alone
-    is a Danish word and `Bad` a German one. A full stop at the end of a word is the end of the reader's sentence."""
-    words = {w.rstrip('.') for w in text.casefold().replace('\u2019', "'").split()}
+    is a Danish word, `Bad` a German one, and `for`, `to` and `bad` words of Danish and Norwegian too. A full stop at the
+    end of a word is the end of the reader's sentence."""
+    raw = {w.rstrip('.!,;:') for w in text.replace('\u2019', "'").split()}
+    words = {w.casefold() for w in raw}
     if words == {'not'} or (words == {'bad'} and lang == 'de'):
         return False
-    return bool(words & (TALK - IN_WORDS)) or words <= TALK | FILLER and bool(words & {'bad', 'fine', 'is', 'no'})
+    if words & (TALK - IN_WORDS):
+        return True
+    if words <= TALK | FILLER and words & {'bad', 'fine', 'is', 'no'}:
+        return True
+    # An opinion inside a sentence is a remark too: `fine, but useful`, a language name beside an opinion
+    # (`bad Swedish`), or more than two words with `fine` or `bad` in them (`fine for the chuck`). No word of the
+    # glossary stands so, in any of the 39 languages. In a language of FINE the number of words says nothing.
+    if not words & {'bad', 'fine'}:
+        return False
+    if re.search(r'[,;]', text) or {fold(w) for w in words} & NAMES:
+        return True
+    if lang in ('da', 'no'):
+        # `for`, `to` and `bad` are words of these languages too, so beside `fine` they say nothing: `to fine gevind`
+        # and `galvanisk bad til emne` are words of the language, not English opinions.
+        return len(words) > 2 and bool(words & (ENGLISH - {'for', 'to'}))
+    if lang == 'de' and 'Bad' in raw:
+        # The German noun `Bad` (the bath) with its capital is a word of the language: `heißes Bad mit Öl`.
+        return False
+    return len(words) > 2 and (lang not in FINE or bool(words & (ENGLISH | {'bad'})))
 
 
 def without_notes(text, lang, words):
@@ -97,7 +122,7 @@ def ideas(given, langs, term, terms):
             elif line.count('|') >= 3 or where == 'marks':
                 try:
                     (_, code, name, present, better, _), = pf.parse(line)[2]
-                    found.append(Idea(code, name, present, better, False))
+                    found.append(Idea(code, name, present, better, False, better))
                 except ValueError:
                     unread.append('a line of the marks is not in the form of the page')
             else:
@@ -111,9 +136,9 @@ def ideas(given, langs, term, terms):
             loose += 1
             unread.append('%s | %s: the text after the term reads like a remark, not a word: read it on the issue' % (lang, named))
         elif lang and named:
-            found.append(Idea(lang, named, '' if left in terms else given['now'], right, True))
+            found.append(Idea(lang, named, '' if left in terms else given['now'], right, True, right))
         elif lang and term and len(free) == 1 and one_word(line, lang):
-            found.append(Idea(lang, term, given['now'], line, True))
+            found.append(Idea(lang, term, given['now'], line, True, line))
         else:
             loose += 1
     if loose and found:
@@ -142,9 +167,17 @@ def row_of(idea, base, words, reviewed, native, number, day, name, gdir, rejecte
         present, better = same[word_case.lower(better, idea.lang)], ''
     if not present and not better:
         raise ValueError('"right", but there is no word')
-    sense = (idea.lang, idea.term, better.casefold())
-    if sense in rejected:
-        raise ValueError('%s has this word: it names another thing' % rejected[sense])
+    # Only rejected-senses.tsv refuses a row; the other files are a record of the page, not a ban, and the person
+    # reads the record with its sense. The word as the reader wrote it is looked up too, because a record can hold
+    # a word with a note in brackets. A word that the glossary shows (BETTER is empty now) is confirmed, not refused.
+    forms = {better.casefold()}
+    whole = form.word(idea.orig)
+    if whole and better:
+        forms.add(whole.casefold())
+    for word in sorted(forms):
+        for file, _sense, ban in rejected.get((idea.lang, idea.term, word), ()):
+            if ban:
+                raise ValueError('%s has this word: it names another thing' % file)
     source = '%s, issue %d' % ('native reader' if native else 'reader suggestion', number)
     if not native:
         if not better:
@@ -197,8 +230,13 @@ def result(data, glossary=tb.GLOSSARY):
     if given['thanks'] and not name:
         person.append('the name to thank is not used: it can be an address or a number')
     # Every record of a word in another sense names its file, so the person can read it: not only rejected-senses.tsv.
-    rejected = {(r['language'], r['term'], r['rejected_word'].casefold()): path.name
-                for path in sorted(gdir.glob('*rejected*.tsv')) for r in tb.tsv(str(path))}
+    # Only rejected-senses.tsv refuses a row: the book pass read the word against the sense the term wants. The other
+    # files are a record of the page, not a ban: the row goes in, and the person reads the record with its sense.
+    rejected = {}
+    for path in sorted(gdir.glob('*rejected*.tsv')):
+        for r in tb.tsv(str(path)):
+            rejected.setdefault((r['language'], r['term'], r['rejected_word'].casefold()), []).append(
+                (path.name, r.get('actual_sense', ''), path.name == 'rejected-senses.tsv'))
     known, cache, rows, seen = tb.languages(glossary), {}, {}, set()
     for idea in found:
         if idea.lang not in known or idea.term not in base:
@@ -215,6 +253,7 @@ def result(data, glossary=tb.GLOSSARY):
                 cache[idea.lang].setdefault(r['term'], []).append(r)
         have = cache[idea.lang].get(idea.term, [])
         words = [r['native_term'] for r in have if r['native_term']]
+        orig = idea.better
         plain = without_notes(idea.better, idea.lang, words) if idea.free else idea.better
         bracket = plain != idea.better
         idea = idea._replace(better=plain)
@@ -230,6 +269,15 @@ def result(data, glossary=tb.GLOSSARY):
             continue
         if bracket:
             person.append('%s: a note in brackets is not part of the word: it stays on the issue' % where)
+        if idea.better.endswith('.'):  # of a mark of the page too
+            person.append('%s: the full stop at the end is the end of the sentence: an abbreviation loses its stop' % where)
+        whole = form.word(orig)
+        told = []
+        for word in dict.fromkeys((form.word(idea.better), whole)):
+            for record, sense, ban in rejected.get((idea.lang, idea.term, word.casefold()), ()):
+                if not ban and (record, sense) not in told:
+                    told.append((record, sense))
+                    person.append('%s: %s has this word: %s' % (where, record, sense))
         if idea.free:
             person.append('%s: from the free text: is it a word, and no remark?' % where)
         rows.setdefault(file, (cols, []))[1].append(row)

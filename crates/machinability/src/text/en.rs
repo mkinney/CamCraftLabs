@@ -7,7 +7,8 @@
 //! with a small letter), `.measure` the measured value, `.limit` what it is compared with, and
 //! `.why` a sentence after the rule's reason.
 //!
-//! The texts are in three files by the first letter of their id, to keep each file short.
+//! The texts are in three files by the first letter of their id, to keep each file short, and the
+//! Make it page has a file of its own (CamCraftLabs#1295).
 //! Provenance: our own wording.
 
 use findings::catalog::{Entries, count, join};
@@ -15,7 +16,13 @@ use findings::catalog::{Entries, count, join};
 mod a_to_f;
 mod g_to_r;
 mod s_to_z;
+mod worksheet;
 
-const PARTS: &[Entries] = &[a_to_f::ENTRIES, g_to_r::ENTRIES, s_to_z::ENTRIES];
+const PARTS: &[Entries] = &[
+    a_to_f::ENTRIES,
+    g_to_r::ENTRIES,
+    s_to_z::ENTRIES,
+    worksheet::ENTRIES,
+];
 static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
 pub const ENTRIES: Entries = &ALL;

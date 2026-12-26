@@ -32,6 +32,7 @@ fn hard() -> Intent {
         tool_min_diameter: Some(12.0),
         stock: None,
         hardened: None,
+        square_fit: None,
     }
 }
 
@@ -144,7 +145,7 @@ fn edit_intent_opens_set_intent_with_the_design_intent() {
         v,
         json!({"material": "titanium-6al4v", "machine": "3axis", "finish_ra": 0.8,
                "tool_min_diameter": 12.0, "stock_x": 90.0, "stock_y": 50.0, "stock_z": 25.0,
-               "hardened": "", "remove": ""})
+               "hardened": "", "square_fit": "", "remove": ""})
     );
     let (now, write) = apply_change(&doc, &change(&v).expect("change")).expect("apply");
     assert_eq!(now, Some(i));

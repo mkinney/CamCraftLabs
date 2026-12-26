@@ -16,8 +16,8 @@ pub const RULE: DataTexts = DataTexts {
     catalogs: CATALOGS,
     prefix: "machinability.rule",
     shown: &["title", "why", "fix", "trade_off"],
-    // `cites` and `pages` are the books; `pages_open` and `seeded_by` are for maintainers; `when`
-    // and `severity` are ids.
+    // `cites` and `pages` are the books; `pages_open` and `seeded_by` are for maintainers; `when`,
+    // `first_when` and `severity` are ids.
     not_shown: &[
         "source",
         "cites",
@@ -26,6 +26,7 @@ pub const RULE: DataTexts = DataTexts {
         "seeded_by",
         "severity",
         "when",
+        "first_when",
     ],
     matched: &[],
 };
@@ -88,6 +89,24 @@ pub const HOLD_WAYS: DataTexts = DataTexts {
     shown: &["name", "watch"],
     // `suits` is for the people who keep the table; `id` and `when` are ids.
     not_shown: &["note", "id", "when", "suits", "source", "pages"],
+    matched: &[],
+};
+
+/// data/machinability/worksheet.json: why each material of the Make it page, its finish and what
+/// the finish does (CamCraftLabs#1295).
+pub const WORKSHEET: DataTexts = DataTexts {
+    catalogs: CATALOGS,
+    prefix: "machinability.worksheet",
+    shown: &["reason", "care", "finish", "finish_effect"],
+    not_shown: &[
+        "note",
+        "source",
+        "reason_source",
+        "drill_source",
+        "slot_source",
+        "finish_source",
+        "start_source",
+    ],
     matched: &[],
 };
 

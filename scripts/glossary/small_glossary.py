@@ -20,17 +20,26 @@ FILES = {
     'terms-more.tsv': (TERM, [('major diameter', 'largest diameter of a thread')]),
     'terms-products.tsv': (TERM, [('mold', 'hollow tool that gives a part its shape')]),
     'rejected-senses.tsv': ('rank term sense_wanted language rejected_word source actual_sense',
-                            [('stock', 'what the part is cut from', 'sv', 'lager', 'BOOK p. 2', 'goods in a store')]),
+                            [('stock', 'what the part is cut from', 'sv', 'lager', 'BOOK p. 2', 'goods in a store'),
+                             # a word that the glossary shows for the term too (nl-books.tsv)
+                             ('stock', 'what the part is cut from', 'nl', 'materiaal', 'BOOK p. 3', 'what a thing is made of')]),
     # a record of the web pass in the format of #1244: suggestions.py reads every *rejected*.tsv file
     'sv-web-rejected.tsv': ('rank term language rejected_word source actual_sense',
                             [('tool', 'sv', 'redskap', 'SV-TEST p. 1', 'a word for another trade')]),
+    # a record whose word has a note in brackets: the reader may write the bracket or leave it out
+    'ms-web-rejected.tsv': ('rank term language rejected_word source actual_sense',
+                            [('chuck', 'ms', 'kerah (collet)', 'MS-TEST p. 1', 'the collet, not the chuck')]),
     'sv-books.tsv': words('sv', chuck='backchuck', stock='ämne'),
     'sv-products-agent.tsv': (WORD, [('mold', 'hollow tool that gives a part its shape', 'sv', 'form', 'agent', 'agent', '')]),
     'de-books.tsv': words('de', chuck='Spannfutter'),
+    # the da and no books the end-to-end test of the audit after the merge of #1325 needs
+    'da-books.tsv': words('da', chuck='spændepatron'),
+    'no-books.tsv': words('no', chuck='spennschuck'),
     # a word with a bracket of its own, as several languages write them (CamCraftLabs#1247)
     'hr-books.tsv': words('hr', chuck='vratilo (spona)'),
     'fa-books.tsv': words('fa', stock='قطعه'),
     'ja-books.tsv': words('ja', stock='素材'),
+    'ms-books.tsv': words('ms', chuck='klem'),
     'nl-books.tsv': words('nl', chuck='klauwplaat', stock='materiaal'),
     'nl-review.tsv': (REVIEW, [('tool', 'what cuts', 'nl', 'snijgereedschap', 'replace', 'gereedschap', 'reviewer-term', ''),
                                ('major diameter', 'largest diameter of a thread', 'nl', 'buitendiameter', 'correct', '',
