@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} en una pared de {width} mm de ancho necesita R{max} o menos",
   "corner.narrow.other": "{n} en paredes de {width} mm de ancho necesitan R{max} o menos",
   "corner.refused": "hallazgo {n} en {place}: {why}",
+  "corner.round_end": "el extremo de la ranura es un redondeo completo de {width} mm de ancho; R{radius} necesita una ranura de {need} mm de ancho",
   "corner.solidcraft.one": "SolidCraft rechazó {n} (hallazgo {list})",
   "corner.solidcraft.other": "SolidCraft rechazó {n} (hallazgos {list})",
   "corner.stopped": "{reason} (con otras esquinas; la corrección se detuvo tras {n} intentos)",

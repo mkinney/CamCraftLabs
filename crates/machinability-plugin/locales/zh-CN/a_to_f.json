@@ -27,6 +27,7 @@
   "corner.narrow.one": "{width} mm 宽侧壁处的 {n} 个需要 R{max} 或更小",
   "corner.narrow.other": "{width} mm 宽侧壁处的 {n} 个需要 R{max} 或更小",
   "corner.refused": "{place} 处的检查发现 {n}：{why}",
+  "corner.round_end": "槽端是宽 {width} mm 的完整半圆；R{radius} 需要宽 {need} mm 的槽",
   "corner.solidcraft.one": "SolidCraft 拒绝了 {n} 个（检查发现 {list}）",
   "corner.solidcraft.other": "SolidCraft 拒绝了 {n} 个（检查发现 {list}）",
   "corner.stopped": "{reason}（与其他拐角一起；修正在尝试 {n} 次后停止）",

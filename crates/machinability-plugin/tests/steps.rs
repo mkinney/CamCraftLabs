@@ -145,6 +145,33 @@ fn a_radius_is_offered_only_where_the_slot_has_room() {
     assert_eq!(radius(rated("../fixed/slot_plate", &small)).ways.len(), 1);
 }
 
+/// The full round end of a slot turns by half a circle: the step asks for a wider slot, twice the new
+/// radius, and gives no wall width from the tangent rule (it was about 10^16 mm; CamCraftLabs#1397).
+#[test]
+fn a_full_round_slot_end_asks_for_a_wider_slot() {
+    let s = Settings {
+        tool_min_radius: 6.0,
+        ..Settings::default()
+    };
+    for (part, width) in [
+        ("parts/cross_holes", "6.00 mm wide"),
+        ("other-ways/window_bracket", ""),
+    ] {
+        let list = rated(&format!("../{part}"), &s).steps.unwrap().list;
+        let step = list.into_iter().find(|s| s.rule_id == "MACH-SMALL-RADIUS");
+        let step = step.unwrap();
+        assert_eq!(step.ways, [], "{part}");
+        let why = step.blocked.unwrap();
+        let start =
+            format!("No button rounds a corner here: the slot end is a full round, {width}");
+        assert!(why.starts_with(&start), "{part}: {why}");
+        assert!(
+            why.ends_with("; R6 needs a slot 12.00 mm wide."),
+            "{part}: {why}"
+        );
+    }
+}
+
 /// No row is cut: each fits the width of the panel, none ends in "...", and no step names a face.
 #[test]
 fn every_row_of_every_step_is_whole() {

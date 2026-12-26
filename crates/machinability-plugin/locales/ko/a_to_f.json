@@ -27,6 +27,7 @@
   "corner.narrow.one": "폭 {width} mm 벽의 {n}개는 R{max} 이하여야 함",
   "corner.narrow.other": "폭 {width} mm 벽의 {n}개는 R{max} 이하여야 함",
   "corner.refused": "지적 사항 {n}, {place}: {why}",
+  "corner.round_end": "슬롯 끝이 폭 {width} mm의 완전한 반원임; R{radius}에는 폭 {need} mm 슬롯이 필요함",
   "corner.solidcraft.one": "SolidCraft가 {n}개를 거부함 (지적 사항 {list})",
   "corner.solidcraft.other": "SolidCraft가 {n}개를 거부함 (지적 사항 {list})",
   "corner.stopped": "{reason} (다른 코너와 함께; {n}번 시도한 뒤 수정을 멈춤)",

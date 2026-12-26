@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} an einer {width} mm breiten Wand braucht R{max} oder weniger",
   "corner.narrow.other": "{n} an {width} mm breiten Wänden brauchen R{max} oder weniger",
   "corner.refused": "Befund {n} bei {place}: {why}",
+  "corner.round_end": "das Nutende ist eine volle Rundung von {width} mm Breite; R{radius} braucht eine {need} mm breite Nut",
   "corner.solidcraft.one": "SolidCraft hat {n} abgelehnt (Befund {list})",
   "corner.solidcraft.other": "SolidCraft hat {n} abgelehnt (Befunde {list})",
   "corner.stopped": "{reason} (mit anderen Ecken; die Korrektur hielt nach {n} Versuchen an)",

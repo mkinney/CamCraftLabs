@@ -1,0 +1,1 @@
+- A small radius at the full round end of a slot: the tab **Fix** now says how wide the slot must be for the larger radius. Before, it gave a wall width of about 10^16 mm.

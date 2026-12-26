@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} vid en {width} mm bred vägg kräver R{max} eller mindre",
   "corner.narrow.other": "{n} vid {width} mm breda väggar kräver R{max} eller mindre",
   "corner.refused": "anmärkning {n} vid {place}: {why}",
+  "corner.round_end": "spårets ände är en hel halvcirkel som är {width} mm bred; R{radius} kräver ett spår som är {need} mm brett",
   "corner.solidcraft.one": "SolidCraft avvisade {n} (anmärkning {list})",
   "corner.solidcraft.other": "SolidCraft avvisade {n} (anmärkningar {list})",
   "corner.stopped": "{reason} (med andra hörn; åtgärden avbröts efter {n} försök)",

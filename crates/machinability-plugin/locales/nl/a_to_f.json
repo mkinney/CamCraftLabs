@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} bij een wand van {width} mm breed vereist R{max} of minder",
   "corner.narrow.other": "{n} bij wanden van {width} mm breed vereisen R{max} of minder",
   "corner.refused": "bevinding {n} bij {place}: {why}",
+  "corner.round_end": "het uiteinde van de sleuf is een volledige ronding van {width} mm breed; R{radius} vereist een sleuf van {need} mm breed",
   "corner.solidcraft.one": "SolidCraft heeft {n} geweigerd (bevinding {list})",
   "corner.solidcraft.other": "SolidCraft heeft er {n} geweigerd (bevindingen {list})",
   "corner.stopped": "{reason} (met andere hoeken; de correctie is na {n} pogingen gestopt)",

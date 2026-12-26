@@ -29,6 +29,7 @@
   "corner.narrow.one": "{n} при ширине стенки {width} mm требует R{max} или меньше",
   "corner.narrow.other": "{n} при ширине стенки {width} mm требуют R{max} или меньше",
   "corner.refused": "замечание {n} на {place}: {why}",
+  "corner.round_end": "конец паза — полный полукруг шириной {width} mm; для R{radius} нужен паз шириной {need} mm",
   "corner.solidcraft.few": "SolidCraft отказал для {n} (замечания {list})",
   "corner.solidcraft.many": "SolidCraft отказал для {n} (замечания {list})",
   "corner.solidcraft.one": "SolidCraft отказал для {n} (замечание {list})",

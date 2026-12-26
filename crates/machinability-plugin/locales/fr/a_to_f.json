@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} sur une paroi large de {width} mm exige R{max} ou moins",
   "corner.narrow.other": "{n} sur des parois larges de {width} mm exigent R{max} ou moins",
   "corner.refused": "constat {n} à {place} : {why}",
+  "corner.round_end": "l'extrémité de la rainure est un demi-cercle complet large de {width} mm ; R{radius} exige une rainure large de {need} mm",
   "corner.solidcraft.one": "SolidCraft en a refusé {n} (constat {list})",
   "corner.solidcraft.other": "SolidCraft en a refusé {n} (constats {list})",
   "corner.stopped": "{reason} (avec d'autres coins ; la correction s'est arrêtée après {n} essais)",

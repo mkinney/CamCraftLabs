@@ -27,6 +27,7 @@
   "corner.narrow.one": "{n} la un perete lat de {width} mm necesită R{max} sau mai puțin",
   "corner.narrow.other": "{n} la pereți lați de {width} mm necesită R{max} sau mai puțin",
   "corner.refused": "observația {n} la {place}: {why}",
+  "corner.round_end": "capătul canalului este un semicerc complet lat de {width} mm; R{radius} necesită un canal lat de {need} mm",
   "corner.solidcraft.one": "SolidCraft a refuzat {n} (observația {list})",
   "corner.solidcraft.other": "SolidCraft a refuzat {n} (observațiile {list})",
   "corner.stopped": "{reason} (cu alte colțuri; remedierea s-a oprit după {n} încercări)",
