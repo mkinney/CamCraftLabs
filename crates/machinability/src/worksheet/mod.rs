@@ -223,6 +223,10 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
     let loose = held.iter().filter(|(_, sure)| !sure);
     first.extend(loose.map(|(line, _)| line.clone()));
     let ready = first.is_empty();
+    // A hold that is not known names a side, and it is a side of the turned part.
+    if held.iter().any(|(_, sure)| !sure) {
+        first.extend(lies.line());
+    }
     if ready {
         let mills = steps::Mills {
             all: mills.unwrap_or_default(),

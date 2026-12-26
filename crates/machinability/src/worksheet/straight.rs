@@ -8,7 +8,7 @@ use super::tools::size;
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::directions::six_axes;
-use crate::frame::seen;
+use crate::frame::{fold, seen};
 use crate::geom::{V, dot};
 use crate::text::{t, tr};
 
@@ -23,13 +23,16 @@ const SAY: f64 = 0.005;
 pub struct Straight {
     /// The part turned straight; none when it lies straight.
     pub part: Option<Brep>,
-    /// Its own direction, as [`Brep::frame`] gives it; none when it lies straight.
+    /// Its own direction as [`Brep::frame`] gives it, or square to that: the one within 45 degrees
+    /// of the X axis, for the smallest turn. None when it lies straight.
     frame: Option<V>,
 }
 
 impl Straight {
     pub fn of(brep: &Brep) -> Straight {
-        let frame = brep.frame().filter(|f| f[1].abs() > STRAIGHT);
+        let angle = brep.frame().map(|[c, s, _]| fold(s.atan2(c)));
+        let angle = angle.filter(|a| a.abs() > STRAIGHT);
+        let frame = angle.map(|a| [a.cos(), a.sin(), 0.0]);
         Straight {
             part: frame.map(|f| laid(brep, f)),
             frame,

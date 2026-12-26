@@ -76,7 +76,7 @@
   "worksheet.picture": "Het onderdeel in de bankschroef, zijde die boven ligt: {side}",
   "worksheet.plate_room": "Dat is de eindmaat: neem een plaat die rondom groter is.",
   "worksheet.source": "Bron: {source}",
-  "worksheet.start.angle": "Het onderdeel ligt schuin in de tekening. Draai het {angle} graden om de Z-as voordat u de programma's maakt: dan ligt het recht en kloppen de zijden die deze pagina noemt.",
+  "worksheet.start.angle": "Deze pagina gaat uit van het onderdeel dat ten opzichte van de tekening {angle} graden om de Z-as is gedraaid. Draai het net zo voordat u de programma's maakt: dan kloppen de zijden die deze pagina noemt.",
   "worksheet.start.angle.why": "Het blok ligt recht in de bankschroef, dus moet het onderdeel recht liggen in het programma. Van boven gezien draait plus linksom en min rechtsom. De plaatsen die deze pagina in een bevinding noemt, zijn die van de tekening vóór het draaien.",
   "worksheet.start.body": "Draag een veiligheidsbril; geen handschoenen, geen losse mouwen. Kom nooit met uw handen in de machine terwijl het gereedschap draait. Als het onderdeel beweegt of er iets breekt: druk meteen op de noodstop.",
   "worksheet.start.body.why": "Draaiend gereedschap trekt handschoenen en mouwen naar binnen, en de hand mee. Om zonder gevaar te pauzeren drukt u eerst op de feed hold en zet u daarna de spil stil, het deel dat het gereedschap laat draaien.",

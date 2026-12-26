@@ -20,6 +20,8 @@ pub const SKIM: f64 = 0.5;
 pub const CLEAR: f64 = 2.5;
 pub const HELD: f64 = 8.0;
 const SIDE: f64 = 3.0;
+/// Two round faces whose middle and radius differ by less, in mm, are one round side.
+const SAME_RIM: f64 = 1e-3;
 
 /// The block that the part is cut from, in mm: `height` along the tool of the first clamping.
 #[derive(Debug, Clone, Serialize)]
@@ -162,17 +164,22 @@ pub fn level(brep: &Brep, d: V) -> f64 {
 
 fn full_box(brep: &Brep) -> (V, V) {
     let (mut lo, mut hi) = brep.bbox();
-    if let Some((c, r)) = round_outline(brep) {
-        for k in 0..2 {
-            (lo[k], hi[k]) = (c[k] - r, c[k] + r);
+    for rim in rims(brep) {
+        for side in reached(brep, &rim) {
+            let k = side % 2;
+            if side < 2 {
+                hi[k] = hi[k].max(rim.c[k] + rim.r);
+            } else {
+                lo[k] = lo[k].min(rim.c[k] - rim.r);
+            }
         }
-        return (lo, hi);
     }
     for f in brep.faces.iter().filter(|f| f.concave == Some(false)) {
         let (Some(axis), Some(c), Some(r)) = (f.axis, f.origin, f.radius) else {
             continue;
         };
-        if f.kind != "cylinder" {
+        // An upright one is one of the rims above.
+        if f.kind != "cylinder" || is_upright(axis) {
             continue;
         }
         for k in (0..3).filter(|&k| axis[k].abs() < 1e-6) {
@@ -194,28 +201,69 @@ fn full_box(brep: &Brep) -> (V, V) {
     (lo, hi)
 }
 
-/// The middle and the radius of the outline, seen from above, of a part that has no side of its own
-/// and is round: a notch in the round, such as those of a knob, makes the part no smaller, however
-/// it is turned (CamCraftLabs#1357).
-fn round_outline(brep: &Brep) -> Option<(V, f64)> {
-    if brep.frame().is_some() {
-        return None;
+fn is_upright(axis: V) -> bool {
+    axis[0].hypot(axis[1]) < 1e-6
+}
+
+/// A round side about an upright axis, seen from above: its middle and radius, and the points on it.
+struct Rim {
+    c: V,
+    r: f64,
+    points: Vec<V>,
+}
+
+/// The upright round sides; one that is cut into several faces, as by slots, is one again.
+fn rims(brep: &Brep) -> Vec<Rim> {
+    let mut out: Vec<Rim> = Vec::new();
+    let round = |f: &&Face| f.kind == "cylinder" && f.concave == Some(false);
+    for f in brep.faces.iter().filter(round) {
+        let (Some(axis), Some(c), Some(r)) = (f.axis, f.origin, f.radius) else {
+            continue;
+        };
+        if !is_upright(axis) {
+            continue;
+        }
+        let same = |x: &&mut Rim| {
+            (x.c[0] - c[0]).hypot(x.c[1] - c[1]) < SAME_RIM && (x.r - r).abs() < SAME_RIM
+        };
+        match out.iter_mut().find(same) {
+            Some(rim) => rim.points.extend(&f.vertices),
+            None => out.push(Rim {
+                c,
+                r,
+                points: f.vertices.clone(),
+            }),
+        }
     }
-    let points = || brep.faces.iter().flat_map(|f| &f.vertices);
-    let upright = |f: &&Face| f.axis.is_some_and(|x| x[0].hypot(x[1]) < 1e-6);
-    let middles = brep.faces.iter().filter(upright).filter_map(|f| f.origin);
-    let mut circles = middles.map(|c| {
-        let away = |v: &V| (v[0] - c[0]).hypot(v[1] - c[1]);
-        (c, points().map(away).fold(0.0, f64::max))
-    });
-    // The part touches the circle all the way round, and not only with a shallow curve.
-    circles.find(|(c, r)| {
-        let out = points().map(|v| (v[0] - c[0], v[1] - c[1]));
-        let out = out.filter(|(x, y)| x.hypot(*y) > r - 0.01);
-        let mut at: Vec<f64> = out.map(|(x, y)| y.atan2(x)).collect();
-        at.sort_by(f64::total_cmp);
-        let last = at.first().map(|a| a + TAU);
-        at.extend(last);
-        at.len() > 2 && at.windows(2).all(|w| w[1] - w[0] < FRAC_PI_2 + 1e-6)
-    })
+    out
+}
+
+/// The sides of the part (0 to 3: +X, +Y, -X, -Y) that a round side of it reaches, also over a notch
+/// or a slot in it: the part is as large there as its round, however it is turned (CamCraftLabs#1357). A flat cut
+/// on the round is no slot: there the part is smaller.
+fn reached(brep: &Brep, rim: &Rim) -> Vec<usize> {
+    let at = |v: &V| (v[1] - rim.c[1]).atan2(v[0] - rim.c[0]);
+    let mut round: Vec<f64> = rim.points.iter().map(at).collect();
+    round.sort_by(f64::total_cmp);
+    let first = round.first().map(|a| a + TAU);
+    round.extend(first);
+    let gap = |k: &usize| {
+        let d = *k as f64 * FRAC_PI_2;
+        let holds = |w: &&[f64], a: f64| (a - w[0]).rem_euclid(TAU) <= w[1] - w[0];
+        let Some(w) = round.windows(2).find(|w| holds(w, d)) else {
+            return false;
+        };
+        // All of the round lies behind a flat cut on it, but on both sides of the wall of a slot.
+        let flat = |f: &&Face| {
+            f.kind == "plane"
+                && f.normal[0].hypot(f.normal[1]) > 1e-6
+                && holds(&w, f.normal[1].atan2(f.normal[0]))
+                && f.origin.is_some_and(|o| {
+                    let behind = |v: &V| dot(sub(*v, o), f.normal) <= 1e-3;
+                    rim.points.iter().all(behind)
+                })
+        };
+        w[1] - w[0] <= FRAC_PI_2 + 1e-6 && !brep.faces.iter().any(|f| flat(&f))
+    };
+    (0..4).filter(gap).collect()
 }

@@ -18,7 +18,7 @@ use turned::turn;
 
 const TURNS: [f64; 6] = [0.0, 17.0, 30.0, 45.0, 90.0, -20.0];
 /// How the line that says how to turn the part starts.
-const ANGLE: &str = "The part lies at an angle";
+const ANGLE: &str = "This page has the part turned by ";
 
 fn sheet(b: &Brep) -> Sheet {
     make("part", b, &Settings::default(), &Answers::default()).expect("sheet")
@@ -29,7 +29,7 @@ fn said(s: &Sheet) -> f64 {
     let lines = s.sections.iter().flat_map(|x| &x.lines);
     let mut lines = lines.filter(|l| l.text.starts_with(ANGLE));
     lines.next().map_or(0.0, |l| {
-        let (_, rest) = l.text.split_once("turn it by ").expect("angle");
+        let (_, rest) = l.text.split_once("turned by ").expect("angle");
         let (angle, _) = rest.split_once(" degrees").expect("degrees");
         angle.parse().expect("a number")
     })

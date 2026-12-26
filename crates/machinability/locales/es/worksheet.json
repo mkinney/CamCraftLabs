@@ -76,7 +76,7 @@
   "worksheet.picture": "La pieza en el tornillo de banco, lado {side} hacia arriba",
   "worksheet.plate_room": "Es la medida acabada: use una placa más grande por todos los lados.",
   "worksheet.source": "Fuente: {source}",
-  "worksheet.start.angle": "La pieza está en ángulo en el dibujo. Antes de hacer los programas, gírela {angle} grados alrededor del eje Z: así queda recta, y los lados que nombra esta página son los correctos.",
+  "worksheet.start.angle": "Esta página considera la pieza girada {angle} grados alrededor del eje Z respecto al dibujo. Gírela igual antes de hacer los programas: así los lados que nombra esta página son los correctos.",
   "worksheet.start.angle.why": "El bloque está recto en el tornillo de banco, así que la pieza debe estar recta en el programa. Visto desde arriba, más gira en sentido antihorario y menos en sentido horario. Los lugares que esta página nombra en un hallazgo son los del dibujo antes del giro.",
   "worksheet.start.body": "Lleve gafas de seguridad; sin guantes ni mangas sueltas. Nunca meta la mano mientras la herramienta gira. Si la pieza se mueve o algo se rompe: parada de emergencia.",
   "worksheet.start.body.why": "Una herramienta que gira atrapa los guantes y las mangas, y con ellos la mano. Para hacer una pausa sin peligro, pulse primero el paro de avance (Feed Hold) y después pare el husillo, la parte que hace girar la herramienta.",
