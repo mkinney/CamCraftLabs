@@ -1,0 +1,4 @@
+- New rule `CAST-CORE-FLOAT` for sand casting: a hollow that needs a sand core gives the weight that the metal lifts the core with, in grams. It is costly when a long core is held at one end only or has no opening, otherwise a note. A lift under 10 g is not reported (CamCraftLabs#1406).
+- `CAST-RISER` says for a thick section with no room for a riser how the feed reaches it: the narrowest place on the way from the best place for a feeder, or that the way never gets thinner (CamCraftLabs#1406).
+- `CAST-JUNCTION` says for a T that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part and not from the gating (CamCraftLabs#1406).
+- `CAST-DRAFT` says for an inside face of a metal mold that the casting shrinks onto it and grips the mold. The limits are unchanged (CamCraftLabs#1406).

@@ -28,7 +28,7 @@ fn junction_messages_fall_back_to_english() {
         .iter()
         .filter(|(id, _)| id.starts_with("cast_junction."))
         .collect();
-    assert_eq!(entries.len(), 15);
+    assert_eq!(entries.len(), 16);
     for (id, english) in entries {
         for language in ["", "unknown", "xx"] {
             assert_eq!(CATALOGS.text(language, id), *english, "{id}");

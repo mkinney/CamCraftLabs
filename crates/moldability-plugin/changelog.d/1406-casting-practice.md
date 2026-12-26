@@ -1,0 +1,2 @@
+- Sand casting: the new check `CAST-CORE-FLOAT` says when a hollow needs a sand core, with how many grams the metal lifts it, and when it is held at one end only.
+- Casting: a thick section with no room for a riser now names the narrowest place on the way from the best place for a feeder; a lug or rib as thick as its wall is told of the dimple on the other side; and an inside face of a metal mold is told that the casting shrinks onto it.

@@ -7,19 +7,18 @@
 //! Provenance: our own code; the limits and their sources are in data/mold/, from
 //! docs/decisions/226-mold-research.md section 2.3 and docs/decisions/235-mold-casting.md.
 
-use crate::cast_part;
-use crate::catalog::{faces_near, tr};
+use crate::catalog::tr;
 use crate::check::{Check, Mark};
 use crate::data::{Row, materials, processes};
-use crate::hit::{Hit, HitSpec, face_list, hit};
+use crate::hit::Hit;
 use crate::material::Material;
 use crate::rules::rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label};
-use crate::{corners, undercut, walls};
-use findings::{Report, Severity};
+use crate::{cast_core, cast_part, cast_riser, corners, undercut, walls};
+use findings::Report;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, dot, len, scale, unit};
+use machinability::geom::{Mesh, V, dot, len, unit};
 use serde::Serialize;
 use serde_json::json;
 
@@ -36,10 +35,11 @@ pub const CASTING: [&str; 4] = [
 pub const MAKE: [&str; 2] = ["gravity-permanent", "zamak-gravity"];
 
 /// The CAST-* rules of the part check; the feed and melt rules run on the mold (`cast_findings`).
-pub const PART_RULES: [&str; 11] = [
+pub const PART_RULES: [&str; 12] = [
     "CAST-DRAFT",
     "CAST-DRAFT-SAND",
     "CAST-CORED-HOLE",
+    "CAST-CORE-FLOAT",
     "CAST-WALL",
     "CAST-FILLET",
     "CAST-RISER",
@@ -241,22 +241,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
         let thick = walls::thick(&rules, brep, &field, t)?;
         if on("CAST-RISER") {
-            for h in thick {
-                match top_point(&mesh, &field, &h.faces, s.pull) {
-                    Some((at, section)) => {
-                        hits.push(riser_note(&rules, &h, section));
-                        feeders.push(Feeder {
-                            at,
-                            section,
-                            faces: h.faces,
-                        });
-                    }
-                    None => {
-                        hits.push(unfed_hit(&rules, &h));
-                        unfed.push(h.faces);
-                    }
-                }
-            }
+            let r = cast_riser::check(&rules, (brep, &mesh, &field), thick, t, s.pull);
+            hits.extend(r.hits);
+            (feeders, unfed) = (r.feeders, r.unfed);
         } else if on("MOLD-THICK") {
             hits.extend(thick);
         }
@@ -265,15 +252,11 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             hits.extend(found);
         }
     }
+    if on(cast_core::RULE) {
+        hits.extend(cast_core::check(&rules, &mesh, mrow, &feeders, s.pull)?);
+    }
     if feeders.is_empty() {
-        let all: Vec<usize> = brep.faces.iter().map(|f| f.id).collect();
-        if let Some((at, section)) = top_point(&mesh, &field, &all, s.pull) {
-            feeders.push(Feeder {
-                at,
-                section,
-                faces: Vec::new(),
-            });
-        }
+        feeders.extend(cast_riser::heaviest(brep, &mesh, &field, s.pull));
     }
     let area: f64 = brep.faces.iter().map(|f| f.area).sum();
     let modulus_mm = if area > 0.0 { brep.volume / area } else { 0.0 };
@@ -329,71 +312,4 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             unfed,
         }),
     })
-}
-
-/// The thickest place among `faces` that looks up the pull (within about 8 degrees) with
-/// nothing of the part above it: where an open feeder can stand.
-fn top_point(mesh: &Mesh, field: &Field, faces: &[usize], pull: V) -> Option<(V, f64)> {
-    let mut best: Option<(V, f64)> = None;
-    for (i, sm) in field.samples.iter().enumerate() {
-        if !faces.contains(&sm.face) || dot(sm.n, pull) < 0.99 {
-            continue;
-        }
-        if mesh.blocked(add(sm.p, scale(sm.n, 1e-3)), pull) {
-            continue;
-        }
-        let sec = field.section(i);
-        if best.is_none_or(|(_, b)| sec > b + 1e-9) {
-            best = Some((sm.p, sec));
-        }
-    }
-    best
-}
-
-fn riser_note(rules: &crate::rules::Rules, h: &Hit, section: f64) -> Hit {
-    hit(
-        rules,
-        HitSpec {
-            rule: "CAST-RISER",
-            severity: Some(Severity::Note),
-            what: tr!(
-                "cast_check.riser",
-                faces = face_list(&h.faces),
-                section = format!("{section:.2}")
-            ),
-            detail: faces_near(&h.faces, h.at),
-            measure: h
-                .finding
-                .why
-                .measured
-                .clone()
-                .zip(h.finding.why.limit.clone()),
-            extra: String::new(),
-            first_fix: None,
-            faces: h.faces.clone(),
-            at: h.at,
-        },
-    )
-}
-
-fn unfed_hit(rules: &crate::rules::Rules, h: &Hit) -> Hit {
-    hit(
-        rules,
-        HitSpec {
-            rule: "CAST-RISER",
-            severity: None,
-            what: tr!("cast_check.unfed", faces = face_list(&h.faces)),
-            detail: faces_near(&h.faces, h.at),
-            measure: h
-                .finding
-                .why
-                .measured
-                .clone()
-                .zip(h.finding.why.limit.clone()),
-            extra: tr!("cast_check.unfed_fix"),
-            first_fix: None,
-            faces: h.faces.clone(),
-            at: h.at,
-        },
-    )
 }

@@ -8,7 +8,8 @@
 //! pp. 132-133 (CamCraftLabs#646), the limit is our own choice.
 
 use crate::cast::Feeder;
-use crate::catalog::{f2, t, tr};
+use crate::cast_part::also_from;
+use crate::catalog::{f2, sentences, t, tr};
 use crate::corner_out::bisector;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::round_radius::straight;
@@ -252,12 +253,19 @@ pub fn check(
 fn finding(rules: &Rules, s: &Spot, ratio: f64, detail: String, faces: Vec<usize>) -> Hit {
     let (d, wall) = (s.circle, s.widest());
     let walls: Vec<String> = s.walls.iter().map(|w| format!("{w:.2}")).collect();
+    let why = tr!("cast_junction.why", walls = walls.join(", "), ratio = ratio);
+    // A lug or a rib on a wall (CamCraftLabs#1406): one founder's practice, and the text says so.
+    let lug = if s.walls.len() == 3 {
+        t("cast_junction.lug")
+    } else {
+        ""
+    };
     let stagger = (s.walls.len() > 3).then(|| Suggestion {
         fix: t("cast_junction.fix").into(),
         trade_off: t("cast_junction.cost").into(),
         confidence: Confidence::Sure,
     });
-    hit(
+    let mut h = hit(
         rules,
         HitSpec {
             rule: RULE,
@@ -279,12 +287,16 @@ fn finding(rules: &Rules, s: &Spot, ratio: f64, detail: String, faces: Vec<usize
                 ),
                 tr!("cast_junction.limit", max = f2(ratio * wall), ratio = ratio),
             )),
-            extra: tr!("cast_junction.why", walls = walls.join(", "), ratio = ratio),
+            extra: sentences(&[why, lug.to_string()]),
             first_fix: stagger,
             faces,
             at: s.at,
         },
-    )
+    );
+    if !lug.is_empty() {
+        also_from(rules, &mut h, "w-olfoundryman");
+    }
+    h
 }
 
 /// A riser or an ingate where it meets the part, in the part's frame.

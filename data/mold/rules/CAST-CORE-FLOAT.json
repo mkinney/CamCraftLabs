@@ -1,0 +1,30 @@
+{
+  "severity": "costly",
+  "title": "Sand core that floats",
+  "why": "Sand is lighter than metal, so a core floats up in the melt. A core with a free end can bend or break, and the wall above it gets thin.",
+  "numbers": "The lift is the weight of the metal that the core displaces less the weight of the core (Machinery's Handbook). Rammed sand weighs about 105 lb/ft3, 1.7 g/cm3 (Engineering ToolBox); a core of another sand weighs more or less. A core with one print needs another support at its free end, and the supports above a core must be stronger than those below (Wikipedia). No source gives the longest free end: a core that reaches further in than its opening is wide counts as long, and a lift under 10 g is not reported, both our own choice.",
+  "processes": [
+    "gravity-sand"
+  ],
+  "source": "Machinery's Handbook, 31st ed. (Industrial Press, 2020), Sand Casting Operation, https://online.flippingbook.com/view/954046886/16; Wikipedia, Core (manufacturing), https://en.wikipedia.org/wiki/Core_(manufacturing); The Engineering ToolBox, Density of materials, https://www.engineeringtoolbox.com/density-materials-d_1652.html",
+  "source_checked": true,
+  "pages": [
+    "p. 1500, read 2026-12-26",
+    "Chaplets, read 2026-12-26",
+    "Sand, rammed, read 2026-12-26"
+  ],
+  "limits": {
+    "sand_lb_ft3": 105.0,
+    "least_lift_g": 10.0
+  },
+  "suggestions": [
+    {
+      "fix": "Hold the core at both ends: let the hollow run through the part, with a core print (a seat for the core in the sand) at each end.",
+      "trade_off": "A second opening in the part."
+    },
+    {
+      "fix": "Keep one opening, and support the free end with chaplets (small metal spacers that stay in the casting), the stronger ones above the core.",
+      "trade_off": "A chaplet can leave a weak spot in the casting."
+    }
+  ]
+}

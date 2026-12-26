@@ -97,6 +97,15 @@ With a gravity casting process, `CAST-JUNCTION` (CamCraftLabs#646, [decisions/64
 - `mold make` makes the same comparison where its risers and ingates stand on the part. One planted on a wall that runs past it on both sides is a T; one on the end of a section is not.
 - Not seen: a junction along a curve (a round boss on a plate), which is `CAST-RISER`'s when it is thick, and one whose walls are shorter than 2.5 circle radii.
 
+### Casting: a core that floats, and the way of the feed
+
+These follow the practice of an experienced founder, set beside other sources (CamCraftLabs#1406, [decisions/1406-casting-practice.md](decisions/1406-casting-practice.md)).
+
+- `CAST-CORE-FLOAT` (sand only): a hollow that neither half of the mold reaches needs a sand core, and the metal lifts it. The finding gives the lift in grams: the volume of the core times the density of the metal less that of rammed sand. It is costly when the core has no opening, or one opening and reaches further in than that opening is wide; otherwise it is a note. A lift under 10 g is not reported. A space that is open to the side, such as the one between two flanges, is a part of the mold and no core.
+- `CAST-RISER`, for a thick section that no open riser can stand on: the finding also gives the way through the metal from the best place for a feeder, with its narrowest place, or says that the way never gets thinner.
+- `CAST-JUNCTION`, for a T: the finding also says that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part.
+- `CAST-DRAFT`, for an inside face that needs 5 deg or less: the finding also says that the casting shrinks onto that face. The limits are the same for inside and outside faces.
+
 ### Hints: gate, weld lines, vent
 
 After the findings, an injection check gives hints (CamCraftLabs#571): advice only, in the shared finding form with the rule's source, kept apart from the findings (`hints` and `hint_marks` in the JSON; the finding counts and `expected.json` do not include them). The text format prints them after the findings, the Markdown format under `## Hints`.

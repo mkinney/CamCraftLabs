@@ -9,6 +9,7 @@ pub const ENTRIES: Entries = &[
     ("cast_part.cite.raw", "{cite}, {page}"),
     ("cast_part.deg", "{value} deg"),
     ("cast_part.draft.cost", "The faces lean by the draft angle; a face that must stay square is machined after casting."),
+    ("cast_part.draft.grip", "The casting shrinks onto an inside face as it cools and grips the mold there, so give it more draft than an outside face where you can (general range: 2 to 5 deg inside, 1 to 3 deg outside; eFunda, Permanent Mold Casting)."),
     ("cast_part.draft.limit", "at least {need} deg for a draw of {draw} mm"),
     ("cast_part.draft.sand", "1/8 in per foot of draw."),
     ("cast_part.draft.what", "{side} faces {faces} have {least} deg of draft along {pull}"),

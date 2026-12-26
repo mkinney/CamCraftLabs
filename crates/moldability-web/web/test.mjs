@@ -47,7 +47,7 @@ for (const [name, want] of CASES) {
     const findings = c.report.findings;
     assert.deepEqual(ruleCounts(findings), want.rules);
     assert.ok(c.nominal_wall >= want.nominal_wall[0] && c.nominal_wall <= want.nominal_wall[1], String(c.nominal_wall));
-    const flags = Object.entries({ process: "--process", material: "--material", texture_depth: "--texture", side_actions: "--side-action" }).flatMap(([k, flag]) => (s[k] === undefined ? [] : [flag, String(s[k])]));
+    const flags = Object.entries({ process: "--process", material: "--material", texture_depth: "--texture", side_actions: "--side-action", pull: "--pull" }).flatMap(([k, flag]) => (s[k] === undefined ? [] : [flag, String(s[k])]));
     const line = JSON.parse(execFileSync(cli, ["check", join(data, "parts", `${part}.brep.json`), "--format", "json", ...flags], { encoding: "utf8" }));
     const same = (x) => x.report.findings.map((f) => [f.rule_id, f.severity]);
     assert.deepEqual(same(c), same(line));
