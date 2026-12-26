@@ -18,9 +18,6 @@ const HALF_TURN_SLACK: f64 = 0.02;
 /// A length along an axis that is only rounding, mm; cyl.rs leaves out a face no longer than this.
 const THINNEST: f64 = 1e-6;
 
-/// Temporary, for the comparison of the stored parts: the angle from the area, as before.
-pub static BY_AREA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
 /// A part of the circle round an axis: where it starts and ends (radians, from 0 to 2 pi).
 type Span = (f64, f64);
 
@@ -89,11 +86,7 @@ fn turn(brep: &Brep, g: &CylGroup) -> f64 {
             if hi - lo <= THINNEST {
                 return None;
             }
-            let spans = if BY_AREA.load(std::sync::atomic::Ordering::Relaxed) {
-                vec![]
-            } else {
-                spans(face, g, frame)
-            };
+            let spans = spans(face, g, frame);
             let by_area = if spans.is_empty() {
                 face.area / (g.radius * (hi - lo))
             } else {
