@@ -36,7 +36,7 @@ pub fn entry(params: &Value) -> Result<Value, PluginError> {
     match checked(params) {
         Err(PluginError::Cancelled) => Err(PluginError::Cancelled),
         Err(e) => {
-            // The panel's advice (press Check again) is not the caller's.
+            // The panel's advice (press Check part) is not the caller's.
             let problem = failure::plain(&to_failure(&e)).problem;
             let todo = t("failure.part.todo");
             Ok(json!({"checked": false, "error": problem, "what_to_do": todo}))

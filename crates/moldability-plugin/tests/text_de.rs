@@ -27,17 +27,17 @@ fn german_covers_every_text() {
 #[test]
 fn regional_tags_use_german_and_missing_text_uses_english() {
     for tag in ["de", "DE", "de-CH", "de_AT"] {
-        assert_eq!(CATALOGS.text(tag, "button.check"), "Neu prüfen");
+        assert_eq!(CATALOGS.text(tag, "button.check"), "Teil prüfen");
         assert_ne!(
             CATALOGS.text(tag, "error.no_body"),
             CATALOGS.text("en", "error.no_body")
         );
     }
-    assert_eq!(CATALOGS.text("xx", "button.check"), "Check again");
+    assert_eq!(CATALOGS.text("xx", "button.check"), "Check part");
     assert_eq!(
         CATALOGS.text("xx", "error.no_body"),
         CATALOGS.text("en", "error.no_body")
     );
     assert_eq!(language(), "en");
-    assert_eq!(t("button.check"), "Check again");
+    assert_eq!(t("button.check"), "Check part");
 }

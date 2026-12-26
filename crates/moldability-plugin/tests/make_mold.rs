@@ -217,7 +217,7 @@ fn fit_findings(p: &make_mold::Planned) -> Vec<findings::Finding> {
 
 /// Every fit finding of `p` is in the reply and starts a sentence in the panel.
 fn shown(p: &make_mold::Planned) {
-    let text = panel_text(&p.cells);
+    let text = panel_text(&p.panel.cells());
     let listed = p.reply["findings"].as_array().unwrap();
     for f in fit_findings(p) {
         assert!(
@@ -255,7 +255,7 @@ fn a_mold_that_fits_is_made_with_its_fit_findings_in_the_panel() {
         "{gate}"
     );
     assert_eq!(gate["weld_lines"], json!(1));
-    let text = panel_text(&p.cells);
+    let text = panel_text(&p.panel.cells());
     assert!(text.contains("Gate: edge gate"), "{text}");
     assert!(text.contains("Weld-line risk"), "{text}");
     let status = make_mold::status(&p.made.plan);

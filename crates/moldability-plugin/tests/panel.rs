@@ -2,9 +2,9 @@
 //! finding's faces, the "no problems" row and a failed check, and the declarations.
 
 use machinability_plugin::panel::{STATUS_ROW, WIDTH};
-use moldability_plugin::report::{
-    self, NONE_ROW, failed_cells, is_info_row, panel_declarations, parse_row,
-};
+use moldability_plugin::kept::failed_cells;
+use moldability_plugin::layout::{MOLD_BUTTONS, PART_BUTTONS, STEP_BUTTONS, STEP_FIX, TOP_BUTTONS};
+use moldability_plugin::report::{self, NONE_ROW, is_info_row, panel_declarations, parse_row};
 use moldability_plugin::text::t;
 use moldability_plugin::{check, select_params};
 
@@ -23,15 +23,16 @@ fn part(name: &str) -> String {
 fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     let bodies = ["Box".to_string()];
     let c = check(&part("undercut"), &mold::Settings::default(), &bodies, &[]).expect("check");
-    let summary = table(&c.cells, "summary");
-    assert_eq!(summary[&STATUS_ROW].1, t("status.checked"));
+    let summary = table(&c.cells(), "summary");
+    assert_eq!(summary[&STATUS_ROW].1, t("step.rest.shape"));
+    let summary = table(&c.cells(), "rating");
     assert!(
         summary
             .values()
             .any(|(_, t)| t.contains("Process injection, material pp."))
     );
     assert!(summary.values().any(|(_, t)| t.contains("Pull +Z")));
-    let rows = table(&c.cells, "findings");
+    let rows = table(&c.cells(), "findings");
     assert!(
         rows.values().all(|(_, t)| t.chars().count() <= WIDTH),
         "{rows:?}"
@@ -87,7 +88,7 @@ fn a_side_action_set_in_the_dialog_shows_the_window_as_a_costed_finding() {
         "{}",
         c.reply["rules"]
     );
-    let rows = table(&c.cells, "findings");
+    let rows = table(&c.cells(), "findings");
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
     assert!(
         text.iter()
@@ -123,11 +124,11 @@ fn a_part_with_no_problem_says_so_and_its_row_selects_nothing() {
     )
     .expect("check");
     assert_eq!(c.reply["finding_count"], 0);
-    let rows = table(&c.cells, "findings");
+    let rows = table(&c.cells(), "findings");
     assert!(rows.values().all(|(id, _)| id == NONE_ROW));
     assert!(rows[&0].1.starts_with("No problems found"));
     assert!(
-        table(&c.cells, "summary")
+        table(&c.cells(), "rating")
             .values()
             .any(|(_, t)| t == "No problems found.")
     );
@@ -139,20 +140,20 @@ fn the_summary_and_findings_are_whole_sentences_with_no_empty_row() {
     for name in ["undercut", "draft", "boss", "clean"] {
         let bodies = ["Box".to_string()];
         let c = check(&part(name), &mold::Settings::default(), &bodies, &[]).expect("check");
-        for bind in ["summary", "findings"] {
-            for (_, t) in table(&c.cells, bind).values() {
+        for bind in ["summary", "step", "rating", "findings", "hints"] {
+            for (_, t) in table(&c.cells(), bind).values() {
                 assert!(!t.trim().is_empty(), "{name} {bind}: empty row");
                 assert!(!t.ends_with("..."), "{name} {bind}: {t}");
             }
         }
         // The draft step's JSON is for the reply, not the panel.
-        let findings = table(&c.cells, "findings");
+        let findings = table(&c.cells(), "findings");
         assert!(
             findings.values().all(|(_, t)| !t.contains("\"params\"")),
             "{name}"
         );
         // A count and its severity are never split over two rows.
-        for (_, t) in table(&c.cells, "summary").values() {
+        for (_, t) in table(&c.cells(), "rating").values() {
             assert!(t.ends_with(['.', ':']), "{name}: {t}");
         }
     }
@@ -185,7 +186,11 @@ fn a_failed_check_leaves_no_old_rows_and_says_what_to_do() {
         "Open a design with a solid body.",
     );
     let status = table(&cells, "summary");
-    assert_eq!(status.len(), 1);
+    assert_eq!(status[&0].1, "Not checked yet");
+    assert_eq!(status[&1].1, "");
+    assert_eq!(status.len(), 3);
+    let step = table(&cells, "step");
+    assert_eq!(step[&0].1, "The design has no body to check.");
     assert!(status[&STATUS_ROW].1.starts_with("Not checked"));
     let rows = table(&cells, "findings");
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
@@ -209,7 +214,17 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
         .iter()
         .filter_map(|n| n["widget"]["table"]["bind"].as_str())
         .collect();
-    assert_eq!(binds, ["/summary", "/findings", "/hints"]);
+    assert_eq!(
+        binds,
+        [
+            "/summary",
+            "/step",
+            "/rating",
+            "/findings",
+            "/hints",
+            "/mold"
+        ]
+    );
     let findings = nodes
         .iter()
         .find(|n| n["widget"]["table"]["bind"] == "/findings")
@@ -221,11 +236,37 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
         .flatten()
         .filter_map(|b| b["entry"].as_str())
         .collect();
-    assert_eq!(buttons, report::TOP_BUTTONS.map(|(e, _)| e));
-    // Every group child is a node.
-    for n in nodes {
-        for c in n["widget"]["group"].as_array().into_iter().flatten() {
-            assert!((c.as_u64().unwrap() as usize) < nodes.len());
-        }
+    let all = [
+        &TOP_BUTTONS[..],
+        &STEP_FIX,
+        &STEP_BUTTONS,
+        &PART_BUTTONS,
+        &MOLD_BUTTONS,
+    ];
+    let all: Vec<&str> = all.concat().iter().map(|(e, _)| *e).collect();
+    assert_eq!(buttons, all);
+    // Nothing that a button did before the tabs is lost (CamCraftLabs#1386).
+    for old in [
+        "check",
+        "fix-draft",
+        "fix-corners",
+        "make-mold",
+        "export-report",
+        "settings",
+    ] {
+        assert!(buttons.contains(&old), "{old}");
     }
+    // Every node but the root hangs in one group or tab.
+    let mut children: Vec<u64> = Vec::new();
+    for n in nodes {
+        let group = n["widget"]["group"].as_array().into_iter().flatten();
+        let tabs = n["widget"]["tabs"].as_array().into_iter().flatten();
+        children.extend(
+            group
+                .chain(tabs.map(|t| &t["child"]))
+                .filter_map(|c| c.as_u64()),
+        );
+    }
+    children.sort_unstable();
+    assert_eq!(children, (1..nodes.len() as u64).collect::<Vec<_>>());
 }

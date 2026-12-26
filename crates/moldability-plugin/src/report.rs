@@ -6,13 +6,14 @@
 //! (CamCraftLabs#575), so a layout fix is made once for both panels.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
+use crate::kept::Kept;
 use crate::text::{severity as severity_word, t, tf, tn};
 use machinability_plugin::faces::{self, ScFace};
 use plugin_panel::{self as panel, Cell, WIDTH};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-pub use crate::layout::{LAYOUT, TOP_BUTTONS, panel_declarations};
+pub use crate::layout::{LAYOUT, PART_BUTTONS, TOP_BUTTONS, panel_declarations};
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
@@ -176,7 +177,7 @@ fn process_of(c: &mold::Check) -> String {
     c.process.clone()
 }
 
-/// The summary lines under the status: the process and material, the pull and parting plane,
+/// The score and the details in the tab All: the score, the process and material, the pull and parting plane,
 /// the part, and the count of problems, one severity to a row.
 pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<String> {
     let wall = match c.nominal_wall {
@@ -330,28 +331,11 @@ pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
     out
 }
 
-/// The panel's cells of a check: the status, the summary and the findings.
-pub fn cells(
-    c: &mold::Check,
-    rows: &[Row],
-    bodies: &[String],
-    faces: usize,
-) -> Vec<(String, Cell)> {
-    let mut out = status(&[t("status.checked")]);
-    out.extend(panel::rating_rows(&summary_lines(c, bodies, faces)));
-    out.extend(panel::list_rows("findings", &finding_rows(c, rows)));
-    out
-}
-
-/// The panel after a check that did not finish: no rows of an old check; the status says so,
-/// and the list says what went wrong and what to do.
-pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let mut out = status(&[t("status.not_checked")]);
-    let lines: Vec<(String, String)> = [problem, todo]
-        .iter()
-        .flat_map(|t| panel::wrap(t, WIDTH))
-        .map(|t| (NONE_ROW.to_string(), t))
-        .collect();
-    out.extend(panel::list_rows("findings", &lines));
-    out
+/// The panel of a check without its steps: the details, the findings and no hints.
+pub fn panel(c: &mold::Check, rows: &[Row], bodies: &[String], faces: usize) -> Kept {
+    Kept {
+        details: summary_lines(c, bodies, faces),
+        findings: finding_rows(c, rows),
+        ..Kept::default()
+    }
 }

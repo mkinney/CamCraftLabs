@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
-const NOT_SHOWN: [(&str, &str); 6] = [
+const NOT_SHOWN: [(&str, &str); 7] = [
     (
         "Moldability",
         "the plugin's name, the same in every language",
@@ -28,6 +28,10 @@ const NOT_SHOWN: [(&str, &str); 6] = [
         "SolidCraft's log",
     ),
     ("moldability: {text}", "SolidCraft's log"),
+    (
+        "moldability: the step's faces are not selected ({e:?})",
+        "SolidCraft's log",
+    ),
 ];
 
 /// Every literal of the plugin's code as (file:line, literal).
@@ -105,8 +109,8 @@ fn the_catalogs_are_well_formed() {
 #[test]
 fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(language(), "en");
-    assert_eq!(t("button.check"), "Check again");
-    assert_eq!(CATALOGS.text("xx", "button.check"), "Check again");
+    assert_eq!(t("button.check"), "Check part");
+    assert_eq!(CATALOGS.text("xx", "button.check"), "Check part");
     let forms = ("summary.hints.one", "summary.hints.other");
     assert_eq!(tn(forms, 1, &[]), "1 hint, advice only: see Hints.");
     assert_eq!(tn(forms, 3, &[]), "3 hints, advice only: see Hints.");

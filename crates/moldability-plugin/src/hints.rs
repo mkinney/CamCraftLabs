@@ -7,7 +7,7 @@
 use crate::report::{Row, rows_of, sentence};
 use crate::text::{severity, t, tf};
 use machinability_plugin::faces::ScFace;
-use plugin_panel::{self as panel, Cell, WIDTH, cell_row};
+use plugin_panel::{self as panel, WIDTH};
 use serde_json::{Value, json};
 
 /// The table the hints fill.
@@ -87,10 +87,12 @@ pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
         if let Some(s) = f.suggestions.first() {
             lines.extend(sentence(&tf("hint.advice", &[("fix", &s.fix)])));
         }
-        lines.extend(sentence(&tf(
+        // The books are never a list of hundreds: they stand whole.
+        let source = tf(
             "hint.rule",
             &[("rule", &f.rule_id), ("source", &f.why.source.show())],
-        )));
+        );
+        lines.extend(panel::sentence(&source, usize::MAX));
         for (k, t) in lines.into_iter().enumerate() {
             let row = if k == 0 {
                 id.clone()
@@ -101,13 +103,4 @@ pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
         }
     }
     out
-}
-
-/// The cells of the hints table.
-pub fn cells(c: &mold::Check, rows: &[Row]) -> Vec<(String, Cell)> {
-    hint_rows(c, rows)
-        .iter()
-        .enumerate()
-        .flat_map(|(k, (id, text))| cell_row(BIND, k, id, text))
-        .collect()
 }

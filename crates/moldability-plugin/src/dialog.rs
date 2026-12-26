@@ -39,7 +39,7 @@ fn add(
 }
 
 /// The `check` entry's input schema: the dialog. `additionalProperties` lets the panel's
-/// **Check again** button send its click event to the same entry.
+/// **Check part** button send its click event to the same entry.
 pub fn check_schema() -> Result<Value, String> {
     let mut processes = choices(&[("injection", "choice.process.injection")]);
     processes.extend(

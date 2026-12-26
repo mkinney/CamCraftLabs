@@ -1,29 +1,54 @@
-//! The panel's widgets: the buttons, the summary, the findings and the hints (CamCraftLabs#571),
-//! as `runtime.ui` in plugin.json and `ui-provider.describe` give them. The widgets and the
-//! declarations are the `plugin-panel` crate's (CamCraftLabs#575).
+//! The panel's widgets (CamCraftLabs#571, #1386): at the top the check, the answer and the status;
+//! under them the tabs Fix (one step at a time), All (the score, the findings and the hints with
+//! their buttons) and Make mold, as `runtime.ui` in plugin.json and `ui-provider.describe` give
+//! them. The widgets and the declarations are the `plugin-panel` crate's (CamCraftLabs#575).
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
+use crate::steps;
 use plugin_panel::{self as panel, Widget};
 use serde_json::Value;
 
 /// The buttons at the top of the panel: the entry and the text id of the label.
-pub const TOP_BUTTONS: [(&str, &str); 6] = [
-    ("check", "button.check"),
+pub const TOP_BUTTONS: [(&str, &str); 2] =
+    [("check", "button.check"), ("settings", "button.settings")];
+/// **Fix this**, alone in its row of the tab Fix.
+pub const STEP_FIX: [(&str, &str); 1] = [(steps::FIX, "button.step-fix")];
+/// The buttons under it.
+pub const STEP_BUTTONS: [(&str, &str); 4] = [
+    (steps::BACK, "entry.step-back.title"),
+    (steps::NEXT, "entry.step-next.title"),
+    (steps::WHY, "entry.step-why.title"),
+    (steps::OTHER, "entry.step-other.title"),
+];
+/// The buttons for the whole part, in the tab All.
+pub const PART_BUTTONS: [(&str, &str); 3] = [
     ("fix-draft", "button.fix-draft"),
     ("fix-corners", "button.fix-corners"),
-    ("make-mold", "button.make-mold"),
     ("export-report", "button.export-report"),
-    ("settings", "button.settings"),
 ];
+/// The button of the tab Make mold.
+pub const MOLD_BUTTONS: [(&str, &str); 1] = [("make-mold", "button.make-mold")];
 
 /// The panel's widgets, the root first. Plain constants, as the machinability panel's:
 /// SolidCraft calls `describe` before the `design.changed` listener too, and building it
 /// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384). Each label is a
 /// text id; the declarations look it up (text.rs).
-pub const LAYOUT: [Widget; 5] = [
-    Widget::Group(&[1, 2, 3, 4]),
+pub const LAYOUT: [Widget; 16] = [
+    Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&TOP_BUTTONS),
     panel::table("/summary", "panel.summary"),
+    Widget::Tabs(&[
+        ("panel.tab.fix", 4),
+        ("panel.tab.all", 8),
+        ("button.make-mold", 13),
+    ]),
+    Widget::Group(&[5, 6, 7]),
+    panel::table("/step", "panel.step"),
+    Widget::Toolbar(&STEP_FIX),
+    Widget::Toolbar(&STEP_BUTTONS),
+    Widget::Group(&[9, 10, 11, 12]),
+    Widget::Toolbar(&PART_BUTTONS),
+    panel::table("/rating", "panel.rating"),
     Widget::Table {
         bind: "/findings",
         label: "panel.findings",
@@ -34,6 +59,9 @@ pub const LAYOUT: [Widget; 5] = [
         label: "panel.hints",
         on_select: Some("show"),
     },
+    Widget::Group(&[14, 15]),
+    Widget::Toolbar(&MOLD_BUTTONS),
+    panel::table("/mold", "panel.mold"),
 ];
 
 /// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give them.
