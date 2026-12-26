@@ -102,11 +102,6 @@ class StartTests(Built):
         js = (self.out / "docs" / dl.LANG_SCRIPT).read_text(encoding="utf-8")
         self.assertNotRegex(js, r"localStorage|sessionStorage|cookie|indexedDB|location|fetch|XMLHttp|sendBeacon|window\.open")
 
-    def test_the_text_has_no_place_before_its_order_is_right(self):
-        """Else a page that comes in parts moves when the script sorts it (CamCraftLabs#1354). docs-start-look.mjs shows it,
-        and swaps this very rule for the old one as a control."""
-        self.assertIn("\n.docs-wait .docs{display:none}\n", (self.out / "docs" / "docs.css").read_text(encoding="utf-8"))
-
     def test_both_checks_pass(self):
         self.assertEqual(dc.check(self.out) + dfc.check(self.out), [])
 

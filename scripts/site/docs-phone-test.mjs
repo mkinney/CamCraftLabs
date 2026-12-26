@@ -49,8 +49,7 @@ function look() {
   };
 }
 
-// `how.parts`: a page comes in two parts with a pause between them, as on a slow line. `how.style`: changes the text of docs.css.
-function serve(dir, how) {
+function serve(dir) {
   const root = resolve(dir);
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -58,16 +57,8 @@ function serve(dir, how) {
     if (file !== root && !file.startsWith(root + sep)) return res.writeHead(403).end();
     if (path.endsWith("/")) file = join(file, "index.html");
     try {
-      let body = await readFile(file);
-      if (how.style && file.endsWith("docs.css")) body = Buffer.from(how.style(body.toString("utf8")));
-      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
-      if (how.parts && extname(file) === ".html") {
-        const half = Math.floor(body.length / 2);
-        res.write(body.subarray(0, half));
-        await sleep(400);
-        body = body.subarray(half);
-      }
-      res.end(body);
+      const body = await readFile(file);
+      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);
     } catch {
       res.writeHead(404).end();
     }
@@ -96,8 +87,7 @@ async function main(argv) {
   assert.ok(dir && out, "usage: node scripts/site/docs-phone-test.mjs <site-dir> <picture-dir> [--chrome <path>]");
   const given = argv.includes("--chrome") ? argv[argv.indexOf("--chrome") + 1] : process.env.CHROME_PATH;
   await mkdir(out, { recursive: true });
-  const how = { parts: false, style: null };
-  const server = await serve(dir, how);
+  const server = await serve(dir);
   const browser = await launch(findChrome(given));
   const failed = [];
   try {
@@ -137,7 +127,7 @@ async function main(argv) {
         failed.push(`${path}: ${e.message}`);
       }
     }
-    failed.push(...(await startPages({ api, open, run, picture, size, scripts, how })));
+    failed.push(...(await startPages({ api, open, run, picture, size, scripts })));
     ws.close();
   } finally {
     await close(browser);

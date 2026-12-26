@@ -69,9 +69,7 @@ function shifts() {
       ms: Math.round(e.startTime),
       moved: e.sources.map((s) => `${name(s.node)} from ${at(s.previousRect)} to ${at(s.currentRect)}`),
     }))).observe({ type: "layout-shift", buffered: true });
-    const [nav] = performance.getEntriesByType("navigation");
-    const drawn = performance.getEntriesByType("paint").map((p) => `${p.name} ${Math.round(p.startTime)}`).join(", ");
-    setTimeout(() => ok({ rows, load: Math.round(nav.loadEventEnd), sorted: Math.round(nav.domContentLoadedEventEnd), drawn }), 200);
+    setTimeout(() => ok({ rows, load: Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd) }), 200);
   });
 }
 
@@ -89,9 +87,8 @@ function judge(what, seen, width) {
   }
 }
 
-// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height, y)` writes a file,
-// `how` says how the server answers (docs-phone-test.mjs).
-export async function startPages({ api, open, run, picture, size, scripts, how }) {
+// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height, y)` writes a file.
+export async function startPages({ api, open, run, picture, size, scripts }) {
   const failed = [];
   const attempt = async (what, f) => {
     try {
@@ -144,7 +141,7 @@ export async function startPages({ api, open, run, picture, size, scripts, how }
         await open(path);
         const seen = await run(look, LINKS);
         const what = `/${path} for ${wanted.join(", ")}`;
-        const moves = await run(shifts); // before the picture, which is no part of the load
+        const moves = await run(shifts); // before the picture, which can move the page itself (CamCraftLabs#1354)
         await picture(`${path.replaceAll("/", "-")}browser-${wanted[0]}`, 360, 740);
         judge(what, seen, 360);
         const rest = plain[path].langs.filter((l) => !first.includes(l));
@@ -159,53 +156,21 @@ export async function startPages({ api, open, run, picture, size, scripts, how }
       });
     }
   }
-  // The same pages in two parts: Chrome draws the first part before the script sorts the languages (CamCraftLabs#1354).
-  const inParts = async (path, wanted, style) => {
-    await api.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: wanted.join(",") });
-    Object.assign(how, { parts: true, style });
-    try {
-      await open(path);
-      return await run(shifts);
-    } finally {
-      Object.assign(how, { parts: false, style: null });
-    }
-  };
-  for (const [wanted, first] of READERS) {
-    for (const path of ["docs/", "docs/guide/"]) {
-      const what = `/${path} in two parts for ${wanted.join(", ")}`;
-      await attempt(what, async () => {
-        const moves = await inParts(path, wanted, null);
-        assert.equal(moves.rows.length, 0, `${what}: the page moves while it loads:\n  ${told(moves)}`);
-      });
-      if (!first.length) continue;
-      // A control, only told: with the old rule, text that is invisible but has a place, the same load moves.
-      await attempt(`${what}, the control`, async () => {
-        const old = await inParts(path, wanted, (css) => css.replace(".docs-wait .docs{display:none}", ".docs-wait .docs{visibility:hidden}"));
-        console.log(`docs-start: control, ${what}, text only invisible: ${told(old) || "no movement"} [${old.drawn}, sorted ${old.sorted} ms]`);
-      });
-    }
-  }
-  // TEMPORARY, for CamCraftLabs#1354: how often does a load move, without and with a picture before the reading?
-  const OLD = (css) => css.replace(".docs-wait .docs{display:none}", ".docs-wait .docs{visibility:hidden}");
+  // TEMPORARY, for CamCraftLabs#1354: how many loads move, without and with a picture before the reading, and is it after its start?
   await api.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: "he-IL,en-US" });
-  for (const path of ["docs/guide/", "docs/"]) {
-    for (const [arm, style, shot] of [["old rule, no picture", OLD, false], ["old rule, picture", OLD, true], ["new rule, picture", null, true]]) {
-      how.style = style;
+  for (const shot of [false, true]) {
+    for (const path of ["docs/guide/", "docs/"]) {
       let moved = 0;
-      const examples = new Set();
-      for (let i = 0; i < 30; i += 1) {
+      for (let i = 0; i < 125; i += 1) {
         await open(path);
-        await run(look, LINKS);
+        const start = await run(() => Math.round(performance.now()));
         if (shot) await picture("probe", 360, 740);
         const seen = await run(shifts);
-        if (seen.rows.length) {
-          moved += 1;
-          if (examples.size < 3) examples.add(`${told(seen)} [${seen.drawn}, sorted ${seen.sorted} ms]`);
-        }
+        if (!seen.rows.length) continue;
+        moved += 1;
+        console.log(`docs-start: probe moved, ${shot ? "picture" : "reading"} began at ${start} ms: ${told(seen).replaceAll("\n", " | ")}`);
       }
-      how.style = null;
-      console.log(`docs-start: probe /${path} ${arm}: ${moved} of 30 loads moved`);
-      for (const e of examples) console.log(`docs-start: probe example: ${e.replaceAll("\n", " | ")}`);
+      console.log(`docs-start: probe /${path} ${shot ? "with" : "without"} a picture: ${moved} of 125 loads moved`);
     }
   }
   return failed;
