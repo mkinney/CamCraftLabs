@@ -1,31 +1,31 @@
 ---
 issue: 1310
-summary: "Guide-check words of es, it and ja: Italian rampa accepted from two publishers, the chip load and insert words confirmed, the controller and tavola/ponticello lists, eight rows left to the owner"
+summary: "Guide-check words of es, it and ja: Italian rampa is no longer refused and is a low hint, the chip load and insert words are real, the controller and tavola/ponticello lists, eight rows left to the owner"
 ---
 
 <!-- provenance: decision record for the glossary rows of CamCraftLabs#1310; our own text. -->
 
-## CamCraftLabs#1310 - Italian rampa: the refused word has two publishers
+## CamCraftLabs#1310 - Italian rampa: no longer refused, a hint until a page written in Italian is found
 
 **Decided.** The `rejected-senses.tsv` record that refused *rampa* for the term *ramp* (HAAS-IT-MILL-2025 p. 329) is
-removed, and `it-web.tsv` gains a `high` row: *rampa*, `IT-CAM-PRO section Cicli di sgrossatura 2,5D`, agreeing with
-`IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 244`. The report `it-web.md` counts the row (`high` 30, `low` 51)
-and its note names the removal. The low row *entrata in rampa* (IT-NCPROGRAM) stays as a hint.
+removed, and `it-web.tsv` gains two `low` rows: *rampa*, `IT-CAM-PRO section Cicli di sgrossatura 2,5D` and
+`IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 244`. The low row *entrata in rampa* (IT-NCPROGRAM) stays. Italian
+has no enforced word for *ramp*, as before.
 
 **Why.** The book that refused the word uses *rampa* for the rise of the arc into a milled thread, a sense of its own;
-it does not show that the pocket-entry sense is wrong. The two pages the web check of #1244 read do use it in the
-wanted sense: the CAM-PRO page lists "Entrate ad elica o rampa" under its roughing cycles 2,5D, and the Heidenhain TNC7
-manual says "creando una rampa. Con una rampa è possibile penetrare nel materiale" (PDF p. 244). One page was written
-in the language and the manual is the second publisher, so the row is `high` by the rules of 1244-web-check.md. The
-stored it guides already say *rampa*: 45 segments name the term and none is reported, so no guide text changes. es, ca,
-gl and hr already carry *rampa* or *rampla* for the same term.
+it does not show that the pocket-entry sense is wrong. Two pages use it in the wanted sense: the CAM-PRO page lists
+"Entrate ad elica o rampa" under its roughing cycles 2,5D, and the Heidenhain TNC7 manual says "creando una rampa. Con
+una rampa è possibile penetrare nel materiale". The manual is a translation. CAM-PRO calls itself a distributor of
+CAD/CAM systems, the page presents a product (OPTICAM), and it does not say who wrote the text, so it may be a
+translation too. By 1244-web-check.md such pages are `low` alone, and neither is the page written in the language that
+the other one needs.
 
-**Dropped.** Keeping the record and narrowing it: a refusal blocks the word for the term from every file while it
-stands (`test_rejected_senses_never_reach_a_translator`), so the row and the record cannot stand together. Lowering the
-new row to `medium` with one publisher: the second publisher is there and cited.
+**Dropped.** Keeping the record: a refusal blocks the word for the term from every file while it stands
+(`test_rejected_senses_never_reach_a_translator`), and its reason is another sense. `high` from the two pages: nothing
+shows that either was written in Italian.
 
-**Cost to change.** The record is one line in `rejected-senses.tsv`; restoring it and lowering the row would re-block
-*rampa* for the term.
+**Cost to change.** One page written in Italian, or a native reader's answer, raises the row. The stored it guides
+already say *rampa*, so no guide text changes either way.
 
 ## CamCraftLabs#1310 - Italian chip load and insert: the words are real, the error claim is not supported
 
@@ -36,11 +36,14 @@ enforced words stay *avanzamento per dente* (medium, IT-KOBOTOOL-3) and *inserto
 both in the wanted sense: "Avanzamento al dente" six times (FZ feed per tooth, as in "Avanzamento al dente FZ in
 mm/dente"; the low row cites PDF p. 857) and *placchetta*/*placchette* six times (the low row cites PDF p. 791). A
 translated manual is `low` alone by the rules of 1244-web-check.md, and no page written in the language was found for
-either word, so the rows do not rise; but the error claim has no support either. The guide check reports neither term
-in the stored it guides, so there is no text to redo.
+either word, so the rows do not rise; but the error claim has no support either. The guide check does not report
+*insert* in the stored it guides. It reports *chip load* once, for a third wording, *carico truciolo*, which no row has.
 
-**Dropped.** Raising either row to `medium`: one publisher, and the manual is a translation. Redoing guide texts:
-none reports these terms.
+Redo, *carico truciolo* (1):
+
+e45153e9d581773b
+
+**Dropped.** Raising either row to `medium`: one publisher, and the manual is a translation.
 
 **Cost to change.** A native reader who finds a page written in the language can raise a row; the notes keep the
 history.
@@ -49,10 +52,8 @@ history.
 
 **Decided.** The enforced words stay NC装置, 数値制御装置 and 制御装置. コントローラ is not accepted for the machine's
 NC control; it stays the `low` hint the web check already gave it (JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 50).
-The 31 segments below that use コントローラ or 制御器 for the machine's control are listed for redo; the two that name
-a config key (`controller.haas_control`, `controller.rtcp`) are false positives of the term finder and need
-`other_sense`, not a redo. **The owner may confirm or overturn this**: the only support for コントローラ is a
-translated manual, and a native reader may take it.
+The 31 segments below that use コントローラ or 制御器 for the machine's control are listed for redo. **The owner may
+confirm or overturn this**: the only support for コントローラ is a translated manual, and a native reader may take it.
 
 **Why.** JA-MONOTO (monoto.co.jp/nc/, a page written in Japanese and already cited in `ja-web-sources.tsv`) uses NC装置
 throughout for the machine's NC control and mentions コントローラ only for the PLC ("シーケンス制御部は、PLC
@@ -81,14 +82,10 @@ Redo, 制御器 (12):
 ab3c4c980dd90c3a, d838af5baea7c3ef, db06a443fae43de9, df2998311c1c52c9, e4c14db26f948e2e
 ec725ae6f1ad287c, ffd83866da72b7d1
 
-`other_sense`, config keys (2):
-
-3f9ceee688ce7e6a, e220a317575142e5
-
 ## CamCraftLabs#1310 - Italian tavola and ponticello: the rows hold, the segments need other_sense
 
 **Decided.** The rows stay: tavola (medium, IT-CNS-SRL) for the machine table and ponticello (high, IT-ATOOLSOFTWARE
-with IT-MYLASERTOOLS) for the CAM tab. The 68 table and 26 tabs segments below need `other_sense` declared by the
+with IT-MYLASERTOOLS) for the CAM tab. The 65 table and 26 tabs segments below need `other_sense` declared by the
 translator (the answer and `--other-sense` flow of `tools/docs-i18n`), not a redo and not an edit of the memories here.
 
 **Why.** The term meanings name the other senses: *table* is the machine table the work is mounted on, "(also a data
@@ -97,11 +94,9 @@ the other sense: *tabella* and *tabelle utensili* for the data and tool tables, 
 reports them because the enforced word of the primary sense is absent; `other_sense` is the translator's own
 declaration that the term appears in another sense, and the build counts these apart.
 
-Counts: table 68 = 54 *tabella* + 11 *tabelle utensili* and *tabelle dei …* + 3 that keep the English inside a code
-literal; tabs 26 = all *schede*. The audit comment of #1310 said 65 and 26 with 64 *tabella*; the current memories
-give 68 and 26 with 54 *tabella* (dedup by hash over `pilot/docs-i18n/memory` and `pilot/docs-full/memory`,
-2026-12-25). The difference is the memory since #1266 and the three code-literal segments, which the check reports
-because the term is found in the source even though the translation keeps the literal in English.
+Counts: table 65 = 54 *tabella* + 11 *tabelle utensili* and *tabelle dei …*; tabs 26 = all *schede*. These are the
+numbers of the audit comment of #1310. A segment that has the term only inside code is not in the list: the check hides
+code, and the tool refuses `other_sense` for a term that the segment does not have.
 
 **Dropped.** Editing the memory files directly: `other_sense` is the translator's declaration. Lowering the rows to
 hints: the rows are right for their senses.
@@ -129,10 +124,6 @@ Table, *tabelle utensili* and data tables (11):
 617df2961a0dce7c, 922efb068cd87916, 9fd86c12979a564c, bef344557895d594, ccd7e78983ff28b8
 fc0fd92fc4cf384f
 
-Table, code literals kept in English (3):
-
-01e9f6ff86a86dcc, 45b56d0114d76b3f, 8bd6d5d83f98388f
-
 Tabs, *schede* (26):
 
 0092343ca8d13007, 0341c8d4b2369a21, 0a5b76d04f78583a, 0baff560f7179a10, 0f1926506b89b6e7
@@ -147,33 +138,30 @@ f344e896162c195c
 **Decided.** These rows keep their enforced words; no data changes. Each needs a source or the native reader's answer,
 and the question cards of ja, es and it are full (25 each), so the answer is asked here and the issue stays open.
 
-- **ja *post*** (term 6, accepted ポストプロセッサ, high): 598 reports; 553 translations have bare ポスト, at least
-  152 are the verb (ポストする, ポスト出力), and 16 name a path, a file or the `post` tool (`assets/posts`,
-  `post-merge.yml`, `POST /api/show`). The issue itself suggests a second term or a wider meaning for the verb; that
-  is a change of `terms.tsv` and needs the owner. The short noun form ポスト for the post-processor also needs the
-  reader.
-- **it *post*** (term 6, accepted post processor and post-processore, medium): 447 reports; 441 have bare *post* and
-  *il post*; 347 of the sources use *post* as a verb. Same shape as ja: the verb needs its own term or a wider
-  meaning, and the shop loanword *il post* needs a source or the reader.
-- **es *stepover*** (term 80, accepted paso lateral, medium): 34 reports; 25 have *anchura de fresado*, which
-  ES-GERLING-1984 p. 154 gives the sense of milling width (radial engagement), a different parameter; 5 keep the UI
-  label **Stepover**; 4 use another wording. Card es-80 asks the reader; its "Our word" (anchura de fresado) is stale
-  beside the enforced paso lateral.
-- **es *spark gap*** (term 150, accepted gap, high): 13 reports; 11 *distancia de chispa*, 2 *separación de chispa*.
+- **ja *post*** (term 6, accepted ポストプロセッサ, high): 567 reports; 550 translations have bare ポスト, and in at
+  least 166 of them it is used as a verb or in ポスト出力; 17 do not have the word (出力する, or the English button name).
+  The issue itself suggests a second term or a wider meaning for the verb; that is a change of `terms.tsv` and needs the
+  owner. The short noun form ポスト for the post-processor also needs the reader.
+- **it *post*** (term 6, accepted post processor and post-processore, medium): 418 reports; 405 have bare *post*, 13 do
+  not (*generare*, *scrivere*, *postelaborare*). Same shape as ja: the verb needs its own term or a wider meaning, and
+  the shop loanword *il post* needs a source or the reader.
+- **es *stepover*** (term 80, accepted paso lateral, medium): 29 reports; 26 have *anchura de fresado*, which
+  ES-GERLING-1984 p. 154 gives the sense of milling width (radial engagement), a different parameter; 1 has *separación
+  entre pasadas* alone; 2 keep the English word alone. Card es-80 asks the reader; its "Our word" (anchura de fresado)
+  is stale beside the enforced paso lateral.
+- **es *spark gap*** (term 150, accepted gap, high): 15 reports; 13 *distancia de chispa*, 2 *separación de chispa*.
   No source in the repo for the descriptive phrases; the owner or a native reader decides whether they are rows of
   their own.
-- **es *start hole*** (term 112, accepted taladro de inicio, medium): 14 reports; 12 *taladro previo*. ES-GERLING-1984
-  p. 118 uses *taladro previo* for a pre-drilled hole for reaming and does not show the wire EDM sense; the wire EDM
-  shop word needs the reader.
-- **es *mill-turn*** (term 282, accepted máquina multifunción, medium): 26 reports; 21 *torneado* with *fresado*
-  (3 of them with *multitarea*), 1 *torneado* alone, 2 *fresado* alone, 2 keep *mill-turn* (a machine-type literal
-  and a loanword). INTEREMPRESAS-34's
+- **es *start hole*** (term 112, accepted taladro de inicio, medium): 12 reports; all 12 *taladro previo*.
+  ES-GERLING-1984 p. 118 uses *taladro previo* for a pre-drilled hole for reaming and does not show the wire EDM sense;
+  the wire EDM shop word needs the reader.
+- **es *mill-turn*** (term 282, accepted máquina multifunción, medium): 23 reports; 19 *torneado-fresado*,
+  *fresado-torneado* or *torno-fresado* and their variants, 1 *centro de torneado*, 3 keep *mill-turn*. INTEREMPRESAS-34's
   *centro de mecanizado multitarea* is already a low row. The machine-name word needs the reader.
-- **ja *setup sheet*** (term 149, accepted 加工指示書, high): 12 reports; 9 段取りシート, 3 セットアップシート. No
-  source in the repo for either; the reader decides.
+- **ja *setup sheet*** (term 149, accepted 加工指示書, high): 11 reports; 8 段取りシート, 2 セットアップシート, 1
+  段取り表. No source in the repo settles them; the reader decides.
 - **it *trunnion*** (term 127, accepted tavola a culla, medium): 13 reports; 6 *basculante*, 3 *culla* alone, 4 that
-  keep *trunnion* as a loanword or rephrase (a file name, a tool description, a machine description). Card it-127 asks
-  the reader between tavola a culla, tavola rotobasculante and tavola basculante.
+  keep *trunnion*. Card it-127 asks the reader between tavola a culla, tavola rotobasculante and tavola basculante.
 
 **Why.** The guide check reports a segment when the enforced word of a term is absent from the translation. For these
 rows the translations use another usual word, and whether that word is right for the sense is a question of the shop
@@ -188,9 +176,12 @@ reports then go away or the segments are redone; the counts above are the size o
 
 ## Method
 
-- Counts are dedup by hash over `pilot/docs-i18n/memory/<lang>/*.jsonl` and `pilot/docs-full/memory/<lang>/*.jsonl`,
-  with the repo's own `Glossary.violations` of `tools/docs-i18n/glossary.py`, on 2026-12-25. They differ a little from
-  the table of #1266 because the memories moved on.
+- Counts are dedup by hash over `pilot/docs-i18n/memory/<lang>/*.jsonl` and `pilot/docs-full/memory/<lang>/*.jsonl`, on
+  2026-12-26, with the steps of `glossary_report` in `tools/docs-i18n/build.py`: `protect.hide` on the English text,
+  `checks.without_kept_labels` on both, `checks.drop_spans` on the translation, then `Glossary.violations` with the
+  stored `other_sense`. No app labels were loaded. `Glossary.violations` on the stored text as it is gives other numbers,
+  because it also reads words inside code and links.
+- The breakdowns are searches for the named words in the translation after those steps.
 - Sources were read directly on sites the repo already cites; no new web source was added beyond the two pages #1244
   had already read for *rampa*.
 - The Heidenhain PDFs were read with `pdftotext` for behaviour only; no CAM vendor output, post or G-code was read.
