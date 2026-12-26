@@ -13,12 +13,12 @@ removed, and `it-web.tsv` gains two `low` rows: *rampa*, `IT-CAM-PRO section Cic
 has no enforced word for *ramp*, as before.
 
 **Why.** The book that refused the word uses *rampa* for the rise of the arc into a milled thread, a sense of its own;
-it does not show that the pocket-entry sense is wrong. Two pages use it in the wanted sense: the CAM-PRO page lists
-"Entrate ad elica o rampa" under its roughing cycles 2,5D, and the Heidenhain TNC7 manual says "creando una rampa. Con
-una rampa è possibile penetrare nel materiale". The manual is a translation. CAM-PRO calls itself a distributor of
-CAD/CAM systems, the page presents a product (OPTICAM), and it does not say who wrote the text, so it may be a
-translation too. By 1244-web-check.md such pages are `low` alone, and neither is the page written in the language that
-the other one needs.
+it does not show that the pocket-entry sense is wrong. Two pages use it in the wanted sense: the CAM-PRO page names
+*rampa*, beside the helix, as a way into the material in its 2.5D roughing cycles, and the Heidenhain TNC7 manual (PDF
+p. 244) uses *rampa* for the sloped move into the material. The manual is a translation. CAM-PRO calls itself a
+distributor of CAD/CAM systems, the page presents a product (OPTICAM), and it does not say who wrote the text, so it may
+be a translation too. By 1244-web-check.md such pages are `low` alone, and neither is the page written in the language
+that the other one needs.
 
 **Dropped.** Keeping the record: a refusal blocks the word for the term from every file while it stands
 (`test_rejected_senses_never_reach_a_translator`), and its reason is another sense. `high` from the two pages: nothing
@@ -33,11 +33,11 @@ already say *rampa*, so no guide text changes either way.
 enforced words stay *avanzamento per dente* (medium, IT-KOBOTOOL-3) and *inserto* (high, IT-CNOS-FAP with IT-WUERTH).
 
 **Why.** The review of #1266 called both words errors. The Heidenhain TNC7 manual that the glossary itself cites uses
-both in the wanted sense: "Avanzamento al dente" six times (FZ feed per tooth, as in "Avanzamento al dente FZ in
-mm/dente"; the low row cites PDF p. 857) and *placchetta*/*placchette* six times (the low row cites PDF p. 791). A
-translated manual is `low` alone by the rules of 1244-web-check.md, and no page written in the language was found for
-either word, so the rows do not rise; but the error claim has no support either. The guide check does not report
-*insert* in the stored it guides. It reports *chip load* once, for a third wording, *carico truciolo*, which no row has.
+both in the wanted sense: *avanzamento al dente* six times (the low row cites PDF p. 857) and *placchetta*/*placchette*
+six times (the low row cites PDF p. 791). A translated manual is `low` alone by the rules of 1244-web-check.md, and no
+page written in the language was found for either word, so the rows do not rise; but the error claim has no support
+either. The guide check does not report *insert* in the stored it guides. It reports *chip load* once, for a third
+wording, *carico truciolo*, which no row has.
 
 Redo, *carico truciolo* (1):
 
@@ -56,12 +56,11 @@ The 31 segments below that use コントローラ or 制御器 for the machine's
 confirm or overturn this**: the only support for コントローラ is a translated manual, and a native reader may take it.
 
 **Why.** JA-MONOTO (monoto.co.jp/nc/, a page written in Japanese and already cited in `ja-web-sources.tsv`) uses NC装置
-throughout for the machine's NC control and mentions コントローラ only for the PLC ("シーケンス制御部は、PLC
-（プログラマブル・ロジック・コントローラー）の役割を果たします"). JA-MITSUBISHIELECTRIC-4 uses 数値制御装置. The
-Japanese Heidenhain manual uses コントローラ 539 times for the control unit in the text extraction of 1358775-Y3.pdf,
-but it is a translation of the German original, and by 1244-web-check.md a translated page is `low` alone and counts as
-a second publisher only beside a page written in the language. 制御器 keeps its low row with the note "regulator or
-controller in general" (TW-DEJ-2002 p. 134), a sense wider than the machine's NC unit.
+throughout for the machine's NC control; コントローラー stands there only inside the full name of the PLC.
+JA-MITSUBISHIELECTRIC-4 uses 数値制御装置. The Japanese Heidenhain manual uses コントローラ 539 times for the control unit in the
+text extraction of 1358775-Y3.pdf, but it is a translation of the German original, and by 1244-web-check.md a translated
+page is `low` alone and counts as a second publisher only beside a page written in the language. 制御器 keeps its low row
+with the note "regulator or controller in general" (TW-DEJ-2002 p. 134), a sense wider than the machine's NC unit.
 
 **Dropped.** Raising コントローラ to `medium`: its only source is a translation, and the rule needs a page written in
 the language. Changing the meaning of the term: not this issue.
@@ -155,9 +154,10 @@ and the question cards of ja, es and it are full (25 each), so the answer is ask
 - **es *start hole*** (term 112, accepted taladro de inicio, medium): 12 reports; all 12 *taladro previo*.
   ES-GERLING-1984 p. 118 uses *taladro previo* for a pre-drilled hole for reaming and does not show the wire EDM sense;
   the wire EDM shop word needs the reader.
-- **es *mill-turn*** (term 282, accepted máquina multifunción, medium): 23 reports; 19 *torneado-fresado*,
-  *fresado-torneado* or *torno-fresado* and their variants, 1 *centro de torneado*, 3 keep *mill-turn*. INTEREMPRESAS-34's
-  *centro de mecanizado multitarea* is already a low row. The machine-name word needs the reader.
+- **es *mill-turn*** (term 282, accepted máquina multifunción, medium): 23 reports; 15 have a hyphenated form
+  (*torneado-fresado*, *fresado-torneado*, *torno-fresado* and their variants), 4 *centro de torneado y fresado*, 1
+  *centro de torneado* alone, 3 keep *mill-turn*. INTEREMPRESAS-34's *centro de mecanizado multitarea* is already a
+  low row. The machine-name word needs the reader.
 - **ja *setup sheet*** (term 149, accepted 加工指示書, high): 11 reports; 8 段取りシート, 2 セットアップシート, 1
   段取り表. No source in the repo settles them; the reader decides.
 - **it *trunnion*** (term 127, accepted tavola a culla, medium): 13 reports; 6 *basculante*, 3 *culla* alone, 4 that
