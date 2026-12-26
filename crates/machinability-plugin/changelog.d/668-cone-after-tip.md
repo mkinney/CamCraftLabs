@@ -1,0 +1,1 @@
+- A part with blind drilled holes is now read in cases where it was still refused with "a boundary point is not on its surface" (cone): the point next to the tip of a drill point was not found when the file puts the cone at its tip (mkinney/nc2sc#140).

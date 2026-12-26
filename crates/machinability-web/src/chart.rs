@@ -4,7 +4,7 @@
 
 use crate::mesh::{Chart, CylinderChart, Layout, PlaneChart, steps_for};
 use crate::step::p;
-use machinability::geom::{V, cross, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use monstertruck_io::step::load::step_geometry::{
     CylindricalSurface, ElementarySurface, InnerSpace, ParametricSurface, ParametricSurface3D,
     Plane, Point3, SearchNearestParameter, Surface, SurfaceParameter, Transform,
@@ -150,6 +150,25 @@ impl<'a> GenericChart<'a> {
         v.is_finite().then_some((u, v))
     }
 
+    /// The exact (u, v) of a point of a cone away from its tip: the point after the tip is searched
+    /// from the tip, where the search finds nothing (mkinney/nc2sc#140). u is the angle round the
+    /// axis and v comes from the height over the tip. Try it after [`Self::apex`]: a tip that is
+    /// rounded in the file gets a (u, v) beside the tip here, and the loop then has no pole.
+    fn on_cone(&self, q: V) -> Option<(f64, f64)> {
+        let (_, tip_v) = self.apex(None)?;
+        // The way along the line at u for one unit of v.
+        let line = |u: f64| sub(self.point(u, 1.0), self.point(u, 0.0));
+        let (l0, l2) = (line(0.0), line(std::f64::consts::PI));
+        let (axis, x) = (scale(add(l0, l2), 0.5), scale(sub(l0, l2), 0.5));
+        let y = sub(line(std::f64::consts::FRAC_PI_2), axis);
+        let d = sub(q, self.point(0.0, tip_v));
+        let dv = dot(d, axis) / dot(axis, axis);
+        // Past the tip the lines are on the other side of the axis.
+        let (dx, dy) = (dot(d, x) * dv.signum(), dot(d, y) * dv.signum());
+        let (u, v) = (dy.atan2(dx), tip_v + dv);
+        (u.is_finite() && v.is_finite()).then_some((u, v))
+    }
+
     /// The largest distance between the surface and the two triangles of each cell of an
     /// `nu` x `nv` grid over the box, at the centroids of the triangles of either diagonal, and
     /// at the middle of the cell edges along u and along v: (along u, along v, across).
@@ -212,6 +231,7 @@ impl Chart for GenericChart<'_> {
         near(start.and_then(|s| search(Some(s))))
             .or_else(|| near(start))
             .or_else(|| near(self.apex(hint)))
+            .or_else(|| near(self.on_cone(q)))
     }
     fn point(&self, u: f64, v: f64) -> V {
         p(self.s.subs(u, v))
@@ -307,3 +327,7 @@ pub fn normal_at(surface: &Surface, orientation: bool, point: V, on: f64) -> Opt
         .then(|| unit(n))
         .map(|n| if orientation { n } else { scale(n, -1.0) })
 }
+
+#[cfg(test)]
+#[path = "chart_tests.rs"]
+mod tests;
