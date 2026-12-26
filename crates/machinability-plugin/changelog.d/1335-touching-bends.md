@@ -1,2 +1,0 @@
-- A bent strip whose bends run straight into each other, such as a joggle, a hinge eye or a pipe strap, now gets the advice to cut a flat piece and bend it, with the size of that piece. Before, it was taken for a closed ring and got no advice (CamCraftLabs#1335).
-- A small curved strip with no flat part, such as an S of two tight bends, is no longer told to be rolled: it gets the size of the flat piece to bend. A plate is to be rolled from an inside radius of 20 x its thickness (CamCraftLabs#1335).
