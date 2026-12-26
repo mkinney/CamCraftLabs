@@ -139,6 +139,74 @@ fn a_cast_wall_without_a_limit_is_not_ready() {
     );
 }
 
+/// The dialog keeps a mark when the process changes. A process that does not check it says so, also
+/// for a face that the part does not have.
+#[test]
+fn a_mark_that_the_process_does_not_check_is_not_ready() {
+    let arms = "The snap-fit arms are not checked: this process";
+    let show = "The show faces are not checked: this process";
+    let texture = "The texture is not checked: this process";
+    let casting: Vec<Value> = mold::cast::CASTING
+        .iter()
+        .map(|p| json!({"process": p, "material": mold::cast::metals(p).expect("metals")[0]}))
+        .collect();
+    let others = [
+        json!({"process": "rubber", "material": "rubber"}),
+        json!({"process": "rotational", "material": "hdpe"}),
+    ];
+    let mut cases = Vec::new();
+    for base in casting.iter().chain(&others) {
+        cases.push((base, "snap_arms", json!("F1,F2,F3,F4"), arms));
+        cases.push((base, "snap_arms", json!("F1,F999"), arms));
+        cases.push((base, "cosmetic_faces", json!("F1"), show));
+    }
+    for base in &casting {
+        cases.push((base, "texture_depth", json!(0.05), texture));
+    }
+    for (base, field, value, why) in cases {
+        let mut values = base.clone();
+        values[field] = value;
+        let p = panel("clean", values.clone());
+        assert!(p.steps.open.iter().any(|x| x.starts_with(why)), "{values}");
+        let top = p.steps.top()[0].clone();
+        assert!(top == OPEN || top == "Can't be made yet", "{values}: {top}");
+        let cells = p.cells();
+        for bind in ["step", "rating"] {
+            assert!(
+                rows(&cells, bind).join(" ").contains(why),
+                "{values}: {bind}"
+            );
+        }
+    }
+    // What injection molding checks is not open.
+    let p = panel(
+        "clean",
+        json!({"cosmetic_faces": "F1", "texture_depth": 0.05}),
+    );
+    assert_eq!(p.steps.open, Vec::<String>::new());
+}
+
+/// The hints are advice, not counted with the findings (docs/decisions/571-mold-gate-weld-hints.md):
+/// a plate with a hole and its weld line is ready, and the tab Fix says where the tips are.
+#[test]
+fn a_hint_is_a_tip_and_no_step() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/mold/parts/hole.step"
+    );
+    let text = std::fs::read_to_string(path).expect("hole.step");
+    let s = options::settings(&json!({})).expect("settings");
+    let c = check(&text, &s, &["Body1".into()], &[]).expect("check");
+    assert!(c.check.hints.iter().any(|h| h.rule_id == "MOLD-WELD"));
+    let steps = &c.panel.steps;
+    assert!(steps.list.iter().all(|x| x.rule_id != "MOLD-WELD"));
+    assert_eq!(steps.tips, c.check.hints.len());
+    if steps.list.is_empty() {
+        let fix = rows(&c.cells(), "step").join(" ");
+        assert!(fix.contains("tips for the mold: see the tab All."), "{fix}");
+    }
+}
+
 /// "Can't be made yet" stays with its counts, and the tab Fix still says what is open.
 #[test]
 fn what_is_open_stands_under_the_step_too() {
@@ -171,6 +239,38 @@ fn a_mold_that_does_not_fit_is_not_ready() {
     let first = steps.now().expect("a step");
     assert!(first.to_fix);
     assert_eq!(first.place, "the mold, not your part");
+}
+
+/// A fix after a refused **Make mold** is followed by a check of the part alone. It counts the
+/// places of the part only, and it does not say that the mold fits now.
+#[test]
+fn a_fix_of_the_part_does_not_fix_the_mold() {
+    let s = options::settings(&json!({})).expect("settings");
+    let text = step_file("boss");
+    let bodies = ["Body1".to_string()];
+    let machines = options::machines().expect("machines");
+    let refused = machines
+        .iter()
+        .filter_map(|(id, _)| make_mold::plan(&text, &s, Some(id), None, &bodies, &[]).ok())
+        .find(|p| p.refusal.is_some())
+        .expect("a machine that the mold does not fit");
+    let mut old = refused.panel.steps;
+    assert!(old.misfit);
+    old.press(NEXT).expect("a step of the part");
+    let part = panel("boss", json!({})).steps;
+    assert_eq!((old.must, old.consider), (part.must, part.consider));
+    // The same part again, twice: nothing was fixed, and the mold stays open.
+    let mut before = old;
+    for _ in 0..2 {
+        let mut after = part.clone();
+        let line = after.follow(&before);
+        let n = part.consider;
+        assert_eq!(line, format!("Fixed. Places to consider: {n} → {n}"));
+        assert_eq!(after.top()[0], OPEN);
+        let open = "The mold did not fit. Open the tab Make mold and make it again.";
+        assert_eq!(after.open, [open]);
+        before = after;
+    }
 }
 
 /// What the tab Make mold says is what the button would say.

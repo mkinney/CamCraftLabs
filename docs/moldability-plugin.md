@@ -34,7 +34,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   ("Ready to make", "Can be made, but costly" or "Can't be made yet"), how many kinds of problems
   there are to fix and to consider, and the status. When a part of the check could not run
   (`src/steps/open.rs`: no wall was measured, no wall limit for the material, no strain limit for
-  snap-fit arms), the answer is "Not ready: not everything is checked". Without a check of the
+  snap-fit arms, or snap-fit arms, show faces or a texture that the process has no check for), the
+  answer is "Not ready: not everything is checked". Without a check of the
   design as it is now it is "Not checked yet". Three tabs follow:
   - **Fix**: one step at a time, a step for each rule that stops the part or makes it costly: what,
     why, where in plain words (`src/steps/places.rs`), the measured value and the limit, and what

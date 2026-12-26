@@ -24,6 +24,17 @@ pub fn open(c: &Check, s: &Settings) -> Result<Vec<String>, String> {
             out.push(t("step.open.snap"));
         }
     }
+    // The mold crate refuses the other marks that a process does not check (hinges, threads,
+    // shut-off faces); these it only leaves out.
+    if !injection && !s.snap_arms.is_empty() {
+        out.push(t("step.open.snap_process"));
+    }
+    if !injection && !s.cosmetic_faces.is_empty() {
+        out.push(t("step.open.show"));
+    }
+    if cast::is_casting(&c.process) && s.texture_depth.is_some() {
+        out.push(t("step.open.texture"));
+    }
     Ok(out.into_iter().map(String::from).collect())
 }
 

@@ -144,6 +144,28 @@ fn status_lines_take_no_more_rows_than_english() {
     }
 }
 
+/// A text that sends the person to a tab must name it as the tab does.
+#[test]
+fn a_tab_is_named_as_its_label() {
+    let tabs = [
+        ("tab Fix", "panel.tab.fix"),
+        ("tab All", "panel.tab.all"),
+        ("tab Make mold", "button.make-mold"),
+    ];
+    let mut wrong = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        for (id, english) in CATALOGS.english {
+            for (name, label) in tabs {
+                let label = CATALOGS.text(tag, label);
+                if english.contains(name) && !CATALOGS.text(tag, id).contains(label) {
+                    wrong.push(format!("{tag}: {id} does not name the tab {label}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A message that tells the person to press a button must name it as the button does.
 #[test]
 fn a_message_names_a_button_by_its_label() {

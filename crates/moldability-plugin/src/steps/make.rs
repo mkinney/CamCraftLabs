@@ -53,6 +53,12 @@ pub struct Checked<'a> {
     pub bodies: usize,
 }
 
+/// How many findings of the check have a severity that `of` takes.
+fn count(c: &Check, of: impl Fn(Severity) -> bool) -> usize {
+    let findings = c.report.findings.iter();
+    findings.filter(|f| of(f.severity)).count()
+}
+
 fn must(s: Severity) -> bool {
     matches!(s, Severity::Unsafe | Severity::WillFail)
 }
@@ -84,7 +90,6 @@ fn plain(text: &str) -> String {
 /// The steps of the check `c`.
 pub fn steps(c: &Checked) -> Result<Steps, String> {
     let findings = &c.shown.report.findings;
-    let count = |of: &dyn Fn(Severity) -> bool| findings.iter().filter(|f| of(f.severity)).count();
     let mut rules: Vec<&str> = Vec::new();
     for f in findings.iter().filter(|f| f.severity != Severity::Note) {
         if !rules.contains(&f.rule_id.as_str()) {
@@ -122,9 +127,12 @@ pub fn steps(c: &Checked) -> Result<Steps, String> {
             .into_iter()
             .filter_map(|i| list.get(i).map(|(s, _)| s.clone()))
             .collect(),
-        must: count(&must),
-        consider: count(&|s| s == Severity::Costly),
-        notes: count(&|s| s == Severity::Note),
+        // Of the part alone, without the mold's: the check after a fix is of the part, so the counts
+        // before and after are of the same things.
+        must: count(c.part, must),
+        consider: count(c.part, |s| s == Severity::Costly),
+        misfit: count(c.shown, must) > count(c.part, must),
+        notes: count(c.shown, |s| s == Severity::Note),
         tips: c.shown.hints.len(),
         open: open::open(c.part, c.settings)?,
         material: crate::choices::material_name(&c.shown.material)?,

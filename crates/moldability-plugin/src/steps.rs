@@ -65,11 +65,15 @@ pub struct Steps {
     pub why: bool,
     /// The way that **Fix this** takes.
     pub way: usize,
-    /// The places that must be fixed, those to consider, the notes and the hints.
+    /// The places of the part that must be fixed and those to consider, without the mold's own
+    /// (**Make mold** shows them too), the notes and the hints.
     pub must: usize,
     pub consider: usize,
     pub notes: usize,
     pub tips: usize,
+    /// The mold of **Make mold** does not fit: a fix of the part alone does not change that.
+    #[serde(default)]
+    pub misfit: bool,
     /// Why the part is not ready though nothing may be left to fix: each part of the check that
     /// could not run, as a whole sentence (open.rs).
     pub open: Vec<String>,
@@ -236,6 +240,11 @@ impl Steps {
             .iter()
             .position(|s| Some(s.rule_id.as_str()) == rule);
         self.at = same.unwrap_or_else(|| old.at.min(self.list.len().saturating_sub(1)));
+        // The check after a fix is of the part alone: it does not say that the mold fits now.
+        if old.misfit {
+            self.misfit = true;
+            self.open.push(t("step.open.mold").into());
+        }
         let must = old.must != self.must || old.consider == self.consider && old.must > 0;
         let (id, before, after) = if must {
             ("step.fixed.must", old.must, self.must)
