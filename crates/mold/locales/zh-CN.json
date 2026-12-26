@@ -1776,7 +1776,7 @@
   "stretch.measure": {"from": "54b1448c", "text": "至少 {pct} %（{from} mm 的一圈硅胶必须让 {to} mm 通过）"},
   "stretch.no_mesh": {"from": "a8161093", "text": "mold stretch：零件没有表面网格"},
   "stretch.unsquare.what": {"from": "e78a4cd9", "text": "未测量沿 {out} 的拉伸：脱出方向与开口处的平面不垂直"},
-  "stretch.unsquare.why": {"from": "f90cd5ce", "text": "零件在开口处没有可供立放的平面，例如圆弧面端部或锐边：只有最后的点或线被当作开口，因此不得使用拉伸的数值。请让零件立在一个平面上，或输入与该平面垂直的脱出方向。"},
+  "stretch.unsquare.why": {"from": "199c14d5", "text": "零件在开口处没有可供立放的平面，例如圆弧面端部或锐边：只有最后的点或线被当作开口，因此不得使用拉伸的数值。请让零件立在一个平面上，或输入与该平面垂直的脱出方向。在圆弧面端部或棱边处，面的列表不完整：只列出硅胶位于零件两壁之间的面。"},
   "stretch.what": {"from": "009da8a7", "text": "要沿 {out} 直线脱下而不先剥开任何一侧，硅胶必须拉伸至少 {pct} % 才能越过深 {depth} mm 的倒扣"},
   "text.and": {"from": "1d2ba6ed", "text": "{a} 和 {b}"},
   "text.fine": {"from": "3d6cad65", "text": "笔画宽 {stroke} mm，小于 {min} mm"},

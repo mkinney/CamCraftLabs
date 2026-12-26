@@ -1775,7 +1775,7 @@
   "stretch.limit.none": {"from": "f31b5818", "text": "niet vergeleken: geef de silicone (--silicone) of de rek bij breuk ervan (--elongation) op"},
   "stretch.measure": {"from": "54b1448c", "text": "ten minste {pct} % (een ring van {from} mm moet {to} mm doorlaten)"},
   "stretch.no_mesh": {"from": "a8161093", "text": "mold stretch: het werkstuk heeft geen oppervlakteraster"},
-  "stretch.unsquare.why": {"from": "f90cd5ce", "text": "Het werkstuk heeft bij de opening geen vlakke kant om op te staan, zoals bij een rond uiteinde of een scherpe rand: alleen het laatste punt of de laatste lijn telt als opening, en het getal voor de rek mag niet worden gebruikt. Laat het werkstuk op een vlakke kant staan, of geef de losrichting haaks op die kant."},
+  "stretch.unsquare.why": {"from": "199c14d5", "text": "Het werkstuk heeft bij de opening geen vlakke kant om op te staan, zoals bij een rond uiteinde of een scherpe rand: alleen het laatste punt of de laatste lijn telt als opening, en het getal voor de rek mag niet worden gebruikt. Laat het werkstuk op een vlakke kant staan, of geef de losrichting haaks op die kant. Bij een rond uiteinde of een rand is de lijst van vlakken niet volledig: alleen de vlakken waarop de silicone tussen twee wanden van het werkstuk staat, worden genoemd."},
   "stretch.unsquare.what": {"from": "e78a4cd9", "text": "de rek is niet gemeten langs {out}: de losrichting staat niet haaks op een vlakke kant bij de opening"},
   "stretch.what": {"from": "009da8a7", "text": "om langs {out} recht van het werkstuk te komen, zonder dat eerst één kant wordt afgepeld, moet de silicone ten minste {pct} % rekken over een achtersnijding van {depth} mm diep"},
   "text.and": {"from": "1d2ba6ed", "text": "{a} en {b}"},

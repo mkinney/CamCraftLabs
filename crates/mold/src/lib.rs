@@ -153,6 +153,7 @@ pub mod snap_root;
 mod spread;
 pub mod stretch;
 pub mod stretch_cli;
+mod stretch_joint;
 mod stretch_loops;
 mod stretch_opening;
 mod stretch_section;
