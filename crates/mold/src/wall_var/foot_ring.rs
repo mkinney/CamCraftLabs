@@ -3,17 +3,22 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::rim;
-use super::rises::{Past, Side, past};
+use super::rises::{Past, Side, past_from};
 use super::skin::{Skins, Width};
 use super::solid::END_SECTION;
 use super::taper::Pairs;
-use super::{LIKE_MOST, Part, SAME_LENGTH};
+use super::{LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
 use crate::topo::middle;
 use machinability::geom::{V, add, dot, len, scale, sub, unit};
 
 /// A foot ring is at most this many times as wide as the wall that stands on it (our own choice: the
 /// rings of CamCraftLabs#1284 are up to twice as wide). A wider land under a thin wall is the floor.
 const RING_WIDEST: f64 = 3.0;
+
+/// Where across the ring the wall over it is looked for: in its middle, and else three quarters of the
+/// way from the recess. The middle of a ring twice as wide as the wall is on the inner face of the wall,
+/// and on the flat strips of a mesh it is in the air inside the cup (CamCraftLabs#1365).
+const RING_PLACES: [f64; 2] = [0.5, 0.75];
 
 /// True when the wall measure at sample `i` (thickness `t`) is the width of a low foot ring under a
 /// cup, at whichever pull the part is read (CamCraftLabs#1284): the ring stands on the plate that is
@@ -51,12 +56,23 @@ fn ring_side(
     b: (Side, Option<Width>),
 ) -> bool {
     let low = |land: Side, across: Side, on: V| {
-        let Some(Past::Wall { near }) = past(p, land, across, on) else {
+        // Down to the tip, which is square to the way: near a corner of the side its least chord slants,
+        // and the end of a channel is no tip of a ring (CamCraftLabs#1365). One ray, asked before the
+        // way up past the plate: it says no for nearly each measure of a tall wall.
+        let down = p.mesh.hit(middle(&[land.1, across.1]), scale(on, -1.0));
+        let Some((d, k)) = down.filter(|h| h.0 < t - SAME_LENGTH) else {
             return false;
         };
-        // From the plate down to the tip.
-        let down = p.mesh.hit(middle(&[land.1, across.1]), scale(on, -1.0));
-        down.is_some_and(|(d, _)| near + d < t - SAME_LENGTH)
+        if (p.mesh.tris.get(k)).is_none_or(|tip| dot(tip.n, on) > PARALLEL)
+            || is_groove(p, land.1, land.2, t)
+        {
+            return false;
+        }
+        // The whole height of the ring, from the plate down to the tip.
+        matches!(
+            past_from(p, land, across, on, &RING_PLACES),
+            Some(Past::Wall { near }) if near + d < t - SAME_LENGTH
+        )
     };
     // The way from the side of the ring to the skins beside it: the floor above and the tip below
     // are flat skins square to the side, so the way to them is their normal. The least chord of a
@@ -120,7 +136,7 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
         };
         // The point just past the end of the tip face, in its plane: the recess air beside the ring.
         let q = add(a.1, scale(d, x + off * past_end));
-        if rim::inside(p.mesh, q, way) {
+        if rim::inside(p.mesh, q, way) || is_groove(p, q, scale(d, off), w - past_end) {
             return false;
         }
         // Up from the recess the ray meets the plate the ring stands on, and the ring is low.
@@ -167,6 +183,13 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
         height >= END_SECTION * wall_t - SAME_LENGTH
     };
     end(lo) || end(hi)
+}
+
+/// True when the air at `from` on the way `out` of a land `wide` wide is narrower than the land: a
+/// groove in a thick floor, not the recess inside a foot ring (CamCraftLabs#1365).
+fn is_groove(p: &Part, from: V, out: V, wide: f64) -> bool {
+    let off = add(from, scale(out, SAME_LENGTH));
+    (p.mesh.hit(off, out)).is_some_and(|(d, _)| d < wide - 2.0 * SAME_LENGTH)
 }
 
 /// The thickness, along `up`, of the plate beside a ring `w` wide: the least of four places from `q`, in

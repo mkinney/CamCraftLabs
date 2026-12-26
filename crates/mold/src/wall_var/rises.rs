@@ -205,6 +205,12 @@ pub(super) fn is_foot_ring(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -> 
 /// None when no plate is there, it is as thick as the rim, or no more than a lip that is low and thinner
 /// than the plate stands on its far face.
 pub(super) fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
+    past_from(p, a, b, on, &[0.5])
+}
+
+/// `past`, read from the first of the places `across` the rim (shares of the way from `a` to `b`) that
+/// has the part over it past the plate.
+pub(super) fn past_from(p: &Part, a: Side, b: Side, on: V, across: &[f64]) -> Option<Past> {
     let t = dist(a.1, b.1);
     let leaves = |from: V, way: V| {
         let (d, tri) = p.mesh.hit(from, way)?;
@@ -221,10 +227,14 @@ pub(super) fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
         return None;
     }
     // Across the rim, a little past the plate.
-    let mid = middle(&[a.1, b.1]);
-    // Up along the middle of the part past the plate, in steps, to its end: its thickness at each step.
     let step = LIKE_SHARE * t;
-    let mut at = add(mid, scale(on, near + plate + step));
+    let over = |share: f64| {
+        let place = add(a.1, scale(sub(b.1, a.1), share));
+        add(place, scale(on, near + plate + step))
+    };
+    let in_part = |at: &V| leaves(*at, a.2).is_some() && leaves(*at, scale(a.2, -1.0)).is_some();
+    // Up along the middle of the part past the plate, in steps, to its end: its thickness at each step.
+    let mut at = across.iter().map(|&share| over(share)).find(in_part)?;
     let mut widths = Vec::new();
     while widths.len() < PAST_STEPS {
         let (Some(u), Some(v)) = (leaves(at, a.2), leaves(at, scale(a.2, -1.0))) else {

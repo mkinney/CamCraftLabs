@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` is back on channels whose base is thicker than their walls, when a groove runs along the underside of the base or the side flanges are flush with it: the land beside a groove, and the end of a channel, are no foot ring. A foot ring twice as wide as the wall no longer gives a false finding at 2 mm spacing (CamCraftLabs#1365).
