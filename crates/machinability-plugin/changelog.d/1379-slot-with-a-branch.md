@@ -1,0 +1,1 @@
+- Known limit that the notes of 0.7.0 did not name in full: a slot with a branch, such as a T, and with no flat wall can be measured too wide when it lies at an angle in its plate, as a slot with a bend can. A T slot 3 mm wide then reads 4.24 mm at 45 degrees and loses its MACH-DEEP-NARROW finding. Lay such a part along the X and Y axes before you rate it (CamCraftLabs#1379).
