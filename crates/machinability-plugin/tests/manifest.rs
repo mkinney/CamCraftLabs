@@ -273,16 +273,21 @@ fn the_panel_and_listener_name_real_entries() {
             );
         }
     }
-    // The design-wide buttons at the top, then the row buttons, the list and the log
-    // (CamCraftLabs#309).
+    // Check part and Settings at the top, the tab Fix (CamCraftLabs#1386), then in the tab All
+    // the buttons for the whole part, the row buttons and the list; Make it; the log.
     assert_eq!(
         named,
         [
             "rate",
+            "settings",
+            "fix",
+            "step-back",
+            "step-next",
+            "step-why",
+            "step-other",
             "fix-all",
             "show-jaws",
             "report-save",
-            "settings",
             "tap-confirm",
             "intent-edit",
             "fix-row",
@@ -298,9 +303,9 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-chamfer-edge",
             "fix-widen-slot",
             "show",
-            "log-save",
             "make-it-ask",
-            "show"
+            "show",
+            "log-save"
         ]
     );
     // Tall enough for the list when it is first docked (SolidCraft takes at most 1200).
@@ -317,7 +322,7 @@ fn the_panel_and_listener_name_real_entries() {
         .flat_map(|n| n["widget"]["tabs"].as_array().into_iter().flatten())
         .filter_map(|t| t["label"].as_str())
         .collect();
-    assert_eq!(tabs, ["Findings", "Make it", "Log"]);
+    assert_eq!(tabs, ["Fix", "All", "Make it", "Log"]);
     assert!(named.iter().all(|n| names.contains(n)));
     // Apply fix (CamCraftLabs#264, #312) changes the design, so its entries are edits (one
     // undo step each).

@@ -36,8 +36,9 @@ pub const CONDITIONS: &[&str] = &[
 pub const WALLED_CORNER: &str = "walled_corner";
 /// MACH-DEEP-RADIUS: the corner goes right through, so a cutter reaches it from both sides.
 pub const OPEN_BOTH_ENDS: &str = "open_both_ends";
-/// MACH-HOLE-SIZE: a face closes an end of the hole, so the hole is proved blind
-/// (CamCraftLabs#1290: a through hole whose open ends the file does not prove gets no pin advice).
+/// MACH-HOLE-SIZE: a face of the part closes an end of the hole, a floor or the step of a
+/// counterbore (CamCraftLabs#1290: a through hole whose open ends the file does not prove gets no
+/// pin advice).
 pub const BLIND_HOLE: &str = "blind_hole";
 /// MACH-HARDEN: the first finding of the rule, on a part that has a hole.
 pub const BEFORE_HARDENING: &str = "before_hardening";
@@ -195,7 +196,7 @@ fn corner(brep: &Brep, mesh: &Mesh, s: &Settings, arcs: &[&CylGroup]) -> Vec<&'s
 }
 
 /// The air at the corner is closed on at least three of four sides across its axis, as in
-/// `corners::sharp`: a pocket, a slot or a window, not a step.
+/// `corners::enclosed`: a pocket, a slot or a window, not a step.
 fn walled(brep: &Brep, mesh: &Mesh, g: &CylGroup) -> bool {
     let axis = unit(g.axis);
     let reference = if axis[2].abs() < 0.9 {

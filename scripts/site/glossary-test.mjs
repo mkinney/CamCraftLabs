@@ -92,6 +92,16 @@ async function main(argv) {
     };
     const heads = "[...document.querySelectorAll('#gl-head th')].slice(1).map((e) => e.firstChild.textContent).join()";
 
+    // The first visit takes the browser's languages (CamCraftLabs#1242). Traditional Chinese is not the simplified column.
+    for (const [asked, shown] of [[["nb-NO", "nb", "en"], "no"], [["nn"], "no"], [["zh-Hans-CN", "zh"], "zh-CN"], [["zh"], "zh-CN"],
+      [["zh-TW", "zh"], ""], [["zh-Hant-HK"], ""], [["zh-HK", "zh", "sv"], "sv"], [["zh-TW", "zh", "zh-CN"], "zh-CN"]]) {
+      const source = `Object.defineProperty(navigator, "languages", { get: () => ${JSON.stringify(asked)} })`;
+      const { identifier } = await api.send("Page.addScriptToEvaluateOnNewDocument", { source });
+      await go(base);
+      assert.equal(await run("location.search"), `?lang=${shown || "sv,nl,ro,zh-CN"}`, `a first visit with ${asked}`);
+      await api.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    }
+
     // The choice: from the address, in the address, and on the next visit.
     await go(`${base}?lang=nl,sv,nothing`);
     assert.equal(await run(heads), "Dutch,Swedish");
@@ -173,6 +183,17 @@ async function main(argv) {
     const body = new URL(href).searchParams.get("paragraph").split("\n");
     assert.match(body.find((l) => l.endsWith("| right")) ?? "", /^nl \| [^|]+ \| [^|]+ \| right$/);
     assert.match(body.find((l) => l.includes("better:")) ?? "", /^nl \| [^|]+ \| [^|]+ \| better: a \/ <b>"x"<\/b> \| why$/);
+    // The name goes into the link while the reader types; leaving the field keeps the link, or a click on it is lost (CamCraftLabs#1242).
+    assert.equal(await run(`(() => {
+      const name = document.getElementById('gl-name'), link = () => document.querySelector('#gl-issues a');
+      const type = (text) => { name.value = text; name.dispatchEvent(new Event('input')); };
+      type('A Reader');
+      const typed = link(), told = new URL(typed.href).searchParams.get('paragraph').includes('Name: A Reader');
+      name.dispatchEvent(new Event('change'));
+      const kept = link() === typed;
+      type('');
+      return told + ',' + kept;
+    })()`), "true,true", "the name is not in the link, or the link is replaced when the field is left");
 
     for (const scheme of ["light", "dark"]) {
       await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });

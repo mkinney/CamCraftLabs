@@ -37,7 +37,7 @@ publishes as the release notes. An entry that waits for a release is a file in `
   - A sharp upright inside corner that is open on two sides, such as the one of an L outline, gets no finding, although an end mill from the top cannot make it sharp. 0.6.0 found it on some parts at an angle, never on straight ones (CamCraftLabs#1356).
   - **Make it** does not see that corner either. It can give steps all the same, and "Watch out" does not name the corner. The end mill leaves its own radius there: 6.35 mm with the 1/2 in (12.7 mm) end mill. If the corner must be sharp, do not follow the page (CamCraftLabs#1356).
   - A hole in a side of a hexagon, an octagon or a plate with large cut corners can get a false note that it lies at an odd angle (MACH-ODD-ANGLE) and lose up to 2 points (CamCraftLabs#1255).
-  - A slot with a bend and with no flat wall can still be measured too wide when it lies at an angle in its plate (CamCraftLabs#1311).
+  - A slot with a bend or a branch, and with no flat wall, can still be measured too wide when it lies at an angle in its plate, and then lose its MACH-DEEP-NARROW finding (CamCraftLabs#1311, CamCraftLabs#1379).
   - The advice to cut a part from plate can come or go with the angle of the part (CamCraftLabs#1357).
   - The relief can be the first advice where it has no room, or when the intent says that nothing square goes in (CamCraftLabs#1332).
   - The **Make it** page can leave out a slit without a floor and not say so. For a counterbore, or a hole wider than 12.7 mm, that starts below the top of the part, for example in the floor of a pocket, it gives the depth from where the hole starts and does not say so. Check these on your drawing (CamCraftLabs#1350).

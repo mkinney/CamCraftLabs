@@ -332,6 +332,7 @@ pub const ENTRIES: Entries = &[
     ("fix.relief.narrow", "finding {n}: face {face} is {width} mm wide at the corner, reliefs with R{r} take {need} mm of it and {land} mm must stay; R{max} or less fits"),
     ("fix.relief.new", "after the relief the check finds new problems ({list}); {nothing}"),
     ("fix.relief.no_body", "finding {n}: SolidCraft does not name the body of this corner"),
+    ("fix.relief.no_face", "seal_faces: the part has no face {face}"),
     ("fix.relief.none", "no corner can be relieved: {why}"),
     ("fix.relief.note", "machinability Apply fix (CamCraftLabs#1285): {n} sharp inside corner(s) relieved"),
     ("fix.relief.opens", "finding {n}: the relief R{r} would open the pocket to the outside, a hole or another pocket"),

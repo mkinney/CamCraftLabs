@@ -91,8 +91,11 @@ class ReadmeText(unittest.TestCase):
     def test_the_install_screen_and_the_menu_match_the_manifest(self):
         # The README tells the user what to read on the permission screen, so its count of
         # SolidCraft commands follows the plugin's manifest.rs (it went from 6 to 11 with #312).
-        with open(MANIFEST, encoding="utf-8") as f:
-            code = f.read()
+        # Its entries and buttons are in manifest/entries.rs (#1386).
+        code = ""
+        for path in (MANIFEST, os.path.join(os.path.dirname(MANIFEST), "manifest", "entries.rs")):
+            with open(path, encoding="utf-8") as f:
+                code += f.read()
         size, body = re.search(r"pub const COMMANDS: \[&str; (\d+)\] = \[(.*?)\];", code, re.S).groups()
         commands = re.findall(r'"([a-z_]+\.[a-z_]+)"', body)
         self.assertEqual(len(commands), int(size))

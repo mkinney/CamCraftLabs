@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#462: the first ratings after a plugin update without a SolidCraft restart. The user storage starts as 0.2.2 and older left it: data, but no version. Rate says to restart SolidCraft to finish the update, and so does Rate again on the unchanged design (no listener ran, so SolidCraft's old \"could not refresh\" banner may still be there). After a design edit, which starts the listener and so clears that banner, the next rating says nothing about it, and neither does one after Undo.",
+  "description": "CamCraftLabs#462: the first ratings after a plugin update without a SolidCraft restart. The user storage starts as 0.2.2 and older left it: data, but no version. Rate says to restart SolidCraft to finish the update, and so does Check part on the unchanged design (no listener ran, so SolidCraft's old \"could not refresh\" banner may still be there). After a design edit, which starts the listener and so clears that banner, the next rating says nothing about it, and neither does one after Undo.",
   "design": "clean.sc",
   "user_data": {"settings": {"material": "aluminum-6061"}},
   "steps": [

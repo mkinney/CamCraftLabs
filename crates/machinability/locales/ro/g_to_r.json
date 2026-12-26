@@ -202,7 +202,7 @@
   "mcp.input.path": "Calea unui fișier .step, .stp, .solidcraft sau .sc (sau a unui .json de cititor)",
   "mcp.input.prototype": "Piesa este o primă încercare cu sarcină mică (implicit false); atunci other_ways poate sfătui să fie tipărită întâi.",
   "mcp.input.seal_faces": "Id-urile fețelor care etanșează (pe ele stă o garnitură sau un inel O): apply_fix nu taie acolo nicio degajare de colț",
-  "mcp.input.square_fit": "Ceva cu colțuri ascuțite intră în buzunarele piesei (implicit false): sfatul pentru un colț interior ascuțit pune atunci degajarea de colț înaintea racordării",
+  "mcp.input.square_fit": "Ceva cu colțuri ascuțite intră în buzunarele piesei. true: sfatul pentru un colț interior ascuțit pune degajarea de colț înaintea racordării, acolo unde o degajare are loc; false: nimic pătrat, racordarea rămâne prima; omis: verificarea se uită singură în proiect",
   "mcp.input.stock": "Dimensiunea semifabricatului X, Y, Z în mm",
   "mcp.input.threads": "Filetele piesei (un fișier STEP nu are niciunul), fiecare ca SPEC:DEPTH sau SPEC:DEPTH:HOLE_DEPTH în mm, de exemplu M6x1:12:16 sau 1/4-20 UNC:10",
   "mcp.input.tool_length": "Cea mai lungă sculă cu portscula ei sub arborele principal, în mm, pentru spațiul pe Z din MACH-NEAR-TRAVEL (implicit 100, cel mult un sfert din cursa Z)",

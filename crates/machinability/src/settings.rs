@@ -98,9 +98,11 @@ pub struct Settings {
     #[serde(default)]
     pub hardened: bool,
     /// Something with square corners goes into the part's pockets (CamCraftLabs#1285): the
-    /// advice for a sharp inside corner then has the corner relief first.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub square_fit: bool,
+    /// advice for a sharp inside corner then has the corner relief first. `Some(false)`: nothing
+    /// square does, so the round stays first (CamCraftLabs#1332). None: not told, and the check
+    /// looks at the design itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub square_fit: Option<bool>,
     /// Face ids that seal (a gasket or an O-ring lies on them): no corner relief is cut there
     /// (CamCraftLabs#1285).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -263,7 +265,7 @@ impl Default for Settings {
             draft_angles: default_draft_angles(),
             draft_tolerance: default_draft_tolerance(),
             hardened: false,
-            square_fit: false,
+            square_fit: None,
             seal_faces: Vec::new(),
             own: Vec::new(),
             prototype: false,

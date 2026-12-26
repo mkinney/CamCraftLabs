@@ -6,6 +6,9 @@ use crate::text::t;
 use crate::{WORK_GRANT, options, report};
 use serde_json::{Value, json};
 
+mod entries;
+pub use entries::*;
+
 /// The plugin's id: its folder name and the prefix of its commands (`machinability.rate`).
 pub const ID: &str = "machinability";
 /// The repository its releases come from (CamCraftLabs#222).
@@ -72,159 +75,6 @@ pub fn description() -> &'static str {
 /// `docs/plugins.md` lists ("Menu and ribbon entries"), so the buttons are in a Machinability
 /// group of that tab and not in the Plugins tab.
 pub const RIBBON_TAB: &str = "Inspect";
-/// Each entry with the text ids of its human name and of what it does, in manifest order. The name is the schema `title`:
-/// the Plugins-menu row and the dialog title (SolidCraft 0.60.2 refuses an entry `label` on a
-/// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
-/// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
-/// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
-/// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
-/// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 28] = [
-    ("rate", "entry.rate.title", "entry.rate.text"),
-    ("show", "entry.show.title", "entry.show.text"),
-    ("settings", "entry.settings.title", "entry.settings.text"),
-    ("changed", "entry.changed.title", "entry.changed.text"),
-    ("fix", "entry.fix.title", "entry.fix.text"),
-    ("fix-row", "entry.fix-row.title", "entry.fix-row.text"),
-    ("fix-like", "entry.fix-like.title", "entry.fix-like.text"),
-    ("fix-all", "entry.fix-all.title", "entry.fix-all.text"),
-    // The panel's corner relief buttons (CamCraftLabs#1285).
-    (
-        "fix-relieve-diagonal",
-        "entry.fix-relieve-diagonal.title",
-        "entry.fix-relieve-diagonal.text",
-    ),
-    (
-        "fix-relieve-side",
-        "entry.fix-relieve-side.title",
-        "entry.fix-relieve-side.text",
-    ),
-    ("show-all", "entry.show-all.title", "entry.show-all.text"),
-    ("log-save", "entry.log-save.title", "entry.log-save.text"),
-    // The panel's Export report button (CamCraftLabs#574).
-    (
-        "report-save",
-        "entry.report-save.title",
-        "entry.report-save.text",
-    ),
-    (
-        "fix-finding",
-        "entry.fix-finding.title",
-        "entry.fix-finding.text",
-    ),
-    (
-        "fix-through",
-        "entry.fix-through.title",
-        "entry.fix-through.text",
-    ),
-    (
-        "fix-shorten",
-        "entry.fix-shorten.title",
-        "entry.fix-shorten.text",
-    ),
-    (
-        "fix-smaller-drill",
-        "entry.fix-smaller-drill.title",
-        "entry.fix-smaller-drill.text",
-    ),
-    (
-        "fix-larger-drill",
-        "entry.fix-larger-drill.title",
-        "entry.fix-larger-drill.text",
-    ),
-    (
-        "fix-grow-radius",
-        "entry.fix-grow-radius.title",
-        "entry.fix-grow-radius.text",
-    ),
-    (
-        "fix-chamfer-edge",
-        "entry.fix-chamfer-edge.title",
-        "entry.fix-chamfer-edge.text",
-    ),
-    (
-        "fix-widen-slot",
-        "entry.fix-widen-slot.title",
-        "entry.fix-widen-slot.text",
-    ),
-    (
-        "set-intent",
-        "entry.set-intent.title",
-        "entry.set-intent.text",
-    ),
-    ("intent", "entry.intent.title", "entry.intent.text"),
-    // The panel's Edit intent button (CamCraftLabs#396).
-    (
-        crate::intent::EDIT_ENTRY,
-        "entry.intent-edit.title",
-        "entry.intent-edit.text",
-    ),
-    // The panel's Confirm threads button (CamCraftLabs#616).
-    (
-        crate::tapped::ENTRY,
-        "entry.tap-confirm.title",
-        "entry.tap-confirm.text",
-    ),
-    // The panel's Show jaws button (CamCraftLabs#1085).
-    (
-        crate::jaws::ENTRY,
-        "entry.show-jaws.title",
-        "entry.show-jaws.text",
-    ),
-    // The Make it page, and the panel's button for its dialog (CamCraftLabs#1295).
-    (
-        crate::make_it::ENTRY,
-        "entry.make-it.title",
-        "entry.make-it.text",
-    ),
-    (
-        crate::make_it::ASK_ENTRY,
-        "entry.make-it-ask.title",
-        "entry.make-it-ask.text",
-    ),
-];
-/// The buttons at the top of the panel (here and below, the entry and the text id of the label): always there, above the rating (CamCraftLabs#309), with
-/// **Edit intent** for the design's machining intent (CamCraftLabs#396), **Export report**
-/// for a shop report (CamCraftLabs#574), and **Confirm threads** for the rating's tap drill
-/// proposals (CamCraftLabs#616).
-pub const TOP_BUTTONS: [(&str, &str); 7] = [
-    ("rate", "button.rate"),
-    ("fix-all", "entry.fix-all.title"),
-    // Show jaws (CamCraftLabs#1085): the vise jaws of the ways to hold round the part.
-    ("show-jaws", "button.show-jaws"),
-    ("report-save", "button.report-save"),
-    ("settings", "entry.settings.title"),
-    (crate::tapped::ENTRY, "entry.tap-confirm.title"),
-    (crate::intent::EDIT_ENTRY, "button.intent-edit"),
-];
-/// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
-/// `machinability::holefix::Action` but the two corner reliefs, which are beside **Fix chosen**
-/// ([`FIX_BUTTONS`]), each acting on the row clicked last and only on rows of
-/// its own rule: `fix-<action id>`, named as the action's title.
-pub const HOLE_BUTTONS: [(&str, &str); 7] = [
-    ("fix-through", "entry.fix-through.title"),
-    ("fix-shorten", "entry.fix-shorten.title"),
-    ("fix-smaller-drill", "entry.fix-smaller-drill.title"),
-    ("fix-larger-drill", "entry.fix-larger-drill.title"),
-    ("fix-grow-radius", "entry.fix-grow-radius.title"),
-    ("fix-chamfer-edge", "entry.fix-chamfer-edge.title"),
-    ("fix-widen-slot", "entry.fix-widen-slot.title"),
-];
-/// The buttons above the findings: they act on the row clicked last, its group, or show every
-/// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:
-/// the button stands above the list whose chosen row it acts on (CamCraftLabs#309).
-pub const FIX_BUTTONS: [(&str, &str); 5] = [
-    ("fix-row", "button.fix-row"),
-    ("fix-like", "button.fix-like"),
-    // A corner relief of the chosen row's corners in place of the round (CamCraftLabs#1285).
-    ("fix-relieve-diagonal", "entry.fix-relieve-diagonal.title"),
-    ("fix-relieve-side", "entry.fix-relieve-side.title"),
-    ("show-all", "entry.show-all.title"),
-];
-/// The button of the Log tab.
-pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "entry.log-save.title")];
-/// The button of the Make it tab.
-pub const MAKE_BUTTONS: [(&str, &str); 1] = [(crate::make_it::ASK_ENTRY, "entry.make-it.title")];
 /// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
 /// Plugins menu and the dialogs keep the entries' full names. Every entry SolidCraft gives a
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
@@ -236,18 +86,6 @@ pub const RIBBON_LABELS: [(&str, &str); 4] = [
     (crate::fixmore::TOOL_ENTRY, "ribbon.fix-finding"),
     (crate::intent::EDIT_ENTRY, "ribbon.intent-edit"),
 ];
-/// The entries only the panel's buttons call, besides `show` (the click on a row).
-pub const PANEL_ENTRIES: [&str; 8] = [
-    "fix-row",
-    "fix-like",
-    "fix-all",
-    "fix-relieve-diagonal",
-    "fix-relieve-side",
-    "show-all",
-    "log-save",
-    "report-save",
-];
-
 /// The name and text of entry `name` in [`ENTRIES`].
 pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
     ENTRIES

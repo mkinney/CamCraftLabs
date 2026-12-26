@@ -6,7 +6,7 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, files, ui, user_storage};
 use super::{
-    bodies, draw, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
+    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
     usage,
 };
 use crate::list::{self, Kind};
@@ -73,7 +73,7 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         saved.chosen = Some(row.to_string());
         saved.status = list::shown_status(!selected.is_null()).to_string();
         keep(&now, &saved)?;
-        draw(&saved)?;
+        draw_kept(&now, &saved)?;
         shown(&now)?;
         reply["only"] = json!(saved.view.only);
         reply["open"] = json!(saved.view.open);
@@ -100,7 +100,7 @@ fn checks(row: &str) -> Result<Value, PluginError> {
     };
     saved.view = list::clicked(&saved.model, &saved.view, row);
     keep(&now, &saved)?;
-    draw(&saved)?;
+    draw_kept(&now, &saved)?;
     shown(&now)?;
     Ok(json!({
         "selected": null,
@@ -125,7 +125,7 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
     };
     saved.view = list::View::default();
     keep(&now, &saved)?;
-    draw(&saved)?;
+    draw_kept(&now, &saved)?;
     shown(&now)?;
     Ok(json!({"shown": "all", "rules": saved.model.rules.len()}))
 }

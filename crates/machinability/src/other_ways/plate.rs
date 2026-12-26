@@ -67,7 +67,8 @@ pub fn find(brep: &Brep, mesh: &Mesh, material: (&str, &Material), cut: &Cut) ->
     let (u, v) = beside(n);
     let plan: Vec<(f64, f64)> = points().map(|q| (dot(*q, u), dot(*q, v))).collect();
     let [w, l] = rect_sides(&hull(&plan))?;
-    if thick > THIN * w || outline + round_holes(brep, mesh, n, hi) >= PLAIN * w * l {
+    // A plate exactly at the limit is one, however it is turned.
+    if thick > THIN * w + near || outline + round_holes(brep, mesh, n, hi) >= PLAIN * w * l {
         return None;
     }
     // Each tool is named only up to the thickness that a source gives for it.

@@ -39,6 +39,25 @@ pub fn chamfered(x: f64, y: f64, c: [f64; 4]) -> Vec<P> {
     ]
 }
 
+/// The outline with an open slot `wide` wide and `deep` deep in the middle of each of its `sides`.
+pub fn slotted(outline: &[P], sides: &[usize], wide: f64, deep: f64) -> Vec<P> {
+    let mut out = Vec::new();
+    for (k, a) in outline.iter().enumerate() {
+        out.push(*a);
+        if sides.contains(&k) {
+            let b = outline[(k + 1) % outline.len()];
+            let (x, y) = (b[0] - a[0], b[1] - a[1]);
+            let long = x.hypot(y);
+            let (x, y) = (x / long, y / long);
+            // `u` along the side from its start, `v` into the plate.
+            let at = |u: f64, v: f64| [a[0] + u * x - v * y, a[1] + u * y + v * x];
+            let (from, to) = ((long - wide) / 2.0, (long + wide) / 2.0);
+            out.extend([at(from, 0.0), at(from, deep), at(to, deep), at(to, 0.0)]);
+        }
+    }
+    out
+}
+
 /// The part of a convex polygon where `n . p` is at least `least`.
 fn clip(p: &[P], n: P, least: f64) -> Vec<P> {
     let over = |q: P| n[0] * q[0] + n[1] * q[1] - least;
@@ -80,14 +99,25 @@ pub fn with_slot(outline: &[P], (lo, hi): (P, P), deep: f64) -> Brep {
 /// A plate 20 thick with the convex `outline`, its first side along X and looking to -Y, and a blind
 /// hole of diameter `d` in the middle of that side, `deep` deep and square to it.
 pub fn with_hole(outline: &[P], d: f64, deep: f64) -> Brep {
+    hole_in(outline, &[outline.to_vec()], d, deep)
+}
+
+/// The same for an outline that need not be convex; `pieces` are the convex pieces of its area.
+pub fn hole_in(outline: &[P], pieces: &[Vec<P>], d: f64, deep: f64) -> Brep {
+    hole_in_high(outline, pieces, HIGH, [d, deep])
+}
+
+/// The same for a plate `high` thick, more than `d` and no more than its first side is long.
+pub fn hole_in_high(outline: &[P], pieces: &[Vec<P>], high: f64, [d, deep]: P) -> Brep {
     let (a, b) = (outline[0], outline[1]);
     let (mid, half) = ((a[0] + b[0]) / 2.0, (b[0] - a[0]) / 2.0);
     // A point of the side: `u` along X from its middle, `v` up from half its height, `w` into it.
-    let at = |[u, v]: P, w: f64| -> V { [mid + u, a[1] + w, HIGH / 2.0 + v] };
+    let at = |[u, v]: P, w: f64| -> V { [mid + u, a[1] + w, high / 2.0 + v] };
     let flat = |p: &[P], w: f64| -> Vec<V> { p.iter().map(|q| at(*q, w)).collect() };
     let mut s = Shape::default();
-    s.plane([0.0, 0.0, -1.0], vec![down(outline, 0.0)]);
-    s.plane(Z, vec![up(outline, HIGH)]);
+    let bottom = pieces.iter().map(|p| down(p, 0.0)).collect();
+    s.plane([0.0, 0.0, -1.0], bottom);
+    s.plane(Z, pieces.iter().map(|p| up(p, high)).collect());
     for k in 1..outline.len() {
         let (p, q) = (outline[k], outline[(k + 1) % outline.len()]);
         let long = (q[0] - p[0]).hypot(q[1] - p[1]);
@@ -95,8 +125,8 @@ pub fn with_hole(outline: &[P], d: f64, deep: f64) -> Brep {
         let quad = vec![
             [p[0], p[1], 0.0],
             [q[0], q[1], 0.0],
-            [q[0], q[1], HIGH],
-            [p[0], p[1], HIGH],
+            [q[0], q[1], high],
+            [p[0], p[1], high],
         ];
         s.plane(n, vec![quad]);
     }
@@ -107,15 +137,15 @@ pub fn with_hole(outline: &[P], d: f64, deep: f64) -> Brep {
         .collect();
     let square: Vec<P> = circle
         .iter()
-        .map(|p| p.map(|x| x * HIGH / 2.0 / p[0].abs().max(p[1].abs())))
+        .map(|p| p.map(|x| x * high / 2.0 / p[0].abs().max(p[1].abs())))
         .collect();
     let (i, o) = (closed(&circle), closed(&square));
     let mut side: Vec<Vec<V>> = (1..i.len())
         .map(|k| flat(&[o[k - 1], o[k], i[k], i[k - 1]], 0.0))
         .collect();
     for x in [-1.0, 1.0] {
-        let middle = x * (half + HIGH / 2.0) / 2.0;
-        let beside: Vec<P> = rect(half - HIGH / 2.0, HIGH)
+        let middle = x * (half + high / 2.0) / 2.0;
+        let beside: Vec<P> = rect(half - high / 2.0, high)
             .iter()
             .map(|p| [p[0] + middle, p[1]])
             .collect();

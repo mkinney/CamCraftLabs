@@ -232,7 +232,7 @@ pub fn fix_schema() -> Value {
 }
 
 /// The `rate` entry's input schema: the dialog. `additionalProperties` lets the panel's
-/// **Rate again** button send its click event to the same entry.
+/// **Check part** button send its click event to the same entry.
 pub fn rate_schema() -> Result<Value, String> {
     let length = |title: &str, default: f64, minimum: f64| json!({"type": "number", "title": title, "default": default, "minimum": minimum, "unit": "mm"});
     let materials: Vec<Value> = machinability::material::ids()?

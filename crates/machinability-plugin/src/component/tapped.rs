@@ -23,7 +23,7 @@ pub(super) fn keep(now: &Value, a: &Analysis) -> Result<(), PluginError> {
 
 /// [`keep`] after a fix's new rating (apply.rs, apply_more.rs): best effort, as the fix has
 /// changed the design by then and a failed call would take it back. A record that could not be
-/// stored is logged; the next **Rate again** stores it.
+/// stored is logged; the next **Check part** stores it.
 pub(super) fn keep_after_fix(now: &Value, a: &Analysis) {
     if let Err(e) = keep(now, a) {
         let why = format!("machinability: could not keep the fixed design's proposals ({e:?})");

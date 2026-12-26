@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The same half pipe in a component turned over about the pipe's axis: its mesh lies on the same surfaces again, the placement of the component shows the turn, and the part is refused (CamCraftLabs#1321).",
+  "design": "half-pipe-turned.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"checked": false}}
+  }
+}

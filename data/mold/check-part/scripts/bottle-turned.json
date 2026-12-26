@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1321: the bottle of data/mold/examples/bottle-shape.step in a component that is turned 60 degrees about the bottle's own axis: its rims stay in their planes.",
+  "commands": [
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Bottle"], "component": "Part"}},
+    {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [0, 0, 1], "angle": "60 deg"}}
+  ]
+}

@@ -26,6 +26,8 @@ The questions are `--load yes|no` (does it carry a heavy load?), `--wet yes|no` 
 
 The way is always the same: a block that is thicker than the part is held at its bottom, and the top, the whole outline, the pockets and the holes are cut in one clamping. Then the part is turned over, and the rest of the block is cut off. A thread is cut when its hole is open at both ends.
 
+A part that lies at an angle in the drawing is measured along its own sides, so its page is the one of the same part lying straight (CamCraftLabs#1357). "Before you start" then says by how many degrees to turn it about the Z axis before the programs are made; a page without steps says it when it names a side of the part. A part can lie along the axes and still get this line: a gusset with its inner corner cut is laid along its long side, where a vise holds it. The findings keep the places of the drawing.
+
 ## When it stops
 
 The page gives no steps, only what to solve first, when
@@ -55,6 +57,7 @@ These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at m
 - A small part, held in a vise. Not a part with more than 150 faces in the plugin, not a round part on a lathe, not clamps on a table.
 - It does not know the condition of the machine, the real size of the bar, the force of the vise or the program.
 - Known limits that hurt nobody are in CamCraftLabs#1350, such as a slit without a floor that no step cuts.
+- Only a turn about the Z axis is taken out: a part that is tilted must be laid flat first. A part with no flat side and no round outline, or with a sloped round side only (a cup), can get a block 1 mm longer at another angle. A part whose sides are neither flat nor round can get another page when it is turned past 45 degrees, since its front and its side then change places.
 - It names the faces that it has no step for (rounds and slopes) and does not say how to cut them.
 - No translation was read by a native speaker yet.
 

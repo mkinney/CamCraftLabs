@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1321: the bottle of data/mold/examples/bottle-shape.step in a component that is moved 100 mm in X, along its flat faces.",
+  "commands": [
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Bottle"], "component": "Part"}},
+    {"command": "occurrence.move", "params": {"occurrence": "Part", "translate": [100, 0, 0]}}
+  ]
+}

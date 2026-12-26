@@ -254,6 +254,7 @@
   "fix.relief.narrow": "지적 사항 {n}: 면 {face}의 폭은 코너에서 {width} mm인데 R{r} 릴리프가 그중 {need} mm를 차지하고 {land} mm는 남아야 함; R{max} 이하이면 맞음",
   "fix.relief.new": "릴리프를 넣은 뒤 검사가 새 문제를 찾음 ({list}); {nothing}",
   "fix.relief.no_body": "지적 사항 {n}: SolidCraft가 이 코너의 바디를 알려 주지 않음",
+  "fix.relief.no_face": "seal_faces: 파트에 면 {face}이(가) 없음",
   "fix.relief.none": "릴리프를 넣을 수 있는 코너가 없음: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): 날카로운 내부 코너 {n}개에 릴리프를 넣음",
   "fix.relief.opens": "지적 사항 {n}: R{r} 릴리프를 넣으면 포켓이 바깥, 홀 또는 다른 포켓으로 뚫림",

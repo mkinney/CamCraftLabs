@@ -76,6 +76,8 @@
   "worksheet.picture": "Das Teil im Schraubstock, Seite „{side}“ nach oben",
   "worksheet.plate_room": "Das ist das Fertigmaß: eine Platte nehmen, die ringsum größer ist.",
   "worksheet.source": "Quelle: {source}",
+  "worksheet.start.angle": "Diese Seite zeigt das Teil gegenüber der Zeichnung um {angle} Grad um die Z-Achse gedreht. Vor dem Programmieren genauso drehen: Dann stimmen die hier genannten Seiten des Teils.",
+  "worksheet.start.angle.why": "Der Block liegt gerade im Schraubstock, also muss das Teil im Programm gerade liegen. Von oben gesehen dreht plus gegen den Uhrzeigersinn und minus im Uhrzeigersinn. Die Stellen, die hier in einem Befund stehen, sind die der Zeichnung vor dem Drehen.",
   "worksheet.start.body": "Schutzbrille tragen; keine Handschuhe, keine weiten Ärmel. Nie hineingreifen, solange sich das Werkzeug dreht. Wenn sich das Teil bewegt oder etwas bricht: sofort Not-Halt drücken.",
   "worksheet.start.body.why": "Ein drehendes Werkzeug zieht Handschuhe und Ärmel ein, und die Hand mit. Für eine Pause ohne Gefahr zuerst den Vorschub-Halt drücken und dann die Spindel stoppen, also das Maschinenteil, das das Werkzeug dreht.",
   "worksheet.start.program": "Für jede Aufspannung ein Programm machen. Es zuerst in der Luft laufen lassen, weit über dem Teil, mit einer Hand am Vorschub-Halt (Pausetaste, „Feed Hold“). Nach jedem Festziehen die Kurbel vom Schraubstock abnehmen, bevor die Spindel startet.",

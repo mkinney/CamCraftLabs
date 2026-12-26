@@ -67,7 +67,13 @@ impl Catalogs {
     /// The catalog that serves `language` (`de`, `de-CH`, `zh_CN`): its own, else the one of its
     /// first part (`de` for `de-CH`), else none. As in the Make Parametric plugin, any Chinese
     /// but a traditional one reads `zh-CN`, and both written forms of Norwegian read `no`.
+    ///
+    /// English is [`Catalogs::english`], never one of `others`, so it needs no search: a panel's
+    /// `describe` looks up every label before each entry, the listener's too (CamCraftLabs#1386).
     fn other(&self, language: &str) -> Option<&(&'static str, Entries)> {
+        if language == "en" {
+            return None;
+        }
         let tag = language.trim().to_ascii_lowercase().replace('_', "-");
         let mut parts = tag.split('-');
         let first = parts.next().unwrap_or_default();

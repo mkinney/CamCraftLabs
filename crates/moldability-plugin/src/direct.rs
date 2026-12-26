@@ -113,6 +113,14 @@ impl Surface {
     }
 }
 
+/// True when a face of the `model.faces` reply is freeform.
+pub(crate) fn freeform(reply: &Value) -> bool {
+    let free = |f| matches!(Surface::read(f), Some(Surface::Free));
+    reply["faces"]
+        .as_array()
+        .is_some_and(|l| l.iter().any(free))
+}
+
 /// The cross product of a triangle: its normal, twice its area long.
 fn wide(t: &[V; 3]) -> V {
     cross(sub(t[1], t[0]), sub(t[2], t[0]))
@@ -134,18 +142,22 @@ fn lies_on(s: &Surface, t: &[V; 3], near: f64) -> bool {
 }
 
 /// The triangles of each face: the cuts of `mesh` in which every triangle lies on the surface of
-/// its face and the areas are off by the least in all. None: no cut takes every triangle.
+/// its face and the areas are off by the least in all. None: no cut takes every triangle. `more` is
+/// the area that a small face may be off beyond the usual quarter, up to half of the face. With it
+/// one face far off counts less than two that share the difference: a rounding that is short of
+/// triangles must not take one of the face before it.
 fn cut(
     surfaces: &[(Surface, f64)],
     mesh: &[[V; 3]],
     near: f64,
+    more: f64,
 ) -> Option<Vec<std::ops::Range<usize>>> {
     // For each face, where its triangles can end: how far off the areas are up to there, and where
     // the face then starts.
     let mut ends: Vec<BTreeMap<usize, (f64, usize)>> = vec![BTreeMap::from([(0, (0.0, 0))])];
     for (s, area) in surfaces {
         // The mesh of a small rounding is coarse for its size: its area can be a good part off.
-        let slack = 0.25 * area + 0.02;
+        let slack = 0.25 * area + 0.02 + more.min(0.25 * area);
         let mut next: BTreeMap<usize, (f64, usize)> = BTreeMap::new();
         for (&from, &(before, _)) in ends.last()? {
             let mut sum = 0.0;
@@ -154,7 +166,8 @@ fn cut(
                 if sum > area + slack || !lies_on(s, t, near) {
                     break;
                 }
-                let off = before + (sum - area).abs();
+                let by = (sum - area).abs();
+                let off = before + if more > 0.0 { by.sqrt() } else { by };
                 if sum >= area - slack && next.get(&(i + 1)).is_none_or(|(o, _)| off < *o) {
                     next.insert(i + 1, (off, from));
                 }
@@ -263,7 +276,19 @@ fn add_body(b: &mut Brep, body: &Listed, chord: f64) -> Option<()> {
     let (corners, triangles) = mesh_of(&body.mesh)?;
     let solid: Vec<[V; 3]> = triangles.iter().map(|t| t.map(|i| corners[i])).collect();
     let reach = corners.iter().map(|c| len(*c)).fold(1.0, f64::max);
-    let ranges = cut(&surfaces, &solid, 0.01 + 1e-6 * reach)?;
+    let near = 0.01 + 1e-6 * reach;
+    // A mesh asked for coarser than usual can cover little more than half of a small rounding. Only
+    // of a small one: a large freeform face would take the triangles of the next one.
+    let coarse = chord > machinability_web::step::DEFLECTION;
+    let more = 4.0 * chord * chord;
+    let ranges = cut(&surfaces, &solid, near, 0.0)
+        .or_else(|| coarse.then(|| cut(&surfaces, &solid, near, more)).flatten())?;
+    let edges = body.edges["edges"].as_array()?;
+    // A second look, for a freeform face takes a triangle at any place. What decides is the placement
+    // of the component (`in_moved_component`): no surface shows every turn.
+    if freeform(&body.faces) && !crate::in_place::in_place(edges, &corners, 5.0 * near) {
+        return None;
+    }
     // The sides that two faces share: the mesh of the body's edges.
     let mut sides: BTreeMap<(usize, usize), Vec<usize>> = BTreeMap::new();
     for (i, r) in ranges.iter().enumerate() {
@@ -296,7 +321,7 @@ fn add_body(b: &mut Brep, body: &Listed, chord: f64) -> Option<()> {
             ))
         })
         .collect();
-    for e in body.edges["edges"].as_array()? {
+    for e in edges {
         let (Some(a), Some(z), Some(mid)) = (v3(&e["start"]), v3(&e["end"]), v3(&e["mid"])) else {
             continue;
         };

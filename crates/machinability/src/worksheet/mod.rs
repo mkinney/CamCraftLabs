@@ -14,6 +14,7 @@ mod picture;
 pub mod route;
 pub mod steps;
 pub mod stock;
+mod straight;
 pub mod table;
 pub mod tools;
 pub mod words;
@@ -160,19 +161,25 @@ fn other_way(a: &Analysis) -> Option<Section> {
 
 /// The page for the part. The tool may come from all six sides, since the page says how to turn
 /// the part; the answers pick the material, and without an answer it is the one of the settings.
+/// A part at an angle is laid along its own sides first, so the page is that of the straight part.
 pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<Sheet, String> {
     let mut s = s.clone();
-    s.directions = six_axes();
+    let lies = straight::Straight::of(brep);
+    s.directions = lies.sides();
     if answers.any() {
         s.material = stock::choose(answers).into();
     }
-    let a = analyze(file, brep, &s)?;
+    // The findings name their places as the drawing has them; all the rest is for the straight part.
+    let mut a = analyze(file, brep, &s)?;
+    lies.turn_setups(&mut a);
+    let brep = lies.part.as_ref().unwrap_or(brep);
     let table = table::table()?;
     let row = table.materials.get(&a.material);
     let mesh = Mesh::from_brep(brep);
     // The same settings as the analysis: the material moves some limits.
     let (_, m) = material::lookup(&s.material)?;
-    let s = material::apply(&s, &m);
+    let mut s = material::apply(&s, &m);
+    s.directions = six_axes();
     let clamps = route::route(brep, &mesh, &a, &s)?;
     let up = clamps
         .first()
@@ -216,13 +223,18 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
     let loose = held.iter().filter(|(_, sure)| !sure);
     first.extend(loose.map(|(line, _)| line.clone()));
     let ready = first.is_empty();
+    // A hold that is not known names a side, and it is a side of the turned part.
+    if held.iter().any(|(_, sure)| !sure) {
+        first.extend(lies.line());
+    }
     if ready {
         let mills = steps::Mills {
             all: mills.unwrap_or_default(),
         };
         let layer = tools::layer(row, &mills.all);
         let ask = layer.is_none().then(tools::layer_ask);
-        let start = steps::start(&clamps, ask);
+        let mut start = steps::start(&clamps, ask);
+        start.splice(0..0, lies.line());
         sections.push(section("start", "worksheet.title.start", start));
         let mut used = steps::Used::default();
         let mut step = 0;

@@ -5,16 +5,17 @@
 //! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`:
 //! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`, `relieve.rs`), list and log clicks
-//! (`clicks.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
+//! (`clicks.rs`), the tab Fix (`step.rs`, #1386), a failed run (`tell.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
-use crate::failure::{self, Failure};
+use crate::failure;
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::runlog::logged;
+use crate::steps::{BACK, NEXT, OTHER, WHY};
 use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
@@ -58,10 +59,20 @@ fn fingerprint() -> Option<String> {
         .and_then(|m| crate::rated::fingerprint(&m))
 }
 
+/// The plugin's data in the design now (rated.rs `data`), as text for the listener's budget;
+/// `None` when SolidCraft cannot give it, which never counts as the data of the rating.
+fn data() -> Option<String> {
+    let reply = commands::run("storage.get", "{}").ok()?;
+    crate::rated::data(&reply)
+}
+
 /// Stores the rating the panel now shows as the rating of the design `token` names, with its
-/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309).
-fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
-    store_rating(token, crate::rated::record(token, fingerprint(), status))
+/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309), the answer on
+/// top and the design's data that it used.
+fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginError> {
+    let record = crate::rated::record(token, fingerprint(), status);
+    let top = crate::steps::top(&saved.model);
+    store_rating(token, crate::rated::with_top(record, top, data()))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
@@ -134,6 +145,24 @@ fn draw(saved: &Saved) -> Result<(), PluginError> {
     ui::show_panel(PANEL, true)
 }
 
+/// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
+/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
+fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
+    if step::is_current(now)? {
+        return draw(saved);
+    }
+    let mut old = saved.clone();
+    if let Some(steps) = old.model.steps.as_mut() {
+        steps.old = true;
+    }
+    draw(&old)
+}
+
+/// The two rows on top.
+fn top(rows: &[String; 2]) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::steps::top_rows(rows)))
+}
+
 fn status(text: &str) -> Result<(), PluginError> {
     ui::set_data(PANEL, &to_wit(crate::panel::status(text)))
 }
@@ -144,59 +173,6 @@ fn log_lines() -> Result<Vec<String>, PluginError> {
 
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
-
-fn to_failure(e: &PluginError) -> Failure {
-    match e {
-        PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
-        PluginError::CommandFailed(c) => Failure::CommandFailed {
-            command: c.command.clone(),
-            reason: c.reason.clone(),
-        },
-        PluginError::LimitExceeded(r) => Failure::LimitExceeded(r.clone()),
-        PluginError::InvalidManifest(f) | PluginError::InvalidInput(f) => Failure::InvalidInput {
-            field: f.field.clone(),
-            reason: f.reason.clone(),
-        },
-        PluginError::Trap(r) => Failure::Trap(r.clone()),
-        PluginError::Cancelled => Failure::Cancelled,
-        PluginError::Unsupported(r) => Failure::Unsupported(r.clone()),
-    }
-}
-
-/// A run started in the panel that failed with the design unchanged (CamCraftLabs#315): the
-/// panel says what went wrong and what to do, and the call ends without error, because
-/// SolidCraft drops the panel updates of a call that fails. A failed rating leaves no rows of
-/// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
-fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
-    let plain = failure::plain(&to_failure(e));
-    say(
-        log::Level::Warn,
-        &format!(
-            "machinability: {entry} failed: {} {}",
-            plain.problem, plain.todo
-        ),
-    );
-    let key = if entry == "rate" {
-        ui::clear_data(PANEL)?;
-        ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
-        // The listener must not mark the empty panel as an out-of-date rating.
-        let now = token()?;
-        store_rating(&now, Value::Null)?;
-        shown(&now)?;
-        "rated"
-    } else {
-        // The words of the status: a fix that did not run, or jaws not drawn (#1273).
-        let line = if entry == crate::jaws::ENTRY {
-            failure::jaws_status(&plain)
-        } else {
-            failure::fix_status(&plain)
-        };
-        status(&line)?;
-        "applied"
-    };
-    ui::show_panel(PANEL, true)?;
-    Ok(json!({key: false, "error": plain.problem, "what_to_do": plain.todo}))
-}
 
 /// What a rating makes beside its reply: the shop report, and the settings it used.
 struct Made {
@@ -257,12 +233,15 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, Made), PluginError>
     };
     let now = token()?;
     tapped::keep(&now, &rated.analysis)?; // what Confirm threads confirms (#616)
+    let resting = rated.model.steps.as_ref().map(|s| s.resting());
+    let resting = resting.unwrap_or(t("status.rated"));
     let mut saved = Saved {
         model: rated.model,
         view: Default::default(),
         chosen: None,
-        status: t("status.rated").into(),
+        status: resting.into(),
     };
+    step::select(&saved.model, false);
     keep(&now, &saved)?;
     let mut reply = rated.reply;
     if updated {
@@ -272,7 +251,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, Made), PluginError>
     }
     draw(&saved)?;
     shown(&now)?;
-    remember(&now, t("status.rated"))?;
+    remember(&now, &saved, resting)?;
     user_storage::remove("row")?;
     let used = usage();
     // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.
@@ -312,6 +291,7 @@ fn shown(token: &Value) -> Result<(), PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
+        let (entry, p) = step::resolve(entry, p)?;
         let started = clock::now();
         let updated = logged(&entry) && update::due();
         let result = match entry.as_str() {
@@ -325,6 +305,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
+            BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
+                step::press(&entry).map_err(FixFailed::from)
+            }
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
             "intent" => intent::get().map_err(FixFailed::from),
             crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
@@ -384,9 +367,12 @@ mod panel;
 mod relieve;
 mod requirement;
 mod show_jaws;
+mod step;
 mod tapped;
+mod tell;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
+use tell::{tell_panel, to_failure};
 
 export!(Plugin);

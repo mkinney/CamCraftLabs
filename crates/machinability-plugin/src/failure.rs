@@ -1,5 +1,5 @@
 //! A run that fails, in plain words with what to do (CamCraftLabs#315), for the panel: a failed
-//! **Rate again** used to leave the panel empty ("No rows yet."), because SolidCraft drops the
+//! **Check part** used to leave the panel empty ("No rows yet."), because SolidCraft drops the
 //! panel updates of a call that fails. A run started in the panel therefore ends without error
 //! when nothing in the design changed, and the panel says what went wrong instead.
 //! Also the memory a rating needs, estimated before it runs, so that a design too large for the
@@ -102,10 +102,11 @@ pub fn plain(f: &Failure) -> Plain {
 /// and the list says what went wrong and what to do, in whole rows (CamCraftLabs#309).
 pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
     let mut out = crate::panel::status(t("status.not_rated"));
-    out.extend(crate::panel::text_rows(
-        "findings",
-        &[p.problem.clone(), p.todo.clone()],
-    ));
+    out.extend(plugin_panel::steps::answer_rows(t("step.answer.none"), ""));
+    for table in ["step", "findings"] {
+        let texts = [p.problem.clone(), p.todo.clone()];
+        out.extend(crate::panel::text_rows(table, &texts));
+    }
     out
 }
 

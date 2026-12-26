@@ -1,7 +1,8 @@
 //! When a corner relief goes before the round in the advice of MACH-SHARP-CORNER
 //! (CamCraftLabs#1285): something square has to fit into the pocket, because a body of the design
 //! does or the intent says so, or the pocket is closed, all its corners are sharp and alike, and it
-//! is too deep for the smallest tool. In every other case the round stays first.
+//! is too deep for the smallest tool. In every other case the round stays first: also when the intent
+//! says that nothing square goes in, and where no relief has room (CamCraftLabs#1332).
 //! Provenance: our own geometry. A body fits when a flat end of it is a rectangle with sharp
 //! corners that goes into the pocket and that would stand on the round of the first fix.
 
@@ -145,6 +146,16 @@ fn pocket(mesh: &Mesh, e: &Edge, a: V, b: V) -> [Option<f64>; 2] {
 /// Why the relief goes first at the corner edge `index` of `brep`, a body with the mesh `mesh`;
 /// `ends` are the [`square_ends`] of the whole design. `None`: the round goes first.
 pub fn why(brep: &Brep, mesh: &Mesh, index: usize, ends: &[[f64; 2]], s: &Settings) -> Option<Why> {
+    if s.square_fit == Some(false) {
+        return None;
+    }
+    let why = wanted(brep, mesh, index, ends, s)?;
+    // An advice that cannot be done does not go first.
+    crate::relief::has_room(brep, mesh, index, s).then_some(why)
+}
+
+/// Why a relief would be the better fix at the corner edge `index`, whether it has room or not.
+fn wanted(brep: &Brep, mesh: &Mesh, index: usize, ends: &[[f64; 2]], s: &Settings) -> Option<Why> {
     let e = brep.edges.get(index)?;
     let [a, b] = e.faces.as_slice() else {
         return None;
@@ -160,7 +171,7 @@ pub fn why(brep: &Brep, mesh: &Mesh, index: usize, ends: &[[f64; 2]], s: &Settin
     if ends.iter().any(|end| stands_on_round(*end, size, r)) {
         return Some(Why::Body);
     }
-    if s.square_fit {
+    if s.square_fit == Some(true) {
         return Some(Why::Intent);
     }
     let depth = edge_len(e);

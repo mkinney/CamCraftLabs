@@ -5,7 +5,7 @@
 use crate::access::{self, Access};
 use crate::bodies;
 use crate::brep::{Brep, Edge, Face, edge_dir, edge_len};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, Tri, V, add, cross, dot, len, ray_tri, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
 use crate::squarefit;
@@ -13,6 +13,11 @@ use crate::text::{f1, sentences, tr};
 
 /// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
 type Corner = (usize, V);
+
+/// A corner that is open on two sides counts when the smallest tool leaves at least this much
+/// material in it, in mm: an outline that bends by a few degrees is milled within any usual
+/// tolerance. Our own number (docs/decisions/1356-open-corner.md).
+const OPEN_CORNER: f64 = 0.1;
 
 /// True when the edge is a straight inside corner between two planes.
 fn sharp_edge(brep: &Brep, e: &Edge) -> bool {
@@ -31,8 +36,9 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> bool {
         && is_concave(a, b, e.mid)
 }
 
-/// The sharp inside corners: a concave edge between two planes that runs along a tool axis,
-/// with the void closed on at least three sides across that axis.
+/// The sharp inside corners: a concave edge between two planes that runs along a tool axis, with
+/// the void closed on at least three sides across that axis, or with no tool from a side that can
+/// cut it (CamCraftLabs#1356).
 fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
     let frame = brep.frame();
@@ -51,7 +57,9 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
             continue;
         };
         let (na, nb) = (brep.faces[fa].normal, brep.faces[fb].normal);
-        if enclosed(frame, mesh, e.mid, na, nb, *axis) {
+        if enclosed(frame, mesh, e.mid, na, nb, *axis)
+            || left_by_tool(na, nb, s) >= OPEN_CORNER && !cut_from_a_side(mesh, e, na, nb, s)
+        {
             out.push((i, *axis));
         }
     }
@@ -141,6 +149,41 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
     out
 }
 
+/// The distance in mm from the corner to the round that the smallest tool leaves in it.
+fn left_by_tool(na: V, nb: V, s: &Settings) -> f64 {
+    // The tool touches both walls; half the turn between them sets how far it stays away.
+    let half = ((1.0 + dot(na, nb)) / 2.0).max(1e-9).sqrt();
+    s.tool_min_radius * (1.0 / half - 1.0)
+}
+
+/// True when an allowed direction across the edge lets an end mill cut the corner sharp: the
+/// square end of the tool fits between the two walls with its tip on the edge, and the whole
+/// width of the smallest tool is free, at a quarter, a half and three quarters of the edge.
+fn cut_from_a_side(mesh: &Mesh, e: &Edge, na: V, nb: V, s: &Settings) -> bool {
+    // About 1 degree, as a wall counts in access.rs.
+    const LEAN: f64 = 0.02;
+    let d = edge_dir(e);
+    let within = |v: V| dot(v, na) >= -LEAN && dot(v, nb) >= -LEAN;
+    let clear = scale(unit(add(na, nb)), 0.05);
+    s.directions.iter().any(|t| {
+        if dot(*t, d).abs() > LEAN || !within(*t) {
+            return false;
+        }
+        let beside = unit(cross(d, *t));
+        [beside, scale(beside, -1.0)].iter().any(|w| {
+            within(*w)
+                && [0.25, 0.5, 0.75].iter().all(|k| {
+                    let tip = add(add(e.a, scale(sub(e.b, e.a), *k)), clear);
+                    // The tip, the axis and just inside the far flank of the tool.
+                    [0.0, 1.0, 1.9].iter().all(|r| {
+                        let p = add(tip, scale(*w, r * s.tool_min_radius));
+                        !mesh.blocked(p, *t)
+                    })
+                })
+        })
+    })
+}
+
 /// True when the void beside the corner is closed on at least three of four sides in the
 /// plane across the tool axis: a pocket, slot end or window, not a rib or a step.
 fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> bool {
@@ -161,8 +204,46 @@ fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> boo
         >= 3
 }
 
+/// True when the plane face `b` starts at `mid` towards the front of face `a`, false when it
+/// starts towards its back; none when the triangles beside `mid` do not tell. A whole triangle
+/// of an L-shaped face can lie on the other side than the face does at the edge.
+fn starts_in_front(a: &Face, b: &Face, mid: V) -> Option<bool> {
+    let across = sub(a.normal, scale(b.normal, dot(a.normal, b.normal)));
+    if b.kind != "plane" || len(across) < 1e-6 {
+        return None;
+    }
+    let across = unit(across);
+    let on_face = |step: f64| {
+        // From just above the face straight down on it.
+        let from = add(add(mid, scale(across, step)), scale(b.normal, 0.01));
+        b.triangles.iter().any(|t| {
+            let corner = |i: usize| b.vertices.get(t[i]).copied();
+            let (Some(p), Some(q), Some(r)) = (corner(0), corner(1), corner(2)) else {
+                return false;
+            };
+            let tri = Tri {
+                a: p,
+                b: q,
+                c: r,
+                n: b.normal,
+                face: b.id,
+                area: 0.0,
+            };
+            ray_tri(from, scale(b.normal, -1.0), &tri).is_some_and(|d| d < 0.02)
+        })
+    };
+    match (on_face(1e-3), on_face(-1e-3)) {
+        (true, false) => Some(true),
+        (false, true) => Some(false),
+        _ => None,
+    }
+}
+
 /// True when face `b` bends towards the front of face `a` at the edge midpoint.
 pub(crate) fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
+    if let Some(front) = starts_in_front(a, b, mid) {
+        return front;
+    }
     let near = |f: &Face| {
         f.triangles
             .iter()

@@ -22,10 +22,13 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::f64::consts::{FRAC_PI_2, PI};
 
+#[path = "relief_fits.rs"]
+mod fits;
 #[path = "relief_options.rs"]
 mod options;
 #[path = "relief_room.rs"]
 mod room;
+pub use fits::has_room;
 pub use options::{Options, ROUND, Shape, Wall};
 
 /// One relief: the corner, and the cylinder that cuts it.
@@ -241,6 +244,7 @@ pub fn plan_targets(
     o: &Options,
     s: &Settings,
 ) -> Result<Plan, String> {
+    fits::known_seals(brep, s)?;
     let mut plan = plan_alone(brep, targets, o, s)?;
     let blocked = room::together(brep, &plan.reliefs, &limits(s)?);
     plan.reliefs

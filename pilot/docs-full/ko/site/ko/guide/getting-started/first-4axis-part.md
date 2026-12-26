@@ -56,7 +56,7 @@ CamCraft는 각도마다 셋업을 하나씩 만들지 않습니다. 하나의 �
 
 ## 모델, 소재, 공작물 좌표계 오프셋
 
-1. **모델을 가져오십시오.** **File** > **Import model…**을 선택하고 `examples/models/first-4axis-part.obj`를 고르십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
+1. **모델을 가져오십시오.** **File** > **Import model…** 항목을 선택하고 `examples/models/first-4axis-part.obj`를 고르십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
 2. **소재를 모델에 맞추십시오.** **Setup** 그룹의 메뉴를 열고(버튼 아래에 있는 그룹 이름을 클릭) {{ <icon name="tree-stock" /> }} **Stock**을 선택하십시오. **Box**를 선택하고 **Extra material**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
 3. **공작물 좌표계 오프셋을 확인하십시오.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭하십시오. **X origin**, **Y origin**, **Z origin**은 0으로 두십시오. 그러면 공작물 좌표계 오프셋 G54는 환봉의 자유단에서 A 중심선 위에 놓입니다.
 

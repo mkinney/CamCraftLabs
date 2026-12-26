@@ -129,7 +129,7 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
             let d = mm / 25.4;
             let fits = |f: &&super::table::DrillFeed| d <= f.up_to_in + 1e-6;
             let mut feed = table.drill_feed.iter().find(fits).map(|f| f.ipr);
-            if *deep > LONG * mm {
+            if *deep > LONG * mm + 1e-6 {
                 feed = feed.map(|f| f * DEEP_FEED);
             }
             if a.coolant != Coolant::Flood {

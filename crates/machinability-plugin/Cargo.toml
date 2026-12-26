@@ -20,6 +20,8 @@ default = ["component"]
 component = []
 
 [dependencies]
+# Our own workspace crate: the severity of a finding, and its translation check in the tests.
+findings = { path = "../findings" }
 machinability = { path = "../machinability" }
 # The STEP reader and face mesher of the web page (monstertruck-io and spade, decided in
 # docs/decisions/97-step-reader.md): the plugin reads the STEP text SolidCraft exports.
@@ -39,7 +41,3 @@ serde_json = { workspace = true }
 # build uses it; native builds and tests do not compile it.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = "0.64"
-
-[dev-dependencies]
-# Our own workspace crate: the check of a translation against its English (CamCraftLabs#1106).
-findings = { path = "../findings" }

@@ -14,7 +14,7 @@ pub use plugin_panel::{
     text_rows, wrap,
 };
 
-/// The status rows under the score: what the last action did, or why it did nothing
+/// The status rows under the answer and the counts: what the last action did, or why it did nothing
 /// (CamCraftLabs#309: SolidCraft's message box closes too fast). Always [`STATUS_ROWS`] rows, so
 /// a short status replaces every row of a longer one before it. With no rating drawn they are
 /// the first rows of the table.
@@ -102,8 +102,8 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         .collect()
 }
 
-/// The cells of the rating `lines` ([`rating_lines`]): the score sentence in the first rows, so
-/// it shows without scrolling (CamCraftLabs#384), and the rest under the status rows.
+/// The cells of the rating `lines` ([`rating_lines`]) in the tab All (`/rating`): the score sentence
+/// first, then the rest (CamCraftLabs#1386; they were in the summary table before).
 pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
     let Some((score, rest)) = lines.split_first() else {
         return Vec::new();
@@ -118,7 +118,6 @@ pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
         }
         _ => (score.clone(), rest),
     };
-    let mut out = plugin_panel::score_rows(&score);
-    out.extend(rating_rows(rest));
-    out
+    let all: Vec<String> = std::iter::once(score).chain(rest.iter().cloned()).collect();
+    text_rows("rating", &all)
 }

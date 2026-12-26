@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "Half a pipe, no freeform face, in a component that is not moved: it is checked (CamCraftLabs#1321).",
+  "design": "half-pipe-in-component.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true}}
+  }
+}

@@ -16,7 +16,7 @@ are those of the design. The page **Make it** is not right for every part at an 
 (CamCraftLabs#1357), so the notes tell the user to lay the part along the axes first.
 
 The notes name the known limits that are open at this release: CamCraftLabs#1255, CamCraftLabs#1311
-(only for a slot with a bend), CamCraftLabs#1332, CamCraftLabs#1350, CamCraftLabs#1356 and
+(only for a slot with a bend or a branch), CamCraftLabs#1332, CamCraftLabs#1350, CamCraftLabs#1356 and
 CamCraftLabs#1357. One of them is a finding that 0.6.0 gave on some parts at an angle and 0.7.0 does
 not give: a sharp inside corner that is open on two sides (CamCraftLabs#1356). 0.6.0 never gave it on
 the same part lying straight. The page **Make it** relies on the rating, so for such a part, an L
@@ -48,4 +48,4 @@ section together.
 
 ## After the merge of the release PR
 
-#1369, #1371 and #1372 were merged between the last look at the notes and the merge of #1360. Their three fixes are in the code of 0.7.0, while the notes still listed the same three points as known limits. So their entries moved into the 0.7.0 section and the limits #1313 and #1335 went. The limit #1311 stays for a slot with a bend, which still reads too wide at an angle. The entries tell the change as a user of 0.6.0 sees it. The limit about depths names counterbores too, as two reviews of #1360 asked. Dropped: publishing from an older commit of `main` without the three fixes, because users would have to wait for them for no reason.
+#1369, #1371 and #1372 were merged between the last look at the notes and the merge of #1360. Their three fixes are in the code of 0.7.0, while the notes still listed the same three points as known limits. So their entries moved into the 0.7.0 section and the limits #1313 and #1335 went. The limit #1311 stays for a slot with a bend or a branch, which still reads too wide at an angle. The notes published with 0.7.0 name only the bend; the branch was added here after the release (CamCraftLabs#1379), and an entry for the next release tells the users. The entries tell the change as a user of 0.6.0 sees it. The limit about depths names counterbores too, as two reviews of #1360 asked. Dropped: publishing from an older commit of `main` without the three fixes, because users would have to wait for them for no reason.
