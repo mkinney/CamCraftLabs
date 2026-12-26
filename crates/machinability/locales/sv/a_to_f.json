@@ -254,6 +254,7 @@
   "fix.relief.narrow": "anmärkning {n}: yta {face} är {width} mm bred vid hörnet, släppningar med R{r} tar {need} mm av den och {land} mm måste vara kvar; R{max} eller mindre får plats",
   "fix.relief.new": "efter släppningen hittar kontrollen nya problem ({list}); {nothing}",
   "fix.relief.no_body": "anmärkning {n}: SolidCraft anger inte vilken kropp hörnet hör till",
+  "fix.relief.no_face": "seal_faces: detaljen har ingen yta {face}",
   "fix.relief.none": "inget hörn kan få en släppning: {why}",
   "fix.relief.note": "machinability Apply fix (CamCraftLabs#1285): släppning i {n} skarpa innerhörn",
   "fix.relief.opens": "anmärkning {n}: släppningen R{r} skulle öppna fickan utåt, mot ett hål eller mot en annan ficka",

@@ -34,7 +34,8 @@ pub struct Options {
     pub finish: Option<String>,
     /// The CLI's `--hardened`: a steel part hardened after machining (MACH-HARDEN).
     pub hardened: Option<bool>,
-    /// The CLI's `--square-fit`: something square goes into the pockets (CamCraftLabs#1285).
+    /// Whether something square goes into the pockets (CamCraftLabs#1285): true as the CLI's
+    /// `--square-fit`, false for nothing square, left out for not told.
     pub square_fit: Option<bool>,
     /// The CLI's `--own`: the machines that are there (CamCraftLabs#1296).
     pub own: Option<Vec<String>>,
@@ -97,7 +98,7 @@ pub fn settings(options: &str) -> Result<Settings, String> {
         s.finish_ra = machinability::finish::parse(&f)?;
     }
     s.hardened = o.hardened.unwrap_or(false);
-    s.square_fit = o.square_fit.unwrap_or(false);
+    s.square_fit = o.square_fit;
     s.own = machinability::other_ways::parse_own(&o.own.unwrap_or_default().join(","))?;
     s.prototype = o.prototype.unwrap_or(false);
     for t in o.threads.unwrap_or_default() {

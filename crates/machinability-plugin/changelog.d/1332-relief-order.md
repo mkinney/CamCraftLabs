@@ -1,0 +1,3 @@
+- The machining intent "nothing square goes into the pockets" is now obeyed: the round stays the first fix of a sharp inside corner, also where a body of the design would fit or the pocket is deep. Before, "no" was the same as not set (CamCraftLabs#1332).
+- The corner relief is no longer the first advice at a corner where neither of its shapes has room with the default radius (CamCraftLabs#1332).
+- A bad `wall` or `radius` of a corner relief is now refused under its own name, not as an error of `shape` (CamCraftLabs#1332).

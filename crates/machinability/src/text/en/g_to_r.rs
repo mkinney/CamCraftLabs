@@ -233,7 +233,7 @@ pub const ENTRIES: Entries = &[
     ("mcp.input.path", "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)"),
     ("mcp.input.prototype", "The part is a first try with little load (default false), so other_ways can say to print it first."),
     ("mcp.input.seal_faces", "Face ids that seal (a gasket or an O-ring lies on them): apply_fix cuts no corner relief there"),
-    ("mcp.input.square_fit", "Something with square corners goes into the pockets of the part (default false): the advice for a sharp inside corner then has the corner relief before the round"),
+    ("mcp.input.square_fit", "Something with square corners goes into the pockets of the part. true: the advice for a sharp inside corner has the corner relief before the round, where a relief has room; false: nothing square, the round stays first; left out: the check looks at the design itself"),
     ("mcp.input.stock", "Stock size X, Y, Z in mm"),
     ("mcp.input.threads", "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10"),
     ("mcp.input.tool_length", "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)"),
