@@ -159,6 +159,32 @@ fn a_round_counts_where_its_diameter_can_be_measured() {
     assert!(near(two[0], 40.0) && near(two[1], 40.0), "{two:?}");
 }
 
+/// A round with a slot in one side and a flat opposite: nothing measures from the flat to the round
+/// that the slot took away, so the size ends at the edges of the slot.
+#[test]
+fn a_slot_opposite_a_flat_ends_at_its_edges() {
+    let half = 8.0_f64;
+    let edge = (half / 20.0).asin().to_degrees();
+    for flat_is_left in [true, false] {
+        let s = if flat_is_left { 1.0 } else { -1.0 };
+        let start = if flat_is_left { 0.0 } else { 180.0 };
+        let mut b = rim(
+            20.0,
+            &[
+                [start + edge, start + 150.0],
+                [start + 210.0, start + 360.0 - edge],
+            ],
+        );
+        let x = -s * 20.0 * 30.0_f64.to_radians().cos();
+        let line = [[x, s * 10.0], [x, -s * 10.0]];
+        b.plane([-s, 0.0, 0.0], band(&line, &line, 0.0, H));
+        let size = stock::full_size(&b.done());
+        let want = (400.0 - half * half).sqrt() - s * x;
+        assert!((size[0] - want).abs() < 1e-6, "{size:?}, not {want}");
+        assert!((size[1] - 40.0).abs() < 1e-6, "{size:?}");
+    }
+}
+
 /// The head of an open wrench is round on both sides of its mouth, but its arm goes on at the other
 /// end: the length is that from the tips of the mouth to the end of the arm.
 #[test]

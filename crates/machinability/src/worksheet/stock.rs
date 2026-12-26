@@ -289,18 +289,23 @@ fn rims(brep: &Brep) -> Vec<Rim> {
 
 /// The sides of the part (0 to 3: +X, +Y, -X, -Y) that a round side of it reaches, also over a notch
 /// or a slot in it, where the full diameter is the size of the part however it is turned
-/// (CamCraftLabs#1357): two arcs of the round lie opposite each other, and the part does not go past
-/// the round on the other side. So the open end of a fork ends at its tips. A flat cut on the round is
-/// no slot: there the part is smaller. `lo` and `hi` hold the points of the part.
+/// (CamCraftLabs#1357): two arcs of the round lie opposite each other, and on the other side the part
+/// ends at the round too, not past it and not short of it. So the open end of a fork ends at its tips,
+/// and a slot opposite a flat at its edges. A flat cut on the round is no slot: there the part is
+/// smaller. `lo` and `hi` hold the points of the part.
 fn reached(brep: &Brep, rim: &Rim, (lo, hi): (V, V)) -> Vec<usize> {
     let mut round: Vec<f64> = rim.points.iter().map(|v| rim.angle(v)).collect();
     round.sort_by(f64::total_cmp);
     let first = round.first().map(|a| a + TAU);
     round.extend(first);
     let whole = rim.has_diameter();
+    let there = |side: usize| {
+        let d = side as f64 * FRAC_PI_2;
+        rim.arcs.iter().any(|a| a[0] <= d && d <= a[1])
+    };
     let reach = |side: &usize| {
         let (k, d) = (side % 2, *side as f64 * FRAC_PI_2);
-        if rim.arcs.iter().any(|a| a[0] <= d && d <= a[1]) {
+        if there(*side) {
             return true;
         }
         let past = if *side < 2 {
@@ -327,5 +332,6 @@ fn reached(brep: &Brep, rim: &Rim, (lo, hi): (V, V)) -> Vec<usize> {
         };
         w[1] - w[0] <= FRAC_PI_2 + 1e-6 && !brep.faces.iter().any(|f| flat(&f))
     };
-    (0..4).filter(reach).collect()
+    let both = |side: &usize| there(*side) || (reach(side) && reach(&((side + 2) % 4)));
+    (0..4).filter(both).collect()
 }
