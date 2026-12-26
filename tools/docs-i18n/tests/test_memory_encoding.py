@@ -42,7 +42,8 @@ class MemoryEncoding(unittest.TestCase):
                         self.assertIn(str(broken), result.stderr)
                         self.assertIn('not valid UTF-8', result.stderr)
                         self.assertNotIn('Traceback', result.stderr)
-                        self.assertNotIn('de:', result.stdout)
+                        # At the start of a line only: the commit in "docs at <commit>:" can end in "de".
+                        self.assertNotRegex(result.stdout, r'(?m)^de:')
                         self.assertEqual(broken.read_bytes(), content)
                         self.assertFalse(Path(self.tmp.name, 'jobs').exists())
                         self.assertFalse(Path(self.tmp.name, 'out').exists())
