@@ -198,7 +198,7 @@ fn off_axis(u: V) -> V {
 
 /// True when `q` is inside the closed mesh: the first surface that a ray from `q` along `u`,
 /// tilted a little off the axes, meets faces along the ray (the ray leaves the part there).
-fn inside(mesh: &Mesh, q: V, u: V) -> bool {
+pub(super) fn inside(mesh: &Mesh, q: V, u: V) -> bool {
     let u = off_axis(u);
     mesh.hit(q, u)
         .and_then(|(_, k)| mesh.tris.get(k))

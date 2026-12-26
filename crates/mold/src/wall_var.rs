@@ -24,6 +24,7 @@ use std::collections::BTreeSet;
 
 mod bar;
 mod drafted;
+mod foot_ring;
 mod land;
 mod leader;
 mod near;
