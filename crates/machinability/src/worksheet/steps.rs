@@ -9,7 +9,7 @@ use super::route::{Clamp, Kind};
 use super::stock::{CLEAR, Stock};
 use super::tools::{Tool, size};
 use crate::geom::V;
-use crate::holdways::SOFT_JAWS;
+use crate::holdways::{CHUCK_COLLET, SOFT_JAWS};
 use crate::settings::Settings;
 use crate::text::{f0, f1, sentences, t, tr};
 
@@ -172,10 +172,17 @@ pub fn start(clamps: &[Clamp], layer: Option<Line>) -> Vec<Line> {
         ),
         line(t("worksheet.start.body").into(), "worksheet.start.body.why"),
     ];
-    let soft = clamps.iter().filter_map(|c| c.way.as_ref());
-    if let Some(w) = soft.into_iter().find(|w| w.id == SOFT_JAWS) {
+    let held = |id: &str| {
+        let mut ways = clamps.iter().filter_map(|c| c.way.as_ref());
+        ways.find(|w| w.id == id)
+    };
+    if let Some(w) = held(SOFT_JAWS) {
         let why = tr!("worksheet.start.soft_jaws.why", reason = w.reason);
         out.push(Line::new(t("worksheet.start.soft_jaws"), why));
+    }
+    if let Some(w) = held(CHUCK_COLLET) {
+        let why = tr!("worksheet.start.chuck.why", reason = w.reason);
+        out.push(Line::new(t("worksheet.start.chuck"), why));
     }
     out.extend(layer);
     out
@@ -277,19 +284,15 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
     }
     for h in f.holes.iter().filter(|h| h.milled) {
         let tool = take(mills.last());
-        let deep = if h.through && !h.behind && c.kind == Kind::First {
-            h.depth + BELOW
+        // As for a drill: a hole that starts lower than the top has its depth from the top.
+        let (id, deep) = if h.start > LOWER {
+            ("worksheet.step.bore.low", h.end)
         } else {
-            h.depth
+            ("worksheet.step.bore", h.depth)
         };
-        let (n, d, deep) = (h.count, size(h.diameter), size(deep));
-        let text = tr!(
-            "worksheet.step.bore",
-            n = n,
-            d = d,
-            tool = tool,
-            deep = deep
-        );
+        let deep = size(deep + h.below(c.kind == Kind::First));
+        let (n, d) = (h.count, size(h.diameter));
+        let text = tr!(id, n = n, d = d, tool = tool, deep = deep);
         out.push(line(text, "worksheet.step.bore.why"));
     }
     if f.chamfer {

@@ -7,12 +7,14 @@
 //! which names the page of each, and the setups, holds and findings from the analysis.
 
 mod depth;
+mod far;
 pub mod features;
 mod grip;
 pub mod page;
 mod picture;
 mod rims;
 pub mod route;
+mod slit;
 pub mod steps;
 pub mod stock;
 mod straight;
@@ -194,7 +196,7 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
     let lines = stock::lines((&a.material, row), answers, &stock)?;
     sections.push(section("material", "worksheet.title.material", lines));
 
-    let all: Vec<features::Features> = clamps
+    let mut all: Vec<features::Features> = clamps
         .iter()
         .enumerate()
         .map(|(i, c)| features::find((brep, &mesh), &a, c, &clamps[i + 1..], &s))
@@ -203,6 +205,9 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
     let floors = walls::pocket_floors(brep, &mesh, &acc, &s).into_iter();
     let floors: Vec<f64> = floors.map(|f| f.width).collect();
     let mills = tools::end_mills(&table, &features::narrow(brep, &floors, &clamps, &all));
+    if let Ok(mills) = &mills {
+        features::cut_slits(&mut all, mills);
+    }
     let part = steps::Part {
         stock: &stock,
         size: full,
@@ -213,12 +218,13 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
 
     let mut first = fix_first(&a);
     let tall = full[axis];
+    let far = far::Far::of(&clamps, &all, tall);
     match &mills {
         Err(narrow) => {
             let text = tr!("worksheet.narrow", d = tools::size(*narrow));
             first.push(Line::new(text, t("worksheet.narrow.why")));
         }
-        Ok(all) => first.extend(tools::too_far(all, tall + steps::BELOW, s.max_depth_ratio)),
+        Ok(mills) => first.extend(far.stops(mills, s.max_depth_ratio)),
     }
     // Without a known hold there is no way to show: the line says what to ask.
     let loose = held.iter().filter(|(_, sure)| !sure);
@@ -259,7 +265,7 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
         let mut lines: Vec<Line> = used
             .tools
             .iter()
-            .map(|tool| tools::line(tool, tall + steps::BELOW, &table, row, &a))
+            .map(|tool| tools::line(tool, far.reach(tool, &mills.all), &table, row, &a))
             .collect();
         lines.extend(layer);
         lines.extend(tools::coolant(&used.tools, &a, row));

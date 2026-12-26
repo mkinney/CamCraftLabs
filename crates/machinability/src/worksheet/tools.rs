@@ -51,28 +51,21 @@ pub fn size(x: f64) -> String {
     text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// An end mill of `d` inches can move in a place `wide` mm wide.
+pub fn fits(d: f64, wide: f64) -> bool {
+    d * 25.4 <= ROOM * wide + 1e-6
+}
+
 /// The end mills for places as narrow as `narrow` (mm): one that fits all of them, or a strong one
 /// and a small one; `Err` with the narrowest place when no end mill of the table fits it.
 pub fn end_mills(table: &Table, narrow: &[f64]) -> Result<Vec<f64>, f64> {
     let least = narrow.iter().copied().fold(f64::MAX, f64::min);
-    let fits = |d: &&f64| **d * 25.4 <= ROOM * least + 1e-6;
-    let best = table.end_mills_in.iter().rev().find(fits).ok_or(least)?;
+    let mut sizes = table.end_mills_in.iter().rev();
+    let best = sizes.find(|d| fits(**d, least)).ok_or(least)?;
     Ok(if *best >= STRONG {
         vec![*best]
     } else {
         vec![STRONG, *best]
-    })
-}
-
-/// What to say when the outline goes deeper than `most` diameters of the first end mill; none when
-/// it reaches.
-pub fn too_far(mills: &[f64], reach: f64, most: f64) -> Option<Line> {
-    let d = *mills.first()?;
-    (reach > most * d * 25.4).then(|| {
-        let tool = Tool::Mill(d).name();
-        let text = tr!("worksheet.too_far", reach = f0(reach.ceil()), tool = tool);
-        let most = f0(most);
-        Line::new(text, tr!("worksheet.too_far.why", most = most))
     })
 }
 
@@ -176,7 +169,9 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
         why = sentences(&[why, tr!("worksheet.values.why", full = f0(down(s.full)))]);
     }
     let long = match tool {
-        Tool::Mill(d) if reach > LONG * d * 25.4 => tr!("worksheet.mill.long", reach = f0(reach)),
+        Tool::Mill(d) if reach > LONG * d * 25.4 => {
+            tr!("worksheet.mill.long", reach = f0(reach.ceil()))
+        }
         Tool::Mill(_) => tr!("worksheet.mill.reach", reach = f0(reach.ceil())),
         _ => String::new(),
     };

@@ -4,7 +4,8 @@
 
 use super::depth;
 use super::route::{ALIGN, Clamp, Kind};
-use super::stock;
+use super::steps::BELOW;
+use super::{slit, stock, tools};
 use crate::analysis::Analysis;
 use crate::brep::{Brep, Face};
 use crate::cbore;
@@ -37,6 +38,18 @@ pub struct Holes {
     pub thread: Option<(String, bool)>,
 }
 
+impl Holes {
+    /// How much deeper than its end a milled hole is cut, mm: in the first clamping an open one goes
+    /// a little into the rest of the block.
+    pub fn below(&self, first: bool) -> f64 {
+        if self.through && !self.behind && first {
+            BELOW
+        } else {
+            0.0
+        }
+    }
+}
+
 /// What one clamping cuts, beside the top, the outline and the rest of the block.
 #[derive(Debug, Default)]
 pub struct Features {
@@ -45,6 +58,8 @@ pub struct Features {
     pub pocket: Option<f64>,
     /// An opening through the part that is no hole.
     pub opening: bool,
+    /// How wide the slits without a floor are, mm.
+    pub slits: Vec<f64>,
     pub chamfer: bool,
     /// The faces with a shape that no step here cuts.
     pub shaped: Vec<usize>,
@@ -155,8 +170,21 @@ pub fn find(
         let after: Vec<_> = after.iter().map(|c| c.setup.clone()).collect();
         let found = loose::find(brep, mesh, &clamp.setup, &after, &fine);
         out.opening = found.windows.iter().any(|f| !done.contains(f));
+        let own = |f: usize| cuts(&f) && !found.windows.contains(&f);
+        out.slits = slit::find(brep, mesh, d, own);
     }
     out
+}
+
+/// The slits that the first end mill of `mills` cannot cut with the outline are openings, which the
+/// last one cuts.
+pub fn cut_slits(all: &mut [Features], mills: &[f64]) {
+    let Some(first) = mills.first() else {
+        return;
+    };
+    for f in all {
+        f.opening |= f.slits.iter().any(|wide| !tools::fits(*first, *wide));
+    }
 }
 
 /// The counterbore over the bore `g`.
@@ -172,7 +200,7 @@ fn level<'a>(faces: impl Iterator<Item = &'a Face>, d: V) -> f64 {
 }
 
 /// The narrowest places of the part for an end mill, in mm: twice each inside corner, the widths
-/// of the pockets and slots, and the milled holes.
+/// of the pockets, slots and slits, and the milled holes.
 pub fn narrow(brep: &Brep, floors: &[f64], clamps: &[Clamp], all: &[Features]) -> Vec<f64> {
     let upright = |g: &CylGroup| {
         clamps.iter().any(|c| {
@@ -186,6 +214,7 @@ pub fn narrow(brep: &Brep, floors: &[f64], clamps: &[Clamp], all: &[Features]) -
     corners
         .map(|g| 2.0 * g.radius)
         .chain(floors.iter().copied())
+        .chain(all.iter().flat_map(|f| f.slits.iter().copied()))
         .chain(holes.map(|h| h.diameter))
         .collect()
 }
