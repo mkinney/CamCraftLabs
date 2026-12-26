@@ -45,4 +45,13 @@ word for a term: a hint to look, not an error.
 
 A new language also needs its own name in `NAMES` of `translate.py`.
 
+A language whose counts need the forms (Russian: `findings::plural::has_forms`, CamCraftLabs#1106)
+also gets the `x.few` and `x.many` id of every counted English pair `x.one`/`x.other`: the jobs
+carry them with the pair's other English and a `form` field, `merge` writes them from the key of
+that English, a new run does not replace a reviewed one, and the tests in
+`crates/moldability-plugin/tests/translations.rs` hold them to the pair's other text. The counted
+pairs of each crate are its `COUNTED` table (`crates/mold/src/catalog.rs`,
+`crates/moldability-plugin/src/text.rs`), and a unit test of each crate refuses a counted English
+pair that is not in the table.
+
 Refs CamCraftLabs#1107.

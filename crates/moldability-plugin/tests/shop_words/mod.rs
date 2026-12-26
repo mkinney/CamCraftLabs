@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 14] = [
+const WORDS: [(&str, &str, &str); 18] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -22,6 +22,12 @@ const WORDS: [(&str, &str, &str); 14] = [
     ("sv", "face", "ytor"),
     ("sv", "face", "yt-id"),
     ("sv", "rib", "ribb"),
+    // Russian: an inflection changes the first word of the two-word gate, and the glossary's own
+    // note gives the short word; rib has two stems (ребро, рёбра); ejector is a выталкивание.
+    ("ru", "gate", "впуск"),
+    ("ru", "rib", "ребр"),
+    ("ru", "rib", "рёбр"),
+    ("ru", "ejector", "выталкив"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.
