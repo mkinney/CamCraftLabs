@@ -1,0 +1,7 @@
+{
+  "entry": "check-part",
+  "description": "Temporary probe of CamCraftLabs#1321: prints score.",
+  "design": "probe-thick.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {"reply": {"result": {"score": "print"}}}
+}

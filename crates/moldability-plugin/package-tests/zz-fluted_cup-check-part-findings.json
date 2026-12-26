@@ -1,0 +1,7 @@
+{
+  "entry": "check-part",
+  "description": "Temporary probe of CamCraftLabs#1321: prints findings.",
+  "design": "probe-fluted_cup.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {"reply": {"result": {"findings": "print"}}}
+}
