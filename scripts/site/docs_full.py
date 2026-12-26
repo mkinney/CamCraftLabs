@@ -38,6 +38,7 @@ import docs_md  # noqa: E402
 import docs_moved as dm  # noqa: E402
 import docs_report as dr  # noqa: E402
 import docs_reviewed as rv  # noqa: E402
+import docs_signs as sg  # noqa: E402
 import docs_start as ds  # noqa: E402
 import docs_terms as dt  # noqa: E402
 
@@ -82,6 +83,7 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     title = pg.title
     if not r.title:  # a website page has its title in the front matter; a user-guide page in its text (`# Title`)
         article = f"{dr.heading(f'<h1>{escape(pg.title)}</h1>', links.front.get('title', ''))}\n{article}"
+    article = sg.put(article, pg.lang)
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
     notice += f"{dt.note(pg.lang)}<p>{dr.page_link(pg)}</p>"
