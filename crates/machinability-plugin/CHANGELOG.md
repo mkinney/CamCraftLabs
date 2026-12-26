@@ -29,17 +29,18 @@ publishes as the release notes. An entry that waits for a release is a file in `
 - The exported report ends with questions that the model cannot answer, for example whether a hole is for a thread (CamCraftLabs#1293).
 - The fixes now work while the jaws of **Show jaws** are drawn, and with a `Fixture: ` body of your own. A fix changes only the part. A click on a finding selects the right face, also when a `Fixture: ` body comes before the part (CamCraftLabs#1250).
 - **Show jaws** now uses the intent kept in the design, as the rating does. When it cannot draw the jaws, the panel says why (CamCraftLabs#1273).
+- A long, narrow and straight slot keeps its width and its MACH-DEEP-NARROW finding at every turn in its plate, also when it has no flat wall along it: walls that the STEP file has as spline surfaces, or teeth on both walls. Its width is now measured across its own long floor. Before, a slot 3 mm wide could read 4.2 mm at 45 degrees and lose the finding (CamCraftLabs#1311).
+- The advice of MACH-DRAFT for a draft that is not needed now says to make the walls parallel to the tool axis. It said "square to the tool axis", which is a floor, not a wall. The German, Spanish, Japanese, Dutch, Russian, Swedish and Chinese texts are corrected with it (CamCraftLabs#1313).
+- A bent strip whose bends run straight into each other, such as a joggle, a hinge eye or a pipe strap, now gets the advice to cut a flat piece and bend it, with the size of that piece. Before, it was taken for a closed ring and got no advice (CamCraftLabs#1335).
+- A small curved strip with no flat part, such as an S of two tight bends, is no longer told to be rolled: it gets the size of the flat piece to bend. A plate is to be rolled from an inside radius of 20 x its thickness (CamCraftLabs#1335).
 - Moldability 0.3.9 leaves the jaws out too. Make Parametric 0.2.0 still counts them as part of the design, so undo the jaws before you use it.
 - Known limits, at any angle:
   - A sharp upright inside corner that is open on two sides, such as the one of an L outline, gets no finding, although an end mill from the top cannot make it sharp. 0.6.0 found it on some parts at an angle, never on straight ones (CamCraftLabs#1356).
   - **Make it** does not see that corner either. It can give steps all the same, and "Watch out" does not name the corner. The end mill leaves its own radius there: 6.35 mm with the 1/2 in (12.7 mm) end mill. If the corner must be sharp, do not follow the page (CamCraftLabs#1356).
   - A hole in a side of a hexagon, an octagon or a plate with large cut corners can get a false note that it lies at an odd angle (MACH-ODD-ANGLE) and lose up to 2 points (CamCraftLabs#1255).
-  - A slot with no flat wall can still be measured too wide when it lies at an angle in its plate (CamCraftLabs#1311).
   - The advice to cut a part from plate can come or go with the angle of the part (CamCraftLabs#1357).
-  - A bent strip whose bends touch gets no advice to bend it (CamCraftLabs#1335).
   - The relief can be the first advice where it has no room, or when the intent says that nothing square goes in (CamCraftLabs#1332).
-  - The **Make it** page can leave out a slit without a floor and not say so. For a hole wider than 12.7 mm that starts below the top of the part, for example in the floor of a pocket, it gives the depth from where the hole starts and does not say so. Check these on your drawing (CamCraftLabs#1350).
-  - The advice for a drafted wall says to make it "square to the tool axis". It means parallel to the tool axis (CamCraftLabs#1313).
+  - The **Make it** page can leave out a slit without a floor and not say so. For a counterbore, or a hole wider than 12.7 mm, that starts below the top of the part, for example in the floor of a pocket, it gives the depth from where the hole starts and does not say so. Check these on your drawing (CamCraftLabs#1350).
   - A suggested vise grip can still touch only a small part of the faces. The advice gives the area, so check it (CamCraftLabs#1262).
 - The update needs no new SolidCraft permission. The oldest SolidCraft version it runs on is still 0.60.2.
 

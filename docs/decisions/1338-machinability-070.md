@@ -45,3 +45,7 @@ releases.
 **Why.** `publish.py` refuses a tag that is not the manifest's version, so the version changes on main
 first. `crates/machinability-plugin/tests/version.rs` holds the version and the newest changelog
 section together.
+
+## After the merge of the release PR
+
+#1369, #1371 and #1372 were merged between the last look at the notes and the merge of #1360. Their three fixes are in the code of 0.7.0, while the notes still listed the same three points as known limits. So their entries moved into the 0.7.0 section and the three limits (#1311, #1313, #1335) went. The limit about depths names counterbores too, as two reviews of #1360 asked. Dropped: publishing from an older commit of `main` without the three fixes, because users would have to wait for them for no reason.
