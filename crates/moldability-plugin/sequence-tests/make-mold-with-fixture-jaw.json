@@ -1,0 +1,12 @@
+{
+  "description": "CamCraftLabs#1305: the same design with the `Fixture: movable jaw`, Make mold on the PIM-Shooter 150A in PS: the mold is made and the jaw keeps its 9000 mm^3; the part body is cut from the block as the cavity, as it is without the jaw.",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
+    {"entry": "make-mold", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"applied": true, "made": true}},
+    {"command": "inspect.measure", "expect": {"body_count": 3, "bodies": [
+      {"name": "Fixture: movable jaw", "volume_mm3": 9000.0},
+      {"name": "Mold"},
+      {"name": "Mold (1)"}]}}
+  ]
+}

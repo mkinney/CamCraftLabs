@@ -53,6 +53,10 @@ The flat piece is the part unrolled bend by bend, each bend counted 0.445 of the
 
 What it does not see: a sheet with a deep-drawn or rolled shape that does not unroll to one flat piece, a round part whose widest place is not turned, and pieces that meet at a slope. It does not know the load on the part.
 
+### How to make it: one page for the shop (CamCraftLabs#1295)
+
+`machinability make part.step` writes one proven way to make a small part, on one sheet, for a person who has never made one: the material and the bar, the clampings with their steps and tools, a careful first speed and feed with its source, and what to measure. See [machinability-make-it.md](machinability-make-it.md).
+
 ### The score table and the text report
 
 The score table (CamCraftLabs#282) is the same in the CLI text and Markdown, `render --page` and the web page. Each row has a severity dot in the legend colour, the rule's title from `rules.json`, the rule id (short in the CLI, without `MACH-`), the findings and the points off. On the page and the web page the findings are the places, after the problems of the rule (CamCraftLabs#263): Rule, Problems, Places, Points off. Rows are sorted by points off, then by the worst severity, then by rule id. Points are whole numbers when they are whole ("8", "50"), else they have one decimal. The numbers are right-aligned. A Total row adds them up, and says "capped at 100" when more than 100 points are off, because the score stops at 0. On the page and in `render --page`, each title links to the rule's first finding card. On the web page the link also chooses the card, so the 3D view marks its faces. Each `deductions[]` entry in JSON has `title`, `severity`, `count` (the places) and `problems`.

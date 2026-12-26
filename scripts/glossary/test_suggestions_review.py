@@ -86,6 +86,34 @@ class WordTests(unittest.TestCase):
             with self.subTest(text=text, lang=lang):
                 self.assertTrue(sg.remark(text, lang))
 
+    def test_the_words_for_to_and_bad_of_danish_norwegian_and_german_are_words(self):
+        # The audit after the merge of #1325: `for`, `to` and `bad` are words of da and no, and `Bad` the bath is a
+        # German noun with its capital, so these phrases are words, not remarks.
+        for text, lang in (('værktøj for fine gevind', 'da'), ('to fine gevind', 'da'),
+                           ('galvanisk bad til emne', 'da'), ('verktøy for fine gjenger', 'no'),
+                           ('heißes Bad mit Öl', 'de')):
+            with self.subTest(text=text, lang=lang):
+                self.assertFalse(sg.remark(text, lang))
+        # An English opinion is still a remark there: a trigger word beside `fine`, an opinion of the subset rule, or
+        # `bad` in lower case in German, where the noun stands with its capital.
+        for text, lang in (('mandrin looks fine', 'da'), ('fine by meg', 'no'), ('Bad translation', 'de'),
+                           ('bad old word', 'de'), ('bad chuck mit Öl', 'de')):
+            with self.subTest(text=text, lang=lang):
+                self.assertTrue(sg.remark(text, lang))
+
+    def test_a_phrase_with_a_word_of_the_language_gives_a_row_end_to_end(self):
+        # The five phrases of the audit after the merge of #1325, end to end: a native reader gets a row, not a question.
+        for text, lang, file in (('chuck = værktøj for fine gevind', 'Danish (da)', 'da-review.tsv'),
+                                 ('chuck = to fine gevind', 'Danish (da)', 'da-review.tsv'),
+                                 ('chuck = galvanisk bad til emne', 'Danish (da)', 'da-review.tsv'),
+                                 ('chuck = verktøy for fine gjenger', 'Norwegian (no)', 'no-review.tsv'),
+                                 ('chuck = heißes Bad mit Öl', 'German (de)', 'de-review.tsv')):
+            with self.subTest(text=text):
+                r = result(chuck(text, lang))
+                row, = cells(r, file)
+                self.assertEqual((row['reviewer_term'], row['status']), (text.split(' = ')[1], 'reviewer-term'))
+                self.assertEqual(r.question, '')
+
     def test_a_short_sentence_is_no_word(self):
         for text in ('I would say nyttord', 'chuck = I would say nyttord', 'chuck = bra', 'chuck = stämmer'):
             with self.subTest(text=text):

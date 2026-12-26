@@ -90,9 +90,9 @@ fn each_language_has_every_text_and_no_other() {
             let own = file(name, tag);
             let missing = english.keys().filter(|id| !own.contains_key(*id));
             wrong.extend(missing.map(|id| format!("{name}/{tag}: no text for {id}")));
-            let extra = own
-                .keys()
-                .filter(|id| !id.starts_with('_') && !english.contains_key(*id));
+            let extra = own.keys().filter(|id| {
+                !id.starts_with('_') && !english.contains_key(*id) && !counted_form(name, id)
+            });
             wrong.extend(extra.map(|id| format!("{name}/{tag}: {id} is not an English id")));
         }
     }
@@ -107,6 +107,69 @@ fn each_text_was_made_from_the_english_of_today() {
             wrong.push(format!("{at}: {id}: the English is now {en:?}"));
         }
     });
+    assert_none(wrong);
+}
+
+/// The texts that count of one crate, each as `(one, few, many, other)` (CamCraftLabs#1107).
+fn counted(
+    crate_name: &str,
+) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+    match crate_name {
+        "mold" => mold::catalog::COUNTED,
+        "moldability-plugin" => moldability_plugin::text::COUNTED,
+        _ => &[],
+    }
+}
+
+/// True when `id` is a `x.few` or `x.many` form of a counted pair of the crate (CamCraftLabs#1107).
+fn counted_form(crate_name: &str, id: &str) -> bool {
+    let Some(base) = id.strip_suffix(".few").or_else(|| id.strip_suffix(".many")) else {
+        return false;
+    };
+    counted(crate_name)
+        .iter()
+        .any(|row| row.0.strip_suffix(".one") == Some(base))
+}
+
+/// A language whose counts need them has the few and many of every counted pair, read against the
+/// pair's other text, made from its English of today, with its marks (CamCraftLabs#1107).
+#[test]
+fn a_forms_language_has_the_few_and_many_of_every_counted_pair() {
+    let mut wrong = Vec::new();
+    for (name, english) in all_texts::all() {
+        for (tag, _) in LANGUAGES {
+            if !findings::plural::has_forms(tag) {
+                continue;
+            }
+            let own = file(name, tag);
+            for row in counted(name) {
+                let (_, few, many, other) = *row;
+                let Some(en) = english.get(other) else {
+                    wrong.push(format!("{name}/{tag}: {other} is not an English id"));
+                    continue;
+                };
+                for id in [few, many] {
+                    let Some(entry) = own.get(id) else {
+                        wrong.push(format!("{name}/{tag}: no text for {id}"));
+                        continue;
+                    };
+                    let text = entry["text"].as_str().unwrap_or_default();
+                    if entry["from"] != findings::catalog::text_key(en) {
+                        wrong.push(format!("{name}/{tag}: {id}: the English is now {en:?}"));
+                    }
+                    let (want, have) = (marks("en", en), marks(tag, text));
+                    if want != have {
+                        wrong.push(format!(
+                            "{name}/{tag}: {id}\n  en: {en}\n  is: {text}\n  {want:?}\n  {have:?}"
+                        ));
+                    }
+                    if ends(text) != ends(en) || text.trim().is_empty() {
+                        wrong.push(format!("{name}/{tag}: {id}: empty, or not the spaces of the English at its ends"));
+                    }
+                }
+            }
+        }
+    }
     assert_none(wrong);
 }
 

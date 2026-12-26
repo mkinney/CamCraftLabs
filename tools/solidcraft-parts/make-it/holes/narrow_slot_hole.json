@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1295 test part 'narrow_slot_hole': a 60x40x20 block with a slot 4 wide and 10 deep along X, and one D8 hole through the 12 mm front wall only. The point of the drill has no room in the slot. Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [0, 0, 0], "name": "Block" } },
+    { "command": "solid.box", "params": { "length": 62, "width": 4, "height": 11, "corner": [-1, 12, 10], "operation": "cut", "name": "Slot" } },
+    { "command": "solid.cylinder", "params": { "diameter": 8, "height": 15, "base": [30, -1, 15], "axis": [0, 1, 0], "operation": "cut", "name": "WallHole" } }
+  ]
+}

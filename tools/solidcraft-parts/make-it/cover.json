@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#1295 example 'cover': an 80x50x10 cover with a 56x26 pocket 6 deep, R6 corners, and four D4.5 holes (M4 screws). Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 80, "width": 50, "height": 10, "corner": [0, 0, 0], "name": "Cover" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "11", "name": "PocketSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [12, 12], "p1": [68, 38], "radius": 6 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 7, "direction": "negative", "operation": "cut", "name": "Pocket" } },
+    { "command": "solid.cylinder", "params": { "diameter": 4.5, "height": 12, "base": [6, 6, -1], "operation": "cut", "name": "Hole1" } },
+    { "command": "solid.cylinder", "params": { "diameter": 4.5, "height": 12, "base": [74, 6, -1], "operation": "cut", "name": "Hole2" } },
+    { "command": "solid.cylinder", "params": { "diameter": 4.5, "height": 12, "base": [6, 44, -1], "operation": "cut", "name": "Hole3" } },
+    { "command": "solid.cylinder", "params": { "diameter": 4.5, "height": 12, "base": [74, 44, -1], "operation": "cut", "name": "Hole4" } }
+  ]
+}

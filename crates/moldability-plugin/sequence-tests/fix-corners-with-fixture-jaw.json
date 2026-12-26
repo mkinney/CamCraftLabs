@@ -1,0 +1,12 @@
+{
+  "description": "CamCraftLabs#1305: a `Fixture: movable jaw` box 60 x 10 x 15 mm at (-30, 20, 0), its ends level with the ends of the open box part, so its vertical edges lie on the part's corner edges. Check, then fix-corners: the part's corners are rounded and the jaw keeps its 9000 mm^3 (before the fix SolidCraft refused: the point lies on edges of 2 bodies, Body1 and Fixture: movable jaw).",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
+    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
+    {"entry": "fix-corners", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "expect": {"body_count": 2, "bodies": [
+      {"name": "Body1", "volume_mm3": 11611.755130674796},
+      {"name": "Fixture: movable jaw", "volume_mm3": 9000.0}]}}
+  ]
+}

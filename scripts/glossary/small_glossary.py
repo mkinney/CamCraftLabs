@@ -32,6 +32,9 @@ FILES = {
     'sv-books.tsv': words('sv', chuck='backchuck', stock='ämne'),
     'sv-products-agent.tsv': (WORD, [('mold', 'hollow tool that gives a part its shape', 'sv', 'form', 'agent', 'agent', '')]),
     'de-books.tsv': words('de', chuck='Spannfutter'),
+    # the da and no books the end-to-end test of the audit after the merge of #1325 needs
+    'da-books.tsv': words('da', chuck='spændepatron'),
+    'no-books.tsv': words('no', chuck='spennschuck'),
     # a word with a bracket of its own, as several languages write them (CamCraftLabs#1247)
     'hr-books.tsv': words('hr', chuck='vratilo (spona)'),
     'fa-books.tsv': words('fa', stock='قطعه'),
