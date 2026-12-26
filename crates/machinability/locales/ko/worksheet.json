@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "드릴로 뚫은 홀은 드릴 크기보다 조금 큰 경우가 많습니다. 나사가 들어가지 않으면 지금은 고치기 쉽지만 나중에는 어렵습니다.",
   "worksheet.check.outline": "뒤집기 전에: 측면 사이가 {long} x {wide} mm.",
   "worksheet.check.pocket": "포켓 또는 단차: 깊이 {deep} mm.",
+  "worksheet.check.round": "{d} mm는 둥근 측면에서 잰 치수입니다. 슬롯이나 오목한 곳을 피해서 재고, 재는 양쪽 끝이 반드시 둥근 면에 닿아야 합니다.",
+  "worksheet.check.round.why": "슬롯이나 오목한 곳은 둥근 측면의 일부를 없앱니다. 그곳을 바로 가로질러 재면 올바른 파트에서도 더 작게 나옵니다.",
   "worksheet.check.tall": "바이스에서 빼기 전에: 높이 {tall} mm.",
   "worksheet.check.why": "파트가 아직 바이스에 있으면 덜 깎인 곳을 같은 위치에서 다시 절삭할 수 있습니다. 한번 빼면 그 위치를 잃습니다. 측정하기 전에 스핀들을 멈추십시오. 얼마나 정확해야 하는지는 도면에 있으며 이 페이지는 알지 못합니다.",
   "worksheet.coolant": "드릴의 이송은 절삭유가 계속 흐를 때의 값입니다. 흐르는 절삭유가 없으면 그 값에 0.6을 곱한 이송을 쓰십시오.",

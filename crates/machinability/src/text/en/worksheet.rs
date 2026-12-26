@@ -12,6 +12,8 @@ pub const ENTRIES: Entries = &[
     ("worksheet.check.holes.why", "A drill often cuts a little larger than its size. A screw that does not go in is easy to mend now, and hard later."),
     ("worksheet.check.outline", "Before you turn it over: {long} x {wide} mm over the sides."),
     ("worksheet.check.pocket", "Pocket or step: {deep} mm deep."),
+    ("worksheet.check.round", "{d} mm is measured over the round side, beside the slots or hollows: both ends of the measurement must lie on the round."),
+    ("worksheet.check.round.why", "A slot or a hollow takes a piece out of the round side. Straight across it you measure less, also on a part that is right."),
     ("worksheet.check.tall", "Before you take it out: {tall} mm high."),
     ("worksheet.check.why", "While the part is still in the vise, a cut that left too much can be done again in the same place. Once it is out, that place is lost. Stop the spindle before you measure. How exact it must be is on the drawing; this page does not know it."),
     ("worksheet.coolant", "The drill feeds are for coolant that runs. Without it, take 0.6 of them."),

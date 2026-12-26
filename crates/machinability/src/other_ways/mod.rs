@@ -14,6 +14,8 @@ mod rings;
 mod turn;
 mod unroll;
 
+pub(crate) use turn::revolved;
+
 use crate::brep::Brep;
 use crate::checks::waste;
 use crate::finish;

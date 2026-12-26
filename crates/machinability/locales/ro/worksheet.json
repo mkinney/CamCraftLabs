@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "Burghiul face adesea gaura puțin mai mare decât diametrul lui. Un șurub care nu intră se rezolvă ușor acum și greu mai târziu.",
   "worksheet.check.outline": "Înainte de a întoarce piesa: {long} x {wide} mm, măsurat peste laturi.",
   "worksheet.check.pocket": "Buzunar sau treaptă: {deep} mm adâncime.",
+  "worksheet.check.round": "{d} mm se măsoară peste latura rotundă, lângă canale sau scobituri: ambele capete ale măsurării trebuie să fie pe rotund.",
+  "worksheet.check.round.why": "Un canal sau o scobitură ia o bucată din latura rotundă. Chiar peste ea se măsoară mai puțin, și la o piesă corectă.",
   "worksheet.check.tall": "Înainte de a scoate piesa: {tall} mm înălțime.",
   "worksheet.check.why": "Cât timp piesa este încă în menghină, o așchiere care a lăsat prea mult material se poate relua în același loc. Odată scoasă piesa, poziția se pierde. Opriți arborele principal înainte de a măsura. Cât de exactă trebuie să fie piesa scrie pe desen; această pagină nu știe.",
   "worksheet.coolant": "Avansurile burghielor sunt pentru lichid de răcire care curge continuu. Fără el, luați 0.6 din ele.",

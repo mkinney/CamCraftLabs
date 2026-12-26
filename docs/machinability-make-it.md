@@ -28,6 +28,8 @@ The way is always the same: a block that is thicker than the part is held at its
 
 A part that lies at an angle in the drawing is measured along its own sides, so its page is the one of the same part lying straight (CamCraftLabs#1357). "Before you start" then says by how many degrees to turn it about the Z axis before the programs are made; a page without steps says it when it names a side of the part. A part can lie along the axes and still get this line: a gusset with its inner corner cut is laid along its long side, where a vise holds it. The findings keep the places of the drawing.
 
+A round part with slots or hollows in its rim gets its full diameter as its size, also when the rim is drafted or rounded. Straight across a slot a caliper reads less, so a line under "Measure" says to measure beside the slots, with both ends on the round (CamCraftLabs#1395).
+
 ## When it stops
 
 The page gives no steps, only what to solve first, when
