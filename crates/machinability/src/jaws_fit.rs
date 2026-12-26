@@ -1,12 +1,13 @@
 //! Where the vise jaws sit (CamCraftLabs#1085): plain and step jaws on the pair of faces that the
-//! ways to hold name, V jaws on round stock. The jaws are built in their own frame: `x` along the
+//! ways to hold name, V jaws on round stock, soft jaws on the two opposite sides of the outline
+//! (CamCraftLabs#1294). The jaws are built in their own frame: `x` along the
 //! jaws, `y` from the movable jaw to the fixed one with 0 on the face of the fixed jaw, `z` along
 //! the tool with 0 at the bottom of the jaws (at the seat of step jaws).
 //! Provenance: our own geometry on the plan's faces and the `roundstock` round stock; a circle in a
 //! V is school trigonometry.
 
 use crate::brep::Brep;
-use crate::geom::{V, add, cross, dot, scale, sub, unit};
+use crate::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 use crate::holdgeo;
 use crate::jaws::{JawType, Jaws, Refusal, Sizes};
 use crate::jaws_geo::{Cut, Frame, Solid, TOUCH};
@@ -72,6 +73,76 @@ pub(crate) fn pair_jaws(
         faces: pair.faces.to_vec(),
         grip_height,
         grip_length: sizes.jaw_w.min(along[1] - along[0]),
+    })
+}
+
+/// The soft jaws (CamCraftLabs#1294): two blocks that close on the two opposite sides of the
+/// outline at the outermost points of the part, for a part with no pair of parallel faces left.
+/// What is drawn are the blocks the shop mills to the part's own shape: they sit behind the
+/// tangent planes of the two sides, so the part lies between them and never enters them, and no
+/// cut of the plugin's commands can shape a face to a convex outline (`jaws_script` draws them as
+/// a plain pair).
+pub(crate) fn soft_jaws(
+    brep: &Brep,
+    (setup, later): (&Setup, &[usize]),
+    s: &Settings,
+    sizes: &Sizes,
+) -> Result<Jaws, Refusal> {
+    let mesh = Mesh::from_brep(brep);
+    let d = setup.direction;
+    let (cut, later) = (&setup.faces[..], later);
+    let shape = crate::outline::outline(brep, &mesh, d, (cut, later), s.min_grip);
+    // As the advice does (holdgeo::facts): when the closest pair gave way, the opening is the held
+    // pair's, and no soft jaws are offered on the boss; the drawing refuses the same.
+    let taken: Vec<usize> = [cut, later].concat();
+    let held = pair::narrowest_pair(brep, d, (cut, later), s.min_grip, s.vise_width);
+    let low = pair::too_low(brep, d, cut, s.min_grip);
+    if !low && pair::gave_way(brep, d, &taken, s.min_grip, held.as_ref()) {
+        return Err(Refusal::NoOutline);
+    }
+    let (Some(w), Some(c)) = (shape.jaws, shape.jaws_dir) else {
+        return Err(Refusal::NoOutline);
+    };
+    if w > s.vise_width + 1e-6 {
+        let vise = s.vise_width;
+        return Err(Refusal::Wide { gap: w, vise });
+    }
+    // A vise closes square to the tool, so the closing direction lies in the plane square to it;
+    // the outline measures the opening along the sides themselves, which may lean with the tool.
+    let z = unit(d);
+    let y = unit(sub(c, scale(z, dot(c, z))));
+    let x = unit(cross(y, z));
+    let plus = crate::sizes::reach(brep, y).unwrap_or_default();
+    let minus = crate::sizes::reach(brep, scale(y, -1.0)).unwrap_or_default();
+    let gap = plus + minus;
+    // The jaws press on the outline's two sides: their stretch along the tool levels the jaws, as
+    // in the plain pair, and their width along the jaws is the grip's length.
+    let pressed = |a: V| {
+        brep.faces
+            .iter()
+            .filter(|f| shape.jaws_faces.contains(&f.id))
+            .flat_map(|f| f.vertices.iter())
+            .map(|v| dot(*v, a))
+            .fold([f64::MAX, f64::MIN], |[lo, hi], t| [lo.min(t), hi.max(t)])
+    };
+    let (bottom, grip) = level(brep, z, pressed(z), sizes);
+    enough(grip, s)?;
+    let across = pressed(x);
+    let middle = (across[0] + across[1]) / 2.0;
+    let hw = sizes.jaw_w / 2.0;
+    let t = sizes.jaw_t;
+    let fixed = Solid::blank([-hw, 0.0, 0.0], [hw, t, sizes.jaw_h]);
+    let movable = Solid::blank([-hw, -gap - t, 0.0], [hw, -gap, sizes.jaw_h]);
+    let origin = add(add(scale(x, middle), scale(y, plus)), scale(z, bottom));
+    Ok(Jaws {
+        kind: JawType::Soft,
+        frame: Frame { origin, x, y, z },
+        fixed,
+        movable,
+        side: setup.side.clone(),
+        faces: shape.jaws_faces.clone(),
+        grip_height: grip,
+        grip_length: sizes.jaw_w.min(across[1] - across[0]),
     })
 }
 

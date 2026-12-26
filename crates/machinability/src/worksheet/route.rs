@@ -124,6 +124,12 @@ pub fn route(brep: &Brep, mesh: &Mesh, a: &Analysis, s: &Settings) -> Result<Vec
                     chosen = (Some(w), None);
                     break;
                 };
+                if jaw == JawType::Soft {
+                    // The page names the soft jaws in words and does not draw them yet; the
+                    // plugin's Show jaws draws them (CamCraftLabs#1294).
+                    chosen = (Some(w), None);
+                    break;
+                }
                 let placed = jaws::place(brep, (&p, rest), jaw, s, &sizes);
                 // A bar that lies in the V touches it along its length.
                 let fits = |j: &Jaws| {

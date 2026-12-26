@@ -30,6 +30,11 @@ pub struct Outline {
     /// Two opposite sides are finished and stay uncut, with enough area for jaws (`grip` by
     /// `grip`): how far the jaws must open for the closest two, square to those sides.
     pub jaws: Option<f64>,
+    /// The direction the jaws close on for `jaws`, from the movable side to the fixed one, square
+    /// to the two sides they press on. None when `jaws` is None (CamCraftLabs#1294).
+    pub jaws_dir: Option<V>,
+    /// The faces of the two sides the jaws press on for `jaws_dir`.
+    pub jaws_faces: Vec<usize>,
     /// The same two when a later setup may still cut them: the stock is on them until then.
     pub stock_opposite: bool,
     pub stock_jaws: Option<f64>,
@@ -38,6 +43,7 @@ pub struct Outline {
 }
 
 struct Side {
+    face: usize,
     normal: V,
     middle: V,
     corners: [V; 3],
@@ -48,12 +54,14 @@ struct Side {
     later: bool,
 }
 
-/// The uncut sides that one jaw closing against `c` presses on: their area and the sum of their
-/// normals. None when the jaw meets something else first: a side that the setup cuts, or any
-/// point of the part that stands out past the uncut sides (a boss behind a block's cut side).
-fn jaw(brep: &Brep, sides: &[Side], c: V) -> Option<(f64, V)> {
+/// The uncut sides that one jaw closing against `c` presses on: their area, the sum of their
+/// normals, and their faces. None when the jaw meets something else first: a side that the setup
+/// cuts, or any point of the part that stands out past the uncut sides (a boss behind a block's
+/// cut side).
+fn jaw(brep: &Brep, sides: &[Side], c: V) -> Option<(f64, V, Vec<usize>)> {
     let (mut outer, mut inner, mut reach) = (f64::MIN, f64::MIN, f64::MIN);
     let (mut area, mut facing) = (0.0, [0.0; 3]);
+    let mut faces: Vec<usize> = Vec::new();
     for x in sides.iter().filter(|x| dot(x.normal, c) >= FACING) {
         let t = dot(x.middle, c);
         if x.cut {
@@ -62,6 +70,7 @@ fn jaw(brep: &Brep, sides: &[Side], c: V) -> Option<(f64, V)> {
             inner = inner.max(t);
             reach = x.corners.iter().map(|p| dot(*p, c)).fold(reach, f64::max);
             area += x.area;
+            faces.push(x.face);
             facing = add(facing, scale(x.normal, x.area));
         }
     }
@@ -71,7 +80,7 @@ fn jaw(brep: &Brep, sides: &[Side], c: V) -> Option<(f64, V)> {
         .flat_map(|f| f.vertices.iter())
         .map(|p| dot(*p, c))
         .fold(f64::MIN, f64::max);
-    (area > 0.0 && inner > outer - TOL && reach > far - TOL).then_some((area, facing))
+    (area > 0.0 && inner > outer - TOL && reach > far - TOL).then_some((area, facing, faces))
 }
 
 /// The directions that jaws could close along: square to each uncut side, and half way between
@@ -123,6 +132,7 @@ pub fn outline(
         let normal = unit(sub(t.n, scale(d, up)));
         if !mesh.blocked(middle, normal) {
             sides.push(Side {
+                face: t.face,
                 normal,
                 middle,
                 corners: [t.a, t.b, t.c],
@@ -138,32 +148,47 @@ pub fn outline(
         top: top >= least,
         ..Outline::default()
     };
-    (out.stock_opposite, out.stock_jaws) = grips(brep, &sides, least);
-    (out.opposite, out.jaws) = (out.stock_opposite, out.stock_jaws);
+    let (stock_opposite, stock_jaws, stock_dir, stock_faces) = grips(brep, &sides, least);
+    (out.stock_opposite, out.stock_jaws) = (stock_opposite, stock_jaws);
+    (out.opposite, out.jaws) = (stock_opposite, stock_jaws);
+    out.jaws_dir = stock_dir;
+    out.jaws_faces = stock_faces;
     if sides.iter().any(|x| x.later) {
         sides.iter_mut().for_each(|x| x.cut |= x.later);
-        (out.opposite, out.jaws) = grips(brep, &sides, least);
+        let (opposite, jaws, dir, faces) = grips(brep, &sides, least);
+        (out.opposite, out.jaws) = (opposite, jaws);
+        out.jaws_dir = dir;
+        out.jaws_faces = faces;
     }
     out
 }
 
-/// Two opposite sides that are not cut: whether there are any, and how far jaws must open for the
-/// closest two of at least the area `least`.
-fn grips(brep: &Brep, sides: &[Side], least: f64) -> (bool, Option<f64>) {
+/// Two opposite sides that are not cut: whether there are any, and for the closest two of at least
+/// the area `least`, how far jaws must open, the direction they close on, and the faces they press
+/// on (CamCraftLabs#1294).
+fn grips(brep: &Brep, sides: &[Side], least: f64) -> (bool, Option<f64>, Option<V>, Vec<usize>) {
     let (mut opposite, mut jaws) = (false, None);
+    let (mut dir, mut faces) = (None, Vec::new());
     for c in directions(sides) {
-        let Some((one, n)) = jaw(brep, sides, c) else {
+        let Some((one, n, fs)) = jaw(brep, sides, c) else {
             continue;
         };
-        let Some((other, m)) = jaw(brep, sides, scale(c, -1.0)) else {
+        let Some((other, m, gs)) = jaw(brep, sides, scale(c, -1.0)) else {
             continue;
         };
         opposite = true;
         if one.min(other) >= least {
             // The jaws stand square to the sides they press on, not to the direction tried.
-            let open = opening(brep, unit(sub(n, m)));
-            jaws = Some(jaws.map_or(open, |w: f64| w.min(open)));
+            let open_dir = unit(sub(n, m));
+            let open = opening(brep, open_dir);
+            if jaws.is_none_or(|w| open < w) {
+                jaws = Some(open);
+                dir = Some(open_dir);
+                faces = [fs, gs].concat();
+                faces.sort_unstable();
+                faces.dedup();
+            }
         }
     }
-    (opposite, jaws)
+    (opposite, jaws, dir, faces)
 }

@@ -67,15 +67,18 @@ pub fn extent(brep: &Brep, d: V) -> f64 {
     if lo > hi { 0.0 } else { hi - lo }
 }
 
+/// How far the part reaches along the unit vector `a`: its extreme point, with a round side
+/// measured as the arc. `None` for a part with no points at all.
+pub fn reach(brep: &Brep, a: V) -> Option<f64> {
+    let points = || brep.faces.iter().flat_map(|f| f.vertices.iter());
+    let arcs = brep.faces.iter().filter_map(|f| over_arc(f, a));
+    points().map(|q| dot(*q, a)).chain(arcs).reduce(f64::max)
+}
+
 /// How far jaws that close along the unit vector `a` must open for the part: its extent, with a round
 /// side measured as the arc. Between two chords of its mesh a D60 disc is 0.1 mm narrower.
 pub fn opening(brep: &Brep, a: V) -> f64 {
-    let points = || brep.faces.iter().flat_map(|f| f.vertices.iter());
-    let reach = |a: V| {
-        let arcs = brep.faces.iter().filter_map(|f| over_arc(f, a));
-        points().map(|q| dot(*q, a)).chain(arcs).reduce(f64::max)
-    };
-    let both = reach(a).zip(reach(scale(a, -1.0)));
+    let both = reach(brep, a).zip(reach(brep, scale(a, -1.0)));
     both.map_or(0.0, |(one, other)| one + other)
 }
 
