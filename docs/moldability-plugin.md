@@ -118,10 +118,16 @@ the rules: both run the same `mold::check`.
 moved component, although the error text names it. For this part `check-part` asks for a coarse mesh (a chord of 0.4 mm), and on a small rounding of
 1.94 mm² the triangles cover less than 75 % of the face, which was the least it accepted (found with
 a model of the reader on SolidCraft's own lists). Now a mesh with such a coarse chord may cover down
-to half of a small face, when no cut fits with 75 %. The number of wall changes that `check` finds depends on the file: 19 on the
+to half of a small face, when no cut fits with 75 %. `check-part` then gives the same two rules as
+`check`, both costly, but 5 wall changes against 13: its mesh is coarser, so some flute steps are not
+seen. The number of wall changes that `check` finds depends on the file: 19 on the
 design made from the script, 13 when the stored STEP file is opened in SolidCraft, and 18 in the
 review of CamCraftLabs#1263, which read the stored STEP file with a native build. `check-part` refuses the stored STEP
 files too, there because of the estimated size of the mesh.
+
+**Compared again after 0.3.9** (CamCraftLabs#1321), both entries on all 19 parts in the CI of this
+repository, with the SolidCraft that it installs: the 17 parts that `check-part` read before give the
+same count of each rule as in the table, and the two cups are no longer refused.
 
 The first comparison (CamCraftLabs#1233) said that `check-part` checks `cup966`, and that the cause
 of the `fluted_cup` refusal was fixed. Neither holds for the code that was merged: 0.3.8 was built

@@ -1,7 +1,0 @@
-{
-  "entry": "check",
-  "description": "Temporary probe of CamCraftLabs#1321: prints rules.",
-  "design": "probe-clean.sc",
-  "params": {"process": "injection", "material": "pp", "pull": "+z"},
-  "expect": {"reply": {"result": {"rules": "print"}}}
-}

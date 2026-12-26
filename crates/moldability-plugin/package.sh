@@ -63,8 +63,4 @@ bottle="$root/data/mold/examples/bottle-shape.step"
 solidcraft-cli run "$bottle" --save "$out/tests/bottle.sc" --quiet
 solidcraft-cli run "$root/data/mold/check-part/scripts/bottle-moved.json" --in "$bottle" \
   --save "$out/tests/bottle-moved.sc" --quiet
-# Temporary probe (CamCraftLabs#1321).
-for f in "$root"/tools/mold-parts/*.json; do
-  solidcraft-cli run "$f" --save "$out/tests/probe-$(basename "$f" .json).sc" --quiet
-done
 echo "built $out"

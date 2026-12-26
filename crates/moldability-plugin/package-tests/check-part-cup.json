@@ -4,6 +4,7 @@
   "design": "cup966.sc",
   "params": {"process": "injection", "material": "pp", "pull": "+z"},
   "expect": {
-    "reply": {"result": {"schema": 1, "checked": true, "score": 76, "finding_count": 20}}
+    "reply": {"result": {"schema": 1, "checked": true, "finding_count": 6,
+      "rules": {"MOLD-DRAFT": 1, "MOLD-WALL-UNIFORM": 5}}}
   }
 }
