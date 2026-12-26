@@ -86,20 +86,56 @@ fn grown(brep: &Brep, faces: Vec<usize>, new_radius: f64) -> Option<String> {
     blocked(brep, &round)
 }
 
+/// An inside round of [`R`] about the Z axis from the angle `from` to `to`, with triangles as a
+/// reader makes them; `floor` and `top` give its lower and upper end at a point of the circle.
+fn meshed(
+    id: usize,
+    (from, to): (f64, f64),
+    floor: impl Fn([f64; 2]) -> f64,
+    top: impl Fn([f64; 2]) -> f64,
+) -> Face {
+    const STEPS: usize = 24;
+    let (mut vertices, mut triangles, mut area) = (vec![], vec![], 0.0);
+    let step = (to - from) / STEPS as f64;
+    let mut last = None;
+    for i in 0..=STEPS {
+        let angle = from + step * i as f64;
+        let at = [R * angle.cos(), R * angle.sin()];
+        let (low, high) = (floor(at), top(at));
+        vertices.extend([[at[0], at[1], low], [at[0], at[1], high]]);
+        if let Some(before) = last.replace(high - low) {
+            area += R * step * (before + high - low) / 2.0;
+            let k = 2 * i;
+            triangles.extend([[k - 2, k, k - 1], [k - 1, k, k + 1]]);
+        }
+    }
+    Face {
+        area,
+        vertices,
+        triangles,
+        ..arc(id, to - from, (0.0, 1.0))
+    }
+}
+
 /// A 6 mm slot, `depth` deep, whose end is made of `arcs`: the turn of each and its place along Z.
 fn slot(arcs: &[(f64, (f64, f64))], depth: f64) -> Option<String> {
+    let round = |(i, (angle, z)): (usize, &(f64, (f64, f64)))| arc(2 + i, *angle, *z);
+    slot_of(arcs.iter().enumerate().map(round).collect(), depth)
+}
+
+/// The same slot with the faces `end`, numbered from 2, as its end.
+fn slot_of(end: Vec<Face>, depth: f64) -> Option<String> {
     let mut faces = vec![
         wall(0, [0.0, -1.0, 0.0], [0.0, R], [1.0, 0.0], depth),
         wall(1, [0.0, 1.0, 0.0], [0.0, -R], [1.0, 0.0], depth),
     ];
-    let round = |(i, (angle, z)): (usize, &(f64, (f64, f64)))| arc(2 + i, *angle, *z);
-    faces.extend(arcs.iter().enumerate().map(round));
+    faces.extend(end);
     let last = faces.len() - 1;
     let brep = Brep {
         volume: 0.0,
         edges: vec![
-            seam(2, 0, [0.0, R], arcs[0].1),
-            seam(last, 1, [0.0, -R], arcs[arcs.len() - 1].1),
+            seam(2, 0, [0.0, R], (0.0, depth)),
+            seam(last, 1, [0.0, -R], (0.0, depth)),
         ],
         faces,
     };
@@ -151,6 +187,73 @@ fn a_corner_at_two_heights_is_still_a_corner() {
         assert_eq!(grown(&brep, vec![2, 3], 6.0), None);
         assert_eq!(
             grown(&brep, vec![2, 3], 30.0).as_deref(),
+            Some("its wall is 23.00 mm wide and a fillet of R30 needs 30.00 mm; R23 or less fits")
+        );
+    }
+}
+
+/// A floor or a top that rises across the slot or along it takes nothing from the turn of its round
+/// end (CamCraftLabs#1402), of one face or of two quarters.
+#[test]
+fn a_sloped_floor_or_top_does_not_hide_a_round_slot_end() {
+    let wider = "the slot end is a full round, 6.00 mm wide; R6 needs a slot 12.00 mm wide";
+    let whole = (FRAC_PI_2, 3.0 * FRAC_PI_2);
+    let halves = [(FRAC_PI_2, PI), (PI, 3.0 * FRAC_PI_2)];
+    for rise in [0.1, 0.2, 1.0, 2.0, 4.0, 8.0] {
+        for along in [0, 1] {
+            let slope = |at: [f64; 2]| rise * (at[along] + R) / (2.0 * R);
+            let (flat, high) = (|_: [f64; 2]| 0.0, |_: [f64; 2]| DEPTH);
+            let low_top = |at: [f64; 2]| DEPTH - slope(at);
+            for parts in [&[whole][..], &halves[..]] {
+                let end = |top: bool| -> Vec<Face> {
+                    let face = |(i, turn): (usize, &(f64, f64))| {
+                        if top {
+                            meshed(2 + i, *turn, flat, low_top)
+                        } else {
+                            meshed(2 + i, *turn, slope, high)
+                        }
+                    };
+                    parts.iter().enumerate().map(face).collect()
+                };
+                for top in [false, true] {
+                    let why = slot_of(end(top), DEPTH);
+                    assert_eq!(why.as_deref(), Some(wider), "{rise} {along} {top}");
+                }
+            }
+        }
+    }
+}
+
+/// A square corner takes one radius of each wall, with a sloped floor too, and in two legs whose
+/// sloped ends reach past each other along the axis.
+#[test]
+fn a_sloped_floor_leaves_a_corner_its_room() {
+    let (left, front) = ([-R, 0.0], [0.0, -R]);
+    let quarter = (PI, 3.0 * FRAC_PI_2);
+    let slope = |at: [f64; 2]| (at[1] + R) * 2.0 / R;
+    let (flat, high) = (|_: [f64; 2]| 0.0, |_: [f64; 2]| DEPTH);
+    let one = vec![meshed(2, quarter, slope, high)];
+    let two = vec![
+        meshed(2, quarter, flat, |at| 4.0 + slope(at)),
+        meshed(3, quarter, |at| 5.0 + slope(at), high),
+    ];
+    for arcs in [one, two] {
+        let ids: Vec<usize> = arcs.iter().map(|f| f.id).collect();
+        let whole = (0.0, DEPTH);
+        let seams = |&f: &usize| [seam(f, 0, left, whole), seam(f, 1, front, whole)];
+        let mut faces = vec![
+            wall(0, [1.0, 0.0, 0.0], left, [0.0, 1.0], DEPTH),
+            wall(1, [0.0, 1.0, 0.0], front, [1.0, 0.0], DEPTH),
+        ];
+        faces.extend(arcs);
+        let brep = Brep {
+            volume: 0.0,
+            edges: ids.iter().flat_map(seams).collect(),
+            faces,
+        };
+        assert_eq!(grown(&brep, ids.clone(), 6.0), None);
+        assert_eq!(
+            grown(&brep, ids, 30.0).as_deref(),
             Some("its wall is 23.00 mm wide and a fillet of R30 needs 30.00 mm; R23 or less fits")
         );
     }

@@ -1,0 +1,2 @@
+- The full round end of a slot whose floor or top is sloped: the tab **Fix** now asks for a wider slot there too. Before, it could give a wall width that is far too large, or offer the button for a radius that does not fit.
+- An inside corner with a sloped floor or top: the largest radius that fits is now measured from the real angle of the corner. Before, it could be given too large.
