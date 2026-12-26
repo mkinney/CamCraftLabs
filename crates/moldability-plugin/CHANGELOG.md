@@ -7,6 +7,19 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-25
+
+- Main walls (MOLD-WALL-VAR) no longer take a low foot ring under an even cup for a wall. An example is a cup of 20 mm radius with floor and wall of 2 mm and a ring 4 mm wide and 1.6 mm high: 0.3.9 said 1.92 to 3.60 mm, now it gives no main walls finding. We made 96 round cups with different rings. 0.3.9 gave this false finding on 23 of them, now none has it. The step in thickness at the ring can still be listed as a wall step (MOLD-WALL-UNIFORM) (CamCraftLabs#1284).
+- What this can miss: some channels whose base is thicker than their walls lose a main walls finding that was right, and the score can go up. We saw it on two kinds. The first is a narrow channel with a deep slot along the underside of its base, for example walls of 2 mm, a base 8 mm wide and 4 mm thick, and a slot 1 mm wide and 2 mm deep. The second is a channel with two walls close together and flat flanges at its sides, for example walls of 2 mm that stand 3 mm apart on a base 3.5 mm thick. The parts of the second kind that lose the finding had it in 0.3.9 only when they stood straight in the design, not at an angle. Most of the parts of both kinds still get the wall step finding, but not all. Check the base of such a channel yourself (CamCraftLabs#1365).
+- A known fault, as in 0.3.9: a shallow tray on a low foot ring can still get a false main walls finding. We saw it where the wall of the tray, measured from its floor, is at most 1.5 times as high as it is thick. If only the ring is thicker than the rest, you can ignore this finding (CamCraftLabs#1203).
+- Wall steps (MOLD-WALL-UNIFORM) that are over the limit at only some copies of a repeated feature, such as some of the flutes of a cup, are now one row with the number of places. Before, each place could have its own row. The row marks the faces of all these places. The fluted test cup goes from 18 wall step rows to 11, and its score stays 76. How many rows a part has can still depend on its angle (CamCraftLabs#1163).
+- **Round corners** now works when an edge of a `Fixture: ` body lies on an edge of the part, for example when the ends of the vise jaws are level with the ends of the part. 0.3.9 stopped with an error. Only the part is rounded, and the `Fixture: ` body keeps its shape. You no longer need to remove the jaws first (CamCraftLabs#1305).
+- **Fix draft** now changes only the part when a `Fixture: ` body touches it (CamCraftLabs#1305).
+- In a few cases a straight wall that runs along the pull is no longer listed with the undercut faces. It is listed with the faces that have no draft instead. The real undercut keeps its finding (CamCraftLabs#1304).
+- For authors of other plugins: `check-part` no longer returns the false "undercut that must be stripped off" on the narrow step of a round part or on the free side of a collar. The step of 18.3 mm radius on a part of 18 mm radius goes from 68 to 76 points. The real undercut of a collar is still returned (CamCraftLabs#1304).
+- These notes hold for a part that stands straight in the design and for the same part at an angle, with the pull direction turned with it. Where the angle matters, the entry says so.
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.3.9] - 2026-12-25
 
 - The finding for a boss (MOLD-BOSS) now gives the whole height of a boss with a rounded top in the cases where 0.3.8 left the rounding out. A boss of 12 mm radius and 8 mm height with a 1 mm rounding said 7 mm; now it says 8 mm. The raised center of our test medallion says 1.6 mm, not 0.6 mm. The finding itself was right before, and the score does not change (CamCraftLabs#1229).
