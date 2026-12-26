@@ -115,6 +115,22 @@ fn a_plain_wheel_with_a_low_rim_is_found_at_every_pull() {
 }
 
 #[test]
+fn the_wheel_of_the_0_3_9_notes_is_found_as_they_say() {
+    // CamCraftLabs#1303: 0.3.8 gave no finding on this wheel at any of these pulls. With the rim 1 mm
+    // out it already gave one, so the notes must not name that height.
+    let notes = include_str!("../CHANGELOG.md");
+    let example = "a 2 mm web and a rim 2.6 mm wide that stands out 1.1 mm on each side: \
+                   0.3.8 gave no finding, now it says 2.00 to about 2.7 mm";
+    assert!(notes.contains(example), "the example of the notes changed");
+    for (run, found) in walls(&wheel(2.0, 2.6, 1.1), "Part", &[1.0]) {
+        let one: Vec<_> = found.iter().map(|f| range(f)).collect();
+        let right = matches!(one[..], [(lo, hi)]
+            if (lo - 2.0).abs() < 0.005 && (hi - 2.7).abs() <= 0.055);
+        assert!(right, "{run}: {found:?}");
+    }
+}
+
+#[test]
 fn a_filleted_cup_on_a_low_sloped_ring_gives_no_wall_variance() {
     // Wall and floor of one thickness, a fillet between them, and a ring 0.4 times as high as it is
     // wide, sloped on both sides. The ring was found at every pull at 2 mm: up to 2.00, 3.11 and 3.30 mm.
