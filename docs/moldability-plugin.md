@@ -97,8 +97,9 @@ Two limits that a caller must know:
   component of a part is (`component.list`) and refuses the part when that component, or one that
   holds it, is moved or turned (CamCraftLabs#1321), also when the turn leaves its shape the same. Of
   a component that is placed more than once, the first placement counts for a body under its own name
-  (`Block`), so a copy at another place does not refuse it. A copy (`Block (Part:2)`) is refused when
-  one of the placements is moved. Without `bodies` the copies are checked too, so name the body.
+  (`Block`), so a copy at another place does not refuse it. The copy itself (`Block (Part:2)`) cannot
+  be checked: SolidCraft 0.60.2 has no mesh under that name, and the call ends the caller's run, as in
+  0.3.9. Without `bodies` the copies are asked for too, so name the body in such a design.
   `check` does not refuse such a part: it reads the STEP file, which is in the component's own
   coordinates too, so its points are where the part was before the move.
 - **Some parts still end the caller's run**: those that need more fuel than the entry has, or whose

@@ -1,9 +1,0 @@
-{
-  "entry": "check-part",
-  "description": "The turned copy of that half pipe, by its own name: it is refused as a moved part (CamCraftLabs#1321).",
-  "design": "half-pipe-copy-turned.sc",
-  "params": {"process": "injection", "material": "pp", "pull": "+z", "bodies": ["Pipe (Part:2)"]},
-  "expect": {
-    "reply": {"result": {"checked": false, "error": "SolidCraft's mesh of the part does not fit its faces, so the part was not checked. A part inside a moved component does this. Check it in Moldability itself."}}
-  }
-}

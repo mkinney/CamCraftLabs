@@ -66,9 +66,10 @@ The reply is the one above, worst findings first, with at most 100 findings and
 Refused this way: bad parameters, a body that is not there, a mesh body, a part
 whose mesh does not fit its faces, a part in a moved or turned component, and a part
 that is estimated to be too fine for SolidCraft's mesh limit. Of a component placed
-more than once, the first placement counts for a body under its own name (`Block`);
-a copy (`Block (Part:2)`) is refused when one of the placements is moved. Without
-`bodies` the copies are checked too, so name the body in such a design. Up to 0.3.9
+more than once, the first placement counts for a body under its own name (`Block`).
+Do not ask for a copy (`Block (Part:2)`): SolidCraft 0.60.2 has no mesh under that
+name, and the call ends the caller's run. Without `bodies` the copies are asked for
+too, so name the body in such a design. Up to 0.3.9
 a part in a moved or turned component could come back as `checked: true` with the
 part in the wrong place (CamCraftLabs#1321): with those versions, call `check-part`
 only for a part whose component is not moved or turned.

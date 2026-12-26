@@ -13,8 +13,9 @@ summary: "check-part refuses a part in a moved or turned component (component.li
 - Of a component placed more than once, the first placement counts for a body under its own name, at
   each level: SolidCraft gives that name to the body at the first placement (its source, `placed_name`
   in `crates/doc/src/assembly.rs`, and measured in the third review of CamCraftLabs#1370). A copy has
-  a name such as `Block (Part:2)`. The list does not say which placement that is, so a copy is refused
-  when one of the placements is moved.
+  a name such as `Block (Part:2)`. SolidCraft 0.60.2 has no mesh for that name (`model.mesh`: unknown
+  body), which ends the caller's run, as in 0.3.9. For a version that gives one, a copy is refused
+  when one of the placements is moved, because the list does not say which placement a copy is.
 - When a body has a freeform face, both ends of every listed edge must be corners of the mesh,
   within 0.05 mm. Otherwise the part is refused too.
 - When the mesh was asked for with a chord coarser than the usual 0.1 mm and no cut fits with each
