@@ -25,25 +25,32 @@ const REASON_BYTES: usize = 200;
 const SEALS: [&str; 3] = ["seal", "gasket", "o-ring"];
 
 /// What a call asks for: `shape`, `wall` and `radius` (0: the default). `None` is the round of
-/// fix.rs. `shape` given here wins over the call's own.
-pub fn options(params: &Value, shape: Option<Shape>) -> Result<Option<Options>, String> {
-    let word = |key: &str| match params.get(key) {
+/// fix.rs. `shape` given here wins over the call's own. An error comes with the name of its field.
+pub fn options(
+    params: &Value,
+    shape: Option<Shape>,
+) -> Result<Option<Options>, (&'static str, String)> {
+    let word = |key: &'static str| match params.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.clone())),
         // The number of a face.
         Some(Value::Number(n)) => Ok(Some(n.to_string())),
-        Some(_) => Err(field_error(key, t("error.text"))),
+        Some(_) => Err((key, field_error(key, t("error.text")))),
     };
     let given = match shape {
         Some(s) => Some(s.id().to_string()),
         None => word("shape")?,
     };
-    let Some(mut o) = Options::parse(given.as_deref(), word("wall")?.as_deref(), None)? else {
+    // The shape alone first: what is refused after it is the wall.
+    Options::parse(given.as_deref(), None, None).map_err(|e| ("shape", e))?;
+    let read = Options::parse(given.as_deref(), word("wall")?.as_deref(), None);
+    let Some(mut o) = read.map_err(|e| ("wall", e))? else {
         return Ok(None);
     };
     let radius = params.get("radius").filter(|v| !v.is_null());
     if radius.is_some_and(|v| v.as_f64() != Some(0.0)) {
-        o.radius = Some(crate::fix::radius(params, &Settings::default())?);
+        let r = crate::fix::radius(params, &Settings::default());
+        o.radius = Some(r.map_err(|e| ("radius", e))?);
     }
     Ok(Some(o))
 }

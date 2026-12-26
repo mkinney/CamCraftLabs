@@ -192,7 +192,7 @@ fn setting(
             .extend(numbers(&value(a)?).map_err(|_| t("cli.bored_hole"))?),
         "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
         "--hardened" => s.hardened = true,
-        "--square-fit" => s.square_fit = true,
+        "--square-fit" => s.square_fit = Some(true),
         "--seal-face" => s.seal_faces.extend(numbers(&value(a)?)?),
         "--own" => s.own = machinability::other_ways::parse_own(&value(a)?)?,
         "--prototype" => s.prototype = true,

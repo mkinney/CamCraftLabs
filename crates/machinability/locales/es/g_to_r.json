@@ -202,7 +202,7 @@
   "mcp.input.path": "Ruta de un archivo .step, .stp, .solidcraft o .sc (o de un .json de lector)",
   "mcp.input.prototype": "La pieza es un primer intento con poca carga (por defecto false); entonces other_ways puede aconsejar imprimirla primero.",
   "mcp.input.seal_faces": "Id de las caras que sellan (llevan una junta plana o una junta tórica): apply_fix no corta allí ningún alivio de esquina",
-  "mcp.input.square_fit": "Algo con esquinas vivas entra en las cajeras de la pieza (por defecto false): el consejo para una esquina viva interior pone entonces el alivio de esquina antes que el redondeo",
+  "mcp.input.square_fit": "Algo con esquinas vivas entra en las cajeras de la pieza. true: el consejo para una esquina viva interior pone el alivio de esquina antes que el redondeo, donde un alivio tiene sitio; false: nada cuadrado, el redondeo sigue primero; si se omite: la comprobación mira el propio diseño",
   "mcp.input.stock": "Tamaño de la pieza en bruto X, Y, Z en mm",
   "mcp.input.threads": "Roscas de la pieza (un archivo STEP no tiene ninguna), cada una SPEC:DEPTH o SPEC:DEPTH:HOLE_DEPTH en mm, por ejemplo M6x1:12:16 o 1/4-20 UNC:10",
   "mcp.input.tool_length": "Herramienta más larga con su portaherramientas por debajo del husillo en mm, para el espacio en Z de MACH-NEAR-TRAVEL (por defecto 100, como máximo un cuarto del recorrido Z)",

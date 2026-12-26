@@ -25,14 +25,16 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// **Make mold** (CamCraftLabs#576) runs the commands of `mold make`'s script
 /// (`mold::make_script::COMMANDS` but `solid.draft`, which is above). `file.export` rates a
 /// design whose fixture bodies (CamCraftLabs#1085) are left out of the check and Make mold.
-/// `model.mesh` is read by `check-part`, which writes no STEP file.
-pub const COMMANDS: [&str; 18] = [
+/// `model.mesh` is read by `check-part`, which writes no STEP file, and so is `component.list`:
+/// whether the component of a part is moved or turned (CamCraftLabs#1321).
+pub const COMMANDS: [&str; 19] = [
     "inspect.measure",
     "file.export_step",
     "file.export",
     "model.faces",
     "model.edges",
     "model.mesh",
+    "component.list",
     "select.set",
     "view.fit",
     "solid.draft",

@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The same bottle in a component that is not moved: it is checked (CamCraftLabs#1321).",
+  "design": "bottle-in-component.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true}}
+  }
+}

@@ -22,8 +22,18 @@ $tool build  $src --out pages                       # writes pages/de/...
 $tool check  $src --out pages --report report.json  # compares the pages with the English pages
 ```
 
-Each job holds the rules of [rules.md](rules.md) and, for a language that has the file, those of `rules.d/<lang>.md`: what
-its native readers said about words. Only Dutch has one ([rules.d/nl.md](rules.d/nl.md)).
+Each job holds the rules of [rules.md](rules.md) and, for a language that has the file, those of `rules.d/<lang>.md`: its
+word decisions. The first line of the file says who made them: a native reader (only Dutch, [rules.d/nl.md](rules.d/nl.md))
+or the meaning reads of `pilot/docs-full/<lang>/REPORT.md`, which a model did. A native reader's answer replaces such a rule.
+Portuguese has two files, and the tool names both variants `pt`: `plan --lang pt --rules pt-BR` (or `pt-PT`).
+
+**After a run**, before its pull request:
+
+1. Put each new word decision into `rules.d/<lang>.md`, so the next run gets it: one line, which starts with the language.
+2. Add the run to `pilot/docs-full/<lang>/REPORT.md` as its own section, "Second run (date)", below what is there. Never
+   write a new report over the old one: the reasons of the earlier reads are only there.
+
+`scripts/site/test_docs_reports.py` fails when a report loses a run or a read, or when a language has no rules.
 
 When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
 text changed are in the new jobs. Such a segment has `before`: the old English text, its translation and whether that

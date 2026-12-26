@@ -14,7 +14,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv	slutbearbetning	HAAS-SV-MILL-2011 p. 134	medium	also: finbearbetning (p. 91)
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	sv	passning	EUROTRANS-WKE4-1987 p. 189	medium	first pass 2026-12-19
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	sv	flik	HAAS-SV-MILL-2011 p. 22	medium	sense: UI page tab only; CAM bridge sense not found
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	ritning	HAAS-SV-MILL-2011 p. 150	high	confirms termbase; also EURLEX-2023-1230-SV p. 60
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	ritning	HAAS-SV-MILL-2011 p. 150	high	confirms termbase
 16	feed	the speed at which the tool moves through the material while cutting	sv	matningshastighet	HAAS-SV-MILL-2011 p. 24	medium	confirms termbase
 16	feed	the speed at which the tool moves through the material while cutting	sv	matning	HAAS-SV-MILL-2011 p. 8	medium	short form
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	sv	skär	HAAS-SV-MILL-2011 p. 199	low	sense uncertain: cutting edge type, not clearly an indexable insert
@@ -77,14 +77,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 105	path	the toolpath of an operation	sv	verktygsbana	HAAS-SV-MILL-2011 p. 33	medium	also: bana
 106	origin	zero point of a coordinate system	sv	origo	HAAS-SV-MILL-2011 p. 85	medium	differs from termbase: referenspunkt
 108	flush	flow of dielectric fluid through the cut	sv	spola	ALFALAVAL-TG-EN-RU-SV p. 16	low	flush with water; EDM sense not found
-114	material	workpiece material (steel, aluminium)	sv	material	HAAS-SV-MILL-2011 p. 66	high	confirms termbase; also EURLEX-2023-1230-SV p. 40
+114	material	workpiece material (steel, aluminium)	sv	material	HAAS-SV-MILL-2011 p. 66	high	confirms termbase
 116	component	one part or subassembly placed in an assembly	sv	komponent	HAAS-SV-MILL-2011 p. 7	medium	sense: machine component; differs from termbase: detalj
 117	through	going all the way through the part	sv	genomgående	HAAS-SV-MILL-2011 p. 190	medium	genomgående hål
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	sv	stålhållare	HAAS-SV-MILL-2011 p. 56	low	tool holder in the spindle taper; was medium until 2026-12-24 (CamCraftLabs#1244): verktygshållare has two publishers in sv-web.tsv
 119	program	the NC program the machine runs	sv	program	HAAS-SV-MILL-2011 p. 7	medium	
 120	collet	slotted sleeve that grips a tool or bar when tightened	sv	spännhylsa	HAAS-SV-MILL-2011 p. 34	medium	differs from termbase: spännhylschuck
 125	roughing	fast bulk removal of material, leaving some for finishing	sv	grovbearbetning	HAAS-SV-MILL-2011 p. 134	medium	
-129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	spindel	HAAS-SV-MILL-2011 p. 7	high	also EURLEX-2023-1230-SV p. 41; differs from termbase: arbetspindel
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	spindel	HAAS-SV-MILL-2011 p. 7	high	differs from termbase: arbetspindel
 130	wall	side surface of a part, pocket or boss	sv	vägg	ALFALAVAL-TG-EN-RU-SV p. 4	low	confirms termbase; only in compound kulvägg (bowl wall)
 131	plate	flat stock or a flat part	sv	platta	ALFALAVAL-TG-EN-RU-SV p. 3	medium	base plate = bottenplatta
 132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	sv	spår	HAAS-SV-MILL-2011 p. 77	medium	
@@ -149,7 +149,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 234	cycle	a built-in control routine such as a drilling cycle	sv	fast cykel	HAAS-SV-MILL-2011 p. 95	medium	canned cycle
 235	milling	cutting with a rotating multi-tooth cutter	sv	fräsning	HAAS-SV-MILL-2011 p. 164	high	also SCHLOMANN-I-SV-1916 p. 18 (sid. 185.1, milling)
 236	threading	cutting a screw thread	sv	gängning	ALFALAVAL-TG-EN-RU-SV p. 43	high	thread cutting; also HAAS-SV-MILL-2011 p. 25
-238	workpiece	the part being machined	sv	arbetsstycke	HAAS-SV-MILL-2011 p. 14	high	also EURLEX-2023-1230-SV p. 52
+238	workpiece	the part being machined	sv	arbetsstycke	HAAS-SV-MILL-2011 p. 14	high	
 240	thread mill	cutter that makes a thread by helical interpolation	sv	gängfräsning	HAAS-SV-MILL-2011 p. 129	medium	the operation; no tool name found
 241	ID	inside diameter	sv	inre diameter	HAAS-SV-MILL-2011 p. 129	medium	
 242	pipe	tubular routed body	sv	rör	ALFALAVAL-TG-EN-RU-SV p. 8	medium	in compounds (anslutningsrör)

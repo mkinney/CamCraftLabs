@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 const PAST_STEPS: usize = 40;
 
 /// One skin of a wall measure: the skin, the point on it and the outward normal there.
-type Side = (usize, V, V);
+pub(super) type Side = (usize, V, V);
 
 /// True when a taper leads up to the region from a thinner wall, whichever way the pull is: from the
 /// two skins of a measure, runs of skins that lean against them (`Skins::leaning_run`) come to the two
@@ -164,12 +164,12 @@ pub(super) fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
 }
 
 /// What stands on the far face of a plate that is thinner than the rim on its near face.
-enum Past {
+pub(super) enum Past {
     /// The rim goes on: the same wall, or a short half.
     Rim,
     /// A thinner and taller wall of its own, as that of a cup over its foot ring. `near` is the way from
-    /// the measure of the ring to the plate.
-    Wall { near: f64 },
+    /// the measure of the ring to the plate, `top` the point where the wall ends.
+    Wall { near: f64, top: V },
 }
 
 /// True when the region is the width of a low foot ring under a cup: at every measure of it, past the
@@ -187,7 +187,7 @@ pub(super) fn is_foot_ring(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -> 
             let a = (pairs.own[i], s.p, s.n);
             let b = (g, sub(s.p, scale(s.n, t)), f.back[i]);
             let low = |a: Side, b: Side, on: V| {
-                let Some(Past::Wall { near }) = past(p, a, b, on) else {
+                let Some(Past::Wall { near, .. }) = past(p, a, b, on) else {
                     return false;
                 };
                 // From the plate down to the tip.
@@ -204,7 +204,7 @@ pub(super) fn is_foot_ring(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -> 
 /// What stands past the plate at which the side `a` of the rim between `a` and `b` ends on the way `on`:
 /// None when no plate is there, it is as thick as the rim, or no more than a lip that is low and thinner
 /// than the plate stands on its far face.
-fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
+pub(super) fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
     let t = dist(a.1, b.1);
     let leaves = |from: V, way: V| {
         let (d, tri) = p.mesh.hit(from, way)?;
@@ -240,7 +240,8 @@ fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
         }
         at = add(at, scale(on, step));
     }
-    let high = widths.len() as f64 * step + leaves(at, on).unwrap_or(0.0).min(step);
+    let rest = leaves(at, on).unwrap_or(0.0);
+    let high = widths.len() as f64 * step + rest.min(step);
     // Above a fillet at the plate: at most as high up as the rim is thick, and for the short half lower
     // down, below the slope to its tip.
     let width = |up: f64| {
@@ -253,5 +254,6 @@ fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
     if same || half {
         return Some(Past::Rim);
     }
-    (!short).then_some(Past::Wall { near })
+    let top = add(at, scale(on, rest));
+    (!short).then_some(Past::Wall { near, top })
 }

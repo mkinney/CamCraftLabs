@@ -472,6 +472,8 @@ jobs:
     if: needs.changes.outputs.never_crash == 'true' && (github.event_name != 'pull_request')
 
     runs-on: ubuntu-latest
+    # 15 to 20 minutes, and up to 6 more when a finding is shrunk (CamCraftLabs#1383)
+    timeout-minutes: 60
     env:
       CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
       CARGO_TERM_COLOR: never

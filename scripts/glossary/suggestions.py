@@ -121,7 +121,7 @@ def ideas(given, langs, term, terms):
                 unread.append('the list of marks was too long for the link: ask the reader for the rest')
             elif line.count('|') >= 3 or where == 'marks':
                 try:
-                    (code, name, present, better, _), = pf.parse(line)[2]
+                    (_, code, name, present, better, _), = pf.parse(line)[2]
                     found.append(Idea(code, name, present, better, False, better))
                 except ValueError:
                     unread.append('a line of the marks is not in the form of the page')

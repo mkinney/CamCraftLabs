@@ -113,6 +113,14 @@ class SiteTests(unittest.TestCase):
                      "CC BY-SA 4.0", "Xunta de Galicia"):
             self.assertIn(line, page)
 
+    def test_no_note_cites_a_source_that_is_left_out(self):
+        # CamCraftLabs#1242: the EUR-Lex terms are not on the page, so no note of a shown word may cite them.
+        for term, _, by in self.data["terms"]:
+            for words in by.values():
+                for _, _, sources in words:
+                    for source, note in sources:
+                        self.assertNotIn("EURLEX", source + " " + note, term)
+
     def test_each_cited_book_and_manual_has_its_citation(self):
         ids = {s.split(" ")[0] for _, _, by in self.data["terms"] for ws in by.values() for w in ws for s, _ in w[2]}
         plain = {"IATE", "TERMIUM", "wikidata", "agent", "native", "reader", "SolidCraft", "CamCraft"}

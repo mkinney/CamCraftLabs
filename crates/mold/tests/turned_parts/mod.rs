@@ -1,6 +1,8 @@
 //! Parts from one closed outline, turned about z or drawn along y, one face per outline edge, for the
 //! wall-variation tests (CamCraftLabs#1183).
 //! Provenance: our own test geometry.
+
+#![allow(dead_code)] // each test file compiles the module for itself
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, len, sub};
 

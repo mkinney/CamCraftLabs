@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "A half pipe in a component placed twice, the copy turned over: the body under its own name is at the first placement, and is checked (CamCraftLabs#1321).",
+  "design": "half-pipe-copy-turned.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z", "bodies": ["Pipe"]},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true}}
+  }
+}

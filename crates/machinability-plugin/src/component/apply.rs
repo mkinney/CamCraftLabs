@@ -238,7 +238,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         FixFrom::Params => crate::relieve::options(params, None),
         _ => Ok(None),
     };
-    if let Some(o) = shape.map_err(|e| unchanged(invalid("shape", e)))? {
+    if let Some(o) = shape.map_err(|(field, e)| unchanged(invalid(field, e)))? {
         return relieve(params, Of::Fix(from), o);
     }
     let mut p = match prepare(params, &from).map_err(unchanged)? {

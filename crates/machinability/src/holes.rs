@@ -63,9 +63,12 @@ pub fn is_blind(brep: &Brep, g: &CylGroup) -> bool {
     !is_through(brep, g)
 }
 
-/// True when a face of the part closes an end of the hole, so the hole is proved blind and not
-/// merely not proved through (CamCraftLabs#1290: advice for a blind hole must stay silent on a
-/// through hole whose open ends the file does not prove, as [`is_blind`] reads them).
+/// True when a face of the part closes an end of the hole — a floor, or the step of a
+/// counterbore — so the hole is not proved open at that end (CamCraftLabs#1290: advice for a
+/// blind hole must stay silent on a through hole whose open ends the file does not prove, as
+/// [`is_blind`] reads them). The step of a through counterbore closes the wide bore, and the
+/// advice asks where the hole is blind, so its words read right there too (CamCraftLabs#1290,
+/// the review of #1347).
 pub fn has_closed_end(brep: &Brep, g: &CylGroup) -> bool {
     ends_open(brep, g).iter().any(|&(_, closes)| closes)
 }

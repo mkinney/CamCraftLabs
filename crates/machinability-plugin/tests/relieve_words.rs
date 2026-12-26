@@ -32,24 +32,29 @@ fn the_dialog_takes_the_words_of_the_cli() {
     assert_eq!(got.map(|o| (o.wall, o.radius)), Some((Wall::Face(7), None)));
     let fixed = relieve::options(&json!({"shape": "round"}), Some(Shape::Diagonal));
     assert_eq!(fixed, Ok(Some(Options::new(Shape::Diagonal))));
-    for (bad, want) in [
+    for (bad, field, want) in [
         (
             json!({"shape": "square"}),
+            "shape",
             "the shape is round, diagonal or side",
         ),
         (
             json!({"shape": "diagonal", "wall": "short"}),
+            "wall",
             "goes with the shape side only",
         ),
         (
             json!({"shape": "side", "wall": "left"}),
+            "wall",
             "the wall is short, long",
         ),
-        (json!({"shape": "side", "radius": -1}), "radius"),
-        (json!({"shape": 3.5e300}), "the shape is"),
-        (json!({"shape": []}), "shape"),
+        (json!({"shape": "side", "wall": []}), "wall", "wall"),
+        (json!({"shape": "side", "radius": -1}), "radius", "radius"),
+        (json!({"shape": 3.5e300}), "shape", "the shape is"),
+        (json!({"shape": []}), "shape", "shape"),
     ] {
-        let e = read(bad.clone()).expect_err("refused");
+        let (of, e) = read(bad.clone()).expect_err("refused");
+        assert_eq!(of, field, "{bad}: {e}");
         assert!(e.contains(want), "{bad}: {e}");
     }
 }
@@ -127,7 +132,7 @@ fn offered(name: &str, s: &Settings) -> (Vec<String>, Value) {
 fn the_round_comes_first_for_a_plain_pocket_and_the_relief_where_a_square_part_goes_in() {
     let s = Settings::default();
     let square = Settings {
-        square_fit: true,
+        square_fit: Some(true),
         ..s.clone()
     };
     // The pocket is 8 mm deep: more than 4 x a 1.8 mm tool.

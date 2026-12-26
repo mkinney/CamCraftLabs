@@ -1,14 +1,70 @@
 // Headless Chrome for the browser tests of machinability web (smoke.mjs, theme.mjs): find the
 // browser, start it with a fresh profile, and talk to one page over the DevTools protocol
 // (Google's public debugging interface). Original code; no npm packages: Node 22+.
+// The browser runs under a guard (`guarded`): this file, started as a program of its own. No browser stays
+// when the test ends in any way, a SIGKILL too (CamCraftLabs#1375).
 
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+const SELF = fileURLToPath(import.meta.url);
+
+// Starts `command` in a process group of its own, under a guard process that holds the other end of a
+// pipe to this test. The guard ends the whole group and removes the folder `trash` when the pipe closes
+// (stop(), or the end of this process, however it comes) and when the command ends by itself. So a start
+// script with the browser below it is ended too. Returns the guard; its exit means that all of that is done.
+export function guarded(command, { trash = "", output = "ignore" } = {}) {
+  const guard = spawn(process.execPath, [SELF, "--guard", trash, ...command], { detached: true, stdio: ["pipe", output, output] });
+  guard.stdin.on("error", () => {}); // the guard ended first
+  return guard;
+}
+
+// Ends what guarded() started, and waits until it is gone.
+export async function stop(guard) {
+  if (guard.exitCode !== null || guard.signalCode !== null) return;
+  const exited = new Promise((done) => guard.once("exit", done));
+  guard.stdin.end();
+  await exited;
+}
+
+// The guard process. It is in a session of its own, so the signals of a terminal or to the group of the
+// test do not reach it.
+function runGuard(trash, [command, ...args]) {
+  const child = spawn(command, args, { detached: true, stdio: ["ignore", "inherit", "inherit"] });
+  let ending = false;
+  const end = async (code) => {
+    if (ending) return;
+    ending = true;
+    // Signal 0 only asks. It fails when the group is empty; a process that nobody collects may stay in it.
+    const group = (signal) => {
+      try {
+        process.kill(-child.pid, signal);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (child.pid) {
+      group("SIGKILL");
+      for (const deadline = Date.now() + 2_000; group(0) && Date.now() < deadline; ) await sleep(20);
+    }
+    if (trash) await rm(trash, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+    process.exit(code);
+  };
+  child.once("error", (e) => {
+    console.error(`cannot start ${command}: ${e.message}`);
+    end(127);
+  });
+  child.once("exit", (code) => end(code ?? 1));
+  for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(signal, () => end(1));
+  process.stdin.on("error", () => end(0)).on("close", () => end(0)).on("end", () => end(0)).resume();
+}
 
 export function findChrome(given) {
   const candidates = given
@@ -38,9 +94,9 @@ async function start(chrome, keep, wait) {
     await mkdir(keep, { recursive: true });
     await rm(join(keep, "DevToolsActivePort"), { force: true }); // the port of the last run is stale
   }
-  const child = spawn(
-    chrome,
+  const child = guarded(
     [
+      chrome,
       "--headless",
       "--remote-debugging-port=0",
       `--user-data-dir=${profile}`,
@@ -52,18 +108,15 @@ async function start(chrome, keep, wait) {
       "--window-size=1200,2400",
       "about:blank",
     ],
-    { stdio: "ignore" },
+    { trash: keep ? "" : profile },
   );
-  const exited = new Promise((done) => child.once("exit", done));
   for (const deadline = Date.now() + wait; Date.now() < deadline; await sleep(100)) {
     const text = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "");
     const port = Number.parseInt(text.split("\n")[0], 10);
     if (port > 0) return { child, port, profile, keep: Boolean(keep) };
     if (child.exitCode !== null || child.signalCode !== null) break;
   }
-  child.kill("SIGKILL");
-  await exited;
-  if (!keep) await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  await stop(child);
   return null;
 }
 
@@ -104,11 +157,11 @@ export async function connect(browser) {
   return { ws, api: client(ws) };
 }
 
-// Stops the browser and removes its profile. A kept profile is closed the normal way (Browser.close),
+// Stops the browser; its guard removes the profile. A kept profile is closed the normal way (Browser.close),
 // so that Chrome writes its disk cache out, and is not removed.
 export async function close(browser) {
-  const exited = new Promise((done) => browser.child.once("exit", done));
   if (browser.keep) {
+    const exited = new Promise((done) => browser.child.once("exit", done));
     try {
       const version = await (await fetch(`http://127.0.0.1:${browser.port}/json/version`)).json();
       const ws = new WebSocket(version.webSocketDebuggerUrl);
@@ -122,7 +175,7 @@ export async function close(browser) {
       // fall through to the kill below
     }
   }
-  if (browser.child.exitCode === null && browser.child.signalCode === null) browser.child.kill("SIGKILL");
-  await exited;
-  if (!browser.keep) await rm(browser.profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  await stop(browser.child);
 }
+
+if (process.argv[2] === "--guard" && process.argv[1] === SELF) runGuard(process.argv[3], process.argv.slice(4));
