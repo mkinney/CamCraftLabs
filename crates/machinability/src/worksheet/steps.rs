@@ -140,7 +140,7 @@ pub fn hold(c: &Clamp, part: &Part, s: &Settings) -> (Line, bool) {
     }
     let (way, clear) = (&w.name, CLEAR);
     if let Some(j) = &c.jaws {
-        let grip = size((j.grip_height * 10.0).floor() / 10.0);
+        let grip = size((j.grip_height * 10.0 + 1e-6).floor() / 10.0);
         text.push(if c.kind == Kind::Turn {
             let id = "worksheet.hold.jaws_low";
             tr!(id, turned = turned, way = way, grip = grip, clear = clear)
