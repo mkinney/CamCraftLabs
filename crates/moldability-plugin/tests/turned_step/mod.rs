@@ -8,18 +8,19 @@ mod stepgen;
 
 use stepgen::{Step, X, Z};
 
-/// A piece of the outline: from its point to the next one, straight, or as a hollow quarter round
-/// about the centre given.
+/// A piece of the outline: from its point to the next one, straight, or round about the centre given: a
+/// hollow quarter round, or a quarter or a half round that stands out of the part.
 #[derive(Clone, Copy)]
 pub enum To {
     Line([f64; 2]),
     Hollow([f64; 2], [f64; 2]),
+    Round([f64; 2], [f64; 2]),
 }
 
 impl To {
     fn from(&self) -> [f64; 2] {
         match *self {
-            To::Line(p) | To::Hollow(p, _) => p,
+            To::Line(p) | To::Hollow(p, _) | To::Round(p, _) => p,
         }
     }
 }
@@ -41,10 +42,12 @@ pub fn turned_step(outline: &[To]) -> String {
         let next = (k + 1) % n;
         let (p, q) = (piece.from(), outline[next].from());
         let (dr, dz) = (q[0] - p[0], q[1] - p[1]);
-        if let To::Hollow(_, c) = *piece {
-            // From the wall down to the floor: the part is outside the tube.
-            let far = (p[0] - c[0]).abs();
-            let seam = s.arc(ends[k], ends[next], at(c), [0.0, 1.0, 0.0], X, far);
+        if let To::Hollow(_, c) | To::Round(_, c) = *piece {
+            // Hollow, from the wall down to the floor: the part is outside the tube.
+            let round = matches!(piece, To::Round(..));
+            let far = (p[0] - c[0]).hypot(p[1] - c[1]);
+            let about = if round { -1.0 } else { 1.0 };
+            let seam = s.arc(ends[k], ends[next], at(c), [0.0, about, 0.0], X, far);
             let torus = s.torus([0.0, 0.0, c[1]], Z, X, c[0], far);
             let lp = [
                 (rings[next], false),
@@ -52,7 +55,7 @@ pub fn turned_step(outline: &[To]) -> String {
                 (rings[k], true),
                 (seam, true),
             ];
-            faces.push(s.face(torus, false, &lp));
+            faces.push(s.face(torus, round, &lp));
         } else if dz.abs() < 1e-9 {
             // A flat ring: it looks down where the outline runs outwards.
             let up = dr < 0.0;
