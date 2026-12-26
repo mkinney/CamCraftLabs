@@ -127,6 +127,45 @@ fn a_relief_without_room_is_not_the_first_advice() {
     assert!(first.iter().any(|f| *f), "{list:?}");
 }
 
+/// The stored parts of the check in `dir` and the folders below it.
+fn stored(dir: &std::path::Path, out: &mut Vec<String>) {
+    for entry in std::fs::read_dir(dir).expect("read").flatten() {
+        let path = entry.path();
+        let name = path.to_string_lossy().into_owned();
+        if path.is_dir() {
+            stored(&path, out);
+        } else if name.ends_with(".brep.json") {
+            out.push(name);
+        }
+    }
+}
+
+/// On every stored part, when something square goes in: the relief is the first advice of a corner
+/// exactly where one of its two shapes can be done.
+#[test]
+fn the_first_advice_is_one_that_can_be_done() {
+    let mut parts = Vec::new();
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/machinability");
+    stored(root.as_ref(), &mut parts);
+    let s = Settings {
+        square_fit: Some(true),
+        ..Settings::default()
+    };
+    let (mut with, mut without) = (0, 0);
+    for name in parts {
+        let brep = machinability::reader::load(&name).expect("load");
+        let (list, first) = rated(&brep, &s);
+        assert_eq!(list.len(), 2 * first.len(), "{name}");
+        for (two, first) in list.chunks(2).zip(first) {
+            assert_eq!(two[0].finding, two[1].finding, "{name}");
+            assert_eq!(first, two.iter().any(|o| o.ok), "{name}: {two:?}");
+            *(if first { &mut with } else { &mut without }) += 1;
+        }
+    }
+    println!("{with} corners with room, {without} without");
+    assert!(with > 20 && without > 20, "{with} and {without}");
+}
+
 /// A typing error in a seal face is said, and leaves no face without its protection.
 #[test]
 fn a_seal_face_that_the_part_does_not_have_is_refused() {
