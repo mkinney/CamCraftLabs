@@ -39,7 +39,7 @@ fn assert_none(wrong: Vec<String>) {
 }
 
 /// Texts whose meaning a read corrected, with the words that carry the meaning.
-const SAYS: [(&str, &str); 18] = [
+const SAYS: [(&str, &str); 23] = [
     // A comparison, a negation or a prohibition that was once reversed or dropped.
     ("stretch.measure", "통과시킬 수 있어야"),
     ("mold.rule.RUBBER-UNDERCUT.why", "더 단단한"),
@@ -50,6 +50,12 @@ const SAYS: [(&str, &str); 18] = [
         "네 배 넘게",
     ),
     ("check.parting.raised", "분형면이"),
+    // The flow is longer than the limit, not the warp; and the suggested gate is used.
+    ("warp.limit", "넘으면"),
+    ("mold.rule.MOLD-SHRINK-ANISO.numbers", "게이트를 기준으로"),
+    ("mold.table.processes.rows.rotational.name", "탱크, 통,"),
+    ("mold.rule.MOLD-SIZE.why", "주형틀"),
+    ("mold.rule.MOLD-SHRINK.title", "수축률만큼 크게"),
     ("cli.stretch.limits", "수치"),
     ("mold.rule.CAST-COAT.why", "수증기"),
     // One word for one thing, as the senses file says.
@@ -80,7 +86,7 @@ fn a_corrected_meaning_stays() {
 }
 
 /// Words that do not exist, and phrases that are broken or mean another thing.
-const NEVER: [&str; 23] = [
+const NEVER: [&str; 30] = [
     // A crucible is 도가니, the mold's halves are its 절반, a seat is 시트.
     "도르개",
     "크루시블",
@@ -104,6 +110,15 @@ const NEVER: [&str; 23] = [
     // 치조 is the socket of a tooth, and a heel block is 힐 블록.
     "치조",
     "히일",
+    // One word for one thing: 막힌 홀, 늘어남, 퓨터, 실리콘 몰드. A flask is 주형틀, a loose core 중자.
+    "블라인드 홀",
+    "스트레치",
+    "피우터",
+    "실리콘 금형",
+    "플라스크",
+    "심성",
+    // The limit of a rule is 한계.
+    "한도",
     // 상면 was added where the English says only "over" or "on face".
     "상면",
     // A digit the English writes as a word: half a degree, per foot, a fraction, one use,

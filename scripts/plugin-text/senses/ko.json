@@ -1,12 +1,13 @@
 {
  "_note": "The molding sense of plain words, and the glossary's word where data/glossary has several. Agent choice, not reviewed by a native speaker (CamCraftLabs#1107).",
  "buttons": {
-  "button.check": "다시 검사",
+  "button.check": "부품 검사",
   "button.export-report": "보고서 내보내기",
   "button.fix-corners": "모서리를 둥글게",
   "button.fix-draft": "구배 추가",
   "button.make-mold": "금형 만들기",
-  "button.settings": "설정"
+  "button.settings": "설정",
+  "button.step-fix": "이것을 수정"
  },
  "words": {
   "costly": "as a severity: 고비용 (the same word as the Machinability catalog; never an expensive-cost wording)",
@@ -37,7 +38,7 @@
   "side action": "사이드 액션 (a side core that pulls sideways)",
   "slide": "슬라이드 (a side core that moves)",
   "cavity": "캐비티 (the mold half that forms the outside of the part)",
-  "core": "코어 (a mold half); a loose core of a casting: 심성 (중자)",
+  "core": "코어 (a mold half); a loose core of a casting: 중자",
   "mold half": "금형의 절반: 고정측, 가동측; of a silicone mold: 상형, 하형",
   "gate": "게이트 (the inlet of the melt; never a city gate, never a logic gate)",
   "edge gate": "사이드 게이트 (the gate at the edge of the part)",
@@ -87,6 +88,15 @@
   "steel-safe": "시제품 사출 후에 제거하는 금형 강 여유분 (the steel-safe steel of the mold)",
   "flow leader, flow-leader": "플로우 리더 (the thicker channel from the gate; never a guide channel, never a leading flow)",
   "land": "랜드 (the narrow flat behind a gate or a vent); of a living hinge: the length of the thin wall (살)",
+  "blind hole": "막힌 홀 (a hole with a floor; never 블라인드 홀)",
+  "root": "뿌리 (of a snap-fit arm or a rib); of a thread: 루트",
+  "stretch": "늘어남 (how far a silicone mold must stretch; never 스트레치; the command mold stretch stays as it is)",
+  "limit": "한계 (of a rule; one word, never 한도 or 제한)",
+  "pewter": "퓨터",
+  "flask": "주형틀 (the frame of a sand mold; never 플라스크, the glass vessel)",
+  "tab All, tab Fix, tab Make mold": "전체 탭, 수정 탭, 금형 만들기 탭 (the tabs of the panel)",
+  "step": "단계 (one step of the tab Fix); a step in a wall: 단차",
+  "dent": "움푹 들어간 자국 (the plain word of the panel for a sink mark)",
   "web": "살 (the thin wall of a living hinge or around a hole; not a rib, which is 리브)"
  }
 }
