@@ -146,13 +146,48 @@ fn middle(f: &Face) -> Option<[f64; 2]> {
     let mut points = f.vertices.clone();
     points.sort_by(|a, b| a[2].total_cmp(&b[2]));
     let mut levels: Vec<&[V]> = points.chunk_by(|a, b| b[2] - a[2] <= LEVEL).collect();
+    // One height proves nothing: a round that lies on its side has four points at the height of its
+    // axis, the corners of a trapezoid, and those are always on a circle.
+    if f.kind == "torus" && levels.iter().filter(|l| l.len() > 2).count() < 2 {
+        return None;
+    }
     levels.sort_by_key(|l| std::cmp::Reverse(l.len()));
     levels.into_iter().find_map(|level| {
         let flat: Vec<[f64; 2]> = level.iter().map(|v| [v[0], v[1]]).collect();
         let (c, r) = circle(&flat)?;
         let on = |p: &[f64; 2]| ((p[0] - c[0]).hypot(p[1] - c[1]) - r).abs() < SAME_RIM;
-        let round = flat.iter().all(on) && revolved(f, [0.0, 0.0, 1.0], [c[0], c[1], 0.0]);
-        round.then_some(c)
+        let round = flat.iter().all(on) && one_outline(f, c);
+        (round && revolved(f, [0.0, 0.0, 1.0], [c[0], c[1], 0.0])).then_some(c)
+    })
+}
+
+/// How far each point of a face is from the upright axis through `c`, with its height.
+fn outline(f: &Face, c: [f64; 2]) -> Vec<[f64; 2]> {
+    let out = |v: &V| [(v[0] - c[0]).hypot(v[1] - c[1]), v[2]];
+    f.vertices.iter().map(out).collect()
+}
+
+/// All points of the face, at every height, lie on the one outline that is turned about the axis
+/// through `c`: a straight line for a cone, the circle of the tube for a torus.
+fn one_outline(f: &Face, c: [f64; 2]) -> bool {
+    let line = outline(f, c);
+    if f.kind == "torus"
+        && let Some((tube, t)) = circle(&line)
+    {
+        let on = |p: &[f64; 2]| ((p[0] - tube[0]).hypot(p[1] - tube[1]) - t).abs() < SAME_RIM;
+        // With its middle on the axis the tube is a sphere: two rings of any round that lies on its
+        // side are on one.
+        return tube[0] > SAME_RIM && line.iter().all(on);
+    }
+    let by_height = |a: &&[f64; 2], b: &&[f64; 2]| a[1].total_cmp(&b[1]);
+    let ends = line
+        .iter()
+        .min_by(by_height)
+        .zip(line.iter().max_by(by_height));
+    ends.is_some_and(|(a, b)| {
+        let (out, up) = (b[0] - a[0], b[1] - a[1]);
+        let off = |p: &[f64; 2]| ((p[0] - a[0]) * up - (p[1] - a[1]) * out) / out.hypot(up);
+        up > LEVEL && line.iter().all(|p| off(p).abs() < SAME_RIM)
     })
 }
 
@@ -160,9 +195,7 @@ fn middle(f: &Face) -> Option<[f64; 2]> {
 /// widest; the height of the middle is that of this place.
 fn widest(f: &Face) -> Option<(V, f64)> {
     let c = middle(f)?;
-    // How far out the face is at each height.
-    let out = |v: &V| [(v[0] - c[0]).hypot(v[1] - c[1]), v[2]];
-    let line: Vec<[f64; 2]> = f.vertices.iter().map(out).collect();
+    let line = outline(f, c);
     let [mut r, mut z] = line.iter().copied().max_by(|a, b| a[0].total_cmp(&b[0]))?;
     // A torus can be widest between its points: at the height of the middle of its tube.
     if f.kind == "torus"

@@ -12,9 +12,10 @@ mod turned;
 
 use common::data;
 use machinability::brep::{Brep, Face};
+use machinability::geom::V;
 use machinability::worksheet::{Answers, make, stock, words};
 use machinability::{Settings, reader};
-use shapes::{P, Shape, band, disc, flats};
+use shapes::{P, Shape, band, closed, disc, flats};
 use slotted::{arc, slotted};
 use turned::turn;
 
@@ -69,7 +70,7 @@ fn a_drafted_rim_has_its_full_diameter() {
                 let b = turn(&b, deg);
                 if ends[0] < ends[1] {
                     // Wider at its top, it has no hold and so no steps: only its size is asked.
-                    let size = stock::full_size(&turned::turn(&b, -deg));
+                    let size = stock::full_size(&b);
                     assert!((size[0] - 2.0 * r).abs() < 1e-3, "{ends:?} {deg}: {size:?}");
                     assert!((size[1] - 2.0 * r).abs() < 1e-3, "{ends:?} {deg}: {size:?}");
                     assert_eq!(stock::beside(&b), Some(2.0 * r), "{ends:?} {deg}");
@@ -162,4 +163,97 @@ fn a_flat_on_a_drafted_round_is_no_slot() {
     assert!((size[0] - r - x).abs() < 1e-3, "{size:?}");
     assert!((size[1] - 2.0 * r).abs() < 1e-3, "{size:?}");
     assert_eq!(stock::beside(&b), None);
+}
+
+/// The part laid on its side, its axis along X or along Y.
+fn laid(b: &Brep, along_x: bool) -> Brep {
+    let to = |v: V| {
+        if along_x {
+            [v[2], v[0], v[1]]
+        } else {
+            [v[1], v[2], v[0]]
+        }
+    };
+    let mut b = b.clone();
+    for f in &mut b.faces {
+        f.vertices = f.vertices.iter().map(|v| to(*v)).collect();
+        (f.normal, f.origin, f.axis) = (to(f.normal), f.origin.map(to), f.axis.map(to));
+    }
+    for e in &mut b.edges {
+        (e.a, e.b, e.mid) = (to(e.a), to(e.b), to(e.mid));
+    }
+    b
+}
+
+/// A drafted disc has one size, whichever way its axis lies: no upright round is made up from the
+/// four points at the height of a lying axis.
+#[test]
+fn a_drafted_disc_on_its_edge_is_not_too_large() {
+    for (r, h) in [(20.0, 8.0), (30.0, 12.0), (45.0, 12.0), (45.0, 20.0)] {
+        for lean in [0.5_f64, 1.0, 3.0] {
+            let low = r - h * lean.to_radians().tan();
+            let around = |r: f64| -> Vec<P> { (0..4).flat_map(|k| quarter(r, k)).collect() };
+            let mut s = Shape::default();
+            s.round(r, band(&closed(&around(low)), &closed(&around(r)), 0.0, h));
+            let mut b = s.done();
+            let f = &mut b.faces[0];
+            (f.axis, f.origin, f.radius, f.concave) = (None, None, None, None);
+            let near = |got: V, want: V| (0..3).all(|k| (got[k] - want[k]).abs() < 1e-3);
+            let d = 2.0 * r;
+            // A torus with only two rings of points looks the same as a cone.
+            for kind in ["cone", "torus"] {
+                b.faces[0].kind = kind.into();
+                for (b, want) in [
+                    (b.clone(), [d, d, h]),
+                    (laid(&b, true), [h, d, d]),
+                    (laid(&b, false), [d, h, d]),
+                ] {
+                    let size = stock::full_size(&b);
+                    assert!(near(size, want), "{kind} {r} {h} {lean}: {size:?}");
+                    assert_eq!(stock::beside(&b), None, "{kind} {r} {h} {lean}");
+                }
+            }
+        }
+    }
+}
+
+/// A quarter of a circle in twelve steps, without its last point.
+fn quarter(r: f64, k: usize) -> Vec<P> {
+    let from = 90.0 * k as f64;
+    let mut p = arc(r, from, from + 90.0);
+    p.pop();
+    p
+}
+
+/// A block with a gentle saddle on top, one face of a torus that lies on its side: its corners are at
+/// one height and so on a circle, but no round goes through them.
+#[test]
+fn a_saddle_is_no_round_side() {
+    let (x, y, r) = (15.0_f64, 40.0_f64, 400.0_f64);
+    for n in [1_usize, 2, 4] {
+        let at = |i: usize, to: f64| to * (i as f64 / n as f64 - 1.0);
+        let up = |[a, b]: P| 20.0 + a * a / (2.0 * r) - b * b / (2.0 * r);
+        let point = |i: usize, j: usize| {
+            let p = [at(i, x), at(j, y)];
+            [p[0], p[1], up(p)]
+        };
+        let cell = |i, j| {
+            vec![
+                point(i, j),
+                point(i + 1, j),
+                point(i + 1, j + 1),
+                point(i, j + 1),
+            ]
+        };
+        let cells = (0..2 * n).flat_map(|i| (0..2 * n).map(move |j| (i, j)));
+        let mut s = Shape::default();
+        s.round(r, cells.map(|(i, j)| cell(i, j)).collect());
+        let mut b = s.done();
+        let f = &mut b.faces[0];
+        f.kind = "torus".into();
+        (f.axis, f.origin, f.radius, f.concave) = (None, None, None, None);
+        let size = stock::full_size(&b);
+        assert!((size[0] - 30.0).abs() < 1e-6, "{n}: {size:?}");
+        assert!((size[1] - 80.0).abs() < 1e-6, "{n}: {size:?}");
+    }
 }
