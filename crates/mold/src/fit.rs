@@ -3,7 +3,7 @@
 //! MOLD-CLAMP, MOLD-FLOW and MOLD-SIZE of data/mold/rules.json in the shared findings form.
 //! Provenance: our own code; every limit is read from data/mold/*.json with its source and page.
 
-use crate::catalog::{t, tr};
+use crate::catalog::{counted_id, t, tr};
 use crate::data::{Row, Table, Value, machines, materials, processes};
 use crate::mesh::{Tri, V, extents, projected_area, volume};
 use crate::rules::{Rule, Rules, is_web, rules};
@@ -104,11 +104,11 @@ impl Ctx<'_> {
     }
 
     pub fn where_(&self) -> Location {
-        let id = if self.job.cavities == 1 {
-            "fit.where.one"
-        } else {
-            "fit.where.many"
-        };
+        let id = counted_id(
+            self.job.cavities as usize,
+            "fit.where.one",
+            "fit.where.other",
+        );
         Location {
             detail: Some(tr!(
                 id,

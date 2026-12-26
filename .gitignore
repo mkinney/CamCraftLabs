@@ -2,6 +2,7 @@
 **/target
 .DS_Store
 /scratch
+/work/
 /harness/*/Cargo.lock
 /site-out
 /support/testpart/out

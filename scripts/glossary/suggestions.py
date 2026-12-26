@@ -41,7 +41,8 @@ TALK = frozenset('a all bad correct fine good great hello hi is it no nice not o
 IN_WORDS = frozenset(('a', 'bad', 'fine', 'no', 'test'))
 FILLER = frozenset('by for me one to too translation looks seems'.split())  # beside an opinion, `bad translation`; no opinion by themselves
 FINE = ('it', 'fr', 'da', 'no')  # `fine` is a word of these languages: `filettatura a passo fine`, `meget fine gevind`
-ENGLISH = frozenset('by for looks seems to too'.split())  # beside `fine`, the text is an English opinion in those languages too
+ENGLISH = frozenset('by for looks seems to too'.split())  # beside `fine`, the text is an English opinion in those languages too;
+# in da and no, `for` and `to` are words of the language too, so remark() sets them aside there
 CUT = re.compile(r'\+ \d+ more marks did not fit\b')
 # The last two signs are the full-width ones of a Chinese or Japanese keyboard; a dash with a space on each side is a
 # separator too, and a hyphen inside a word is not
@@ -69,8 +70,10 @@ def bare(text):
 
 def remark(text, lang):
     """TEXT, given as the word for a term, is an English opinion: `this is wrong`, `is fine`, `bad translation`. `not` alone
-    is a Danish word and `Bad` a German one. A full stop at the end of a word is the end of the reader's sentence."""
-    words = {w.rstrip('.!,;:') for w in text.casefold().replace('\u2019', "'").split()}
+    is a Danish word, `Bad` a German one, and `for`, `to` and `bad` words of Danish and Norwegian too. A full stop at the
+    end of a word is the end of the reader's sentence."""
+    raw = {w.rstrip('.!,;:') for w in text.replace('\u2019', "'").split()}
+    words = {w.casefold() for w in raw}
     if words == {'not'} or (words == {'bad'} and lang == 'de'):
         return False
     if words & (TALK - IN_WORDS):
@@ -84,6 +87,13 @@ def remark(text, lang):
         return False
     if re.search(r'[,;]', text) or {fold(w) for w in words} & NAMES:
         return True
+    if lang in ('da', 'no'):
+        # `for`, `to` and `bad` are words of these languages too, so beside `fine` they say nothing: `to fine gevind`
+        # and `galvanisk bad til emne` are words of the language, not English opinions.
+        return len(words) > 2 and bool(words & (ENGLISH - {'for', 'to'}))
+    if lang == 'de' and 'Bad' in raw:
+        # The German noun `Bad` (the bath) with its capital is a word of the language: `heißes Bad mit Öl`.
+        return False
     return len(words) > 2 and (lang not in FINE or bool(words & (ENGLISH | {'bad'})))
 
 

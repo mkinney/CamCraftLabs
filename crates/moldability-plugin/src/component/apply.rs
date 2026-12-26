@@ -60,7 +60,10 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     control::progress(0.4, t("progress.changing"));
     let mut made = Vec::new();
     for (command, args) in &plan.commands {
-        match run(command, args) {
+        // On the part's body alone, as its test: a fixture body may share the corner's edge or a
+        // face with the part (machinability_plugin::onbody, CamCraftLabs#1305).
+        let params = machinability_plugin::onbody::on_body(command, args, &bodies[0]);
+        match run(command, &params) {
             Ok(reply) => made.push(reply),
             Err(PluginError::CommandFailed(c)) => {
                 take_back(&made)?;

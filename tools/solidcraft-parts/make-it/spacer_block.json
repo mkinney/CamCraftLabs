@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1295 example 'spacer_block': a 40x25x20 block with two D6.5 through holes from the top and one D6.5 through hole from the side. Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 40, "width": 25, "height": 20, "corner": [0, 0, 0], "name": "Spacer" } },
+    { "command": "solid.cylinder", "params": { "diameter": 6.5, "height": 22, "base": [10, 12.5, -1], "operation": "cut", "name": "Hole1" } },
+    { "command": "solid.cylinder", "params": { "diameter": 6.5, "height": 22, "base": [30, 12.5, -1], "operation": "cut", "name": "Hole2" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "SideSketch" } },
+    { "command": "sketch.circle.center", "params": { "center": [20, -10], "diameter": 6.5 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 80, "direction": "symmetric", "operation": "cut", "name": "SideHole" } }
+  ]
+}

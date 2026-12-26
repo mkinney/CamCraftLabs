@@ -40,7 +40,7 @@ The most useful advice about a part can be "do not mill this". When the analysis
 
 | It sees | It says |
 |---|---|
-| One thickness nearly everywhere, joined by round bends | Cut a flat piece and bend it, in a vise or a press: the size of the flat piece, the tightest bend against the least radius of the material, and to lay the bends across the grain. "Do not mill it" stands there only when a table has a radius for this thickness; else the text warns or says to ask the seller. A plate curved over its whole length is to be rolled. A frame or a tube closes on itself and is no bent strip |
+| One thickness nearly everywhere, joined by round bends | Cut a flat piece and bend it, in a vise or a press: the size of the flat piece, the tightest bend against the least radius of the material, and to lay the bends across the grain. "Do not mill it" stands there only when a table has a radius for this thickness; else the text warns or says to ask the seller. Bends may run straight into each other, as in a joggle or a hinge eye. A plate curved over its whole length is to be rolled when its tightest inside radius is at least 20 x its thickness (our own number); a tighter one is bent like a strip. A frame or a tube closes on itself and is no bent strip |
 | Round nearly everywhere about one axis, and most of the way round it (a slice of a ring is not) | Turn it on a lathe: the bar to start from, and how many faces and holes are left for the mill and the drill |
 | One flat outline of one thickness that is no plain rectangle; a broken edge, round holes and countersinks do not make a rectangle an outline | Cut it from plate, with the tools that cut this material at this thickness: waterjet, laser, plasma torch, band saw and file. Each is named only up to the thickness that its page gives |
 | Simple pieces in one block, joined at a thin neck or an inside corner | Make the pieces apart and join them: where to split, and the size of each piece. Rivets only for a metal, and a weld only for a metal that an opened page calls weldable (not for aluminium 7075) |
@@ -52,6 +52,10 @@ Say which machines are there with `--own lathe,vise` (MCP `own`, the boxes of th
 The flat piece is the part unrolled bend by bend, each bend counted 0.445 of the thickness out from its inside; for the bent test parts it is the size that SolidCraft's own unfolding gives with that value. A bend opens again a little, so bend a trial strip first. In JSON the ways are `other_ways` (`id`, `what`, `detail`, `cost`, `tools`, `have`, `faces`, `size`, `sources`); the field is not there when there is none. The code is `src/other_ways/`, the numbers about bending and cutting with their pages are `data/machinability/other-ways.json`, the test parts `data/machinability/other-ways/` (made by `tools/solidcraft-parts/other-ways/`). Decision: [decisions/1296-other-way.md](decisions/1296-other-way.md).
 
 What it does not see: a sheet with a deep-drawn or rolled shape that does not unroll to one flat piece, a round part whose widest place is not turned, and pieces that meet at a slope. It does not know the load on the part.
+
+### How to make it: one page for the shop (CamCraftLabs#1295)
+
+`machinability make part.step` writes one proven way to make a small part, on one sheet, for a person who has never made one: the material and the bar, the clampings with their steps and tools, a careful first speed and feed with its source, and what to measure. See [machinability-make-it.md](machinability-make-it.md).
 
 ### The score table and the text report
 
