@@ -144,7 +144,7 @@ fn setup(
         out.push(hint("side_clamps", tr!("hints.side_clamps")));
     }
     // A low part in the first setup: the jaws are in the way of the tool beside it.
-    if before.is_empty() && has(holdways::STEP_JAWS) && open_sides(brep, d) {
+    if before.is_empty() && has(holdways::STEP_JAWS) && open_sides(brep, d, &later) {
         out.push(hint("thick_stock", tr!("hints.thick_stock")));
     }
     if long.is_some_and(|l| l > s.vise_width + 1e-6) {
@@ -163,8 +163,10 @@ fn setup(
 /// No flat face but a bottom looks away from the tool, and nothing hangs over that bottom: one
 /// setup cuts the top and all sides. The underside of an overhang looks away from the tool too,
 /// but it lies above the bottom, so the sides under it are not cut in one go (CamCraftLabs#1290,
-/// the review of #1298).
-fn open_sides(brep: &Brep, d: V) -> bool {
+/// the review of #1298). A face that a later setup of the plan cuts is no hanging side either:
+/// its pocket or groove comes after the flip, and the top and all sides are cut in one go
+/// (CamCraftLabs#1290, the review of #1347).
+fn open_sides(brep: &Brep, d: V, later: &[usize]) -> bool {
     let away = |f: &Face| dot(f.normal, d);
     let at = |f: &Face| plan::range(f, d).0;
     let lowest = plan::planes(brep)
@@ -176,8 +178,8 @@ fn open_sides(brep: &Brep, d: V) -> bool {
         .map(away)
         .any(|n| n < -0.02 && n > -0.9998);
     let overhang = plan::planes(brep)
-        .map(|f| (away(f), at(f)))
-        .any(|(n, z)| n < -0.9998 && z > lowest + 1e-6);
+        .map(|f| (f, away(f), at(f)))
+        .any(|(f, n, z)| n < -0.9998 && z > lowest + 1e-6 && !later.contains(&f.id));
     !leaning && !overhang
 }
 
@@ -185,13 +187,17 @@ fn open_sides(brep: &Brep, d: V) -> bool {
 /// meet first was cut by the setups `before`, and none of `rest` has work left on it. While a setup
 /// still cuts the hollow, its material holds against the jaws. One cut wall is enough
 /// (CamCraftLabs#1290, the review of #1298): a housing with thin walls and a web in the middle is
-/// half air between the jaws, and the old "most of the walls" stayed silent on it.
+/// half air between the jaws, and the old "most of the walls" stayed silent on it. But one row
+/// of rays is not enough either: a ray that meets no boundary inside the part (the material
+/// stands from jaw to jaw) says nothing, and the hint waits until the cut air is at least half of
+/// what the rays meet inside the part (CamCraftLabs#1290, the review of #1347).
 fn was_cut(mesh: &Mesh, held: &Pair, d: V, before: &[Setup], rest: &[Setup]) -> bool {
     let along = unit(cross(held.normal, d));
     let [side, up, ends] = held.place();
     let at = |[lo, hi]: [f64; 2], k: usize| lo + (hi - lo) * (k as f64 + 0.5) / RAYS as f64;
     let cuts = |of: &[Setup], f: usize| of.iter().any(|p| p.faces.contains(&f));
     let mut made = 0;
+    let mut met = 0;
     for (i, j) in (0..RAYS).flat_map(|i| (0..RAYS).map(move |j| (i, j))) {
         let start = scale(held.normal, ends[1] - 1e-3);
         let start = add(start, add(scale(along, at(side, i)), scale(d, at(up, j))));
@@ -201,11 +207,16 @@ fn was_cut(mesh: &Mesh, held: &Pair, d: V, before: &[Setup], rest: &[Setup]) -> 
         let Some(face) = mesh.tris.get(tri).map(|t| t.face) else {
             continue;
         };
-        if t < held.gap - 2e-3 && cuts(before, face) && !cuts(rest, face) {
+        if t >= held.gap - 2e-3 {
+            // The ray meets no boundary inside the part: the material stands from jaw to jaw.
+            continue;
+        }
+        met += 1;
+        if cuts(before, face) && !cuts(rest, face) {
             made += 1;
         }
     }
-    made > 0
+    met > 0 && 2 * made >= met
 }
 
 /// The hints that are shown at once, and the rest.

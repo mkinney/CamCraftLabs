@@ -222,20 +222,19 @@ fn a_low_plate_with_a_channel_in_two_sides_is_not_cut_in_one_go() {
     assert!(!has(&of(&a, "top"), "thick_stock"), "{:?}", a.setup_hints);
 }
 
-/// A box 80 x 50 x 30 with walls of 1 mm and a 5 mm web in the middle (CamCraftLabs#1290, the
-/// review of #1298). The faces of the two pockets, in the order the boxes above make them:
-/// the top pocket is bounded by the inner walls at 17.5 to 29 and by the web at 17.5 (faces
-/// 2, 4, 8, 11, 14, 17), the bottom one by the inner walls at 1 to 12.5 and the web at 12.5
-/// (faces 1, 3, 7, 10, 13, 16).
+/// A box 80 x 50 x 30 with walls of 1 mm and a 5 mm web in the middle, open at the bottom and
+/// at the top, so a tool can cut both pockets (CamCraftLabs#1290, the review of #1298; the lids
+/// of the first test part are gone after the review of #1347). The faces of the two pockets: the
+/// top pocket is bounded by the inner walls at 17.5 to 30 and by the web at 17.5 (faces 2, 4, 8,
+/// 11, 15), the bottom one by the inner walls at 0 to 12.5 and the web at 12.5 (faces 1, 3, 7,
+/// 10, 13).
 fn housing() -> Brep {
-    let bottom = at((80.0, 50.0, 1.0), (0.0, 0.0, 0.0));
-    let top = at((80.0, 50.0, 1.0), (0.0, 0.0, 29.0));
-    let wx1 = at((1.0, 50.0, 28.0), (-39.5, 0.0, 1.0));
-    let wx2 = at((1.0, 50.0, 28.0), (39.5, 0.0, 1.0));
-    let wy1 = at((78.0, 1.0, 28.0), (0.0, -24.5, 1.0));
-    let wy2 = at((78.0, 1.0, 28.0), (0.0, 24.5, 1.0));
+    let wx1 = at((1.0, 50.0, 30.0), (-39.5, 0.0, 0.0));
+    let wx2 = at((1.0, 50.0, 30.0), (39.5, 0.0, 0.0));
+    let wy1 = at((78.0, 1.0, 30.0), (0.0, -24.5, 0.0));
+    let wy2 = at((78.0, 1.0, 30.0), (0.0, 24.5, 0.0));
     let web = at((78.0, 48.0, 5.0), (0.0, 0.0, 12.5));
-    joined(&[bottom, top, wx1, wx2, wy1, wy2, web])
+    joined(&[wx1, wx2, wy1, wy2, web])
 }
 
 #[test]
@@ -245,11 +244,74 @@ fn jaws_can_crush_a_housing_whose_first_pocket_is_already_cut() {
     // review of #1298).
     let b = housing();
     let plan = [
-        setup("top", 1.0, &[2, 4, 8, 11, 14, 17]),
-        setup("bottom", -1.0, &[1, 3, 7, 10, 13, 16]),
+        setup("top", 1.0, &[2, 4, 8, 11, 15]),
+        setup("bottom", -1.0, &[1, 3, 7, 10, 13]),
     ];
     let all = planned(&b, &plan, &Settings::default());
     // The first setup cuts the hollow: its material still stands between the jaws.
     assert!(!has(&all[0], "hollow"), "{all:?}");
     assert!(has(&all[1], "hollow"), "{all:?}");
+}
+
+/// A block 80 x 50 x 30 with a pocket 24 deep from below and walls of 2 mm, a recess 3 deep on
+/// top, and the 3 mm web between them (CamCraftLabs#1290, the review of #1347). The part is still
+/// nearly solid when the bottom setup starts: only the shallow recess is cut.
+fn recess_over_pocket() -> Brep {
+    let wx1 = at((2.0, 50.0, 30.0), (-39.0, 0.0, 0.0));
+    let wx2 = at((2.0, 50.0, 30.0), (39.0, 0.0, 0.0));
+    let wy1 = at((76.0, 2.0, 30.0), (0.0, -24.0, 0.0));
+    let wy2 = at((76.0, 2.0, 30.0), (0.0, 24.0, 0.0));
+    let web = at((76.0, 46.0, 3.0), (0.0, 0.0, 24.0));
+    let front = at((76.0, 13.0, 3.0), (0.0, -16.5, 27.0));
+    let back = at((76.0, 13.0, 3.0), (0.0, 16.5, 27.0));
+    let left = at((18.0, 20.0, 3.0), (-29.0, 0.0, 27.0));
+    let right = at((18.0, 20.0, 3.0), (29.0, 0.0, 27.0));
+    joined(&[wx1, wx2, wy1, wy2, web, front, back, left, right])
+}
+
+#[test]
+fn a_recess_over_a_deep_pocket_is_not_yet_hollow_between_the_jaws() {
+    // The plan cuts the top first, then the bottom. When the bottom setup starts, only the 3 mm
+    // recess is cut, and the part is still nearly solid: the jaws hold material, not air, so no
+    // setup gets the hollow hint (CamCraftLabs#1290, the review of #1347).
+    let b = recess_over_pocket();
+    let a = rated(&b);
+    assert!(
+        !a.setup_hints.iter().flatten().any(|h| h.id == "hollow"),
+        "{:?}",
+        a.setup_hints
+    );
+}
+
+/// A plate 60 x 40 x 6 with a pocket 3 deep on top and one 1 deep below (CamCraftLabs#1290, the
+/// review of #1347). The pocket below is cut after the flip, so it is no hanging side.
+fn plate_with_pockets() -> Brep {
+    let front = at((60.0, 10.0, 1.0), (0.0, -15.0, 0.0));
+    let back = at((60.0, 10.0, 1.0), (0.0, 15.0, 0.0));
+    let left = at((15.0, 20.0, 1.0), (-22.5, 0.0, 0.0));
+    let right = at((15.0, 20.0, 1.0), (22.5, 0.0, 0.0));
+    let middle = at((60.0, 40.0, 2.0), (0.0, 0.0, 1.0));
+    let top_front = at((60.0, 10.0, 3.0), (0.0, -15.0, 3.0));
+    let top_back = at((60.0, 10.0, 3.0), (0.0, 15.0, 3.0));
+    let top_left = at((15.0, 20.0, 3.0), (-22.5, 0.0, 3.0));
+    let top_right = at((15.0, 20.0, 3.0), (22.5, 0.0, 3.0));
+    joined(&[
+        front, back, left, right, middle, top_front, top_back, top_left, top_right,
+    ])
+}
+
+#[test]
+fn a_low_plate_with_a_pocket_below_is_still_cut_in_one_go() {
+    // The pocket below is cut by a later setup of the plan, after the flip: the top and all
+    // sides are cut in one go, so the top setup keeps the thicker-stock hint (CamCraftLabs#1290,
+    // the review of #1347).
+    let b = plate_with_pockets();
+    let s = Settings {
+        directions: six_axes(),
+        ..Settings::default()
+    };
+    let a = analyze("plate", &b, &s).expect("analyze");
+    assert!(has(&of(&a, "top"), "thick_stock"), "{:?}", a.setup_hints);
+    // The pocket below is cut by a later setup, after the flip (CamCraftLabs#1290).
+    assert!(a.setup_plan.len() > 1, "{:?}", a.setup_plan);
 }

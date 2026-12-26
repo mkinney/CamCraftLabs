@@ -178,7 +178,7 @@
   "machinability.rule.MACH-HOLE-FLAT-BOTTOM.why": "Ein Bohrer hinterlässt am Boden eines Sacklochs einen Kegel. Ein flacher Boden erfordert einen zweiten Arbeitsgang mit einem Schaftfräser oder einen Spezialbohrer.",
   "machinability.rule.MACH-HOLE-SIZE.suggestions.1cb544f1.fix": "Den Durchmesser beibehalten und die Bohrung durch Zirkularfräsen oder Ausdrehen herstellen.",
   "machinability.rule.MACH-HOLE-SIZE.suggestions.1cb544f1.trade_off": "Mehr Bearbeitungszeit.",
-  "machinability.rule.MACH-HOLE-SIZE.suggestions.5cfe20e3.fix": "Wenn die Bohrung ein Sackloch ist und ein Stift hinein kommt, die Bohrung tiefer als den Stift machen.",
+  "machinability.rule.MACH-HOLE-SIZE.suggestions.5cfe20e3.fix": "Wenn die Bohrung ein Sackloch ist und ein Stift hineinkommt, die Bohrung tiefer als den Stift machen.",
   "machinability.rule.MACH-HOLE-SIZE.suggestions.5cfe20e3.trade_off": "Das Material prüfen, das unter der Bohrung bleibt.",
   "machinability.rule.MACH-HOLE-SIZE.suggestions.6a972621.fix": "Wenn die Bohrung genau sein muss, etwas kleiner bohren und dann auf Maß reiben.",
   "machinability.rule.MACH-HOLE-SIZE.suggestions.6a972621.trade_off": "Eine Reibahle in dieser Größe, die eine Sonderanfertigung sein kann.",
