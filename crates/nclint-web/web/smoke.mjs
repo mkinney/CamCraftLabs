@@ -9,11 +9,11 @@
 // The browser: --chrome, else CHROME_PATH, else a few well-known installs. The CI runner has Chrome.
 
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { close, launch } from "../../machinability-web/web/chrome.mjs";
 import { startServer } from "./smoke-server.mjs";
 import { checkSize } from "./smoke-size.mjs";
 import { checkTaper } from "./smoke-taper.mjs";
@@ -60,43 +60,6 @@ function findChrome(flag) {
     `no Google Chrome or Chromium found (tried: ${candidates.join(", ")}); ` +
       "pass --chrome <path> or set CHROME_PATH",
   );
-}
-
-function launchChrome(chrome) {
-  return (async () => {
-    const userDataDir = await mkdtemp(join(tmpdir(), "nclint-web-smoke-"));
-    const child = spawn(
-      chrome,
-      [
-        "--headless",
-        "--remote-debugging-port=0",
-        `--user-data-dir=${userDataDir}`,
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
-        "about:blank",
-      ],
-      { stdio: "ignore" },
-    );
-    const portFile = join(userDataDir, "DevToolsActivePort");
-    const deadline = Date.now() + 20_000;
-    for (;;) {
-      const text = await readFile(portFile, "utf8").catch(() => null);
-      const port = Number.parseInt(text?.split("\n")[0] ?? "", 10);
-      if (Number.isInteger(port) && port > 0) return { child, port, userDataDir };
-      if (child.exitCode !== null) {
-        await rm(userDataDir, { recursive: true, force: true });
-        throw new Error(`Chrome exited early with code ${child.exitCode}`);
-      }
-      if (Date.now() > deadline) {
-        child.kill("SIGKILL");
-        await rm(userDataDir, { recursive: true, force: true });
-        throw new Error("Chrome did not open its DevTools port in 20 s");
-      }
-      await sleep(POLL_MS);
-    }
-  })();
 }
 
 // The little DevTools-protocol client the test needs: send a command, get its result, take events.
@@ -155,32 +118,22 @@ async function main() {
   const expected = linter.controls();
 
   const { server, url } = await startServer(dir);
-  let child = null;
-  let userDataDir = null;
+  let browser = null;
   let ws = null;
   const errors = [];
   const warnings = [];
   // One cleanup for every ending of the test: close the DevTools socket (an open socket would
-  // keep the process alive), wait for Chrome to exit, then remove the browser profile, so rm
-  // cannot race the browser's own writes (the review of PR #131 found ENOTEMPTY and hangs).
+  // keep the process alive), then end Chrome with all its processes (chrome.mjs, also when this
+  // test is ended from outside), and only then remove its profile (the review of PR #131).
   let cleanedUp = false;
   const cleanup = async () => {
     if (cleanedUp) return;
     cleanedUp = true;
     clearTimeout(watchdog);
     if (ws) ws.close();
-    if (child && child.exitCode === null && child.signalCode === null) {
-      const exited = new Promise((done) => child.once("exit", done));
-      child.kill("SIGKILL");
-      await exited;
-    }
+    if (browser) await close(browser);
     server.close();
     server.closeAllConnections();
-    if (userDataDir) {
-      await rm(userDataDir, { recursive: true, force: true, maxRetries: 5 }).catch((e) =>
-        console.error(`could not remove the browser profile: ${e.message}`),
-      );
-    }
   };
   const watchdog = setTimeout(() => {
     console.error(`smoke test timed out after ${LIMIT_MS / 1000} s`);
@@ -188,13 +141,11 @@ async function main() {
     Promise.race([cleanup(), sleep(5_000)]).finally(() => process.exit(1));
   }, LIMIT_MS);
   try {
-    const launched = await launchChrome(chrome);
-    child = launched.child;
-    userDataDir = launched.userDataDir;
+    browser = await launch(chrome);
     let target = null;
     const targetDeadline = Date.now() + 10_000;
     while (!target && Date.now() < targetDeadline) {
-      const targets = await fetch(`http://127.0.0.1:${launched.port}/json/list`)
+      const targets = await fetch(`http://127.0.0.1:${browser.port}/json/list`)
         .then((r) => r.json())
         .catch(() => []);
       target = targets.find((t) => t.type === "page") ?? null;
