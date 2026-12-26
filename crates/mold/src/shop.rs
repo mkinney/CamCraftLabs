@@ -4,7 +4,7 @@
 
 use crate::Check;
 use crate::catalog::{f2, t, tr, without_step};
-use findings::ShopReport;
+use findings::{Fix, ShopReport};
 
 /// The process of the check: the casting process, else injection.
 pub fn process(c: &Check) -> String {
@@ -65,7 +65,9 @@ pub fn report(c: &Check, faces: &[Vec<String>]) -> ShopReport {
         faces,
     );
     for i in &mut r.items {
-        i.fix = for_people(&i.fix);
+        if let Fix::Do(fix) = &mut i.fix {
+            *fix = for_people(fix);
+        }
     }
     r
 }

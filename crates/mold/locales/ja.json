@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "意匠面 F{face} は部品の面ではありません"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "フローリーダー面 F{face} は部品の面ではありません"},
   "hint.no_face.load": {"from": "7955f66b", "text": "荷重面 F{face} は部品の面ではありません"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "シボ面 F{face} は部品の面ではありません"},
   "hint.none.no_gate": {"from": "466fb909", "text": "このサイズでは部品の内部にボクセルがないか、ゲートに使える点が残っていません"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "このサイズでは部品の内部にボクセルがありません"},
   "hint.none.place": {"from": "2a70fc94", "text": "部品全体"},

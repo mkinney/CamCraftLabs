@@ -94,6 +94,26 @@ fn no_fix_changes_a_step_before_it() {
     }
 }
 
+/// Sand and plaster casting have a corner rule too: its radii come after the wall and the draft
+/// (CamCraftLabs#1415).
+#[test]
+fn in_a_sand_or_plaster_mold_the_corners_come_after_the_wall_and_the_draft() {
+    for process in ["gravity-sand", "gravity-plaster"] {
+        let values = json!({"process": process, "material": "aluminium-a356"});
+        let s = checked("wall", values, &["Body1"]).panel.steps;
+        let found = rules(&s);
+        let at = |rule: &str| found.iter().position(|r| *r == rule);
+        let corner = at("MOLD-CORNER").unwrap_or_else(|| panic!("{process}: {found:?}"));
+        for before in ["CAST-WALL", "CAST-DRAFT-SAND"] {
+            assert!(
+                at(before).is_none_or(|k| k < corner),
+                "{process}: {found:?}"
+            );
+        }
+        assert!(corner > 0, "{process}: {found:?}");
+    }
+}
+
 /// What the button does is what its plan does: the numbers come from the plan itself.
 #[test]
 fn a_step_says_what_the_button_does() {

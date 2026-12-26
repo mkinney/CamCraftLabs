@@ -1,0 +1,7 @@
+{
+  "entry": "show-all",
+  "description": "Show all in the tab All on a design that was never checked: nothing to list, and one plain line says what to press (CamCraftLabs#1415).",
+  "design": "clean.sc",
+  "params": {"panel": "moldability", "event": "press", "path": "show-all", "row": null, "value": null},
+  "expect": {"reply": {"result": {"moved": false, "status": "This design is not checked yet: press Check part."}}}
+}

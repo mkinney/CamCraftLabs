@@ -45,8 +45,8 @@ fn the_manifest_panel_is_the_layout() {
     assert_eq!(panel["title"], t(PANEL_TITLE));
     let nodes = panel["layout"]["nodes"].as_array().expect("nodes");
     assert_eq!(nodes.len(), LAYOUT.len());
-    // The score table, and the two tables a click on a row calls `show` from: the findings, and the
-    // lines of the Make it page (CamCraftLabs#1295).
+    // The answer, and the tables a click on a row calls `show` from: the list and its details
+    // (CamCraftLabs#1415), and the lines of the Make it page (CamCraftLabs#1295).
     assert_eq!(
         nodes[2]["widget"]["table"]["bind"],
         json!("/summary"),
@@ -60,7 +60,7 @@ fn the_manifest_panel_is_the_layout() {
         .iter()
         .map(|n| &n["widget"]["table"]["bind"])
         .collect();
-    assert_eq!(binds, [&json!("/findings"), &json!("/make")]);
+    assert_eq!(binds, ["/overview", "/findings", "/make"]);
     for n in selectable {
         assert_eq!(n["widget"]["table"]["on_select"], "show");
     }

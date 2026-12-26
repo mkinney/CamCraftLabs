@@ -1,11 +1,15 @@
 //! The docked panel layout that both SolidCraft plugins share (CamCraftLabs#575): the rows that
 //! fit the panel's width, the summary table's score, status and rating rows, the findings list's
-//! rows, the buttons and tables of the layout, and the panel's declarations as plugin.json and the
+//! rows, the overview of four columns, the buttons and tables of the layout, the saved report as a
+//! web page (CamCraftLabs#1415), and the panel's declarations as plugin.json and the
 //! component's `ui-provider.describe` give them. A layout fix made here is made for the
 //! machinability and the moldability panel at once.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 pub mod layout;
+pub mod overview;
+pub mod page;
+pub mod page_list;
 pub mod rows;
 pub mod steps;
 mod wit;

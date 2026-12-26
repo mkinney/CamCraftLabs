@@ -1,0 +1,18 @@
+{
+  "description": "CamCraftLabs#1415: the tab All on the open box. Check part (two draft findings and a corner finding, so two lines), a click on the corner finding (its line is the second, the step after the draft), a click on a draft finding (the first line), Show all (every line), and the check stays current. After Fix draft and a new check the corner finding is the first line.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "check", "params": {}, "expect": {"finding_count": 3}},
+    {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": {"$row": {"step": 1, "rule": "MOLD-CORNER"}}},
+     "expect": {"line": 2}},
+    {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": {"$row": {"step": 1, "rule": "MOLD-DRAFT"}}},
+     "expect": {"line": 1}},
+    {"entry": "show-all", "params": {"panel": "moldability", "event": "press"},
+     "expect": {"shown": "all"}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}},
+    {"entry": "fix-draft", "params": {}, "expect": {"applied": true}},
+    {"entry": "check", "params": {}, "expect": {"rules": {"MOLD-CORNER": 1}}},
+    {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": {"$row": {"step": 7, "rule": "MOLD-CORNER"}}},
+     "expect": {"line": 1}}
+  ]
+}

@@ -6,8 +6,9 @@
 use super::route::{Clamp, Kind};
 use super::stock::{CLEAR, SKIM, Stock};
 use crate::brep::Brep;
-use crate::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub};
+use crate::geom::{Mesh, Tri, V, add, cross, dot, scale, sub};
 use crate::jaws::Sizes;
+use crate::partpicture::cut;
 use crate::render::{Scene, View, picture};
 use crate::text::tr;
 use std::collections::BTreeMap;
@@ -39,32 +40,6 @@ fn edges(lo: V, hi: V) -> Vec<(V, V)> {
         .filter(|(i, j)| i != j)
         .map(|(i, j)| (at(i), at(j)))
         .collect()
-}
-
-/// The triangles, cut in halves until no side is longer than `most`: the picture sorts whole
-/// triangles by depth, and a long one would let a pocket behind it show through.
-fn cut(tris: impl Iterator<Item = Tri>, most: f64) -> Vec<Tri> {
-    let mut open: Vec<Tri> = tris.collect();
-    let mut done = Vec::new();
-    while let Some(t) = open.pop() {
-        let long = |p: V, q: V| len(sub(p, q));
-        let (ab, bc, ca) = (long(t.a, t.b), long(t.b, t.c), long(t.c, t.a));
-        let (a, b, c) = if ab >= bc && ab >= ca {
-            (t.a, t.b, t.c)
-        } else if bc >= ca {
-            (t.b, t.c, t.a)
-        } else {
-            (t.c, t.a, t.b)
-        };
-        if ab.max(bc).max(ca) <= most {
-            done.push(t);
-            continue;
-        }
-        let m = scale(add(a, b), 0.5);
-        open.push(Tri { a, b: m, c, ..t });
-        open.push(Tri { a: m, b, c, ..t });
-    }
-    done
 }
 
 /// The picture of the clamping, or none when the hold has no jaws that we draw.

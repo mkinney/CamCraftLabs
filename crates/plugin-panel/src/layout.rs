@@ -23,6 +23,13 @@ pub enum Widget {
         label: &'static str,
         on_select: Option<&'static str>,
     },
+    /// A table of several columns of the same width, (key, label) each, with the row id `id`; a
+    /// click calls `on_select` (overview.rs breaks the texts to the width).
+    Columns {
+        bind: &'static str,
+        columns: &'static [(&'static str, &'static str)],
+        on_select: Option<&'static str>,
+    },
 }
 
 /// A table that a click does not select.
@@ -32,6 +39,22 @@ pub const fn table(bind: &'static str, label: &'static str) -> Widget {
         label,
         on_select: None,
     }
+}
+
+/// A table as plugin.json's JSON.
+fn table_node(
+    bind: &str,
+    columns: &[(&'static str, &'static str)],
+    on_select: Option<&str>,
+    text: Lookup,
+) -> Value {
+    json!({"widget": {"table": {"bind": bind, "row_id": "id",
+        "columns": columns
+            .iter()
+            .map(|(key, label)| json!({"key": key, "label": text(label), "unit": null}))
+            .collect::<Vec<_>>(),
+        "select": if on_select.is_none() { "none" } else { "single" },
+        "on_select": on_select, "on_edit": null}}})
 }
 
 /// One layout node as plugin.json's JSON.
@@ -50,18 +73,20 @@ fn node(w: &Widget, text: Lookup) -> Value {
             bind,
             label,
             on_select,
-        } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
-            "columns": [{"key": "text", "label": text(label), "unit": null}],
-            "select": if on_select.is_none() { "none" } else { "single" },
-            "on_select": on_select, "on_edit": null}}}),
+        } => table_node(bind, &[("text", *label)], *on_select, text),
+        Widget::Columns {
+            bind,
+            columns,
+            on_select,
+        } => table_node(bind, columns, *on_select, text),
     }
 }
 
 /// The declarations of one panel `id` titled `title`, docked right or bottom, first `height`
 /// points tall (a manifest hint the WIT records do not carry), with `layout`'s nodes (node 0 is
-/// the root), as `runtime.ui` in plugin.json holds them. Every table has one text column:
-/// SolidCraft 0.60.2 gives each column the same width and cuts a cell's text at its edge
-/// (CamCraftLabs#309). `text` gives the text of the title and of each label ([`crate::text`]).
+/// the root), as `runtime.ui` in plugin.json holds them. SolidCraft 0.60.2 gives each column of a
+/// table the same width and cuts a cell's text at its edge (CamCraftLabs#309), so all tables but
+/// the overview (CamCraftLabs#1415) have one text column. `text` gives the text of the title and of each label ([`crate::text`]).
 pub fn declarations(
     id: &str,
     title: &'static str,

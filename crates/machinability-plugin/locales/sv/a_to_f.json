@@ -77,7 +77,7 @@
   "entry.make-it.title": "Tillverka den",
   "entry.rate.text": "Bedömer hur lätt den öppna konstruktionen är att fräsa i en 3-axlig fräs och visar poäng, uppspänningar och anmärkningar i panelen Bedömningsresultat.",
   "entry.rate.title": "Bedöm denna konstruktion",
-  "entry.report-save.text": "Endast panelen: bedömer konstruktionen igen och skriver en verkstadsrapport till machinability-report.md i arbetsmappen.",
+  "entry.report-save.text": "Endast panelen: bedömer igen och skriver en verkstadsrapport, en webbsida, till machinability-report.html i arbetsmappen.",
   "entry.report-save.title": "Exportera en verkstadsrapport",
   "entry.set-intent.text": "Sparar material, maskin, ytfinhet, minsta verktyg, råämne, härdat och fyrkantig passning i konstruktionen för alla bedömningar. Ett ångra-steg.",
   "entry.set-intent.title": "Ange bearbetningsavsikten",

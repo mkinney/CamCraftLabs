@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 
 /// A click on a row of the findings list: selects the row's faces and frames them (`view.fit`,
 /// which SolidCraft applies after the run), and opens the row in the list: a rule shows only its
-/// own findings, a group its places; the fix area then says what **Fix chosen** does to it.
+/// own findings, a group its places; the details then say what **Fix chosen** does to it.
 pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let row = params
         .get("row")
@@ -123,7 +123,10 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
             return Ok(json!({"shown": false, "status": text}));
         }
     };
-    saved.view = list::View::default();
+    saved.view = list::View {
+        all: true,
+        ..Default::default()
+    };
     keep(&now, &saved)?;
     draw_kept(&now, &saved)?;
     shown(&now)?;
@@ -145,14 +148,11 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
 }
 
 /// **Export report** (CamCraftLabs#574): rates the design again, so the report is of the shape
-/// that is open, and writes the shop report to the work folder.
+/// that is open, and writes the shop report as one web page to the work folder (page.rs).
 pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
-    let (mut reply, made) = rate_run(params, false)?;
-    files::write_file(
-        crate::WORK_GRANT,
-        crate::REPORT_FILE,
-        made.report.as_bytes(),
-    )?;
+    let (mut reply, rated) = rate_run(params, false)?;
+    let page = crate::page::html(&rated);
+    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
     status(&tf("status.saved_report", &[("file", &crate::REPORT_FILE)]))?;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)

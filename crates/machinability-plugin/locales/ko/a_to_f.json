@@ -77,7 +77,7 @@
   "entry.make-it.title": "제작 방법",
   "entry.rate.text": "열린 설계를 3축 기계로 얼마나 쉽게 밀링할 수 있는지 평가하고 점수, 셋업, 지적 사항을 평가 결과 패널에 표시합니다.",
   "entry.rate.title": "이 설계 평가",
-  "entry.report-save.text": "패널 전용: 설계를 다시 평가하고 작업장 보고서를 작업 폴더의 machinability-report.md에 기록합니다.",
+  "entry.report-save.text": "패널 전용: 다시 평가하고 작업장 보고서(웹 페이지)를 작업 폴더의 machinability-report.html에 기록합니다.",
   "entry.report-save.title": "작업장 보고서 내보내기",
   "entry.set-intent.text": "재질, 기계, 표면 거칠기, 가장 작은 공구, 소재, 경화, 각진 상대물을 설계에 저장해 평가에 씁니다. 되돌리기 한 번.",
   "entry.set-intent.title": "가공 의도 설정",

@@ -31,8 +31,6 @@ fn a_severity_says_what_it_costs() {
 #[test]
 fn a_panel_text_says_what_the_english_says() {
     for (id, says, wrong) in [
-        // The list starts with the most points lost, not with the highest score.
-        ("panel.findings", "감점 많은 순", "점수 높은 순"),
         // 모서리 is the word list's edge; the button rounds corners.
         ("ribbon.fix", "코너", "모서리"),
         // How easy the design is to mill, not how easily it is pushed.

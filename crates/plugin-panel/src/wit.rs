@@ -4,7 +4,7 @@
 //! where those types are in scope; this crate itself needs no wit-bindgen.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-/// Defines `fn widget(&plugin_panel::Widget, Lookup) -> Widget` and
+/// Defines `fn table`, `fn widget(&plugin_panel::Widget, Lookup) -> Widget` and
 /// `fn declarations(id, title, &[plugin_panel::Widget], Lookup) -> Declarations`, the panel as
 /// `ui-provider.describe` returns it: one panel docked right or bottom, node 0 the root.
 /// The `Lookup` gives the text of the title and of each label (`plugin_panel::text`).
@@ -15,6 +15,33 @@
 #[macro_export]
 macro_rules! wit_ui {
     () => {
+        /// A table as the WIT record, with its (key, label) columns.
+        fn table(
+            bind: &str,
+            columns: &[(&'static str, &'static str)],
+            on_select: Option<&str>,
+            text: $crate::text::Lookup,
+        ) -> Widget {
+            Widget::Table(TableSpec {
+                bind: bind.into(),
+                row_id: "id".into(),
+                columns: columns
+                    .iter()
+                    .map(|&(key, label)| Column {
+                        key: key.into(),
+                        label: text(label).into(),
+                        unit: None,
+                    })
+                    .collect(),
+                select: match on_select {
+                    Some(_) => SelectionMode::Single,
+                    None => SelectionMode::None,
+                },
+                on_select: on_select.map(String::from),
+                on_edit: None,
+            })
+        }
+
         /// One layout node as the WIT record, copied from the constants: no JSON, because
         /// SolidCraft calls `describe` before every entry, the listener's too, on its fixed fuel
         /// (CamCraftLabs#384).
@@ -43,21 +70,12 @@ macro_rules! wit_ui {
                     bind,
                     label,
                     on_select,
-                } => Widget::Table(TableSpec {
-                    bind: bind.into(),
-                    row_id: "id".into(),
-                    columns: vec![Column {
-                        key: "text".into(),
-                        label: text(label).into(),
-                        unit: None,
-                    }],
-                    select: match on_select {
-                        Some(_) => SelectionMode::Single,
-                        None => SelectionMode::None,
-                    },
-                    on_select: on_select.map(String::from),
-                    on_edit: None,
-                }),
+                } => table(bind, &[("text", label)], on_select, text),
+                $crate::Widget::Columns {
+                    bind,
+                    columns,
+                    on_select,
+                } => table(bind, columns, on_select, text),
             }
         }
 

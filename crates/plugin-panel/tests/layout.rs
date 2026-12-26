@@ -8,14 +8,20 @@ use plugin_panel::{Cell, Widget as W, declarations, table};
 use serde_json::json;
 
 const BUTTONS: [(&str, &str); 2] = [("check", "Check again"), ("settings", "Settings")];
-const LAYOUT: [W; 5] = [
-    W::Group(&[1, 2, 3]),
+const COLUMNS: [(&str, &str); 2] = [("problem", "Problem"), ("fix", "Fix")];
+const LAYOUT: [W; 6] = [
+    W::Group(&[1, 2, 3, 5]),
     W::Toolbar(&BUTTONS),
     table("/summary", "Summary"),
     W::Tabs(&[("Findings", 4)]),
     W::Table {
         bind: "/findings",
         label: "Findings: click one",
+        on_select: Some("show"),
+    },
+    W::Columns {
+        bind: "/overview",
+        columns: &COLUMNS,
         on_select: Some("show"),
     },
 ];
@@ -32,7 +38,7 @@ fn declarations_write_every_node() {
     assert_eq!(p["default_height"], 720.0);
     assert_eq!(p["layout"]["root"], 0);
     let nodes = &p["layout"]["nodes"];
-    assert_eq!(nodes[0], json!({"widget": {"group": [1, 2, 3]}}));
+    assert_eq!(nodes[0], json!({"widget": {"group": [1, 2, 3, 5]}}));
     assert_eq!(
         nodes[1],
         json!({"widget": {"toolbar": [
@@ -51,6 +57,13 @@ fn declarations_write_every_node() {
     );
     assert_eq!(nodes[4]["widget"]["table"]["select"], "single");
     assert_eq!(nodes[4]["widget"]["table"]["on_select"], "show");
+    assert_eq!(
+        nodes[5],
+        json!({"widget": {"table": {"bind": "/overview", "row_id": "id",
+            "columns": [{"key": "problem", "label": "Problem", "unit": null},
+                {"key": "fix", "label": "Fix", "unit": null}],
+            "select": "single", "on_select": "show", "on_edit": null}}})
+    );
 }
 
 /// Stand-ins with the shapes wit-bindgen generates for SolidCraft's WIT (wit/plugin.wit of the
@@ -173,7 +186,7 @@ fn wit_ui_copies_the_layout_into_the_records() {
     assert_eq!(p.zones, vec![DockZone::Right, DockZone::Bottom]);
     assert_eq!(p.layout.root, 0);
     let w: Vec<&Widget> = p.layout.nodes.iter().map(|n| &n.widget).collect();
-    assert_eq!(*w[0], Widget::Group(vec![1, 2, 3]));
+    assert_eq!(*w[0], Widget::Group(vec![1, 2, 3, 5]));
     assert_eq!(
         *w[1],
         Widget::Toolbar(vec![
@@ -211,6 +224,15 @@ fn wit_ui_copies_the_layout_into_the_records() {
     );
     match w[4] {
         Widget::Table(t) => {
+            assert_eq!(t.select, SelectionMode::Single);
+            assert_eq!(t.on_select.as_deref(), Some("show"));
+        }
+        other => panic!("not a table: {other:?}"),
+    }
+    match w[5] {
+        Widget::Table(t) => {
+            let columns = t.columns.iter().map(|c| (c.key.as_str(), c.label.as_str()));
+            assert_eq!(columns.collect::<Vec<_>>(), COLUMNS);
             assert_eq!(t.select, SelectionMode::Single);
             assert_eq!(t.on_select.as_deref(), Some("show"));
         }

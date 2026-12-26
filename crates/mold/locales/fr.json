@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "la face cosmétique F{face} n'est pas une face de la pièce"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "la face de guide d'écoulement F{face} n'est pas une face de la pièce"},
   "hint.no_face.load": {"from": "7955f66b", "text": "la face chargée F{face} n'est pas une face de la pièce"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "la face grainée F{face} n'est pas une face de la pièce"},
   "hint.none.no_gate": {"from": "466fb909", "text": "la pièce n'a aucun voxel à l'intérieur à cette taille, ou il ne reste aucun point pour un seuil d'injection"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "la pièce n'a aucun voxel à l'intérieur à cette taille"},
   "hint.none.place": {"from": "2a70fc94", "text": "toute la pièce"},

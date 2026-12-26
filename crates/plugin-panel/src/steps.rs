@@ -67,6 +67,14 @@ pub fn order(steps: &[Rank], pairs: &[(&str, &str)]) -> Vec<usize> {
     out
 }
 
+/// The step before the one at `at` whose fix can change it, by the same `pairs` as [`order`]: the
+/// last such one, as an index of `rules`. That step is to be done first.
+pub fn waits_for(rules: &[&str], at: usize, pairs: &[(&str, &str)]) -> Option<usize> {
+    let then = rules.get(at)?;
+    let mut earlier = rules.get(..at)?.iter();
+    earlier.rposition(|first| pairs.contains(&(*first, *then)))
+}
+
 /// The cells of the answer and the counts, the first two rows of the summary table.
 pub fn answer_rows(answer: &str, counts: &str) -> Vec<(String, Cell)> {
     [answer, counts]

@@ -115,19 +115,15 @@ fn a_finding_row_selects_its_faces() {
     .expect("rate");
     assert_eq!(r.reply["faces_named"], r.reply["faces"]);
     // The shop report of Export report names the faces as the reply does (CamCraftLabs#574).
+    let report = r.report.to_markdown();
     assert!(
-        r.report.starts_with("# Machinability report: Part\n"),
-        "{}",
-        r.report
+        report.starts_with("# Machinability report: Part\n"),
+        "{report}"
     );
     let first = r.reply["findings"][0]["faces"][0]
         .as_str()
         .expect("face name");
-    assert!(
-        r.report.contains(&format!("   - Faces: {first}")),
-        "{}",
-        r.report
-    );
+    assert!(report.contains(&format!("   - Faces: {first}")), "{report}");
     let ids: Vec<String> = r.reply["findings"]
         .as_array()
         .expect("findings")
@@ -138,11 +134,12 @@ fn a_finding_row_selects_its_faces() {
     for (n, id) in ids.iter().enumerate() {
         assert!(id.starts_with(&format!("{}|", n + 1)), "{id}");
     }
-    // Every row of the panel's list (rules, groups and places) selects faces.
-    let rows: Vec<String> = r
-        .cells
+    // Every row of the panel's list (rules, groups and places) and of its table selects faces.
+    let list = machinability_plugin::list::rows(&r.model, &Default::default());
+    let rows: Vec<String> = list
         .iter()
-        .filter(|(p, _)| p.starts_with("/findings/") && p.ends_with("/id"))
+        .chain(r.cells.iter().filter(|(p, _)| p.starts_with("/overview/")))
+        .filter(|(p, _)| p.ends_with("/id"))
         .map(|(_, c)| match c {
             machinability_plugin::report::Cell::Text(t) => t.clone(),
             other => panic!("{other:?}"),

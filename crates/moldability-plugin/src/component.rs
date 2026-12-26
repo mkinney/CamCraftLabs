@@ -192,14 +192,11 @@ fn check(params: &Value) -> Result<Value, PluginError> {
 }
 
 /// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
-/// that is open, and writes the shop report to the approved folder.
+/// that is open, and writes the shop report as one web page to the approved folder (page.rs).
 fn export_report(params: &Value) -> Result<Value, PluginError> {
     let checked = run_check(params)?;
-    files::write_file(
-        crate::WORK_GRANT,
-        crate::REPORT_FILE,
-        checked.report.as_bytes(),
-    )?;
+    let page = crate::page::html(&checked);
+    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
     status(t("status.exported"))?;
     let mut reply = checked.reply;
     reply["saved"] = json!(crate::REPORT_FILE);
@@ -259,17 +256,43 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     }
     // The row names the body by its place in the list without the fixture bodies (the jaws of
     // Show jaws, CamCraftLabs#1250), so the click looks it up in that list too.
-    let args = crate::select_params(row, &machinability::jaws::parts(&bodies()?))
-        .map_err(|e| invalid("row", e))?;
-    let reply = run("select.set", &args)?;
-    run("view.fit", &json!({}))?;
+    let args = crate::select_params(row, &machinability::jaws::parts(&bodies()?));
+    // The details of the chosen line (CamCraftLabs#1415), when the work folder has the panel.
+    let kept = match last {
+        Some(_) => drawn::current()?.ok(),
+        None => None,
+    };
+    let line = kept
+        .as_ref()
+        .and_then(|k| crate::overview::chosen(&k.overview, row));
+    let (selected, said) = match args {
+        Ok(args) => {
+            let reply = run("select.set", &args)?;
+            run("view.fit", &json!({}))?;
+            let selected = reply.get("selected").cloned().unwrap_or(Value::Null);
+            (selected, t("status.clicked").to_string())
+        }
+        // A finding about the machine marks no face: its details open all the same.
+        Err(why) if line.is_some() => (Value::Null, why),
+        Err(why) => return Err(invalid("row", why)),
+    };
+    let mut reply = json!({ "selected": selected });
+    if let Some(mut panel) = kept {
+        if let Some(line) = line {
+            (panel.chosen, panel.all) = (Some(line), false);
+            reply["line"] = json!(line + 1);
+        }
+        panel.status = said;
+        draw_kept(&panel, &now, shape)?;
+        return Ok(reply);
+    }
     status(t("status.clicked"))?;
     // The record follows the design the click was on (the same shape, perhaps reopened), so
     // that the listener keeps this status.
     if let Some(last) = last {
         keep(last.moved(&now, t("status.clicked")))?;
     }
-    Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
+    Ok(reply)
 }
 
 /// The `design.changed` listener: the panel says when its check is out of date (stale.rs), and its
@@ -308,6 +331,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),
             "show" => show(&p),
+            "show-all" => step::show_all(),
             "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),

@@ -50,6 +50,7 @@ fn two_groups() -> list::Model {
         fixes: Vec::new(),
         checks: Vec::new(),
         make_it: None,
+        overview: Vec::new(),
         steps: None,
     }
 }
@@ -309,9 +310,10 @@ fn the_answer_is_the_first_row_and_the_score_is_in_the_tab_all() {
         rows[2..4].join(" "),
         "The design has changed since this rating: press Check part."
     );
-    let score = drawn(&screen(&saved), "rating");
-    assert!(m.rating[0].starts_with(&score[0]), "{score:?}");
-    assert!(score.iter().any(|r| r.contains("faces")), "{score:?}");
+    let details = drawn(&screen(&saved), "findings");
+    let score = details.iter().find(|r| r.starts_with("Score "));
+    assert!(score.is_some_and(|r| m.rating[0].starts_with(r.as_str())));
+    assert!(details.iter().any(|r| r.contains("faces")), "{details:?}");
     // The listener writes the status rows only, under the answer.
     assert_eq!(summary(&panel::status("ok"))[0], "ok");
     for (p, _) in panel::status("ok") {
@@ -327,14 +329,14 @@ fn the_answer_is_the_first_row_and_the_score_is_in_the_tab_all() {
         "Score 12 of 100: impossible on 3-axis as designed.".to_string(),
         "3 setups.".to_string(),
     ];
-    let rows = drawn(&panel::summary_rows(&long), "rating");
+    let rows = panel::score_rows(&long);
     assert!(rows.iter().all(|r| r.chars().count() <= panel::WIDTH));
     assert_eq!(
         rows[..2].join(" "),
         "Score 12 of 100: impossible on 3-axis as designed."
     );
     assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
-    assert!(panel::summary_rows(&[]).is_empty());
+    assert!(panel::score_rows(&[]).is_empty());
     // `rating_rows` (the Moldability panel's summary) keeps every line under the status.
     let mut under = panel::status("Checked.");
     under.extend(panel::rating_rows(&long));
@@ -352,12 +354,12 @@ fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
         .chain(["3 setups.".to_string()])
         .collect();
     assert_eq!(old.len(), 3, "the 0.2.0 lines: {old:?}");
-    let rows = drawn(&panel::summary_rows(&old), "rating");
+    let rows = panel::score_rows(&old);
     assert_eq!(rows[..2].join(" "), score);
     assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
     assert_eq!(rows.len(), 3, "{rows:?}");
     // A score that fits one line, and a first line that is not a score, are left as they are.
     let new = vec!["Score 90 of 100: easy.".to_string(), "1 setup".to_string()];
-    let rows = drawn(&panel::summary_rows(&new), "rating");
+    let rows = panel::score_rows(&new);
     assert_eq!(rows, ["Score 90 of 100: easy.", "1 setup"]);
 }

@@ -67,6 +67,10 @@ pub struct Model {
     /// The steps of the tab Fix (CamCraftLabs#1386); a panel of an older version has none.
     #[serde(default)]
     pub steps: Option<crate::steps::Steps>,
+    /// The lines of the table of four columns (CamCraftLabs#1415); a panel of an older version has
+    /// none, and overview.rs makes them from its rules.
+    #[serde(default)]
+    pub overview: Vec<plugin_panel::overview::Line>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -98,6 +102,9 @@ pub struct Saved {
 pub struct View {
     pub only: Option<String>,
     pub open: Option<String>,
+    /// Every rule with its problems (**Show all**, CamCraftLabs#1415).
+    #[serde(default)]
+    pub all: bool,
 }
 
 /// The work-folder file that keeps the list of the design `document_id`: one file per open design,
@@ -190,6 +197,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         checks: a.checks.clone(),
         make_it: None,
         steps: None,
+        overview: Vec::new(),
     }
 }
 
@@ -332,14 +340,17 @@ pub fn clicked(m: &Model, view: &View, row: &str) -> View {
         _ if row == CHECKS_ROW => View {
             only: None,
             open: (view.open.as_deref() != Some(row)).then(|| row.to_string()),
+            all: view.all,
         },
         Some((Kind::Rule, _)) => View {
             only: find(m, row).map(|(r, _)| r.rule_id.clone()),
             open: None,
+            all: false,
         },
         Some((Kind::Problem, _)) => View {
             only: view.only.clone(),
             open: (view.open.as_deref() != Some(row)).then(|| row.to_string()),
+            all: view.all,
         },
         _ => view.clone(),
     }

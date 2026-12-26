@@ -102,6 +102,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if mesh.tris.is_empty() {
         return Err(tr!("check.no_mesh", file = file));
     }
+    crate::hints::validate_texture(brep, &s)?;
     let low = brep
         .faces
         .iter()

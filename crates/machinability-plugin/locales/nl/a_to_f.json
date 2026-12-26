@@ -77,7 +77,7 @@
   "entry.make-it.title": "Maken",
   "entry.rate.text": "Beoordeelt hoe goed het open ontwerp op een 3-assige freesmachine te frezen is en toont score, opspanningen en bevindingen in paneel Beoordelingsresultaten.",
   "entry.rate.title": "Dit ontwerp beoordelen",
-  "entry.report-save.text": "Alleen paneel: beoordeelt het ontwerp opnieuw en schrijft een werkplaatsrapport naar machinability-report.md in de werkmap.",
+  "entry.report-save.text": "Alleen paneel: beoordeelt het ontwerp opnieuw en schrijft een werkplaatsrapport, een webpagina, naar machinability-report.html in de werkmap.",
   "entry.report-save.title": "Werkplaatsrapport exporteren",
   "entry.set-intent.text": "Bewaart materiaal, machine, oppervlaktekwaliteit, kleinste gereedschap, ruw materiaal, gehard en vierkante passing voor elke beoordeling. Eén undo-stap.",
   "entry.set-intent.title": "Bewerkingsintentie instellen",

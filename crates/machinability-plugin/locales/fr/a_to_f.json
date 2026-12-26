@@ -77,7 +77,7 @@
   "entry.make-it.title": "Fabriquer la pièce",
   "entry.rate.text": "Évalue la facilité à fraiser la conception ouverte sur fraiseuse 3 axes ; montre score, posages et constats dans le panneau Résultats d'évaluation.",
   "entry.rate.title": "Évaluer cette conception",
-  "entry.report-save.text": "Panneau seulement : réévalue la conception et écrit un rapport d'atelier dans machinability-report.md, dans le dossier de travail.",
+  "entry.report-save.text": "Panneau seulement : réévalue la conception et écrit un rapport d'atelier, une page web, dans machinability-report.html (dossier de travail).",
   "entry.report-save.title": "Exporter un rapport d'atelier",
   "entry.set-intent.text": "Garde matière, machine, état de surface, outil mini, brut, trempe et ajustement carré dans la conception, pour toute évaluation. Une annulation.",
   "entry.set-intent.title": "Définir l'intention d'usinage",

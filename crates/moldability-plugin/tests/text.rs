@@ -112,8 +112,8 @@ fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(t("button.check"), "Check part");
     assert_eq!(CATALOGS.text("xx", "button.check"), "Check part");
     let forms = ("summary.hints.one", "summary.hints.other");
-    assert_eq!(tn(forms, 1, &[]), "1 hint, advice only: see Hints.");
-    assert_eq!(tn(forms, 3, &[]), "3 hints, advice only: see Hints.");
+    assert_eq!(tn(forms, 1, &[]), "1 tip, advice only: see the table.");
+    assert_eq!(tn(forms, 3, &[]), "3 tips, advice only: see the table.");
     assert_eq!(tf("finding.where", &[("place", &"{n}")]), "Where: {n}");
 }
 

@@ -16,7 +16,7 @@
   "status.jaws.soft": "Mjuka backar ritade på {side} som ämnen: de måste ännu fräsas till detaljens form. Grepp {height} mm högt, {length} mm långt.",
   "status.make_it": "Sidan Tillverka den är klar. Skriv ut den genom att öppna {file} i arbetsmappen med en webbläsare.",
   "status.no_faces": "SolidCraft hittade ingen av radens ytor; dess ställen namnger dem.",
-  "status.no_fix": "Ingen automatisk åtgärd för vald anmärkning ({reason}); dess ändringsförslag finns ovanför anmärkningslistan.",
+  "status.no_fix": "Ingen automatisk åtgärd för vald anmärkning ({reason}); dess ändringsförslag finns i radens detaljer.",
   "status.not_drawn": "Inte ritad, konstruktionen är som den var. {problem} {todo}",
   "status.not_fixed": "Inte åtgärdat, konstruktionen är som den var. {problem} {todo}",
   "status.not_rated": "Inte bedömd: bedömningen slutfördes inte.",

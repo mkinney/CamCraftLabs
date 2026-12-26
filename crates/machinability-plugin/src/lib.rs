@@ -16,6 +16,7 @@
 
 pub mod agent;
 pub mod clean;
+pub mod details;
 pub mod faces;
 pub mod failure;
 pub mod fix;
@@ -30,6 +31,8 @@ pub mod make_it;
 pub mod manifest;
 pub mod onbody;
 pub mod options;
+pub mod overview;
+pub mod page;
 pub mod panel;
 pub mod partial;
 pub mod rated;
@@ -62,8 +65,9 @@ pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
 /// The shop report the panel's Export report button writes, in the approved folder
-/// (CamCraftLabs#574; SolidCraft 0.60.2 gives a plugin no save dialog and no clipboard).
-pub const REPORT_FILE: &str = "machinability-report.md";
+/// (CamCraftLabs#574, a web page since #1415; SolidCraft 0.60.2 gives a plugin no save dialog and
+/// no clipboard).
+pub const REPORT_FILE: &str = "machinability-report.html";
 
 /// One rating: the analysis, the reply of `rate`, the panel's cells, the findings list's
 /// model (list.rs), which the panel's clicks draw again, and the shop report.
@@ -72,8 +76,10 @@ pub struct Rated {
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
     pub model: list::Model,
-    /// The shop report in Markdown, with the faces named as the panel names them.
-    pub report: String,
+    /// The shop report, with the faces named as the panel names them (page.rs makes the page).
+    pub report: findings::ShopReport,
+    /// The part, for the picture of the page.
+    pub brep: Brep,
     /// The settings of the analysis, with the threads that the design names.
     pub settings: machinability::Settings,
 }
@@ -196,6 +202,7 @@ pub fn rate_within(
     let mut todo = steps::make::steps(&rating, &model);
     let unread = steps::open::unread(bodies.len(), model_faces);
     todo.open = steps::open::open(&analysis, s, &sc, unread)?;
+    model.overview = overview::lines(&rating, &model, &todo);
     model.steps = Some(todo);
     reply["groups"] = report::groups(&model);
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
@@ -204,7 +211,7 @@ pub fn rate_within(
         "first_rule": model.rules.first().map(|r| r.rule_id.clone()),
         "rows": list::rows(&model, &list::View::default()).len() / 3,
     });
-    let report = machinability::shop::report(&analysis, &names).to_markdown();
+    let report = machinability::shop::report(&analysis, &names);
     let cells = report::screen(&list::Saved {
         model: model.clone(),
         view: Default::default(),
@@ -217,6 +224,7 @@ pub fn rate_within(
         cells,
         model,
         report,
+        brep,
         settings: s.clone(),
     };
     // The tap drill proposals and the checked threads (CamCraftLabs#616).

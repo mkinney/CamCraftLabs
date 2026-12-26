@@ -135,6 +135,20 @@ fn a_hinge_mark_is_refused_for_rotational_molding() {
     assert!(e.contains("hinge marks are for injection molding"), "{e}");
 }
 
+/// CamCraftLabs#1415: as for injection molding, the error names the face.
+#[test]
+fn a_texture_face_that_the_part_does_not_have_is_named() {
+    let b = hollow_box(8.0, 20.0, 10.0);
+    let s = |face: usize| Settings {
+        texture_depth: Some(0.05),
+        texture_faces: vec![face],
+        ..settings()
+    };
+    let e = mold::check("box", &b, &s(999)).expect_err("unknown texture face");
+    assert_eq!(e, "texture face F999 is not a face of the part");
+    assert!(mold::check("box", &b, &s(0)).is_ok());
+}
+
 #[test]
 fn a_thread_mark_is_refused_for_rotational_molding() {
     let b = hollow_box(8.0, 20.0, 10.0);

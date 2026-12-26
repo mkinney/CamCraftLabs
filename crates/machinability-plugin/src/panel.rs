@@ -11,7 +11,7 @@ use machinability::text::full_stop;
 // always had.
 pub use plugin_panel::{
     RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, mm, rating_rows, rows_of, severity_id,
-    text_rows, wrap,
+    wrap,
 };
 
 /// The status rows under the answer and the counts: what the last action did, or why it did nothing
@@ -35,14 +35,8 @@ pub fn short_place(detail: &str) -> String {
     t
 }
 
-/// The rating rows (CamCraftLabs#309: the score summary in a few short rows above the
-/// findings): the score and verdict above the status, then the setups and material, the part.
-pub fn rating(a: &Analysis, bodies: &[String], faces: usize) -> Vec<(String, Cell)> {
-    summary_rows(&rating_lines(a, bodies, faces))
-}
-
-/// The lines of [`rating`], kept with the list so that a click draws them again: the score
-/// sentence whole, then the rows of the rest.
+/// The lines of the rating (CamCraftLabs#309), kept with the list so that a click draws them again:
+/// the score sentence whole, then the rows of the rest: the setups and material, the part.
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
     let s = a.bbox_size;
     let sentences = [
@@ -102,9 +96,9 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         .collect()
 }
 
-/// The cells of the rating `lines` ([`rating_lines`]) in the tab All (`/rating`): the score sentence
-/// first, then the rest (CamCraftLabs#1386; they were in the summary table before).
-pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
+/// The rows of the rating `lines` ([`rating_lines`]) in the details of the tab All: the score
+/// sentence first, then the rest (CamCraftLabs#1386, #1415).
+pub fn score_rows(lines: &[String]) -> Vec<String> {
     let Some((score, rest)) = lines.split_first() else {
         return Vec::new();
     };
@@ -118,6 +112,6 @@ pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
         }
         _ => (score.clone(), rest),
     };
-    let all: Vec<String> = std::iter::once(score).chain(rest.iter().cloned()).collect();
-    text_rows("rating", &all)
+    let all = std::iter::once(score).chain(rest.iter().cloned());
+    all.flat_map(|line| wrap(&line, WIDTH)).collect()
 }

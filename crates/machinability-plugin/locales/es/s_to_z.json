@@ -16,7 +16,7 @@
   "status.jaws.soft": "Mordazas blandas en {side}: en bruto, falta fresarlas a la forma de la pieza. Agarre {height} mm alto, {length} mm largo.",
   "status.make_it": "La página Fabricar la pieza está lista. Para imprimirla, abra {file} de la carpeta de trabajo en un navegador web.",
   "status.no_faces": "SolidCraft no ha encontrado ninguna cara de esta fila; sus lugares las nombran.",
-  "status.no_fix": "Sin corrección automática para el hallazgo elegido ({reason}); sus cambios sugeridos están sobre la lista de hallazgos.",
+  "status.no_fix": "Sin corrección automática para el hallazgo elegido ({reason}); sus cambios sugeridos están en los detalles de la fila.",
   "status.not_drawn": "No dibujado, el diseño sigue como estaba. {problem} {todo}",
   "status.not_fixed": "No corregido, el diseño sigue como estaba. {problem} {todo}",
   "status.not_rated": "Sin valorar: la valoración no ha terminado.",
