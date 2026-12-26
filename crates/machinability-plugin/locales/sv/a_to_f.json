@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}, gränser från operatörshandboken",
   "choice.yes": "Ja",
   "corner.fillet_said": "SolidCrafts avrundning svarade: {reason}",
+  "corner.half_round": "den här bågen är en halvcirkel eller mer, inget hörn; R{radius} kräver ett snitt som är {need} mm brett",
   "corner.more": "{list} och {n} till",
   "corner.more_refused": "{n} till får inte plats (anmärkningar {list})",
   "corner.narrow.one": "{n} vid en {width} mm bred vägg kräver R{max} eller mindre",

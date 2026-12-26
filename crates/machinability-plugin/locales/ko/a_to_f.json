@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}, 한도는 조작 설명서 기준",
   "choice.yes": "예",
   "corner.fillet_said": "SolidCraft의 필렛이 알림: {reason}",
+  "corner.half_round": "이 원호는 반원 이상이며 코너가 아님; R{radius}에는 폭 {need} mm 절삭이 필요함",
   "corner.more": "{list} 및 {n}개 더",
   "corner.more_refused": "{n}개 더는 들어가지 않음 (지적 사항 {list})",
   "corner.narrow.one": "폭 {width} mm 벽의 {n}개는 R{max} 이하여야 함",

@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}, límites según el manual del operador",
   "choice.yes": "Sí",
   "corner.fillet_said": "El redondeo de SolidCraft indicó: {reason}",
+  "corner.half_round": "este arco es medio círculo o más, no una esquina; R{radius} necesita un corte de {need} mm de ancho",
   "corner.more": "{list} y {n} más",
   "corner.more_refused": "{n} más no caben (hallazgos {list})",
   "corner.narrow.one": "{n} en una pared de {width} mm de ancho necesita R{max} o menos",

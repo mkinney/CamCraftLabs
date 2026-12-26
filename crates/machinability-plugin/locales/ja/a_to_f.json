@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}、制限値は取扱説明書による",
   "choice.yes": "はい",
   "corner.fillet_said": "SolidCraftのフィレットからの応答: {reason}",
+  "corner.half_round": "この円弧は半円以上で、コーナーではありません。R{radius}には幅{need} mmの切削が必要です",
   "corner.more": "{list}、ほか{n}件",
   "corner.more_refused": "ほか{n}件は収まりません（指摘事項{list}）",
   "corner.narrow.one": "幅{width} mmの壁の{n}件はR{max}以下が必要",

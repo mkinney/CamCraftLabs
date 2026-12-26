@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}, Grenzen aus der Bedienungsanleitung",
   "choice.yes": "Ja",
   "corner.fillet_said": "SolidCraft meldet beim Verrunden: {reason}",
+  "corner.half_round": "dieser Bogen ist ein halber Kreis oder mehr, keine Ecke; R{radius} braucht einen {need} mm breiten Schnitt",
   "corner.more": "{list} und {n} weitere",
   "corner.more_refused": "{n} weitere passen nicht (Befunde {list})",
   "corner.narrow.one": "{n} an einer {width} mm breiten Wand braucht R{max} oder weniger",

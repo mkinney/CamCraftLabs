@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}，限制取自操作手册",
   "choice.yes": "是",
   "corner.fillet_said": "SolidCraft 的圆角功能提示：{reason}",
+  "corner.half_round": "此圆弧为半圆或更大，不是拐角；R{radius} 需要宽 {need} mm 的切口",
   "corner.more": "{list}，另有 {n} 个",
   "corner.more_refused": "另有 {n} 个放不下（检查发现 {list}）",
   "corner.narrow.one": "{width} mm 宽侧壁处的 {n} 个需要 R{max} 或更小",

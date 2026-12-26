@@ -22,6 +22,7 @@
   "choice.travel.specs": "{machine}, limieten uit de bedieningshandleiding",
   "choice.yes": "Ja",
   "corner.fillet_said": "De afronding van SolidCraft meldde: {reason}",
+  "corner.half_round": "deze boog is een halve cirkel of meer, geen hoek; R{radius} vereist een snede van {need} mm breed",
   "corner.more": "{list} en nog {n}",
   "corner.more_refused": "nog {n} passen niet (bevindingen {list})",
   "corner.narrow.one": "{n} bij een wand van {width} mm breed vereist R{max} of minder",

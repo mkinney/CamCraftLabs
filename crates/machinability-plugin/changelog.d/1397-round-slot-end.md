@@ -1,1 +1,2 @@
-- A small radius at the full round end of a slot: the tab **Fix** now says how wide the slot must be for the larger radius. Before, it gave a wall width of about 10^16 mm.
+- A small radius at the full round end of a slot, or at another arc of half a circle or more: the tab **Fix** now says how wide the slot or cut must be for the larger radius. Before, it gave a wall width of about 10^16 mm.
+- An inside corner that is in two legs of a part, one above the other, now gets its button for the larger radius when its walls have room.
