@@ -20,6 +20,12 @@ const FAN: usize = 8;
 /// band over a plate (CamCraftLabs#1322).
 const SQUARE: f64 = 0.75;
 
+/// The share of the measure the top of the band is at least as wide across it (our own choice):
+/// the rim of CamCraftLabs#1322 slopes to a tip 0.8 times as wide as its foot, so its top is at
+/// least 0.8 of the measure across it; the wall of a slot or notch cut into the bottom of the part
+/// is much less -- half the measure under the thick base of a channel (CamCraftLabs#1365).
+const BAND: f64 = 2.0 / 3.0;
+
 /// True when the wall measure at sample `i` (thickness `t`) is the width of a low rim on one face
 /// of a plate (CamCraftLabs#1322): the measure is thicker than the nominal wall (the plate), the
 /// rim it is across does not go on through the plate as one wall, seen from either of the two
@@ -109,9 +115,10 @@ fn goes_on(p: &Part, x: Side, y: Side, pairs: &Pairs) -> bool {
 }
 
 /// True when the measure is across a low rim: from its middle, some way square to the measure
-/// finds the part ending near by (the band is narrow), the face met there is the narrow top of
-/// the band, the way down from the middle to the end of the part is at least the nominal wall (the
-/// measure is up on the plate, not in it), and the rim is lower than it is wide.
+/// finds the part ending near by (the band is narrow), the face met there is the top of the band,
+/// nearly as wide as the measure across it and narrower than the measure, the way down from the
+/// middle to the end of the part is at least the nominal wall (the measure is up on the plate, not
+/// in it), and the rim is lower than it is wide.
 fn across_rim(p: &Part, t: f64, x: Side, y: Side, pairs: &Pairs) -> bool {
     let m = middle_of(x.1, y.1);
     let d = unit(sub(y.1, x.1));
@@ -148,6 +155,14 @@ fn band_top(p: &Part, t: f64, m: V, d: V, way: V, pairs: &Pairs) -> bool {
         return false;
     };
     if hi - lo >= t - SAME_LENGTH {
+        return false;
+    }
+    // The top of the band is nearly as wide as the measure across it: the measure is across the
+    // band, and the top of the band closes it. A face whose extent along the measure is much less
+    // than the measure -- the wall of a slot or notch cut into the bottom of the part, as under the
+    // thick base of a channel (CamCraftLabs#1365) -- is a notch beside the measure, not the top of
+    // the band the measure crosses (CamCraftLabs#1322).
+    if hi - lo < BAND * t {
         return false;
     }
     // The way down from the middle, the opposite of the way up: at least the nominal wall of

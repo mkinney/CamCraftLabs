@@ -14,9 +14,13 @@ the new `wall_var/plate_rim.rs`:
   CamCraftLabs#1194 and #1213 keep their measures), and which is across a band that ends near by:
   from the middle of the measure one of the eight ways square to it (every 22.5 degrees) finds the
   part ending near by, meets a face nearly square to the way (within about 41 degrees, `SQUARE`)
-  whose chord along the measure is narrower than the measure, and finds the way down meeting the
-  bottom of the part nearly square at least the nominal wall below the measure, the whole height of
-  the band less than the nominal wall and the width together. The thicknesses left out are kept by
+  whose chord along the measure is narrower than the measure and at least two thirds of it wide
+  (`BAND`), and finds the way down meeting the bottom of the part nearly square at least the
+  nominal wall below the measure, the whole height of the band less than the nominal wall and the
+  width together. The width of the band's top tells a rim from a slot or notch in the bottom of the
+  part: the rim slopes to a tip 0.8 times as wide as its foot, so its top is nearly as wide as the
+  measure across it; the wall of a slot is much less -- half the measure under the thick base of a
+  channel (CamCraftLabs#1365), whose base keeps its finding. The thicknesses left out are kept by
   `taper::Pairs::rim_widths`.
 - The height of the rim with the plate is **not reported**: a region is no wall when it is that
   height (`plate_rim::is_rim_height`), neither by the ball that fills it nor by the section shortcut
@@ -71,7 +75,8 @@ lose its finding: the chord of a face as wide as the measure slants to a little 
 measure, and the short part passes the low test. The 60 mm rod of the tests keeps its finding — the
 way down reaches the bottom far below the part. A rim whose top slopes more than about 41 degrees is
 not left out and keeps its finding, and a part with a low rim and a thick end lower than the rim is
-wide can lose the end.
+wide can lose the end. A rim whose top is less than two thirds as wide as the measure across it is
+not left out and keeps its finding.
 
 **Cost to change.** `wall_var/plate_rim.rs`, one condition in `is_wall_earlier`
 (`wall_var/solid.rs`), the gate of the added rule and the led gate in `wall_var/regions.rs`, one
