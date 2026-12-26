@@ -102,8 +102,22 @@ class PluginsPageTests(unittest.TestCase):
             with self.subTest(plugin=name):
                 self.assertRegex(said, r"one folder that you choose, [^;]*\breport when you click Export report")
         # `storage@0.1` is a capability: the listing's permissions never have it, so only the entry can say it.
-        self.assertRegex(asks["machinability"], r"data in the design: [^;]*pass/fail requirement[^;]*\.sc file")
+        self.assertRegex(asks["machinability"], r"data in the design: [^;]*pass/fail requirement[^;]*threads that you confirm[^;]*\.sc file")
+        self.assertRegex(asks["machinability"], r"one folder that you choose, [^;]*\bpage to print when you click Make it")
         self.assertNotIn("data in the design", asks["moldability"])
+
+    def test_memory_over_the_default_ceiling_is_said_with_the_size_of_the_manifest(self):
+        html, over = pp.render(data(), COMMIT), []
+        for name in home.plugin_names():
+            manifest = HERE.parent.parent / "crates" / f"{name}-plugin" / "src" / "manifest.rs"
+            if not manifest.is_file():  # nc2sc is built in its own repository
+                continue
+            mib = int(re.search(r"^pub const MEMORY_MIB: u64 = (\d+);", manifest.read_text(encoding="utf-8"), re.M).group(1))
+            with self.subTest(plugin=name):
+                said = re.findall(r"(\d+) MiB of memory, more than SolidCraft&#x27;s usual limit of 128 MiB", section(html, name))
+                self.assertEqual(said, [str(mib)] if mib > 128 else [])
+            over += [name] if mib > 128 else []
+        self.assertEqual(over, ["machinability", "moldability"])
 
     def test_every_release_folder_needs_its_file(self):
         with tempfile.TemporaryDirectory() as t:
