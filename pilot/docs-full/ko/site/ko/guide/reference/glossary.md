@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **밀턴(Mill-turn).** CamCraft에서는 라이브 툴링으로 밀링도 하는 선반(멀티태스킹 터닝 센터)을 말합니다. 보통 C축을 사용하므로 한 번의 셋업에서 밀링과 선삭을 모두 수행합니다. Setup 그룹의 Mill-turning은 밀링 작업 그룹과 선삭 작업 그룹을 모두 표시합니다. 내장 기계는 `millturn.mch`(멀티태스킹 5축)입니다. 같은 용어가 밀링 머신에서의 선삭을 뜻하는 데 쓰이기도 하지만, 이는 다른 셋업입니다. 해당 항목을 참조하십시오. [셋업](@/guide/set-up/setups.md#machines)을 참조하십시오.
 
-**모델.** 부품을 나타내는, 가져온 3D 메시, STEP 파일 또는 SolidCraft 설계(STL, OBJ, STEP, `.sc` 또는 `.solidcraft`)입니다. **File > Import model…**로 가져옵니다. [첫 실행](@/guide/getting-started/first-run.md#a-first-toolpath)을 참조하십시오.
+**모델.** 부품을 나타내는, 가져온 3D 메시, STEP 파일 또는 SolidCraft 설계(STL, OBJ, STEP, `.sc` 또는 `.solidcraft`)입니다. **File > Import model…** 항목으로 가져옵니다. [첫 실행](@/guide/getting-started/first-run.md#a-first-toolpath)을 참조하십시오.
 
 **네이티브 파일.** 편집 가능한 피처 이력이 담긴 CAD 프로그램 고유의 파일(`.f3d`, `.sldprt`)입니다. CamCraft는 이 파일을 열지 않습니다. STEP으로 내보내거나 Dutchman으로 변환하십시오. [모델에서 기계까지](@/guide/model-to-machine.md#design-files-native-and-neutral)를 참조하십시오.
 

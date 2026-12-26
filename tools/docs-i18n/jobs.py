@@ -78,7 +78,13 @@ def batches(todo: list[dict], words: int) -> list[list[dict]]:
 
 
 def rules(lang: str) -> list[str]:
-    """The rules for each language, then those of `lang`, which come from its native readers."""
+    """The rules for each language, then the word decisions of `lang`: of its native readers, or of the reads of its pages.
+
+    `pt` alone is an error: pt-BR and pt-PT each have a file, and a run that took neither would lose its decisions."""
+    if not os.path.exists(os.path.join(LANG_RULES, lang + '.md')):
+        several = sorted(n[:-3] for n in os.listdir(LANG_RULES) if n.startswith(lang + '-') and n.endswith('.md'))
+        if several:
+            raise ValueError('%s has rules for %s: name one with --rules' % (lang, ' and '.join(several)))
     out = []
     for path in (RULES, os.path.join(LANG_RULES, lang + '.md')):
         if path == RULES or os.path.exists(path):
@@ -87,7 +93,8 @@ def rules(lang: str) -> list[str]:
     return out
 
 
-def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: int) -> list[str]:
+def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: int, variant: str = '') -> list[str]:
+    own = rules(variant or lang)  # before the folder is made: an error leaves nothing
     target = os.path.join(folder, lang)
     os.makedirs(target, exist_ok=True)
     old = [n for n in os.listdir(target) if re.fullmatch(r'\d+(\.answer)?\.json', n)]
@@ -97,7 +104,7 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
     for n, batch in enumerate(batches(todo, words), 1):
         terms = list(dict.fromkeys(t for s in batch for t in glossary.find(s['text']) if t in glossary.entries))
         cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
-        job = {'language': lang, 'rules': rules(lang), 'glossary': cards, 'segments': [
+        job = {'language': lang, 'rules': own, 'glossary': cards, 'segments': [
             {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': ', '.join(s['kinds']), 'text': s['text'],
              'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
              'terms': glossary.enforced(s['text']),
