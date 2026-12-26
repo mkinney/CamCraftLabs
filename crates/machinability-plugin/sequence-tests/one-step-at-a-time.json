@@ -1,0 +1,225 @@
+{
+  "description": "CamCraftLabs#1386: the tab Fix on the slot plate, the way a person clicks through it. Check part (1 step to fix, 1 to consider), Back on the first step (a plain line), Why? twice, Next (the thin wall), Next on the last step (a plain line), Fix this on a step without a button (nothing changes), Other way there (a plain line), Back, Other way (the corner relief), Other way twice (the round again), Fix this (all 72 corners in one undo step), and the rating stays current.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {
+      "entry": "rate",
+      "params": {
+        "directions": "6",
+        "tool_min_radius": 1
+      },
+      "expect": {
+        "rules": {
+          "MACH-SHARP-CORNER": 72
+        }
+      }
+    },
+    {
+      "entry": "step-back",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "This is the first step."
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "of": 2,
+        "why": true
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "why": false
+      }
+    },
+    {
+      "entry": "step-next",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 2,
+        "of": 2,
+        "rule": "MACH-THIN-WALL",
+        "fix": null,
+        "status": "Blue on the part: the place of this step"
+      }
+    },
+    {
+      "entry": "step-next",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "This is the last step."
+      }
+    },
+    {
+      "entry": "fix",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": false,
+        "status": "No button can fix this one."
+      }
+    },
+    {
+      "entry": "step-other",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "There is no second way for this step."
+      }
+    },
+    {
+      "entry": "step-back",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "rule": "MACH-SHARP-CORNER",
+        "fix": "fix-row"
+      }
+    },
+    {
+      "entry": "step-other",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "fix": "fix-relieve-diagonal"
+      }
+    },
+    {
+      "entry": "step-other",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "fix": "fix-relieve-side"
+      }
+    },
+    {
+      "entry": "step-other",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "fix": "fix-row"
+      }
+    },
+    {
+      "entry": "fix",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": true,
+        "corners": 72,
+        "sharp_corners_left": 0
+      }
+    },
+    {
+      "entry": "changed",
+      "params": {
+        "design": null
+      },
+      "expect": {
+        "rated": true,
+        "stale": false
+      }
+    },
+    {
+      "entry": "step-back",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": false,
+        "status": "This is the first step."
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "step": 1,
+        "of": 1,
+        "rule": "MACH-THIN-WALL"
+      }
+    },
+    {
+      "command": "document.inspect",
+      "fillets": 1
+    },
+    {
+      "command": "edit.undo"
+    },
+    {
+      "command": "document.inspect",
+      "fillets": 0
+    },
+    {
+      "entry": "fix",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": false
+      }
+    },
+    {
+      "entry": "step-why",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "moved": true,
+        "status": "The design has changed since this rating: press Check part."
+      }
+    }
+  ]
+}

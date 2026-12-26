@@ -86,6 +86,39 @@ pub fn record(token: &Value, fingerprint: Option<String>, status: &str) -> Value
     json!({"token": token, "fingerprint": fingerprint, "status": status})
 }
 
+/// `record` with what the listener needs to show the rating again: the two rows on top
+/// (steps.rs `top`) and the design's data that the rating used ([`data`]).
+pub fn with_top(mut record: Value, top: [String; 2], data: Option<String>) -> Value {
+    record["top"] = json!(top);
+    record["data"] = json!(data);
+    record
+}
+
+/// The plugin's data in the design (the requirement, the intent and the confirmed threads) as a
+/// short text, from the reply of `storage.get`: another text is a design that no longer asks for
+/// what was checked. `None` when the reply does not read.
+pub fn data(reply: &str) -> Option<String> {
+    #[derive(Deserialize)]
+    struct Reply {
+        #[serde(default)]
+        document: Value,
+    }
+    let doc = serde_json::from_str::<Reply>(reply).ok()?.document;
+    let empty = doc.is_null() || doc.as_object().is_some_and(|m| m.is_empty());
+    let text = if empty {
+        String::new()
+    } else {
+        doc.to_string()
+    };
+    Some(format!("{:016x}", crate::list::fnv(&text)))
+}
+
+/// Whether the design still asks for what the rating used: `now` gives its [`data`]. A rating of
+/// an older version has none stored, and its panel has no answer that could be wrong.
+pub fn same_data(stored: Option<&str>, now: impl FnOnce() -> Option<String>) -> bool {
+    stored.is_none_or(|s| now().as_deref() == Some(s))
+}
+
 /// The stored fingerprint, or `None` for a rating stored without one (an older plugin version,
 /// or a design SolidCraft could not measure).
 pub fn stored_fingerprint(rated: &Value) -> Option<&str> {

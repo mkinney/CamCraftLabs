@@ -1,0 +1,22 @@
+{
+  "entry": "fix",
+  "description": "Fix this in the tab Fix on a design that was never checked: a panel press of the entry `fix` runs the fix of the step shown, never the dialog's fix of every corner; with no step it changes nothing and says so (CamCraftLabs#1386).",
+  "design": "clean.sc",
+  "params": {
+    "panel": "machinability",
+    "event": "press",
+    "row": null,
+    "value": null
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "applied": false,
+        "status": "This design is not rated yet: press Check part at the top of this panel."
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

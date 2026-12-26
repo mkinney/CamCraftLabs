@@ -7,6 +7,7 @@
 
 pub mod layout;
 pub mod rows;
+pub mod steps;
 mod wit;
 
 /// The text catalogs, shared with the analysis crates (CamCraftLabs#711).

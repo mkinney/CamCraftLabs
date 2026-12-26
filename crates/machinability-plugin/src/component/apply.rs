@@ -38,7 +38,7 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
     if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
         return Ok(None);
     }
-    // A panel file that does not read refuses the fix with "press Rate again" (saved.rs): the row
+    // A panel file that does not read refuses the fix with "press Check part" (saved.rs): the row
     // id alone could take a wider group (review of PR #354).
     let saved = load(&now);
     let saved = match &saved {
@@ -274,31 +274,39 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     } = p;
     let text = crate::partial::status(&outcome, &left);
     let reply = crate::partial::reply(&outcome, &left);
-    Ok(show_fixed(rated, used, design.as_ref(), reply, &text)?)
+    let more = !left.is_empty() || !outcome.new.is_empty();
+    Ok(show_fixed(
+        rated,
+        used,
+        design.as_ref(),
+        reply,
+        (&text, more),
+    )?)
 }
 
-/// Keeps and shows the rating of the fixed design with the status `text`, and completes the fix's
-/// `reply` with it.
+/// Keeps and shows the rating of the fixed design with the status `text` (and whether the fix left
+/// corners or made a new finding, step.rs `after_fix`), and completes the fix's `reply` with it.
 pub(super) fn show_fixed(
     mut rated: crate::Rated,
     used: Value,
     design: Option<&crate::intent::Intent>,
     mut reply: Value,
-    text: &str,
+    (text, more): (&str, bool),
 ) -> Result<Value, PluginError> {
     // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
     // effort: the fix is made, and a failed read must not take it back.
-    let requirement = super::requirement::current().unwrap_or_default();
-    crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::requirement::add_read(&mut rated, super::requirement::current());
     crate::intent::add(&mut rated, used, design); // under the score (#396)
     let now = token()?;
     super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
+    let line = super::step::after_fix(&now, &mut rated.model, text, more);
     let saved = crate::list::Saved {
         model: rated.model,
         view: Default::default(),
         chosen: None,
-        status: text.to_string(),
+        status: line.clone(),
     };
+    super::step::select(&saved.model, false);
     keep(&now, &saved)?;
     draw(&saved)?;
     super::shown(&now)?;
@@ -306,7 +314,7 @@ pub(super) fn show_fixed(
     // The panel now shows the rating of the fixed design, so it is stored with the fixed
     // design's shape; the token SolidCraft gives the design when it commits this call is not
     // known yet, so only the design is stored and `changed` compares the shape (rated.rs).
-    remember(&crate::rated::design_only(&now), text)?;
+    remember(&crate::rated::design_only(&now), &saved, &line)?;
     reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
     say(log::Level::Info, &format!("machinability: {text}"));

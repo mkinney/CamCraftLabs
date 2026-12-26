@@ -3,7 +3,7 @@
 
 use machinability::tapped::{FROM_FEATURE, FROM_GEOMETRY, TapHole, Tapped};
 use machinability::{Analysis, Settings, analyze_file};
-use machinability_plugin::manifest::{TOP_BUTTONS, entry_text};
+use machinability_plugin::manifest::{PART_BUTTONS, TOP_BUTTONS, entry_text};
 use machinability_plugin::tapped::{
     Change, KEY, apply, change, proposed, proposed_for, proposed_record, sentence, stored,
     thread_in_name, unchanged,
@@ -59,7 +59,7 @@ fn a_click_keeps_every_proposal_in_the_design_beside_its_other_data() {
     assert!(empty.is_empty() && none.is_none());
     assert_eq!(
         unchanged(&Change::Proposed),
-        "No tap drill hole to confirm: the rating shown proposes no thread. Rate again first."
+        "No tap drill hole to confirm: the rating shown proposes no thread. Press Check part first."
     );
 }
 
@@ -158,19 +158,20 @@ fn after_a_fix_a_click_confirms_the_fixed_designs_proposals() {
     assert_eq!(proposed_for(Some(&old), Some("d1")), ["M5 x 0.8"]);
 }
 
-/// The top row of the panel, in order (CamCraftLabs#396: **Edit intent**; #574: **Export
+/// The buttons for the whole part, in order: Check part and Settings always at the top, the
+/// others first in the tab All (CamCraftLabs#1386; CamCraftLabs#396: **Edit intent**; #574: **Export
 /// report**; #616: **Confirm threads** keeps the rating's tap drill proposals in the design).
 #[test]
-fn the_top_row_has_confirm_threads_before_edit_intent() {
+fn the_whole_part_buttons_have_confirm_threads_before_edit_intent() {
     let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
+    assert_eq!(top, ["rate", "settings"]);
+    let part: Vec<&str> = PART_BUTTONS.iter().map(|(e, _)| *e).collect();
     assert_eq!(
-        top,
+        part,
         [
-            "rate",
             "fix-all",
             "show-jaws",
             "report-save",
-            "settings",
             "tap-confirm",
             "intent-edit"
         ]

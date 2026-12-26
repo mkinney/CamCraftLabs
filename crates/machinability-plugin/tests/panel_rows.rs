@@ -50,6 +50,7 @@ fn two_groups() -> list::Model {
         fixes: Vec::new(),
         checks: Vec::new(),
         make_it: None,
+        steps: None,
     }
 }
 
@@ -124,7 +125,7 @@ fn a_saved_panel_that_does_not_read_says_so() {
     assert_eq!(list::parse_saved(b""), Ok(None));
     assert_eq!(list::parse_saved(b" \n"), Ok(None));
     let e = list::parse_saved(b"{not json").expect_err("corrupt");
-    assert!(e.ends_with("press Rate again."), "{e}");
+    assert!(e.ends_with("press Check part."), "{e}");
     let saved = Saved {
         model: two_groups(),
         view: View::default(),
@@ -180,10 +181,10 @@ fn a_saved_panel_read_error_is_not_no_panel() {
     .expect_err("read error");
     assert_eq!(
         e,
-        "The panel's saved list cannot be read (SolidCraft did not allow the plugin to do this: files.read): press Rate again."
+        "The panel's saved list cannot be read (SolidCraft did not allow the plugin to do this: files.read): press Check part."
     );
     let e = saved::panel(Read::Bytes(b"{not json".to_vec())).expect_err("corrupt");
-    assert!(e.ends_with("press Rate again."), "{e}");
+    assert!(e.ends_with("press Check part."), "{e}");
 }
 
 /// Only the one closing full stop of a read error is dropped; an ellipsis that `fix::clip` put
@@ -193,12 +194,12 @@ fn a_read_error_keeps_its_ellipsis() {
     let e = saved::panel(Read::Failed("the file is too big...".into())).expect_err("read error");
     assert_eq!(
         e,
-        "The panel's saved list cannot be read (the file is too big...): press Rate again."
+        "The panel's saved list cannot be read (the file is too big...): press Check part."
     );
     let e = saved::panel(Read::Failed("no access..".into())).expect_err("read error");
     assert_eq!(
         e,
-        "The panel's saved list cannot be read (no access.): press Rate again."
+        "The panel's saved list cannot be read (no access.): press Check part."
     );
 }
 
@@ -249,7 +250,7 @@ fn the_fix_area_of_an_old_list_says_it_may_take_more() {
         text.starts_with("Fix chosen rounds every corner like this (3 here;"),
         "{text}"
     );
-    assert!(text.contains("press Rate again"), "{text}");
+    assert!(text.contains("press Check part"), "{text}");
     // The group that still has its numbers keeps the exact count.
     assert_eq!(
         list::chosen(&old, Some("g1|F1")),
@@ -257,15 +258,15 @@ fn the_fix_area_of_an_old_list_says_it_may_take_more() {
     );
 }
 
-/// The summary table's rows in the order SolidCraft draws them: by row number
-/// (`craft-plugin` `ui.rs` `rows`), from the `/summary/<row>/text` cells.
-fn summary(cells: &[(String, Cell)]) -> Vec<String> {
+/// The rows of `table` in the order SolidCraft draws them: by row number
+/// (`craft-plugin` `ui.rs` `rows`), from the `/<table>/<row>/text` cells.
+fn drawn(cells: &[(String, Cell)], table: &str) -> Vec<String> {
     let mut rows: Vec<(usize, String)> = cells
         .iter()
         .filter_map(|(p, c)| {
-            let row = p.strip_prefix("/summary/")?.strip_suffix("/text")?;
+            let row = p.strip_prefix(&format!("/{table}/"))?;
             match c {
-                Cell::Text(t) => Some((row.parse().ok()?, t.clone())),
+                Cell::Text(t) => Some((row.strip_suffix("/text")?.parse().ok()?, t.clone())),
                 _ => None,
             }
         })
@@ -274,11 +275,15 @@ fn summary(cells: &[(String, Cell)]) -> Vec<String> {
     rows.into_iter().map(|(_, t)| t).collect()
 }
 
-/// CamCraftLabs#384: SolidCraft shows about three rows of the summary table and scrolls the
-/// rest, so the score is its first row, then the status; a status from the listener alone
-/// leaves the score where it is.
+fn summary(cells: &[(String, Cell)]) -> Vec<String> {
+    drawn(cells, "summary")
+}
+
+/// CamCraftLabs#384, #1386: SolidCraft shows about three rows of the summary table and scrolls
+/// the rest, so the answer and the counts are its first rows, then the status; a status from the
+/// listener alone leaves them where they are. The score is the first row of the tab All.
 #[test]
-fn the_score_is_the_first_row_of_the_summary() {
+fn the_answer_is_the_first_row_and_the_score_is_in_the_tab_all() {
     let s = Settings {
         tool_min_radius: 1.0,
         directions: machinability::settings::six_axes(),
@@ -296,18 +301,18 @@ fn the_score_is_the_first_row_of_the_summary() {
         model: m.clone(),
         view: View::default(),
         chosen: None,
-        status: "The design has changed since this rating: press Rate again.".into(),
+        status: "The design has changed since this rating: press Check part.".into(),
     };
     let rows = summary(&screen(&saved));
-    assert!(rows[0].starts_with("Score "), "{rows:?}");
-    let k = panel::rows_of(&m.rating[0], panel::SCORE_ROWS).len();
-    assert_eq!(rows[..k].join(" "), m.rating[0]);
+    assert_eq!(rows[..2], ["Can't be made yet", "1 to fix, 1 to consider"]);
     assert_eq!(
-        rows[k..k + 2].join(" "),
-        "The design has changed since this rating: press Rate again."
+        rows[2..4].join(" "),
+        "The design has changed since this rating: press Check part."
     );
-    assert!(rows.iter().any(|r| r.contains("faces")), "{rows:?}");
-    // The listener writes the status rows only, under the score.
+    let score = drawn(&screen(&saved), "rating");
+    assert!(m.rating[0].starts_with(&score[0]), "{score:?}");
+    assert!(score.iter().any(|r| r.contains("faces")), "{score:?}");
+    // The listener writes the status rows only, under the answer.
     assert_eq!(summary(&panel::status("ok"))[0], "ok");
     for (p, _) in panel::status("ok") {
         let row: usize = p
@@ -317,20 +322,17 @@ fn the_score_is_the_first_row_of_the_summary() {
             .expect("row");
         assert!((panel::STATUS_ROW..panel::RATING_ROW).contains(&row), "{p}");
     }
-    // The longest verdict takes two rows, both above the status, and every row fits.
+    // The longest verdict takes two rows, and every row fits.
     let long = vec![
         "Score 12 of 100: impossible on 3-axis as designed.".to_string(),
         "3 setups.".to_string(),
     ];
-    let mut cells = panel::summary_rows(&long);
-    cells.extend(panel::status("Rated the design as it is now."));
-    let rows = summary(&cells);
+    let rows = drawn(&panel::summary_rows(&long), "rating");
     assert!(rows.iter().all(|r| r.chars().count() <= panel::WIDTH));
     assert_eq!(
         rows[..2].join(" "),
         "Score 12 of 100: impossible on 3-axis as designed."
     );
-    assert_eq!(rows[2], "Rated the design as it is now.");
     assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
     assert!(panel::summary_rows(&[]).is_empty());
     // `rating_rows` (the Moldability panel's summary) keeps every line under the status.
@@ -340,7 +342,7 @@ fn the_score_is_the_first_row_of_the_summary() {
 }
 
 /// A panel kept by 0.2.0 has the score sentence already broken into two lines; after the upgrade
-/// a click draws it whole in the score rows, not its second half under the status (review of
+/// a click draws it whole, as one sentence (review of
 /// CamCraftLabs#389).
 #[test]
 fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
@@ -350,15 +352,12 @@ fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
         .chain(["3 setups.".to_string()])
         .collect();
     assert_eq!(old.len(), 3, "the 0.2.0 lines: {old:?}");
-    let mut cells = panel::summary_rows(&old);
-    cells.extend(panel::status("Rated the design as it is now."));
-    let rows = summary(&cells);
+    let rows = drawn(&panel::summary_rows(&old), "rating");
     assert_eq!(rows[..2].join(" "), score);
-    assert_eq!(rows[2], "Rated the design as it is now.");
     assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
-    assert_eq!(rows.iter().filter(|r| !r.is_empty()).count(), 4, "{rows:?}");
+    assert_eq!(rows.len(), 3, "{rows:?}");
     // A score that fits one line, and a first line that is not a score, are left as they are.
     let new = vec!["Score 90 of 100: easy.".to_string(), "1 setup".to_string()];
-    let rows = summary(&panel::summary_rows(&new));
+    let rows = drawn(&panel::summary_rows(&new), "rating");
     assert_eq!(rows, ["Score 90 of 100: easy.", "1 setup"]);
 }

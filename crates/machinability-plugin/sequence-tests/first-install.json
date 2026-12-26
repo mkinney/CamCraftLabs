@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#462: a first install is not an update. With empty user storage, neither the first rating nor Rate again on the unchanged design says to restart SolidCraft.",
+  "description": "CamCraftLabs#462: a first install is not an update. With empty user storage, neither the first rating nor Check part on the unchanged design says to restart SolidCraft.",
   "design": "clean.sc",
   "steps": [
     {"entry": "rate", "params": {}, "expect": {"reply_format": 1}, "absent": ["update_note"]},

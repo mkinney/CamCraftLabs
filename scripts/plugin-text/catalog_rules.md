@@ -7,7 +7,7 @@ Keep each number with its digits, decimal point, sign and unit (0.5 mm stays 0.5
 Keep names as they are: products, books, standards, rule ids (MACH-HOLE-BORE), codes (G54, M6, 6061-T6, Ra, R0.5, D8), file names, commands, settings, axis names, and everything in `backticks` or in straight quotes that a user types.
 The texts of a name.one and a name.other pair are for exactly one thing and for every other number.
 `words` is the word list of the language: use its word for the thing that it names, in every text. It wins over `glossary`.
-`labels` are the buttons and commands of the panel. A text that names one (press Rate again) names it by its label here, word for word, without a second "again".
+`labels` are the buttons and commands of the panel. A text that names one (press Check part) names it by its label here, word for word.
 `glossary` lists the shop terms of the job. For a term with `use`, write one of these words (any inflection, also inside a compound); pick the one whose sense fits. `hint` words are unchecked suggestions.
 When the English word has another meaning in that text (for example "face" as a verb, "table" of data, "stock" size as in a store), translate the real meaning and name the term in `other_sense`. Never use `other_sense` to avoid a glossary word. Never add a word to a sentence only to have a glossary word in it.
 `limit`, when a text has it, is the most that the place can show: the panel cuts a longer text off.
