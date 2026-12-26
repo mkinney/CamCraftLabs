@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "外观面 F{face} 不是零件的面"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "导流面 F{face} 不是零件的面"},
   "hint.no_face.load": {"from": "7955f66b", "text": "受力面 F{face} 不是零件的面"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "纹理面 F{face} 不是零件的面"},
   "hint.none.no_gate": {"from": "466fb909", "text": "在此尺寸下零件内部没有体素，或没有可用作浇口的点"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "在此尺寸下零件内部没有体素"},
   "hint.none.place": {"from": "2a70fc94", "text": "整个零件"},

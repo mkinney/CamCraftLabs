@@ -221,14 +221,11 @@ fn the_clean_part_passes_the_issue_line() {
         "{:?}",
         r.model.rating
     );
-    let first = r
-        .cells
-        .iter()
-        .find(|(p, _)| p == "/rating/0/text")
-        .expect("row 0");
-    assert!(
-        matches!(&first.1, machinability_plugin::report::Cell::Text(t) if t.starts_with("Passed."))
-    );
+    let shown = |(p, c): &(String, machinability_plugin::report::Cell)| {
+        p.starts_with("/findings/")
+            && matches!(c, machinability_plugin::report::Cell::Text(t) if t.starts_with("Passed. Score"))
+    };
+    assert!(r.cells.iter().any(shown));
 }
 
 #[test]

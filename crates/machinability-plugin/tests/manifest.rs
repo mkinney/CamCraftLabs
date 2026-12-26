@@ -303,6 +303,7 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-chamfer-edge",
             "fix-widen-slot",
             "show",
+            "show",
             "make-it-ask",
             "show",
             "log-save"
@@ -311,10 +312,13 @@ fn the_panel_and_listener_name_real_entries() {
     // Tall enough for the list when it is first docked (SolidCraft takes at most 1200).
     let h = panel["default_height"].as_f64().expect("default_height");
     assert!(h > 320.0 && h <= 1200.0, "{h}");
-    // Every table is one text column: SolidCraft gives columns equal widths and cuts text.
+    // Every table is one text column, because SolidCraft gives columns equal widths and cuts text;
+    // only the list of the tab All has four, whose cells are wrapped (CamCraftLabs#1415).
     for n in nodes {
-        if let Some(cols) = n["widget"]["table"]["columns"].as_array() {
-            assert_eq!(cols.len(), 1, "{n}");
+        let table = &n["widget"]["table"];
+        if let Some(cols) = table["columns"].as_array() {
+            let many = if table["bind"] == "/overview" { 4 } else { 1 };
+            assert_eq!(cols.len(), many, "{n}");
         }
     }
     let tabs: Vec<&str> = nodes

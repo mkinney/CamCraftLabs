@@ -134,8 +134,8 @@ pub fn groups(m: &crate::list::Model) -> Value {
 }
 
 /// The panel's cells of a rating: the answer and the status at the top (`/summary`), the step
-/// (`/step`), the score and its details (`/rating`), the fix area (`/fix`) and the findings list (`/findings`), each a table of one text column
-/// (CamCraftLabs#309), and the list's model for later clicks.
+/// (`/step`), the overview of four columns (`/overview`) and the details of its chosen row
+/// (`/findings`, CamCraftLabs#1415), and the list's model for later clicks.
 pub fn cells(
     a: &Analysis,
     b: &Brep,
@@ -154,19 +154,15 @@ pub fn cells(
     (screen(&saved), saved.model)
 }
 
-/// Every cell of the panel but the log, as `saved` keeps it: the answer, the status, the step, the rating, the fix
-/// area for the chosen row and the list as it is open. SolidCraft's `set-data` cannot take a
-/// row away, so a click clears the panel and draws it all again from this.
+/// Every cell of the panel but the log, as `saved` keeps it: the answer, the status, the step, the
+/// overview and the details of the chosen row. SolidCraft's `set-data` cannot take a row away, so a
+/// click clears the panel and draws it all again from this.
 pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
     let m = &saved.model;
     let mut out = crate::panel::status(&saved.status);
     out.extend(crate::steps::cells(saved));
-    out.extend(crate::panel::summary_rows(&m.rating));
-    out.extend(crate::panel::text_rows(
-        "fix",
-        &crate::list::chosen(m, saved.chosen.as_deref()),
-    ));
-    out.extend(crate::list::rows(m, &saved.view));
+    out.extend(crate::overview::rows(m));
+    out.extend(crate::details::rows(saved));
     out.extend(crate::make_it::rows(m.make_it.as_ref()));
     out
 }
@@ -181,19 +177,27 @@ pub const PANEL_HEIGHT: f64 = 720.0;
 /// Moldability panel's title when both plugins share one dock (CamCraftLabs#563).
 pub const PANEL_TITLE: &str = "panel.title";
 
+/// The columns of the overview: the key (`plugin_panel::overview::KEYS`) and the text id.
+const COLUMNS: [(&str, &str); 4] = [
+    ("problem", "panel.column.problem"),
+    ("where", "panel.column.where"),
+    ("bad", "panel.column.bad"),
+    ("fix", "panel.column.fix"),
+];
+
 /// The panel's layout as plain constants ([`Widget`], shared with the moldability panel):
 /// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
 /// copies them into the WIT records without any JSON (CamCraftLabs#384). Node 0 is the root.
 /// Each label is a text id; the declarations look it up (text.rs).
-pub const LAYOUT: [Widget; 21] = [
+pub const LAYOUT: [Widget; 20] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
     table("/summary", "panel.summary"),
     Widget::Tabs(&[
         ("panel.tab.fix", 4),
         ("panel.tab.all", 8),
-        ("panel.tab.make_it", 15),
-        ("panel.tab.log", 18),
+        ("panel.tab.make_it", 14),
+        ("panel.tab.log", 17),
     ]),
     // One step at a time (CamCraftLabs#1386).
     Widget::Group(&[5, 6, 7]),
@@ -201,28 +205,32 @@ pub const LAYOUT: [Widget; 21] = [
     Widget::Toolbar(&crate::manifest::STEP_FIX),
     Widget::Toolbar(&crate::manifest::STEP_BUTTONS),
     // Everything the rating found, with every button of its own.
-    Widget::Group(&[9, 10, 11, 12, 13, 14]),
+    Widget::Group(&[9, 10, 11, 12, 13]),
     Widget::Toolbar(&crate::manifest::PART_BUTTONS),
     Widget::Toolbar(&crate::manifest::FIX_BUTTONS),
     // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
-    // rule; the fix area under them says which apply to the chosen row and what they do.
+    // rule; the details under them say which apply to the chosen row and what they do.
     Widget::Toolbar(&crate::manifest::HOLE_BUTTONS),
-    table("/rating", "panel.rating"),
-    table("/fix", "panel.fix"),
+    // One line for each kind of problem, and the details of the chosen one (CamCraftLabs#1415).
+    Widget::Columns {
+        bind: "/overview",
+        columns: &COLUMNS,
+        on_select: Some("show"),
+    },
     Widget::Table {
         bind: "/findings",
-        label: "panel.findings",
+        label: "panel.details",
         on_select: Some("show"),
     },
     // The Make it page (CamCraftLabs#1295): a click on a line opens its why.
-    Widget::Group(&[16, 17]),
+    Widget::Group(&[15, 16]),
     Widget::Toolbar(&crate::manifest::MAKE_BUTTONS),
     Widget::Table {
         bind: "/make",
         label: "panel.make_it",
         on_select: Some("show"),
     },
-    Widget::Group(&[19, 20]),
+    Widget::Group(&[18, 19]),
     Widget::Toolbar(&crate::manifest::LOG_BUTTONS),
     table("/log", "panel.log"),
 ];
@@ -231,8 +239,8 @@ pub const LAYOUT: [Widget; 21] = [
 /// `ui-provider.describe` returns the same (the host checks that the two agree; the opening
 /// height is a manifest hint the WIT records do not carry).
 ///
-/// Every table has one text column: SolidCraft 0.60.2 gives each column the same width and cuts
-/// a cell's text at its edge (CamCraftLabs#309). At the top: Check part and Settings, then the
+/// Every table but the overview has one text column: SolidCraft 0.60.2 gives each column the same
+/// width and cuts a cell's text at its edge (CamCraftLabs#309). At the top: Check part and Settings, then the
 /// answer, the counts and the status; under them four tabs (CamCraftLabs#1386): one step at a time,
 /// everything the rating found with its buttons, the Make it page, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.

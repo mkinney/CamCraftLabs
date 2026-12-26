@@ -117,9 +117,9 @@ pub fn push(mut log: Vec<String>, line: String) -> Vec<String> {
 pub fn rows(log: &[String]) -> Vec<(String, crate::report::Cell)> {
     let newest: Vec<String> = log.iter().rev().cloned().collect();
     if newest.is_empty() {
-        return crate::panel::text_rows("log", &[t("log.none").to_string()]);
+        return plugin_panel::text_rows("log", &[t("log.none").to_string()]);
     }
-    crate::panel::text_rows("log", &newest)
+    plugin_panel::text_rows("log", &newest)
 }
 
 /// SolidCraft's log line when a run could not be added to the run log. The run itself stands:

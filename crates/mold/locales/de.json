@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "Sichtfläche F{face} ist keine Fläche des Bauteils"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "Fließhilfenfläche F{face} ist keine Fläche des Bauteils"},
   "hint.no_face.load": {"from": "7955f66b", "text": "belastete Fläche F{face} ist keine Fläche des Bauteils"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "genarbte Fläche F{face} ist keine Fläche des Bauteils"},
   "hint.none.no_gate": {"from": "466fb909", "text": "das Bauteil hat bei dieser Größe kein Voxel in seinem Inneren, oder es bleibt kein Punkt für einen Anschnitt"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "das Bauteil hat bei dieser Größe kein Voxel in seinem Inneren"},
   "hint.none.place": {"from": "2a70fc94", "text": "das ganze Bauteil"},

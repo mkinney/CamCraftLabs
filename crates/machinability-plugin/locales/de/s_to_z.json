@@ -16,7 +16,7 @@
   "status.jaws.soft": "Weiche Backen auf {side}: Rohlinge, noch auf die Form des Teils zu fräsen. Spann {height} mm hoch, {length} mm lang.",
   "status.make_it": "Die Seite „Herstellen“ ist fertig. Zum Drucken {file} im Arbeitsordner mit einem Webbrowser öffnen.",
   "status.no_faces": "SolidCraft hat keine Fläche dieser Zeile gefunden; ihre Stellen nennen sie.",
-  "status.no_fix": "Keine automatische Korrektur für den gewählten Befund ({reason}); seine vorgeschlagenen Änderungen stehen über der Befundliste.",
+  "status.no_fix": "Keine automatische Korrektur für den gewählten Befund ({reason}); seine vorgeschlagenen Änderungen stehen in den Einzelheiten.",
   "status.not_drawn": "Nicht gezeichnet, die Konstruktion ist unverändert. {problem} {todo}",
   "status.not_fixed": "Nicht behoben, die Konstruktion ist unverändert. {problem} {todo}",
   "status.not_rated": "Nicht bewertet: die Bewertung wurde nicht fertig.",

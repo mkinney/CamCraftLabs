@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "fața cosmetică F{face} nu este o față a piesei"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "fața de ghidare a curgerii F{face} nu este o față a piesei"},
   "hint.no_face.load": {"from": "7955f66b", "text": "fața solicitată F{face} nu este o față a piesei"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "fața texturată F{face} nu este o față a piesei"},
   "hint.none.no_gate": {"from": "466fb909", "text": "piesa nu are niciun voxel în interiorul ei la această dimensiune sau nu rămâne niciun punct pentru un dig"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "piesa nu are niciun voxel în interiorul ei la această dimensiune"},
   "hint.none.place": {"from": "2a70fc94", "text": "întreaga piesă"},

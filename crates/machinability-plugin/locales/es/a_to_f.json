@@ -77,7 +77,7 @@
   "entry.make-it.title": "Fabricar la pieza",
   "entry.rate.text": "Valora lo fácil que es fresar el diseño abierto en una fresadora de 3 ejes y muestra puntuación, amarres y hallazgos en el panel Resultados de valoración.",
   "entry.rate.title": "Valorar este diseño",
-  "entry.report-save.text": "Solo en el panel: vuelve a valorar el diseño y escribe un informe de taller en machinability-report.md en la carpeta de trabajo.",
+  "entry.report-save.text": "Solo en el panel: vuelve a valorar el diseño y escribe un informe de taller, una página web, en machinability-report.html en la carpeta de trabajo.",
   "entry.report-save.title": "Exportar un informe de taller",
   "entry.set-intent.text": "Guarda en el diseño material, máquina, acabado, herramienta mínima, bruto, templado y encaje cuadrado; toda valoración los usa. Un paso de deshacer.",
   "entry.set-intent.title": "Definir la intención de mecanizado",

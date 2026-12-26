@@ -11,6 +11,8 @@ pub use entries::*;
 
 /// The plugin's id: its folder name and the prefix of its commands (`machinability.rate`).
 pub const ID: &str = "machinability";
+/// The plugin's name as SolidCraft lists it, and in the foot of the saved report.
+pub const NAME: &str = "Machinability";
 /// The repository its releases come from (CamCraftLabs#222).
 pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
@@ -203,7 +205,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     );
     Ok(json!({
         "id": ID,
-        "name": "Machinability",
+        "name": NAME,
         "version": version,
         "description": description(),
         "min_host_version": MIN_HOST_VERSION,

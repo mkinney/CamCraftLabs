@@ -77,7 +77,7 @@
   "entry.make-it.title": "Execută piesa",
   "entry.rate.text": "Evaluează ușurința frezării proiectului deschis pe o mașină de frezat în 3 axe; arată punctaj, așezări, observații în panoul Rezultatele evaluării.",
   "entry.rate.title": "Evaluează acest proiect",
-  "entry.report-save.text": "Numai din panou: reevaluează proiectul și scrie un raport pentru atelier în machinability-report.md, în dosarul de lucru.",
+  "entry.report-save.text": "Numai din panou: reevaluează proiectul și scrie un raport de atelier, o pagină web, în machinability-report.html, în dosarul de lucru.",
   "entry.report-save.title": "Exportare raport pentru atelier",
   "entry.set-intent.text": "Ține în proiect materialul, mașina, finisarea, scula minimă, semifabricatul, călirea și îmbinarea pătrată, pentru orice evaluare. O anulare.",
   "entry.set-intent.title": "Setare intenție de prelucrare",

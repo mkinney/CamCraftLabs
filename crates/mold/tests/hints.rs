@@ -237,6 +237,21 @@ fn a_gate_off_the_part_or_an_unknown_face_is_refused() {
     assert!(e.contains("F999"), "{e}");
 }
 
+/// CamCraftLabs#1415: a texture on a face that the part does not have was silently no texture.
+#[test]
+fn a_texture_face_that_the_part_does_not_have_is_named() {
+    let brep = part("hole");
+    let texture = |faces: Vec<usize>| Settings {
+        texture_depth: Some(0.05),
+        texture_faces: faces,
+        ..Settings::default()
+    };
+    let e = check("hole", &brep, &texture(vec![0, 999])).expect_err("unknown texture face");
+    assert_eq!(e, "texture face F999 is not a face of the part");
+    let last = brep.faces.len() - 1;
+    assert!(check("hole", &brep, &texture(vec![0, last])).is_ok());
+}
+
 #[test]
 fn casting_has_no_hints() {
     let s = mold::mcp::settings_from(&serde_json::json!({

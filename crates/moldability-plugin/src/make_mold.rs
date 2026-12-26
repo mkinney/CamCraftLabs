@@ -229,17 +229,18 @@ pub fn plan_within(
         "three_plate": p.three_plate,
     });
     let mut panel = report::panel(&shown, &rows, bodies, brep.faces.len());
-    panel.steps = steps(&Checked {
+    let of = Checked {
         part: &made.check,
         shown: &shown,
         settings: s,
         brep: &brep,
         rows: &rows,
         bodies: bodies.len(),
-    })?;
+    };
+    panel.steps = steps(&of)?;
     panel.status = panel.steps.resting().into();
     let hint_rows = crate::hints::rows(&shown, &sc, &matched, bodies);
-    panel.hints = crate::hints::hint_rows(&shown, &hint_rows);
+    crate::overview::fill(&mut panel, &of, &hint_rows)?;
     Ok(Planned {
         made,
         refusal,

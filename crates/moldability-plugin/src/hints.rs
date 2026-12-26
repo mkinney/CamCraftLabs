@@ -1,4 +1,4 @@
-//! The hints table of the panel and the `hints` of the `check` reply (CamCraftLabs#571): the
+//! The tips of the tab All and the `hints` of the `check` reply (CamCraftLabs#571): the
 //! gate, weld-line and vent hints of the mold check, advice only, each with its rule and source.
 //! A click on a hint selects its faces, as a click on a finding does: its rows are numbered on
 //! from the findings, so one row id names one finding or one hint.
@@ -10,8 +10,6 @@ use machinability_plugin::faces::ScFace;
 use plugin_panel::{self as panel, WIDTH};
 use serde_json::{Value, json};
 
-/// The table the hints fill.
-pub const BIND: &str = "hints";
 /// The row id of the "no hints" sentence, which names no faces (as the findings' "none|").
 pub const NONE_ROW: &str = crate::report::NONE_ROW;
 

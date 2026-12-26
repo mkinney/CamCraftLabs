@@ -40,20 +40,34 @@ pub struct Part<'a> {
     pub hinges: &'a [Hinge],
 }
 
+/// The text for a texture face that the part does not have.
+const TEXTURE: &str = "hint.no_face.texture";
+
+/// Each of `faces` must be a face of the part; `no_face` is the text that names one that is not.
+fn on_part(brep: &Brep, no_face: &'static str, faces: &[usize]) -> Result<(), String> {
+    let missing = |f: &&usize| !brep.faces.iter().any(|x| x.id == **f);
+    match faces.iter().find(missing) {
+        Some(f) => Err(tr!(no_face, face = f)),
+        None => Ok(()),
+    }
+}
+
+/// The texture faces must be faces of the part (CamCraftLabs#1415), for a process whose check
+/// takes no other marks of [`validate`].
+pub fn validate_texture(brep: &Brep, s: &Settings) -> Result<(), String> {
+    on_part(brep, TEXTURE, &s.texture_faces)
+}
+
 /// The faces a setting names must be faces of the part; a gate must lie on the part.
 pub fn validate(p: &Part, s: &Settings) -> Result<(), String> {
     for (no_face, list) in [
         ("hint.no_face.cosmetic", &s.cosmetic_faces),
+        (TEXTURE, &s.texture_faces),
         ("hint.no_face.load", &s.load_faces),
         ("shutoff.no_face", &s.shutoff_faces),
         ("hint.no_face.flow_leader", &s.flow_leaders),
     ] {
-        if let Some(f) = list
-            .iter()
-            .find(|f| !p.brep.faces.iter().any(|x| x.id == **f))
-        {
-            return Err(tr!(no_face, face = f));
-        }
+        on_part(p.brep, no_face, list)?;
     }
     let near = 2.0 * p.field.spacing + p.nominal.unwrap_or(1.0);
     for g in &s.gates {

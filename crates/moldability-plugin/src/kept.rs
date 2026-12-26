@@ -15,8 +15,6 @@ use serde_json::Value;
 pub const FILE: &str = "moldability-panel.json";
 /// The table of the tab Make mold.
 pub const MOLD: &str = "mold";
-/// The table of the score and the details, in the tab All.
-pub const DETAILS: &str = "rating";
 
 /// A panel: what each table shows.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -28,6 +26,14 @@ pub struct Kept {
     /// The rows of the findings and of the hints: (row id, text).
     pub findings: Vec<(String, String)>,
     pub hints: Vec<(String, String)>,
+    /// The lines of the tab All (CamCraftLabs#1415), which of them is chosen, and whether the
+    /// details list every one. A panel of an older version has no lines.
+    #[serde(default)]
+    pub overview: Vec<crate::overview::Entry>,
+    #[serde(default)]
+    pub chosen: Option<usize>,
+    #[serde(default)]
+    pub all: bool,
     /// What the tab Make mold says.
     pub mold: Vec<String>,
     /// Why **Make mold** made none, when that is too long for the status rows.
@@ -44,17 +50,7 @@ impl Kept {
     pub fn cells(&self) -> Vec<(String, Cell)> {
         let mut out = steps::cells(&self.steps.top(), &self.steps.lines());
         out.extend(report::status_after_fix(&self.status));
-        // A score that says "ready" never stands without what was not checked.
-        let details: Vec<String> = self
-            .steps
-            .open
-            .iter()
-            .chain(&self.details)
-            .cloned()
-            .collect();
-        out.extend(panel::text_rows(DETAILS, &details));
-        out.extend(panel::list_rows("findings", &self.findings));
-        out.extend(panel::list_rows(crate::hints::BIND, &self.hints));
+        out.extend(crate::overview::cells(self));
         let mold: Vec<String> = self.mold_told.iter().chain(&self.mold).cloned().collect();
         out.extend(panel::text_rows(MOLD, &mold));
         out
@@ -77,7 +73,7 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
         .flat_map(|t| panel::wrap(t, WIDTH))
         .map(|t| (NONE_ROW.to_string(), t))
         .collect();
-    out.extend(panel::list_rows("findings", &lines));
+    out.extend(panel::list_rows(crate::overview::DETAILS, &lines));
     out
 }
 

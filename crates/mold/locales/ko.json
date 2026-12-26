@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "겉으로 보이는 면 F{face}은(는) 부품의 면이 아님"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "플로우 리더 면 F{face}은(는) 부품의 면이 아님"},
   "hint.no_face.load": {"from": "7955f66b", "text": "하중 면 F{face}은(는) 부품의 면이 아님"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "텍스처 면 F{face}은(는) 부품의 면이 아님"},
   "hint.none.no_gate": {"from": "466fb909", "text": "이 치수에서 부품 안에 복셀이 없거나, 게이트를 둘 수 있는 점이 남아 있지 않음"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "이 치수에서 부품 안에 복셀이 없음"},
   "hint.none.place": {"from": "2a70fc94", "text": "부품 전체"},

@@ -163,16 +163,15 @@ fn a_finding_names_and_selects_the_faces_solidcraft_lists() {
                 .all(|n| n.as_str().unwrap().starts_with("Face"))
     );
     // The shop report of Export report names the faces as the panel does (CamCraftLabs#574).
+    let report = c.report.to_markdown();
     assert!(
-        c.report.starts_with("# Moldability report: Box\n"),
-        "{}",
-        c.report
+        report.starts_with("# Moldability report: Box\n"),
+        "{report}"
     );
     let first_face = names[0].as_str().expect("name");
     assert!(
-        c.report.contains(&format!("   - Faces: {first_face}")),
-        "{}",
-        c.report
+        report.contains(&format!("   - Faces: {first_face}")),
+        "{report}"
     );
     let sel = moldability_plugin::select_params(row, &bodies).expect("select");
     let items = sel["items"].as_array().expect("items");

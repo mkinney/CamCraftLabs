@@ -81,7 +81,7 @@
   "entry.make-it.title": "Сделать деталь",
   "entry.rate.text": "Оценка фрезерования проекта на 3 осях; результаты — в панели «Результаты оценки».",
   "entry.rate.title": "Оценить этот проект",
-  "entry.report-save.text": "Только панель: новая оценка и отчёт цеха в machinability-report.md рабочей папки.",
+  "entry.report-save.text": "Только панель: новая оценка и отчёт цеха, веб-страница machinability-report.html в рабочей папке.",
   "entry.report-save.title": "Экспорт отчёта для цеха",
   "entry.set-intent.text": "Хранит в проекте намерение обработки; все оценки используют его. Один шаг отмены.",
   "entry.set-intent.title": "Задать намерение обработки",

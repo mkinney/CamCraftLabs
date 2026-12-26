@@ -47,7 +47,7 @@ fn not_ready(p: &Kept, why: &str) {
     let fix = rows(&cells, "step").join(" ");
     assert!(fix.contains(why), "{fix}");
     assert!(!fix.contains("No problem found") && !fix.contains("Next: "));
-    assert!(rows(&cells, "rating").join(" ").contains(why));
+    assert!(rows(&cells, "findings").join(" ").contains(why));
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn a_mark_that_the_process_does_not_check_is_not_ready() {
         let top = p.steps.top()[0].clone();
         assert!(top == OPEN || top == "Can't be made yet", "{values}: {top}");
         let cells = p.cells();
-        for bind in ["step", "rating"] {
+        for bind in ["step", "findings"] {
             assert!(
                 rows(&cells, bind).join(" ").contains(why),
                 "{values}: {bind}"

@@ -77,7 +77,7 @@
   "entry.make-it.title": "制作零件",
   "entry.rate.text": "评定打开的设计在 3 轴铣床上铣削的难易程度，并在“评级结果”面板中显示得分、装夹和检查发现。",
   "entry.rate.title": "评定此设计",
-  "entry.report-save.text": "仅限面板：重新评定设计，并将车间报告写入工作文件夹中的 machinability-report.md。",
+  "entry.report-save.text": "仅限面板：重新评定设计，并将车间报告（一个网页）写入工作文件夹中的 machinability-report.html。",
   "entry.report-save.title": "导出车间报告",
   "entry.set-intent.text": "在设计中保存材料、机床、光洁度、最小刀具、毛坯、淬硬和方角配合；每次评级都使用。一步撤销。",
   "entry.set-intent.title": "设定加工意图",

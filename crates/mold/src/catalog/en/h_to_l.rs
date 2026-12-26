@@ -69,6 +69,7 @@ pub const ENTRIES: Entries = &[
     ("hint.no_face.cosmetic", "cosmetic face F{face} is not a face of the part"),
     ("hint.no_face.flow_leader", "flow-leader face F{face} is not a face of the part"),
     ("hint.no_face.load", "load face F{face} is not a face of the part"),
+    ("hint.no_face.texture", "texture face F{face} is not a face of the part"),
     // No estimate could be made; `{why}` is one of the other `hint.none` texts. A voxel is a small
     // cube of the part.
     ("hint.none.no_gate", "the part has no voxel inside it at this size, or no point is left for a gate"),

@@ -7,6 +7,17 @@ use crate::{Finding, Severity};
 /// The most face names one finding lists; the rest are counted.
 pub const MAX_FACES: usize = 32;
 
+/// What a report says of the fix of one finding.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fix {
+    /// The first suggestion.
+    Do(String),
+    /// Why there is no safe one.
+    NotSafe(String),
+    /// The finding has neither.
+    NotOffered,
+}
+
 /// One finding as the report shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShopItem {
@@ -15,16 +26,15 @@ pub struct ShopItem {
     pub what: String,
     /// The faces in the tool's own words (`face 12`, or the CAD program's face names).
     pub faces: Vec<String>,
-    /// The first suggestion, or why there is no safe one.
-    pub fix: String,
+    pub fix: Fix,
 }
 
 impl ShopItem {
     pub fn new(f: &Finding, faces: Vec<String>) -> Self {
         let fix = match (f.suggestions.first(), &f.no_safe_suggestion) {
-            (Some(s), _) => s.fix.clone(),
-            (None, Some(why)) => format!("no safe fix: {why}"),
-            (None, None) => "none offered".to_string(),
+            (Some(s), _) => Fix::Do(s.fix.clone()),
+            (None, Some(why)) => Fix::NotSafe(why.clone()),
+            (None, None) => Fix::NotOffered,
         };
         ShopItem {
             severity: f.severity,
@@ -104,6 +114,13 @@ impl ShopReport {
         });
     }
 
+    /// The findings in the order in which a report shows them: the most serious first.
+    pub fn sorted(&self) -> Vec<&ShopItem> {
+        let mut sorted: Vec<&ShopItem> = self.items.iter().collect();
+        sorted.sort_by_key(|i| i.severity);
+        sorted
+    }
+
     /// The report as Markdown, the most serious findings first.
     pub fn to_markdown(&self) -> String {
         let mut s = self.head_and_findings();
@@ -123,8 +140,7 @@ impl ShopReport {
         }
         s.push_str(&blocks(&self.sections));
         s.push_str("\n## Findings\n\n");
-        let mut sorted: Vec<&ShopItem> = self.items.iter().collect();
-        sorted.sort_by_key(|i| i.severity);
+        let sorted = self.sorted();
         if sorted.is_empty() {
             s.push_str("No findings.\n");
             return s;
@@ -147,9 +163,17 @@ impl ShopReport {
                 one_line(&i.what)
             ));
             s.push_str(&format!("   - Faces: {}\n", face_list(&i.faces)));
-            s.push_str(&format!("   - Fix: {}\n", one_line(&i.fix)));
+            s.push_str(&format!("   - Fix: {}\n", one_line(&fix_text(&i.fix))));
         }
         s
+    }
+}
+
+fn fix_text(fix: &Fix) -> String {
+    match fix {
+        Fix::Do(fix) => fix.clone(),
+        Fix::NotSafe(why) => format!("no safe fix: {why}"),
+        Fix::NotOffered => "none offered".to_string(),
     }
 }
 

@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "den kosmetiska ytan F{face} är inte en yta på detaljen"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "flödesledarytan F{face} är inte en yta på detaljen"},
   "hint.no_face.load": {"from": "7955f66b", "text": "belastningsytan F{face} är inte en yta på detaljen"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "den mönstrade ytan F{face} är inte en yta på detaljen"},
   "hint.none.no_gate": {"from": "466fb909", "text": "detaljen har ingen voxel inuti vid den här storleken, eller så finns ingen punkt kvar för ett intag"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "detaljen har ingen voxel inuti vid den här storleken"},
   "hint.none.place": {"from": "2a70fc94", "text": "hela detaljen"},

@@ -34,7 +34,8 @@ fn the_panel_says_it_under_the_score_and_before_the_setups() {
     assert!(at("becomes chips") < at("setup"), "{lines:#?}");
     let wide = |l: &&String| l.chars().count() > panel::WIDTH;
     assert_eq!(lines[1..].iter().find(wide), None);
-    assert!(r.report.contains("Another way to make it"), "{}", r.report);
+    let page = machinability_plugin::page::html(&r);
+    assert!(page.contains("Another way to make it"), "{page}");
 }
 
 #[test]

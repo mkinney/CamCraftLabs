@@ -99,7 +99,7 @@ const A_TO_O: Entries = &[
     ("entry.make-it.title", "Make it"),
     ("entry.rate.text", "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Rating results panel."),
     ("entry.rate.title", "Rate this design"),
-    ("entry.report-save.text", "Panel only: rates the design again and writes a shop report to machinability-report.md in the work folder."),
+    ("entry.report-save.text", "Panel only: rates the design again and writes a shop report, one web page, to machinability-report.html in the work folder."),
     ("entry.report-save.title", "Export a shop report"),
     ("entry.set-intent.text", "Keeps the material, machine, finish, smallest tool, stock, hardened and square fit in the design; every rating of it then uses them. One undo step."),
     ("entry.set-intent.title", "Set the machining intent"),
@@ -326,4 +326,10 @@ const A_TO_O: Entries = &[
     ("machine.six_tilted", "3+2: the six sides and the 45 degree directions"),
     ("machine.top", "3-axis mill, from the top only"),
     ("make_it.none", "No page yet. Press Make it: three questions, then one way to make the part."),
+    // The table of four columns in the tab All: at most about 17 characters each.
+    ("overview.after", "After step {k}"),
+    ("overview.by_hand", "By hand"),
+    ("overview.click", "One click"),
+    ("overview.must", "Must fix"),
+    ("overview.no_fix", "No fix needed"),
 ];

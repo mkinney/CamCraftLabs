@@ -80,6 +80,7 @@ mod own_piece;
 mod own_piece_room;
 pub mod page;
 pub mod pair;
+pub mod partpicture;
 pub mod pictures;
 pub mod plan;
 pub mod questions;

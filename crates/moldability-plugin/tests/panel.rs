@@ -7,9 +7,10 @@ use moldability_plugin::layout::{MOLD_BUTTONS, PART_BUTTONS, STEP_BUTTONS, STEP_
 use moldability_plugin::report::{self, NONE_ROW, is_info_row, panel_declarations, parse_row};
 use moldability_plugin::text::t;
 use moldability_plugin::{check, select_params};
+use std::collections::BTreeMap;
 
 mod table;
-use table::table;
+use table::{all_shown, table};
 
 fn part(name: &str) -> String {
     let p = format!(
@@ -25,14 +26,20 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     let c = check(&part("undercut"), &mold::Settings::default(), &bodies, &[]).expect("check");
     let summary = table(&c.cells(), "summary");
     assert_eq!(summary[&STATUS_ROW].1, t("step.rest.shape"));
-    let summary = table(&c.cells(), "rating");
+    let details = table(&all_shown(&c.panel), "findings");
+    let (summary, rows): (Vec<_>, Vec<_>) =
+        details.into_iter().partition(|(_, (id, _))| id == NONE_ROW);
+    let summary: BTreeMap<usize, (String, String)> = summary.into_iter().collect();
+    let last = c.check.report.findings.len();
+    let of_finding = |id: &str| id.split('|').next().and_then(|n| n.parse().ok()) <= Some(last);
+    let mut rows: BTreeMap<usize, (String, String)> = rows.into_iter().collect();
+    rows.retain(|_, (id, _)| of_finding(id));
     assert!(
         summary
             .values()
             .any(|(_, t)| t.contains("Process injection, material pp."))
     );
     assert!(summary.values().any(|(_, t)| t.contains("Pull +Z")));
-    let rows = table(&c.cells(), "findings");
     assert!(
         rows.values().all(|(_, t)| t.chars().count() <= WIDTH),
         "{rows:?}"
@@ -88,7 +95,7 @@ fn a_side_action_set_in_the_dialog_shows_the_window_as_a_costed_finding() {
         "{}",
         c.reply["rules"]
     );
-    let rows = table(&c.cells(), "findings");
+    let rows = table(&all_shown(&c.panel), "findings");
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
     assert!(
         text.iter()
@@ -125,13 +132,10 @@ fn a_part_with_no_problem_says_so_and_its_row_selects_nothing() {
     .expect("check");
     assert_eq!(c.reply["finding_count"], 0);
     let rows = table(&c.cells(), "findings");
+    // Before a click the details name no finding and no tip.
     assert!(rows.values().all(|(id, _)| id == NONE_ROW));
     assert!(rows[&0].1.starts_with("No problems found"));
-    assert!(
-        table(&c.cells(), "rating")
-            .values()
-            .any(|(_, t)| t == "No problems found.")
-    );
+    assert!(rows.values().any(|(_, t)| t == "No problems found."));
     assert!(select_params(NONE_ROW, &["Plate".into()]).is_err());
 }
 
@@ -140,21 +144,26 @@ fn the_summary_and_findings_are_whole_sentences_with_no_empty_row() {
     for name in ["undercut", "draft", "boss", "clean"] {
         let bodies = ["Box".to_string()];
         let c = check(&part(name), &mold::Settings::default(), &bodies, &[]).expect("check");
-        for bind in ["summary", "step", "rating", "findings", "hints"] {
-            for (_, t) in table(&c.cells(), bind).values() {
+        for bind in ["summary", "step", "findings"] {
+            for (_, t) in table(&all_shown(&c.panel), bind).values() {
                 assert!(!t.trim().is_empty(), "{name} {bind}: empty row");
                 assert!(!t.ends_with("..."), "{name} {bind}: {t}");
             }
         }
         // The draft step's JSON is for the reply, not the panel.
-        let findings = table(&c.cells(), "findings");
+        let findings = table(&all_shown(&c.panel), "findings");
         assert!(
             findings.values().all(|(_, t)| !t.contains("\"params\"")),
             "{name}"
         );
         // A count and its severity are never split over two rows.
-        for (_, t) in table(&c.cells(), "rating").values() {
-            assert!(t.ends_with(['.', ':']), "{name}: {t}");
+        for t in &c.panel.details {
+            let rows = plugin_panel::wrap(t, WIDTH);
+            assert!(rows.iter().all(|r| r.ends_with(['.', ':'])), "{name}: {t}");
+            assert!(
+                rows.iter()
+                    .all(|r| findings.values().any(|(_, shown)| shown == r))
+            );
         }
     }
 }
@@ -216,14 +225,7 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
         .collect();
     assert_eq!(
         binds,
-        [
-            "/summary",
-            "/step",
-            "/rating",
-            "/findings",
-            "/hints",
-            "/mold"
-        ]
+        ["/summary", "/step", "/overview", "/findings", "/mold"]
     );
     let findings = nodes
         .iter()
@@ -253,6 +255,7 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
         "make-mold",
         "export-report",
         "settings",
+        "show-all",
     ] {
         assert!(buttons.contains(&old), "{old}");
     }

@@ -482,6 +482,7 @@
   "hint.no_face.cosmetic": {"from": "d9bff656", "text": "cosmetisch vlak F{face} is geen vlak van het werkstuk"},
   "hint.no_face.flow_leader": {"from": "95f0d1db", "text": "vloeigeleidervlak F{face} is geen vlak van het werkstuk"},
   "hint.no_face.load": {"from": "7955f66b", "text": "belast vlak F{face} is geen vlak van het werkstuk"},
+  "hint.no_face.texture": {"from": "27e1cc90", "text": "textuurvlak F{face} is geen vlak van het werkstuk"},
   "hint.none.no_gate": {"from": "466fb909", "text": "het werkstuk heeft bij deze grootte geen voxel erbinnen, of er blijft geen punt over voor een aanspuiting"},
   "hint.none.no_voxel": {"from": "87004bf3", "text": "het werkstuk heeft bij deze grootte geen voxel erbinnen"},
   "hint.none.place": {"from": "2a70fc94", "text": "het hele werkstuk"},

@@ -16,7 +16,7 @@
   "status.jaws.soft": "Zachte bekken op {side}: ruwe blokken, nog te frezen in de vorm van het onderdeel. Klem {height} mm hoog, {length} mm lang.",
   "status.make_it": "De pagina Maken is klaar. Open {file} in de werkmap met een webbrowser om de pagina af te drukken.",
   "status.no_faces": "SolidCraft vond geen van de vlakken van deze rij; de plaatsen ervan noemen ze.",
-  "status.no_fix": "Geen automatische correctie voor de gekozen bevinding ({reason}); voorgestelde wijzigingen: boven de bevindingenlijst.",
+  "status.no_fix": "Geen automatische correctie voor de gekozen bevinding ({reason}); voorgestelde wijzigingen: in de details van de rij.",
   "status.not_drawn": "Niet getekend, het ontwerp is zoals het was. {problem} {todo}",
   "status.not_fixed": "Niet gecorrigeerd, het ontwerp is zoals het was. {problem} {todo}",
   "status.not_rated": "Niet beoordeeld: de beoordeling is niet voltooid.",

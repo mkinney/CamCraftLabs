@@ -105,7 +105,7 @@ pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
     out.extend(plugin_panel::steps::answer_rows(t("step.answer.none"), ""));
     for table in ["step", "findings"] {
         let texts = [p.problem.clone(), p.todo.clone()];
-        out.extend(crate::panel::text_rows(table, &texts));
+        out.extend(plugin_panel::text_rows(table, &texts));
     }
     out
 }

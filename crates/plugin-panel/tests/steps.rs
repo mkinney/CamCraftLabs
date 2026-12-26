@@ -1,7 +1,9 @@
 //! The answer, the order of the steps and their rows (CamCraftLabs#1386). The thin box is the test
 //! of the order: its wall comes first, then the draft, then the corners.
 
-use plugin_panel::steps::{Answer, INDENTED, Rank, answer, answer_rows, order, step_rows};
+use plugin_panel::steps::{
+    Answer, INDENTED, Rank, answer, answer_rows, order, step_rows, waits_for,
+};
 use plugin_panel::{Cell, WIDTH};
 
 fn rank(rule: &str, to_fix: bool, button: bool, points: f64) -> Rank<'_> {
@@ -112,4 +114,18 @@ fn the_answer_and_the_counts_are_the_first_rows() {
             "/summary/1/text"
         ]
     );
+}
+
+#[test]
+fn a_step_waits_for_the_last_step_before_it_that_can_change_it() {
+    let pairs = [("wall", "draft"), ("wall", "corner"), ("draft", "corner")];
+    let steps = ["wall", "draft", "hole", "corner"];
+    let waits = |at| waits_for(&steps, at, &pairs);
+    assert_eq!(
+        [waits(0), waits(1), waits(2), waits(3)],
+        [None, Some(0), None, Some(1)]
+    );
+    assert_eq!(waits(9), None);
+    // Only a step before it counts.
+    assert_eq!(waits_for(&["corner", "wall"], 0, &pairs), None);
 }

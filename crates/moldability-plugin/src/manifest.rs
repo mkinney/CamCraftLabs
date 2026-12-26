@@ -62,7 +62,7 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
 /// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
 /// panel calls, as its Export report button does (CamCraftLabs#574).
-pub const ENTRIES: [(&str, &str, &str); 14] = [
+pub const ENTRIES: [(&str, &str, &str); 15] = [
     ("check", "entry.check.title", "entry.check.text"),
     (
         "check-part",
@@ -75,6 +75,7 @@ pub const ENTRIES: [(&str, &str, &str); 14] = [
         "entry.export-report.text",
     ),
     ("show", "entry.show.title", "entry.show.text"),
+    ("show-all", "entry.show-all.title", "entry.show-all.text"),
     ("settings", "entry.settings.title", "entry.settings.text"),
     ("fix-draft", "entry.fix-draft.title", "entry.fix-draft.text"),
     (
@@ -156,6 +157,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "export-report", "effect": "edit", "job": true,
          "input_schema": named("export-report", event_schema())?}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
+        json!({"name": "show-all", "effect": "edit",
+         "input_schema": named("show-all", event_schema())?}),
         json!({"name": "settings", "effect": "read",
          "input_schema": named("settings", event_schema())?}),
         json!({"name": "fix-draft", "effect": "edit", "job": true,
