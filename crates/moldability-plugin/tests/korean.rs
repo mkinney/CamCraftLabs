@@ -44,10 +44,10 @@ const SAYS: [(&str, &str); 18] = [
     ("stretch.measure", "통과시킬 수 있어야"),
     ("mold.rule.RUBBER-UNDERCUT.why", "더 단단한"),
     ("layout_cast.low_side", "겨우"),
-    ("epoxy.mold.softens.what", "같거나 높습니다"),
+    ("epoxy.mold.softens.what", "같거나 이보다 높습니다"),
     (
         "mold.table.processes.rows.gravity-plaster.values.freezing.text",
-        "네 배 이상",
+        "네 배 넘게",
     ),
     ("check.parting.raised", "분형면이"),
     ("cli.stretch.limits", "수치"),
@@ -60,7 +60,7 @@ const SAYS: [(&str, &str); 18] = [
     ("gate.weld.why", "전면"),
     ("mcp.input.texture_depth", "텍스처"),
     ("mold.rule.ROTO-TAPER.why", "테이퍼"),
-    ("mold.rule.RESIN-STRETCH.why", "연신률"),
+    ("mold.rule.RESIN-STRETCH.why", "연신율"),
     ("stretch.unsquare.why", "실리콘"),
     ("text.raised.what", "양각 문자"),
 ];
@@ -80,7 +80,7 @@ fn a_corrected_meaning_stays() {
 }
 
 /// Words that do not exist, and phrases that are broken or mean another thing.
-const NEVER: [&str; 16] = [
+const NEVER: [&str; 23] = [
     // A crucible is 도가니, the mold's halves are its 절반, a seat is 시트.
     "도르개",
     "크루시블",
@@ -90,10 +90,20 @@ const NEVER: [&str; 16] = [
     "수도를",
     "패드,는",
     "전면을(를)",
-    // 붙든 채로 is not a form of 붙들다; their is not their in the singular.
-    "붙든 채로",
+    // 붙들다 gives 붙든 채로; their is not their in the singular.
+    "붙드는 채로",
     "그들의",
     "그들을",
+    // After ㄴ the rate is 율: 연신율, as the Machinability catalog has it.
+    "연신률",
+    // The casting words are those of data/glossary: 주입 깔때기, 탕구컵, 압탕. Green sand is 생형사 (our choice).
+    "따름주",
+    "베이스인",
+    "리저",
+    "그린 모래",
+    // 치조 is the socket of a tooth, and a heel block is 힐 블록.
+    "치조",
+    "히일",
     // 상면 was added where the English says only "over" or "on face".
     "상면",
     // A digit the English writes as a word: half a degree, per foot, a fraction, one use,
@@ -113,6 +123,33 @@ fn a_broken_word_does_not_come_back() {
             if text.contains(never) {
                 wrong.push(format!("{name}: {id}: «{never}»: {text}"));
             }
+        }
+    }
+    assert_none(wrong);
+}
+
+/// A cavity or a master that is scaled for the shrinkage is larger than the part (`1 + shrink / 100`):
+/// a text that says 축소 (made smaller) sends a person who scales a master by hand the wrong way.
+#[test]
+fn a_scaled_cavity_is_larger() {
+    const SCALED: [&str; 9] = [
+        "cast_note.shrink",
+        "cast_note.no_shrink",
+        "epoxy.scale.what",
+        "epoxy.scale.given.what",
+        "silicone.scale.what",
+        "silicone.scale.given.what",
+        "silicone.script.part",
+        "make.script.part",
+        "page.mold",
+    ];
+    let all = texts();
+    let mut wrong = Vec::new();
+    for id in SCALED {
+        match all.iter().find(|(_, own, _, _)| own == id) {
+            Some((_, _, _, text)) if text.contains('크') && !text.contains("축소") => {}
+            Some((_, _, en, text)) => wrong.push(format!("{id}: not larger\n  {en}\n  {text}")),
+            None => wrong.push(format!("{id}: no such text")),
         }
     }
     assert_none(wrong);
