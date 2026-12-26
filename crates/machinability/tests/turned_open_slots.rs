@@ -1,8 +1,8 @@
 //! A narrow slot keeps its width and its findings at every turn, also when only one of its walls
 //! can give the direction across it (CamCraftLabs#1253) or none (CamCraftLabs#1311): a slot that
 //! opens into a pocket, a slot with one curved wall, slots with teeth and one with no plane wall.
-//! The parts are those of the reviews of CamCraftLabs#1278, and those of CamCraftLabs#1311. Provenance: our own geometry over the crate's
-//! own analysis.
+//! The parts are those of the reviews of CamCraftLabs#1278 and #1371, and those of
+//! CamCraftLabs#1311. Provenance: our own geometry over the crate's own analysis.
 
 #[path = "common/open_slots.rs"]
 mod open_slots;
@@ -13,8 +13,8 @@ use machinability::brep::Brep;
 use machinability::geom::Mesh;
 use machinability::{Settings, access, analyze, walls};
 use open_slots::{
-    Outline, plain_slot, plate_with, slot_into_pocket, slot_with_curved_wall, toothed_slot,
-    without_plane_walls,
+    Outline, l_slot, plain_slot, plate_with, slot_into_pocket, slot_with_curved_wall, toothed_slot,
+    without_plane_walls, z_slot,
 };
 
 const NARROW: [&str; 3] = ["MACH-DEEP-NARROW", "MACH-SMALL-FEATURE", "MACH-SLOT-DEPTH"];
@@ -100,4 +100,15 @@ fn a_slot_with_no_plane_wall_keeps_its_width_and_findings() {
     let part = |turn| without_plane_walls(plate_with(&plain_slot(), turn, 14.0));
     // MACH-SLOT-DEPTH asks for two flat walls, so it does not look at this slot at any turn.
     keeps_as(part, &turns, (2.99, 3.01), &NARROW[..2]);
+}
+
+/// The outline of a slot with a bend can also be long, but its narrowest direction is not the one
+/// across the slot: the Z was then 3.84 mm wide and the L 3.73, without the finding (review of
+/// CamCraftLabs#1371). Such a floor starts along the sides of the plate, which is right here.
+#[test]
+fn a_bent_slot_with_no_plane_wall_along_the_plate_keeps_its_width_and_finding() {
+    for (o, w) in [(z_slot(), 3.0), (l_slot(3.0), 3.0), (l_slot(3.4), 3.4)] {
+        let part = |turn| without_plane_walls(plate_with(&o, turn, 14.0));
+        keeps_as(part, &[0.0, 90.0], (w - 0.01, w + 0.01), &NARROW[..1]);
+    }
 }

@@ -187,6 +187,10 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
 /// choice: a round or square floor has no one narrow direction.
 const SLENDER: f64 = 2.0;
 
+/// And only when it fills at least this part of the rectangle round it. The narrowest direction of a
+/// slot with a bend (an L or a Z) lies across the bend, not across the slot. Our own choice.
+const FULL: f64 = 0.6;
+
 /// The floors of pockets and slots: planar faces that a direction reaches and that have a wall
 /// on both sides across them. Each probe gives the narrower of the two directions across the
 /// floor; the median probe counts.
@@ -269,10 +273,10 @@ pub fn across(
 }
 
 /// The two directions, square to `d` and to each other, in which the width of `floor` is first
-/// measured. A long and narrow floor gives its own, across and along itself, so a slot with no plane
-/// wall along it keeps its width when it is turned in its plate (CamCraftLabs#1311). Any other floor
-/// takes the part's own sides (`frame` is [`Brep::frame`]), not the axes of the file, so the width
-/// does not depend on how the part is turned (CamCraftLabs#1212).
+/// measured. A long, narrow and straight floor gives its own, across and along itself, so a slot with
+/// no plane wall along it keeps its width when it is turned in its plate (CamCraftLabs#1311). Any
+/// other floor takes the part's own sides (`frame` is [`Brep::frame`]), not the axes of the file, so
+/// the width does not depend on how the part is turned (CamCraftLabs#1212).
 pub fn floor_axes(frame: Option<V>, floor: &Face, d: V) -> [V; 2] {
     let reference = if d[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
@@ -285,7 +289,7 @@ pub fn floor_axes(frame: Option<V>, floor: &Face, d: V) -> [V; 2] {
     let long = add(scale(u, -y), scale(v, x));
     let along = floor.vertices.iter().map(|q| dot(*q, long));
     let (lo, hi) = along.fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)));
-    if wide < 1e-6 || hi - lo < SLENDER * wide {
+    if wide < 1e-6 || hi - lo < SLENDER * wide || floor.area < FULL * wide * (hi - lo) {
         return [u, v];
     }
     // The one of the two that lies nearest to `u` comes first and points the same way, so the two
