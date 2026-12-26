@@ -52,6 +52,22 @@ pub fn slot_with_curved_wall() -> Outline {
     }
 }
 
+/// A slot 30 x 3 along X with straight walls.
+pub fn plain_slot() -> Outline {
+    let line = rect(30.0, 3.0);
+    Outline { line, curved: None }
+}
+
+/// The same part, but no wall of its pocket is a `"plane"` face: a STEP file can have a flat wall
+/// as a spline surface. The walls of the pocket are the upright faces after the four sides.
+pub fn without_plane_walls(mut b: Brep) -> Brep {
+    let upright = b.faces.iter_mut().filter(|f| f.normal[2].abs() < 0.5);
+    for f in upright.skip(4) {
+        f.kind = "other".into();
+    }
+    b
+}
+
 /// A slot 20 x 3 along X. Flat teeth 0.5 high and 1 apart stand back from its upper wall, and
 /// from the lower one too when `both`.
 pub fn toothed_slot(both: bool) -> Outline {

@@ -1,7 +1,7 @@
 //! A narrow slot keeps its width and its findings at every turn, also when only one of its walls
-//! can give the direction across it (CamCraftLabs#1253): a slot that opens into a pocket, a slot
-//! with one curved wall and a slot with teeth. The parts are those of the reviews of
-//! CamCraftLabs#1278, and one with teeth on both walls. Provenance: our own geometry over the crate's
+//! can give the direction across it (CamCraftLabs#1253) or none (CamCraftLabs#1311): a slot that
+//! opens into a pocket, a slot with one curved wall, slots with teeth and one with no plane wall.
+//! The parts are those of the reviews of CamCraftLabs#1278, and those of CamCraftLabs#1311. Provenance: our own geometry over the crate's
 //! own analysis.
 
 #[path = "common/open_slots.rs"]
@@ -12,7 +12,10 @@ mod shapes;
 use machinability::brep::Brep;
 use machinability::geom::Mesh;
 use machinability::{Settings, access, analyze, walls};
-use open_slots::{Outline, plate_with, slot_into_pocket, slot_with_curved_wall, toothed_slot};
+use open_slots::{
+    Outline, plain_slot, plate_with, slot_into_pocket, slot_with_curved_wall, toothed_slot,
+    without_plane_walls,
+};
 
 const NARROW: [&str; 3] = ["MACH-DEEP-NARROW", "MACH-SMALL-FEATURE", "MACH-SLOT-DEPTH"];
 
@@ -34,9 +37,14 @@ fn count(b: &Brep, rule: &str) -> usize {
 }
 
 /// The slot `o`, 14 deep, is `low` to `high` wide and has each of `rules` once at every turn.
-fn keeps(o: &Outline, turns: &[f64], (low, high): (f64, f64), rules: &[&str]) {
+fn keeps(o: &Outline, turns: &[f64], range: (f64, f64), rules: &[&str]) {
+    keeps_as(|turn| plate_with(o, turn, 14.0), turns, range, rules);
+}
+
+/// The same for a part that `part` makes for a turn.
+fn keeps_as(part: impl Fn(f64) -> Brep, turns: &[f64], (low, high): (f64, f64), rules: &[&str]) {
     for &turn in turns {
-        let b = plate_with(o, turn, 14.0);
+        let b = part(turn);
         let w = width(&b);
         assert!(
             (low..=high).contains(&w),
@@ -76,10 +84,20 @@ fn a_slot_with_teeth_on_one_wall_keeps_its_width_and_findings() {
     keeps(&toothed_slot(false), &turns, (3.0, 3.49), &NARROW[..1]);
 }
 
-/// With teeth on both walls no wall gives the direction across the slot. Along the sides of the
-/// plate the plain span is right, and the slanted normal of a tooth must not replace it (4.9 mm).
+/// With teeth on both walls no wall gives the direction across the slot: its long floor does. The
+/// slanted normal of a tooth must not replace it (4.9 mm along the plate, 4.95 at 45 degrees).
 #[test]
-fn a_slot_with_teeth_on_both_walls_along_the_plate_keeps_its_finding() {
-    let turns = [0.0, 90.0, 180.0, 270.0];
+fn a_slot_with_teeth_on_both_walls_keeps_its_width_and_finding() {
+    let turns = [0.0, 15.0, 30.0, 45.0, 75.0, 90.0, 180.0, 270.0];
     keeps(&toothed_slot(true), &turns, (3.0, 3.49), &NARROW[..1]);
+}
+
+/// No wall is a plane face, so again only the floor gives the direction. At 45 degrees the slot
+/// was measured 4.24 mm wide and lost its finding (CamCraftLabs#1311).
+#[test]
+fn a_slot_with_no_plane_wall_keeps_its_width_and_findings() {
+    let turns = [0.0, 15.0, 30.0, 45.0, 60.0, 90.0, 135.0];
+    let part = |turn| without_plane_walls(plate_with(&plain_slot(), turn, 14.0));
+    // MACH-SLOT-DEPTH asks for two flat walls, so it does not look at this slot at any turn.
+    keeps_as(part, &turns, (2.99, 3.01), &NARROW[..2]);
 }
