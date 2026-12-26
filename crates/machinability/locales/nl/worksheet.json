@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "Een boor maakt een gat vaak iets groter dan zijn maat. Een schroef die er niet in gaat, is nu makkelijk te verhelpen en later moeilijk.",
   "worksheet.check.outline": "Voordat u het omkeert: {long} x {wide} mm over de zijden.",
   "worksheet.check.pocket": "Kamer of trap: {deep} mm diep.",
+  "worksheet.check.round": "{d} mm is gemeten over de ronde zijde, naast de sleuven of holtes: beide uiteinden van de meting moeten op de ronding liggen.",
+  "worksheet.check.round.why": "Een sleuf of een holte neemt een stuk van de ronde zijde weg. Recht eroverheen meet u minder, ook bij een onderdeel dat goed is.",
   "worksheet.check.tall": "Voordat u het eruit haalt: {tall} mm hoog.",
   "worksheet.check.why": "Zolang het onderdeel nog in de bankschroef zit, kan een gang die te veel liet staan op dezelfde plaats opnieuw. Is het er eenmaal uit, dan is die plaats kwijt. Zet de spil stil voordat u meet. Hoe nauwkeurig het moet zijn, staat op de tekening; deze pagina weet het niet.",
   "worksheet.coolant": "De voedingen van de boren gelden met stromende koelvloeistof. Neem er zonder koelvloeistof maar 0.6 keer zoveel van.",

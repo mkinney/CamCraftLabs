@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "Ein Bohrer schneidet oft etwas größer als sein Maß. Eine Schraube, die nicht hineingeht, ist jetzt leicht zu beheben und später schwer.",
   "worksheet.check.outline": "Vor dem Umdrehen: {long} x {wide} mm über die Seiten.",
   "worksheet.check.pocket": "Tasche oder Stufe: {deep} mm tief.",
+  "worksheet.check.round": "{d} mm sind über die runde Seite gemessen, neben den Nuten oder Vertiefungen: Beide Messpunkte müssen auf der Rundung liegen.",
+  "worksheet.check.round.why": "Eine Nut oder eine Vertiefung nimmt ein Stück der runden Seite weg. Gerade darüber misst man weniger, auch bei einem richtigen Teil.",
   "worksheet.check.tall": "Vor dem Herausnehmen: {tall} mm hoch.",
   "worksheet.check.why": "Solange das Teil noch im Schraubstock ist, lässt sich ein Schnitt, der zu viel stehen ließ, an derselben Stelle wiederholen. Ist es einmal heraus, ist diese Lage verloren. Vor dem Messen die Spindel stoppen. Wie genau es sein muss, steht in der Zeichnung; diese Seite weiß es nicht.",
   "worksheet.coolant": "Die Vorschübe der Bohrer gelten mit laufendem Kühlschmierstoff. Ohne ihn nur das 0.6-Fache davon nehmen.",
