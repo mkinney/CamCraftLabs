@@ -13,8 +13,9 @@ The text (a Discord message, a mail, or the list in a GitHub issue) has one line
 
 It prints, per file, the rows to add to data/glossary/<lang>-review.tsv or <lang>-products-review.tsv, with the
 columns that file has (or all, for a new file). termbase.py reads those files as origin `native-review`. It writes
-nothing: read the rows, then add them in a pull request. A line that does not fit the glossary stops it, and so does
-a reader who is not a native speaker. Read the note and the name before you publish them.
+nothing: read the rows, then add them in a pull request. A line that does not fit the glossary is listed on standard
+error and skipped, and the other lines are converted (CamCraftLabs#1242); the whole text is still refused when the
+reader is not a native speaker or a line does not fit the form. Read the note and the name before you publish them.
 """
 import argparse
 from datetime import date
@@ -31,7 +32,7 @@ TITLE = 'CamCraft Labs glossary feedback'
 
 
 def parse(text):
-    """(name, is a native speaker, [(lang, term, present word, better word or '', note)])."""
+    """(name, is a native speaker, [(line number, lang, term, present word, better word or '', note)])."""
     name, native, marks = '', False, []
     for number, raw in enumerate(text.splitlines(), 1):
         line = ' '.join(raw.split()).removeprefix('> ')
@@ -48,7 +49,7 @@ def parse(text):
             if not better and verdict != 'right':
                 raise ValueError('line %d is not "language | term | present word | right, or better: word | note": %s'
                                  % (number, line))
-            marks.append((cells[0], cells[1], '' if cells[2] == '-' else cells[2], better,
+            marks.append((number, cells[0], cells[1], '' if cells[2] == '-' else cells[2], better,
                           cells[4] if len(cells) == 5 else ''))
     if not marks:
         raise ValueError('no marked word in the text')
@@ -64,36 +65,45 @@ def columns(path):
 
 
 def convert(text, glossary, reviewed_on):
-    """{file name: (columns, rows)}. Every line is checked before anything is returned."""
+    """({file name: (columns, rows)}, [line skipped, with the reason]). A line that does not fit the glossary --
+    an unknown language or term, a mark whose word has changed since, a term with a native review already -- is
+    listed and skipped, and the other lines are converted (CamCraftLabs#1242). When two lines that fit name one term,
+    nobody can tell which one the reader meant: both are listed and skipped."""
     name, native, marks = parse(text)
     if not native:
         raise ValueError('the reader did not say that they are a native speaker: these are hints, not a native review')
-    gdir, files, seen, cache = Path(glossary), {}, set(), {}
+    gdir, files, fit, cache, skipped = Path(glossary), {}, {}, {}, []
     terms = {r['term']: (r, kind) for file, kind in (('terms.tsv', 'review'), ('terms-more.tsv', 'review'),
                                                     ('terms-products.tsv', 'products-review'))
              for r in tb.tsv(str(gdir / file))}
-    for lang, term, present, better, note in marks:
+    for number, lang, term, present, better, note in marks:
         where = '%s | %s' % (lang, term)
-        if lang not in cache:
-            if lang not in tb.languages(glossary):
-                raise ValueError('unknown language: ' + where)
-            cache[lang] = tb.language_rows(glossary, lang)
-        if term not in terms:
-            raise ValueError('unknown term: ' + where)
-        if where in seen:
-            raise ValueError('two lines for one term: ' + where)
-        seen.add(where)
-        rows = [r for r in cache[lang] if r['term'] == term]
-        if any(r['origin'] == 'native-review' for r in rows):
-            raise ValueError('the term has a native review already; compare the two by hand: ' + where)
-        words = [' '.join(r['native_term'].split()) for r in rows]
-        if present and present not in words:  # a mark from before CamCraftLabs#1247 can have the old capitals
-            same = [w for w in words if word_case.lower(w, lang) == word_case.lower(present, lang)]
-            if not same:
-                raise ValueError('"%s" is not a word of the glossary for %s' % (present, where))
-            present = same[0]
-        if not present and not better:
-            raise ValueError('right, but no word: ' + where)
+        try:
+            if lang not in cache:
+                if lang not in tb.languages(glossary):
+                    raise ValueError('unknown language: ' + where)
+                cache[lang] = tb.language_rows(glossary, lang)
+            if term not in terms:
+                raise ValueError('unknown term: ' + where)
+            rows = [r for r in cache[lang] if r['term'] == term]
+            if any(r['origin'] == 'native-review' for r in rows):
+                raise ValueError('the term has a native review already; compare the two by hand: ' + where)
+            words = [' '.join(r['native_term'].split()) for r in rows]
+            if present and present not in words:  # a mark from before CamCraftLabs#1247 can have the old capitals
+                same = [w for w in words if word_case.lower(w, lang) == word_case.lower(present, lang)]
+                if not same:
+                    raise ValueError('"%s" is not a word of the glossary for %s' % (present, where))
+                present = same[0]
+            if not present and not better:
+                raise ValueError('right, but no word: ' + where)
+            fit.setdefault((lang, term), []).append((number, present, better, note))
+        except ValueError as error:
+            skipped.append((number, where, error))
+    for (lang, term), found in fit.items():
+        if len(found) > 1:
+            skipped += [(number, '%s | %s' % (lang, term), 'two lines for one term') for number, *_ in found]
+            continue
+        (_, present, better, note), = found
         base, kind = terms[term]
         file = '%s-%s.tsv' % (lang, kind)
         cols = files.setdefault(file, (columns(gdir / file), []))[0]
@@ -104,7 +114,7 @@ def convert(text, glossary, reviewed_on):
                    status='reviewer-term' if better else 'confirmed', note=note, reviewer_source=name,
                    review_date=reviewed_on)
         files[file][1].append([row.get(c, '') for c in cols])
-    return files
+    return files, ['line %d (%s): %s' % line for line in sorted(skipped, key=lambda line: line[0])]
 
 
 def main(argv=None):
@@ -118,9 +128,14 @@ def main(argv=None):
         if date.fromisoformat(args.date).isoformat() != args.date:
             raise ValueError('the date must be YYYY-MM-DD')
         raw = sys.stdin.buffer.read() if args.text == '-' else Path(args.text).read_bytes()
-        files = convert(raw.decode('utf-8-sig'), args.glossary, args.date)
+        files, skipped = convert(raw.decode('utf-8-sig'), args.glossary, args.date)
     except (OSError, ValueError) as error:
         print('page_feedback: %s' % error, file=sys.stderr)
+        return 1
+    for line in skipped:
+        print('page_feedback: skipped %s' % line, file=sys.stderr)
+    if not files:
+        print('page_feedback: no marked word fits the glossary', file=sys.stderr)
         return 1
     for name, (cols, rows) in sorted(files.items()):
         new = not (Path(args.glossary) / name).exists()

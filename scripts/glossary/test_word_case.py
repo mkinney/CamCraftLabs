@@ -75,7 +75,8 @@ class FileTests(unittest.TestCase):
     def test_a_mark_with_the_old_capitals_gives_the_word_of_the_glossary(self):
         word = next(r for r in tb.language_rows(self.gdir, 'gl') if r['native_term'].isalpha())
         text = 'Native speaker: yes\ngl | %s | %s | right' % (word['term'], word['native_term'].upper())
-        cols, rows = pf.convert(text, self.gdir, '2026-12-24')['gl-review.tsv']
+        files, _ = pf.convert(text, self.gdir, '2026-12-24')
+        cols, rows = files['gl-review.tsv']
         self.assertEqual(rows[0][cols.index('shown_term')], word['native_term'])
 
 
