@@ -173,6 +173,13 @@ mod warp;
 mod weld;
 mod whole_round;
 
+/// The test geometry of `tests/support/ribbed_plate.rs`, as one module of the unit tests: it is
+/// loaded once here, so that the file is not a module twice in one build (CamCraftLabs#1342).
+#[cfg(test)]
+#[path = "../tests/support/ribbed_plate.rs"]
+#[allow(dead_code)]
+mod ribbed_plate;
+
 pub use check::{Check, check};
 pub use settings::Settings;
 

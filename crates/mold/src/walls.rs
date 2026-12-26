@@ -272,6 +272,7 @@ pub fn uniform(
     // First the steps that are there on every copy of their faces about the pull axis; the other
     // ones by the places where the samples found them.
     let axis = Axis::of(mesh, pull);
+    let axis = axis.steady(brep, mesh);
     let (repeats, rest) = ring::repeats((brep, mesh, &axis), &field, &pairs, STEP_JOIN_MM);
     let rest_mids: Vec<V> = rest.iter().map(|&k| mids[k]).collect();
     for group in refine::near_groups(&rest_mids, STEP_JOIN_MM) {
