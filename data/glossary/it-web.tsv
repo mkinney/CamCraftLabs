@@ -85,6 +85,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	it	arrotondamento	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 233	low	publisher's text in the language, a translation; near sense: rounding arc that replaces the corner between two contour elements
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	it	raccordo	IT-ONSHAPE-2 section Raccordo	low	publisher's text in the language, a translation
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	it	raccordo	IT-XOMETRY section Raccordi	low	publisher's text in the language, a translation
+67	ramp	sloped entry move that lets the tool reach depth gradually	it	rampa	IT-CAM-PRO section Cicli di sgrossatura 2,5D	low	publisher's text in the language, perhaps a translation
+67	ramp	sloped entry move that lets the tool reach depth gradually	it	rampa	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 244	low	publisher's text in the language, a translation
 67	ramp	sloped entry move that lets the tool reach depth gradually	it	entrata in rampa	IT-NCPROGRAM section Fresatura Tasche	low	publisher's text in the language, perhaps a translation
 68	datum	reference feature or point that dimensions are measured from	it	elemento di riferimento	IT-FORMLABS section Struttura di controllo delle funzioni (Feature Control Frame, FCF)	low	publisher's text in the language, a translation
 68	datum	reference feature or point that dimensions are measured from	it	riferimento	IT-FORMLABS section Come funziona il GD&T	low	publisher's text in the language, a translation

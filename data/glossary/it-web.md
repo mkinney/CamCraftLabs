@@ -89,7 +89,7 @@ These terms have no row: no usable page, or only a word that the page uses in an
   publisher beside a page written in the language. This holds for the free HEIDENHAIN and RÖHM manuals too, which were read
   beside their English editions.
 - Claims of the first reader without a row, because the second one did not find the word there or could not open the page: 3.
-- [rejected-senses.tsv](rejected-senses.tsv) already refuses these words for the term, from another source, so they have no row here. The pages read do use them in the wanted sense, so that record is worth a second look: ramp, *rampa* (IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 244); ramp, *rampa* (IT-CAM-PRO section Cicli di sgrossatura 2,5D).
+- [rejected-senses.tsv](rejected-senses.tsv) refused *rampa* for ramp from HAAS-IT-MILL-2025 p. 329, where the word is the rise of the arc into a milled thread. The pages read do use it in the wanted sense (IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 244; IT-CAM-PRO section Cicli di sgrossatura 2,5D), so the record was removed in CamCraftLabs#1310 and *rampa* has two `low` rows here: one page is a translation and the other may be one.
 - Left out: `calibropro.com`, *Tornitura CNC: come funziona, operazioni, parametri e tolleranze*: a private page or blog with no company, school or publisher behind it; the page also shows signs of machine writing.
 - Left out: `cncfacile.it`, *Velocità di Avanzamento in Fresatura*: the page shows signs of machine writing.
 - Left out: `help.graphisoft.com`, *Orbita (Navigazione in 3D)*: robots.txt refuses automated reading.
