@@ -27,6 +27,7 @@ mod fix_out;
 pub mod hinge;
 pub mod hints;
 pub mod in_place;
+pub mod kept;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;
@@ -37,11 +38,13 @@ pub mod pick;
 pub mod reply;
 pub mod report;
 pub mod stale;
+pub mod steps;
 pub mod text;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
 
+use kept::Kept;
 use machinability::brep::Brep;
 use machinability_plugin::{Memory, faces};
 use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
@@ -80,13 +83,16 @@ pub fn named_faces(brep: &Brep, model_faces: &[Value]) -> (Vec<faces::ScFace>, V
     (sc, matched)
 }
 
-/// One check: the mold check, the reply of `check`, the panel's cells and the shop report.
+/// One check: the mold check, the reply of `check`, the panel and the shop report.
 pub struct Checked {
     pub check: mold::Check,
     pub reply: Value,
-    pub cells: Vec<(String, Cell)>,
+    /// The panel; its steps are only made for a check that the panel shows ([`check_within`]).
+    pub panel: Kept,
     /// The shop report in Markdown, with the faces named as the panel names them.
     pub report: String,
+    /// The findings' row ids and faces.
+    pub rows: Vec<report::Row>,
 }
 
 /// Reads the STEP text SolidCraft exported, checks it with `s`, and names the faces from the
@@ -122,14 +128,25 @@ pub fn check_within(
     model_faces: &[Value],
     memory: Option<Memory>,
 ) -> Result<Checked, String> {
-    check_brep(
-        &read_step(step_text)?,
-        s,
-        marks,
-        bodies,
-        model_faces,
-        memory,
-    )
+    let brep = read_step(step_text)?;
+    let mut out = check_brep(&brep, s, marks, bodies, model_faces, memory)?;
+    out.panel.steps = steps::make::steps(&steps::make::Checked {
+        part: &out.check,
+        shown: &out.check,
+        settings: s,
+        brep: &brep,
+        rows: &out.rows,
+        bodies: bodies.len(),
+    })?;
+    out.panel.status = out.panel.steps.resting().into();
+    Ok(out)
+}
+
+impl Checked {
+    /// The panel's cells, for a panel that was cleared.
+    pub fn cells(&self) -> Vec<(String, Cell)> {
+        self.panel.cells()
+    }
 }
 
 /// [`check_within`] of a part that is read already, from STEP or from SolidCraft's lists (direct.rs).
@@ -154,15 +171,16 @@ pub fn check_brep(
     let hint_rows = hints::rows(&check, &sc, &matched, bodies);
     let mut reply = report::reply(&check, &rows, brep.faces.len(), named);
     reply["hints"] = hints::reply(&check, &hint_rows);
-    let mut cells = report::cells(&check, &rows, bodies, brep.faces.len());
-    cells.extend(hints::cells(&check, &hint_rows));
+    let mut panel = report::panel(&check, &rows, bodies, brep.faces.len());
+    panel.hints = hints::hint_rows(&check, &hint_rows);
     let names: Vec<Vec<String>> = rows.iter().map(|r| r.faces.clone()).collect();
     let report = mold::shop::report(&check, &names).to_markdown();
     Ok(Checked {
         check,
         reply,
-        cells,
+        panel,
         report,
+        rows,
     })
 }
 

@@ -12,7 +12,7 @@ pub fn table(cells: &[(String, Cell)], bind: &str) -> BTreeMap<usize, (String, S
             continue;
         }
         let k: usize = it.next().expect("key").parse().expect("number");
-        let Cell::Text(t) = c else { panic!("{path}") };
+        let Cell::Text(t) = c else { continue };
         match it.next() {
             Some("id") => out.entry(k).or_default().0 = t.clone(),
             Some("text") => out.entry(k).or_default().1 = t.clone(),

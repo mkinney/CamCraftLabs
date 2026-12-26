@@ -1,20 +1,22 @@
 //! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings`, the two
-//! fixes (component/apply.rs) and **Make mold** (component/make.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
-//! natively in the other modules. The WIT file is the machinability plugin's copy of
-//! SolidCraft's (crates/machinability-plugin/wit), world `panel-plugin`.
+//! fixes (component/apply.rs), the tab Fix (component/step.rs) and **Make mold**
+//! (component/make.rs), what the panel shows (component/drawn.rs) and its declarations. Only the
+//! WebAssembly build has it; everything it calls is tested natively in the other modules. The WIT
+//! file is the machinability plugin's copy of SolidCraft's (crates/machinability-plugin/wit), world
+//! `panel-plugin`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin", generate_all });
 
 use crate::failure::{self, Failure};
-use crate::options::{self, PANEL};
-use crate::stale::{self, Last};
+use crate::kept::{self, Kept};
+use crate::options;
+use crate::stale;
 use crate::text::{t, tf};
-use crate::{hinge, pick};
+use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
+use craft::plugin::{commands, control, design_state, files, forms, log, user_storage};
 use machinability_plugin::rated;
-use plugin_panel::Cell;
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -43,53 +45,6 @@ fn bodies() -> Result<Vec<String>, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// The user-storage key of the status text that the last edit entry drew (a check, a click, a
-/// fix, Make mold, Export report or a refusal; not the listener, which cannot write). It is the
-/// panel's own status, not the check record's, which Make mold, Export report and a refusal do
-/// not change. The listener's texts are not in it: `report::shown_over` adds them.
-const SHOWN_KEY: &str = "status_shown";
-
-/// Notes `text` as the status that the panel shows now.
-fn note_shown(text: &str) -> Result<(), PluginError> {
-    user_storage::set(SHOWN_KEY, &json!(text).to_string())
-}
-
-/// Clears the panel and draws `cells`, a check's, with its status (`set-data` cannot
-/// take a row away).
-fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(cells))?;
-    note_shown(t("status.checked"))?;
-    ui::show_panel(PANEL, true)
-}
-
-/// Draws `text` over the panel's rows without a note (it writes nothing, so a read entry such as
-/// the listener may call it): it replaces every row of the status that the panel can show now
-/// (`report::shown_over`: the noted text and the listener's texts) and adds no empty row.
-fn draw_status(text: &str) -> Result<(), PluginError> {
-    let noted = stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from));
-    let last_status = last_check()?.map(|l| l.status);
-    let shown = crate::report::shown_over(noted.as_deref(), last_status.as_deref());
-    ui::set_data(
-        PANEL,
-        &to_wit(crate::report::later_status_over(text, &shown)),
-    )
-}
-
-/// A status over the panel's rows from an edit entry (a click, a refusal, Make mold, Export
-/// report): [`draw_status`], then it notes `text`. Only an edit entry may call it: a read entry
-/// cannot write user storage.
-fn status(text: &str) -> Result<(), PluginError> {
-    draw_status(text)?;
-    note_shown(text)
-}
-
-/// The status after a fix, over the check just drawn on a cleared panel: no empty row.
-fn status_after_fix(text: &str) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(crate::report::status_after_fix(text)))?;
-    note_shown(text)
-}
-
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
 fn say(level: log::Level, text: &str) {
     log::log(
@@ -105,21 +60,6 @@ fn token() -> Result<Value, PluginError> {
 /// The design's shape now (the machinability plugin's `rated::fingerprint`).
 fn fingerprint() -> Option<String> {
     rated::fingerprint(&commands::run("inspect.measure", "{}").ok()?)
-}
-
-fn last_check() -> Result<Option<Last>, PluginError> {
-    Ok(stored(stale::KEY)?.and_then(|v| Last::from_json(&v)))
-}
-
-/// Keeps `last` as the check the panel shows; none forgets the one before.
-fn keep(last: Option<Last>) -> Result<(), PluginError> {
-    match last {
-        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
-        None => {
-            user_storage::remove(stale::KEY)?;
-        }
-    }
-    Ok(())
 }
 
 /// STEP text is ASCII by the standard; a file that is not UTF-8 is read as ISO-8859-1.
@@ -160,8 +100,8 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
             plain.problem, plain.todo
         ),
     );
-    draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
-    note_shown(t("status.not_checked"))?;
+    let cells = kept::failed_cells(&plain.problem, &plain.todo);
+    draw(cells, t("status.not_checked"))?;
     keep(None)?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
@@ -286,9 +226,18 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     control::progress(0.3, t("progress.checking"));
     let mut checked = checked(&text, &s, &marks, &bodies, limits::memory())?;
     drop(text);
-    draw(std::mem::take(&mut checked.cells))?;
-    keep(Last::new(&token, shape, t("status.checked")))?;
+    complete(&mut checked.panel, values_for(params)?, &s, bodies.len());
+    draw_kept(&checked.panel, &token, shape)?;
+    step::select(&checked.panel.steps, false);
     Ok(checked)
+}
+
+/// Puts what a check does not know in its panel: the dialog `values` of the check, and what the
+/// tab Make mold says with them.
+fn complete(panel: &mut Kept, values: Value, s: &mold::Settings, bodies: usize) {
+    let (machine, gate) = (options::machine(&values), options::gate(&values));
+    panel.mold = crate::make_mold::about(s, machine, gate, bodies);
+    panel.values = values;
 }
 
 fn show(params: &Value) -> Result<Value, PluginError> {
@@ -303,10 +252,8 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     // Rows of another shape may name other faces: nothing is selected.
     let last = last_check()?;
     let (now, shape) = (token()?, fingerprint());
-    if last
-        .as_ref()
-        .is_some_and(|l| !l.is_of_shape(shape.as_deref()))
-    {
+    if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
+        draw_over(l.take_away())?;
         status(t("status.stale"))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
@@ -319,23 +266,30 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     status(t("status.clicked"))?;
     // The record follows the design the click was on (the same shape, perhaps reopened), so
     // that the listener keeps this status.
-    if last.is_some() {
-        keep(Last::new(&now, shape, t("status.clicked")))?;
+    if let Some(last) = last {
+        keep(last.moved(&now, t("status.clicked")))?;
     }
     Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
 }
 
-/// The `design.changed` listener: the panel says when its check is out of date (stale.rs). It
-/// is read-only with a small budget, so it does not check again by itself.
+/// The `design.changed` listener: the panel says when its check is out of date (stale.rs), and its
+/// answer and steps go away until the checked shape is back. It is read-only with a small budget,
+/// so it does not check again by itself. A panel that no entry ever drew says how to start.
 fn changed(params: &Value) -> Result<Value, PluginError> {
     let now = match machinability_plugin::options::event_design(params) {
         Some(d) => d,
         None => token()?,
     };
-    let (reply, text) = stale::changed(last_check()?.as_ref(), &now, fingerprint);
-    if let Some(text) = text {
+    let last = last_check()?;
+    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
+    if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
-        draw_status(&text)?;
+        let mut cells = status_over(&shown.status, last.as_ref())?;
+        cells.extend(shown.cells);
+        draw_over(cells)?;
+    } else if last.is_none() && drawn::noted()?.is_none() {
+        let mold = crate::make_mold::about(&mold::Settings::default(), None, None, 1);
+        draw_over(kept::first_cells(&mold))?;
     }
     Ok(reply)
 }
@@ -358,6 +312,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
             "make-mold" => make::entry(&p),
+            steps::FIX => step::fix(),
+            steps::BACK | steps::NEXT | steps::WHY | steps::OTHER => step::press(&entry),
             "changed" => changed(&p),
             _ => return Err(invalid("entry", tf("error.no_entry", &[("entry", &entry)]))),
         };
@@ -380,10 +336,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 
 mod apply;
 mod design;
+mod drawn;
 mod limits;
 mod make;
 mod panel;
 mod part;
+mod step;
 use design::{export, parts};
+use drawn::{draw, draw_kept, draw_over, keep, last_check, status, status_over};
 
 export!(Plugin);

@@ -22,7 +22,7 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
                 command: "model.faces".into(),
                 reason: "x".into(),
             },
-            "Press Check again",
+            "Press Check part",
         ),
         (
             Failure::LimitExceeded("memory".into()),
@@ -43,7 +43,7 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
             "Open Settings",
         ),
         (Failure::Trap("oops".into()), "report it"),
-        (Failure::Cancelled, "Press Check again"),
+        (Failure::Cancelled, "Press Check part"),
         (
             Failure::Unsupported("the design has no body to check".into()),
             "solid body",

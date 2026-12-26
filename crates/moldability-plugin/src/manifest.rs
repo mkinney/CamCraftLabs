@@ -62,7 +62,7 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
 /// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
 /// panel calls, as its Export report button does (CamCraftLabs#574).
-pub const ENTRIES: [(&str, &str, &str); 9] = [
+pub const ENTRIES: [(&str, &str, &str); 14] = [
     ("check", "entry.check.title", "entry.check.text"),
     (
         "check-part",
@@ -83,6 +83,16 @@ pub const ENTRIES: [(&str, &str, &str); 9] = [
         "entry.fix-corners.text",
     ),
     ("make-mold", "entry.make-mold.title", "entry.make-mold.text"),
+    // The tab Fix (CamCraftLabs#1386).
+    ("step-fix", "entry.step-fix.title", "entry.step-fix.text"),
+    ("step-back", "entry.step-back.title", "entry.step-back.text"),
+    ("step-next", "entry.step-next.title", "entry.step-next.text"),
+    ("step-why", "entry.step-why.title", "entry.step-why.text"),
+    (
+        "step-other",
+        "entry.step-other.title",
+        "entry.step-other.text",
+    ),
     ("changed", "entry.changed.title", "entry.changed.text"),
 ];
 /// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
@@ -154,6 +164,16 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": named("fix-corners", fix_schema())?}),
         json!({"name": "make-mold", "effect": "edit", "job": true,
          "input_schema": named("make-mold", options::check_schema()?)?}),
+        json!({"name": "step-fix", "effect": "edit", "job": true,
+         "input_schema": named("step-fix", event_schema())?}),
+        json!({"name": "step-back", "effect": "edit",
+         "input_schema": named("step-back", event_schema())?}),
+        json!({"name": "step-next", "effect": "edit",
+         "input_schema": named("step-next", event_schema())?}),
+        json!({"name": "step-why", "effect": "edit",
+         "input_schema": named("step-why", event_schema())?}),
+        json!({"name": "step-other", "effect": "edit",
+         "input_schema": named("step-other", event_schema())?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
     ];

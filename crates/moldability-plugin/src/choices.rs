@@ -43,6 +43,11 @@ pub fn materials() -> Result<Vec<(String, String)>, String> {
     Ok(out)
 }
 
+/// The name of the material `id` in the table.
+pub fn material_name(id: &str) -> Result<String, String> {
+    Ok(name_of(&mold::data::materials()?, id))
+}
+
 fn name_of(table: &mold::data::Table, id: &str) -> String {
     table
         .rows

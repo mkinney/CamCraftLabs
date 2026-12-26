@@ -1,7 +1,7 @@
 //! Living hinges marked in the dialog (MOLD-HINGE, CamCraftLabs#626): `hinge` = `pick` with the
 //! flat face of each web in `hinge_faces`, one face for each hinge. A pick names a face by its
 //! place in a list, which an edit can renumber, so the check keeps a *mark*: where the face is,
-//! which way it faces and its area. **Check again** and the fixes find the face by its mark; a
+//! which way it faces and its area. **Check part** and the fixes find the face by its mark; a
 //! mark whose face is gone is refused, so another face is never taken for the hinge.
 //! Provenance: our own code; the selection reference and the `model.faces` reply are SolidCraft's
 //! documented plugin API and command schema (Apache-2.0), v0.60.2.

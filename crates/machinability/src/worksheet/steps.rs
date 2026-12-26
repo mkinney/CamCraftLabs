@@ -310,8 +310,14 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
 }
 
 /// What to measure while the part is still in the vise: the first clamping gives the outline, its
-/// holes and pockets, the second the height.
-pub fn check(clamps: &[Clamp], all: &[Features], plan: [f64; 2], tall: f64) -> Vec<Line> {
+/// holes and pockets, the second the height. `beside` is the diameter of a round side that a caliper
+/// finds only beside its slots.
+pub fn check(
+    (clamps, all): (&[Clamp], &[Features]),
+    plan: [f64; 2],
+    tall: f64,
+    beside: Option<f64>,
+) -> Vec<Line> {
     let mut out = Vec::new();
     let sizes = tr!(
         "worksheet.check.outline",
@@ -319,6 +325,10 @@ pub fn check(clamps: &[Clamp], all: &[Features], plan: [f64; 2], tall: f64) -> V
         wide = size(plan[0])
     );
     out.push(line(sizes, "worksheet.check.why"));
+    if let Some(d) = beside {
+        let text = tr!("worksheet.check.round", d = size(d));
+        out.push(line(text, "worksheet.check.round.why"));
+    }
     if let Some(deep) = all.iter().filter_map(|f| f.pocket).reduce(f64::max) {
         let text = tr!("worksheet.check.pocket", deep = size(deep));
         out.push(line(text, "worksheet.check.why"));

@@ -45,7 +45,7 @@ pub fn find(brep: &Brep) -> Option<OtherWay> {
 }
 
 /// True for a face that is round about the axis: each normal of its mesh looks at the axis.
-fn revolved(f: &Face, axis: V, o: V) -> bool {
+pub(crate) fn revolved(f: &Face, axis: V, o: V) -> bool {
     let corners = |t: &[usize; 3]| {
         let [a, b, c] = t.map(|i| f.vertices.get(i).copied());
         Some((a?, b?, c?))

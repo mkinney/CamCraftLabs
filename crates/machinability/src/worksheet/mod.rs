@@ -11,6 +11,7 @@ pub mod features;
 mod grip;
 pub mod page;
 mod picture;
+mod rims;
 pub mod route;
 pub mod steps;
 pub mod stock;
@@ -275,7 +276,7 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
         sections.push(section("finish", "worksheet.title.finish", finish(row)));
         let mut plan = [full[(axis + 1) % 3], full[(axis + 2) % 3]];
         plan.sort_by(f64::total_cmp);
-        let lines = steps::check(&clamps, &all, plan, tall);
+        let lines = steps::check((&clamps, &all), plan, tall, stock::beside(brep));
         sections.push(section("check", "worksheet.title.check", lines));
     }
     let unknown = t("worksheet.unknown.list");

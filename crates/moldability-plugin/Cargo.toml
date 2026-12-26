@@ -25,6 +25,8 @@ machinability-web = { path = "../machinability-web" }
 mold = { path = "../mold" }
 # The panel layout shared with the machinability plugin (CamCraftLabs#575).
 plugin-panel = { path = "../plugin-panel" }
+# The panel that the work folder keeps (kept.rs, CamCraftLabs#1386), as the machinability plugin's.
+serde = { workspace = true }
 serde_json = { workspace = true }
 
 [build-dependencies]

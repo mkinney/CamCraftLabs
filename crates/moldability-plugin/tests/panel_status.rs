@@ -10,9 +10,9 @@ use table::table;
 
 /// The English status texts, as a user reads them (locales/en.json).
 const CHECKED: &str = "Checked. Click a finding to see its faces.";
-const CLICKED: &str = "Selected the faces of the finding. Click another one, or press Check again.";
-const STALE: &str = "The design has changed since this check: press Check again.";
-const OTHER_DESIGN: &str = "The panel shows another design's check: press Check again.";
+const CLICKED: &str = "Selected the faces of the finding. Click another one, or press Check part.";
+const STALE: &str = "The design has changed since this check: press Check part.";
+const OTHER_DESIGN: &str = "The panel shows another design's check: press Check part.";
 
 #[test]
 fn the_status_after_a_click_fits_above_the_summary() {
@@ -23,7 +23,7 @@ fn the_status_after_a_click_fits_above_the_summary() {
     assert_eq!(rows[&STATUS_ROW].1, "Selected the faces of the finding.");
     assert_eq!(
         rows[&(STATUS_ROW + 1)].1,
-        "Click another one, or press Check again."
+        "Click another one, or press Check part."
     );
 }
 

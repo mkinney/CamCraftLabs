@@ -22,6 +22,8 @@
   "worksheet.check.holes.why": "Una broca suele cortar un poco más grande que su medida. Un tornillo que no entra es fácil de arreglar ahora y difícil después.",
   "worksheet.check.outline": "Antes de darle la vuelta: {long} x {wide} mm de lado a lado.",
   "worksheet.check.pocket": "Cajera o escalón: {deep} mm de profundidad.",
+  "worksheet.check.round": "{d} mm se miden sobre el lado redondo, junto a las ranuras o los huecos: los dos extremos de la medida deben estar en el redondo.",
+  "worksheet.check.round.why": "Una ranura o un hueco quita un trozo del lado redondo. Justo a través de él se mide menos, también en una pieza correcta.",
   "worksheet.check.tall": "Antes de sacarla: {tall} mm de altura.",
   "worksheet.check.why": "Mientras la pieza sigue en el tornillo de banco, un corte que dejó demasiado se puede repetir en el mismo sitio. Una vez fuera, esa posición se pierde. Pare el husillo antes de medir. La exactitud necesaria está en el plano; esta página no la conoce.",
   "worksheet.coolant": "Los avances de las brocas son para refrigerante en chorro continuo. Sin él, multiplíquelos por 0.6.",

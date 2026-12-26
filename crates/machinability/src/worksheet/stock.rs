@@ -4,14 +4,14 @@
 //! Provenance: the choice and the extra sizes are our own shop practice; the bar sizes are the
 //! table's, with their source.
 
+use super::rims::{Rim, is_upright, reached, rims};
 use super::table::{Bars, Row, inch};
 use super::{Answers, Line};
-use crate::brep::{Brep, Face};
+use crate::brep::Brep;
 use crate::geom::{V, cross, dot, sub};
 use crate::material;
 use crate::text::{f0, f1, t, tr};
 use serde::Serialize;
-use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 /// What the first clamping needs over the size of the part, in mm; all are our own choice. The top
 /// is cut clean by `SKIM`; under the part `CLEAR` stays free above the jaws, and at least `HELD`
@@ -20,8 +20,8 @@ pub const SKIM: f64 = 0.5;
 pub const CLEAR: f64 = 2.5;
 pub const HELD: f64 = 8.0;
 const SIDE: f64 = 3.0;
-/// Two round faces whose middle and radius differ by less, in mm, are one round side.
-const SAME_RIM: f64 = 1e-3;
+/// Less than this, in mm, does not show in a size on the page.
+const SHOWN: f64 = 0.005;
 
 /// The block that the part is cut from, in mm: `height` along the tool of the first clamping.
 #[derive(Debug, Clone, Serialize)]
@@ -162,11 +162,31 @@ pub fn level(brep: &Brep, d: V) -> f64 {
     (0..3).map(|k| (d[k] * lo[k]).max(d[k] * hi[k])).sum()
 }
 
+/// The diameter of the round side that the size of the part comes from, when a slot or a hollow took
+/// some of the round away: a caliper across the gap reads less, so the page says where to measure
+/// (CamCraftLabs#1395).
+pub fn beside(brep: &Brep) -> Option<f64> {
+    let (points, (lo, hi)) = (brep.bbox(), full_box(brep));
+    let at = |rim: &Rim, k: usize| {
+        let ends = [lo[k] - rim.c[k] + rim.r, hi[k] - rim.c[k] - rim.r];
+        ends.iter().all(|x| x.abs() < SHOWN)
+    };
+    let across = |rim: &Rim| {
+        // The gap lies where the part was measured, or a round part has it at any other place: a
+        // person who holds it does not see the axes of the drawing.
+        let over = reached(brep, rim, points);
+        let over = over.iter().any(|(side, gap)| *gap && at(rim, side % 2));
+        (over || (at(rim, 0) && at(rim, 1))) && rim.deepest_gap() >= SHOWN
+    };
+    let rims = rims(brep).into_iter();
+    rims.filter(across).map(|x| 2.0 * x.r).reduce(f64::max)
+}
+
 fn full_box(brep: &Brep) -> (V, V) {
     let (mut lo, mut hi) = brep.bbox();
     let points = (lo, hi);
     for rim in rims(brep) {
-        for side in reached(brep, &rim, points) {
+        for (side, _) in reached(brep, &rim, points) {
             let k = side % 2;
             if side < 2 {
                 hi[k] = hi[k].max(rim.c[k] + rim.r);
@@ -200,138 +220,4 @@ fn full_box(brep: &Brep) -> (V, V) {
         }
     }
     (lo, hi)
-}
-
-fn is_upright(axis: V) -> bool {
-    axis[0].hypot(axis[1]) < 1e-6
-}
-
-/// A round side about an upright axis, seen from above: its middle and radius, the points on it, and
-/// the arcs from one angle to another (0 to TAU) where it is there, one for each triangle.
-struct Rim {
-    c: V,
-    r: f64,
-    points: Vec<V>,
-    arcs: Vec<[f64; 2]>,
-}
-
-impl Rim {
-    fn add(&mut self, f: &Face) {
-        self.points.extend(&f.vertices);
-        for t in &f.triangles {
-            let mut a = t.map(|i| f.vertices.get(i).map_or(0.0, |v| self.angle(v)));
-            a.sort_by(f64::total_cmp);
-            // A triangle is narrow, so the widest free angle lies outside it.
-            let free = [a[0] + TAU - a[2], a[1] - a[0], a[2] - a[1]];
-            let (low, high) = if free[0] >= free[1].max(free[2]) {
-                (a[0], a[2])
-            } else if free[1] >= free[2] {
-                (a[1], a[0])
-            } else {
-                (a[2], a[1])
-            };
-            if low <= high {
-                self.arcs.push([low, high]);
-            } else {
-                self.arcs.extend([[low, TAU], [0.0, high]]);
-            }
-        }
-    }
-
-    fn angle(&self, v: &V) -> f64 {
-        let a = (v[1] - self.c[1]).atan2(v[0] - self.c[0]);
-        if a < 0.0 { a + TAU } else { a }
-    }
-
-    /// Two arcs of the round lie opposite each other, so its full diameter can be measured. The two
-    /// ends of a half round only touch.
-    fn has_diameter(&self) -> bool {
-        let mut arcs = self.arcs.clone();
-        arcs.sort_by(|a, b| a[0].total_cmp(&b[0]));
-        let mut one: Vec<[f64; 2]> = Vec::new();
-        for [a, b] in arcs {
-            match one.last_mut() {
-                Some(l) if a <= l[1] + 1e-6 => l[1] = l[1].max(b),
-                _ => one.push([a, b]),
-            }
-        }
-        let least = SAME_RIM / self.r;
-        let meet = |x: &[f64; 2], y: &[f64; 2]| (x[1] + PI).min(y[1]) - (x[0] + PI).max(y[0]);
-        one.iter().any(|x| one.iter().any(|y| meet(x, y) > least))
-    }
-}
-
-/// The upright round sides; one that is cut into several faces, as by slots, is one again.
-fn rims(brep: &Brep) -> Vec<Rim> {
-    let mut out: Vec<Rim> = Vec::new();
-    let round = |f: &&Face| f.kind == "cylinder" && f.concave == Some(false);
-    for f in brep.faces.iter().filter(round) {
-        let (Some(axis), Some(c), Some(r)) = (f.axis, f.origin, f.radius) else {
-            continue;
-        };
-        if !is_upright(axis) {
-            continue;
-        }
-        let same = |x: &&mut Rim| {
-            (x.c[0] - c[0]).hypot(x.c[1] - c[1]) < SAME_RIM && (x.r - r).abs() < SAME_RIM
-        };
-        if let Some(rim) = out.iter_mut().find(same) {
-            rim.add(f);
-        } else {
-            let (points, arcs) = (Vec::new(), Vec::new());
-            let mut rim = Rim { c, r, points, arcs };
-            rim.add(f);
-            out.push(rim);
-        }
-    }
-    out
-}
-
-/// The sides of the part (0 to 3: +X, +Y, -X, -Y) that a round side of it reaches, also over a notch
-/// or a slot in it, where the full diameter is the size of the part however it is turned
-/// (CamCraftLabs#1357): two arcs of the round lie opposite each other, and on the other side the part
-/// ends at the round too, not past it and not short of it. So the open end of a fork ends at its tips,
-/// and a slot opposite a flat at its edges. A flat cut on the round is no slot: there the part is
-/// smaller. `lo` and `hi` hold the points of the part.
-fn reached(brep: &Brep, rim: &Rim, (lo, hi): (V, V)) -> Vec<usize> {
-    let mut round: Vec<f64> = rim.points.iter().map(|v| rim.angle(v)).collect();
-    round.sort_by(f64::total_cmp);
-    let first = round.first().map(|a| a + TAU);
-    round.extend(first);
-    let whole = rim.has_diameter();
-    let there = |side: usize| {
-        let d = side as f64 * FRAC_PI_2;
-        rim.arcs.iter().any(|a| a[0] <= d && d <= a[1])
-    };
-    let reach = |side: &usize| {
-        let (k, d) = (side % 2, *side as f64 * FRAC_PI_2);
-        if there(*side) {
-            return true;
-        }
-        let past = if *side < 2 {
-            rim.c[k] - rim.r - lo[k]
-        } else {
-            hi[k] - rim.c[k] - rim.r
-        };
-        if !whole || past > SAME_RIM {
-            return false;
-        }
-        let holds = |w: &&[f64], a: f64| (a - w[0]).rem_euclid(TAU) <= w[1] - w[0];
-        let Some(w) = round.windows(2).find(|w| holds(w, d)) else {
-            return false;
-        };
-        // All of the round lies behind a flat cut on it, but on both sides of the wall of a slot.
-        let flat = |f: &&Face| {
-            f.kind == "plane"
-                && f.normal[0].hypot(f.normal[1]) > 1e-6
-                && holds(&w, f.normal[1].atan2(f.normal[0]))
-                && f.origin.is_some_and(|o| {
-                    let behind = |v: &V| dot(sub(*v, o), f.normal) <= 1e-3;
-                    rim.points.iter().all(behind)
-                })
-        };
-        w[1] - w[0] <= FRAC_PI_2 + 1e-6 && !brep.faces.iter().any(|f| flat(&f))
-    };
-    let both = |side: &usize| there(*side) || (reach(side) && reach(&((side + 2) % 4)));
-    (0..4).filter(both).collect()
 }

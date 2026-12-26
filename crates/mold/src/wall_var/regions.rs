@@ -9,7 +9,7 @@ use super::{
 use crate::rules::Rules;
 use crate::sample::dist;
 use machinability::geom::{V, scale, sub};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The faces that are no main wall: the marked flow `leaders`, the bosses, the ribs and the rounds
 /// in the corner of two walls. `p` has the nominal wall of the rule (`with_nominal`).
@@ -68,12 +68,14 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
             common.pairs.rim_widths.push(t);
         }
     }
+    // Asked once: the skins of a measure do not change below, so neither does the answer.
+    let asked: BTreeMap<usize, f64> = by_the_ball.iter().copied().collect();
     let mut earlier = regions_by(p, &common, By::Earlier, by_the_ball);
     earlier.extend(wheel::rims(p, &common, &earlier));
     let mut out = Vec::new();
     if let Some(all) = taper::for_the_added(p, &mut common) {
         // A ring measure the ball rejects is no measure of the added rule either.
-        for &(i, t) in &all {
+        for &(i, t) in all.iter().filter(|(i, t)| asked.get(i) != Some(t)) {
             if !common.rings.contains(&i)
                 && (foot_ring::is_ring_measure(p, i, t, &common.pairs)
                     || plate_rim::is_plate_rim_measure(p, i, t, &common.pairs))
