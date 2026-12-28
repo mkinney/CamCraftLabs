@@ -39,6 +39,10 @@ test; the other two are answered as SolidCraft limits, with the reason (below).
   processes in each language, from `data/mold` and the `mold` crate's translations, and
   `choices::row_name` searches it once. A test holds the table to what `mold::data` gives in every
   language. The paths of the panel's cells are written without `format!`, as those of the buttons are.
+- **A failed check counts its rows once.** The listener empties the rows of another design's failed check
+  under the first page, and counted them there each time: with the slowest saved settings in Russian that
+  page took more than half its fuel. The record of the failed check now has the counts (`rows`); one of
+  an older version has none, and is counted as before.
 - **The fuel check runs saved settings that are not the default**, for both plugins. In Moldability
   every material and every process of the dialog runs in every language, at half the listener's fuel,
   so the slowest one is found at each run and not written down once.
@@ -72,6 +76,7 @@ to two when the one above is long).
   restart keeps the plugin's storage, so the flag would still say "here" after a restart, and a
   ribbon press that shows the panel again is #1498's chosen behaviour.
 
-**Cost to change.** The `mold_ready` reply key and the two new texts are additive; a later change
+**Cost to change.** The `mold_ready` reply key, the `rows` of a failed check's record and the two new texts
+are additive; a later change
 can drop or reword them. If SolidCraft gains a workspace event or binds a panel to its workspace,
 points 3 and 4 can be mended in the glue without a change to the panel's layout.

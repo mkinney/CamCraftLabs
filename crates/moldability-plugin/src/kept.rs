@@ -206,6 +206,11 @@ pub struct Failed {
     pub design: Option<String>,
     pub problem: String,
     pub todo: String,
+    /// The rows of the problem, of what to do, of the status and of the tab Pour, counted as the check
+    /// fails: the listener empties them on its small fixed fuel (CamCraftLabs#1515). A version before that
+    /// kept none.
+    #[serde(default)]
+    pub rows: Option<[usize; 4]>,
 }
 
 impl Failed {
@@ -215,6 +220,7 @@ impl Failed {
             design: machinability_plugin::rated::design_id(token),
             problem: problem.into(),
             todo: todo.into(),
+            rows: Some(counted(problem, todo)),
         }
     }
 
@@ -224,13 +230,10 @@ impl Failed {
 
     /// How many rows [`failed_cells`] fills in each table and list, as (name, column, rows), without the
     /// two rows on top, which every panel has.
-    fn rows(&self) -> [(&'static str, &'static str, usize); 8] {
-        let rows = |text: &str| panel::row_count(text, panel::WIDTH);
-        let todo = rows(&self.todo);
-        let both = rows(&self.problem) + todo;
-        let (status, pour) = with_language(&self.language, || {
-            (rows(t("status.not_checked")), rows(t("pour.none")))
-        });
+    fn left(&self) -> [(&'static str, &'static str, usize); 8] {
+        let count = || with_language(&self.language, || counted(&self.problem, &self.todo));
+        let [problem, todo, status, pour] = self.rows.unwrap_or_else(count);
+        let both = problem + todo;
         let [fix, all, make] = SAY;
         [
             (steps::BIND, "text", both),
@@ -243,6 +246,12 @@ impl Failed {
             (crate::pour::BIND, "text", pour),
         ]
     }
+}
+
+/// The rows that [`failed_cells`] needs for each of its texts, in the language of the run.
+fn counted(problem: &str, todo: &str) -> [usize; 4] {
+    [problem, todo, t("status.not_checked"), t("pour.none")]
+        .map(|text| panel::row_count(text, panel::WIDTH))
 }
 
 /// The panel of the design `now` names, which no check has filled: why its check failed, or what to do
@@ -262,7 +271,7 @@ pub fn unchecked_cells(
     let mut cells = cells;
     // Its own rows go over themselves; those of another design's reason must go.
     let noted = panel::row_count(noted, panel::WIDTH);
-    let Some(mut left) = failed.filter(|_| own.is_none()).map(Failed::rows) else {
+    let Some(mut left) = failed.filter(|_| own.is_none()).map(Failed::left) else {
         panel::empty_after(&mut cells, &[(panel::STATUS, "label", noted)]);
         return cells;
     };

@@ -43,6 +43,15 @@ pub(crate) fn cut(word: &str, width: usize) -> (Vec<&str>, &str, usize) {
     if word.is_ascii() && word.len() <= width {
         return (Vec::new(), word, word.len());
     }
+    // No character that starts with a lower byte than 0xE1 is a wide one (U+1000 is the first of 0xE1), so
+    // an accented or Cyrillic word is counted by its bytes too: one that is not first in its character
+    // is 0b10xxxxxx (RFC 3629).
+    if word.bytes().all(|b| b < 0xE1) {
+        let wide = word.bytes().filter(|b| b & 0xC0 != 0x80).count();
+        if wide <= width {
+            return (Vec::new(), word, wide);
+        }
+    }
     let (mut heads, mut start, mut used) = (Vec::new(), 0, 0);
     for (at, c) in word.char_indices() {
         let wide = columns(c);
@@ -53,4 +62,32 @@ pub(crate) fn cut(word: &str, width: usize) -> (Vec<&str>, &str, usize) {
         used += wide;
     }
     (heads, word.get(start..).unwrap_or_default(), used)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cut, of};
+
+    /// The count by bytes gives what the count by characters gives, at each side of its limits.
+    #[test]
+    fn a_word_is_as_wide_as_its_characters() {
+        let words = [
+            "wall",
+            "él",
+            "Öffnungsschräge",
+            "проверка",
+            "\u{fff}\u{1000}",
+            "\u{1100}",
+            "型の壁",
+            "a壁é",
+        ];
+        for word in words {
+            let wide = of(word);
+            assert_eq!(cut(word, wide), (vec![], word, wide), "{word}");
+            let (heads, tail, left) = cut(word, wide - 1);
+            assert_eq!(heads.concat() + tail, word);
+            assert_eq!(left, of(tail), "{word}");
+            assert_eq!(heads.is_empty(), word.chars().count() == 1, "{word}");
+        }
+    }
 }

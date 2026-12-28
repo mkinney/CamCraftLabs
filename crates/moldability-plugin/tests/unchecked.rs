@@ -71,6 +71,14 @@ fn no_row_of_a_reason_in_another_language_is_left() {
                 let first = with_language(now, || first_cells(&tab, None));
                 let left = shown(&[&failure, &gone]);
                 assert_eq!(left, shown(&[&first]), "{made}, then {now}");
+                // The record has its rows counted; one of an older version has none, and the same page.
+                assert!(failed.rows.is_some());
+                let mut old = serde_json::to_value(&failed).expect("json");
+                old.as_object_mut().expect("an object").remove("rows");
+                let old: Failed = serde_json::from_value(old).expect("reads");
+                assert_eq!(old.rows, None);
+                let page = || unchecked_cells(Some(&old), &b, &tab, Some(noted), None);
+                assert_eq!(with_language(now, page), gone, "{made}, then {now}");
             }
         }
     }

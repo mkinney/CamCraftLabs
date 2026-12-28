@@ -21,6 +21,8 @@ runs go side by side, each with a settings folder of its own. Original code.
 import json
 import os
 import sys
+import textwrap
+import unicodedata
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -32,6 +34,8 @@ import plugin_ci  # noqa: E402
 import plugin_listener as pl  # noqa: E402
 
 HALF = pl.LISTENER_FUEL // 2
+# The columns of a panel row (crates/plugin-panel/src/rows.rs).
+WIDTH = 28
 # The settings that the review of CamCraftLabs#1535 found: with them the first page used up even the
 # listener's whole fuel.
 REVIEW = {"material": "aluminium-a356", "process": "gravity-permanent", "pull": "-z"}
@@ -49,8 +53,14 @@ def failed(language, design):
         t = texts[key]
         return t if isinstance(t, str) else t["text"]
 
-    why = text("error.memory").format(need=2000, free=900, limit=1024)
-    return {"language": language, "design": design, "problem": why, "todo": text("failure.limit.todo")}
+    def rows(line):
+        """About the rows that `line` takes in the panel (crates/plugin-panel/src/rows.rs `row_count`)."""
+        wide = sum(1 + (unicodedata.east_asian_width(c) in "WF") for c in line)
+        return max(len(textwrap.wrap(line, WIDTH)), -(-wide // WIDTH))
+
+    why, todo = text("error.memory").format(need=2000, free=900, limit=1024), text("failure.limit.todo")
+    return {"language": language, "design": design, "problem": why, "todo": todo,
+            "rows": [rows(x) for x in (why, todo, text("status.not_checked"), text("pour.none"))]}
 
 
 def listener(zip_path, designs, solidcraft, scratch):
