@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Această pagină este referința pentru **Probe**, din grupul **Drilling** al panglicii de [operații](@/guide/operations/_index.md). Pentru filele propriu-zise și ce selectează un clic, consultați acea pagină; pentru ce înseamnă un refuz în general, consultați [Citirea unui refuz](@/guide/reference/refusals.md).
+Această pagină este referința pentru **Probe**, din grupul **Probe** al panglicii de [operații](@/guide/operations/_index.md). Pentru filele propriu-zise și ce selectează un clic, consultați acea pagină; pentru ce înseamnă un refuz în general, consultați [Citirea unui refuz](@/guide/reference/refusals.md).
 
 Lungimile sunt în mm (inch într-un document în inch), avansurile în mm/min (in/min).
 
@@ -81,4 +81,4 @@ Post-procesoarele Fanuc, Haas, Sinumerik, Mazak, Doosan DNM și Tormach scriu pa
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
