@@ -74,12 +74,13 @@ pub fn materials_of() -> Result<Vec<String>, String> {
     Ok(row()?.materials)
 }
 
-/// The rubber with this id, when the process takes it (case does not matter). A rubber has no
+/// The rubber with this id or name, when the process takes it. A rubber has no
 /// wall range and no strippable undercut from a source: the undercut is measured and reported
 /// with no limit (OPEN-RUBBER-UNDERCUT).
 pub fn material(id: &str) -> Result<(String, Material), String> {
     let ids = materials_of()?;
-    let key = id.trim().to_ascii_lowercase();
+    let table = materials()?;
+    let key = crate::data::id_in(&table, id);
     if !ids.contains(&key) {
         return Err(tr!(
             "rubber.takes",
@@ -88,7 +89,6 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
             list = ids.join(", ")
         ));
     }
-    let table = materials()?;
     let row = table
         .rows
         .get(&key)

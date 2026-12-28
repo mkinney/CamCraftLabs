@@ -27,7 +27,7 @@ use crate::failure::Plain;
 use crate::on::Design;
 use crate::rated;
 use crate::report::Cell;
-use crate::text::t;
+use crate::text::{language, t};
 use plugin_panel::{SAY_ALL, SAY_FIX, WIDTH, say_rows, wrap};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -44,28 +44,31 @@ pub const SAY: &str = "say";
 
 /// [`SAID`]'s value: `text` for the design `token` names.
 pub fn said(token: &Value, text: &str) -> Value {
-    json!({"design": rated::design_id(token), "text": text})
+    json!({"design": rated::design_id(token), "text": text, "language": language()})
 }
 
 /// [`SAID`]'s value after a check of the design `token` names that failed: why, and what to do.
 pub fn failed(token: &Value, p: &Plain) -> Value {
-    json!({"design": rated::design_id(token), "problem": p.problem, "todo": p.todo})
+    json!({"design": rated::design_id(token), "problem": p.problem, "todo": p.todo,
+        "language": language()})
 }
 
 /// The panel of the design `token` names, which has no rating, with what the last press said on it, from
 /// [`SAID`]'s value: Show jaws changes the design itself, and its result must stay in sight; so must the
-/// reason of a failed check (CamCraftLabs#1498). `none` is the status when no press said anything.
+/// reason of a failed check (CamCraftLabs#1498), in the language that it was said in (#1504). `none` is
+/// the status when no press said anything.
 pub fn unrated(stored: Option<&Value>, token: &Value, none: &str) -> Vec<(String, Cell)> {
     let id = rated::design_id(token);
     let kept = stored.filter(|v| id.is_some_and(|id| v["design"] == *id));
     let word = |key: &str| kept.and_then(|v| v[key].as_str());
-    match (word("problem"), word("todo")) {
+    let spoken = word("language").unwrap_or_else(|| language());
+    machinability::text::with_language(spoken, || match (word("problem"), word("todo")) {
         (Some(problem), Some(todo)) => crate::failure::rate_cells(&Plain {
             problem: problem.into(),
             todo: todo.into(),
         }),
         _ => crate::report::first(word("text").unwrap_or(none)),
-    }
+    })
 }
 
 /// What the listener needs, and nothing else: the design the panel shows, the designs that have

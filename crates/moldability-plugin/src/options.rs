@@ -7,7 +7,7 @@
 //! plane at the lowest point, no texture, no side action), so the plugin checks as the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
-pub use crate::choices::{machines, materials};
+pub use crate::choices::{machines, materials, process_title};
 pub use crate::dialog::check_schema;
 use crate::pick;
 use crate::text::{field_error, t, tf};
@@ -20,9 +20,11 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): cosmetic_faces, flow_leaders, gate,
-/// gate_at, hardness, hinge, hinge_faces, machine, material, measured_ratio, parting, process, pull, pull_pick,
-/// pull_xyz, shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 21] = [
+/// gate_at, hardness, hinge, hinge_faces, language (the user's language, CamCraftLabs#1504),
+/// machine, material, measured_ratio, parting, process, pull, pull_pick, pull_xyz, shutoff_faces,
+/// side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 22] = [
+    "language",
     "process",
     "material",
     "machine",
@@ -134,9 +136,14 @@ fn pull(params: &Value) -> Result<Option<V>, String> {
 /// (hinge.rs).
 pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
-    let (process, material) =
-        mold::settings::process_and_material(text(params, "process"), text(params, "material"))
-            .map_err(|e| field_error("material", &e))?;
+    let (process, material) = (text(params, "process"), text(params, "material"));
+    // With the names that the dialog shows (CamCraftLabs#1503).
+    if let Some(m) = material {
+        let process = mold::settings::process_id(process.unwrap_or("injection"))?;
+        mold::settings::goes_with(&process, m, &process_title(&process)?)?;
+    }
+    let (process, material) = mold::settings::process_and_material(process, material)
+        .map_err(|e| field_error("material", &e))?;
     s.process = process;
     s.material = material;
     s.pull = pull(params)?.unwrap_or(s.pull);

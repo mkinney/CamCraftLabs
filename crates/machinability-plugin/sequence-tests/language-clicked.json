@@ -1,0 +1,19 @@
+{
+  "description": "CamCraftLabs#1504: change the language in Settings, then click, then check. It starts with German saved and an English panel on the screen, as a click on a design that was rated in English leaves it after German was saved on another one (headless SolidCraft holds one design, so the sequence cannot open two). A click answers in the language of the panel; Check part is German, and so are the clicks after it. The rating that saves English is in English itself, and so is the click after it; the same back to German; and a rating with other settings and no language keeps German.",
+  "design": "slot_plate.sc",
+  "user_data": {"settings": {"directions": "6", "tool_min_radius": 1, "language": "de"}, "language": "de", "language_drawn": "en"},
+  "steps": [
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "This design is not rated yet: press Check part at the top of this panel."}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "step-why", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "status": "Blau am Teil: die Stelle dieses Schritts"}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "en"}, "expect": {"verdict": "impossible on 3-axis as designed"}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "This is the first step."}},
+    {"entry": "step-why", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "status": "Blue on the part: the place of this step"}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "impossible on 3-axis as designed"}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "de"}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}}
+  ]
+}

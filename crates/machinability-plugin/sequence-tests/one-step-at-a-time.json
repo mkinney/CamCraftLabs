@@ -61,7 +61,7 @@
         "of": 2,
         "rule": "MACH-THIN-WALL",
         "fix": null,
-        "status": "Blue on the part: the place of this step. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."
+        "status": "Blue on the part: the place of this step"
       }
     },
     {

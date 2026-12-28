@@ -67,6 +67,33 @@ class Listener(unittest.TestCase):
             self.assertEqual(lis.user_data(d, "machinability"), {"shown": "doc-1"})
             self.assertIsNone(lis.user_data(d, "other"))
 
+    def test_the_saved_settings_are_fields_of_the_dialog_and_not_the_default(self):
+        with open(os.path.join(HERE, "..", "src", "options.rs"), encoding="utf-8") as f:
+            fields = f.read().split("pub const FIELDS")[1].split("];")[0]
+        for key in lis.SAVED:
+            self.assertIn(f'"{key}",', fields)
+        with tempfile.TemporaryDirectory() as d:
+            lis.speak(d, "machinability", "hu")
+            self.assertEqual(lis.user_data(d, "machinability"), {"language": "hu"})
+            lis.speak(d, "machinability", "hu", lis.SAVED)
+            data = lis.user_data(d, "machinability")
+        self.assertEqual(data, {"language": "hu", "settings": dict(lis.SAVED, language="hu")})
+        self.assertNotEqual(data["settings"]["material"], "aluminum-6061")
+
+    def test_the_first_page_gives_its_fuel_or_why_it_failed(self):
+        good = {"result": {"rated": False}, "usage": {"fuel_consumed": 7, "fuel_limit": 10}}
+        for answer, want in [((good, None), (7, None)), ((None, "exit 1"), (None, "exit 1")),
+                             (({"result": {"rated": False}}, None), (None, "no fuel usage")),
+                             ((dict(good, result={"rated": True}), None), (7, "rated"))]:
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(lis, "sc_run", return_value=answer):
+                used, why = lis.first_page(["sc"], "in", "ok", 10, "a.sc", d, {"rated": False})
+                fails = lis.unchecked(["sc"], "in", "ok", 10, "a.sc", d, {"rated": False}, "hu, saved")
+            self.assertEqual(used, want[0])
+            self.assertEqual(len(fails), 0 if want[1] is None else 1)
+            if want[1]:
+                self.assertIn(want[1], why)
+                self.assertTrue(fails[0].startswith("hu, saved: "), fails)
+
     def test_the_plugin_folder_and_settings_file_are_named_by_the_manifest_id(self):
         with tempfile.TemporaryDirectory() as d:
             src = os.path.join(d, "p.zip")

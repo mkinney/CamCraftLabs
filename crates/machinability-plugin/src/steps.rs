@@ -133,15 +133,11 @@ impl Steps {
         }
     }
 
-    /// The status under the counts when no action has more to say. A step whose faces are blue
-    /// carries the see-through advice of the tab All too (CamCraftLabs#1515): the view can frame
-    /// the faces and still leave them hidden inside the block.
-    pub fn resting(&self) -> String {
+    /// The status under the counts when no action has more to say.
+    pub fn resting(&self) -> &'static str {
         match self.now() {
-            Some(s) if has_faces(&s.row) => {
-                format!("{}. {}", t("step.rest.blue"), t("status.selected.hint"))
-            }
-            _ => t("step.rest.shape").to_string(),
+            Some(s) if has_faces(&s.row) => t("step.rest.blue"),
+            _ => t("step.rest.shape"),
         }
     }
 }

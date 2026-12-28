@@ -18,7 +18,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod check_part;
-mod choices;
+pub mod choices;
 mod dialog;
 pub mod direct;
 pub mod failure;
@@ -28,6 +28,7 @@ pub mod hinge;
 pub mod hints;
 pub mod in_place;
 pub mod kept;
+pub mod language;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;

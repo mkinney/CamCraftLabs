@@ -1,7 +1,7 @@
 {
   "entry": "check",
-  "description": "A metal with injection molding is refused by the plugin, naming the field and the plastics it takes.",
+  "description": "A metal with injection molding is refused by the plugin with both names as the dialog shows them and the plastics it takes (CamCraftLabs#1503).",
   "design": "clean.sc",
   "params": {"process": "injection", "material": "aluminium-a356"},
-  "expect": {"error": "invalid_input", "message": "material: material 'aluminium-a356': use one of"}
+  "expect": {"error": "invalid_input", "message": "Aluminium casting alloy (A356 and similar): Injection molding does not take it; it takes "}
 }

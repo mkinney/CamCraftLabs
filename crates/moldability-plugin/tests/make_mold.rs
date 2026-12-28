@@ -341,7 +341,7 @@ fn make_mold_asks_for_a_machine_and_one_body() {
     let e = make_mold::plan(&step, &s, Some("no-such"), None, &["clean".into()], &[])
         .err()
         .unwrap();
-    assert!(e.contains("machine 'no-such'"), "{e}");
+    assert!(e.contains("Machine 'no-such'"), "{e}");
 }
 
 #[test]

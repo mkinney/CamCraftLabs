@@ -1,0 +1,1 @@
+- `CAST-THIN-FEED`: the advice says that the padding runs all the way up to the feeder, and the texts name the source of the reach, the feeding distance in aluminium of `CAST-RISER`. To use it here, and for Zamak too, is our own choice. The number does not change (CamCraftLabs#1539).

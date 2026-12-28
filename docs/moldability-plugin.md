@@ -245,7 +245,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
-| Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
+| Listener check: fuel, current and out of date, and the first page with every saved material, process and language | `crates/moldability-plugin/ci/listener_check.py` |
 
 ## Texts and languages
 
@@ -263,8 +263,22 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
-- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
-  `src/text.rs` is the one place to read it.
+- **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
+  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
+  report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
+  Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that
+  it works on, so a panel never mixes two. A panel of a version before the field is English. A call by
+  a script that gives settings and no `language` keeps the saved one, and a call that fails saves
+  nothing. SolidCraft's plugin API does not give the window's language, so the user chooses it;
+  `language()` in `src/text.rs` is the one place to read it.
+- **Still English:** the labels of `plugin.json` — the panel's buttons, tabs and list headers, the
+  ribbon buttons, the rows of the Plugins menu, the title and the fields of the dialogs, and the
+  install card — because `plugin.json` is made when the package is built, before SolidCraft knows any
+  setting (CamCraftLabs#1504). The panel's `ui-provider.describe` gives the same English labels:
+  SolidCraft 0.75.0 refuses every call of a plugin, **Settings** too, when they differ from the
+  `plugin.json` that the user approved. A translated text that names a button names it in its own
+  language. `sequence-tests/language-*.json` hold this on the installed plugin.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
   checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
   snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, the

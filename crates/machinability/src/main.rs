@@ -181,9 +181,7 @@ fn setting(
             machinability::specs::pick(s, &m.id)?;
         }
         "--material" => {
-            let m = value(a)?;
-            machinability::material::lookup(&m)?;
-            s.material = m;
+            s.material = machinability::material::lookup(&value(a)?)?.0;
         }
         "--coolant" => c.given = Some(machinability::coolant::parse(&value(a)?)?),
         "--thread" => s.threads.push(parse_thread(&value(a)?)?),

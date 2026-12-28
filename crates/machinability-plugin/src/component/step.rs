@@ -134,8 +134,9 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     saved.status = if current {
         steps.resting()
     } else {
-        t("status.stale").to_string()
-    };
+        t("status.stale")
+    }
+    .into();
     let step = steps.now().map(|s| s.rule_id.clone());
     let reply = json!({
         "moved": true,

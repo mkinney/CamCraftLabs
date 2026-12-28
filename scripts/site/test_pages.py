@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE))
 
 import pages  # noqa: E402
 import pages_check  # noqa: E402
+import tool_registry  # noqa: E402
 import versions  # noqa: E402
 from test_site import write_site  # noqa: E402
 
@@ -112,10 +113,17 @@ class HeadersFileTests(unittest.TestCase):
                 self.assertIn("Cache-Control: public, max-age=31536000, immutable", lines)
         self.assertIn("Content-Type: application/wasm", kinds[".wasm"])
 
+    def test_a_taken_page_is_never_kept_for_a_year(self):
+        # CamCraftLabs#1530: after the rules for each kind of file, so that this one counts.
+        patterns = [p for p, _ in self.rules]
+        for tool in tool_registry.taken():
+            self.assertIn((f"/{tool}/*", ["! Cache-Control", "Cache-Control: no-cache"]), self.rules)
+            self.assertGreater(patterns.index(f"/{tool}/*"), max(i for i, p in enumerate(patterns) if p.startswith("/*.")))
+
     def test_the_docs_previews_are_noindex(self):
         # CamCraftLabs#768: search engines must not show the translations in place of the official docs.
         self.assertIn(("/docs/*", ["X-Robots-Tag: noindex"]), self.rules)
-        self.assertEqual([p for p, _ in self.rules if not p.startswith("/*.")], ["/*", "/labs-*.svg", "/docs/*"])
+        self.assertEqual([p for p, _ in self.rules if not p.startswith("/*.")], ["/*", "/labs-*.svg", *(f"/{t}/*" for t in tool_registry.taken()), "/docs/*"])
 
     def test_within_the_limits_of_pages(self):
         self.assertLessEqual(len(self.rules), 100)

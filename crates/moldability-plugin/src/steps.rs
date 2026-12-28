@@ -1,7 +1,8 @@
 //! The tab Fix (CamCraftLabs#1386): one step at a time, a step for each rule that stops the part
 //! or makes it costly. This file keeps the steps, moves through them and writes their rows;
-//! `steps/make.rs` makes them from a check, `steps/open.rs` says what could not be checked,
-//! `steps/places.rs` names the places in plain words and `steps/whys.rs` has the short reasons.
+//! `steps/first.rs` is the tab before the first check, `steps/make.rs` makes them from a check,
+//! `steps/open.rs` says what could not be checked, `steps/places.rs` names the places in plain words
+//! and `steps/whys.rs` has the short reasons.
 //! Notes and hints are no steps: the tab All lists them.
 //! Provenance: our own wording and layout, after the machinability plugin's tab Fix.
 
@@ -9,12 +10,14 @@ use crate::text::{t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use plugin_panel::{Cell, room, wrap};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
+mod first;
 pub mod make;
 pub mod open;
 pub mod places;
 pub mod whys;
+
+pub use first::first;
 
 /// The panel entries of the tab Fix.
 pub const FIX: &str = "step-fix";
@@ -325,67 +328,7 @@ pub fn cells_over(
         .map(|(i, text)| wrap(text, room(i64::from(*i))).len());
     for k in new..old.sum() {
         out.extend(plugin_panel::cell_row(BIND, k, "", ""));
-        out.push((format!("/{BIND}/{k}/indent"), Cell::Integer(0)));
+        out.push((format!("/{BIND}/{k}/indent"),Cell::Integer(0)));
     }
     out
-}
-
-/// The answer and the tab Fix of a panel that never had a check: the settings that **Check part**
-/// takes then are named, as the user chose them (CamCraftLabs#1515), or the defaults of
-/// options.rs when no setting is stored.
-pub fn first(values: Option<&Value>) -> ([String; 2], Vec<(bool, String)>) {
-    let lines = [
-        (false, t("step.start").to_string()),
-        (true, first_material(values)),
-        (true, first_process(values)),
-        (true, first_pull(values)),
-        (false, t("step.start.settings").to_string()),
-    ];
-    (unchecked(), lines.to_vec())
-}
-
-/// The material line: the name the settings give it, or the default's (CamCraftLabs#1515).
-fn first_material(values: Option<&Value>) -> String {
-    let id = values
-        .and_then(|v| v.get("material"))
-        .and_then(Value::as_str)
-        .unwrap_or(mold::material::DEFAULT);
-    if id == mold::material::DEFAULT {
-        return t("step.start.material").to_string();
-    }
-    crate::choices::materials()
-        .ok()
-        .and_then(|all| all.into_iter().find(|(i, _)| i == id))
-        .map(|(_, title)| title)
-        .unwrap_or_else(|| t("step.start.material").to_string())
-}
-
-/// The way of making line: the process the settings give, or the default's (CamCraftLabs#1515).
-fn first_process(values: Option<&Value>) -> String {
-    let id = values
-        .and_then(|v| v.get("process"))
-        .and_then(Value::as_str)
-        .unwrap_or("injection");
-    match id {
-        "injection" => t("step.start.process").to_string(),
-        p if p == mold::rotational::PROCESS => t("choice.process.rotational").to_string(),
-        p if p == mold::rubber::PROCESS => t("choice.process.rubber").to_string(),
-        p if mold::cast::is_casting(p) => tf("choice.process.casting", &[("process", &p)]),
-        _ => t("step.start.process").to_string(),
-    }
-}
-
-/// The pull line: the direction the settings give, or the default's (CamCraftLabs#1515).
-fn first_pull(values: Option<&Value>) -> String {
-    let id = values
-        .and_then(|v| v.get("pull"))
-        .and_then(Value::as_str)
-        .unwrap_or("+z");
-    if id == "+z" {
-        return t("step.start.pull").to_string();
-    }
-    match crate::options::PULLS.iter().find(|(axis, _)| *axis == id) {
-        Some((_, title)) => tf("step.start.pull.given", &[("direction", &t(title))]),
-        None => t("step.start.pull").to_string(),
-    }
 }

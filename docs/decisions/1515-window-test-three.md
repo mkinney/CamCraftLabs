@@ -27,8 +27,18 @@ test; the other two are answered as SolidCraft limits, with the reason (below).
   the reply of `check` carries `mold_ready` as the grey button shows it
   (`check-undercut-machine`, `check-clean`, `check-casting`).
 - **The lines before the first check** (point 7): they name the material, the way of making and
-  the pull direction the stored settings hold, reusing the titles of the Settings dialog's own
-  choices; the defaults stand when no setting is stored (`the_first_panel_names_the_chosen_settings`).
+  the pull direction the stored settings hold, with the names that the check and the Settings dialog
+  use; a free direction (typed, or from a picked face or edge) stands as its x,y,z. The defaults stand
+  when no setting is stored (`tests/first.rs`).
+- **One name is one lookup** (review of CamCraftLabs#1535): the `design.changed` listener draws these
+  lines on its fixed fuel, and the first form of them read and translated the whole material table
+  there and ran out of it. `build.rs` now makes a plain table of the names of the materials and
+  processes in each language, from `data/mold` and the `mold` crate's translations, and
+  `choices::row_name` searches it once. A test holds the table to what `mold::data` gives in every
+  language. The paths of the panel's cells are written without `format!`, as those of the buttons are.
+- **The fuel check runs saved settings that are not the default**, for both plugins. In Moldability
+  every material and every process of the dialog runs in every language, at half the listener's fuel,
+  so the slowest one is found at each run and not written down once.
 
 **Why.** The window test of CamCraftLabs#1499 found these; the issue lists what each shows. A
 mold of a part that must be fixed bakes the problem in, so the button and the tab now say so as
@@ -41,9 +51,12 @@ to two when the one above is long).
 **Dropped.**
 - Letting Make it fail the call and improving SolidCraft's box: the plugin cannot change that box,
   and #315 already chose the panel's reason for a failure before any change.
-- A separate wording for the settings lines: the dialog's choice titles are the established names
-  of the materials and processes in every language; new parallel texts would need 16 more
-  translations and could drift.
+- A separate wording for the settings lines: the names of the materials and processes are there in
+  every language; new parallel texts would need 16 more translations and could drift.
+- The dialog's title of a material with its way of making, "(casting)": the next line names the way of
+  making, and which materials go with which one is in the data files that the listener cannot read.
+- Keeping the names beside the saved settings when a check saves them: settings that an older version
+  saved have none, and a name would stay in the language of that check.
 - Making Make mold refuse the run itself while a "Must fix" is open: the button is the panel's way
   in, and a script or an agent may still plan the mold; the grey button and the tab carry the
   reason, as every other button does (#1498).
