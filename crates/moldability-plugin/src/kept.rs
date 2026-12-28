@@ -186,6 +186,28 @@ impl Failed {
     fn cells(&self) -> Vec<(String, Cell)> {
         with_language(&self.language, || failed_cells(&self.problem, &self.todo))
     }
+
+    /// How many rows [`failed_cells`] fills in each table and list, as (name, column, rows), without the
+    /// two rows on top, which every panel has.
+    fn rows(&self) -> [(&'static str, &'static str, usize); 8] {
+        let rows = |text: &str| panel::wrap(text, panel::WIDTH).len();
+        let todo = rows(&self.todo);
+        let both = rows(&self.problem) + todo;
+        let (status, pour) = with_language(&self.language, || {
+            (rows(t("status.not_checked")), rows(t("pour.none")))
+        });
+        let [fix, all, make] = SAY;
+        [
+            (steps::BIND, "text", both),
+            (panel::overview::BIND, "text", both),
+            (mold_tab::BIND, "text", both),
+            (fix, "label", todo),
+            (all, "label", todo),
+            (make, "label", todo),
+            (panel::STATUS, "label", status),
+            (crate::pour::BIND, "text", pour),
+        ]
+    }
 }
 
 /// The panel of the design `now` names, which no check has filled: why its check failed, or what to do
@@ -201,13 +223,15 @@ pub fn unchecked_cells(
     let own = failed.filter(|f| id.is_some() && f.design == id);
     let cells = own.map_or_else(|| first_cells(mold), Failed::cells);
     let Some(noted) = noted else { return cells };
-    // The reason's own rows are made once: the listener has little fuel.
-    let mut old = match own {
-        Some(_) => cells.clone(),
-        None => failed.map(Failed::cells).unwrap_or_default(),
-    };
-    old.extend(report::status(&[noted]));
-    panel::over(cells, &old)
+    let mut cells = cells;
+    // Its own rows go over themselves; those of another design's reason must go.
+    let left = failed.filter(|_| own.is_none()).map(Failed::rows);
+    for (bind, column, rows) in left.into_iter().flatten() {
+        panel::empty_after(&mut cells, bind, column, rows);
+    }
+    let noted = panel::wrap(noted, panel::WIDTH).len();
+    panel::empty_after(&mut cells, panel::STATUS, "label", noted);
+    cells
 }
 
 /// The panel before the first check: what to press, and what is checked then. `mold` is the tab

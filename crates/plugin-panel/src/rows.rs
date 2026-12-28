@@ -165,21 +165,20 @@ pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String
     status_rows(&lines)
 }
 
-/// `cells` for a panel that may still show `old` and cannot be cleared, as in a listener, which may only
-/// call `set-data` (CamCraftLabs#1498): each text of `old` that `cells` does not write is made empty.
-pub fn over(cells: Vec<(String, Cell)>, old: &[(String, Cell)]) -> Vec<(String, Cell)> {
-    let left = |(path, cell): &&(String, Cell)| {
-        let text = matches!(cell, Cell::Text(_)) && !path.ends_with("/id");
-        text && !cells.iter().any(|(p, _)| p == path)
-    };
-    let empty: Vec<(String, Cell)> = old
-        .iter()
-        .filter(left)
-        .map(|(path, _)| (path.clone(), Cell::Text(String::new())))
-        .collect();
-    let mut out = cells;
-    out.extend(empty);
-    out
+/// Adds empty rows to `cells` for a panel whose table or list `bind` may still show `rows` rows and cannot
+/// be cleared, as in a listener, which may only call `set-data` (CamCraftLabs#1498). `column` is `text`
+/// for a table and `label` for a list. The old rows are only counted, because the listener has little
+/// fuel (CamCraftLabs#1538).
+pub fn empty_after(cells: &mut Vec<(String, Cell)>, bind: &str, column: &str, rows: usize) {
+    let mut row = 0;
+    for (path, _) in cells.iter() {
+        let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(bind));
+        let own = rest.is_some_and(|p| p.starts_with('/') && p.ends_with(column));
+        row += usize::from(own);
+    }
+    for k in row..rows {
+        cells.push((format!("/{bind}/{k}/{column}"), Cell::Text(String::new())));
+    }
 }
 
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of

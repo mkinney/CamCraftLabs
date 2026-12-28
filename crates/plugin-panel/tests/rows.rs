@@ -193,15 +193,20 @@ fn small_text_helpers() {
     assert_eq!(mm(25.46), "25.5");
 }
 
-/// A listener cannot clear the panel: what `old` wrote beyond the new cells is made empty.
+/// A listener cannot clear the panel: the rows that a longer table left beyond the new ones are made empty.
 #[test]
-fn cells_go_over_all_of_the_old_ones() {
-    let old = plugin_panel::text_rows("step", &["one".into(), "two".into(), "three".into()]);
-    let new = plugin_panel::text_rows("step", &["new".into()]);
-    let out = plugin_panel::over(new.clone(), &old);
+fn the_rows_that_are_left_over_are_made_empty() {
+    let mut new = plugin_panel::text_rows("step", &["new".into()]);
+    // A list whose name starts the same is another one.
+    new.extend(say_rows("step-say", &["one", "two"], 0));
+    let mut out = new.clone();
+    plugin_panel::empty_after(&mut out, "step", "text", 3);
     assert_eq!(out[..new.len()], new);
-    let rest: Vec<&plugin_panel::Cell> = out[new.len()..].iter().map(|(_, c)| c).collect();
-    let empty = plugin_panel::Cell::Text(String::new());
-    assert_eq!(rest, [&empty, &empty]);
-    assert_eq!(plugin_panel::over(new.clone(), &new), new);
+    let empty = |path: &str| (path.to_string(), String::new());
+    let left = texts(&out[new.len()..]);
+    assert_eq!(left, [empty("/step/1/text"), empty("/step/2/text")]);
+    let mut same = new.clone();
+    plugin_panel::empty_after(&mut same, "step", "text", 1);
+    plugin_panel::empty_after(&mut same, "step-say", "label", 2);
+    assert_eq!(same, new);
 }

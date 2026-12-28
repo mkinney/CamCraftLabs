@@ -26,7 +26,7 @@ pub use findings::plural;
 pub use layout::{Widget, Workspace, declarations, table};
 pub use rows::{
     Item, SAY_ALL, SAY_FIX, SAY_MOLD, STATUS, STATUS_LEAST, STATUS_ROWS, WIDTH, cell_row,
-    item_rows, label_rows, later_status, later_status_over, list_rows, mm, over, room, row,
+    empty_after, item_rows, label_rows, later_status, later_status_over, list_rows, mm, room, row,
     say_rows, severity_id, severity_word, status_after_draw, status_lines, status_over,
     status_rows, status_sentences, text_rows, wrap,
 };
