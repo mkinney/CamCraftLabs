@@ -200,7 +200,7 @@
   "field.intent.hardened": "Härdas efter bearbetning (stål)",
   "field.intent.hardened.help": "yes: en ståldetalj som härdas genom snabbkylning efter bearbetning (MACH-HARDEN); no: härdas inte. Tomt: behåll.",
   "field.intent.machine.help": "En av: {machines}. Tomt: behåll.",
-  "field.intent.material.help": "Ett material-id från listan i bedömningsdialogen, till exempel aluminum-6061 eller stainless-304. Tomt: behåll.",
+  "field.intent.material.help": "Ett material från listan i bedömningsdialogen, efter sitt namn eller sin id. Tomt: behåll.",
   "field.intent.remove": "Ta bort fält",
   "field.intent.remove.help": "Fält att ta bort, till exempel \"finish_ra stock\", eller {all}. Tomt: inga.",
   "field.intent.square_fit": "Något fyrkantigt ska ned i fickorna",

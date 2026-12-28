@@ -88,8 +88,7 @@ pub fn settings(options: &str) -> Result<Settings, String> {
         s.tool_length = Some(length("tool length", x)?);
     }
     if let Some(m) = o.material.filter(|m| !m.trim().is_empty()) {
-        machinability::material::lookup(&m)?;
-        s.material = m;
+        s.material = machinability::material::lookup(&m)?.0;
     }
     if let Some(c) = o.coolant.filter(|c| !c.trim().is_empty()) {
         s.coolant = machinability::coolant::parse(&c)?;

@@ -29,17 +29,21 @@ pub(super) fn stands(params: &Value) -> Result<bool, PluginError> {
     Ok(last.is_mold(&token()?, fingerprint().as_deref()))
 }
 
-/// What such a press does: it says that Undo comes first, on the panel that is there and so in its
-/// language.
+/// What such a press does: it says that Undo comes first, after what was made (CamCraftLabs#1503),
+/// on the panel that is there and so in its language.
 pub(super) fn undo_first() -> Result<Value, PluginError> {
     machinability::text::with_language(&language::drawn(), say_undo_first)
 }
 
 fn say_undo_first() -> Result<Value, PluginError> {
-    let line = t("mold.made.about");
-    status(line)?;
+    let (now, shape) = (token()?, fingerprint());
+    let line = match last_check()? {
+        Some(last) => last.pressed(&now, shape.as_deref()),
+        None => t("mold.made.about").into(),
+    };
+    status(&line)?;
     ui::show_panel(options::PANEL, true)?;
-    Ok(json!({"checked": false, "mold": true, "status": line}))
+    Ok(json!({"checked": false, "applied": false, "mold": true, "status": line}))
 }
 
 pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {

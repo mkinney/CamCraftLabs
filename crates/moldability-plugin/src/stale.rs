@@ -4,6 +4,7 @@
 //! compares them. The panel holds one check, so one record is kept.
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
+use crate::kept::Kept;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
@@ -76,6 +77,27 @@ impl Last {
         })
     }
 
+    /// The record of `panel`, drawn for the design `token` names with the shape `shape`, over the
+    /// record `before` of a panel in the language beside it. A panel that is drawn again (**Show
+    /// all**, a line that opens, a step) is still of the part that the mold was made of: a redo is
+    /// that mold again (CamCraftLabs#1503). In another language it is not kept: what the button said
+    /// is a text of the first one (CamCraftLabs#1504).
+    pub fn drawn(
+        before: Option<(Last, String)>,
+        panel: &Kept,
+        token: &Value,
+        shape: Option<String>,
+    ) -> Option<Last> {
+        let same = |(l, spoken): &(Last, String)| {
+            *spoken == panel.language && l.is_of_design(token) && l.is_of_shape(shape.as_deref())
+        };
+        let made = before.filter(same).and_then(|(l, _)| l.made);
+        Some(Last {
+            made,
+            ..panel.record(token, shape)?
+        })
+    }
+
     /// The record with what the tabs say of their buttons.
     pub fn with_say(mut self, say: [Vec<String>; 3]) -> Last {
         self.say = say;
@@ -140,6 +162,16 @@ impl Last {
             t("status.other_design")
         } else {
             t("status.stale")
+        }
+    }
+
+    /// The status after such a press. On the mold what **Make mold** said stays, with
+    /// [`Last::why_old`] after it (CamCraftLabs#1503).
+    pub fn pressed(&self, token: &Value, shape: Option<&str>) -> String {
+        let why = self.why_old(token, shape);
+        match &self.made {
+            Some(made) if self.is_mold(token, shape) => format!("{} {why}", made.status),
+            _ => why.into(),
         }
     }
 

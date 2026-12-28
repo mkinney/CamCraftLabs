@@ -204,7 +204,7 @@
   "field.intent.hardened": "Закалённая после обработки (стали)",
   "field.intent.hardened.help": "yes: стальная деталь, закалённая после обработки (MACH-HARDEN); no: не закалённая. Пусто: оставить.",
   "field.intent.machine.help": "Один из: {machines}. Пусто: оставить.",
-  "field.intent.material.help": "Id материала из списка диалога оценки, например aluminum-6061 или stainless-304. Пусто: оставить.",
+  "field.intent.material.help": "Материал из списка диалога оценки по его имени или id. Пусто: оставить.",
   "field.intent.remove": "Убрать поля",
   "field.intent.remove.help": "Поля для удаления, например \"finish_ra stock\", или {all}. Пусто: ничего.",
   "field.intent.square_fit": "В карманы входит что-то с прямыми углами",

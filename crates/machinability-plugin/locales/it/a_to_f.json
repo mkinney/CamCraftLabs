@@ -200,7 +200,7 @@
   "field.intent.hardened": "Temprato dopo la lavorazione (acciai)",
   "field.intent.hardened.help": "yes: un pezzo in acciaio temprato dopo la lavorazione (MACH-HARDEN); no: non temprato. Vuoto: mantieni.",
   "field.intent.machine.help": "Uno di questi: {machines}. Vuoto: mantieni.",
-  "field.intent.material.help": "Un id di materiale dell'elenco nella finestra di valutazione, per esempio aluminum-6061 o stainless-304. Vuoto: mantieni.",
+  "field.intent.material.help": "Un materiale dell'elenco nella finestra di valutazione, per il suo nome o il suo id. Vuoto: mantieni.",
   "field.intent.remove": "Rimuovi campi",
   "field.intent.remove.help": "Campi da togliere, per esempio \"finish_ra stock\", o {all}. Vuoto: nessuno.",
   "field.intent.square_fit": "Nelle tasche entra qualcosa ad angoli vivi",

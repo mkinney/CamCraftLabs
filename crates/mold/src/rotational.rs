@@ -71,10 +71,10 @@ pub fn materials() -> Result<Vec<String>, String> {
     Ok(row()?.materials)
 }
 
-/// The plastic with this id, when the process takes it (case does not matter).
+/// The plastic with this id or name, when the process takes it.
 pub fn material(id: &str) -> Result<(String, Material), String> {
     let ids = materials()?;
-    let key = id.trim().to_ascii_lowercase();
+    let key = crate::data::id_in(&crate::data::materials()?, id);
     if !ids.contains(&key) {
         return Err(tr!(
             "roto.takes",

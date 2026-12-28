@@ -200,7 +200,7 @@
   "field.intent.hardened": "加工後に焼入れ（鋼）",
   "field.intent.hardened.help": "yes: 加工後に焼入れする鋼の部品（MACH-HARDEN）。no: 焼入れしない。空欄: 変更なし。",
   "field.intent.machine.help": "次のいずれか: {machines}。空欄: 変更なし。",
-  "field.intent.material.help": "評価ダイアログの一覧にある材質 ID。例: aluminum-6061、stainless-304。空欄: 変更なし。",
+  "field.intent.material.help": "評価ダイアログの一覧にある材質を、名前または ID で指定。空欄: 変更なし。",
   "field.intent.remove": "削除する項目",
   "field.intent.remove.help": "削除する項目。例: \"finish_ra stock\"、または {all}。空欄: なし。",
   "field.intent.square_fit": "角形のものがポケットに入る",

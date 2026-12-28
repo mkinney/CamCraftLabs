@@ -52,11 +52,32 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
             row.push(' ');
             used += 1;
         }
+        if row.capacity() == 0 {
+            // Room for the whole row at once, so that it does not grow word by word.
+            row.reserve(width.min(WIDTH) + tail.len());
+        }
         row.push_str(tail);
         used += wide;
     }
     if !row.is_empty() {
         rows.push(row);
+    }
+    rows
+}
+
+/// How many rows [`wrap`] breaks `text` into, without making them (CamCraftLabs#1538).
+pub fn row_count(text: &str, width: usize) -> usize {
+    let width = width.max(1);
+    // The rows, and the columns of the last one.
+    let (mut rows, mut used) = (0, 0);
+    for word in text.split_whitespace() {
+        let (heads, _, wide) = cut(word, width);
+        if rows > 0 && heads.is_empty() && used + 1 + wide <= width {
+            used += 1 + wide;
+        } else {
+            rows += heads.len() + 1;
+            used = wide;
+        }
     }
     rows
 }
@@ -73,12 +94,31 @@ pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
     ]
 }
 
+/// The path of the cell `column` in row `k` of `bind`. No `format!`: a page has a path for each of its
+/// cells, and the `design.changed` listener draws it on a small fixed fuel (CamCraftLabs#1538).
+fn path(bind: &str, k: usize, column: &str) -> String {
+    fn number(out: &mut String, k: usize) {
+        if k > 9 {
+            number(out, k / 10);
+        }
+        out.push(char::from(b'0' + (k % 10) as u8));
+    }
+    let mut out = String::with_capacity(bind.len() + column.len() + 8);
+    out.push('/');
+    out.push_str(bind);
+    out.push('/');
+    number(&mut out, k);
+    out.push('/');
+    out.push_str(column);
+    out
+}
+
 /// The two cells of row `k` of table `bind` with the row id `id` (a finding's, which a click
 /// gives back).
-pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
+pub fn cell_row(bind: &str, k: usize, id: &str, text: impl Into<String>) -> [(String, Cell); 2] {
     [
-        (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
-        (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
+        (path(bind, k, "id"), Cell::Text(id.into())),
+        (path(bind, k, "text"), Cell::Text(text.into())),
     ]
 }
 
@@ -86,7 +126,7 @@ pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 
 pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> Vec<(String, Cell)> {
     let lines = lines.into_iter().enumerate();
     lines
-        .map(|(i, t)| (format!("/{bind}/{i}/label"), Cell::Text(t.into())))
+        .map(|(i, t)| (path(bind, i, "label"), Cell::Text(t.into())))
         .collect()
 }
 
@@ -165,21 +205,34 @@ pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String
     status_rows(&lines)
 }
 
-/// `cells` for a panel that may still show `old` and cannot be cleared, as in a listener, which may only
-/// call `set-data` (CamCraftLabs#1498): each text of `old` that `cells` does not write is made empty.
-pub fn over(cells: Vec<(String, Cell)>, old: &[(String, Cell)]) -> Vec<(String, Cell)> {
-    let left = |(path, cell): &&(String, Cell)| {
-        let text = matches!(cell, Cell::Text(_)) && !path.ends_with("/id");
-        text && !cells.iter().any(|(p, _)| p == path)
-    };
-    let empty: Vec<(String, Cell)> = old
-        .iter()
-        .filter(left)
-        .map(|(path, _)| (path.clone(), Cell::Text(String::new())))
-        .collect();
-    let mut out = cells;
-    out.extend(empty);
-    out
+/// Adds empty rows to `cells` for a panel that may still show `left` and cannot be cleared, as in a
+/// listener, which may only call `set-data` (CamCraftLabs#1498). `left` has each table or list once, as
+/// (name, column, rows); the column is `text` for a table and `label` for a list. The listener has
+/// little fuel, so `cells` is read once for all of them (CamCraftLabs#1538).
+pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]) {
+    let mut have = vec![0; left.len()];
+    // The rows of a table stand together: the next cell is mostly of the same one.
+    let mut at = 0;
+    for (path, _) in cells.iter() {
+        let own = |(bind, ..): &(&str, &str, usize)| {
+            let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(*bind));
+            rest.is_some_and(|p| p.starts_with('/'))
+        };
+        if !left.get(at).is_some_and(own) {
+            let Some(other) = left.iter().position(own) else {
+                continue;
+            };
+            at = other;
+        }
+        if let (Some((_, column, _)), Some(row)) = (left.get(at), have.get_mut(at)) {
+            *row += usize::from(path.ends_with(*column));
+        }
+    }
+    for ((bind, column, rows), row) in left.iter().zip(have) {
+        for k in row..*rows {
+            cells.push((path(bind, k, column), Cell::Text(String::new())));
+        }
+    }
 }
 
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
@@ -203,7 +256,7 @@ pub fn text_rows(bind: &str, texts: &[String]) -> Vec<(String, Cell)> {
 pub fn list_rows(bind: &str, rows: &[(String, String)]) -> Vec<(String, Cell)> {
     rows.iter()
         .enumerate()
-        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text))
+        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text.as_str()))
         .collect()
 }
 
@@ -233,12 +286,29 @@ pub fn item_rows(bind: &str, items: &[Item]) -> Vec<(String, Cell)> {
         let lines = wrap(&i.text, room(i.indent)).into_iter();
         lines.map(move |line| (i, line))
     });
-    let cells = |(k, (i, line)): (usize, (&Item, String))| {
-        let [id, text] = cell_row(bind, k, &i.id, &line);
-        let indent = (format!("/{bind}/{k}/indent"), Cell::Integer(i.indent));
-        [id, text, indent]
-    };
+    let cells = |(k, (i, line)): (usize, (&Item, String))| item_row(bind, k, &i.id, line, i.indent);
     rows.enumerate().flat_map(cells).collect()
+}
+
+/// The three cells of row `k` of a list with levels.
+fn item_row(
+    bind: &str,
+    k: usize,
+    id: &str,
+    line: impl Into<String>,
+    indent: i64,
+) -> [(String, Cell); 3] {
+    let [id, text] = cell_row(bind, k, id, line);
+    [id, text, (path(bind, k, "indent"), Cell::Integer(indent))]
+}
+
+/// [`item_rows`] of texts without an indent that are broken into `lines` already, all with the row id
+/// `id`: a listener that shows one text in more than one table breaks it once (CamCraftLabs#1538).
+pub fn line_rows(bind: &str, id: &str, lines: &[String]) -> Vec<(String, Cell)> {
+    let lines = lines.iter().map(String::as_str).enumerate();
+    lines
+        .flat_map(|(k, line)| item_row(bind, k, id, line, 0))
+        .collect()
 }
 
 /// The machinability web page's words for a severity (`will_fail` is "Cannot be made as

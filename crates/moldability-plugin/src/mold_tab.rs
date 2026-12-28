@@ -3,7 +3,7 @@
 //! its numbers. The rows are `plugin_panel::lines`, as the tab Make it of the machinability plugin.
 //! Provenance: our own wording; the steps are those of `mold::make_script::script`.
 
-use crate::make_mold::{block_mm, settings};
+use crate::make_mold::{block_mm, no_seat, settings};
 use crate::text::{t, tf};
 use mold::make::Plan;
 use plugin_panel::lines::{Tab, TabLine};
@@ -43,6 +43,8 @@ pub fn missing(
     if machine.is_none() && !mold::cast::is_casting(&check.process) {
         out.push(TabLine::new(t("mold.machine"), t("error.machine")));
     } else if let Err(why) = settings(check, machine, gate, "") {
+        out.push(TabLine::heading(why));
+    } else if let Some(why) = no_seat(check, machine) {
         out.push(TabLine::heading(why));
     }
     out

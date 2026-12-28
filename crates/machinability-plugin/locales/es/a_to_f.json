@@ -200,7 +200,7 @@
   "field.intent.hardened": "Templado después del mecanizado (aceros)",
   "field.intent.hardened.help": "yes: una pieza de acero templada después del mecanizado (MACH-HARDEN); no: sin temple. Vacío: conservar.",
   "field.intent.machine.help": "Una de: {machines}. Vacío: conservar.",
-  "field.intent.material.help": "Un id de material de la lista del cuadro de diálogo de valoración, por ejemplo aluminum-6061 o stainless-304. Vacío: conservar.",
+  "field.intent.material.help": "Un material de la lista del cuadro de diálogo de valoración, por su nombre o su id. Vacío: conservar.",
   "field.intent.remove": "Quitar campos",
   "field.intent.remove.help": "Campos que quitar, por ejemplo \"finish_ra stock\", o {all}. Vacío: ninguno.",
   "field.intent.square_fit": "Algo cuadrado entra en las cajeras",

@@ -67,7 +67,7 @@ fn every_placeholder_of_a_mold_and_its_command_line_is_filled() {
         ),
         (
             &["--machine", "q", "--out", "/nope/x", "--part-body", "b"],
-            "machine 'q': use one of",
+            "Machine 'q': use one of",
         ),
     ] {
         let text = run(&[&[part.as_str()], options].concat());

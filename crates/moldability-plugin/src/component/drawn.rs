@@ -40,10 +40,12 @@ pub(super) fn draw_kept(
     token: &Value,
     shape: Option<String>,
 ) -> Result<(), PluginError> {
+    // The record and the language of the panel that this one takes the place of.
+    let before = last_check()?.map(|last| (last, language::drawn()));
     draw(panel.cells(), &panel.status)?;
     let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
     files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)?;
-    keep(panel.record(token, shape))
+    keep(Last::drawn(before, panel, token, shape))
 }
 
 /// The user-storage key of why the last check did not finish.
@@ -78,7 +80,9 @@ pub(super) fn keep_open(tab: &Tab) -> Result<(), PluginError> {
 /// write cells but not clear the panel, so only the user's own step into the workspace (`entered`)
 /// clears it; else the cells go over all that the panel can show. It keeps nothing.
 pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
-    let failed = stored(FAILED)?.and_then(|v| serde_json::from_value(v).ok());
+    // Read at once, not as a JSON tree first: the listener has little fuel.
+    let failed = user_storage::get(FAILED)?;
+    let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
     if entered {
         ui::clear_data(PANEL)?;
         let tab = first_tab()?;
@@ -141,17 +145,17 @@ pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
 
 /// The kept panel when it is of the design as it is now. `Err` is the plain line that says why
 /// there is none; the answer and the steps of another shape are then taken off the panel.
-pub(super) fn current() -> Result<Result<Kept, &'static str>, PluginError> {
+pub(super) fn current() -> Result<Result<Kept, String>, PluginError> {
     let Some(last) = last_check()? else {
-        return Ok(Err(t("status.not_checked_yet")));
+        return Ok(Err(t("status.not_checked_yet").into()));
     };
     let shape = fingerprint();
     if !last.is_of_shape(shape.as_deref()) {
         let now = token()?;
         draw_over(last.away(&now, shape.as_deref()))?;
-        return Ok(Err(last.why_old(&now, shape.as_deref())));
+        return Ok(Err(last.pressed(&now, shape.as_deref())));
     }
     let bytes = files::read_file(crate::WORK_GRANT, kept::FILE);
     let panel = bytes.ok().and_then(|b| kept::parse(&b));
-    Ok(panel.ok_or_else(|| t("step.old")))
+    Ok(panel.ok_or_else(|| t("step.old").into()))
 }

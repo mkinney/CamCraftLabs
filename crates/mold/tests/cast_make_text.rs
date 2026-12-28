@@ -53,13 +53,30 @@ fn gravity_make_errors_keep_context_and_choices() {
     check.cast.as_mut().expect("casting").process = "gravity-sand".into();
     let error = mold::cast_make::make("thick.brep.json", &brep, &settings, check.clone())
         .map_or_else(|error| error, |_| panic!("reference row accepted"));
+    // The refusal names the processes as processes.json shows them, not their ids
+    // (CamCraftLabs#1503).
+    let procs = mold::data::processes().expect("processes");
+    let name = |id: &str| {
+        procs
+            .rows
+            .get(id)
+            .map(|r| r.name.clone())
+            .unwrap_or_else(|| id.to_string())
+    };
+    let choices = mold::cast::MAKE
+        .iter()
+        .map(|p| name(p))
+        .collect::<Vec<_>>()
+        .join(", ");
     assert_eq!(
         error,
         format!(
-            "mold make: process gravity-sand is a reference row (its mold is rammed or poured round a pattern); mold make cuts molds for {}",
-            mold::cast::MAKE.join(", ")
+            "mold make: process {} is a reference row (its mold is rammed or poured round a pattern); mold make cuts molds for {}",
+            name("gravity-sand"),
+            choices
         )
     );
+    assert!(!error.contains("gravity-sand"), "{error}");
     check.cast = None;
     assert_eq!(
         mold::cast_make::make("thick.brep.json", &brep, &settings, check)

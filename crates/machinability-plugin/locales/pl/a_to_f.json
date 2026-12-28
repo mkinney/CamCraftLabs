@@ -204,7 +204,7 @@
   "field.intent.hardened": "Hartowana po obróbce (stal)",
   "field.intent.hardened.help": "yes: część stalowa hartowana po obróbce (MACH-HARDEN); no: niehartowana. Puste: zachowaj.",
   "field.intent.machine.help": "Jedna z: {machines}. Puste: zachowaj.",
-  "field.intent.material.help": "Id materiału z listy w oknie oceny, na przykład aluminum-6061 lub stainless-304. Puste: zachowaj.",
+  "field.intent.material.help": "Materiał z listy w oknie oceny, po nazwie lub po id. Puste: zachowaj.",
   "field.intent.remove": "Usuń pola",
   "field.intent.remove.help": "Pola do usunięcia, na przykład \"finish_ra stock\", lub {all}. Puste: żadne.",
   "field.intent.square_fit": "Do kieszeni wchodzi coś kanciastego",
