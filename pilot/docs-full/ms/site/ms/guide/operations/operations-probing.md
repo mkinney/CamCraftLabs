@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-Halaman ini ialah rujukan untuk **Probe**, dalam kumpulan **Drilling** pada reben [operasi](@/guide/operations/_index.md). Untuk tab itu sendiri dan apa yang dipilih oleh sesuatu klik, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
+Halaman ini ialah rujukan untuk **Probe**, dalam kumpulan **Probe** pada reben [operasi](@/guide/operations/_index.md). Untuk tab itu sendiri dan apa yang dipilih oleh sesuatu klik, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
 Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min).
 
@@ -81,4 +81,4 @@ Pascapemproses Fanuc, Haas, Sinumerik, Mazak, Doosan DNM dan Tormach menulis ope
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -33,6 +33,8 @@ Ez az oldal a CamCraft által jelenleg kiosztott billentyűket és mutatóeszkö
 
 Az új dokumentum, a megnyitás, a mentés, a posztolás, a kilépés, a másolás, a beillesztés és a törlés nem csinál semmit, amíg a billentyűzet egy szövegmezőben aktív, így a begépelt betű soha nem nyit meg párbeszédablakot. A visszavonás és a mégis mindenhol működik.
 
+Az ablak mögötti dokumentumot módosító billentyűk (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P és I) szintén nem csinálnak semmit, amíg egy könyvtár, szerkesztő, beállítási vagy kérdező ablak van nyitva, például a szerszámkönyvtár, és az állapotsor jelzi, melyik ablak fogja a billentyűt; a File billentyűk (New, Open, Save, Post, Quit) továbbra is működnek.
+
 ## Ablakok és rákérdezések
 
 Az Escape az egymásra nyílt ablakok közül a legfelsőt zárja be: **Tips**, **Keyboard shortcuts**, **Panel setups**, a **Set API key** beviteli ablak és hasonló ablakok. Egy lenyomás egy ablakot zár be, az alatta lévőt soha, és amíg egy rákérdezés nyitva van, az Escape várakozik. A **Set API key** beviteli ablak bezárása semmit sem tárol el.
@@ -152,7 +154,7 @@ Keskeny Properties panelen, például 1280 x 720 felbontásnál, a STEP lapelemk
 Az alábbiakhoz jelenleg nincs billentyűzet- vagy egér-hozzárendelés az alkalmazásban:
 
 - Ctrl a nyílbillentyűkkel a nézet eltolásához.
-- Billentyűparancs a menüszalag Paths és Deviate gombjához, illetve a Setup csoportjaihoz (Setups, Stock, Origin, Tools).
+- Billentyűparancs a Paths és Deviate funkcióhoz, illetve a Setup csoport parancsaihoz (Setup, Stock, Origin, Tools).
 - Az összes kijelölése (Cmd+A vagy Ctrl+A) szövegmezőn kívül.
 - Az alapértelmezett egérkiosztásban: eltolás Ctrl-, Shift- vagy Alt-húzással, illetve egyedül a középső gombbal. Más kiosztásokban ezek megvannak.
 - Escape vagy Enter a gépszerkesztőben és a szerszámalak-szerkesztőben. Mindkettő a beírt piszkozatot tartja meg, ezért egyetlen billentyű sem alkalmazza és nem is veti el: használja az **Apply** vagy a **Revert to mounted** gombot, illetve a bezárás gombot.
@@ -160,4 +162,4 @@ Az alábbiakhoz jelenleg nincs billentyűzet- vagy egér-hozzárendelés az alka
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

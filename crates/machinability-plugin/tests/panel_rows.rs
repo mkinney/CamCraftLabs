@@ -5,7 +5,8 @@
 
 use machinability::Settings;
 use machinability::fix::Pick;
-use machinability_plugin::list::{self, Saved, View};
+use machinability_plugin::list::{self, Saved};
+use machinability_plugin::overview;
 use machinability_plugin::report::{Cell, screen};
 use machinability_plugin::saved::{self, Button, Read};
 use machinability_plugin::{fix, panel, rate, runlog};
@@ -48,6 +49,7 @@ fn two_groups() -> list::Model {
         radius: 3.9,
         rating: Vec::new(),
         fixes: Vec::new(),
+        on: None,
         checks: Vec::new(),
         make_it: None,
         overview: Vec::new(),
@@ -55,8 +57,15 @@ fn two_groups() -> list::Model {
     }
 }
 
+/// The texts under the chosen row `row`.
+fn chosen(m: &list::Model, row: &str) -> Vec<String> {
+    let mut saved = Saved::new(m.clone(), "");
+    saved.chosen = Some(row.into());
+    list::chosen(&saved)
+}
+
 /// A fix of a group's row takes its own places, never a place of a sibling group that has the
-/// same measured value and limit; the fix area counts the same places.
+/// same measured value and limit. This list is of a version before the ways of a row, so it says to check again.
 #[test]
 fn a_group_fix_takes_only_the_groups_places() {
     let m = two_groups();
@@ -73,10 +82,7 @@ fn a_group_fix_takes_only_the_groups_places() {
         Ok(Pick::Numbers(vec![3]))
     );
     assert_eq!(fix::row_pick("r1|F1", false, Some(&m)), Ok(Pick::All));
-    assert_eq!(
-        list::chosen(&m, Some("g2|F2")),
-        ["Fix chosen rounds all 3 corners like this with R3.9. Undo goes back."]
-    );
+    assert_eq!(chosen(&m, "g2|F2"), ["Press Check part first"]);
     // A list saved before the numbers were kept still reads, and falls back to the row id.
     let mut old = serde_json::to_value(&m).expect("json");
     old["rules"][0]["problems"][1]
@@ -98,7 +104,7 @@ fn a_click_on_the_clean_sentence_is_not_an_error() {
         &[],
     )
     .expect("rate");
-    let cells = list::rows(&r.model, &View::default());
+    let cells = overview::rows(&Saved::new(r.model.clone(), ""));
     let ids: Vec<&str> = cells
         .iter()
         .filter(|(p, _)| p.ends_with("/id"))
@@ -127,12 +133,8 @@ fn a_saved_panel_that_does_not_read_says_so() {
     assert_eq!(list::parse_saved(b" \n"), Ok(None));
     let e = list::parse_saved(b"{not json").expect_err("corrupt");
     assert!(e.ends_with("press Check part."), "{e}");
-    let saved = Saved {
-        model: two_groups(),
-        view: View::default(),
-        chosen: Some("g2|F2".into()),
-        status: "Rated the design as it is now.".into(),
-    };
+    let mut saved = Saved::new(two_groups(), "Rated the design as it is now.");
+    saved.chosen = Some("g2|F2".into());
     let bytes = serde_json::to_vec(&saved).expect("json");
     assert_eq!(list::parse_saved(&bytes), Ok(Some(saved)));
 }
@@ -240,34 +242,21 @@ fn a_fix_on_an_unreadable_panel_refuses() {
     assert!(saved::button("x", false, Ok(Some(&m))).is_err());
 }
 
-/// The fix area of a group in a list saved before the numbers were kept says that the fix may
-/// take more than the row counts (review of PR #354).
-#[test]
-fn the_fix_area_of_an_old_list_says_it_may_take_more() {
-    let mut old = two_groups();
-    old.rules[0].problems[1].findings.clear();
-    let text = list::chosen(&old, Some("g2|F2")).join(" ");
-    assert!(
-        text.starts_with("Fix chosen rounds every corner like this (3 here;"),
-        "{text}"
-    );
-    assert!(text.contains("press Check part"), "{text}");
-    // The group that still has its numbers keeps the exact count.
-    assert_eq!(
-        list::chosen(&old, Some("g1|F1")),
-        ["Fix chosen rounds all 2 corners like this with R3.9. Undo goes back."]
-    );
-}
-
 /// The rows of `table` in the order SolidCraft draws them: by row number
-/// (`craft-plugin` `ui.rs` `rows`), from the `/<table>/<row>/text` cells.
+/// (`craft-plugin` `ui.rs` `rows`), from the `/<table>/<row>/text` cells, or the status' `/label` cells.
 fn drawn(cells: &[(String, Cell)], table: &str) -> Vec<String> {
     let mut rows: Vec<(usize, String)> = cells
         .iter()
         .filter_map(|(p, c)| {
             let row = p.strip_prefix(&format!("/{table}/"))?;
             match c {
-                Cell::Text(t) => Some((row.strip_suffix("/text")?.parse().ok()?, t.clone())),
+                Cell::Text(t) => Some((
+                    row.strip_suffix("/text")
+                        .or(row.strip_suffix("/label"))?
+                        .parse()
+                        .ok()?,
+                    t.clone(),
+                )),
                 _ => None,
             }
         })
@@ -298,52 +287,25 @@ fn the_answer_is_the_first_row_and_the_score_is_in_the_tab_all() {
     )
     .expect("rate")
     .model;
-    let saved = Saved {
-        model: m.clone(),
-        view: View {
-            more: true,
-            ..View::default()
-        },
-        chosen: None,
-        status: "The design has changed since this rating: press Check part.".into(),
-    };
+    let changed = "The design has changed since this rating: press Check part.";
+    let saved = Saved::new(m.clone(), changed);
     let rows = summary(&screen(&saved));
     assert_eq!(rows[..2], ["Can't be made yet", "1 to fix, 1 to consider"]);
+    // Two rows always, so the tabs under them never move under the mouse (CamCraftLabs#1498).
+    assert_eq!(rows.len(), 2);
     assert_eq!(
-        rows[2..4].join(" "),
-        "The design has changed since this rating: press Check part."
+        drawn(&screen(&saved), "status").join(" ").trim_end(),
+        changed
     );
     let details = drawn(&screen(&saved), "findings");
     let score = details.iter().find(|r| r.starts_with("Score "));
     assert!(score.is_some_and(|r| m.rating[0].starts_with(r.as_str())));
-    assert!(details.iter().any(|r| r.contains("faces")), "{details:?}");
-    // The listener writes the status rows only, under the answer.
-    assert_eq!(summary(&panel::status("ok"))[0], "ok");
-    for (p, _) in panel::status("ok") {
-        let row: usize = p
-            .split('/')
-            .nth(2)
-            .and_then(|r| r.parse().ok())
-            .expect("row");
-        assert!((panel::STATUS_ROW..panel::RATING_ROW).contains(&row), "{p}");
-    }
-    // The longest verdict takes two rows, and every row fits.
-    let long = vec![
-        "Score 12 of 100: impossible on 3-axis as designed.".to_string(),
-        "3 setups.".to_string(),
-    ];
-    let rows = panel::score_rows(&long);
-    assert!(rows.iter().all(|r| r.chars().count() <= panel::WIDTH));
-    assert_eq!(
-        rows[..2].join(" "),
-        "Score 12 of 100: impossible on 3-axis as designed."
-    );
-    assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
-    assert!(panel::score_rows(&[]).is_empty());
-    // `rating_rows` (the Moldability panel's summary) keeps every line under the status.
-    let mut under = panel::status("Checked.");
-    under.extend(panel::rating_rows(&long));
-    assert_eq!(summary(&under)[0], "Checked.");
+    assert!(details.join(" ").contains(" faces"), "{details:?}");
+    // The listener writes the status rows only, and fills those of the status before it.
+    let over = panel::status_over("ok", 4);
+    assert!(over.iter().all(|(p, _)| p.starts_with("/status/")));
+    assert_eq!(drawn(&over, "status"), ["ok", "", "", ""]);
+    assert!(panel::score_lines(&[]).is_empty());
 }
 
 /// A panel kept by 0.2.0 has the score sentence already broken into two lines; after the upgrade
@@ -352,17 +314,13 @@ fn the_answer_is_the_first_row_and_the_score_is_in_the_tab_all() {
 #[test]
 fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
     let score = "Score 12 of 100: impossible on 3-axis as designed.";
-    let old: Vec<String> = panel::rows_of(score, 2)
+    let old: Vec<String> = panel::wrap(score, panel::WIDTH)
         .into_iter()
         .chain(["3 setups.".to_string()])
         .collect();
     assert_eq!(old.len(), 3, "the 0.2.0 lines: {old:?}");
-    let rows = panel::score_rows(&old);
-    assert_eq!(rows[..2].join(" "), score);
-    assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
-    assert_eq!(rows.len(), 3, "{rows:?}");
+    assert_eq!(panel::score_lines(&old), [score, "3 setups."]);
     // A score that fits one line, and a first line that is not a score, are left as they are.
     let new = vec!["Score 90 of 100: easy.".to_string(), "1 setup".to_string()];
-    let rows = panel::score_rows(&new);
-    assert_eq!(rows, ["Score 90 of 100: easy.", "1 setup"]);
+    assert_eq!(panel::score_lines(&new), new);
 }

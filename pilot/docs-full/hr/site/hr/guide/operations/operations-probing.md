@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Ova je stranica strojno prevedena. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, točna je engleska stranica. Stručni izrazi iz radionice na ovom su jeziku manje pouzdani nego na drugim jezicima.
 
-Ova je stranica referenca za **Probe**, u skupini **Drilling** na vrpci [operacija](@/guide/operations/_index.md). O samim karticama i o tome što se odabire klikom pogledajte tu stranicu; o tome što odbijanje općenito znači pogledajte [Čitanje poruke o odbijanju](@/guide/reference/refusals.md).
+Ova je stranica referenca za **Probe**, u skupini **Probe** na vrpci [operacija](@/guide/operations/_index.md). O samim karticama i o tome što se odabire klikom pogledajte tu stranicu; o tome što odbijanje općenito znači pogledajte [Čitanje poruke o odbijanju](@/guide/reference/refusals.md).
 
 Duljine su u mm (u inčima u dokumentu s inčima), a posmaci u mm/min (in/min).
 
@@ -81,4 +81,4 @@ Postprocesori Fanuc, Haas, Sinumerik, Mazak, Doosan DNM i Tormach zapisuju mjere
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

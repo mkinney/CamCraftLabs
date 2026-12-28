@@ -4,8 +4,9 @@
 //! processes show the names of processes.json, not their ids.
 //! Provenance: our own tests against data/mold/.
 
-use moldability_plugin::make_mold;
-use moldability_plugin::options::{check_schema, machines};
+use moldability_plugin::options::{self, check_schema, machines};
+use moldability_plugin::{make_mold, mold_tab};
+use serde_json::json;
 
 fn title<'a>(machines: &'a [(String, String)], id: &str) -> &'a str {
     machines
@@ -97,4 +98,48 @@ fn the_dialog_names_the_casting_processes_as_the_data_shows_them() {
     ] {
         assert!(!all.contains(id), "{id} is a title of the dialog");
     }
+}
+
+/// The line stands under "Missing before a mold can be made" in the tab, and what is missing turns
+/// **Make mold** grey (CamCraftLabs#1503).
+#[test]
+fn a_machine_without_a_seat_is_missing_in_the_tab() {
+    let s = options::settings(&json!({})).expect("settings");
+    let missing = |id| mold_tab::missing(&s, Some(id), None, 1);
+    let line = make_mold::no_seat(&s, Some("galomb-b100")).expect("a line");
+    let texts: Vec<String> = missing("galomb-b100").into_iter().map(|l| l.text).collect();
+    assert_eq!(texts, [line]);
+    assert!(missing("morgan-g100t").is_empty());
+}
+
+/// What Check part and Make mold say first of a material that the process does not take: the names of
+/// the dialog, no id and no field name (CamCraftLabs#1503).
+#[test]
+fn a_material_that_does_not_go_with_the_process_is_refused_by_the_dialogs_names() {
+    let refused = |process: &str, material: &str| {
+        let values = json!({"process": process, "material": material});
+        options::settings(&values).expect_err("refused")
+    };
+    let e = refused("injection", "aluminium-a356");
+    let start =
+        "Aluminium casting alloy (A356 and similar): Injection molding does not take it; it takes ";
+    assert!(e.starts_with(start), "{e}");
+    assert!(e.contains("Polypropylene (PP)"), "{e}");
+    let ids = mold::material::ids(&mold::data::materials().expect("materials"));
+    let words: Vec<&str> = e.split([' ', ',', ':', ';', '.']).collect();
+    for id in ids.iter().map(String::as_str).chain(["aluminium-a356"]) {
+        assert!(!words.contains(&id), "{id}: {e}");
+    }
+    for (process, material, name) in [
+        ("rotational", "pp", "Polypropylene (PP): Rotational molding"),
+        ("rubber", "pp", "Polypropylene (PP): Molded rubber"),
+        ("gravity-sand", "pp", "Polypropylene (PP): Gravity, sand"),
+    ] {
+        let e = refused(process, material);
+        assert!(e.starts_with(name), "{e}");
+        assert!(!e.contains("gravity-sand"), "{e}");
+    }
+    // A material left out is the process's own default, and one that goes with it is taken.
+    assert!(options::settings(&json!({"process": "rotational"})).is_ok());
+    assert!(options::settings(&json!({"material": "abs"})).is_ok());
 }

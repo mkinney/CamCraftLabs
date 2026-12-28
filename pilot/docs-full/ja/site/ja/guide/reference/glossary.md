@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **ミルターン**。CamCraft では、回転工具でフライス加工も行う旋盤 (複合加工旋削センタ) を指します。フライス加工には通常 C 軸を使います。旋盤でフライス加工も行うため、一回の段取りでフライス加工と旋削を行えます。Setup グループの Mill-turning は、フライス加工と旋削の両方の加工ステップグループを表示します。内蔵の機械は `millturn.mch` (Multitasking 5-axis) です。同じ言葉がフライス盤での旋削を指して使われることもありますが、これは別の段取りです。その項目を参照してください。[段取り](@/guide/set-up/setups.md#machines)を参照してください。
 
-**モデル**。部品を表す、インポートした 3D メッシュ、STEP ファイル、または SolidCraft の設計データ (STL、OBJ、STEP、`.sc`、`.solidcraft`) です。File グループの **Model** でインポートします。[初回実行](@/guide/getting-started/first-run.md#a-first-toolpath)を参照してください。
+**モデル**。部品を表す、インポートした 3D メッシュ、STEP ファイル、または SolidCraft の設計データ（STL、OBJ、STEP、`.sc`、`.solidcraft`）です。**File > Import model…** でインポートします。[初回実行](@/guide/getting-started/first-run.md#a-first-toolpath) を参照してください。
 
 **ネイティブファイル**。CAD プログラム独自のファイル (`.f3d`、`.sldprt`) で、編集可能なフィーチャー履歴を持ちます。CamCraft はこのファイルを開けません。STEP にエクスポートするか、Dutchman で変換してください。[モデルから機械まで](@/guide/model-to-machine.md#design-files-native-and-neutral)を参照してください。
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

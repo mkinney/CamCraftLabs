@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## Мерна единица на документа и на програмата
 
-Вътре в CamCraft всяка дължина е в милиметри, винаги. **Мерната единица на документа** (милиметри или инчове, избира се с настройката **Units** на страницата Setup > Stock) е само леща: тя променя начина, по който дължините и скоростите на подаване се показват и въвеждат, и начина, по който съобщенията ги цитират. Стойност, въведена в инчове, се преобразува в милиметри още при въвеждането, а съхранената геометрия и параметрите не се променят, когато върнете лещата обратно.
+Вътре в CamCraft всяка дължина е в милиметри, винаги. **Мерната единица на документа** (милиметри или инчове, избира се с настройката **Program units** на страницата Post) е само леща: тя променя начина, по който дължините и скоростите на подаване се показват и въвеждат, и начина, по който съобщенията ги цитират. Стойност, въведена в инчове, се преобразува в милиметри още при въвеждането, а съхранената геометрия и параметрите не се променят, когато върнете лещата обратно.
 
 **Мерната единица на програмата** е тази, която записва постпроцесорът, и тя е мерната единица на документа: на всеки постпроцесор се подава този избор, а никога изборът от файла на машината.
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

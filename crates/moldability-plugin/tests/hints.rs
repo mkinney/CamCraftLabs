@@ -3,12 +3,12 @@
 //! source, fits the panel, and a click on it selects its faces.
 
 use machinability_plugin::panel::WIDTH;
-use moldability_plugin::report::{NONE_ROW, parse_row};
+use moldability_plugin::report::{is_info_row, parse_row};
 use moldability_plugin::{check, select_params};
 use serde_json::{Value, json};
 
 mod table;
-use table::{all_shown, table};
+use table::{all_shown, heads, table};
 
 fn read(path: &str) -> String {
     let p = format!("{}/../../data/mold/{path}", env!("CARGO_MANIFEST_DIR"));
@@ -46,18 +46,14 @@ fn the_panel_lists_the_hints_with_their_rules_and_sources() {
         );
         assert!(joined.contains("Menges"), "{name}: {joined}");
         // The hints are numbered on from the findings, so a row id names one hint.
-        let heads: Vec<&String> = rows
-            .values()
-            .filter(|(id, _)| id.matches('|').count() == 1)
-            .map(|(_, t)| t)
-            .collect();
+        let heads = heads(&rows);
         assert_eq!(heads.len(), c.check.hints.len(), "{name}: {heads:?}");
         assert!(heads[0].starts_with(&format!("{first}. ")), "{}", heads[0]);
         for (id, _) in rows.values() {
             parse_row(id).expect("row parses");
         }
         // The summary counts the hints, and the reply has them with their source.
-        let sentences = details.values().filter(|(id, _)| id == NONE_ROW);
+        let sentences = details.values().filter(|(id, _)| is_info_row(id));
         let sentences: Vec<&str> = sentences.map(|(_, t)| t.as_str()).collect();
         assert!(
             sentences.join(" ").contains("advice only: see the table."),

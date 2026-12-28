@@ -51,7 +51,7 @@ DXF 프로파일은 셋업의 소재에 속하며 솔리드 모델이 아닙니�
 
 {{ <icon name="op-face" /> }} ![소재 상단을 가로지르는 평행한 페이싱 패스를 위에서 본 뷰.](../../../operation-paths.svg#Face)
 
-**용도:** 부품 위의 소재를 제거하며, 보통 첫 번째 작업입니다. 새 페이스 작업은 소재 상단에서 부품 상단까지 단계적으로 절삭합니다. **Geometry** 탭의 Start point 그룹과 Exit point 그룹에는 각각 **Pick** 버튼이 있습니다. 부품이나 소재를 클릭하면 점이 입력되고, 생성기가 그 점을 면의 모서리점에 스냅합니다. 이 선택 기능은 해당 탭에서만 활성화됩니다. 제거할 영역이 부품 안의 한 영역이 아니라 소재 상단 전체라면 포켓 대신 이 작업을 선택하십시오.
+**용도:** 부품 위의 소재를 제거하며, 보통 첫 번째 작업입니다. 새 페이스(Face) 작업은 소재 상단에서 부품 상단까지 단계적으로 절삭합니다. 시작점과 이탈점은 **Automatic**입니다. 펼친 **Geometry** 그룹에서 **Pick start** 또는 **Pick exit**를 누르고 부품이나 소재를 클릭하면 점이 입력되며, 생성기가 그 점을 면의 모서리점에 스냅합니다. **Type X Y**는 자동 모서리점에서 시작합니다. 제거할 영역이 부품 안의 한 영역이 아니라 소재 상단 전체라면 포켓 대신 이 작업을 선택하십시오.
 
 **선택:** 필요 없습니다. 기본적으로 소재 윤곽 전체를 페이스 가공하며, 선택을 하면 더 작은 영역으로 제한됩니다.
 
@@ -93,12 +93,12 @@ DXF 프로파일은 셋업의 소재에 속하며 솔리드 모델이 아닙니�
 
 **선택:** 벽에는 면 또는 닫힌 모서리 체인을 선택합니다. 열린 체인은 열린 경계로 추가할 수 있습니다.
 
-**윤곽 페이지.** 2D Contour(윤곽)은 탭이 아니라 한 열로 된 페이지를 사용합니다. 상단의 상태 띠에는 **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed**, **Blocked** 중 하나의 상태 표시가 나타납니다. 그 아래에는 여섯 개의 접이식 그룹에 설정이 들어 있습니다: **Tool and cutting data**(공구 및 절삭 데이터), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out**, **Accuracy and output**. 접힌 그룹은 값을 한 줄로 요약해 보여 주며, 문제가 있는 그룹에는 경고 표시가 나타납니다. 각 높이 행(**Clearance**(안전 거리 높이), **Retract**(후퇴), **Top**, **Bottom**)은 그 아래에 결과를 셋업의 공작물 좌표계 오프셋 기준 Z로 표시합니다. 공작물 좌표계 오프셋 Z를 제시할 수 없는 경우(회전되었거나 뒤집혔거나 부품이 주축에 물린 공작물 좌표계)에는 월드 Z를 표시하고 그 이유를 알려 줍니다. **Generate**, **Apply**, **Close**는 페이지 하단에 있고, **Rename**, **Clear toolpath**, **Delete operation**는 페이지의 더 보기 메뉴에 있습니다.
+**윤곽 페이지.** 2D Contour(윤곽)은 탭이 아니라 한 열로 된 페이지를 사용합니다. 상단의 상태 띠에는 **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed**, **Blocked** 중 하나의 상태 표시가 나타납니다. 그 아래에는 여섯 개의 접이식 그룹에 설정이 들어 있습니다: **Tool and cutting data**(공구 및 절삭 데이터), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out**, **Accuracy and output**. 접힌 그룹은 값을 한 줄로 요약해 보여 주며, 문제가 있는 그룹에는 경고 표시가 나타납니다. 각 높이 행(**Clearance**(안전 거리 높이), **Retract**(후퇴), **Top**, **Bottom**)은 그 아래에 결과를 셋업의 공작물 좌표계 오프셋 기준 Z로 표시합니다. 공작물 좌표계 오프셋 Z를 제시할 수 없는 경우(회전되었거나 뒤집혔거나 부품이 스핀들에 물린 공작물 좌표계)에는 월드 Z를 표시하고 그 이유를 알려 줍니다. **Generate**, **Apply**, **Close**는 페이지 하단에 있고, **Rename**, **Clear toolpath**, **Discard edits**, **Delete operation**는 페이지의 더 보기 메뉴에 있습니다.
 
 **Finish in this operation**(Passes 그룹)은 황삭 패스 후에 정삭 시퀀스를 절삭합니다. 끄면 작업에 정삭 기록이 없습니다. 켜면 0.25 mm의 **Finish allowance**(`A`)(**Stock to leave** `S` 위에 추가로 남겨 두었다가 정삭 패스가 제거하는 반경 방향 재료), **Finishing passes**(`N`) 1(1 to 64), **Spring passes** 0(0 to 4)에서 시작합니다.
 
 - **반경 방향 밴드:** 황삭 밴드는 `S + A`에서 절삭하고, 각 정삭 패스 `i`(`1..=N`)는 `S + A * ((N - i) / N)`에서 절삭하여 마지막 정삭 패스가 `S`에 도달하며, 각 스프링 패스는 `S`에서 그 최종 벽 경로를 반복합니다. 최종 **Stock to leave**(`S`)는 벽과 바닥면에 남습니다. 예를 들어 `S = 0` mm, `A = 0.30` mm, `N = 2`, 스프링 패스 `1`회이면 밴드 여유량은 `0.30, 0.15, 0, 0` mm가 됩니다. 황삭 밴드는 `0.30` mm를 남기고, 정삭 패스 1은 `0.15` mm를 남기며, 정삭 패스 2는 `0` mm(`S`)까지 절삭하고, 스프링 패스는 그 `0` mm 벽 경로를 반복합니다. `S = 0.10` mm이고 `A`, `N`, 스프링 패스가 같으면 모든 밴드가 `0.10` mm씩 커지고(`0.40, 0.25, 0.10, 0.10`) 최종적으로 남길 소재(Stock to leave) `0.10` mm가 남습니다. 정삭 여유량 `A`는 황삭 밴드와 `S` 사이의 재료이며, 최종적으로 남는 소재가 아닙니다.
-- **Finish feed:** **Override finish feed**(Tool and cutting data(공구 및 절삭 데이터) 그룹)를 켜면 현재 **Feed** 값이 **Finish feed**에 복사되고, 이후 **Feed**(이송 속도)를 편집해도 그 값은 따로 유지됩니다. 선택을 해제하면 정삭 패스와 스프링 패스가 다시 **Feed**를 이어받습니다. 시퀀스가 꺼져 있는 동안에도 재정의 값은 작업에 남아 있습니다.
+- **Finish feed:** **Override finish feed**(Tool(공구) 그룹)를 켜면 현재 **Feed** 값이 **Finish feed**에 복사되고, 이후 **Feed**(이송 속도)를 편집해도 그 값은 따로 유지됩니다. 선택을 해제하면 정삭 패스와 스프링 패스가 다시 **Feed**를 이어받습니다. 시퀀스가 꺼져 있는 동안에도 재정의 값은 작업에 남아 있습니다.
 - **리드, 후퇴, 거부:** 모든 밴드는 작업의 리드 설정을 그대로 사용하며, 반경 방향 밴드 사이에서는 안전 거리 평면까지 후퇴합니다. 기존의 커터 보정(G41/G42) 제한이 적용되며, 이후의 밴드를 깨끗하게 절삭할 수 없으면 작업 이름을 명시하여 작업을 거부합니다.
 - **별도의 작업을 사용해야 하는 경우:** 정삭에 다른 공구나 진입 방식이 필요하면 황삭 작업과 정삭 작업을 따로 사용하십시오. 포켓 영역 제거의 경우에는 영역 제거 경로를 반복하지 말고 별도의 **2D Pocket(포켓)** 정삭 패스를 사용하십시오. Apply는 MCP와 동일한 실행 취소 가능한 편집을 거쳐 값을 전달하며, 잘못된 값은 해당 이름을 명시하여 거부합니다.
 
@@ -372,7 +372,7 @@ DXF 프로파일에서 2D Offset(오프셋)의 선택 항목은 2D Pocket(포켓
 
 공구 전체 폭을 사용하는 각 절삭은 경로에 명시됩니다. 포스트 프로세서를 실행하기 전에 이 메모를 읽으십시오.
 
-**Start point and Exit point**(Lead in / Lead out(리드 인 / 리드 아웃) 탭)는 각 레벨의 진입 위치와 이탈 위치를 설정합니다. 모델의 X와 Y를 입력하거나, **Pick start** 또는 **Pick exit**를 클릭한 다음 뷰포트를 클릭하십시오.
+**Start**와 **Exit**(Entry and exit(진입 및 이탈) 그룹)는 각 레벨의 진입 위치와 이탈 위치를 설정합니다. **Type X Y**를 클릭하고 모델의 X와 Y를 입력하거나, **Pick start** 또는 **Pick exit**를 클릭한 다음 뷰포트를 클릭하십시오.
 
 - 각 레벨의 첫 번째 링은 시작점에 가장 가까운 지점에서 시작합니다. 플런지, 헬리컬 또는 램프는 그 지점에서 내려갑니다. Arc 진입은 소재 바깥의 빈 공간에서 내려가며, 그 원호가 그 지점에서 링과 만납니다. **Pass starts at**은 어느 링이 첫 번째인지를 선택합니다.
 - 각 레벨의 마지막 링은 이탈점에 가장 가까운 지점까지 계속 진행하며, 공구는 그곳에서 들어 올려집니다.
@@ -585,6 +585,14 @@ Trace에는 **Start point**와 **Exit point**를 지정할 수 있으며, 모델
 
 **선택 대상:** 닫힌 윤곽. V-비트는 윤곽 안쪽을 절삭합니다.
 
+모델 전체를 소스로 하면, V-비트는 모델이 Top Z 높이에서 갖는 윤곽의 안쪽을 절삭합니다. 이 용도에는 문자만 있는 모델을 사용하고, 문자의 각 구멍(O처럼)은 모델 바닥까지 뚫려 있어야 합니다. 문자가 각인되어 있는 부품이나 윤곽 옆에 더 낮은 평면이 있는 부품은 거부됩니다. 조각하면 완성된 윗면이 절삭되기 때문입니다. 대신 각인의 모서리를 선택하십시오.
+
+소재를 소스로 하면, V-비트는 소재의 윤곽 안쪽을 절삭합니다. 조각 깊이가 부품에 닿을 만큼 깊으면, 그러한 부품을 품은 소재도 거부됩니다. Bottom 위에 경사진 면이나 둥근 면이 있는 부품도 마찬가지입니다. 메시지에 해당 부품의 이름이 표시됩니다. 부품 위의 소재만 조각하려면 Bottom을 부품보다 위로 설정하십시오.
+
+소재에서 선택하는 경우(예: 윗면)에도, 선택한 영역이 그러한 부품의 윗면을 덮으면 같은 규칙이 적용되며, 소재 옆에 있는 선택된 부품도 마찬가지입니다. 각인의 모서리와 양각 문자 주변의 바탕면은 조각됩니다. Bottom을 각인의 바닥면 또는 바탕면에 맞추십시오. 더 깊은 Bottom은 거부됩니다. V-비트는 각인의 벽도 따라가야 합니다. 벽이 V-비트의 옆면보다 완만하거나 선택한 오목부 안에 가파른 면이 서 있으면 V-Carve가 거부되며, 메시지에 절삭 깊이가 표시됩니다. 각도가 더 넓은 V-비트는 더 완만한 벽을 따라갈 수 있습니다. 부품의 두 벽이 각인 안쪽을 향하는 모서리에서 만나는 곳에서는 두 벽이 옆면보다 가팔라야 합니다. Top은 선택한 윤곽 옆의 부품 높이에 맞추십시오. 그곳에서 부품이 Top보다 높으면 V-비트의 옆면이 부품을 절삭하게 되므로 V-Carve가 거부됩니다.
+
+모델의 메시나 소재 안의 부품의 메시는 어느 쪽이 바깥인지 나타내야 합니다. 패싯의 감긴 방향이 양쪽으로 섞여 있는 바디나 열린 쉘이 있는 바디는 거부됩니다. 그 안의 각인이 누락될 수 있기 때문입니다. 메시에 0.005 mm보다 넓은 틈이 있으면 열린 쉘이 됩니다. Bottom 위에 닫힌 중공 공간이 있는 모델도 거부됩니다. 메시를 수리하거나 모델을 다시 내보내거나, 각인의 모서리를 선택하십시오. 소재에서 선택한 영역이 그러한 부품의 윗면을 덮는 경우에도 마찬가지입니다.
+
 | 탭 | 설정 | 기본값 |
 |---|---|---|
 | 높이 | Top Z | 모델 상면(시작 깊이) |
@@ -597,7 +605,7 @@ Trace에는 **Start point**와 **Exit point**를 지정할 수 있으며, 모델
 
 **가장 넓은 바닥면 스텝 오버.** 평탄부 황삭 제거는 전체 깊이의 리브를 남길 수 있는 바닥면 스텝 오버를 거부합니다. 한계는 최대 깊이에서 원뿔이 절삭하는 폭의 절반입니다. 90도 V-비트로 2 mm 깊이까지 절삭할 때 스텝 오버는 최대 1.990 mm입니다. 날카로운 끝은 스텝 오버마다 작은 능선을 남기며, 능선이 높으면 노트가 이를 알려 줍니다.
 
-**자주 나오는 거부 메시지:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve는 V-비트의 원뿔로 절삭하므로 모따기 커터(V-비트)가 필요함); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (원뿔의 날 길이가 이 V-Carve의 최대 깊이에 못 미침); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (바닥면 스텝 오버 때문에 공구가 닿지 못하는 띠가 남으며, 이 카빙에 허용되는 최댓값이 있음); "V-Carve needs Top of Part Z: set the height" (V-Carve에는 부품 상단 Z가 필요하므로 높이를 설정해야 함).
+**자주 나오는 거부 메시지:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve는 V-비트의 원뿔로 절삭하므로 모따기 커터(V-비트)가 필요함); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (원뿔의 날 길이가 이 V-Carve의 최대 깊이에 못 미침); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (바닥면 스텝 오버 때문에 공구가 닿지 못하는 띠가 남으며, 이 카빙에 허용되는 최댓값이 있음); "V-Carve needs Top of Part Z: set the height" (V-Carve에는 부품 상단 Z가 필요하므로 높이를 설정해야 함); "this model has a flat floor ... mm under Top beside that outline" (이 모델은 해당 윤곽 옆의 Top 아래에 평평한 바닥면이 있음); "this model closes a hole of that outline under Top" (이 모델은 Top 아래에서 해당 윤곽의 구멍을 막고 있음); "the model has a body with facets that are wound both ways" (모델에 패싯의 감긴 방향이 양쪽으로 섞인 바디가 있음), "with an open shell" (열린 쉘이 있음), "with an edge that more than two facets share" (두 개보다 많은 패싯이 공유하는 모서리가 있음), "with no volume" (부피가 없음) 또는 "that is wound inside-out" (안팎이 뒤집혀 감김)(Bottom of Part Z 위의 닫힌 중공 공간도 해당하며, 이 경우 Bottom을 그 위로 설정); "the picked recess has a steep finished face that the V-bit cannot follow" (선택한 오목부에 V-비트가 따라갈 수 없는 가파른 완성면이 있음); "this part stands over Top of Part Z beside the picked area" (이 부품이 선택한 영역 옆에서 Top of Part Z보다 높이 솟아 있음).
 
 <a id="2d-chamfer"></a>
 
@@ -711,6 +719,8 @@ Geometry 탭의 **Do not touch**는 2D Chamfer로부터 모델 면 또는 모서
 
 **카운터보어 아래의 나사**는 카운터보어의 바닥면에서 아래로, 그 밑의 더 좁은 구멍에서 절삭합니다. 다음 세 가지 경우는 구멍의 X Y를 표시하며 거부됩니다. 나사의 바닥면까지 끊김 없이 이어지지 않는 구멍("thread milling cuts only a bore it can see", 나사 밀링은 확인할 수 있는 구멍만 절삭함); 좁은 구멍의 깊이가 나사 바닥면 위로 한 피치에 못 미쳐 나사가 단차까지 들어가는 경우; 단차가 나사의 바깥지름 안쪽에 있어 밀의 날이 단차를 절삭하게 되는 경우.
 
+**관통 구멍**은 출구까지 나사를 냅니다. 밀은 **Break-through**(Heights 탭)만큼 출구를 지나 더 내려갑니다. 기본값은 한 피치이며, 4줄을 넘는 다줄 나사에서는 리드의 사분의 일입니다. 나사가 시작되기 전에 리드 인 원호가 리드의 사분의 일만큼 올라가기 때문입니다. 이 상승량보다 짧은 관통 여유를 지정하면, 구멍 출구 쪽에 나사가 없는 구간이 얼마인지 알려 주는 노트가 작업에 표시됩니다. 밀에는 부품 아래에 그만큼의 여유 공간이 필요합니다.
+
 **일반적인 거부 메시지:** "thread milling needs at least one hole"(나사 밀링에는 구멍이 하나 이상 필요함); "a thread mill needs a positive pitch to time its helix against"(스레드 밀의 헬리컬 이동을 맞추려면 양수 피치가 필요함); "infeed must sit between 0 and the ... mm thread depth this pitch stands at"(진입량은 영과 이 피치의 나사산 깊이 사이여야 함); "the thread at (...) reaches into the step ..."(나사가 단차까지 들어감); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..."(나사 위의 단차가 나사의 바깥지름 안쪽에 있음).
 
 ## 드릴
@@ -812,4 +822,4 @@ Heights 탭에서는 절입 깊이를 **Helix pitch**라고 하며, 이는 헬�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

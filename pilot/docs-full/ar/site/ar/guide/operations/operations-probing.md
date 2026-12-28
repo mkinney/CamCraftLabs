@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > هذه الصفحة ترجمة آلية. لم يراجعها بعد أي متحدث أصلي باللغة. إذا اختلفت عن الصفحة الإنجليزية، فالصفحة الإنجليزية هي الصحيحة.
 
-هذه الصفحة هي مرجع **Probe**، في مجموعة **Drilling** من شريط [العمليات](@/guide/operations/_index.md). لمعرفة التبويبات نفسها وما تختاره النقرة، انظر تلك الصفحة، ولمعرفة معنى الرفض عمومًا، انظر [قراءة رسالة الرفض](@/guide/reference/refusals.md).
+هذه الصفحة هي مرجع **Probe**، في مجموعة **Probe** من شريط [العمليات](@/guide/operations/_index.md). لمعرفة التبويبات نفسها وما تختاره النقرة، انظر تلك الصفحة، ولمعرفة معنى الرفض عمومًا، انظر [قراءة رسالة الرفض](@/guide/reference/refusals.md).
 
 الأطوال بوحدة mm (بالبوصة في مستند البوصة)، ومعدلات التغذية بوحدة mm/min (in/min).
 
@@ -81,4 +81,4 @@ aliases = ["guide/operations-probing/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

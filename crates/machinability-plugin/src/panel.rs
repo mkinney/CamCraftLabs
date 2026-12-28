@@ -9,17 +9,23 @@ use machinability::Analysis;
 use machinability::text::full_stop;
 // The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
 // always had.
-pub use plugin_panel::{
-    RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, mm, rating_rows, rows_of, severity_id,
-    wrap,
-};
+pub use plugin_panel::{STATUS_ROWS, WIDTH, mm, severity_id, wrap};
 
-/// The status rows under the answer and the counts: what the last action did, or why it did nothing
-/// (CamCraftLabs#309: SolidCraft's message box closes too fast). Always [`STATUS_ROWS`] rows, so
-/// a short status replaces every row of a longer one before it. With no rating drawn they are
-/// the first rows of the table.
+/// The status under each tab: what the last action did, or why it did nothing (CamCraftLabs#309:
+/// SolidCraft's message box closes too fast). It replaces a status of at most `before` rows, and it
+/// is never cut.
+pub fn status_over(text: &str, before: usize) -> Vec<(String, Cell)> {
+    plugin_panel::status_over(text, before)
+}
+
+/// [`status_over`] on a panel that was cleared.
 pub fn status(text: &str) -> Vec<(String, Cell)> {
-    plugin_panel::status_fixed(text, STATUS_ROWS)
+    status_over(text, 0)
+}
+
+/// The rows of the status `text`.
+pub fn status_len(text: &str) -> usize {
+    wrap(text, WIDTH).len()
 }
 
 /// A finding's place, short (CamCraftLabs#309: "faces 10 and 13 at (18, 26, 2)" rather than the
@@ -36,7 +42,7 @@ pub fn short_place(detail: &str) -> String {
 }
 
 /// The lines of the rating (CamCraftLabs#309), kept with the list so that a click draws them again:
-/// the score sentence whole, then the rows of the rest: the setups and material, the part.
+/// the score sentence, then the rest: the setups and material, the part. Each is whole.
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
     let s = a.bbox_size;
     let sentences = [
@@ -73,7 +79,7 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         let short = t.text.split(": ").next().unwrap_or(&t.text);
         format!("{}: {short}{}", t.rule_id, full_stop())
     });
-    // The ways to hold each setup (CamCraftLabs#1084), or what is missing for one, in full rows.
+    // The ways to hold each setup (CamCraftLabs#1084), or what is missing for one.
     let hold = a
         .setup_plan
         .iter()
@@ -83,28 +89,26 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
             let ways = machinability::holdways::panel_line(p, ways);
             // The hints for the work in the setup (CamCraftLabs#1290), under its ways.
             let hints = machinability::hints::panel_line(&p.side, hints);
-            let all = std::iter::once(ways).chain(hints);
-            all.flat_map(|l| wrap(&l, WIDTH)).collect::<Vec<_>>()
+            std::iter::once(ways).chain(hints).collect::<Vec<_>>()
         });
     // Another way to make the part (CamCraftLabs#1296) comes before all that is about milling it.
     let other = machinability::other_ways::lines(&a.other_ways);
-    let other = other.iter().flat_map(|l| wrap(l, WIDTH));
     std::iter::once(score)
         .chain(other)
-        .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
+        .chain(rest)
+        .chain(tools)
         .chain(hold)
         .collect()
 }
 
-/// The rows of the rating `lines` ([`rating_lines`]) in the details of the tab All: the score
-/// sentence first, then the rest (CamCraftLabs#1386, #1415).
-pub fn score_rows(lines: &[String]) -> Vec<String> {
+/// The sentences of the rating `lines` ([`rating_lines`]), the score first, for the end of the tab
+/// All (CamCraftLabs#1386, #1415).
+pub fn score_lines(lines: &[String]) -> Vec<String> {
     let Some((score, rest)) = lines.split_first() else {
         return Vec::new();
     };
     // A panel that 0.2.0 kept stored the score sentence already broken into rows (at most two,
-    // the last ending "..."), so its first line does not end the sentence. Join it again, or a
-    // click after the upgrade shows the second half under the status (review of
+    // the last ending "..."), so its first line does not end the sentence. Join it again (review of
     // CamCraftLabs#389). The whole sentence always ends with "." (`rating_lines`).
     let (score, rest) = match rest.split_first() {
         Some((second, after)) if score.starts_with("Score ") && !score.ends_with('.') => {
@@ -112,6 +116,5 @@ pub fn score_rows(lines: &[String]) -> Vec<String> {
         }
         _ => (score.clone(), rest),
     };
-    let all = std::iter::once(score).chain(rest.iter().cloned());
-    all.flat_map(|line| wrap(&line, WIDTH)).collect()
+    std::iter::once(score).chain(rest.iter().cloned()).collect()
 }

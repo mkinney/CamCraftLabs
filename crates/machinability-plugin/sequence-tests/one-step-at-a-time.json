@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#1386: the tab Fix on the slot plate, the way a person clicks through it. Check part (1 step to fix, 1 to consider), Back on the first step (a plain line), Why? twice, Next (the thin wall), Next on the last step (a plain line), Fix this on a step without a button (nothing changes), Other way there (a plain line), Back, Other way (the corner relief), Other way twice (the round again), Fix this (all 72 corners in one undo step), and the rating stays current.",
+  "description": "CamCraftLabs#1386: the tab Fix on the slot plate, the way a person clicks through it. Check part (1 step to fix, 1 to consider), Back on the first step (a plain line), Why? twice, Next (the thin wall), Next on the last step (a plain line), Fix this on a step without a button (nothing changes), Other way there (a plain line), Back, Other way (a plain line: 72 reliefs side by side would cut into each other), Fix this (all 72 corners in one undo step), and the rating stays current.",
   "design": "slot_plate.sc",
   "steps": [
     {
@@ -117,30 +117,8 @@
         "event": "press"
       },
       "expect": {
-        "moved": true,
-        "fix": "fix-relieve-diagonal"
-      }
-    },
-    {
-      "entry": "step-other",
-      "params": {
-        "panel": "machinability",
-        "event": "press"
-      },
-      "expect": {
-        "moved": true,
-        "fix": "fix-relieve-side"
-      }
-    },
-    {
-      "entry": "step-other",
-      "params": {
-        "panel": "machinability",
-        "event": "press"
-      },
-      "expect": {
-        "moved": true,
-        "fix": "fix-row"
+        "moved": false,
+        "status": "There is no second way for this step."
       }
     },
     {

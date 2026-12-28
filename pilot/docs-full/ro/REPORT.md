@@ -568,3 +568,50 @@ The flags of the first run:
 | read3 | 44 | 88 | 1278937 | 113837 | 299806 | 16.25 | not recorded |
 
 Wall time without read 3: 2026-12-23 08:36 PST to 2026-12-23 09:37 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 7 / 3 / 6 |
+| 3, 42 safety paragraphs | 1 / 1 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class A:
+
+- `fab886fe`: "Where the stock is cut away" read as where cutting takes place; the fixture must stand where stock is already gone.
+
+Class B:
+
+- `27030667`: "spares the part" was "does not touch the part"; the sense is that it does not damage the part.
+- `413ecf4c`: "lead" is the lead angle, but read as the lead-in move; "C stamp" is the C value that the program states.
+- `60ad8d0c`: In the gloss "lead" is the lead angle, but read as the lead-in move.
+- `976b1d14`: "a lead" is the lead angle, but read as a lead-in move.
+- `23b285a1`: "a part turned about Y" is a part that rotates about Y; the text said a part that had been turned.
+- `0954e768`: "no forward step holds" was "no forward step is respected"; the sense is that no step meets the cusp law.
+- `5fe489ae`: "field engine" read as an electric field motor; it is the simulation engine that stores the stock as a height field.
+- `54bd2f2c`: "The reader" (the program parser) was "cititorul", which reads as the human reader.
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 912 uses, 754 ok, 123 other sense, 35 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 12606 uses, 10616 ok, 1493 other sense, 497 violations.
+- Violations in the segments of this run: 19 ("cut" 9, "bar" 3, "face" 3, "axis" 2, "tool axis" 1, "surface" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: Mesh is *caroiaj*, also the word for grid. Drafted is *în stadiu de ciornă* and *redactat*.
+
+This is not a native review. Tokens and time were not recorded.

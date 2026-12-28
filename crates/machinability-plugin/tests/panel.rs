@@ -5,6 +5,7 @@
 use machinability::Settings;
 use machinability::fix::Pick;
 use machinability_plugin::list::{self, Kind, Saved, View, none_found};
+use machinability_plugin::overview;
 use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
 use machinability_plugin::report::{Cell, screen};
 use machinability_plugin::text::severity;
@@ -52,8 +53,8 @@ fn the_reply_summarizes_the_list() {
     .expect("rate");
     println!("list: {}", r.reply["list"]);
     assert_eq!(r.reply["list"]["rule_rows"], 2);
-    // Two rules, their two groups and the thin wall's place; a long text takes two rows.
-    assert_eq!(r.reply["list"]["rows"], 8);
+    let shown = rows(&drawn(&r.model, &View::default()));
+    assert_eq!(r.reply["list"]["rows"], shown.len());
     assert_eq!(
         r.reply["list"]["first_rule"],
         r.model.rules[0].rule_id.as_str()
@@ -92,16 +93,24 @@ fn rows(cells: &[(String, Cell)]) -> Vec<(String, String, i64)> {
     out
 }
 
-/// The first row of each thing: a long text goes on in a next row with the same id.
-fn firsts(mut rows: Vec<(String, String, i64)>) -> Vec<(String, String, i64)> {
-    rows.dedup_by(|next, row| next.0 == row.0);
-    rows
+/// What the list says under the chosen row `row`.
+fn area(m: &list::Model, row: Option<&str>) -> Vec<String> {
+    let mut saved = Saved::new(m.clone(), "");
+    saved.chosen = row.map(String::from);
+    list::chosen(&saved)
+}
+
+/// The cells of the list with `view`.
+fn drawn(m: &list::Model, view: &View) -> Vec<(String, Cell)> {
+    let mut saved = Saved::new(m.clone(), "");
+    saved.view = view.clone();
+    overview::rows(&saved)
 }
 
 fn all_fit(cells: &[(String, Cell)]) {
     for (p, c) in cells {
         if let Cell::Text(t) = c
-            && p.ends_with("/text")
+            && (p.ends_with("/text") || p.ends_with("/label"))
         {
             assert!(t.chars().count() <= WIDTH, "{p}: {t}");
         }
@@ -114,20 +123,26 @@ fn long_text_breaks_into_rows_that_fit() {
     let r = panel::wrap(t, WIDTH);
     assert!(r.len() > 1 && r.iter().all(|x| x.chars().count() <= WIDTH));
     assert_eq!(r.join(" "), t);
-    let cut = panel::rows_of(&t.repeat(5), 2);
-    assert_eq!(cut.len(), 2);
-    assert!(cut[1].ends_with("...") && cut[1].chars().count() <= WIDTH);
     // A word longer than a row is cut, not lost.
     assert_eq!(panel::wrap(&"x".repeat(50), WIDTH).concat(), "x".repeat(50));
 }
 
-/// The status is always the same number of rows, so a short one replaces a long one.
+/// Under the buttons the status always has room: a short one does not move the table under it.
 #[test]
-fn the_status_has_a_fixed_number_of_rows() {
-    for t in ["ok", &"word ".repeat(60)] {
+fn a_status_has_at_least_three_rows_and_is_never_cut() {
+    let long = "word ".repeat(60);
+    for (t, rows) in [("ok", plugin_panel::STATUS_LEAST), (long.trim(), 12)] {
         let cells = panel::status(t);
-        assert_eq!(cells.len(), 2 * STATUS_ROWS, "{t}");
+        assert_eq!(cells.len(), rows, "{t}");
         all_fit(&cells);
+        let shown: Vec<&str> = cells
+            .iter()
+            .map(|(_, c)| match c {
+                Cell::Text(t) => t.as_str(),
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(shown.join(" ").trim_end(), t);
     }
 }
 
@@ -156,39 +171,49 @@ fn the_slot_plate_lists_rules_then_groups() {
         .find(|r| r.rule_id == list::FIXABLE)
         .expect("sharp corners");
     assert_eq!(sharp.count, 72);
-    assert!(
-        list::rule_text(sharp).contains(": 72 places"),
-        "{}",
-        list::rule_text(sharp)
-    );
+    let cost = list::cost_text(sharp).expect("it costs");
+    assert!(cost.starts_with("72 places, -"), "{cost}");
     assert!(
         m.rules
             .iter()
             .any(|r| r.rule_id == "MACH-THIN-WALL" && r.count == 1)
     );
-    let shut = list::rows(&m, &View::default());
+    let shut = drawn(&m, &View::default());
     all_fit(&shut);
-    let shut = firsts(rows(&shut));
-    assert!(shut.len() < 10, "{shut:?}");
-    assert!(
-        shut.iter()
-            .any(|(id, t, i)| id.starts_with('r') && *i == 0 && t.starts_with("Sharp"))
+    let shut = rows(&shut);
+    let ids = |rows: &[(String, String, i64)]| -> Vec<String> {
+        let ids = rows.iter().map(|(id, _, _)| id.clone());
+        ids.filter(|id| !list::is_info_row(id)).collect()
+    };
+    // One line for each rule: its title, and under it how bad it is, how to fix it and where.
+    for r in &m.rules {
+        let own: Vec<_> = shut.iter().filter(|(id, _, _)| *id == r.id).collect();
+        assert!(own.len() >= 2, "{own:?}");
+        assert_eq!((own[0].1.as_str(), own[0].2), (r.title.as_str(), 0));
+        assert!(own.iter().any(|(_, _, i)| *i == 1), "{own:?}");
+    }
+    assert!(ids(&shut).iter().all(|id| id.starts_with('r')), "{shut:?}");
+
+    // A click on a rule opens it: the corners' group, whose 72 places a click on the group opens; a
+    // second click closes it.
+    let only = list::clicked(&m, &View::default(), &sharp.id);
+    assert_eq!(only.only.as_deref(), Some(list::FIXABLE));
+    let mut opened = Saved::new(m.clone(), "");
+    opened.view = list::clicked(&m, &View::default(), &sharp.problems[0].id);
+    assert_eq!(
+        opened.view.open.as_deref(),
+        Some(sharp.problems[0].id.as_str())
     );
-    assert!(shut.iter().any(|(id, _, i)| id.starts_with('g') && *i == 1));
-    // The thin wall's one place shows at once; the corners' 72 do not.
-    assert_eq!(shut.iter().filter(|(_, _, i)| *i == 2).count(), 1);
-    let ids: std::collections::BTreeSet<&String> = shut.iter().map(|(id, _, _)| id).collect();
-    assert_eq!(ids.len(), shut.len(), "row ids are unique");
+    opened.chosen = Some(sharp.problems[0].id.clone());
+    let shown = ids(&rows(&overview::rows(&opened)));
+    let places = &sharp.problems[0].places;
+    assert!(places.iter().all(|p| shown.contains(&p.id)));
+    assert_eq!(
+        list::clicked(&m, &opened.view, &sharp.problems[0].id),
+        View::default()
+    );
 
-    // A click on the corners' group opens it; a second click closes it.
-    let group = sharp.problems[0].id.clone();
-    let open = list::clicked(&m, &View::default(), &group);
-    assert_eq!(open.open.as_deref(), Some(group.as_str()));
-    let opened = firsts(rows(&list::rows(&m, &open)));
-    assert_eq!(opened.len(), shut.len() + sharp.problems[0].count);
-    assert_eq!(list::clicked(&m, &open, &group), View::default());
-
-    // A click on the thin-wall rule shows only that rule, until Show all.
+    // A click on the thin-wall rule opens only that rule; its one place shows at once.
     let wall = m
         .rules
         .iter()
@@ -196,12 +221,9 @@ fn the_slot_plate_lists_rules_then_groups() {
         .expect("wall");
     let only = list::clicked(&m, &View::default(), &wall.id);
     assert_eq!(only.only.as_deref(), Some("MACH-THIN-WALL"));
-    let shown = rows(&list::rows(&m, &only));
-    assert!(
-        shown.iter().all(|(_, t, _)| !t.starts_with("Sharp")),
-        "{shown:?}"
-    );
-    assert_eq!(shown[0].0, wall.id);
+    let shown = ids(&rows(&drawn(&m, &only)));
+    assert!(shown.contains(&wall.problems[0].places[0].id));
+    assert!(!shown.contains(&sharp.problems[0].id), "{shown:?}");
 }
 
 /// After a click the status says where SolidCraft's see-through style is, in the status rows.
@@ -213,10 +235,7 @@ fn a_click_says_where_the_see_through_style_is() {
         "{hint}"
     );
     for t in [hint, list::shown_status(false)] {
-        assert!(
-            panel::rows_of(t, STATUS_ROWS + 1).len() <= STATUS_ROWS,
-            "{t}"
-        );
+        assert!(panel::wrap(t, panel::WIDTH).len() <= STATUS_ROWS, "{t}");
     }
 }
 
@@ -225,28 +244,37 @@ fn a_click_says_where_the_see_through_style_is() {
 #[test]
 fn the_fix_area_follows_the_chosen_row() {
     let m = slot_plate();
-    let none = list::chosen(&m, None);
-    assert!(none[0].contains("all 72 with R1.3"), "{none:?}");
+    let none = area(&m, None);
+    assert_eq!(none.len(), 1, "{none:?}");
+    assert!(none[0].starts_with("Fix all corners: "), "{none:?}");
+    assert!(none[0].contains("72 corners with R1.3"), "{none:?}");
     let sharp = m
         .rules
         .iter()
         .find(|r| r.rule_id == list::FIXABLE)
         .expect("sharp");
     let place = sharp.problems[0].places[0].id.clone();
-    assert!(list::chosen(&m, Some(&place))[0].contains("rounds this corner"));
-    assert!(list::chosen(&m, Some(&sharp.problems[0].id))[0].contains("corners like this"));
-    assert!(list::chosen(&m, Some(&sharp.id))[0].contains("all 72 sharp inside corners"));
+    let first = |row: &str| area(&m, Some(row))[0].clone();
+    for (row, corners) in [
+        (&place, "1 corner "),
+        (&sharp.problems[0].id, "72 corners "),
+        (&sharp.id, "72 corners "),
+    ] {
+        let text = first(row);
+        assert!(text.starts_with("Fix chosen: "), "{text}");
+        assert!(text.contains(corners), "{row}: {text}");
+    }
     let wall = m
         .rules
         .iter()
         .find(|r| r.rule_id == "MACH-THIN-WALL")
         .expect("wall");
-    let text = list::chosen(&m, Some(&wall.id));
-    assert!(text[0].contains("has no automatic fix"), "{text:?}");
-    assert!(
-        text.len() >= 2 && text[1..].iter().all(|t| t.starts_with("- ")),
-        "{text:?}"
-    );
+    let text = area(&m, Some(&wall.id));
+    assert_eq!(text[0], "Fix chosen: No button can fix this one.");
+    assert!(text.iter().any(|t| t.starts_with("- ")), "{text:?}");
+    // Why **Fix all like it** is grey.
+    let last = text.last().expect("a line");
+    assert!(last.starts_with("Fix all like it: "), "{text:?}");
 }
 
 /// The panel's fix buttons on each kind of row.
@@ -320,7 +348,7 @@ fn a_clean_part_says_so() {
     let n = r.analysis.checks.len();
     assert!(n > 10, "{n}");
     assert_eq!(r.model.checks, r.analysis.checks);
-    let closed = list::rows(&r.model, &View::default());
+    let closed = drawn(&r.model, &View::default());
     all_fit(&closed);
     let shown = rows(&closed);
     let label = format!("What was checked ({n} checks)");
@@ -331,25 +359,26 @@ fn a_clean_part_says_so() {
             (list::CHECKS_ROW.to_string(), label.clone(), 0),
         ]
     );
-    // "Not checked" last, in as many rows as the panel's width needs.
+    // "Not checked", then the score and the rest of the rating.
     let tail = &shown[2..];
     assert!(
         tail.iter()
             .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
     );
     let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
-    assert_eq!(
-        text.join(" "),
-        "Not checked: see docs/machinability.md, section Limits."
-    );
+    let text_shown = text.join(" ");
+    let start = "Not checked: see docs/machinability.md, section Limits. Score 100 of 100: easy.";
+    assert!(text_shown.starts_with(start), "{text_shown}");
     assert_eq!(none_found(), "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
-    assert_eq!(list::chosen(&r.model, None), ["Nothing to fix."]);
+    // Why the button is grey.
+    let grey = "Fix all corners: There is no sharp inside corner.";
+    assert_eq!(area(&r.model, None), [grey]);
 
     // A click on the checks row opens it: one row per check, indented, each a sentence.
     let open = list::clicked(&r.model, &View::default(), list::CHECKS_ROW);
     assert_eq!(open.open.as_deref(), Some(list::CHECKS_ROW));
-    let cells = list::rows(&r.model, &open);
+    let cells = drawn(&r.model, &open);
     all_fit(&cells);
     let opened = rows(&cells);
     assert_eq!(opened[1].1, label);
@@ -367,27 +396,26 @@ fn a_clean_part_says_so() {
     assert_eq!(last, text, "{opened:?}");
     // A second click closes it again; a list saved before the checks were kept has no checks row.
     let closed_again = list::clicked(&r.model, &open, list::CHECKS_ROW);
-    assert_eq!(rows(&list::rows(&r.model, &closed_again)), shown);
+    assert_eq!(rows(&drawn(&r.model, &closed_again)), shown);
     let old = list::Model {
         checks: Vec::new(),
         make_it: None,
         ..r.model.clone()
     };
-    assert_eq!(
-        rows(&list::rows(&old, &View::default())).len(),
-        shown.len() - 1
-    );
+    assert_eq!(rows(&drawn(&old, &View::default())).len(), shown.len() - 1);
 }
 
 /// A rating with findings keeps its rule rows: no clean headline and no checks row.
 #[test]
 fn a_rating_with_findings_has_no_clean_rows() {
     let m = slot_plate();
-    let shown = rows(&list::rows(&m, &View::default()));
+    let shown = rows(&drawn(&m, &View::default()));
     assert!(!shown.is_empty());
-    assert!(shown.iter().all(|(id, t, _)| {
-        id != list::CHECKS_ROW && !list::is_info_row(id) && t != none_found()
-    }));
+    assert!(
+        shown
+            .iter()
+            .all(|(id, t, _)| id != list::CHECKS_ROW && t != none_found())
+    );
 }
 
 /// A click draws the whole panel again from what the work folder keeps.
@@ -395,18 +423,20 @@ fn a_rating_with_findings_has_no_clean_rows() {
 fn the_panel_is_drawn_again_from_its_saved_form() {
     let m = slot_plate();
     assert!(!m.rating.is_empty() && m.rating[0].starts_with("Score "));
-    let saved = Saved {
-        model: m.clone(),
-        view: View::default(),
-        chosen: None,
-        status: "Rated the design as it is now.".into(),
-    };
+    let saved = Saved::new(m.clone(), "Rated the design as it is now.");
     let text = serde_json::to_string(&saved).expect("json");
     let back: Saved = serde_json::from_str(&text).expect("read back");
     assert_eq!(back, saved);
     let cells = screen(&saved);
     all_fit(&cells);
-    for bind in ["/summary/", "/step/", "/overview/", "/findings/"] {
+    for bind in [
+        "/summary/",
+        "/step/",
+        "/status/",
+        "/say-fix/",
+        "/say-all/",
+        "/findings/",
+    ] {
         assert!(cells.iter().any(|(p, _)| p.starts_with(bind)), "{bind}");
     }
     let a = list::model_file("design-a");

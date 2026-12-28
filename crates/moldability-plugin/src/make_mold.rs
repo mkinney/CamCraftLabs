@@ -100,34 +100,6 @@ pub struct Planned {
     pub panel: Kept,
 }
 
-/// What the tab Make mold says of a design with `bodies` (CamCraftLabs#1386): what the button does,
-/// or why it cannot, which is what the button would say.
-pub fn about(
-    check: &mold::Settings,
-    machine: Option<&str>,
-    gate: Option<&str>,
-    bodies: usize,
-) -> Vec<String> {
-    let process = &check.process;
-    if mold::rotational::is_rotational(process) || mold::rubber::is_rubber(process) {
-        return vec![t("make.about.no_mold").into()];
-    }
-    let mut out = vec![t("make.about").to_string(), t("make.about.fit").into()];
-    if bodies != 1 {
-        out.push(tf("make.one_body", &[("n", &bodies)]));
-    }
-    match settings(check, machine, gate, "") {
-        Err(why) => out.push(why),
-        Ok(_) => {
-            if let Some(why) = no_seat(check, machine) {
-                out.push(why);
-            }
-            out.push(t("make.about.undo").into());
-        }
-    }
-    out
-}
-
 /// The line of the tab Make mold for a machine whose data gives no nozzle seat
 /// (CamCraftLabs#1503): the notice before the press, which the plan would refuse with. `None`
 /// for a casting process (which takes no machine), a machine the data does not know, or one

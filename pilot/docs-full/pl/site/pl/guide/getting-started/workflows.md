@@ -15,12 +15,12 @@ Krótkie przepisy, jak coś zrobić, po jednym na zadanie. To nie jest dokumenta
 
 Przepisy korzystają z jednej przykładowej części: `testdata/models/Milling-test.step` w repozytorium, to mały model STEP. Każda Twoja własna część w formacie STEP działa tak samo.
 
-Wszystkie przepisy zaczynają się tak samo: **File > Import model…**, aby zaimportować część, {{ <icon name="tree-stock" /> }} **Stock**, aby opisać blok, {{ <icon name="tree-wcs" /> }} **Origin**, aby umieścić przesunięcie punktu zerowego, {{ <icon name="tools" /> }} **Tools** > **New tool…**, aby utworzyć frezy ([Pierwsze uruchomienie](@/guide/getting-started/first-run.md)).
+Wszystkie przepisy zaczynają się tak samo: **File > Import model…**, aby zaimportować część, {{ <icon name="tree-stock" /> }} **Stock**, aby opisać blok, {{ <icon name="tree-wcs" /> }} **Origin**, aby umieścić przesunięcie punktu zerowego, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…**, aby utworzyć frezy ([Pierwsze uruchomienie](@/guide/getting-started/first-run.md)).
 
 ## Frezowanie planowe wierzchu półfabrykatu
 
-1. Na stronie **Stock** wybierz Box i użyj **Fit to Models**, aby blok obejmował część. Fit to Models najpierw stosuje oś, kształt, położenie i obrót półfabrykatu wpisane roboczo na stronie, więc nie musisz wcześniej klikać Apply. Każda ściana prostopadłościanu ma własny naddatek: na wierzchu daj dodatkowy materiał, który chcesz usunąć przez frezowanie planowe.
-2. W **Tools** > **New tool…** utwórz frez płaski lub frez do frezowania planowego, większy niż żądana szerokość przejścia.
+1. Pierwszy import umieszcza blok wokół części. Sprawdź go na stronie **Stock** i kliknij **Use this stock** albo go zmień: przy **Around the model** blok dopasowuje się do części, a **Add top** daje naddatek materiału, który chcesz usunąć frezowaniem planowym. Wartość jest stosowana po opuszczeniu jej pola.
+2. W **Tools** > **New...** > **New tool…** utwórz frez płaski lub frez do frezowania planowego, większy niż żądana szerokość przejścia.
 3. Dodaj **Face** na karcie **2D**. Operacja skrawa od wierzchu półfabrykatu w dół do wierzchu części, warstwami. Aby to zmienić, użyj **Cut Z** oraz, w sekcji **Levels**, pola **Stepdown** na stronie **Heights**. Na stronie **Passes** ustaw **Stepover**.
 4. Kliknij **Generate**, a następnie **Simulate**: narzędzie musi obrobić cały wierzch półfabrykatu. **Deviate** pokazuje pozostały materiał.
 
@@ -106,4 +106,4 @@ Import biblioteki narzędzi z innego systemu oraz tryb maszyny router (mostki dz
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

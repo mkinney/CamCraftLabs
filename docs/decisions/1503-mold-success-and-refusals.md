@@ -5,17 +5,20 @@ summary: "Make mold keeps its success line until the design changes, machines wi
 
 ## CamCraftLabs#1503 - the success line stays, and refusals speak the dialog's names
 
-**Decided.** The panel's kept check record (`moldability-plugin` `stale::Last`) gains the shape of
-the design after a successful Make mold and the line the panel showed for it (`made`,
-`made_status`, kept by hand beside the serde fields). The `design.changed` listener keeps that line
-for the mold's shape instead of marking the panel stale; an Undo back to the checked shape gives the
-check's own status and steps back, and any later edit marks the panel out of date again. A machine
+**Decided.** The success line uses #1499's record of the made mold (`moldability-plugin`
+`stale::Made`: the shape of the finished mold and what the button said). A press on the mold (Show
+all, a line that opens, a step, a fix, Make mold) draws no panel: the status keeps what was made and
+says to press Undo first (`Last::pressed`). A panel of the part that is drawn again keeps the made
+mold (`Last::drawn`), so a redo is that mold again; a check of another shape forgets it. A machine
 gets a nozzle seat only from its maker's data (`mold::make_feed::seat_of`, never a guess): the
 Settings machine list marks the machines whose data gives no seat ("(no known nozzle seat)"), the
-tab Make mold shows the same notice before the press (`make.about.noseat`), and the refusal names
+tab Mold has the same notice under "Missing before a mold can be made" with **Make mold** grey
+(`make.about.noseat`, `mold_tab::missing`), and the refusal names
 the machine by its name and lists the machines whose data gives a seat. A material that does not go
 with the process is refused with the material's name, the process's name as processes.json shows
-it, and the materials that do go with it (`make.takes`, `cast_check.material_choices`); the dialog's
+it, and the materials that do go with it (`make.takes`, `cast_check.material_choices`). `mold::settings::goes_with` says it before the
+check reads the material, for each process of the dialog; the plugin gives it the dialog's own title
+of the process ("Injection molding"). The dialog's
 casting processes show the processes.json names, not their ids, and the reference-row refusal
 (`make_cast.reference`, which the dialog's gravity-sand and gravity-plaster processes meet) names
 the processes by their processes.json names too. Machinability's Edit intent takes a
@@ -29,13 +32,10 @@ machines of the Settings were offered and then refused by the press (only `morga
 `tormach` and `pim-150a` have a seat in `data/mold/machines/`); and the refusals carried internal
 names (`machines.json`, `nozzle_radius`, `seat_none`) and ids (`pp`, `gravity-sand`) instead of the
 names of the dialogs. The issue allows the notice before the press "in the list of the dialog, or as
-a line under 'Missing before a mold can be made' in the tab Mold with Make mold grey": the greying
-UI (`mold_tab::missing`) belongs to #1499 and is not on main, so this PR takes the dialog list and
-adds the tab line as the notice.
+a line under 'Missing before a mold can be made' in the tab Mold with Make mold grey": this has both.
 
-**Dropped.** Greying **Make mold** and a "Missing before a mold can be made" heading: that section
-of the tab Mold is #1499's, and the issue offers the dialog list as the other half of the "or".
-`make.no_material` and `make.no_process` (they echo the user's own unknown value; a dialog choice
+**Dropped.** This PR's own record of the made mold (`made`, `made_status`): #1499 merged first with
+one. `make.no_material` and `make.no_process` (they echo the user's own unknown value; a dialog choice
 is always one of the table, so a panel user cannot meet them), `cast_check.not_metal` and
 `cast_check.process_choices` (the process comes from the dialog's choices, so the panel cannot meet
 them), `summary.process` (a report page, not a refusal), and the `make.refused` rule ids (the
@@ -43,9 +43,8 @@ vocabulary of the user-visible findings). The `mold fit:` job-validation texts k
 belong to the `mold fit` tool, and the panel never builds a fit job. Edit intent still accepts a
 material id or a machine id for an agent; only what a panel user sees names names.
 
-**Cost to change.** `made` and `made_status` are kept by hand in the record's JSON (no serde
-attributes): a record of a version before this change reads back with none, and a later change to
-the record touches `to_json`/`from_json` and the tests of `stale.rs`. A machine gets a seat only by
+**Cost to change.** The record is #1499's; a later change to it touches `to_json`/`from_json` and
+the tests of `stale.rs` and `made.rs`. A machine gets a seat only by
 adding its maker's sizes to `data/mold/machines/`; no code change follows. The titles
 `choice.machine.noseat` and `make.about.noseat` exist in the 15 locales of the plugin, so rewording
 them is a translation job.

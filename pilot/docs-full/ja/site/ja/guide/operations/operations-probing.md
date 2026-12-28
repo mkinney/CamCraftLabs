@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > このページは機械翻訳です。ネイティブスピーカーはまだ確認していません。英文ページと異なる場合は、英文ページが正しいです。
 
-このページは、[加工ステップ](@/guide/operations/_index.md)リボンの **Drilling** グループにある **Probe** のリファレンスです。タブ自体とクリックで何がピックされるかについては、そのページを参照してください。拒否が一般に何を意味するかについては、[拒否メッセージの読み方](@/guide/reference/refusals.md)を参照してください。
+このページは、[加工ステップ](@/guide/operations/_index.md)リボンの **Probe** グループにある **Probe** のリファレンスです。タブ自体とクリックで何がピックされるかについては、そのページを参照してください。拒否が一般に何を意味するかについては、[拒否メッセージの読み方](@/guide/reference/refusals.md) を参照してください。
 
 長さの単位は mm（インチのドキュメントではインチ）、送りは mm/min（in/min）です。
 
@@ -81,4 +81,4 @@ Fanuc、Haas、Sinumerik、Mazak、Doosan DNM、Tormach のポストは、プロ
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -46,7 +46,7 @@ A rúd tengelye az X tengely, mert a microARC 4 az X körül forog. A G54 nullpo
 
 1. **Csatolja a gépet.** A böngészőben kattintson a **Machine** sorra. A **Library** listában válassza ezt: `Tormach 770MX + microARC 4`.
 2. **Válassza ki a posztprocesszort.** A böngészőben kattintson a **Post** sorra, és válassza a listából a `Tormach PathPilot` elemet.
-3. **Állítsa be a mértékegységet.** Kattintson a szalagon a {{ <icon name="tree-stock" /> }} **Stock** gombra. A **Units** sorban válassza az **Inches** lehetőséget. Ez a program `G20` utasítással kezdődik.
+3. **Állítsa be a mértékegységet.** Ugyanezen az oldalon, a **Program units** sorban válassza az **Inches** lehetőséget. Ez a program `G20` utasítással kezdődik.
 
 A gépfájl négy dolgot ad meg az A tengelyről. Mielőtt megbízna egy programban, hasonlítsa össze mindegyiket a saját gépével:
 
@@ -61,8 +61,8 @@ A 360 fok per perces A sebesség az a sebesség, amellyel a PathPilot szimuláto
 
 ## Modell, előgyártmány és nullponteltolás
 
-1. **Importálja a modellt.** Kattintson erre: {{ <icon name="folder-open" /> }} **Model**, és válassza ezt: `examples/models/first-continuous-4axis-part.obj`. Az OBJ fájlnak nincs mértékegysége, és a CamCraft a benne lévő számokat milliméterként olvassa be. A modell tengelye az X tengely. A szabad vége X 0-nál van, a tengely pedig az Y 0, Z 0 ponton halad át.
-2. **Adja meg az előgyártmányt.** Az előgyártmány (Stock) lapján válassza a **Box** lehetőséget. Írja be: **Length (X)** 2, **Width (Y)** 0.75 és **Height (Z)** 0.75, majd **X center** -1, **Y center** 0 és **Z bottom** -0.375. Kattintson erre: **Apply**. A hasáb a rúdnak a pofákból kiálló 2 in hosszú része. A Cylinder típusú előgyártmány mindig Z irányban áll, ezért nem lehet X irányú rúd.
+1. **Importálja a modellt.** Válassza a **File** > **Import model…** parancsot, és jelölje ki a `examples/models/first-continuous-4axis-part.obj` fájlt. Az OBJ fájlnak nincs mértékegysége, és a CamCraft a benne lévő számokat milliméterként olvassa be. A modell tengelye az X tengely. A szabad vége X 0-nál van, a tengely pedig az Y 0, Z 0 ponton halad át.
+2. **Adja meg az előgyártmányt.** Nyissa meg a **Setup** csoport menüjét (kattintson a gombok alatti nevére), és válassza a {{ <icon name="tree-stock" /> }} **Stock** elemet. Válassza a **Box** és a **Fixed size** lehetőséget. Írja be: **Length (X)** 2, **Width (Y)** 0.75 és **Height (Z)** 0.75, majd a **Position and rotation** alatt **X center** -1, **Y center** 0 és **Z bottom** -0.375. Minden érték akkor lép érvénybe, amikor elhagyja a mezőjét. A hasáb a rúdnak a pofákból kiálló 2 in hosszú része. A Cylinder típusú előgyártmány mindig Z irányban áll, ezért nem lehet X irányú rúd.
 3. **Ellenőrizze a nullponteltolást.** Kattintson erre: {{ <icon name="tree-wcs" /> }} **Origin**. Az **X origin**, az **Y origin** és a **Z origin** értékét hagyja 0-n.
 
 Nem kell megadnia a CamCraftnak, hogy hol van a forgótengely. A forgótengelyes művelet a forgástest tengelyét a modell alapján illeszti, és ennek a tengelynek a gép A tengelyének vonalában kell lennie. A posztprocesszor ezután minden pontot a nullponteltolás körül forgat el. Ezért a G54 Y0 és Z0 pontnak azon a vonalon kell lennie, amely körül az asztal forog. A gépen:
@@ -77,7 +77,7 @@ Nem kell megadnia a CamCraftnak, hogy hol van a forgótengely. A forgótengelyes
 
 Használjon 1/8 in átmérőjű gömbvégű maró típusú szármarót. Lekerekített csúcsa követi a fogás sugárirányú érintkezési pontjait. A Rotary Parallel sík végű szármaróval vagy sarokrádiuszos (bull-nose) szerszámmal is tervez, de az ilyen program még nem posztprocesszálható: a visszamaradó előgyártmány-anyag nincs kimérve. Olyan alkatrészhez, amelyen ténylegesen fogást akar venni, a gömbvégű maró típusú szerszámot használja.
 
-Kattintson erre: {{ <icon name="tools" /> }} **Tools**, majd erre: **New tool…**. A **Type** mezőt állítsa erre: **Ball nose**, és írja be a következő értékeket:
+Kattintson erre: {{ <icon name="tools" /> }} **Tools**, majd a **New...** és a **New tool…** elemre. A **Type** mezőt állítsa erre: **Ball nose**, és írja be a következő értékeket:
 
 | Mező | T1 |
 |---|---|
@@ -94,7 +94,7 @@ A forgácsolóél hossza nagyobb a rúd 0.375 in sugaránál, mert a szerszám a
 
 ## A művelet
 
-Adjon hozzá egy {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** műveletet a **Multi-axis** munkafolyamat-lapról. A **Tool** mezőt állítsa erre: `BN 1/8` (ez a gömbvégű maró típusú szármaró), a **Source** mezőt pedig a modellre: `first-continuous-4axis-part`. Kattintson erre: **Rename**, írja be: `Journal`, majd válassza ezt: **Apply name**. Ezután állítsa be a következő értékeket:
+Adjon hozzá egy {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** műveletet a menüszalag **Multi-axis** csoportjából. A **Tool** mezőt állítsa erre: `BN 1/8` (ez a gömbvégű maró típusú szármaró), a **Source** mezőt pedig a modellre: `first-continuous-4axis-part`. Kattintson erre: **Rename**, írja be: `Journal`, majd válassza ezt: **Apply name**. Ezután állítsa be a következő értékeket:
 
 | Lap | Beállítás | Érték |
 |---|---|---|
@@ -323,4 +323,4 @@ A program nem munkálja meg a tokmány felőli homlokfelületet, ezért a fogás
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -49,7 +49,7 @@ De tabbladen zijn:
 - **Feeds:** spiltoerental en aanzetsnelheden.
 - **Machine:** alleen bij de weinige soorten die een eigen machinefunctie aansturen.
 
-Wijzigingen op een pagina blijven in afwachting totdat u op **Apply** of {{ <icon name="act-generate" /> }} **Generate** klikt. Beide kunt u ongedaan maken met Ctrl+Z (Cmd+Z op macOS).
+Wijzigingen op een pagina blijven in afwachting totdat u op **Apply** of {{ <icon name="act-generate" /> }} **Generate** klikt. **Close** en het overschakelen naar een andere pagina passen ze ook toe; **Discard edits** in het menu met meer opties van de pagina verwerpt ze. Toegepaste wijzigingen kunt u ongedaan maken met Ctrl+Z (Cmd+Z op macOS).
 
 Elke soort voor draaien heeft een eigen sectie, met de instellingen, standaardwaarden en veelvoorkomende weigeringen, in [Bewerkingen voor draaien](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Dit recept is niet hetzelfde als de snijgegevens van een waterstraal- of laserge
 
 {{ <icon name="act-generate" /> }} **Generate** berekent de gereedschapsbaan en controleert deze. Een bewerking kan in een van drie toestanden zijn (aangegeven door het pictogram in de browser):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** er is nog nooit iets voor gegenereerd.
-- {{ <icon name="badge-stale" /> }} **Stale:** iets waarvan de bewerking afhangt (het model, het ruwe materiaal, het gereedschap, de nulpuntverschuiving of de eigen instellingen) is gewijzigd sinds het genereren. Genereer haar opnieuw.
-- {{ <icon name="badge-ok" /> }} **Generated:** de gereedschapsbaan in de cache komt overeen met de invoer ervan.
+- {{ <icon name="badge-never" /> }} **Never generated:** er is nog nooit iets voor gegenereerd.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** iets waarvan de bewerking afhangt (het model, het uitgangsmateriaal, het gereedschap, de nulpuntverschuiving of de eigen instellingen) is gewijzigd sinds het genereren. Genereer haar opnieuw.
+- {{ <icon name="badge-ok" /> }} **Up to date:** de gereedschapsbaan in de cache komt overeen met de invoer ervan.
 
 In de desktopapp wordt een gereedschapsbaan op de achtergrond gegenereerd. Terwijl dit loopt, toont een kaart bovenaan in het midden van de viewport **Genereren** met de naam van de bewerking, "(2 of 5)" wanneer er meer bewerkingen op hun beurt wachten, het aantal seconden dat het al loopt, een voortgangsbalk en een knop **Cancel generation**. De kaart verdwijnt wanneer de gereedschapsbaan klaar is, wanneer het genereren wordt geweigerd (de reden blijft in de kaart **Issues** staan) of wanneer u annuleert. Bij annuleren blijft de oude gereedschapsbaan behouden en vervallen de wachtende bewerkingen.
 
@@ -119,4 +119,4 @@ De meerassige typen, Probe, Plasma Profile, Waterjet Profile, Laser Profile en d
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

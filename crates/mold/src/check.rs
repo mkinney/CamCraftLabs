@@ -85,6 +85,7 @@ fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     crate::rubber::refuse_hardness(s)?;
+    crate::settings::fits(&s.process, &s.material)?;
     if crate::cast::is_casting(&s.process) {
         refuse_injection_marks(s, t("check.part.casting"))?;
         return crate::cast::check(file, brep, s);

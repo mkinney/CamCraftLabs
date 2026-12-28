@@ -1,14 +1,179 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "es": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 12069,
-    "ok": 10635,
-    "other_sense": 1432,
+    "uses": 12720,
+    "ok": 11125,
+    "other_sense": 1470,
     "violations": [
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "f25bda2179b5f154",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "eee0b4119f95fb8b",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "adb489175cfecbb3",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "5f4225b64d3af481",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "3ea338a72643c494",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "941e86fdad4aa957",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "4bf289323966ec77",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "73971d885f41e660",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "27a854cb8f7fbf4d",
+      "term": "flush"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "72c6a7f6068ca410",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "ba7520cc2cba5c80",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "829ffc0790facf11",
+      "term": "flush"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "51d886a7920dfb4c",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "8c64f90aac6d0191",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "da2ebc93968269fa",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "698e906e06ecc9e5",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "3d9c714164777b64",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "70cd58ef387d6b3c",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "6d8cff56dd1d6291",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "0e52712b524317fe",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "0e52712b524317fe",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "9247485971a34f42",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "0549d9af614034b6",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "3062c9513f9d225c",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "6374162b8a74d5a3",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1f42a29984855399",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "5d551e780805bdab",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "b4a062bbf398fc17",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "21cebb6d14ee748d",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "678d36dce1429485",
+      "term": "mill-turn"
+     },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "646bb1dd6b5c1727",
@@ -18,6 +183,456 @@
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "f89173813920858d",
       "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "da47fd129b1f3410",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e38bc66199ca46c2",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b61a77821d02208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "182b906ba9d847b7",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "fb82f9fe27e24ab7",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "3d09c1fcfcd16b40",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ff7ec6cc5c3b1448",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f00b1736a03ec354",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ba8994850fe548f",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0cabc366e99e122f",
+      "term": "spring pass"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "bef1c250276844d3",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1b16a0bd365bf4e7",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4e0c858014f172b8",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "04297d8451366c77",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9a5f48341df5dbda",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3af4d4c240d2b924",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd59815c74ea3689",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "26da1fef6bfa1c85",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1e59fc76fcfd2ee6",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f70452e0366b6437",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "acb04c06249aceb4",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "007beef5fdfbf0cb",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5d49150da22a9664",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f4d45a364f2af54d",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f27c198ba6720b52",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6889685e750acd2c",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e30b908c66294be9",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "bbf42e05fbc80368",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "addabd4f0399b1e7",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4263aa1011117b96",
+      "term": "spring pass"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "af17fdcf1866cf0c",
+      "term": "spring pass"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "ef7b402e95e7c9b9",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "698cd077e0b1d208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fd59788b828ab170",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d1f84b9197cb0b37",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fdfbcab3bb82246a",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f36eac5c86dd7c67",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "1d3bd6551a446266",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "aa7835c37ccb9b4c",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "657700ca59f7648d",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e434cc162e8369c0",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f388d69509c943af",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "97de6ebe6fadbc4b",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "8e42cc4ee766a78b",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a9c97ff5db55e0bc",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "30249dbd91c26d6d",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "30249dbd91c26d6d",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "811ea8857296af72",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f84a38ce5e6514a0",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "555a0e37811d025c",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0da0b63baa0f2457",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "c8571d5f3f48b291",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0c9bf4c792aa867d",
+      "term": "start hole"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "2e31c30b8993c825",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "816d00e94844b902",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d79e16f558b7d9f9",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "eb83dd88f21d0d41",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "8c1bcfaf3c25142a",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "31e22f2917174dc3",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7e20ec005ee97d2d",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "008a66b421a9421f",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "9759e91e0a774326",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4831e0a629b2c417",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f344e896162c195c",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "2747db1078ede722",
+      "term": "spring pass"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "8b9f3cdb60a85727",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "a386be1c7c8328cd",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "6392a9d83273f316",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "2e24854964262a24",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "6204cbec33c1de32",
+      "term": "flush"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d4d66ba660ed2b56",
+      "term": "flush"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "f62fd67bac766b62",
+      "term": "flush"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "16b775f54dd06156",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "9111a722a0f7e465",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "21c33cd6bd24c357",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "d5b61bcb669275e9",
+      "term": "flute length"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "89eb1459e25361f8",
+      "term": "mill-turn"
      }
     ]
    }

@@ -17,7 +17,7 @@ Un ficheiro de máquina (`.mch`) declara un **tipo**: `mill`, `router`, `lathe`,
 |---|---|---|---|
 | Fresadora | Fresado 2D, Fresado 3D, Tradeado, Multieixe | todos os posprocesadores de fresado | VMC de 3 eixes, 5 eixes con cabezal de inclinación, Tormach, Carvera |
 | Router | as mesmas operacións ca na fresadora, con opcións de router | todos os posprocesadores de fresado | Tormach 24R, xsTECH, Sienci AltMill |
-| Torno | Torneadura, máis o tradeado axial | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (en borrador) | Centro de torneadura de 2 eixes, Tormach 8L, 15L, 15LX |
+| Torno | Torneadura, máis o tradeado axial | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D e 801T, en borrador), Centroid CNC12 Lathe (en borrador), Doosan Puma Lathe (en borrador) | Centro de torneadura de 2 eixes, Tormach 8L, 15L, 15LX |
 | Fresadora-torno (ferramentas motorizadas) | fresado e torneadura | todos os posprocesadores de fresado e de torno, agás Heidenhain Klartext | Multitarefa de 5 eixes |
 | Plasma | Só perfil de plasma | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM por fío / por penetración | Wire Contour (electroerosión por fío); Sinker Burn, Side Burn (electroerosión por penetración) | Electroerosión por fío: Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; electroerosión por penetración: Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (complete os seus datos de EDM), AGIECUT Classic 2S (modelo, só para o posprocesador de electroerosión por fío Agie Wire EDM (AgieVision)), G-EDM Wire EDM (modelo, para o posprocesador de electroerosión por fío G-EDM Wire EDM; introduza os seus percorridos e condicións), Brother HS-70A (introduza os seus percorridos; substitúa as condicións de exemplo); proporcione un ficheiro de máquina de electroerosión por penetración |
@@ -30,7 +30,7 @@ O selector mostra os posprocesadores para o tipo de máquina do amarre. Un pospr
 
 ## Fresadora
 
-O tipo predeterminado. A cinta mostra as seccións de fresado (2D, 3D, Tradeado, Multieixe). Os eixes xiratorios do ficheiro desbloquean as operacións con eixe xiratorio e multieixe; un eixe que declara unha dirección de inclinación (un cabezal basculante ou unha mesa basculante de dous apoios) inclina a ferramenta, mentres que unha mesa C só xira a peza. Un programa que pide unha inclinación que a máquina non pode manter rexéitase cunha mensaxe que o nomea.
+O tipo predeterminado. A cinta mostra os grupos de fresado (2D, Drill, 3D, Probe). Os eixes xiratorios do ficheiro engaden o grupo Multi-axis coas operacións con eixe xiratorio e multieixe; un eixe que declara unha dirección de inclinación (un cabezal basculante ou unha mesa basculante de dous apoios) inclina a ferramenta, mentres que unha mesa C só xira a peza. Un programa que pide unha inclinación que a máquina non pode manter rexéitase cunha mensaxe que o nomea.
 
 Para preparar traballos 3+2, de 4 eixes en continuo e de 5 eixes, que máquinas e posprocesadores os permiten e que se comproba, consulte [Mecanizado de 4 e 5 eixes](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ O posprocesador le do ficheiro de máquina estes axustes do control e das ferram
 
 - `controller.haas_control` selecciona `classic` ou `ngc` para o posprocesador de Haas cando **Control generation** está en **From machine**. O modelo Haas VF-7 Classic selecciona `classic`. Se o campo non existe, o posprocesador usa NGC.
 - `controller.work_offset_max` é a última fila de ceros peza do control. O posprocesador rexeita un cero peza superior e nomea o amarre.
+- `general.pallet_changer` é true ou false. True significa que a máquina ten un cambiador de dous palés. O posprocesador de LinuxCNC escribe entón M60 entre dúas seccións que nomean palés distintos, despois da retirada, e só para eses dous nomes. Un valor que non é true nin false rexéitase cunha mensaxe que o nomea. Un programa que nomea un terceiro palé, ou que só nomea un palé nalgunhas seccións, rexéitase cunha mensaxe que o nomea. O posprocesador le o palé do fluxo do programa.
 - `tooling.marking_head` indica o cabezal de marcado dunha máquina de plasma, de chorro de auga ou láser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` e `dy` son a posición do cabezal de marcado respecto do cabezal de corte, na unidade de lonxitude do ficheiro. `on_code` e `off_code` son números de código M de 1 a 999. Un código que o control xa usa (M0-M9, M30, M60, M200-M213) rexéitase e a mensaxe nomeao, e o mesmo ocorre con dous códigos iguais, cun desprazamento de cero e cun cabezal de marcado nun tipo de máquina diferente. Un Center Punch que marca co cabezal de marcado necesita este bloque.
 - `tooling.max_tool_number` é o número de ferramenta máis alto da táboa de ferramentas. Todos os posprocesadores rexeitan un número de ferramenta superior e noméano na mensaxe, antes de escribir o programa: "tool number ... is above the machine tool table maximum ..." (o número de ferramenta supera o máximo da táboa de ferramentas da máquina). Cambie o número da ferramenta ou indique o límite real do control no ficheiro de máquina. Unha máquina que non indica ningún límite conserva a regra propia do posprocesador. As fresadoras Tormach PathPilot incluídas indican 1000, e os tornos PathPilot 99.
 - `tooling.d_number: "tool-number"` fai que o posprocesador de Siemens 840D escriba un fío de corte D igual ao número de ferramenta T.
@@ -95,13 +96,13 @@ A biblioteca tamén fornece as máquinas **Sienci AltMill 2x4**, **4x4** e **4x8
 
 ## Torno
 
-O fuso da peza fai xirar a peza; X é un diámetro. A cinta mostra Drilling (o tradeado axial) e Turning. As operacións de fresado rexéitanse nun torno, e o tradeado só se admite porque un burato no eixe do fuso é o burato máis simple para a torreta: un burato fóra do eixe rexéitase cunha mensaxe que o nomea.
+O fuso da peza fai xirar a peza; X é un diámetro. A cinta mostra Turning e Drill (o Drill axial). As operacións de fresado rexéitanse nun torno, e o Drill só se admite porque un burato no eixe do fuso é o burato máis simple para a torreta: un burato fóra do eixe rexéitase cunha mensaxe que o nomea.
 
 Un amarre de torno pode indicar un **límite de rpm da suxeición de pezas**, o máximo nominal do prato ou da pinza. Con velocidade de corte constante (G96), o teito de rpm posprocesado é o máis baixo entre o da máquina, o da ferramenta e o da suxeición de pezas. Con rpm constantes (G97), unha operación que supere o límite rexéitase na comprobación do programa, e nunca se recorta en silencio. As carreiras dos carros avalíanse sobre a traxectoria posprocesada.
 
 Os ficheiros Tormach 8L, 15L Slant-PRO e 15LX Slant-PRO indican roscado ríxido (segundo os seus manuais de operador), así que a xanela Machines mostra **yes** para eles. Na área de visualización, o eixe do fuso dun torno vai de esquerda a dereita e o seu volume de traballo é un cilindro arredor dese eixe.
 
-Posprocesadores: Fanuc Lathe (o predeterminado para un torno) e Tormach PathPilot Lathe.
+Posprocesadores: Fanuc Lathe (o predeterminado para un torno), Tormach PathPilot Lathe e Siemens Sinumerik Lathe (808D e 801T, en borrador: un usuario que teña a máquina debe executar un corte no aire e enviar un **Machine support report** antes de que a fila diga **supported**).
 
 Rexeitamentos habituais: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` e `<post> does not serve <machine>, a turning machine` (un posprocesador de fresado nun amarre de torno).
 
@@ -160,4 +161,4 @@ As operacións avalíanse fronte á máquina no momento de posprocesar, polo que
 
 ---
 
-**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

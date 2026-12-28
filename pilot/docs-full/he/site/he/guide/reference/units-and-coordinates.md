@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## יחידת המסמך ויחידת התוכנית
 
-בתוך CamCraft כל אורך הוא במילימטרים, תמיד. **יחידת המסמך** (מילימטרים או אינצ'ים, נבחרת בהגדרה **Units** בדף Setup > Stock, דף חומר הגלם) היא רק עדשה: היא משנה את האופן שבו אורכים וקידמות מוצגים ומוקלדים, ואת האופן שבו הודעות מצטטות אותם. ערך שמוקלד באינצ'ים מומר למילימטרים בעת ההזנה, והגאומטריה והפרמטרים השמורים לא משתנים כאשר מחזירים את העדשה.
+בתוך CamCraft כל אורך הוא במילימטרים, תמיד. **יחידת המסמך** (מילימטרים או אינצ'ים, נבחרת בהגדרה **Program units** בדף Post) היא רק עדשה: היא משנה את האופן שבו אורכים וקידמות מוצגים ומוקלדים, ואת האופן שבו הודעות מצטטות אותם. ערך שמוקלד באינצ'ים מומר למילימטרים בעת ההזנה, והגאומטריה והפרמטרים השמורים לא משתנים כאשר מחזירים את העדשה.
 
 **יחידת התוכנית** היא היחידה שהפוסט כותב, והיא יחידת המסמך: לכל פוסט נמסרת הבחירה הזו, ולעולם לא זו של קובץ הגדרות המכונה.
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

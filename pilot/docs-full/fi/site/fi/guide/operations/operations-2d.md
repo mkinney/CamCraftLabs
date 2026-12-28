@@ -45,12 +45,13 @@ Vanhemmat projektit ja lastuamisreseptit, joihin ei ole tallennettu **Pohjan ty�
 **Esimerkkitapaukset**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Yläkuva yhdensuuntaisista tasojyrsinnän työstökerroista aihion yläpinnan yli.](../../../operation-paths.svg#Face)
 
-**Käyttötarkoitus:** kappaleen yläpuolisen aihion poistaminen, yleensä ensimmäisenä työvaiheena. Uusi Face-työvaihe lastuaa vaiheittain aihion yläpinnasta alas kappaleen yläpintaan. Välilehdellä **Geometry** sekä aloituspisteen että ulosajopisteen ryhmässä on **Pick**-painike: napsautus kappaleeseen tai aihioon kirjoittaa pisteen, ja generaattori kohdistaa sen pinnan nurkkaan. Poiminta on aktiivinen vain kyseisellä välilehdellä. Valitse tämä taskutyövaiheen sijaan, kun tyhjennettävä alue on koko aihion yläpinta eikä kappaleen sisäpuolinen alue.
+**Käyttötarkoitus:** kappaleen yläpuolisen aihion poistaminen, yleensä ensimmäisenä työvaiheena. Uusi Face-työvaihe lastuaa vaiheittain aihion yläpinnasta alas kappaleen yläpintaan. Aloituspiste ja ulosajo ovat **Automatic**. Avoimessa **Geometry**-ryhmässä **Pick start** tai **Pick exit** ja napsautus kappaleeseen tai aihioon kirjoittavat pisteen; generaattori kohdistaa sen pinnan nurkkaan. **Type X Y** lähtee automaattisesta nurkasta. Valitse tämä taskutyövaiheen sijaan, kun tyhjennettävä alue on koko aihion yläpinta eikä kappaleen sisäpuolinen alue.
 
 **Poiminnat:** ei tarvita. Oletuksena työvaihe tasojyrsii koko aihion ääriviivan alueen; poiminnat rajaavat sen pienemmälle alueelle.
 
@@ -69,7 +70,9 @@ Ota välilehdellä **Passes** käyttöön **Arc turns at row ends**, kun haluat 
 
 **Do not touch** on kohdassa **Geometry > Boundary > Boundaries**. Valitse **Pick protected**, poimi mallin pinnat tai reunaketjut, valitse sitten **Done** ja **Apply**. **Clearance** lisää varmuusetäisyyttä koko työkalukokoonpanon (lastu-urat, varsi ja työkalunpidin) ympärille. Tasojyrsintärivit päättyvät ennen suojattuja kohteita, kun jokaiselle tasolle jää turvallinen tila; materiaali jää niissä kohdissa tasaamatta. Kun suojattu kohde estää yhden tai useamman alemman tasojyrsintätason niin, että tasaus pysähtyisi kohdan **Cut Z** yläpuolelle, CamCraft hylkää työvaiheen nimeävällä ilmoituksella (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) eikä vain pysähdy kesken pelkän huomautuksen kanssa. Kun yhdelläkään tasolla ei ole turvallista tilaa tasojyrsinnälle, CamCraft hylkää työvaiheen ilmoituksella `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Suojatut kohteet pysyvät korostettuina, kun työvaihe on valittuna.
 
-**Suurin sivuttaissiirto.** Face-työvaihe hylkää sivuttaissiirron, joka on leveämpi kuin mitä sen työkalu puhdistaa yhdellä rivillä: kahden rivin väliin jäisi ripa. Varsijyrsin puhdistaa halkaisijansa leveyden. Kulmasäteellinen jyrsin puhdistaa tasaisen osansa, eli halkaisijan vähennettynä kahdella kulman pyöristyssäteellä: 10 mm kulmasäteellinen jyrsin, jonka kulman pyöristyssäde on 1 mm, sallii enintään 8 mm. Kääntöteräinen tasojyrsin puhdistaa kärjen lastuamishalkaisijansa (DC) vähennettynä kahdella nirkon säteellä, ei lastuavan osan yläreunan leveämpää halkaisijaa: 45 asteen jyrsin, jonka DC on 50 ja nirkon säde 0.8 mm, sallii enintään 48.4 mm. Seinän viereen tällainen jyrsin jättää kaistan, johon se ei ulotu, ja työvaihe ilmoittaa siitä. Uuden Face-työvaiheen alkuarvo on 3 mm jokaiselle työkalulle, joten aseta 2 mm varsijyrsimelle pienempi sivuttaissiirto. Face-työvaihe, joka tarvitsee vain yhden rivin, ei lue sivuttaissiirtoa.
+**Suurin sivuttaissiirto.** Face-työvaihe hylkää sivuttaissiirron, joka on leveämpi kuin mitä sen työkalu puhdistaa yhdellä rivillä: kahden rivin väliin jäisi ripa. Varsijyrsin puhdistaa halkaisijansa leveyden. Nurkkapyöristetty jyrsin puhdistaa tasaisen osansa, eli halkaisijan vähennettynä kahdella kulman pyöristyssäteellä: 10 mm nurkkapyöristetty jyrsin, jonka kulman pyöristyssäde on 1 mm, sallii enintään 8 mm. Kääntöteräinen tasojyrsin puhdistaa kärjen lastuamishalkaisijansa (DC) vähennettynä kahdella nirkon säteellä, ei lastuavan osan yläreunan leveämpää halkaisijaa: 45 asteen jyrsin, jonka DC on 50 ja nirkon säde 0.8 mm, sallii enintään 48.4 mm. Uuden Face-työvaiheen alkuarvo on 3 mm jokaiselle työkalulle, joten aseta 2 mm varsijyrsimelle pienempi sivuttaissiirto. Face-työvaihe, joka tarvitsee vain yhden rivin, ei lue sivuttaissiirtoa.
+
+**Mihin tasainen osa ei ulotu.** Nurkkapyöristetty jyrsin tai jyrsin, jolla on asetuskulma, jättää materiaalia Cut Z -tason yläpuolelle sinne, mihin sen tasainen osa ei ulotu: seinän viereen, tasaista osaa leveämmän ja yhden rivin vaativan pinnan reunoihin sekä silloitetun reiän viereen. Työvaiheen tilaksi tulee silloin keskeneräinen, ja sen huomautus ilmoittaa koon: kaistan leveyden, nurkkaharjanteen korkeuden ja leveyden tai reikien viereisen alueen. Tasapäinen varsijyrsin ei jätä tällaista harjannetta.
 
 **Yleiset hylkäykset:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (sivuttaissiirto jättää kaistoja, joihin työkalu ei ulotu); "staged facing needs a positive stepdown" (porrastettu tasojyrsintä vaatii positiivisen lastuamissyvyyden); "Top Z (first cut level) is below Cut Z" (ensimmäinen lastuamistaso on Cut Z -tason alapuolella); "clearance plane not above the first cut level" (varmuustaso ei ole ensimmäisen lastuamistason yläpuolella); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (tasojyrsintä ei onnistu Cut Z -tasoon asti suojattuja kohteita väistäen).
 
@@ -81,6 +84,7 @@ Ota välilehdellä **Passes** käyttöön **Arc turns at row ends**, kun haluat 
 **Esimerkkitapaukset**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Näkymä ylhäältä: seinän ympäri seurataan yhtä profiilia, joka on saatu siirtona.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ Ota välilehdellä **Passes** käyttöön **Arc turns at row ends**, kun haluat 
 
 **Valinnat:** seinää varten pinnat tai suljetut reunaketjut; avoimen ketjun voi lisätä avoimeksi rajaksi.
 
-**Contour-sivu.** 2D Contour -työvaiheella (ääriviiva) on yksisarakkeinen sivu, ei välilehtiä. Yläreunan tilapalkki näyttää yhden tilasanan: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** tai **Blocked**. Sen alla kuusi taitettavaa ryhmää sisältää asetukset: **Tool and cutting data** (työkalu ja lastuamistiedot), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** ja **Accuracy and output**. Taitettu ryhmä näyttää arvoistaan yhden rivin yhteenvedon, ja ryhmässä, jossa on ongelma, näkyy varoitusmerkki. Jokainen korkeusrivi (**Clearance** eli varmuuskorkeus, **Retract** eli vetäytyminen, **Top**, **Bottom**) näyttää allaan tuloksensa Z-arvona asetuksen työkappaleen nollapisteen suhteen; jos nollapisteen siirron mukaista Z-arvoa ei voida ilmoittaa (käännetty, ylösalaisin oleva tai kappale karassa -tyyppinen WCS), rivi näyttää maailmakoordinaatiston Z-arvon ja kertoo syyn. **Generate**, **Apply** ja **Close** ovat sivun alareunassa; **Rename**, **Clear toolpath** ja **Delete operation** ovat sivun lisävalikossa.
+**Contour-sivu.** 2D Contour -työvaiheella (ääriviiva) on yksisarakkeinen sivu, ei välilehtiä. Yläreunan tilapalkki näyttää yhden tilasanan: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** tai **Blocked**. Sen alla kuusi taitettavaa ryhmää sisältää asetukset: **Tool and cutting data** (työkalu ja lastuamistiedot), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** ja **Accuracy and output**. Taitettu ryhmä näyttää arvoistaan yhden rivin yhteenvedon, ja ryhmässä, jossa on ongelma, näkyy varoitusmerkki. Jokainen korkeusrivi (**Clearance** eli varmuuskorkeus, **Retract** eli vetäytyminen, **Top**, **Bottom**) näyttää allaan tuloksensa Z-arvona asetuksen työkappaleen nollapisteen suhteen; jos nollapisteen siirron mukaista Z-arvoa ei voida ilmoittaa (käännetty, ylösalaisin oleva tai kappale karassa -tyyppinen WCS), rivi näyttää maailmakoordinaatiston Z-arvon ja kertoo syyn. **Generate**, **Apply** ja **Close** ovat sivun alareunassa; **Rename**, **Clear toolpath**, **Discard edits** ja **Delete operation** ovat sivun lisävalikossa.
 
 **Finish in this operation** (Passes-ryhmä) lisää rouhinnan työstökerran jälkeen lastuttavan viimeistelysarjan. Kun se on pois päältä, työvaiheessa ei ole viimeistelytietuetta. Kun se on päällä, alkuarvot ovat **Finish allowance** (`A`) 0.25 mm (säteensuuntainen materiaali, joka on kohdan **Stock to leave** `S` päällä ja jonka silityskerrat poistavat), **Finishing passes** (`N`) 1 (1–64) ja **Spring passes** 0 (0–4).
 
 - **Säteensuuntaiset kaistat:** rouhintakaista lastuaa kohdassa `S + A`, kukin silityskerta `i` (`1..=N`) lastuaa kohdassa `S + A * ((N - i) / N)` niin, että viimeinen silityskerta päätyy kohtaan `S`, ja jokainen joustonpoistokerta toistaa tämän viimeisen seinäradan kohdassa `S`. Lopullinen **Stock to leave** (`S`) jää seinään ja pohjaan. Esimerkiksi `S = 0` mm, `A = 0.30` mm, `N = 2` ja `1` joustonpoistokerta antavat kaistojen työvaroiksi `0.30, 0.15, 0, 0` mm: rouhintakaista jättää `0.30` mm, silityskerta 1 jättää `0.15` mm, silityskerta 2 lastuaa arvoon `0` mm (`S`), ja joustonpoistokerta toistaa tämän `0` mm seinäradan. Kun `S = 0.10` mm sekä `A`, `N` ja joustonpoistokerta ovat samat, jokainen kaista on `0.10` mm suurempi (`0.40, 0.25, 0.10, 0.10`) ja jätettävää työvaraa jää `0.10` mm; silitystyövara `A` on rouhintakaistan ja arvon `S` välinen materiaali, ei lopullinen työvara.
-- **Viimeistelysyöttö:** **Override finish feed** (ryhmä Tool and cutting data, työkalu ja lastuamistiedot) kopioi käyttöön otettaessa nykyisen arvon **Feed** kenttään **Finish feed** ja pitää sen sen jälkeen riippumattomana myöhemmistä arvon **Feed** muutoksista; valinnan poistaminen saa silitys- ja joustonpoistokerrat perimään taas arvon **Feed**. Ohitus säilyy työvaiheessa, kun sarja on pois päältä.
+- **Viimeistelysyöttö:** **Override finish feed** (Tool-ryhmä) kopioi käyttöön otettaessa nykyisen arvon **Feed** kenttään **Finish feed** ja pitää sen sen jälkeen riippumattomana myöhemmistä arvon **Feed** muutoksista; valinnan poistaminen saa silitys- ja joustonpoistokerrat perimään taas arvon **Feed**. Ohitus säilyy työvaiheessa, kun sarja on pois päältä.
 - **Sisään- ja ulosajot, vetäytymiset ja hylkäykset:** jokainen kaista käyttää uudelleen työvaiheen sisään- ja ulosajoasetuksia, ja säteensuuntaisten kaistojen välillä tehdään vetäytyminen varmuustasoon. Nykyiset terän sädekorjauksen (G41/G42) rajoitukset ovat voimassa, ja jos jotakin myöhempää kaistaa ei voida lastuta puhtaasti, työvaihe hylätään nimeävällä ilmoituksella.
 - **Milloin käyttää erillistä työvaihetta:** käytä erillisiä rouhinta- ja viimeistelytyövaiheita, kun silitys vaatii eri työkalun tai sisäänajotavan, ja käytä taskun pinta-alan tyhjennyksessä erillistä **2D Pocket** -työvaihetta (tasku) viimeistelyyn sen sijaan, että toistaisit pinta-alan tyhjentävän radan. Apply välittää arvot saman kumottavissa olevan muokkauksen kautta kuin MCP, ja virheellinen arvo hylätään ilmoituksella, joka nimeää sen.
 
@@ -179,6 +183,7 @@ Yhdessä valintaluettelossa voi olla sekä suljettuja renkaita että avoimia jak
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Kun alue kiertää kappaleen (Outside-rajaus), Auto, Inside ja Outside lastuavat
 
 Jokainen työkalun koko leveydellä tehtävä lastuaminen nimetään radalla. Lue nämä huomautukset ennen kuin ajat postprosessorin.
 
-**Start point and Exit point** (Lead in / Lead out -välilehti, lähestyminen ja poistumisliike) määrittävät, mistä kukin taso ajetaan sisään ja mistä se poistuu (ulosajo). Kirjoita mallin X ja Y tai napsauta **Pick start** tai **Pick exit** ja napsauta sitten näkymäikkunaa.
+**Start** ja **Exit** (Entry and exit -ryhmä) määrittävät, missä kullekin tasolle ajetaan sisään ja missä siltä poistutaan (ulosajo). Napsauta **Type X Y** ja kirjoita mallin X ja Y tai napsauta **Pick start** tai **Pick exit** ja napsauta sitten näkymäikkunaa.
 
 - Kunkin tason ensimmäinen rengas alkaa aloituspistettä lähimmästä pisteestään. Sisäänpisto, kierukka tai ramppi laskeutuu siihen. Arc-sisäänajo laskeutuu aihion ulkopuolella materiaalista vapaassa tilassa, ja sen kaari liittyy renkaaseen aloituskohdassa. **Pass starts at** valitsee, mikä rengas on ensimmäinen.
 - Kunkin tason viimeinen rengas jatkuu ulosajopistettä lähimpään pisteeseensä, ja työkalu nousee siinä.
@@ -468,7 +473,9 @@ Kun **Entry positions (pre-drilled)** on päällä, Slot-urajyrsintä tekee sis�
 
 Kullakin syvyydellä työkalu avaa sisäänajoreiän ja lastuaa limittäisiä silmukoita uraa pitkin. Microlift-paluu kulkee juuri lastutun kaaren takaisin hieman korkeammalla Z-tasolla. Lastuaminen etenee tässä järjestyksessä, joten jokainen silmukka alkaa alueelta, jonka edellinen lastuaminen on jo tyhjentänyt materiaalista.
 
-**Yleiset hylkäysviestit:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanava on liian kapea, jotta työkalu voisi tehdä siinä silmukoita: lastua se tavallisena Slot-urana); "a loop width of ... leaves the channel" (silmukan leveys menee kanavan ulkopuolelle); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikronosto veisi paluun syötöllä varmuustason yläpuolelle: käytä Retract-vetäytymispaluuta, jos haluat nousta korkeammalle).
+**Pisin eteenpäinaskel.** Kahden silmukan väliin jää seinään pieni harjanne, ja väli sisäänajoreiästä ensimmäiseen silmukkaan on vielä leveämpi: leveässä kanavassa se on suurempi kuin yksi työkalun säde. Työvaihe hylkää eteenpäinaskeleen, jonka harjanteet ovat korkeampia kuin 6.7 % työkalun halkaisijasta (0.67 mm 10 mm työkalulla), ja nimeää pisimmän sopivan askeleen. Yhden työkalun säteen mittainen askel sopii kapeaan kanavaan; leveä kanava vaatii lyhyemmän askeleen, ja hyvin leveään kanavaan mikään eteenpäinaskel ei sovi: hylkäysilmoitus nimeää suuremman työkalun tai Pocket- tai Adaptive-työvaiheen. Työkalun kosketuksen 90 asteen oletusraja lyhentää pidemmän askeleen. Huomautus nimeää harjanteen, kun silitysääriviiva kannattaa.
+
+**Yleiset hylkäysviestit:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanava on liian kapea, jotta työkalu voisi tehdä siinä silmukoita: lastua se tavallisena Slot-urana); "a loop width of ... leaves the channel" (silmukan leveys menee kanavan ulkopuolelle); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (eteenpäinaskel jättää kaistoja, joihin työkalu ei yllä; ilmoitus kertoo suurimman sallitun askeleen, tai hyvin leveässä kanavassa tarvitaan suurempi työkalu tai Pocket- tai Adaptive-työvaihe); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikronosto veisi paluun syötöllä varmuustason yläpuolelle: käytä Retract-vetäytymispaluuta, jos haluat nousta korkeammalle).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Luettelossa ei ole vielä esimerkkitapausta.
 
 Vastahellityksen leveys mitataan jyrsimen leveimmästä kohdasta: T-ura- tai kiilaurajyrsimen kehältä, lohenpyrstöjyrsimen kärjen nurkasta tai lollipop-jyrsimen pallon ekvaattorilta. Ensimmäinen työstökerta kulkee keskilinjalla. Jokainen sen jälkeinen työstökertojen pari leventää vastahellitystä sivuttaissiirron verran.
 
+**Suurin sivuttaissiirto.** Slot Undercut hylkää sivuttaissiirron, joka jättää kahden työstökerran väliin kaistaleen. T-ura- tai kiilaurajyrsin puhdistaa pohjassaan olevan tasaisen osansa: pään halkaisija vähennettynä kahdella kulman pyöristyssäteellä, joten 10 mm jyrsin, jonka kulman pyöristyssäde on 1 mm, sallii enintään 8 mm. Lohenpyrstöjyrsin puhdistaa päänsä kapean pään: 20 mm, 60 asteen lohenpyrstöjyrsin, jonka pään korkeus on 5 mm, sallii enintään 14.226 mm. Lollipop-jyrsin sallii enintään pallonsa halkaisijan; pallo jättää pohjaan harjanteita, ja huomautus nimeää ne, kun ne ovat korkeita. Ura, joka on liian kapea, jotta kaistaletta voisi jäädä, sallii minkä tahansa sivuttaissiirron.
+
 Sisäänajomatka on etäisyys A:sta uran linjaa pitkin taaksepäin siihen pisteeseen, jossa jyrsin laskeutuu ja nousee. Sijoita tämä piste aihion ulkopuolelle tai taskuun, jonka aiempi työvaihe on lastunnut.
 
 Lastua ensin ura kaulaa varten Slot-työvaiheella ja anna sen leveys kaulauran leveydeksi. Ylhäältä avoin lohenpyrstö tai kiilaura ei tarvitse kaulauraa.
 
 **Tarkistukset, jotka estävät postprosessorin ajon:** Z-liike, kun jyrsimen pään sisällä tai yläpuolella on materiaalia ("moves the undercut cutter in Z with material in or over its head", vastahellitysjyrsin liikkuu Z-suunnassa, kun sen pään sisällä tai yläpuolella on materiaalia); kaula tai työkalunpidin pään yläpuolella olevassa materiaalissa ("shank/ holder ... collides with the uncut stock", jyrsimen varsi tai työkalunpidin törmää lastuamattomaan aihioon), mikä seuraa puuttuvasta tai liian kapeasta kaulaurasta; pää tai kaula kappaleen sisällä.
 
-**Yleiset hylkäysviestit:** "entry slot ... mm is too narrow for the ... mm cutter neck" (sisäänajoura on liian kapea jyrsimen kaulalle); "undercut width ... mm is narrower than the ... mm cutter head" (vastahellityksen leveys on jyrsimen päätä kapeampi); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (uran vastahellitys lastutaan T-ura-, kiilaura-, lohenpyrstö- tai lollipop-jyrsimellä).
+**Yleiset hylkäysviestit:** "entry slot ... mm is too narrow for the ... mm cutter neck" (sisäänajoura on liian kapea jyrsimen kaulalle); "undercut width ... mm is narrower than the ... mm cutter head" (vastahellityksen leveys on jyrsimen päätä kapeampi); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (sivuttaissiirto jättää kaistoja, joihin työkalu ei yllä; ilmoitus kertoo suurimman sallitun arvon); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (uran vastahellitys lastutaan T-ura-, kiilaura-, lohenpyrstö- tai lollipop-jyrsimellä).
 
 **Simulointi:** aihionäkymä poistaa materiaalia pään ja kaulan todellisen muodon mukaan, joten vastahellitys näkyy kattonsa alla. Ennen postprosessorin ajoa suoritettava ohjelman tarkistus lukee aihion ylhäältä ja jättää vastahellityksen kohdalla aihion ennalleen; vastahellityksen arvioivat sen sijaan yllä olevat tarkistukset.
 
@@ -576,6 +585,14 @@ Keskiviiva on **mediaaliakseli**: niiden ympyröiden keskipisteet, jotka mahtuva
 
 **Valinnat:** suljetut ääriviivat. V-terän lastuaminen tapahtuu niiden sisäpuolella.
 
+Kun lähteenä on koko malli, V-terä lastuaa sen ääriviivan sisäpuolella, joka mallilla on korkeudella Top Z. Käytä tähän mallia, jossa on vain kirjaimet ja jossa kirjaimen jokainen reikä (kuten O-kirjaimessa) on auki mallin pohjaan asti. Kappale, johon kirjaimet on kaiverrettu tai jossa on ääriviivan vieressä alempana oleva tasainen pinta, hylätään: kaiverrus lastuaisi sen valmista yläpintaa. Valitse sen sijaan kaiverruksen reunat.
+
+Kun lähteenä on aihio, V-terä lastuaa aihion ääriviivan sisäpuolella. Myös aihio, jonka sisällä on tällainen kappale, hylätään, kun kaiverrus menee niin syvälle, että se ulottuu kappaleeseen. Sama koskee kappaletta, jossa on Bottom-tason yläpuolella kalteva tai pyöreä pinta. Ilmoitus nimeää kappaleen. Jos haluat kaivertaa vain kappaleen yläpuolista aihiota, aseta Bottom kappaleen yläpuolelle.
+
+Aihioon tehty poiminta, esimerkiksi sen yläpintaan, noudattaa samaa sääntöä, kun poimittu alue peittää tällaisen kappaleen yläpinnan, myös silloin kun poimittu kappale on aihion vieressä. Kaiverruksen reunat ja koholla olevia kirjaimia ympäröivä taustapinta kaiverretaan. Aseta Bottom kaiverruksen pohjaan tai taustapintaan: syvempi Bottom hylätään. V-terän on myös seurattava kaiverruksen seiniä. Kun seinä on loivempi kuin V-terän päästöpinta tai kun poimitussa syvennyksessä on jyrkkä pinta, V-Carve hylätään ja ilmoitus kertoo lastuamisen syvyyden. Leveämpikulmainen V-terä pystyy seuraamaan loivempaa seinää. Kun kaksi seinää kohtaa kappaleen nurkassa, joka osoittaa kaiverrukseen päin, niiden on oltava päästöpintaa jyrkempiä. Aseta Top poimitun ääriviivan vieressä olevan kappaleen korkeudelle: kun kappale on siellä korkeammalla kuin Top, V-terän päästöpinta lastuaa sitä ja V-Carve hylätään.
+
+Mallin tai aihiossa olevan kappaleen hilaverkosta on näyttävä, kumpi puoli siitä on ulkopuoli. Kappale, jonka pintakolmiot on suunnattu molempiin suuntiin tai jossa on avoin kuori, hylätään, koska siinä oleva kaiverrus voi jäädä huomaamatta. Hilaverkon rako, joka on leveämpi kuin 0.005 mm, tekee kuoresta avoimen. Myös malli, jossa on Bottom-tason yläpuolella suljettu ontto tila, hylätään. Korjaa hilaverkko, vie malli uudelleen tai poimi kaiverruksen reunat. Sama koskee aihioon tehtyä poimintaa, joka peittää tällaisen kappaleen yläpinnan.
+
 | Välilehti | Asetus | Oletus |
 |---|---|---|
 | Korkeudet | Top Z | mallin yläpinta (aloitussyvyys) |
@@ -586,7 +603,9 @@ Keskiviiva on **mediaaliakseli**: niiden ympyröiden keskipisteet, jotka mahtuva
 
 Kun muoto on leveämpi kuin kartio enimmäissyvyydellä, kärki pysähtyy Bottom Z -tasolle. Flat clearing työstää silloin kyseisen pohjan tasaiseksi pohjan sivuttaissiirrolla; kun se ei ole käytössä, leveisiin kohtiin jää materiaalia, johon kartio ei ulotu.
 
-**Yleiset hylkäykset:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve-lastuaminen tehdään V-terän kartiolla, joten se tarvitsee viistejyrsimen); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (kartion lastu-ura on lyhyempi kuin tämän V-Carve-työvaiheen enimmäissyvyys); "V-Carve needs Top of Part Z: set the height" (V-Carve tarvitsee kappaleen yläpinnan Z-arvon: aseta korkeus).
+**Suurin pohjan sivuttaissiirto.** Pohjan tyhjennys hylkää pohjan sivuttaissiirron, joka voi jättää täyden syvyyden korkuisen rivan. Raja on puolet leveydestä, jonka kartio lastuaa suurimmalla syvyydellä: 90 asteen V-terä 2 mm syvyydessä sallii enintään 1.990 mm. Terävä kärki jättää pieniä harjanteita jokaisen sivuttaissiirron kohdalle; huomautus nimeää ne, kun ne ovat korkeita.
+
+**Yleiset hylkäykset:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve lastuaa V-terän kartiolla: se tarvitsee viistejyrsimen (V-terän)); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (kartion lastu-ura on lyhyempi kuin kaiverruksen suurin syvyys); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (pohjan sivuttaissiirto jättää kaistoja, joihin työkalu ei yllä); "V-Carve needs Top of Part Z: set the height" (aseta korkeus Top of Part Z); "this model has a flat floor ... mm under Top beside that outline" (mallissa on ääriviivan vieressä tasainen pohja Top-tason alapuolella); "this model closes a hole of that outline under Top" (malli sulkee ääriviivan reiän Top-tason alapuolella); "the model has a body with facets that are wound both ways" (mallissa on kappale, jonka pintakolmiot on suunnattu molempiin suuntiin), "with an open shell" (avoin kuori), "with an edge that more than two facets share" (reuna, joka on yhteinen useammalle kuin kahdelle pintakolmiolle), "with no volume" (ei tilavuutta) tai "that is wound inside-out" (suunnattu nurin päin) (samoin suljettu ontto tila tason Bottom of Part Z yläpuolella: aseta Bottom sen yläpuolelle); "the picked recess has a steep finished face that the V-bit cannot follow" (poimitussa syvennyksessä on jyrkkä valmis pinta, jota V-terä ei pysty seuraamaan); "this part stands over Top of Part Z beside the picked area" (kappale ulottuu poimitun alueen vieressä tason Top of Part Z yläpuolelle).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Kun muoto on leveämpi kuin kartio enimmäissyvyydellä, kärki pysähtyy Bottom
 **Esimerkkitapaukset**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Leikkausnäkymä viistetyökalun kartiosta, joka on viistepintaa vasten.](../../../operation-paths.svg#Chamfer2D)
@@ -699,6 +719,8 @@ Nostolla tehty siirtymä laskeutuu takaisin valitsemallasi tavalla, rampilla (Ra
 
 **Tasoupotuksen alapuolinen kierre** lastutaan tasoupotuksen pohjasta alaspäin, sen alla olevaan kapeampaan reikään. Kolme tapausta hylätään, ja ilmoitus nimeää reiän X Y -sijainnin: reikä, joka ei jatku katkeamattomana alas kierteen pohjaan asti ("thread milling cuts only a bore it can see" (kierteen jyrsintä lastuaa vain reikää, jonka se näkee)); kierre, joka ulottuu portaaseen, kun kapean reiän syvyys kierteen pohjan yläpuolella on alle yhden nousun; sekä porras, joka ulottuu kierteen suurimman halkaisijan sisäpuolelle, jolloin jyrsimen hampaat lastuaisivat sitä.
 
+**Läpimenevä reikä** kierteitetään sen ulostuloon asti. Jyrsin ajaa ulostulon ohi asetuksen **Break-through** (Heights-välilehti) verran. Oletus on yksi nousu (kierteen jako eli vierekkäisten harjojen väli) tai, kun kierteessä on yli 4 alkua, neljännes kierteen etenemästä yhdellä kierroksella, koska lähestymiskaari nousee neljänneksen tästä etenemästä ennen kierteen alkua. Jos ilmoitat läpimenon, joka on lyhyempi kuin tämä lähestymiskaaren nousema matka, työvaiheessa on huomautus, joka kertoo, kuinka suuri osa reiästä jää sen ulostulossa ilman kierrettä. Jyrsin tarvitsee saman verran vapaata tilaa kappaleen alapuolelle.
+
 **Yleiset hylkäykset:** "thread milling needs at least one hole" (kierteen jyrsintä vaatii vähintään yhden reiän); "a thread mill needs a positive pitch to time its helix against" (kierrejyrsin tarvitsee positiivisen nousun, jonka mukaan sen kierukka ajoitetaan); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (säteittäisen sisäänsyötön työstökertaa kohti on oltava nollan ja tätä nousua vastaavan ... mm kierresyvyyden välillä); "the thread at (...) reaches into the step ..." (kohdassa (...) oleva kierre ulottuu portaaseen ...); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (kohdassa (...) olevan kierteen yläpuolinen porras on kierteen ... mm ulkohalkaisijan sisäpuolella ...).
 
 ## Drill
@@ -709,6 +731,7 @@ Nostolla tehty siirtymä laskeutuu takaisin valitsemallasi tavalla, rampilla (Ra
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Sivukuva aksiaalisesta porausiskusta ja vetäytymisestä.](../../../operation-paths.svg#Drill)
@@ -799,4 +822,4 @@ Esimerkki: M6-tasoupotus, Ø11 x 7 syvä, Ø6 tasapäisellä varsijyrsimellä ja
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

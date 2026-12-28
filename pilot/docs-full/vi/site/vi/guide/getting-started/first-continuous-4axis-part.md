@@ -46,7 +46,7 @@ Trục của thanh là trục toạ độ X, vì microARC 4 quay quanh X. Gốc 
 
 1. **Lắp máy.** Trong cây dự án của ứng dụng (browser), nhấp vào hàng **Machine**. Trong danh sách **Library**, chọn `Tormach 770MX + microARC 4`.
 2. **Chọn bộ hậu xử lý.** Trong bảng duyệt dự án (browser) của CamCraft, nhấp vào hàng **Post** và chọn `Tormach PathPilot` trong danh sách.
-3. **Đặt đơn vị.** Nhấp {{ <icon name="tree-stock" /> }} **Stock** trên dải ribbon. Ở hàng **Units**, chọn **Inches**. Chương trình này bắt đầu bằng `G20`.
+3. **Đặt đơn vị.** Trên cùng trang đó, ở hàng **Program units**, chọn **Inches**. Chương trình này bắt đầu bằng `G20`.
 
 Tệp mô tả máy khai báo bốn điều về trục quay A. Hãy so sánh từng điều với máy của bạn trước khi tin cậy một chương trình:
 
@@ -61,8 +61,8 @@ Tốc độ A 360 độ mỗi phút là tốc độ mà trình mô phỏng PathP
 
 ## Mô hình, phôi và gốc tọa độ phôi
 
-1. **Nhập mô hình.** Nhấp {{ <icon name="folder-open" /> }} **Model** và chọn `examples/models/first-continuous-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong đó là milimét. Trục của mô hình là trục toạ độ X. Đầu tự do của nó ở X 0 và trục này đi qua Y 0, Z 0.
-2. **Đặt phôi.** Trên trang Stock, chọn **Box**. Nhập **Length (X)** 2, **Width (Y)** 0.75 và **Height (Z)** 0.75, sau đó **X center** -1, **Y center** 0 và **Z bottom** -0.375. Nhấp **Apply**. Khối hộp này là đoạn thanh 2 in nhô ra khỏi chấu kẹp. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X.
+1. **Nhập mô hình.** Chọn **File** > **Import model…** và chọn `examples/models/first-continuous-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong đó là milimét. Trục của mô hình là trục X. Đầu tự do của nó ở X 0 và trục này đi qua Y 0, Z 0.
+2. **Đặt phôi.** Mở menu của nhóm **Setup** (nhấp vào tên nhóm bên dưới các nút) và chọn {{ <icon name="tree-stock" /> }} **Stock**. Chọn **Box** và **Fixed size**. Nhập **Length (X)** 2, **Width (Y)** 0.75 và **Height (Z)** 0.75, sau đó, trong **Position and rotation**, **X center** -1, **Y center** 0 và **Z bottom** -0.375. Mỗi giá trị được áp dụng khi bạn rời ô của nó. Khối hộp này là đoạn thanh 2 in nhô ra khỏi chấu kẹp. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X.
 3. **Kiểm tra gốc tọa độ phôi.** Nhấp {{ <icon name="tree-wcs" /> }} **Origin**. Giữ **X origin**, **Y origin** và **Z origin** (các giá trị gốc tọa độ) ở 0.
 
 Bạn không khai báo cho CamCraft bàn xoay nằm ở đâu. Một nguyên công dùng trục quay sẽ khớp trục tròn xoay (đường tâm của khối tròn xoay) từ mô hình, và trục tròn xoay đó phải nằm trên đường của trục quay A của máy. Sau đó bộ hậu xử lý quay từng điểm quanh gốc tọa độ phôi. Vì vậy G54 Y0 và Z0 phải nằm trên đường mà bàn xoay quay quanh. Trên máy:
@@ -77,7 +77,7 @@ Bạn không khai báo cho CamCraft bàn xoay nằm ở đâu. Một nguyên cô
 
 Dùng dao phay cầu (loại dao phay ngón) 1/8 in. Đầu bo tròn của nó đi theo các điểm tiếp xúc hướng tâm của lượt chạy dao. Rotary Parallel cũng lập được đường chạy dao với dao phay ngón đầu phẳng hoặc dao phay góc R, nhưng chương trình như vậy chưa thể xuất qua bộ hậu xử lý: lượng phôi mà nó để lại chưa được đo. Đối với chi tiết mà bạn muốn cắt, hãy dùng dao phay cầu.
 
-Nhấp {{ <icon name="tools" /> }} **Tools**, rồi **New tool…**. Đặt **Type** thành **Ball nose** và nhập các giá trị sau:
+Nhấp {{ <icon name="tools" /> }} **Tools**, rồi **New...** và **New tool…**. Đặt **Type** thành **Ball nose** và nhập các giá trị sau:
 
 | Trường | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Rãnh xoắn dài hơn bán kính của thanh, 0.375 in, vì dao đi xuống m�
 
 ## Nguyên công
 
-Thêm một nguyên công {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** từ thẻ quy trình **Multi-axis**. Đặt **Tool** của nó thành `BN 1/8`, tức dao phay cầu (loại dao phay ngón), và đặt **Source** là mô hình `first-continuous-4axis-part`. Nhấp **Rename**, nhập `Journal` và chọn **Apply name**. Sau đó đặt các giá trị sau:
+Thêm một nguyên công {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** từ nhóm **Multi-axis** trên ribbon. Đặt **Tool** của nó thành `BN 1/8`, tức dao phay cầu (loại dao phay ngón), và đặt **Source** là mô hình `first-continuous-4axis-part`. Nhấp **Rename**, nhập `Journal` và chọn **Apply name**. Sau đó đặt các giá trị sau:
 
 | Thẻ | Thiết lập | Giá trị |
 |---|---|---|
@@ -323,4 +323,4 @@ Chương trình chừa lại mặt đầu ở phía mâm cặp, nên không cắ
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

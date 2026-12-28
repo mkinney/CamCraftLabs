@@ -45,12 +45,13 @@ aliases = ["guide/operations-2d/"]
 **حالات أمثلة**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![مسقط علوي لأشواط تسوية الوجه المتوازية عبر أعلى الخامة.](../../../operation-paths.svg#Face)
 
-**الغرض:** إزالة الخامة التي فوق القطعة، وتكون عادةً العملية الأولى. تقطع عملية Face الجديدة من أعلى الخامة نزولًا إلى أعلى القطعة، على خطوات. في تبويب **Geometry**، تحتوي كل من مجموعتي نقطة البداية ونقطة الخروج على زر **Pick**: تسجّل النقرة على القطعة أو الخامة النقطة، ويُلصقها المولّد بإحدى زوايا الوجه. لا يكون الاختيار مفعّلًا إلا في ذلك التبويب. اختر هذه العملية بدلًا من الجيب عندما تكون المساحة المطلوب تفريغها هي أعلى الخامة كله، لا منطقة داخل القطعة.
+**الغرض:** إزالة الخامة التي فوق القطعة، وتكون عادةً العملية الأولى. تقطع عملية Face الجديدة من أعلى الخامة نزولًا إلى أعلى القطعة، على خطوات. البداية والخروج **Automatic**. في مجموعة **Geometry** المفتوحة، يكتب **Pick start** أو **Pick exit** ثم نقرة على القطعة أو الخامة النقطة؛ ويُلصقها المولّد بإحدى زوايا الوجه. يبدأ **Type X Y** من الزاوية التلقائية. اختر هذه العملية بدلًا من الجيب عندما تكون المساحة المطلوب تفريغها هي أعلى الخامة كله، لا منطقة داخل القطعة.
 
 **الاختيارات:** لا يلزم أي اختيار. تسوّي العملية وجه محيط الخامة كله افتراضيًا؛ والاختيارات تحصرها في مساحة أصغر.
 
@@ -69,7 +70,9 @@ aliases = ["guide/operations-2d/"]
 
 يوجد **Do not touch** في **Geometry > Boundary > Boundaries**. اختر **Pick protected**، ثم حدّد أوجه النموذج أو سلاسل الحواف، ثم اختر **Done** وبعده **Apply**. يضيف **Clearance** خلوصًا حول تجميع الأداة الكامل (شفرات القطع وساق الأداة وحامل الأداة). تتوقف صفوف تسوية الوجه قبل العناصر المحمية عندما يبقى في كل مستوى مجال آمن، وتبقى المادة هناك دون تسوية. عندما يحجب عنصر محمي مستوى واحدًا أو أكثر من المستويات السفلية لتسوية الوجه بحيث يتوقف الوجه أعلى من **Cut Z**، يرفض CamCraft العملية برسالة تذكر الاسم (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) بدلًا من أن يتوقف قبل العمق المطلوب مكتفيًا بملاحظة. وعندما لا يوجد في أي مستوى مجال آمن لتسوية الوجه، يرفض CamCraft العملية بالرسالة `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. تبقى العناصر المحمية مظللة ما دامت العملية محددة.
 
-**أكبر عرض قطع.** ترفض عملية Face عرض قطع أكبر مما تغطيه أداتها في صف واحد، إذ سيبقى ضلع قائم بين صفين. تغطي الفريزة الطرفية قطرها. وتغطي الفريزة ذات الأنف الدائري جزأها المسطح، أي القطر مطروحًا منه ضعف نصف قطر الزاوية: فالفريزة ذات الأنف الدائري بقطر 10 mm ونصف قطر الزاوية 1 mm تقبل 8 mm على الأكثر. أما فريزة الوجه ذات اللقم القابلة للتبديل فتغطي قطر القطع عند طرفها (DC) مطروحًا منه ضعف نصف قطر الأنف، لا القطر الأكبر عند أعلى قطعها: ففريزة بزاوية 45 درجة وقيمة DC تساوي 50 وأنف 0.8 mm تقبل 48.4 mm على الأكثر. وبجانب جدار، تترك مثل هذه الفريزة شريطًا لا تستطيع الوصول إليه، وتذكر العملية ذلك. تبدأ عملية Face الجديدة بقيمة 3 mm لكل أداة، لذا اضبط عرض قطع أصغر لفريزة طرفية بقطر 2 mm. والوجه الذي لا يحتاج إلا إلى صف واحد لا يقرأ عرض القطع.
+**أكبر عرض قطع.** ترفض عملية Face عرض قطع أكبر مما تغطيه أداتها في صف واحد، إذ سيبقى ضلع قائم بين صفين. تغطي الفريزة الطرفية قطرها. وتغطي الفريزة ذات الزوايا المستديرة (bull-nose) جزأها المسطح، أي القطر مطروحًا منه ضعف نصف قطر الزاوية: فالفريزة ذات الزوايا المستديرة بقطر 10 mm ونصف قطر الزاوية 1 mm تقبل 8 mm على الأكثر. أما فريزة الوجه ذات اللقم القابلة للتبديل فتغطي قطر القطع عند طرفها (DC) مطروحًا منه ضعف نصف قطر الأنف، لا القطر الأكبر عند أعلى قطعها: ففريزة بزاوية 45 درجة وقيمة DC تساوي 50 وأنف 0.8 mm تقبل 48.4 mm على الأكثر. تبدأ عملية Face الجديدة بقيمة 3 mm لكل أداة، لذا اضبط عرض قطع أصغر لفريزة طرفية بقطر 2 mm. والوجه الذي لا يحتاج إلا إلى صف واحد لا يقرأ عرض القطع.
+
+**ما لا يستطيع الجزء المسطح الوصول إليه.** تترك الأداة ذات الزوايا المستديرة (bull-nose) أو الفريزة ذات حد القطع المائل بزاوية (lead angle) مادة فوق Cut Z حيث لا يصل جزؤها المسطح: على طول جدار، وعلى طول حواف وجه أعرض من الجزء المسطح يأخذ صفًا واحدًا، وبجانب ثقب تعبره الأشواط دون رفع الأداة. عندئذ تظهر العملية بحالة غير مكتملة، وتعطي ملاحظتها المقاس: عرض الشريط، أو ارتفاع وعرض نتوء الزاوية، أو المساحة بجانب الثقوب. أما الفريزة الطرفية المسطحة فلا تترك مثل هذا النتوء.
 
 **حالات الرفض الشائعة:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (يترك عرض القطع أشرطة لا تستطيع الأداة الوصول إليها)؛ "staged facing needs a positive stepdown" (تحتاج تسوية الوجه المرحلية إلى عمق قطع موجب)؛ "Top Z (first cut level) is below Cut Z" (قيمة Top Z، أي أول مستوى قطع، أسفل Cut Z)؛ "clearance plane not above the first cut level" (مستوى الخلوص ليس أعلى من أول مستوى قطع)؛ "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (تتعذر تسوية الوجه حتى Cut Z مع الابتعاد عن العناصر المحمية).
 
@@ -81,6 +84,7 @@ aliases = ["guide/operations-2d/"]
 **حالات أمثلة**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![مسقط علوي لمقطع إزاحة واحد يُتتبَّع حول جدار.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ aliases = ["guide/operations-2d/"]
 
 **التحديدات:** أوجه أو سلاسل حواف مغلقة للجدار، ويمكن إضافة سلسلة مفتوحة بوصفها حدودًا مفتوحة.
 
-**صفحة Contour.** لعملية 2D Contour صفحة من عمود واحد، لا علامات تبويب. يعرض شريط الحالة في الأعلى كلمة حالة واحدة: **Never generated** أو **Up to date** أو **Needs regenerate** أو **Review** أو **Post refused** أو **Failed** أو **Blocked**. وتحته ست مجموعات قابلة للطي تضم الإعدادات: **Tool and cutting data** و**Geometry** و**Heights** و**Passes** و**Lead in / Lead out** و**Accuracy and output**. تعرض المجموعة المطوية ملخصًا من سطر واحد لقيمها، وتظهر علامة تحذير على المجموعة التي فيها مشكلة. يعرض كل صف ارتفاع (**Clearance** و**Retract** و**Top** و**Bottom**) تحته نتيجته على أنها قيمة Z في صفر الشغلة الخاص بالإعداد؛ وحيث لا يمكن اعتماد قيمة Z بالنسبة إلى صفر الشغلة (نظام WCS مُدار أو مقلوب أو تكون فيه القطعة في عمود الدوران)، يعرض قيمة Z العالمية ويذكر السبب. توجد **Generate** و**Apply** و**Close** في أسفل الصفحة، وتوجد **Rename** و**Clear toolpath** و**Delete operation** في قائمة المزيد الخاصة بها.
+**صفحة Contour.** لعملية 2D Contour صفحة من عمود واحد، لا علامات تبويب. يعرض شريط الحالة في الأعلى كلمة حالة واحدة: **Never generated** أو **Up to date** أو **Needs regenerate** أو **Review** أو **Post refused** أو **Failed** أو **Blocked**. وتحته ست مجموعات قابلة للطي تضم الإعدادات: **Tool and cutting data** و**Geometry** و**Heights** و**Passes** و**Lead in / Lead out** و**Accuracy and output**. تعرض المجموعة المطوية ملخصًا من سطر واحد لقيمها، وتظهر علامة تحذير على المجموعة التي فيها مشكلة. يعرض كل صف ارتفاع (**Clearance** و**Retract** و**Top** و**Bottom**) تحته نتيجته على أنها قيمة Z في صفر الشغلة الخاص بتثبيت الشغلة؛ وحيث لا يمكن اعتماد قيمة Z بالنسبة إلى صفر الشغلة (نظام WCS مُدار أو مقلوب أو تكون فيه القطعة في عمود الدوران)، يعرض قيمة Z العالمية ويذكر السبب. توجد **Generate** و**Apply** و**Close** في أسفل الصفحة، وتوجد **Rename** و**Clear toolpath** و**Discard edits** و**Delete operation** في قائمة المزيد الخاصة بها.
 
 يقطع **Finish in this operation** (مجموعة Passes) تسلسل تشطيب بعد شوط التخشين. عند إيقافه لا يكون للعملية سجل تشطيب. وعند تشغيله يبدأ بقيمة **Finish allowance** (`A`) تساوي 0.25 mm (المادة في الاتجاه نصف القطري التي تزيلها أشواط التشطيب من فوق **Stock to leave** `S`)، و**Finishing passes** (`N`) تساوي 1 (من 1 إلى 64)، و**Spring passes** تساوي 0 (من 0 إلى 4).
 
 - **النطاقات نصف القطرية:** يقطع نطاق التخشين عند `S + A`، ويقطع كل شوط تشطيب `i` (`1..=N`) عند `S + A * ((N - i) / N)` بحيث يصل شوط التشطيب الأخير إلى `S`، ويكرر كل شوط إعادة مسار الجدار النهائي ذاك عند `S`. ويبقى **Stock to leave** النهائي (`S`) على الجدار والقاع. على سبيل المثال، مع `S = 0` mm و`A = 0.30` mm و`N = 2` وعدد `1` من أشواط الإعادة تكون المادة المتروكة في النطاقات `0.30, 0.15, 0, 0` mm: يترك نطاق التخشين `0.30` mm، ويترك شوط التشطيب 1 مقدار `0.15` mm، ويقطع شوط التشطيب 2 حتى `0` mm (`S`)، ويكرر شوط الإعادة مسار الجدار ذاك عند `0` mm. ومع `S = 0.10` mm والقيم نفسها لكل من `A` و`N` وشوط الإعادة، يزيد كل نطاق بمقدار `0.10` mm (`0.40, 0.25, 0.10, 0.10`) ويبقى `0.10` mm من المادة المتروكة؛ أما سماح التشطيب `A` فهو المادة الواقعة بين نطاق التخشين و`S`، وليس المادة المتروكة النهائية.
-- **Finish feed:** ينسخ **Override finish feed** (مجموعة Tool and cutting data لبيانات الأداة والقطع) عند تفعيله قيمة **Feed** الحالية، وهي معدل التغذية، إلى **Finish feed**، ثم يبقيها مستقلة عن تعديلات **Feed** اللاحقة؛ وإلغاء تحديده يجعل أشواط التشطيب وأشواط الإعادة ترث **Feed** من جديد. ويبقى هذا التجاوز محفوظًا في العملية أثناء إيقاف التسلسل.
+- **Finish feed:** ينسخ **Override finish feed** (مجموعة Tool) عند تفعيله قيمة **Feed** الحالية، وهي معدل التغذية، إلى **Finish feed**، ثم يبقيها مستقلة عن تعديلات **Feed** اللاحقة؛ وإلغاء تحديده يجعل أشواط التشطيب وأشواط الإعادة ترث **Feed** من جديد. ويبقى هذا التجاوز محفوظًا في العملية أثناء إيقاف التسلسل.
 - **مسارات الدخول والخروج والسحب وحالات الرفض:** يعيد كل نطاق استخدام إعدادات مسارات الدخول والخروج الخاصة بالعملية، ويُسحب إلى مستوى الخلوص بين النطاقات نصف القطرية. تنطبق القيود الحالية لتعويض نصف قطر القاطع (G41/G42)، وإذا تعذر قطع نطاق لاحق قطعًا نظيفًا، تُرفض العملية برسالة تذكر الاسم.
 - **متى تُستخدم عملية منفصلة:** استخدم عملية تخشين وعملية تشطيب منفصلتين عندما يحتاج التشطيب إلى أداة مختلفة أو استراتيجية دخول مختلفة، واستخدم شوط تشطيب منفصلًا في **الجيب ثنائي الأبعاد (2D Pocket)** لتفريغ مساحة الجيب بدلًا من تكرار مسار تفريغ المساحة. يرسل Apply القيم عبر التعديل نفسه القابل للتراجع الذي يستخدمه MCP، وتُرفض القيمة غير الصالحة برسالة تذكر اسمها.
 
@@ -179,6 +183,7 @@ aliases = ["guide/operations-2d/"]
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ aliases = ["guide/operations-2d/"]
 
 يُذكر على المسار كل قطع بكامل عرض الأداة. اقرأ هذه الملاحظات قبل المعالجة اللاحقة.
 
-تحدد **Start point and Exit point** (تبويب Lead in / Lead out) موضع دخول كل مستوى وموضع خروجه. اكتب قيمتي X وY للنموذج، أو انقر **Pick start** أو **Pick exit** ثم انقر في نافذة العرض.
+يحدد **Start** و**Exit** (مجموعة Entry and exit) موضع دخول كل مستوى وموضع خروجه. انقر **Type X Y** واكتب قيمتي X وY للنموذج، أو انقر **Pick start** أو **Pick exit** ثم انقر في نافذة العرض.
 
 - تبدأ الحلقة الأولى في كل مستوى عند نقطتها الأقرب إلى نقطة البداية. وهناك ينزل الدخول الغاطس أو الحلزوني أو المنحدر. أما دخول Arc فينزل في الهواء خارج الخامة، ويلتقي قوسه بالحلقة هناك. ويختار **Pass starts at** الحلقة التي تكون الأولى.
 - تستمر الحلقة الأخيرة في كل مستوى حتى نقطتها الأقرب إلى نقطة الخروج، وترتفع الأداة هناك.
@@ -468,7 +473,9 @@ aliases = ["guide/operations-2d/"]
 
 عند كل عمق، تفتح الأداة تجويف دخول ثم تقطع حلقات متداخلة على امتداد الشق. تعيد حركة الرجوع Microlift تتبّع القوس الذي قُطع للتو عند Z أعلى قليلًا. يتقدم القطع بهذا التسلسل بحيث تبدأ كل حلقة من مادة أزالها القطع السابق.
 
-**حالات الرفض الشائعة:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (القناة أضيق من أن تدور فيها الأداة بحلقات: اقطعها بعملية Slot العادية)؛ "a loop width of ... leaves the channel" (عرض الحلقة المذكور يخرج عن القناة)؛ "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (الرفع الدقيق سيجعل الرجوع بمعدل التغذية يجري فوق مستوى الخلوص: استخدم رجوع Retract للقفز إلى ارتفاع أعلى).
+**أطول خطوة أمامية.** بين حلقتين يبقى نتوء صغير على الجدار، والفجوة من تجويف الدخول إلى الحلقة الأولى أوسع من ذلك: ففي القناة العريضة تكون أوسع من نصف قطر أداة واحد. ترفض العملية الخطوة الأمامية التي تزيد نتوءاتها على 6.7 % من قطر الأداة (0.67 mm لأداة بقطر 10 mm) وتذكر أطول خطوة مناسبة. الخطوة بمقدار نصف قطر أداة واحد تناسب القناة الضيقة؛ أما القناة العريضة فتحتاج إلى خطوة أقصر، وفي القناة العريضة جدًا لا تناسب أي خطوة أمامية - وتذكر رسالة الرفض أداة أكبر، أو Pocket أو Adaptive. ويقصّر حد تعشيق القاطع الافتراضي البالغ 90 درجة الخطوة الطويلة. وتذكر ملاحظة النتوء عندما يستحق الأمر شوط كنتور للتشطيب.
+
+**حالات الرفض الشائعة:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (القناة أضيق من أن تدور فيها الأداة بحلقات: اقطعها بعملية Slot العادية)؛ "a loop width of ... leaves the channel" (عرض الحلقة المذكور يخرج عن القناة)؛ "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (الخطوة الأمامية تترك أشرطة لا تستطيع الأداة الوصول إليها، مع ذكر أطول خطوة؛ وفي القناة العريضة جدًا لا تصلح أي خطوة: استخدم أداة أكبر أو Pocket أو Adaptive)؛ "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (الرفع الدقيق سيجعل الرجوع بمعدل التغذية يجري فوق مستوى الخلوص: استخدم رجوع Retract للقفز إلى ارتفاع أعلى).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ aliases = ["guide/operations-2d/"]
 
 يُقاس عرض التجويف المعاكس عند أعرض نقطة في القاطع: الحافة الخارجية لقاطع الشق على شكل T أو قاطع مجرى الخابور، أو زاوية الرأس في قاطع ذيل الحمامة، أو خط استواء الكرة في قاطع lollipop. يجري الشوط الأول على خط المنتصف. وكل زوج من الأشواط بعده يوسّع التجويف المعاكس بمقدار عرض القطع.
 
+**أكبر عرض قطع.** ترفض عملية Slot Undercut عرض القطع الذي يترك شريطًا بين شوطين. يغطي قاطع الشق على شكل T أو قاطع مجرى الخابور الجزء المسطح عند قاعه: قطر رأسه مطروحًا منه ضعف نصف قطر الزاوية، ولذلك يقبل قاطع بقطر 10 mm ونصف قطر الزاوية 1 mm مقدار 8 mm على الأكثر. ويغطي قاطع ذيل الحمامة الطرف الضيق من رأسه: يقبل قاطع ذيل حمامة بقطر 20 mm وزاوية 60 درجة ورأس ارتفاعه 5 mm مقدار 14.226 mm على الأكثر. ويقبل قاطع lollipop على الأكثر قطر كرته؛ وتترك الكرة نتوءات على القاع، وتسمّيها ملاحظة عندما تكون مرتفعة. الشق الأضيق من أن يتكوّن فيه شريط يقبل أي عرض قطع.
+
 مسافة الاقتراب للدخول هي المسافة من A، رجوعًا على امتداد خط الشق، إلى النقطة التي ينزل فيها القاطع ويصعد. اجعل تلك النقطة خارج الخامة، أو في جيب قطعته عملية سابقة.
 
 اقطع أولًا الشق الخاص بالرقبة بعملية الشق (Slot)، وأدخل عرضه على أنه عرض شق الرقبة. لا يحتاج ذيل الحمامة أو مجرى الخابور المفتوح من الأعلى إلى شق للرقبة.
 
 **فحوص تمنع المعالجة اللاحقة (post):** حركة في Z بينما توجد مادة داخل رأس القاطع أو فوقه ("moves the undercut cutter in Z with material in or over its head" أي: تحرك قاطع التجويف المعاكس في Z مع وجود مادة داخل رأسه أو فوقه)؛ أو وجود الرقبة أو حامل الأداة داخل مادة فوق الرأس ("shank/ holder ... collides with the uncut stock" أي: الساق أو حامل الأداة يصطدم بالخامة غير المقطوعة)، وهو ما ينتج عن شق رقبة مفقود أو ضيق أكثر من اللازم؛ أو وجود الرأس أو الرقبة داخل القطعة.
 
-**حالات الرفض الشائعة:** "entry slot ... mm is too narrow for the ... mm cutter neck" (شق الدخول أضيق من أن يتسع لرقبة القاطع)؛ "undercut width ... mm is narrower than the ... mm cutter head" (عرض التجويف المعاكس أضيق من رأس القاطع)؛ "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (عملية التجويف المعاكس للشق تقطع بقاطع شق على شكل T أو مجرى خابور أو ذيل حمامة أو lollipop).
+**حالات الرفض الشائعة:** "entry slot ... mm is too narrow for the ... mm cutter neck" (شق الدخول أضيق من أن يتسع لرقبة القاطع)؛ "undercut width ... mm is narrower than the ... mm cutter head" (عرض التجويف المعاكس أضيق من رأس القاطع)؛ "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (عرض القطع يترك أشرطة لا تستطيع الأداة الوصول إليها، مع ذكر الحد الأقصى)؛ "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (عملية التجويف المعاكس للشق تقطع بقاطع شق على شكل T أو مجرى خابور أو ذيل حمامة أو lollipop).
 
 **المحاكاة:** يزيل عرض الخامة الشكل الحقيقي للرأس والرقبة، فيظهر التجويف المعاكس تحت سقفه. أما فحص البرنامج الذي يعمل قبل المعالجة اللاحقة (post) فيقرأ الخامة من الأعلى ويترك خامة التجويف المعاكس كما كانت؛ وتتولى الفحوص المذكورة أعلاه الحكم على التجويف المعاكس بدلًا منه.
 
@@ -576,6 +585,14 @@ aliases = ["guide/operations-2d/"]
 
 **الاختيارات:** محيطات مغلقة. تقطع لقمة V داخلها.
 
+عندما يكون المصدر هو النموذج كله، تقطع أداة V-bit داخل المحيط الذي للنموذج عند Top Z. استخدم لهذا نموذجًا للحروف وحدها، مع فتح كل ثقب في حرف (كما في الحرف O) حتى أسفل النموذج. القطعة التي نُقشت فيها الحروف، أو التي لها وجه مسطح أدنى بجانب المحيط، تُرفض: لأن النحت سيقطع وجهها العلوي المشطَّب. اختر حواف النقش بدلًا من ذلك.
+
+عندما يكون المصدر هو الخامة، تقطع أداة V-bit داخل محيط الخامة. الخامة التي تحتوي على قطعة من هذا النوع تُرفض أيضًا، عندما يكون النحت عميقًا بما يكفي للوصول إلى القطعة. وينطبق الأمر نفسه على قطعة لها وجه مائل أو وجه دائري فوق Bottom. وتسمّي الرسالة القطعة. لنحت الخامة التي فوق القطعة فقط، اضبط Bottom فوق القطعة.
+
+الاختيار على الخامة، مثل وجهها العلوي، يتبع القاعدة نفسها عندما تغطي المساحة المختارة الوجه العلوي لقطعة من هذا النوع، وكذلك لقطعة مختارة بجانب الخامة. تُنحت حواف النقش، والأرضية المحيطة بالحروف البارزة. اضبط Bottom على قاع النقش، أو على الأرضية: يُرفض Bottom الأعمق. ويجب أيضًا أن تستطيع أداة V-bit تتبع جدران النقش. عندما يكون جدار أكثر انبساطًا من جانب أداة V-bit، أو عندما يقف وجه شديد الانحدار في التجويف المختار، تُرفض عملية V-Carve وتعطي الرسالة عمق القطع. ويمكن لأداة V-bit ذات زاوية أوسع أن تتبع جدارًا أكثر انبساطًا. وحيث يلتقي جداران عند زاوية في القطعة تتجه نحو داخل النقش، يجب أن يكونا أشد انحدارًا من الجانب. اضبط Top على ارتفاع القطعة بجانب المحيط المختار: عندما تكون القطعة أعلى من Top هناك، يقطعها جانب أداة V-bit، وتُرفض عملية V-Carve.
+
+يجب أن تُظهر شبكة النموذج، أو شبكة قطعة داخل الخامة، أي جانب منها هو الخارج. الجسم ذو الأوجه الملفوفة في الاتجاهين، أو ذو القشرة المفتوحة، يُرفض، لأن نقشًا فيه قد يُغفل. الفجوة في الشبكة الأوسع من 0.005 mm تجعل القشرة مفتوحة. والنموذج الذي فيه حيّز أجوف مغلق فوق Bottom يُرفض أيضًا. أصلح الشبكة أو أعد تصدير النموذج، أو اختر حواف النقش. وينطبق الأمر نفسه على اختيار على الخامة يغطي الوجه العلوي لقطعة من هذا النوع.
+
 | علامة التبويب | الإعداد | الافتراضي |
 |---|---|---|
 | Heights | Top Z | قمة النموذج (عمق البدء) |
@@ -586,7 +603,9 @@ aliases = ["guide/operations-2d/"]
 
 حيث يكون الشكل أعرض من المخروط عند أقصى عمق، يتوقف الطرف عند Bottom Z. وعندئذ يقطع Flat clearing ذلك القاع قطعًا مستويًا بعرض القطع الخاص بالقاع (Floor stepover)؛ وإذا كان معطَّلًا، تحتفظ المواضع العريضة بالمادة التي لا يستطيع المخروط الوصول إليها.
 
-**حالات الرفض الشائعة:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (تنفذ V-Carve القطع بمخروط لقمة V، وتحتاج إلى فريزة شطف)؛ "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (طول الحد القاطع في المخروط أقصر من أقصى عمق لهذه العملية)؛ "V-Carve needs Top of Part Z: set the height" (تحتاج V-Carve إلى قيمة Z لقمة القطعة: حدد الارتفاع).
+**أكبر عرض قطع للقاع.** يرفض التفريغ المسطح (Flat clearing) عرض قطع للقاع يمكن أن يترك ضلعًا بالعمق الكامل. الحد هو نصف العرض الذي يقطعه المخروط عند أقصى عمق: أداة V-bit بزاوية 90 درجة وعمق 2 mm تقبل 1.990 mm على الأكثر. يترك الرأس الحاد نتوءات صغيرة عند كل خطوة جانبية؛ وتسمّيها ملاحظة عندما تكون مرتفعة.
+
+**حالات الرفض الشائعة:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (تقطع العملية بمخروط أداة V-bit وتحتاج إلى فريزة شطف)؛ "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (أخاديد المخروط أقصر من أقصى عمق للعملية)؛ "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (عرض القطع للقاع يترك أشرطة لا تستطيع الأداة الوصول إليها، مع ذكر الحد الأقصى)؛ "V-Carve needs Top of Part Z: set the height" (تحتاج العملية إلى Top of Part Z: اضبط الارتفاع)؛ "this model has a flat floor ... mm under Top beside that outline" (للنموذج قاع مسطح تحت Top بجانب ذلك المحيط)؛ "this model closes a hole of that outline under Top" (يغلق النموذج ثقبًا من ذلك المحيط تحت Top)؛ "the model has a body with facets that are wound both ways" (في النموذج جسم أوجهه ملفوفة في الاتجاهين)، "with an open shell" (بقشرة مفتوحة)، "with an edge that more than two facets share" (بحافة يشترك فيها أكثر من وجهين)، "with no volume" (دون حجم) أو "that is wound inside-out" (ملفوف من الداخل إلى الخارج) (وكذلك حيّز أجوف مغلق فوق Bottom of Part Z: اضبط Bottom فوقه)؛ "the picked recess has a steep finished face that the V-bit cannot follow" (في التجويف المختار وجه مشطَّب شديد الانحدار لا تستطيع أداة V-bit تتبعه)؛ "this part stands over Top of Part Z beside the picked area" (ترتفع هذه القطعة فوق Top of Part Z بجانب المساحة المختارة).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ aliases = ["guide/operations-2d/"]
 **حالات أمثلة**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![مسقط مقطعي لمخروط أداة الشطف منطبقًا على طول وجه الشطف.](../../../operation-paths.svg#Chamfer2D)
@@ -699,6 +719,8 @@ aliases = ["guide/operations-2d/"]
 
 **السن اللولبي تحت تخويش أسطواني** يُقطع من قاع التخويش الأسطواني نزولًا، داخل التجويف الأضيق الذي تحته. وتُرفض ثلاث حالات مع ذكر الاسم وإحداثيي X Y للثقب: تجويف لا يمتد دون انقطاع نزولًا حتى قاع السن اللولبي ("thread milling cuts only a bore it can see")؛ وسن لولبي يصل وصوله إلى داخل الدرجة، حيث يقل عمق التجويف الضيق فوق قاع السن عن خطوة واحدة؛ ودرجة تقع داخل القطر الأكبر للسن اللولبي، حيث تقطعها أسنان الفريزة.
 
+**الثقب النافذ** يُلولَب حتى مخرجه. تتجاوز الفريزة المخرج بمقدار **Break-through** (علامة التبويب Heights). القيمة الافتراضية خطوة واحدة، أو ربع التقدم لسن لولب له أكثر من 4 بدايات، لأن قوس الدخول يصعد ربع التقدم قبل أن يبدأ سن اللولب. إذا حددت تجاوزًا أقصر من هذا الصعود، تحمل العملية ملاحظة تذكر مقدار الثقب عند مخرجه الذي ليس فيه سن لولب. تحتاج الفريزة إلى هذا القدر من الحيّز الحر تحت القطعة.
+
 **حالات الرفض الشائعة:** "thread milling needs at least one hole" (يتطلب تفريز سن اللولب ثقبًا واحدًا على الأقل)؛ "a thread mill needs a positive pitch to time its helix against" (تحتاج فريزة سن اللولب إلى خطوة موجبة لضبط توقيت مسارها الحلزوني عليها)؛ "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (يجب أن يقع عمق التوغل القطري بين الصفر وعمق سن اللولب الموافق لهذه الخطوة)؛ "the thread at (...) reaches into the step ..." (يصل مدى سن اللولب عند الموضع المذكور إلى داخل الدرجة)؛ "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (الدرجة التي فوق سن اللولب تقع داخل القطر الأكبر لسن اللولب).
 
 ## عملية ثقب (Drill)
@@ -709,6 +731,7 @@ aliases = ["guide/operations-2d/"]
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![مسقط جانبي لشوط ثقب محوري وسحب.](../../../operation-paths.svg#Drill)
@@ -799,4 +822,4 @@ aliases = ["guide/operations-2d/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

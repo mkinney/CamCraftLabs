@@ -4,10 +4,10 @@
 //! from the findings, so one row id names one finding or one hint.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
-use crate::report::{Row, rows_of, sentence};
+use crate::report::{Row, few, rows_of, sentence};
 use crate::text::{severity, t, tf};
 use machinability_plugin::faces::ScFace;
-use plugin_panel::{self as panel, WIDTH};
+use plugin_panel as panel;
 use serde_json::{Value, json};
 
 /// The row id of the "no hints" sentence, which names no faces (as the findings' "none|").
@@ -53,14 +53,11 @@ pub fn reply(c: &mold::Check, rows: &[Row]) -> Value {
     Value::Array(list)
 }
 
-/// The text rows of each hint with their row ids: the severity and what, where, the first
-/// advice, and the rule with its source, each a sentence that starts its own row.
+/// The sentences of each hint with their row ids: the severity and what, where, the first
+/// advice, and the rule with its source, each a sentence.
 pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
     if c.hints.is_empty() {
-        return panel::wrap(t("hint.none"), WIDTH)
-            .into_iter()
-            .map(|t| (NONE_ROW.to_string(), t))
-            .collect();
+        return vec![(NONE_ROW.to_string(), t("hint.none").into())];
     }
     let first = c.report.findings.len();
     let mut out = Vec::new();
@@ -70,27 +67,28 @@ pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
             .map_or_else(|| format!("{}|", first + n + 1), |r| r.id.clone());
         let word = severity(&panel::severity_id(&f.severity));
         let number = first + n + 1;
-        let mut lines = sentence(&tf(
-            "finding.head",
-            &[("n", &number), ("severity", &word), ("what", &f.what)],
-        ));
+        let head = [
+            ("n", &number as &dyn std::fmt::Display),
+            ("severity", &word),
+            ("what", &f.what),
+        ];
+        let mut lines = vec![sentence(&tf("finding.head", &head))];
         let place = rows
             .get(n)
             .filter(|r| !r.faces.is_empty())
-            .map(|r| r.faces.join(", "))
+            .map(|r| few(&r.faces))
             .or_else(|| f.location.detail.clone());
         if let Some(p) = place {
-            lines.extend(sentence(&tf("finding.where", &[("place", &p)])));
+            lines.push(sentence(&tf("finding.where", &[("place", &p)])));
         }
         if let Some(s) = f.suggestions.first() {
-            lines.extend(sentence(&tf("hint.advice", &[("fix", &s.fix)])));
+            lines.push(sentence(&tf("hint.advice", &[("fix", &s.fix)])));
         }
-        // The books are never a list of hundreds: they stand whole.
         let source = tf(
             "hint.rule",
             &[("rule", &f.rule_id), ("source", &f.why.source.show())],
         );
-        lines.extend(panel::sentence(&source, usize::MAX));
+        lines.push(sentence(&source));
         for (k, t) in lines.into_iter().enumerate() {
             let row = if k == 0 {
                 id.clone()

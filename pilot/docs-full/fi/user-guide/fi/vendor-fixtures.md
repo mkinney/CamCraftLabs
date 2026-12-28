@@ -12,7 +12,7 @@ Kiinnityslevyjen, pohjalevyjen ja modulaaristen koneruuvipuristimien valmistajat
 
 1. Valitse **File > Model** (Ctrl+O) ja poimi `.step`-tiedosto (tai `.stp`-tiedosto).
 2. STEP-tiedosto, joka ilmoittaa yksiköksi tuumat, luetaan tuumina ja näytetään millimetreinä. Vertaa yhtä mallin tunnettua mittaa valmistajan piirrokseen (esimerkiksi levyn kokonaispituutta). Jos se poikkeaa 25.4-kertaisesti, tiedoston yksikkö ei ole se, mitä piirroksessa sanotaan; pyydä valmistajalta metrinen tai korjattu malli ennen kuin jatkat.
-3. Kohdassa **Setup > Stock** on **Units**-valinta, **Millimeters** tai **Inches**. Se muuttaa vain sen, miten luvut näytetään ja syötetään. Itse malli tallennetaan aina millimetreinä.
+3. Asetuksen **Post**-sivulla on **Program units** -valinta, **Millimeters** tai **Inches**. Se muuttaa sen, miten luvut näytetään ja syötetään, sekä postprosessoidun ohjelman yksikön. Itse malli tallennetaan aina millimetreinä.
 4. STEP-kokoonpano, joka esiintymiensä kautta siirtää, kääntää tai toistaa kappaletta, hylätään, ja viestissä mainitaan solidin nimi. CamCraft ei vielä käytä kokoonpanon sijoitteluja (#6707). Ennen muutosta #6707 tällainen kappale tuli sisään väärään paikkaan tai vain yhtenä kopiona. Pyydä valmistajalta malli yhtenä kappaleena tai vie se CAD-ohjelmasta yhtenä kappaleena ilman kokoonpanorakennetta.
 
 ## 2. Suuntaa malli niin, että se on työpöydällä oikein päin
@@ -49,4 +49,4 @@ Mallin on oltava koneen työpöydällä kiinnityspinta alaspäin.
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28fi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28fi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28fi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28fi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

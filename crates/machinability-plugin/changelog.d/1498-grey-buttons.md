@@ -1,0 +1,12 @@
+- A button that cannot work now is grey, and the panel says why in one line. After a change of the design the fixes are grey until **Check part**; an undo turns them on again.
+- New workspace **Machinability** with ribbon buttons for what is seldom used: **Settings**, **Edit intent**, **Confirm threads**, **Show jaws**, **Export report** and **Save the log to a file**. They are no longer in the panel (**Settings** stays there too), so the panel has only the buttons for fixing the part.
+- **Show jaws** asks for the side and the kind of jaws; an empty field takes the suggested one. When it cannot hold the part so, the panel says why and what to do. **Confirm threads** runs at once.
+- The panel reads whole in the narrow workspace: texts go on in the next row, no button stands outside, and the tabs stay where they are. What the last action did stands right under the buttons of each tab.
+- Before the first check, and on an empty design, each tab says what to press first.
+- The tab **All** is one list: a click opens a line where it is, with what **Fix chosen** does there and the other ways to fix it. The number of places in a text is the number that the button takes, also with several bodies, and it is the same in the tab **Fix**.
+- **Export report**, **Make it** and **Save the log to a file** name the whole file, and the report no longer clears the **Make it** page.
+- Each workspace has its own panel alone. With both plugins installed, the two panels no longer share one column after a restart.
+- What a button does, and why it is grey, stands above the list, so it stays in sight when the list is scrolled or **Why?** is open.
+- In the tab **All**, a click on another way to fix a line says that **Fix chosen** is still to be pressed.
+- **Confirm threads** says that there are no threads to confirm, and no longer asks for a check that was just made.
+- **Fix finding** is no longer in the ribbon or the Plugins menu: it asked for a number that the panel does not show. It stays a call for agents and scripts.

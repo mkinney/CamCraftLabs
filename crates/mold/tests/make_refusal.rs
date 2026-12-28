@@ -97,3 +97,24 @@ fn a_plastic_that_the_sand_process_does_not_take_is_refused_by_its_name() {
         "{e}"
     );
 }
+
+/// The check runs before `epoxy::select`, so its refusal is the one that a user meets.
+#[test]
+fn the_check_refuses_a_metal_for_injection_by_its_name() {
+    let s = settings("injection", "aluminium-a356");
+    let brep = part("clean");
+    let make = mold::make::make("clean", &brep, &s).expect_err("no metal");
+    let check = mold::check("clean", &brep, &s.check).expect_err("no metal");
+    let read = mold::settings::process_and_material(Some("injection"), Some("aluminium-a356"));
+    for e in [make, check, read.expect_err("no metal")] {
+        assert!(
+            e.starts_with("Aluminium casting alloy (A356 and similar): Injection "),
+            "{e}"
+        );
+        assert!(e.contains("Polypropylene (PP)"), "{e}");
+        assert!(
+            !e.contains("aluminium-a356") && !e.contains("pa66-gf"),
+            "{e}"
+        );
+    }
+}

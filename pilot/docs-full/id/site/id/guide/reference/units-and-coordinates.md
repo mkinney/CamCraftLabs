@@ -15,7 +15,7 @@ Sebagian besar kesalahan satuan dan koordinat berasal dari anggapan bahwa dua an
 
 ## Satuan dokumen dan satuan program
 
-Di dalam CamCraft, setiap panjang selalu dalam milimeter. **Satuan dokumen** (milimeter atau inci, dipilih dengan pengaturan **Units** pada halaman Setup > Stock) hanyalah sebuah lensa: satuan ini mengubah cara panjang dan kecepatan pemakanan ditampilkan dan diketik, serta cara pesan menyebutkannya. Nilai yang diketik dalam inci dikonversi ke milimeter saat dimasukkan, dan geometri serta parameter yang tersimpan tidak berubah ketika Anda mengembalikan lensa tersebut.
+Di dalam CamCraft, setiap panjang selalu dalam milimeter. **Satuan dokumen** (milimeter atau inci, dipilih dengan pengaturan **Program units** pada halaman Post) hanyalah sebuah lensa: satuan ini mengubah cara panjang dan kecepatan pemakanan ditampilkan dan diketik, serta cara pesan menyebutkannya. Nilai yang diketik dalam inci dikonversi ke milimeter saat dimasukkan, dan geometri serta parameter yang tersimpan tidak berubah ketika Anda mengembalikan lensa tersebut.
 
 **Satuan program** adalah satuan yang ditulis oleh post, dan sama dengan satuan dokumen: setiap post diberi tahu pilihan tersebut, tidak pernah satuan dari file mesin.
 
@@ -77,4 +77,4 @@ Lihat juga [Setting benda kerja](@/guide/set-up/setups.md) dan [Posting](@/guide
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

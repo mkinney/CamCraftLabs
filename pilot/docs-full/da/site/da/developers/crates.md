@@ -19,7 +19,7 @@ CamCraft er et Cargo-workspace. Hver crate har ét ansvarsområde.
 | `crates/tools` | `camcraft-tools` | Værktøjsbibliotek og værktøjslove |
 | `crates/motion` | `camcraft-motion` | Generatorer af værktøjsbaner: 2D, 3D, boring, fleraksebearbejdning, drejning |
 | `crates/sim` | `camcraft-sim` | Råmaterialesimulering samt verifikatoren |
-| `crates/simview` | `camcraft-simview` | Det selvstændige `camcraft-sim`-program: `cl` simulerer spåntagningen fra en CLFile i en råmaterialeboks; `check` bedømmer en postprocesseret G-kodefil til 3 akser op mod en maskinfil, en postprocessor og råmaterialet |
+| `crates/simview` | `camcraft-simview` | Det selvstændige `camcraft-sim`-program: `cl` simulerer snittene fra en CLFile i en råmaterialeboks; `check` bedømmer en postprocesseret G-kodefil til 3 akser op mod en maskinfil, en postprocessor og råmaterialet. Featuren `window` tilføjer `camcraft-sim-window`, som viser den kontrol ved siden af programmet |
 | `crates/post` | `camcraft-post` | Postprocessormotoren til `.cps` og det selvstændige `post`-program |
 | `crates/kernel` | `camcraft-kernel` | Grænsefladen til B-rep-kernen: en tynd `Kernel`-trait (primitiver, boolske operationer, offset, afrundinger, måling) og testbænken, der sammenligner kandidatmotorer |
 | `crates/gcode` | `camcraft-gcode` | Parser af G-kode til 3-akset fræsning (RS-274/NGC, ISO 6983) til CL-værktøjsbaner |
@@ -54,4 +54,4 @@ CamCraft genimplementerer den adfærd, brugeren kan se (operationstyper, paramet
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

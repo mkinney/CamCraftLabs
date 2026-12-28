@@ -33,6 +33,8 @@ Esta página enumera las teclas y los gestos del puntero que CamCraft tiene asig
 
 Nuevo, abrir, guardar, postprocesado, salir, copiar, pegar y eliminar no hacen nada mientras un campo de texto tiene el teclado, por lo que una letra escrita nunca abre un cuadro de diálogo. Deshacer y rehacer funcionan en todas partes.
 
+Las teclas que cambian el documento que está detrás de una ventana (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P e I) tampoco hacen nada mientras hay abierta una ventana de biblioteca, de editor, de ajustes o de solicitud, como la Tool library, y la línea de estado dice qué ventana retiene la tecla; las teclas de File (New, Open, Save, Post, Quit) siguen funcionando.
+
 ## Ventanas y cuadros de confirmación
 
 Escape cierra la ventana superior de una pila: **Tips**, **Keyboard shortcuts**, **Panel setups**, el cuadro de entrada **Set API key** y ventanas similares. Una pulsación cierra una ventana, nunca la que está debajo, y Escape espera mientras haya un cuadro de confirmación abierto. Al cerrar el cuadro de entrada **Set API key** no se guarda nada.
@@ -152,7 +154,7 @@ En un panel Properties estrecho, por ejemplo a 1280 x 720, el botón **Set** del
 Lo siguiente no tiene hoy ninguna asignación de teclado ni de ratón en la aplicación:
 
 - Ctrl con las teclas de flecha para desplazar la vista.
-- Un atajo para Paths y Deviate de la cinta de opciones, o para los grupos de Setup (Setups, Stock, Origin, Tools).
+- Un atajo para Paths (trayectorias de la herramienta) y Deviate, o para los comandos del grupo Setup (amarre): Setup, Stock (pieza en bruto), Origin (origen), Tools (herramientas).
 - Seleccionar todo (Cmd+A o Ctrl+A) fuera de un campo de texto.
 - En la asignación del ratón predeterminada: desplazar la vista arrastrando con Ctrl, Shift o Alt, o solo con el botón central. Otras asignaciones sí lo tienen.
 - Escape o Enter en el editor de máquinas y en el editor de forma de herramienta. Ambos contienen un borrador que usted escribe, así que ninguna tecla lo aplica ni lo descarta: use **Apply**, **Revert to mounted** o el botón de cerrar.
@@ -160,4 +162,4 @@ Lo siguiente no tiene hoy ninguna asignación de teclado ni de ratón en la apli
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

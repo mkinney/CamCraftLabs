@@ -3,13 +3,14 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{files, ui, user_storage};
+use super::craft::plugin::{files, ui_v2 as ui, user_storage};
 use super::{fingerprint, invalid, stored, to_wit, token};
-use crate::kept::{self, Kept};
+use crate::kept::{self, Failed, Kept};
 use crate::options::PANEL;
 use crate::stale::{self, Last};
 use crate::text::t;
 use plugin_panel::Cell;
+use plugin_panel::lines::Tab;
 use serde_json::{Value, json};
 
 /// The user-storage key of the status text that the last edit entry drew (a check, a click, a
@@ -19,7 +20,7 @@ use serde_json::{Value, json};
 const SHOWN_KEY: &str = "status_shown";
 
 /// The noted status; none when no edit entry ever drew the panel.
-pub(super) fn noted() -> Result<Option<String>, PluginError> {
+fn noted() -> Result<Option<String>, PluginError> {
     Ok(stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from)))
 }
 
@@ -41,7 +42,55 @@ pub(super) fn draw_kept(
     draw(panel.cells(), &panel.status)?;
     let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
     files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)?;
-    keep(Last::new(token, shape, &panel.status).map(|l| l.with_steps(&panel.steps)))
+    keep(Last::drawn(last_check()?, panel, token, shape))
+}
+
+/// The user-storage key of why the last check did not finish.
+const FAILED: &str = "failed";
+/// The user-storage key of the open line of the tab Mold before the first check.
+const FIRST_OPEN: &str = "mold_open";
+
+/// Keeps why the check of the design as it is now did not finish; none forgets it.
+pub(super) fn keep_failed(why: Option<(&str, &str)>) -> Result<(), PluginError> {
+    match why {
+        Some((problem, todo)) => {
+            let failed = Failed::new(&token()?, problem, todo);
+            user_storage::set(FAILED, &json!(failed).to_string())
+        }
+        None => user_storage::remove(FAILED).map(|_| ()),
+    }
+}
+
+/// The tab Mold before the first check, with the line open that the user opened.
+pub(super) fn first_tab() -> Result<Tab, PluginError> {
+    let mut tab = crate::mold_tab::first();
+    tab.open = stored(FIRST_OPEN)?.and_then(|v| usize::try_from(v.as_u64()?).ok());
+    Ok(tab)
+}
+
+/// Keeps the open line of [`first_tab`].
+pub(super) fn keep_open(tab: &Tab) -> Result<(), PluginError> {
+    user_storage::set(FIRST_OPEN, &json!(tab.open).to_string())
+}
+
+/// Draws the panel of the design `now` names, which no check has filled. SolidCraft lets the listener
+/// write cells but not clear the panel, so only the user's own step into the workspace (`entered`)
+/// clears it; else the cells go over all that the panel can show. It keeps nothing.
+pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
+    let failed = stored(FAILED)?.and_then(|v| serde_json::from_value(v).ok());
+    if entered {
+        ui::clear_data(PANEL)?;
+        let tab = first_tab()?;
+        return draw_over(kept::unchecked_cells(failed.as_ref(), now, &tab, None));
+    }
+    let noted = noted()?.unwrap_or_default();
+    let tab = crate::mold_tab::top();
+    draw_over(kept::unchecked_cells(
+        failed.as_ref(),
+        now,
+        &tab,
+        Some(&noted),
+    ))
 }
 
 /// Draws `cells` over the panel's rows. It writes nothing, so the listener may call it.
@@ -58,7 +107,11 @@ pub(super) fn status_over(
     last: Option<&Last>,
 ) -> Result<Vec<(String, Cell)>, PluginError> {
     let noted = noted()?;
-    let shown = crate::report::shown_over(noted.as_deref(), last.map(|l| l.status.as_str()));
+    let mut shown = crate::report::shown_over(noted.as_deref(), last.map(|l| l.status.as_str()));
+    if !shown.is_empty() {
+        let made = last.and_then(|l| l.made.as_ref());
+        shown.extend(made.map(|m| m.status.as_str()));
+    }
     Ok(crate::report::later_status_over(text, &shown))
 }
 
@@ -74,17 +127,6 @@ pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
     Ok(stored(stale::KEY)?.and_then(|v| Last::from_json(&v)))
 }
 
-/// Notes on the kept record the shape after a successful Make mold and the line the panel shows
-/// for it (CamCraftLabs#1503), so that the `design.changed` listener keeps that line for the
-/// mold's shape instead of marking the panel stale. An undo back to the checked shape then gives
-/// the check's own status and steps back.
-pub(super) fn mark_made(shape: Option<String>, status: &str) -> Result<(), PluginError> {
-    let Some(last) = last_check()? else {
-        return Ok(());
-    };
-    keep(Some(last.with_made(shape, status)))
-}
-
 /// Keeps `last` as the check the panel shows; none forgets the one before.
 pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
     match last {
@@ -98,17 +140,17 @@ pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
 
 /// The kept panel when it is of the design as it is now. `Err` is the plain line that says why
 /// there is none; the answer and the steps of another shape are then taken off the panel.
-pub(super) fn current() -> Result<Result<Kept, &'static str>, PluginError> {
+pub(super) fn current() -> Result<Result<Kept, String>, PluginError> {
     let Some(last) = last_check()? else {
-        return Ok(Err(t("status.not_checked_yet")));
+        return Ok(Err(t("status.not_checked_yet").into()));
     };
-    let now = fingerprint();
-    // The shape after a successful Make mold is the panel's work too (CamCraftLabs#1503).
-    if !(last.is_of_shape(now.as_deref()) || last.is_made(now.as_deref())) {
-        draw_over(last.take_away())?;
-        return Ok(Err(last.why_old(&token()?)));
+    let shape = fingerprint();
+    if !last.is_of_shape(shape.as_deref()) {
+        let now = token()?;
+        draw_over(last.away(&now, shape.as_deref()))?;
+        return Ok(Err(last.pressed(&now, shape.as_deref())));
     }
     let bytes = files::read_file(crate::WORK_GRANT, kept::FILE);
     let panel = bytes.ok().and_then(|b| kept::parse(&b));
-    Ok(panel.ok_or_else(|| t("step.old")))
+    Ok(panel.ok_or_else(|| t("step.old").into()))
 }

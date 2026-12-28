@@ -15,7 +15,7 @@ A maioría dos erros de unidades e coordenadas veñen de supoñer que dous núme
 
 ## Unidade do documento e unidade do programa
 
-Dentro de CamCraft todas as lonxitudes están en milímetros, sempre. A **unidade do documento** (milímetros ou polgadas, escollida co axuste **Units** na páxina Setup > Stock) é só unha lente: cambia como se mostran e se escriben as lonxitudes e os avances, e como os citan as mensaxes. Un valor escrito en polgadas convértese a milímetros ao introducilo, e a xeometría e os parámetros gardados non cambian cando volve cambiar a lente.
+Dentro de CamCraft todas as lonxitudes están en milímetros, sempre. A **unidade do documento** (milímetros ou polgadas, escollida co axuste **Program units** na páxina Post) é só unha lente: cambia como se mostran e se escriben as lonxitudes e os avances, e como os citan as mensaxes. Un valor escrito en polgadas convértese a milímetros ao introducilo, e a xeometría e os parámetros gardados non cambian cando volve cambiar a lente.
 
 A **unidade do programa** é a que escribe o posprocesador, e é a unidade do documento: a cada posprocesador indícaselle esa escolla, nunca a do ficheiro de datos da máquina.
 
@@ -77,4 +77,4 @@ Consulte tamén [Amarres](@/guide/set-up/setups.md) e [Posprocesado](@/guide/che
 
 ---
 
-**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

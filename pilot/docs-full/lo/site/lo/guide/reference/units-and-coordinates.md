@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## ຫົວໜ່ວຍຂອງເອກະສານ ແລະ ຫົວໜ່ວຍຂອງໂປຣແກຣມ
 
-ພາຍໃນ CamCraft ທຸກຄວາມຍາວເປັນມິນລີແມັດສະເໝີ. **ຫົວໜ່ວຍຂອງເອກະສານ** (ມິນລີແມັດ ຫຼື ນິ້ວ, ເລືອກດ້ວຍການຕັ້ງຄ່າ **Units** ໃນໜ້າ Setup > Stock) ເປັນພຽງເລນສຳລັບການເບິ່ງເທົ່ານັ້ນ: ມັນປ່ຽນວິທີສະແດງ ແລະ ພິມຄວາມຍາວ ແລະ ອັດຕາປ້ອນ, ແລະ ວິທີທີ່ຂໍ້ຄວາມອ້າງເຖິງຄ່າເຫຼົ່ານັ້ນ. ຄ່າທີ່ພິມເປັນນິ້ວຈະຖືກແປງເປັນມິນລີແມັດເມື່ອປ້ອນເຂົ້າ, ແລະ ຮູບຮ່າງເລຂາຄະນິດ ແລະ ພາລາມິເຕີທີ່ເກັບໄວ້ຈະບໍ່ປ່ຽນແປງເມື່ອທ່ານສະຫຼັບເລນກັບຄືນ.
+ພາຍໃນ CamCraft ທຸກຄວາມຍາວເປັນມິນລີແມັດສະເໝີ. **ຫົວໜ່ວຍຂອງເອກະສານ** (ມິນລີແມັດ ຫຼື ນິ້ວ, ເລືອກດ້ວຍການຕັ້ງຄ່າ **Program units** ໃນໜ້າ Post) ເປັນພຽງເລນສຳລັບການເບິ່ງເທົ່ານັ້ນ: ມັນປ່ຽນວິທີສະແດງ ແລະ ພິມຄວາມຍາວ ແລະ ອັດຕາປ້ອນ, ແລະ ວິທີທີ່ຂໍ້ຄວາມອ້າງເຖິງຄ່າເຫຼົ່ານັ້ນ. ຄ່າທີ່ພິມເປັນນິ້ວຈະຖືກແປງເປັນມິນລີແມັດເມື່ອປ້ອນເຂົ້າ, ແລະ ຮູບຮ່າງເລຂາຄະນິດ ແລະ ພາລາມິເຕີທີ່ເກັບໄວ້ຈະບໍ່ປ່ຽນແປງເມື່ອທ່ານສະຫຼັບເລນກັບຄືນ.
 
 **ຫົວໜ່ວຍຂອງໂປຣແກຣມ** ແມ່ນຫົວໜ່ວຍທີ່ຕົວແປງ G-code (post) ຂຽນອອກ, ແລະ ມັນແມ່ນຫົວໜ່ວຍຂອງເອກະສານ: post ແຕ່ລະຕົວຈະໄດ້ຮັບແຈ້ງຕາມຕົວເລືອກນັ້ນ, ບໍ່ແມ່ນຕາມຂອງແຟ້ມຂໍ້ມູນເຄື່ອງຈັກເດັດຂາດ.
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

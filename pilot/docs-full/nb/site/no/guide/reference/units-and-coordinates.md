@@ -15,7 +15,7 @@ De fleste feil med enheter og koordinater skyldes at man antar at to tall har sa
 
 ## Dokumentenhet og programenhet
 
-Inne i CamCraft er alle lengder i millimeter, alltid. **Dokumentenheten** (millimeter eller tommer, valgt med innstillingen **Units** på siden Setup > Stock) er bare en linse: den endrer hvordan lengder og matehastigheter vises og skrives inn, og hvordan meldinger oppgir dem. En verdi som skrives inn i tommer, regnes om til millimeter når den legges inn, og den lagrede geometrien og parameterne endres ikke når du bytter linsen tilbake.
+Inne i CamCraft er alle lengder i millimeter, alltid. **Dokumentenheten** (millimeter eller tommer, valgt med innstillingen **Program units** på siden Post) er bare en linse: den endrer hvordan lengder og matehastigheter vises og skrives inn, og hvordan meldinger oppgir dem. En verdi som skrives inn i tommer, regnes om til millimeter når den legges inn, og den lagrede geometrien og parameterne endres ikke når du bytter linsen tilbake.
 
 **Programmets enhet** er den postprosessoren skriver, og den er dokumentets enhet: hver postprosessor får oppgitt dette valget, aldri valget fra maskinfilen.
 
@@ -77,4 +77,4 @@ Se også [Oppspenninger](@/guide/set-up/setups.md) og [Postprosessering](@/guide
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

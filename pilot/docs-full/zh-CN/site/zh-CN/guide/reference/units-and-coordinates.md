@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## 文档单位与程序单位
 
-在 CamCraft 内部，所有长度始终以毫米为单位。**文档单位**（毫米或英寸，通过“装夹 > 毛坯”页面上的 **Units** 设置选择）只是一种显示视角：它改变长度和进给的显示与输入方式，以及消息中引用这些数值的方式。以英寸输入的值在输入时即换算为毫米；将显示单位切换回去时，已存储的几何和参数不会改变。
+在 CamCraft 内部，所有长度始终以毫米为单位。**文档单位**（毫米或英寸，通过后处理页面上的 **Program units** 设置选择）只是一种显示视角：它改变长度和进给的显示与输入方式，以及消息中引用这些数值的方式。以英寸输入的值在输入时即换算为毫米；将显示单位切换回去时，已存储的几何和参数不会改变。
 
 **程序单位**是后处理器写出的单位，也就是文档单位：每个后处理器获知的都是这一选择，而绝不是机床文件中的单位。
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

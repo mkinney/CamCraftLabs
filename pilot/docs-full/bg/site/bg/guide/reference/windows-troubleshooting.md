@@ -15,13 +15,13 @@ weight = 6
 Опитайте друг графичен бекенд: това е начинът, по който CamCraft изчертава прозореца си. Затворете CamCraft, щракнете с десния бутон върху прекия му път в Windows, изберете **Properties** и редактирайте **Target**. Оставете пътя до изпълнимия файл в кавички и добавете опцията след затварящата кавичка. Например, като замените пътя с този на вашата инсталация:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Щракнете върху **Apply** и стартирайте този пряк път. Опитвайте по един бекенд:
 
-- `--gpu-backend dx12` използва Direct3D 12, собствения графичен интерфейс на Windows.
-- `--gpu-backend vulkan` използва Vulkan, алтернативен графичен интерфейс, предоставян от съвместим графичен драйвер.
+- `--gpu-backend vulkan` използва Vulkan. При интегриран AMD адаптер CamCraft вече опитва Vulkan преди Direct3D 12. Ако при автоматичен избор екранът стане черен, стартирайте с тази опция.
+- `--gpu-backend dx12` използва Direct3D 12, собствения графичен интерфейс на Windows. Дискретна карта и хибриден лаптоп все още опитват първо този backend.
 - `--gpu-backend gl` използва OpenGL, друг графичен интерфейс, който може да помогне, когато драйверът има проблеми с останалите бекендове.
 
 Тези опции не поправят драйвера и не гарантират, че даден бекенд работи на вашия компютър. Запишете кои от тях се стартират успешно. Премахнете опцията, за да се върнете към автоматичния избор. За конкретно съобщение за грешка вижте [Отстраняване на проблеми](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft поддържа журнален файл, `%APPDATA%\camcraft\camcraf
 За да опитате друг графичен бекенд, отворете **Command Prompt** (`cmd.exe`) и изпълнете следното, като използвате пътя до вашия изпълним файл:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Възпроизведете проблема и затворете CamCraft. Преди да споделите журнала, проверете го за лична информация. Замръзване на целия компютър може да попречи на записването на последните съобщения.
@@ -75,4 +75,4 @@ CamCraft поддържа журнален файл, `%APPDATA%\camcraft\camcraf
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

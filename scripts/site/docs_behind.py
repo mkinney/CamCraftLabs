@@ -28,7 +28,7 @@ import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 
-FORMAT = 1  # of the file, as in tools/docs-i18n/behind.py
+FORMAT = 2  # of the file, as in tools/docs-i18n/behind.py
 LINK = "[English page]({{url}})"
 # State of a page -> its notice; the keys of the translations in the memory.
 WORDS = {
@@ -71,7 +71,9 @@ class Behind:
             for name in PART.values():
                 part = data["parts"][name]
                 if not isinstance(part["shown"], str) or not all(
-                        isinstance(s["changed"], dict) and isinstance(s["date"], str) for s in part["sources"].values()):
+                        isinstance(s["changed"], dict) and isinstance(s["date"], str)
+                        and isinstance(s.get("pages"), list) and all(isinstance(pg, str) for pg in s["pages"])
+                        and set(s["changed"]) <= set(s["pages"]) for s in part["sources"].values()):
                     raise ValueError(f"no count of {name}")
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             raise dl.DocsError(f"{file.name}: not a count of tools/docs-i18n/behind.py ({e})") from e
@@ -79,9 +81,11 @@ class Behind:
 
     def state(self, root: str, path: str, commit: str) -> str | None:
         """`text`, `safety`, `gone` or "" of the page PATH below ROOT that was translated from COMMIT; None when it is not
-        known: the last known count can be older than the translation."""
+        known: the count can be older than the translation, or older than the page itself."""
         source = self.data["parts"][PART[root]]["sources"].get(commit) if self.data else None
-        return None if source is None else source["changed"].get(path, "")
+        if source is None or path not in source["pages"]:
+            return None  # a page the count never compared is not up to date, never "not behind"
+        return source["changed"].get(path, "")
 
     def notice(self, pg, commit: str) -> str:
         """The line for the top of the page PG (docs_lib.Page or docs_full_lib.FullPage)."""

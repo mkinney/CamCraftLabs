@@ -15,7 +15,7 @@ Trang này là tài liệu tham chiếu cho các kiểu trong nhóm **Turning** 
 
 > **Hai nghĩa của "máy tiện phay" (mill-turn).**
 >
-> - **Máy tiện phay (đầu dao động lực)**: máy tiện, hoặc trung tâm tiện đa nhiệm, còn phay được bằng các dao dẫn động trên đài dao, thường có trục quay C và đôi khi có trục toạ độ Y. Đây là loại máy mà CamCraft gọi là **Mill-turn**: máy tích hợp sẵn `millturn.mch` (Multitasking 5-axis) và tab **Mill-turning** trên dải lệnh.
+> - **Máy tiện phay (đầu dao động lực)**: máy tiện, hoặc trung tâm tiện đa nhiệm, còn phay được bằng các dao dẫn động trên đài dao, thường có trục quay C và đôi khi có trục Y. Đây là loại máy mà CamCraft gọi là **Mill-turn**: máy tích hợp sẵn `millturn.mch` (Multitasking 5-axis) và loại máy **Mill-turning**.
 > - **Tiện trên máy phay**: máy phay được dùng như máy tiện. Chi tiết quay trên trục chính máy phay, các dao tiện đứng trên bàn máy, và mỗi dao có gốc tọa độ phôi riêng. Chế độ gá đặt này dùng được qua MCP, theo nghiên cứu trong #2580. Nó cho phép tiện và nguyên công khoan đúng tâm, nhưng từ chối phay và khoan lỗ xuyên tâm. Giao diện và quy trình xuất chương trình hoàn chỉnh chưa có.
 >
 > Trong hướng dẫn này, "máy tiện phay" luôn có nghĩa là loại có đầu dao động lực.
@@ -339,4 +339,4 @@ Kích thước mà nguyên công tiện lỗ giữ được là do bán kính m�
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -7,8 +7,8 @@ use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
 const STALE: &str = "The design has changed since this check: press Check part.";
-const OTHER_DESIGN: &str = "The panel shows another design's check: press Check part.";
 const MADE: &str = "Mold made: the block, its channels and the sprue.";
+const OTHER_DESIGN: &str = "This panel is not of this design: press Check part.";
 
 fn token(id: &str, revision: u32) -> Value {
     json!({"document_id": id, "revision": format!("r{revision}")})
@@ -53,7 +53,7 @@ fn the_molds_line_stays_until_the_design_changes_again() {
         .with_made(shape(90.0), MADE);
     // The design.changed of the mold: its shape under a new token. The line stays, not "stale".
     let (reply, shown) = changed(Some(&last), &token("a", 2), || shape(90.0));
-    assert_eq!(reply, json!({"checked": true, "stale": false}));
+    assert_eq!(reply, json!({"checked": true, "stale": true, "mold": true}));
     assert_eq!(shown.as_ref().map(|s| s.status.as_str()), Some(MADE));
     assert!(shown.as_ref().is_some_and(|s| !s.cells.is_empty()));
     // An edit after the mold marks the panel out of date again.
@@ -72,19 +72,21 @@ fn the_molds_line_and_the_check_survive_the_keep_and_the_undo() {
     let old = json!({"document_id": "a", "revision": "r1", "fingerprint": "f", "status": DONE});
     let last = Last::from_json(&old).expect("reads");
     assert_eq!(last.made, None);
-    assert!(!last.is_made(Some("f")));
+    assert!(!last.is_mold(&token("a", 2), Some("f")));
     // The made record survives to_json/from_json, and only its own shape counts as made.
     let made = Last::new(&token("a", 1), shape(100.0), DONE)
         .unwrap()
         .with_made(shape(90.0), MADE);
     assert_eq!(Last::from_json(&made.to_json()), Some(made.clone()));
-    assert!(made.is_made(shape(90.0).as_deref()));
-    assert!(!made.is_made(shape(100.0).as_deref()));
-    assert!(!made.is_made(None));
+    let now = token("a", 2);
+    assert!(made.is_mold(&now, shape(90.0).as_deref()));
+    assert!(!made.is_mold(&now, shape(100.0).as_deref()));
+    assert!(!made.is_mold(&now, None));
     // A moved record keeps the made shape and line.
     let moved = made.moved(&token("a", 2), "Ready to make").expect("moved");
-    assert_eq!(moved.made, shape(90.0));
-    assert_eq!(moved.made_status.as_deref(), Some(MADE));
+    let made = moved.made.expect("the mold");
+    assert_eq!(Some(made.fingerprint), shape(90.0));
+    assert_eq!(made.status, MADE);
 }
 
 #[test]

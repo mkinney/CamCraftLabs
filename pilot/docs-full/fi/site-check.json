@@ -1,18 +1,38 @@
 {
- "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "fi": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 8490,
-    "ok": 6954,
-    "other_sense": 1207,
+    "uses": 8745,
+    "ok": 7156,
+    "other_sense": 1242,
     "violations": [
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "c0cde5830ec1b400",
+      "term": "shank"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "54bd2f2c6295aade",
+      "term": "shank"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "c2c8f0ebf34e30a2",
+      "term": "peck"
+     },
      {
       "page": "guide/automate/mcp.md",
       "hash": "db06a443fae43de9",
       "term": "path"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "bef344557895d594",
+      "term": "component"
      },
      {
       "page": "guide/automate/mcp.md",
@@ -22,6 +42,11 @@
      {
       "page": "guide/check-and-post/machines.md",
       "hash": "59b94d04b638a0a0",
+      "term": "retract"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "1d4ce55054b5a53c",
       "term": "retract"
      },
      {
@@ -72,6 +97,21 @@
      {
       "page": "guide/check-and-post/posting.md",
       "hash": "409e9a76e01c273d",
+      "term": "retract"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "26bdeb1f6b885d52",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "b9025335fe04a477",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "900ff88bb88ef3b3",
       "term": "retract"
      },
      {
@@ -176,7 +216,7 @@
      },
      {
       "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "89951e0b827a12a1",
+      "hash": "09652ea4f27819b8",
       "term": "bar"
      },
      {
@@ -331,7 +371,7 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "9338a482bfa99724",
+      "hash": "431198094b55e5aa",
       "term": "path"
      },
      {
@@ -348,11 +388,6 @@
       "page": "guide/getting-started/keyboard-and-mouse.md",
       "hash": "b8fcbd0fc5cdccde",
       "term": "boundary"
-     },
-     {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "path"
      },
      {
       "page": "guide/getting-started/workflows.md",
@@ -496,6 +531,21 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "fa5dcdbbfd4c8096",
+      "term": "retract"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "fa5dcdbbfd4c8096",
+      "term": "shank"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "fa5dcdbbfd4c8096",
+      "term": "axial"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "dcaabc2dc3e9c61d",
       "term": "axial"
      },
@@ -526,7 +576,7 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "38d2d90d68e10b83",
+      "hash": "c1756c39ece1e257",
       "term": "bar"
      },
      {
@@ -641,7 +691,7 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
+      "hash": "aabcdda6ae53210c",
       "term": "axial"
      },
      {
@@ -856,7 +906,17 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "9679a8010bd4a479",
+      "hash": "8aa7afdb01530c2a",
+      "term": "bore"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
       "term": "retract"
      },
      {
@@ -868,6 +928,11 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "ed5ae7b08713cf1f",
       "term": "path"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a428e6e71e738254",
+      "term": "rib"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -898,6 +963,11 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "8b6368cce07d3222",
       "term": "teeth"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "49a9185037bbb0af",
+      "term": "lead-in"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -1576,8 +1646,23 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "cf8bcf665ea92cdf",
+      "hash": "beba03a2b289d8dc",
       "term": "flute"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "beba03a2b289d8dc",
+      "term": "shank"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "0006cc63892168bd",
+      "term": "component"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "158251b7c6c7d7ea",
+      "term": "shank"
      },
      {
       "page": "guide/set-up/tools.md",
@@ -1652,6 +1737,11 @@
      {
       "page": "guide/set-up/tools.md",
       "hash": "9c2251283e5712a8",
+      "term": "component"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "5b303e40ee2004c6",
       "term": "component"
      }
     ]

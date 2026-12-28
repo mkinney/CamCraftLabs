@@ -1,54 +1,35 @@
-//! The table of four columns (CamCraftLabs#1415): no text is cut, and every row of a line is the
-//! same click.
+//! The list of the tab All (CamCraftLabs#1415, #1498): the problem first, and under it how bad it is,
+//! how it is fixed and where.
 //! Provenance: our own tests.
 
-use plugin_panel::Cell;
-use plugin_panel::overview::{BIND, CELL, KEYS, Line, rows};
+use plugin_panel::overview::{Line, items};
 
-fn cell<'a>(cells: &'a [(String, Cell)], row: usize, key: &str) -> &'a str {
-    let path = format!("/{BIND}/{row}/{key}");
-    match cells.iter().find(|(p, _)| *p == path) {
-        Some((_, Cell::Text(t))) => t,
-        other => panic!("{path}: {other:?}"),
+fn line(cells: [&str; 4]) -> Line {
+    Line {
+        id: "r1|F1".into(),
+        cells: cells.map(String::from),
     }
 }
 
 #[test]
-fn a_long_text_goes_on_in_the_next_row_with_the_same_id() {
-    let title = "Two walls that are too close to each other";
-    let texts = |a: &str| {
+fn a_line_says_the_problem_and_then_how_bad_how_to_fix_it_and_where() {
+    let got = items(&line(["Thin wall", "8 places", "Must fix", "By hand"]));
+    let got: Vec<_> = got
+        .iter()
+        .map(|i| (i.id.as_str(), i.text.as_str(), i.indent))
+        .collect();
+    assert_eq!(
+        got,
         [
-            a.into(),
-            "8 places".into(),
-            "Must fix".into(),
-            "By hand".into(),
+            ("r1|F1", "Thin wall", 0),
+            ("r1|F1", "Must fix · By hand · 8 places", 1)
         ]
-    };
-    let lines = [
-        Line {
-            id: "r1|F1".into(),
-            cells: texts(title),
-        },
-        Line {
-            id: "r2|F2".into(),
-            cells: texts("Short"),
-        },
-    ];
-    let cells = rows(&lines);
-    let count = cells.len() / 5;
-    assert!(count > 2, "the long title takes more than one row");
-    assert_eq!(cells.len(), count * 5, "each row has an id and four cells");
-    let last = count - 1;
-    let whole: Vec<&str> = (0..last).map(|k| cell(&cells, k, "problem")).collect();
-    assert_eq!(whole.join(" "), title);
-    for k in 0..last {
-        assert_eq!(cell(&cells, k, "id"), "r1|F1");
-    }
-    assert_eq!(cell(&cells, 0, "where"), "8 places");
-    assert_eq!(cell(&cells, 1, "where"), "", "a short text stands once");
-    assert_eq!(cell(&cells, last, "id"), "r2|F2");
-    for (k, key) in (0..count).flat_map(|k| KEYS.map(|key| (k, key))) {
-        assert!(cell(&cells, k, key).chars().count() <= CELL);
-    }
-    assert!(rows(&[]).is_empty());
+    );
+}
+
+#[test]
+fn an_empty_fact_leaves_no_sign() {
+    let got = items(&line(["Thin wall", "", "Must fix", ""]));
+    assert_eq!(got[1].text, "Must fix");
+    assert_eq!(items(&line(["Thin wall", "", "", ""])).len(), 1);
 }

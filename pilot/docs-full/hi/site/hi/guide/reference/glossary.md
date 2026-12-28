@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **मिल-टर्न।** CamCraft में ऐसी लेथ (मल्टीटास्किंग टर्निंग सेंटर) जो लाइव टूलिंग से मिलिंग भी करती है, आम तौर पर C अक्ष पर, इसलिए वह एक ही सेटअप में मिलिंग और टर्निंग करती है। Setup ग्रुप पर Mill-turning, मिलिंग और टर्निंग दोनों के ऑपरेशन ग्रुप दिखाता है। बिल्ट-इन मशीन `millturn.mch` (Multitasking 5-axis) है। यही शब्द कभी-कभी मिल पर टर्निंग के लिए भी इस्तेमाल होता है, जो एक अलग सेटअप है: वह प्रविष्टि देखें। [सेटअप](@/guide/set-up/setups.md#machines) देखें।
 
-**मॉडल।** पार्ट का वर्णन करने वाला इम्पोर्ट किया गया 3D मेश, STEP फ़ाइल या SolidCraft डिज़ाइन (STL, OBJ, STEP, `.sc` या `.solidcraft`)। इसे File ग्रुप पर **Model** से इम्पोर्ट करें। [पहली बार चलाना](@/guide/getting-started/first-run.md#a-first-toolpath) देखें।
+**मॉडल।** पार्ट का वर्णन करने वाला इम्पोर्ट किया गया 3D मेश, STEP फ़ाइल या SolidCraft डिज़ाइन (STL, OBJ, STEP, `.sc` या `.solidcraft`)। इसे **File > Import model…** से इम्पोर्ट करें। [पहली बार चलाना](@/guide/getting-started/first-run.md#a-first-toolpath) देखें।
 
 **नेटिव फ़ाइल।** किसी CAD प्रोग्राम की अपनी फ़ाइल (`.f3d`, `.sldprt`), जिसमें उसकी संपादन योग्य फ़ीचर हिस्ट्री होती है। CamCraft इसे नहीं खोलता: STEP एक्सपोर्ट करें, या इसे Dutchman से बदलें। [मॉडल से मशीन तक](@/guide/model-to-machine.md#design-files-native-and-neutral) देखें।
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

@@ -15,13 +15,13 @@ aliases = ["guide/tools/"]
 
 ## Tạo và chỉnh sửa dao
 
-Mở {{ <icon name="tools" /> }} **Tools** trong nhóm Setup trên ribbon. Chọn **New tool…**, đặt cho dao một tên không trùng và chọn loại dao. Nhập các giá trị của phần cắt, rãnh xoắn, chuôi dao, đầu kẹp dao, tốc độ và lượng chạy dao. Chọn **Add tool** để lưu dao.
+Mở {{ <icon name="tools" /> }} **Tools** ở bên trái của ribbon. Chọn **New...**, rồi **New tool…**, đặt cho dao một tên không trùng và chọn loại dao. Nhập các giá trị của phần cắt, rãnh xoắn, chuôi dao, đầu kẹp dao, tốc độ và lượng chạy dao. Chọn **Add tool** để lưu dao.
 
 **Tools** mở cửa sổ **Tool library** riêng, không phải một khung neo. Bạn có thể để cửa sổ này mở bên cạnh khung nhìn trong khi Properties hiển thị đối tượng khác. Thẻ neo Tool library cũ không còn nữa. **View > Tool library…** cũng mở cửa sổ này. Trên trang **Cutting tools**, chọn **Document** để xem các dao của công việc hoặc **Catalog** để xem các dao có sẵn. Bộ lọc theo loại dao và tên áp dụng cho cả hai nguồn. **My library** hiển thị các chi tiết dao của riêng bạn (xem [Chi tiết dao và chồng lắp ghép](#tool-components-and-stacks)).
 
-Mỗi trang của cửa sổ có một phần đầu và một phần chân. Phần đầu có nút quay lại, tên trang, và các thẻ **Cutting tools** (dao cắt) và **Holders** (đầu kẹp dao). Phần chân hiển thị một gợi ý và các nút của trang: **Close** ở trang danh sách, hoặc **Duplicate**, **Cancel** và **Apply** ở trang chỉnh sửa.
+Mỗi trang của cửa sổ có một phần đầu và một phần chân. Phần đầu có nút quay lại, tên trang, và các thẻ **Cutting tools** (dao cắt) và **Holders** (đầu kẹp dao). Phần chân hiển thị một gợi ý và các nút của trang: **Close** ở trang danh sách, hoặc **Duplicate**, **More**, **Revert** và **Apply** ở một dao đang mở. Dao mới có **Cancel** và **Add tool** ở đó.
 
-**Duplicate** bị tắt khi trình chỉnh sửa đang giữ một bản nháp mà bạn chưa áp dụng: các trường của dao, một đầu kẹp dao vừa chọn hoặc một đường bao đầu kẹp dao Custom, một thân khối được nhập hoặc được đặt lại, hoặc một chồng chi tiết khác với chồng đã lưu. Chữ hiện khi trỏ chuột nêu tên từng bản nháp có thay đổi chưa áp dụng và nút Apply dùng để áp dụng nó. Bấm vào nút đang tắt không làm gì cả và vẫn giữ bản nháp. Sau khi bạn áp dụng bản nháp, Duplicate hoạt động trở lại.
+**Duplicate** bị tắt khi trình chỉnh sửa đang giữ một bản nháp mà bạn chưa áp dụng: các trường của dao, một đầu kẹp dao vừa chọn hoặc một đường bao đầu kẹp dao Custom, một thân khối được nhập hoặc được đặt lại, hoặc một chồng cụm lắp ghép khác với chồng đã lưu. Chữ hiện khi trỏ chuột nêu tên từng bản nháp có thay đổi chưa áp dụng. **Apply** áp dụng tất cả chúng. Bấm vào nút đang tắt không làm gì cả và vẫn giữ bản nháp. Sau khi bạn áp dụng bản nháp, Duplicate hoạt động trở lại. **Export…** và **Save to My tools** trong **More** cũng chờ vì cùng lý do đó: chúng ghi dao đã lưu, không phải các giá trị bạn đã gõ.
 
 Danh sách dao có một dòng tiêu đề với một ô tìm kiếm, **Search tools**. Ô tìm kiếm tìm theo tên, loại, đường kính, đầu kẹp dao, số hiệu dao, mã chi tiết và nhà cung cấp. Dòng tiêu đề hiển thị "N of M tools". Thanh bên trái hiển thị từng nhóm dao. Danh sách có một cột **Recipes** và một cột **in document**.
 
@@ -39,19 +39,19 @@ Trong danh sách Document, cột **Holder** cho biết dao có loại đầu k�
 
 Biên dạng được vẽ và thân khối được nhập không nêu chiều dài tính từ đường chuẩn trục chính, và CamCraft không đoán giá trị này từ đường bao. Trỏ chuột vào ô Holder để xem các phép kiểm tra va chạm dùng gì. Đối với dao phay có **No holder**, các phép kiểm tra dùng hình trụ đầu kẹp dao lấy từ kích thước của dao, và dòng chữ cho biết kích cỡ của hình trụ đó.
 
-Để thay đổi một dao của tài liệu trong cửa sổ này, chọn **Edit** trong danh sách Document. Danh sách chuyển thành một thanh bên chứa các dao; **All tools** đưa bạn trở lại danh sách. Thẻ **Tool** chỉnh sửa loại, hình học và số hiệu dao. Thẻ **Details** chỉnh sửa nhóm vật liệu và các thông tin catalog. Thay đổi các trường rồi chọn **Apply**. Một lần chỉnh sửa hình học và catalog là một bước hoàn tác. Cửa sổ giữ bản nháp riêng của nó; việc gõ ở đó không ghi đè một bản nháp riêng trong Properties. Chọn một dao trong cửa sổ không làm Properties chuyển sang dao đó.
+Để thay đổi một dao của tài liệu trong cửa sổ này, chọn nó trong danh sách Document và chọn **Edit...**. Dao chiếm toàn bộ cửa sổ, với hình vẽ của nó bên cạnh các ô; **‹ List** quay lại danh sách. Các ô nằm trong các mục **Tool**, **Geometry**, **Holder**, **Cutting data** và **Details** (nhóm vật liệu và các thông tin catalog). Thay đổi các ô và chọn **Apply**: các con số, đầu kẹp dao và tên là một bước hoàn tác. Nếu một trong số đó bị từ chối, không có gì được lưu và mọi giá trị đã gõ vẫn còn. Khi bạn rời dao bằng **‹ List**, sang trang khác hoặc bằng **Close**, các thay đổi của bạn cũng được áp dụng. **Revert** bỏ chúng đi. Cửa sổ giữ bản nháp riêng của nó; việc gõ ở đó không ghi đè lên bản nháp riêng của Properties. Chọn một dao trong cửa sổ không làm Properties chuyển sang dao đó.
 
-Thẻ **Tool** hiển thị tên, số hiệu dao, số me, góc của đường xoắn, vật liệu dao và khả năng cắt tâm. Thẻ cũng hiển thị chiều dài nhô dao và chiều dài tính từ đường chuẩn trục chính suy ra từ đó. Phép kiểm tra phạm vi kẹp báo cho bạn biết khi chuôi dao nằm ngoài phạm vi kẹp của đầu kẹp dao. Hình chiếu mặc định là bản vẽ dao nhìn từ bên theo đúng tỷ lệ.
+Một dao đang mở hiển thị tên, số hiệu dao, số me, góc của đường xoắn, vật liệu dao và khả năng cắt tâm. Nó cũng hiển thị chiều dài nhô dao và chiều dài tính từ đường chuẩn trục chính suy ra từ đó. Phép kiểm tra phạm vi kẹp báo cho bạn biết khi chuôi dao nằm ngoài phạm vi kẹp của đầu kẹp dao. Chiều dài nhô dao đi theo chiều dài của dao bên ngoài đầu kẹp dao (rãnh xoắn và chuôi cộng lại) cho đến khi bạn gõ số đo của riêng mình. Nó không bao giờ có thể dài hơn chiều dài đó: trang sẽ báo khi một dao ngắn hơn làm giảm nó. Hình hiển thị mặc định là hình vẽ dao nhìn từ bên theo đúng tỷ lệ.
 
 Khi bạn thêm dao trên một máy có các ổ dao dành riêng, cửa sổ hiển thị số hiệu dao tiếp theo giống với số mà **Add tool** cấp. Máy có tất cả các ổ dành cho đầu dò đang được dùng sẽ nhận một thông báo từ chối cho biết cần làm gì. Nếu tốc độ của dao nằm ngoài dải tốc độ trục chính của máy đang lắp, cửa sổ và công cụ MCP `add_tool` cảnh báo ngay. Phép kiểm tra máy nêu cách khắc phục: sửa tốc độ của dao, hoặc áp dụng chế độ cắt.
 
 Bạn vẫn có thể chọn một dao của tài liệu trong khung Browser để chỉnh sửa các thiết lập của nó trong Properties. **Edit tool shape** mở cửa sổ hình dạng hiện có; nếu Properties đang hiển thị một dao khác, trước hết nó chuyển sang dao này để chỉnh sửa hình dạng. Các chỉnh sửa và lần nhập được ghi vào lịch sử hoàn tác. Một thay đổi hình học có thể làm các nguyên công dùng dao đó trở nên lỗi thời. Hãy tạo lại các nguyên công đó trước khi xuất mã bằng bộ hậu xử lý.
 
-Nguồn **Catalog** trong cửa sổ thư viện dao cung cấp các dao tích hợp sẵn. Chọn **Add** bên cạnh một mục có sẵn để sao chép nó vào tài liệu. Sau đó có thể chỉnh sửa bản sao. Thẻ **Details** của trình chỉnh sửa lưu nhóm vật liệu, mã sản phẩm, nhà cung cấp, lớp phủ và ghi chú; góc nghiêng đường xoắn nằm ở thẻ **Tool**. Trong Properties, các thông tin này nằm trong nhóm **Catalog**. Chúng đi theo dao trong dự án và trong thư viện. Khi nhập, dao được đối chiếu theo tên, không theo mã sản phẩm.
+Nguồn **Catalog** trong cửa sổ thư viện dao cung cấp các dao tích hợp sẵn. Chọn **Add** bên cạnh một mục có sẵn để sao chép nó vào tài liệu. Sau đó có thể chỉnh sửa bản sao. Mục **Details** của trình chỉnh sửa lưu nhóm vật liệu, mã sản phẩm, nhà cung cấp, lớp phủ và ghi chú; góc nghiêng đường xoắn nằm ở mục **Geometry**. Chúng đi theo dao trong dự án và trong thư viện. Khi nhập, dao được đối chiếu theo tên, không theo mã sản phẩm.
 
 Mũi taro lưu chiều ren của nó. Trình chỉnh sửa mũi taro có ô chọn **Left-hand tap**. Gợi ý của hàng này cho biết rằng bộ hậu xử lý không khai báo `leftHandTapping` sẽ từ chối mũi taro này khi xuất mã. Các dao cũ hơn là loại chiều phải. Bộ hậu xử lý Haas xuất chu trình taro cứng ren trái dưới dạng G74 với M04. Mỗi bộ hậu xử lý tích hợp khác không xuất chu trình taro ren trái nào, vì vậy CamCraft từ chối mũi taro ren trái trên đó khi xuất mã, trước khi bất kỳ tệp NC nào được ghi. Thông báo nêu tên nguyên công: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Đầu ra cho ren phải không thay đổi. Chiều ren đi theo dao trong dự án, thư viện dao và khi hoàn tác.
 
-Dao cắt cũng lưu chiều cắt của nó. Mỗi loại dao làm quay trục chính đều có hàng **Left-hand cutter (spindle reverse, M4)**. Dao cắt chiều trái được xuất với `M4`. Bộ hậu xử lý không thể đảo chiều trục chính sẽ từ chối dao cắt chiều trái và nêu tên nó, cả khi tạo lẫn khi xuất mã. Việc đổi chiều cắt làm các nguyên công dùng dao đó trở nên lỗi thời. Dự án có dao cắt chiều trái cần tệp dự án phiên bản 83 trở lên.
+Dao cắt cũng lưu chiều cắt của nó. Mỗi loại dao làm quay trục chính đều có hàng **Left-hand cutter (M4)**. Dao cắt chiều trái được xuất với `M4`. Bộ hậu xử lý không thể đảo chiều trục chính sẽ từ chối dao cắt chiều trái và nêu tên nó, cả khi tạo lẫn khi xuất mã. Việc đổi chiều cắt làm các nguyên công dùng dao đó trở nên lỗi thời. Dự án có dao cắt chiều trái cần tệp dự án phiên bản 83 trở lên.
 
 Chọn **Edit tool shape** để mở `Tool shape: <name>`. Thư viện đầu kẹp dao đứng đầu tiên, tiếp theo là các thẻ **Body** và **Profile**. Thân khối nhập vào và biên dạng vẽ được chỉnh sửa tại đó; Properties giữ các thiết lập của dao. **Close** đóng cửa sổ hình dạng và giữ lại dao.
 
@@ -65,7 +65,7 @@ Bản xem trước 3D của cửa sổ thư viện dao vẽ các rãnh thoát ph
 
 **Lollipop cutter** có đầu cầu trên một cổ dao nhỏ hơn. Đường kính là đường kính của đầu cầu. Chiều dài lưỡi cắt cho biết vị trí cổ dao tách khỏi đầu cầu, không phải chiều cao của đầu cầu: đầu cầu còn kéo dài đến một đường kính phía trên đỉnh dao. Đầu cầu 10 mm với cổ dao 4 mm chấp nhận chiều dài lưỡi cắt từ 5 mm đến khoảng 9.583 mm; chiều dài lưỡi cắt 10 mm bị từ chối. Đường kính và chiều dài chuôi dao là của phần cổ dao, và dao cắt đã khai báo phải chứa trọn đầu cầu. Các phép kiểm tra lẹm dao và mô phỏng phôi xét toàn bộ đầu cầu.
 
-**Centre cutting (may plunge into solid)** cho biết dao cắt có thể ăn dao dọc trục vào vật liệu hay không. Hãy đặt theo thông số kỹ thuật của dao thực. Dao tiện còn có các thiết lập hướng dao hoặc góc đã chạm dao. Chúng mô tả điểm được chạm dao trên máy; xem [Tiện](@/guide/operations/operations-turning.md).
+**Centre cutting** cho biết dao cắt có thể ăn dao dọc trục vào vật liệu hay không. Hãy đặt theo thông số kỹ thuật của dao thực. Dao tiện còn có các thiết lập hướng dao hoặc góc đã chạm dao. Chúng mô tả điểm được chạm dao trên máy; xem [Tiện](@/guide/operations/operations-turning.md).
 
 ### Dao tiện trong danh mục
 
@@ -79,9 +79,9 @@ Ví dụ, với một hốc trên ván ép gia công bằng dao phay ngón carbi
 
 Thiếu vật liệu, vật liệu dao hoặc số me thì kết quả là **No suggestion** kèm lý do. Hãy cung cấp dữ liệu được nêu tên; CamCraft không tự đoán. Nhóm **Cutting data** của trình chỉnh sửa dao còn có **Add material row** để lưu rpm và tốc độ tiến dao của riêng bạn cho từng vật liệu. **Apply** lưu các hàng đó. Vật liệu bị lặp, hoặc rpm hay tốc độ tiến dao không dương, sẽ bị từ chối và thông báo nêu tên dao. Các hàng và lựa chọn vật liệu đi theo dự án.
 
-## Thẻ Recipes
+## Recipes (công thức cắt)
 
-Trong cửa sổ thư viện dao, thẻ **Recipes** của một dao chứa một công thức cắt cho mỗi vật liệu gia công. Công thức cắt là tốc độ trục chính và tốc độ tiến dao của dao đối với vật liệu đó. Thẻ này giải thích điều đó ở phía trên. Hàng của vật liệu phôi có dấu sao. Mỗi hàng cũng hiển thị tốc độ cắt và lượng ăn dao mỗi răng suy ra từ tốc độ trục chính và tốc độ tiến dao của hàng đó.
+Trong cửa sổ thư viện dao, mục **Cutting data** của một dao đang mở chứa một công thức cắt cho mỗi vật liệu gia công. Công thức cắt là tốc độ trục chính và tốc độ tiến dao của dao đối với vật liệu đó. Mục này giải thích điều đó ở phía trên. Hàng của vật liệu phôi có dấu sao. Mỗi hàng cũng hiển thị tốc độ cắt và lượng ăn dao mỗi răng suy ra từ tốc độ trục chính và tốc độ tiến dao của hàng đó.
 
 - **Add material…** thêm một hàng cho vật liệu mà dao chưa có hàng nào.
 - **Suggest feeds and speeds** điền tốc độ tiến dao và tốc độ vào một hàng từ các bảng chế độ cắt.
@@ -229,9 +229,9 @@ Giá trị mà tệp ghi cho `AbsoluteGaugeLength` tùy thuộc vào đầu kẹ
 | Không có thân đầu kẹp dao | Chiều dài đầu kẹp dao của dao, như đã nhập trên dao |
 | Đầu kẹp dao trong thư viện (được chọn, hoặc mặc định của máy) | Chiều dài chuẩn trong thư viện |
 | Thân đầu kẹp dao tiện (cán dao tiện lỗ) | Chiều dài đầu kẹp dao của dao, như đã nhập trên dao |
-| Biên dạng đầu kẹp dao được vẽ, thân đầu kẹp dao được nhập, cụm chi tiết xếp chồng | Không đưa vào |
+| Biên dạng đầu kẹp dao được vẽ, thân đầu kẹp dao được nhập, cụm chi tiết xếp chồng | Không có tệp: việc xuất từ chối dao đó |
 
-Đầu kẹp dao được vẽ hoặc được nhập, hay cụm chi tiết xếp chồng, không nêu chiều dài chuẩn, nên tệp không ghi phần tử này. Lệnh xuất vẫn ghi tệp và nêu tên từng dao như vậy trong một cảnh báo (trên dòng trạng thái, và trong `warnings` đối với MCP và các tập lệnh). Khi nhập tệp đó, dao sẽ không có đầu kẹp dao. Hãy đo hoặc nhập chiều dài dao trên bộ điều khiển.
+Đầu kẹp dao được vẽ hoặc được nhập, hoặc một chồng cụm lắp ghép, không khai báo chiều dài dao tính từ đường chuẩn trục chính (gauge length), và không rõ bộ điều khiển WinMax làm gì với dao thiếu phần tử đó. Việc xuất từ chối dao như vậy, nêu đích danh nó và không ghi tệp nào. Hãy xuất nó sang `.camtools`, định dạng giữ nguyên vẹn đầu kẹp dao.
 
 Lệnh xuất cũng từ chối dao có đường kính đầu kẹp dao mà tệp không thể lưu được: khi nhập, dao có chiều dài chuẩn được gán một đầu kẹp dao có đường kính gấp hai lần đường kính chuôi dao, tối thiểu 20 mm. Đầu kẹp dao rộng hơn, chẳng hạn đầu kẹp dao trong thư viện, bị từ chối, kèm thông báo nêu tên; hãy dùng `.camtools` để giữ lại nó.
 
@@ -261,4 +261,4 @@ Các bước kiểm tra này không thay thế cho việc đo đạc, một bả
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

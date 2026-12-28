@@ -121,3 +121,41 @@ Not read a third time: the 1410 segments that the script did not list. This is n
 | retry | 62 | 248 | 429980 | 930557 | 47539 | 2.29 | 6 |
 
 Read 3 is not in this table: its tokens were not recorded in the same form. Wall time of the first run, without read 3: 2026-12-23 13:59 PST to 2026-12-23 18:11 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7b82217c0d` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 181 segments that were
+new or changed (179 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 37 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 181 segments | 0 / 5 / 5 / 4 |
+| 3, 37 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 7 |
+
+Class B:
+
+- `c2c8f0eb`: First sentence said the drill itself is cut; the drill cuts, with its point cone.
+- `23b285a1`: "Part turned about Y" read as a part once re-oriented; it is a part that rotates about Y.
+- `42780d53`: "Also stores its hand" read as "the cutter too stores"; hand unexplained; "left-hand" left in English in prose.
+- `48cae51c`: "Or move it there" said to move the stock; "it" is the fixture.
+- `afe5d654`: "Only hangs in the plate" read as "hangs only in the plate".
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 33 uses, 31 ok, 2 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 677 uses, 640 ok, 36 other sense, 1 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: "Move it there" was read as the fixture; the English leaves it open.
+
+This is not a native review. Tokens and time were not recorded.

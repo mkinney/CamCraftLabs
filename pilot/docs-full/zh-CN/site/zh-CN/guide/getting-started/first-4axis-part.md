@@ -52,12 +52,12 @@ CamCraft 不会为每个角度各建一个装夹。一个装夹包含全部五�
 
 1. **装载机床。**在浏览器中点击 **机床** 行。在 **Library** 列表中选择 `Tormach 770MX + microARC 4`。机床会立即装载。机床文件声明了一个名为 A、绕 X 轴的回转轴，没有行程限制（PathPilot 将 A 视为连续回转轴，没有软限位）。它还声明了 `nose_to_axis` 10.6（英寸，Z 轴位于顶端时主轴端面到 A 轴中心线的距离）。[分度摆动检查](@/guide/multi-axis/checks.md)使用该数值。
 2. **选择后处理器。**在浏览器中点击 **后处理** 行，然后在列表中选择 `Tormach PathPilot`。
-3. **设置单位。**在功能区中点击 {{ <icon name="tree-stock" /> }} **毛坯**。在 **Units** 行中选择 **Inches**。文档单位也是后处理输出程序的单位，因此本程序以 `G20` 开头。
+3. **设置单位。**在同一页面的 **Program units** 行中选择 **Inches**。文档单位也是后处理输出程序的单位，因此本程序以 `G20` 开头。
 
 ## 模型、毛坯和工件坐标系
 
-1. **导入模型。**点击 {{ <icon name="folder-open" /> }} **模型** 并选择 `examples/models/first-4axis-part.obj`。OBJ 文件没有单位，CamCraft 将其中的数值按毫米读取。毛坯页面显示模型尺寸：1.5 x 0.75 x 0.75 in。棒料轴线即 X 轴。自由端位于 X 0，轴线通过 Y 0、Z 0。
-2. **使毛坯贴合模型。**在毛坯页面上选择 **Box**，将 **拟合余量** 设为 0，然后点击 **Fit to Models**。此时毛坯就是能容纳圆棒料的方块：**长度（X）** 1.5、**宽度（Y）** 0.75、**高度（Z）** 0.75，其中 **X center** 为 -0.75，**Y center** 为 0，**Z bottom** 为 -0.375。Cylinder 毛坯总是沿 Z 轴竖立，因此不能用作沿 X 轴的棒料。该方块在本任务要切削的四个面上与棒料相接触。
+1. **导入模型。**选择 **文件** > **Import model…** 并选取 `examples/models/first-4axis-part.obj`。OBJ 文件没有单位，CamCraft 将其中的数值按毫米读取。毛坯页面显示模型尺寸：1.5 x 0.75 x 0.75 in。棒料轴线即 X 轴。自由端位于 X 0，轴线通过 Y 0、Z 0。
+2. **使毛坯贴合模型。**打开 **装夹** 组的菜单（单击按钮下方的组名），选择 {{ <icon name="tree-stock" /> }} **毛坯**。选择 **Box** 和 **Around the model**，并将 **Add sides**、**Add top** 和 **Add bottom** 设为 0。每个值在离开其字段时生效。此时毛坯就是能容纳圆棒料的方块：**长度（X）** 1.5、**宽度（Y）** 0.75、**高度（Z）** 0.75，并且（在 **位置与旋转** 下）**X center** 为 -0.75，**Y center** 为 0，**Z bottom** 为 -0.375。Cylinder 毛坯总是沿 Z 轴竖立，因此不能用作沿 X 轴的棒料。该方块在本任务要切削的四个面上与棒料相接触。
 3. **检查工件坐标系。**点击 {{ <icon name="tree-wcs" /> }} **原点**。将 **X origin**、**Y origin** 和 **Z origin** 保持为 0。这样工件坐标系 G54 就位于棒料自由端的 A 轴中心线上。
 
 工件坐标系必须位于 A 轴中心线上。`tormach.cps` 在转动后的零件坐标系中写出每个分度切削，只有当 G54 Y0 和 Z0 位于零件回转所绕的直线上时，这样做才正确。在机床上：
@@ -69,7 +69,7 @@ CamCraft 不会为每个角度各建一个装夹。一个装夹包含全部五�
 
 ## 工具
 
-点击 {{ <icon name="tools" /> }} **刀具**，然后点击 **新刀具…**。编辑器打开时默认是一把立铣刀。创建两把刀具：
+点击 {{ <icon name="tools" /> }} **刀具**，然后依次点击 **New...** 和 **新刀具…**。编辑器打开时默认是一把立铣刀。创建两把刀具：
 
 | 字段 | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 是 1/4 in 平底立铣刀。它的平底端一次走刀即可加工出每个
 
 ## 五道工序
 
-每道工序都是 **2D** 工作流选项卡中的 {{ <icon name="op-slot" /> }} **槽**：在两个输入点之间做一次直线走刀。对下面各表格中的每一行：
+每道工序都是功能区 **2D** 组中的 {{ <icon name="op-slot" /> }} **槽**：在两个输入点之间做一次直线走刀。对下面各表格中的每一行：
 
 1. 添加一个 **槽**。设置其 **刀具**，并将 **来源** 保持为毛坯。
 2. 点击 **重命名**，输入名称，然后选择 **应用名称**。
@@ -311,4 +311,4 @@ CamCraft 的毛坯仿真不对该程序作出判定，因此在上机床之前�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -7,8 +7,9 @@ use machinability_plugin::rated::fingerprint;
 use moldability_plugin::kept::{self, Kept};
 use moldability_plugin::stale::{Last, Shown, changed};
 use moldability_plugin::steps::{NEXT, make, open};
-use moldability_plugin::{check, make_mold, options, read_step};
+use moldability_plugin::{check, make_mold, mold_tab, options, read_step};
 use plugin_panel::Cell;
+use plugin_panel::lines::TabLine;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -16,7 +17,7 @@ mod table;
 use table::table;
 
 const READY: &str = "Ready to make";
-const OPEN: &str = "Not ready: not everything is checked";
+const OPEN: &str = "Not ready: check incomplete";
 const UNCHECKED: &str = "Not checked yet";
 
 fn step_file(name: &str) -> String {
@@ -54,13 +55,11 @@ fn not_ready(p: &Kept, why: &str) {
 fn a_whole_check_without_a_finding_is_ready() {
     let p = panel("clean", json!({}));
     let cells = p.cells();
-    assert_eq!(
-        rows(&cells, "summary"),
-        [READY, "Nothing to fix", "Only the shape was checked."]
-    );
+    assert_eq!(rows(&cells, "summary"), [READY, "Nothing to fix"]);
+    assert_eq!(rows(&cells, "status")[0], "Only the shape was checked.");
     let fix = rows(&cells, "step").join(" ");
     assert!(fix.contains("No problem found for Polypropylene (PP)."));
-    assert!(fix.contains("Next: open the tab Make mold."), "{fix}");
+    assert!(fix.contains("Next: open the tab Mold."), "{fix}");
 }
 
 /// Each reason that `open` knows, from a check that ran and lost a part of itself.
@@ -170,11 +169,7 @@ fn a_mark_that_the_process_does_not_check_is_not_ready() {
         assert!(p.steps.open.iter().any(|x| x.starts_with(why)), "{values}");
         let top = p.steps.top()[0].clone();
         assert!(top == OPEN || top == "Can't be made yet", "{values}: {top}");
-        let open = Kept {
-            more: true,
-            ..p.clone()
-        };
-        let cells = open.cells();
+        let cells = p.cells();
         for bind in ["step", "findings"] {
             assert!(
                 rows(&cells, bind).join(" ").contains(why),
@@ -271,7 +266,7 @@ fn a_fix_of_the_part_does_not_fix_the_mold() {
         let n = part.consider;
         assert_eq!(line, format!("Fixed. Places to consider: {n} → {n}"));
         assert_eq!(after.top()[0], OPEN);
-        let open = "The mold did not fit. Open the tab Make mold and make it again.";
+        let open = "The mold did not fit. Open the tab Mold and make it again.";
         assert_eq!(after.open, [open]);
         before = after;
     }
@@ -282,14 +277,21 @@ fn a_fix_of_the_part_does_not_fix_the_mold() {
 fn the_tab_make_mold_says_what_is_missing() {
     let about = |v: Value, machine, bodies| {
         let s = options::settings(&v).expect("settings");
-        make_mold::about(&s, machine, None, bodies).join(" ")
+        let missing = mold_tab::missing(&s, machine, None, bodies);
+        let tab = mold_tab::tab(&s.process, missing, None);
+        let text = |l: TabLine| [l.text, l.why.unwrap_or_default()].join(" ");
+        tab.lines
+            .into_iter()
+            .map(text)
+            .collect::<Vec<_>>()
+            .join(" ")
     };
     let machine = &options::machines().expect("machines")[0].0;
     assert!(about(json!({}), None, 1).contains("Choose the injection machine in Settings"));
     assert!(about(json!({}), Some(machine), 1).contains("One Undo takes the mold back."));
     assert!(about(json!({}), Some(machine), 2).contains("this one has 2"));
     let hollow = json!({"process": "rotational", "material": "hdpe"});
-    assert!(about(hollow.clone(), None, 1).starts_with("There is no mold to make here"));
+    assert!(about(hollow.clone(), None, 1).contains("There is no mold to make here"));
     let p = panel("clean", hollow);
     assert!(!rows(&p.cells(), "step").join(" ").contains("Make mold"));
 }
@@ -305,7 +307,8 @@ fn shape(volume: f64) -> Option<String> {
 /// What the panel shows after `cells` are written over it; an empty row counts as none.
 fn write(screen: &mut BTreeMap<String, String>, cells: Vec<(String, Cell)>) {
     for (path, cell) in cells {
-        if let (true, Cell::Text(t)) = (path.ends_with("/text"), cell) {
+        let shown = path.ends_with("/text") || path.starts_with("/summary/");
+        if let (true, Cell::Text(t)) = (shown, cell) {
             screen.insert(path, t);
         }
     }
@@ -323,7 +326,7 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
             let last = Last::from_json(&last.with_steps(&p.steps).to_json()).unwrap();
             let cells = p.cells();
             let of_step = |(path, _): &(String, Cell)| {
-                path.starts_with("/step") || path == "/summary/0/text" || path == "/summary/1/text"
+                path.starts_with("/step") || path.starts_with("/summary")
             };
             let mut screen = BTreeMap::new();
             write(&mut screen, cells.into_iter().filter(of_step).collect());
@@ -334,7 +337,9 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
                 assert!(status.contains("press Check part"), "{status}");
                 write(&mut screen, cells);
                 let left: Vec<&str> = screen.values().map(String::as_str).collect();
-                assert_eq!(left, ["Press Check part to see the steps.", UNCHECKED]);
+                assert_eq!(left.len(), 4, "{left:?}");
+                assert_eq!(left[..2].join(" "), "Press Check part to see the steps.");
+                assert_eq!(left[2..], [UNCHECKED, "Press Check part first"]);
             }
             let shown = hear(token("a", 3), 100.0).unwrap();
             assert_eq!(shown.status, p.status);
@@ -347,9 +352,9 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
 
 #[test]
 fn a_panel_that_was_never_checked_and_one_that_failed_have_no_answer() {
-    let first = kept::first_cells(&["The mold.".into()]);
+    let first = kept::first_cells(&mold_tab::first());
     let top = rows(&first, "summary");
-    assert_eq!(top, [UNCHECKED, "Press Check part. It changes nothing."]);
+    assert_eq!(top, [UNCHECKED, "Press Check part first"]);
     // The settings that it names are the ones that a check without a dialog takes.
     let s = options::settings(&json!({})).expect("settings");
     assert_eq!(

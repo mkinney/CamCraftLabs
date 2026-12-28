@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 ახლის შექმნა, გახსნა, შენახვა, პოსტპროცესორში გატარება, გასვლა, კოპირება, ჩასმა და წაშლა არაფერს აკეთებს, სანამ კლავიატურის ფოკუსი ტექსტურ ველშია, ამიტომ აკრეფილი ასო არასდროს ხსნის დიალოგს. გაუქმება და გამეორება ყველგან მუშაობს.
 
+კლავიშები, რომლებიც ფანჯრის უკან მდებარე დოკუმენტს ცვლის (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P და I), ასევე არაფერს აკეთებს, სანამ გახსნილია ბიბლიოთეკის, რედაქტორის, პარამეტრების ან მოთხოვნის ფანჯარა, მაგალითად ინსტრუმენტების ბიბლიოთეკა, ხოლო სტატუსის სტრიქონი ამბობს, რომელ ფანჯარას უჭირავს კლავიში; File კლავიშები (New, Open, Save, Post, Quit) კვლავ მუშაობს.
+
 ## ფანჯრები და მოთხოვნები
 
 Escape ხურავს ფანჯრების დასტის ზედა ფანჯარას: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** შეყვანის ფანჯარას და მსგავს ფანჯრებს. ერთი დაჭერა ხურავს ერთ ფანჯარას და არასდროს მის ქვეშ მყოფს, ხოლო სანამ მოთხოვნის ფანჯარა ღიაა, Escape ელოდება. **Set API key** შეყვანის ფანჯრის დახურვა არაფერს ინახავს.
@@ -152,7 +154,7 @@ Properties-ის ვიწრო პანელში, მაგალით�
 ამათ დღეს აპლიკაციაში არც კლავიატურის და არც თაგვის მიბმა არ აქვს:
 
 - Ctrl ისრის კლავიშებთან ერთად პანორამირებისთვის.
-- მალსახმობი ლენტის Paths და Deviate ელემენტებისთვის, ან Setup-ის ჯგუფებისთვის (Setups, Stock (ნამზადი), Origin (კოორდინატთა სათავე), Tools (ინსტრუმენტები)).
+- მალსახმობი Paths და Deviate ელემენტებისთვის, ან Setup ჯგუფის ბრძანებებისთვის (Setup, Stock (ნამზადი), Origin (კოორდინატთა სათავე), Tools (ინსტრუმენტები)).
 - ყველას მონიშვნა (Cmd+A ან Ctrl+A) ტექსტური ველის გარეთ.
 - თაგვის ნაგულისხმევ განაწილებაში: პანორამირება Ctrl, Shift ან Alt კლავიშით გადათრევით, ან მხოლოდ შუა ღილაკით. სხვა განაწილებებს ეს აქვს.
 - Escape ან Enter დაზგის რედაქტორსა და ინსტრუმენტის ფორმის რედაქტორში. ორივე ინახავს მონახაზს, რომელსაც თქვენ კრეფთ, ამიტომ არც ერთი კლავიში არ იყენებს და არ აუქმებს მას: გამოიყენეთ **Apply**, **Revert to mounted** ან დახურვის ღილაკი.
@@ -160,4 +162,4 @@ Properties-ის ვიწრო პანელში, მაგალით�
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

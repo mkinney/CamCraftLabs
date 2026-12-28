@@ -15,13 +15,13 @@ Lyhyitä toimintaohjeita, yksi tehtävää kohti. Ne eivät ole hakuteos: jokais
 
 Ohjeissa käytetään yhtä esimerkkikappaletta: repositorion tiedostoa `testdata/models/Milling-test.step`, joka on pieni STEP-malli. Mikä tahansa oma STEP-kappaleesi toimii samalla tavalla.
 
-Kaikki ohjeet alkavat samalla tavalla: {{ <icon name="folder-open" /> }} **Model** kappaleen tuomiseen, {{ <icon name="tree-stock" /> }} **Stock** aihion kuvaamiseen, {{ <icon name="tree-wcs" /> }} **Origin** työkappaleen nollapisteen sijoittamiseen ja {{ <icon name="tools" /> }} **Tools** > **New tool…** terien luomiseen ([Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md)).
+Kaikki ohjeet alkavat samalla tavalla: **File > Import model…** kappaleen tuomiseen, {{ <icon name="tree-stock" /> }} **Stock** aihion kuvaamiseen, {{ <icon name="tree-wcs" /> }} **Origin** työkappaleen nollapisteen sijoittamiseen ja {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** terien luomiseen ([Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md)).
 
 ## Aihion yläpinnan tasojyrsintä
 
-1. Valitse **Stock**-sivulla Box ja käytä **Fit to Models** -toimintoa, jotta aihio peittää kappaleen. Fit to Models ottaa ensin käyttöön sivulle luonnostelemasi aihion akselin, muodon, sijainnin ja käännön, joten sinun ei tarvitse napsauttaa Apply-painiketta ennen sitä. Laatikon jokaisella pinnalla on oma työvaransa: anna yläpinnalle se ylimääräinen materiaali, jonka haluat tasojyrsiä pois.
-2. Luo tasapäinen jyrsin tai tasojyrsin kohdassa **Tools** > **New tool…**. Sen on oltava haluamaasi työstöleveyttä suurempi.
-3. Lisää **Face** **2D**-välilehdeltä. Se lastuaa aihion yläpinnasta alas kappaleen yläpintaan asti 0.5 mm:n portain. Voit muuttaa tätä asetuksella **Cut Z** sekä **Heights**-sivulla kohdan **Levels** asetuksella **Stepdown**. Aseta **Passes**-sivulla **Stepover (Y spacing)**.
+1. Ensimmäinen tuonti asettaa aihion kappaleen ympärille. Tarkista se **Stock**-sivulla ja napsauta **Use this stock**, tai muuta sitä: valinnalla **Around the model** aihio seuraa kappaletta, ja **Add top** antaa lisämateriaalin, jonka haluat tasojyrsiä pois. Arvo tulee voimaan, kun poistut sen kentästä.
+2. Luo tasapäinen jyrsin tai tasojyrsin kohdassa **Tools** > **New...** > **New tool…**. Sen on oltava haluamaasi työstöleveyttä suurempi.
+3. Lisää **Face** **2D**-välilehdeltä. Se lastuaa aihion yläpinnasta alas kappaleen yläpintaan asti portaittain. Voit muuttaa tätä asetuksella **Cut Z** sekä **Heights**-sivulla kohdan **Levels** asetuksella **Stepdown**. Aseta **Passes**-sivulla **Stepover**.
 4. Napsauta **Generate** ja sitten **Simulate**: työkalun täytyy työstää aihion koko yläpinta. **Deviate** näyttää mahdollisesti jäljelle jääneen materiaalin.
 
 Lisätietoja: [Työvaiheet](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Lisätietoja: [Asetukset](@/guide/set-up/setups.md).
 ## 2D-kappaleen tasku ja ääriviiva
 
 1. Tuo STEP-malli ja määritä aihio kuten edellä.
-2. Lisää **Pocket** **2D**-välilehdeltä. Poimi **Geometry**-sivulla näkymäalueelta taskun pohjapinta tai sen silmukka (napsautus poimii koko pinnan).
+2. Lisää **Pocket** 2D-ryhmästä. Poimi **Geometry**-sivulla näkymäalueelta taskun pohjapinta tai sen silmukka (napsautus poimii koko pinnan).
 3. Aseta **Heights**-sivulla **Bottom Z** taskun pohjan tasolle ja aseta **Stepdown** kohdassa **Levels**. Aseta **Passes**-sivulla **Stepover** ja **Stock to leave** niin, että rouhinta jättää materiaalia viimeistelyn työstökertaa varten.
 4. Napsauta **Generate**. Lisää samalle geometrialle viimeistelyn työstökertaa varten toinen **Pocket** tai **Contour**, jossa **Stock to leave** on nolla, ja lisää samalla tavalla **Contour** ulkopuolen ympäri. Jos viimeistelet seinän yhdellä työkalulla, voit myös toisen työvaiheen lisäämisen sijaan kytkeä ääriviivatyövaiheessa **2D Contour** päälle asetuksen **Finish in this operation** (**Passes** -> **Finish allowance**, **Finishing passes** ja **Spring passes**). Pidä rouhinta ja viimeistely erillisinä työvaiheina aina, kun tarvitset eri työkalun, erilaisen sisäänajotavan tai erillisen viimeistelyn **Pocket**-työvaiheella.
 5. **Simulate** ja **Deviate**; painikkeet **Frame gouge** ja **Frame rest** siirtävät näkymän pahimpiin kohtiin.
 
 ## Reikäkuvion poraaminen ja kierteittäminen
 
-1. Lisää **Drill** **Drill**-välilehdeltä. Etsi mallin reiät napsauttamalla **Detect holes** tai poimi reiät itse: napsauta Geometry-välilehdellä **Pick holes**, lisää sitten reikä napsauttamalla näkymässä sen seinää tai pyöreää reunaa ja poista reikä napsauttamalla sitä, kun se on jo luettelossa. Jokainen poiminta on yksi kumoamisaskel. Napsautukset toimivat oletusarvoisessa Models-valintatilassa, eikä kaksoisnapsautuksen toinen napsautus poista ensimmäisellä napsautuksella lisättyä reikää. Kun olet valmis, napsauta **Stop picking holes**. Bore-työvaiheessa (väljennys) ja Thread-työvaiheessa (kierre) on sama painike; MCP:n kautta `add_picked_hole` ja `remove_picked_hole` tekevät saman.
+1. Lisää **Drill** Drill-ryhmästä. Etsi mallin reiät napsauttamalla **Detect holes** tai poimi reiät itse: napsauta Geometry-välilehdellä **Pick holes**, lisää sitten reikä napsauttamalla näkymässä sen seinää tai pyöreää reunaa ja poista reikä napsauttamalla sitä, kun se on jo luettelossa. Jokainen poiminta on yksi kumoamisaskel. Napsautukset toimivat oletusarvoisessa Models-valintatilassa, eikä kaksoisnapsautuksen toinen napsautus poista ensimmäisellä napsautuksella lisättyä reikää. Kun olet valmis, napsauta **Stop picking holes**. Bore-työvaiheessa (väljennys) ja Thread-työvaiheessa (kierre) on sama painike; MCP:n kautta `add_picked_hole` ja `remove_picked_hole` tekevät saman.
 2. Valitse työkierto (**Cycle**): spot (keskiöporaus), drill (poraus), peck (pistoporaus), deep (syväporaus) tai tap (kierteitys). Pistoporausta varten aseta **Peck depth**.
-3. Lisää yksi työvaihe kutakin työkalua kohti: ensin NC-pora, sitten pora ja sitten kierretappi (tai **Thread**-työvaihe **2D**-välilehdellä kierrejyrsintää varten).
+3. Lisää yksi työvaihe kutakin työkalua kohti: ensin NC-pora, sitten pora ja sitten kierretappi (tai kierrejyrsintää varten **Thread**-työvaihe, joka on myös Drill-ryhmässä).
 4. **Generate** kukin, **Simulate** ja **Post**. Jäykkä kierteitys vaatii koneen, jonka ilmoitetaan tukevan sitä; kone, jolta tuki puuttuu, hylätään, ja ilmoituksessa kone mainitaan nimeltä.
 
 ## Reunojen viisteet ja jäysteenpoisto
 
-1. Lisää **Chamfer** **2D**-välilehdellä itse valitsemillesi reunoille tai **Deburr** **3D**-välilehdellä kaikkien reunojen taittamiseksi.
+1. Lisää **Chamfer** 2D-ryhmästä itse valitsemillesi reunoille tai **Deburr** 3D-ryhmästä kaikkien reunojen taittamiseksi.
 2. Käytä viistetyökalua tai pientä pallopääjyrsintä; määritä sen koko kohdassa **Tools**.
 3. **Generate** ja sitten **Deviate**, jotta voit tarkistaa reunan taiton mallia vasten.
 
 ## Pinnan 3D-rouhinta ja -viimeistely
 
-1. Lisää **Adaptive** **2D**-välilehdellä tai 3D-rouhintastrategia kohdassa **3D Pocket** ja aseta **Stock to leave** kohdassa **Passes** viimeistelyä varten.
+1. Lisää **Adaptive** 2D-ryhmästä tai 3D-rouhintastrategia kohdasta **3D Pocket** ja aseta **Stock to leave** kohdassa **Passes** viimeistelyä varten.
 2. Lisää **3D Finish** ja valitse strategia (yhdensuuntainen, tasaharjanne, vesiraja, kynä ja muita). Käytä pallopääjyrsintä.
 3. Käytä jäännöskoneistuksessa rouhintatyövaiheen asetusta **Rest roughing**, jotta se työstää sitä, mitä aiempi työvaihe jätti.
 4. **Generate** kukin, **Simulate**, **Deviate**: etsi ensin ylileikkaukset ja sitten jäännösmateriaali.
 
 ## Sorvaa yksinkertainen kappale sorvissa
 
-1. Napsauta valintanauhan välilehtien vieressä olevaa konetilan painiketta ja valitse **Turning**. Valintanauhassa on nyt myös **Turn**-välilehti.
+1. Valitse sorvi asetuksen sivun Machine-ryhmästä. Valintanauha näyttää nyt Turning-ryhmän.
 2. Määritä aihio sylinteriksi ja työkappaleen nollapiste istukkaan tai otsapintaan.
 3. Lisää **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** ja **Part** tässä järjestyksessä, kullekin oma työkalunsa.
 4. **Generate** kukin järjestyksessä, **Simulate** ja sitten **Post** Fanuc Lathe -postprosessorilla.
@@ -106,4 +106,4 @@ Työkalukirjaston tuontia toisesta järjestelmästä ja yläjyrsimen konetilaa (
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -1,10 +1,11 @@
-//! The tab All (CamCraftLabs#1415): a table of four columns with one line for each rule, the steps
-//! of the tab Fix first and in their order, then the notes and the tips (the hints of the check),
-//! and under it the details of the chosen line: its findings with their faces and fixes, then the
-//! score and the rest of the check. **Show all** lists the findings of every line. Under a long
-//! table the details are folded until a click opens them.
+//! The tab All (CamCraftLabs#1415): a list with one line for each rule, the steps of the tab Fix first
+//! and in their order, then the notes and the tips (the hints of the check), and at the end the score
+//! and the rest of the check. A click on a line opens its findings with their faces and fixes where
+//! it is; **Show all** opens every line. On top stands what each fix button does, or why it is grey
+//! (CamCraftLabs#1498).
 //! Provenance: our own wording and layout, after the machinability plugin's.
 
+use crate::fix::Kind;
 use crate::hints;
 use crate::kept::Kept;
 use crate::report::{NONE_ROW, Row};
@@ -13,13 +14,10 @@ use crate::steps::{Steps, places, whys};
 use crate::text::{severity, t, tf, tn};
 use findings::{Finding, Severity};
 use mold::check::Mark;
-use plugin_panel::overview::{Line, MORE_ROW, folded, lines_of, rows as line_rows};
+use plugin_panel::overview::{BIND, Line, items as line_items};
 use plugin_panel::steps::waits_for;
-use plugin_panel::{Cell, WIDTH, list_rows, wrap};
+use plugin_panel::{Cell, Item, item_rows};
 use serde::{Deserialize, Serialize};
-
-/// The table of the details.
-pub const DETAILS: &str = "findings";
 
 /// One line of the table and the numbers (from 1) of its findings, or of its hints, which are
 /// numbered on from the findings.
@@ -148,53 +146,108 @@ pub fn chosen(entries: &[Entry], row: &str) -> Option<usize> {
     entries.iter().position(|e| e.numbers.contains(&n))
 }
 
-/// The cells of the table and of the details of the kept panel `k`.
-pub fn cells(k: &Kept) -> Vec<(String, Cell)> {
-    let mut lines: Vec<Line> = k.overview.iter().map(|e| e.line.clone()).collect();
-    if lines.is_empty() && k.findings.iter().all(|(id, _)| id == NONE_ROW) {
-        let nothing = [
-            t("step.count.none").into(),
-            String::new(),
-            String::new(),
-            String::new(),
-        ];
-        lines.push(Line {
-            id: NONE_ROW.into(),
-            cells: nothing,
-        });
+/// Whether the button of `kind` in the tab All works, and what it does on every place, or why it is grey.
+fn button(s: &Steps, kind: Kind) -> (bool, String) {
+    let (label, entry, none, no_step) = match kind {
+        Kind::Draft => (
+            "button.fix-draft",
+            "fix-draft",
+            "fix.no_draft",
+            "fix.no_draft_step",
+        ),
+        Kind::Corners => (
+            "button.fix-corners",
+            "fix-corners",
+            "fix.no_corner",
+            "fix.no_corner_step",
+        ),
+    };
+    let mut ways = s.list.iter().flat_map(|x| &x.ways);
+    let way = ways.find(|w| w.entry.as_deref() == Some(entry));
+    let works = way.is_some();
+    let what = match way {
+        Some(way) => way.text.join(" "),
+        None => {
+            let of_kind = |x: &&crate::steps::Step| kind.rules().contains(&x.rule_id.as_str());
+            match s.list.iter().find(of_kind) {
+                Some(step) => step.blocked.clone().unwrap_or_else(|| t(no_step).into()),
+                None => t(none).into(),
+            }
+        }
+    };
+    let text = tf("fix.area.named", &[("button", &t(label)), ("what", &what)]);
+    (works, text)
+}
+
+/// The lines about the two fix buttons: those above the list, and those on top of it. Above it stands why
+/// a button is grey, else what the first one does (CamCraftLabs#1498).
+fn buttons(s: &Steps) -> (Vec<String>, Vec<String>) {
+    let all = [Kind::Draft, Kind::Corners].map(|kind| button(s, kind));
+    let some_grey = all.iter().any(|(works, _)| !works);
+    let (mut above, mut on_top) = (Vec::new(), Vec::new());
+    for (works, text) in all {
+        if !works || !some_grey && above.is_empty() {
+            above.push(text);
+        } else {
+            on_top.push(text);
+        }
     }
-    let mut out = line_rows(&lines);
-    let numbers = k.chosen.and_then(|i| k.overview.get(i)).map(|e| &e.numbers);
-    // A panel that a version before the table kept has no lines: it shows everything.
-    let every = k.all || k.overview.is_empty();
-    let shown = |id: &str| match (every, numbers) {
-        (true, _) => true,
-        (_, Some(all)) => number(id).is_some_and(|n| all.contains(&n)),
-        // Nothing is chosen: only the sentences that name no finding.
-        _ => id == NONE_ROW,
-    };
-    let info = |text: &str| -> Vec<(String, String)> {
-        let rows = wrap(text, WIDTH).into_iter();
-        rows.map(|row| (NONE_ROW.to_string(), row)).collect()
-    };
-    let of = |list: &[(String, String)]| -> Vec<(String, String)> {
-        list.iter().filter(|(id, _)| shown(id)).cloned().collect()
-    };
-    let mut rows = of(&k.findings);
-    if !every && numbers.is_none() {
-        rows.extend(info(t("overview.pick")));
+    (above, on_top)
+}
+
+/// The lines above the list of the kept panel `k`.
+pub fn say(k: &Kept) -> Vec<String> {
+    if k.overview.is_empty() {
+        return vec![t("step.press").into()];
     }
-    rows.extend(of(&k.hints));
+    buttons(&k.steps).0
+}
+
+/// The rows of the list of the kept panel `k`.
+pub fn items(k: &Kept) -> Vec<Item> {
+    let info = |text: &str| Item::new(NONE_ROW, text, 0);
+    let mut out = Vec::new();
+    // A panel that a version before the lines kept has none: it shows everything.
+    let old = k.overview.is_empty();
+    if !old {
+        out.extend(buttons(&k.steps).1.iter().map(|text| info(text)));
+    }
+    let all = || k.findings.iter().chain(&k.hints);
+    // The sentences that name no finding: that there is none.
+    let named = |id: &str| old && id != NONE_ROW;
+    let first = k.findings.iter();
+    out.extend(
+        first
+            .filter(|(id, _)| id == NONE_ROW || named(id))
+            .map(|(id, text)| Item::new(id, text, 0)),
+    );
+    for (i, e) in k.overview.iter().enumerate() {
+        out.extend(line_items(&e.line));
+        if k.all || k.chosen == Some(i) {
+            let of_line = |id: &str| number(id).is_some_and(|n| e.numbers.contains(&n));
+            let opened = all().filter(|(id, _)| of_line(id));
+            out.extend(opened.map(|(id, text)| Item::new(id, text, 1)));
+        }
+    }
+    let last = k.hints.iter();
+    out.extend(
+        last.filter(|(id, _)| id == NONE_ROW || named(id))
+            .map(|(id, text)| Item::new(id, text, 0)),
+    );
     // A score that says "ready" never stands without what was not checked.
-    let details = k.steps.open.iter().chain(&k.details);
-    rows.extend(details.flat_map(|text| info(text)));
-    if let Some(keep) = folded(rows.len(), lines_of(&out)).filter(|_| !every && !k.more) {
-        let text = tf("details.more", &[("n", &rows.len())]);
-        rows.truncate(keep);
-        rows.push((MORE_ROW.into(), text));
+    out.extend(k.steps.open.iter().chain(&k.details).map(|x| info(x)));
+    // Each sentence has its own row id: SolidCraft marks every row of the picked one.
+    for (n, i) in out.iter_mut().enumerate() {
+        if i.id == NONE_ROW {
+            i.id = format!("{NONE_ROW}{n}");
+        }
     }
-    out.extend(list_rows(DETAILS, &rows));
     out
+}
+
+/// The cells of the list.
+pub fn cells(k: &Kept) -> Vec<(String, Cell)> {
+    item_rows(BIND, &items(k))
 }
 
 /// The lines and the rows of the hints of the check `c`, for its panel `panel`.

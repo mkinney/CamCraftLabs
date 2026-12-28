@@ -3,11 +3,11 @@
 
 use machinability::holefix::Action;
 use machinability_plugin::manifest::{
-    COMMANDS, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, LOG_BUTTONS, RIBBON_TAB, STEP_BUTTONS, STEP_FIX,
+    COMMANDS, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, PART_BUTTONS, RIBBON_TAB, STEP_BUTTONS, STEP_FIX,
     TOP_BUTTONS, description, entry_text, manifest,
 };
 use machinability_plugin::text::t;
-use machinability_plugin::{WORK_GRANT, fixmore};
+use machinability_plugin::{WORK_GRANT, fixmore, ways};
 use serde_json::Value;
 
 fn m() -> Value {
@@ -126,7 +126,11 @@ fn the_panel_only_entries_say_so() {
         let name = e["name"].as_str().expect("name");
         let slots = e["slots"].as_array().map_or(0, Vec::len);
         let text = e["input_schema"]["description"].as_str().expect("text");
-        let only = named_by_panel.iter().any(|n| n == name) && slots == 0;
+        // A fix that **Fix this** or **Fix chosen** calls has no button of its own: `host_ui` keeps it
+        // out of the menus (CamCraftLabs#1498).
+        // `fix-finding` is hidden too, but scripts and agents call it.
+        let hidden = e["host_ui"] == false && name != "fix-finding";
+        let only = (hidden || named_by_panel.iter().any(|n| n == name)) && slots == 0;
         assert_eq!(text.starts_with("Panel only: "), only, "{name}: {text}");
         if only {
             panel_only.push(name.to_string());
@@ -143,8 +147,6 @@ fn the_panel_only_entries_say_so() {
             "fix-relieve-diagonal",
             "fix-relieve-side",
             "show-all",
-            "log-save",
-            "report-save",
             "step-back",
             "step-next",
             "step-why",
@@ -156,38 +158,39 @@ fn the_panel_only_entries_say_so() {
             "fix-grow-radius",
             "fix-chamfer-edge",
             "fix-widen-slot",
-            "tap-confirm",
-            "show-jaws",
             "make-it-ask"
         ]
     );
 }
 
-/// The panel's buttons read as their entries, except **Fix chosen**, **Fix all like chosen** and
+/// The panel's buttons read as their entries, except **Fix chosen**, **Fix all like it** and
 /// the top row's **Check part**, which have the panel's own words (CamCraftLabs#309).
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
     let shown = |(entry, label): (&'static str, &'static str)| (entry, t(label));
     assert_eq!(shown(FIX_BUTTONS[0]), ("fix-row", "Fix chosen"));
-    assert_eq!(shown(FIX_BUTTONS[1]), ("fix-like", "Fix all like chosen"));
+    assert_eq!(shown(FIX_BUTTONS[1]), ("fix-like", "Fix all like it"));
     // CamCraftLabs#1386: Fix this calls `fix`, whose dialog rounds corners.
     assert_eq!(shown(STEP_FIX[0]), ("fix", "Fix this"));
-    let same = FIX_BUTTONS[2..].iter().chain(&LOG_BUTTONS);
-    for (entry, label) in same.chain(&HOLE_BUTTONS).chain(&STEP_BUTTONS) {
+    // **Fix all corners** is short: two buttons fit in a row of the panel (CamCraftLabs#1498).
+    let same = PART_BUTTONS[1..].iter().chain(&HOLE_BUTTONS);
+    for (entry, label) in same.chain(&STEP_BUTTONS) {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(t(label)), "{entry}");
     }
     // The top row's entries, in order, are checked in tests/tapped.rs (CamCraftLabs#616).
     assert_eq!(t(TOP_BUTTONS[0].1), "Check part");
-    // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
-    // The two corner reliefs are beside **Fix chosen** (CamCraftLabs#1285).
-    assert_eq!(HOLE_BUTTONS.len() + 2, Action::ALL.len());
-    let buttons = HOLE_BUTTONS
-        .into_iter()
-        .chain([FIX_BUTTONS[2], FIX_BUTTONS[3]]);
-    for ((entry, label), a) in buttons.zip(Action::ALL) {
+    // CamCraftLabs#312: one entry per hole or radius action, `fix-<id>`, named as the action, then
+    // the two corner reliefs (CamCraftLabs#1285).
+    let reliefs = [ways::DIAGONAL, ways::SIDE];
+    assert_eq!(HOLE_BUTTONS.len() + reliefs.len(), Action::ALL.len());
+    for ((entry, label), a) in HOLE_BUTTONS.into_iter().zip(Action::ALL) {
         assert_eq!(entry, fixmore::entry(a));
         assert_eq!(t(label), a.title());
         assert_eq!(fixmore::action_of_entry(entry), Some(a));
+    }
+    for (entry, a) in reliefs.into_iter().zip(&Action::ALL[HOLE_BUTTONS.len()..]) {
+        assert_eq!(entry, fixmore::entry(*a));
+        assert_eq!(fixmore::action_of_entry(entry), Some(*a));
     }
     assert_eq!(fixmore::action_of_entry("fix-row"), None);
     // No drill-point button: its cone cut does not read back (CamCraftLabs#355 review).
@@ -234,7 +237,6 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
         [
             ("rate".to_string(), "Rate".to_string()),
             ("fix".to_string(), "Fix corners".to_string()),
-            ("fix-finding".to_string(), "Fix finding".to_string()),
             ("intent-edit".to_string(), "Intent".to_string())
         ]
     );
@@ -244,8 +246,8 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
 
 /// SolidCraft gives every entry a button in the Model tab's Plugins group, except the entries
 /// only the panel names and those with `model_group: false`; with no ribbon slot label the button
-/// shows the entry's id (`docs/plugins.md`, "Button and menu labels"). CamCraftLabs#384: the
-/// `fix-finding` button read "fix-finding".
+/// shows the entry's id (`docs/plugins.md`, "Button and menu labels"). `fix-finding` has no button
+/// (CamCraftLabs#1498): it asks for a finding's number, which the panel never shows.
 #[test]
 fn no_button_shows_an_entry_id() {
     let m = m();
@@ -256,7 +258,7 @@ fn no_button_shows_an_entry_id() {
         let name = e["name"].as_str().expect("name");
         let slots = e["slots"].as_array().cloned().unwrap_or_default();
         let only_panel = panel.contains(&format!("\"{name}\"")) && slots.is_empty();
-        if only_panel || e["model_group"] == false {
+        if only_panel || e["model_group"] == false || e["host_ui"] == false {
             continue;
         }
         let label = slots
@@ -270,8 +272,13 @@ fn no_button_shows_an_entry_id() {
     }
     // `set-intent` and `intent` have `model_group: false` (CamCraftLabs#395); **Intent** is
     // `intent-edit`, which opens `set-intent` filled with the design's intent (CamCraftLabs#396).
-    assert_eq!(buttons, ["Rate", "Fix corners", "Fix finding", "Intent"]);
-    // The Plugins menu row and the dialog keep the entry's full name.
+    assert_eq!(buttons, ["Rate", "Fix corners", "Intent"]);
+    let all = entries();
+    let finding = all.iter().find(|e| e["name"] == "fix-finding");
+    let finding = finding.expect("agents still call it");
+    assert_eq!(finding["host_ui"], false);
+    assert!(finding.get("slots").is_none(), "{finding}");
+    // The dialog of the install keeps the entry's full name.
     assert_eq!(
         entry_text("fix-finding").map(|(t, _)| t),
         Some("Fix a hole or a small radius")
@@ -342,7 +349,9 @@ fn the_guide_says_which_entries_are_in_the_plugins_menu() {
             panel_only,
             "{name}: {text}"
         );
-        assert_eq!(text.contains("Plugins menu"), !panel_only, "{name}: {text}");
+        // `fix-finding` is for agents and scripts: `host_ui: false` keeps it out (#1498).
+        let in_menu = !panel_only && e["host_ui"] != false;
+        assert_eq!(text.contains("Plugins menu"), in_menu, "{name}: {text}");
         assert!(!text.contains("no menu row"), "{name}: {text}");
     }
     let changed = entries()

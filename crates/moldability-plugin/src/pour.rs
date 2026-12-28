@@ -88,10 +88,11 @@ fn lines(k: usize, step: &Advice, open: bool) -> Vec<String> {
     out.extend(wrap(&step.more, WIDTH));
     for s in &step.sources {
         out.extend(wrap(&tf("pour.source", &[("source", &s.name)]), WIDTH));
-        // A longer address would be cut into pieces: the name says where it is, and the reply of
-        // `check` has it whole.
-        let short = |u: &&String| u.chars().count() <= WIDTH;
-        out.extend(s.url.iter().filter(short).cloned());
+        // Without `https://` the place in a video is one row, and a browser finds it all the same. A longer
+        // address would be cut into pieces: the name says where it is, and the reply of `check` has it whole.
+        let bare = |u: &String| u.trim_start_matches("https://").to_string();
+        let short = |u: &String| u.chars().count() <= WIDTH;
+        out.extend(s.url.iter().map(bare).filter(short));
     }
     out
 }

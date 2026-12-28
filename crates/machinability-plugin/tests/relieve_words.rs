@@ -123,8 +123,9 @@ fn offered(name: &str, s: &Settings) -> (Vec<String>, Value) {
         .find(|f| f["rule_id"] == SHARP_CORNER)
         .expect("a sharp corner")
         .clone();
-    let row = f["row"].as_str().map(String::from);
-    let lines = machinability_plugin::fixarea::chosen(&r.model, row.as_deref());
+    let mut saved = machinability_plugin::list::Saved::new(r.model.clone(), "");
+    saved.chosen = f["row"].as_str().map(String::from);
+    let lines = machinability_plugin::fixarea::chosen(&saved);
     (lines, f["fix_calls"].clone())
 }
 
@@ -155,7 +156,7 @@ fn the_round_comes_first_for_a_plain_pocket_and_the_relief_where_a_square_part_g
         let first = calls[0]["entry"] == "fix-finding";
         assert_eq!(first, relief_first, "{name}: {calls}");
         let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
-        let (round, relief) = (at("rounds this corner"), at("through the corner point"));
+        let (round, relief) = (at("rounds 1 corner"), at("Relieve the corners"));
         assert!(round.is_some() && relief.is_some(), "{name}: {lines:?}");
         assert_eq!(relief < round, relief_first, "{name}: {lines:?}");
         assert!(at("Relieve them when a square part goes in").is_some());

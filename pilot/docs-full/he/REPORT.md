@@ -442,3 +442,42 @@ file that is not a part of the guide. With the move it writes all pages, and `do
 | wordlist | 7 | 154 | 742759 | 4195540 | 161442 | 13.13 | 31 |
 
 Wall time: 2026-12-23 19:14 PST to 2026-12-23 23:04 PST. List price is what the tokens would cost on the API; the run used a subscription. Read 3 is not in the table.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 0 / 5 / 1 / 3 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: Z stop / upper stop was a mechanical stopper (as in workholding); now the end of travel of Z.
+- `1791ce79`: Tooltip was written as "tool description", which reads as the cutting tool; now the hover text used elsewhere.
+- `35b0292c`: Tooltip read as "tool description" of an operation that has no tool; now hover text.
+- `5b4707d5`: "Reads incomplete" said the operation is called incomplete; now shown in that state. Also a broken verb form at "bridged hole".
+- `c9244071`: Part-in-spindle was "part inside the main axis"; the spindle is not an axis.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 107 uses, 98 ok, 9 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 1906 uses, 1719 ok, 175 other sense, 12 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: מעוכב for a held post; "blocked" would be clearer. The link text "First run" differs between pages.
+
+This is not a native review. Tokens and time were not recorded.

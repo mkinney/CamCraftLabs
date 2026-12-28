@@ -17,7 +17,6 @@
 pub mod agent;
 pub mod clean;
 pub mod copies;
-pub mod details;
 pub mod faces;
 pub mod failure;
 pub mod fix;
@@ -31,6 +30,7 @@ pub mod list;
 pub mod listen;
 pub mod make_it;
 pub mod manifest;
+pub mod on;
 pub mod onbody;
 pub mod options;
 pub mod overview;
@@ -49,6 +49,7 @@ pub mod steps;
 pub mod tapped;
 pub mod text;
 pub mod update;
+pub mod ways;
 
 #[cfg(all(target_arch = "wasm32", feature = "component"))]
 mod component;
@@ -67,7 +68,7 @@ pub const STEP_FILE: &str = "machinability-plugin.step";
 pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
-/// The shop report the panel's Export report button writes, in the approved folder
+/// The shop report **Export report** writes, in the approved folder
 /// (CamCraftLabs#574, a web page since #1415; SolidCraft 0.60.2 gives a plugin no save dialog and
 /// no clipboard).
 pub const REPORT_FILE: &str = "machinability-report.html";
@@ -218,27 +219,28 @@ pub fn rate_part(
         brep,
         ids: &ids,
         offers: &offers,
-        one_body: bodies.len() == 1,
+        settings: s,
+        radius,
     };
-    let mut todo = steps::make::steps(&rating, &model);
+    // What each button does on each row: the tabs Fix and All both tell it from here.
+    let on = on::of(&rating, &model, bodies.len());
+    let mut todo = steps::make::steps(&rating, &model, &on);
+    model.on = Some(on);
     let unread = steps::open::unread(bodies.len(), model_faces);
     todo.open = steps::open::open(&analysis, s, &sc, unread)?;
     model.overview = overview::lines(&rating, &model, &todo);
     model.steps = Some(todo);
     reply["groups"] = report::groups(&model);
+    let saved = list::Saved::new(model, t("status.rated"));
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
     reply["list"] = serde_json::json!({
-        "rule_rows": model.rules.len(),
-        "first_rule": model.rules.first().map(|r| r.rule_id.clone()),
-        "rows": list::rows(&model, &list::View::default()).len() / 3,
+        "rule_rows": saved.model.rules.len(),
+        "first_rule": saved.model.rules.first().map(|r| r.rule_id.clone()),
+        "rows": overview::rows(&saved).len() / 3,
     });
     let report = machinability::shop::report(&analysis, &names);
-    let cells = report::screen(&list::Saved {
-        model: model.clone(),
-        view: Default::default(),
-        chosen: None,
-        status: t("status.rated").into(),
-    });
+    let cells = report::screen(&saved);
+    let model = saved.model;
     let mut rated = Rated {
         analysis,
         reply,

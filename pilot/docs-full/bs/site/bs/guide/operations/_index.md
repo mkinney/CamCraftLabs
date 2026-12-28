@@ -49,7 +49,7 @@ Kartice su:
 - **Feeds:** broj obrtaja vretena i brzine posmaka.
 - **Machine:** samo kod nekoliko vrsta koje upravljaju vlastitom funkcijom mašine.
 
-Izmjene na stranici ostaju na čekanju dok ne kliknete **Apply** ili {{ <icon name="act-generate" /> }} **Generate**. Oboje se može poništiti pomoću Ctrl+Z (Cmd+Z na macOS).
+Izmjene na stranici ostaju na čekanju dok ne kliknete **Apply** ili {{ <icon name="act-generate" /> }} **Generate**. Primjenjuju ih i **Close** te prelazak na drugu stranicu; **Discard edits** u meniju s dodatnim opcijama stranice ih odbacuje. Primijenjene izmjene mogu se poništiti pomoću Ctrl+Z (Cmd+Z na macOS).
 
 Svaka vrsta struganja ima svoj odjeljak s postavkama, zadanim vrijednostima i uobičajenim razlozima odbijanja na stranici [Operacije struganja](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Ovaj recept nije isto što i podaci o rezu za alat za rezanje vodenim mlazom ili
 
 {{ <icon name="act-generate" /> }} **Generate** izračunava putanju alata i provjerava je. Operacija može biti u jednom od tri stanja (prikazuje ga njena ikona u pregledniku):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** putanja alata još nikada nije generisana.
-- {{ <icon name="badge-stale" /> }} **Stale:** nešto od čega zavisi (model, pripremak, alat, nulta tačka radnog predmeta ili njene vlastite postavke) promijenilo se otkako je generisana. Generišite je ponovo.
-- {{ <icon name="badge-ok" /> }} **Generated:** keširana putanja alata odgovara svojim ulaznim podacima.
+- {{ <icon name="badge-never" /> }} **Never generated:** nikada nije generisana.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** nešto od čega zavisi (model, pripremak, alat, nulta tačka radnog predmeta ili njene vlastite postavke) promijenilo se otkako je generisana. Generišite je ponovo.
+- {{ <icon name="badge-ok" /> }} **Up to date:** keširana putanja alata odgovara svojim ulaznim podacima.
 
 U desktop aplikaciji putanja alata generiše se u pozadini. Dok to traje, kartica pri vrhu u sredini grafičkog prikaza pokazuje **Generisanje** s imenom operacije, "(2 of 5)" kada još operacija čeka na red, broj sekundi koliko generisanje traje, traku napretka i dugme **Cancel generation**. Kartica nestaje kada putanja alata stigne, kada se generisanje odbije (razlog ostaje na kartici **Issues**) ili kada ga otkažete. Otkazivanje zadržava staru putanju alata i odbacuje operacije koje čekaju.
 
@@ -119,4 +119,4 @@ Višeosne vrste operacija, Probe, Plasma Profile, Waterjet Profile, Laser Profil
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

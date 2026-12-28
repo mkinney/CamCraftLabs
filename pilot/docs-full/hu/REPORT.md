@@ -149,3 +149,44 @@ This is still a machine read. It does not replace the native review.
 | retry | 14 | 56 | 115742 | 226142 | 13364 | 0.62 | 2 |
 
 Wall time: 2026-12-23 11:54 PST to 2026-12-23 13:45 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `43d50b41e4` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 197 segments that were
+new or changed (195 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 197 segments | 0 / 7 / 5 / 2 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: "The reader" (program parser) was "az olvasó", which reads as the person reading the guide.
+- `a2b06200`: Relative clause hung on the plunge; it is the thin floor, rim or wall that the grid cannot tell from air.
+- `c2c8f0eb`: Rapid "back down into" a hole read as moving backwards, "down" was lost; bull mill term also unified.
+- `b9025335`: List followed "nem ír % sort", so sequence numbers, arcs and the rest read as not written.
+- `f9e704d4`: "Cut in shorter pieces" means the move is split; it said the cut is taken in shorter pieces.
+- `25f0abae`: "Can be missed" (not detected) was "elmaradhat", which says the engraving may not be made.
+- `5fe489ae`: Field engine was a "motor"; tilted turn and skew turn had the same word, though one is allowed and one refused.
+- `fa5dcdbb`: 'standing' is upright, not stationary.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 541 uses, 431 ok, 109 other sense, 1 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8117 uses, 6976 ok, 1106 other sense, 35 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: The lead of a pass is *rávezetés* in the text and *ráállás / leállás* in headings. Multi-start is worded in two ways.
+
+This is not a native review. Tokens and time were not recorded.

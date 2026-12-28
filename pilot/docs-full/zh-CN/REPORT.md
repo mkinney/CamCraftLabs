@@ -206,3 +206,43 @@ Not read a third time: the 1925 segments that the script did not list. This is n
 | read 3, test and reread | 5 | 10 | 116901 | 3245 | 12665 | 1.19 | 1 |
 
 Wall time without read 3: 2026-12-23 08:36 PST to 2026-12-23 09:31 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was, but for renamed app labels (see below).
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 3 / 2 / 2 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class B:
+
+- `5110f30f`: "Still in solid" was rendered as a CAD solid body; it means uncut material remains under the tool's core.
+- `48cae51c`: "Fitted one time" read as "only within one operation"; it means fitted once and not again.
+- `8c4f01fb`: Read as milling the vise's own seat face; the earlier setup faces the seat side of the stock.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 1044 uses, 876 ok, 166 other sense, 2 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 14436 uses, 12757 ok, 1636 other sense, 43 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: Spot drill is 中心钻 (glossary), which is a centre drill. Drafted is 草稿 and 草拟.
+
+CamCraft's Chinese catalogue changed since the last build: "Setup" is now 装夹, and it has no word for "Setups" and "Create first setup", which the app then
+shows in English. So the label, and only the label, changed in 10 paragraphs whose English did not. One stored text (`43515523`) had the old label
+spelled out and now has the key.
+
+This is not a native review. Tokens and time were not recorded.

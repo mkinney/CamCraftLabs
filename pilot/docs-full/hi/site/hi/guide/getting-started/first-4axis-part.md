@@ -52,12 +52,12 @@ CamCraft हर कोण के लिए अलग सेटअप नही�
 
 1. **मशीन माउंट करें।** ब्राउज़र में **Machine** पंक्ति पर क्लिक करें। **Library** सूची में `Tormach 770MX + microARC 4` चुनें। मशीन तुरंत माउंट हो जाती है। मशीन फ़ाइल X के चारों ओर घूमने वाली A नाम की एक रोटरी बताती है, जिसकी कोई ट्रैवल सीमा नहीं है (PathPilot A को निरंतर मानता है, बिना किसी सॉफ़्ट लिमिट के)। यह `nose_to_axis` 10.6 भी बताती है (इंच में, Z के सबसे ऊपर होने पर स्पिंडल नोज़ से A सेंटरलाइन तक)। [इंडेक्स स्विंग जाँच](@/guide/multi-axis/checks.md) इसी संख्या का उपयोग करती है।
 2. **पोस्ट चुनें।** ब्राउज़र में **Post** पंक्ति पर क्लिक करें और सूची में `Tormach PathPilot` चुनें।
-3. **इकाई सेट करें।** रिबन में {{ <icon name="tree-stock" /> }} **Stock** पर क्लिक करें। **Units** पंक्ति में **Inches** चुनें। डॉक्यूमेंट की इकाई ही पोस्ट किए गए प्रोग्राम की इकाई भी होती है, इसलिए यह प्रोग्राम `G20` से शुरू होता है।
+3. **इकाई सेट करें।** उसी पेज पर **Program units** पंक्ति में **Inches** चुनें। डॉक्यूमेंट की इकाई ही पोस्ट किए गए प्रोग्राम की इकाई भी होती है, इसलिए यह प्रोग्राम `G20` से शुरू होता है।
 
 ## मॉडल, स्टॉक और वर्क ऑफ़सेट
 
-1. **मॉडल इम्पोर्ट करें।** {{ <icon name="folder-open" /> }} **Model** पर क्लिक करें और `examples/models/first-4axis-part.obj` चुनें। OBJ फ़ाइल में कोई इकाई नहीं होती और CamCraft उसकी संख्याओं को मिलीमीटर में पढ़ता है। Stock पेज मॉडल का आकार दिखाता है: 1.5 x 0.75 x 0.75 in। बार का अक्ष X अक्ष है। खुला सिरा X 0 पर है और अक्ष Y 0, Z 0 से होकर जाता है।
-2. **स्टॉक फिट करें।** Stock पेज पर **Box** चुनें, **Fit margin** को 0 पर सेट करें और **Fit to Models** पर क्लिक करें। अब स्टॉक वह बॉक्स है जिसमें गोल बार फिट होता है: **Length (X)** 1.5, **Width (Y)** 0.75 और **Height (Z)** 0.75, साथ में **X center** -0.75, **Y center** 0 और **Z bottom** -0.375। Cylinder स्टॉक हमेशा Z के अनुदिश खड़ा होता है, इसलिए वह X के अनुदिश बार नहीं हो सकता। बॉक्स बार को उन चार फ़ेस पर छूता है जिन्हें यह जॉब काटता है।
+1. **मॉडल इम्पोर्ट करें।** **File** > **Import model…** चुनें और `examples/models/first-4axis-part.obj` चुनें। OBJ फ़ाइल में कोई इकाई नहीं होती और CamCraft उसकी संख्याओं को मिलीमीटर में पढ़ता है। Stock पेज मॉडल का आकार दिखाता है: 1.5 x 0.75 x 0.75 in। बार का अक्ष X अक्ष है। खुला सिरा X 0 पर है और अक्ष Y 0, Z 0 से होकर जाता है।
+2. **स्टॉक फिट करें।** **Setup** समूह का मेन्यू खोलें (बटनों के नीचे उसके नाम पर क्लिक करें) और {{ <icon name="tree-stock" /> }} **Stock** चुनें। **Box** और **Around the model** चुनें, और **Add sides**, **Add top** तथा **Add bottom** को 0 पर सेट करें। हर मान तब लागू होता है जब आप उसका फ़ील्ड छोड़ते हैं। अब स्टॉक वह बॉक्स है जिसमें गोल बार फिट होता है: **Length (X)** 1.5, **Width (Y)** 0.75 और **Height (Z)** 0.75, साथ में (**Position and rotation** के अंतर्गत) **X center** -0.75, **Y center** 0 और **Z bottom** -0.375। Cylinder स्टॉक हमेशा Z के अनुदिश खड़ा होता है, इसलिए वह X के अनुदिश बार नहीं हो सकता। बॉक्स बार को उन चार फ़ेस पर छूता है जिन्हें यह जॉब काटता है।
 3. **वर्क ऑफ़सेट जाँचें।** {{ <icon name="tree-wcs" /> }} **Origin** पर क्लिक करें। **X origin**, **Y origin** और **Z origin** को 0 पर रखें। तब वर्क ऑफ़सेट G54 बार के खुले सिरे पर, A सेंटरलाइन पर होता है।
 
 वर्क ऑफ़सेट A सेंटरलाइन पर होना चाहिए। `tormach.cps` हर इंडेक्स्ड कट को घुमाए गए पार्ट के फ़्रेम में लिखता है, और यह तभी सही होता है जब G54 Y0 और Z0 उस रेखा पर हों जिसके चारों ओर पार्ट घूमता है। मशीन पर:
@@ -69,7 +69,7 @@ CamCraft हर कोण के लिए अलग सेटअप नही�
 
 ## टूल
 
-{{ <icon name="tools" /> }} **Tools** पर क्लिक करें, फिर **New tool…** पर। एडिटर एक एंड मिल के साथ खुलता है। दो टूल बनाएँ:
+{{ <icon name="tools" /> }} **Tools** पर क्लिक करें, फिर **New...** और **New tool…** पर। एडिटर एक एंड मिल के साथ खुलता है। दो टूल बनाएँ:
 
 | फ़ील्ड | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 एक 1/4 in फ़्लैट एंड मिल है। इसका �
 
 ## पाँच ऑपरेशन
 
-हर ऑपरेशन **2D** वर्कफ़्लो टैब का एक {{ <icon name="op-slot" /> }} **Slot** है: टाइप किए गए दो बिंदुओं के बीच एक सीधा पास। नीचे की तालिकाओं की हर पंक्ति के लिए:
+हर ऑपरेशन रिबन के **2D** समूह का एक {{ <icon name="op-slot" /> }} **Slot** है: टाइप किए गए दो बिंदुओं के बीच एक सीधा पास। नीचे की तालिकाओं की हर पंक्ति के लिए:
 
 1. एक **Slot** जोड़ें। उसका **Tool** सेट करें, और **Source** को Stock पर ही रखें।
 2. **Rename** पर क्लिक करें, नाम टाइप करें और **Apply name** चुनें।
@@ -311,4 +311,4 @@ Headless UI कैप्चर उपलब्ध है। गाइड के 
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

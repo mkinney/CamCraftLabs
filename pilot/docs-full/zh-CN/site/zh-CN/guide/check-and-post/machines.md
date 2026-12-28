@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | 铣床 | 2D 铣削、3D 铣削、钻孔、多轴 | 所有铣削后处理器 | VMC 3 轴、倾斜摆头 5 轴、Tormach、Carvera |
 | 雕刻机 | 与铣床相同的工序，另加雕刻机选项 | 所有铣削后处理器 | Tormach 24R、xsTECH、Sienci AltMill |
-| 车床 | 车削，以及轴向钻孔 | Fanuc Lathe、Haas Lathe、Tormach PathPilot Lathe、Centroid CNC12 Lathe（草稿） | 车削中心 2 轴、Tormach 8L、15L、15LX |
+| 车床 | 车削，以及轴向钻孔 | Fanuc Lathe、Haas Lathe、Tormach PathPilot Lathe、Siemens Sinumerik Lathe（808D 和 801T，草稿）、Centroid CNC12 Lathe（草稿）、Doosan Puma Lathe（草稿） | 车削中心 2 轴、Tormach 8L、15L、15LX |
 | 车铣复合（动力刀具） | 铣削和车削 | 所有铣削和车床后处理器，Heidenhain Klartext 除外 | 多任务 5 轴 |
 | 等离子 | 仅限等离子轮廓 | Tormach PathPilot Plasma | Tormach 1300PL |
 | 线切割 / 电火花成形 | 电极丝轮廓（线切割）；成形放电、侧向放电（电火花成形） | Generic ISO Wire EDM、Sodick Wire EDM (Mark 21)、Sodick Wire EDM (LN2W)、Agie Wire EDM (AgieVision)、G-EDM Wire EDM、Brother HS Wire EDM；Sinker EDM (ISO) | Sodick ALC400G、Sodick AQ600L（需补全其电火花加工数据）、AGIECUT Classic 2S（模板，仅用于 Agie Wire EDM (AgieVision) 后处理器）、G-EDM Wire EDM（模板，用于 G-EDM Wire EDM 后处理器；请填入行程和加工条件）、Brother HS-70A（请填入其行程；替换示例条件）；电火花成形机床文件需自行提供 |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## 铣床
 
-默认类型。功能区显示铣削分区（2D、3D、钻孔、多轴）。文件中的回转轴会解锁回转和多轴工序；声明了倾斜方向的轴（摆头或摇篮）会使刀具倾斜，而 C 轴工作台只旋转零件。如果程序要求机床无法保持的倾斜角度，该程序会被拒绝，提示信息会指出具体名称。
+默认类型。功能区显示铣削组（2D、钻孔、3D、测头）。文件中的回转轴会添加包含回转和多轴工序的多轴组；声明了倾斜方向的轴（摆头或摇篮）会使刀具倾斜，而 C 轴工作台只旋转零件。如果程序要求机床无法保持的倾斜角度，该程序会被拒绝，提示信息会指出具体名称。
 
 有关 3+2、连续 4 轴和 5 轴加工的设置方法、哪些机床和后处理器支持此类加工以及检查哪些内容，参见[4 轴和 5 轴加工](@/guide/multi-axis/_index.md)。
 
@@ -56,6 +56,7 @@ Z 轴滑台承载主轴，因此其跨度在主轴基准线处测量：刀尖 Z 
 
 - 当 **Control generation** 设为 **From machine** 时，`controller.haas_control` 为 Haas 后处理器选择 `classic` 或 `ngc`。Haas VF-7 Classic 模板选择 `classic`。如果没有该字段，后处理器使用 NGC。
 - `controller.work_offset_max` 是数控系统预设表的最后一行。后处理器会拒绝超出该值的工件坐标系，并指出相应装夹的名称。
+- `general.pallet_changer` 为 true 或 false。true 表示机床带有双托盘交换装置。此时 LinuxCNC 后置处理器在指定了不同托盘的两个区段之间、退刀之后写入 M60，并且仅针对这两个托盘名称。既非 true 也非 false 的值会被拒绝，提示信息中会指明该项。指定第三个托盘的程序，或只在部分区段上指定托盘的程序，会被拒绝，提示信息中会指明该项。后置处理器从程序流中读取托盘。
 - `tooling.marking_head` 声明等离子、水刀或激光机床的打标头：`{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`。`dx` 和 `dy` 是打标头相对于切割头的位置，采用该文件的长度单位。`on_code` 和 `off_code` 是从 1 到 999 的 M 代码编号。数控系统已占用的代码（M0-M9、M30、M60、M200-M213）会被拒绝，并在消息中指出该代码；两个相同的代码、为零的偏移，以及在其他类型机床上设置的打标头，同样会被拒绝并指出。使用打标头打标的 Center Punch 需要此配置块。
 - `tooling.max_tool_number` 是刀具表的最大刀号。对于超过该值的刀号，每个后处理器都会在写出程序之前拒绝，并在消息中指出该刀号："tool number ... is above the machine tool table maximum ..."（刀号超过机床刀具表的最大值）。请为刀具重新编号，或在机床文件中声明数控系统的实际限制。未声明限制的机床沿用后处理器自身的规则。随附的 Tormach PathPilot 铣床声明为 1000，PathPilot 车床声明为 99。
 - `tooling.d_number: "tool-number"` 使 Siemens 840D 后处理器写出与刀号 T 相等的刀沿号 D。
@@ -95,13 +96,13 @@ Z 轴滑台承载主轴，因此其跨度在主轴基准线处测量：刀尖 Z 
 
 ## 车床
 
-工件主轴带动零件旋转；X 为直径值。功能区显示钻孔（轴向 Drill）和车削。车床上的铣削工序会被拒绝；之所以允许 Drill，只是因为沿主轴轴线的孔是刀塔能加工的最简单的孔：偏离轴线的孔会被拒绝，提示信息中会指明该孔。
+工件主轴带动零件旋转；X 为直径值。功能区显示车削和钻孔（轴向 Drill）。车床上的铣削工序会被拒绝；之所以允许 Drill，只是因为沿主轴轴线的孔是刀塔能加工的最简单的孔：偏离轴线的孔会被拒绝，提示信息中会指明该孔。
 
 车床装夹可以指定**装夹转速上限**，即卡盘或弹簧夹头的额定最高转速。在恒线速度（G96）下，后处理输出的转速上限取机床、刀具和装夹装置三者上限中的最低值。在恒转速（G97）下，超过上限的工序会在程序检查关卡被拒绝，绝不会不作提示地限幅。滑板行程按后处理输出的刀路判定。
 
 Tormach 8L、15L Slant-PRO 和 15LX Slant-PRO 的文件声明支持刚性攻丝（依据其操作手册），因此机床窗口中对这些机床显示 **yes**。在视口中，车床的主轴轴线从左向右放置，其工作范围是绕该轴线的圆柱体。
 
-后处理器：Fanuc Lathe（车床的默认项）和 Tormach PathPilot Lathe。
+后置处理器：Fanuc Lathe（车床默认）、Tormach PathPilot Lathe 和 Siemens Sinumerik Lathe（808D 和 801T，草稿——拥有该机床的用户必须进行一次空切削并提交 **Machine support report**，之后该行才会标为**受支持**）。
 
 常见的拒绝信息：`a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`、`turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`、`move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`，以及 `<post> does not serve <machine>, a turning machine`（在车床装夹上使用了铣削后处理器）。
 
@@ -160,4 +161,4 @@ Wire Contour（线切割轮廓）在声明了 `wire_edm` 的机床文件上运�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

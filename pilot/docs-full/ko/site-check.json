@@ -1,13 +1,13 @@
 {
- "commit": "e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "ko": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 10865,
-    "ok": 9845,
-    "other_sense": 941,
+    "uses": 10916,
+    "ok": 9889,
+    "other_sense": 950,
     "violations": [
      {
       "page": "developers/ai-agents.md",
@@ -383,16 +383,6 @@
       "page": "guide/reference/troubleshooting.md",
       "hash": "16b775f54dd06156",
       "term": "waterline"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "1938cbafe4cbe163",
-      "term": "land"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "6b31d2751c253463",
-      "term": "flutes"
      },
      {
       "page": "guide/set-up/tools.md",

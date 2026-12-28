@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lapa ir uzziņa par **Probe**, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Drilling**. Par pašām cilnēm un to, ko izvēlas klikšķis, skatiet minēto lapu; par to, ko kopumā nozīmē noraidījums, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
+Šī lapa ir uzziņa par **Probe**, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Probe**. Par pašām cilnēm un to, ko izvēlas klikšķis, skatiet minēto lapu; par to, ko kopumā nozīmē noraidījums, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 Garumi ir mm (collu dokumentā — collās), padeves — mm/min (in/min).
 
@@ -81,4 +81,4 @@ Zondēšanu programmā ieraksta Fanuc, Haas, Sinumerik, Mazak, Doosan DNM un Tor
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

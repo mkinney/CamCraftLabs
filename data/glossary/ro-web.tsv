@@ -124,7 +124,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 386	clockwise	rotation direction CW (G2, M3)	ro	în sens orar	RO-UTCLUJ-CN-3 PDF p. 22	medium	
 393	metric	millimetre units (G21)	ro	metric	RO-UTCLUJ-CN-3 PDF p. 24	medium	the course gives G71, not G21
 397	counterclockwise	rotation direction CCW (G3, M4)	ro	în sens trigonometric	RO-UTCLUJ-CN-3 PDF p. 23	medium	
-399	mold	hollow tool whose closed halves give a molded or cast part its shape	ro	matriță	RO-UORADEA-HARAGAS-2006 p. 730	medium	
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ro	matriță	RO-UORADEA-HARAGAS-2006 p. 730	medium	sense: injection mold
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ro	formă de turnare	RO-TUIASI-TURNARE PDF p. 29	medium	sense: casting mold
 400	injection molding	forming a part by forcing molten plastic into a closed mold	ro	injectare în matriță	RO-UTM-DEFECTE-2025 p. 653	low	near sense: with its qualifier; the bare injectare would be an error; it would be the only word that the check accepts
 407	fixed half	side of the mold that stays still on the press, on the material inlet side	ro	semimatriță fixă	RO-UORADEA-HARAGAS-2006 p. 730	medium	
 408	moving half	side of the mold that travels with the press and usually carries the ejectors	ro	semimatriță mobilă	RO-UORADEA-HARAGAS-2006 p. 732	high	agrees with RO-TUIASI-PPEI p. 100

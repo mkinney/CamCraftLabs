@@ -12,7 +12,7 @@ Los proveedores de placas base, subplacas y tornillos de banco modulares publica
 
 1. Elija **File > Model** (Ctrl+O) y seleccione el archivo `.step` (o `.stp`).
 2. Un archivo STEP que declara pulgadas se lee en pulgadas y se muestra en milímetros. Compruebe una cota conocida con el dibujo técnico del proveedor (por ejemplo, la longitud total de una placa). Si hay un error de 25.4 veces, la unidad del archivo no es la que indica el dibujo; pida al proveedor un modelo métrico o corregido antes de continuar.
-3. **Setup > Stock** tiene una opción **Units**, **Millimeters** o **Inches**. Solo cambia la forma en que se muestran y se escriben los números. El modelo en sí se guarda siempre en milímetros.
+3. La página **Post** del amarre tiene una opción **Program units**, **Millimeters** o **Inches**. Cambia la forma en que se muestran y se escriben los números, y la unidad del programa postprocesado. El modelo en sí se guarda siempre en milímetros.
 4. Un ensamble STEP que mueve, gira o repite una pieza mediante sus instancias se rechaza, y el mensaje indica el nombre del cuerpo. CamCraft todavía no aplica las posiciones de ensamble (#6707). Antes de #6707, una pieza así se importaba en un lugar equivocado, o solo una copia. Pida al proveedor el modelo como una sola pieza, o expórtelo desde un programa CAD como una sola pieza sin la estructura de ensamble.
 
 ## 2. Orientarlo para que se asiente en la mesa
@@ -49,4 +49,4 @@ El modelo debe asentarse con su cara de montaje hacia abajo, sobre la mesa de la
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28es%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28es%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28es%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28es%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

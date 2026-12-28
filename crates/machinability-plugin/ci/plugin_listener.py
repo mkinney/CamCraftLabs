@@ -207,6 +207,22 @@ def install_capped(zip_path, solidcraft, scratch):
     return sc, os.path.join(plugins, plugin_id(zip_path)), review["approval"], []
 
 
+def unchecked(sc, installed, approval, fuel, design, settings, want):
+    """The listener on a design that no check has seen, with no user settings: it draws the whole first
+    page of the panel (CamCraftLabs#1498), within `fuel`."""
+    os.makedirs(settings, exist_ok=True)
+    params = {"design": {"document_id": "never-checked", "revision": REVISION}}
+    reply, err = sc_run(sc + ["exec", "--in", os.path.abspath(design), "plugin.run", json.dumps(
+        {"path": installed, "approval": approval, "entry": "changed", "params": params})], settings)
+    if err:
+        return [f"unchecked: the listener with {fuel} fuel: {err}"]
+    result = reply.get("result", reply) if isinstance(reply, dict) else reply
+    used, why = usage_problem(reply, fuel)
+    print(f"unchecked: listener: {json.dumps(result)}" + (f", {used}" if used else ""))
+    fails = [f"unchecked: listener: {e}" for e in contains(result, want)]
+    return fails + ([f"unchecked: listener: {why}"] if why else [])
+
+
 def listener(zip_path, designs, solidcraft, scratch):
     sc, installed, approval, fails = install_zip(zip_path, solidcraft, os.path.join(scratch, "full"))
     half = LISTENER_FUEL // 2
@@ -219,6 +235,8 @@ def listener(zip_path, designs, solidcraft, scratch):
     own = os.path.join(scratch, "parts")
     make_parts(solidcraft, own)
     parts = [(n, designs) for n in MEMORY_PARTS] + [(n, own) for n in LISTENER_PARTS]
+    fails += unchecked(sc2, installed2, approval2, half, os.path.join(own, f"part-{LISTENER_PARTS[0]}.sc"),
+                       os.path.join(scratch, "settings-unchecked"), {"rated": False, "state": "not_rated"})
     for name, folder in parts:
         design = os.path.abspath(os.path.join(folder, f"part-{name}.sc"))
         settings = os.path.join(scratch, f"settings-{name}")

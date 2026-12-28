@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Trang này là tài liệu tham chiếu cho **Probe**, trong nhóm **Drilling** của dải lệnh [nguyên công](@/guide/operations/_index.md). Về bản thân các thẻ và việc một cú nhấp chọn được gì, xem trang đó; về ý nghĩa chung của một lần từ chối, xem [Cách đọc thông báo từ chối](@/guide/reference/refusals.md).
+Trang này là tài liệu tham chiếu cho **Probe**, trong nhóm **Probe** của dải lệnh [nguyên công](@/guide/operations/_index.md). Về bản thân các thẻ và việc một cú nhấp chọn được gì, xem trang đó; về ý nghĩa chung của một lần từ chối, xem [Cách đọc thông báo từ chối](@/guide/reference/refusals.md).
 
 Chiều dài tính bằng mm (inch trong tài liệu dùng inch), tốc độ tiến dao tính bằng mm/min (in/min).
 
@@ -81,4 +81,4 @@ Các bộ hậu xử lý Fanuc, Haas, Sinumerik, Mazak, Doosan DNM và Tormach g
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

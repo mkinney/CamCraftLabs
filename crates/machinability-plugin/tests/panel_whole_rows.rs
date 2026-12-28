@@ -2,8 +2,9 @@
 //! CamCraftLabs#423): a text longer than the panel's width goes on in the next row.
 
 use machinability::Settings;
-use machinability_plugin::list::{self, View};
-use machinability_plugin::panel::{self, WIDTH};
+use machinability_plugin::list::{self, Saved, View};
+use machinability_plugin::overview;
+use machinability_plugin::panel;
 use machinability_plugin::rate;
 use machinability_plugin::report::Cell;
 
@@ -22,13 +23,21 @@ fn rows(cells: &[(String, Cell)]) -> Vec<(String, String, i64)> {
         .collect()
 }
 
+/// The panel of `m` after a click on `row`.
+fn click(m: &list::Model, row: &str) -> Saved {
+    let mut saved = Saved::new(m.clone(), "");
+    saved.view = list::clicked(m, &View::default(), row);
+    saved.chosen = Some(row.into());
+    saved
+}
+
 /// The rows with each text that goes on in the next row (the same id) put together again.
 fn joined(rows: &[(String, String, i64)]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String, i64)> = Vec::new();
     for (id, text, indent) in rows {
         match out.last_mut() {
-            Some((last, t, i)) if last == id => {
-                assert_eq!(i, indent, "{id}: a text keeps its indent");
+            // The place under a rule's line has the same id, one level deeper: another text.
+            Some((last, t, i)) if last == id && i == indent => {
                 t.push(' ');
                 t.push_str(text);
             }
@@ -53,24 +62,26 @@ fn every_rule_problem_and_place_is_shown_whole() {
         let mut more_rows = 0;
         for r in &m.rules {
             // The rule's own view opens all its problems, so every place is drawn.
-            let view = list::clicked(&m, &View::default(), &r.id);
-            let drawn = rows(&list::rows(&m, &view));
-            for (id, t, _) in &drawn {
-                assert!(t.chars().count() <= WIDTH, "{part}: {t}");
+            let all = rows(&overview::rows(&click(&m, &r.id)));
+            for (_, t, i) in &all {
+                assert!(t.chars().count() <= plugin_panel::room(*i), "{part}: {t}");
                 assert!(!t.ends_with("..."), "{part}: {t}");
-                // Each row of a long text is a click on the same thing.
-                assert_eq!(list::rule_of(&m, id), Some(r.rule_id.as_str()));
             }
+            // Each row of a long text is a click on the same thing.
+            let own = |(id, _, _): &&(String, String, i64)| {
+                list::rule_of(&m, id) == Some(r.rule_id.as_str()) && *id != r.id
+            };
+            let drawn: Vec<_> = all.iter().filter(own).cloned().collect();
             let shown = joined(&drawn);
             more_rows += drawn.len() - shown.len();
-            let mut points = String::new();
             if r.points > 0.0 {
-                points = format!(", -{} points", panel::mm(r.points));
+                let places = if r.count == 1 { "place" } else { "places" };
+                let cost = format!("{} {places}, -{} points", r.count, panel::mm(r.points));
+                assert_eq!(list::cost_text(r), Some(cost.clone()));
+                let said = joined(&all);
+                assert!(said.iter().any(|(_, t)| *t == cost), "{part}: {cost}");
             }
-            let places = if r.count == 1 { "place" } else { "places" };
-            let rule = format!("{}: {} {places}{points}", r.title, r.count);
-            assert_eq!(shown[0], (r.id.clone(), rule), "{part}");
-            let mut want = vec![shown[0].clone()];
+            let mut want = Vec::new();
             for p in &r.problems {
                 want.push((p.id.clone(), list::problem_text(p)));
                 want.extend(p.places.iter().map(|x| (x.id.clone(), x.text.clone())));

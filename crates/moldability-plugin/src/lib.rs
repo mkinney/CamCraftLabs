@@ -33,6 +33,7 @@ pub mod make_mold;
 pub mod manifest;
 pub mod memory;
 pub mod mesh_size;
+pub mod mold_tab;
 pub mod options;
 pub mod overview;
 pub mod page;

@@ -1,0 +1,15 @@
+{
+  "entry": "leave",
+  "description": "The user leaves the plugin's workspace: the panel is hidden, and nothing else happens (CamCraftLabs#1498).",
+  "design": "clean.sc",
+  "params": {
+    "workspace": "moldability"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shown": false
+      }
+    }
+  }
+}

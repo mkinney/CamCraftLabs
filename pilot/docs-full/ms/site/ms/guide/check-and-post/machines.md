@@ -17,7 +17,7 @@ Fail mesin (`.mch`) mengisytiharkan **jenis**: `mill`, `router`, `lathe`, `mill-
 |---|---|---|---|
 | Mesin kisar | Pengisaran 2D, Pengisaran 3D, Penggerudian, Berbilang paksi | setiap pascapemproses pengisaran | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Router | operasi yang sama seperti mesin kisar, dengan pilihan router | setiap pascapemproses pengisaran | Tormach 24R, xsTECH, Sienci AltMill |
-| Mesin larik | Kerja larik, serta operasi gerudi paksi | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (draf) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| Mesin larik | Kerja larik, serta operasi gerudi paksi | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D dan 801T, draf), Centroid CNC12 Lathe (draf), Doosan Puma Lathe (draf) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | Mesin gabungan larik dan kisar (alat bermotor) | pengisaran dan kerja larik | setiap pascapemproses pengisaran dan mesin larik, kecuali Heidenhain Klartext | Multitasking 5-axis |
 | Plasma | Plasma Profile sahaja | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM dawai / sinker | Wire Contour (EDM dawai); Sinker Burn, Side Burn (EDM sinker) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (lengkapkan data EDMnya), AGIECUT Classic 2S (templat, untuk pascapemproses Agie Wire EDM (AgieVision) sahaja), G-EDM Wire EDM (templat, untuk pascapemproses G-EDM Wire EDM; masukkan jarak gerakan paksi dan set tetapan anda), Brother HS-70A (masukkan jarak gerakan paksinya; gantikan set tetapan contoh); bekalkan sendiri fail mesin sinker |
@@ -30,7 +30,7 @@ Pemilih menyenaraikan pascapemproses untuk jenis mesin bagi persediaan itu. Pasc
 
 ## Mesin kisar
 
-Jenis lalai. Reben memaparkan bahagian pengisaran (2D, 3D, Penggerudian, Berbilang paksi). Paksi putar dalam fail membuka operasi putar dan berbilang paksi; paksi yang menyatakan arah condong (kepala boleh condong atau meja putar boleh condong yang disangga di kedua-dua sisi) mencondongkan mata alat pemotong, manakala meja C hanya memutarkan bahagian. Atur cara yang meminta kecondongan yang tidak dapat dicapai oleh mesin akan ditolak dengan menyebut namanya.
+Jenis lalai. Reben memaparkan kumpulan pengisaran (2D, Drill, 3D, Probe). Paksi putar dalam fail menambah kumpulan Multi-axis dengan operasi putar dan berbilang paksi; paksi yang menyatakan arah condong (kepala boleh condong atau meja putar boleh condong yang disangga di kedua-dua sisi) mencondongkan mata alat pemotong, manakala meja C hanya memutarkan bahagian. Atur cara yang meminta kecondongan yang tidak dapat dicapai oleh mesin akan ditolak dengan menyebut namanya.
 
 Untuk menyediakan kerja 3+2, 4 paksi berterusan dan 5 paksi, mesin dan pascapemproses yang membenarkannya serta perkara yang disemak, lihat [Pemesinan 4 paksi dan 5 paksi](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Pascapemproses membaca tetapan pengawal dan perkakasan berikut daripada fail mes
 
 - `controller.haas_control` memilih `classic` atau `ngc` untuk pascapemproses Haas apabila **Control generation** ditetapkan kepada **From machine**. Templat Haas VF-7 Classic memilih `classic`. Jika medan ini tiada, pascapemproses menggunakan NGC.
 - `controller.work_offset_max` ialah baris praset terakhir pada pengawal. Pascapemproses menolak ofset titik sifar bahan kerja yang lebih tinggi dan menamakan persediaan tersebut.
+- `general.pallet_changer` ialah true atau false. True bermaksud mesin mempunyai pengulang-alik dua palet. Pascapemproses LinuxCNC kemudian menulis M60 antara dua seksyen yang menamakan palet yang berlainan, selepas tarik balik, dan hanya bagi kedua-dua nama itu. Nilai yang bukan true atau false ditolak dengan menyebut namanya. Atur cara yang menamakan palet ketiga, atau yang menamakan palet pada sesetengah seksyen sahaja, ditolak dengan menyebut namanya. Pascapemproses membaca palet daripada strim atur cara.
 - `tooling.marking_head` menyatakan kepala penanda bagi mesin plasma, jet air atau laser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` dan `dy` ialah kedudukan kepala penanda dari kepala pemotong, dalam unit panjang fail tersebut. `on_code` dan `off_code` ialah nombor kod M dari 1 hingga 999. Kod yang sudah digunakan oleh pengawal (M0-M9, M30, M60, M200-M213) ditolak dengan mesej yang menamakannya, dan begitu juga dua kod yang sama, ofset sifar, dan kepala penanda pada jenis mesin yang lain. Operasi Center Punch yang menanda dengan kepala penanda memerlukan blok ini.
 - `tooling.max_tool_number` ialah nombor mata alat tertinggi dalam jadual mata alat. Setiap pascapemproses menolak nombor mata alat yang lebih tinggi dengan mesej yang menamakannya, sebelum menulis atur cara: "tool number ... is above the machine tool table maximum ..." (nombor mata alat melebihi maksimum jadual mata alat mesin). Nomborkan semula mata alat itu, atau nyatakan had sebenar pengawal dalam fail mesin. Mesin yang tidak menyatakan had mengekalkan peraturan pascapemproses itu sendiri. Mesin kisar Tormach PathPilot yang disertakan menyatakan 1000, dan mesin larik PathPilot menyatakan 99.
 - `tooling.d_number: "tool-number"` menyebabkan pascapemproses Siemens 840D menulis mata pemotong D yang sama dengan nombor mata alat T.
@@ -95,13 +96,13 @@ Pustaka ini juga membekalkan mesin **Sienci AltMill 2x4**, **4x4** dan **4x8**, 
 
 ## Mesin larik
 
-Pengumpar kerja memutarkan bahagian; X ialah diameter. Reben memaparkan Drilling (gerudi paksi, Drill) dan Turning (kerja larik). Operasi pengisaran ditolak pada mesin larik, dan operasi gerudi Drill dibenarkan hanya kerana lubang di sepanjang paksi pengumpar ialah lubang paling mudah bagi turet: lubang yang berada di luar paksi ditolak dengan mesej yang menyebut namanya.
+Pengumpar kerja memutarkan bahagian; X ialah diameter. Reben memaparkan Turning dan Drill (gerudi paksi, Drill). Operasi pengisaran ditolak pada mesin larik, dan operasi gerudi Drill dibenarkan hanya kerana lubang di sepanjang paksi pengumpar ialah lubang paling mudah bagi turet: lubang yang berada di luar paksi ditolak dengan mesej yang menyebut namanya.
 
 Persediaan mesin larik boleh menyatakan **had rpm bagi kaedah memegang benda kerja**, iaitu maksimum terkadar cuk atau collet. Di bawah kelajuan pemotongan malar (G96), had atas rpm yang ditulis oleh pascapemproses ialah yang paling rendah antara had mesin, had mata alat dan had kaedah memegang benda kerja. Di bawah rpm malar (G97), operasi yang melebihi had ditolak di pintu semakan atur cara, dan tidak sekali-kali dihadkan secara senyap. Lejang gelongsor dinilai pada laluan alat yang dikeluarkan oleh pascapemproses.
 
 Fail Tormach 8L, 15L Slant-PRO dan 15LX Slant-PRO menyatakan pengetapan tegar (daripada manual pengendalinya), jadi tetingkap Machines menunjukkan **yes** untuk mesin tersebut. Dalam port pandangan, paksi pengumpar mesin larik terletak dari kiri ke kanan dan ruang kerja mesinnya ialah silinder mengelilingi paksi tersebut.
 
-Pascapemproses: Fanuc Lathe (lalai untuk mesin larik) dan Tormach PathPilot Lathe.
+Pascapemproses: Fanuc Lathe (lalai bagi mesin larik), Tormach PathPilot Lathe, dan Siemens Sinumerik Lathe (808D dan 801T, draf — pengguna yang mempunyai mesin itu mesti menjalankan larian udara tanpa pemotongan dan menghantar **Machine support report** sebelum baris itu menyatakan **disokong**).
 
 Penolakan lazim: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, dan `<post> does not serve <machine>, a turning machine` (pascapemproses pengisaran pada persediaan mesin larik).
 
@@ -160,4 +161,4 @@ Operasi dinilai terhadap mesin semasa pascapemprosesan, jadi menukar persediaan 
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

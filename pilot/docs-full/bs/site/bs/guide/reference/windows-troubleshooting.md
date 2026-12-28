@@ -15,13 +15,13 @@ weight = 6
 Isprobajte drugi grafički backend: način na koji CamCraft iscrtava svoj prozor. Zatvorite CamCraft, desnom tipkom kliknite na njegovu prečicu u Windowsu, odaberite **Properties** i uredite polje **Target**. Ostavite putanju izvršne datoteke pod navodnicima i dodajte opciju iza zatvarajućeg navodnika. Na primjer, uz zamjenu putanje putanjom vaše instalacije:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Kliknite **Apply** i pokrenite tu prečicu. Isprobavajte jedan po jedan backend:
 
-- `--gpu-backend dx12` koristi Direct3D 12, izvorni grafički interfejs Windowsa.
-- `--gpu-backend vulkan` koristi Vulkan, alternativni grafički interfejs koji pruža kompatibilan grafički drajver.
+- `--gpu-backend vulkan` koristi Vulkan. Na integrisanom AMD adapteru CamCraft već pokušava Vulkan prije Direct3D 12. Ako ekran postane crn pri automatskom odabiru, počnite s ovom opcijom.
+- `--gpu-backend dx12` koristi Direct3D 12, izvorni grafički interfejs Windowsa. Zasebna grafička kartica, kao i hibridni laptop, i dalje prvo pokušavaju ovaj backend.
 - `--gpu-backend gl` koristi OpenGL, još jedan grafički interfejs koji može pomoći kada drajver ima problema s ostalim backendima.
 
 Ove opcije ne popravljaju drajver niti garantuju da će neki backend raditi na vašem računaru. Zabilježite koji se uspješno pokreću. Uklonite opciju da biste se vratili na automatski odabir. Za poruku o grešci s određenim nazivom pogledajte [Rješavanje problema](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft vodi datoteku dnevnika `%APPDATA%\camcraft\camcraft.log` i iste dijagno
 Da biste isprobali drugi grafički backend, otvorite **Command Prompt** (`cmd.exe`) i pokrenite sljedeće, koristeći putanju do svoje izvršne datoteke:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reprodukujte problem i zatvorite CamCraft. Prije dijeljenja dnevnika provjerite sadrži li lične podatke. Zamrzavanje cijelog računara može spriječiti zapisivanje posljednjih poruka.
@@ -75,4 +75,4 @@ Na jednoj prijavljenoj Parallels ARM virtuelnoj mašini CamCraft je radio sa sof
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

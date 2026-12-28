@@ -34,7 +34,7 @@ fn made_with() -> Settings {
 fn shown(status: &str) -> Vec<String> {
     panel::status(status)
         .into_iter()
-        .filter(|(path, _)| path.ends_with("/text"))
+        .filter(|(path, _)| path.ends_with("/label"))
         .filter_map(|(_, cell)| match cell {
             Cell::Text(t) => Some(t),
             _ => None,

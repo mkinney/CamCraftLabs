@@ -15,13 +15,13 @@ Recetas prácticas y breves, una por tarea. No son una referencia: cada una enla
 
 Las recetas usan una pieza de ejemplo: `testdata/models/Milling-test.step` en el repositorio, un modelo STEP pequeño. Cualquier pieza STEP propia sirve igual.
 
-Todas las recetas empiezan igual: {{ <icon name="folder-open" /> }} **Model** para importar la pieza, {{ <icon name="tree-stock" /> }} **Stock** para describir el bloque, {{ <icon name="tree-wcs" /> }} **Origin** para situar el decalaje de origen, {{ <icon name="tools" /> }} **Tools** > **New tool…** para crear las herramientas de corte ([Primera ejecución](@/guide/getting-started/first-run.md)).
+Todas las recetas empiezan igual: **File > Import model…** para importar la pieza, {{ <icon name="tree-stock" /> }} **Stock** para describir el bloque, {{ <icon name="tree-wcs" /> }} **Origin** para situar el decalaje de origen, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** para crear las herramientas de corte ([Primera ejecución](@/guide/getting-started/first-run.md)).
 
 ## Planeado de la parte superior de la pieza en bruto
 
-1. En la página **Stock**, elija Box y use **Fit to Models** para que el bloque cubra la pieza. Fit to Models aplica primero el eje, la forma, la posición y el giro de la pieza en bruto que haya dejado como borrador en la página, por lo que no necesita hacer clic en Apply antes. Cada cara de la caja tiene sus propias creces: dé a la cara superior el material adicional que quiera eliminar por planeado.
-2. Cree una fresa plana o de planeado en **Tools** > **New tool…**, más grande que el ancho de pasada que desee.
-3. Añada **Face** en la pestaña **2D**. Realiza el corte desde la parte superior de la pieza en bruto hasta la parte superior de la pieza, en pasos de 0.5 mm. Para cambiarlo, use **Cut Z** y, en **Levels**, **Stepdown** en **Heights**. En **Passes**, defina **Stepover (Y spacing)**.
+1. La primera importación coloca un bloque alrededor de la pieza. Compruébelo en la página **Stock** y haga clic en **Use this stock**, o cámbielo: con **Around the model**, el bloque sigue a la pieza, y **Add top** da el material adicional que quiere eliminar en el refrentado. Un valor se aplica al salir de su campo.
+2. Cree una fresa plana o de planeado en **Tools** > **New...** > **New tool…**, más grande que el ancho de pasada que desee.
+3. Añada **Face** en la pestaña **2D**. Realiza el corte desde la parte superior de la pieza en bruto hasta la parte superior de la pieza, por niveles. Para cambiarlo, use **Cut Z** y, en **Levels**, **Stepdown** en **Heights**. En **Passes**, defina **Stepover**.
 4. Haga clic en **Generate** y después en **Simulate**: la herramienta de corte debe limpiar toda la parte superior de la pieza en bruto. **Deviate** muestra el material que quede.
 
 Más información: [Operaciones de mecanizado](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Más información: [Amarres](@/guide/set-up/setups.md).
 ## Cajera y contorneado de una pieza 2D
 
 1. Importe el modelo STEP y defina la pieza en bruto como se indica arriba.
-2. Añada **Pocket** en la pestaña **2D**. En **Geometry**, seleccione en la ventana gráfica la cara del fondo de la cajera o su bucle (un clic selecciona toda la cara).
+2. Añada **Pocket** desde el grupo 2D. En **Geometry**, seleccione en la ventana gráfica la cara del fondo de la cajera o su bucle (un clic selecciona toda la cara).
 3. En **Heights**, defina **Bottom Z** en el fondo de la cajera y defina **Stepdown** en **Levels**. En **Passes**, defina **Stepover** y **Stock to leave** para que el desbaste deje material para una pasada de acabado.
 4. Haga clic en **Generate**. Añada un segundo **Pocket** o un **Contour** sobre la misma geometría con **Stock to leave** a cero para la pasada de acabado, y **Contour** alrededor del exterior del mismo modo. Para el acabado de una pared con una sola herramienta de corte, también puede activar **Finish in this operation** en **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** y **Spring passes**) en lugar de añadir una segunda operación de mecanizado; mantenga separadas las operaciones de mecanizado de desbaste y de acabado siempre que necesite una herramienta de corte distinta, una estrategia de entrada distinta o una pasada de acabado **Pocket** aparte.
 5. **Simulate** y **Deviate**; los botones **Frame gouge** y **Frame rest** llevan la vista a los peores puntos.
 
 ## Taladrado y roscado con macho de roscar de un patrón de agujeros
 
-1. Añada **Drill** en la pestaña **Drill**. Haga clic en **Detect holes** para buscar los agujeros del modelo, o selecciónelos usted: haga clic en **Pick holes** en la pestaña Geometry, después haga clic en la pared o en la arista circular de un agujero en la vista para añadirlo, y haga clic en un agujero de la lista para quitarlo. Cada selección es un paso de deshacer. Los clics funcionan en el modo de selección Models predeterminado, y el segundo clic de un doble clic no vuelve a quitar el agujero. Haga clic en **Stop picking holes** cuando haya terminado. Las operaciones de mandrinado y de rosca tienen el mismo botón; mediante MCP, `add_picked_hole` y `remove_picked_hole` hacen lo mismo.
+1. Añada **Drill** desde el grupo Drill. Haga clic en **Detect holes** para buscar los agujeros del modelo, o selecciónelos usted: haga clic en **Pick holes** en la pestaña Geometry, después haga clic en la pared o en la arista circular de un agujero en la vista para añadirlo, y haga clic en un agujero de la lista para quitarlo. Cada selección es un paso de deshacer. Los clics funcionan en el modo de selección Models predeterminado, y el segundo clic de un doble clic no vuelve a quitar el agujero. Haga clic en **Stop picking holes** cuando haya terminado. Las operaciones de mandrinado y de rosca tienen el mismo botón; mediante MCP, `add_picked_hole` y `remove_picked_hole` hacen lo mismo.
 2. Elija el ciclo fijo (**Cycle**): punteado, taladrado, picoteo (peck), taladrado profundo o roscado con macho de roscar. Para el picoteo, defina **Peck depth**.
-3. Añada una operación de mecanizado por herramienta: primero una broca de centrar, después la broca y después un macho de roscar (o una operación de mecanizado **Thread** en la pestaña **2D** para fresar la rosca).
+3. Añada una operación de mecanizado por herramienta: primero una broca de centrar, después la broca y después un macho de roscar (o una operación de mecanizado **Thread**, también en el grupo Drill, para fresar la rosca).
 4. **Generate** en cada una, **Simulate** y **Post**. El roscado rígido necesita una máquina que declare que lo admite; una máquina que no lo admite se rechaza con un mensaje que la nombra.
 
 ## Achaflanado y desbarbado de aristas
 
-1. Añada **Chamfer** en la pestaña **2D** para las aristas que seleccione, o **Deburr** en la pestaña **3D** para matar todas las aristas.
+1. Añada **Chamfer** desde el grupo 2D para las aristas que seleccione, o **Deburr** desde el grupo 3D para matar todas las aristas.
 2. Use una herramienta de chaflán o una fresa de punta esférica pequeña; defina su tamaño en **Tools**.
 3. **Generate** y después **Deviate** para comprobar el matado de las aristas respecto al modelo.
 
 ## Desbaste y acabado 3D de una superficie
 
-1. Añada **Adaptive** en la pestaña **2D** o una estrategia de desbaste 3D en **3D Pocket**, con **Stock to leave** en **Passes** para el acabado.
+1. Añada **Adaptive** desde el grupo 2D o una estrategia de desbaste 3D en **3D Pocket**, con **Stock to leave** en **Passes** para el acabado.
 2. Añada **3D Finish** y elija una estrategia (paralela, por crestas, por niveles, de lápiz y otras). Use una fresa de punta esférica.
 3. Para mecanizar el material restante, use el ajuste **Rest roughing** en la operación de desbaste para que trabaje sobre lo que dejó la operación de mecanizado anterior.
 4. **Generate** en cada una, **Simulate**, **Deviate**: busque primero sobrecortes en la pieza y después material restante.
 
 ## Tornear una pieza sencilla en un torno
 
-1. Haga clic en el botón de modo de máquina situado junto a las pestañas de la cinta de opciones y elija **Turning**. La cinta de opciones incluye ahora la pestaña **Turn**.
+1. Elija un torno en el grupo Machine de la página del amarre. La cinta de opciones muestra ahora el grupo Turning (torneado).
 2. Defina la pieza en bruto como un cilindro y el origen pieza en el plato de garras o en la cara.
 3. Añada **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** y **Part**, en ese orden de operaciones, cada una con su propia herramienta.
 4. **Generate** en cada una según el orden de operaciones, **Simulate** y después **Post** con el postprocesado Fanuc Lathe.
@@ -106,4 +106,4 @@ La importación de una biblioteca de herramientas desde otro sistema y un modo d
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

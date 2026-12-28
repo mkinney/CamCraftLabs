@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** частота обертання шпинделя та швидкості подачі.
 - **Machine:** лише для тих небагатьох видів, які керують власною функцією верстата.
 
-Зміни на сторінці залишаються незастосованими, доки ви не натиснете **Apply** або {{ <icon name="act-generate" /> }} **Generate**. Обидві дії можна скасувати за допомогою Ctrl+Z (Cmd+Z у macOS).
+Зміни на сторінці залишаються незастосованими, доки ви не натиснете **Apply** або {{ <icon name="act-generate" /> }} **Generate**. **Close** і перехід на іншу сторінку теж застосовують їх; **Discard edits** у меню додаткових дій сторінки відкидає їх. Застосовані зміни можна скасувати за допомогою Ctrl+Z (Cmd+Z у macOS).
 
 Кожен вид токарної обробки має власний розділ із його налаштуваннями, значеннями за замовчуванням і поширеними відмовами в статті [Токарні операції](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** обчислює траєкторію інструмента та перевіряє її. Операція може бути в одному з трьох станів (його показує значок у браузері):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** її ще ніколи не генерували.
-- {{ <icon name="badge-stale" /> }} **Stale:** щось, від чого залежить траєкторія (модель, заготовка, інструмент, зміщення нуля або власні налаштування операції), змінилося після генерування. Згенеруйте її знову.
-- {{ <icon name="badge-ok" /> }} **Generated:** кешована траєкторія відповідає своїм вхідним даним.
+- {{ <icon name="badge-never" /> }} **Never generated:** її ще ніколи не генерували.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** щось, від чого залежить траєкторія (модель, заготовка, інструмент, зміщення нуля або власні налаштування операції), змінилося після генерування. Згенеруйте її знову.
+- {{ <icon name="badge-ok" /> }} **Up to date:** кешована траєкторія відповідає своїм вхідним даним.
 
 У настільному застосунку траєкторія генерується у фоновому режимі. Поки це триває, картка вгорі по центру вікна перегляду показує **Генерування** із назвою операції, "(2 of 5)" (два з п'яти), коли своєї черги чекають інші операції, кількість секунд від початку, смугу поступу та кнопку **Cancel generation**. Картка зникає, коли траєкторія готова, коли в генеруванні відмовлено (причина залишається в картці **Issues**) або коли ви його скасовуєте. Скасування зберігає стару траєкторію та відкидає операції, що чекають.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

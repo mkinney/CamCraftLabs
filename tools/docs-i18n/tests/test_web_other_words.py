@@ -1,4 +1,5 @@
-# Provenance: tests that a word of the web pass of 2026-12-27 does not make another right word an error; our own text (CamCraftLabs#756).
+# Provenance: tests that a word of the web pass of 2026-12-27 does not make another right word an error, and that
+# a right sentence with each word of a term is not reported (CamCraftLabs#756, CamCraftLabs#1502); our own text.
 import os
 import sys
 import unittest
@@ -30,11 +31,13 @@ RIGHT = [
 # The card of the term must not tell the translator to use the first one only.
 NOT_ALONE = [
     ('nl', '5-axis', 'vijfassig', '5-assig'), ('nl', 'punch', 'pons', 'stempel'),
+    ('nl', 'mold', 'matrijs', 'gietvorm'), ('nl', 'mold', 'matrijs', 'mal'),
     ('sv', 'sprue', 'nedlopp', 'ingöt'), ('sv', 'parting line', 'formdelningslinje', 'delningslinje'),
     ('sv', 'stainless', 'rostfritt stål', 'rostfri'), ('sv', 're-clamp', 'omspänning', 'spänna om'),
     ('sv', 'T-slot cutter', 'T-spårsfräs', 'T-spårfräs'), ('sv', 'abrasive', 'abrasivt medel', 'abrasiv'),
     ('sv', 'punch', 'stans', 'stämpel'),
     ('ro', 'runner', 'canal de curgere', 'canal de distribuție'),
+    ('ro', 'mold', 'matriță', 'formă de turnare'),
     ('ro', 'injection molding', 'injectare în matriță', 'injectare'), ('ro', 'junction', 'îmbinare', 'intersecție de pereți'),
     ('ro', 'full thread', 'filet cu spire complete', 'filet complet'), ('ro', 'punch', 'poanson', 'a perfora'),
     ('fr', 'runner', 'canal secondaire', 'canal de coulée'), ('fr', 'sprue', 'carotte', 'trou de coulée'),
@@ -58,6 +61,17 @@ NOT_ALONE = [
     ('zh-CN', 'punch', '冲头', '冲孔'),
 ]
 
+# A right sentence with every word of the term, for a term the check does not search for in a text yet: language,
+# term, the English sentence, the right translation, the word it uses, and whether the glossary holds the word
+# now (`yes`: a row of a source; `no`: a right word that no source in the repository gives, CamCraftLabs#1502).
+SENTENCES = [
+    ('nl', 'mold', 'The injection mold is closed.', 'De matrijs is gesloten.', 'matrijs', 'yes'),
+    ('nl', 'mold', 'The casting mold is heavy.', 'De mal is zwaar.', 'mal', 'no'),
+    ('nl', 'mold', 'The casting mold is old.', 'De gietvorm is oud.', 'gietvorm', 'no'),
+    ('ro', 'mold', 'The mold is closed.', 'Matrița este închisă.', 'matriță', 'yes'),
+    ('ro', 'mold', 'The casting mold is old.', 'Forma de turnare este veche.', 'formă de turnare', 'yes'),
+]
+
 
 class WebOtherWords(unittest.TestCase):
     @classmethod
@@ -78,6 +92,17 @@ class WebOtherWords(unittest.TestCase):
                 self.assertIn(word, e.words + e.hints, 'the record stays')
                 self.assertFalse(uses(other, word, lang), 'the pair shows nothing: the check takes both')
                 self.assertTrue(not e.words or any(uses(other, w, lang) for w in e.words))
+
+    def test_a_right_sentence_with_each_word_is_not_reported(self):
+        for lang, term, english, native, word, held in SENTENCES:
+            with self.subTest(lang=lang, word=word):
+                g = self.made[lang]
+                self.assertNotIn(term, g.violations(english, native, []))
+                e = g.entries[term]
+                if held == 'yes':
+                    self.assertIn(word, e.words + e.hints, 'the glossary holds the word')
+                else:
+                    self.assertNotIn(word, e.words + e.hints, 'a right word without a source stays out')
 
 
 if __name__ == '__main__':

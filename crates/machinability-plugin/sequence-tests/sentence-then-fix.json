@@ -1,12 +1,10 @@
 {
-  "description": "Review of CamCraftLabs#1418: a click on a sentence of the details, or on the row that opens them, leaves the chosen finding as it was. SolidCraft sends the row picked last with every button, so Fix chosen gets the sentence's row and must take the row clicked before it. Rate the plate with four sharp corners, click the corner rule, open the details, click a sentence, Fix chosen: all four corners are rounded.",
+  "description": "Review of CamCraftLabs#1418: a click on a sentence of the list leaves the chosen finding as it was. SolidCraft sends the row picked last with every button, so Fix chosen gets the sentence's row and must take the row clicked before it. Rate the plate with four sharp corners, click the corner rule, click a sentence, Fix chosen: all four corners are rounded.",
   "design": "sharp_corner.sc",
   "steps": [
     {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "rule"}}},
      "expect": {"only": "MACH-SHARP-CORNER"}},
-    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": "more"},
-     "expect": {"selected": null, "more": true}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": "none1000"},
      "expect": {"selected": null, "info_row": "none1000"}},
     {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": "none1000"},

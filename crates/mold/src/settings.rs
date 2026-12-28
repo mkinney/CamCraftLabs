@@ -5,6 +5,7 @@
 //! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use crate::catalog::{f0, tr};
+use crate::data::{name_of, names_of};
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
 
@@ -114,6 +115,45 @@ impl Default for Settings {
     }
 }
 
+/// Refuses a material of the table that `process` does not take, with both names and the names of
+/// the materials that it takes (CamCraftLabs#1503). `title` is the process as the user knows it. An
+/// unknown process or material passes: what reads it says so.
+pub fn goes_with(process: &str, material: &str, title: &str) -> Result<(), String> {
+    let process = process.trim().to_ascii_lowercase();
+    let table = crate::data::materials()?;
+    let takes = if process == "injection" {
+        crate::material::ids(&table)
+    } else if crate::rotational::is_rotational(&process) {
+        crate::rotational::materials()?
+    } else if crate::rubber::is_rubber(&process) {
+        crate::rubber::materials_of()?
+    } else if crate::cast::is_casting(&process) {
+        crate::cast::metals(&process)?
+    } else {
+        return Ok(());
+    };
+    let id = material.trim().to_ascii_lowercase();
+    if takes.contains(&id) || !table.rows.contains_key(&id) {
+        return Ok(());
+    }
+    Err(tr!(
+        "make.takes",
+        name = name_of(&table, &id),
+        process = title,
+        list = names_of(&table, &takes)
+    ))
+}
+
+/// [`goes_with`] with the name of the process in processes.json.
+pub fn fits(process: &str, material: &str) -> Result<(), String> {
+    let key = process.trim().to_ascii_lowercase();
+    goes_with(
+        process,
+        material,
+        &name_of(&crate::data::processes()?, &key),
+    )
+}
+
 /// Reads `--process` and `--material` together: the process id, and the material checked
 /// against it (a plastic for injection, a metal the casting process takes).
 pub fn process_and_material(
@@ -121,6 +161,7 @@ pub fn process_and_material(
     material: Option<&str>,
 ) -> Result<(String, String), String> {
     let p = process.unwrap_or("injection").trim().to_ascii_lowercase();
+    material.map_or(Ok(()), |m| fits(&p, m))?;
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;

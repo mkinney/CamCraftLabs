@@ -49,7 +49,7 @@ Os separadores são:
 - **Feeds:** velocidade de rotação do fuso e velocidades de avanço.
 - **Machine:** apenas nos poucos tipos que acionam uma função da máquina específica deles.
 
-As alterações numa página ficam pendentes até clicar em **Apply** ou em {{ <icon name="act-generate" /> }} **Generate**. Ambas as ações podem ser anuladas com Ctrl+Z (Cmd+Z no macOS).
+As alterações numa página ficam pendentes até clicar em **Apply** ou em {{ <icon name="act-generate" /> }} **Generate**. **Close** e a mudança para outra página também as aplicam; **Discard edits**, no menu de mais opções da página, descarta-as. As alterações aplicadas podem ser anuladas com Ctrl+Z (Cmd+Z no macOS).
 
 Cada tipo de torneamento tem a sua própria secção, com as respetivas definições, valores predefinidos e recusas comuns, em [Operações de torneamento](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Esta receita não é o mesmo que os dados de corte de uma ferramenta de jato de 
 
 {{ <icon name="act-generate" /> }} **Generate** calcula a trajetória do utensílio e verifica-a. Uma operação pode estar num de três estados (indicados pelo respetivo ícone no navegador):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** a trajetória do utensílio nunca foi gerada.
-- {{ <icon name="badge-stale" /> }} **Stale:** algo de que depende (o modelo, a matéria-prima, a ferramenta, a deslocação do zero peça ou as suas próprias definições) mudou desde que foi gerada. Gere-a novamente.
-- {{ <icon name="badge-ok" /> }} **Generated:** a trajetória do utensílio em cache corresponde às suas entradas.
+- {{ <icon name="badge-never" /> }} **Never generated:** a trajetória do utensílio nunca foi gerada.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** algo de que depende (o modelo, a matéria-prima, a ferramenta, a deslocação do zero peça ou as suas próprias definições) mudou desde que foi gerada. Gere-a novamente.
+- {{ <icon name="badge-ok" /> }} **Up to date:** a trajetória do utensílio em cache corresponde às suas entradas.
 
 Na aplicação para computador, a trajetória do utensílio é gerada em segundo plano. Enquanto isso decorre, um cartão no centro superior da viewport mostra **Geração** com o nome da operação, "(2 of 5)" quando há mais operações a aguardar a sua vez, os segundos decorridos, uma barra de progresso e um botão **Cancel generation**. O cartão desaparece quando a trajetória do utensílio fica pronta, quando a geração é recusada (o motivo permanece no cartão **Issues**) ou quando cancela. O cancelamento mantém a trajetória do utensílio antiga e retira da fila de geração as operações que estão a aguardar.
 
@@ -119,4 +119,4 @@ Os tipos de eixos múltiplos, Sonda, Perfil de plasma, Perfil de jato de água, 
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

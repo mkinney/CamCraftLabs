@@ -15,7 +15,7 @@ Denne siden er referansen for typene i gruppen **Turning** på båndet for [oper
 
 > **To betydninger av «mill-turn».**
 >
-> - **Mill-turn (drevne verktøy)**: en dreiebenk, eller et multitasking-senter for dreiing, som også freser med drevne verktøy i revolveren, vanligvis med en C-akse og noen ganger en Y-akse. Dette er maskintypen som CamCraft kaller **Mill-turn**: den innebygde `millturn.mch` (Multitasking 5-akset) og fanen **Mill-turning** på båndet.
+> - **Mill-turn (drevne verktøy)**: en dreiebenk, eller et multitasking-senter for dreiing, som også freser med drevne verktøy i revolveren, vanligvis med en C-akse og noen ganger en Y-akse. Dette er maskintypen som CamCraft kaller **Mill-turn**: den innebygde `millturn.mch` (Multitasking 5-akset) og maskintypen **Mill-turning**.
 > - **Dreiing i en fresemaskin**: en fresemaskin brukt som dreiebenk. Delen roterer i fresespindelen, dreieverktøyene står på maskinbordet, og hvert verktøy har sin egen nullpunktsforflytning. Oppspenningsmodusen er tilgjengelig gjennom MCP, etter undersøkelsene i #2580. Den tillater dreiing og en Drill i senter, men avviser fresing og boring av tverrhull. Den komplette arbeidsflyten for brukergrensesnitt og postprosessering er ikke tilgjengelig ennå.
 >
 > I denne veiledningen betyr «mill-turn» alltid typen med drevne verktøy.
@@ -339,4 +339,4 @@ Målet som boringen holder, kommer fra borestangens neseradius, som stilles inn 
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

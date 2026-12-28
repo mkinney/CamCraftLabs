@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Fil | Innehåll |
 |---|---|
 | `setup.json` | manifestet, arbetsoffsetens origo och, för ett rätblock eller en cylinder, det analytiska detaljämnet |
-| `tools.json` | operationernas verktyg: skärande verktyg, skaft och verktygshållare |
+| `tools.json` | operationernas verktyg: typ, skärande del, skaft och verktygshållare samt spetsvinkeln för en borr (`tip_angle_deg`) |
 | `part.stl` | detaljen, vänd så som uppställningen håller den |
 | `stock.stl` | detaljämnet, när det inte är ett axelparallellt rätblock eller en stående cylinder |
 | `workholding/NN.stl` | uppställningens fixturer och maskinbordet |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Alla längder är i millimeter i uppställningens koordinatsystem, även planens Z-höjder. En programkoordinat är en uppställningskoordinat minus arbetsoffsetens origo.
 
-`sim-job` skriver ingenting och anger orsaken när jobbet inte kan återge sanningen: en inaktuell eller saknad verktygsbana, inget detaljämne eller ingen detalj, material som lämnats kvar av en tidigare uppställning, ett annat verktyg än en pinnfräs, kulfräs eller hörnradiefräs, en svarv-, plåt-, tråd- eller lutad operation eller en operation med rotationsaxel, ett postprocessat mönster eller en roterad eller vänd arbetsoffset. Ett jobb anger geometri och banor. Det är inget bevis för att programmet är fritt från kollisioner.
+`sim-job` skriver ingenting och anger orsaken när jobbet inte kan återge sanningen: en inaktuell eller saknad verktygsbana, inget detaljämne eller ingen detalj, material som lämnats kvar av en tidigare uppställning, ett annat verktyg än en pinnfräs, kulfräs eller fräs med hörnradie eller en spetsig borr (en punktborr, en borr med plan botten, en gängtapp och de andra hålverktygen avvisas), en svarv-, plåt-, tråd- eller lutad operation eller en operation med rotationsaxel, ett postprocessat mönster eller en roterad eller vänd arbetsoffset. Ett jobb anger geometri och banor. Det är inget bevis för att programmet är fritt från kollisioner.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` skriver ut varje argument på en egen rad.) `importTools` tar läget `"add"`, `"update"` eller `"replace"`, valfritt `holders`, valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och valfritt `units` (`"mm"` eller `"inch"`). `exportTools` tar också valfritt `format` och `units` (eller känner igen PathPilot `.csv` och Hurco `.TCM` på sökvägens filändelse). Resultatet har `warnings`: varje verktyg som en Hurco `.TCM`-fil utelämnar mätlängden för. Läs [Verktyg och verktygsbibliotek](@/guide/set-up/tools.md) innan du ersätter ett bibliotek. Den sidan förklarar vilka format som stöds, verktygsnummer och när import nekas. Exportera en kopia före en ersättning när du behöver behålla det aktuella biblioteket.
+(`cam.log` skriver ut varje argument på en egen rad.) `importTools` tar läget `"add"`, `"update"` eller `"replace"`, valfritt `holders`, valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och valfritt `units` (`"mm"` eller `"inch"`). `exportTools` tar också valfritt `format` och `units` (eller känner igen PathPilot `.csv` och Hurco `.TCM` på sökvägens filändelse). En Hurco `.TCM`-export avvisar ett verktyg vars verktygshållare inte anger någon mätlängd (exportera ett sådant verktyg till `.camtools`). Läs [Verktyg och verktygsbibliotek](@/guide/set-up/tools.md) innan du ersätter ett bibliotek. Den sidan förklarar vilka format som stöds, verktygsnummer och när import nekas. Exportera en kopia före en ersättning när du behöver behålla det aktuella biblioteket.
 
 Generera och postprocessa ett projekt (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | endast `--ui`: inget fönster som körs svarade (eller länkfilerna är inaktuella eller overifierade); ingenting kördes | läget för aktivt fönster |
 | 4 | endast `--ui`: fönstret är upptaget med ett annat anrop; ingenting kördes | läget för aktivt fönster |
 
-Nekanden skrivs ut på stderr, och en nekad postprocessning skriver ingen fil.
+Avvisningar skrivs ut på stderr, och en avvisad postprocessning skriver ingen fil. När programspärren eller en varning avvisar postprocessningen får stdout dessutom en JSON-rad: `reason` (texten på stderr) och `findings`. Varje fynd har `op`, `move`, `kind`, `message` och `blocks_post`, så som verktyget `verify` ger dem; ett problem från spärren har även `gate_kind`. `kind` är `null` för en text från postskriptet. En avvisning med enbart en text, till exempel de nedan, skriver ingen JSON.
+
+Med `-o` har JSON-svaret från `process` fältet `post_findings`: varningarna från den postprocessning som skrevs, vilka inte blockerar något. I ett jobbskript returnerar `cam.post` dem som `findings`, och felet från en avvisad `cam.post` har också `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` och varje `--fixture` tar ett rätblock `x0,y0,z0,x1,y1,z1` i mm, i koordinatsystemet för programmets första arbetsoffset. `--tools` kopplar varje verktygsnummer till dess diameter i mm, med valfria ord: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` och `holder=<diameter>x<length>`, till exempel `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Spindelkontrollen underkänner varje matnings-, båg- eller cykelrörelse som skär i materialet medan spindeln står stilla (ingen `M3` eller `M4` sedan starten, en `M5` eller ett verktygsbyte); `probe` markerar en mätsond, som inte avverkar något material, och undantar det verktyget. En rörelse med stillastående spindel som går inom ungefär två materialceller från materialet utan någon avverkning som materialrutnätet kan visa rapporteras som inte bedömd. `--wcs G54=x,y,z` anger maskinpositionen för en arbetsoffset, en för varje offset från G54 till G59. En kontroll som behöver maskinpositionen för en offset som ingen `--wcs` anger rapporteras som inte bedömd. `--cell <mm>` ställer in cellen i materialrutnätet; utan den bestäms cellen av det minsta verktyget. `--passive-m 10,11` (eller `M10,M11`) anger maskinens M-koder som inte förflyttar någon axel, till exempel för en klämma eller en lucka: var och en behålls och förflyttar ingenting. En kod som läsaren redan känner till (M0 till M9, M30, M88, M89) och M98 eller M99 nekas.
+`--stock` och varje `--fixture` tar ett rätblock `x0,y0,z0,x1,y1,z1` i mm, i koordinatsystemet för programmets första arbetsoffset. `--tools` kopplar varje verktygsnummer till dess diameter i mm, med valfria ord: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` och `holder=<diameter>x<length>`, till exempel `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Spindelkontrollen underkänner varje matnings-, båg- eller cykelrörelse som skär i detaljämnet medan spindeln står stilla (ingen `M3` eller `M4` sedan starten, en `M5` eller ett verktygsbyte); med `--dialect haas` startar en `G84`-gängningscykel med ett varvtal över noll själv spindeln, så att dess rörelser vrider spindeln, och spindeln står stilla igen efter cykeln (en `G84` utan `S`-ord eller med `S0`, och en `G74`, räknas fortfarande som skär med stillastående spindel); `probe` markerar en mätsond, som inte avverkar något material, och undantar det verktyget. En rörelse med stillastående spindel som går inom ungefär två materialceller från materialet utan någon avverkning som materialrutnätet kan visa rapporteras som inte bedömd. `--wcs G54=x,y,z` anger maskinpositionen för en arbetsoffset, en för varje offset från G54 till G59. En kontroll som behöver maskinpositionen för en offset som ingen `--wcs` anger rapporteras som inte bedömd. Positionen är platsen för spindelnosen när den står i offsetens nollpunkt: kontrollen lägger till hela längden för varje verktyg (skärlängd, skaft och verktygshållare). Ett verktyg utan `flute=` eller utan `holder=` rapporteras som inte bedömt på maskinmodellen, och mot Z-axelns ändläge där dess spets inte går förbi det övre ändläget. På en maskinfil utan URDF-modell rapporteras varje rad där G28, G30 eller G53 anger ett Z som inte bedömd: filen anger inte Z-slidens ändläge. `--cell <mm>` ställer in cellen i materialrutnätet; utan den bestäms cellen av det minsta verktyget. `--passive-m 10,11` (eller `M10,M11`) anger maskinens M-koder som inte förflyttar någon axel, till exempel för en klämma eller en lucka: var och en behålls och förflyttar ingenting. En kod som programinläsningen redan känner till (M0 till M9, M30, M88, M89) och M98 eller M99 nekas.
+
+**Raka nedmatningar.** Kontrollen `entry` läser varje rak matning nedåt i detaljämnet. Den underkänner, med NC-radens nummer, när verktyget saknar skär i centrum eller när hålet är djupare än skärlängden. Ange verktyget med `center-cut` eller `no-center-cut` och med `flute=` i `--tools`, till exempel `T1=10:flute=20:no-center-cut`; ett `ball`-verktyg behöver inget ord. En nedmatning med ett verktyg som inte anger dem rapporteras som inte bedömd. Detsamma gäller en nedmatning vid en tunn botten, en kant eller en vägg som materialrutnätet inte kan skilja från tom luft, när verktyget inte kunde göra den; en mindre `--cell` läser noggrannare. En nedmatning vid en indexerad A-axel, eller efter ett skär vid en sådan, bedöms inte heller.
+
+En matning nedåt som inte är rak läses i endast ett fall: den är brantare än 30 grader från horisontalplanet, och dess verktyg anger `no-center-cut` eller inget av orden. Det är ingen rampning för ett sådant verktyg, och det är ingen rak nedmatning. Där den går in i material, eller för nära det för materialrutnätet, rapporteras den som inte bedömd, med NC-radens nummer. En rampning på några få grader och en skruvlinje med G2 eller G3 läses inte, och det säger kontrollens PASS-rad.
+
+Kontrollen måste känna till positionen som en matning längs Z startar från: X, Y och Z. Den känner inte till någon av de tre före den första rörelsen utan `--start`, och efter en G28-, G30- eller G53-rörelse i en arbetsoffset utan `--wcs`. En axel är känd igen efter en G0- eller G1-rad i G90 som anger den, och positionen är känd när alla tre är det. En matning längs Z före det rapporteras som inte bedömd, med NC-radens nummer; ange `--wcs` och `--start`, eller ange X, Y och Z i snabbmatningar före nedmatningen. En mätsond (`probe`) som matar rakt in i material rapporteras också som inte bedömd och behöver inget `center-cut`- eller `flute=`-ord.
+
+### Kontrollera mot ett sim-jobb
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Med `--job` kommer detaljämnet, verktygen, fixturerna och arbetsoffseten från sim-jobbet för en uppställning, så `--stock`, `--tools` och `--fixture` avvisas. `--job` tar också själva projektet i `.cc` eller `.camproj`, med `--setup` när projektet har flera uppställningar: `camcraft-cli` i samma mapp som `camcraft-sim` skriver jobbet till en tillfällig mapp, som tas bort.
+
+Kontrollen avvisar ett program som använder en annan arbetsoffset än jobbets, eller `G10`, `G52` eller `G92`. Den bedömer inte det som jobbet inte anger exakt, och säger det: ett detaljämne angivet som ett gallernät, ett verktyg utan komplett verktygshållare, och ett jobb utan fixturer eller med en fixturlista som inte är komplett (ett maskinbord utan fixturmodell är en sådan lista). En fixtur vars gallernät inte är slutet bedöms som sin omslutande låda.
+
+En borr skär med sin spetskona, genom varje stick i sin fasta cykel. En snabbmatning som går rakt upp läser borren med den konan, så att backa ur ett hål är fritt. Alla andra snabbmatningar läser borrens hela diameter ned till spetsen, så de kan rapportera material som spetsen skulle missa, till exempel en snabbmatning ned igen i ett borrat hål. En stillastående spindel som bara vidrör ett borrat hål bedöms inte. Ett verktyg utan angiven typ i `tools.json` bedöms som en pinnfräs, kulfräs eller fräs med hörnradie, och en anmärkning namnger det.
+
+Kontrollen `entry` körs även på ett jobb. En borr i jobbet skär i sitt centrum. Jobbet anger inte detta för ett verktyg av en annan typ, så dess raka nedmatning i material rapporteras som inte bedömd.
+
+Ett godkänt resultat säger **inte** att programmet stämmer med jobbets planerade verktygsbanor, eller att det skonar detaljen: ingetdera jämförs.
 
 Den äldre materialsimuleringen utan fönster av en CLFile är nu `camcraft-sim cl`. `camcraft-sim cl --help` och `camcraft-sim check --help` skriver ut alternativen för respektive kommando.
 
@@ -285,4 +311,4 @@ Den äldre materialsimuleringen utan fönster av en CLFile är nu `camcraft-sim 
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

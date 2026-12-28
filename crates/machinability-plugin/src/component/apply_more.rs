@@ -224,12 +224,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     let now = token()?;
     super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
     let line = super::step::after_fix(&now, &mut rated.model, &status, !outcome.new.is_empty());
-    let saved = crate::list::Saved {
-        model: rated.model,
-        view: Default::default(),
-        chosen: None,
-        status: line.clone(),
-    };
+    let saved = crate::list::Saved::new(rated.model, line.clone());
     super::step::select(&saved.model, false);
     keep(&now, &saved)?;
     draw(&saved)?;

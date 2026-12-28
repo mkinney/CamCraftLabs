@@ -52,12 +52,12 @@ CamCraft maakt niet voor elke hoek een aparte opspanning. Eén opspanning bevat 
 
 1. **Koppel de machine.** Klik in de browser op de rij **Machine**. Kies in de lijst **Library** `Tormach 770MX + microARC 4`. De machine wordt meteen gekoppeld. Het machinebestand vermeldt een draaitafel met de naam A rond X zonder begrenzing van de slag (PathPilot behandelt A als continu, zonder softwarelimiet). Het vermeldt ook `nose_to_axis` 10.6 (inches, van de spilneus tot de hartlijn van A bovenaan Z). De [controle van de zwaai bij het indexeren](@/guide/multi-axis/checks.md) gebruikt dat getal.
 2. **Kies de postprocessor.** Klik in de browser op de rij **Post** en kies `Tormach PathPilot` in de lijst.
-3. **Stel de eenheid in.** Klik op {{ <icon name="tree-stock" /> }} **Stock** in het lint. Kies in de rij **Units** voor **Inches**. De documenteenheid is ook de eenheid van het geposte programma, dus dit programma begint met `G20`.
+3. **Stel de eenheid in.** Kies op dezelfde pagina in de rij **Program units** voor **Inches**. De documenteenheid is ook de eenheid van het geposte programma, dus dit programma begint met `G20`.
 
 ## Model, ruw materiaal en nulpuntverschuiving
 
-1. **Importeer het model.** Klik op {{ <icon name="folder-open" /> }} **Model** en kies `examples/models/first-4axis-part.obj`. Een OBJ-bestand heeft geen eenheid en CamCraft leest de getallen als millimeters. De pagina Stock toont de modelafmetingen: 1.5 x 0.75 x 0.75 in. De as van de staaf is de X-as. Het vrije uiteinde ligt op X 0 en de as gaat door Y 0, Z 0.
-2. **Pas het ruwe materiaal aan.** Kies op de pagina Stock **Box**, zet **Fit margin** op 0 en klik op **Fit to Models**. Het ruwe materiaal is nu het blok waarin de ronde staaf past: **Length (X)** 1.5, **Width (Y)** 0.75 en **Height (Z)** 0.75, met **X center** -0.75, **Y center** 0 en **Z bottom** -0.375. Ruw materiaal van het type Cylinder staat altijd langs Z en kan dus geen staaf langs X zijn. Het blok raakt de staaf op de vier vlakken die de opgave moet frezen.
+1. **Importeer het model.** Kies **File** > **Import model…** en kies `examples/models/first-4axis-part.obj`. Een OBJ-bestand heeft geen eenheid en CamCraft leest de getallen als millimeters. De pagina Stock toont de modelafmetingen: 1.5 x 0.75 x 0.75 in. De as van de staaf is de X-as. Het vrije uiteinde ligt op X 0 en de as gaat door Y 0, Z 0.
+2. **Pas het uitgangsmateriaal aan.** Open het menu van de groep **Setup** (klik op de naam onder de knoppen) en kies {{ <icon name="tree-stock" /> }} **Stock**. Kies **Box** en **Around the model**, en zet **Add sides**, **Add top** en **Add bottom** op 0. Elke waarde wordt toegepast wanneer u het veld verlaat. Het uitgangsmateriaal is nu het blok waarin de ronde staaf past: **Length (X)** 1.5, **Width (Y)** 0.75 en **Height (Z)** 0.75, met (onder **Position and rotation**) **X center** -0.75, **Y center** 0 en **Z bottom** -0.375. Uitgangsmateriaal van het type Cylinder staat altijd langs Z en kan dus geen staaf langs X zijn. Het blok raakt de staaf op de vier vlakken die de job freest.
 3. **Controleer de nulpuntverschuiving.** Klik op {{ <icon name="tree-wcs" /> }} **Origin**. Laat **X origin**, **Y origin** en **Z origin** op 0 staan. De nulpuntverschuiving G54 (de oorsprong van het programma) ligt dan aan het vrije uiteinde van de staaf, op de hartlijn van A.
 
 De nulpuntverschuiving moet op de hartlijn van A liggen. `tormach.cps` schrijft elke geïndexeerde gang in het coördinatenstelsel van het geroteerde werkstuk, en dat is alleen juist als G54 Y0 en Z0 op de lijn liggen waar het werkstuk om draait. Op de machine:
@@ -69,7 +69,7 @@ De nulpuntverschuiving moet op de hartlijn van A liggen. `tormach.cps` schrijft 
 
 ## Gereedschap
 
-Klik op {{ <icon name="tools" /> }} **Tools** en daarna op **New tool…**. De editor begint met een vingerfrees. Maak twee gereedschappen:
+Klik op {{ <icon name="tools" /> }} **Tools**, daarna op **New...** en **New tool…**. De editor begint met een vingerfrees. Maak twee gereedschappen:
 
 | Veld | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Kies voor elk gereedschap **Add tool**. De gereedschappen worden gepost als T1 e
 
 ## De vijf bewerkingen
 
-Elke bewerking is een {{ <icon name="op-slot" /> }} **Slot** uit het workflowtabblad **2D**: één rechte gang tussen twee ingetypte punten. Voor elke rij van de onderstaande tabellen:
+Elke bewerking is een {{ <icon name="op-slot" /> }} **Slot** uit de groep **2D** van het lint: één rechte gang tussen twee ingetypte punten. Voor elke rij van de onderstaande tabellen:
 
 1. Voeg een **Slot** toe. Stel **Tool** in en laat **Source** op Stock staan.
 2. Klik op **Rename**, typ de naam en kies **Apply name**.
@@ -311,4 +311,4 @@ Headless vastleggen van de UI is beschikbaar. Deze afbeeldingen voor de handleid
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

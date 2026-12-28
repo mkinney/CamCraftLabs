@@ -7,13 +7,13 @@
 //! plane at the lowest point, no texture, no side action), so the plugin checks as the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
-pub use crate::choices::{machines, materials};
+pub use crate::choices::{machines, materials, process_title};
 pub use crate::dialog::check_schema;
 use crate::pick;
 use crate::text::{field_error, t, tf};
 use machinability::geom::V;
 use mold::Settings;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "moldability";
@@ -134,9 +134,14 @@ fn pull(params: &Value) -> Result<Option<V>, String> {
 /// (hinge.rs).
 pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
-    let (process, material) =
-        mold::settings::process_and_material(text(params, "process"), text(params, "material"))
-            .map_err(|e| field_error("material", &e))?;
+    let (process, material) = (text(params, "process"), text(params, "material"));
+    // With the names that the dialog shows (CamCraftLabs#1503).
+    if let Some(m) = material {
+        let process = process.unwrap_or("injection");
+        mold::settings::goes_with(process, m, &process_title(process)?)?;
+    }
+    let (process, material) = mold::settings::process_and_material(process, material)
+        .map_err(|e| field_error("material", &e))?;
     s.process = process;
     s.material = material;
     s.pull = pull(params)?.unwrap_or(s.pull);
@@ -221,3 +226,12 @@ pub const GATES: [(&str, &str); 5] = [
     ("tunnel", "choice.gate.tunnel"),
     ("pin", "choice.gate.pin"),
 ];
+
+/// The parameters of a run: a press in the ribbon sends an empty object, and then **Export report**
+/// uses the saved settings and tells the panel what went wrong, as a press in the panel does.
+pub fn from_ribbon(entry: &str, params: Value) -> Value {
+    if entry == "export-report" && params.as_object().is_some_and(|p| p.is_empty()) {
+        return json!({"panel": PANEL, "event": "press"});
+    }
+    params
+}

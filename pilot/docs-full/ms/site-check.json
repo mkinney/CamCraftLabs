@@ -1,13 +1,13 @@
 {
- "commit": "44e08de6b5a8fde1826b2323b462d469fece30b6",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "ms": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 5680,
-    "ok": 4260,
-    "other_sense": 561,
+    "uses": 5778,
+    "ok": 4345,
+    "other_sense": 581,
     "violations": [
      {
       "page": "_index.md",
@@ -131,7 +131,7 @@
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
+      "hash": "54bd2f2c6295aade",
       "term": "program"
      },
      {
@@ -161,7 +161,7 @@
      },
      {
       "page": "guide/automate/mcp.md",
-      "hash": "acf92e50542121c3",
+      "hash": "408e29f967dce3dd",
       "term": "program"
      },
      {
@@ -261,7 +261,7 @@
      },
      {
       "page": "guide/check-and-post/machines.md",
-      "hash": "b4e94f70b0ac68b0",
+      "hash": "f3817b8ca88f0279",
       "term": "program"
      },
      {
@@ -293,6 +293,11 @@
       "page": "guide/check-and-post/machines.md",
       "hash": "485d3fc1e66c6121",
       "term": "control"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "1d4ce55054b5a53c",
+      "term": "program"
      },
      {
       "page": "guide/check-and-post/machines.md",
@@ -388,11 +393,6 @@
       "page": "guide/check-and-post/machines.md",
       "hash": "df2998311c1c52c9",
       "term": "sheet"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "432fd8fdc3779530",
-      "term": "turning"
      },
      {
       "page": "guide/check-and-post/machines.md",
@@ -1711,26 +1711,6 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "b5d1dda758b0977c",
-      "term": "origin"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
-      "term": "view"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "77d3ce4c9edfbe80",
-      "term": "view"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "85c62fe01dc1270d",
-      "term": "program"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
       "hash": "9f83d832b9d94f99",
       "term": "program"
      },
@@ -1790,11 +1770,6 @@
       "term": "control"
      },
      {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "origin"
-     },
-     {
       "page": "guide/getting-started/workflows.md",
       "hash": "1a362ffef5dfdbbf",
       "term": "block"
@@ -1803,16 +1778,6 @@
       "page": "guide/getting-started/workflows.md",
       "hash": "52b7e5604a182893",
       "term": "program"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "1799bfe3087efc80",
-      "term": "block"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "0f04209110757918",
-      "term": "block"
      },
      {
       "page": "guide/getting-started/workflows.md",
@@ -1837,11 +1802,6 @@
      {
       "page": "guide/getting-started/workflows.md",
       "hash": "4eba6da9696f1deb",
-      "term": "finish"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "35db835a4c517d86",
       "term": "finish"
      },
      {
@@ -2286,12 +2246,7 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "0edbee42ead1ec94",
-      "term": "finishing"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "0edbee42ead1ec94",
+      "hash": "d9cfbf6be03dae11",
       "term": "program"
      },
      {
@@ -2541,6 +2496,11 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "e21de92aeed5e205",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "57757270fec7258c",
       "term": "block"
      },
@@ -2693,6 +2653,16 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "ec3e31df8fcb0f3c",
       "term": "holder"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "79002156324d4958",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ca48b5b6dc707d85",
+      "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -4146,11 +4116,6 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "6b31d2751c253463",
-      "term": "drawing"
-     },
-     {
-      "page": "guide/set-up/tools.md",
       "hash": "1007297858b03ea3",
       "term": "facing"
      },
@@ -4256,11 +4221,6 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "2034ee52a497e652",
-      "term": "control"
-     },
-     {
-      "page": "guide/set-up/tools.md",
       "hash": "99d8f46847a41e22",
       "term": "program"
      },
@@ -4302,6 +4262,11 @@
      {
       "page": "guide/set-up/workholding.md",
       "hash": "2aa76d08b931e040",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "5efeb55adf6ad122",
       "term": "cut"
      }
     ]

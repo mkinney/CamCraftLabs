@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 这些指南使用同一个示例零件：代码仓库中的 `testdata/models/Milling-test.step`，这是一个小型 STEP 模型。使用任何自有的 STEP 零件，做法都相同。
 
-所有指南的开始步骤都相同：用 {{ <icon name="folder-open" /> }} **模型** 导入零件，用 {{ <icon name="tree-stock" /> }} **毛坯** 描述方料，用 {{ <icon name="tree-wcs" /> }} **原点** 放置工件坐标系，用 {{ <icon name="tools" /> }} **刀具** > **新刀具…** 创建刀具（[首次运行](@/guide/getting-started/first-run.md)）。
+所有指南的开始步骤都相同：用 **File > Import model…** 导入零件，用 {{ <icon name="tree-stock" /> }} **毛坯** 描述方料，用 {{ <icon name="tree-wcs" /> }} **原点** 放置工件坐标系，用 {{ <icon name="tools" /> }} **刀具** > **New...** > **新刀具…** 创建刀具（[首次运行](@/guide/getting-started/first-run.md)）。
 
 ## 铣平毛坯顶面
 
-1. 在 **毛坯** 页面上选择 Box，并使用 **Fit to Models**，使方料覆盖零件。Fit to Models 会先应用在该页面上已拟定的毛坯轴、形状、位置和旋转，因此无需事先单击 Apply。长方体的每个面都有各自的余量：在顶面上给出要铣掉的额外材料。
-2. 在 **刀具** > **新刀具…** 下创建一把平底铣刀或面铣刀，其尺寸应大于所需的走刀宽度。
-3. 在 **2D** 选项卡上添加 **面铣**。它从毛坯顶面向下切削到零件顶面，每步 0.5 mm。如需更改，请使用 **切削 Z**，以及 **高度** 上 **层** 下的 **每层切深**。在 **走刀** 上设置 **步距（Y 间距）**。
+1. 首次导入时会在零件周围放置一个方块。在**毛坯**页面上检查它并单击 **Use this stock**，或对其进行修改：选择 **Around the model** 时方块随零件变化，**Add top** 则提供要铣去的多余材料。值在离开其字段时生效。
+2. 在 **刀具** > **New...** > **新刀具…** 下创建一把平底铣刀或面铣刀，其尺寸应大于所需的走刀宽度。
+3. 在 **2D** 选项卡上添加 **面铣**。它从毛坯顶面分层向下切削到零件顶面。如需更改，请使用 **切削 Z**，以及 **高度** 上 **层** 下的 **每层切深**。在 **走刀** 上设置 **步距**。
 4. 单击 **生成**，然后单击 **仿真**：刀具必须走遍整个毛坯顶面。**偏差** 会显示残留的材料。
 
 更多内容：[工序](@/guide/operations/_index.md)。
@@ -29,7 +29,7 @@ aliases = ["guide/workflows/"]
 ## 两次装夹将方料加工方正
 
 1. 按上述方法设置第一面：先 **面铣**，再沿外形做 **轮廓**，并为最后一次走刀保留所需的毛坯量。
-2. 装夹 > **装夹** > **新装夹**，并勾选 **沿用毛坯与工件坐标系**。新装夹以第一个装夹的毛坯和工件坐标系的副本为起点。
+2. 装夹 > **Setups** > **新装夹**，并勾选 **沿用毛坯与工件坐标系**。新装夹以第一个装夹的毛坯和工件坐标系的副本为起点。
 3. 重新放置毛坯和工件坐标系，以描述翻转后的方料（装夹的设置页面提供对齐选项，包括 **Flip over X** 等翻转）。
 4. 在新装夹的设置页面上，将毛坯来源设置为第一个装夹加工后留下的毛坯，使校验能看到已铣面并铣过轮廓的方料。
 5. 添加 **面铣**，加工到最终厚度。**生成**，**仿真**。
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## 对 2D 零件进行挖槽和轮廓铣削
 
 1. 导入 STEP 模型，并按上述方法设置毛坯。
-2. 在 **2D** 选项卡上添加 **型腔**。在 **几何** 上，在视口中拾取型腔的底面或其环（单击一次即拾取整个面）。
+2. 从 2D 组添加 **型腔**。在 **几何** 上，在视口中拾取型腔的底面或其环（单击一次即拾取整个面）。
 3. 在 **高度** 上将 **底部 Z** 设在型腔底面，并设置 **层** 下的 **每层切深**。在 **走刀** 上设置 **步距** 和 **留量**，使粗加工为精加工走刀留下材料。
 4. 单击 **生成**。在同一几何上再添加一个 **型腔** 或 **轮廓**，将 **留量** 设为零，用于精加工走刀，并以同样方式用 **轮廓** 加工外轮廓。如果用单把刀具精加工侧壁，也可以在 **2D Contour** 中开启 **Finish in this operation**（**走刀** -> **精加工余量**、**精加工次数** 和 **光刀次数**），而不必添加第二个工序；只要需要不同的刀具、不同的进刀策略或单独的 **型腔** 精加工走刀，就应保留独立的粗加工和精加工工序。
 5. **仿真** 和 **偏差**；**边框过切** 和 **边框余料** 按钮会将视图转到最差的位置。
 
 ## 对孔阵列钻孔并用丝锥攻丝
 
-1. 在 **钻孔** 选项卡上添加 **钻孔**。单击 **检测孔** 查找模型中的孔，或自行拾取孔：在几何选项卡上单击 **Pick holes**，然后在视图中单击某个孔的侧壁或圆形边将其添加，单击列表中已有的孔则将其移除。每次拾取是一个撤销步骤。这些单击操作在默认的 Models 选择模式下有效，双击中的第二次单击不会把该孔再移除。完成后单击 **Stop picking holes**。镗孔和螺纹工序有同样的按钮；通过 MCP 时，`add_picked_hole` 和 `remove_picked_hole` 可完成相同操作。
+1. 从钻孔组添加 **钻孔**。单击 **检测孔** 查找模型中的孔，或自行拾取孔：在几何选项卡上单击 **Pick holes**，然后在视图中单击某个孔的侧壁或圆形边将其添加，单击列表中已有的孔则将其移除。每次拾取是一个撤销步骤。这些单击操作在默认的 Models 选择模式下有效，双击中的第二次单击不会把该孔再移除。完成后单击 **Stop picking holes**。镗孔和螺纹工序有同样的按钮；通过 MCP 时，`add_picked_hole` 和 `remove_picked_hole` 可完成相同操作。
 2. 选择循环（**循环**）：点钻、钻孔、啄钻、深孔钻削或丝锥攻丝。对于啄钻，请设置 **啄钻深度**。
-3. 每把刀具添加一个工序：先是定心钻，然后是钻头，最后是丝锥（或在 **2D** 选项卡上添加 **螺纹** 工序，用螺纹铣刀铣削螺纹）。
+3. 每把刀具添加一个工序：先是中心钻，然后是钻头，最后是丝锥（或添加同样位于钻孔组中的 **螺纹** 工序，用螺纹铣刀铣削螺纹）。
 4. 逐个**生成**，然后**仿真**，再**后处理**。刚性攻丝要求机床声明支持该功能；不支持的机床会被拒绝，提示信息中会指出该机床的名称。
 
 ## 对边缘倒角和去毛刺
 
-1. 对自己拾取的边，在 **2D** 选项卡上添加 **倒角**；要对所有边做边缘倒钝，则在 **3D** 选项卡上添加 **去毛刺**。
+1. 对自己拾取的边，从 2D 组添加 **倒角**；要对所有边做边缘倒钝，则从 3D 组添加 **去毛刺**。
 2. 使用倒角刀具或小直径球头铣削刀具；在 **刀具** 下设置其尺寸。
 3. 先**生成**，再用**偏差**对照模型检查边缘倒钝量。
 
 ## 对曲面进行 3D 粗加工和精加工
 
-1. 在 **2D** 选项卡上添加 **自适应**，或在 **3D 型腔** 下添加一种 3D 粗加工策略，并在 **走刀** 上设置 **留量**，为精加工留出余量。
+1. 从 2D 组添加 **自适应**，或在 **3D 型腔** 下添加一种 3D 粗加工策略，并在 **走刀** 上设置 **留量**，为精加工留出余量。
 2. 添加 **3D 精加工** 并选择一种策略（平行、等残脊高度、等高、清根等）。使用球头铣削刀具。
 3. 进行残料加工时，在粗加工工序上使用 **残料粗加工** 设置，使其只加工前一工序留下的部分。
 4. 逐个**生成**，然后**仿真**、**偏差**：先查过切，再查残料。
 
 ## 在车床上车削简单零件
 
-1. 单击功能区选项卡旁的机床模式按钮，选择 **车削**。功能区现在包含 **Turn** 选项卡。
+1. 在装夹页面的机床组中选择一台车床。功能区此时显示车削组。
 2. 将毛坯设置为圆柱体，并将工件坐标系设在卡盘处或端面处。
 3. 按顺序添加 **端面**、**仿形粗加工**、**仿形精加工**、**切槽粗加工**、**车螺纹** 和 **切断**，每个各用自己的刀具。
 4. 按顺序逐个**生成**，然后**仿真**，再用 Fanuc Lathe 后处理器进行**后处理**。
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

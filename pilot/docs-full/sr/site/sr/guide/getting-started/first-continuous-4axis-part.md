@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Модел, припремак и нулта тачка обратка
 
-1. **Увезите модел.** Кликните на {{ <icon name="folder-open" /> }} **Model** и изаберите `examples/models/first-continuous-4axis-part.obj`. OBJ датотека нема јединицу и CamCraft чита њене бројеве као милиметре. Оса модела је оса X. Његов слободни крај је на X 0, а оса пролази кроз Y 0, Z 0.
-2. **Подесите припремак.** Кликните на {{ <icon name="tree-stock" /> }} **Stock** на траци (ribbon). Изаберите **Box**. Унесите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затим **X center** -1, **Y center** 0 и **Z bottom** -0.375. Кликните на **Apply**. Квадар представља 2 in шипке која је изван чељусти. Припремак типа Cylinder увек стоји дуж Z, па не може бити шипка дуж X.
+1. **Увезите модел.** Изаберите **File** > **Import model…** и одаберите `examples/models/first-continuous-4axis-part.obj`. OBJ датотека нема јединицу и CamCraft чита њене бројеве као милиметре. Оса модела је оса X. Његов слободни крај је на X 0, а оса пролази кроз Y 0, Z 0.
+2. **Подесите припремак.** Отворите мени групе **Setup** (кликните на њен назив испод дугмади) и изаберите {{ <icon name="tree-stock" /> }} **Stock**. Изаберите **Box** и **Fixed size**. Унесите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затим, под **Position and rotation**, **X center** -1, **Y center** 0 и **Z bottom** -0.375. Свака вредност се примењује када напустите њено поље. Квадар представља 2 in шипке која је изван чељусти. Припремак типа Cylinder увек стоји дуж Z, па не може бити шипка дуж X.
 3. **Проверите нулту тачку обратка.** Кликните на {{ <icon name="tree-wcs" /> }} **Origin**. Оставите **X origin**, **Y origin** и **Z origin** на 0.
 
 CamCraft-у не задајете где се налази обртни сто. Ротациона операција одређује осу ротације из модела и та оса мора бити на линији осе A машине. Постпроцесор затим окреће сваку тачку око нулте тачке обратка. Зато G54 Y0 и Z0 морају бити на линији око које се сто окреће. На машини:
@@ -77,7 +77,7 @@ CamCraft-у не задајете где се налази обртни сто. 
 
 Користите лоптасто вретенасто глодало пречника 1/8 in. Његов заобљени врх прати радијалне тачке додира пролаза. Rotary Parallel планира путању и са равним вретенастим глодалом или торусним алатом, али такав програм још не може да се обради постпроцесором: материјал који такав алат оставља није измерен. За део који желите да режете користите лоптасто глодало као алат.
 
-Кликните на {{ <icon name="tools" /> }} **Tools**, затим на **New tool…**. Подесите **Type** на **Ball nose** и унесите ове вредности:
+Кликните на {{ <icon name="tools" /> }} **Tools**, затим на **New...** и **New tool…**. Подесите **Type** на **Ball nose** и унесите ове вредности:
 
 | Поље | T1 |
 |---|---|
@@ -94,7 +94,7 @@ CamCraft-у не задајете где се налази обртни сто. 
 
 ## Операција
 
-Додајте {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** са картице тока рада **Multi-axis**. Подесите њено поље **Tool** на `BN 1/8`, лоптасто вретенасто глодало, а поље **Source** на модел, `first-continuous-4axis-part`. Кликните на **Rename**, унесите `Journal` и изаберите **Apply name**. Затим подесите ове вредности:
+Додајте {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** из групе **Multi-axis** на траци. Подесите њено поље **Tool** на `BN 1/8`, лоптасто вретенасто глодало, а поље **Source** на модел, `first-continuous-4axis-part`. Кликните на **Rename**, унесите `Journal` и изаберите **Apply name**. Затим подесите ове вредности:
 
 | Картица | Подешавање | Вредност |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

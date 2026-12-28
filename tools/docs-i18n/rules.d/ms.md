@@ -5,3 +5,4 @@ Malay, edge break: *serongan tepi*, not a fracture. Form gauge: *mata alat bentu
 Malay, stock: *bahan kerja*. The "work" on the Agie page: *objek kerja*. The Browser panel: *pelayar*.
 Malay, stepdown: *kedalaman pemotongan (stepdown)* at its first use, because the words alone can read as the full depth.
 Malay, the tangential lead is a move in and out, not the lead angle. The clamp of a rotary axis is not the clamp of the part.
+Malay, flute: *alur pemotong*. *Seruling* is the musical instrument. "Neither" of two words: *mana-mana*, not *kedua-dua*.

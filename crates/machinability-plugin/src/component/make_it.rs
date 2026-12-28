@@ -33,7 +33,8 @@ pub(super) fn make(params: &Value) -> Result<Value, PluginError> {
         .map_err(PluginError::Unsupported)?;
     files::write_file(crate::WORK_GRANT, FILE, make_it::html(&sheet).as_bytes())?;
     let now = token()?;
-    let status = tf("status.make_it", &[("file", &FILE)]);
+    let name = super::read::full_name(FILE)?;
+    let status = tf("status.make_it", &[("file", &name)]);
     if let Ok(Some(mut saved)) = load(&now) {
         saved.model.make_it = Some(make_it::tab(&sheet));
         saved.status = status.clone();

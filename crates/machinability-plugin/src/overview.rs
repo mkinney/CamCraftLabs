@@ -1,18 +1,20 @@
-//! The table of four columns in the tab All (CamCraftLabs#1415): one line for each rule with a
-//! finding, the steps of the tab Fix first and in their order, then the notes. A click on a line
-//! is a click on the rule's row of the findings list.
+//! The list of the tab All (CamCraftLabs#1415): one line for each rule with a finding, the steps of the
+//! tab Fix first and in their order, then the notes, and at the end the score and the rest of the
+//! rating. A click on a line opens it where it is: what the fix buttons do there (fixarea.rs), then
+//! its problems and places (list.rs). SolidCraft gives a table with another one under it only a few
+//! rows, so it is one table (CamCraftLabs#1498).
 //! Provenance: our own wording and layout.
 
-use crate::list::{Model, Rule};
+use crate::clean::INFO_ROW;
+use crate::fixarea;
+use crate::list::{Model, Rule, Saved, View, cost_text, find, problem_text};
 use crate::report::Cell;
 use crate::steps::make::{PAIRS, Rating};
 use crate::steps::{Steps, has_faces, places};
 use crate::text::{severity, t, tf, tn};
-use plugin_panel::overview::{Line, rows as line_rows};
+use plugin_panel::overview::{BIND, Line, items as line_items};
 use plugin_panel::steps::waits_for;
-
-/// The row id of the line of a part without findings: a sentence, which selects nothing.
-const NOTHING: &str = "none999";
+use plugin_panel::{Item, item_rows};
 
 /// The lines of the rating `r`, whose list is `m` and whose steps are `s`.
 pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
@@ -47,19 +49,17 @@ pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
         .rules
         .iter()
         .filter(|x| !steps.contains(&x.rule_id.as_str()));
-    out.extend(notes.map(|rule| note(r, rule)));
+    out.extend(notes.map(|rule| note(r, m, rule)));
     out
 }
 
 /// The line of a rule that has only notes.
-fn note(r: &Rating, rule: &Rule) -> Line {
+fn note(r: &Rating, m: &Model, rule: &Rule) -> Line {
     let all = r.analysis.report.findings.iter().enumerate();
     let found: Vec<_> = all.filter(|(_, f)| f.rule_id == rule.rule_id).collect();
     let numbers: Vec<usize> = found.iter().map(|(n, _)| *n).collect();
-    let offered = |o: &&machinability::holefix::Offer| {
-        o.ok && o.finding > 0 && numbers.contains(&(o.finding - 1))
-    };
-    let fix = if r.one_body && r.offers.iter().any(|o| offered(&o)) {
+    let ways = m.on.as_ref().map_or(&[][..], |on| on.ways(&rule.id));
+    let fix = if !ways.is_empty() {
         t("overview.click")
     } else if found.iter().any(|(_, f)| !f.suggestions.is_empty()) {
         t("overview.by_hand")
@@ -109,18 +109,74 @@ fn from_list(m: &Model) -> Vec<Line> {
     m.rules.iter().map(line).collect()
 }
 
-/// The cells of the table.
-pub fn rows(m: &Model) -> Vec<(String, Cell)> {
+/// The rows that the rule `rule` has under its line when it is open, with what the buttons do under
+/// the chosen row.
+fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
+    let mut out = Vec::new();
+    let mut row = |id: &str, text: &str, indent: i64| {
+        out.push(Item::new(id, text, indent));
+        if id == fix.0 {
+            out.extend_from_slice(fix.1);
+        }
+    };
+    if let Some(cost) = cost_text(rule) {
+        row("", &cost, 1);
+    }
+    let whole = view.only.as_ref() == Some(&rule.rule_id);
+    for p in &rule.problems {
+        row(&p.id, &problem_text(p), 1);
+        if whole || view.open.as_deref() == Some(p.id.as_str()) || p.count == 1 {
+            for place in &p.places {
+                row(&place.id, &place.text, 2);
+            }
+        }
+    }
+    out
+}
+
+/// The rows of the list of the panel `saved`.
+pub fn items(saved: &Saved) -> Vec<Item> {
+    let (m, view) = (&saved.model, &saved.view);
+    let mut out = Vec::new();
     if m.rules.is_empty() {
-        let mut nothing = Line {
-            id: NOTHING.into(),
-            ..Line::default()
+        out.extend(crate::clean::items(&m.checks, view));
+    }
+    let fix = fixarea::items(saved);
+    let chosen = saved.chosen.as_deref();
+    let chosen = chosen.and_then(|row| find(m, row).map(|(rule, _)| (rule, row)));
+    let old = from_list(m);
+    let lines = if m.overview.is_empty() {
+        &old
+    } else {
+        &m.overview
+    };
+    for line in lines {
+        out.extend(line_items(line));
+        let Some(rule) = m.rules.iter().find(|r| r.id == line.id) else {
+            continue;
         };
-        nothing.cells[0] = t("step.count.none").into();
-        return line_rows(&[nothing]);
+        let here = chosen.filter(|(r, _)| r.id == rule.id).map(|(_, row)| row);
+        if here == Some(rule.id.as_str()) {
+            out.extend(fix.iter().cloned());
+        }
+        if here.is_some() || view.all || view.only.as_ref() == Some(&rule.rule_id) {
+            out.extend(opened(rule, view, (here.unwrap_or_default(), &fix)));
+        }
     }
-    if m.overview.is_empty() {
-        return line_rows(&from_list(m));
+    let open = m.steps.iter().flat_map(|s| s.open.iter().cloned());
+    let rest = open.chain(crate::panel::score_lines(&m.rating));
+    out.extend(rest.map(|text| fixarea::info(text, 0)));
+    // Each sentence has its own row id: SolidCraft marks every row of the picked one.
+    let sentence = fixarea::info("", 0).id;
+    for (k, i) in out.iter_mut().enumerate() {
+        if i.id == sentence || i.id.is_empty() {
+            i.id = format!("{INFO_ROW}{}", fixarea::FIRST_INFO + k);
+        }
     }
-    line_rows(&m.overview)
+    out
+}
+
+/// The cells of the list.
+pub fn rows(saved: &Saved) -> Vec<(String, Cell)> {
+    item_rows(BIND, &items(saved))
 }

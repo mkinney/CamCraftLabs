@@ -13,7 +13,9 @@
   ],
   "expected_count": 66,
   "seconds_per_run": 600,
-  "seconds_per_design": 2400,
+  "seconds_per_piece_run_note": "One run of a piece (`in_pieces`) changes all its groups. The slowest of 36 pieces needed 435 s for each of its two runs and 1100 s in all: this limit and that of a design leave room for a machine 2.5 times slower than that one (ci/test_corpus_time.py).",
+  "seconds_per_piece_run": 1200,
+  "seconds_per_design": 3000,
   "seconds_total": 9000,
   "one_at_a_time_note": "The largest designs: never two of them side by side, so that they fit in the memory of the CI machine (ci/corpus_memory.py).",
   "one_at_a_time": [

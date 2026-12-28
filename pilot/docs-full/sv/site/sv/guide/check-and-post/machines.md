@@ -17,7 +17,7 @@ En maskinfil (`.mch`) deklarerar en **typ**: `mill`, `router`, `lathe`, `mill-tu
 |---|---|---|---|
 | Fräs | Fräsning 2D, fräsning 3D, borrning, fleraxlig bearbetning | alla postprocessorer för fräsning | VMC 3-axlig, 5-axlig med lutningsbart huvud, Tormach, Carvera |
 | Router | samma operationer som för Fräs, med alternativ för router | alla postprocessorer för fräsning | Tormach 24R, xsTECH, Sienci AltMill |
-| Svarv | Svarvning, plus axiell borrning | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (utkast) | 2-axligt center för svarvning, Tormach 8L, 15L, 15LX |
+| Svarv | Svarvning, plus axiell borrning | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D och 801T, utkast), Centroid CNC12 Lathe (utkast), Doosan Puma Lathe (utkast) | 2-axligt center för svarvning, Tormach 8L, 15L, 15LX |
 | Frässvarv (drivna verktyg) | fräsning och svarvning | alla postprocessorer för fräsning och svarv, utom Heidenhain Klartext | Multitasking 5-axlig |
 | Plasma | Endast plasmaprofil | Tormach PathPilot Plasma | Tormach 1300PL |
 | Tråd- / sänk-EDM | Trådkontur (tråd-EDM); Sinker Burn, Side Burn (sänk-EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (komplettera deras EDM-data), AGIECUT Classic 2S (mall, endast för postprocessorn Agie Wire EDM (AgieVision)), G-EDM Wire EDM (mall, för postprocessorn G-EDM Wire EDM; ange dina rörelseområden och bearbetningsvillkor), Brother HS-70A (ange dess rörelseområden; ersätt exempelvillkoren); för sänk-EDM får du själv tillhandahålla en maskinfil |
@@ -30,7 +30,7 @@ Väljaren listar postprocessorer för uppställningens maskintyp. En inläst pos
 
 ## Fräs
 
-Standardvalet. Menyfliksområdet visar sektionerna för fräsning (2D, 3D, borrning, fleraxlig). Rotationsaxlar i filen låser upp de roterande och fleraxliga operationerna; en axel som anger en lutningsriktning (ett lutningsbart huvud eller en vagga) lutar fräsverktyget, medan ett C-bord bara vrider detaljen. Ett program som begär en lutning som maskinen inte kan hålla avvisas, och lutningen anges vid namn.
+Standardvalet. Menyfliksområdet visar fräsningsgrupperna (2D, Drill, 3D, Probe). Rotationsaxlar i filen lägger till gruppen Multi-axis med operationerna för rotationsaxel och fleraxlig bearbetning; en axel som anger en lutningsriktning (ett lutningsbart huvud eller en vagga) lutar fräsverktyget, medan ett C-bord bara vrider detaljen. Ett program som begär en lutning som maskinen inte kan hålla avvisas, och lutningen anges vid namn.
 
 Hur du ställer upp för 3+2-bearbetning och kontinuerlig 4-axlig och 5-axlig bearbetning, vilka maskiner och postprocessorer som tillåter det och vad som kontrolleras beskrivs i [4-axlig och 5-axlig bearbetning](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprocessorn läser följande inställningar för styrsystem och verktyg från
 
 - `controller.haas_control` väljer `classic` eller `ngc` för Haas-postprocessorn när **Control generation** (styrsystemets generation) är inställt på **From machine**. Mallen Haas VF-7 Classic väljer `classic`. Om fältet saknas använder postprocessorn NGC.
 - `controller.work_offset_max` är den sista raden i styrsystemets presettabell. Postprocessorn avvisar ett högre arbetsoffset och anger uppställningens namn.
+- `general.pallet_changer` är true eller false. True betyder att maskinen har en palettväxlare med två paletter. LinuxCNC-postprocessorn skriver då M60 mellan två avsnitt som anger olika paletter, efter återdragningen, och endast för de två namnen. Ett värde som inte är true eller false avvisas, och meddelandet anger det vid namn. Ett program som anger en tredje palett, eller som anger en palett i bara vissa avsnitt, avvisas, och meddelandet anger det vid namn. Postprocessorn läser paletten från programströmmen.
 - `tooling.marking_head` anger märkhuvudet på en plasma-, vattenskärnings- eller lasermaskin: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` och `dy` är märkhuvudets läge räknat från skärhuvudet, i filens längdenhet. `on_code` och `off_code` är M-kodsnummer från 1 till 999. En kod som kontrollsystemet redan använder (M0-M9, M30, M60, M200-M213) avvisas, och meddelandet namnger den. Detsamma gäller två lika koder, en offset på noll och ett märkhuvud på en annan maskintyp. En Center Punch som märker med märkhuvudet behöver detta block.
 - `tooling.max_tool_number` är det högsta verktygsnumret i verktygstabellen. Alla postprocessorer avvisar ett högre verktygsnummer och namnger det, innan de skriver programmet: "tool number ... is above the machine tool table maximum ...". Numrera om verktyget, eller ange kontrollsystemets verkliga gräns i maskinfilen. En maskin som inte anger någon gräns behåller postprocessorns egen regel. De medföljande Tormach PathPilot-fräsarna anger 1000 och PathPilot-svarvarna 99.
 - `tooling.d_number: "tool-number"` får Siemens 840D-postprocessorn att skriva ett skär D som är lika med verktygsnumret T.
@@ -95,13 +96,13 @@ Biblioteket innehåller även maskinerna **Sienci AltMill 2x4**, **4x4** och **4
 
 ## Svarv
 
-Arbetsspindeln roterar detaljen; X är en diameter. Menyfliksområdet visar Borrning (den axiella borren) och Svarvning. Operationer för fräsning avvisas i en svarv, och Drill tillåts bara eftersom ett hål längs spindelaxeln är revolverns enklaste hål: ett hål utanför axeln avvisas, och meddelandet namnger det.
+Arbetsspindeln roterar detaljen; X är en diameter. Menyfliksområdet visar Turning och Drill (den axiella borren). Operationer för fräsning avvisas i en svarv, och Drill tillåts bara eftersom ett hål längs spindelaxeln är revolverns enklaste hål: ett hål utanför axeln avvisas, och meddelandet namnger det.
 
 En svarvuppställning kan ange en **varvtalsgräns för fastspänningsdonet**, det högsta märkvarvtalet för chucken eller spännhylsan. Vid konstant ythastighet (G96) är det postade varvtalstaket det lägsta av maskinens, verktygets och fastspänningsdonets. Vid konstant varvtal (G97) avvisas en operation över gränsen vid programkontrollen, den begränsas aldrig i tysthet. Slidernas slaglängder bedöms på den postade banan.
 
 Filerna för Tormach 8L, 15L Slant-PRO och 15LX Slant-PRO anger stel gängtappning (enligt deras operatörsmanualer), så fönstret Machines visar **yes** för dem. I vyporten ligger en svarvs spindelaxel från vänster till höger, och dess arbetsområde är en cylinder kring den axeln.
 
-Postprocessorer: Fanuc Lathe (standard för en svarv) och Tormach PathPilot Lathe.
+Postprocessorer: Fanuc Lathe (standard för en svarv), Tormach PathPilot Lathe och Siemens Sinumerik Lathe (808D och 801T, utkast — en användare med maskinen måste köra ett tomskär och lämna in en **Machine support report** innan raden anger **stöds**).
 
 Vanliga avvisningar: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` och `<post> does not serve <machine>, a turning machine` (en postprocessor för fräsning i en svarvuppställning).
 
@@ -160,4 +161,4 @@ Operationer bedöms mot maskinen vid postprocessningen, så att byta en uppstäl
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
