@@ -8,7 +8,23 @@ use camcraft_nclint::token::Block;
 
 use crate::blocks::ends;
 use crate::flow::{o_key, squeeze};
-use crate::o_words::{OKey, Place, Word};
+use crate::o_words::{OFault, OForm, OKey, Place, Word};
+
+/// The largest `depth` that a rule can have. The walk calls itself one time for each call inside
+/// another one, so this is also the bound of its stack.
+const MAX_DEPTH: usize = 100;
+
+/// Refuses a rule with a depth that the walk does not support, and one for calls that are too deep
+/// with no depth.
+pub(crate) fn check_form(form: &OForm) -> Result<(), String> {
+    match form.depth {
+        Some(n) if !(1..=MAX_DEPTH).contains(&n) => Err(format!(
+            "o-words: depth {n} is not in the range 1 to {MAX_DEPTH}"
+        )),
+        None if form.fault == OFault::TooDeep => Err("o-words: too_deep needs a depth".into()),
+        _ => Ok(()),
+    }
+}
 
 /// One step of a body that surely runs, when the steps above it came back.
 enum Step<'a> {
@@ -117,7 +133,8 @@ struct Walk<'a> {
 }
 
 impl<'a> Walk<'a> {
-    /// Walks a body that has `depth` calls around it. It goes at most `limit` bodies down.
+    /// Walks a body that has `depth` calls around it. It goes at most `limit` bodies down,
+    /// and `check_form` keeps `limit` at or below [`MAX_DEPTH`].
     fn body(&mut self, body: &'a Body<'a>, depth: usize) -> Way {
         for step in &body.steps {
             let Step::Call(line, label) = step else {

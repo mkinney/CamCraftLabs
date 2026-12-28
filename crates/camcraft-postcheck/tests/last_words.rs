@@ -7,7 +7,7 @@ mod fragment;
 use std::fmt::Write;
 use std::time::{Duration, Instant};
 
-use camcraft_postcheck::{Binding, Severity};
+use camcraft_postcheck::{Binding, OFault, Rule, Severity};
 use fragment::check;
 
 const LINUXCNC: &str = "linuxcnc";
@@ -177,6 +177,43 @@ fn the_tenth_call_inside_each_other_is_too_deep() {
     for control in [HAAS, "fanuc-0if-mc"] {
         assert_eq!(deep(control, &chain(12, "o1 call")), [], "{control}");
     }
+}
+
+/// The LinuxCNC binding with another depth in its rule for calls that are too deep.
+fn with_depth(depth: Option<usize>) -> Binding {
+    let mut b = Binding::builtin(LINUXCNC).expect("binding");
+    let mut changed = 0;
+    for rule in &mut b.rules {
+        if let Rule::OWords { form, .. } = rule
+            && form.fault == OFault::TooDeep
+        {
+            form.depth = depth;
+            changed += 1;
+        }
+    }
+    assert_eq!(changed, 1);
+    b
+}
+
+#[test]
+fn a_binding_with_a_depth_out_of_range_is_refused() {
+    let short = chain(2, "o1 call");
+    for depth in [None, Some(0), Some(101), Some(usize::MAX)] {
+        let made = with_depth(depth);
+        // Made in Rust, and read from JSON.
+        let read = Binding::from_json(&serde_json::to_string(&made).expect("JSON")).expect("read");
+        for b in [made, read] {
+            let error = check(&short, &b, None).expect_err("depth").to_string();
+            assert!(error.contains("depth"), "{error}");
+        }
+    }
+    // Without the limit, a chain this long uses up the stack.
+    let long = chain(20_000, "o1 call");
+    assert!(check(&long, &with_depth(Some(usize::MAX)), None).is_err());
+    let r = check(&long, &with_depth(Some(100)), None).expect("check");
+    let deep =
+        |f: &&camcraft_postcheck::Finding| f.message == "o100 call: 100 calls inside each other";
+    assert_eq!(r.findings.iter().filter(deep).count(), 1);
 }
 
 #[test]

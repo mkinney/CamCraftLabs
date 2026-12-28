@@ -51,6 +51,9 @@ impl<'a> Ctx<'a> {
             let parsed: Result<Vec<Code>, String> =
                 r.codes().iter().map(|c| parse_code(c)).collect();
             codes.push(parsed.map_err(Error::Binding)?);
+            if let Rule::OWords { form, .. } = r {
+                crate::call_depth::check_form(form).map_err(Error::Binding)?;
+            }
         }
         Ok(Self {
             binding,

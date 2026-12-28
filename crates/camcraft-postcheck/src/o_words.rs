@@ -98,7 +98,8 @@ pub enum OFault {
 pub struct OForm {
     pub fault: OFault,
     pub keywords: Vec<OKey>,
-    /// For `too_deep`: the number of calls inside each other that the control refuses.
+    /// For `too_deep`, which needs it: the number of calls inside each other that the control
+    /// refuses, from 1 to 100. The check of a program refuses a binding with any other number.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub depth: Option<usize>,
 }

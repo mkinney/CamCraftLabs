@@ -15,6 +15,8 @@ summary: "Post checker: ten O-word calls inside each other are an error on Linux
 
 **Calls: only those that surely run.** The walk starts in the main program and leaves out each call in a branch or a loop, and each call below a line that may leave the body. So a subroutine that calls itself until a count is 0 has no finding, and one that always calls itself has one. The walk goes at most ten bodies down and reads each subroutine one time for each depth, so its time stays in proportion to the file.
 
+**The depth of a rule is 1 to 100.** The walk calls itself for each call inside another one, so a binding with a very large depth could use up the stack. The check of a program refuses such a binding with an error, and also a `too_deep` rule with no depth, which would check nothing. No control here asks for more than 10.
+
 **Ten is refused.** The pages give 10 as the most, and `rs274` refuses the tenth call. The checker follows `rs274` on both controls; PathPilot's page names no alarm, so there it is a warning.
 
 **Dropped.**
