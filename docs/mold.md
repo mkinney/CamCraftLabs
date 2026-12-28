@@ -116,7 +116,7 @@ These follow the practice of an experienced founder, set beside other sources (C
 
 This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-thin-feed.md](decisions/1406-thin-feed.md)).
 
-- `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, so that the feed metal can reach it. The note gives the thickness under which a section counts as thin.
+- `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, all the way up to the feeder, so that the feed metal can reach it. The reach is the feeding distance in aluminium of `CAST-RISER`, used for Zamak too. The note gives the thickness under which a section counts as thin.
   - A part with no thick section has no `CAST-RISER` note. The rule then measures from the heaviest place that a feeder can stand on, so it can speak on such a part too.
   - Not reported: a section that a feeder stands on or near; every section but the thinnest, so a part gets one note; and every process but sand and metal molds.
   - Not seen: the way is a straight line from the feeder, so thicker metal between the feeder and the thin section does not count, and a part that gets thicker in steps towards the feeder can get the note although it freezes in the right order (CamCraftLabs#1537). A thin section shorter than the spacing of the face samples can fall between them.

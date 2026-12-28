@@ -104,6 +104,31 @@ fn the_note_gives_only_what_its_source_shows() {
     assert_eq!(source.matches("https://").count(), 1, "{source}");
 }
 
+/// A pad on the far end alone leaves the thin strip between it and the feeder, so the fix names the
+/// way up to the feeder. The reach has a source in our own rules, and the texts name it (#1539).
+#[test]
+fn the_padding_runs_up_to_the_feeder_and_the_reach_has_its_source() {
+    let f = sand(&plate_with_block(70.0), THIN_FEED);
+    let fix = serde_json::to_string(&f[0].suggestions).expect("json");
+    assert!(fix.contains("all the way up to the feeder"), "{fix}");
+    let text = serde_json::to_string(&f).expect("json");
+    let reach = "the feeding distance in aluminium of CAST-RISER";
+    assert!(text.contains(reach), "{text}");
+    let rule = |id: &str| -> serde_json::Value {
+        let path = common::data(&format!("rules/{id}.json"));
+        let text = std::fs::read_to_string(path).expect("the rule");
+        serde_json::from_str(&text).expect("json")
+    };
+    let numbers = rule(THIN_FEED)["numbers"].to_string();
+    assert!(numbers.contains(reach), "{numbers}");
+    assert!(numbers.contains("Chastain p. 105"), "{numbers}");
+    assert_eq!(
+        rule(THIN_FEED)["limits"]["fed_within_sections"],
+        rule("CAST-JUNCTION")["limits"]["feed_distance_ratio"],
+        "both are the one feeding distance"
+    );
+}
+
 /// A thin end that freezes first is the wanted order, so the reason must not call it a fault.
 #[test]
 fn the_reason_says_that_a_thin_end_may_freeze_first() {

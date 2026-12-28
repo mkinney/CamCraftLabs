@@ -29,6 +29,6 @@ pub const ENTRIES: Entries = &[
     ("cast_sand.more", "The sand is thin near {places} and at more places too."),
     ("cast_sand.what", "the sand between faces {faces} is {sand} mm thick, and the metal on each side of it is at least {metal} mm thick"),
     // A thin section that no feeder stands on or near. {wall} and {limit} are thicknesses.
-    ("cast_thin_feed.more", "One founder padded a thin edge thicker, so that the feed metal could reach it (video by olfoundryman). No second source was found. What counts as thin and how far a feeder reaches are our own choice."),
+    ("cast_thin_feed.more", "One founder padded a thin edge thicker, so that the feed metal could reach it (video by olfoundryman). No second source was found. What counts as thin is our own choice. The reach of a feeder is the feeding distance in aluminium of CAST-RISER; to use it here, and for Zamak too, is our own choice."),
     ("cast_thin_feed.what", "the thin section near {at} (about {wall} mm on {faces}) has no feeder near it. It counts as thin because it is under {limit} mm."),
 ];

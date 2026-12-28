@@ -1,11 +1,11 @@
 ---
 issue: 1406
-summary: "casting practice, part A, point 5: new note `CAST-THIN-FEED` (sand, permanent mold and Zamak; no points) for a thin section that no feeder stands on or near, with the advice to pad it thicker, one founder's practice; the relief pocket is not in it and stays open, because no source in the record shows it; the shares are our own choices"
+summary: "casting practice, part A, point 5: new note `CAST-THIN-FEED` (sand, permanent mold and Zamak; no points) for a thin section that no feeder stands on or near, with the advice to pad it thicker, one founder's practice; the relief pocket is not in it and stays open, because no source in the record shows it; the thin share is our own choice, the reach is the feeding distance in aluminium of `CAST-RISER`"
 ---
 
 ## CamCraftLabs#1406 - A thin section far from a feeder: pad it thicker
 
-**Decided.** A new rule, `CAST-THIN-FEED`, for `gravity-sand`, `gravity-permanent` and `zamak-gravity`. It is a note, takes no points and changes no verdict. It gives one note for the thinnest section that is under `thin_below_share` of the section of the thickest feeder place and has no feeder on its face or within `fed_within_sections` of that feeder's section. The note names the place, the wall, the face and the thickness under which a section counts as thin, and advises to pad the section thicker.
+**Decided.** A new rule, `CAST-THIN-FEED`, for `gravity-sand`, `gravity-permanent` and `zamak-gravity`. It is a note, takes no points and changes no verdict. It gives one note for the thinnest section that is under `thin_below_share` of the section of the thickest feeder place and has no feeder on its face or within `fed_within_sections` of that feeder's section. The note names the place, the wall, the face and the thickness under which a section counts as thin, and advises to pad the section thicker, all the way up to the feeder. In the review of CamCraftLabs#1527 a pad on only the far end left the thin strip in between with its note, and got `CAST-RISER` notes of its own (CamCraftLabs#1539).
 
 The places for a feeder are those of `CAST-RISER`. A part with no thick section has none, and the heaviest place that a feeder can stand on takes their place, so the rule can speak where `CAST-RISER` is silent.
 
@@ -15,7 +15,9 @@ The places for a feeder are those of `CAST-RISER`. A part with no thick section 
 
 **Left open: the relief pocket** on the far side of a thin part that has no feeder. The first version of this work gave it as the founder's practice, but no place in the record shows it. It needs a source that shows it. That version also did not say how large a pocket may be: in the review of the PR (2026-12-28) a larger pocket on the test part got a `CAST-RISER` note of its own, as a place that freezes last.
 
-**Our own choices.** `thin_below_share` of 0.5 and `fed_within_sections` of 2.0: no source gives when a section counts as thin or how near a feeder must stand. The 2.0 follows the 2 x of `CAST-JUNCTION`. One note per part, the thinnest place.
+**The reach.** `fed_within_sections` of 2.0 is the feeding distance in aluminium of about 2 x the section that `CAST-RISER` cites (Chastain p. 105) and `CAST-JUNCTION` uses too.
+
+**Our own choices.** `thin_below_share` of 0.5: no source gives when a section counts as thin. To use the aluminium feeding distance for this rule, and for Zamak too, is also our own choice (CamCraftLabs#1539). One note per part, the thinnest place.
 
 **Known limit.** The distance is a straight line from the feeder, and thicker metal on the way does not count. A part that gets thicker in steps towards its feeder can therefore get the note. That is CamCraftLabs#1537.
 
