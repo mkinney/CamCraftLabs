@@ -148,3 +148,85 @@ fn only_the_mold_that_was_just_made_is_one() {
     let none = last.with_made(None, MADE);
     assert!(!none.is_mold(&token("a", 2), None));
 }
+
+/// A press on the mold (**Show all**, a line that opens, a step) draws no panel, so the record stays
+/// that of the part; the status keeps what was made and says to undo first (CamCraftLabs#1503).
+#[test]
+fn a_press_on_the_mold_keeps_what_was_made() {
+    let p = planned();
+    let last = record(&p);
+    let line = last.pressed(&token("a", 2), Some("mold"));
+    assert_eq!(line, format!("{MADE} {}", t("mold.made.about")));
+    let (_, shown) = hear(&last, 3, "part");
+    assert_eq!(shown.status, p.status);
+    // On another shape there is no mold to speak of.
+    let stale = last.pressed(&token("a", 2), Some("other"));
+    assert_eq!(stale, t("status.stale"));
+}
+
+/// The panel of the part that is drawn again after the undo keeps the mold: a redo says what was made,
+/// and one more undo gives the check back (CamCraftLabs#1503).
+#[test]
+fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
+    let mut p = planned();
+    let part = || Some("part".to_string());
+    let draw_again = |p: &Kept, before: Last, n: u32| {
+        let before = Some((before, p.language.clone()));
+        let last = Last::drawn(before, p, &token("a", n), part()).expect("record");
+        Last::from_json(&last.to_json()).expect("reads")
+    };
+    let mut last = record(&p);
+    p.all = true;
+    last = draw_again(&p, last, 3);
+    p.mold = plugin_panel::lines::clicked(&p.mold, 1);
+    last = draw_again(&p, last, 3);
+    let _ = p.steps.press("step-why");
+    last = draw_again(&p, last, 3);
+    let (reply, shown) = hear(&last, 4, "mold");
+    assert_eq!(reply, json!({"checked": true, "stale": true, "mold": true}));
+    assert_eq!(shown.status, MADE);
+    let (reply, shown) = hear(&last, 5, "part");
+    assert_eq!(reply, json!({"checked": true, "stale": false}));
+    assert_eq!(shown.status, p.status);
+    // The check of another shape, or of another design, is not of the part of that mold.
+    let before = |spoken: &str| Some((last.clone(), spoken.to_string()));
+    let other = Last::drawn(before("en"), &p, &token("a", 6), Some("x".into()));
+    assert_eq!(other.expect("record").made, None);
+    let other = Last::drawn(before("en"), &p, &token("b", 1), part());
+    assert_eq!(other.expect("record").made, None);
+    // Nor is the check in another language: what was made is said in the first one (CamCraftLabs#1504).
+    let other = Last::drawn(before("de"), &p, &token("a", 6), part());
+    assert_eq!(other.expect("record").made, None);
+    let same = Last::drawn(before("en"), &p, &token("a", 6), part());
+    assert!(same.expect("record").made.is_some());
+}
+
+/// The sequence that CI clicks through in SolidCraft expects the line that the plan of its design gives.
+#[test]
+fn the_sequence_on_the_mold_expects_the_line_of_its_plan() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let read = |path: &str| std::fs::read_to_string(format!("{root}/{path}")).expect("a file");
+    let sequence: Value =
+        serde_json::from_str(&read("sequence-tests/redraw-after-make-mold.json")).expect("json");
+    let step = read("../../data/mold/solidcraft/draft.step");
+    let values = sequence["steps"][0]["params"].clone();
+    let s = options::settings(&values).expect("settings");
+    let bodies = ["Body1".to_string()];
+    let machine = options::machine(&values);
+    let planned = make_mold::plan(&step, &s, machine, None, &bodies, &[]).expect("plan");
+    let made = make_mold::status(&planned.made.plan);
+    let line = format!("{made} {}", t("mold.made.about"));
+    let steps = sequence["steps"].as_array().expect("steps");
+    let told: Vec<&Value> = steps
+        .iter()
+        .map(|s| &s["expect"]["status"])
+        .filter(|x| !x.is_null())
+        .collect();
+    assert_eq!(told.len(), 6);
+    for x in told {
+        assert!(
+            *x == json!(made) || *x == json!(line),
+            "{x}\n{made}\n{line}"
+        );
+    }
+}

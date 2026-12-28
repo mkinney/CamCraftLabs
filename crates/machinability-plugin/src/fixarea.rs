@@ -171,15 +171,17 @@ fn by_hand(m: &Model, row: &str, rule: &str) -> Vec<Item> {
     out
 }
 
-/// The texts of [`say`] and [`items`], for the reply of a click: a line that [`say`] already says
-/// stands once (CamCraftLabs#1498).
+/// The texts of [`say`] and [`items`], for the reply of a click, in the language of the panel: a line
+/// that [`say`] already says stands once (CamCraftLabs#1498).
 pub fn chosen(saved: &Saved) -> Vec<String> {
-    let mut out = say(saved);
-    let lines: Vec<String> = items(saved)
-        .into_iter()
-        .map(|i| i.text)
-        .filter(|text| !out.contains(text))
-        .collect();
-    out.extend(lines);
-    out
+    machinability::text::with_language(&saved.language, || {
+        let mut out = say(saved);
+        let lines: Vec<String> = items(saved)
+            .into_iter()
+            .map(|i| i.text)
+            .filter(|text| !out.contains(text))
+            .collect();
+        out.extend(lines);
+        out
+    })
 }

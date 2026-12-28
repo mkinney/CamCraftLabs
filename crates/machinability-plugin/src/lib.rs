@@ -26,6 +26,7 @@ pub mod frame;
 pub mod growroom;
 pub mod intent;
 pub mod jaws;
+pub mod language;
 pub mod list;
 pub mod listen;
 pub mod make_it;

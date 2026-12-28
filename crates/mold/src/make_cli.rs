@@ -11,7 +11,7 @@ use crate::make::MakeSettings;
 use crate::make_gate::GateKind;
 use crate::make_script::{part_script, script};
 use crate::render_cli::{needs_value, unknown_argument};
-use crate::settings::{Settings, parse_pull, process_and_material};
+use crate::settings::{Settings, parse_pull, process_and_material, process_id};
 
 /// The text `id` with the usage of `mold make` after it.
 fn with_usage(id: &'static str) -> String {
@@ -63,7 +63,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--format" => format = Some(val("--format")?),
             "--pull" => s.pull = parse_pull(&val("--pull")?)?,
             "--material" => material = Some(val("--material")?),
-            "--process" => process = Some(val("--process")?.trim().to_ascii_lowercase()),
+            "--process" => process = Some(process_id(&val("--process")?)?),
             "--mold-material" => mold_material = Some(val("--mold-material")?),
             "--crucible" => crucible = Some(val("--crucible")?),
             "--crucible-cm3" => crucible_cm3 = Some(number(a, &val(a)?)?),
@@ -130,7 +130,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     s.material = match (silicone, material) {
         // A silicone mold takes a casting resin or a metal; empty: the process's first.
-        (true, m) => m.unwrap_or_default().trim().to_ascii_lowercase(),
+        (true, m) => m.unwrap_or_default(),
         (false, m) => {
             // An epoxy tool's part is checked as for injection; a gravity process takes a metal.
             let checked = if gravity {

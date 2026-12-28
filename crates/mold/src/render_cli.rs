@@ -42,9 +42,7 @@ pub fn check_option(
             s.parting = Some(p);
         }
         "--material" => {
-            let m = val("--material")?;
-            crate::material::lookup(&m)?;
-            s.material = m.trim().to_ascii_lowercase();
+            s.material = crate::material::lookup(&val("--material")?)?.0;
         }
         "--texture" => {
             let (d, faces) = parse_texture(&val("--texture")?)?;

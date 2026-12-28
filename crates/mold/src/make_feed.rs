@@ -7,7 +7,7 @@
 //! and docs/decisions/234-mold-make.md.
 
 use crate::catalog::{f1, t, tr};
-use crate::data::Row;
+use crate::data::{Row, Table};
 use crate::fit::{MM_PER_IN, known, mm};
 use crate::make_plan::{Cut, r4, r4v};
 use crate::rules::Rules;
@@ -63,38 +63,82 @@ fn inch_min(v: &crate::data::Value) -> Option<f64> {
     (v.unit.as_deref() == Some("in")).then_some(x * MM_PER_IN)
 }
 
-/// The sprue and seat for the machine (MOLD-SPRUE and the machine's own sizes).
-pub fn sprue(rules: &Rules, id: &str, machine: &Row) -> Result<Sprue, String> {
+/// Why a machine's data gives no nozzle seat, and which of its sizes is missing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SeatLack {
+    /// The radius of the nozzle is there, but not the depth of its seat.
+    NoDepth,
+    /// No seat of any kind: no ball seat, no countersink, and no plain `seat_none`.
+    None,
+}
+
+/// The nozzle seat of `machine`, from its maker's data alone and never guessed: a ball seat from
+/// `nozzle_radius` with `seat_depth`, a countersink from `seat_angle` with `sprue_seat`, or the
+/// plain `seat_none` where the nozzle tip enters the sprue hole. [`SeatLack`] says which size is
+/// missing when there is no seat.
+pub fn seat_of(machine: &Row) -> Result<Seat, SeatLack> {
+    if let Some(r) = known(machine, "nozzle_radius").and_then(mm) {
+        let depth = known(machine, "seat_depth")
+            .and_then(inch_min)
+            .ok_or(SeatLack::NoDepth)?;
+        Ok(Seat::Ball { radius: r, depth })
+    } else if let (Some(a), Some(d)) = (
+        known(machine, "seat_angle").and_then(|v| v.max),
+        known(machine, "sprue_seat").and_then(inch_min),
+    ) {
+        Ok(Seat::Countersink {
+            half_angle_deg: a / 2.0,
+            depth: d,
+        })
+    } else if known(machine, "seat_none").is_some() {
+        Ok(Seat::None)
+    } else {
+        Err(SeatLack::None)
+    }
+}
+
+/// True when the machine's data gives a nozzle seat of any kind (never guessed).
+pub fn has_seat(machine: &Row) -> bool {
+    seat_of(machine).is_ok()
+}
+
+/// The names of the machines of `machs` whose data gives a nozzle seat, in the table's order.
+pub fn seated(machs: &Table) -> Vec<String> {
+    machs
+        .rows
+        .iter()
+        .filter(|(_, r)| r.kind == "machine" && has_seat(r))
+        .map(|(_, r)| r.name.clone())
+        .collect()
+}
+
+/// The sprue and seat for the machine (MOLD-SPRUE and the machine's own sizes); `seated` are the
+/// names of [`seated`], which the refusal names when this machine has no seat.
+pub fn sprue(rules: &Rules, machine: &Row, seated: &[String]) -> Result<Sprue, String> {
     let entry_mm = match known(machine, "sprue").and_then(mm) {
         Some(d) => d,
         None => {
             let orifice = known(machine, "orifice")
                 .and_then(mm)
-                .ok_or_else(|| tr!("make.no_orifice", id = id))?;
+                .ok_or_else(|| tr!("make.no_orifice", name = &machine.name))?;
             orifice + rules.limit("MOLD-SPRUE", "entry_over_orifice_mm")?
         }
     };
     let taper_per_side_deg = rules.limit("MOLD-SPRUE", "taper_included_deg")? / 2.0;
-    let seat = if let Some(r) = known(machine, "nozzle_radius").and_then(mm) {
-        let depth = known(machine, "seat_depth")
-            .and_then(inch_min)
-            .ok_or_else(|| tr!("make.no_seat_depth", id = id))?;
-        Seat::Ball {
-            radius: r + rules.limit("MOLD-SPRUE", "seat_over_nozzle_mm")?,
+    let seat = match seat_of(machine) {
+        Ok(Seat::Ball { radius, depth }) => Seat::Ball {
+            radius: radius + rules.limit("MOLD-SPRUE", "seat_over_nozzle_mm")?,
             depth,
+        },
+        Ok(seat) => seat,
+        Err(SeatLack::NoDepth) => return Err(tr!("make.no_seat_depth", name = &machine.name)),
+        Err(SeatLack::None) => {
+            return Err(tr!(
+                "make.no_seat",
+                name = &machine.name,
+                list = &seated.join(", ")
+            ));
         }
-    } else if let (Some(a), Some(d)) = (
-        known(machine, "seat_angle").and_then(|v| v.max),
-        known(machine, "sprue_seat").and_then(inch_min),
-    ) {
-        Seat::Countersink {
-            half_angle_deg: a / 2.0,
-            depth: d,
-        }
-    } else if known(machine, "seat_none").is_some() {
-        Seat::None
-    } else {
-        return Err(tr!("make.no_seat", id = id));
     };
     Ok(Sprue {
         entry_mm,

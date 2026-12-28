@@ -1,0 +1,1 @@
+- Casting: the note `CAST-THIN-FEED` says that the padding of a thin section runs all the way up to the feeder, and where the reach of a feeder comes from, in every language.

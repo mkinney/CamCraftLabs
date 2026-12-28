@@ -12,6 +12,9 @@
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
+mod names;
+pub use names::language_choices;
+
 mod locales {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
@@ -24,8 +27,9 @@ pub const CATALOGS: Catalogs = Catalogs {
 /// The languages of locales/, as (tag, the language's own name).
 pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
 
-/// The user's language, the same as the findings'. SolidCraft's plugin API does not give it yet, so
-/// nothing sets it and it is English.
+/// The user's language, the same as the findings'. SolidCraft's plugin API does not give the
+/// window's, so the user chooses it in the Settings (CamCraftLabs#1504): the component reads the
+/// chosen tag from the user storage and runs the call inside `machinability::text::with_language`.
 pub fn language() -> &'static str {
     machinability::text::language()
 }

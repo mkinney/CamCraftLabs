@@ -276,8 +276,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     };
     s.coolant = crate::machines::coolant_for(machine_coolant, given);
     if let Some(m) = args.get("material").and_then(Value::as_str) {
-        crate::material::lookup(m)?;
-        s.material = m.to_string();
+        s.material = crate::material::lookup(m)?.0;
     }
     if let Some(list) = args.get("threads").filter(|x| !x.is_null()) {
         let list = list.as_array().ok_or(t("mcp.threads"))?;

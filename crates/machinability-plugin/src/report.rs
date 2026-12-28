@@ -150,8 +150,12 @@ pub fn cells(
 
 /// Every cell of the panel but the log, as `saved` keeps it: the answer, the status, the step and the
 /// list. SolidCraft's `set-data` cannot take a row away, so a
-/// click clears the panel and draws it all again from this.
+/// click clears the panel and draws it all again from this, in the language of `saved`.
 pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
+    machinability::text::with_language(&saved.language, || all_cells(saved))
+}
+
+fn all_cells(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
     let m = &saved.model;
     let mut out = crate::panel::status(&saved.status);
     out.extend(crate::steps::cells(saved));

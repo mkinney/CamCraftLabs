@@ -34,7 +34,7 @@ pub const ENTRIES: Entries = &[
     ("boss_gap.wall.why", "The gap is clear, from the outside of the boss to the inside face of the wall (as both sources measure it). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal} mm."),
     // Why a part cannot be checked at all.
     ("cast_check.draft", "Draft offered by mold check for {file} (casting by {process}, pull {pull}, parting plane at {parting} mm). Run these steps on the part's design, or add them to the part's command script."),
-    ("cast_check.material_choices", "material '{id}': process {process} takes {choices}"),
+    ("cast_check.material_choices", "{name}: {process} does not take it; it takes {choices}."),
     ("cast_check.mesh", "{file}: the part has no surface mesh"),
     ("cast_check.no_material", "no material {id}"),
     ("cast_check.not_casting", "process '{process}' is not a casting process"),

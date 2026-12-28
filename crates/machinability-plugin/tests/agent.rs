@@ -249,11 +249,12 @@ fn the_manifest_declares_set_intent_and_intent_for_agents() {
             "tool_min_diameter"
         ]
     );
-    for (id, _) in intent::MACHINES {
+    // The field offers the machines as the Settings dialog shows them, not their ids (#1503).
+    for (_, title) in intent::MACHINES {
         let text = schema["properties"]["machine"]["description"]
             .as_str()
             .expect("text");
-        assert!(text.contains(id), "{id}");
+        assert!(text.contains(t(title)), "{title}");
     }
     let read = entry("intent");
     assert_eq!(read["effect"], "read");
