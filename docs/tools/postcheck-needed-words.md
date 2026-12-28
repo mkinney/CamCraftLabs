@@ -13,6 +13,8 @@ A rigid tap with no lead, or an M61 with no tool number, stops the control in th
 | G52 with no axis word | error, p. 954 | reported as a code that the control does not have |
 | G53 with no axis word, and no G0 or G1 in its block | error, p. 954 | warning, Post Processor Guidelines, p. 4 |
 | G53 with G0 or G1 and no axis word | warning, p. 954 | warning, Post Processor Guidelines, p. 4 |
+| G10 L10 or L11 with no axis word and no R, I, J or Q | warning, pp. 943 and 944 | not reported: its pages ask only for the P |
+| G10 L20 with no axis word and no R | warning, p. 944 | not reported: its pages ask only for the P |
 
 **The K does not carry over.** G33 and G33.1 stay on for the next blocks, but their K does not:
 
@@ -32,11 +34,30 @@ checker reads mill programs. `G0 G53` with no axis word is against the page, but
 refuses a G53 alone, also when G0 is on. For PathPilot the page asks for the word and does not say
 that the control stops.
 
-Haas and FANUC: not covered.
+## Haas cycles
+
+All are warnings: the page asks for the word and does not say that the control stops. The pages are those of
+the Haas Mill Operator's Manual, Next Generation Control, 96-8210.
+
+| Reported | Page |
+|---|---|
+| G74 or G76 with no Z | p. 405 |
+| G77 with no Z | p. 407 |
+| G150 with no Z, or with no Q | p. 433 |
+| G174 or G184 with no axis word | p. 447 |
+
+G74, G76 and G77 stay on, and their Z with them. The Z is asked for only where no canned cycle is on, or may
+be: after a G0, a G80 or the start of the program. A code alone in its block is not reported, because its
+words can come in the next block, and nothing is reported in G18 or G19, where the depth is not Z.
+
+FANUC: not covered.
 
 ## What it does not see
 
 - A K of 0: `rs274` takes it.
+- On Haas, a missing F or D (the control can have it from an earlier block), a G12 or G13 with no Z (the tool
+  can be at depth), a G150 with no X or Y (the tool can be at the start hole), and a G174 or G184 that names
+  some of X, Y and Z.
 - An M61 with a fraction (`M61 Q1.5`): no fact refuses it, and `rs274` takes it.
 - **A block with `#` or `[`.** No rule on this page evaluates such a block, not even for a word that is
   missing: `G33 Z#1` with no K has no finding, and `M61 Q#1` has none. The report lists the line as
@@ -57,5 +78,5 @@ sh ../run.sh . list.txt out/needed-words-1 linuxcnc -
 
 These are our own programs: `faults.ngc` has faults that both report, `faults-axes.ngc` has a later
 block of a thread with no K for each of X, Y, Z, A, B and C, `clean.ngc` has no fault, and
-`warn-g53.ngc` has the G53 blocks that get a warning here and no error in `rs274`. It needs Docker; the `postcheck_lane` job of
+`warn-g53.ngc` has the G53 blocks that get a warning here and no error in `rs274`. `warn-g10.ngc` and `clean-g10.ngc` have the G10 blocks. It needs Docker; the `postcheck_lane` job of
 CI runs it.

@@ -1,6 +1,8 @@
-# Our own programs: the words that G33, G33.1, M61, G52 and G53 need.
+# Our own programs: the words that G33, G33.1, M61, G52, G53 and G10 need.
 # warn-*: a warning here, and no error in rs274.
 clean.ngc
 faults.ngc
 faults-axes.ngc
 warn-g53.ngc
+warn-g10.ngc
+clean-g10.ngc

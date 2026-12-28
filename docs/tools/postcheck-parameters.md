@@ -40,8 +40,8 @@ Haas and FANUC have macro variables of another kind: not covered.
 - **A subroutine that no line that runs calls**: the call is missing, below the end of the program, or in another
   subroutine that is not called. No parameter in it is checked. A remapped code can set its names.
 - **`#5602`**: the page of LinuxCNC allows it, and `rs274` refuses it.
-- **Too many calls inside each other**: the page of LinuxCNC allows 10, and `rs274` refuses the tenth. There is no
-  finding for it.
+- **Too many calls inside each other**: the page of LinuxCNC allows 10, and `rs274` refuses the tenth. The
+  [O-word check](postcheck-o-words.md) reports it.
 - **An index from an expression** (`#[#5 + 6000]`).
 - **The read-only numbers** (`#5420`): the facts do not say which numbers LinuxCNC refuses.
 - **On PathPilot**, a read-only name that Tormach's page does not list.

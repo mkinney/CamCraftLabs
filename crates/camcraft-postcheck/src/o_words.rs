@@ -88,6 +88,8 @@ pub enum OFault {
     CallFirst,
     /// A call of a subroutine that is defined below the M2 or M30 of the main program.
     CallBelowEnd,
+    /// A call with `depth` calls inside each other, itself counted.
+    TooDeep,
 }
 
 /// The fault that a rule reports, and the keywords for which it does.
@@ -96,6 +98,9 @@ pub enum OFault {
 pub struct OForm {
     pub fault: OFault,
     pub keywords: Vec<OKey>,
+    /// For `too_deep`: the number of calls inside each other that the control refuses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub depth: Option<usize>,
 }
 
 /// Where a line stands.
@@ -344,7 +349,13 @@ pub(crate) fn check(cx: &mut Ctx<'_>, blocks: &[Block]) {
     }
     let (hits, stop) = match read(blocks) {
         Ok((words, end)) => {
-            let (hits, stop) = faults(&words);
+            let (mut hits, stop) = faults(&words);
+            let depth = cx.rules().find_map(|(r, _)| match r {
+                Rule::OWords { form, .. } => form.depth,
+                _ => None,
+            });
+            let deep = depth.and_then(|n| crate::call_depth::too_deep(blocks, &words, n));
+            hits.extend(deep.map(|(line, msg)| Hit(line, OFault::TooDeep, OKey::Call, msg)));
             (hits, stop.or(end))
         }
         Err(line) => (Vec::new(), Some(line)),

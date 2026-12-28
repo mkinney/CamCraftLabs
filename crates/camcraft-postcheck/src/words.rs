@@ -10,6 +10,7 @@ use crate::binding::Rule;
 use crate::io_words::has_exact_code;
 use crate::known::{CALL_CODES, is_call};
 use crate::run::{Ctx, fmt_num};
+use crate::state::{State, is_cycle};
 
 /// What a control asks of a word. The limits hold for each of the `letters` in the block.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -27,6 +28,11 @@ pub struct WordRule {
     /// needed word (Haas NGC mill manual 96-8210, PDF p. 486).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub or_path: bool,
+    /// The control can keep the word from an earlier block of its canned cycles: the rule holds only
+    /// where no such cycle is, or may be, active before the block. A block with nothing but G codes is
+    /// out of it too: the words can come in the next one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub kept: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -114,17 +120,26 @@ fn is_program_path(text: &str) -> bool {
         && number.is_some_and(|n| n.len() == 5 && n.bytes().all(|c| c.is_ascii_digit()))
 }
 
+/// Whether a canned cycle is, or may be, active. The motion mode is not known after a cycle that the
+/// walk does not follow (G74, G76 and G77 of Haas). In G18 and G19 the depth is a different word.
+fn in_cycle(s: &State) -> bool {
+    s.motion.is_unknown() || s.motion.get().is_some_and(is_cycle) || s.drill_axis() != Some(2)
+}
+
 /// Checks numeric words in one block, including an unfollowed call.
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
     let call = is_call(b);
+    let bare = b.words.iter().all(|w| matches!(w.letter, 'G' | 'N'));
+    let kept = bare || in_cycle(&cx.state);
     let hits: Vec<(&Rule, Fault)> = cx
         .rules()
         .filter_map(|(r, codes)| match r {
             Rule::Word { word, .. }
-                if !call
-                    || codes
-                        .iter()
-                        .any(|c| CALL_CODES.contains(c) && b.has_code(*c)) =>
+                if !(word.kept && kept)
+                    && (!call
+                        || codes
+                            .iter()
+                            .any(|c| CALL_CODES.contains(c) && b.has_code(*c))) =>
             {
                 Some((r, word.fault(b, codes)?))
             }
