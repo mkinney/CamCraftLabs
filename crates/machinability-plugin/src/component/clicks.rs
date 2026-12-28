@@ -70,7 +70,7 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
                 PANEL,
                 &to_wit(crate::panel::status_over(&text, STATUS_ROWS)),
             )?;
-            if text == t("status.place_still_fixes") {
+            if crate::saved::still_fixes(row) {
                 let on = plugin_panel::switch::cells(["fix-row"], true);
                 ui::set_data(PANEL, &to_wit(on))?;
             }
@@ -196,9 +196,15 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
 /// that is open, and writes the shop report as one web page to the work folder (page.rs).
 pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
     let now = token()?;
-    // The rating below draws a new panel; the Make it page of the same shape stays in its tab.
+    // The rating below draws a new panel; the Make it page of the same shape stays in its tab, but not
+    // one in another language (#1504).
+    let ours = |s: &list::Saved| s.language == crate::text::language();
     let page = match super::step::is_current(&now)? {
-        true => load(&now).ok().flatten().and_then(|s| s.model.make_it),
+        true => load(&now)
+            .ok()
+            .flatten()
+            .filter(ours)
+            .and_then(|s| s.model.make_it),
         false => None,
     };
     let (mut reply, rated) = rate_run(params, false)?;

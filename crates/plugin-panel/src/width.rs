@@ -37,22 +37,20 @@ pub fn of(text: &str) -> usize {
     text.chars().map(columns).sum()
 }
 
-/// `text` split after the characters that fit in `width` columns.
-fn split(text: &str, width: usize) -> (&str, &str) {
-    let mut used = 0;
-    let end = text.char_indices().find(|(_, c)| {
-        used += columns(*c);
-        used > width
-    });
-    text.split_at(end.map_or(text.len(), |(k, _)| k))
-}
-
-/// The first row of a `word` that is too long for one, and the rest; at least one character goes
-/// into the row.
-pub(crate) fn cut(word: &str, width: usize) -> (&str, &str) {
-    let first = word.chars().next().map_or(0, char::len_utf8);
-    match split(word, width) {
-        ("", _) => word.split_at(first),
-        parts => parts,
+/// A `word` cut into the rows of `width` columns that it fills, then what is left of it, with the
+/// columns of that. A row takes at least one character, also one that is wider than the row.
+pub(crate) fn cut(word: &str, width: usize) -> (Vec<&str>, &str, usize) {
+    if word.is_ascii() && word.len() <= width {
+        return (Vec::new(), word, word.len());
     }
+    let (mut heads, mut start, mut used) = (Vec::new(), 0, 0);
+    for (at, c) in word.char_indices() {
+        let wide = columns(c);
+        if used > 0 && used + wide > width {
+            heads.push(word.get(start..at).unwrap_or_default());
+            (start, used) = (at, 0);
+        }
+        used += wide;
+    }
+    (heads, word.get(start..).unwrap_or_default(), used)
 }

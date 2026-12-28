@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **Mill-turn.** في CamCraft، هو مخرطة (مركز خراطة متعدد المهام) تفرز أيضًا بأدوات مُدارة، وعادةً على محور C، فتُجري التفريز والخراطة في تثبيت شغلة واحد. يُظهر Mill-turning في مجموعة تثبيت الشغلة (Setup) مجموعتي عمليات التفريز والخراطة كلتيهما. الماكينة المدمجة هي `millturn.mch` (متعددة المهام بخمسة محاور، Multitasking 5-axis). وتُستخدم الكلمة نفسها أحيانًا للدلالة على الخراطة على ماكينة تفريز، وهي تثبيت شغلة مختلف: راجع ذلك المدخل. راجع [تثبيت الشغلة](@/guide/set-up/setups.md#machines).
 
-**النموذج.** شبكة 3D مستوردة أو ملف STEP أو تصميم SolidCraft (STL أو OBJ أو STEP أو `.sc` أو `.solidcraft`) يصف القطعة. استورده باستخدام **Model** في مجموعة File. راجع [التشغيل الأول](@/guide/getting-started/first-run.md#a-first-toolpath).
+**النموذج.** شبكة 3D مستوردة أو ملف STEP أو تصميم SolidCraft (STL أو OBJ أو STEP أو `.sc` أو `.solidcraft`) يصف القطعة. استورده باستخدام **File > Import model…**. راجع [التشغيل الأول](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **الملف الأصلي.** ملف برنامج CAD الخاص به (`.f3d` و`.sldprt`)، مع سجل الميزات القابل للتعديل. لا يفتحه CamCraft: صدّره بصيغة STEP، أو حوّله باستخدام Dutchman. راجع [من النموذج إلى الماكينة](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -215,7 +215,9 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     hinge::not_on_a_copy(params, &bodies, &copies).map_err(|e| invalid("hinge_faces", e))?;
     let marks = hinge_marks(params)?;
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
+        language::remember(&save)?;
         user_storage::set(hinge::KEY, &json!(marks).to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
@@ -269,7 +271,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
         draw_over(l.away(&now, shape.as_deref()))?;
-        status(l.why_old(&now, shape.as_deref()))?;
+        status(&l.pressed(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
     let args = selection(row)?;
@@ -318,11 +320,24 @@ fn settings() -> Result<Value, PluginError> {
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
+    }
+}
+
+impl Plugin {
+    fn run_entry(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let p = options::from_ribbon(&entry, p);
         let result = match entry.as_str() {
-            "check" | "export-report" if make::stands(&p)? => make::undo_first(),
+            "check" | "export-report" | "make-mold" | "fix-draft" | "fix-corners"
+                if make::stands(&p)? =>
+            {
+                make::undo_first()
+            }
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),
@@ -359,6 +374,7 @@ mod apply;
 mod changed;
 mod design;
 mod drawn;
+mod language;
 mod limits;
 mod make;
 mod panel;

@@ -15,13 +15,13 @@ weight = 6
 Proveu un altre backend gràfic: la via que CamCraft fa servir per dibuixar la seva finestra. Tanqueu CamCraft, feu clic amb el botó dret a la seva drecera del Windows, seleccioneu **Properties** i editeu **Target**. Deixeu el camí de l'executable entre cometes i afegiu l'opció després de les cometes de tancament. Per exemple, substituint el camí pel de la vostra instal·lació:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Feu clic a **Apply** i inicieu aquesta drecera. Proveu els backends d'un en un:
 
-- `--gpu-backend dx12` fa servir Direct3D 12, la interfície gràfica nativa del Windows.
-- `--gpu-backend vulkan` fa servir Vulkan, una interfície gràfica alternativa que proporciona un controlador gràfic compatible.
+- `--gpu-backend vulkan` fa servir Vulkan. En un adaptador AMD integrat, CamCraft ja prova Vulkan abans que Direct3D 12. Si la pantalla es queda negra amb la selecció automàtica, inicieu amb aquesta opció.
+- `--gpu-backend dx12` fa servir Direct3D 12, la interfície gràfica nativa del Windows. Una targeta dedicada, i un portàtil híbrid, encara proven primer aquest motor gràfic.
 - `--gpu-backend gl` fa servir OpenGL, una altra interfície gràfica que pot ajudar quan un controlador té problemes amb els altres backends.
 
 Aquestes opcions no reparen cap controlador ni garanteixen que un backend funcioni al vostre PC. Apunteu quins s'inicien correctament. Traieu l'opció per tornar a la selecció automàtica. Si apareix un missatge d'error concret, vegeu [Resolució de problemes](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft manté un fitxer de registre, `%APPDATA%\camcraft\camcraft.log`, i escr
 Per provar un altre motor gràfic, obriu **Command Prompt** (`cmd.exe`) i executeu l'ordre següent amb el camí del vostre executable:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduïu el problema i tanqueu CamCraft. Reviseu el registre per si conté informació personal abans de compartir-lo. Una congelació de tot el PC pot impedir que s'escriguin els darrers missatges.
@@ -75,4 +75,4 @@ En un cas comunicat, una màquina virtual ARM de Parallels va executar CamCraft 
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

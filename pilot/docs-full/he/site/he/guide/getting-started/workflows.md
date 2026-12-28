@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 המתכונים משתמשים בחלק לדוגמה אחד: `testdata/models/Milling-test.step` שבמאגר, מודל STEP קטן. כל חלק STEP משלכם יעבוד באותה צורה.
 
-כל המתכונים מתחילים באותה צורה: {{ <icon name="folder-open" /> }} **Model** לייבוא החלק, {{ <icon name="tree-stock" /> }} **Stock** לתיאור הבלוק, {{ <icon name="tree-wcs" /> }} **Origin** למיקום נקודת האפס, {{ <icon name="tools" /> }} **Tools** > **New tool…** ליצירת כלי החיתוך ([הפעלה ראשונה](@/guide/getting-started/first-run.md)).
+כל המתכונים מתחילים באותה צורה: **File > Import model…** לייבוא החלק, {{ <icon name="tree-stock" /> }} **Stock** לתיאור הבלוק, {{ <icon name="tree-wcs" /> }} **Origin** למיקום נקודת האפס, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** ליצירת כלי החיתוך ([הפעלה ראשונה](@/guide/getting-started/first-run.md)).
 
 ## כרסום מצח של הצד העליון של חומר הגלם
 
-1. בדף **Stock** בחרו Box, והשתמשו ב-**Fit to Models** כדי שהבלוק יכסה את החלק. Fit to Models מחיל תחילה את הציר, הצורה, המיקום והסיבוב של חומר הגלם שהזנתם בדף כטיוטה, ולכן אין צורך ללחוץ על Apply לפניו. לכל פאה של התיבה יש תוספת עיבוד משלה: תנו לפאה העליונה את החומר הנוסף שברצונכם להסיר בכרסום מצח.
-2. צרו תחת **Tools** > **New tool…** כרסם שטוח או כרסם לכרסום מצח, גדול יותר מרוחב המעבר הרצוי.
-3. הוסיפו **Face** בלשונית **2D**. החיתוך מתבצע מהצד העליון של חומר הגלם ועד לראש החלק, בצעדים של 0.5 mm. כדי לשנות זאת, השתמשו ב-**Cut Z**, ותחת **Levels** בשדה **Stepdown** שבדף **Heights**. בדף **Passes** הגדירו את **Stepover (Y spacing)**.
+1. הייבוא הראשון שם בלוק סביב החלק. בדקו אותו בדף **Stock** ולחצו על **Use this stock**, או שנו אותו: עם **Around the model** הבלוק עוקב אחר החלק, ו-**Add top** נותן את החומר העודף שאתם רוצים להסיר בכרסום מצח. ערך מוחל כאשר יוצאים מהשדה שלו.
+2. צרו תחת **Tools** > **New...** > **New tool…** כרסם שטוח או כרסם לכרסום מצח, גדול יותר מרוחב המעבר הרצוי.
+3. הוסיפו **Face** בלשונית **2D**. החיתוך מתבצע מהצד העליון של חומר הגלם ועד לראש החלק, בצעדים. כדי לשנות זאת, השתמשו ב-**Cut Z**, ותחת **Levels** בשדה **Stepdown** שבדף **Heights**. בדף **Passes** הגדירו את **Stepover**.
 4. לחצו על **Generate** ואז על **Simulate**: הכלי חייב לנקות את כל הצד העליון של חומר הגלם. **Deviate** מציג חומר שנותר, אם יש.
 
 עוד: [פעולות](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## עיבוד כיס וקונטור בחלק 2D
 
 1. ייבאו את מודל ה-STEP והגדירו את חומר הגלם כמו למעלה.
-2. הוסיפו **Pocket** בלשונית **2D**. בדף **Geometry**, בחרו בחלון התצוגה את פאת התחתית של הכיס או את הלולאה שלה (לחיצה בוחרת את הפאה כולה).
+2. הוסיפו **Pocket** מהקבוצה 2D. בדף **Geometry**, בחרו בחלון התצוגה את פאת התחתית של הכיס או את הלולאה שלה (לחיצה בוחרת את הפאה כולה).
 3. בדף **Heights** הגדירו את **Bottom Z** בתחתית הכיס, והגדירו את **Stepdown** תחת **Levels**. בדף **Passes** הגדירו את **Stepover** ואת **Stock to leave** כך שהעיבוד הגס ישאיר חומר למעבר גימור.
 4. לחצו על **Generate**. למעבר הגימור הוסיפו **Pocket** שני או **Contour** על אותה גאומטריה כאשר **Stock to leave** מוגדר לאפס, והוסיפו באותה צורה **Contour** מסביב לצד החיצוני. לגימור דופן בכלי אחד, אפשר גם להפעיל את **Finish in this operation** ב-**2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, ו-**Spring passes**) במקום להוסיף פעולה שנייה; שמרו על פעולת עיבוד גס ופעולת גימור נפרדות בכל פעם שנדרשים כלי אחר, אסטרטגיית כניסה אחרת או מעבר גימור נפרד של **Pocket**.
 5. **Simulate** ו-**Deviate**; הלחצנים **Frame gouge** ו-**Frame rest** מעבירים את התצוגה אל הנקודות הגרועות ביותר.
 
 ## קידוח מערך חורים והברזתם במברז
 
-1. הוסיפו **Drill** בלשונית **Drill**. לחצו על **Detect holes** כדי למצוא את החורים במודל, או בחרו את החורים בעצמכם: לחצו על **Pick holes** בלשונית Geometry, ואז לחצו בתצוגה על דופן של חור או על הקצה העגול שלו כדי להוסיף אותו, ולחצו על חור שברשימה כדי להסיר אותו. כל בחירה היא צעד ביטול אחד. הלחיצות פועלות במצב הבחירה Models שהוא ברירת המחדל, והלחיצה השנייה בלחיצה כפולה אינה מסירה את החור בחזרה. בסיום לחצו על **Stop picking holes**. לפעולות קדח (Bore) ותבריג (Thread) יש אותו לחצן; דרך MCP, `add_picked_hole` ו-`remove_picked_hole` עושים אותו דבר.
+1. הוסיפו **Drill** מהקבוצה Drill. לחצו על **Detect holes** כדי למצוא את החורים במודל, או בחרו את החורים בעצמכם: לחצו על **Pick holes** בלשונית Geometry, ואז לחצו בתצוגה על דופן של חור או על הקצה העגול שלו כדי להוסיף אותו, ולחצו על חור שברשימה כדי להסיר אותו. כל בחירה היא צעד ביטול אחד. הלחיצות פועלות במצב הבחירה Models שהוא ברירת המחדל, והלחיצה השנייה בלחיצה כפולה אינה מסירה את החור בחזרה. בסיום לחצו על **Stop picking holes**. לפעולות קדח (Bore) ותבריג (Thread) יש אותו לחצן; דרך MCP, `add_picked_hole` ו-`remove_picked_hole` עושים אותו דבר.
 2. בחרו את המחזור (**Cycle**): מרכוז, קידוח, קידוח מדורג, קידוח עמוק או הברזה במברז. לקידוח מדורג, הגדירו את **Peck depth**.
-3. הוסיפו פעולה אחת לכל כלי: תחילה מקדח מרכוז, אחריו המקדח, ואז מברז (או פעולת **Thread** בלשונית **2D** לכרסום הברגה).
+3. הוסיפו פעולה אחת לכל כלי: תחילה מקדח מרכוז, אחריו המקדח, ואז מברז (או פעולת **Thread**, גם היא בקבוצה Drill, לכרסום הברגה).
 4. **Generate** לכל אחת, **Simulate**, ו-**Post**. הברזה קשיחה מחייבת מכונה שמצוין בה שהיא תומכת בכך; מכונה ללא תמיכה כזו נדחית, וההודעה מציינת את שמה.
 
 ## פאזות והסרת גרדים בקצוות
 
-1. הוסיפו **Chamfer** בלשונית **2D** לקצוות שאתם בוחרים, או **Deburr** בלשונית **3D** כדי לשבור את כל הקצוות.
+1. הוסיפו **Chamfer** מהקבוצה 2D לקצוות שאתם בוחרים, או **Deburr** מהקבוצה 3D כדי לשבור את כל הקצוות.
 2. השתמשו בכלי פאזה או בכרסם כדורי קטן; הגדירו את גודלו תחת **Tools**.
 3. **Generate**, ואז **Deviate** כדי לבדוק את שבירת הקצה מול המודל.
 
 ## עיבוד גס וגימור 3D של משטח
 
-1. הוסיפו **Adaptive** בלשונית **2D** או אסטרטגיית עיבוד גס 3D תחת **3D Pocket**, עם **Stock to leave** בדף **Passes** לצורך הגימור.
+1. הוסיפו **Adaptive** מהקבוצה 2D או אסטרטגיית עיבוד גס 3D תחת **3D Pocket**, עם **Stock to leave** בדף **Passes** לצורך הגימור.
 2. הוסיפו **3D Finish** ובחרו אסטרטגיה (מעברים מקבילים, scallop, מסלול בגובה Z קבוע (waterline), מעבר לאורך פינות פנימיות (pencil) ואחרות). השתמשו בכרסם כדורי.
 3. לעיבוד שארית החומר, השתמשו בהגדרה **Rest roughing** בפעולת העיבוד הגס, כדי שהיא תעבוד על מה שהפעולה הקודמת השאירה.
 4. **Generate** לכל אחת, **Simulate**, **Deviate**: חפשו תחילה חדירה לא רצויה של הכלי לחלק, ורק אחר כך חומר שנותר.
 
 ## חריטת חלק פשוט במחרטה
 
-1. לחצו על לחצן מצב המכונה שליד לשוניות הסרט ובחרו **Turning**. כעת הסרט כולל את הלשונית **Turn**.
+1. בחרו מחרטה בקבוצה Machine שבדף ההעמדה. רצועת הכלים מציגה עכשיו את הקבוצה Turning.
 2. הגדירו את חומר הגלם כגליל, ואת נקודת האפס בתפסנית או על הפאה.
 3. הוסיפו **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** ו-**Part**, בסדר הזה, כל אחת עם כלי משלה.
 4. **Generate** לכל אחת לפי הסדר, **Simulate**, ואז **Post** עם הפוסט-פרוססור Fanuc Lathe.
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

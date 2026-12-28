@@ -56,8 +56,8 @@ CamCraft не создаёт отдельный установ для каждо
 
 ## Модель, заготовка и смещение нуля
 
-1. **Импортируйте модель.** Щёлкните {{ <icon name="folder-open" /> }} **Model** и выберите `examples/models/first-4axis-part.obj`. В файле OBJ нет единиц измерения, и CamCraft читает его числа как миллиметры. На странице заготовки (Stock) показан размер модели: 1.5 x 0.75 x 0.75 in. Ось прутка — это ось X. Свободный торец находится в X 0, а ось проходит через Y 0, Z 0.
-2. **Подгоните заготовку.** Щёлкните {{ <icon name="tree-stock" /> }} **Stock** на ленте. Выберите **Box**, задайте для **Extra material** значение 0 и щёлкните **Fit to Models**. Теперь заготовка — это параллелепипед, в который вписывается круглый пруток: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, при этом **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Заготовка типа Cylinder всегда расположена вдоль Z, поэтому она не может быть прутком вдоль X. Параллелепипед касается прутка на четырёх гранях, по которым в этой работе выполняются проходы.
+1. **Импортируйте модель.** Выберите **File** > **Import model…** и укажите `examples/models/first-4axis-part.obj`. В файле OBJ нет единиц измерения, и CamCraft читает его числа как миллиметры. На странице заготовки (Stock) показан размер модели: 1.5 x 0.75 x 0.75 in. Ось прутка — это ось X. Свободный торец находится в X 0, а ось проходит через Y 0, Z 0.
+2. **Подгоните заготовку.** Откройте меню группы **Setup** (щёлкните её название под кнопками) и выберите {{ <icon name="tree-stock" /> }} **Stock**. Выберите **Box** и **Around the model** и задайте для **Add sides**, **Add top** и **Add bottom** значение 0. Каждое значение применяется, когда вы покидаете его поле. Теперь заготовка — это параллелепипед, в который вписывается круглый пруток: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, при этом (в разделе **Position and rotation**) **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Заготовка типа Cylinder всегда расположена вдоль Z, поэтому она не может быть прутком вдоль X. Параллелепипед касается прутка на четырёх гранях, по которым в этой работе выполняются проходы.
 3. **Проверьте смещение нуля.** Щёлкните {{ <icon name="tree-wcs" /> }} **Origin**. Оставьте **X origin**, **Y origin** и **Z origin** равными 0. Тогда смещение нуля G54 находится на свободном торце прутка, на осевой линии A.
 
 Смещение нуля должно находиться на осевой линии A. `tormach.cps` записывает каждый индексированный проход в системе координат повёрнутой детали, и это правильно только тогда, когда G54 Y0 и Z0 лежат на линии, вокруг которой поворачивается деталь. На станке:
@@ -69,7 +69,7 @@ CamCraft не создаёт отдельный установ для каждо
 
 ## Инструменты
 
-Щёлкните {{ <icon name="tools" /> }} **Tools**, затем **New tool…**. Редактор открывается с концевой фрезой. Создайте два инструмента:
+Щёлкните {{ <icon name="tools" /> }} **Tools**, затем **New...** и **New tool…**. Редактор открывается с концевой фрезой. Создайте два инструмента:
 
 | Поле | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 — концевая фреза 1/4 in с плоским торцом. Её �
 
 ## Пять операций
 
-Каждая операция — это {{ <icon name="op-slot" /> }} **Slot** с вкладки рабочего процесса **2D**: один прямой проход между двумя введёнными точками. Для каждой строки таблиц ниже:
+Каждая операция — это {{ <icon name="op-slot" /> }} **Slot** из группы **2D** на ленте: один прямой проход между двумя введёнными точками. Для каждой строки таблиц ниже:
 
 1. Добавьте **Slot**. Задайте для неё **Tool** и оставьте для **Source** значение Stock (заготовка).
 2. Щёлкните **Rename**, введите имя и выберите **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

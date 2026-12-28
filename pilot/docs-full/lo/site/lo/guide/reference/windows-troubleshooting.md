@@ -15,13 +15,13 @@ weight = 6
 ລອງໃຊ້ແບັກເອັນກຣາຟິກອື່ນ: ຄືເສັ້ນທາງທີ່ CamCraft ໃຊ້ເພື່ອແຕ້ມໜ້າຕ່າງຂອງມັນ. ໃຫ້ປິດ CamCraft, ຄລິກຂວາທາງລັດ Windows ຂອງມັນ, ເລືອກ **Properties** ແລ້ວແກ້ໄຂ **Target**. ຮັກສາເສັ້ນທາງຂອງໄຟລ໌ປະຕິບັດການໄວ້ໃນວົງຢືມ ແລະ ເພີ່ມຕົວເລືອກໄວ້ຫຼັງວົງຢືມປິດ. ຕົວຢ່າງ, ໂດຍປ່ຽນເສັ້ນທາງເປັນບ່ອນທີ່ທ່ານຕິດຕັ້ງ:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 ຄລິກ **Apply** ແລ້ວເປີດທາງລັດນັ້ນ. ລອງເທື່ອລະໜຶ່ງແບັກເອັນ:
 
-- `--gpu-backend dx12` ໃຊ້ Direct3D 12, ເຊິ່ງເປັນອິນເຕີເຟດກຣາຟິກພື້ນຖານຂອງ Windows.
-- `--gpu-backend vulkan` ໃຊ້ Vulkan, ເຊິ່ງເປັນອິນເຕີເຟດກຣາຟິກທາງເລືອກທີ່ໄດຣເວີກຣາຟິກທີ່ເຂົ້າກັນໄດ້ຈັດໃຫ້.
+- `--gpu-backend vulkan` ໃຊ້ Vulkan. ເທິງກາດກຣາຟິກ AMD ແບບລວມຢູ່ໃນຊິບ, CamCraft ລອງ Vulkan ກ່ອນ Direct3D 12 ຢູ່ແລ້ວ. ຖ້າໜ້າຈໍເປັນສີດຳເມື່ອເລືອກອັດຕະໂນມັດ, ໃຫ້ເລີ່ມດ້ວຍຕົວເລືອກນີ້.
+- `--gpu-backend dx12` ໃຊ້ Direct3D 12, ເຊິ່ງເປັນອິນເຕີເຟດກຣາຟິກພື້ນຖານຂອງ Windows. ກາດກຣາຟິກແບບແຍກ, ແລະ ແລັບທັອບແບບ hybrid, ຍັງລອງ backend ນີ້ກ່ອນ.
 - `--gpu-backend gl` ໃຊ້ OpenGL, ເຊິ່ງເປັນອິນເຕີເຟດກຣາຟິກອີກອັນໜຶ່ງທີ່ສາມາດຊ່ວຍໄດ້ ເມື່ອໄດຣເວີມີບັນຫາກັບແບັກເອັນອື່ນໆ.
 
 ຕົວເລືອກເຫຼົ່ານີ້ບໍ່ໄດ້ສ້ອມແປງໄດຣເວີ ຫຼື ຮັບປະກັນວ່າແບັກເອັນໃດໜຶ່ງຈະໃຊ້ໄດ້ໃນ PC ຂອງທ່ານ. ໃຫ້ບັນທຶກວ່າອັນໃດເປີດໄດ້ສຳເລັດ. ລຶບຕົວເລືອກອອກເພື່ອກັບຄືນສູ່ການເລືອກອັດຕະໂນມັດ. ສຳລັບຂໍ້ຄວາມຜິດພາດທີ່ມີຊື່ລະບຸ, ໃຫ້ເບິ່ງ [ການແກ້ໄຂບັນຫາ](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft ເກັບໄຟລ໌ log ໄວ້ທີ່ `%APPDATA%\camcraft\cam
 ເພື່ອລອງ backend ກຣາຟິກອື່ນ, ເປີດ **Command Prompt** (`cmd.exe`) ແລະ ແລ່ນຄຳສັ່ງຕໍ່ໄປນີ້, ໂດຍໃຊ້ເສັ້ນທາງໄຟລ໌ executable ຂອງທ່ານ:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 ເຮັດໃຫ້ບັນຫາເກີດຄືນ ແລະ ປິດ CamCraft. ກວດ log ເພື່ອຫາຂໍ້ມູນສ່ວນຕົວກ່ອນແບ່ງປັນ. ການຄ້າງຂອງ PC ທັງເຄື່ອງ ອາດເຮັດໃຫ້ຂໍ້ຄວາມສຸດທ້າຍບໍ່ຖືກຂຽນລົງໄວ້.
@@ -75,4 +75,4 @@ CamCraft ລຸ້ນທີ່ເຜີຍແຜ່ສຳລັບ Windows ແ�
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

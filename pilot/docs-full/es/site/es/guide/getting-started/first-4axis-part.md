@@ -52,12 +52,12 @@ CamCraft no crea un amarre para cada ángulo. Un solo amarre contiene las cinco 
 
 1. **Monte la máquina.** En el navegador, haga clic en la fila **Machine**. En la lista **Library**, elija `Tormach 770MX + microARC 4`. La máquina se monta de inmediato. El archivo de máquina declara una mesa giratoria llamada A alrededor de X sin límite de recorrido (PathPilot trata A como continuo, sin límite por software). También declara `nose_to_axis` 10.6 (pulgadas, desde la nariz del husillo hasta la línea central del eje A con Z en su posición más alta). La [comprobación del giro de indexado](@/guide/multi-axis/checks.md) usa ese número.
 2. **Elija el postprocesado.** En el navegador, haga clic en la fila **Post** y elija `Tormach PathPilot` en la lista.
-3. **Establezca la unidad.** Haga clic en {{ <icon name="tree-stock" /> }} **Stock** en la cinta de opciones. En la fila **Units**, elija **Inches**. La unidad del documento es también la unidad del programa postprocesado, así que este programa empieza con `G20`.
+3. **Establezca la unidad.** En la misma página, en la fila **Program units**, elija **Inches**. La unidad del documento es también la unidad del programa postprocesado, así que este programa empieza con `G20`.
 
 ## Modelo, pieza en bruto y decalaje de origen
 
-1. **Importe el modelo.** Haga clic en {{ <icon name="folder-open" /> }} **Model** y elija `examples/models/first-4axis-part.obj`. Un archivo OBJ no tiene unidad y CamCraft lee sus números como milímetros. La página Stock muestra el tamaño del modelo: 1.5 x 0.75 x 0.75 in. El eje de la barra es el eje X. El extremo libre está en X 0 y el eje pasa por Y 0, Z 0.
-2. **Ajuste la pieza en bruto.** En la página Stock, elija **Box**, ponga **Fit margin** en 0 y haga clic en **Fit to Models**. La pieza en bruto es ahora la caja en la que cabe la barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 y **Height (Z)** 0.75, con **X center** -0.75, **Y center** 0 y **Z bottom** -0.375. Una pieza en bruto de tipo Cylinder siempre está orientada a lo largo de Z, así que no puede ser una barra a lo largo de X. La caja toca la barra en las cuatro caras que corta el trabajo.
+1. **Importe el modelo.** Elija **File** > **Import model…** y seleccione `examples/models/first-4axis-part.obj`. Un archivo OBJ no tiene unidad y CamCraft lee sus números como milímetros. La página Stock muestra el tamaño del modelo: 1.5 x 0.75 x 0.75 in. El eje de la barra es el eje X. El extremo libre está en X 0 y el eje pasa por Y 0, Z 0.
+2. **Ajuste la pieza en bruto.** Abra el menú del grupo **Setup** (haga clic en su nombre, debajo de los botones) y elija {{ <icon name="tree-stock" /> }} **Stock**. Elija **Box** y **Around the model**, y ponga **Add sides**, **Add top** y **Add bottom** en 0. Cada valor se aplica al salir de su campo. La pieza en bruto es ahora la caja en la que cabe la barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 y **Height (Z)** 0.75, con (en **Position and rotation**) **X center** -0.75, **Y center** 0 y **Z bottom** -0.375. Una pieza en bruto de tipo Cylinder siempre está orientada a lo largo de Z, así que no puede ser una barra a lo largo de X. La caja toca la barra en las cuatro caras que corta el trabajo.
 3. **Compruebe el decalaje de origen.** Haga clic en {{ <icon name="tree-wcs" /> }} **Origin**. Deje **X origin**, **Y origin** y **Z origin** en 0. El decalaje de origen G54 queda entonces en el extremo libre de la barra, en la línea central del eje A.
 
 El decalaje de origen debe estar en la línea central del eje A. `tormach.cps` escribe cada corte indexado en el sistema de coordenadas de la pieza girada, y eso solo es correcto cuando G54 Y0 y Z0 están en la línea alrededor de la cual gira la pieza. En la máquina:
@@ -69,7 +69,7 @@ El decalaje de origen debe estar en la línea central del eje A. `tormach.cps` e
 
 ## Herramientas
 
-Haga clic en {{ <icon name="tools" /> }} **Tools** y después en **New tool…**. El editor empieza con una fresa de vástago. Cree dos herramientas:
+Haga clic en {{ <icon name="tools" /> }} **Tools**, después en **New...** y en **New tool…**. El editor empieza con una fresa de vástago. Cree dos herramientas:
 
 | Campo | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Elija **Add tool** para cada una. En el postprocesado, las herramientas salen co
 
 ## Las cinco operaciones de mecanizado
 
-Cada operación de mecanizado es una {{ <icon name="op-slot" /> }} **Slot** de la pestaña de flujo de trabajo **2D**: una sola pasada recta entre dos puntos introducidos. Para cada fila de las tablas siguientes:
+Cada operación de mecanizado es una {{ <icon name="op-slot" /> }} **Slot** del grupo **2D** de la cinta de opciones: una sola pasada recta entre dos puntos introducidos. Para cada fila de las tablas siguientes:
 
 1. Añada una **Slot**. Ajuste su **Tool** y deje **Source** en Stock.
 2. Haga clic en **Rename**, escriba el nombre y elija **Apply name**.
@@ -311,4 +311,4 @@ La captura de la interfaz sin pantalla (headless) está disponible. Todavía hay
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

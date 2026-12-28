@@ -15,13 +15,13 @@ weight = 6
 Probeer een andere grafische backend: de weg waarlangs CamCraft zijn venster tekent. Sluit CamCraft, klik met de rechtermuisknop op de Windows-snelkoppeling, selecteer **Properties** en bewerk **Target**. Laat het pad van het uitvoerbare bestand tussen aanhalingstekens staan en voeg de optie toe na het afsluitende aanhalingsteken. Bijvoorbeeld, waarbij u het pad vervangt door dat van uw installatie:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Klik op **Apply** en start die snelkoppeling. Probeer één backend tegelijk:
 
-- `--gpu-backend dx12` gebruikt Direct3D 12, de eigen grafische interface van Windows.
-- `--gpu-backend vulkan` gebruikt Vulkan, een alternatieve grafische interface die door een compatibel grafisch stuurprogramma wordt geleverd.
+- `--gpu-backend vulkan` gebruikt Vulkan. Op een geïntegreerde AMD-adapter probeert CamCraft Vulkan al vóór Direct3D 12. Als het scherm bij automatische keuze zwart wordt, begin dan met deze optie.
+- `--gpu-backend dx12` gebruikt Direct3D 12, de eigen grafische interface van Windows. Een losse grafische kaart en een hybride laptop proberen deze backend nog steeds eerst.
 - `--gpu-backend gl` gebruikt OpenGL, nog een grafische interface die kan helpen wanneer een stuurprogramma problemen heeft met de andere backends.
 
 Deze opties repareren geen stuurprogramma en garanderen niet dat een backend op uw pc werkt. Noteer welke met succes starten. Verwijder de optie om terug te keren naar automatische selectie. Zie voor een benoemde foutmelding [Problemen oplossen](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft houdt een logbestand bij, `%APPDATA%\camcraft\camcraft.log`, en schrijf
 Om een andere grafische backend te proberen, opent u **Command Prompt** (`cmd.exe`) en voert u het volgende uit, met het pad van uw uitvoerbare bestand:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduceer het probleem en sluit CamCraft. Controleer het logbestand op persoonlijke gegevens voordat u het deelt. Als de hele pc vastloopt, worden de laatste meldingen mogelijk niet weggeschreven.
@@ -75,4 +75,4 @@ Op één gemelde virtuele ARM-machine van Parallels draaide CamCraft met een sof
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

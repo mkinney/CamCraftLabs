@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Fișier | Conținut |
 |---|---|
 | `setup.json` | manifestul, originea work offset-ului și, pentru un paralelipiped sau un cilindru, semifabricatul analitic |
-| `tools.json` | sculele operațiilor: partea așchietoare, coada și portscula |
+| `tools.json` | sculele operațiilor: tipul, partea așchietoare, coada și portscula, precum și unghiul inclus la vârf al unui burghiu (`tip_angle_deg`) |
 | `part.stl` | piesa, orientată așa cum este fixată în amplasare |
 | `stock.stl` | semifabricatul, când nu este un paralelipiped aliniat cu axele sau un cilindru vertical |
 | `workholding/NN.stl` | dispozitivele de prindere ale amplasării respective și masa mașinii |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Toate lungimile sunt în milimetri, în sistemul de coordonate al amplasării, inclusiv înălțimile Z din plan. O coordonată de program este o coordonată din amplasare minus originea work offset-ului.
 
-`sim-job` nu scrie nimic și indică motivul atunci când lucrarea nu poate reda fidel realitatea: un traseu al sculei învechit sau lipsă, lipsa semifabricatului sau a piesei, semifabricat rămas dintr-o amplasare anterioară, o sculă alta decât o freză cilindrică frontală, sferică sau toroidală, o operație de strunjire, pe tablă, cu sârmă, înclinată sau cu axă rotativă, o matrice post-procesată ori un work offset rotit sau răsturnat. O lucrare descrie geometria și traseele. Nu este o dovadă că programul este lipsit de coliziuni.
+`sim-job` nu scrie nimic și indică motivul atunci când lucrarea nu poate reda fidel realitatea: un traseu al sculei învechit sau lipsă, lipsa semifabricatului sau a piesei, semifabricat rămas dintr-o amplasare anterioară, o sculă alta decât o freză-deget, o freză sferică sau o freză toroidală ori un burghiu cu vârf ascuțit (un burghiu de punctat, un burghiu cu fund plat, un tarod și celelalte scule pentru găuri sunt refuzate), o operație de strunjire, pe tablă, cu fir, înclinată sau cu axă rotativă, o multiplicare post-procesată ori un work offset rotit sau răsturnat. O lucrare descrie geometria și traseele. Nu este o dovadă că programul este lipsit de coliziuni.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` afișează fiecare argument pe un rând separat.) `importTools` primește modul `"add"`, `"update"` sau `"replace"`, opțional `holders`, opțional `format` (`"auto"`, `"camtools"`, `"pathpilot"` sau `"hurco"`) și opțional `units` (`"mm"` sau `"inch"`). `exportTools` primește, de asemenea, opțional `format` și `units` (sau detectează PathPilot `.csv` și Hurco `.TCM` după extensia din cale). Rezultatul său conține `warnings`: fiecare sculă pentru care un fișier Hurco `.TCM` omite lungimea de referință (gauge length). Citiți [Scule și biblioteci de scule](@/guide/set-up/tools.md) înainte de a înlocui o bibliotecă. Pagina respectivă explică formatele acceptate, numerele sculelor și refuzurile la import. Exportați o copie înainte de înlocuire dacă trebuie să păstrați biblioteca actuală.
+(`cam.log` afișează fiecare argument pe un rând separat.) `importTools` primește modul `"add"`, `"update"` sau `"replace"`, opțional `holders`, opțional `format` (`"auto"`, `"camtools"`, `"pathpilot"` sau `"hurco"`) și opțional `units` (`"mm"` sau `"inch"`). `exportTools` primește, de asemenea, opțional `format` și `units` (sau detectează PathPilot `.csv` și Hurco `.TCM` după extensia din cale). Un export Hurco `.TCM` refuză o sculă a cărei portsculă nu declară lungimea de referință (gauge length) (exportați o astfel de sculă în `.camtools`). Citiți [Scule și biblioteci de scule](@/guide/set-up/tools.md) înainte de a înlocui o bibliotecă. Pagina respectivă explică formatele acceptate, numărul sculei și refuzurile la import. Exportați o copie înainte de înlocuire dacă trebuie să păstrați biblioteca actuală.
 
 Generarea și post-procesarea unui proiect (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | numai `--ui`: nicio fereastră în execuție nu a răspuns (sau fișierele de legătură sunt învechite ori neconfirmate); nu s-a executat nimic | modul cu fereastră activă |
 | 4 | numai `--ui`: fereastra este ocupată cu alt apel; nu s-a executat nimic | modul cu fereastră activă |
 
-Refuzurile sunt afișate pe stderr, iar o post-procesare refuzată nu scrie niciun fișier.
+Refuzurile sunt afișate pe stderr, iar o post-procesare refuzată nu scrie niciun fișier. Când poarta de verificare a programului sau un avertisment refuză post-procesarea, pe stdout se scrie și o linie JSON: `reason` (textul de pe stderr) și `findings`. Fiecare constatare are `op`, `move`, `kind`, `message` și `blocks_post`, așa cum le dă instrumentul `verify`; o problemă a porții de verificare are și `gate_kind`. `kind` este `null` pentru un text al scriptului post-procesorului. Un refuz care are numai un text, cum sunt cele de mai jos, nu afișează JSON.
+
+Cu `-o`, răspunsul JSON al `process` are `post_findings`: avertismentele post-procesării care a fost scrisă, care nu blochează nimic. Într-un script de lucrare, `cam.post` le returnează ca `findings`, iar eroarea unui `cam.post` refuzat are și ea `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` și fiecare `--fixture` primesc un paralelipiped `x0,y0,z0,x1,y1,z1` în mm, în sistemul de coordonate al primului work offset din program. `--tools` asociază fiecărui număr al sculei diametrul său în mm, cu cuvinte opționale: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` și `holder=<diameter>x<length>`, de exemplu `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Verificarea arborelui principal respinge fiecare mișcare de avans, de arc sau de ciclu care așchiază semifabricatul în timp ce arborele principal este oprit (niciun `M3` sau `M4` de la start, un `M5` sau o schimbare de sculă); `probe` marchează un palpator, care nu îndepărtează semifabricat, și exceptează acea sculă. O mișcare cu arborele principal oprit care trece la o distanță de cel mult aproximativ două celule ale grilei semifabricatului față de material, fără o așchiere pe care grila semifabricatului să o poată arăta, este indicată ca neevaluată. `--wcs G54=x,y,z` dă poziția în coordonatele mașinii a unui work offset, câte una pentru fiecare offset de la G54 la G59. O verificare care are nevoie de poziția în coordonatele mașinii a unui offset pe care niciun `--wcs` nu o dă este indicată ca neevaluată. `--cell <mm>` stabilește celula grilei semifabricatului; fără el, celula se determină după cea mai mică sculă. `--passive-m 10,11` (sau `M10,M11`) indică codurile M ale mașinii care nu mișcă nicio axă, cum ar fi o bridă sau o ușă: fiecare este păstrat și nu mișcă nimic. Un cod pe care cititorul îl cunoaște deja (M0 până la M9, M30, M88, M89), precum și M98 sau M99, sunt refuzate.
+`--stock` și fiecare `--fixture` primesc un paralelipiped `x0,y0,z0,x1,y1,z1` în mm, în sistemul de coordonate al primului work offset din program. `--tools` asociază fiecărui număr al sculei diametrul său în mm, cu cuvinte opționale: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` și `holder=<diameter>x<length>`, de exemplu `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Verificarea arborelui principal respinge fiecare mișcare de avans, de arc sau de ciclu care așchiază semifabricatul în timp ce arborele principal este oprit (niciun `M3` sau `M4` de la start, un `M5` sau o schimbare de sculă); cu `--dialect haas`, un ciclu de tarodare `G84` cu o turație peste zero pornește el însuși arborele principal, deci mișcările lui rotesc arborele principal, iar după ciclu arborele principal este din nou oprit (un `G84` fără cuvânt `S` sau cu `S0`, precum și un `G74`, contează în continuare ca așchieri cu arborele principal oprit); `probe` marchează un palpator, care nu îndepărtează semifabricat, și exceptează acea sculă. O mișcare cu arborele principal oprit care trece la o distanță de cel mult aproximativ două celule ale grilei semifabricatului față de material, fără o așchiere pe care grila semifabricatului să o poată arăta, este indicată ca neevaluată. `--wcs G54=x,y,z` dă poziția în coordonatele mașinii a unui work offset, câte una pentru fiecare offset de la G54 la G59. O verificare care are nevoie de poziția în coordonatele mașinii a unui offset pe care niciun `--wcs` nu o dă este indicată ca neevaluată. Poziția este locul nasului arborelui principal atunci când acesta este la zeroul offsetului: verificarea adaugă întreaga lungime a fiecărei scule (canal elicoidal, coadă și portsculă). O sculă fără `flute=` sau fără `holder=` este indicată ca neevaluată pe modelul mașinii, precum și la limita de cursă pe Z atunci când vârful ei nu trece de limita superioară. Pe un fișier de mașină fără model URDF, fiecare linie în care G28, G30 sau G53 declară un Z este indicată ca neevaluată: fișierul nu dă limita de cursă a saniei Z. `--cell <mm>` stabilește celula grilei semifabricatului; fără el, celula se determină după cea mai mică sculă. `--passive-m 10,11` (sau `M10,M11`) indică codurile M ale mașinii care nu mișcă nicio axă, cum ar fi o bridă sau o ușă: fiecare este păstrat și nu mișcă nimic. Un cod pe care modulul de citire a programului îl cunoaște deja (M0 până la M9, M30, M88, M89), precum și M98 sau M99, sunt refuzate.
+
+**Pătrunderi drepte.** Verificarea `entry` citește fiecare avans drept în jos în semifabricat. Ea respinge mișcarea, indicând linia NC, când scula nu are tăiș în centru sau când gaura este mai adâncă decât canalul elicoidal. Declarați scula cu `center-cut` sau `no-center-cut` și cu `flute=` în `--tools`, de exemplu `T1=10:flute=20:no-center-cut`; o sculă `ball` nu are nevoie de niciun cuvânt. O pătrundere a unei scule care nu le declară este indicată ca neevaluată. La fel și o pătrundere într-un fund subțire, într-o margine sau într-un perete pe care grila semifabricatului nu le poate deosebi de aer, atunci când scula nu ar putea-o executa; o valoare `--cell` mai mică citește mai fin. Nici o pătrundere la un A indexat sau după o așchiere la un astfel de A nu este evaluată.
+
+Un avans în jos care nu este drept este citit într-un singur caz: este mai abrupt de 30 de grade față de orizontală, iar scula sa declară `no-center-cut` sau niciunul dintre cele două cuvinte. Pentru o astfel de sculă, aceasta nu este o rampă și nu este o pătrundere dreaptă. Unde intră în material sau prea aproape de el pentru grila semifabricatului, mișcarea este indicată ca neevaluată, cu linia NC. O rampă de câteva grade și o elice G2 sau G3 nu sunt citite, iar linia PASS a verificării spune acest lucru.
+
+Verificarea trebuie să cunoască poziția de la care pornește un avans de-a lungul axei Z: X, Y și Z. Nu cunoaște niciuna dintre cele trei înaintea primei mișcări fără `--start` și după o mișcare G28, G30 sau G53 într-un work offset fără `--wcs`. O axă este din nou cunoscută după o linie G0 sau G1 în G90 care o declară, iar poziția este cunoscută când toate trei sunt cunoscute. Un avans de-a lungul axei Z înainte de aceasta este indicat ca neevaluat, cu linia NC; dați `--wcs` și `--start` sau declarați X, Y și Z în deplasări rapide înaintea pătrunderii. Un palpator (`probe`) care avansează drept în material este, de asemenea, indicat ca neevaluat și nu are nevoie de niciun cuvânt `center-cut` sau `flute=`.
+
+### Verificarea față de o lucrare de simulare
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Cu `--job`, semifabricatul, sculele, dispozitivele de prindere și work offset vin din lucrarea de simulare a unei amplasări, așa că `--stock`, `--tools` și `--fixture` sunt refuzate. `--job` primește și proiectul `.cc` sau `.camproj` însuși, cu `--setup` când proiectul are mai multe amplasări: `camcraft-cli` din același dosar ca `camcraft-sim` scrie lucrarea într-un dosar temporar, care este șters.
+
+Verificarea refuză un program care folosește alt work offset decât cel al lucrării sau `G10`, `G52` ori `G92`. Ea nu evaluează ceea ce lucrarea nu declară exact și spune acest lucru: un semifabricat dat ca un caroiaj, o sculă fără o portsculă completă și o lucrare fără dispozitive de prindere sau cu o listă de dispozitive de prindere incompletă (masa mașinii fără model de dispozitiv de prindere este o astfel de listă). Un dispozitiv de prindere al cărui caroiaj nu este închis este evaluat ca paralelipipedul său încadrator.
+
+Așchierea cu un burghiu se face cu conul său de vârf, la fiecare pas de găurire în trepte al ciclului său fix. O deplasare rapidă care urcă drept citește burghiul cu acel con, deci retragerea dintr-o gaură este liberă. Orice altă deplasare rapidă citește diametrul complet al burghiului până la vârf, deci poate raporta material pe care vârful l-ar ocoli, de exemplu o deplasare rapidă înapoi în jos într-o gaură deja găurită. Un arbore principal oprit care doar atinge o gaură găurită nu este evaluat. O sculă fără tip declarat în `tools.json` este evaluată ca o freză-deget, o freză sferică sau o freză toroidală, iar o notă o numește.
+
+Verificarea `entry` rulează și pe o lucrare. Un burghiu din lucrare execută așchiere în centru. Lucrarea nu declară acest lucru pentru o sculă de alt tip, așa că pătrunderea ei dreaptă în material este indicată ca neevaluată.
+
+O verificare trecută **nu** spune că programul corespunde traseelor planificate ale lucrării sau că nu deteriorează piesa: niciuna dintre acestea nu este comparată.
 
 Simularea headless mai veche a semifabricatului pentru un CLFile este acum `camcraft-sim cl`. `camcraft-sim cl --help` și `camcraft-sim check --help` afișează opțiunile fiecăreia.
 
@@ -285,4 +311,4 @@ Simularea headless mai veche a semifabricatului pentru un CLFile este acum `camc
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

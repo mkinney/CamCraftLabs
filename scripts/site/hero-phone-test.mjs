@@ -141,7 +141,7 @@ async function main(argv) {
       for (const scheme of ["light", "dark"]) {
         await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
         for (const [path, start] of [...Object.entries(PAGES), ["", "a.tool"]]) {
-          const name = `${path.replace(/\/$/, "") || "home"}-${width}-${scheme}`;
+          const name = `${path.replace(/\/$/, "") || "home"}-${width}x${height}-${scheme}`;
           try {
             await open(path);
             const seen = await run(look, start, width);

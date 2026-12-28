@@ -15,13 +15,13 @@ Kurze Anleitungen, eine pro Aufgabe. Sie sind keine Referenz: Jede verlinkt auf 
 
 Die Anleitungen verwenden ein Beispielbauteil: `testdata/models/Milling-test.step` im Repository, ein kleines STEP-Modell. Mit jedem eigenen STEP-Bauteil funktioniert es genauso.
 
-Alle Anleitungen beginnen gleich: {{ <icon name="folder-open" /> }} **Model**, um das Bauteil zu importieren, {{ <icon name="tree-stock" /> }} **Stock**, um den Block zu beschreiben, {{ <icon name="tree-wcs" /> }} **Origin**, um den Werkstücknullpunkt zu setzen, {{ <icon name="tools" /> }} **Tools** > **New tool…**, um die Fräser anzulegen ([Erster Durchlauf](@/guide/getting-started/first-run.md)).
+Alle Anleitungen beginnen gleich: **File > Import model…**, um das Bauteil zu importieren, {{ <icon name="tree-stock" /> }} **Stock**, um den Block zu beschreiben, {{ <icon name="tree-wcs" /> }} **Origin**, um den Werkstücknullpunkt zu setzen, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…**, um die Fräser anzulegen ([Erster Durchlauf](@/guide/getting-started/first-run.md)).
 
 ## Die Oberseite des Rohteils planfräsen
 
-1. Wählen Sie auf der Seite **Stock** die Option Box und verwenden Sie **Fit to Models**, damit der Block das Bauteil abdeckt. Fit to Models übernimmt zuerst Achse, Form, Lage und Drehung des Rohteils, die Sie auf der Seite als Entwurf eingegeben haben, sodass Sie vorher nicht auf Apply klicken müssen. Jede Fläche der Box hat ihr eigenes Aufmaß: Geben Sie der Oberseite das zusätzliche Material, das Sie beim Planfräsen abtragen möchten.
-2. Legen Sie unter **Tools** > **New tool…** einen Schaftfräser oder einen Fräser zum Planfräsen an, der größer ist als die gewünschte Breite eines Durchgangs.
-3. Fügen Sie **Face** auf der Registerkarte **2D** hinzu. Der Schnitt geht von der Oberseite des Rohteils bis zur Oberseite des Bauteils, in Schritten von 0.5 mm. Um dies zu ändern, verwenden Sie **Cut Z** und unter **Levels** die Einstellung **Stepdown** auf **Heights**. Stellen Sie auf **Passes** den Wert **Stepover (Y spacing)** ein.
+1. Der erste Import legt einen Block um das Bauteil. Prüfen Sie ihn auf der Seite **Stock** und klicken Sie auf **Use this stock**, oder ändern Sie ihn: Mit **Around the model** folgt der Block dem Bauteil, und **Add top** gibt das zusätzliche Material, das Sie plan abfräsen wollen. Ein Wert gilt, sobald Sie sein Feld verlassen.
+2. Legen Sie unter **Tools** > **New...** > **New tool…** einen Schaftfräser oder einen Fräser zum Planfräsen an, der größer ist als die gewünschte Breite eines Durchgangs.
+3. Fügen Sie **Face** auf der Registerkarte **2D** hinzu. Der Schnitt geht von der Oberseite des Rohteils bis zur Oberseite des Bauteils, in Stufen. Um dies zu ändern, verwenden Sie **Cut Z** und unter **Levels** die Einstellung **Stepdown** auf **Heights**. Stellen Sie auf **Passes** den Wert **Stepover** ein.
 4. Klicken Sie auf **Generate** und dann auf **Simulate**: Das Werkzeug muss die gesamte Oberseite des Rohteils abtragen. **Deviate** zeigt verbliebenes Material.
 
 Mehr: [Arbeitsgänge](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Mehr: [Aufspannungen](@/guide/set-up/setups.md).
 ## Tasche und Kontur an einem 2D-Bauteil fräsen
 
 1. Importieren Sie das STEP-Modell und legen Sie das Rohteil wie oben fest.
-2. Fügen Sie **Pocket** auf der Registerkarte **2D** hinzu. Wählen Sie auf **Geometry** die Bodenfläche der Tasche oder deren Kantenschleife im Ansichtsfenster (ein Klick wählt die ganze Fläche).
+2. Fügen Sie **Pocket** aus der Gruppe 2D hinzu. Wählen Sie auf **Geometry** die Bodenfläche der Tasche oder deren Kantenschleife im Ansichtsfenster (ein Klick wählt die ganze Fläche).
 3. Setzen Sie auf **Heights** den Wert **Bottom Z** auf die Bodenfläche der Tasche und stellen Sie **Stepdown** unter **Levels** ein. Stellen Sie auf **Passes** die Werte **Stepover** und **Stock to leave** so ein, dass das Schruppen Material für einen Durchgang zum Schlichten stehen lässt.
 4. Klicken Sie auf **Generate**. Fügen Sie für den Durchgang zum Schlichten eine zweite **Pocket** oder eine **Contour** auf derselben Geometrie mit **Stock to leave** auf null hinzu, und auf dieselbe Weise **Contour** außen herum. Zum Schlichten der Wand mit nur einem Werkzeug können Sie auch **Finish in this operation** in **2D Contour** aktivieren (**Passes** -> **Finish allowance**, **Finishing passes** und **Spring passes**), statt einen zweiten Arbeitsgang hinzuzufügen; verwenden Sie getrennte Arbeitsgänge zum Schruppen und Schlichten immer dann, wenn Sie ein anderes Werkzeug, eine andere Strategie zum Eintauchen oder einen separaten Durchgang zum Schlichten mit **Pocket** benötigen.
 5. **Simulate** und **Deviate**; die Schaltflächen **Frame gouge** und **Frame rest** richten die Ansicht auf die schlechtesten Stellen.
 
 ## Ein Lochmuster mit Bohrer und Gewindebohrer bearbeiten
 
-1. Fügen Sie **Drill** auf der Registerkarte **Drill** hinzu. Klicken Sie auf **Detect holes**, um die Löcher im Modell zu finden, oder wählen Sie die Löcher selbst aus: Klicken Sie auf der Registerkarte Geometry auf **Pick holes**, klicken Sie dann in der Ansicht auf die Wand oder die runde Kante eines Lochs, um es hinzuzufügen, und klicken Sie auf ein aufgelistetes Loch, um es zu entfernen. Jede Auswahl ist ein Rückgängig-Schritt. Die Klicks funktionieren im Standard-Auswahlmodus Models, und der zweite Klick eines Doppelklicks entfernt das Loch nicht wieder. Klicken Sie auf **Stop picking holes**, wenn Sie fertig sind. Bore und Thread haben dieselbe Schaltfläche; über MCP bewirken `add_picked_hole` und `remove_picked_hole` dasselbe.
+1. Fügen Sie **Drill** aus der Gruppe Drill hinzu. Klicken Sie auf **Detect holes**, um die Löcher im Modell zu finden, oder wählen Sie die Löcher selbst aus: Klicken Sie auf der Registerkarte Geometry auf **Pick holes**, klicken Sie dann in der Ansicht auf die Wand oder die runde Kante eines Lochs, um es hinzuzufügen, und klicken Sie auf ein aufgelistetes Loch, um es zu entfernen. Jede Auswahl ist ein Rückgängig-Schritt. Die Klicks funktionieren im Standard-Auswahlmodus Models, und der zweite Klick eines Doppelklicks entfernt das Loch nicht wieder. Klicken Sie auf **Stop picking holes**, wenn Sie fertig sind. Bore und Thread haben dieselbe Schaltfläche; über MCP bewirken `add_picked_hole` und `remove_picked_hole` dasselbe.
 2. Wählen Sie den Bearbeitungszyklus (**Cycle**): Anbohren, Bohren, Bohren mit Entspanen, Tiefbohren oder Gewindebohren. Stellen Sie beim Bohren mit Entspanen **Peck depth** ein.
-3. Fügen Sie einen Arbeitsgang pro Werkzeug hinzu: zuerst einen NC-Anbohrer, dann den Bohrer, dann einen Gewindebohrer (oder, um mit einem Gewindefräser zu arbeiten, einen Arbeitsgang **Thread** auf der Registerkarte **2D**).
+3. Fügen Sie einen Arbeitsgang pro Werkzeug hinzu: zuerst einen NC-Anbohrer, dann den Bohrer, dann einen Gewindebohrer (oder, um mit einem Gewindefräser zu arbeiten, einen Arbeitsgang **Thread**, ebenfalls in der Gruppe Drill).
 4. **Generate** für jeden, **Simulate** und **Post**. Synchrongewindebohren erfordert eine Maschine, die angibt, es zu unterstützen; eine Maschine ohne diese Unterstützung wird abgelehnt, und die Meldung nennt sie beim Namen.
 
 ## Kanten anfasen und entgraten
 
-1. Fügen Sie **Chamfer** auf der Registerkarte **2D** für die Kanten hinzu, die Sie auswählen, oder **Deburr** auf der Registerkarte **3D**, um alle Kanten zu brechen.
+1. Fügen Sie **Chamfer** aus der Gruppe 2D für die Kanten hinzu, die Sie auswählen, oder **Deburr** aus der Gruppe 3D, um alle Kanten zu brechen.
 2. Verwenden Sie ein Fasenwerkzeug oder einen kleinen Kugelfräser; stellen Sie dessen Größe unter **Tools** ein.
 3. **Generate**, dann **Deviate**, um die Kantenbrechung mit dem Modell zu vergleichen.
 
 ## Eine Fläche in 3D schruppen und schlichten
 
-1. Fügen Sie **Adaptive** auf der Registerkarte **2D** oder eine 3D-Strategie zum Schruppen unter **3D Pocket** hinzu, mit **Stock to leave** auf **Passes** für das Schlichten.
+1. Fügen Sie **Adaptive** aus der Gruppe 2D oder eine 3D-Strategie zum Schruppen unter **3D Pocket** hinzu, mit **Stock to leave** auf **Passes** für das Schlichten.
 2. Fügen Sie **3D Finish** hinzu und wählen Sie eine Strategie (parallel, scallop, waterline, pencil und andere). Verwenden Sie einen Kugelfräser.
 3. Für die Restmaterialbearbeitung verwenden Sie beim Arbeitsgang zum Schruppen die Einstellung **Rest roughing**, damit er das bearbeitet, was der frühere Arbeitsgang übrig gelassen hat.
 4. **Generate** für jeden, **Simulate**, **Deviate**: Suchen Sie zuerst nach Konturverletzungen, danach nach Restmaterial.
 
 ## Ein einfaches Bauteil auf der Drehmaschine drehen
 
-1. Klicken Sie auf die Schaltfläche für den Maschinenmodus neben den Registerkarten des Menübands und wählen Sie **Turning**. Das Menüband enthält nun die Registerkarte **Turn**.
+1. Wählen Sie auf der Seite der Aufspannung in der Gruppe Machine eine Drehmaschine. Das Menüband zeigt nun die Gruppe Turning (Drehen).
 2. Legen Sie das Rohteil als Zylinder fest und den Werkstücknullpunkt am Spannfutter oder an der Stirnfläche.
 3. Fügen Sie **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** und **Part** in dieser Reihenfolge hinzu, jeweils mit eigenem Werkzeug.
 4. **Generate** für jeden in der Reihenfolge, **Simulate**, dann **Post** mit dem Postprozessor Fanuc Lathe.
@@ -106,4 +106,4 @@ Der Import einer Werkzeugbibliothek aus einem anderen System und ein Maschinenmo
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

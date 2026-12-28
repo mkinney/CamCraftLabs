@@ -46,7 +46,7 @@ Tangon akseli on X-akseli, koska microARC 4 kääntyy X:n ympäri. Nollapisteen 
 
 1. **Kiinnitä kone.** Napsauta selaimessa **Machine**-riviä. Valitse **Library**-luettelosta `Tormach 770MX + microARC 4`.
 2. **Valitse postprosessori.** Napsauta selaimessa **Post**-riviä ja valitse luettelosta `Tormach PathPilot`.
-3. **Aseta yksikkö.** Napsauta valintanauhassa {{ <icon name="tree-stock" /> }} **Stock**. Valitse **Units**-rivillä **Inches**. Tämä ohjelma alkaa komennolla `G20`.
+3. **Aseta yksikkö.** Valitse samalla sivulla **Program units** -rivillä **Inches**. Tämä ohjelma alkaa komennolla `G20`.
 
 Konetiedosto ilmoittaa neljä asiaa A-akselista. Vertaa jokaista omaan koneeseesi ennen kuin luotat ohjelmaan:
 
@@ -61,8 +61,8 @@ A:n nopeus 360 astetta minuutissa on nopeus, jolla PathPilot-simulaattori ajoi t
 
 ## Malli, aihio ja työkappaleen nollapiste
 
-1. **Tuo malli.** Napsauta {{ <icon name="folder-open" /> }} **Model** ja valitse `examples/models/first-continuous-4axis-part.obj`. OBJ-tiedostossa ei ole yksikköä, ja CamCraft lukee sen luvut millimetreinä. Mallin akseli on X-akseli. Mallin vapaa pää on kohdassa X 0, ja akseli kulkee pisteen Y 0, Z 0 kautta.
-2. **Määritä aihio.** Valitse Stock-sivulla **Box**. Kirjoita **Length (X)** 2, **Width (Y)** 0.75 ja **Height (Z)** 0.75 sekä sitten **X center** -1, **Y center** 0 ja **Z bottom** -0.375. Napsauta **Apply**. Laatikko on se tangon 2 in pitkä osa, joka on leukojen ulkopuolella. Cylinder-aihio on aina Z-akselin suuntainen, joten se ei voi olla X-akselin suuntainen tanko.
+1. **Tuo malli.** Valitse **File** > **Import model…** ja valitse `examples/models/first-continuous-4axis-part.obj`. OBJ-tiedostossa ei ole yksikköä, ja CamCraft lukee sen luvut millimetreinä. Mallin akseli on X-akseli. Mallin vapaa pää on kohdassa X 0, ja akseli kulkee pisteen Y 0, Z 0 kautta.
+2. **Määritä aihio.** Avaa **Setup**-ryhmän valikko (napsauta sen nimeä painikkeiden alla) ja valitse {{ <icon name="tree-stock" /> }} **Stock**. Valitse **Box** ja **Fixed size**. Kirjoita **Length (X)** 2, **Width (Y)** 0.75 ja **Height (Z)** 0.75 sekä sitten kohdassa **Position and rotation** **X center** -1, **Y center** 0 ja **Z bottom** -0.375. Kukin arvo tulee voimaan, kun poistut sen kentästä. Laatikko on se tangon 2 in pitkä osa, joka on leukojen ulkopuolella. Cylinder-aihio on aina Z-akselin suuntainen, joten se ei voi olla X-akselin suuntainen tanko.
 3. **Tarkista työkappaleen nollapiste.** Napsauta {{ <icon name="tree-wcs" /> }} **Origin**. Pidä **X origin**, **Y origin** ja **Z origin** (alkupisteen koordinaatit) arvossa 0.
 
 CamCraftille ei kerrota, missä kiertoakseli on. Kiertoakselityövaihe laskee mallista sovitteen pyörähdysakselille, ja tämän akselin on oltava koneen A-akselin linjalla. Postprosessori kääntää sitten jokaisen pisteen työkappaleen nollapisteen ympäri. Siksi G54 Y0:n ja Z0:n on oltava sillä linjalla, jonka ympäri pyöröpöytä kääntyy. Koneella:
@@ -77,7 +77,7 @@ CamCraftille ei kerrota, missä kiertoakseli on. Kiertoakselityövaihe laskee ma
 
 Käytä 1/8 in pallojyrsintyyppistä varsijyrsintä. Sen pyöristetty kärki seuraa työstökerran säteittäisiä kosketuspisteitä. Rotary Parallel laskee radat myös tasapäiselle varsijyrsimelle tai nurkkapyöristetylle työkalulle, mutta postprosessori ei voi vielä tuottaa tällaista ohjelmaa: työkalun jättämää materiaalia ei mitata. Jos haluat lastuta kappaleen, käytä pallojyrsintä.
 
-Napsauta {{ <icon name="tools" /> }} **Tools** ja sitten **New tool…**. Aseta **Type** arvoon **Ball nose** ja kirjoita nämä arvot:
+Napsauta {{ <icon name="tools" /> }} **Tools**, sitten **New...** ja **New tool…**. Aseta **Type** arvoon **Ball nose** ja kirjoita nämä arvot:
 
 | Kenttä | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Lastu-ura on pidempi kuin tangon säde, 0.375 in, koska työkalu laskeutuu vapaa
 
 ## Työvaihe
 
-Lisää {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** työnkulun välilehdeltä **Multi-axis**. Aseta sen **Tool**-asetukseksi `BN 1/8`, pallojyrsintyyppinen varsijyrsin, ja **Source**-asetukseksi malli `first-continuous-4axis-part`. Napsauta **Rename**, kirjoita `Journal` ja valitse **Apply name**. Aseta sitten nämä arvot:
+Lisää {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** valintanauhan **Multi-axis**-ryhmästä. Aseta sen **Tool**-asetukseksi `BN 1/8`, pallojyrsintyyppinen varsijyrsin, ja **Source**-asetukseksi malli `first-continuous-4axis-part`. Napsauta **Rename**, kirjoita `Journal` ja valitse **Apply name**. Aseta sitten nämä arvot:
 
 | Välilehti | Asetus | Arvo |
 |---|---|---|
@@ -323,4 +323,4 @@ Ohjelma jättää istukan puoleisen otsapinnan koneistamatta, joten se ei lastua
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -3,7 +3,7 @@
 //! check, and which settings go together. Provenance: our own code.
 
 use crate::catalog::{f1, t, tr};
-use crate::data::Row;
+use crate::data::{self, Row};
 use crate::fit::known;
 use crate::make::{Cut, MakeSettings};
 use crate::make_gate::GateKind;
@@ -11,6 +11,33 @@ use crate::make_runner_shape::Runner;
 use crate::mesh::Tri;
 use machinability::brep::Brep;
 use machinability::geom::{V, len, sub};
+
+/// The settings with the ids of the process, the material and the machine, each of which may be
+/// given by the name that a refusal offers (CamCraftLabs#1503). What no table knows stays as it is.
+pub fn by_id(s: &MakeSettings) -> Result<MakeSettings, String> {
+    let mut s = s.clone();
+    let (procs, mats, machs) = (data::processes()?, data::materials()?, data::machines()?);
+    for (table, field) in [
+        (&procs, &mut s.process),
+        (&procs, &mut s.check.process),
+        (&mats, &mut s.check.material),
+        (&machs, &mut s.machine),
+    ] {
+        if let Some(id) = data::find_id(table, field) {
+            *field = id;
+        }
+    }
+    Ok(s)
+}
+
+/// The row of the machine `id`, or a refusal that offers the machines by name.
+pub fn machine<'a>(machs: &'a data::Table, id: &str) -> Result<&'a data::Row, String> {
+    let row = machs.rows.get(id).filter(|r| r.kind == "machine");
+    row.ok_or_else(|| {
+        let ids: Vec<_> = machs.rows.keys().collect();
+        tr!("make.machine", id = id, list = data::names_of(machs, &ids))
+    })
+}
 
 /// The settings that `mold make` plans an injection mold for: no slide, the pull along +Z, and a
 /// gate type, cavity count and runner section that go together.

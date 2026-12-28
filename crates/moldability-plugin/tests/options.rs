@@ -123,7 +123,7 @@ fn wrong_values_are_refused_with_their_field() {
         (json!({"material": "unobtainium"}), "material"),
         (
             json!({"process": "gravity-permanent", "material": "pp"}),
-            "material",
+            "Polypropylene (PP): Gravity, permanent metal mold",
         ),
         (json!({"process": "gravity-permanent"}), "material"),
         (json!({"process": "blow-molding"}), "process"),
@@ -200,7 +200,8 @@ fn every_choice_of_the_dialog_is_taken() {
         assert_eq!((s.process.as_str(), s.material.as_str()), ("rotational", m));
     }
     let e = settings(&json!({"process": "rotational", "material": "pp"})).expect_err("pp");
-    assert!(e.contains("takes hdpe, ldpe"), "{e}");
+    let takes = "takes High-density polyethylene (HDPE), Low-density polyethylene (LDPE).";
+    assert!(e.contains(takes), "{e}");
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
         match pull["const"].as_str().expect("id") {
             "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
@@ -370,7 +371,7 @@ fn the_dialog_offers_molded_rubber_with_a_hardness() {
         ),
         (
             json!({"process": "rubber", "material": "pp"}),
-            "takes rubber",
+            "takes Rubber (one generic elastomer",
         ),
     ] {
         let e = settings(&values).expect_err("refused");

@@ -94,6 +94,9 @@ pub fn check(
         return Err(tr!("press.process", process = c.process));
     }
     let tables = Tables::shipped()?;
+    // By its id or the name that the refusals of `mold make` offer (CamCraftLabs#1503).
+    let id = crate::data::find_id(&tables.machines, machine);
+    let machine = id.as_deref().unwrap_or(machine);
     if !tables.machines.rows.contains_key(machine) {
         return Err(tr!(
             "press.unknown",

@@ -19,7 +19,7 @@ CamCraft is een Cargo-workspace. Elke crate heeft één verantwoordelijkheid.
 | `crates/tools` | `camcraft-tools` | Gereedschapsbibliotheek en gereedschapswetten |
 | `crates/motion` | `camcraft-motion` | Generatoren voor gereedschapsbanen: 2D, 3D, boren, meerassig, draaien |
 | `crates/sim` | `camcraft-sim` | Simulatie van het ruwe materiaal en de verifier |
-| `crates/simview` | `camcraft-simview` | De zelfstandige binary `camcraft-sim`: `cl` verspaant een blok ruw materiaal volgens een CLFile; `check` beoordeelt een gepost 3-assig G-codebestand aan de hand van een machinebestand, een post en het ruwe materiaal |
+| `crates/simview` | `camcraft-simview` | De zelfstandige binary `camcraft-sim`: `cl` verspaant een blok uitgangsmateriaal volgens een CLFile; `check` beoordeelt een gepost 3-assig G-codebestand aan de hand van een machinebestand, een post en het uitgangsmateriaal. De feature `window` voegt `camcraft-sim-window` toe, dat die controle naast het programma toont |
 | `crates/post` | `camcraft-post` | De engine voor `.cps`-postprocessors en de zelfstandige binary `post` |
 | `crates/kernel` | `camcraft-kernel` | De koppellaag voor de B-rep-kernel: een dunne `Kernel`-trait (primitieven, booleaanse bewerkingen, offset, overgangsvlakken, meten) en de testbank die kandidaat-engines vergelijkt |
 | `crates/gcode` | `camcraft-gcode` | Parser die G-code voor 3-assig frezen (RS-274/NGC, ISO 6983) omzet in CL-gereedschapsbanen |
@@ -54,4 +54,4 @@ CamCraft implementeert het voor de gebruiker zichtbare gedrag (soorten bewerking
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

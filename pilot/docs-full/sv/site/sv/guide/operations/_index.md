@@ -49,7 +49,7 @@ Flikarna är:
 - **Feeds:** spindelvarvtal och matningshastigheter.
 - **Machine:** endast på de få typer som styr en egen maskinfunktion.
 
-Ändringar på en sida är väntande tills du klickar på **Apply** eller {{ <icon name="act-generate" /> }} **Generate**. Båda kan ångras med Ctrl+Z (Cmd+Z på macOS).
+Ändringar på en sida är väntande tills du klickar på **Apply** eller {{ <icon name="act-generate" /> }} **Generate**. **Close** och ett byte till en annan sida tillämpar dem också; **Discard edits** i sidans meny för fler alternativ förkastar dem. Tillämpade ändringar kan ångras med Ctrl+Z (Cmd+Z på macOS).
 
 Varje typ av svarvning har ett eget avsnitt, med inställningar, standardvärden och vanliga avvisningar, i [Operationer för svarvning](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Det här receptet är inte samma sak som skärdata för ett vattenskärnings- el
 
 {{ <icon name="act-generate" /> }} **Generate** beräknar verktygsbanan och kontrollerar den. En operation kan vara i ett av tre tillstånd (visas med dess ikon i strukturträdet):
 
-- {{ <icon name="badge-never" /> }} **Ingen verktygsbana ännu:** den har aldrig genererats.
-- {{ <icon name="badge-stale" /> }} **Inaktuell:** något som den beror på (modellen, detaljämnet, verktyget, arbetsoffset eller dess egna inställningar) har ändrats sedan den genererades. Generera den igen.
-- {{ <icon name="badge-ok" /> }} **Genererad:** den cachade verktygsbanan stämmer med sina indata.
+- {{ <icon name="badge-never" /> }} **Never generated:** den har aldrig genererats.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** något som den beror på (modellen, detaljämnet, verktyget, arbetsoffseten eller dess egna inställningar) har ändrats sedan den genererades. Generera den igen.
+- {{ <icon name="badge-ok" /> }} **Up to date:** den cachade verktygsbanan stämmer med sina indata.
 
 I skrivbordsappen genereras en verktygsbana i bakgrunden. Medan den körs visar ett kort högst upp i mitten av vyporten **Generering** med operationens namn, "(2 of 5)" när fler operationer väntar på sin tur, antalet sekunder den har körts, en förloppsindikator och knappen **Cancel generation**. Kortet försvinner när verktygsbanan är klar, när genereringen avvisas (orsaken finns kvar i kortet **Issues**) eller när du avbryter. Cancel behåller den gamla verktygsbanan och tar bort de väntande operationerna ur genereringskön.
 
@@ -119,4 +119,4 @@ De fleraxliga typerna, sond, plasmaprofil, vattenskärningsprofil, laserprofil o
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

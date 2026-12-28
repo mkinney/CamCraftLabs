@@ -12,7 +12,7 @@ Vendor pelat fixture, subplate, dan ragum modular menerbitkan model STEP dari pe
 
 1. Pilih **File > Model** (Ctrl+O) lalu pilih file `.step` (atau `.stp`).
 2. File STEP yang menyatakan satuan inci dibaca dalam inci dan ditampilkan dalam milimeter. Periksa satu dimensi yang sudah diketahui terhadap gambar kerja dari vendor (misalnya, panjang keseluruhan sebuah pelat). Jika selisihnya sebesar 25.4 kali, satuan file tersebut tidak sesuai dengan yang tertulis pada gambar kerja; mintalah model metrik atau model yang sudah diperbaiki kepada vendor sebelum melanjutkan.
-3. **Setup > Stock** memiliki pilihan **Units**, yaitu **Millimeters** atau **Inches**. Pilihan ini hanya mengubah cara angka ditampilkan dan diketik. Model itu sendiri selalu disimpan dalam milimeter.
+3. Halaman **Post** pada setting benda kerja memiliki pilihan **Program units**, yaitu **Millimeters** atau **Inches**. Pilihan ini mengubah cara angka ditampilkan dan diketik, serta satuan program hasil posting. Model itu sendiri selalu disimpan dalam milimeter.
 4. Perakitan STEP yang memindahkan, memutar, atau mengulang sebuah komponen melalui occurrence-nya akan ditolak, dan pesannya menyebutkan nama bodi tersebut. CamCraft belum menerapkan penempatan perakitan (#6707). Sebelum #6707, komponen semacam itu masuk di tempat yang salah, atau hanya satu salinan. Mintalah vendor memberikan model sebagai satu komponen, atau ekspor dari program CAD sebagai satu komponen tanpa struktur perakitan.
 
 ## 2. Atur orientasinya agar duduk di atas meja
@@ -49,4 +49,4 @@ Model harus duduk dengan muka pemasangannya menghadap ke bawah, di atas meja mes
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28id%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28id%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28id%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28id%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

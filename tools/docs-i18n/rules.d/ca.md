@@ -8,3 +8,4 @@ Catalan, open cutoff (wire EDM): *tronçat obert*. *Tall de separació* is the c
 Catalan, setup: *estacada*; the setup sheet is *full de fase*. Facing on a mill: *planejat*. A refusal: *rebuig*. Trochoidal: *trocoïdal*.
 Catalan, offsets, when the English names no kind: work offsets and tool offsets. Step budget: the limit of STEP facets, not of steps.
 Catalan, names of operations: the English name of the app, with the Catalan in parentheses in headings and lists.
+Catalan, vise: *mordassa*. A held post: *bloquejat*, not *retingut*. Gauge length: *longitud de referència*. A tool number: *número*, not *nombre*.

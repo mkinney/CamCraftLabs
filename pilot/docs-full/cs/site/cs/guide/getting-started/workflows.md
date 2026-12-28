@@ -15,13 +15,13 @@ Krátké návody, jeden na každou úlohu. Nejsou to referenční příručky: k
 
 Návody používají jednu vzorovou součást: `testdata/models/Milling-test.step` v repozitáři, malý model STEP. Stejně poslouží jakákoli vaše vlastní součást ve formátu STEP.
 
-Všechny návody začínají stejně: {{ <icon name="folder-open" /> }} **Model** pro import součásti, {{ <icon name="tree-stock" /> }} **Stock** pro popis bloku, {{ <icon name="tree-wcs" /> }} **Origin** pro umístění posunutí počátku, {{ <icon name="tools" /> }} **Tools** > **New tool…** pro vytvoření řezných nástrojů ([První spuštění](@/guide/getting-started/first-run.md)).
+Všechny návody začínají stejně: **File > Import model…** pro import součásti, {{ <icon name="tree-stock" /> }} **Stock** pro popis bloku, {{ <icon name="tree-wcs" /> }} **Origin** pro umístění posunutí počátku, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** pro vytvoření řezných nástrojů ([První spuštění](@/guide/getting-started/first-run.md)).
 
 ## Čelní frézování horní strany polotovaru
 
-1. Na stránce **Stock** zvolte Box a použijte **Fit to Models**, aby blok zakryl součást. Fit to Models nejprve použije osu, tvar, umístění a natočení polotovaru, které máte na stránce rozpracované, takže před ním nemusíte klikat na Apply. Každá strana kvádru má vlastní přídavek: horní straně dejte navíc materiál, který chcete odfrézovat čelním frézováním.
-2. V nabídce **Tools** > **New tool…** vytvořte plochou nebo čelní frézu, větší než požadovaná šířka průchodu.
-3. Na kartě **2D** přidejte **Face**. Provádí řezy od horní strany polotovaru dolů k horní straně součásti po krocích 0.5 mm. Chcete-li to změnit, použijte **Cut Z** a na stránce **Heights** v části **Levels** položku **Stepdown**. Na stránce **Passes** nastavte **Stepover (Y spacing)**.
+1. První import umístí kolem součásti blok. Zkontrolujte ho na stránce **Stock** a klikněte na **Use this stock**, nebo ho změňte: s volbou **Around the model** blok sleduje součást a **Add top** přidá navíc materiál, který chcete odebrat čelním frézováním. Hodnota se použije, když opustíte její pole.
+2. V nabídce **Tools** > **New...** > **New tool…** vytvořte plochou nebo čelní frézu, větší než požadovaná šířka průchodu.
+3. Na kartě **2D** přidejte **Face**. Provádí řezy od horní strany polotovaru dolů k horní straně součásti po krocích. Chcete-li to změnit, použijte **Cut Z** a na stránce **Heights** v části **Levels** položku **Stepdown**. Na stránce **Passes** nastavte **Stepover**.
 4. Klikněte na **Generate** a potom na **Simulate**: nástroj musí obrobit celou horní stranu polotovaru. **Deviate** ukáže případný zbývající materiál.
 
 Více: [Operace](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Více: [Upnutí](@/guide/set-up/setups.md).
 ## Kapsa a obrys 2D součásti
 
 1. Importujte model STEP a nastavte polotovar jako výše.
-2. Na kartě **2D** přidejte **Pocket**. Na stránce **Geometry** vyberte ve výřezu plochu dna kapsy nebo její smyčku (kliknutí vybere celou plochu).
+2. Ze skupiny 2D přidejte **Pocket**. Na stránce **Geometry** vyberte ve výřezu plochu dna kapsy nebo její smyčku (kliknutí vybere celou plochu).
 3. Na stránce **Heights** nastavte **Bottom Z** na dno kapsy a v části **Levels** nastavte **Stepdown**. Na stránce **Passes** nastavte **Stepover** a **Stock to leave** tak, aby po hrubování zůstal materiál pro dokončovací průchod.
 4. Klikněte na **Generate**. Pro dokončovací průchod přidejte na stejnou geometrii druhou operaci **Pocket** nebo **Contour** s nulovou hodnotou **Stock to leave** a stejným způsobem **Contour** po vnějším obrysu. Pro dokončení stěny jedním nástrojem můžete místo přidání druhé operace také zapnout **Finish in this operation** v **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** a **Spring passes**); samostatnou hrubovací a dokončovací operaci ponechte vždy, když potřebujete jiný nástroj, jinou strategii nájezdu nebo samostatný dokončovací průchod **Pocket**.
 5. **Simulate** a **Deviate**; tlačítka **Frame gouge** a **Frame rest** přesunou pohled na nejhorší místa.
 
 ## Vrtání a řezání závitů ve vzoru děr
 
-1. Na kartě **Drill** přidejte **Drill**. Kliknutím na **Detect holes** najdete díry v modelu, nebo si je vyberte sami: klikněte na **Pick holes** na kartě Geometry, potom ve výřezu kliknutím na stěnu nebo kruhovou hranu díry díru přidejte a kliknutím na díru v seznamu ji odeberte. Každý výběr je jeden krok pro vrácení zpět. Klikání funguje ve výchozím režimu výběru Models a druhé kliknutí dvojkliku díru znovu neodebere. Až budete hotovi, klikněte na **Stop picking holes**. Operace Bore a Thread mají stejné tlačítko; přes MCP dělají totéž `add_picked_hole` a `remove_picked_hole`.
+1. Ze skupiny Drill přidejte **Drill**. Kliknutím na **Detect holes** najdete díry v modelu, nebo si je vyberte sami: klikněte na **Pick holes** na kartě Geometry, potom ve výřezu kliknutím na stěnu nebo kruhovou hranu díry díru přidejte a kliknutím na díru v seznamu ji odeberte. Každý výběr je jeden krok pro vrácení zpět. Klikání funguje ve výchozím režimu výběru Models a druhé kliknutí dvojkliku díru znovu neodebere. Až budete hotovi, klikněte na **Stop picking holes**. Operace Bore (vyvrtávání otvoru) a Thread (závit) mají stejné tlačítko; přes MCP dělají totéž `add_picked_hole` a `remove_picked_hole`.
 2. Zvolte cyklus (**Cycle**): navrtání, vrtání, přerušované vrtání, hluboké vrtání nebo závitování. U přerušovaného vrtání nastavte **Peck depth**.
-3. Přidejte jednu operaci na každý nástroj: nejprve NC navrtávák, potom vrták a nakonec závitník (nebo operaci **Thread** na kartě **2D** pro frézování závitu).
+3. Přidejte jednu operaci na každý nástroj: nejprve NC navrtávák, potom vrták a nakonec závitník (nebo operaci **Thread**, také ve skupině Drill, pro frézování závitu).
 4. U každé operace **Generate**, potom **Simulate** a **Post**. Tuhé závitování vyžaduje stroj, který uvádí jeho podporu; stroj bez ní je odmítnut a hlášení jej jmenuje.
 
 ## Zkosení a odjehlení hran
 
-1. Pro hrany, které vyberete, přidejte **Chamfer** na kartě **2D**, nebo pro sražení všech hran přidejte **Deburr** na kartě **3D**.
+1. Pro hrany, které vyberete, přidejte **Chamfer** ze skupiny 2D, nebo pro sražení všech hran přidejte **Deburr** ze skupiny 3D.
 2. Použijte nástroj na zkosení nebo malou kulovou frézu; její velikost nastavte v části **Tools**.
 3. **Generate** a potom **Deviate** pro kontrolu sražení hran vůči modelu.
 
 ## 3D hrubování a dokončení plochy
 
-1. Přidejte **Adaptive** na kartě **2D** nebo 3D strategii hrubování v nabídce **3D Pocket** a nastavte **Stock to leave** na stránce **Passes**, aby zbyl materiál na dokončení.
+1. Ze skupiny 2D přidejte **Adaptive** nebo 3D strategii hrubování v nabídce **3D Pocket** a nastavte **Stock to leave** na stránce **Passes**, aby zbyl materiál na dokončení.
 2. Přidejte **3D Finish** a zvolte strategii (parallel, scallop, waterline, pencil a další). Použijte kulovou frézu.
 3. Pro obrábění zbytkového materiálu použijte u hrubovací operace nastavení **Rest roughing**, aby obráběla to, co zanechala předchozí operace.
 4. U každé operace **Generate**, potom **Simulate** a **Deviate**: nejprve hledejte zaříznutí do dílu, potom zbylý materiál.
 
 ## Soustružení jednoduché součásti na soustruhu
 
-1. Klikněte na tlačítko režimu stroje vedle karet pásu karet a vyberte **Turning**. Pás karet nyní obsahuje kartu **Turn**.
+1. Ve skupině Machine na stránce upnutí zvolte soustruh. Pás karet nyní zobrazuje skupinu Soustružení (Turning).
 2. Nastavte polotovar jako válec a posunutí počátku u sklíčidla nebo na čelní ploše.
 3. Přidejte **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** a **Part** v tomto pořadí, každou s vlastním nástrojem.
 4. Postupně u každé operace **Generate**, potom **Simulate** a nakonec **Post** s postprocesorem Fanuc Lathe.
@@ -106,4 +106,4 @@ Import knihovny nástrojů z jiného systému a režim stroje pro router (můstk
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

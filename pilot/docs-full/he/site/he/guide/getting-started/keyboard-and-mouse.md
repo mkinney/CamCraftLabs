@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 הפקודות חדש, פתיחה, שמירה, פוסט, יציאה, העתקה, הדבקה ומחיקה אינן עושות דבר כאשר שדה טקסט מקבל את הקלט מהמקלדת, כך שאות שהוקלדה לעולם אינה פותחת תיבת דו-שיח. ביטול וביצוע מחדש פועלים בכל מקום.
 
+גם המקשים שמשנים את המסמך שמאחורי חלון (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P ו-I) אינם עושים דבר כאשר חלון של ספרייה, עורך, הגדרות או בקשת קלט פתוח, כגון ספריית הכלים, ושורת המצב אומרת איזה חלון מחזיק את המקש; מקשי File (New, Open, Save, Post, Quit) עדיין פועלים.
+
 ## חלונות והנחיות
 
 Escape סוגר את החלון העליון בערימה: **Tips**,‏ **Keyboard shortcuts**,‏ **Panel setups**, חלון ההזנה **Set API key** וחלונות דומים. לחיצה אחת סוגרת חלון אחד, ולעולם לא את זה שמתחתיו, ו-Escape ממתין כל עוד הנחיה פתוחה. סגירת חלון ההזנה **Set API key** אינה שומרת דבר.
@@ -152,7 +154,7 @@ Enter לעולם אינו עונה על הנחיה שמבקשת החלטה. ב-*
 לפעולות הבאות אין כיום שיוך למקלדת או לעכבר ביישום:
 
 - Ctrl עם מקשי החיצים להזזת המבט.
-- קיצור דרך עבור Paths ו-Deviate שברצועת הכלים, או עבור קבוצות Setup (Setups, Stock, Origin, Tools).
+- קיצור דרך עבור Paths ו-Deviate, או עבור הפקודות של הקבוצה Setup (Setup, Stock, Origin, Tools).
 - בחירת הכול (Cmd+A או Ctrl+A) מחוץ לשדה טקסט.
 - במיפוי העכבר שהוא ברירת המחדל: הזזת מבט בגרירה עם Ctrl, Shift או Alt, או בלחצן האמצעי בלבד. במיפויים אחרים האפשרויות האלה קיימות.
 - Escape או Enter בעורך המכונה ובעורך צורת הכלי. שניהם מחזיקים טיוטה שאתם מקלידים, ולכן שום מקש אינו מחיל או מבטל אותה: השתמשו ב-**Apply**, ב-**Revert to mounted** או בלחצן הסגירה.
@@ -160,4 +162,4 @@ Enter לעולם אינו עונה על הנחיה שמבקשת החלטה. ב-*
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

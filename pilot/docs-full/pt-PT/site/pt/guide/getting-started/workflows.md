@@ -15,13 +15,13 @@ Receitas curtas de como fazer, uma por tarefa. Não são uma referência: cada u
 
 As receitas usam uma peça de exemplo: `testdata/models/Milling-test.step` no repositório, um pequeno modelo STEP. Qualquer peça STEP sua funciona da mesma forma.
 
-Todas as receitas começam da mesma forma: {{ <icon name="folder-open" /> }} **Model** para importar a peça, {{ <icon name="tree-stock" /> }} **Stock** para descrever o bloco, {{ <icon name="tree-wcs" /> }} **Origin** para posicionar a deslocação do zero peça, {{ <icon name="tools" /> }} **Tools** > **New tool…** para criar as ferramentas de corte ([Primeira execução](@/guide/getting-started/first-run.md)).
+Todas as receitas começam da mesma forma: **File > Import model…** para importar a peça, {{ <icon name="tree-stock" /> }} **Stock** para descrever o bloco, {{ <icon name="tree-wcs" /> }} **Origin** para posicionar a deslocação do zero peça, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** para criar as ferramentas de corte ([Primeira execução](@/guide/getting-started/first-run.md)).
 
 ## Faceamento do topo da matéria-prima
 
-1. Na página **Stock**, escolha Box e use **Fit to Models** (ajuste aos modelos) para que o bloco cubra a peça. O Fit to Models aplica primeiro o eixo, a forma, a posição e a rotação da matéria-prima que deixou como rascunho na página, pelo que não precisa de clicar em Apply antes. Cada face da caixa tem o seu próprio sobre-metal: dê ao topo o material extra que quer remover no faceamento.
-2. Crie uma fresa de topo reto ou uma fresa de faceamento em **Tools** > **New tool…**, maior do que a largura de passe pretendida.
-3. Adicione **Face** no separador **2D**. O corte vai do topo da matéria-prima até ao topo da peça, em passos de 0.5 mm. Para alterar isto, use **Cut Z** e, em **Levels**, **Stepdown** em **Heights**. Em **Passes**, defina **Stepover (Y spacing)**.
+1. A primeira importação coloca um bloco à volta da peça. Verifique-o na página **Stock** e clique em **Use this stock**, ou altere-o: com **Around the model**, o bloco acompanha a peça, e **Add top** dá o material adicional que pretende remover por faceamento. Um valor é aplicado quando sai do respetivo campo.
+2. Crie uma fresa de topo reto ou uma fresa de facejar em **Tools** > **New...** > **New tool…**, maior do que a largura de passe pretendida.
+3. Adicione **Face** no separador **2D**. O corte vai do topo da matéria-prima até ao topo da peça, em passos. Para alterar isto, use **Cut Z** e, em **Levels**, **Stepdown** em **Heights**. Em **Passes**, defina **Stepover**.
 4. Clique em **Generate** e depois em **Simulate**: a ferramenta deve limpar todo o topo da matéria-prima. **Deviate** mostra qualquer material que tenha sobrado.
 
 Mais: [Operações](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Mais: [Preparações](@/guide/set-up/setups.md).
 ## Bolsão e contorno numa peça 2D
 
 1. Importe o modelo STEP e defina a matéria-prima como acima.
-2. Adicione **Pocket** no separador **2D**. Em **Geometry**, selecione na viewport a face do fundo do bolsão ou o respetivo loop (um clique seleciona a face inteira).
+2. Adicione **Pocket** a partir do grupo 2D. Em **Geometry**, selecione na viewport a face do fundo do bolsão ou o respetivo loop (um clique seleciona a face inteira).
 3. Em **Heights**, defina **Bottom Z** no fundo do bolsão e defina **Stepdown** em **Levels**. Em **Passes**, defina **Stepover** e **Stock to leave** para que o desbaste deixe material para um passe de acabamento.
 4. Clique em **Generate**. Adicione um segundo **Pocket** ou um **Contour** na mesma geometria com **Stock to leave** a zero para o passe de acabamento, e **Contour** à volta do exterior da mesma forma. Para um acabamento de parede com uma única ferramenta, também pode ativar **Finish in this operation** em **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** e **Spring passes**) em vez de adicionar uma segunda operação; mantenha operações separadas de desbaste e de acabamento sempre que precisar de uma ferramenta diferente, de uma estratégia de entrada diferente ou de um passe de acabamento de **Pocket** separado.
 5. **Simulate** e **Deviate**; os botões **Frame gouge** e **Frame rest** levam a vista até aos piores pontos.
 
 ## Furar com broca e roscar um padrão de furos
 
-1. Adicione **Drill** no separador **Drill**. Clique em **Detect holes** para encontrar os furos no modelo, ou selecione os furos manualmente: clique em **Pick holes** no separador Geometry, depois clique na parede ou na aresta circular de um furo na vista para o adicionar, e clique num furo da lista para o retirar. Cada seleção é um passo de anulação. Os cliques funcionam no modo de seleção predefinido, Models, e o segundo clique de um duplo clique não volta a retirar o furo. Clique em **Stop picking holes** quando terminar. Bore e Thread têm o mesmo botão; através de MCP, `add_picked_hole` e `remove_picked_hole` fazem o mesmo.
+1. Adicione **Drill** a partir do grupo Drill, de broca. Clique em **Detect holes** para encontrar os furos no modelo, ou selecione os furos manualmente: clique em **Pick holes** no separador Geometry, depois clique na parede ou na aresta circular de um furo na vista para o adicionar, e clique num furo da lista para o retirar. Cada seleção é um passo de anulação. Os cliques funcionam no modo de seleção predefinido, Models, e o segundo clique de um duplo clique não volta a retirar o furo. Clique em **Stop picking holes** quando terminar. Bore e Thread, de rosca, têm o mesmo botão; através de MCP, `add_picked_hole` e `remove_picked_hole` fazem o mesmo.
 2. Escolha o ciclo (**Cycle**): marcação, furação com broca, furação intermitente (peck), furação profunda ou roscagem com macho. Para a furação intermitente (peck), defina **Peck depth**.
-3. Adicione uma operação por ferramenta: primeiro uma broca de marcação, depois a broca e depois um macho de roscar (ou uma operação **Thread** no separador **2D** para fresar a rosca).
+3. Adicione uma operação por ferramenta: primeiro uma broca de marcação, depois a broca e depois um macho de roscar (ou uma operação **Thread**, também no grupo Drill, para fresar a rosca).
 4. **Generate** em cada uma, **Simulate** e **Post**. A roscagem rígida com macho exige uma máquina que declare suportá-la; uma máquina sem esse suporte é recusada, e a mensagem indica o nome dela.
 
 ## Chanfro e rebarbação de arestas
 
-1. Adicione **Chamfer** no separador **2D** para as arestas que selecionar, ou **Deburr** no separador **3D** para quebrar todas as arestas.
+1. Adicione **Chamfer** a partir do grupo 2D para as arestas que selecionar, ou **Deburr** a partir do grupo 3D para quebrar todas as arestas.
 2. Use uma ferramenta de chanfro ou uma pequena fresa de ponta esférica; defina o tamanho dela em **Tools**.
 3. **Generate** e depois **Deviate** para verificar a quebra de arestas em relação ao modelo.
 
 ## Desbaste e acabamento 3D de uma superfície
 
-1. Adicione **Adaptive** no separador **2D** ou uma estratégia de desbaste 3D em **3D Pocket**, com **Stock to leave** em **Passes** para o acabamento.
+1. Adicione **Adaptive** a partir do grupo 2D ou uma estratégia de desbaste 3D em **3D Pocket**, com **Stock to leave** em **Passes** para o acabamento.
 2. Adicione **3D Finish** e escolha uma estratégia (paralela, scallop, waterline, pencil e outras). Use uma fresa de ponta esférica.
 3. Para a maquinagem do material remanescente, use a definição **Rest roughing** na operação de desbaste, para que esta trabalhe no que a operação anterior deixou.
 4. **Generate** em cada uma, **Simulate**, **Deviate**: procure primeiro a invasão da peça (gouge) e, em segundo lugar, o material remanescente.
 
 ## Tornear uma peça simples num torno
 
-1. Clique no botão do modo de máquina junto aos separadores do friso e escolha **Turning**. O friso passa a incluir o separador **Turn**.
+1. Escolha um torno no grupo Machine da página da preparação. O friso passa a mostrar o grupo Turning.
 2. Defina a matéria-prima como um cilindro e a deslocação do zero peça na bucha do torno ou na face.
 3. Adicione **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** e **Part**, por essa ordem, cada uma com a sua própria ferramenta.
 4. **Generate** em cada uma, por ordem, **Simulate** e depois **Post** com o pós-processador Fanuc Lathe.
@@ -106,4 +106,4 @@ A importação de uma biblioteca de ferramentas de outro sistema e um modo de m�
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -15,13 +15,13 @@ weight = 6
 Probatu beste grafiko-backend bat: CamCraft-ek bere leihoa marrazteko erabiltzen duen bidea. Itxi CamCraft, egin klik eskuineko botoiaz haren Windows-eko lasterbidean, hautatu **Properties** eta editatu **Target**. Utzi fitxategi exekutagarriaren bide-izena komatxo artean, eta gehitu aukera ixteko komatxoaren ondoren. Adibidez, bide-izenaren ordez zure instalaziokoa jarrita:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Egin klik **Apply** botoian eta abiarazi lasterbide hori. Probatu backend bat aldiko:
 
-- `--gpu-backend dx12` aukerak Direct3D 12 erabiltzen du, Windows-en jatorrizko grafiko-interfazea.
-- `--gpu-backend vulkan` aukerak Vulkan erabiltzen du, grafiko-kontrolatzaile bateragarri batek eskaintzen duen ordezko grafiko-interfazea.
+- `--gpu-backend vulkan` aukerak Vulkan erabiltzen du. AMD adaptadore integratu batean, CamCraft-ek dagoeneko probatzen du Vulkan Direct3D 12 baino lehen. Hautaketa automatikoan pantaila beltz geratzen bada, abiarazi aukera honekin.
+- `--gpu-backend dx12` aukerak Direct3D 12 erabiltzen du, Windows-en jatorrizko grafiko-interfazea. Txartel diskretu batek, eta ordenagailu eramangarri hibrido batek, lehenik backend hau probatzen dute oraindik.
 - `--gpu-backend gl` aukerak OpenGL erabiltzen du, kontrolatzaile batek beste backendekin arazoak dituenean lagun dezakeen beste grafiko-interfaze bat.
 
 Aukera hauek ez dute kontrolatzailerik konpontzen, eta ez dute bermatzen backend bat zure PCan ibiliko denik. Idatzi zein abiarazten diren ondo. Kendu aukera hautaketa automatikora itzultzeko. Izena duen errore-mezu baterako, ikusi [Arazoak konpontzea](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft-ek erregistro-fitxategi bat gordetzen du, `%APPDATA%\camcraft\camcraft.
 Beste backend grafiko bat probatzeko, ireki **Command Prompt** (`cmd.exe`) eta exekutatu honako hau, zure fitxategi exekutagarriaren bide-izena erabiliz:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Erreproduzitu arazoa eta itxi CamCraft. Partekatu aurretik, begiratu erregistroan informazio pertsonalik dagoen. PC osoa blokeatzen bada, baliteke azken mezuak ez idaztea.
@@ -75,4 +75,4 @@ Jakinarazitako kasu batean, Parallels ARM makina birtual batek software bidezko 
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -112,6 +112,15 @@ These follow the practice of an experienced founder, set beside other sources (C
 - `CAST-JUNCTION`, for a T: the finding also says that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part.
 - `CAST-DRAFT`, for an inside face that needs 5 deg or less: the finding also says that the casting shrinks onto that face. The limits are the same for inside and outside faces.
 
+### Casting: a thin section far from a feeder
+
+This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-thin-feed.md](decisions/1406-thin-feed.md)).
+
+- `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, all the way up to the feeder, so that the feed metal can reach it. The reach is the feeding distance in aluminium of `CAST-RISER`, used for Zamak too. The note gives the thickness under which a section counts as thin.
+  - A part with no thick section has no `CAST-RISER` note. The rule then measures from the heaviest place that a feeder can stand on, so it can speak on such a part too.
+  - Not reported: a section that a feeder stands on or near; every section but the thinnest, so a part gets one note; and every process but sand and metal molds.
+  - Not seen: the way is a straight line from the feeder, so thicker metal between the feeder and the thin section does not count, and a part that gets thicker in steps towards the feeder can get the note although it freezes in the right order (CamCraftLabs#1537). A thin section shorter than the spacing of the face samples can fall between them.
+
 ### Casting: advice for the first pour
 
 For `gravity-sand`, `gravity-permanent` and `zamak-gravity`, the page and the [plugin](moldability-plugin.md) end with "Before you pour" (CamCraftLabs#1406, [decisions/1406-pour-advice.md](decisions/1406-pour-advice.md)): six safety lines, then the steps in the order of work, from the feeder to opening the mold. A click on a line opens the reason and the sources. The steps are the same for every part of a process: they are no findings and change no score.

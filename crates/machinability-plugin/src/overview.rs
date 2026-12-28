@@ -152,6 +152,11 @@ pub fn items(saved: &Saved) -> Vec<Item> {
     } else {
         &m.overview
     };
+    // With no chosen row, the reason of a grey button stands in the list too, in whole: the short
+    // one is above it (CamCraftLabs#1498). With a chosen row the same lines stand under it.
+    if chosen.is_none() {
+        out.extend(fix.clone());
+    }
     for line in lines {
         out.extend(line_items(line));
         let Some(rule) = m.rules.iter().find(|r| r.id == line.id) else {

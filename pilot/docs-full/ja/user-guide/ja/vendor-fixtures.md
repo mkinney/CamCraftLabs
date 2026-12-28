@@ -12,7 +12,7 @@
 
 1. **File > Model**（Ctrl+O）を選択し、`.step`（または`.stp`）ファイルを選んでください。
 2. インチを宣言しているSTEPファイルは、インチで読み込まれ、ミリメートルで表示されます。既知の寸法を一つ、ベンダーの図面と照合してください（例えば、プレートの全長）。25.4倍ずれている場合、ファイルの単位は図面が示す単位ではありません。先へ進む前に、ベンダーにメートル法のモデル、または修正したモデルを求めてください。
-3. **Setup > Stock**には**Units**の選択があり、**Millimeters**または**Inches**です。変わるのは、数値の表示と入力の方法だけです。モデル自体は、常にミリメートルで保存されます。
+3. 段取りの **Post** ページには **Program units** の選択があり、**Millimeters** または **Inches** です。数値の表示と入力の方法、およびポスト出力するプログラムの単位が変わります。モデル自体は、常にミリメートルで保存されます。
 4. オカレンスを通じて部品を移動、回転、または繰り返すSTEPアセンブリは拒否され、メッセージはそのボディの名前を示します。CamCraftはアセンブリの配置をまだ適用しません（#6707）。#6707より前は、そのような部品は誤った場所に入るか、コピーは一つのみでした。ベンダーにモデルを一つの部品として求めるか、CADアプリケーションからアセンブリ構造のない一つの部品として書き出してください。
 
 ## 2. テーブル上に置けるように向きを合わせる
@@ -49,4 +49,4 @@
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

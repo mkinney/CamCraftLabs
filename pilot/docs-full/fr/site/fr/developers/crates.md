@@ -19,7 +19,7 @@ CamCraft est un espace de travail Cargo. Chaque crate a une seule responsabilit�
 | `crates/tools` | `camcraft-tools` | Bibliothèque d'outils et lois d'outil |
 | `crates/motion` | `camcraft-motion` | Générateurs de trajectoires d'outil : 2D, 3D, perçage, multiaxe, tournage |
 | `crates/sim` | `camcraft-sim` | Simulation du brut et vérificateur |
-| `crates/simview` | `camcraft-simview` | Le binaire autonome `camcraft-sim` : `cl` coupe un CLFile dans un brut parallélépipédique ; `check` évalue un fichier G-code 3 axes post-traité par rapport à un fichier machine, à un post-processeur et au brut |
+| `crates/simview` | `camcraft-simview` | Le binaire autonome `camcraft-sim` : `cl` coupe un CLFile dans un brut parallélépipédique ; `check` évalue un fichier G-code 3 axes post-traité par rapport à un fichier machine, à un post-processeur et au brut. La fonction `window` ajoute `camcraft-sim-window`, qui affiche ce contrôle à côté du programme |
 | `crates/post` | `camcraft-post` | Le moteur de post-processeurs `.cps` et le binaire autonome `post` |
 | `crates/kernel` | `camcraft-kernel` | La couche de jonction avec le noyau B-rep : un trait `Kernel` minimal (primitives, opérations booléennes, décalage, raccords, mesure) et le banc qui compare les moteurs candidats |
 | `crates/gcode` | `camcraft-gcode` | Analyseur de G-code de fraisage 3 axes (RS-274/NGC, ISO 6983) vers des trajectoires d'outil CL |
@@ -54,4 +54,4 @@ CamCraft réimplémente le comportement visible par l'utilisateur (types d'opér
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ A `--setup` nevezi meg a felfogást, és akkor szükséges, ha a projektben egyn
 | Fájl | Tartalom |
 |---|---|
 | `setup.json` | a leírófájl (manifest), a nullponteltolás origója, valamint téglatest vagy henger esetén az analitikus előgyártmány |
-| `tools.json` | a műveletek szerszámai: forgácsolórész, szár és szerszámtartó |
+| `tools.json` | a műveletek szerszámai: típus, maró, szár és szerszámtartó, valamint a fúró bezárt csúcsszöge (`tip_angle_deg`) |
 | `part.stl` | az alkatrész, úgy elforgatva, ahogyan a felfogás tartja |
 | `stock.stl` | az előgyártmány, ha nem a tengelyekkel párhuzamos élű téglatest vagy álló henger |
 | `workholding/NN.stl` | a felfogás befogókészülékei és a gépasztal |
@@ -136,7 +137,7 @@ A `--setup` nevezi meg a felfogást, és akkor szükséges, ha a projektben egyn
 
 Minden hosszméret milliméterben értendő a felfogás koordináta-rendszerében, a terv Z magasságait is beleértve. A programkoordináta a felfogás koordinátája mínusz a nullponteltolás origója.
 
-A `sim-job` semmit sem ír ki, és megnevezi az okot, ha a feladat nem tudja a valóságot leírni: elavult vagy hiányzó szerszámpálya, hiányzó előgyártmány vagy alkatrész, egy korábbi felfogás által hagyott előgyártmány, a végmarótól, gömbvégű marótól vagy saroksugaras marótól eltérő szerszám, esztergálási, lemez-, huzalos, döntött vagy forgótengelyes művelet, posztprocesszált minta, illetve elforgatott vagy átfordított nullponteltolás. A feladat a geometriát és a pályákat adja meg. Nem bizonyítja, hogy a program ütközésmentes.
+A `sim-job` semmit sem ír ki, és megnevezi az okot, ha a feladat nem tudja a valóságot leírni: elavult vagy hiányzó szerszámpálya, hiányzó előgyártmány vagy alkatrész, egy korábbi felfogás által hagyott előgyártmány, a végmarótól, gömbvégű marótól, sarokrádiuszos marótól vagy hegyes fúrótól eltérő szerszám (a központfúrót, a lapos fenekű fúrót, a menetfúrót és a többi furatszerszámot a program elutasítja), esztergálási, lemez-, huzalos, döntött vagy forgótengelyes művelet, posztprocesszált minta, illetve elforgatott vagy átfordított nullponteltolás. A feladat a geometriát és a pályákat adja meg. Nem bizonyítja, hogy a program ütközésmentes.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(A `cam.log` minden argumentumot külön sorba ír.) Az `importTools` a `"add"`, `"update"` vagy `"replace"` módot fogadja el, elhagyható `holders` értékkel, elhagyható `format` értékkel (`"auto"`, `"camtools"`, `"pathpilot"` vagy `"hurco"`) és elhagyható `units` értékkel (`"mm"` vagy `"inch"`). Az `exportTools` is elfogad elhagyható `format` és `units` értéket (vagy a fájlkiterjesztésből felismeri a PathPilot `.csv` és a Hurco `.TCM` formátumot). Az eredménye tartalmazza a `warnings` mezőt: ez minden olyan szerszámot felsorol, amelynél a Hurco `.TCM` fájlból kimarad a mérőhossz. Mielőtt lecserél egy könyvtárat, olvassa el a [Szerszámok és szerszámkönyvtárak](@/guide/set-up/tools.md) oldalt. Az az oldal ismerteti a támogatott formátumokat, a szerszámszámokat és az importálás visszautasításának eseteit. Ha meg kell tartania a jelenlegi könyvtárat, a csere előtt exportáljon róla egy másolatot.
+(A `cam.log` minden argumentumot külön sorba ír.) Az `importTools` a `"add"`, `"update"` vagy `"replace"` módot fogadja el, elhagyható `holders` értékkel, elhagyható `format` értékkel (`"auto"`, `"camtools"`, `"pathpilot"` vagy `"hurco"`) és elhagyható `units` értékkel (`"mm"` vagy `"inch"`). Az `exportTools` is elfogad elhagyható `format` és `units` értéket (vagy a fájlkiterjesztésből felismeri a PathPilot `.csv` és a Hurco `.TCM` formátumot). A Hurco `.TCM` exportálás elutasítja azt a szerszámot, amelynek a tartója nem ad meg mérőhosszt (az ilyen szerszámot `.camtools` formátumba exportálja). Mielőtt lecserél egy könyvtárat, olvassa el a [Szerszámok és szerszámkönyvtárak](@/guide/set-up/tools.md) oldalt. Az az oldal ismerteti a támogatott formátumokat, a szerszámszámokat és az importálás visszautasításának eseteit. Ha meg kell tartania a jelenlegi könyvtárat, a csere előtt exportáljon róla egy másolatot.
 
 Projekt generálása és posztprocesszálása (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ Az elérési út nélküli `cam.save()` a `cam.load` által megnyitott fájlra m
 | 3 | csak `--ui` esetén: egyetlen futó ablak sem válaszolt (vagy a kapcsolati fájlok elavultak, illetve nem igazoltak); semmi sem futott le | élő ablakos mód |
 | 4 | csak `--ui` esetén: az ablak egy másik hívással foglalt; semmi sem futott le | élő ablakos mód |
 
-A visszautasítások a szabványos hibakimeneten (stderr) jelennek meg, és a visszautasított posztprocesszálás nem ír ki fájlt.
+Az elutasítások a stderr kimenetre íródnak, és az elutasított posztolás nem ír fájlt. Ha a program ellenőrző kapuja vagy egy figyelmeztetés utasítja el a posztolást, a stdout is kap egy JSON-sort: `reason` (a stderr kimeneten lévő szöveg) és `findings`. Minden észrevételnek van `op`, `move`, `kind`, `message` és `blocks_post` mezője, úgy, ahogyan a `verify` eszköz adja őket; az ellenőrző kapu problémájának `gate_kind` mezője is van. A posztszkript szövege esetén a `kind` értéke `null`. A csak szöveget tartalmazó elutasítás, például az alábbiak, nem ír ki JSON-t.
+
+A `-o` kapcsolóval a `process` JSON-válasza tartalmazza a `post_findings` mezőt: a kiírt posztolás figyelmeztetéseit, amelyek semmit sem tiltanak le. Feladatszkriptben a `cam.post` ezeket `findings` néven adja vissza, és az elutasított `cam.post` hibájának is van `findings` mezője.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-A `--stock` és minden `--fixture` egy `x0,y0,z0,x1,y1,z1` téglatestet vár mm-ben, a program első nullponteltolásának koordináta-rendszerében. A `--tools` minden szerszámszámhoz hozzárendeli a szerszám átmérőjét mm-ben, elhagyható szavakkal: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` és `holder=<diameter>x<length>`, például `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Az orsóellenőrzés hibásnak minősít minden olyan előtolásos, íves vagy ciklusmozgást, amely álló orsó mellett forgácsolja az előgyártmányt (nem volt `M3` vagy `M4` a kezdés, egy `M5` vagy egy szerszámcsere óta); a `probe` tapintót jelöl, amely nem távolít el előgyártmányt, és mentesíti azt a szerszámot. Az olyan, álló orsóval végzett mozgást, amely az anyagtól körülbelül két előgyártmánycellányi távolságon belül halad, az előgyártmányrácson kimutatható fogás nélkül, nem elbíráltként nevezi meg. A `--wcs G54=x,y,z` egy nullponteltolás gépi pozícióját adja meg, G54-től G59-ig minden eltoláshoz egyet-egyet. Az olyan ellenőrzést, amelyhez egy olyan eltolás gépi pozíciója kellene, amelyet egyetlen `--wcs` sem ad meg, nem elbíráltként nevezi meg. A `--cell <mm>` az előgyártmányrács cellaméretét állítja be; enélkül a cellaméret a legkisebb szerszámból adódik. A `--passive-m 10,11` (vagy `M10,M11`) olyan gépi M-kódokat nevez meg, amelyek egyetlen tengelyt sem mozgatnak, ilyen például egy leszorító vagy egy ajtó M-kódja: mindegyik megmarad, és semmit sem mozgat. Az olvasó által már ismert kódot (M0-tól M9-ig, M30, M88, M89), valamint az M98-at és az M99-et visszautasítja.
+A `--stock` és minden `--fixture` egy `x0,y0,z0,x1,y1,z1` téglatestet vár mm-ben, a program első nullponteltolásának koordináta-rendszerében. A `--tools` minden szerszámszámhoz hozzárendeli a szerszám átmérőjét mm-ben, elhagyható szavakkal: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` és `holder=<diameter>x<length>`, például `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Az orsóellenőrzés hibásnak minősít minden olyan előtolásos, íves vagy ciklusmozgást, amely álló orsó mellett vesz fogást az előgyártmányon (nem volt `M3` vagy `M4` a kezdés, egy `M5` vagy egy szerszámcsere óta); `--dialect haas` esetén a nullánál nagyobb fordulatszámú `G84` menetfúró ciklus maga indítja el az orsót, ezért a mozgásai forgatják az orsót, és a ciklus után az orsó ismét leáll (az `S` szó nélküli vagy `S0` értékű `G84`, valamint a `G74` továbbra is álló orsóval vett fogásnak számít); a `probe` tapintót jelöl, amely nem távolít el előgyártmányt, és mentesíti azt a szerszámot. Az olyan, álló orsóval végzett mozgást, amely az anyagtól körülbelül két előgyártmánycellányi távolságon belül halad, az előgyártmányrácson kimutatható fogás nélkül, nem elbíráltként nevezi meg. A `--wcs G54=x,y,z` egy nullponteltolás gépi pozícióját adja meg, G54-től G59-ig minden eltoláshoz egyet-egyet. Az olyan ellenőrzést, amelyhez egy olyan eltolás gépi pozíciója kellene, amelyet egyetlen `--wcs` sem ad meg, nem elbíráltként nevezi meg. A pozíció az orsóorr helye, amikor az az eltolás nullapontjában áll: az ellenőrzés hozzáadja minden szerszám teljes hosszát (forgácshorony, szár és szerszámtartó). A `flute=` vagy `holder=` nélküli szerszámot a gépmodellen nem elbíráltként nevezi meg, a Z tengely végállásánál pedig akkor, ha a csúcsa nem jut túl a felső végálláson. URDF-modell nélküli gépfájl esetén minden olyan sort, amelyben G28, G30 vagy G53 Z értéket ad meg, nem elbíráltként nevez meg: a fájl nem adja meg a Z szán végállását. A `--cell <mm>` az előgyártmányrács cellaméretét állítja be; enélkül a cellaméret a legkisebb szerszámból adódik. A `--passive-m 10,11` (vagy `M10,M11`) olyan gépi M-kódokat nevez meg, amelyek egyetlen tengelyt sem mozgatnak, ilyen például egy leszorító vagy egy ajtó M-kódja: mindegyik megmarad, és semmit sem mozgat. A programbeolvasó által már ismert kódot (M0-tól M9-ig, M30, M88, M89), valamint az M98-at és az M99-et visszautasítja.
+
+**Egyenes bemerülések.** A `entry` ellenőrzés minden, az előgyártmányba irányuló egyenes lefelé előtolást beolvas. Az NC-sor megadásával hibát jelez, ha a szerszámnak a közepén nincs éle, vagy ha a furat mélyebb, mint a forgácshorony. A szerszámot a `center-cut` vagy `no-center-cut` és a `flute=` szóval adja meg a `--tools` kapcsolóban, például így: `T1=10:flute=20:no-center-cut`; a `ball` típusú szerszámhoz nem kell szó. Az olyan szerszám bemerülését, amelynél ezek nincsenek megadva, nem elbíráltként nevezi meg. Ugyanígy jár el, ha a bemerülés olyan vékony fenéknél, peremnél vagy falnál történik, amelyet az előgyártmányrács nem tud megkülönböztetni a levegőtől, és a szerszám ezt a bemerülést nem tudná elvégezni; kisebb `--cell` pontosabban olvas. Az indexelt A-nál végzett bemerülést, illetve az ilyen helyzetben vett fogás utáni bemerülést sem bírálja el.
+
+A nem egyenes lefelé előtolást csak egy esetben olvassa be: ha a vízszinteshez képest 30 foknál meredekebb, és a szerszáma a `no-center-cut` szót adja meg, vagy egyik szót sem. Az ilyen szerszám számára ez nem rámpa, és nem is egyenes bemerülés. Ha anyagba megy, vagy az előgyártmányrács számára túl közel halad hozzá, az NC-sor megadásával nem elbíráltként nevezi meg. A néhány fokos rámpát és a G2 vagy G3 csavarvonalat nem olvassa be, és az ellenőrzés PASS sora ezt közli.
+
+Az ellenőrzésnek ismernie kell azt a pozíciót, ahonnan a Z menti előtolás indul: X, Y és Z. A `--start` nélkül az első mozgás előtt a három közül egyiket sem ismeri, ahogyan egy `--wcs` nélküli nullponteltolásban végzett G28, G30 vagy G53 mozgás után sem. Egy tengely akkor válik ismét ismertté, ha egy G90 módban lévő G0 vagy G1 sor megadja, a pozíció pedig akkor ismert, ha mindhárom az. Az ezt megelőző Z menti előtolást az NC-sor megadásával nem elbíráltként nevezi meg; adja meg a `--wcs` és a `--start` kapcsolót, vagy a bemerülés előtt gyorsmenetben adja meg az X, Y és Z értéket. Az egyenesen az anyagba előtoló tapintót (`probe`) szintén nem elbíráltként nevezi meg, és ahhoz nem kell `center-cut` vagy `flute=` szó.
+
+### Ellenőrzés szimulációs feladat alapján
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+A `--job` kapcsolóval az előgyártmány, a szerszámok, a befogókészülékek és a nullponteltolás egy felfogás szimulációs feladatából származik, ezért a `--stock`, `--tools` és `--fixture` kapcsolót a program elutasítja. A `--job` magát a `.cc` vagy `.camproj` projektet is elfogadja, több felfogást tartalmazó projekt esetén a `--setup` kapcsolóval: a `camcraft-sim` programmal azonos mappában lévő `camcraft-cli` a feladatot egy ideiglenes mappába írja, amely utána törlődik.
+
+Az ellenőrzés elutasítja azt a programot, amely a feladatétól eltérő nullponteltolást, illetve `G10`, `G52` vagy `G92` kódot használ. Nem bírálja el azt, amit a feladat nem ad meg pontosan, és ezt közli: a rácshálóként megadott előgyártmányt, a teljes szerszámtartó nélküli szerszámot, valamint a befogókészülék nélküli vagy hiányos befogókészülék-listát tartalmazó feladatot (a befogókészülék-modell nélküli gépasztal ilyen lista). A nem zárt rácshálójú befogókészüléket a befoglaló doboza alapján bírálja el.
+
+A fúró a csúcskúpjával együtt vesz fogást, a rögzített ciklusának minden mélyfúrási lépésén át. Az egyenesen felfelé haladó gyorsmenet ezzel a kúppal veszi figyelembe a fúrót, így a furatból való kiemelés akadálytalan. Minden más gyorsmenet a fúró teljes átmérőjét veszi figyelembe egészen a csúcsáig, ezért olyan anyagot is jelezhet, amelyet a csúcs elkerülne, például egy kifúrt furatba ismét lefelé haladó gyorsmenetnél. A kifúrt furatot csupán érintő álló orsót nem bírálja el. A `tools.json` fájlban megadott típus nélküli szerszámot végmaróként, gömbvégű maróként vagy sarokrádiuszos maróként bírálja el, és ezt megjegyzés nevezi meg.
+
+A `entry` ellenőrzés feladaton is lefut. A feladat fúrója a közepén vesz fogást. Más típusú szerszámnál a feladat ezt nem adja meg, ezért annak az anyagba irányuló egyenes bemerülését nem elbíráltként nevezi meg.
+
+A sikeres eredmény **nem** azt jelenti, hogy a program megfelel a feladat megtervezett szerszámpályáinak, vagy hogy megkíméli az alkatrészt: egyiket sem hasonlítja össze.
 
 A CLFile régebbi, ablak nélküli előgyártmány-szimulációja mostantól a `camcraft-sim cl`. A `camcraft-sim cl --help` és a `camcraft-sim check --help` kiírja a megfelelő parancs kapcsolóit.
 
@@ -285,4 +311,4 @@ A `camcraft-cli mcp` Model Context Protocol szervert indít stdio-n egy MI-ügyn
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

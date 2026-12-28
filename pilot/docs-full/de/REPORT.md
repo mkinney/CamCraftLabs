@@ -243,3 +243,53 @@ What was wrong, most frequent first:
 | retry | 7 | 28 | 56065 | 111100 | 6929 | 0.30 | 1 |
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 14 / 3 / 3 |
+| 3, 42 safety paragraphs | 0 / 2 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: Z stop read as any stop (Anschlag); now Endanschlag, the end of travel of the Z axis.
+- `a2b06200`: "Deeper than the flute" could be read as the depth of the groove; now compared with the flute length.
+- `c2c8f0eb`: "A drill is cut with its point cone" said that the drill itself gets cut; now the drill makes the cut.
+- `9bd50fdf`: "Rotary axis" was narrowed to a rotary table axis; a head axis counts too. Now Rundachse.
+- `fa5dcdbb`: The refused tangential lead was only the lead-in; the lead-out was lost. Now both.
+- `c1756c39`: "Pass lead" and "tangential lead" were only the lead-in; the lead-out was lost. Now both.
+- `413ecf4c`: Mill-turn tilt refusal lost "by name"; "plunges under it" lost that the tool goes down below the pose to the part.
+- `8cc602e6`: "The heights stay the radial part" was word for word and unclear; now the heights still give only the radial distance.
+- `438c8717`: "Pass lead" was only the lead-in; the lead-out was lost. Now both.
+- `23b285a1`: "Part turned about Y" and "turn the part about X" read as re-orienting the part; now the part rotates about the axis.
+- `aabcdda6`: Tangential lead was only the lead-in; the gloss also lost that the stock is what the levels above left.
+- `2aa76d08`: "Held with its distance" was word for word and unclear; now the post is blocked and the message gives the distance.
+- `8c4f01fb`: "Its seat side" pointed to the vise, as if the vise was faced; now the seat side of the stock.
+- `cf1c7fee`: "Its floor" pointed to the floor of the stock; now the floor of the vise.
+- `03dc75ef`: "Rotary operation" was narrowed to one with a rotary table (Rundtisch); a head axis or spindle C counts too. Now any rotary axis.
+- `8cc602e6`: "The machine's rotary" was narrowed to a rotary table axis (Rundtischachse); now any rotary axis of the machine.
+- `5fe489ae`: 'field engine' is the height-field simulation.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 975 uses, 785 ok, 179 other sense, 11 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 13736 uses, 11535 ok, 2092 other sense, 109 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: The link text "First run" differs between pages; both come from the older translation.
+
+This is not a native review. Tokens and time were not recorded.

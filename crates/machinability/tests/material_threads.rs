@@ -94,8 +94,10 @@ fn plastics_and_titanium_make_the_limits_stricter() {
 fn an_unknown_material_is_an_error_that_lists_the_choices() {
     let e = analyze_file(&data("parts/clean.brep.json"), &with("unobtainium", &[]))
         .expect_err("unknown");
+    // The error lists the materials by the names the rating dialog shows, not their ids
+    // (CamCraftLabs#1503).
     assert!(
-        e.contains("aluminum-6061") && e.contains("inconel-718"),
+        e.contains("Aluminium 6061-T6") && e.contains("Inconel 718"),
         "{e}"
     );
 }

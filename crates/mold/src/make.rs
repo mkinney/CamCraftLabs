@@ -36,6 +36,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
 
 /// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
 pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
+    let s = &crate::make_checks::by_id(s)?;
     let pull = s.check.pull;
     crate::rubber::refuse_make(&s.process)?;
     crate::rubber::refuse_make(&s.check.process)?;
@@ -60,14 +61,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         .rows
         .get(&check.material)
         .ok_or_else(|| tr!("make.no_material", id = check.material))?;
-    let machine = machs
-        .rows
-        .get(&s.machine)
-        .filter(|r| r.kind == "machine")
-        .ok_or_else(|| {
-            let list = machs.rows.keys().cloned().collect::<Vec<_>>().join(", ");
-            tr!("make.machine", id = s.machine, list = list)
-        })?;
+    let machine = crate::make_checks::machine(&machs, &s.machine)?;
     let cure = epoxy.as_ref().map_or(0.0, |e| e.1);
     let (plastic_pct, shrink_pct) = crate::make_checks::shrinkage(s, mat, &check.material, cure)?;
     let wall = check.nominal_wall.ok_or(t("make.no_wall"))?;
@@ -91,7 +85,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     // diameters (our own layout choice; MOLD-ALIGN says only "close to the edge").
     let w = w0.max(3.0 * dowel_mm);
 
-    let sprue: Sprue = make_feed::sprue(&rules, &s.machine, machine)?;
+    let sprue: Sprue = make_feed::sprue(&rules, machine, &make_feed::seated(&machs))?;
     let seat_depth = sprue.seat.depth();
     let z_b = clo[2] - w0.max(seat_depth + steel);
     let z_t = chi[2] + w0;

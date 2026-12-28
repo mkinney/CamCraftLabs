@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 أوامر الجديد والفتح والحفظ وإخراج البرنامج والإنهاء والنسخ واللصق والحذف لا تفعل شيئًا ما دام إدخال لوحة المفاتيح موجّهًا إلى حقل نص، لذا لا يفتح الحرف المكتوب مربع حوار أبدًا. أما التراجع والإعادة فيعملان في كل مكان.
 
+المفاتيح التي تغيّر المستند الموجود خلف نافذة (Delete وCopy وPaste وCtrl+G وCtrl+M وF وP وI) لا تفعل شيئًا أيضًا أثناء فتح نافذة مكتبة أو محرر أو إعدادات أو مطالبة، مثل مكتبة الأدوات، ويذكر سطر الحالة النافذة التي تحتفظ بالمفتاح؛ أما مفاتيح File (New وOpen وSave وPost وQuit) فتظل تعمل.
+
 ## النوافذ ومطالبات التأكيد
 
 يغلق مفتاح Escape النافذة العليا في النوافذ المتراكبة: **Tips** و**Keyboard shortcuts** و**Panel setups** ومربع إدخال **Set API key** والنوافذ المشابهة. تغلق كل ضغطة نافذة واحدة، ولا تغلق أبدًا النافذة التي تحتها، وينتظر Escape ما دامت هناك مطالبة مفتوحة. وإغلاق مربع إدخال **Set API key** لا يخزّن شيئًا.
@@ -152,7 +154,7 @@ aliases = ["guide/keyboard-and-mouse/"]
 ليس لما يلي أي ربط بلوحة المفاتيح أو الفأرة في التطبيق حاليًا:
 
 - Ctrl مع مفاتيح الأسهم لتحريك العرض.
-- اختصار لزرَّي Paths وDeviate في الشريط، أو لمجموعات Setup (الإعدادات Setups، والخامة Stock، والأصل Origin، والأدوات Tools).
+- اختصار لـ Paths وDeviate، أو لأوامر مجموعة Setup (تثبيت الشغلة Setup، والخامة Stock، والأصل Origin، والأدوات Tools).
 - تحديد الكل (Cmd+A أو Ctrl+A) خارج حقل نصي.
 - في تعيين الفأرة الافتراضي: تحريك العرض بالسحب مع Ctrl أو Shift أو Alt، أو بالزر الأوسط وحده. التعيينات الأخرى تتضمن ذلك.
 - Escape أو Enter في محرر الماكينة ومحرر شكل الأداة. كلاهما يحتفظ بمسودة تكتبها، لذلك لا يطبّقها أي مفتاح ولا يحذفها: استخدم **Apply** أو **Revert to mounted** أو زر الإغلاق.
@@ -160,4 +162,4 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

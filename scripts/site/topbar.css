@@ -149,7 +149,7 @@ html[data-labs-page] .finding { background: var(--labs-card); border-color: var(
 html[data-labs-page] .finding.error { border-left-color: #d0473e; }
 html[data-labs-page] .finding.warning { border-left-color: #c98a1a; }
 html[data-labs-page] .drop.over { background: var(--labs-over-bg); }
-html[data-labs-page] .labs-banner, html[data-labs-page] .notice { background: var(--labs-note-bg); border-color: var(--labs-note-border); color: var(--labs-text); }
+html[data-labs-page] .notice { background: var(--labs-note-bg); border-color: var(--labs-note-border); color: var(--labs-text); }
 html[data-labs-page] input, html[data-labs-page] select, html[data-labs-page] textarea {
   background: var(--labs-field-bg); color: var(--labs-text); border: 1px solid var(--labs-field-border);
 }

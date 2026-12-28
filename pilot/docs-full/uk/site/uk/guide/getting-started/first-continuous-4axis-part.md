@@ -62,7 +62,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 ## Модель, заготовка і нуль деталі
 
 1. **Імпортуйте модель.** Виберіть **File** > **Import model…** і вкажіть `examples/models/first-continuous-4axis-part.obj`. Файл OBJ не має одиниць вимірювання, і CamCraft читає його числа як міліметри. Вісь моделі — це вісь X. Її вільний кінець розташований на X 0, а вісь проходить через Y 0, Z 0.
-2. **Задайте заготовку.** Відкрийте меню групи **Setup** (клацніть її назву під кнопками) і виберіть {{ <icon name="tree-stock" /> }} **Stock**. Виберіть **Box**. Введіть **Length (X)** 2, **Width (Y)** 0.75 і **Height (Z)** 0.75, потім **X center** -1, **Y center** 0 і **Z bottom** -0.375. Натисніть **Apply**. Паралелепіпед — це ті 2 in прутка, що виступають із кулачків. Заготовка Cylinder завжди стоїть уздовж Z, тому вона не може бути прутком уздовж X.
+2. **Задайте заготовку.** Відкрийте меню групи **Setup** (клацніть її назву під кнопками) і виберіть {{ <icon name="tree-stock" /> }} **Stock**. Виберіть **Box** і **Fixed size**. Введіть **Length (X)** 2, **Width (Y)** 0.75 і **Height (Z)** 0.75, потім у розділі **Position and rotation** — **X center** -1, **Y center** 0 і **Z bottom** -0.375. Кожне значення застосовується, коли ви залишаєте його поле. Паралелепіпед — це ті 2 in прутка, що виступають із кулачків. Заготовка Cylinder завжди стоїть уздовж Z, тому вона не може бути прутком уздовж X.
 3. **Перевірте зміщення нуля.** Натисніть {{ <icon name="tree-wcs" /> }} **Origin**. Залиште **X origin**, **Y origin** і **Z origin** рівними 0.
 
 Ви не вказуєте CamCraft, де розташована поворотна вісь. Операція з поворотною віссю визначає вісь обертання за моделлю, і ця вісь має лежати на лінії осі A верстата. Потім постпроцесор повертає кожну точку навколо зміщення нуля. Тому G54 Y0 і Z0 мають лежати на лінії, навколо якої обертає стіл. На верстаті:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 Використайте кульову кінцеву фрезу 1/8 in. Її заокруглений кінець проходить по радіальних точках контакту проходу. Rotary Parallel також виконує планування з плоскою кінцевою фрезою або фрезою з радіусом на куті, але таку програму поки не можна вивести через постпроцесор: матеріал заготовки, який залишає така фреза, не вимірюється. Для деталі, яку ви хочете виготовити різанням, використовуйте кульову фрезу.
 
-Натисніть {{ <icon name="tools" /> }} **Tools**, потім **New tool…**. Установіть **Type** на **Ball nose** і введіть такі значення:
+Натисніть {{ <icon name="tools" /> }} **Tools**, потім **New...** та **New tool…**. Установіть **Type** на **Ball nose** і введіть такі значення:
 
 | Поле | T1 |
 |---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

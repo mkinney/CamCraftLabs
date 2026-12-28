@@ -1,0 +1,22 @@
+{
+  "description": "CamCraftLabs#1503: after Make mold a press on Show all, on a line of the tab Mold, on a step, on Make mold or on a fix draws no panel of the mold: the status keeps what was made and says to press Undo first. After one Undo the check of the part stands again, not out of date, and the same presses work.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "check", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"rules": {"MOLD-CORNER": 1}}},
+    {"entry": "make-mold", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": true, "made": true, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back."}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": true, "mold": true}},
+    {"entry": "show-all", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": false, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back. This is the finished mold, not your part. Press Undo first, then press Check part."}},
+    {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": "m2"}, "expect": {"applied": false, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back. This is the finished mold, not your part. Press Undo first, then press Check part."}},
+    {"entry": "step-why", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back. This is the finished mold, not your part. Press Undo first, then press Check part."}},
+    {"entry": "make-mold", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": false, "mold": true, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back. This is the finished mold, not your part. Press Undo first, then press Check part."}},
+    {"entry": "fix-corners", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": false, "mold": true, "status": "Made the mold: block 120.7 x 100.5 x 80.4 mm, 11 cuts, split at the parting plane. Undo to go back. This is the finished mold, not your part. Press Undo first, then press Check part."}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": true, "mold": true}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}},
+    {"entry": "show-all", "params": {"panel": "moldability", "event": "press"}, "expect": {"shown": "all"}},
+    {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": "m2"}, "expect": {"mold": 2, "open": true}},
+    {"entry": "step-why", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": true, "why": true}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}}
+  ]
+}

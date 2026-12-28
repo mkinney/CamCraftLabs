@@ -49,7 +49,7 @@ Các tab gồm:
 - **Feeds:** tốc độ trục chính và các tốc độ tiến dao.
 - **Machine:** chỉ có ở một số ít loại nguyên công điều khiển một chức năng máy của riêng loại đó.
 
-Các chỉnh sửa trên một trang ở trạng thái chờ cho đến khi bạn nhấp **Apply** hoặc {{ <icon name="act-generate" /> }} **Generate**. Cả hai đều có thể hoàn tác bằng Ctrl+Z (Cmd+Z trên macOS).
+Các chỉnh sửa trên một trang ở trạng thái chờ cho đến khi bạn nhấp **Apply** hoặc {{ <icon name="act-generate" /> }} **Generate**. **Close** và việc chuyển sang trang khác cũng áp dụng chúng; **Discard edits** trong menu more của trang thì hủy bỏ chúng. Các chỉnh sửa đã áp dụng có thể hoàn tác bằng Ctrl+Z (Cmd+Z trên macOS).
 
 Mỗi loại tiện có một mục riêng, kèm cài đặt, giá trị mặc định và các trường hợp từ chối thường gặp, trong [Các nguyên công tiện](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Công thức này không giống với dữ liệu cắt của dao tia nước h
 
 {{ <icon name="act-generate" /> }} **Generate** tính đường chạy dao và kiểm tra nó. Một nguyên công có thể ở một trong ba trạng thái (thể hiện bằng biểu tượng của nó trong khung Browser):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** (chưa có đường chạy dao) nguyên công chưa từng được tạo đường chạy dao.
-- {{ <icon name="badge-stale" /> }} **Stale:** (đã cũ) một thứ mà nó phụ thuộc vào (mô hình, phôi, dao, gốc tọa độ phôi hoặc thiết lập của chính nó) đã thay đổi kể từ khi nó được tạo. Hãy tạo lại.
-- {{ <icon name="badge-ok" /> }} **Generated:** (đã tạo) đường chạy dao lưu trong bộ nhớ đệm khớp với các dữ liệu đầu vào của nó.
+- {{ <icon name="badge-never" /> }} **Never generated:** (chưa từng được tạo) nguyên công chưa từng được tạo đường chạy dao.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** (cần tạo lại) một thứ mà nó phụ thuộc vào (mô hình, phôi, dao, gốc tọa độ phôi hoặc thiết lập của chính nó) đã thay đổi kể từ khi nó được tạo. Hãy tạo lại.
+- {{ <icon name="badge-ok" /> }} **Up to date:** (đã cập nhật) đường chạy dao lưu trong bộ nhớ đệm khớp với các dữ liệu đầu vào của nó.
 
 Trong ứng dụng máy tính, đường chạy dao được tạo ở chế độ nền. Trong khi nó chạy, một thẻ ở giữa phía trên của khung nhìn hiển thị **Tạo đường chạy dao** cùng tên nguyên công, "(2 of 5)" khi còn các nguyên công khác đang chờ đến lượt, số giây đã chạy, một thanh tiến trình và nút **Cancel generation**. Thẻ biến mất khi đường chạy dao đã tạo xong, khi việc tạo bị từ chối (lý do vẫn nằm trong thẻ **Issues**), hoặc khi bạn hủy. Việc hủy giữ lại đường chạy dao cũ và bỏ các nguyên công đang chờ.
 
@@ -119,4 +119,4 @@ Các loại nguyên công đa trục, Probe, Plasma Profile, Waterjet Profile, L
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

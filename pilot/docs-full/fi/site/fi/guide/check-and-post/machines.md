@@ -17,7 +17,7 @@ Konetiedosto (`.mch`) ilmoittaa koneen **tyypin**: `mill`, `router`, `lathe`, `m
 |---|---|---|---|
 | Jyrsinkone | 2D-jyrsintä, 3D-jyrsintä, poraus, moniakselikoneistus | kaikki jyrsinnän postprosessorit | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Yläjyrsin | samat työvaiheet kuin jyrsinkoneella sekä yläjyrsimen asetukset | kaikki jyrsinnän postprosessorit | Tormach 24R, xsTECH, Sienci AltMill |
-| Sorvi | Sorvaus sekä aksiaalinen poraus (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (luonnos) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| Sorvi | Sorvaus sekä aksiaalinen poraus (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D ja 801T, luonnos), Centroid CNC12 Lathe (luonnos), Doosan Puma Lathe (luonnos) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | Jyrsinsorvi (pyörivät työkalut) | jyrsintä ja sorvaus | kaikki jyrsinnän ja sorvin postprosessorit, paitsi Heidenhain Klartext | Multitasking 5-axis |
 | Plasma | Vain Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | Lanka- / uppokipinätyöstö | Wire Contour (lankakipinätyöstö); Sinker Burn, Side Burn (uppokipinätyöstö) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (täydennä niiden EDM-tiedot), AGIECUT Classic 2S (mallipohja, vain Agie Wire EDM (AgieVision) -postprosessorille), G-EDM Wire EDM (mallipohja G-EDM Wire EDM -postprosessorille; syötä omat liikealueesi ja työstöehtosi), Brother HS-70A (syötä sen liikealueet; korvaa esimerkkiehdot); uppokipinäkoneen konetiedosto on toimitettava itse |
@@ -30,7 +30,7 @@ Valitsin näyttää asetuksen konetyypille sopivat postprosessorit. Ladattu post
 
 ## Jyrsinkone
 
-Oletus. Valintanauha näyttää jyrsinnän osiot (2D, 3D, poraus, moniakselikoneistus). Tiedostossa olevat kiertoakselit avaavat kiertoakseli- ja moniakselikoneistuksen työvaiheet käyttöön. Akseli, jolle on ilmoitettu kallistussuunta (kallistuva pää tai kehto), kallistaa terää, kun taas C-työpöytä vain kääntää kappaletta. Jos ohjelma vaatii kallistusta, johon kone ei pysty, se hylätään ja ilmoitus mainitsee asian nimeltä.
+Oletus. Valintanauha näyttää jyrsinnän ryhmät (2D, Drill, 3D, Probe). Tiedostossa olevat kiertoakselit lisäävät Multi-axis-ryhmän, jossa ovat kiertoakseli- ja moniakselikoneistuksen työvaiheet; akseli, jolle on ilmoitettu kallistussuunta (kallistuva pää tai kehto), kallistaa terää, kun taas C-työpöytä vain kääntää kappaletta. Jos ohjelma vaatii kallistusta, johon kone ei pysty, se hylätään ja ilmoitus mainitsee asian nimeltä.
 
 Kohdassa [4- ja 5-akselinen koneistus](@/guide/multi-axis/_index.md) kerrotaan 3+2-koneistuksen sekä jatkuvan 4- ja 5-akselisen työn asettamisesta, siitä, mitkä koneet ja postprosessorit sallivat sen, sekä siitä, mitä tarkistetaan.
 
@@ -56,6 +56,7 @@ Postprosessori lukee konetiedostosta seuraavat ohjauksen ja työkalujärjestelyj
 
 - `controller.haas_control` valitsee Haas-postprosessorille arvon `classic` tai `ngc`, kun **Control generation** -asetuksena on **From machine**. Haas VF-7 Classic -mallipohja valitsee arvon `classic`. Jos kenttä puuttuu, postprosessori käyttää NGC:tä.
 - `controller.work_offset_max` on ohjauksen viimeinen esiasetusrivi. Postprosessori hylkää nollapisteen siirron, jonka rivinumero on tätä suurempi, ja mainitsee nimeltä asetuksen (Setup), jossa siirto on.
+- `general.pallet_changer` on tosi tai epätosi. Tosi tarkoittaa, että koneessa on kahden paletin vaihtaja. LinuxCNC-postprosessori kirjoittaa silloin M60-koodin kahden eri paletit nimeävän jakson väliin, vetäytymisen jälkeen, ja vain näille kahdelle nimelle. Arvo, joka ei ole tosi eikä epätosi, hylätään ja mainitaan nimeltä. Ohjelma, joka nimeää kolmannen paletin tai nimeää paletin vain joissakin jaksoissa, hylätään ja syy mainitaan nimeltä. Postprosessori lukee paletin ohjelmavirrasta.
 - `tooling.marking_head` ilmoittaa plasma-, vesisuihku- tai laserkoneen merkintäpään: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` ja `dy` ovat merkintäpään sijainti leikkauspäähän nähden tiedoston pituusyksikössä. `on_code` ja `off_code` ovat M-koodien numeroita väliltä 1–999. Koodi, jota ohjaus jo käyttää (M0-M9, M30, M60, M200-M213), hylätään, ja viestissä nimetään se. Samoin hylätään kaksi samaa koodia, nollan suuruinen siirto ja merkintäpää muun tyyppisessä koneessa. Center Punch, joka merkitsee merkintäpäällä, tarvitsee tämän määrittelylohkon.
 - `tooling.max_tool_number` on työkalutaulukon suurin työkalun numero. Jokainen postprosessori hylkää tätä suuremman työkalun numeron ja nimeää sen viestissä ennen kuin kirjoittaa ohjelman: "tool number ... is above the machine tool table maximum ..." (työkalun numero ylittää koneen työkalutaulukon enimmäisarvon). Numeroi työkalu uudelleen tai ilmoita ohjauksen todellinen raja konetiedostossa. Jos kone ei ilmoita rajaa, postprosessorin oma sääntö on voimassa. Mukana toimitettavat Tormach PathPilot -jyrsinkoneet ilmoittavat arvon 1000 ja PathPilot-sorvit arvon 99.
 - `tooling.d_number: "tool-number"` saa Siemens 840D -postprosessorin kirjoittamaan lastuavan särmän D-numeron, joka on sama kuin työkalun numero T.
@@ -95,13 +96,13 @@ Kirjasto sisältää myös **Sienci AltMill 2x4** -, **4x4** - ja **4x8** -konee
 
 ## Sorvi
 
-Työkara pyörittää kappaletta; X on halkaisija. Valintanauhassa näkyvät Poraus (aksiaalinen Drill) ja Sorvaus. Jyrsintätyövaiheet hylätään sorvilla, ja Drill sallitaan vain siksi, että karan akselin suuntainen reikä akselilla on revolverin yksinkertaisin reikä: akselin ulkopuolinen reikä hylätään, ja ilmoitus mainitsee sen nimeltä.
+Työkara pyörittää kappaletta; X on halkaisija. Valintanauhassa näkyvät Turning ja Drill (aksiaalinen Drill). Jyrsintätyövaiheet hylätään sorvilla, ja Drill sallitaan vain siksi, että karan akselin suuntainen reikä akselilla on revolverin yksinkertaisin reikä: akselin ulkopuolinen reikä hylätään, ja ilmoitus mainitsee sen nimeltä.
 
 Sorvin asetuksessa voidaan ilmoittaa **kappaleen kiinnityksen kierroslukuraja**, istukan tai kiinnitysholkin suurin sallittu kierrosluku. Vakiolastuamisnopeudella (G96) postattu kierroslukukatto on pienin koneen, työkalun ja kappaleen kiinnityksen rajoista. Vakiokierrosluvulla (G97) rajan ylittävä työvaihe hylätään ohjelman tarkistusportissa, eikä sitä koskaan rajoiteta hiljaisesti. Luistien liikkeet arvioidaan postatun radan perusteella.
 
 Tormach 8L-, 15L Slant-PRO- ja 15LX Slant-PRO -tiedostot ilmoittavat jäykän kierteityksen (koneiden käyttöohjeiden mukaan), joten Machines-ikkunassa näkyy niiden kohdalla **yes**. Näkymässä sorvin karan akseli on vasemmalta oikealle, ja sen työalue on lieriö kyseisen akselin ympärillä.
 
-Postprosessorit: Fanuc Lathe (sorvin oletus) ja Tormach PathPilot Lathe.
+Postprosessorit: Fanuc Lathe (sorvin oletus), Tormach PathPilot Lathe ja Siemens Sinumerik Lathe (808D ja 801T, luonnos — käyttäjän, jolla on kone, on tehtävä koeajo ilmassa ja lähetettävä **Machine support report** ennen kuin rivillä lukee **supported**).
 
 Yleiset hylkäykset: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` ja `<post> does not serve <machine>, a turning machine` (jyrsinnän postprosessori sorvin asetuksessa).
 
@@ -160,4 +161,4 @@ Työvaiheet arvioidaan konetta vasten, kun postprosessori ajetaan, joten asetuks
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

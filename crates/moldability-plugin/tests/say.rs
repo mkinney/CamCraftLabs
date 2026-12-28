@@ -127,13 +127,15 @@ fn the_tab_mold_says_what_is_missing_above_its_list() {
 
 #[test]
 fn without_a_check_each_list_says_what_to_press() {
-    for cells in [
-        first_cells(&mold_tab::first()),
-        failed_cells("No body.", "Open one."),
-    ] {
-        for bind in ["say-fix", "say-all", "say-mold"] {
-            assert_eq!(text(&cells, bind), "Press Check part first", "{bind}");
-        }
+    for bind in ["say-fix", "say-all", "say-mold"] {
+        let cells = first_cells(&mold_tab::first());
+        assert_eq!(text(&cells, bind), "Press Check part first", "{bind}");
+    }
+    // After a check that failed, the lists say what to do instead: pressing Check part again
+    // is not the way out (CamCraftLabs#1498, review of #1499).
+    let cells = failed_cells("No body.", "Open one.");
+    for bind in ["say-fix", "say-all", "say-mold"] {
+        assert_eq!(text(&cells, bind), "Open one.", "{bind}");
     }
 }
 

@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 تستخدم الوصفات قطعة نموذجية واحدة: `testdata/models/Milling-test.step` في المستودع، وهي مجسم STEP صغير. وأي قطعة STEP خاصة بك تعمل بالطريقة نفسها.
 
-تبدأ جميع الوصفات بالطريقة نفسها: {{ <icon name="folder-open" /> }} **Model** لاستيراد القطعة، و{{ <icon name="tree-stock" /> }} **Stock** لوصف الكتلة، و{{ <icon name="tree-wcs" /> }} **Origin** لوضع صفر الشغلة، و{{ <icon name="tools" /> }} **Tools** > **New tool…** لإنشاء أدوات القطع ([التشغيل الأول](@/guide/getting-started/first-run.md)).
+تبدأ جميع الوصفات بالطريقة نفسها: **File > Import model…** لاستيراد القطعة، و{{ <icon name="tree-stock" /> }} **Stock** لوصف الكتلة، و{{ <icon name="tree-wcs" /> }} **Origin** لوضع صفر الشغلة، و{{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** لإنشاء أدوات القطع ([التشغيل الأول](@/guide/getting-started/first-run.md)).
 
 ## تسوية الوجه العلوي للخامة
 
-1. في صفحة **Stock** اختر Box، واستخدم **Fit to Models** حتى تغطي الكتلة القطعة. يطبّق Fit to Models أولًا محور الخامة وشكلها وموضعها ودورانها التي أدخلتها كمسودة في الصفحة، لذلك لا تحتاج إلى النقر على Apply قبله. لكل وجه من أوجه الصندوق مقدار زيادة خاص به: أعطِ الوجه العلوي المادة الإضافية التي تريد إزالتها بتسوية الوجه.
-2. أنشئ فريزة مسطحة أو فريزة وجه من **Tools** > **New tool…**، أكبر من عرض الشوط الذي تريده.
-3. أضف **Face** من علامة التبويب **2D**. تقطع هذه العملية من أعلى الخامة نزولًا إلى أعلى القطعة، بخطوات مقدارها 0.5 mm. لتغيير ذلك، استخدم **Cut Z**، واستخدم **Stepdown** تحت **Levels** في **Heights**. وفي **Passes**، اضبط **Stepover (Y spacing)**.
+1. يضع الاستيراد الأول كتلة حول القطعة. تحقق منها في صفحة **Stock** وانقر **Use this stock**، أو غيّرها: مع **Around the model** تتبع الكتلة القطعة، ويعطي **Add top** المادة الإضافية التي تريد إزالتها بتسوية الوجه. تُطبَّق القيمة عندما تغادر حقلها.
+2. أنشئ فريزة مسطحة أو فريزة وجه من **Tools** > **New...** > **New tool…**، أكبر من عرض الشوط الذي تريده.
+3. أضف **Face** من علامة التبويب **2D**. تقطع هذه العملية من أعلى الخامة نزولًا إلى أعلى القطعة، على خطوات. لتغيير ذلك، استخدم **Cut Z**، واستخدم **Stepdown** تحت **Levels** في **Heights**. وفي **Passes**، اضبط **Stepover**.
 4. انقر على **Generate**، ثم على **Simulate**: يجب أن تزيل الأداة المادة عن كامل أعلى الخامة. ويُظهر **Deviate** أي مادة متبقية.
 
 للمزيد: [العمليات](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## تشغيل الجيب والكنتور لقطعة 2D
 
 1. استورد مجسم STEP واضبط الخامة كما سبق.
-2. أضف **Pocket** من علامة التبويب **2D**. وفي **Geometry**، التقط في منفذ العرض وجه قاع الجيب أو حلقته (تلتقط النقرة الوجه كله).
+2. أضف **Pocket** من مجموعة 2D. وفي **Geometry**، التقط في نافذة العرض وجه قاع الجيب أو حلقته (تلتقط النقرة الوجه كله).
 3. في **Heights** اضبط **Bottom Z** عند قاع الجيب، واضبط **Stepdown** تحت **Levels**. وفي **Passes** اضبط **Stepover** و**Stock to leave** بحيث يترك التخشين مادة لشوط التشطيب.
 4. انقر على **Generate**. أضف **Pocket** ثانية أو **Contour** على الهندسة نفسها مع ضبط **Stock to leave** على صفر لشوط التشطيب، و**Contour** حول المحيط الخارجي بالطريقة نفسها. لتشطيب الجدار بأداة واحدة، يمكنك أيضًا تفعيل **Finish in this operation** في **2D Contour** (**Passes** -> **Finish allowance** و**Finishing passes** و**Spring passes**) بدلًا من إضافة عملية ثانية؛ وأبقِ عمليتي التخشين والتشطيب منفصلتين كلما احتجت إلى أداة مختلفة، أو استراتيجية دخول مختلفة، أو شوط تشطيب **Pocket** منفصل.
 5. **Simulate** و**Deviate**؛ ينقل الزران **Frame gouge** و**Frame rest** العرض إلى أسوأ المواضع.
 
 ## ثقب نمط ثقوب بالمثقاب وتسنينه
 
-1. أضف **Drill** من علامة التبويب **Drill**. انقر على **Detect holes** للعثور على الثقوب في المجسم، أو التقط الثقوب بنفسك: انقر على **Pick holes** في علامة التبويب Geometry، ثم انقر في العرض على جدار ثقب أو على حافته الدائرية لإضافته، وانقر على ثقب مدرج في القائمة لإخراجه. كل التقاط هو خطوة تراجع واحدة. تعمل النقرات في وضع التحديد الافتراضي Models، ولا تُخرج النقرة الثانية من النقر المزدوج الثقبَ مرة أخرى. انقر على **Stop picking holes** عند الانتهاء. ولعمليتي توسيع الثقوب (Bore) وسن اللولب (Thread) الزر نفسه؛ وعبر MCP، يؤدي `add_picked_hole` و`remove_picked_hole` الوظيفة نفسها.
+1. أضف **Drill** من مجموعة Drill. انقر على **Detect holes** للعثور على الثقوب في النموذج، أو التقط الثقوب بنفسك: انقر على **Pick holes** في علامة التبويب Geometry، ثم انقر في نافذة العرض على جدار ثقب أو على حافته الدائرية لإضافته، وانقر على ثقب مدرج في القائمة لإخراجه. كل التقاط هو خطوة تراجع واحدة. تعمل النقرات في وضع التحديد الافتراضي Models، ولا تُخرج النقرة الثانية من النقر المزدوج الثقبَ مرة أخرى. انقر على **Stop picking holes** عند الانتهاء. ولعمليتي توسيع الثقوب (Bore) وسن اللولب (Thread) الزر نفسه؛ وعبر MCP، يؤدي `add_picked_hole` و`remove_picked_hole` الوظيفة نفسها.
 2. اختر الدورة (**Cycle**): التنقيط، أو الثقب بالمثقاب، أو النقر، أو الثقب العميق، أو التسنين. لدورة النقر، اضبط **Peck depth**.
-3. أضف عملية واحدة لكل أداة: مثقاب تمركز أولًا، ثم المثقاب، ثم أداة تسنين (أو عملية **Thread** في علامة التبويب **2D** لتفريز اللولب).
+3. أضف عملية واحدة لكل أداة: مثقاب تمركز أولًا، ثم المثقاب، ثم أداة تسنين (أو عملية **Thread**، وهي أيضًا في مجموعة Drill، لتفريز اللولب).
 4. **Generate** لكل منها، ثم **Simulate**، ثم **Post**. يحتاج التسنين الصلب إلى ماكينة تصرّح بدعمه؛ والماكينة التي لا تدعمه تُرفض مع ذكر اسمها.
 
 ## شطف الحواف وإزالة الزوائد منها
 
-1. أضف **Chamfer** في علامة التبويب **2D** للحواف التي تختارها، أو **Deburr** في علامة التبويب **3D** لكسر كل الحواف.
+1. أضف **Chamfer** من مجموعة 2D للحواف التي تختارها، أو **Deburr** من مجموعة 3D لكسر كل الحواف.
 2. استخدم أداة شطف أو فريزة كروية صغيرة؛ واضبط مقاسها ضمن **Tools**.
 3. **Generate**، ثم **Deviate** للتحقق من كسر الحافة بمقارنته بالنموذج.
 
 ## التخشين والتشطيب 3D لسطح
 
-1. أضف **Adaptive** في علامة التبويب **2D** أو استراتيجية التخشين 3D ضمن **3D Pocket**، مع **Stock to leave** في **Passes** من أجل التشطيب.
+1. أضف **Adaptive** من مجموعة 2D أو استراتيجية تخشين 3D ضمن **3D Pocket**، مع **Stock to leave** في **Passes** من أجل التشطيب.
 2. أضف **3D Finish** واختر استراتيجية (متوازية، أو scallop، أو waterline، أو pencil، وغيرها). استخدم فريزة كروية.
 3. لتشغيل المتبقي، استخدم الخيار **Rest roughing** في عملية التخشين لكي تعمل على ما تركته العملية السابقة.
 4. **Generate** لكل منها، ثم **Simulate**، ثم **Deviate**: ابحث عن القطع الزائد (gouge) أولًا، ثم عن المادة المتبقية.
 
 ## خراطة قطعة بسيطة على المخرطة
 
-1. انقر زر وضع الماكينة بجانب علامات تبويب الشريط واختر **Turning**. يتضمن الشريط الآن علامة التبويب **Turn**.
+1. اختر مخرطة في مجموعة Machine في صفحة تثبيت الشغلة. يعرض الشريط الآن مجموعة Turning.
 2. اضبط الخامة على شكل أسطوانة، واضبط صفر الشغلة عند الظرف أو عند الوجه.
 3. أضف **Facing** و**Profile Rough** و**Profile Finish** و**Groove Rough** و**Threading** و**Part**، بهذا الترتيب، ولكل منها أداة خاصة بها.
 4. **Generate** لكل منها بالترتيب، ثم **Simulate**، ثم **Post** باستخدام المعالج اللاحق Fanuc Lathe.
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

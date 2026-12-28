@@ -46,7 +46,7 @@ Axa barei este axa X, deoarece microARC 4 se rotește în jurul lui X. Work offs
 
 1. **Montați mașina.** În browser, faceți clic pe rândul **Machine**. În lista **Library**, alegeți `Tormach 770MX + microARC 4`.
 2. **Alegeți post-procesorul.** În browser, faceți clic pe rândul **Post** și alegeți `Tormach PathPilot` din listă.
-3. **Setați unitatea.** Faceți clic pe {{ <icon name="tree-stock" /> }} **Stock** în panglică. În rândul **Units**, alegeți **Inches**. Acest program începe cu `G20`.
+3. **Setați unitatea.** Pe aceeași pagină, în rândul **Program units**, alegeți **Inches**. Acest program începe cu `G20`.
 
 Fișierul mașinii indică patru lucruri despre axa A. Comparați fiecare dintre ele cu mașina dumneavoastră înainte de a avea încredere într-un program:
 
@@ -61,8 +61,8 @@ Viteza A de 360 de grade pe minut este viteza cu care simulatorul PathPilot a ru
 
 ## Model, semifabricat și work offset
 
-1. **Importați modelul.** Faceți clic pe {{ <icon name="folder-open" /> }} **Model** și alegeți `examples/models/first-continuous-4axis-part.obj`. Un fișier OBJ nu are unitate de măsură, iar CamCraft îi citește numerele ca milimetri. Axa modelului este axa X. Capătul lui liber este la X 0, iar axa trece prin Y 0, Z 0.
-2. **Definiți semifabricatul.** În pagina Stock, alegeți **Box**. Introduceți **Length (X)** 2, **Width (Y)** 0.75 și **Height (Z)** 0.75, apoi **X center** -1, **Y center** 0 și **Z bottom** -0.375. Faceți clic pe **Apply**. Paralelipipedul reprezintă cei 2 in de bară care ies din bacuri. Un semifabricat de tip Cylinder stă întotdeauna de-a lungul lui Z, așa că nu poate fi o bară de-a lungul lui X.
+1. **Importați modelul.** Alegeți **File** > **Import model…** și selectați `examples/models/first-continuous-4axis-part.obj`. Un fișier OBJ nu are unitate de măsură, iar CamCraft îi citește numerele ca milimetri. Axa modelului este axa X. Capătul lui liber este la X 0, iar axa trece prin Y 0, Z 0.
+2. **Definiți semifabricatul.** Deschideți meniul grupului **Setup** (faceți clic pe numele lui de sub butoane) și alegeți {{ <icon name="tree-stock" /> }} **Stock**. Alegeți **Box** și **Fixed size**. Introduceți **Length (X)** 2, **Width (Y)** 0.75 și **Height (Z)** 0.75, apoi, sub **Position and rotation**, **X center** -1, **Y center** 0 și **Z bottom** -0.375. Fiecare valoare se aplică atunci când părăsiți câmpul ei. Paralelipipedul reprezintă cei 2 in de bară care ies din bacuri. Un semifabricat de tip Cylinder stă întotdeauna de-a lungul lui Z, așa că nu poate fi o bară de-a lungul lui X.
 3. **Verificați work offset-ul.** Faceți clic pe {{ <icon name="tree-wcs" /> }} **Origin**. Păstrați **X origin**, **Y origin** și **Z origin** la 0.
 
 Nu îi spuneți lui CamCraft unde se află masa rotativă. O operație cu axă rotativă determină axa de revoluție pe baza modelului, iar această axă trebuie să fie pe linia axei A a mașinii. Apoi post-procesorul rotește fiecare punct în jurul work offset-ului. Prin urmare, G54 Y0 și Z0 trebuie să fie pe linia în jurul căreia se rotește masa rotativă. Pe mașină:
@@ -77,7 +77,7 @@ Nu îi spuneți lui CamCraft unde se află masa rotativă. O operație cu axă r
 
 Folosiți o freză sferică (freză-deget) de 1/8 in. Vârful ei rotunjit urmează punctele de contact radiale ale trecerii. Rotary Parallel planifică traseul și cu o freză-deget cu capăt plat sau cu o sculă toroidală, dar un astfel de program nu poate fi încă trecut prin post-procesor: semifabricatul pe care îl lasă nu este măsurat. Pentru o piesă pe care vreți să o prelucrați prin așchiere, folosiți freza sferică.
 
-Faceți clic pe {{ <icon name="tools" /> }} **Tools**, apoi pe **New tool…**. Setați **Type** la **Ball nose** și introduceți aceste valori:
+Faceți clic pe {{ <icon name="tools" /> }} **Tools**, apoi pe **New...** și **New tool…**. Setați **Type** la **Ball nose** și introduceți aceste valori:
 
 | Câmp | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Canalul elicoidal este mai lung decât raza barei, 0.375 in, deoarece scula cobo
 
 ## Operația
 
-Adăugați o operație {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** din fila de flux de lucru **Multi-axis**. Setați câmpul **Tool** la `BN 1/8`, freza sferică (freză-deget), iar câmpul **Source** la model, `first-continuous-4axis-part`. Faceți clic pe **Rename**, tastați `Journal` și alegeți **Apply name**. Apoi setați aceste valori:
+Adăugați o operație {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** din grupul **Multi-axis** al panglicii. Setați câmpul **Tool** la `BN 1/8`, freza sferică (freză-deget), iar câmpul **Source** la model, `first-continuous-4axis-part`. Faceți clic pe **Rename**, tastați `Journal` și alegeți **Apply name**. Apoi setați aceste valori:
 
 | Filă | Setare | Valoare |
 |---|---|---|
@@ -323,4 +323,4 @@ Programul lasă neprelucrată suprafața frontală dinspre platoul cu bacuri, as
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

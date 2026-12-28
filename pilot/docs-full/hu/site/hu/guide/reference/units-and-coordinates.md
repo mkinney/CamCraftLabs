@@ -15,7 +15,7 @@ A legtöbb mértékegység- és koordinátahiba abból ered, hogy valaki azt fel
 
 ## A dokumentum és a program mértékegysége
 
-A CamCraft belsejében minden hosszúság milliméterben van, mindig. A **dokumentum mértékegysége** (milliméter vagy hüvelyk, amelyet a Setup > Stock oldalon a **Units** beállítással lehet kiválasztani) csak egy nézet: azt változtatja meg, hogyan jelennek meg és hogyan írhatók be a hosszúságok és az előtolások, és hogyan idézik őket az üzenetek. A hüvelykben beírt érték a bevitelkor milliméterre lesz átszámítva, és a tárolt geometria és paraméterek nem változnak, amikor visszaváltja a nézetet.
+A CamCraft belsejében minden hosszúság milliméterben van, mindig. A **dokumentum mértékegysége** (milliméter vagy hüvelyk, amelyet a Post oldalon a **Program units** beállítással lehet kiválasztani) csak egy nézet: azt változtatja meg, hogyan jelennek meg és hogyan írhatók be a hosszúságok és az előtolások, és hogyan idézik őket az üzenetek. A hüvelykben beírt érték a bevitelkor milliméterre lesz átszámítva, és a tárolt geometria és paraméterek nem változnak, amikor visszaváltja a nézetet.
 
 A **program mértékegysége** az, amelyet a posztprocesszor kiír, és ez a dokumentum mértékegysége: minden posztprocesszor ezt a választást kapja meg, soha nem a gépfájlét.
 
@@ -77,4 +77,4 @@ Lásd még: [Felfogások](@/guide/set-up/setups.md) és [Posztprocesszálás](@/
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

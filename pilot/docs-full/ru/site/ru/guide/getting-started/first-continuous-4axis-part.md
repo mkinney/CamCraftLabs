@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Модель, заготовка и смещение нуля
 
-1. **Импортируйте модель.** Нажмите {{ <icon name="folder-open" /> }} **Model** и выберите `examples/models/first-continuous-4axis-part.obj`. В файле OBJ нет единиц измерения, и CamCraft читает числа из него как миллиметры. Ось модели — это ось X. Её свободный конец находится в X 0, а ось проходит через Y 0, Z 0.
-2. **Задайте заготовку.** Щёлкните {{ <icon name="tree-stock" /> }} **Stock** на ленте. Выберите **Box**. Введите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затем **X center** -1, **Y center** 0 и **Z bottom** -0.375. Нажмите **Apply**. Прямоугольный блок — это 2 in прутка, выступающие из кулачков. Заготовка типа Cylinder всегда стоит вдоль Z, поэтому она не может быть прутком вдоль X.
+1. **Импортируйте модель.** Выберите **File** > **Import model…** и укажите `examples/models/first-continuous-4axis-part.obj`. В файле OBJ нет единиц измерения, и CamCraft читает числа из него как миллиметры. Ось модели — это ось X. Её свободный конец находится в X 0, а ось проходит через Y 0, Z 0.
+2. **Задайте заготовку.** Откройте меню группы **Setup** (щёлкните её название под кнопками) и выберите {{ <icon name="tree-stock" /> }} **Stock**. Выберите **Box** и **Fixed size**. Введите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затем в разделе **Position and rotation** — **X center** -1, **Y center** 0 и **Z bottom** -0.375. Каждое значение применяется, когда вы покидаете его поле. Прямоугольный блок — это 2 in прутка, выступающие из кулачков. Заготовка типа Cylinder всегда стоит вдоль Z, поэтому она не может быть прутком вдоль X.
 3. **Проверьте смещение нуля.** Нажмите {{ <icon name="tree-wcs" /> }} **Origin**. Оставьте **X origin**, **Y origin** и **Z origin** равными 0.
 
 Вы не указываете CamCraft, где находится ось вращения. Операция с осью вращения определяет по модели её ось тела вращения, и эта ось должна лежать на линии оси A станка. Затем постпроцессор поворачивает каждую точку относительно смещения нуля. Поэтому G54 Y0 и Z0 должны находиться на линии, вокруг которой поворачивает стол. На станке:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 Используйте концевую фрезу со сферическим торцом 1/8 in. Её скруглённый кончик следует за радиальными точками контакта прохода. Rotary Parallel также рассчитывает траекторию для плоской концевой фрезы или инструмента с радиусом при вершине, но такую программу пока нельзя вывести через постпроцессор: остающийся после неё припуск заготовки не измерен. Для детали, которую вы хотите изготовить, используйте сферическую фрезу.
 
-Нажмите {{ <icon name="tools" /> }} **Tools**, затем **New tool…**. Задайте для **Type** значение **Ball nose** и введите следующие значения:
+Нажмите {{ <icon name="tools" /> }} **Tools**, затем **New...** и **New tool…**. Задайте для **Type** значение **Ball nose** и введите следующие значения:
 
 | Поле | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Операция
 
-Добавьте {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** с вкладки рабочего процесса **Multi-axis**. Задайте для её поля **Tool** значение `BN 1/8` (концевая фреза со сферическим торцом), а для поля **Source** — модель `first-continuous-4axis-part`. Нажмите **Rename**, введите `Journal` и выберите **Apply name**. Затем задайте следующие значения:
+Добавьте {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** из группы **Multi-axis** на ленте. Задайте для её поля **Tool** значение `BN 1/8` (сферическая концевая фреза), а для поля **Source** — модель `first-continuous-4axis-part`. Нажмите **Rename**, введите `Journal` и выберите **Apply name**. Затем задайте следующие значения:
 
 | Вкладка | Настройка | Значение |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

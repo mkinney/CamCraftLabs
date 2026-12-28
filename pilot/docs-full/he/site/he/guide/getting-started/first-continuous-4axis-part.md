@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **טענו את המכונה.** בעץ הפרויקט (browser) שבתוכנה, לחצו על השורה **Machine**. ברשימה **Library**, בחרו ב-`Tormach 770MX + microARC 4`.
 2. **בחרו את הפוסט-פרוססור.** בדפדפן, לחצו על השורה **Post** ובחרו ב-`Tormach PathPilot` ברשימה.
-3. **הגדירו את יחידת המידה.** לחצו על {{ <icon name="tree-stock" /> }} **Stock** ברצועת הכלים. בשורה **Units**, בחרו **Inches**. תוכנית זו מתחילה ב-`G20`.
+3. **הגדירו את יחידת המידה.** באותו דף, בשורה **Program units**, בחרו **Inches**. תוכנית זו מתחילה ב-`G20`.
 
 קובץ הגדרות המכונה מציין ארבעה דברים על ציר A. השוו כל אחד מהם למכונה שלכם לפני שאתם סומכים על תוכנית:
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## מודל, חומר גלם ונקודת אפס
 
-1. **ייבאו את המודל.** לחצו על {{ <icon name="folder-open" /> }} **Model** ובחרו את `examples/models/first-continuous-4axis-part.obj`. לקובץ OBJ אין יחידת מידה, ו-CamCraft קוראת את המספרים שבו כמילימטרים. ציר המודל הוא ציר X. הקצה החופשי שלו נמצא ב-X 0 והציר עובר דרך Y 0, Z 0.
-2. **הגדירו את חומר הגלם.** בדף Stock, בחרו **Box**. הקלידו **Length (X)** 2, **Width (Y)** 0.75 ו-**Height (Z)** 0.75, ואחר כך **X center** -1, **Y center** 0 ו-**Z bottom** -0.375. לחצו על **Apply**. התיבה היא 2 in של המוט שבולטים מהלחיים. חומר גלם מסוג Cylinder ניצב תמיד לאורך Z, ולכן הוא אינו יכול להיות מוט לאורך X.
+1. **ייבאו את המודל.** בחרו **File** > **Import model…** ובחרו את `examples/models/first-continuous-4axis-part.obj`. לקובץ OBJ אין יחידת מידה, ו-CamCraft קוראת את המספרים שבו כמילימטרים. ציר המודל הוא ציר X. הקצה החופשי שלו נמצא ב-X 0 והציר עובר דרך Y 0, Z 0.
+2. **הגדירו את חומר הגלם.** פתחו את התפריט של הקבוצה **Setup** (לחצו על שמה שמתחת ללחצנים) ובחרו {{ <icon name="tree-stock" /> }} **Stock**. בחרו **Box** ו-**Fixed size**. הקלידו **Length (X)** 2, **Width (Y)** 0.75 ו-**Height (Z)** 0.75, ואחר כך, תחת **Position and rotation**, את **X center** -1, **Y center** 0 ו-**Z bottom** -0.375. כל ערך מוחל כאשר יוצאים מהשדה שלו. התיבה היא 2 in של המוט שבולטים מהלחיים. חומר גלם מסוג Cylinder ניצב תמיד לאורך Z, ולכן הוא אינו יכול להיות מוט לאורך X.
 3. **בדקו את נקודת האפס.** לחצו על {{ <icon name="tree-wcs" /> }} **Origin**. השאירו את **X origin**, **Y origin** ו-**Z origin** על 0.
 
 אינכם אומרים ל-CamCraft היכן נמצא ציר הסיבוב. פעולה של ציר סיבוב מתאימה את ציר הסיבוב הגאומטרי מתוך המודל, וציר זה חייב להיות על הקו של ציר A של המכונה. לאחר מכן הפוסט-פרוססור מסובב כל נקודה סביב נקודת האפס. לכן G54 Y0 ו-Z0 חייבים להיות על הקו שסביבו השולחן מסתובב. על המכונה:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 השתמשו בכרסום אצבע כדורי בקוטר 1/8 in. הקצה המעוגל שלו עוקב אחר נקודות המגע הרדיאליות של המעבר. Rotary Parallel מתכננת גם עם כרסום אצבע שטוח או עם כלי בעל רדיוס בפינה (bull nose), אך עדיין אי אפשר להפיק תוכנית כזו בפוסט-פרוססור: חומר הגלם שהיא משאירה אינו נמדד. לחלק שברצונכם לייצר בחיתוך, השתמשו בכלי מסוג כרסום כדורי.
 
-לחצו על {{ <icon name="tools" /> }} **Tools**, ואחר כך על **New tool…**. הגדירו את **Type** ל-**Ball nose** והקלידו את הערכים האלה:
+לחצו על {{ <icon name="tools" /> }} **Tools**, אחר כך על **New...** ועל **New tool…**. הגדירו את **Type** ל-**Ball nose** והקלידו את הערכים האלה:
 
 | שדה | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## הפעולה
 
-הוסיפו {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** מלשונית תהליך העבודה **Multi-axis**. הגדירו את **Tool** שלה ל-`BN 1/8`, כרסום האצבע הכדורי, ואת **Source** שלה למודל, `first-continuous-4axis-part`. לחצו על **Rename**, הקלידו `Journal` ובחרו **Apply name**. לאחר מכן הגדירו את הערכים האלה:
+הוסיפו {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** מהקבוצה **Multi-axis** ברצועת הכלים. הגדירו את **Tool** שלה ל-`BN 1/8`, כרסום האצבע הכדורי, ואת **Source** שלה למודל, `first-continuous-4axis-part`. לחצו על **Rename**, הקלידו `Journal` ובחרו **Apply name**. לאחר מכן הגדירו את הערכים האלה:
 
 | לשונית | הגדרה | ערך |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

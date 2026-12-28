@@ -11,3 +11,4 @@ Arabic, clearance as a level: *ارتفاع الخلوص*, *مستوى الخل�
 Arabic, stock to leave: *المادة المتروكة*. *سماح التشطيب* is another value of the app, Finish allowance. *سماحية* is a tolerance.
 Arabic, a job: *مهمة*. *الشغلة* is the workpiece. A pivot point: *نقطة الارتكاز*. A plunge: *غطس*. *غمر* is flood coolant.
 Arabic, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *ارتفاع الخلوص للمرابط*.
+Arabic, bull-nose: *ذات زوايا مستديرة (bull-nose)*. Not the word for something that revolves, and not a round nose, which is a ball.

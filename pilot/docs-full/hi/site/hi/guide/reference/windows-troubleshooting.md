@@ -15,13 +15,13 @@ weight = 6
 कोई दूसरा ग्राफ़िक्स बैकएंड आज़माएँ: यानी वह रास्ता जिससे CamCraft अपनी विंडो ड्रॉ करता है। CamCraft बंद करें, उसके Windows शॉर्टकट पर राइट-क्लिक करें, **Properties** चुनें और **Target** को संपादित करें। एक्ज़ीक्यूटेबल के पाथ को उद्धरण चिह्नों के भीतर ही रखें और विकल्प को बंद करने वाले उद्धरण चिह्न के बाद जोड़ें। उदाहरण के लिए, पाथ की जगह अपने इंस्टॉलेशन का पाथ रखें:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 **Apply** पर क्लिक करें और उस शॉर्टकट को चलाएँ। एक बार में एक ही बैकएंड आज़माएँ:
 
-- `--gpu-backend dx12` Direct3D 12 का उपयोग करता है, जो Windows का अपना (native) ग्राफ़िक्स इंटरफ़ेस है।
-- `--gpu-backend vulkan` Vulkan का उपयोग करता है, जो किसी संगत ग्राफ़िक्स ड्राइवर द्वारा उपलब्ध कराया जाने वाला एक वैकल्पिक ग्राफ़िक्स इंटरफ़ेस है।
+- `--gpu-backend vulkan` Vulkan का उपयोग करता है। इंटीग्रेटेड AMD एडेप्टर पर CamCraft पहले से ही Direct3D 12 से पहले Vulkan आज़माता है। यदि स्वचालित चयन पर स्क्रीन काली हो जाती है, तो इस विकल्प से शुरू करें।
+- `--gpu-backend dx12` Direct3D 12 का उपयोग करता है, जो Windows का अपना (native) ग्राफ़िक्स इंटरफ़ेस है। डिस्क्रीट कार्ड और हाइब्रिड लैपटॉप अब भी पहले इसी बैकएंड को आज़माते हैं।
 - `--gpu-backend gl` OpenGL का उपयोग करता है, जो एक और ग्राफ़िक्स इंटरफ़ेस है और तब मदद कर सकता है जब किसी ड्राइवर को दूसरे बैकएंड से दिक्कत हो।
 
 ये विकल्प ड्राइवर को ठीक नहीं करते और यह गारंटी भी नहीं देते कि कोई बैकएंड आपके PC पर चलेगा। नोट करें कि कौन-से विकल्पों से ऐप सफलतापूर्वक शुरू होता है। स्वचालित चयन पर लौटने के लिए विकल्प हटा दें। किसी नाम वाले त्रुटि संदेश के लिए [समस्या निवारण](@/guide/reference/troubleshooting.md) देखें।
@@ -60,7 +60,7 @@ CamCraft एक लॉग फ़ाइल `%APPDATA%\camcraft\camcraft.log` र�
 कोई दूसरा ग्राफ़िक्स बैकएंड आज़माने के लिए **Command Prompt** (`cmd.exe`) खोलें और अपनी एग्ज़ीक्यूटेबल फ़ाइल के पाथ के साथ यह चलाएँ:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 समस्या को दोहराएँ और CamCraft बंद करें। लॉग साझा करने से पहले उसमें निजी जानकारी की जाँच करें। पूरा PC फ़्रीज़ होने पर हो सकता है कि अंतिम संदेश लिखे ही न जाएँ।
@@ -75,4 +75,4 @@ Windows रिलीज़ एक x64 बिल्ड है। ARM पर Windo
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

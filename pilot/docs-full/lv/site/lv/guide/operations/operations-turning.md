@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **Divas "mill-turn" nozīmes.**
 >
-> - **Virpošana-frēzēšana (piedziņas instrumenti)**: virpa vai daudzfunkciju virpošanas centrs, kas arī frēzē ar piedziņas instrumentiem revolvergalvā, parasti ar C asi un dažkārt ar Y asi. Šo darbgalda veidu CamCraft sauc par **Mill-turn**: iebūvētais `millturn.mch` (Multitasking 5-axis) un lentes cilne **Mill-turning**.
+> - **Virpošana-frēzēšana (piedziņas instrumenti)**: virpa vai daudzfunkciju virpošanas centrs, kas arī frēzē ar piedziņas instrumentiem revolvergalvā, parasti ar C asi un dažkārt ar Y asi. Šo darbgalda veidu CamCraft sauc par **Mill-turn**: iebūvētais `millturn.mch` (Multitasking 5-axis) un darbgalda veids **Mill-turning**.
 > - **Virpošana uz frēzmašīnas**: frēzmašīna, ko izmanto kā virpu. Detaļa griežas frēzmašīnas vārpstā, virpošanas instrumenti stāv uz galda, un katram instrumentam ir savs darba koordinātu sistēmas nulles punkts. Šis uzstādījuma režīms ir pieejams caur MCP, pamatojoties uz izpēti #2580. Tas atļauj virpošanu un urbšanu pa centru (Drill), bet noraida frēzēšanu un šķērsurbumu urbšanu. Pilna lietotāja saskarne un postprocesēšanas darbplūsma vēl nav pieejama.
 >
 > Šajā rokasgrāmatā "mill-turn" vienmēr nozīmē veidu ar piedziņas instrumentiem.
@@ -339,4 +339,4 @@ Izmēru, ko notur urbums, nosaka izvirpošanas griežņa virsotnes rādiuss, kas
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

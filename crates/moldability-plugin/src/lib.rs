@@ -28,6 +28,7 @@ pub mod hinge;
 pub mod hints;
 pub mod in_place;
 pub mod kept;
+pub mod language;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;

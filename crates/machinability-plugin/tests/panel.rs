@@ -371,21 +371,53 @@ fn a_clean_part_says_so() {
             (list::CHECKS_ROW.to_string(), label.clone(), 0),
         ]
     );
-    // "Not checked", then the score and the rest of the rating.
-    let tail = &shown[2..];
+    // Why the button is grey, above the list, and the whole reason in the list (CamCraftLabs#1498):
+    // after the clean block ("Not checked" is its last row) and before the score.
+    let grey = "Fix all corners: There is no sharp inside corner.";
+    assert_eq!(area(&r.model, None), [grey]);
+    let grey_rows = plugin_panel::wrap(grey, WIDTH);
+    let joined = |w: &[(String, String, i64)]| {
+        w.iter()
+            .map(|(_, t, _)| t.as_str())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let at = shown
+        .windows(grey_rows.len())
+        .position(|w| joined(w) == grey)
+        .expect("the whole reason in the list");
+    // Before it stands the clean block: the headline, the checks row and "Not checked".
+    let before = &shown[..at];
+    assert!(
+        before
+            .iter()
+            .all(|(id, _, i)| (list::is_info_row(id) || id == list::CHECKS_ROW) && *i == 0)
+    );
+    assert!(
+        before
+            .last()
+            .is_some_and(|(id, _, _)| id.starts_with("none")),
+        "{before:?}"
+    );
+    assert!(
+        shown[at..at + grey_rows.len()]
+            .iter()
+            .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
+    );
+    // Then the score and the rest of the rating.
+    let tail = &shown[at + grey_rows.len()..];
     assert!(
         tail.iter()
             .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
     );
     let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
     let text_shown = text.join(" ");
-    let start = "Not checked: see docs/machinability.md, section Limits. Score 100 of 100: easy.";
-    assert!(text_shown.starts_with(start), "{text_shown}");
+    assert!(
+        text_shown.starts_with("Score 100 of 100: easy."),
+        "{text_shown}"
+    );
     assert_eq!(none_found(), "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
-    // Why the button is grey.
-    let grey = "Fix all corners: There is no sharp inside corner.";
-    assert_eq!(area(&r.model, None), [grey]);
 
     // A click on the checks row opens it: one row per check, indented, each a sentence.
     let open = list::clicked(&r.model, &View::default(), list::CHECKS_ROW);

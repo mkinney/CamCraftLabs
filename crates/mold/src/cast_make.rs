@@ -17,7 +17,7 @@ use crate::cast_junction;
 use crate::cast_layout::{self, CastPlan, VENT_DEPTH_MM};
 use crate::catalog::{t, tr};
 use crate::check::Check;
-use crate::data::{crucibles, materials};
+use crate::data::{crucibles, materials, name_of, names_of, processes};
 use crate::fit::MM_PER_IN;
 use crate::make::{Cut, Made, MakeSettings, Plan, r4, r4v};
 use crate::make_feed::{Seat, Sprue};
@@ -31,10 +31,13 @@ use machinability::geom::{Mesh, V, add, scale, sub};
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<Made, String> {
     let facts: CastFacts = check.cast.clone().ok_or(t("make_cast.not_casting"))?;
     if !MAKE.contains(&facts.process.as_str()) {
+        // The refusal names the processes as processes.json shows them, not their ids
+        // (CamCraftLabs#1503).
+        let procs = processes()?;
         return Err(tr!(
             "make_cast.reference",
-            process = facts.process,
-            choices = MAKE.join(", ")
+            process = name_of(&procs, &facts.process),
+            choices = names_of(&procs, &MAKE)
         ));
     }
     let rules = rules()?;

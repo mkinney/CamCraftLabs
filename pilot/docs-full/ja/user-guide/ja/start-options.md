@@ -21,7 +21,7 @@
 | `--gpu-backend` | `dx12`、`metal`、`vulkan`または`gl` | `CAMCRAFT_GPU_BACKEND` | 自動 | このグラフィックスシステムを最初に試します。 |
 | `--gpu` | アダプタ名の一部 | `CAMCRAFT_GPU` | 自動 | 名前にこのテキストを含むグラフィックスカードを使います。 |
 | `--mcp-port` | ポート番号 | `CAMCRAFT_MCP_PORT` | オフ | このローカルポートで、AIエージェント用のMCPサーバーを開きます。 |
-| `--mcp-idle-timeout` | 整数秒(u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | ライブMCPクライアントと認証済みUIリンククライアントに許される無通信の時間です。`0`はアイドル期限切れを無効にします。UIリンクのhelloには、なお五秒の期限があります。 |
+| `--mcp-idle-timeout` | 整数秒(u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | 稼働中の MCP クライアントと、認証済みの UI リンククライアントのアイドル時間です。`0` を指定すると、アイドルによる期限切れとセッションの譲り渡しの制限が無効になります。トークンのない `--mcp-port` セッションは、別のクライアントが接続すると、30 分後（このアイドル時間のほうが長い場合はその時間の後）に接続を譲ります。正常に切断する前にメッセージを送ったキュー内のクライアントは、引き続き待機中と数えます。UI リンクの hello には、引き続き五秒の期限があります。 |
 | `--no-activate` | なし | なし | オフ | ウィンドウを表示しますが、フォアグラウンドウィンドウにはしません。フォーカスを持つウィンドウが、そのフォーカスを保ちます。 |
 | `--minimized` | なし | なし | オフ | ウィンドウを最小化した状態で起動します。フォーカスは取らず、他のウィンドウは覆いません。これは`--no-activate`も設定します。 |
 | `--read-only` | なし | なし | オフ | プロジェクトファイルを読み取り専用で開きます。保存はファイルを上書きしません。名前を付けて保存が開き、自分用のコピーを書き込みます。タイトルバーは読み取り専用と表示します。変更は許可されます。モデルファイルは通常どおりインポートされます。 |
@@ -40,4 +40,4 @@
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

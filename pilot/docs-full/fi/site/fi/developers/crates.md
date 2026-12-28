@@ -19,7 +19,7 @@ CamCraft on Cargo-työtila. Kukin crate kattaa yhden vastuualueen.
 | `crates/tools` | `camcraft-tools` | Työkalukirjasto ja työkalujen lait |
 | `crates/motion` | `camcraft-motion` | Työstöratojen generaattorit: 2D, 3D, poraus, moniakselikoneistus, sorvaus |
 | `crates/sim` | `camcraft-sim` | Aihion simulointi ja varmentaja |
-| `crates/simview` | `camcraft-simview` | Itsenäinen `camcraft-sim`-binääri: `cl` suorittaa CLFile-tiedoston lastuamisen laatikkomaisessa aihiossa; `check` arvioi postprosessoidun 3-akselisen G-kooditiedoston konetiedoston, postprosessorin ja aihion perusteella |
+| `crates/simview` | `camcraft-simview` | Itsenäinen `camcraft-sim`-binääri: `cl` suorittaa CLFile-tiedoston lastuamisen laatikkomaisessa aihiossa; `check` arvioi postprosessoidun 3-akselisen G-kooditiedoston konetiedoston, postprosessorin ja aihion perusteella. Ominaisuus `window` lisää binäärin `camcraft-sim-window`, joka näyttää tämän tarkistuksen ohjelman vieressä |
 | `crates/post` | `camcraft-post` | `.cps`-postprosessorien moottori ja itsenäinen `post`-binääri |
 | `crates/kernel` | `camcraft-kernel` | B-rep-ytimen rajapinta: ohut `Kernel`-trait (primitiivit, Boolen operaatiot, offset eli yhdensuuntaissiirto, pyöristykset, mittaus) sekä testipenkki, joka vertailee ehdolla olevia ydinmoottoreita |
 | `crates/gcode` | `camcraft-gcode` | 3-akselisen jyrsinnän G-koodin (RS-274/NGC, ISO 6983) jäsennin, joka muuntaa koodin CL-työstöradoiksi |
@@ -54,4 +54,4 @@ CamCraft toteuttaa käyttäjälle näkyvän toiminnan (työvaihetyypit, parametr
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

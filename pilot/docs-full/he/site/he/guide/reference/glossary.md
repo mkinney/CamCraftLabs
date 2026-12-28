@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **חריטה-כרסום.** ב-CamCraft, מחרטה (מרכז חריטה רב-משימתי) שגם מבצעת כרסום בכלים מונעים, בדרך כלל על ציר C, כך שהיא מכרסמת וחורטת בהעמדה אחת. Mill-turning בקבוצה Setup מציג גם את קבוצות פעולות הכרסום וגם את קבוצות פעולות החריטה. המכונה המובנית היא `millturn.mch` (Multitasking 5-axis). אותה מילה משמשת לעתים לחריטה על כרסומת, שהיא העמדה שונה: ראו את הערך ההוא. ראו [העמדות](@/guide/set-up/setups.md#machines).
 
-**מודל.** רשת 3D מיובאת, קובץ STEP או תכן SolidCraft (בפורמט STL, OBJ, STEP, `.sc` או `.solidcraft`) המתאר את החלק. ייבאו אותו באמצעות **Model** בקבוצה File. ראו [הרצה ראשונה](@/guide/getting-started/first-run.md#a-first-toolpath).
+**מודל.** רשת 3D מיובאת, קובץ STEP או תכן SolidCraft (בפורמט STL, OBJ, STEP, `.sc` או `.solidcraft`) המתאר את החלק. ייבאו אותו באמצעות **File > Import model…**. ראו [הרצה ראשונה](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **קובץ מקורי.** הקובץ של תוכנת CAD עצמה (`.f3d`, `.sldprt`), עם היסטוריית הפיצ'רים הניתנת לעריכה. CamCraft אינו פותח אותו: ייצאו STEP, או המירו אותו באמצעות Dutchman. ראו [מהמודל למכונה](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

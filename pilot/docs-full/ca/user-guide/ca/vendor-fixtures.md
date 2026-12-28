@@ -12,7 +12,7 @@ Els proveïdors de plaques amb forats per a utillatges, de plaques base muntades
 
 1. Trieu **File > Model** (Ctrl+O) i seleccioneu el fitxer `.step` (o `.stp`).
 2. Un fitxer STEP que declara polzades es llegeix en polzades i es mostra en mil·límetres. Comproveu una cota coneguda amb el plànol del proveïdor (per exemple, la longitud total d'una placa). Si difereix en 25.4 vegades, la unitat del fitxer no és la que diu el plànol; demaneu al proveïdor un model mètric o corregit abans de continuar.
-3. **Setup > Stock** té una opció **Units**, **Millimeters** o **Inches**. Només canvia com es mostren i s'escriuen els números. El model en si sempre es desa en mil·límetres.
+3. La pàgina **Post** de l'estacada té una opció **Program units**, **Millimeters** o **Inches**. Canvia com es mostren i s'escriuen els números, i la unitat del programa generat pel postprocessador. El model en si sempre es desa en mil·límetres.
 4. Un conjunt STEP que mou, gira o repeteix una peça mitjançant les seves ocurrències es rebutja, i el missatge indica el nom del cos. CamCraft encara no aplica les col·locacions de conjunt (#6707). Abans de #6707, una peça així s'importava en un lloc equivocat, o només se n'importava una còpia. Demaneu al proveïdor el model com una sola peça, o exporteu-lo des d'un programa de CAD com una sola peça sense l'estructura de conjunt.
 
 ## 2. Orienteu-lo perquè s'assenti a la taula
@@ -49,4 +49,4 @@ El model s'ha d'assentar amb la cara de muntatge cap avall, sobre la taula de la
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ca%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ca%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ca%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ca%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

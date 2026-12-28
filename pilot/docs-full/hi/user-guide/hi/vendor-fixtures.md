@@ -12,7 +12,7 @@
 
 1. **File > Model** (Ctrl+O) चुनें और `.step` (या `.stp`) फ़ाइल चुनें।
 2. जिस STEP फ़ाइल में इंच घोषित हैं, उसे इंच में पढ़ा जाता है और मिलीमीटर में दिखाया जाता है। किसी एक ज्ञात डाइमेंशन को वेंडर की ड्राइंग से मिलाकर जाँचें (उदाहरण के लिए, किसी प्लेट की कुल लंबाई)। यदि उसमें 25.4 गुना का अंतर है, तो फ़ाइल की इकाई वह नहीं है जो ड्राइंग में लिखी है; आगे बढ़ने से पहले वेंडर से मीट्रिक या सुधारा हुआ मॉडल माँगें।
-3. **Setup > Stock** में **Units** का विकल्प है, **Millimeters** या **Inches**। इससे केवल संख्याओं के दिखने और टाइप करने का तरीका बदलता है। मॉडल स्वयं हमेशा मिलीमीटर में संग्रहीत होता है।
+3. सेटअप के **Post** पेज पर **Program units** का विकल्प है, **Millimeters** या **Inches**। यह बदलता है कि संख्याएँ कैसे दिखाई और टाइप की जाती हैं, और पोस्ट किए गए प्रोग्राम की इकाई भी। मॉडल स्वयं हमेशा मिलीमीटर में संग्रहीत होता है।
 4. जो STEP असेंबली अपने occurrences के ज़रिए किसी पार्ट को खिसकाती, घुमाती या दोहराती है, उसे अस्वीकार कर दिया जाता है, और संदेश में उस बॉडी का नाम बताया जाता है। CamCraft अभी असेंबली प्लेसमेंट लागू नहीं करता (#6707)। #6707 से पहले ऐसा पार्ट गलत जगह पर आता था, या उसकी केवल एक ही प्रति आती थी। वेंडर से मॉडल एक पार्ट के रूप में माँगें, या उसे किसी CAD प्रोग्राम से असेंबली संरचना के बिना एक पार्ट के रूप में एक्सपोर्ट करें।
 
 ## 2. उसे इस तरह घुमाएँ कि वह टेबल पर सही बैठे
@@ -49,4 +49,4 @@
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

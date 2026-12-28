@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## დოკუმენტის ერთეული და პროგრამის ერთეული
 
-CamCraft-ის შიგნით ყველა სიგრძე ყოველთვის მილიმეტრებშია. **დოკუმენტის ერთეული** (მილიმეტრები ან დუიმები, რომელიც Setup > Stock გვერდზე **Units** პარამეტრით აირჩევა) მხოლოდ ლინზაა: ის ცვლის, როგორ ჩანს და შეიყვანება სიგრძეები და მიწოდებები და როგორ მოჰყავთ ისინი შეტყობინებებს. დუიმებში აკრეფილი მნიშვნელობა შეყვანისას მილიმეტრებში გადაიყვანება, ხოლო როცა ლინზას უკან გადართავთ, შენახული გეომეტრია და პარამეტრები არ იცვლება.
+CamCraft-ის შიგნით ყველა სიგრძე ყოველთვის მილიმეტრებშია. **დოკუმენტის ერთეული** (მილიმეტრები ან დუიმები, რომელიც Post გვერდზე **Program units** პარამეტრით აირჩევა) მხოლოდ ლინზაა: ის ცვლის, როგორ ჩანს და შეიყვანება სიგრძეები და მიწოდებები და როგორ მოჰყავთ ისინი შეტყობინებებს. დუიმებში აკრეფილი მნიშვნელობა შეყვანისას მილიმეტრებში გადაიყვანება, ხოლო როცა ლინზას უკან გადართავთ, შენახული გეომეტრია და პარამეტრები არ იცვლება.
 
 **პროგრამის ერთეული** ის არის, რომელსაც პოსტპროცესორი წერს, და ის დოკუმენტის ერთეულია: თითოეულ პოსტპროცესორს ეს არჩევანი გადაეცემა და არასოდეს ჩარხის აღწერის ფაილისა.
 
@@ -77,4 +77,4 @@ CamCraft-ის შიგნით ყველა სიგრძე ყოვ�
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

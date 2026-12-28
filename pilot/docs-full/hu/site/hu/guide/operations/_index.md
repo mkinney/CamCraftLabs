@@ -49,7 +49,7 @@ A lapok a következők:
 - **Feeds:** az orsófordulatszám és az előtolási sebességek.
 - **Machine:** csak azon a néhány típuson, amely saját gépfunkciót vezérel.
 
-Az oldalon végzett módosítások függőben maradnak, amíg rá nem kattint az **Apply** vagy a {{ <icon name="act-generate" /> }} **Generate** gombra. Mindkettő visszavonható a Ctrl+Z billentyűkombinációval (macOS rendszeren Cmd+Z).
+Az oldalon végzett módosítások függőben maradnak, amíg rá nem kattint az **Apply** vagy a {{ <icon name="act-generate" /> }} **Generate** gombra. A **Close** és a másik oldalra váltás szintén alkalmazza őket; az oldal további lehetőségek menüjében lévő **Discard edits** elveti őket. Az alkalmazott módosítások a Ctrl+Z billentyűkombinációval (macOS rendszeren Cmd+Z) visszavonhatók.
 
 Minden esztergálási típusnak saját szakasza van a beállításaival, alapértékeivel és gyakori elutasításaival az [Esztergálási műveletek](@/guide/operations/operations-turning.md) oldalon.
 
@@ -89,9 +89,9 @@ Ez a recept nem azonos a [Gépek](@/guide/check-and-post/machines.md) oldalon ta
 
 A {{ <icon name="act-generate" /> }} **Generate** gomb kiszámítja és ellenőrzi a szerszámpályát. Egy művelet a három állapot egyikében lehet (ezt a böngészőbeli ikonja mutatja):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** (még nincs szerszámpálya) a műveletet még soha nem generálták.
-- {{ <icon name="badge-stale" /> }} **Stale:** (elavult) valami, amitől függ (a modell, az előgyártmány, a szerszám, a nullponteltolás vagy a saját beállításai), megváltozott a generálás óta. Generálja újra.
-- {{ <icon name="badge-ok" /> }} **Generated:** (generálva) a gyorsítótárazott szerszámpálya megfelel a bemeneteinek.
+- {{ <icon name="badge-never" /> }} **Never generated:** (még soha nem generált) a műveletet még soha nem generálták.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** (újragenerálandó) valami, amitől függ (a modell, az előgyártmány, a szerszám, a nullponteltolás vagy a saját beállításai), megváltozott a generálás óta. Generálja újra.
+- {{ <icon name="badge-ok" /> }} **Up to date:** (naprakész) a gyorsítótárazott szerszámpálya megfelel a bemeneteinek.
 
 Az asztali alkalmazásban a szerszámpálya a háttérben generálódik. Futás közben a nézetablak felső részének közepén egy kártya jelenik meg **Generálás** felirattal, a művelet nevével, a "(2 of 5)" szöveggel, ha további műveletek várnak a sorukra, az eltelt másodpercekkel, egy folyamatjelző sávval és egy **Cancel generation** gombbal. A kártya eltűnik, amikor a szerszámpálya elkészül, amikor a program elutasítja a generálást (az ok az **Issues** kártyán marad), vagy amikor Ön megszakítja. A megszakítás megtartja a régi szerszámpályát, és elveti a várakozó műveleteket.
 
@@ -119,4 +119,4 @@ A többtengelyes típusoknak, a Probe, a Plasma Profile, a Waterjet Profile, a L
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

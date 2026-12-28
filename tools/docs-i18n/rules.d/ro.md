@@ -4,3 +4,4 @@ Romanian, gouge: *supraașchiere*. *Pătrundere* is the plunge, *crestare* a not
 Romanian, the post: *post-procesor*; to post: *a post-procesa*. Not *postul* or *a posta*.
 Romanian, clearance: not *joc* (play) or *degajare* (a relief). An infeed is not a feed. Tapping is not threading in general. The parts of a tool stack are not workpieces.
 Romanian, words of the native reviewer (data/glossary/ro-review.tsv): a holding tab is *filă*, an EDM condition *regim de așchiere*. Mesh: *caroiaj*, the glossary word.
+Romanian, end mill: *freză-deget*. *Lead* of a tool tilt is an angle, not the lead-in move. The program parser: *modulul de citire a programului*.

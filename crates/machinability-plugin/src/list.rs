@@ -91,6 +91,10 @@ pub struct FixLines {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Saved {
     pub model: Model,
+    /// The language that it was made in: it is drawn in that one, whatever the Settings say by then
+    /// (CamCraftLabs#1504).
+    #[serde(default = "crate::language::english")]
+    pub language: String,
     #[serde(default)]
     pub view: View,
     #[serde(default)]
@@ -107,6 +111,7 @@ impl Saved {
     pub fn new(model: Model, status: impl Into<String>) -> Saved {
         Saved {
             model,
+            language: crate::text::language().into(),
             view: View::default(),
             chosen: None,
             status: status.into(),

@@ -1,0 +1,3 @@
+- Make mold refuses a machine whose data gives no known nozzle seat by its name, and names the machines whose data gives a seat; a machine gets a seat only from its maker's data, never a guess (CamCraftLabs#1503).
+- A material that does not go with the process is refused with the material's name, the process's name as the dialog shows it, and the materials that do go with it; no id, file name or field name is in the refusal (CamCraftLabs#1503).
+- `mold check`, `mold make`, `mold render` and MCP take a material, a process and a machine by its name as well as by its id, so each name that a refusal offers can be typed back (CamCraftLabs#1503).

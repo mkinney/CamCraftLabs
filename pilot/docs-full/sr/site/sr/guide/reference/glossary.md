@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **Глодање-стругање.** У програму CamCraft то је струг (мултитаскинг стругарски центар) на којем се изводи и глодање погоњеним алатима, обично на C оси, тако да се глодање и стругање изводе у једном стезању. Опција Mill-turning у групи Setup приказује и групе операција глодања и групе операција стругања. Уграђена машина је `millturn.mch` (Multitasking 5-axis). Исти израз се понекад користи за стругање на глодалици, што је другачије стезање: видите ту одредницу. Видите [Стезања](@/guide/set-up/setups.md#machines).
 
-**Модел.** Увезена 3D мрежа, STEP датотека или SolidCraft дизајн (STL, OBJ, STEP, `.sc` или `.solidcraft`) који описује део. Увезите га помоћу **Model** у групи File. Видите [Прво покретање](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Модел.** Увезена 3D мрежа, STEP датотека или SolidCraft дизајн (STL, OBJ, STEP, `.sc` или `.solidcraft`) који описује део. Увезите га помоћу **File > Import model…**. Видите [Прво покретање](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Изворна датотека.** Сопствена датотека CAD програма (`.f3d`, `.sldprt`), с историјом операција моделирања која се може уређивати. CamCraft је не отвара: извезите STEP или је претворите помоћу програма Dutchman. Видите [Од модела до машине](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

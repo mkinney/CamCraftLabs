@@ -45,12 +45,13 @@ DXF プロファイルは段取りの素材に属するもので、ソリッド�
 **事例**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![素材上面を横切る平行な正面削りパスの上面投影図。](../../../operation-paths.svg#Face)
 
-**用途:** 部品より上にある素材を除去します。通常は最初の加工ステップです。新しい面の加工ステップは、素材上面から部品の上面まで、段階的に切削します。**Geometry** タブでは、出発点グループと後退点グループのそれぞれに **Pick** ボタンがあります。部品または素材をクリックすると点が書き込まれ、生成処理がその点を面の角にスナップします。選択の入力待ちは、そのタブでのみ有効です。除去する領域が部品内の一部ではなく素材の上面全体である場合は、ポケットではなくこちらを選んでください。
+**用途：** 部品より上にある素材を除去します。通常は最初の加工ステップです。新しい正面削り（Face）は、素材上面から部品の上面まで、段階的に切削します。出発点と後退点は **Automatic** です。**Geometry** グループを開き、**Pick start** または **Pick exit** を使って部品または素材をクリックすると点が書き込まれ、生成処理がその点を面の角にスナップします。**Type X Y** は自動で決まる角から始まります。除去する領域が部品内の一部ではなく素材の上面全体である場合は、ポケットではなくこちらを選んでください。
 
 **選択:** 不要です。既定では、素材の輪郭全体を正面削りします。選択すると、より小さい領域に限定されます。
 
@@ -69,7 +70,9 @@ DXF プロファイルは段取りの素材に属するもので、ソリッド�
 
 **Do not touch** は **Geometry > Boundary > Boundaries** にあります。**Pick protected** を選び、モデルの面またはエッジチェーンをピックしてから、**Done** を選んで **Apply** を選びます。**Clearance** は、工具アセンブリ全体（刃部、シャンク、ホルダ）の周りに余裕を追加します。すべてのレベルで安全な余地が確保できる場合、正面削りの列は保護対象の手前で止まり、その部分の材料は正面削りされずに残ります。保護対象が下側の正面削りレベルを一つ以上妨げ、正面削りが **Cut Z** より上で止まることになる場合、CamCraft は注記を付けるだけで手前で止めるのではなく、対象の名前を挙げて加工ステップを拒否します（`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`）。安全に正面削りできる余地があるレベルが一つもない場合、CamCraft は `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains` を表示して拒否します。加工ステップを選択している間、保護対象はハイライト表示されたままになります。
 
-**最大ピックフィード。** 正面削り（Face）は、工具が一列で削れる幅より大きいピックフィードを拒否します。二列の間にリブが残るためです。エンドミルが削れる幅は、その直径です。ブルノーズが削れる幅は平らな部分、つまり直径からコーナR二つ分を引いた値です。コーナR 1 mm の 10 mm ブルノーズでは、最大 8 mm です。刃先交換式の正面フライスが削れる幅は、先端の切削径（DC）から刃先R二つ分を引いた値であり、切削部の上端にあるより大きい直径ではありません。DC 50、刃先R 0.8 mm の 45 degree の正面フライスでは、最大 48.4 mm です。壁のそばでは、このようなフライスは届かない帯状の部分を残し、加工ステップはそのことを通知します。新しい正面削りは、どの工具でも 3 mm で始まるため、2 mm のエンドミルではより小さいピックフィードを設定してください。一列だけで済む正面削りは、ピックフィードを参照しません。
+**最大ピックフィード。** 正面削り（Face）は、工具が一列で削れる幅より大きいピックフィードを拒否します。二列の間にリブが残るためです。エンドミルが削れる幅は、その直径です。ラジアスエンドミルが削れる幅は平らな部分、つまり直径からコーナR二つ分を引いた値です。コーナR 1 mm の 10 mm ラジアスエンドミルでは、最大 8 mm です。刃先交換式の正面フライスが削れる幅は、先端の切削径（DC）から刃先R二つ分を引いた値であり、切削部の上端にあるより大きい直径ではありません。DC 50、刃先R 0.8 mm の 45 度 の正面フライスでは、最大 48.4 mm です。新しい正面削りは、どの工具でも 3 mm で始まるため、2 mm のエンドミルではより小さいピックフィードを設定してください。一列だけで済む正面削りは、ピックフィードを参照しません。
+
+**平らな部分が届かない箇所。** ラジアスエンドミルやリード角のあるフライス工具は、平らな部分が届かない箇所で Cut Z より上に材料を残します。該当するのは、壁沿い、平らな部分より幅が広いのに一列だけで加工される面の縁沿い、および橋渡しで越える穴の脇です。このとき加工ステップは未完了と表示され、注記に寸法が示されます。帯の幅、コーナの残り山の高さと幅、または穴の脇の面積です。フラットエンドミルではこのような残り山はできません。
 
 **よくある拒否メッセージ:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)"（ピックフィードが大きく、工具が届かない帯状の部分が残る）、"staged facing needs a positive stepdown"（段階的な正面削りには正の切込み深さが必要）、"Top Z (first cut level) is below Cut Z"（最初の切削レベルである Top Z が Cut Z より下にある）、"clearance plane not above the first cut level"（クリアランス平面が最初の切削レベルより上にない）、"cannot face down to Cut Z ... clear of protected 'Do not touch' ..."（保護対象を避けて Cut Z まで正面削りできない）。
 
@@ -81,6 +84,7 @@ DXF プロファイルは段取りの素材に属するもので、ソリッド�
 **事例**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![壁の周りをたどる一本のオフセット輪郭の上面ビュー。](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ DXF プロファイルは段取りの素材に属するもので、ソリッド�
 
 **ピック:** 壁には面または閉じたエッジチェーンを指定します。開いたチェーンは、開いた境界として追加できます。
 
-**Contour ページ。** 2D 輪郭のページはタブではなく、一列の構成です。上部のステータス帯には、状態が一語で表示されます: **Never generated**、**Up to date**、**Needs regenerate**、**Review**、**Post refused**、**Failed** または **Blocked**。その下の六つの折りたたみグループに設定があります: **Tool and cutting data**、**Geometry**、**Heights**、**Passes**、**Lead in / Lead out**、**Accuracy and output**。折りたたんだグループには値の要約が一行で表示され、問題のあるグループには警告マークが表示されます。各高さの行（**Clearance**、**Retract**、**Top**、**Bottom**）には、その下に結果が段取りのワーク原点オフセットにおける Z として表示されます。ワーク原点オフセットの Z を示せない場合（回転した、反転した、または部品が主軸にあるワーク座標系）は、ワールド Z を表示し、その理由を示します。**Generate**、**Apply**、**Close** はページの下部にあり、**Rename**、**Clear toolpath**、**Delete operation** はページのその他メニューにあります。
+**Contour ページ。** 2D 輪郭のページはタブではなく、一列の構成です。上部のステータス帯には、状態が一語で表示されます: **Never generated**、**Up to date**、**Needs regenerate**、**Review**、**Post refused**、**Failed** または **Blocked**。その下の六つの折りたたみグループに設定があります: **Tool and cutting data**、**Geometry**、**Heights**、**Passes**、**Lead in / Lead out**、**Accuracy and output**。折りたたんだグループには値の要約が一行で表示され、問題のあるグループには警告マークが表示されます。各高さの行（**Clearance**、**Retract**、**Top**、**Bottom**）には、その下に結果が段取りのワーク原点オフセットにおける Z として表示されます。ワーク原点オフセットの Z を示せない場合（回転した、反転した、または部品が主軸にあるワーク座標系）は、ワールド Z を表示し、その理由を示します。**Generate**、**Apply**、**Close** はページの下部にあり、**Rename**、**Clear toolpath**、**Discard edits**、**Delete operation** はページのその他メニューにあります。
 
 **Finish in this operation**（Passes グループ）は、荒削りパスの後に仕上げシーケンスを切削します。オフの場合、加工ステップに仕上げの記録はありません。オンにすると、初期値は **Finish allowance**（`A`）が 0.25 mm（仕上げパスが **Stock to leave** `S` の上に重なる分として除去する半径方向の材料）、**Finishing passes**（`N`）が 1（1 から 64）、**Spring passes** が 0（0 から 4）です。
 
 - **半径方向の帯:** 荒削りの帯は `S + A` で切削し、各仕上げパス `i`（`1..=N`）は `S + A * ((N - i) / N)` で切削するため、最後の仕上げパスは `S` の位置になります。各スプリングパスは、その最終の壁の工具経路を `S` で繰り返します。最終的な **Stock to leave**（`S`）は壁と底に残ります。たとえば、`S = 0` mm、`A = 0.30` mm、`N = 2`、スプリングパス `1` 回の場合、各帯の残し代は `0.30, 0.15, 0, 0` mm になります。荒削りの帯は `0.30` mm を残し、仕上げパス 1 は `0.15` mm を残し、仕上げパス 2 は `0` mm（`S`）まで切削し、スプリングパスはその `0` mm の壁の工具経路を繰り返します。`S = 0.10` mm で、`A`、`N`、スプリングパスが同じ場合、どの帯も `0.10` mm 大きくなり（`0.40, 0.25, 0.10, 0.10`）、最終的な残し代（Stock to leave）として `0.10` mm が残ります。仕上げパスで除去する仕上げ代（Finish allowance）`A` は荒削りの帯と `S` の間の材料であり、最終的に残る素材ではありません。
-- **Finish feed:** **Override finish feed**（Tool and cutting data（工具と切削データ）グループ）を有効にすると、現在の **Feed** が **Finish feed** にコピーされ、以後は **Feed**（送り）を編集しても変わらず保持されます。これをオフにすると、仕上げパスとスプリングパスは再び **Feed** を引き継ぎます。仕上げシーケンスがオフの間も、この上書き設定は加工ステップに残ります。
+- **Finish feed:** **Override finish feed**（Tool（工具）グループ）を有効にすると、現在の **Feed** が **Finish feed** にコピーされ、以後は **Feed**（送り）を編集しても変わらず保持されます。これをオフにすると、仕上げパスとスプリングパスは再び **Feed** を引き継ぎます。仕上げシーケンスがオフの間も、この上書き設定は加工ステップに残ります。
 - **リード、退避、拒否:** どの帯も加工ステップのリード設定を再利用し、半径方向の帯の間ではクリアランス平面まで退避します。既存の工具径補正（G41/G42）の制限が適用されます。後の帯をきれいに切削できない場合は、名前を示して加工ステップが拒否されます。
 - **別の加工ステップを使う場合:** 仕上げに別の工具やアプローチ方法が必要な場合は、荒削りと仕上げを別々の加工ステップにします。ポケットの領域除去では、領域を除去する工具経路を繰り返すのではなく、別の **2D ポケット** の仕上げパスを使います。Apply は、MCP と同じ、元に戻せる編集で値を反映します。不正な値は、名前を示して拒否されます。
 
@@ -179,6 +183,7 @@ MCP は `set_operation_geometry` で同じ設定を使います。`sketch_chain`
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ DXF 輪郭では、2Dオフセットは2Dポケットと同じ対象を選択し
 
 工具の全幅を使う切削は、それぞれ工具経路上に名前が示されます。ポスト出力する前に、これらの注記を読んでください。
 
-**Start point and Exit point**（出発点と後退点。Lead in / Lead out（アプローチ / 後退）タブ）は、各レベルがアプローチする位置と後退する位置を設定します。モデルの X と Y を入力するか、**Pick start** または **Pick exit** をクリックしてから、ビューポートをクリックします。
+**Start** と **Exit**（出発点と後退点。Entry and exit（アプローチと後退）グループ）は、各レベルがアプローチする位置と後退する位置を設定します。**Type X Y** をクリックしてモデルの X と Y を入力するか、**Pick start** または **Pick exit** をクリックしてから、ビューポートをクリックします。
 
 - 各レベルの最初のリングは、出発点に最も近い点から始まります。垂直切り込み、ヘリカル、ランプは、そこで下降します。Arc アプローチは素材の外の空中で下降し、その円弧がそこでリングにつながります。どのリングを最初にするかは **Pass starts at** で選択します。
 - 各レベルの最後のリングは、後退点に最も近い点まで進み、工具はそこで上昇します。
@@ -468,7 +473,9 @@ A と B の入力欄は Geometry タブの専用の **Manual** セクション�
 
 各深さで、工具はアプローチ穴を開け、溝に沿って重なり合うループを切削します。Microlift の戻りは、切削したばかりの円弧を、わずかに高い Z でたどり直します。切削はこの順序で進むため、各ループは直前の切削で取り除かれた材料の位置から始まります。
 
-**よくある拒否メッセージ:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot"（通路が狭く工具がループできないため、通常の溝として切削してください）、"a loop width of ... leaves the channel"（ループ幅が通路からはみ出します）、"a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher"（マイクロリフトでは戻りの送りがクリアランス平面より上になるため、より高く移動するには退避の戻りを使用してください）。
+**最大の前進ステップ。** 二つのループの間には壁に小さなカスプが残り、アプローチの穴から最初のループまでの隙間はさらに広くなります。幅の広い通路では、工具半径一つ分より広くなります。この加工ステップは、カスプが工具直径の 6.7 %（10 mm の工具では 0.67 mm）より高くなる前進ステップを拒否し、収まる最大のステップを示します。工具半径一つ分のステップは狭い通路には収まります。幅の広い通路ではより短いステップが必要で、非常に幅の広い通路ではどの前進ステップも収まりません。この場合、拒否メッセージはより大きい工具、ポケット、または Adaptive を提案します。90 度 の既定の噛合い制限は、長いステップを短く切り詰めます。仕上げの輪郭加工を追加する価値がある場合は、注記にカスプが示されます。
+
+**よくある拒否メッセージ:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot"（通路が狭く工具がループできないため、通常の溝として切削してください）、"a loop width of ... leaves the channel"（ループ幅が通路からはみ出します）、"forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)"（前進ステップが大きく、工具が届かない帯が残ります。非常に幅の広い通路ではどの前進ステップも使えないため、より大きい工具、ポケット、または Adaptive で切削してください）、"a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher"（マイクロリフトでは戻りの送りがクリアランス平面より上になるため、より高く移動するには退避の戻りを使用してください）。
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ A と B の入力欄は Geometry タブの専用の **Manual** セクション�
 
 アンダカット幅は、カッターの最も幅の広い箇所で測ります。T 溝カッターやキー溝カッターでは外周縁、あり溝カッターでは先端の角、ロリポップカッターでは赤道部です。最初のパスは中心線上を通ります。その後は、パスを二本一組で加えるごとに、ピックフィード分ずつアンダカットが広がります。
 
+**最大ピックフィード。** Slot Undercut は、二つのパスの間に帯が残るピックフィードを拒否します。T 溝またはキー溝のカッターは底で平らな部分の幅を削ります。これはヘッドの直径からコーナR二つ分を引いた値なので、コーナR 1 mm の 10 mm カッターでは最大 8 mm です。あり溝カッターはヘッドの狭い側の端の幅を削ります。高さ 5 mm のヘッドを持つ 20 mm、60 度 のあり溝カッターでは、最大 14.226 mm です。ロリポップカッターは最大でボール直径です。ボールは底に残り山を残し、高い場合は注記に示されます。帯ができないほど狭い溝では、どのピックフィードでも受け付けます。
+
 アプローチ助走距離は、A から溝の線に沿って後方へ、カッターが下降・上昇する点までの距離です。その点は、素材の外側か、先行する加工ステップで切削したポケット内に置いてください。
 
 まず溝の加工ステップでネック用の溝を切削し、その幅をネック用溝幅に指定してください。上方が開いているあり溝やキー溝には、ネック用の溝は不要です。
 
 **ポスト出力を止めるチェック:** カッターの刃部の中や上に材料がある状態での Z 移動（"moves the undercut cutter in Z with material in or over its head"、「刃部の中または上に材料がある状態で、アンダカット用カッターを Z 方向に動かしている」の意味）。刃部より上の材料内にネックやホルダがある場合（"shank/ holder ... collides with the uncut stock"、「シャンク/ホルダが未切削の素材と衝突する」の意味）。これは、ネック用の溝がないか狭すぎると発生します。刃部やネックが部品の内側に入る場合。
 
-**よくある拒否メッセージ:** "entry slot ... mm is too narrow for the ... mm cutter neck"（アプローチ用の溝がカッターのネックに対して狭すぎます）、"undercut width ... mm is narrower than the ... mm cutter head"（アンダカット幅がカッターの刃部より狭いです）、"Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"（溝アンダカットは T 溝、キー溝、あり溝、ロリポップのいずれかのカッターで切削します）。
+**よくある拒否メッセージ:** "entry slot ... mm is too narrow for the ... mm cutter neck"（アプローチ用の溝がカッターのネックに対して狭すぎます）、"undercut width ... mm is narrower than the ... mm cutter head"（アンダカット幅がカッターの刃部より狭いです）、"stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)"（ピックフィードが大きく、工具が届かない帯が残ります）、"Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"（溝アンダカットは T 溝、キー溝、あり溝、ロリポップのいずれかのカッターで切削します）。
 
 **シミュレーション:** 素材のビューでは、刃部とネックの実際の形状どおりに除去されるため、天井部の下にアンダカットが表示されます。ポスト出力の前に実行されるプログラムチェックは、素材を上から読み取るため、アンダカット部の素材は元のまま残ります。アンダカットは、代わりに上記のチェックで判定されます。
 
@@ -576,6 +585,14 @@ A と B の入力欄は Geometry タブの専用の **Manual** セクション�
 
 **選択対象:** 閉じた輪郭。Vビットはその内側を切削します。
 
+モデル全体をソースにした場合、Vビットは Top Z の位置でモデルが持つ輪郭の内側を切削します。この場合は、文字だけのモデルを使い、文字の各穴（O の穴など）はモデルの底まで抜けるようにしてください。文字が彫り込まれている部品や、輪郭の横に一段低い平らな面がある部品は拒否されます。彫刻によって仕上げ済みの上面が削られるためです。代わりに彫り込みのエッジを選択してください。
+
+素材をソースにした場合、Vビットは素材の輪郭の内側を切削します。そのような部品を含む素材も、彫刻が部品に届くほど深くなる場合は拒否されます。Bottom より上に傾斜面や丸い面がある部品も同様です。メッセージにはその部品名が示されます。部品より上の素材だけを彫刻するには、Bottom を部品より上に設定してください。
+
+素材上の選択（たとえば上面）も、選択した領域がそのような部品の上面を覆う場合は同じ規則に従います。素材の横にある選択した部品の場合も同じです。彫り込みのエッジと、浮き出し文字の周りの下地は彫刻されます。Bottom は彫り込みの底、または下地の高さに設定してください。それより深い Bottom は拒否されます。Vビットは彫り込みの壁にも沿える必要があります。壁が Vビットの円錐の側面より緩やかな場合や、選択した凹部に急な面が立っている場合、V-Carve は拒否され、メッセージに切削深さが示されます。角度の広い Vビットは、より緩やかな壁に沿えます。彫り込みの内側に向く部品の角で二つの壁が交わる箇所では、壁は Vビットの側面より急である必要があります。Top は、選択した輪郭の横にある部品の高さに設定してください。そこで部品が Top より高い場合は、Vビットの側面が部品を削るため、V-Carve は拒否されます。
+
+モデル、または素材内の部品のメッシュは、どちら側が外側かを示している必要があります。面の向きが両方向に混在するボディや、開いたシェルを持つボディは拒否されます。その中の彫り込みが見落とされる可能性があるためです。メッシュに 0.005 mm より広い隙間があると、開いたシェルになります。Bottom より上に閉じた中空部分があるモデルも拒否されます。メッシュを修復するか、モデルを再エクスポートするか、彫り込みのエッジを選択してください。そのような部品の上面を覆う素材上の選択も同様です。
+
 | タブ | 設定 | 初期値 |
 |---|---|---|
 | 高さ | Top Z | モデル上面（開始深さ） |
@@ -586,7 +603,9 @@ A と B の入力欄は Geometry タブの専用の **Manual** セクション�
 
 形状の幅が最大深さでの円錐部より広い場所では、先端は Bottom Z で止まります。この場合、Flat clearing は底のピックフィードでその底を平らに切削します。オフの場合、幅の広い場所には、円錐部が届かない材料が残ります。
 
-**よくある拒否メッセージ:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"（V-Carve は Vビットの円錐部で切削するため、面取りカッター（Vビット）が必要）、"the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"（円錐部の刃長が、この V-Carve の最大深さに足りない）、"V-Carve needs Top of Part Z: set the height"（V-Carve には部品上面の Z が必要。高さを設定してください）。
+**最大の底面ピックフィード。** Flat clearing は、全深さのリブが残る可能性のある底面ピックフィードを拒否します。上限は、最大深さで円錐部が切削する幅の半分です。90 度 の Vビットで深さ 2 mm の場合は、最大 1.990 mm です。尖った先端は各ピックフィードに小さな残り山を残し、高い場合は注記に示されます。
+
+**よくある拒否メッセージ:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"（V-Carve は Vビットの円錐部で切削するため、面取りカッター（Vビット）が必要）、"the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"（円錐部の刃長が、この V-Carve の最大深さに足りない）、"floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)"（底面ピックフィードが大きく、工具が届かない帯が残る）、"V-Carve needs Top of Part Z: set the height"（V-Carve には部品上面の Z が必要。高さを設定してください）、"this model has a flat floor ... mm under Top beside that outline"（このモデルには、その輪郭の横の Top より下に平らな底がある）、"this model closes a hole of that outline under Top"（このモデルは Top より下でその輪郭の穴を塞いでいる）、"the model has a body with facets that are wound both ways"、"with an open shell"、"with an edge that more than two facets share"、"with no volume"、"that is wound inside-out"（モデルに、面の向きが両方向に混在する、開いたシェルがある、三つ以上の面が一つのエッジを共有する、体積がない、または裏返しのボディがある。Bottom of Part Z より上の閉じた中空部分も該当するため、Bottom をその上に設定してください）、"the picked recess has a steep finished face that the V-bit cannot follow"（選択した凹部に、Vビットが沿えない急な仕上げ面がある）、"this part stands over Top of Part Z beside the picked area"（この部品は、選択した領域の横で Top of Part Z より上に出ている）。
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ A と B の入力欄は Geometry タブの専用の **Manual** セクション�
 **事例**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![面取り面に沿って当たる面取り工具の円錐部の断面図。](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +687,8 @@ Geometry タブの **Do not touch** は、モデルの面やエッジチェー�
 
 平底の円形加工では、一つのレベルのすべてのリングを、その深さで一続きに切削します。アプローチはレベルごとに一回で、**Pass starts at** の順序で最初のリングに行います。あるリングから次のリングへのリンク移動は、切削平面内の半径方向の送りで、リングの規則により安全が確認されたものです。そのため、工具はリングごとに上昇してアプローチし直すことはありません。安全を確認できないリンク移動は、代わりに工具を持ち上げ、工具経路の注記にその理由が示されます。各リングの半径と円弧は変わりません。
 
+平面の Circular は、出発点と後退点を指定できます（Geometry タブ、またはビューポートのクリック）。各点は円の中心からの半直線として読み取られ、使われるのは X と Y だけです。**Pass starts at** の順序で最初のリングは出発点の半直線から始まり、以降の各リングは反対側の半直線から始まります。最後のレベルでは、最後のリングが一周切削した後、切削方向にそのまま進んで後退点の半直線まで達します。中心にある点、円の外の点、ドーム形状の Circular の点、または傾斜した Circular の点は、名前を示して拒否されます。点を指定しない場合、工具経路は変わりません。
+
 **Perpendicular** の後退を使うと、各レベルの最後のリングでは、工具が持ち上がる前に、切削送りで円の中心へ向かってまっすぐ壁から離れます。リングが小さすぎてリードを取れない場合は、横へ逃げる余地がありません。その場合、工具は自分の切削した溝からまっすぐ上へ送りで抜け、工具経路にその旨が示されます。後退を設定していない場合、工具経路は変わりません。
 
 持ち上げたリンク移動は、選択したランプまたはヘリカルで下に戻ります。それができない場合、工具は代わりに垂直切り込みを行います。その垂直切り込みが、それまでの切削で削られていない柱状の領域に入る場合、工具経路は `EntryStandIn` で警告し（該当する垂直切り込みを一回ずつ数えます）、注記には "plunged into material at the plunge feed"（垂直切り込みの送りで材料に垂直に切り込んだ）と示されます。この警告は注意喚起であり、ポスト出力は保留されません。センターカットできない工具では、このような垂直切り込みは行いません。持ち上げたリンク移動は、ヘリカルで下に戻ります。中心がミクロングリッドから一ミクロン未満ずれていても、ほかの場合と同じように、リングは平面内でリンクされます。
@@ -697,6 +719,8 @@ Geometry タブの **Do not touch** は、モデルの面やエッジチェー�
 
 **座ぐりの下のねじ**は、座ぐりの底から下へ、その下にある細い穴の中で切削します。次の三つの場合は、該当する内容と穴の X Y を示して拒否されます。穴がねじの底まで途切れずに続いていない場合（"thread milling cuts only a bore it can see"（ねじのフライス加工は、確認できる穴だけを切削する））。ねじが段の部分まで達し、細い穴の深さがねじの底から上に一ピッチ未満しかない場合。段がねじの外径より内側に張り出し、ねじフライスの歯がその段を削ってしまう場合。
 
+**貫通穴**は、出口までねじが切られます。フライス工具は **Break-through**（Heights タブ）の分だけ出口を越えて進みます。既定値は一ピッチで、4 条を超える多条ねじではリードの四分の一です。これは、アプローチ円弧がねじの開始前にリードの四分の一だけ上昇するためです。この上昇分より短い Break-through を指定すると、加工ステップの注記に、穴の出口側でねじのない部分の量が示されます。フライス工具には、部品の下にその分の空きが必要です。
+
 **よくある拒否:** "thread milling needs at least one hole"（ねじのフライス加工には少なくとも一つの穴が必要）、"a thread mill needs a positive pitch to time its helix against"（ねじフライスには、ヘリカルの基準となる正のピッチが必要）、"infeed must sit between 0 and the ... mm thread depth this pitch stands at"（切込みは、ゼロから、このピッチで決まるねじ深さまでの範囲でなければならない）、"the thread at (...) reaches into the step ..."（その位置のねじが段に達している）、"the step above the thread at (...) stands inside the thread's ... mm major diameter ..."（ねじの上の段がねじの外径より内側にある）。
 
 ## ドリル
@@ -707,6 +731,7 @@ Geometry タブの **Do not touch** は、モデルの面やエッジチェー�
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![軸方向の穴あけストロークと退避を示す側面ビュー。](../../../operation-paths.svg#Drill)
@@ -797,4 +822,4 @@ Heights タブでは、切込み深さを **Helix pitch** と呼びます。こ�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

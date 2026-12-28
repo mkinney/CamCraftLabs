@@ -46,7 +46,7 @@ El eje de la barra es el eje X, porque el microARC 4 gira alrededor de X. El dec
 
 1. **Monte la máquina.** En el navegador, haga clic en la fila **Machine**. En la lista **Library**, elija `Tormach 770MX + microARC 4`.
 2. **Elija el postprocesado.** En el navegador, haga clic en la fila **Post** y elija `Tormach PathPilot` en la lista.
-3. **Ajuste la unidad.** Haga clic en {{ <icon name="tree-stock" /> }} **Stock** en la cinta de opciones. En la fila **Units**, elija **Inches**. Este programa empieza con `G20`.
+3. **Ajuste la unidad.** En la misma página, en la fila **Program units**, elija **Inches**. Este programa empieza con `G20`.
 
 El archivo de máquina indica cuatro cosas sobre el eje A. Compare cada una con su máquina antes de fiarse de un programa:
 
@@ -61,8 +61,8 @@ La velocidad de A de 360 grados por minuto es la velocidad que el simulador Path
 
 ## Modelo, pieza en bruto y decalaje de origen
 
-1. **Importe el modelo.** Haga clic en {{ <icon name="folder-open" /> }} **Model** y elija `examples/models/first-continuous-4axis-part.obj`. Un archivo OBJ no tiene unidad y CamCraft lee sus números como milímetros. El eje del modelo es el eje X. Su extremo libre está en X 0 y el eje pasa por Y 0, Z 0.
-2. **Defina la pieza en bruto.** En la página Stock, elija **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 y **Height (Z)** 0.75, y después **X center** -1, **Y center** 0 y **Z bottom** -0.375. Haga clic en **Apply**. La caja son las 2 in de barra que sobresalen de las garras. Una pieza en bruto Cylinder siempre está orientada a lo largo de Z, por lo que no puede ser una barra a lo largo de X.
+1. **Importe el modelo.** Elija **File** > **Import model…** y seleccione `examples/models/first-continuous-4axis-part.obj`. Un archivo OBJ no tiene unidad y CamCraft lee sus números como milímetros. El eje del modelo es el eje X. Su extremo libre está en X 0 y el eje pasa por Y 0, Z 0.
+2. **Defina la pieza en bruto.** Abra el menú del grupo **Setup** (haga clic en su nombre, debajo de los botones) y elija {{ <icon name="tree-stock" /> }} **Stock**. Elija **Box** y **Fixed size**. Escriba **Length (X)** 2, **Width (Y)** 0.75 y **Height (Z)** 0.75, y después, en **Position and rotation**, **X center** -1, **Y center** 0 y **Z bottom** -0.375. Cada valor se aplica al salir de su campo. La caja son las 2 in de barra que sobresalen de las garras. Una pieza en bruto Cylinder siempre está orientada a lo largo de Z, por lo que no puede ser una barra a lo largo de X.
 3. **Compruebe el decalaje de origen.** Haga clic en {{ <icon name="tree-wcs" /> }} **Origin**. Deje **X origin**, **Y origin** y **Z origin** en 0.
 
 No se le indica a CamCraft dónde está la mesa giratoria. Una operación de mecanizado de mesa giratoria obtiene del modelo, mediante un ajuste, el eje de revolución, y ese eje debe estar en la línea del eje A de la máquina. El postprocesado gira después cada punto alrededor del decalaje de origen. Por lo tanto, G54 Y0 y Z0 deben estar en la línea alrededor de la cual gira la mesa. En la máquina:
@@ -77,7 +77,7 @@ No se le indica a CamCraft dónde está la mesa giratoria. Una operación de mec
 
 Use una fresa esférica de 1/8 in. Su punta redondeada sigue los puntos de contacto radiales de la pasada. Rotary Parallel también calcula con una fresa frontal plana o con una herramienta tórica, pero un programa así todavía no admite el postprocesado: el material que deja no se mide. Para una pieza que quiera cortar, use la herramienta de punta esférica.
 
-Haga clic en {{ <icon name="tools" /> }} **Tools** y después en **New tool…**. Ponga **Type** en **Ball nose** y escriba estos valores:
+Haga clic en {{ <icon name="tools" /> }} **Tools**, después en **New...** y en **New tool…**. Ponga **Type** en **Ball nose** y escriba estos valores:
 
 | Campo | T1 |
 |---|---|
@@ -94,7 +94,7 @@ La ranura helicoidal es más larga que el radio de la barra, 0.375 in, porque la
 
 ## La operación de mecanizado
 
-Añada una {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** desde la pestaña de flujo de trabajo **Multi-axis**. Ponga su **Tool** en `BN 1/8`, la fresa de vástago de punta esférica, y su **Source** en el modelo, `first-continuous-4axis-part`. Haga clic en **Rename**, escriba `Journal` y elija **Apply name**. Después, ajuste estos valores:
+Añada una {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** desde el grupo **Multi-axis** de la cinta de opciones. Ponga su **Tool** en `BN 1/8`, la fresa frontal esférica, y su **Source** en el modelo, `first-continuous-4axis-part`. Haga clic en **Rename**, escriba `Journal` y elija **Apply name**. Después, ajuste estos valores:
 
 | Pestaña | Ajuste | Valor |
 |---|---|---|
@@ -323,4 +323,4 @@ El programa deja sin mecanizar la cara extrema del lado del plato de garras, por
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

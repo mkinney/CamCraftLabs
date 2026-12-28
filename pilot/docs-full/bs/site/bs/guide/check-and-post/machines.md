@@ -17,7 +17,7 @@ Datoteka mašine (`.mch`) deklariše **vrstu**: `mill`, `router`, `lathe`, `mill
 |---|---|---|---|
 | Glodalica | 2D glodanje, 3D glodanje, bušenje, višeosna obrada | svaki postprocesor za glodanje | VMC s 3 ose, 5-osna sa zakretanjem glave, Tormach, Carvera |
 | Ruter | iste operacije kao Glodalica, s opcijama za ruter | svaki postprocesor za glodanje | Tormach 24R, xsTECH, Sienci AltMill |
-| Strug | Struganje, plus aksijalno bušenje (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (nacrt) | 2-osni centar za struganje, Tormach 8L, 15L, 15LX |
+| Strug | Struganje, plus aksijalno bušenje (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D i 801T, nacrt), Centroid CNC12 Lathe (nacrt), Doosan Puma Lathe (nacrt) | 2-osni centar za struganje, Tormach 8L, 15L, 15LX |
 | Glodačko-strugarski centar (pogonjeni alati) | glodanje i struganje | svaki postprocesor za glodanje i strug, osim Heidenhain Klartext | 5-osna višenamjenska mašina |
 | Plazma | Samo plazma profil | Tormach PathPilot Plasma | Tormach 1300PL |
 | Žičana / uranjajuća EDM | Wire Contour (žičana erozija); Sinker Burn, Side Burn (uranjajuća erozija) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (dopunite njihove EDM podatke), AGIECUT Classic 2S (predložak, samo za postprocesor za žičanu eroziju Agie Wire EDM (AgieVision)), G-EDM Wire EDM (predložak, za postprocesor G-EDM Wire EDM; unesite svoje hodove osa i skupove parametara generatora), Brother HS-70A (unesite hodove osa te mašine; zamijenite primjere skupova parametara generatora); za uranjajuću eroziju sami obezbijedite datoteku mašine |
@@ -30,7 +30,7 @@ Birač prikazuje postprocesore za vrstu mašine u postavci. Učitani postproceso
 
 ## Glodalica
 
-Zadani tip. Traka prikazuje sekcije za glodanje (2D, 3D, Drilling, Multi-axis). Obrtne ose u datoteci otključavaju rotacijske i višeosne operacije; osa koja navodi smjer naginjanja (zakretna glava ili nagibni obrtni sto) izvodi zakretanje reznog alata, dok C sto samo okreće dio. Program koji traži zakretanje koje mašina ne može zauzeti odbija se, uz navođenje onoga što se odbija.
+Zadani tip. Vrpca prikazuje grupe za glodanje (2D, Drill, 3D, Probe). Obrtne ose u datoteci dodaju grupu Multi-axis s rotacijskim i višeosnim operacijama; osa koja navodi smjer naginjanja (zakretna glava ili nagibni obrtni sto) izvodi zakretanje reznog alata, dok C radni stol samo okreće dio. NC program koji traži zakretanje koje mašina ne može zauzeti odbija se, uz navođenje onoga što se odbija.
 
 Za postavljanje 3+2 obrade i kontinuirane 4-osne i 5-osne obrade, o tome koje mašine i postprocesori to dozvoljavaju i šta se provjerava, pogledajte [4-osna i 5-osna obrada](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprocesor čita sljedeće postavke upravljačke jedinice i alata iz datoteke 
 
 - `controller.haas_control` bira `classic` ili `ngc` za Haas postprocesor kada je **Control generation** postavljeno na **From machine**. Predložak Haas VF-7 Classic bira `classic`. Ako polje ne postoji, postprocesor koristi NGC.
 - `controller.work_offset_max` je posljednji red tabele nultih tačaka u upravljačkoj jedinici. Postprocesor odbija nultu tačku radnog predmeta čiji je broj reda veći od tog reda i imenuje postavku.
+- `general.pallet_changer` je true ili false. True znači da mašina ima izmjenjivač s dvije palete. LinuxCNC postprocesor tada zapisuje M60 između dvije sekcije koje navode različite palete, nakon povlačenja, i samo za ta dva naziva. Vrijednost koja nije true ni false odbija se, uz navođenje onoga što se odbija. NC program koji navodi treću paletu, ili koji paletu navodi samo u nekim sekcijama, odbija se, uz navođenje onoga što se odbija. Postprocesor čita paletu iz toka NC programa.
 - `tooling.marking_head` navodi glavu za označavanje mašine za rezanje plazmom, vodenim mlazom ili laserom: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` i `dy` su položaj glave za označavanje u odnosu na reznu glavu, u jedinici dužine datoteke. `on_code` i `off_code` su brojevi M kodova od 1 do 999. Kod koji upravljačka jedinica već koristi (M0-M9, M30, M60, M200-M213) odbija se uz poruku koja ga imenuje, kao i dva jednaka koda, odmak jednak nuli i glava za označavanje na drugoj vrsti mašine. Operaciji Center Punch koja označava glavom za označavanje potreban je ovaj blok.
 - `tooling.max_tool_number` je najveći broj alata u tabeli alata. Svaki postprocesor odbija veći broj alata i imenuje ga, prije nego što zapiše program: "tool number ... is above the machine tool table maximum ..." (broj alata je veći od maksimuma tabele alata mašine). Promijenite broj alata ili u datoteci s opisom mašine navedite stvarnu granicu upravljačke jedinice. Mašina koja ne navodi granicu zadržava pravilo samog postprocesora. Isporučene Tormach PathPilot glodalice navode 1000, a PathPilot strugovi 99.
 - Uz `tooling.d_number: "tool-number"` Siemens 840D postprocesor zapisuje reznu oštricu D jednaku broju alata T.
@@ -95,13 +96,13 @@ Biblioteka sadrži i mašine **Sienci AltMill 2x4**, **4x4** i **4x8**, uparene 
 
 ## Strug
 
-Radno vreteno obrće dio; X je prečnik. Traka prikazuje Drilling (aksijalno bušenje, operacija Drill) i Turning (struganje). Operacije glodanja odbijaju se na tokarilici, a operacija Drill dopuštena je samo zato što je provrt duž ose vretena najjednostavniji provrt za revolversku glavu: provrt izvan ose odbija se, uz poruku koja ga imenuje.
+Radno vreteno obrće dio; X je prečnik. Vrpca prikazuje Turning (struganje) i Drill (aksijalno bušenje, operacija Drill). Operacije glodanja odbijaju se na tokarilici, a operacija Drill dopuštena je samo zato što je provrt duž ose vretena najjednostavniji provrt za revolversku glavu: provrt izvan ose odbija se, uz poruku koja ga imenuje.
 
 Postavka za tokarilicu može navesti **ograničenje broja obrtaja za stezanje obratka**, to jest deklarisani maksimum stezne glave ili stezne čahure. Pri konstantnoj brzini rezanja (G96) gornja granica broja obrtaja u postprocesiranom programu je najniža od granica mašine, alata i stezanja obratka. Pri konstantnom broju obrtaja (G97) operacija iznad ograničenja odbija se na provjeri programa i nikada se ne ograničava prešutno. Hodovi klizača ocjenjuju se na postprocesiranoj putanji.
 
 Datoteke za Tormach 8L, 15L Slant-PRO i 15LX Slant-PRO navode kruto urezivanje navoja (iz njihovih uputstava za operatera), pa prozor Machines za njih prikazuje **yes**. U grafičkom prikazu osa vretena tokarilice leži slijeva nadesno, a njen obradni prostor je valjak oko te ose.
 
-Postprocesori: Fanuc Lathe (zadani za tokarilicu) i Tormach PathPilot Lathe.
+Postprocesori: Fanuc Lathe (zadani za tokarilicu), Tormach PathPilot Lathe i Siemens Sinumerik Lathe (808D i 801T, nacrt — korisnik s tom mašinom mora izvesti rez u zraku i poslati **Machine support report** prije nego što red glasi **supported**).
 
 Česta odbijanja: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` i `<post> does not serve <machine>, a turning machine` (postprocesor za glodanje u postavci za tokarilicu).
 
@@ -160,4 +161,4 @@ Operacije se pri postprocesiranju provjeravaju prema mašini, pa prebacivanje st
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

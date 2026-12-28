@@ -11,10 +11,11 @@
 //! docs/decisions/236-mold-silicone-epoxy.md; the sizes no source gives are named below.
 
 use crate::catalog::{f1, tr};
-use crate::data::{Row, Value, pour_check, silicone_for_metal};
+use crate::data::{Row, Value, id_in, name_of, names_of, pour_check, silicone_for_metal};
 use crate::fit::{MM_PER_IN, Tables, known};
 use crate::hit::p3;
 use crate::make::{Cut, MakeSettings, r4, r4v};
+use crate::make_checks::by_id;
 use crate::shape::Shape;
 use crate::silicone_core::{self, Side};
 use findings::Report;
@@ -103,7 +104,7 @@ fn pct(v: &Value) -> Option<f64> {
 
 /// The silicone mold of a part, from the shipped tables.
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<SiliconeMade, String> {
-    make_with(file, brep, s, &Tables::shipped()?)
+    make_with(file, brep, &by_id(s)?, &Tables::shipped()?)
 }
 
 /// The silicone mold of a part, from the given tables.
@@ -138,7 +139,7 @@ pub fn make_with(
             .first()
             .cloned()
             .ok_or_else(|| tr!("silicone.takes_none", process = pid))?,
-        m => m.to_ascii_lowercase(),
+        m => id_in(&t.materials, m),
     };
     let mat = t
         .materials
@@ -175,9 +176,9 @@ pub fn make_with(
     if !process.materials.contains(&mat_id) {
         return Err(tr!(
             "make.takes",
-            process = pid,
-            list = process.materials.join(", "),
-            id = mat_id
+            name = name_of(&t.materials, &mat_id),
+            process = &process.name,
+            list = names_of(&t.materials, &process.materials)
         ));
     }
     let sil = silicone(process, t, &sil_id)?;

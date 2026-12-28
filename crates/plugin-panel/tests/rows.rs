@@ -40,6 +40,8 @@ fn wrap_keeps_every_word_and_the_width() {
     // A word longer than a row is cut, never lost.
     assert_eq!(wrap(&"x".repeat(50), WIDTH).concat(), "x".repeat(50));
     assert!(wrap("", WIDTH).is_empty());
+    // A Chinese or Japanese word too, by its columns, and the next word goes on behind its end.
+    assert_eq!(wrap("x a長b長c d", 4), ["x", "a長b", "長c", "d"]);
     // A zero width is taken as one character, not a hang.
     assert_eq!(wrap("ab", 0), vec!["a", "b"]);
 }
@@ -191,17 +193,56 @@ fn small_text_helpers() {
     assert_eq!(mm(25.46), "25.5");
 }
 
-/// A listener cannot clear the panel: what `old` wrote beyond the new cells is made empty.
+/// Rows that were broken before are the same cells, also from row 10 and row 100 on.
 #[test]
-fn cells_go_over_all_of_the_old_ones() {
-    let old = plugin_panel::text_rows("step", &["one".into(), "two".into(), "three".into()]);
-    let new = plugin_panel::text_rows("step", &["new".into()]);
-    let out = plugin_panel::over(new.clone(), &old);
+fn lines_that_are_broken_already_give_the_same_rows() {
+    let long = LONG.repeat(20);
+    let items = [
+        Item::new("a", "Short.", 0),
+        Item::new("a", long.as_str(), 0),
+    ];
+    let broken: Vec<String> = ["Short.", &long]
+        .iter()
+        .flat_map(|t| wrap(t, WIDTH))
+        .collect();
+    assert!(broken.len() > 100);
+    let cells = plugin_panel::line_rows("step", "a", &broken);
+    assert_eq!(cells, item_rows("step", &items));
+    assert_eq!(cells[3 * 9].0, "/step/9/id");
+    assert_eq!(cells[3 * 10 + 1].0, "/step/10/text");
+    assert_eq!(cells[3 * 100 + 2].0, "/step/100/indent");
+}
+
+/// A listener cannot clear the panel: the rows that a longer table left beyond the new ones are made empty.
+#[test]
+fn the_rows_that_are_left_over_are_made_empty() {
+    let mut new = plugin_panel::text_rows("step", &["new".into()]);
+    // A list whose name starts the same is another one.
+    new.extend(say_rows("step-say", &["one", "two"], 0));
+    let mut out = new.clone();
+    let left = [("status", "label", 0), ("step", "text", 3)];
+    plugin_panel::empty_after(&mut out, &left);
     assert_eq!(out[..new.len()], new);
-    let rest: Vec<&plugin_panel::Cell> = out[new.len()..].iter().map(|(_, c)| c).collect();
-    let empty = plugin_panel::Cell::Text(String::new());
-    assert_eq!(rest, [&empty, &empty]);
-    assert_eq!(plugin_panel::over(new.clone(), &new), new);
+    let empty = |path: &str| (path.to_string(), String::new());
+    let left = texts(&out[new.len()..]);
+    assert_eq!(left, [empty("/step/1/text"), empty("/step/2/text")]);
+    let mut same = new.clone();
+    let left = [("step", "text", 1), ("step-say", "label", 2)];
+    plugin_panel::empty_after(&mut same, &left);
+    assert_eq!(same, new);
+}
+
+/// Counted rows are the rows that the text is broken into, with cut words and wide characters too.
+#[test]
+fn rows_are_counted_as_they_are_broken() {
+    let (word, wide) = ("x".repeat(65), "長".repeat(40));
+    let mixed = format!("a {word} b {wide} c {LONG}");
+    for text in ["", "  ", "One.", LONG, &word, &wide, &mixed] {
+        for width in [0, 1, 2, 7, WIDTH] {
+            let rows = plugin_panel::row_count(text, width);
+            assert_eq!(rows, wrap(text, width).len(), "{text:?} at {width}");
+        }
+    }
 }
 
 /// The counted rows of a tab are the rows its cells build (CamCraftLabs#1512): the listeners

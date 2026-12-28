@@ -52,12 +52,12 @@ A CamCraft nem készít külön felfogást minden szöghöz. Egyetlen felfogás 
 
 1. **Szerelje fel a gépet.** A böngészőben kattintson a **Machine** sorra. A **Library** listában válassza a `Tormach 770MX + microARC 4` elemet. A gép azonnal felszerelésre kerül. A gépfájl egy A nevű, X körüli forgótengelyt ad meg mozgáskorlát nélkül (a PathPilot az A tengelyt folyamatosként kezeli, szoftveres végállás nélkül). Megadja továbbá a `nose_to_axis` 10.6 értéket (hüvelykben, az orsóorrtól az A tengelyvonalig, a Z tengely felső helyzetében). Az [indexelési átfordulás ellenőrzése](@/guide/multi-axis/checks.md) ezt a számot használja.
 2. **Válassza ki a posztprocesszort.** A böngészőben kattintson a **Post** sorra, és válassza a listából a `Tormach PathPilot` elemet.
-3. **Állítsa be a mértékegységet.** Kattintson a szalagon a {{ <icon name="tree-stock" /> }} **Stock** gombra. A **Units** sorban válassza az **Inches** lehetőséget. A dokumentum mértékegysége egyben a posztprocesszált program mértékegysége is, ezért ez a program a `G20` kóddal kezdődik.
+3. **Állítsa be a mértékegységet.** Ugyanezen az oldalon, a **Program units** sorban válassza az **Inches** lehetőséget. A dokumentum mértékegysége egyben a posztolt program mértékegysége is, ezért ez a program a `G20` kóddal kezdődik.
 
 ## Modell, előgyártmány és nullponteltolás
 
-1. **Importálja a modellt.** Kattintson a {{ <icon name="folder-open" /> }} **Model** gombra, és válassza a `examples/models/first-4axis-part.obj` fájlt. Az OBJ fájlnak nincs mértékegysége, és a CamCraft a számait milliméterként olvassa be. A Stock (előgyártmány) oldal mutatja a modell méretét: 1.5 x 0.75 x 0.75 in. A rúd tengelye az X tengely. A szabad vég az X 0 helyen van, a tengely pedig az Y 0, Z 0 ponton halad át.
-2. **Az előgyártmány illesztése.** A Stock (előgyártmány) oldalon válassza a **Box** lehetőséget, állítsa a **Fit margin** értékét 0 értékre, és kattintson a **Fit to Models** gombra. Az előgyártmány most az a hasáb, amelybe a körrúd belefér: **Length (X)** 1.5, **Width (Y)** 0.75 és **Height (Z)** 0.75, valamint **X center** -0.75, **Y center** 0 és **Z bottom** -0.375. A Cylinder típusú előgyártmány mindig a Z tengely mentén áll, ezért nem lehet X irányú rúd. A hasáb azon a négy lapon érinti a rudat, amelyeken a munka fogást vesz.
+1. **Importálja a modellt.** Válassza a **File** > **Import model…** parancsot, és jelölje ki a `examples/models/first-4axis-part.obj` fájlt. Az OBJ fájlnak nincs mértékegysége, és a CamCraft a számait milliméterként olvassa be. A Stock (előgyártmány) oldal mutatja a modell méretét: 1.5 x 0.75 x 0.75 in. A rúd tengelye az X tengely. A szabad vég az X 0 helyen van, a tengely pedig az Y 0, Z 0 ponton halad át.
+2. **Az előgyártmány illesztése.** Nyissa meg a **Setup** csoport menüjét (kattintson a gombok alatti nevére), és válassza a {{ <icon name="tree-stock" /> }} **Stock** elemet. Válassza a **Box** és az **Around the model** lehetőséget, és állítsa 0 értékre az **Add sides**, **Add top** és **Add bottom** mezőt. Minden érték akkor lép érvénybe, amikor elhagyja a mezőjét. Az előgyártmány most az a hasáb, amelybe a körrúd belefér: **Length (X)** 1.5, **Width (Y)** 0.75 és **Height (Z)** 0.75, valamint (a **Position and rotation** alatt) **X center** -0.75, **Y center** 0 és **Z bottom** -0.375. A Cylinder típusú előgyártmány mindig a Z tengely mentén áll, ezért nem lehet X irányú rúd. A hasáb azon a négy lapon érinti a rudat, amelyeken a munka fogást vesz.
 3. **Ellenőrizze a nullponteltolást.** Kattintson a {{ <icon name="tree-wcs" /> }} **Origin** gombra. Hagyja az **X origin**, **Y origin** és **Z origin** értékét 0 értéken. A G54 nullponteltolás ekkor a rúd szabad végén, az A tengelyvonalon van.
 
 A nullponteltolásnak az A tengelyvonalon kell lennie. A `tormach.cps` minden indexelt fogást az elfordított alkatrész koordináta-rendszerében ír ki, és ez csak akkor helyes, ha a G54 Y0 és Z0 azon az egyenesen van, amely körül az alkatrész elfordul. A gépen:
@@ -69,7 +69,7 @@ A nullponteltolásnak az A tengelyvonalon kell lennie. A `tormach.cps` minden in
 
 ## Eszközök
 
-Kattintson a {{ <icon name="tools" /> }} **Tools** gombra, majd a **New tool…** gombra. A szerkesztő szármaróval indul. Hozzon létre két szerszámot:
+Kattintson a {{ <icon name="tools" /> }} **Tools** gombra, majd a **New...** és a **New tool…** elemre. A szerkesztő szármaróval indul. Hozzon létre két szerszámot:
 
 | Mező | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Mindegyiknél válassza az **Add tool** lehetőséget. A szerszámok a lista sor
 
 ## Az öt művelet
 
-Minden művelet egy {{ <icon name="op-slot" /> }} **Slot** a **2D** munkafolyamat-fülről: egy egyenes menet két beírt pont között. Az alábbi táblázatok minden sorához:
+Minden művelet egy {{ <icon name="op-slot" /> }} **Slot** a menüszalag **2D** csoportjából: egy egyenes fogás két beírt pont között. Az alábbi táblázatok minden sorához:
 
 1. Adjon hozzá egy **Slot** műveletet. Állítsa be a **Tool** mezőt, a **Source** mezőt pedig hagyja Stock (előgyártmány) értéken.
 2. Kattintson a **Rename** gombra, írja be a nevet, majd válassza az **Apply name** lehetőséget.
@@ -311,4 +311,4 @@ Elérhető a kezelőfelület fej nélküli (headless) képrögzítése. Az útmu
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

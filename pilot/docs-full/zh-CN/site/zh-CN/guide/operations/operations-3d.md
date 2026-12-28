@@ -62,6 +62,19 @@ aliases = ["guide/operations-3d/"]
 
 自适应按恒定负载规划每一层；如果某层被其规划器拒绝，则改用偏置环切削，刀路中会说明这一点。这样的层按 **Pass starts at** 的设定（内侧或外侧）开始走各环；设为自动时保持偏置环的顺序，并由刀路备注指明是哪一侧。在自适应下，**方法**用于选择螺旋或摆线。摆线方式用始终位于该层区域内的环圈清除每一层。这些环圈通过各自的镗孔螺旋线进刀，并经退刀平面连接，因此摆线层不读取进刀和连接设置。环圈无法切削的层改按螺旋规划切削，刀路中会指明其 Z 值。偏置层壳和残料粗加工保持使用偏置环。**偏置层数**使各环在层与层之间沿模型曲面走刀，因此陡壁会像等高线加工那样切削，而不是呈阶梯状。**残料粗加工**会以每层切深的一半追加一组收尾层，用于切除各层遗留的残料。**进给优化**在切削量较大处将进给降到编程进给以下（绝不会高于编程进给）。
 
+**最大行距。**如果行距大于刀具刀尖能够清除的宽度，在 Zigzag 和 Auto 的行与行之间会残留脊，在等高外形加工的环形走刀中心则会残留一根料柱。因此限值取决于刀尖，并且环形走刀的行距取行走刀的一半：
+
+| 工具 | Zigzag 和 Auto | 等高外形加工 |
+|---|---|---|
+| 平底立铣刀 | 直径 | 直径的一半 |
+| 牛鼻刀 | 平底部分（直径减去两倍圆角半径）或直径的 0.6 倍，取两者中较大者 | 上述值的一半 |
+| 球头刀 | 直径的 0.6 倍 | 直径的 0.3 倍 |
+| 主偏角小于 90 度的可转位铣刀 | 刀尖处的平底部分：45 度面铣刀为 48.4 mm，尽管其标称直径为 60 mm | 刀尖处平底部分的一半：24.2 mm |
+
+球头刀或大圆角半径的牛鼻刀在其限值下残留的脊高最多为其直径的十分之一。
+
+更大的行距会被拒绝，提示信息中会指明该项（"stepover ... mm leaves bands the tool cannot reach (at most ... mm for the ... strategy: ...)"，即该行距会留下刀具够不到的条带，该策略有最大行距限制）。回转偏置和多轴粗加工具有相同的限值。
+
 当 **3D Adaptive** 回退到偏置环时，会发出 **Adaptive fell back to Offset rings** 警告，每个回退层（及区域）计为一条。工序页面的状态会在该警告下列出每条回退备注：备注指明各个区域，以及自适应规划器为何无法切削该区域。例如，偏置层壳保持使用偏置环，是因为自适应规划的抬刀返回移动是在平面上验证的。回退警告仅为提示性警告：**后置处理不会被阻止**，因为这些环仍要经过验证。碰撞或过切警告仍会阻止后置处理。要更改规划，请检查指明的区域，调整其策略或参数，然后重新生成。
 
 **残留毛坯旁的连接。**如果先前的工序在侧壁上留下了毛坯（例如加工余量，或刀具过宽而无法进入拐角），沿该侧壁下降的连接不会以快速移动穿过这些毛坯。它先快速下降到略高于残留毛坯的位置，然后沿同一直线以下刀进给继续下行。使用球头刀或牛鼻刀时，刀具的圆角部分也计算在内：如果快速移动中刀具圆角的扫掠范围会穿过侧壁旁的残留毛坯，该移动同样改用进给方式。刀具路径备注会说明这一点；如果程序中仍有穿过此类毛坯的快速移动，Verify（校验）会拒绝，并指明是哪一个快速移动。
@@ -80,7 +93,7 @@ aliases = ["guide/operations-3d/"]
 
 当走刀在越过 Retract Z 或 Clearance Z（退刀高度或安全距离高度）跳转后于某一层内部重新开始时（例如在岛的另一侧），CamCraft 会检查此前在该深度或更低处是否已有直线切削移动经过重新起刀点，以证明整个刀具圆盘范围内已无材料（圆弧不能证明整个圆盘范围内无材料）。如果无法证明整个圆盘范围内无材料，且**进刀**不是**下刀**，CamCraft 会按顺序尝试以下下降方式，且不越过先前的移动，也不插入实体：从上方切削平面开始，采用该工序自身的**进刀**（**Helix**、**Ramp** 或 **Arc**，即螺旋、斜坡或圆弧）；沿走刀方向的之字形斜坡（备注 `entry: a pass start inside the level has no room for the entry - ramp along the pass instead`）；或直线下刀（备注 `entry: a pass start inside the level has no room for the entry or a ramp - plunged there`）。当使用中心切削刀具且**进刀**为**下刀**时，或已证明整个圆盘范围内无材料时，重新起刀直接下刀，不添加备注。
 
-如果刀具关闭了**中心切削（可下刀进入实体）**，在层内重新开始走刀时，还会检查此前在该深度或更低处的切削移动是否已清除刀具中心部分下方的材料（即距重新起刀轴线半个刀具半径以内，或四分之一刀具直径以内）。当中心部分下方仍是实体时，CamCraft 会尝试沿第一刀采用 **Helix**（螺旋）或之字形斜坡，如果两者都放不下，则拒绝该工序并指明其名称（`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`）。当先前的切削已清除中心部分时，CamCraft 仍会先尝试无干涉的 **Helix** 或 **Ramp**（斜坡）；如果两者都放不下，它不会拒绝该工序，而是在已清除的中心部分上方下刀，并附带备注 `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core`。
+如果刀具关闭了 **Centre cutting**，在层内重新开始走刀时，还会检查此前在该深度或更低处的切削移动是否已清除刀具中心部分下方的材料（即距重新起刀轴线半个刀具半径以内，或四分之一刀具直径以内）。当中心部分下方仍有未切削的材料时，CamCraft 会尝试沿第一刀采用 **Helix**（螺旋）或之字形斜坡，如果两者都放不下，则拒绝该工序并指明其名称（`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`）。当先前的切削已清除中心部分时，CamCraft 仍会先尝试无干涉的 **Helix** 或 **Ramp**（斜坡）；如果两者都放不下，它不会拒绝该工序，而是在已清除的中心部分上方下刀，并附带备注 `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core`。
 
 **拾取的面会限定清除范围。**带有面选择的 3D Pocket 挖槽工序只清除所拾取面的投影范围；该范围按 3D Finish 精加工查找面的方式确定，并裁剪到加工区域。无法限定清除范围的选择会被拒绝并指明原因对象，而不会当作整个模型处理：未选到任何面、沿刀具轴方向看去呈侧立的侧壁、在多个模型上拾取，或投影范围位于加工区域之外。没有任何拾取或拾取了整个实体的 3D Pocket 会清除整个模型。与零件边缘连通的型腔，其切削会越过开口边，与 2D Pocket 相同；窄于刀具的缺口会被拒绝并指明。
 
@@ -223,4 +236,4 @@ aliases = ["guide/operations-3d/"]
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -5,3 +5,4 @@ Latvian, climb milling: *līdzfrēzēšana (vienvirziena frēzēšana)*.
 Latvian, offsets, when the English names no kind: work zeros and tool offsets. A preset is not a default setting. An MCP tool: *rīks*.
 Latvian, mesh: *režģis*. Flute length: *darba garums*. Edge break: *šķautnes noņēmums*. These are the words of the guide.
 Latvian, the page "Reading a refusal": *Kā lasīt atteikumu*. Names of operations: the English name of the app, with the Latvian beside it in lists and headings.
+Latvian, thread pitch: *vītnes solis*; thread lead: *vītnes kāpums*. The rise of an arc is *pacēlums*. Coolant changes: another coolant mode, not new fluid.

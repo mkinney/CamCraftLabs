@@ -3,7 +3,7 @@
 //! its numbers. The rows are `plugin_panel::lines`, as the tab Make it of the machinability plugin.
 //! Provenance: our own wording; the steps are those of `mold::make_script::script`.
 
-use crate::make_mold::{block_mm, settings};
+use crate::make_mold::{block_mm, no_seat, settings};
 use crate::text::{t, tf};
 use mold::make::Plan;
 use plugin_panel::lines::{Tab, TabLine};
@@ -19,6 +19,10 @@ const STEPS: [(&str, &str); 5] = [
     ("mold.step.cut", "mold.step.cut.more"),
     ("mold.step.split", "mold.step.split.more"),
 ];
+
+/// The lines at the end of the tab when the process has a mold: the heading, the steps and the line
+/// about Undo ([`tab`]). What is missing, and why the last press made no mold, stands above them.
+const STEP_LINES: usize = STEPS.len() + 2;
 
 /// What the button needs of a design with `bodies` and does not have.
 pub fn missing(
@@ -39,6 +43,8 @@ pub fn missing(
     if machine.is_none() && !mold::cast::is_casting(&check.process) {
         out.push(TabLine::new(t("mold.machine"), t("error.machine")));
     } else if let Err(why) = settings(check, machine, gate, "") {
+        out.push(TabLine::heading(why));
+    } else if let Some(why) = no_seat(check, machine) {
         out.push(TabLine::heading(why));
     }
     out
@@ -101,7 +107,8 @@ pub fn first() -> Tab {
 }
 
 /// The line above the tab (CamCraftLabs#1498): what is missing, or why the last press made no mold, or
-/// that the button of the `ready` mold works. It is in sight whatever the list below shows.
+/// that the button of the `ready` mold works. It is in sight whatever the list below shows. The lines are
+/// taken by their place: the tab can be of another language than this run (CamCraftLabs#1504).
 pub fn say(tab: &Tab, ready: bool) -> String {
     if ready {
         let named = [
@@ -110,9 +117,14 @@ pub fn say(tab: &Tab, ready: bool) -> String {
         ];
         return tf("fix.area.named", &named);
     }
-    let lines = tab.lines.iter().map(|l| l.text.as_str());
-    let above: Vec<&str> = lines.take_while(|l| *l != t("make.about")).collect();
-    above.join(" ")
+    // Without a mold for the process the tab has no steps, and is shorter than they are.
+    let all = tab.lines.len();
+    let above = tab
+        .lines
+        .iter()
+        .take(all.checked_sub(STEP_LINES).unwrap_or(all));
+    let texts: Vec<&str> = above.map(|l| l.text.as_str()).collect();
+    texts.join(" ")
 }
 
 /// The first lines of [`first`], which say what to do. The listener draws these alone: the whole tab
@@ -125,12 +137,12 @@ pub fn top() -> Tab {
     }
 }
 
-/// Puts why the last press made no mold on top, open. A second press takes its place.
+/// Puts why the last press made no mold on top, open. A second press takes its place: without one the
+/// first line is a heading, which has nothing to open.
 pub fn told(tab: &mut Tab, why: &str) {
-    let head = t("mold.told");
-    if tab.lines.first().is_some_and(|l| l.text == head) {
+    if tab.lines.first().is_some_and(|l| l.why.is_some()) {
         tab.lines.remove(0);
     }
-    tab.lines.insert(0, TabLine::new(head, why));
+    tab.lines.insert(0, TabLine::new(t("mold.told"), why));
     tab.open = Some(0);
 }

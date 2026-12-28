@@ -15,13 +15,13 @@ Các hướng dẫn thao tác ngắn, mỗi bài cho một tác vụ. Đây khô
 
 Các công thức dùng một chi tiết mẫu: `testdata/models/Milling-test.step` trong kho mã nguồn, một mô hình STEP nhỏ. Bất kỳ chi tiết STEP nào của riêng bạn cũng dùng được như vậy.
 
-Mọi công thức đều bắt đầu giống nhau: {{ <icon name="folder-open" /> }} **Model** để nhập chi tiết, {{ <icon name="tree-stock" /> }} **Stock** để mô tả khối phôi, {{ <icon name="tree-wcs" /> }} **Origin** để đặt gốc tọa độ phôi, {{ <icon name="tools" /> }} **Tools** > **New tool…** để tạo các dao ([Lần chạy đầu tiên](@/guide/getting-started/first-run.md)).
+Mọi công thức đều bắt đầu giống nhau: **File > Import model…** để nhập chi tiết, {{ <icon name="tree-stock" /> }} **Stock** để mô tả khối phôi, {{ <icon name="tree-wcs" /> }} **Origin** để đặt gốc tọa độ phôi, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** để tạo các dao ([Lần chạy đầu tiên](@/guide/getting-started/first-run.md)).
 
 ## Phay mặt đầu trên của phôi
 
-1. Trên trang **Stock**, chọn Box và dùng **Fit to Models** để khối phôi bao phủ chi tiết. Trước tiên, Fit to Models áp dụng trục của phôi, hình dạng, vị trí và góc xoay mà bạn đã soạn trên trang, vì vậy bạn không cần nhấp Apply trước đó. Mỗi bề mặt của khối hộp có lượng dư riêng: hãy cho mặt trên phần vật liệu thêm mà bạn muốn phay bỏ.
-2. Tạo một dao phay đầu phẳng hoặc dao phay mặt đầu trong **Tools** > **New tool…**, lớn hơn bề rộng lượt chạy dao mà bạn muốn.
-3. Thêm **Face** trên thẻ **2D**. Nguyên công này cắt từ đỉnh phôi xuống đến đỉnh chi tiết, theo các bước 0.5 mm. Để thay đổi, dùng **Cut Z** và, trong **Levels**, dùng **Stepdown** trên **Heights**. Trên **Passes**, đặt **Stepover (Y spacing)**.
+1. Lần nhập đầu tiên đặt một khối phôi quanh chi tiết. Hãy kiểm tra nó trên trang **Stock** và nhấp **Use this stock**, hoặc thay đổi nó: với **Around the model**, khối phôi đi theo chi tiết, và **Add top** cho thêm phần vật liệu mà bạn muốn phay mặt bỏ đi. Một giá trị được áp dụng khi bạn rời ô của nó.
+2. Tạo một dao phay đầu phẳng hoặc dao phay mặt đầu trong **Tools** > **New...** > **New tool…**, lớn hơn bề rộng lượt chạy dao mà bạn muốn.
+3. Thêm **Face** trên thẻ **2D**. Nguyên công này cắt từ đỉnh phôi xuống đến đỉnh chi tiết, theo từng bậc. Để thay đổi, dùng **Cut Z** và, trong **Levels**, dùng **Stepdown** trên **Heights**. Trên **Passes**, đặt **Stepover**.
 4. Nhấp **Generate**, rồi **Simulate**: dao phải quét sạch toàn bộ đỉnh phôi. **Deviate** hiển thị phần vật liệu còn sót lại.
 
 Xem thêm: [Nguyên công](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Xem thêm: [Gá đặt](@/guide/set-up/setups.md).
 ## Phay hốc và chạy biên dạng cho chi tiết 2D
 
 1. Nhập mô hình STEP và đặt phôi như trên.
-2. Thêm **Pocket** trên thẻ **2D**. Trên **Geometry**, chọn bề mặt đáy của hốc hoặc vòng biên của nó trong khung nhìn (một cú nhấp chọn cả bề mặt).
+2. Thêm **Pocket** từ nhóm 2D. Trên **Geometry**, chọn bề mặt đáy của hốc hoặc vòng biên của nó trong khung nhìn (một cú nhấp chọn cả bề mặt).
 3. Trên **Heights**, đặt **Bottom Z** tại đáy hốc và đặt **Stepdown** trong **Levels**. Trên **Passes**, đặt **Stepover** và **Stock to leave** để bước gia công thô chừa lại vật liệu cho lượt chạy dao tinh.
 4. Nhấp **Generate**. Thêm một **Pocket** thứ hai hoặc một **Contour** trên cùng hình học đó với **Stock to leave** đặt bằng số không cho lượt chạy dao tinh, và thêm **Contour** quanh phía ngoài theo cách tương tự. Để gia công tinh thành bằng một dao duy nhất, bạn cũng có thể bật **Finish in this operation** trong **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** và **Spring passes**) thay vì thêm nguyên công thứ hai; hãy giữ nguyên công gia công thô và nguyên công tinh riêng biệt mỗi khi bạn cần dao khác, chiến lược vào dao khác hoặc một lượt chạy dao tinh **Pocket** riêng.
 5. **Simulate** và **Deviate**; các nút **Frame gouge** và **Frame rest** đưa khung nhìn đến những vị trí tệ nhất.
 
 ## Khoan và taro một mảng lỗ
 
-1. Thêm **Drill** trên thẻ **Drill**. Nhấp **Detect holes** để tìm các lỗ trong mô hình, hoặc tự chọn lỗ: nhấp **Pick holes** trên thẻ Geometry, rồi nhấp vào thành lỗ hoặc cạnh tròn của lỗ trong khung nhìn để thêm lỗ đó, và nhấp vào một lỗ trong danh sách để bỏ nó ra. Mỗi lần chọn là một bước hoàn tác. Các cú nhấp hoạt động trong chế độ chọn Models mặc định, và cú nhấp thứ hai của một lần nhấp đúp không bỏ lỗ ra lại. Nhấp **Stop picking holes** khi bạn đã chọn xong. Phay lỗ (Bore) và ren (Thread) cũng có nút tương tự; qua MCP, `add_picked_hole` và `remove_picked_hole` làm việc tương tự.
+1. Thêm **Drill** từ nhóm Drill. Nhấp **Detect holes** để tìm các lỗ trong mô hình, hoặc tự chọn lỗ: nhấp **Pick holes** trên thẻ Geometry, rồi nhấp vào thành lỗ hoặc cạnh tròn của lỗ trong khung nhìn để thêm lỗ đó, và nhấp vào một lỗ trong danh sách để bỏ nó ra. Mỗi lần chọn là một bước hoàn tác. Các cú nhấp hoạt động trong chế độ chọn Models mặc định, và cú nhấp thứ hai của một lần nhấp đúp không bỏ lỗ ra lại. Nhấp **Stop picking holes** khi bạn đã chọn xong. Phay lỗ (Bore) và ren (Thread) cũng có nút tương tự; qua MCP, `add_picked_hole` và `remove_picked_hole` làm việc tương tự.
 2. Chọn chu trình (**Cycle**): khoan dấu tâm, khoan, khoan nhấp, khoan sâu hoặc taro. Với khoan nhấp, đặt **Peck depth**.
-3. Thêm một nguyên công cho mỗi dao: trước tiên là mũi khoan dấu tâm, sau đó là mũi khoan, rồi mũi taro (hoặc một nguyên công **Thread** trên thẻ **2D** để gia công bằng dao phay ren).
+3. Thêm một nguyên công cho mỗi dao: trước tiên là mũi khoan dấu tâm, sau đó là mũi khoan, rồi mũi taro (hoặc một nguyên công **Thread**, cũng ở nhóm Drill, để gia công bằng dao phay ren).
 4. **Generate** từng nguyên công, **Simulate**, rồi **Post**. Taro cứng cần một máy có khai báo hỗ trợ chức năng này; máy không có chức năng đó sẽ bị từ chối, kèm thông báo nêu đích danh.
 
 ## Vát mép và phá ba via các cạnh
 
-1. Thêm **Chamfer** trên thẻ **2D** cho các cạnh bạn chọn, hoặc **Deburr** trên thẻ **3D** để vát nhẹ, làm mất độ sắc ở mọi cạnh.
+1. Thêm **Chamfer** từ nhóm 2D cho các cạnh bạn chọn, hoặc **Deburr** từ nhóm 3D để vát nhẹ, làm mất độ sắc ở mọi cạnh.
 2. Dùng dao vát mép hoặc dao phay đầu cầu nhỏ; đặt kích thước dao trong **Tools**.
 3. **Generate**, rồi **Deviate** để kiểm tra phần vát nhẹ cạnh sắc so với mô hình.
 
 ## Gia công thô và tinh một bề mặt 3D
 
-1. Thêm **Adaptive** trên thẻ **2D** hoặc một chiến lược gia công thô 3D trong **3D Pocket**, với **Stock to leave** trên **Passes** dành cho bước tinh.
+1. Thêm **Adaptive** từ nhóm 2D hoặc một chiến lược gia công thô 3D trong **3D Pocket**, với **Stock to leave** trên **Passes** dành cho bước tinh.
 2. Thêm **3D Finish** và chọn một chiến lược (song song, scallop, đường chạy dao theo mức Z không đổi, chạy dao tinh dọc theo góc trong và các chiến lược khác). Dùng dao phay đầu cầu.
 3. Để gia công vét lượng dư, dùng thiết lập **Rest roughing** trên nguyên công gia công thô để nó gia công phần mà nguyên công trước để lại.
 4. **Generate** từng nguyên công, **Simulate**, **Deviate**: trước tiên tìm chỗ lẹm dao, sau đó tìm phần vật liệu còn sót lại.
 
 ## Tiện một chi tiết đơn giản trên máy tiện
 
-1. Nhấp nút chế độ máy bên cạnh các thẻ ribbon và chọn **Turning**. Ribbon lúc này có thêm thẻ **Turn**.
+1. Chọn một máy tiện trong nhóm Machine trên trang của gá đặt. Ribbon lúc này hiển thị nhóm Turning.
 2. Đặt phôi là hình trụ và đặt gốc tọa độ phôi tại mâm cặp hoặc tại mặt đầu.
 3. Thêm **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** và **Part** theo đúng thứ tự đó, mỗi nguyên công dùng dao riêng.
 4. **Generate** từng nguyên công theo thứ tự, **Simulate**, rồi **Post** bằng bộ hậu xử lý Fanuc Lathe.
@@ -106,4 +106,4 @@ Việc nhập thư viện dao từ một hệ thống khác và chế độ máy
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

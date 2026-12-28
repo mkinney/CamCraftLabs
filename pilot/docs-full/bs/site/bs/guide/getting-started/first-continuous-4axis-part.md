@@ -46,7 +46,7 @@ Osa šipke je osa X, jer se microARC 4 okreće oko X. Nulta tačka radnog predme
 
 1. **Postavite mašinu.** U pregledniku kliknite red **Machine**. Na listi **Library** izaberite `Tormach 770MX + microARC 4`.
 2. **Odaberite postprocesor.** U pregledniku kliknite na red **Post** i u listi odaberite `Tormach PathPilot`.
-3. **Postavite jedinicu.** Kliknite {{ <icon name="tree-stock" /> }} **Stock** na traci. U redu **Units** izaberite **Inches**. Ovaj program počinje s `G20`.
+3. **Postavite jedinicu.** Na istoj stranici, u redu **Program units**, izaberite **Inches**. Ovaj NC program počinje s `G20`.
 
 Datoteka mašine navodi četiri podatka o osi A. Prije nego što se pouzdate u program, uporedite svaki od njih sa svojom mašinom:
 
@@ -61,8 +61,8 @@ Brzina ose A od 360 stepeni u minuti je brzina kojom je simulator PathPilot radi
 
 ## Model, pripremak i nulta tačka radnog predmeta
 
-1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i izaberite `examples/models/first-continuous-4axis-part.obj`. OBJ datoteka nema jedinicu i CamCraft njene brojeve čita kao milimetre. Osa modela je osa X. Njegov slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
-2. **Postavite pripremak.** Na stranici Stock izaberite **Box**. Upišite **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, zatim **X center** -1, **Y center** 0 i **Z bottom** -0.375. Kliknite **Apply**. Kvadar predstavlja 2 in šipke koja viri iz čeljusti. Pripremak tipa Cylinder uvijek stoji duž ose Z, pa ne može biti šipka duž X.
+1. **Uvezite model.** Odaberite **File** > **Import model…** i izaberite `examples/models/first-continuous-4axis-part.obj`. OBJ datoteka nema jedinicu i CamCraft njene brojeve čita kao milimetre. Osa modela je osa X. Njegov slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
+2. **Postavite pripremak.** Otvorite meni grupe **Setup** (kliknite njen naziv ispod dugmadi) i odaberite {{ <icon name="tree-stock" /> }} **Stock**. Izaberite **Box** i **Fixed size**. Upišite **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, zatim, pod **Position and rotation**, **X center** -1, **Y center** 0 i **Z bottom** -0.375. Svaka vrijednost primjenjuje se kada napustite njeno polje. Kvadar predstavlja 2 in šipke koja viri iz čeljusti. Pripremak tipa Cylinder uvijek stoji duž ose Z, pa ne može biti šipka duž X.
 3. **Provjerite nultu tačku radnog predmeta.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0.
 
 Ne zadajete CamCraftu gdje se nalazi obrtna osa. Obrtna operacija iz modela određuje osu rotacije, a ta osa mora biti na liniji ose A mašine. Postprocesor zatim okreće svaku tačku oko nulte tačke radnog predmeta. Zato G54 Y0 i Z0 moraju biti na liniji oko koje se sto okreće. Na mašini:
@@ -77,7 +77,7 @@ Ne zadajete CamCraftu gdje se nalazi obrtna osa. Obrtna operacija iz modela odre
 
 Koristite prstasto glodalo 1/8 in s loptastim vrhom. Njegov zaobljeni vrh prati radijalne kontaktne tačke prolaza. Rotary Parallel planira i s ravnim prstastim glodalom ili torusnim alatom, ali takav program još ne može proći kroz postprocesor: materijal koji ostaje iza njega se ne mjeri. Za dio na kojem želite napraviti rez koristite alat s loptastim vrhom.
 
-Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Postavite **Type** na **Ball nose** i upišite ove vrijednosti:
+Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New...** i **New tool…**. Postavite **Type** na **Ball nose** i upišite ove vrijednosti:
 
 | Polje | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Spiralni utor je duži od polumjera šipke, 0.375 in, jer alat ide niz čeonu po
 
 ## Operacija
 
-Dodajte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** s kartice toka rada **Multi-axis**. Postavite njeno polje **Tool** na `BN 1/8`, prstasto glodalo s loptastim vrhom, a njeno polje **Source** na model, `first-continuous-4axis-part`. Kliknite **Rename**, upišite `Journal` i izaberite **Apply name**. Zatim postavite ove vrijednosti:
+Dodajte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** iz grupe **Multi-axis** na vrpci. Postavite njeno polje **Tool** na `BN 1/8`, prstasto glodalo s loptastim vrhom, a njeno polje **Source** na model, `first-continuous-4axis-part`. Kliknite **Rename**, upišite `Journal` i izaberite **Apply name**. Zatim postavite ove vrijednosti:
 
 | Kartica | Postavka | Vrijednost |
 |---|---|---|
@@ -323,4 +323,4 @@ Program ostavlja čeonu površinu na strani stezne glave, pa ne prerezuje šipku
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

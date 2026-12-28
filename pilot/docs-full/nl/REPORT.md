@@ -381,3 +381,52 @@ The numbers and the list of flags in the other parts of this file are from befor
 | read4 | 13 | 26 | 359545 | 36530 | 18875 | 3.26 | 3 |
 
 Wall time of the first run, without reads 3 and 4: 2026-12-23 08:35 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 6 / 7 / 11 |
+| 3, 42 safety paragraphs | 0 / 2 / 0 / 0 |
+| 4, final pass | 1 / 3 / 0 / 0 |
+
+Class A:
+
+- `413ecf4c`: 'plunges under it' could read as plunging under the part.
+
+Class B:
+
+- `c2c8f0eb`: Said the drill itself is machined with its point cone; the drill does the cutting.
+- `26bdeb1f`: "G50 S alone before G96" read as "only before G96"; the two-block G76 now says NC-regels.
+- `b9025335`: "dwells alone in their block" read as "only in their block".
+- `fa5dcdbb`: Clearance of the "Do not touch" items: "daarvan" attached to the lead, so whose clearance was lost.
+- `79002156`: "lower flat face" had lost "flat".
+- `33476226`: "its" belongs to the size only; the text spoke of the model and stock of the fixture.
+- `03dc75ef`: "rotary operation" said rotary-table operation only; operations on any rotary axis, also a rotary head, are refused.
+- `8cc602e6`: "The heights stay the radial part" was literal and unclear; the heights still mean the radial distance only.
+- `2aa76d08`: did not say that the post is held.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+- `5fe489ae`: 'field engine' is the height-field simulation.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 794 uses, 569 ok, 168 other sense, 57 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 11237 uses, 9009 ok, 1728 other sense, 500 violations.
+- Violations in the segments of this run: 14 ("holder" 12, "tool" 1, "plunge" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: "instelhoek", "programmalezer" and "draaitafelbewerking" need the native reader. *Vrijloopvlak* for the flank of a V-bit.
+
+This is not a native review. Tokens and time were not recorded.

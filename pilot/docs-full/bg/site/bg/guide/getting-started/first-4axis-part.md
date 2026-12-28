@@ -52,12 +52,12 @@ CamCraft не прави отделно затягане за всеки ъгъ�
 
 1. **Монтирайте машината.** В браузъра щракнете върху реда **Machine**. В списъка **Library** изберете `Tormach 770MX + microARC 4`. Машината се монтира веднага. Файлът на машината задава въртяща ос с име A около X без ограничение на хода (PathPilot третира A като непрекъсната, без софтуерно ограничение). Той задава също `nose_to_axis` 10.6 (инчове, от носа на шпиндела до осевата линия на A при най-горно положение на Z). [Проверката на завъртането при индексиране](@/guide/multi-axis/checks.md) използва това число.
 2. **Изберете постпроцесора.** В браузъра щракнете върху реда **Post** и изберете `Tormach PathPilot` в списъка.
-3. **Задайте мерната единица.** Щракнете върху {{ <icon name="tree-stock" /> }} **Stock** в лентата. В реда **Units** изберете **Inches**. Мерната единица на документа е и мерната единица на генерираната от постпроцесора програма, така че тази програма започва с `G20`.
+3. **Задайте мерната единица.** На същата страница, в реда **Program units**, изберете **Inches**. Мерната единица на документа е и мерната единица на генерираната от постпроцесора програма, така че тази програма започва с `G20`.
 
 ## Модел, заготовка и работна нулева точка
 
-1. **Импортирайте модела.** Щракнете върху {{ <icon name="folder-open" /> }} **Model** и изберете `examples/models/first-4axis-part.obj`. Файлът OBJ няма мерна единица и CamCraft чете числата му като милиметри. Страницата Stock показва размера на модела: 1.5 x 0.75 x 0.75 in. Оста на пръта е оста X. Свободният край е при X 0 и оста минава през Y 0, Z 0.
-2. **Напаснете заготовката.** На страницата Stock изберете **Box**, задайте **Fit margin** на 0 и щракнете върху **Fit to Models**. Сега заготовката е кутията, в която се побира кръглият прът: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, с **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Заготовка тип Cylinder винаги е разположена по Z, така че не може да бъде прът по X. Кутията се допира до пръта по четирите страни, които тази задача обработва.
+1. **Импортирайте модела.** Изберете **File** > **Import model…** и посочете `examples/models/first-4axis-part.obj`. Файлът OBJ няма мерна единица и CamCraft чете числата му като милиметри. Страницата Stock показва размера на модела: 1.5 x 0.75 x 0.75 in. Оста на пръта е оста X. Свободният край е при X 0 и оста минава през Y 0, Z 0.
+2. **Напаснете заготовката.** Отворете менюто на групата **Setup** (щракнете върху името ѝ под бутоните) и изберете {{ <icon name="tree-stock" /> }} **Stock**. Изберете **Box** и **Around the model** и задайте **Add sides**, **Add top** и **Add bottom** на 0. Всяка стойност се прилага, когато напуснете полето ѝ. Сега заготовката е кутията, в която се побира кръглият прът: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, с (под **Position and rotation**) **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Заготовка тип Cylinder винаги е разположена по Z, така че не може да бъде прът по X. Кутията се допира до пръта по четирите страни, които тази задача обработва.
 3. **Проверете работната нулева точка.** Щракнете върху {{ <icon name="tree-wcs" /> }} **Origin**. Оставете **X origin**, **Y origin** и **Z origin** на 0. Тогава работната нулева точка G54 е в свободния край на пръта, върху осевата линия на A.
 
 Работната нулева точка трябва да е върху осевата линия на A. `tormach.cps` записва всеки индексиран разрез в координатната система на завъртения детайл, а това е правилно само когато G54 Y0 и Z0 са върху линията, около която се върти детайлът. На машината:
@@ -69,7 +69,7 @@ CamCraft не прави отделно затягане за всеки ъгъ�
 
 ## Инструменти
 
-Щракнете върху {{ <icon name="tools" /> }} **Tools**, след това върху **New tool…**. Редакторът се отваря с палцева фреза. Създайте два инструмента:
+Щракнете върху {{ <icon name="tools" /> }} **Tools**, след това върху **New...** и **New tool…**. Редакторът се отваря с палцева фреза. Създайте два инструмента:
 
 | Поле | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 е палцева фреза с плосък край 1/4 in. Плоския�
 
 ## Петте операции
 
-Всяка операция е {{ <icon name="op-slot" /> }} **Slot** от раздела с работни процеси **2D**: един прав проход между две въведени точки. За всеки ред от таблиците по-долу:
+Всяка операция е {{ <icon name="op-slot" /> }} **Slot** от групата **2D** на лентата: един прав проход между две въведени точки. За всеки ред от таблиците по-долу:
 
 1. Добавете **Slot**. Задайте ѝ **Tool** и оставете **Source** на Stock.
 2. Щракнете върху **Rename**, въведете името и изберете **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
