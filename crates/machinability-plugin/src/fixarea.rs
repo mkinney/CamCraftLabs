@@ -47,6 +47,19 @@ fn all_corners(m: &Model) -> Option<(bool, String)> {
     }
 }
 
+/// The whole reason why **Fix all corners** is grey, when it is grey (CamCraftLabs#1498): the short
+/// reason stands above the list of the tab All, this one in it. `None` when the button works or
+/// nothing knows what it would do.
+fn grey_all(m: &Model, on: &crate::on::On) -> Option<String> {
+    let corners = m.rules.iter().find(|x| x.rule_id == FIXABLE);
+    let round = corners.and_then(|x| on.round(&x.id));
+    match (corners, round) {
+        (_, Some(_)) => None,
+        (Some(x), None) => Some(said(ALL, on.why(&x.id)?)),
+        (None, None) => Some(said(ALL, t("fix.area.no_corners"))),
+    }
+}
+
 /// The lines above the list (CamCraftLabs#1498): what **Fix chosen** does on the chosen row or why it is
 /// grey, and why **Fix all corners** is grey; without a chosen row what that one does.
 pub fn say(saved: &Saved) -> Vec<String> {
@@ -82,7 +95,14 @@ pub fn items(saved: &Saved) -> Vec<Item> {
         .as_deref()
         .and_then(|row| find(m, row).map(|(rule, _)| (rule, row)));
     let Some((rule, row)) = found else {
-        return Vec::new();
+        // With no chosen row the list says why **Fix all corners** is grey in whole: the short
+        // reason stands above the list (CamCraftLabs#1498).
+        let Some(on) = &m.on else {
+            return Vec::new();
+        };
+        return grey_all(m, on)
+            .map(|text| vec![info(text, 0)])
+            .unwrap_or_default();
     };
     // A list of a version before the ways: nothing here knows what a button would do.
     let Some(on) = &m.on else {
@@ -148,9 +168,15 @@ fn by_hand(m: &Model, row: &str, rule: &str) -> Vec<Item> {
     out
 }
 
-/// The texts of [`say`] and [`items`], for the reply of a click.
+/// The texts of [`say`] and [`items`], for the reply of a click: a line that [`say`] already says
+/// stands once (CamCraftLabs#1498).
 pub fn chosen(saved: &Saved) -> Vec<String> {
     let mut out = say(saved);
-    out.extend(items(saved).into_iter().map(|i| i.text));
+    let lines: Vec<String> = items(saved)
+        .into_iter()
+        .map(|i| i.text)
+        .filter(|text| !out.contains(text))
+        .collect();
+    out.extend(lines);
     out
 }

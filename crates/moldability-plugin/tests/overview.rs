@@ -6,6 +6,7 @@
 use moldability_plugin::kept::Kept;
 use moldability_plugin::overview::{chosen, title};
 use moldability_plugin::report::{NONE_ROW, is_info_row};
+use moldability_plugin::text::t;
 use moldability_plugin::{Checked, check, options, select_params};
 use plugin_panel::width::of;
 use plugin_panel::{Cell, WIDTH};
@@ -137,7 +138,9 @@ fn show_all_loses_nothing() {
         assert_eq!(listed(&all_shown(&c.panel)), every, "{name}");
         // A panel that a version before the table kept shows everything too.
         let mut old = serde_json::to_value(&c.panel).expect("json");
-        for key in ["overview", "chosen", "all"] {
+        // A version before the lines kept neither the overview nor the flag that says
+        // the panel keeps them (CamCraftLabs#1498).
+        for key in ["overview", "chosen", "all", "lines"] {
             old.as_object_mut().expect("object").remove(key);
         }
         let old: Kept = serde_json::from_value(old).expect("an old panel reads");
@@ -157,4 +160,55 @@ fn a_part_with_nothing_to_fix_says_so() {
         "{rows:?}"
     );
     assert!(rows.iter().all(|(id, _)| is_info_row(id)));
+}
+
+/// A clean check keeps its lines: the tab All says what its buttons do or why they are grey, not
+/// "Press Check part first" (CamCraftLabs#1498, review of #1499: the empty overview of a clean
+/// check stood for a panel of an older version).
+#[test]
+fn a_clean_check_does_not_ask_to_check_again() {
+    let path = format!(
+        "{}/../../data/mold/solidcraft/clean.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let s =
+        options::settings(&json!({"process": "rubber", "material": "rubber"})).expect("settings");
+    let c = check(&text, &s, &["Body1".into()], &[]).expect("check");
+    let p = &c.panel;
+    assert!(p.lines, "the panel of a check keeps the lines");
+    assert!(
+        p.overview.is_empty(),
+        "a clean part has no lines: {:?}",
+        p.overview
+    );
+    let said = p.say();
+    assert_ne!(
+        said[1],
+        vec![t("step.press").to_string()],
+        "the tab All says the truth: {:?}",
+        said[1]
+    );
+    for (line, button) in said[1]
+        .iter()
+        .zip([t("button.fix-draft"), t("button.fix-corners")])
+    {
+        assert!(line.starts_with(&format!("{button}: ")), "{line}");
+    }
+}
+
+/// A panel of an older version, and one that no check has filled, still say to press Check part
+/// first (CamCraftLabs#1498).
+#[test]
+fn an_older_panel_asks_to_check_again() {
+    let none = Kept::default();
+    assert!(!none.lines);
+    assert_eq!(none.say()[1], vec![t("step.press").to_string()]);
+    // A kept panel of an older version has no `lines` field at all.
+    let mut value = serde_json::to_value(&none).expect("value");
+    value.as_object_mut().expect("object").remove("lines");
+    let bytes = serde_json::to_vec(&value).expect("bytes");
+    let old = moldability_plugin::kept::parse(&bytes).expect("parse");
+    assert!(!old.lines);
+    assert_eq!(old.say()[1], vec![t("step.press").to_string()]);
 }

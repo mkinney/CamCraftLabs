@@ -195,9 +195,11 @@ fn buttons(s: &Steps) -> (Vec<String>, Vec<String>) {
     (above, on_top)
 }
 
-/// The lines above the list of the kept panel `k`.
+/// The lines above the list of the kept panel `k`: a panel that no check of this version filled
+/// says to press Check part first; a kept check says what its buttons do or why they are grey,
+/// also when the check found nothing at all (CamCraftLabs#1498).
 pub fn say(k: &Kept) -> Vec<String> {
-    if k.overview.is_empty() {
+    if !k.lines {
         return vec![t("step.press").into()];
     }
     buttons(&k.steps).0
@@ -208,7 +210,7 @@ pub fn items(k: &Kept) -> Vec<Item> {
     let info = |text: &str| Item::new(NONE_ROW, text, 0);
     let mut out = Vec::new();
     // A panel that a version before the lines kept has none: it shows everything.
-    let old = k.overview.is_empty();
+    let old = !k.lines;
     if !old {
         out.extend(buttons(&k.steps).1.iter().map(|text| info(text)));
     }
@@ -254,5 +256,8 @@ pub fn cells(k: &Kept) -> Vec<(String, Cell)> {
 pub fn fill(panel: &mut Kept, c: &Checked, hint_rows: &[Row]) -> Result<(), String> {
     panel.overview = entries(c, &panel.steps, hint_rows)?;
     panel.hints = hints::hint_rows(c.shown, hint_rows);
+    // The panel keeps the lines of this version, even when a clean check leaves them empty
+    // (CamCraftLabs#1498).
+    panel.lines = true;
     Ok(())
 }

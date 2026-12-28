@@ -74,7 +74,13 @@ fn data() -> Option<String> {
 fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginError> {
     let record = crate::rated::record(token, fingerprint(), status);
     let top = crate::steps::top(&saved.model);
-    store_rating(token, crate::rated::with_top(record, top, data()))
+    // The lines above the list of the tabs Fix and All, for the listener (CamCraftLabs#1498).
+    let say = [
+        vec![crate::steps::say(&saved.model)],
+        crate::fixarea::say(saved),
+    ];
+    let record = crate::rated::with_top(record, top, data());
+    store_rating(token, crate::rated::with_say(record, say))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when

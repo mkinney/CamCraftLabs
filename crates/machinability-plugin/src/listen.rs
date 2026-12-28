@@ -28,6 +28,7 @@ use crate::on::Design;
 use crate::rated;
 use crate::report::Cell;
 use crate::text::t;
+use plugin_panel::{SAY_ALL, SAY_FIX, WIDTH, say_rows, wrap};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -92,6 +93,10 @@ pub struct Current {
     /// The design's data that the rating used (rated.rs `data`).
     #[serde(default)]
     pub data: Option<String>,
+    /// The lines above the list of the tabs Fix and All that the rating drew (CamCraftLabs#1498);
+    /// none for a rating of an older version.
+    #[serde(default)]
+    pub say: Option<[Vec<String>; 2]>,
 }
 
 /// The stored record from its text (user storage [`KEY`]): an empty record when there is none,
@@ -151,6 +156,9 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
             .get("top")
             .and_then(|t| serde_json::from_value(t.clone()).ok()),
         data: r.get("data").and_then(Value::as_str).map(String::from),
+        say: r
+            .get("say")
+            .and_then(|s| serde_json::from_value(s.clone()).ok()),
     });
     Listen {
         shown: shown.map(String::from),
@@ -246,6 +254,26 @@ pub fn shown(
         }
     }
     (reply, Some(Shown { status, top }))
+}
+
+/// The cells of the two say lists that the listener writes over the panel (CamCraftLabs#1498): the
+/// rating's own lines when the design is the rated one, so that the first page or another design
+/// does not keep their text, and "Press Check part first" when it is not. A rating of an older
+/// version stores no lines: its lists stay as they are.
+pub fn say_cells(design: Design, say: Option<&[Vec<String>; 2]>) -> Vec<(String, Cell)> {
+    let rows = |texts: &[String]| texts.iter().map(|x| wrap(x, WIDTH).len()).sum::<usize>();
+    let before = say.map_or([0, 0], |s| [rows(&s[0]), rows(&s[1])]);
+    let mut out = Vec::new();
+    for (k, bind) in [SAY_FIX, SAY_ALL].into_iter().enumerate() {
+        let texts = match design {
+            Design::Rated => say.map(|s| s[k].clone()),
+            Design::Changed | Design::Other => Some(vec![t("step.press").into()]),
+        };
+        if let Some(texts) = texts {
+            out.extend(say_rows(bind, &texts, before[k]));
+        }
+    }
+    out
 }
 
 /// What the design is to the panel's buttons, from [`shown`]'s reply; `None` without a design.

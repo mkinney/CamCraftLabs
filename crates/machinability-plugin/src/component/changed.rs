@@ -77,6 +77,9 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     // The buttons that cannot work on this design go grey, and come back with the rated one.
     if let Some(design) = crate::listen::design(&reply) {
         cells.extend(on::changed(record, design));
+        // The say lists tell the truth of this design too (CamCraftLabs#1498).
+        let say = state.current.as_ref().and_then(|c| c.say.as_ref());
+        cells.extend(crate::listen::say_cells(design, say));
     }
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
