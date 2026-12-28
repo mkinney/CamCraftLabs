@@ -105,8 +105,7 @@ fn the_check_refuses_a_metal_for_injection_by_its_name() {
     let brep = part("clean");
     let make = mold::make::make("clean", &brep, &s).expect_err("no metal");
     let check = mold::check("clean", &brep, &s.check).expect_err("no metal");
-    let read = mold::settings::process_and_material(Some("injection"), Some("aluminium-a356"));
-    for e in [make, check, read.expect_err("no metal")] {
+    for e in [make, check] {
         assert!(
             e.starts_with("Aluminium casting alloy (A356 and similar): Injection "),
             "{e}"

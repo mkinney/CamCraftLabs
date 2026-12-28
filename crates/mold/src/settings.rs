@@ -155,13 +155,13 @@ pub fn fits(process: &str, material: &str) -> Result<(), String> {
 }
 
 /// Reads `--process` and `--material` together: the process id, and the material checked
-/// against it (a plastic for injection, a metal the casting process takes).
+/// against it (a plastic for injection, a metal the casting process takes). The command line and
+/// the agents type ids, so a refusal lists ids; the panel asks [`goes_with`] first.
 pub fn process_and_material(
     process: Option<&str>,
     material: Option<&str>,
 ) -> Result<(String, String), String> {
     let p = process.unwrap_or("injection").trim().to_ascii_lowercase();
-    material.map_or(Ok(()), |m| fits(&p, m))?;
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;

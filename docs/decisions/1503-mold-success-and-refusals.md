@@ -16,9 +16,10 @@ tab Mold has the same notice under "Missing before a mold can be made" with **Ma
 (`make.about.noseat`, `mold_tab::missing`), and the refusal names
 the machine by its name and lists the machines whose data gives a seat. A material that does not go
 with the process is refused with the material's name, the process's name as processes.json shows
-it, and the materials that do go with it (`make.takes`, `cast_check.material_choices`). `mold::settings::goes_with` says it before the
-check reads the material, for each process of the dialog; the plugin gives it the dialog's own title
-of the process ("Injection molding"). The dialog's
+it, and the materials that do go with it (`make.takes`,
+`cast_check.material_choices`). The plugin asks `mold::settings::goes_with` before it reads the
+material, for each process of the dialog, with the dialog's own title of the process ("Injection
+molding"). The command line and MCP take ids and still list ids. The dialog's
 casting processes show the processes.json names, not their ids, and the reference-row refusal
 (`make_cast.reference`, which the dialog's gravity-sand and gravity-plaster processes meet) names
 the processes by their processes.json names too. Machinability's Edit intent takes a
