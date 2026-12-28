@@ -52,6 +52,10 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
             row.push(' ');
             used += 1;
         }
+        if row.capacity() == 0 {
+            // Room for the whole row at once, so that it does not grow word by word.
+            row.reserve(width.min(WIDTH) + tail.len());
+        }
         row.push_str(tail);
         used += wide;
     }
@@ -73,12 +77,31 @@ pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
     ]
 }
 
+/// The path of the cell `column` in row `k` of `bind`. No `format!`: a page has a path for each of its
+/// cells, and the `design.changed` listener draws it on a small fixed fuel (CamCraftLabs#1538).
+fn path(bind: &str, k: usize, column: &str) -> String {
+    fn number(out: &mut String, k: usize) {
+        if k > 9 {
+            number(out, k / 10);
+        }
+        out.push(char::from(b'0' + (k % 10) as u8));
+    }
+    let mut out = String::with_capacity(bind.len() + column.len() + 8);
+    out.push('/');
+    out.push_str(bind);
+    out.push('/');
+    number(&mut out, k);
+    out.push('/');
+    out.push_str(column);
+    out
+}
+
 /// The two cells of row `k` of table `bind` with the row id `id` (a finding's, which a click
 /// gives back).
-pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
+pub fn cell_row(bind: &str, k: usize, id: &str, text: impl Into<String>) -> [(String, Cell); 2] {
     [
-        (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
-        (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
+        (path(bind, k, "id"), Cell::Text(id.into())),
+        (path(bind, k, "text"), Cell::Text(text.into())),
     ]
 }
 
@@ -86,7 +109,7 @@ pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 
 pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> Vec<(String, Cell)> {
     let lines = lines.into_iter().enumerate();
     lines
-        .map(|(i, t)| (format!("/{bind}/{i}/label"), Cell::Text(t.into())))
+        .map(|(i, t)| (path(bind, i, "label"), Cell::Text(t.into())))
         .collect()
 }
 
@@ -177,7 +200,7 @@ pub fn empty_after(cells: &mut Vec<(String, Cell)>, bind: &str, column: &str, ro
         row += usize::from(own);
     }
     for k in row..rows {
-        cells.push((format!("/{bind}/{k}/{column}"), Cell::Text(String::new())));
+        cells.push((path(bind, k, column), Cell::Text(String::new())));
     }
 }
 
@@ -202,7 +225,7 @@ pub fn text_rows(bind: &str, texts: &[String]) -> Vec<(String, Cell)> {
 pub fn list_rows(bind: &str, rows: &[(String, String)]) -> Vec<(String, Cell)> {
     rows.iter()
         .enumerate()
-        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text))
+        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text.as_str()))
         .collect()
 }
 
@@ -232,12 +255,29 @@ pub fn item_rows(bind: &str, items: &[Item]) -> Vec<(String, Cell)> {
         let lines = wrap(&i.text, room(i.indent)).into_iter();
         lines.map(move |line| (i, line))
     });
-    let cells = |(k, (i, line)): (usize, (&Item, String))| {
-        let [id, text] = cell_row(bind, k, &i.id, &line);
-        let indent = (format!("/{bind}/{k}/indent"), Cell::Integer(i.indent));
-        [id, text, indent]
-    };
+    let cells = |(k, (i, line)): (usize, (&Item, String))| item_row(bind, k, &i.id, line, i.indent);
     rows.enumerate().flat_map(cells).collect()
+}
+
+/// The three cells of row `k` of a list with levels.
+fn item_row(
+    bind: &str,
+    k: usize,
+    id: &str,
+    line: impl Into<String>,
+    indent: i64,
+) -> [(String, Cell); 3] {
+    let [id, text] = cell_row(bind, k, id, line);
+    [id, text, (path(bind, k, "indent"), Cell::Integer(indent))]
+}
+
+/// [`item_rows`] of texts without an indent that are broken into `lines` already, all with the row id
+/// `id`: a listener that shows one text in more than one table breaks it once (CamCraftLabs#1538).
+pub fn line_rows(bind: &str, id: &str, lines: &[String]) -> Vec<(String, Cell)> {
+    let lines = lines.iter().map(String::as_str).enumerate();
+    lines
+        .flat_map(|(k, line)| item_row(bind, k, id, line, 0))
+        .collect()
 }
 
 /// The machinability web page's words for a severity (`will_fail` is "Cannot be made as

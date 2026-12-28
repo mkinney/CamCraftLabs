@@ -144,19 +144,22 @@ fn say_first() -> Vec<(String, Cell)> {
 /// The panel after a check that did not finish: no rows of an old check; the top and the status
 /// say so, and each tab says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let said = [problem, todo].map(|x| (false, x.to_string()));
+    // Broken into rows once for all the tables and lists: the listener draws this page too.
+    let mut said = panel::wrap(problem, panel::WIDTH);
+    let mut todo = panel::wrap(todo, panel::WIDTH);
+    said.extend_from_slice(&todo);
     // What to do stands in the tabs: pressing Check part again may not be it.
-    let top = [t("step.answer.none").into(), String::new()];
-    let mut out = steps::cells(&top, &said);
+    let mut out = panel::steps::answer_rows(t("step.answer.none"), "");
+    out.extend(panel::line_rows(steps::BIND, steps::BIND, &said));
     out.extend(report::status(&[t("status.not_checked")]));
-    for bind in [plugin_panel::overview::BIND, mold_tab::BIND] {
-        let text = |x: &str| panel::Item::new(NONE_ROW, x, 0);
-        out.extend(panel::item_rows(bind, &[text(problem), text(todo)]));
+    for bind in [panel::overview::BIND, mold_tab::BIND] {
+        out.extend(panel::line_rows(bind, NONE_ROW, &said));
     }
     // The say lists say what to do: a check that failed does not stand corrected by pressing
-    // Check part again (CamCraftLabs#1498).
+    // Check part again (CamCraftLabs#1498). A list has at least one row.
+    todo.resize(todo.len().max(1), String::new());
     for bind in SAY {
-        out.extend(panel::say_rows(bind, &[todo], 0));
+        out.extend(panel::label_rows(bind, todo.iter().map(String::as_str)));
     }
     out.extend(no_advice());
     out

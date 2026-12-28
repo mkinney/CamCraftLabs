@@ -193,6 +193,26 @@ fn small_text_helpers() {
     assert_eq!(mm(25.46), "25.5");
 }
 
+/// Rows that were broken before are the same cells, also from row 10 and row 100 on.
+#[test]
+fn lines_that_are_broken_already_give_the_same_rows() {
+    let long = LONG.repeat(20);
+    let items = [
+        Item::new("a", "Short.", 0),
+        Item::new("a", long.as_str(), 0),
+    ];
+    let broken: Vec<String> = ["Short.", &long]
+        .iter()
+        .flat_map(|t| wrap(t, WIDTH))
+        .collect();
+    assert!(broken.len() > 100);
+    let cells = plugin_panel::line_rows("step", "a", &broken);
+    assert_eq!(cells, item_rows("step", &items));
+    assert_eq!(cells[3 * 9].0, "/step/9/id");
+    assert_eq!(cells[3 * 10 + 1].0, "/step/10/text");
+    assert_eq!(cells[3 * 100 + 2].0, "/step/100/indent");
+}
+
 /// A listener cannot clear the panel: the rows that a longer table left beyond the new ones are made empty.
 #[test]
 fn the_rows_that_are_left_over_are_made_empty() {
