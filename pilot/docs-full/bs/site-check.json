@@ -1,13 +1,13 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "bs": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 6896,
-    "ok": 5378,
-    "other_sense": 734,
+    "uses": 7006,
+    "ok": 5483,
+    "other_sense": 748,
     "violations": [
      {
       "page": "_index.md",
@@ -93,16 +93,6 @@
       "page": "guide/automate/cli.md",
       "hash": "69d728cecf1c57b5",
       "term": "path"
-     },
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
-      "term": "material"
-     },
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
-      "term": "axis"
      },
      {
       "page": "guide/automate/cli.md",
@@ -216,11 +206,6 @@
      },
      {
       "page": "guide/check-and-post/machines.md",
-      "hash": "b4e94f70b0ac68b0",
-      "term": "table"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
       "hash": "8923d223095189f3",
       "term": "table"
      },
@@ -261,7 +246,7 @@
      },
      {
       "page": "guide/check-and-post/machines.md",
-      "hash": "432fd8fdc3779530",
+      "hash": "d3423c63f5d71f87",
       "term": "axis"
      },
      {
@@ -776,8 +761,8 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "86a81a1287867d08",
-      "term": "path"
+      "hash": "9bd50fdf78e2ef89",
+      "term": "axis"
      },
      {
       "page": "guide/getting-started/first-run.md",
@@ -801,13 +786,8 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "19c7ea17194c7234",
+      "hash": "a3392a6353cc5082",
       "term": "part"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "3c90b77ed14cfb5a",
-      "term": "pass"
      },
      {
       "page": "guide/getting-started/first-run.md",
@@ -841,22 +821,12 @@
      },
      {
       "page": "guide/getting-started/workflows.md",
-      "hash": "1799bfe3087efc80",
+      "hash": "274b16f4f584e439",
       "term": "part"
      },
      {
       "page": "guide/getting-started/workflows.md",
-      "hash": "0f04209110757918",
-      "term": "axis"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "0f04209110757918",
-      "term": "material"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "95b675f58482cecd",
+      "hash": "ca72ef5242d3e47e",
       "term": "part"
      },
      {
@@ -1556,8 +1526,8 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "pass"
+      "hash": "23b285a1c491add0",
+      "term": "part"
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
@@ -2171,13 +2141,13 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "f27c198ba6720b52",
-      "term": "material"
+      "hash": "25f0abae923efd28",
+      "term": "part"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "13fd60da58761677",
-      "term": "part"
+      "hash": "f27c198ba6720b52",
+      "term": "material"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -2391,7 +2361,7 @@
      },
      {
       "page": "guide/operations/operations-3d.md",
-      "hash": "b4894a2e1d5c142a",
+      "hash": "5110f30f8ff002e2",
       "term": "axis"
      },
      {
@@ -2946,7 +2916,7 @@
      },
      {
       "page": "guide/operations/operations-turning.md",
-      "hash": "e9541d32a1b25af4",
+      "hash": "667da13f4dfdd462",
       "term": "axis"
      },
      {
@@ -3721,27 +3691,7 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "3537df65a5cb7e9d",
-      "term": "material"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "6b31d2751c253463",
-      "term": "material"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "6b31d2751c253463",
-      "term": "drawing"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "ea0cd2ec20d501cf",
-      "term": "material"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "ea0cd2ec20d501cf",
+      "hash": "c7c80ec9e4f525ca",
       "term": "part"
      },
      {
@@ -3758,11 +3708,6 @@
       "page": "guide/set-up/tools.md",
       "hash": "b88ddbaec3b11ced",
       "term": "wire"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "f700426f6cbdab3d",
-      "term": "material"
      },
      {
       "page": "guide/set-up/tools.md",
@@ -3921,12 +3866,22 @@
      },
      {
       "page": "guide/set-up/workholding.md",
+      "hash": "afe5d654f83ad546",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
       "hash": "c6fb3474598582c1",
       "term": "material"
      },
      {
       "page": "guide/set-up/workholding.md",
       "hash": "e0426eca978ecd5b",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "d2b9daff55003c55",
       "term": "part"
      }
     ]
