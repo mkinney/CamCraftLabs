@@ -15,7 +15,7 @@ De meeste fouten met eenheden en coördinaten ontstaan door aan te nemen dat twe
 
 ## Documenteenheid en programma-eenheid
 
-Binnen CamCraft is elke lengte altijd in millimeters. De **documenteenheid** (millimeters of inches, gekozen met de instelling **Units** op de pagina Setup > Stock) is slechts een lens: ze verandert hoe lengtes en voedingen worden weergegeven en ingevoerd, en hoe meldingen ze vermelden. Een in inches ingevoerde waarde wordt bij het invoeren omgezet naar millimeters, en de opgeslagen geometrie en parameters veranderen niet wanneer u de lens weer terugzet.
+Binnen CamCraft is elke lengte altijd in millimeters. De **documenteenheid** (millimeters of inches, gekozen met de instelling **Program units** op de pagina Post) is slechts een lens: ze verandert hoe lengtes en voedingen worden weergegeven en ingevoerd, en hoe meldingen ze vermelden. Een in inches ingevoerde waarde wordt bij het invoeren omgezet naar millimeters, en de opgeslagen geometrie en parameters veranderen niet wanneer u de lens weer terugzet.
 
 De **eenheid van het programma** is de eenheid die de post schrijft, en dat is de eenheid van het document: elke post krijgt die keuze doorgegeven, nooit die van het machinebestand.
 
@@ -77,4 +77,4 @@ Zie ook [Opspanningen](@/guide/set-up/setups.md) en [Posten](@/guide/check-and-p
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -46,7 +46,7 @@ De as van de staaf is de X-as, omdat de microARC 4 om X draait. De nulpuntversch
 
 1. **Monteer de machine.** Klik in de browser op de rij **Machine**. Kies in de lijst **Library** `Tormach 770MX + microARC 4`.
 2. **Kies de postprocessor.** Klik in de browser op de rij **Post** en kies `Tormach PathPilot` in de lijst.
-3. **Stel de eenheid in.** Klik in het lint op {{ <icon name="tree-stock" /> }} **Stock**. Kies in de rij **Units** voor **Inches**. Dit programma begint met `G20`.
+3. **Stel de eenheid in.** Kies op dezelfde pagina in de rij **Program units** voor **Inches**. Dit programma begint met `G20`.
 
 Het machinebestand vermeldt vier dingen over de A-as. Vergelijk elk daarvan met uw machine voordat u op een programma vertrouwt:
 
@@ -61,8 +61,8 @@ De A-snelheid van 360 graden per minuut is de snelheid waarmee de PathPilot-simu
 
 ## Model, ruw materiaal en nulpuntverschuiving
 
-1. **Importeer het model.** Klik op {{ <icon name="folder-open" /> }} **Model** en kies `examples/models/first-continuous-4axis-part.obj`. Een OBJ-bestand heeft geen eenheid en CamCraft leest de getallen erin als millimeters. De as van het model is de X-as. Het vrije uiteinde ligt op X 0 en de as gaat door Y 0, Z 0.
-2. **Stel het uitgangsmateriaal in.** Kies op de pagina Stock voor **Box**. Typ **Length (X)** 2, **Width (Y)** 0.75 en **Height (Z)** 0.75, daarna **X center** -1, **Y center** 0 en **Z bottom** -0.375. Klik op **Apply**. Het blok is de 2 in staaf die uit de klauwen steekt. Uitgangsmateriaal van het type Cylinder staat altijd langs Z, dus het kan geen staaf langs X zijn.
+1. **Importeer het model.** Kies **File** > **Import model…** en kies `examples/models/first-continuous-4axis-part.obj`. Een OBJ-bestand heeft geen eenheid en CamCraft leest de getallen erin als millimeters. De as van het model is de X-as. Het vrije uiteinde ligt op X 0 en de as gaat door Y 0, Z 0.
+2. **Stel het uitgangsmateriaal in.** Open het menu van de groep **Setup** (klik op de naam onder de knoppen) en kies {{ <icon name="tree-stock" /> }} **Stock**. Kies **Box** en **Fixed size**. Typ **Length (X)** 2, **Width (Y)** 0.75 en **Height (Z)** 0.75, daarna onder **Position and rotation** **X center** -1, **Y center** 0 en **Z bottom** -0.375. Elke waarde wordt toegepast wanneer u het veld verlaat. Het blok is de 2 in staaf die uit de klauwen steekt. Uitgangsmateriaal van het type Cylinder staat altijd langs Z, dus het kan geen staaf langs X zijn.
 3. **Controleer de nulpuntverschuiving.** Klik op {{ <icon name="tree-wcs" /> }} **Origin**. Laat **X origin**, **Y origin** en **Z origin** op 0 staan.
 
 U geeft CamCraft niet op waar de draaitafel staat. Een draaitafelbewerking bepaalt de omwentelingsas uit het model, en die as moet op de lijn van de A-as van de machine liggen. De post draait daarna elk punt om de nulpuntverschuiving. Daarom moeten G54 Y0 en Z0 op de lijn liggen waar de tafel om draait. Op de machine:
@@ -77,7 +77,7 @@ U geeft CamCraft niet op waar de draaitafel staat. Een draaitafelbewerking bepaa
 
 Gebruik een vingerfrees van 1/8 in van het type kogelfrees. De afgeronde punt ervan volgt de radiale contactpunten van de gang. Rotary Parallel plant ook met een vlakke vingerfrees of een bull-nose-gereedschap, maar zo'n programma kan nog niet worden gepost: het materiaal dat het laat staan, wordt niet gemeten. Gebruik voor een werkstuk dat u wilt frezen het gereedschap van het type kogelfrees.
 
-Klik op {{ <icon name="tools" /> }} **Tools** en daarna op **New tool…**. Stel **Type** in op **Ball nose** en typ deze waarden:
+Klik op {{ <icon name="tools" /> }} **Tools**, daarna op **New...** en **New tool…**. Stel **Type** in op **Ball nose** en typ deze waarden:
 
 | Veld | T1 |
 |---|---|
@@ -94,7 +94,7 @@ De spaangroef is langer dan de straal van de staaf, 0.375 in, omdat het gereedsc
 
 ## De bewerking
 
-Voeg vanaf het workflowtabblad **Multi-axis** een {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** toe. Stel **Tool** ervan in op `BN 1/8`, de vingerfrees van het type kogelfrees, en **Source** op het model, `first-continuous-4axis-part`. Klik op **Rename**, typ `Journal` en kies **Apply name**. Stel daarna deze waarden in:
+Voeg een {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** toe vanuit de groep **Multi-axis** van het lint. Stel **Tool** ervan in op `BN 1/8`, de vingerfrees van het type kogelfrees, en **Source** op het model, `first-continuous-4axis-part`. Klik op **Rename**, typ `Journal` en kies **Apply name**. Stel daarna deze waarden in:
 
 | Tabblad | Instelling | Waarde |
 |---|---|---|
@@ -323,4 +323,4 @@ Het programma laat het eindvlak aan de kant van de klauwplaat staan, dus het fre
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
