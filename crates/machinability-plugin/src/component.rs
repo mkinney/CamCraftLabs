@@ -19,7 +19,7 @@ use crate::steps::{BACK, NEXT, OTHER, WHY};
 use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{
-    clock, commands, control, design_state, files, forms, log, ui_v2 as ui, user_storage,
+    clock, commands, control, design_state, files, log, ui_v2 as ui, user_storage,
 };
 use serde_json::{Value, json};
 
@@ -138,13 +138,21 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
     files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), &text)
 }
 
-/// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
-fn draw(saved: &Saved) -> Result<(), PluginError> {
+/// Clears the panel (`set-data` cannot take a row away), draws `cells` and keeps their say lines for
+/// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
+fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
+    let said = crate::listen::say_of(&cells);
     ui::clear_data(PANEL)?;
     language::note_drawn()?;
+    ui::set_data(PANEL, &to_wit(cells))?;
+    user_storage::set(crate::listen::SAY, &said)
+}
+
+/// Draws `saved` and the log.
+fn draw(saved: &Saved) -> Result<(), PluginError> {
     let mut cells = crate::report::screen(saved);
     cells.extend(crate::runlog::rows(&log_lines()?));
-    ui::set_data(PANEL, &to_wit(cells))?;
+    redraw(cells)?;
     // The buttons that are on, for the listener.
     let on = json!(crate::on::record(saved)).to_string();
     user_storage::set(crate::on::KEY, &on)?;
@@ -184,9 +192,7 @@ fn status(text: &str) -> Result<(), PluginError> {
 
 /// Draws the panel of a design that has no rating.
 fn first(text: &str) -> Result<(), PluginError> {
-    ui::clear_data(PANEL)?;
-    language::note_drawn()?;
-    ui::set_data(PANEL, &to_wit(crate::report::first(text)))
+    redraw(crate::report::first(text))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {
@@ -277,12 +283,6 @@ fn say(level: log::Level, text: &str) {
     log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
-fn settings() -> Result<Value, PluginError> {
-    let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
-    forms::open("rate", &values.to_string())?;
-    Ok(json!({"opened": "rate"}))
-}
-
 /// Notes which design the panel now shows, for the listener (listen.rs).
 fn shown(token: &Value) -> Result<(), PluginError> {
     let id = crate::rated::design_id(token);
@@ -320,7 +320,7 @@ impl Plugin {
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
-            "settings" => settings().map_err(FixFailed::from),
+            "settings" => requirement::settings().map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
             BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
                 step::press(&entry).map_err(FixFailed::from)

@@ -1,0 +1,3 @@
+- The whole reason why **Fix all corners** is grey stands in the list of the tab **All** too, not only above it (CamCraftLabs#1498).
+- After a restart in Design, the two say lists say the lines of the step and the row that show, or "Press Check part first" when the design is not the rated one; they no longer stay empty or keep the text of an undone rating (CamCraftLabs#1498).
+- After a rating that failed, the say lists say what to do, and no longer ask to press **Check part** again (CamCraftLabs#1498).

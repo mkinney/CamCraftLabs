@@ -28,6 +28,7 @@ use crate::on::Design;
 use crate::rated;
 use crate::report::Cell;
 use crate::text::{language, t};
+use plugin_panel::{SAY_ALL, SAY_FIX, WIDTH, say_rows, wrap};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -36,6 +37,10 @@ pub const KEY: &str = "listener";
 
 /// The user storage key of what the last press said on a design without a rating.
 pub const SAID: &str = "said";
+
+/// The user storage key of the say lines that the panel shows, [`say_of`]'s text: every drawing of the
+/// whole panel keeps them (component.rs `redraw`), so they are never those of an earlier step.
+pub const SAY: &str = "say";
 
 /// [`SAID`]'s value: `text` for the design `token` names.
 pub fn said(token: &Value, text: &str) -> Value {
@@ -249,6 +254,67 @@ pub fn shown(
         }
     }
     (reply, Some(Shown { status, top }))
+}
+
+/// [`SAY`]'s value: the rows of the two say lists among `cells`, which the panel shows from now on.
+pub fn say_of(cells: &[(String, Cell)]) -> String {
+    let rows = |bind: &str| -> Vec<&str> {
+        let list = format!("/{bind}/");
+        let own = cells.iter().filter(|(path, _)| path.starts_with(&list));
+        own.filter_map(|(_, cell)| match cell {
+            Cell::Text(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect()
+    };
+    json!([rows(SAY_FIX), rows(SAY_ALL)]).to_string()
+}
+
+/// The cells of the two say lists that the listener writes over the panel (CamCraftLabs#1498): the
+/// lines that the panel drew last (`said`, [`SAY`]'s value) when the design is the rated one, and
+/// "Press Check part first" when it is not. Either one empties the rows of the other. A panel of an
+/// older version left no lines: its lists stay as they are while the design is the rated one.
+fn say_cells(design: Design, said: Option<&str>) -> Vec<(String, Cell)> {
+    let said: Option<[Vec<String>; 2]> = said.and_then(|s| serde_json::from_str(s).ok());
+    let press = t("step.press");
+    let mut out = Vec::new();
+    for (k, bind) in [SAY_FIX, SAY_ALL].into_iter().enumerate() {
+        match (design, said.as_ref().map(|s| &s[k])) {
+            (Design::Rated, Some(rows)) => {
+                out.extend(say_rows(bind, rows, wrap(press, WIDTH).len()));
+            }
+            (Design::Rated, None) => {}
+            (Design::Changed | Design::Other, rows) => {
+                out.extend(say_rows(bind, &[press], rows.map_or(0, Vec::len)));
+            }
+        }
+    }
+    out
+}
+
+/// Everything that the listener writes over the drawn panel, from [`shown`]'s result: the status and
+/// the two rows on top, the flags of the buttons (`on` is on.rs `KEY`'s text), which go grey when they
+/// cannot work on this design and come back with the rated one, and the say lists that go with them
+/// (`said` is [`SAY`]'s text).
+pub fn over(
+    reply: &Value,
+    shown: Option<&Shown>,
+    on: Option<&str>,
+    said: Option<&str>,
+) -> Vec<(String, Cell)> {
+    let on = on.map(|r| r.trim_matches('"'));
+    let mut cells = Vec::new();
+    if let Some(shown) = shown {
+        cells = crate::panel::status_over(&shown.status, crate::on::status_rows(on));
+        if let Some(rows) = &shown.top {
+            cells.extend(crate::steps::top_rows(rows));
+        }
+    }
+    if let Some(design) = design(reply) {
+        cells.extend(crate::on::changed(on, design));
+        cells.extend(say_cells(design, said));
+    }
+    cells
 }
 
 /// What the design is to the panel's buttons, from [`shown`]'s reply; `None` without a design.
