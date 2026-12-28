@@ -19,7 +19,7 @@ CamCraft एक Cargo वर्कस्पेस है। हर क्रे�
 | `crates/tools` | `camcraft-tools` | टूल लाइब्रेरी और टूल के नियम |
 | `crates/motion` | `camcraft-motion` | टूलपाथ जनरेटर: 2D, 3D, ड्रिलिंग, मल्टी-ऐक्सिस, टर्निंग |
 | `crates/sim` | `camcraft-sim` | स्टॉक सिमुलेशन और वेरिफ़ायर |
-| `crates/simview` | `camcraft-simview` | स्वतंत्र `camcraft-sim` बाइनरी: `cl` एक स्टॉक बॉक्स में CLFile को काटता है; `check` पोस्ट की गई 3-axis G-code फ़ाइल को मशीन फ़ाइल, पोस्ट और स्टॉक के आधार पर परखता है |
+| `crates/simview` | `camcraft-simview` | स्वतंत्र `camcraft-sim` बाइनरी: `cl` एक स्टॉक बॉक्स में CLFile को काटता है; `check` पोस्ट की गई 3-axis G-code फ़ाइल को मशीन फ़ाइल, पोस्ट और स्टॉक के आधार पर परखता है। फ़ीचर `window` इसमें `camcraft-sim-window` जोड़ता है, जो वह जाँच प्रोग्राम के साथ दिखाता है |
 | `crates/post` | `camcraft-post` | `.cps` पोस्ट-प्रोसेसर इंजन और स्वतंत्र `post` बाइनरी |
 | `crates/kernel` | `camcraft-kernel` | B-rep कर्नेल का जोड़-बिंदु: एक पतला `Kernel` ट्रेट (प्रिमिटिव, बूलियन, ऑफ़सेट, ब्लेंड, माप) और वह बेंच जो उम्मीदवार इंजनों की तुलना करता है |
 | `crates/gcode` | `camcraft-gcode` | 3-axis मिलिंग G-code (RS-274/NGC, ISO 6983) को CL टूलपाथ में बदलने वाला पार्सर |
@@ -54,4 +54,4 @@ CamCraft उपयोगकर्ता को दिखने वाले व�
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।
