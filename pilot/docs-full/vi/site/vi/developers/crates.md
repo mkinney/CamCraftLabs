@@ -19,7 +19,7 @@ CamCraft là một workspace Cargo. Mỗi crate đảm nhận một mảng công
 | `crates/tools` | `camcraft-tools` | Thư viện dao và các quy luật của dao |
 | `crates/motion` | `camcraft-motion` | Bộ tạo đường chạy dao: 2D, 3D, khoan, đa trục, tiện |
 | `crates/sim` | `camcraft-sim` | Mô phỏng phôi và bộ kiểm chứng |
-| `crates/simview` | `camcraft-simview` | Tệp nhị phân độc lập `camcraft-sim`: `cl` cắt một CLFile trong một khối phôi hình hộp; `check` đánh giá một tệp mã G 3 trục đã xuất qua bộ hậu xử lý, đối chiếu với tệp mô tả máy, bộ hậu xử lý và phôi |
+| `crates/simview` | `camcraft-simview` | Tệp nhị phân độc lập `camcraft-sim`: `cl` cắt một CLFile trong một khối phôi hình hộp; `check` đánh giá một tệp mã G 3 trục đã xuất qua bộ hậu xử lý, đối chiếu với tệp mô tả máy, bộ hậu xử lý và phôi. Tính năng `window` bổ sung `camcraft-sim-window`, hiển thị phép kiểm tra đó bên cạnh chương trình |
 | `crates/post` | `camcraft-post` | Bộ máy hậu xử lý `.cps` và tệp nhị phân độc lập `post` |
 | `crates/kernel` | `camcraft-kernel` | Lớp ghép nối với nhân B-rep: một trait `Kernel` mỏng (khối cơ bản, phép toán boolean, offset hình học, bo/vát chuyển tiếp, đo lường) và bộ đánh giá hiệu năng so sánh các nhân ứng viên |
 | `crates/gcode` | `camcraft-gcode` | Bộ phân tích cú pháp mã G phay 3 trục (RS-274/NGC, ISO 6983) thành đường chạy dao CL |
@@ -54,4 +54,4 @@ CamCraft hiện thực lại hành vi mà người dùng nhìn thấy (loại ng
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

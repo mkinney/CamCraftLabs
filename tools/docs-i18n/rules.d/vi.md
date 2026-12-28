@@ -7,3 +7,4 @@ Vietnamese, a radial plunge: *ăn dao hướng tâm*, not *ăn dao dọc trục*
 Vietnamese, the Browser panel: *khung Browser* or *cây Browser*. *Trình duyệt* is only the web browser.
 Vietnamese, jaws: a vise jaw is *hàm*, a soft jaw *hàm mềm*. *Chấu kẹp* is only a chuck jaw.
 Vietnamese, no capital letter in the middle of a sentence for *vật liệu*, *cắt* or *kích thước*. Step budget: the limit of STEP facets, not of steps.
+Vietnamese, bull-nose: *dao phay góc R*. Thread pitch: *bước ren*; thread lead: *bước xoắn*.
