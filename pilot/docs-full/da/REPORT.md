@@ -231,3 +231,57 @@ Without read 3 and read 4: their tokens were not recorded.
 | retry | 8 | 32 | 63162 | 127993 | 5905 | 0.32 | 2 |
 
 Wall time: 2026-12-23 11:54 PST to 2026-12-23 12:58 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `43d50b41e4` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 197 segments that were
+new or changed (195 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 197 segments | 2 / 12 / 11 / 3 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 1 / 2 / 0 / 0 |
+
+Class A:
+
+- `c359cb21`: Jog there meant at the stop, not to it; top is the program start, not Z top; load stop read as cargo loading.
+- `48cae51c`: Said move the stock; the fixture is what is moved.
+- `413ecf4c`: 'plunges under it' could read as plunging under the part.
+
+Class B:
+
+- `54bd2f2c`: Z stop read as a halt; it is the end of travel (endestop).
+- `316baf6c`: 'kendes igen' means is recognised; the axis position is known again.
+- `861924e9`: Column lists machine files; draft said none for a particular control. Old wording of the table restored.
+- `413ecf4c`: C-stempel reads as a physical piston or punch; it is the C value that the program states.
+- `23b285a1`: Part turned about Y read as already turned; it rotates about Y. Guide chain and bull-nose terms made uniform.
+- `aabcdda6`: 'leder' means conductor or manager; a guide is a ledekæde. Two bull-nose words in one paragraph made one.
+- `e21de92a`: Said remove the workpiece blank; it is only the material above the part.
+- `5fe489ae`: feltmotor is an electric motor, here the height-field simulation; side-on read as clamped from the side.
+- `158251b7`: Takes it down read as pulling the tool down; the stick-out gets shorter.
+- `2a42cfaa`: Workholding stop is anslag, not a halt; 'redeleje' is no shop word for the nest of a soft jaw.
+- `2aa76d08`: Draft held back the farther object; the post is held and the message gives the distance.
+- `8c4f01fb`: 'dens' pointed to the vise; the seat side belongs to the stock.
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 579 uses, 442 ok, 137 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8853 uses, 7478 ok, 1352 other sense, 23 violations.
+- Violations in the segments of this run: 3 ("tool number" 2, "plunge" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: *Frigangsflade* for the flank of a V-bit is the clearance face of a tool.
+
+This is not a native review. Tokens and time were not recorded.
