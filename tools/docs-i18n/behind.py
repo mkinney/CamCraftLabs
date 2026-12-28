@@ -5,8 +5,9 @@
     python3 -I tools/docs-i18n/behind.py report FILE
 
 `count` reads the English pages of both projects from GitHub with git (commits first, then only the pages it compares)
-and writes FILE. When GitHub cannot be read within the limit it ends with 1; with `--last` it writes that file, the last
-known count with its date, and ends with 0. `report` prints the numbers of each language as Markdown.
+and writes FILE, each source commit with the pages it was compared for. When GitHub cannot be read within the limit, or
+a page cannot be parsed, it ends with 1; with `--last` it writes that file, the last known count with its date, and
+ends with 0. `report` prints the numbers of each language as Markdown.
 
 What readers see (PARTS): CamCraft's website is built from a release tag (its release.yml), so its pages are compared
 with the newest vN.N.0. The website and the README link the user guide on `main`, and SolidCraft's pages.yml publishes
@@ -38,7 +39,7 @@ import mdbook  # noqa: E402
 import segment  # noqa: E402
 
 ROOT = Path(HERE).parent.parent
-FORMAT = 1
+FORMAT = 2
 RELEASE = re.compile(r'v(\d+)\.(\d+)\.0')  # the tags that CamCraft's release.yml publishes the website from
 
 
@@ -240,7 +241,7 @@ def count(root: Path, work: Path, deadline: float, base: str = 'https://github.c
 
         def one(source: str) -> tuple[str, dict]:
             mine = sorted(pages[source])
-            row = {'date': git.date(source),
+            row = {'date': git.date(source), 'pages': mine,
                    'changed': {} if git.has(source, commit) else changed(git, part, source, commit, mine)}
             if part.release:  # what the next release will bring, for the nightly report
                 row['main'] = changed(git, part, source, head, mine)
@@ -294,7 +295,7 @@ def main(argv=None) -> int:
             return 0
         try:
             text = json.dumps(count(ROOT, a.work, time.monotonic() + a.limit, a.base), indent=1, sort_keys=True) + '\n'
-        except CountError as e:
+        except (CountError, ValueError) as e:  # a page the parser refuses falls back too, as the site build promises
             if not a.last:
                 raise
             print('behind: warning: %s; the last known count is used' % e, file=sys.stderr)

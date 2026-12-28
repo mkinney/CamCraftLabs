@@ -122,6 +122,26 @@ class CountTests(unittest.TestCase):
         self.solid.commit({'docs/more.md': 'More and more.\n'})
         self.assertEqual(self.changed('book'), {'p.md': 'text'})
 
+    def test_a_page_the_parser_refuses_falls_back_to_the_last_known_count(self):
+        self.cam.commit({'docs/user-guide/u.md': 'U\n=\n\nText.\n'})  # an underlined heading: segment.parse refuses it
+        out = self.tmp / 'out.json'
+        args = ['count', '--out', str(out), '--work', str(self.tmp / 'work'),
+                '--base', 'file://%s/' % (self.tmp / 'hub')]
+        real, behind.ROOT = behind.ROOT, self.root  # the small repositories of this test, not the committed pilot
+        self.addCleanup(setattr, behind, 'ROOT', real)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(behind.main([*args, '--last', str(LAST)]), 0)
+        self.assertEqual(out.read_bytes(), LAST.read_bytes())
+        self.assertIn('an underlined heading is not supported', err.getvalue())
+        self.assertIn('the last known count is used', err.getvalue())
+        out.unlink()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(behind.main(args), 1)  # without a last known count the count stops, as the nightly sees it
+        self.assertFalse(out.exists())
+        self.assertIn('an underlined heading is not supported', err.getvalue())
+
     def test_a_page_with_no_source_commit_is_an_error(self):
         translate(self.root, 'pilot/docs-full/de/site/de', 'a.md', 'x')
         with self.assertRaisesRegex(behind.CountError, 'a.md: its footer does not name one source commit'):

@@ -7,7 +7,7 @@
 // Usage: node scripts/site/tool-pages-test.mjs <staged-pages-dir> <picture-dir> [--chrome <path>]
 
 import assert from "node:assert/strict";
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { close, connect, findChrome, launch, sleep } from "../../crates/machinability-web/web/chrome.mjs";
@@ -107,6 +107,18 @@ async function hands(browser, base, out, log) {
     }
     throw new Error(`${name} was not saved`);
   };
+  // The name of the file whose name ends so, when a tool calls it after its drawing: it says how, and may change it.
+  h.savedAs = async (selector, end) => {
+    const those = async () => (await readdir(out)).filter((f) => f.endsWith(end));
+    for (const f of await those()) await rm(join(out, f));
+    await h.click(selector);
+    for (let i = 0; i < 300; i += 1, await sleep(200)) {
+      const [name] = await those();
+      const sizes = name ? [await stat(join(out, name)), await sleep(200), await stat(join(out, name))] : [];
+      if (name && sizes[0].size && sizes[0].size === sizes[2].size) return name;
+    }
+    throw new Error(`no file *${end} was saved`);
+  };
   h.quiet = async () => {
     assert.deepEqual(await run("window.blocked"), [], "blocked by the policy");
     assert.deepEqual(errors, [], "errors of the page");
@@ -176,8 +188,8 @@ const TOOLS = {
     await h.size(1280, 900);
     await drawingRoom(h);
     await h.click('[data-step="3"]');
-    const work = await h.saved("#save-work", "drawing.pdf2sc.json");
-    assert.match(JSON.parse(work).drawing.sha256, /^[0-9a-f]{64}$/);
+    const work = join(h.out, await h.savedAs("#save-work", ".pdf2sc.json"));
+    assert.match(JSON.parse(await readFile(work, "utf8")).drawing.sha256, /^[0-9a-f]{64}$/);
     const sent = h.log.length;
     await sleep(300);
     assert.equal(h.log.length, sent, "no request after loading");
@@ -185,7 +197,7 @@ const TOOLS = {
     await h.api.send("Page.navigate", { url: "about:blank" }); // leaves the page as a visitor does
     await h.open("pdf2sc");
     await writeFile(join(h.out, "example.pdf"), await readFile(join(h.dir, "pdf2sc", "example.pdf")));
-    await h.choose(join(h.out, "drawing.pdf2sc.json"), join(h.out, "example.pdf"));
+    await h.choose(work, join(h.out, "example.pdf"));
     await h.until(shown, "the saved work opens again");
   },
 };

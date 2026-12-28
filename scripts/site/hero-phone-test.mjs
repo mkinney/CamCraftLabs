@@ -1,8 +1,8 @@
 // The pictures at the top of the tool pages and the small pictures of the home page in headless Chrome
-// (CamCraftLabs#1490), on two phones and a desktop, light and dark: nothing scrolls sideways, the picture and
-// the whole first control of the tool stand on the first screen, the picture is drawn in its colours on the
-// ground of its card, and the small pictures of the home page can be read. CI runs it after the site build
-// and uploads the pictures.
+// (CamCraftLabs#1490), on two phones, a desktop and two low laptop windows (CamCraftLabs#1511), light and
+// dark: nothing scrolls sideways, the picture and the whole first control of the tool stand on the first
+// screen, the picture is drawn in its colours on the ground of its card, and the small pictures of the
+// home page can be read. CI runs it after the site build and uploads the pictures.
 // Original code over headless Chrome's DevTools protocol; no npm packages: Node 22+.
 //
 // Usage: node scripts/site/hero-phone-test.mjs <site-dir> <picture-dir> [--chrome <path>]
@@ -13,7 +13,14 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { close, connect, findChrome, launch, sleep } from "../../crates/machinability-web/web/chrome.mjs";
 
-const SIZES = [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 1440, height: 900 }];
+// The two low windows are the ones where the start control was below the first screen (CamCraftLabs#1511).
+const SIZES = [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+  { width: 1366, height: 768 },
+  { width: 1366, height: 650 },
+];
 const LEAST_TYPE = 10.5; // px: the smallest type of a small picture, as the browser draws it
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 // The page and the control that starts it: the first thing a visitor presses to use the tool.

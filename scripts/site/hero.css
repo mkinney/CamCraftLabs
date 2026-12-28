@@ -121,6 +121,30 @@
 .labs-hero-big {
   font-size: 27px;
 }
+/* A low window, as a laptop whose window is short: the picture makes room, so the first control of
+   the tool stands on the first screen (CamCraftLabs#1511). The picture keeps its colours and its
+   marked faces, only smaller; the caption gives its words to the aria-label, as on a phone. This block
+   stands before the phone one, so a small screen takes the phone's own smaller picture. */
+@media (max-height: 860px) {
+  main > .labs-banner {
+    margin-bottom: 0.5rem;
+  }
+  .labs-hero {
+    padding: 0.4em 0.6em;
+    margin-bottom: 0.6rem;
+  }
+  .labs-hero figcaption {
+    display: none;
+  }
+  .labs-hero-svg {
+    flex: 0 0 180px;
+    max-height: 120px;
+  }
+  .labs-hero-sketch {
+    flex: 0 0 210px;
+    max-height: 105px;
+  }
+}
 /* A phone: the first control of the tool stands on the first screen, below the picture. The way home
    is the name in the bar, so the link above the heading is left out; the picture speaks for itself,
    and its words are in the aria-label. */
