@@ -57,7 +57,7 @@ O CamCraft não cria uma preparação para cada ângulo. Uma única preparação
 ## Modelo, matéria-prima e deslocamento de ponto zero
 
 1. **Importe o modelo.** Escolha **File** > **Import model…** e selecione `examples/models/first-4axis-part.obj`. Um arquivo OBJ não tem unidade, e o CamCraft lê os números dele como milímetros. A página Stock mostra o tamanho do modelo: 1.5 x 0.75 x 0.75 in. O eixo da barra é o eixo X. A extremidade livre está em X 0, e o eixo passa por Y 0, Z 0.
-2. **Ajuste a matéria-prima.** Abra o menu do grupo **Setup** (clique no nome dele abaixo dos botões) e escolha {{ <icon name="tree-stock" /> }} **Stock**. Escolha **Box**, defina **Extra material** como 0 e clique em **Fit to Models**. A matéria-prima agora é a caixa em que a barra redonda se encaixa: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, com **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Uma matéria-prima Cylinder sempre fica ao longo de Z, por isso não pode ser uma barra ao longo de X. A caixa toca a barra nas quatro faces que recebem corte neste trabalho.
+2. **Ajuste a matéria-prima.** Abra o menu do grupo **Setup** (clique no nome dele abaixo dos botões) e escolha {{ <icon name="tree-stock" /> }} **Stock**. Escolha **Box** e **Around the model**, e defina **Add sides**, **Add top** e **Add bottom** como 0. Cada valor é aplicado quando você sai do respectivo campo. A matéria-prima agora é a caixa em que a barra redonda se encaixa: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, com (em **Position and rotation**) **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Uma matéria-prima Cylinder sempre fica ao longo de Z, por isso não pode ser uma barra ao longo de X. A caixa toca a barra nas quatro faces que recebem corte neste trabalho.
 3. **Verifique o deslocamento de ponto zero.** Clique em {{ <icon name="tree-wcs" /> }} **Origin**. Mantenha **X origin**, **Y origin** e **Z origin** em 0. O deslocamento de ponto zero G54 fica então na extremidade livre da barra, na linha de centro de A.
 
 O deslocamento de ponto zero deve estar na linha de centro de A. `tormach.cps` escreve cada corte indexado no referencial da peça girada, e isso só está correto quando G54 Y0 e Z0 estão na linha em torno da qual a peça gira. Na máquina:
@@ -69,7 +69,7 @@ O deslocamento de ponto zero deve estar na linha de centro de A. `tormach.cps` e
 
 ## Ferramentas
 
-Clique em {{ <icon name="tools" /> }} **Tools** e depois em **New tool…**. O editor começa com uma fresa de topo. Crie duas ferramentas:
+Clique em {{ <icon name="tools" /> }} **Tools**, depois em **New...** e **New tool…**. O editor começa com uma fresa de topo. Crie duas ferramentas:
 
 | Campo | T1 | T2 |
 |---|---|---|
@@ -311,4 +311,4 @@ A captura da interface sem tela (headless) está disponível. Estas imagens do g
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

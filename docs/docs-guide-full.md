@@ -64,7 +64,8 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
   language loses the note by itself when the glossary has enough; one that comes online with the note needs the file.
 - When its English page has changed since the translation: a line under the banner that says so ([how](docs-previews.md#what-each-page-has)).
 - The English original (the file in CamCraft's repository, also the canonical link) and the CamCraft commit that the
-  page was translated from (`commit` of its footer links).
+  page was translated from (`commit` of its footer links), with the name of the release when a file of
+  `tools/docs-i18n/releases.d/` has that commit.
 - Previous and next in the order of the contents, and a link to the contents.
 - Last, the page's "Suggest a change" line. The build stops when its links do not open the Labs form for this page
   and language at one 40-digit commit, or its words are not those of the translation memory.

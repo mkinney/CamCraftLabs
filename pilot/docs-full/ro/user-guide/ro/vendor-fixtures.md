@@ -12,7 +12,7 @@ Furnizorii de plăci de prindere, plăci de bază și menghine modulare publică
 
 1. Alegeți **File > Model** (Ctrl+O) și selectați fișierul `.step` (sau `.stp`).
 2. Un fișier STEP care declară țoli este citit în țoli și afișat în milimetri. Verificați o cotă cunoscută față de desenul tehnic al furnizorului (de exemplu, lungimea totală a unei plăci). Dacă diferă de 25.4 ori, unitatea fișierului nu este cea menționată în desenul tehnic; cereți furnizorului un model metric sau corectat înainte de a continua.
-3. **Setup > Stock** are o opțiune **Units**, **Millimeters** sau **Inches**. Aceasta modifică doar modul în care numerele sunt afișate și introduse. Modelul în sine este stocat întotdeauna în milimetri.
+3. Pagina **Post** a amplasării are opțiunea **Program units**, **Millimeters** sau **Inches**. Aceasta modifică modul în care numerele sunt afișate și introduse, precum și unitatea programului post-procesat. Modelul în sine este stocat întotdeauna în milimetri.
 4. Un ansamblu STEP care mută, rotește sau repetă o piesă prin instanțele sale este refuzat, iar mesajul indică corpul. CamCraft nu aplică încă poziționările din ansamblu (#6707). Înainte de #6707, o astfel de piesă ajungea într-un loc greșit sau apărea într-un singur exemplar. Cereți furnizorului modelul ca o singură piesă sau exportați-l dintr-un program CAD ca o singură piesă fără structura de ansamblu.
 
 ## 2. Orientarea modelului pentru a sta pe masa mașinii
@@ -49,4 +49,4 @@ Modelul trebuie să stea cu fața suprafeței de montare în jos, pe masa mașin
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ro%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ro%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ro%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ro%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

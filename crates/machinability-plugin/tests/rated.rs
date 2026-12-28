@@ -12,8 +12,7 @@ const STALE_ROW: &str =
     "the design has changed since it was rated; press Check part and click the corner";
 const NOT_RATED_YET: &str =
     "This design is not rated yet: press Check part at the top of this panel.";
-const OTHER_DESIGN: &str =
-    "The panel shows the rating of another open design: press Check part to rate this one.";
+const OTHER_DESIGN: &str = "This panel is not of this design: press Check part.";
 
 /// An `inspect.measure` reply of one body, as SolidCraft 0.60.2 gives it.
 fn measure(volume: f64) -> String {
@@ -141,7 +140,7 @@ fn a_fix_button_takes_the_row_of_its_event_else_the_row_clicked_last() {
         Some("1|0.2")
     );
     // A row that names no finding is not taken (review of CamCraftLabs#1418).
-    for row in ["none0", "none1000", "checks", "more", "m3"] {
+    for row in ["none0", "none1000", "checks", "w1", "m3"] {
         let event = json!({"panel": "machinability", "event": "press", "row": row});
         let taken = rated::row(&event, Some("1|0.2".into()));
         assert_eq!(taken.as_deref(), Some("1|0.2"), "{row}");

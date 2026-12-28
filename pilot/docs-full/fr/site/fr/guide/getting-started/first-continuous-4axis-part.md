@@ -46,7 +46,7 @@ L'axe de la barre est l'axe X, car le microARC 4 tourne autour de X. Le décalag
 
 1. **Montez la machine.** Dans le navigateur, cliquez sur la ligne **Machine**. Dans la liste **Library**, choisissez `Tormach 770MX + microARC 4`.
 2. **Choisissez le post-processeur.** Dans le navigateur, cliquez sur la ligne **Post** et choisissez `Tormach PathPilot` dans la liste.
-3. **Réglez l'unité.** Cliquez sur {{ <icon name="tree-stock" /> }} **Stock** dans le ruban. Dans la ligne **Units**, choisissez **Inches**. Ce programme commence par `G20`.
+3. **Réglez l'unité.** Sur la même page, à la ligne **Program units**, choisissez **Inches**. Ce programme commence par `G20`.
 
 Le fichier machine indique quatre choses au sujet de l'axe A. Comparez chacune d'elles avec votre machine avant de vous fier à un programme :
 
@@ -61,8 +61,8 @@ La vitesse de A de 360 degrés par minute est celle à laquelle le simulateur Pa
 
 ## Modèle, brut et décalage d'origine
 
-1. **Importez le modèle.** Cliquez sur {{ <icon name="folder-open" /> }} **Model** et choisissez `examples/models/first-continuous-4axis-part.obj`. Un fichier OBJ n'a pas d'unité et CamCraft lit ses nombres comme des millimètres. L'axe du modèle est l'axe X. Son extrémité libre est à X 0 et l'axe passe par Y 0, Z 0.
-2. **Définissez le brut.** Sur la page Stock, choisissez **Box**. Saisissez **Length (X)** 2, **Width (Y)** 0.75 et **Height (Z)** 0.75, puis **X center** -1, **Y center** 0 et **Z bottom** -0.375. Cliquez sur **Apply**. La boîte correspond aux 2 in de barre qui dépassent des mors. Un brut Cylinder est toujours orienté suivant Z, il ne peut donc pas représenter une barre suivant X.
+1. **Importez le modèle.** Choisissez **File** > **Import model…** et sélectionnez `examples/models/first-continuous-4axis-part.obj`. Un fichier OBJ n'a pas d'unité et CamCraft lit ses nombres comme des millimètres. L'axe du modèle est l'axe X. Son extrémité libre est à X 0 et l'axe passe par Y 0, Z 0.
+2. **Définissez le brut.** Ouvrez le menu du groupe **Setup** (cliquez sur son nom sous les boutons) et choisissez {{ <icon name="tree-stock" /> }} **Stock**. Choisissez **Box** et **Fixed size**. Saisissez **Length (X)** 2, **Width (Y)** 0.75 et **Height (Z)** 0.75, puis, sous **Position and rotation**, **X center** -1, **Y center** 0 et **Z bottom** -0.375. Chaque valeur s'applique quand vous quittez son champ. La boîte correspond aux 2 in de barre qui dépassent des mors. Un brut Cylinder est toujours orienté suivant Z, il ne peut donc pas représenter une barre suivant X.
 3. **Vérifiez le décalage d'origine.** Cliquez sur {{ <icon name="tree-wcs" /> }} **Origin**. Laissez **X origin**, **Y origin** et **Z origin** à 0.
 
 Vous n'indiquez pas à CamCraft où se trouve la table rotative. Une opération sur table rotative ajuste l'axe de révolution d'après le modèle, et cet axe doit être sur la ligne de l'axe A de la machine. Le post-processeur fait ensuite tourner chaque point autour du décalage d'origine. Par conséquent, G54 Y0 et Z0 doivent être sur la ligne autour de laquelle tourne la table. Sur la machine :
@@ -77,7 +77,7 @@ Vous n'indiquez pas à CamCraft où se trouve la table rotative. Une opération 
 
 Utilisez une fraise en bout à bout sphérique de 1/8 in. Son bout arrondi suit les points de contact radiaux de la passe. Rotary Parallel calcule aussi des trajectoires avec une fraise en bout plate ou une fraise torique, mais un tel programme ne peut pas encore être post-traité : le brut qu'il laisse n'est pas mesuré. Pour une pièce que vous voulez couper, utilisez l'outil à bout sphérique.
 
-Cliquez sur {{ <icon name="tools" /> }} **Tools**, puis sur **New tool…**. Réglez **Type** sur **Ball nose** et saisissez ces valeurs :
+Cliquez sur {{ <icon name="tools" /> }} **Tools**, puis sur **New...** et **New tool…**. Réglez **Type** sur **Ball nose** et saisissez ces valeurs :
 
 | Champ | T1 |
 |---|---|
@@ -94,7 +94,7 @@ La goujure est plus longue que le rayon de la barre, 0.375 in, parce que l'outil
 
 ## L'opération
 
-Ajoutez une opération {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** depuis l'onglet de flux de travail **Multi-axis**. Réglez son champ **Tool** sur `BN 1/8`, la fraise en bout à bout sphérique, et son champ **Source** sur le modèle, `first-continuous-4axis-part`. Cliquez sur **Rename**, saisissez `Journal` et choisissez **Apply name**. Réglez ensuite ces valeurs :
+Ajoutez une opération {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** depuis le groupe **Multi-axis** du ruban. Réglez son champ **Tool** sur `BN 1/8`, la fraise en bout à bout hémisphérique, et son champ **Source** sur le modèle, `first-continuous-4axis-part`. Cliquez sur **Rename**, saisissez `Journal` et choisissez **Apply name**. Réglez ensuite ces valeurs :
 
 | Onglet | Réglage | Valeur |
 |---|---|---|
@@ -323,4 +323,4 @@ Le programme laisse la face d'extrémité côté mandrin, il ne coupe donc pas l
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -17,7 +17,7 @@ Darbgalda apraksta fails (`.mch`) deklarē **veidu**: `mill`, `router`, `lathe`,
 |---|---|---|---|
 | Frēzmašīna | 2D frēzēšana, 3D frēzēšana, urbšana, daudzasu apstrāde | visi frēzēšanas postprocesori | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Rūteris | tās pašas operācijas, kas frēzmašīnai, ar rūtera opcijām | visi frēzēšanas postprocesori | Tormach 24R, xsTECH, Sienci AltMill |
-| Virpa | Virpošana, kā arī aksiālā urbšana | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (melnraksts) | 2 asu virpošanas centrs, Tormach 8L, 15L, 15LX |
+| Virpa | Virpošana, kā arī aksiālā urbšana | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D un 801T, melnraksts), Centroid CNC12 Lathe (melnraksts), Doosan Puma Lathe (melnraksts) | 2 asu virpošanas centrs, Tormach 8L, 15L, 15LX |
 | Virpošanas-frēzēšanas darbgalds (piedziņas instrumenti) | frēzēšana un virpošana | visi frēzēšanas un virpu postprocesori, izņemot Heidenhain Klartext | Multitasking 5-axis |
 | Plazma | Tikai Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | Stieples / iegremdēšanas EDM | Wire Contour (stieples EDM); Sinker Burn, Side Burn (iegremdēšanas EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (papildiniet to EDM datus), AGIECUT Classic 2S (veidne, tikai Agie Wire EDM (AgieVision) postprocesoram), G-EDM Wire EDM (veidne G-EDM Wire EDM postprocesoram; ievadiet savus asu gājienus un elektroerozijas režīmus), Brother HS-70A (ievadiet tā asu gājienus; aizstājiet režīmu piemērus); iegremdēšanas EDM darbgalda apraksta fails jāsagādā pašiem |
@@ -30,7 +30,7 @@ Izvēles sarakstā ir uzstādījuma darbgalda veidam atbilstošie postprocesori.
 
 ## Frēzmašīna
 
-Noklusējuma veids. Lentē ir redzamas frēzēšanas sadaļas (2D, 3D, urbšana, daudzasu apstrāde). Failā norādītās rotācijas asis atbloķē rotācijas un daudzasu operācijas; ass, kurai norādīts sasvēršanās virziens (sasverama galva vai abās pusēs balstīts sasverams rotācijas galds), sasver griezējinstrumentu, bet C galds tikai pagriež detaļu. Ja programma prasa sagāšanu, ko darbgalds nevar nodrošināt, tā tiek noraidīta, ziņojumā to nosaucot.
+Noklusējuma veids. Lentē ir redzamas frēzēšanas grupas (2D, Drill, 3D, Probe). Failā norādītās rotācijas asis pievieno grupu Multi-axis ar rotācijas un daudzasu operācijām; ass, kurai norādīts sasvēršanās virziens (sasverama galva vai abās pusēs balstīts sasverams rotācijas galds), sasver griezējinstrumentu, bet C galds tikai pagriež detaļu. Ja programma prasa sagāšanu, ko darbgalds nevar nodrošināt, tā tiek noraidīta, ziņojumā to nosaucot.
 
 Par to, kā uzstādīt 3+2 apstrādi, nepārtrauktu 4 asu un 5 asu apstrādi, kuri darbgaldi un postprocesori to atļauj un kas tiek pārbaudīts, skatiet [4 asu un 5 asu apstrāde](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprocesors no darbgalda faila nolasa šādus vadības sistēmas un instrument
 
 - `controller.haas_control` izvēlas `classic` vai `ngc` Haas postprocesoram, ja **Control generation** ir iestatīts uz **From machine**. Haas VF-7 Classic veidne izvēlas `classic`. Ja šī lauka nav, postprocesors izmanto NGC.
 - `controller.work_offset_max` ir vadības sistēmas pēdējā nulles punktu tabulas (preset) rinda. Postprocesors noraida darba koordinātu sistēmas nulles punktu ar lielāku numuru un nosauc uzstādījumu.
+- `general.pallet_changer` ir true vai false. True nozīmē, ka darbgaldam ir divu palešu maiņas sistēma. Tad LinuxCNC postprocesors ieraksta M60 starp divām sadaļām, kurās nosauktas dažādas paletes, pēc atvirzīšanas un tikai šiem diviem nosaukumiem. Vērtība, kas nav true vai false, tiek noraidīta, ziņojumā to nosaucot. Programma, kurā nosaukta trešā palete vai kurā palete nosaukta tikai dažās sadaļās, tiek noraidīta, ziņojumā to nosaucot. Postprocesors nolasa paleti no programmas plūsmas.
 - `tooling.marking_head` norāda plazmas, ūdens strūklas vai lāzera darbgalda marķēšanas galvu: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` un `dy` ir marķēšanas galvas pozīcija attiecībā pret griešanas galvu faila garuma vienībā. `on_code` un `off_code` ir M kodu numuri no 1 līdz 999. Kodu, ko vadības sistēma jau izmanto (M0-M9, M30, M60, M200-M213), noraida, to nosaucot, un tāpat noraida divus vienādus kodus, galvas nobīdi, kas ir vienāda ar nulli, un marķēšanas galvu cita veida darbgaldam. Operācijai Center Punch, kas marķē ar marķēšanas galvu, šis bloks ir nepieciešams.
 - `tooling.max_tool_number` ir lielākais instrumenta numurs instrumentu tabulā. Katrs postprocesors lielāku instrumenta numuru noraida, to nosaucot, pirms tas raksta programmu: "tool number ... is above the machine tool table maximum ..." (instrumenta numurs pārsniedz darbgalda instrumentu tabulas maksimumu). Piešķiriet instrumentam citu numuru vai norādiet darbgalda failā vadības sistēmas patieso robežu. Ja darbgaldam robeža nav norādīta, ir spēkā paša postprocesora noteikums. Komplektā iekļautajām Tormach PathPilot frēzmašīnām norādīts 1000, bet PathPilot virpām 99.
 - Ar `tooling.d_number: "tool-number"` Siemens 840D postprocesors raksta griezējšķautnes numuru D, kas vienāds ar instrumenta numuru T.
@@ -95,13 +96,13 @@ Bibliotēkā ir arī mašīnas **Sienci AltMill 2x4**, **4x4** un **4x8**, kas s
 
 ## Virpa
 
-Detaļa griežas kopā ar darbvārpstu; X ir diametrs. Lentē ir redzama Drilling (urbšana; aksiālā operācija Drill) un Turning (virpošana). Frēzēšanas operācijas virpā tiek noraidītas, un urbšana Drill ir atļauta tikai tāpēc, ka urbums pa vārpstas asi ir revolvergalvai vienkāršākais urbums: urbums ārpus ass tiek noraidīts, un ziņojumā tas ir nosaukts.
+Detaļa griežas kopā ar darbvārpstu; X ir diametrs. Lentē ir redzamas grupas Turning (virpošana) un Drill (aksiālā operācija Drill). Frēzēšanas operācijas virpā tiek noraidītas, un urbšana Drill ir atļauta tikai tāpēc, ka urbums pa vārpstas asi ir revolvergalvai vienkāršākais urbums: urbums ārpus ass tiek noraidīts, un ziņojumā tas ir nosaukts.
 
 Virpas uzstādījumā var norādīt **sagataves nostiprināšanas apgriezienu limitu** — patronas vai cangas nominālo maksimumu. Ar konstantu griešanas ātrumu (G96) postprocesētais apgriezienu maksimums ir mazākais no mašīnas, instrumenta un sagataves nostiprināšanas limita. Ar konstantiem apgriezieniem (G97) operācija, kas pārsniedz limitu, tiek noraidīta programmas kontrolpunktā un nekad netiek klusi ierobežota. Suportu gājienus pārbauda pēc postprocesētās trajektorijas.
 
 Tormach 8L, 15L Slant-PRO un 15LX Slant-PRO failos ir norādīta stingrā vītņurbšana (no to operatora rokasgrāmatām), tāpēc logā Machines tiem ir redzams **yes**. Skata logā virpas vārpstas ass ir vērsta no kreisās puses uz labo, un tās darba telpa ir cilindrs ap šo asi.
 
-Postprocesori: Fanuc Lathe (virpas noklusējums) un Tormach PathPilot Lathe.
+Postprocesori: Fanuc Lathe (noklusējuma postprocesors virpai), Tormach PathPilot Lathe un Siemens Sinumerik Lathe (808D un 801T, melnraksts — lietotājam, kam ir šis darbgalds, jāveic izmēģinājums gaisā, bez griešanas, un jāiesniedz **Machine support report**, pirms rindā parādās **atbalstīts**).
 
 Biežākie atteikumi: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` un `<post> does not serve <machine>, a turning machine` (frēzēšanas postprocesors virpas uzstādījumā).
 
@@ -160,4 +161,4 @@ Operācijas pārbauda pret darbgaldu brīdī, kad darbojas postprocesors, tāpē
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -3,7 +3,7 @@
 //! SolidCraft's manifest as its `docs/plugins.md` and plugin guide describe it (v0.60.2).
 
 use crate::text::t;
-use crate::{WORK_GRANT, options, report};
+use crate::{WORK_GRANT, options, report, ways};
 use serde_json::{Value, json};
 
 mod entries;
@@ -84,10 +84,12 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
 /// shows the entry's id (CamCraftLabs#384: "fix-finding"), and SolidCraft 0.60.2 refuses an
 /// entry `label` on a command entry (`docs/plugins.md`, "Button and menu labels").
-pub const RIBBON_LABELS: [(&str, &str); 4] = [
+///
+/// `fix-finding` has none: it needs a finding's number, which the panel never shows, so its press in the
+/// ribbon could only fail (CamCraftLabs#1498). It is for scripts and agents.
+pub const RIBBON_LABELS: [(&str, &str); 3] = [
     ("rate", "ribbon.rate"),
     ("fix", "ribbon.fix"),
-    (crate::fixmore::TOOL_ENTRY, "ribbon.fix-finding"),
     (crate::intent::EDIT_ENTRY, "ribbon.intent-edit"),
 ];
 /// The name and text of entry `name` in [`ENTRIES`].
@@ -117,8 +119,11 @@ pub const FUEL: u64 = 100_000_000_000;
 /// the user approves it.
 pub const MEMORY_MIB: u64 = 512;
 
+/// The schema of an entry without fields. A press in the ribbon or in the Plugins menu runs it at
+/// once: its dialog would only ask for OK (SolidCraft v0.75.0 `docs/plugins.md`).
 fn event_schema() -> Value {
-    json!({"type": "object", "additionalProperties": true, "properties": {}})
+    json!({"type": "object", "additionalProperties": true, "properties": {},
+        "x-solidcraft-dialog": false})
 }
 
 /// The ribbon slot of entry `name`: a button in [`RIBBON_TAB`] with its short label.
@@ -157,12 +162,11 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         entries.push(json!({"name": name, "effect": "edit", "job": job,
          "input_schema": named(name, event_schema())?}));
     }
-    // The hole and radius fixes (CamCraftLabs#312): one tool entry, with its button next to
-    // Rate and Fix corners (CamCraftLabs#384), and a panel button each.
+    // The hole and radius fixes (CamCraftLabs#312): one tool entry for scripts and agents, and one
+    // that **Fix this** and **Fix chosen** call for each.
     entries.push(
         json!({"name": crate::fixmore::TOOL_ENTRY, "effect": "edit", "job": true,
-     "input_schema": named(crate::fixmore::TOOL_ENTRY, crate::fixmore::schema())?,
-     "slots": ribbon(crate::fixmore::TOOL_ENTRY)?}),
+     "input_schema": named(crate::fixmore::TOOL_ENTRY, crate::fixmore::schema())?}),
     );
     for (name, _) in HOLE_BUTTONS {
         entries.push(json!({"name": name, "effect": "edit", "job": true,
@@ -178,7 +182,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "intent", "effect": "read", "model_group": false,
      "input_schema": named("intent", event_schema())?}),
     );
-    // **Intent** in the ribbon and **Edit intent** in the panel (CamCraftLabs#396): open the
+    // **Intent** in the Inspect tab and **Edit intent** in the workspace (CamCraftLabs#396): open the
     // `set-intent` dialog filled with the design's intent, which that dialog alone cannot do.
     entries.push(json!({"name": crate::intent::EDIT_ENTRY, "effect": "read",
      "input_schema": named(crate::intent::EDIT_ENTRY, event_schema())?,
@@ -189,7 +193,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
      "input_schema": named(crate::tapped::ENTRY, crate::tapped::schema())?}),
     );
     // **Show jaws** (CamCraftLabs#1085): draws the vise jaws of the ways to hold round the part
-    // as fixture bodies, in one undo step; a panel button and an entry a script calls.
+    // as fixture bodies, in one undo step; a ribbon button and an entry a script calls.
     entries.push(
         json!({"name": crate::jaws::ENTRY, "effect": "edit", "job": true,
      "input_schema": named(crate::jaws::ENTRY, crate::jaws::schema()?)?}),
@@ -205,6 +209,25 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": crate::make_it::ASK_ENTRY, "effect": "read", "model_group": false,
      "input_schema": named(crate::make_it::ASK_ENTRY, event_schema())?}),
     );
+    // The fixes that **Fix this** and **Fix chosen** call have no button of their own, so SolidCraft would
+    // list them in its menus, where a press has no row to fix (CamCraftLabs#1498). Nor has `fix-finding`.
+    let called = HOLE_BUTTONS.iter().map(|(e, _)| *e);
+    let inner = [crate::fixmore::TOOL_ENTRY, ways::DIAGONAL, ways::SIDE];
+    let called: Vec<&str> = called.chain(inner).collect();
+    // What the workspace's ribbon has needs no second button in the Model tab, where it would show
+    // its id; one with a label of its own keeps it.
+    let ribbon = WORKSPACES.iter().flat_map(|w| w.groups);
+    let ribbon: Vec<&str> = ribbon.flat_map(|(_, e)| e.iter().copied()).collect();
+    for e in &mut entries {
+        let is_in = |all: &[&str]| e["name"].as_str().is_some_and(|n| all.contains(&n));
+        let (ours, inner) = (is_in(&ribbon), is_in(&called));
+        if inner {
+            e["host_ui"] = json!(false);
+        }
+        if ours && e.get("slots").is_none() {
+            e["model_group"] = json!(false);
+        }
+    }
     Ok(json!({
         "id": ID,
         "name": NAME,

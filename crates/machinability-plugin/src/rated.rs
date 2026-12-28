@@ -222,7 +222,7 @@ pub fn stale_refusal() -> Value {
 /// The row a panel fix button acts on: the row of the button's own event (SolidCraft puts the
 /// findings table's last pick in `row`, `docs/plugins.md` "Panels"), else the row the plugin
 /// stored at the last click (`show`), for a call without an event. A row that names no finding (a
-/// sentence of the details, the row that opens them, the checks, a line of the Make it page) can be
+/// sentence of the list, a way to fix the chosen row, the checks, a line of the Make it page) can be
 /// the last pick too; a click on it leaves the stored row as it was, so the stored one counts.
 pub fn row(params: &Value, stored: Option<String>) -> Option<String> {
     params
@@ -237,6 +237,6 @@ pub fn row(params: &Value, stored: Option<String>) -> Option<String> {
 fn names_no_finding(row: &str) -> bool {
     crate::list::is_info_row(row)
         || row == crate::list::CHECKS_ROW
-        || row == plugin_panel::overview::MORE_ROW
+        || crate::ways::picked(row).is_some()
         || crate::make_it::line_of(row).is_some()
 }

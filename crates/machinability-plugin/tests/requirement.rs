@@ -252,30 +252,15 @@ fn the_slot_plate_fails_and_says_which_terms() {
         "{summary}"
     );
     assert!(r.model.rating[0].starts_with("Failed. Score "));
-    // The whole sentence of the failed terms fits its rows, with nothing cut; the other way to make
-    // the plate (CamCraftLabs#1296) follows it.
-    let rows: Vec<&String> = r.model.rating[1..]
-        .iter()
-        .take_while(|t| !t.starts_with("Another way to make it: "))
-        .collect();
-    let joined = rows
-        .iter()
-        .map(|t| t.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
+    // The failed terms are one whole sentence; the other way to make the plate (CamCraftLabs#1296)
+    // follows it.
+    let joined = &r.model.rating[1];
+    assert!(r.model.rating[2].starts_with("Another way to make it: "));
     assert!(
         joined.starts_with("Requirement failed: score>=70 (score "),
         "{joined}"
     );
     assert!(joined.ends_with("as designed)."), "{joined}");
-    assert!(rows.len() <= requirement::ROWS);
-    // Each panel row fits the panel.
-    for row in &r.model.rating[1..] {
-        assert!(
-            row.chars().count() <= machinability_plugin::panel::WIDTH,
-            "{row}"
-        );
-    }
 }
 
 #[test]

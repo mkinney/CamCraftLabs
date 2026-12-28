@@ -76,14 +76,15 @@ plugins from a file only.)
 ## Use it
 
 1. Open a design.
-2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners**,
-   **Fix finding** and **Intent**. The Plugins menu has the same as **Rate this design**, **Fix
-   sharp corners**, **Fix a hole or a small radius** and **Edit the machining intent**, and also
-   **Set the machining intent** and **Show the machining intent** (see **Agents** below).
+2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners**
+   and **Intent**. The Plugins menu has the same as **Rate this design**, **Fix sharp corners** and
+   **Edit intent**, and also **Set the machining intent** and **Show the machining intent**. **Fix a
+   hole or a small radius** is a call for agents and scripts only (see **Agents** below).
 3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
    radius, stock, machine, and whether a steel part is hardened after machining); the defaults
    are fine for a first try. Then the **Machinability** panel opens on the right with the score, the
-   verdict, the setups and the findings. If the list is cut off, make the panel taller.
+   verdict, the setups and the findings. If the list is cut off, make the panel taller,
+   or close or fold a panel that stands beside it in the same column.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
    rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
    has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
@@ -92,10 +93,12 @@ plugins from a file only.)
    **Smaller common drill**, **Larger common drill** and **Grow the radius to the tool** fix the
    chosen row, each also as one step that **Undo** takes back. For a round on an outside edge,
    **Chamfer instead of the round** makes it a 45° chamfer of the same width; for a deep narrow
-   slot, **Widen to a common cutter** moves its walls back to the next common end mill size. Each
-   refuses with the reason when it cannot be done, and **Undo** takes either one back.
+   slot, **Widen to a common cutter** moves its walls back to the next common end mill size. A
+   button that cannot work on the chosen row is grey, and the text under the list says why.
 5. When the rating proposes threads for tap drill holes ("looks like a tap drill for M5 x 0.8"),
-   **Confirm threads** keeps them in the design and rates again, with those holes checked as threads.
+   **Confirm threads** in the ribbon of the workspace **Machinability** keeps them in the design and
+   rates again, with those holes checked as threads. That ribbon also has **Settings**, **Edit
+   intent**, **Show jaws**, **Export report** and **Save the log to a file**.
 6. New to machining? **Make it** (in the panel and in the Plugins menu) asks up to three questions
    about the use of the part and gives one way to make it: material, holding, steps, tools, a careful
    first speed and feed, and what to measure. It also saves a page to print,

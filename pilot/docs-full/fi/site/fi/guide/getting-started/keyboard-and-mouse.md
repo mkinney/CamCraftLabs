@@ -33,6 +33,8 @@ Tällä sivulla luetellaan näppäimet ja osoitineleet, joille CamCraftissa on n
 
 Uuden luonti, avaaminen, tallentaminen, postprosessorin ajo, lopettaminen, kopiointi, liittäminen ja poistaminen eivät tee mitään, kun näppäimistön kohdistus on tekstikentässä, joten kirjoitettu kirjain ei koskaan avaa valintaikkunaa. Kumoaminen ja uudelleen tekeminen toimivat kaikkialla.
 
+Näppäimet, jotka muuttavat ikkunan takana olevaa asiakirjaa (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P ja I), eivät myöskään tee mitään, kun kirjasto-, muokkain-, asetus- tai kehoteikkuna on auki, esimerkiksi työkalukirjasto, ja tilarivi kertoo, mikä ikkuna pitää näppäintä hallussaan; File-näppäimet (New, Open, Save, Post, Quit) toimivat edelleen.
+
 ## Ikkunat ja kehotteet
 
 Escape sulkee ikkunapinon päällimmäisen ikkunan: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** -syöttöikkunan ja vastaavat ikkunat. Yksi painallus sulkee yhden ikkunan, ei koskaan sen alla olevaa, ja Escape odottaa niin kauan kuin kehote on auki. **Set API key** -syöttöikkunan sulkeminen ei tallenna mitään.
@@ -152,7 +154,7 @@ Kapeassa Properties-paneelissa, esimerkiksi koossa 1280 x 720, STEP-mallin faset
 Näille ei ole sovelluksessa tällä hetkellä näppäimistö- tai hiirimääritystä:
 
 - Panorointi Ctrl-näppäimellä ja nuolinäppäimillä.
-- Pikanäppäin valintanauhan Paths-toiminnolle (radat) ja Deviate-toiminnolle tai Setup-ryhmille eli asetusryhmille (Setups, Stock, Origin ja Tools eli asetukset, aihio, alkupiste ja työkalut).
+- Pikanäppäin Paths- ja Deviate-toiminnoille tai Setup-ryhmän komennoille (Setup, Stock, Origin, Tools).
 - Valitse kaikki (Cmd+A tai Ctrl+A) tekstikentän ulkopuolella.
 - Hiiren oletusmäärityksessä: panorointi vetämällä Ctrl-, Shift- tai Alt-näppäin painettuna tai pelkällä keskipainikkeella. Muissa määrityksissä nämä ovat.
 - Escape tai Enter koneen muokkaimessa ja työkalun muodon muokkaimessa. Kummassakin on kirjoittamasi luonnos, joten mikään näppäin ei ota sitä käyttöön eikä hylkää sitä: käytä painiketta **Apply**, painiketta **Revert to mounted** tai sulkemispainiketta.
@@ -160,4 +162,4 @@ Näille ei ole sovelluksessa tällä hetkellä näppäimistö- tai hiirimäärit
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

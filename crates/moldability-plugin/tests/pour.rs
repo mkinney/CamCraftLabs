@@ -92,8 +92,9 @@ fn the_place_in_a_video_stands_whole_in_the_open_step() {
         panel.pour.open = Some(k);
         let rows = table(&panel.cells(), "pour");
         for url in s.sources.iter().filter_map(|x| x.url.as_ref()) {
-            if url.starts_with("https://youtu.be/") {
-                assert!(rows.values().any(|(_, t)| t == url), "{url}");
+            let bare = url.trim_start_matches("https://");
+            if bare.starts_with("youtu.be/") {
+                assert!(rows.values().any(|(_, t)| t == bare), "{url}");
                 seen += 1;
             }
         }
@@ -134,7 +135,10 @@ fn only_a_row_of_the_advice_names_a_step() {
 #[test]
 fn without_a_check_the_tab_says_which_processes_it_is_for() {
     use moldability_plugin::kept::{failed_cells, first_cells};
-    for cells in [first_cells(&[]), failed_cells("No.", "Do this.")] {
+    for cells in [
+        first_cells(&Default::default()),
+        failed_cells("No.", "Do this."),
+    ] {
         let rows = table(&cells, "pour");
         assert!(rows[&0].1.starts_with("Only for casting"), "{rows:?}");
     }

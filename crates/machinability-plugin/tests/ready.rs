@@ -14,8 +14,8 @@ use machinability_plugin::{Rated, rate, rated, requirement};
 use serde_json::{Value, json};
 
 const READY: &str = "Ready to make";
-const FAILED: &str = "Not ready: your requirement failed";
-const OPEN: &str = "Not ready: not everything is checked";
+const FAILED: &str = "Your requirement failed";
+const OPEN: &str = "Not ready: check incomplete";
 const UNCHECKED: &str = "Not checked yet";
 
 fn rate_part(name: &str, s: &Settings, bodies: usize, faces: &[Value]) -> Rated {
@@ -33,18 +33,14 @@ fn clean(s: &Settings) -> Rated {
 }
 
 fn saved(r: &Rated) -> Saved {
-    Saved {
-        model: r.model.clone(),
-        view: Default::default(),
-        chosen: None,
-        status: "Only the shape was checked.".into(),
-    }
+    Saved::new(r.model.clone(), "Only the shape was checked.")
 }
 
 fn rows(s: &Saved, table: &str) -> Vec<String> {
     let cells = screen(s);
+    let key = if table == "summary" { "label" } else { "text" };
     let text = |k: usize| {
-        let path = format!("/{table}/{k}/text");
+        let path = format!("/{table}/{k}/{key}");
         cells.iter().rev().find_map(|(p, c)| match c {
             Cell::Text(t) if *p == path => Some(t.clone()),
             _ => None,
@@ -53,14 +49,15 @@ fn rows(s: &Saved, table: &str) -> Vec<String> {
     (0..).map_while(text).collect()
 }
 
-/// The part is not ready: the top says `answer`, the rows under the status and the tab Fix say
+/// The part is not ready: the top says `answer`, the tab All and the tab Fix say
 /// `why`, and nothing sends the user on to make it.
 fn not_ready(r: &Rated, answer: &str, why: &str) {
     let s = saved(r);
     let top = rows(&s, "summary");
     assert_eq!(top[0], answer);
-    assert!(!top[..3].iter().any(|t| t == READY || t == "Nothing to fix"));
-    assert!(top[5..].join(" ").contains(why), "{top:?}");
+    assert!(!top.iter().any(|t| t == READY || t == "Nothing to fix"));
+    let all = rows(&s, "findings").join(" ");
+    assert!(all.contains(why), "{all}");
     let fix = rows(&s, "step").join(" ");
     assert!(fix.contains(why), "{fix}");
     assert!(!fix.contains("Make it") && !fix.contains("no problem"));
@@ -174,8 +171,12 @@ fn a_kept_panel_of_a_changed_design_has_no_answer() {
     let kept = serde_json::to_string(&s).unwrap();
     s.model.steps.as_mut().unwrap().old = true;
     let top = rows(&s, "summary");
-    assert_eq!((top[0].as_str(), top[1].as_str()), (UNCHECKED, ""));
-    assert_eq!(rows(&s, "step"), ["Press Check part to see the steps."]);
+    assert_eq!(
+        (top[0].as_str(), top[1].as_str()),
+        (UNCHECKED, "Press Check part first")
+    );
+    let step = rows(&s, "step").join(" ");
+    assert_eq!(step, "Press Check part to see the steps.");
     assert_eq!(serde_json::to_string(&s).unwrap(), kept, "never kept");
 }
 

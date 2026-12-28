@@ -6,21 +6,23 @@
 
 use super::Plugin;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::ui::{
-    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, Tab,
-    TableSpec, UiEvent, Widget,
+use super::craft::plugin::ui_v2::{
+    BindableBool, ButtonSpec, Column, Declarations, DesignKind, DockZone, Layout, ListSpec, Node,
+    PanelSpec, RibbonGroup, RibbonTab, SelectionMode, Tab, TableSpec, UiEvent, Widget,
+    WorkspaceSpec,
 };
 use crate::report;
 
 plugin_panel::wit_ui!();
 
-impl super::exports::craft::plugin::ui_provider::Guest for Plugin {
+impl super::exports::craft::plugin::ui_provider_v2::Guest for Plugin {
     /// The same panel as `runtime.ui` in plugin.json, from the one definition in report.rs.
     fn describe() -> Declarations {
         declarations(
             crate::options::PANEL,
             report::PANEL_TITLE,
             &report::LAYOUT,
+            &crate::manifest::WORKSPACES,
             crate::text::t,
         )
     }

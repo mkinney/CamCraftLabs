@@ -15,13 +15,13 @@ weight = 6
 Prova en annan grafikbackend: den väg CamCraft använder för att rita sitt fönster. Stäng CamCraft, högerklicka på dess genväg i Windows, välj **Properties** och redigera **Target**. Behåll sökvägen till den körbara filen inom citattecken och lägg till alternativet efter det avslutande citattecknet. Till exempel, där sökvägen byts mot din installation:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Klicka på **Apply** och starta den genvägen. Prova en backend i taget:
 
-- `--gpu-backend dx12` använder Direct3D 12, Windows inbyggda grafikgränssnitt.
-- `--gpu-backend vulkan` använder Vulkan, ett alternativt grafikgränssnitt som tillhandahålls av en kompatibel grafikdrivrutin.
+- `--gpu-backend vulkan` använder Vulkan. På en integrerad AMD-adapter provar CamCraft redan Vulkan före Direct3D 12. Om skärmen blir svart vid automatiskt val, börja med det här alternativet.
+- `--gpu-backend dx12` använder Direct3D 12, Windows inbyggda grafikgränssnitt. Ett separat grafikkort, och en bärbar dator med hybridgrafik, provar fortfarande denna backend först.
 - `--gpu-backend gl` använder OpenGL, ett annat grafikgränssnitt som kan hjälpa när en drivrutin har problem med de andra backenderna.
 
 De här alternativen reparerar inte en drivrutin och garanterar inte att en backend fungerar på din dator. Anteckna vilka som startar utan problem. Ta bort alternativet för att återgå till automatiskt val. Om du får ett namngivet felmeddelande, se [Felsökning](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft sparar en loggfil, `%APPDATA%\camcraft\camcraft.log`, och skriver samma
 Om du vill prova en annan grafikbackend, öppna **Command Prompt** (`cmd.exe`) och kör följande, med sökvägen till din körbara fil:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Återskapa problemet och stäng CamCraft. Granska loggen efter personuppgifter innan du delar den. Om hela datorn fryser kan det hända att de sista meddelandena inte hinner skrivas.
@@ -75,4 +75,4 @@ Enligt en rapport kördes CamCraft i en virtuell Parallels ARM-maskin med en pro
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

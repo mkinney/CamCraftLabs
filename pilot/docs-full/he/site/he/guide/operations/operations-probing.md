@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > דף זה הוא תרגום מכונה. דובר שפת אם עדיין לא בדק אותו. אם הוא שונה מהדף באנגלית, הדף באנגלית הוא הנכון. המונחים המקצועיים של בית המלאכה בשפה זו ודאיים פחות מאלה שבשפות האחרות.
 
-דף זה הוא דף העזר של **Probe**, בקבוצה **Drilling** של סרגל [הפעולות](@/guide/operations/_index.md). על הלשוניות עצמן ועל מה שלחיצה בוחרת, ראו את הדף ההוא; על משמעותו של סירוב באופן כללי, ראו [קריאת הודעת סירוב](@/guide/reference/refusals.md).
+דף זה הוא דף העזר של **Probe**, בקבוצה **Probe** של סרגל [הפעולות](@/guide/operations/_index.md). על הלשוניות עצמן ועל מה שלחיצה בוחרת, ראו את הדף ההוא; על משמעותו של סירוב באופן כללי, ראו [קריאת הודעת סירוב](@/guide/reference/refusals.md).
 
 האורכים ב-mm (אינץ' במסמך באינצ'ים), הקידמות ב-mm/min (in/min).
 
@@ -81,4 +81,4 @@ aliases = ["guide/operations-probing/"]
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

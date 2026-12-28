@@ -49,7 +49,7 @@ Välilehdet ovat:
 - **Feeds:** karan pyörimisnopeus ja syöttöarvot.
 - **Machine:** vain niillä harvoilla lajeilla, jotka ohjaavat jotakin omaa koneen toimintoa.
 
-Sivulla tehdyt muutokset odottavat, kunnes napsautat **Apply** tai {{ <icon name="act-generate" /> }} **Generate**. Molemmat voi kumota näppäimillä Ctrl+Z (macOS:ssä Cmd+Z).
+Sivulla tehdyt muutokset odottavat, kunnes napsautat **Apply** tai {{ <icon name="act-generate" /> }} **Generate**. Myös **Close** ja siirtyminen toiselle sivulle ottavat ne käyttöön; sivun lisävalikon **Discard edits** hylkää ne. Käyttöön otetut muutokset voi kumota näppäimillä Ctrl+Z (macOS:ssä Cmd+Z).
 
 Jokaisella sorvauksen lajilla on oma osionsa asetuksineen, oletusarvoineen ja yleisimpine hylkäyksineen sivulla [Sorvaustyövaiheet](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Tämä resepti ei ole sama asia kuin vesileikkaus- tai lasertyökalun lastuamisa
 
 {{ <icon name="act-generate" /> }} **Generate** laskee työstöradan ja tarkistaa sen. Työvaihe voi olla yhdessä kolmesta tilasta (näkyy sen kuvakkeena selaimessa):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** sitä ei ole koskaan generoitu.
-- {{ <icon name="badge-stale" /> }} **Stale:** jokin, mistä se riippuu (malli, aihio, työkalu, nollapisteen siirto tai sen omat asetukset), on muuttunut sen generoinnin jälkeen. Generoi se uudelleen.
-- {{ <icon name="badge-ok" /> }} **Generated:** välimuistissa oleva työstörata vastaa lähtötietojaan.
+- {{ <icon name="badge-never" /> }} **Never generated:** sitä ei ole koskaan generoitu.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** jokin, mistä se riippuu (malli, aihio, työkalu, nollapisteen siirto tai sen omat asetukset), on muuttunut sen generoinnin jälkeen. Generoi se uudelleen.
+- {{ <icon name="badge-ok" /> }} **Up to date:** välimuistissa oleva työstörata vastaa lähtötietojaan.
 
 Työpöytäsovelluksessa työstörata generoidaan taustalla. Generoinnin aikana näkymäalueen yläreunan keskellä olevassa kortissa näkyvät **Generointi** ja työvaiheen nimi, "(2 of 5)" (työvaiheen järjestysnumero ja kokonaismäärä), kun useampi työvaihe odottaa vuoroaan, kuluneet sekunnit, edistymispalkki ja **Cancel generation**-painike. Kortti poistuu, kun työstörata valmistuu, kun generointi hylätään (syy jää **Issues**-korttiin) tai kun peruutat. Peruutus säilyttää vanhan työstöradan ja poistaa odottavat työvaiheet generointijonosta.
 
@@ -119,4 +119,4 @@ Moniakselikoneistuksen tyypeillä, Probe-, Plasma Profile-, Waterjet Profile- ja
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

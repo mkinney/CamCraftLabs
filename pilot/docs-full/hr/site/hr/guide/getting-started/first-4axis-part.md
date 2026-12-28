@@ -52,12 +52,12 @@ CamCraft ne stvara po jedno stezanje za svaki kut. Jedno stezanje sadrži svih p
 
 1. **Postavite stroj.** U pregledniku kliknite redak **Machine**. Na popisu **Library** odaberite `Tormach 770MX + microARC 4`. Stroj se odmah postavlja. Datoteka stroja navodi okretnu os naziva A oko X bez ograničenja hoda (PathPilot smatra os A kontinuiranom, bez softverskog ograničenja). Navodi i `nose_to_axis` 10.6 (u inčima, od nosa vretena do središnjice osi A kad je Z na vrhu). [Provjera prostora za zakretanje](@/guide/multi-axis/checks.md) koristi taj broj.
 2. **Odaberite postprocesor.** U pregledniku kliknite redak **Post** i na popisu odaberite `Tormach PathPilot`.
-3. **Postavite mjernu jedinicu.** Na vrpci kliknite {{ <icon name="tree-stock" /> }} **Stock**. U retku **Units** odaberite **Inches**. Jedinica dokumenta ujedno je jedinica postprocesiranog programa, pa ovaj program počinje s `G20`.
+3. **Postavite mjernu jedinicu.** Na istoj stranici, u retku **Program units**, odaberite **Inches**. Jedinica dokumenta ujedno je jedinica postprocesiranog NC programa, pa ovaj program počinje s `G20`.
 
 ## Model, pripremak i nultočka obratka
 
-1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i odaberite `examples/models/first-4axis-part.obj`. Datoteka OBJ nema mjernu jedinicu i CamCraft njezine brojeve čita kao milimetre. Stranica Stock prikazuje veličinu modela: 1.5 x 0.75 x 0.75 in. Os šipke je os X. Slobodni kraj je na X 0, a os prolazi kroz Y 0, Z 0.
-2. **Prilagodite pripremak.** Na stranici Stock odaberite **Box**, postavite **Fit margin** na 0 i kliknite **Fit to Models**. Pripremak je sada kvadar u koji stane okrugla šipka: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, uz **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Pripremak Cylinder uvijek stoji uzduž Z, pa ne može biti šipka uzduž X. Kvadar dodiruje šipku na četiri strane koje se u ovom poslu režu.
+1. **Uvezite model.** Odaberite **File** > **Import model…** i odaberite `examples/models/first-4axis-part.obj`. Datoteka OBJ nema mjernu jedinicu i CamCraft njezine brojeve čita kao milimetre. Stranica Stock prikazuje veličinu modela: 1.5 x 0.75 x 0.75 in. Os šipke je os X. Slobodni kraj je na X 0, a os prolazi kroz Y 0, Z 0.
+2. **Prilagodite pripremak.** Otvorite izbornik grupe **Setup** (kliknite njezin naziv ispod gumba) i odaberite {{ <icon name="tree-stock" /> }} **Stock**. Odaberite **Box** i **Around the model** te postavite **Add sides**, **Add top** i **Add bottom** na 0. Svaka se vrijednost primjenjuje kada napustite njezino polje. Pripremak je sada kvadar u koji stane okrugla šipka: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, uz (pod **Position and rotation**) **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Pripremak Cylinder uvijek stoji uzduž Z, pa ne može biti šipka uzduž X. Kvadar dodiruje šipku na četiri plohe koje se u ovom poslu režu.
 3. **Provjerite nultočku obratka.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0. Nultočka obratka G54 tada je na slobodnom kraju šipke, na središnjici osi A.
 
 Nultočka obratka mora biti na središnjici osi A. `tormach.cps` zapisuje svaki indeksirani rez u koordinatnom sustavu zakrenutog dijela, a to je ispravno samo kada su G54 Y0 i Z0 na pravcu oko kojeg se dio okreće. Na stroju:
@@ -69,7 +69,7 @@ Nultočka obratka mora biti na središnjici osi A. `tormach.cps` zapisuje svaki 
 
 ## Alati
 
-Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Uređivač se otvara s vretenastim glodalom. Izradite dva alata:
+Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New...** i **New tool…**. Uređivač se otvara s vretenastim glodalom. Izradite dva alata:
 
 | Polje | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Za svaki alat odaberite **Add tool**. Alati se u postprocesiranom programu ozna�
 
 ## Pet operacija
 
-Svaka je operacija {{ <icon name="op-slot" /> }} **Slot** s kartice tijeka rada **2D**: jedan ravni prolaz između dviju upisanih točaka. Za svaki redak tablica u nastavku:
+Svaka je operacija {{ <icon name="op-slot" /> }} **Slot** iz grupe **2D** na vrpci: jedan ravni prolaz između dviju upisanih točaka. Za svaki redak tablica u nastavku:
 
 1. Dodajte **Slot**. Postavite njegov **Tool**, a **Source** ostavite na Stock.
 2. Kliknite **Rename**, upišite naziv i odaberite **Apply name**.
@@ -311,4 +311,4 @@ Dostupno je snimanje korisničkog sučelja bez zaslona (headless). Ove slike za 
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

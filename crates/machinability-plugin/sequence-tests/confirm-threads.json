@@ -1,0 +1,9 @@
+{
+  "description": "CamCraftLabs#1498: Confirm threads in the ribbon runs at once and says what it did. The demo part has a hole of a tap drill's size: after Check part one press keeps its thread in the design and the panel names it. A second press finds nothing left to confirm and says so.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 12}}},
+    {"entry": "tap-confirm", "params": {}, "expect": {"changed": true, "status": "Checked as threads now: M14 x 2. Undo to go back."}},
+    {"entry": "tap-confirm", "params": {}, "expect": {"changed": false, "status": "No tap drill hole to confirm: the rating shown proposes no thread."}}
+  ]
+}

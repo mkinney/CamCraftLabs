@@ -19,7 +19,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 ## すべての多軸の種類に共通する事項
 
-**工具。** 以下の仕上げと荒加工の種類では、ボールエンドミルを使用します。Rotary Parallel はフラットエンドミルまたはブルノーズ工具も使用でき、Rotary Guided はフラットエンドミルも使用できますが、これらの工具を使うプログラムはまだポスト出力できません（[Rotary Parallel](#rotary-parallel)と[Rotary Guided](#rotary-guided)を参照）。Multi-Axis Deburr では、代わりに面取りカッターを使用します。誤った工具は拒否され、メッセージにその工具名が示されます。
+**工具。** 以下の仕上げと荒加工の種類では、ボールエンドミルを使用します。Rotary Parallel、Rotary Flow、Rotary Guided はフラットエンドミルまたはラジアスエンドミルも使用できますが、これらの工具を使うプログラムはまだポスト出力できません（[Rotary Parallel](#rotary-parallel)、[Rotary Flow](#rotary-flow)、[Rotary Guided](#rotary-guided) を参照）。Multi-Axis Deburr では、代わりに面取りカッターを使用します。誤った工具は拒否され、メッセージにその工具名が示されます。
 
 **姿勢：リード、サイド傾斜、最大傾斜。** どの種類にも、Passes タブに同じ三つの角度があります。既定値は 0 / 0 / 90 ですが、Multi-Axis Deburr は例外で、最大傾斜の初期値は 30 度です。
 
@@ -193,7 +193,10 @@ aliases = ["guide/operations-multiaxis/"]
 | 高さ | クリアランス半径 | オフ。オンの間は、この半径が早送りとリンクを決め、Clearance Z には注記が表示されます。Clearance Z はワークより上にしてください: それより低い値は、プログラムを変えることがあります。Top Z と Bottom Z はそのまま使います: これらは軸に沿ったステーションです |
 | パス | リード / サイド傾斜 / 最大傾斜 | 0 / 0 / 90、半径方向を基準 |
 | パス | カスプ高さ | 0.05: ステーションはカスプの法則に従って下がります |
+| アプローチ / 後退 | アプローチ / 後退 / リード円弧半径 | なし：半径方向の垂直切り込みで入り、半径方向に引き上げて離れます（Tangential を選ぶと半径の初期値は 2 mm です） |
 | 送り | 送り / 垂直切り込み送り / ダウンカット | 1200 / 300 / オン |
+
+**Lead in / Lead out.** **Lead in/out** を **Tangential** に設定すると、半径方向の垂直切り込みで入る各パス（Rotary Contour では各リング）は、**Lead arc radius** の半円に沿って部品に進入し、その始点でパスに接線でつながります。半径方向の引き上げで離れる各パスは、鏡像の半円に沿って離れます。この円はパスと半径方向を含む平面内にあるため、垂直切り込みは部品から半径の二倍離れた位置で止まります。リードの間、工具は一つの姿勢を保つため、回転軸は回りません。すべてのリードは、パスと同じボールのクリアランスチェックで部品に対して確認され、退避半径の内側に収まる必要があります。Rotary Parallel で **Stock to leave** を指定した場合、チェックはボール、シャンク、工具ホルダをその分だけ大きくして読み取るため、リードも仕上げ代を保ちます。Rotary Parallel で **Do not touch** の項目がある場合、各リードはそれらのクリアランスも保つ必要があります。センターカットできない工具では、素材に垂直切り込みすることになるリードは出力されません。チェックに合格しないリードは省かれます。そのパスは垂直切り込みまたは引き上げのままになり、注記にパスと理由が示されます。注記には、出力されたリードの数も示されます。半径方向でないリンク移動にはリードが付きません。たとえば、半径方向の高さを持たない立てた部品の軸方向のリンク移動です。0 より大きい数値でない半径は、その名前を示して拒否されます。Rotary Parallel では、Tangential のリードは、フラットエンドミルまたはラジアスエンドミルの場合にも名前を示して拒否され（"a pass lead ... is not proved for a flat or bull-nose tool yet - set the pass lead to none"（パスのリードはこれらの工具ではまだ検証されていないため、パスのリードを none にしてください））、**Stepdown** と併用した場合も拒否されます（"a tangential lead's arc is proven against the part, not against the stock the stepdown's levels leave - turn the tangential lead off, or leave the stepdown empty"（接線リードの円弧は部品に対して検証され、切込み深さのレベルが残す素材に対しては検証されないため、接線リードをオフにするか、切込み深さを空欄にしてください））。荒加工のレベルではリードをオフにするか、切込み深さを空欄のままにしてください。**None** はリードのないプログラムで、変更はありません。
 
 **解決された回転軸。** **Passes** タブで、回転軸輪郭、回転軸平行、回転軸オフセット、回転軸フロー、回転軸ガイドには **Resolved rotation axis** が表示され、その取得元（**Stated by operation**、**Stated by machine**、**Fitted from model**）、**Axis point (setup frame)**、**Axis direction** も表示されます。これらの行は現在の下書きを読み取り、生成時と同じ解決処理を使います。解決処理が軸線を決定できない場合は、**Unavailable** と表示されます。
 
@@ -263,7 +266,7 @@ Passes タブの **Stepdown (radial)**（mm、デフォルトは空欄）は、�
 - 各レベルは、計画したボールを使って部品に対してチェックされます。半径を横切る方向を向いた壁（キー溝の側面）の脇で、壁の中へ退避することになるレベルは、その名前を示して拒否され、切削されることはありません。
 - 空欄の場合は以前と同じプログラムになり、プロジェクトファイルにはこれらのキーは書き込まれません。MCP 経由では、`add_operation` または `edit_operation` の `params` に `stepdown` と `max_passes` を設定します。0 より大きくない切込み深さ、1 未満の Max passes、または切込み深さの指定がない Max passes は、適用時またはファイルを開いたときに拒否されます。
 
-**よくある拒否メッセージ：** "the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"（ワークは軸の向きに立っています。立てた棒に沿うパスはそのリングになります：回転軸輪郭）；"Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"（回転軸平行は高さを棒の軸まわりの半径として読み取ります。指定値はワークの半径を超えていないため、大きくしてください）；"Rotary Parallel: a stepdown needs the setup's stock ..."（回転軸平行：切込み深さの指定には段取りの素材が必要です）；"Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."（回転軸平行：切込み深さは上端を素材の半径から、下端を部品から読み取ります）；"Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."（回転軸平行：切込み深さを指定すると各区間に半径に沿って進入するため、センターカットできるボールが必要です）；"Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"（回転軸平行：必要なレベル数が max passes を超えています。max passes か切込み深さを大きくしてください）；"Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."（回転軸平行：切込み深さは "Do not touch" の項目に対しては考慮されません。この加工ステップで項目をクリアするか、切込み深さを空欄のままにしてください）；"Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."（回転軸平行：切込み深さは軸まわりに回転する形状の部品を半径方向のレベルで切削しますが、この部品は回転体ではありません）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes は切込み深さのレベル数の上限です。stepdown を設定するか、max_passes をクリアしてください）。
+**よくある拒否メッセージ：** "the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"（ワークは軸を立てた状態です。立てた棒に沿うパスはそのリングになります：Rotary Contour）；"Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"（Rotary Parallel は高さを棒の軸まわりの半径として読み取ります。指定値はワークの半径を超えていないため、大きくしてください）；"Rotary Parallel: a stepdown needs the setup's stock ..."（Rotary Parallel：切込み深さの指定には段取りの素材が必要です）；"Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."（Rotary Parallel：切込み深さは上端を素材の半径から、下端を部品から読み取ります）；"Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."（Rotary Parallel：切込み深さを指定すると各区間に半径に沿って進入するため、センターカットできるボールが必要です）；"Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"（Rotary Parallel：必要なレベル数が max passes を超えています。max passes か切込み深さを大きくしてください）；"Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."（Rotary Parallel：切込み深さは "Do not touch" の項目に対しては考慮されません。この加工ステップで項目をクリアするか、切込み深さを空欄のままにしてください）；"Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."（Rotary Parallel：切込み深さは軸まわりに回転する形状の部品を半径方向のレベルで切削しますが、この部品は回転体ではありません）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes は切込み深さのレベル数の上限です。stepdown を設定するか、max_passes をクリアしてください）；"Rotary Parallel with a flat end mill: a pass lead (its moves are added after the seat and proved for a ball) is not proved for a flat or bull-nose tool yet - set the pass lead to none"（フラットエンドミルを使う Rotary Parallel：パスのリード（移動は着座の後に追加され、ボールについて検証されます）は、フラット工具やラジアスエンドミルではまだ検証されていません。パスのリードを none にしてください）（"a bull-nose tool" の場合も同じです）；"Rotary Parallel: a tangential lead's arc is proven against the part, not against the stock the stepdown's levels leave - turn the tangential lead off, or leave the stepdown empty"（Rotary Parallel：接線リードの円弧は部品に対して検証され、切込み深さのレベルが残す素材に対しては検証されません。接線リードをオフにするか、切込み深さを空欄にしてください）。
 
 **Geometry > Boundary** の **Do not touch** は、3D 仕上げと同様に、モデルの面またはエッジチェーンを保護します（パスがそれらの手前でどう止まるかは[回転軸ガイド](#rotary-guided)を参照）。
 
@@ -329,22 +332,40 @@ Rotary Flow は、隣り合うものに限らず、いずれか二本のガイ�
 
 指定した軸には、回転体の形状は必要ありません。斜め切りした円筒（一方の端は直角で、もう一方は斜めに切り取り）、スクリューロータ、楕円形やローブ形状の部品、Dカット形状では、加工ステップ自体の軸でも機械の回転軸線でも、指定した直線が使われます。判定処理は指定した直線そのものを読み取り、再フィッティングした直線は使いません。部品の信頼できるフィッティング結果が同じ直線上にある場合、指定した直線は受け付けられます。信頼できるフィッティング結果が別の直線上にある場合、加工ステップは拒否されます。そのメッセージは部品自体のフィッティングされた軸を示し、部品の位置合わせを求めます。指定した直線が通知なしに上書きされることはありません。信頼できる回転体がない部品（自由曲面形状）では、最初に指定された直線が使われます。斜めの端面の平面のような端部フィーチャーを少数持つ回転体の部品では、少数の一致しない面は判定で許容されます。ボールはローブ形状の部品の谷に届き、掃引ボールチェックは、出力するすべての移動をすべてのファセットに対して引き続き検証します。ほかの回転軸加工の種類は、回転体の形状でない部品を引き続き拒否します。
 
-**Lateral shift.** ボールは軸の真上ではなく軸の横に位置することができ、その場合は先端ではなく側面で切削します。Passes タブの **Lateral shift** は、軸を横切る方向にボールをその距離だけ移動します。正の値は手前側（+X まわりの A 軸では機械の -Y）、負の値は奥側です。高さは引き続き半径方向の成分です。デフォルトの 0 では、ボールは軸の真上に保たれます。シフトには指定された軸（加工ステップ自体の軸、または機械の回転軸）が必要です。フィッティングで求めた軸には手前と奥がないため、その場合は拒否されます。シフトが大きすぎてボールが部品に届かない場合は、その項目名を示して拒否されます。
+**Keep the cut off the tool's tip.**（切削点を工具の先端から逃がします。）ボールエンドミルは先端では切削速度がほぼ出ないため、切削せずにこすります。Passes タブのこの行は、同じ役割を持つ二つの方法のいずれかで、切削点を工具の中心線から外します。ドロップダウンで一つを選びます。その下には選んだ方法の行だけが、機械上での動作を説明する一行とともに表示されます。
 
-**傾けるかシフトするかのどちらか一方で、両方は使えません。** 工具のリード角とサイド傾斜角、および横方向シフトは、いずれも工具を半径方向から外れた姿勢にします。リード角は、シフトと同じく部品が回転する平面内で工具を傾け、サイド傾斜はその平面の外へ傾けます。傾きかシフトのどちらかを指定し、両方を同時に指定しないでください。リード角またはサイド傾斜を指定すると **Lateral shift** の行が無効になり、シフトを指定するとリード角とサイド傾斜の行が無効になります。それぞれの行に理由が表示されます。両方を指定したプロジェクトは生成時に拒否されます："Rotary Flow: lead/side tilt and shift both set; pick one"（リード角／サイド傾斜とシフトの両方が設定されています。どちらか一方を選んでください）。回転軸が一つの機械（4軸テーブル）では、工具はその回転軸まわりにしか回転できません。リード角は工具をその軸まわりに回し（リード角は角度を保持し、シフトはオフセットを保持します）、各パスが軸まわりに回る側へ傾けます。軸に沿って進むパスや、両方向に回るパス（S字カーブのガイド）にはそのような側がないため、生成時にその項目名を示して拒否されます。サイド傾斜は工具を回転軸の方向へ傾けるため、生成時にその項目名を示して拒否されます。回転軸が主軸の C だけの複合工作機械では、C の指定がライブツールを半径方向の加工位置に保持するため、リード角やサイド傾斜はいずれも生成時にその項目名を示して拒否されます。工具は部品の上方の空中でパスの傾いた姿勢をとり、その姿勢のまま垂直切り込みします。
+- **Off**（既定）：工具は軸の真上に立ち、中心線上で切削します。
+- **Tilt the tool**：**Tool lead angle**、**Side tilt angle**、**Max tilt** の行です。工具は、指定した角度だけ半径方向から傾きます。**Max tilt** は傾きが開くことのできる円錐で、ほかには何も制限しません。回転軸が二つある機械では、両方が動いて傾きを保持します。回転軸が一つの機械（4 軸テーブル）では、リードは工具をその回転軸まわりに回し、各パスが軸まわりに回る側へ傾けます。軸に沿って進むパスや、両方向に回るパス（S 字のガイド）は、生成時に名前を示して拒否されます。工具を回転軸の方向へ傾けるサイド傾斜も同様です。回転軸が主軸の C 軸だけの複合加工機では、C の指定値が回転工具を半径方向のステーションに保持するため、どの傾斜も生成時に名前を示して拒否されます。工具は、部品の上方の空中でパスの傾いた姿勢をとり、その姿勢で下へ垂直切り込みします。
+- **Shift the tool**：**Lateral shift** の行です。工具は半径方向に直立したままで、ボールが軸の横にその距離だけずれて位置するため、先端ではなく側面で切削します。正の値は手前側（+X まわりの A 軸では機械の -Y）、負の値は奥側です。高さは引き続き半径方向の成分です。シフトには指定された軸（加工ステップ自体の軸、または機械の回転軸）が必要です。フィッティングで求めた軸には手前と奥がないため、その場合は拒否されます。シフトが大きすぎてボールが部品に届かない場合は、その項目名を示して拒否されます。
+
+ドロップダウンで方法を変更しても、値は変わりません。新しい方法の値を設定するまで、古い方法がプログラムに残り、設定するとそちらは外されます。**Off** は両方の方法を 0 にします。ページがその加工ステップを表示している間は、方法を選び直すとその値が戻ります。傾斜とシフトの両方を指定しているプロジェクト（互いに排他になる前に保存されたもの、または MCP で設定したもの）では、選択に修正が必要であることが示され、両方の方法の行が開き、生成は "Rotary Flow: lead/side tilt and shift both set; pick one"（リード／サイド傾斜とシフトの両方が設定されているので、一つを選んでください）として拒否します。一方を 0 にするか、残す方法を選んでください。
+
+**工具。** ボールエンドミル、フラットエンドミル、またはラジアスエンドミルです。後の二つはボールのフローパスに沿い、実際のカッターが部品に当たるまで、各点を工具軸に沿って外側へ移動します。平らな面では、工具はボールの姿勢と同じく平面に対して直角に立ち、一回の移動で横切ります。
+
+> フラットエンドミルまたはブルノーズ工具を使うプログラムは、**まだポスト出力できません**。チェックは実際のカッターの切り込み過ぎを検出しますが、カッターが残す素材は測定しないため、ポスト出力は拒否されます。切削したい部品にはボールエンドミル工具を使用してください。
+
+これら二種類の工具では、加工ステップは次の項目を、その名前を示して拒否します：
+
+- 仕上げ代の指定；
+- 切込み深さ；
+- パスのリード："Rotary Flow with ...: a pass lead (its moves are planned and proved for a ball) is not proved for a flat or bull-nose tool yet - set the pass lead to none"（パスのリード（移動はボールについて計画・検証されます）は、フラット工具やラジアスエンドミルではまだ検証されていないため、パスのリードを none にしてください）；
+- リード角またはラグ角；
+- 横方向シフト；
+- **Spiral** と **Spiral lap** のリンク形式（**Lift** を使ってください）。
 
 | タブ | 設定 | 初期値 |
 |---|---|---|
 | 高さ | クリアランス半径 | 素材上面から 25 上。軸まわりのボール中心半径として読み取られます。[円筒](#height-cylinders-of-the-rotary-kinds)として表示されます |
 | 高さ | 退避半径 | オフ：クリアランス半径でリンク |
 | パス | 回転軸 | 機械に従う |
-| パス | 横方向シフト | 0：ボールは軸の真上に位置します |
+| パス | 切削点を工具の先端から逃がす | オフ：ボールは軸の真上に位置します |
 | パス | 仕上げ代 | 0：ボールは部品に沿って動きます |
 | パス | 切込み深さ（半径方向） | 一回のパス：全深さを一つのレベルで加工します（[Rotary Flow の切込み深さ](#stepdown-on-rotary-flow)を参照） |
 | パス | 最大パス数 | 上限なし。切込み深さを設定すると表示されます |
 | パス | ピックフィード | 自動：カスプの法則で決定します。指定値は、帯の最も外側の半径での間隔です |
 | パス | リンク方式 | Lift |
-| パス | リード / サイド傾斜 / 最大傾斜 | 0 / 0 / 90 |
+| パス | リード / サイド傾斜 / 最大傾斜（Tilt） | 0 / 0 / 90 |
+| パス | 横方向シフト（Shift） | 0 |
 | パス | カスプ高さ | 0.05：パス間で許容するカスプ高さ |
 | アプローチ / 後退 | 接線リード | オフ：各パスには半径方向の垂直切り込みで入り、半径方向に引き上げて離れます。オン：半径を mm で指定します（有効にしたときは 2） |
 | 送り | 送り / 垂直切り込み送り / ダウンカット | 1200 / 300 / オン |
@@ -410,7 +431,7 @@ Passes タブの **Stepdown (radial)**（mm、デフォルトは空欄）は、�
 
 **Tangential lead.** Lead in / Lead out タブには、Rotary Guided と同じリードがあります。リードをオンにすると、工具は各パスの始点へまっすぐ垂直切り込みしたり、終点からまっすぐ上昇したりしなくなります。そうした動きでは、仕上がった帯に跡が残るためです。工具は、指定半径の半円に沿って進入し、この半円はパスの進行方向に沿ってパスにつながります。離脱は、鏡像の半円に沿います。円は、パスと、軸からの半径方向とがなす平面内にあり、工具はその移動の間ずっと姿勢を保ちます。つまり、リード中に回転軸は回りません。リード角やラグ角、または横シフトがある場合も、リードはその姿勢を保ちます。リードは、工具が持ち上がるすべての箇所で使われます。最初のパスへの進入、**Lift** リンクによるパス間、帯と帯の間、最後のパスからの離脱です。切削を続ける **Spiral** リンクには、リードは付きません。螺旋には、進入するアプローチが一つと、抜ける後退が一つ付きます。**Spiral** リンクが **Lift** のホップに切り替わる箇所では、そのホップにリードが付きます。各リードは、Rotary Guided のリードと同じく、出力前にチェックされます。リードは退避半径（またはクリアランス半径）より内側に収まらなければなりません。また、垂直切り込みや上昇、半円、空中で傾いた工具が向きを変える動きのどの位置でも、工具のどの部分（ボール、刃部、シャンク、ホルダ。それぞれ固有の直径とフラットな端面を持ちます）も部品に接触してはなりません。リードは素材ではなくモデルに対してチェックされます。チェックに通らないリードは省かれます。そのパスは垂直切り込みまたは上昇のままになり、注記にパス（帯 1 のパス 3 のような形）と理由が示されます。最後の注記には、出力されたリードの数が示されます。0 を超えない半径は拒否され、メッセージにその名前が示されます。リードは、今のところ **Stepdown** や、0 を超える **Stock to leave** とは併用できません。それぞれ拒否され、メッセージに名前が示されます（"the tangential lead is not proved on a stepdown level"（切込み深さのレベルでは接線リードが証明されていません）、"... with a stock to leave"（仕上げ代がある場合））。これは、レベルのリードが、上のレベルが残す素材に対してまだチェックされておらず、仕上げ代を伴うリードが、加工ステップ全体を通してはまだ証明されていないためです。これらのパスではリードをオフにしてください。
 
-**よくある拒否メッセージ:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"（Rotary Flow には選択したガイドチェーンが少なくとも一つ必要ですが、一つもありません。全周には螺旋状のエッジを一つ、または帯の境界となる二つのエッジを選択してください）、"Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"（チェーン間の帯が互いに逆方向に進みます。表面に沿った帯の順序でガイドチェーンを選択してください）、"Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"（Rotary Flow はクリアランス高さを、指定された回転軸まわりのボール中心半径として読み取ります。値を大きくしてください）、"Rotary Flow needs a ball-nose tool, ..."（Rotary Flow にはボールエンドミル工具が必要です）、"Rotary Flow: a stepdown needs the setup's stock ..."（切込み深さには段取りの素材が必要です）、"Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"（N 個のレベルが必要ですが、最大パス数は M です。最大パス数または切込み深さを大きくしてください）、"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes は切込み深さのレベル数の上限です。stepdown を設定するか、max_passes を消去してください）、"Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty"（ここでは、切込み深さのレベルで螺旋をその底より外側に保てません。曲線が回転軸を横切ります。Lift リンク形式を使うか、切込み深さを空欄にしてください）。
+**よくある拒否メッセージ:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"（Rotary Flow には選択したガイドチェーンが少なくとも一つ必要ですが、一つもありません。全周には螺旋状のエッジを一つ、または帯の境界となる二つのエッジを選択してください）、"Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"（チェーン間の帯が互いに逆方向に進みます。表面に沿った帯の順序でガイドチェーンを選択してください）、"Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"（Rotary Flow はクリアランス高さを、指定された回転軸まわりのボール中心半径として読み取ります。値を大きくしてください）、"Rotary Flow needs a ball-nose, flat end mill or bull-nose tool, ..."（Rotary Flow にはボールエンドミル、フラットエンドミル、またはラジアスエンドミルが必要です）、"Rotary Flow with a flat end mill: ... is not proved for a flat or bull-nose tool yet - ..."（フラットエンドミルを使う Rotary Flow：フラット工具やラジアスエンドミルではまだ検証されていません）、"Rotary Flow: move N turns the tool from ... to ... on a path the controller's letters do not follow (B wraps through 180 degrees) - turn the part about X, or use a ball-nose tool"（制御装置の軸指令が追従できない工具経路で工具が回ります。部品が X まわりに回転するようにするか、ボールエンドミルを使ってください）（Y まわりに回転する部品でのフラット工具またはラジアスエンドミルの場合で、工具の旋回によって `B` が 180 度 を越えて回り込むとき）、"Rotary Flow: a stepdown needs the setup's stock ..."（切込み深さには段取りの素材が必要です）、"Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"（N 個のレベルが必要ですが、最大パス数は M です。最大パス数または切込み深さを大きくしてください）、"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes は切込み深さのレベル数の上限です。stepdown を設定するか、max_passes を消去してください）、"Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty"（ここでは、切込み深さのレベルで螺旋をその底より外側に保てません。曲線が回転軸を横切ります。Lift リンク形式を使うか、切込み深さを空欄にしてください）。
 
 <a id="rotary-guided"></a>
 
@@ -438,6 +459,8 @@ Passes タブの **Stepdown (radial)**（mm、デフォルトは空欄）は、�
 
 **Rotation axis.** Rotary Flow と同じです。加工ステップ自体に指定された軸、指定がなければワーク原点オフセットを通る機械の回転軸、それもなければモデルにフィットした軸になります。**Lateral shift** には、軸の指定が必要です。
 
+**Keep the cut off the tool's tip.**（切削点を工具の先端から逃がします。）[Rotary Flow](#rotary-flow) と同じ行ですが、**Tilt the tool** は無効になっています。この種類にはまだ工具の傾斜がなく、プロジェクトで指定されたリードやサイド傾斜は生成時に拒否されます（この場合、選択には Tilt と表示され、0 にできるようにその行が開きます）。**Shift the tool** を選ぶと **Lateral shift** が開きます。
+
 **Do not touch.** Geometry タブの **Boundary** で **Pick protected** を選び、工具を近づけてはならない面やエッジチェーン（仕上げ済みの面、基準面、保持側の端）を選択し、**Done** を選んで、**Clearance** を設定して **Apply** します。ボール、刃部、シャンクが保護対象の項目にクリアランスより近づくパスは、その手前で止まり、退避半径まで持ち上がって、その先から再開します。注記には、各保護対象項目の名前と、その項目で止まった区間の数が示されます。項目を越えるリンクもチェックされます。退避半径が低すぎて、上昇、横移動、垂直切り込みのいずれかがクリアランスより近づく場合、加工ステップは "raise the retract"（退避を高くしてください）というメッセージで拒否されます。**Retract**（および **Clearance**）を大きくするか、クリアランスを小さくしてください。その後、すべての移動が、ホルダを含む工具全体で保護対象項目に対してチェックされます。それでも近すぎる移動は拒否されてメッセージに名前が示され、ポストできません。回転軸とガイドは、引き続きモデル全体を読み取ります。**Stock to leave** がある場合、他の種類と同じく、工具は保護対象項目からクリアランスと仕上げ代を足した距離だけ離れます。Rotary Parallel も同じように動作します。
 
 | タブ | 設定 | 初期値 |
@@ -445,7 +468,7 @@ Passes タブの **Stepdown (radial)**（mm、デフォルトは空欄）は、�
 | 高さ | クリアランス半径 | 素材上面から 25 上。軸まわりのボール中心半径として読み取られます。[円筒](#height-cylinders-of-the-rotary-kinds)として表示されます |
 | 高さ | 退避半径 | オフ：クリアランス半径でリンク |
 | パス | 回転軸 | 機械に従う |
-| パス | 横方向シフト | 0：ボールは軸の真上に位置します |
+| パス | 切削点を工具の先端から逃がす | オフ。Shift the tool を選ぶと **Lateral shift**（0）が開きます。Tilt the tool は選べません。この種類にはまだ工具の傾斜がありません |
 | パス | 仕上げ代 | 0: ボールは部品に接して走ります（[Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds) と同様） |
 | パス | 切込み深さ（半径方向） | 一回のパス: 全深さを一つのレベルで加工します（[Rotary Guided の切込み深さ](#stepdown-on-rotary-guided) を参照） |
 | パス | 最大パス数 | 上限なし。切込み深さを設定すると表示されます |
@@ -455,11 +478,11 @@ Passes タブの **Stepdown (radial)**（mm、デフォルトは空欄）は、�
 | アプローチ / 後退 | 接線リード | オフ：各パスには半径方向の垂直切り込みで入り、半径方向に引き上げて離れます。オン：半径を mm で指定します（有効にしたときは 2） |
 | 送り | 送り / 垂直切り込み送り / ダウンカット | 1200 / 300 / オン |
 
-**工具。** ボールエンドミルまたはフラットエンドミルです。フラットエンドミルはボールのパスに沿い、実際のカッター（その平らな端面または外周縁）が部品に当たるまで、各点をその半径方向に沿って外側へ移動します。このような二点間の移動はすべて実際のカッターで検査され、必要な箇所ではより短い区間に分けて切削されます。回転軸を固定したままパスが平坦部を横切る箇所では、一直線上の区間を再びつなぐため、パスは一つの長い移動のままになります。ブルノーズ工具は、この種類ではまだ使用できません。旋回するパスでは、検査がそのコーナー部をまだ判定できないためです。
+**工具。** ボールエンドミル、フラットエンドミル、またはラジアスエンドミルです。フラットエンドミルとラジアスエンドミルはボールのパスに沿い、実際のカッター（その平らな端面、外周縁、またはコーナ部）が部品に当たるまで、各点をその半径方向に沿って外側へ移動します。このような二点間の移動はすべて実際のカッターで検査され、必要な箇所ではより短い区間に分けて切削されます。回転軸を固定したままパスが平坦部を横切る箇所では、一直線上の区間を再びつなぐため、パスは一つの長い移動のままになります。刃長がコーナR より短いラジアスエンドミルは、その名前を示して拒否されます。旋回するパスでは、このような工具のコーナ部をチェックが読み取れないためです。
 
-> フラットエンドミルを使うプログラムは、**まだポスト出力できません**。検査は実際のカッターの切り込み過ぎを検出しますが、カッターが残す素材は測定しないため、ポスト出力は拒否されます。切削したい部品には、工具としてボールエンドミルを使用してください。
+> フラットエンドミルまたはブルノーズ工具を使うプログラムは、**まだポスト出力できません**。チェックは実際のカッターの切り込み過ぎを検出しますが、カッターが残す素材は測定しないため、ポスト出力は拒否されます。切削したい部品にはボールエンドミル工具を使用してください。
 
-フラットエンドミルの場合、この加工ステップは次のものを、その名前を示して拒否します：
+フラットエンドミルまたはラジアスエンドミル工具の場合、この加工ステップは次のものを、その名前を示して拒否します：
 
 - 横方向シフト；
 - 仕上げ代の指定；
@@ -490,7 +513,7 @@ Passes タブの **Stepdown (radial)**（mm、初期値は空欄）は、仕上�
 - 切込み深さを使うには、段取りの素材と、センターカット可能なボールが必要です。各区間へは、半径に沿った垂直切り込みで、上のレベルが残した素材の中へ進入します。**Lateral shift** は切込み深さと併用できます。リードとサイド傾斜は、切込み深さの有無にかかわらず、この種類では引き続き拒否されます。
 - **Tangential lead** をオンにした切込み深さは、その名前を示して拒否されます。リードは部品に対して検査されますが、上のレベルが残した素材に対しては検査されません。また、リードの円弧は区間の始点を越えて延びます。部品の端より先では、そこはどのレベルもまだ切削していない素材です。荒加工のレベルではリードをオフにしてください。切込み深さを使わない仕上げパスでは、リードをオンのままにできます。0 より大きくない切込み深さ、1 未満の Max passes、または切込み深さのない Max passes は、適用時またはファイルを開くときに拒否されます。
 
-**よくある拒否メッセージ：** "Rotary Guided machines picked edge chains - pick them in the Geometry section, ..."（Rotary Guided は選択したエッジチェーンを加工します。Geometry セクションで選択してください）；"Rotary Guided needs a ball-nose tool or a flat end mill, ..."（Rotary Guided にはボールエンドミル工具またはフラットエンドミルが必要です）；"Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..."（フラットエンドミルを使う Rotary Guided：仕上げ代は、フラット工具やブルノーズ工具ではまだ検証されていません）；"Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim"（ガイドチェーンが途中の点で軸方向に折り返しているため、パスは端から端まで追従できません。端部のループや縁ではなく、パス方向に部品に沿って延びるエッジを選択してください）；"Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim"（ガイドチェーンの軸方向の長さがボール直径より短いです。より長いガイド、つまり端部のループや縁ではなく、パス方向に部品に沿って延びるエッジを選択してください）；"Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations"（ガイドチェーンどうしが、ある軸方向位置で一致しません。一つの溝に沿うガイドか、異なる位置にあるガイドを選択してください）；"Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball"（ある軸方向位置でボールが回転軸を越えてしまいます。より小さいボールを使用してください）；"Rotary Guided: a lateral shift needs a stated rotation axis ..."（横方向シフトには回転軸の指定が必要です）；"Rotary Guided: a stepdown needs the setup's stock ..."（切込み深さには段取りの素材が必要です）；"Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..."（切込み深さでは各区間へ半径に沿った垂直切り込みで進入しますが、このボールはセンターカットできません）；"Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty"（切込み深さでは、上のレベルが残した素材に対する各レベルの検証は、垂直切り込みの半径方向の線上に限られます。接線リードをオフにするか、切込み深さを空欄にしてください）；"Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown"（必要なレベル数が max passes を超えています。max passes または切込み深さを大きくしてください）；"max_passes caps the stepdown's levels
+**よくある拒否メッセージ：** "Rotary Guided machines picked edge chains - pick them in the Geometry section, ..."（Rotary Guided は選択したエッジチェーンを加工します。Geometry セクションで選択してください）；"Rotary Guided needs a ball-nose, flat end mill or bull-nose tool, ..."（Rotary Guided にはボールエンドミル、フラットエンドミル、またはラジアスエンドミルが必要です）；"Rotary Guided with a bull-nose tool (...) whose flute length ... is shorter than its corner radius ... - use a bull nose whose flute reaches its whole corner, ..."（ラジアスエンドミルの刃長がコーナR より短いです。刃部がコーナ全体に届くラジアスエンドミルを使ってください）；"Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..."（フラットエンドミルを使う Rotary Guided：仕上げ代は、フラット工具やラジアスエンドミルではまだ検証されていません）；"Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim"（ガイドチェーンが途中の点で軸方向に折り返しているため、パスは端から端まで追従できません。端部のループや縁ではなく、パス方向に部品に沿って延びるエッジを選択してください）；"Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim"（ガイドチェーンの軸方向の長さがボール直径より短いです。より長いガイド、つまり端部のループや縁ではなく、パス方向に部品に沿って延びるエッジを選択してください）；"Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations"（ガイドチェーンどうしが、ある軸方向位置で一致しません。一つの溝に沿うガイドか、異なる位置にあるガイドを選択してください）；"Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball"（ある軸方向位置でボールが回転軸を越えてしまいます。より小さいボールを使用してください）；"Rotary Guided: a lateral shift needs a stated rotation axis ..."（横方向シフトには回転軸の指定が必要です）；"Rotary Guided: a stepdown needs the setup's stock ..."（切込み深さには段取りの素材が必要です）；"Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..."（切込み深さでは各区間へ半径に沿った垂直切り込みで進入しますが、このボールはセンターカットできません）；"Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty"（切込み深さでは、上のレベルが残した素材に対する各レベルの検証は、垂直切り込みの半径方向の線上に限られます。接線リードをオフにするか、切込み深さを空欄にしてください）；"Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown"（必要なレベル数が max passes を超えています。max passes または切込み深さを大きくしてください）；"max_passes caps the stepdown's levels
 - set stepdown, or clear max_passes"（max_passes は切込み深さのレベル数の上限です。切込み深さを設定するか、max_passes を消去してください）。回転軸のストロークに制限がある機械では、ストロークを超えて旋回するパスは拒否され、ポスト出力はその名前を示して阻止されます。
 
 ## 多軸荒削り
@@ -554,4 +577,4 @@ Passes タブの **Stepdown (radial)**（mm、初期値は空欄）は、仕上�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

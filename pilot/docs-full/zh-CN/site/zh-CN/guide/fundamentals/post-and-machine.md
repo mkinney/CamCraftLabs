@@ -26,7 +26,7 @@ weight = 8
 
 - **内置后处理器**是脚本。例如 Fanuc、Haas、Siemens 840D、Heidenhain、Mazak、Tormach PathPilot、Makera Carvera 和 Fanuc Lathe。也可以加载自己的后处理器。装夹选择其后处理器和机床；参见[装夹](@/guide/set-up/setups.md)和[机床类型](@/guide/check-and-post/machines.md)。
 - **起始程序段。**在每道工序处，Fanuc 系列后处理器依次写入绝对坐标模式、工件坐标系、刀具半径补偿关闭、长度偏置取消和固定循环取消，然后是换刀和长度偏置。Fanuc 和 Haas 后处理器都会声明 XY 平面。
-- **单位。**文档的 **Units** 设置决定显示和后处理输出的程序使用毫米还是英寸。机床文件不决定单位。Fanuc 和 Haas 后处理器在任何运动之前用单独的程序段写入 G21（毫米）或 G20（英寸）。Carvera 后处理器拒绝英寸文档，因为其固件只接受毫米。请对照数控系统要求的单位检查第一个程序段。
+- **单位。**文档的 **Program units** 设置决定显示和后处理输出的程序使用毫米还是英寸。机床文件不决定单位。Fanuc 和 Haas 后处理器在任何运动之前用单独的程序段写入 G21（毫米）或 G20（英寸）。Carvera 后处理器拒绝英寸文档，因为其固件只接受毫米。请对照数控系统要求的单位检查第一个程序段。
 - **倾斜输出。**当刀具路径使刀具倾斜时，Fanuc 后处理器会启用其刀具中心点模式 (G43.4)。中间数据流的规范规定：使机床保持定轴加工的后处理器应拒绝倾斜记录，而不是另作解释（[数据流规范](https://github.com/NeoTech/Camcraft/blob/main/docs/CNC-INTERMEDIATE.md)）。参见[机床类型](@/guide/check-and-post/machines.md)和[多轴工序](@/guide/multi-axis/operations-multiaxis.md)。
 - **机床文件**声明各项事实（轴行程、主轴转速范围、换刀装置、刚性攻丝、冷却液代码），程序会按所声明的事实进行检查。机床文件并不保证真实机床是安全的：请对照手册核对其中的数值。如何为新机床建立文档，见[机床接入指南](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md)。
 
@@ -34,4 +34,4 @@ weight = 8
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -1,14 +1,164 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "nl": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 715,
-    "ok": 544,
+    "uses": 794,
+    "ok": 569,
     "other_sense": 168,
     "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e56744d6c29ea158",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "14caa2c8990a059b",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b5270006058030f7",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "869a79f6b870e5b4",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "80bbe0b8de544f71",
+      "term": "section"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c9370816f0c4ac64",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b1a3dd300a68631f",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "7daa0afaf2bf2c64",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "9fbaa058d84b6b2c",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "86323e0129a74a35",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "86323e0129a74a35",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dcbbaafbdc2fd7e4",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b362be68c6ef8432",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "046a547cdd5bca1f",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "031774758e1c28eb",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "02431646c8990f66",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "20ecf5527eb643b6",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "20ecf5527eb643b6",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "eee89f26f9f15335",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3584fc2f080d4d7e",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "899526236cb2c506",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2a0fcda7a5874745",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cab65056f564a26a",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "85791cf4a8324cc6",
+      "term": "stock"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "section"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "cut"
+     },
      {
       "page": "brother-hs70a-first-test.md",
       "hash": "334b29570a1aead2",
@@ -16,13 +166,133 @@
      },
      {
       "page": "brother-hs70a-first-test.md",
-      "hash": "334b29570a1aead2",
-      "term": "plate"
+      "hash": "c3bcd29299abfa52",
+      "term": "cut"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "22e7eae5993d17e6",
+      "term": "stock"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "b9ea78c90be41e60",
+      "term": "stock"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "stock"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "73b69cad65fa9436",
+      "term": "climb"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "be58d834fb1bd072",
+      "term": "stock"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "e66ce27522eb1731",
+      "term": "stock"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d40cdfbdb2daeeb9",
+      "term": "stock"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "94bb5b58a0ea04bb",
+      "term": "stock"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "d40cc671c60a2e3e",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "32bec2cd861f459a",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "77c14933fa7c2acc",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "5c62b5386dc20d6c",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0037311facc2c445",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8b46a37539fe3287",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "cc2777d4ce3d7af0",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "962e6132cab0f120",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "c9877f05b22cc307",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8dc38fab5e6fa73a",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "2705a42450b10148",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8f6090acfd28a352",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "61a435650e322cdf",
+      "term": "view"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "view"
      },
      {
       "page": "vendor-fixtures.md",
-      "hash": "8dd7a1c2813b92ca",
-      "term": "plate"
+      "hash": "d5b1bb3e51919bff",
+      "term": "section"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "029e556ad960c495",
+      "term": "stock"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "137640405f465aa3",
+      "term": "stock"
      }
     ]
    }

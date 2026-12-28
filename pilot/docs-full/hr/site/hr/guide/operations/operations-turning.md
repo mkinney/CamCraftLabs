@@ -15,7 +15,7 @@ Ova je stranica referenca za vrste u grupi **Turning** na vrpci [operacija](@/gu
 
 > **Dva značenja pojma "mill-turn".**
 >
-> - **Mill-turn (pogonjeni alati)**: tokarilica ili višenamjenski centar za tokarenje koji može i glodati pogonjenim alatima u svojoj revolverskoj glavi, obično s osi C, a ponekad i s osi Y. To je vrsta stroja koju CamCraft naziva **Mill-turn**: ugrađeni `millturn.mch` (višenamjenski 5-osni) i kartica **Mill-turning** na vrpci.
+> - **Mill-turn (pogonjeni alati)**: tokarilica ili višenamjenski centar za tokarenje koji može i glodati pogonjenim alatima u svojoj revolverskoj glavi, obično s osi C, a ponekad i s osi Y. To je vrsta stroja koju CamCraft naziva **Mill-turn**: ugrađeni `millturn.mch` (višenamjenski 5-osni) i vrsta stroja **Mill-turning**.
 > - **Tokarenje na glodalici**: glodalica koja se koristi kao tokarilica. Dio se okreće u vretenu glodalice, tokarski alati stoje na radnom stolu i svaki alat ima vlastitu nultočku obratka. Taj način stezanja i postavljanja dostupan je putem MCP-a, prema istraživanju u #2580. Dopušta tokarenje i bušenje u osi, ali odbija glodanje i bušenje poprečnih provrta. Potpuni tijek rada u korisničkom sučelju i postprocesiranju još nije dostupan.
 >
 > U ovom vodiču "mill-turn" uvijek znači vrstu s pogonjenim alatima.
@@ -339,4 +339,4 @@ Dimenzija koju provrt zadržava proizlazi iz polumjera vrha bušaće šipke, koj
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

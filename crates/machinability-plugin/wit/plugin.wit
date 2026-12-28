@@ -1,6 +1,7 @@
 // The SolidCraft plugin contract that this plugin is built against: the interfaces and worlds of
 // SolidCraft v0.60.2 `crates/craft-plugin/wit/plugin.wit` (package craft:plugin@0.2.0) that the
-// `panel-plugin` world needs, with their names and types unchanged. SolidCraft is Apache-2.0
+// `panel-plugin` world needs, and those of v0.75.0 that `panel-plugin-v2` needs, with their names
+// and types unchanged. SolidCraft is Apache-2.0
 // (https://github.com/bherbruck/solidcraft); its plugin guide says to copy this file into the
 // plugin's crate. Interfaces this plugin does not use (importers, exporters, screens, dialogs,
 // folders) are left out; most comments are shortened. CamCraftLabs#220.
@@ -242,9 +243,155 @@ world panel-plugin {
     export ui-provider;
 }
 
-// Not in SolidCraft's file: the world this plugin is built for, SolidCraft's `panel-plugin`.
+/// `ui` of SolidCraft v0.75.0 whose buttons can be off: only `button-spec.enabled` is new.
+interface ui-v2 {
+    use types.{value, datum, color-role, plugin-error};
+
+    enum dock-zone { left, right, bottom }
+
+    record layout {
+        root: u32,
+        nodes: list<node>,
+    }
+
+    record node {
+        widget: widget,
+    }
+
+    enum field-kind { number, length, angle, text, toggle, choice, selection }
+
+    record field {
+        key: string,
+        label: string,
+        kind: field-kind,
+        choices: list<string>,
+        on-change: option<string>,
+    }
+
+    record column {
+        key: string,
+        label: string,
+        unit: option<string>,
+    }
+
+    enum selection-mode { none, single, multi }
+
+    record table-spec {
+        bind: string,
+        row-id: string,
+        columns: list<column>,
+        select: selection-mode,
+        on-select: option<string>,
+        on-edit: option<string>,
+    }
+
+    variant bindable-bool { literal(bool), bind(string) }
+
+    record button-spec {
+        label: string,
+        icon: option<string>,
+        entry: string,
+        /// Absent means enabled. Bind resolves a flag in the panel data.
+        enabled: option<bindable-bool>,
+    }
+
+    record chart-series {
+        label: string,
+        role: color-role,
+        x: string,
+        y: string,
+    }
+
+    enum chart-kind { line, bar, scatter }
+
+    variant widget {
+        group(list<u32>),
+        tabs(list<tab>),
+        split(split-spec),
+        toolbar(list<button-spec>),
+        button(button-spec),
+        form(form-spec),
+        item-list(list-spec),
+        item-tree(tree-spec),
+        table(table-spec),
+        chart(chart-spec),
+        text(string),
+        progress(string),
+        empty-state(string),
+    }
+
+    record tab { label: string, child: u32 }
+    record split-spec { vertical: bool, first: u32, second: u32 }
+    record form-spec { bind: string, fields: list<field> }
+    record list-spec { bind: string, on-select: option<string> }
+    record tree-spec { bind: string, on-select: option<string> }
+    record chart-spec { kind: chart-kind, series: list<chart-series> }
+
+    record panel-spec {
+        id: string,
+        title: string,
+        zones: list<dock-zone>,
+        layout: layout,
+    }
+
+    record ribbon-group { name: string, entries: list<string> }
+    record ribbon-tab { name: string, groups: list<ribbon-group> }
+
+    enum design-kind { part, assembly, sketch, drawing }
+
+    record workspace-spec {
+        id: string,
+        name: string,
+        icon: string,
+        applies-to: list<design-kind>,
+        ribbon: list<ribbon-tab>,
+        panels: list<tuple<dock-zone, list<string>>>,
+        builtin-panels: list<string>,
+        on-enter: option<string>,
+        on-exit: option<string>,
+    }
+
+    record declarations {
+        ui-version: u32,
+        panels: list<panel-spec>,
+        workspaces: list<workspace-spec>,
+    }
+
+    enum event-kind { press, select, edit, change, enter, exit }
+
+    record ui-event {
+        panel: string,
+        event: event-kind,
+        path: string,
+        row: option<string>,
+        value: option<value>,
+    }
+
+    set-data: func(panel: string, updates: list<datum>) -> result<_, plugin-error>;
+    clear-data: func(panel: string) -> result<_, plugin-error>;
+    show-panel: func(panel: string, visible: bool) -> result<_, plugin-error>;
+}
+
+/// What a UI plugin of `panel-plugin-v2` exports.
+interface ui-provider-v2 {
+    use types.{plugin-error};
+    use ui-v2.{declarations, ui-event};
+
+    describe: func() -> declarations;
+    on-event: func(event: ui-event) -> result<_, plugin-error>;
+    on-enter: func(workspace: string) -> result<_, plugin-error>;
+    on-exit: func(workspace: string) -> result<_, plugin-error>;
+}
+
+world panel-plugin-v2 {
+    include command-plugin;
+    import ui-v2;
+    export ui-provider-v2;
+}
+
+// Not in SolidCraft's file: the world this plugin is built for, SolidCraft's `panel-plugin-v2`.
 // No `craft:host/limits` import: SolidCraft 0.60.2 does not link its `get` for a panel plugin
 // ("instance export `get` has the wrong type: function implementation is missing").
 world machinability {
-    include panel-plugin;
+    include panel-plugin-v2;
 }

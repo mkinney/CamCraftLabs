@@ -3,7 +3,7 @@
 //! fits the card, and status lines no longer than the English. tests/translations.rs has the checks
 //! that hold for the mold crate's texts too. Provenance: our own tests.
 
-use machinability_plugin::panel::{STATUS_ROWS, rows_of};
+use machinability_plugin::panel::{STATUS_ROWS, wrap};
 use moldability_plugin::text::{CATALOGS, LANGUAGES, t};
 use plugin_panel::rows::WIDTH;
 use std::collections::BTreeSet;
@@ -133,8 +133,8 @@ fn status_lines_take_no_more_rows_than_english() {
             if !id.starts_with("status.") {
                 continue;
             }
-            let most = rows_of(&filled(en), 20).len().max(STATUS_ROWS);
-            let rows = rows_of(&filled(got), 20);
+            let most = wrap(&filled(en), WIDTH).len().max(STATUS_ROWS);
+            let rows = wrap(&filled(got), WIDTH);
             assert!(
                 rows.len() <= most,
                 "{lang}.json: {id}: {} rows: {rows:?}",

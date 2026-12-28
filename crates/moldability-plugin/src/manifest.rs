@@ -61,8 +61,8 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry with the text ids of its human name and of what it does, in manifest order. The name
 /// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
 /// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
-/// panel calls, as its Export report button does (CamCraftLabs#574).
-pub const ENTRIES: [(&str, &str, &str); 15] = [
+/// panel calls.
+pub const ENTRIES: [(&str, &str, &str); 16] = [
     ("check", "entry.check.title", "entry.check.text"),
     (
         "check-part",
@@ -71,7 +71,7 @@ pub const ENTRIES: [(&str, &str, &str); 15] = [
     ),
     (
         "export-report",
-        "entry.export-report.title",
+        "button.export-report",
         "entry.export-report.text",
     ),
     ("show", "entry.show.title", "entry.show.text"),
@@ -95,6 +95,7 @@ pub const ENTRIES: [(&str, &str, &str); 15] = [
         "entry.step-other.text",
     ),
     ("changed", "entry.changed.title", "entry.changed.text"),
+    ("leave", "entry.leave.title", "entry.leave.text"),
 ];
 /// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
 /// memory above SolidCraft's default 128 MiB for the STEP reader on larger designs
@@ -138,8 +139,11 @@ fn part_schema() -> Value {
     }})
 }
 
+/// The schema of an entry without fields. A press in the ribbon or in the Plugins menu runs it at
+/// once: its dialog would only ask for OK (SolidCraft v0.75.0 `docs/plugins.md`).
 fn event_schema() -> Value {
-    json!({"type": "object", "additionalProperties": true, "properties": {}})
+    json!({"type": "object", "additionalProperties": true, "properties": {},
+        "x-solidcraft-dialog": false})
 }
 
 /// The whole manifest of version `version`.
@@ -153,8 +157,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         // For other plugins (check_part.rs): read-only, with no button on the Model tab.
         json!({"name": "check-part", "effect": "read", "job": true, "model_group": false,
          "input_schema": named("check-part", part_schema())?}),
-        // Checks again and writes the shop report to the approved folder (CamCraftLabs#574).
-        json!({"name": "export-report", "effect": "edit", "job": true,
+        // Checks again and writes the shop report to the approved folder (CamCraftLabs#574). It is in
+        // the ribbon of the workspace, so it needs no second button in the Model tab.
+        json!({"name": "export-report", "effect": "edit", "job": true, "model_group": false,
          "input_schema": named("export-report", event_schema())?}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "show-all", "effect": "edit",
@@ -179,6 +184,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": named("step-other", event_schema())?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
+        // SolidCraft runs it as the user leaves the workspace; a press in a menu would only hide the
+        // panel (CamCraftLabs#1498).
+        json!({"name": "leave", "effect": "read", "host_ui": false,
+         "input_schema": named("leave", event_schema())?}),
     ];
     Ok(json!({
         "id": ID,

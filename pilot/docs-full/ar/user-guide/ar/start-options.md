@@ -21,7 +21,7 @@
 | `--gpu-backend` | `dx12` أو `metal` أو `vulkan` أو `gl` | `CAMCRAFT_GPU_BACKEND` | تلقائي | تجربة نظام الرسوميات هذا أولًا. |
 | `--gpu` | جزء من اسم المهايئ | `CAMCRAFT_GPU` | تلقائي | استخدام بطاقة الرسوميات التي يحتوي اسمها على هذا النص. |
 | `--mcp-port` | رقم المنفذ | `CAMCRAFT_MCP_PORT` | متوقف | فتح خادم MCP لوكلاء الذكاء الاصطناعي على هذا المنفذ المحلي. |
-| `--mcp-idle-timeout` | ثوانٍ صحيحة (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | مهلة الخمول لعملاء MCP الأحياء ولعملاء رابط الواجهة المصادَق عليهم. تعطّل القيمة `0` انتهاء الصلاحية بسبب الخمول. وتظل لرسالة الترحيب (hello) في رابط الواجهة مهلتها البالغة خمس ثوانٍ. |
+| `--mcp-idle-timeout` | ثوانٍ صحيحة (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | مهلة الخمول لعملاء MCP المتصلين وعملاء وصلة UI المصادَق عليهم. القيمة `0` تعطّل انتهاء المهلة بسبب الخمول وحد تنازل الجلسة. تتنازل جلسة `--mcp-port` دون رمز (tokenless) عن مكانها بعد 30 دقيقة (أو هذه المهلة إذا كانت أطول) عندما يتصل عميل آخر. العميل المنتظر في الطابور الذي أرسل رسالة قبل إغلاق نظيف يظل يُعد منتظرًا. ولا تزال رسالة hello على وصلة UI مقيدة بمهلتها البالغة خمس ثوانٍ. |
 | `--no-activate` | لا يوجد | لا يوجد | متوقف | إظهار النافذة دون جعلها نافذة المقدمة. وتحتفظ النافذة التي لديها التركيز به. |
 | `--minimized` | لا يوجد | لا يوجد | متوقف | بدء التشغيل والنافذة مصغّرة. لا تأخذ التركيز ولا تغطي أي نافذة أخرى. ويفعّل هذا أيضًا `--no-activate`. |
 | `--read-only` | لا يوجد | لا يوجد | متوقف | فتح ملف المشروع للقراءة فقط. لا يكتب الحفظ فوق الملف: بل يفتح Save As الذي يكتب نسختك الخاصة. ويظهر في شريط العنوان أنه للقراءة فقط. التغييرات مسموح بها. ويُستورد ملف النموذج كالمعتاد. |
@@ -40,4 +40,4 @@
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ar%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ar%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ar%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ar%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

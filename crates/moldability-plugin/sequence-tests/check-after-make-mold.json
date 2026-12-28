@@ -1,0 +1,15 @@
+{
+  "description": "CamCraftLabs#1498: after Make mold the design is the finished mold. The listener says so, and a press on Check part or Export report does not check the mold as if it were the part: it says to press Undo first. After one Undo the check of the part stands again, and Check part checks the part.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "check", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"rules": {"MOLD-CORNER": 1}}},
+    {"entry": "make-mold", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": true, "made": true}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": true, "mold": true}},
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"checked": false, "mold": true}},
+    {"entry": "changed", "params": {"workspace": "moldability"}, "expect": {"stale": true, "mold": true}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}},
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"rules": {"MOLD-CORNER": 1}}}
+  ]
+}

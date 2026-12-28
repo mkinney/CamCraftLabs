@@ -6,7 +6,7 @@ use machinability::Settings;
 use machinability_plugin::list::{Model, Saved};
 use machinability_plugin::panel::WIDTH;
 use machinability_plugin::report::{Cell, screen};
-use machinability_plugin::steps::{BACK, NEXT, OTHER, Steps, WHY, follow, lines, make};
+use machinability_plugin::steps::{self, BACK, NEXT, OTHER, Steps, WHY, follow, lines, make};
 use plugin_panel::steps::INDENTED;
 use std::collections::BTreeMap;
 
@@ -30,12 +30,7 @@ fn demo() -> Model {
 }
 
 fn saved(model: Model) -> Saved {
-    Saved {
-        model,
-        view: Default::default(),
-        chosen: None,
-        status: String::new(),
-    }
+    Saved::new(model, "")
 }
 
 /// The rows of `table`, by row number.
@@ -44,7 +39,7 @@ fn rows(s: &Saved, table: &str) -> Vec<String> {
     for (path, cell) in screen(s) {
         let row = path
             .strip_prefix(&format!("/{table}/"))
-            .and_then(|r| r.strip_suffix("/text"));
+            .and_then(|r| r.strip_suffix("/text").or(r.strip_suffix("/label")));
         if let (Some(k), Cell::Text(t)) = (row, cell) {
             out.insert(k.parse::<usize>().unwrap(), t);
         }
@@ -91,11 +86,20 @@ fn the_demo_part_has_two_to_fix_and_six_to_consider() {
     assert!(steps.list[0].to_fix && steps.list[1].to_fix && !steps.list[2].to_fix);
     // The first step says what, why, where and what the button does.
     let first = text(steps);
-    for part in ["Step 1 of 8", "What: ", "Why: ", "Where: ", "Fix this: "] {
+    for part in [
+        "Step 1 of 8",
+        "Sharp inside corner, 12 places.",
+        "Why: ",
+        "Where: ",
+    ] {
         assert!(first.contains(part), "{part}: {first}");
     }
-    assert!(first.contains("rounds 8 corners with R3.9."), "{first}");
-    assert!(first.contains("4 corners stay"), "{first}");
+    let button = steps::say(&s.model);
+    assert!(
+        button.starts_with("Fix this: rounds 8 corners with R3.9."),
+        "{button}"
+    );
+    assert!(button.contains("4 corners stay"), "{button}");
 }
 
 /// The fix of one step must not make a step before it worse: the wall is set before the slot
@@ -214,7 +218,7 @@ fn a_fix_keeps_the_step_and_counts_places() {
     let mut after = demo();
     after.steps.as_mut().unwrap().must = 9;
     let line = follow(&before, &mut after, None).unwrap();
-    assert_eq!(line, "Fixed. Must-fix places: 17 → 9");
+    assert_eq!(line, "Fixed. Places to fix: 17 → 9");
     assert!(line.chars().count() <= WIDTH);
     let steps = after.steps.unwrap();
     assert_eq!((steps.at, steps.fixed), (0, true));
@@ -258,7 +262,7 @@ fn a_clean_part_is_ready_to_make() {
     let top = rows(&s, "summary");
     assert_eq!(top[0], "Ready to make");
     assert_eq!(top[1], "Nothing to fix");
-    let step = rows(&s, "step").join("\n");
+    let step = rows(&s, "step").join(" ");
     assert!(step.contains("no problem found."), "{step}");
     assert!(step.contains("Next: open the tab Make it."), "{step}");
     let mut steps = s.model.steps.unwrap();
@@ -272,12 +276,13 @@ fn a_panel_without_steps_asks_for_a_check() {
     json["model"].as_object_mut().unwrap().remove("steps");
     let old: Saved = serde_json::from_value(json).unwrap();
     assert_eq!(rows(&old, "summary")[0], "Not checked yet");
-    assert_eq!(rows(&old, "step"), ["Press Check part to see the steps."]);
+    let step = rows(&old, "step").join(" ");
+    assert_eq!(step, "Press Check part to see the steps.");
 }
 
-/// Every rule that can be a step has a short reason that fits one row with its "Why: ".
+/// Every rule that can be a step has a short reason that fits two rows with its "Why: ".
 #[test]
-fn every_short_reason_fits_one_row() {
+fn every_short_reason_fits_two_rows() {
     use machinability_plugin::steps::whys::short;
     let rules = machinability::rules::rules().unwrap();
     let mut own = 0;
@@ -286,8 +291,8 @@ fn every_short_reason_fits_one_row() {
         assert!(reason.ends_with('.'), "{id}: {reason}");
         if !rule.why.starts_with(&reason) {
             own += 1;
-            let n = "Why: ".len() + reason.chars().count();
-            assert!(n <= INDENTED, "{id}: {n}: {reason}");
+            let rows = plugin_panel::wrap(&format!("Why: {reason}"), INDENTED);
+            assert!(rows.len() <= 2, "{id}: {rows:?}");
         }
     }
     assert_eq!(own, 36);

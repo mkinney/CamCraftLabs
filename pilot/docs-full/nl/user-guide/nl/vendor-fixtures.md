@@ -12,7 +12,7 @@ Leveranciers van opspanplaten, grondplaten en modulaire bankschroeven publiceren
 
 1. Kies **File > Model** (Ctrl+O) en selecteer het bestand `.step` (of `.stp`).
 2. Een STEP-bestand dat inches aangeeft, wordt in inches gelezen en in millimeter getoond. Controleer één bekende maat aan de hand van de tekening van de leverancier (bijvoorbeeld de totale lengte van een dikke plaat). Als die 25.4 keer afwijkt, is de eenheid van het bestand niet wat de tekening zegt; vraag de leverancier om een metrisch of gecorrigeerd model voordat u verdergaat.
-3. **Setup > Stock** heeft een keuze **Units**, **Millimeters** of **Inches**. Die wijzigt alleen hoe getallen worden getoond en ingevoerd. Het model zelf wordt altijd in millimeter opgeslagen.
+3. De pagina **Post** van de opspanning heeft een keuze **Program units**, **Millimeters** of **Inches**. Die wijzigt hoe getallen worden getoond en ingevoerd, en de eenheid van het geposte programma. Het model zelf wordt altijd in millimeter opgeslagen.
 4. Een STEP-samenstelling die een stuk via de instanties ervan verplaatst, draait of herhaalt, wordt geweigerd, en het bericht noemt de body. CamCraft past de plaatsingen van de samenstelling nog niet toe (#6707). Vóór #6707 kwam zo'n stuk op de verkeerde plaats binnen, of slechts één kopie. Vraag de leverancier om het model als één stuk, of exporteer het uit een CAD-toepassing als één stuk zonder de structuur van de samenstelling.
 
 ## 2. Oriënteer het zodat het op de opspantafel ligt
@@ -49,4 +49,4 @@ Het model moet met het montagevlak omlaag op de opspantafel liggen.
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28nl%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28nl%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28nl%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28nl%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

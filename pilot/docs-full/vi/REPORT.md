@@ -237,3 +237,38 @@ The remarks below about a stray capital in *Cắt* are closed: see "Read 3".
 The rows read3 and read4 count the accepted answers only, without one repeated part and the last reader.
 
 Wall time of the first run, without reads 3 and 4: 2026-12-23 19:14 PST to 2026-12-23 22:56 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 0 / 2 / 4 / 4 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: Spindle-stopped condition read "since the start, after an M5"; now since the start, since an M5 or since a tool change.
+- `49a91850`: "How much of the hole has no thread" read "which part"; also false other-sense declaration of "pitch" removed (text says "bước ren").
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 212 uses, 167 ok, 45 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 3247 uses, 2744 ok, 503 other sense, 0 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: Bull-nose has two terms on older pages. A flute has three words, by context.
+
+This is not a native review. Tokens and time were not recorded.

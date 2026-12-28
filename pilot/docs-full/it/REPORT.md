@@ -255,3 +255,39 @@ are not worked through here, and `site-check.json` is still the one of the run.
 | read2 | 6 | 24 | 117189 | 160305 | 5797 | 1.09 | 1 |
 
 Wall time: 2026-12-24 12:56 PST to 2026-12-24 12:59 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Third run (2026-12-28)
+
+CamCraft's pages changed between `97e7fdadf5` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 106 segments that were
+new or changed (105 of `site/content`, 1 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 16 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 106 segments | 0 / 1 / 0 / 1 |
+| 3, 16 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 0 |
+
+Class B:
+
+- `42780d53`: "Anche una fresa" said that cutters too store it, not that a cutter also stores it; bare "senso" did not say cutting direction.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 825 uses, 619 ok, 161 other sense, 45 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 11809 uses, 9431 ok, 1498 other sense, 880 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: *Fianco di dente* (glossary) for the flank of a V-bit; *fianco* would read better. "Viewport" is written in three ways.
+
+This is not a native review. Tokens and time were not recorded.

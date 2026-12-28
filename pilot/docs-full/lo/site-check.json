@@ -1,13 +1,13 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "lo": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 135,
-    "ok": 75,
-    "other_sense": 6,
+    "uses": 139,
+    "ok": 79,
+    "other_sense": 7,
     "violations": [
      {
       "page": "guide/automate/cli.md",
@@ -143,11 +143,6 @@
       "page": "guide/getting-started/first-run.md",
       "hash": "d78639771de9d015",
       "term": "sheet"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "1e4918e5f46ff66e",
-      "term": "thread"
      },
      {
       "page": "guide/getting-started/workflows.md",

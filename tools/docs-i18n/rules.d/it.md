@@ -7,3 +7,4 @@ Italian, peck drilling: *foratura a tratti (peck)*. *Foratura profonda universal
 Italian, gouge: *sovrataglio*, one word for all pages. Spring passes are not rest passes.
 Italian, the Drill operation is not the drill bit, *punta da trapano*. The names of rotary operations stay in English.
 Italian, step budget: the limit of STEP facets, not *budget di passi*. A tool flute is not a slot. A thread lead is not the pitch.
+Italian, thread pitch: *passo*; thread lead: *passo elicoidale*. The hand of a cutter: *senso di taglio (destro o sinistro)*.

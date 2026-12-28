@@ -1,7 +1,7 @@
 //! The "restart SolidCraft to finish the update" note (CamCraftLabs#462): when it shows, and that
 //! it fits the panel's status rows.
 
-use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
+use machinability_plugin::panel::{self, WIDTH};
 use machinability_plugin::text::t;
 use machinability_plugin::update::next;
 use serde_json::{Value, json};
@@ -62,10 +62,13 @@ fn without_an_open_design_there_is_no_note() {
 fn the_note_says_what_to_do_and_fits_the_status_rows() {
     let note = t("status.updated");
     assert!(note.contains("restart SolidCraft to finish the update"));
-    let rows = panel::rows_of(note, STATUS_ROWS);
+    let rows = panel::wrap(note, panel::WIDTH);
     assert_eq!(rows.join(" "), note, "cut: {rows:?}");
     assert!(rows.iter().all(|r| r.chars().count() <= WIDTH));
-    // The panel shows about three rows without scrolling, the score first: what to do is in the
-    // first status row.
-    assert_eq!(rows[0], "Plugin updated: restart SolidCraft to finish");
+    assert!(
+        note.starts_with("Plugin updated: restart SolidCraft"),
+        "what to do comes first"
+    );
+    // About six rows of the status are in sight.
+    assert!(rows.len() <= 6, "{rows:?}");
 }

@@ -1,13 +1,13 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "lv": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 7713,
-    "ok": 5801,
-    "other_sense": 986,
+    "uses": 7840,
+    "ok": 5901,
+    "other_sense": 1043,
     "violations": [
      {
       "page": "developers/ai-agents.md",
@@ -37,16 +37,6 @@
      {
       "page": "guide/automate/cli.md",
       "hash": "53e9aff845edf14d",
-      "term": "axis"
-     },
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
-      "term": "offset"
-     },
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
       "term": "axis"
      },
      {
@@ -766,16 +756,6 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "77d3ce4c9edfbe80",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
       "hash": "0714c0f7f6d08f02",
       "term": "axis"
      },
@@ -786,33 +766,8 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "36c4a04557d96462",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
       "hash": "b75a18537e476707",
       "term": "pass"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "19c7ea17194c7234",
-      "term": "wall"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "3c90b77ed14cfb5a",
-      "term": "pass"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "3c90b77ed14cfb5a",
-      "term": "lead-in"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "3c90b77ed14cfb5a",
-      "term": "lead-out"
      },
      {
       "page": "guide/getting-started/install.md",
@@ -823,26 +778,6 @@
       "page": "guide/getting-started/keyboard-and-mouse.md",
       "hash": "6c25037dc7b22a2c",
       "term": "control"
-     },
-     {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "0f04209110757918",
-      "term": "axis"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "019342d9a7320016",
-      "term": "pass"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "95b675f58482cecd",
-      "term": "cut"
      },
      {
       "page": "guide/getting-started/workflows.md",
@@ -862,11 +797,6 @@
      {
       "page": "guide/getting-started/workflows.md",
       "hash": "66823e41fdd0b933",
-      "term": "wall"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "1e4918e5f46ff66e",
       "term": "wall"
      },
      {
@@ -1806,26 +1736,6 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "clearance"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "setup"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "pass"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "d4929d34be8fa89a",
       "term": "pass"
      },
@@ -2156,11 +2066,6 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "9d81b41f816ec6ed",
-      "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
       "hash": "5606b84c06a796c6",
       "term": "cut"
      },
@@ -2198,16 +2103,6 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "4e9632ca04f30d13",
       "term": "pass"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "f5a138553060eacd",
-      "term": "nose"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "f5a138553060eacd",
-      "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -2696,16 +2591,6 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "95c3bd9d13d2e13c",
-      "term": "lead-in"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "95c3bd9d13d2e13c",
-      "term": "lead-out"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
       "hash": "fbcaacb3cc5b56a6",
       "term": "offset"
      },
@@ -2873,16 +2758,6 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "a428e6e71e738254",
       "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "13fd60da58761677",
-      "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "13fd60da58761677",
-      "term": "flute"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -3206,11 +3081,6 @@
      },
      {
       "page": "guide/operations/operations-3d.md",
-      "hash": "66a414d2fa797547",
-      "term": "offset"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
       "hash": "d84df1c2958ef399",
       "term": "cut"
      },
@@ -3258,11 +3128,6 @@
       "page": "guide/operations/operations-3d.md",
       "hash": "a07c6788fb0fb4eb",
       "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "b4894a2e1d5c142a",
-      "term": "pass"
      },
      {
       "page": "guide/operations/operations-3d.md",
@@ -3871,7 +3736,7 @@
      },
      {
       "page": "guide/operations/operations-turning.md",
-      "hash": "e9541d32a1b25af4",
+      "hash": "667da13f4dfdd462",
       "term": "axis"
      },
      {
@@ -4476,11 +4341,6 @@
      },
      {
       "page": "guide/reference/units-and-coordinates.md",
-      "hash": "db48b18c425f4066",
-      "term": "setup"
-     },
-     {
-      "page": "guide/reference/units-and-coordinates.md",
       "hash": "fb915bd8b4b8ba32",
       "term": "cut"
      },
@@ -4526,11 +4386,6 @@
      },
      {
       "page": "guide/set-up/setups.md",
-      "hash": "31fa774f61608f69",
-      "term": "cut"
-     },
-     {
-      "page": "guide/set-up/setups.md",
       "hash": "8a577ede2741db68",
       "term": "axis"
      },
@@ -4563,11 +4418,6 @@
       "page": "guide/set-up/setups.md",
       "hash": "bf3e9511b3cfe5cb",
       "term": "cut"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "cf8bcf665ea92cdf",
-      "term": "setup"
      },
      {
       "page": "guide/set-up/tools.md",

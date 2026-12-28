@@ -1,6 +1,6 @@
 {
   "_language": "한국어",
-  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1107-qwen4, 2026-12-25; read again and corrected by Claude, 2026-12-26) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "{up} 방향을 위로 하여 채운 금형이 {volume}의 공기를 가두므로, 주물의 그 자리에 구멍이 생김"},
   "air.limit": {"from": "12845c65", "text": "없음: 공기가 열려 있는 입구까지 올라갈 수 있어야 함"},
   "air.measure": {"from": "7fe82070", "text": "포켓 높이 {height} mm, {volume}"},

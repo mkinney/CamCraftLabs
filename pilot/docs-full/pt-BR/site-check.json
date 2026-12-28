@@ -1,14 +1,35 @@
 {
- "commit": "c39e07785e426121553c175251da5c02a643dd0c",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "pt": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 8510,
-    "ok": 6795,
-    "other_sense": 1715,
-    "violations": []
+    "uses": 8549,
+    "ok": 6829,
+    "other_sense": 1716,
+    "violations": [
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9b0be5c372ec4def",
+      "term": "toolpath"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "25f0abae923efd28",
+      "term": "mesh"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "48cae51ccbb0fa2e",
+      "term": "vise"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "92824d108f98e0b8",
+      "term": "vise"
+     }
+    ]
    }
   }
  }

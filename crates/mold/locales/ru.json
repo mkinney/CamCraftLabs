@@ -1,6 +1,6 @@
 {
   "_language": "Русский",
-  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1107-qwen4, 2026-12-25) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "форма, заполняемая при направлении {up} вверх, удерживает {volume} воздуха, поэтому в отливке там остаётся пустота"},
   "air.limit": {"from": "12845c65", "text": "нет: воздух должен мочь подняться к отверстию"},
   "air.measure": {"from": "7fe82070", "text": "карман высотой {height} mm, {volume}"},

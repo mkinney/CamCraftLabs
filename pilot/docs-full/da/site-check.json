@@ -1,13 +1,13 @@
 {
- "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "da": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 8585,
-    "ok": 7252,
-    "other_sense": 1311,
+    "uses": 8853,
+    "ok": 7478,
+    "other_sense": 1352,
     "violations": [
      {
       "page": "developers/commands.md",
@@ -21,7 +21,7 @@
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "8a6281f3048d23e4",
+      "hash": "0260eb3d1051be87",
       "term": "tool number"
      },
      {
@@ -51,7 +51,7 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "7269d179f362709b",
+      "hash": "d4ac0681db086a8a",
       "term": "tool number"
      },
      {
@@ -73,6 +73,11 @@
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "83a40d10c8769246",
       "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "plunge"
      },
      {
       "page": "guide/operations/operations-turning.md",

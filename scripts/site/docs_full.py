@@ -88,8 +88,7 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
     notice += f"{dt.note(pg.lang)}<p>{dr.page_link(pg)}</p>"
     source = (f'<p class="docs-full-source" lang="en"><a href="{escape(pg.english)}" hreflang="en">English original</a>'
-              f' · translated from CamCraft at <a href="{fl.REPO}/tree/{pg.commit}"><code>{pg.commit[:10]}</code></a>'
-              "</p>")
+              f" · translated from CamCraft {fp.source_link(pg.commit)}</p>")
     same = [p for p in by_key.values() if p.key == pg.key]
     extras = "".join(f(pg, same) for f in EXTRAS)
     head = f'<div class="docs-full-head">{notice}{source}{extras}</div>'

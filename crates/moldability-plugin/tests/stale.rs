@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
 const STALE: &str = "The design has changed since this check: press Check part.";
-const OTHER_DESIGN: &str = "The panel shows another design's check: press Check part.";
+const OTHER_DESIGN: &str = "This panel is not of this design: press Check part.";
 
 fn token(id: &str, revision: u32) -> Value {
     json!({"document_id": id, "revision": format!("r{revision}")})

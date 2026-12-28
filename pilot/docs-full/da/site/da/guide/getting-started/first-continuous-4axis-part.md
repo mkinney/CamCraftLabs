@@ -46,7 +46,7 @@ Stangens akse er X-aksen, fordi microARC 4 drejer om X. Nulpunktforskydningen G5
 
 1. **Monter maskinen.** Klik på rækken **Machine** i browseren. Vælg `Tormach 770MX + microARC 4` på listen **Library**.
 2. **Vælg postprocessoren.** Klik på rækken **Post** i browseren, og vælg `Tormach PathPilot` på listen.
-3. **Indstil enheden.** Klik på {{ <icon name="tree-stock" /> }} **Stock** i båndet. Vælg **Inches** i rækken **Units**. Dette program begynder med `G20`.
+3. **Indstil enheden.** På samme side skal du i rækken **Program units** vælge **Inches**. Dette program begynder med `G20`.
 
 Maskinfilen angiver fire ting om A-aksen. Sammenlign hver af dem med din maskine, før du stoler på et program:
 
@@ -61,8 +61,8 @@ A-hastigheden på 360 grader pr. minut er den hastighed, PathPilot-simulatoren k
 
 ## Model, råemne og nulpunktforskydning
 
-1. **Importér modellen.** Klik på {{ <icon name="folder-open" /> }} **Model**, og vælg `examples/models/first-continuous-4axis-part.obj`. En OBJ-fil har ingen enhed, og CamCraft læser dens tal som millimeter. Modellens akse er X-aksen. Dens frie ende er ved X 0, og aksen går gennem Y 0, Z 0.
-2. **Indstil materialet.** På Stock-siden skal du vælge **Box**. Indtast **Length (X)** 2, **Width (Y)** 0.75 og **Height (Z)** 0.75 og derefter **X center** -1, **Y center** 0 og **Z bottom** -0.375. Klik på **Apply**. Boksen er de 2 in af stangen, der stikker ud af bakkerne. Et Cylinder-materiale står altid langs Z, så det kan ikke være en stang langs X.
+1. **Importér modellen.** Vælg **File** > **Import model…**, og vælg `examples/models/first-continuous-4axis-part.obj`. En OBJ-fil har ingen enhed, og CamCraft læser dens tal som millimeter. Modellens akse er X-aksen. Dens frie ende er ved X 0, og aksen går gennem Y 0, Z 0.
+2. **Indstil råemnet.** Åbn menuen for gruppen **Setup** (klik på dens navn under knapperne), og vælg {{ <icon name="tree-stock" /> }} **Stock**. Vælg **Box** og **Fixed size**. Indtast **Length (X)** 2, **Width (Y)** 0.75 og **Height (Z)** 0.75 og derefter, under **Position and rotation**, **X center** -1, **Y center** 0 og **Z bottom** -0.375. Hver værdi anvendes, når du forlader dens felt. Kassen er de 2 in af stangen, der stikker ud af bakkerne. Et råemne af typen Cylinder står altid langs Z, så det kan ikke være en stang langs X.
 3. **Kontrollér nulpunktforskydningen.** Klik på {{ <icon name="tree-wcs" /> }} **Origin** (nulpunkt). Behold **X origin**, **Y origin** og **Z origin** på 0.
 
 Du fortæller ikke CamCraft, hvor drejeaksen er. En drejeakseoperation bestemmer omdrejningsaksen ud fra modellen, og den akse skal ligge på linjen for maskinens A-akse. Postprocessoren drejer derefter hvert punkt omkring nulpunktforskydningen. Derfor skal G54 Y0 og Z0 ligge på den linje, som bordet drejer om. På maskinen:
@@ -77,7 +77,7 @@ Du fortæller ikke CamCraft, hvor drejeaksen er. En drejeakseoperation bestemmer
 
 Brug en 1/8 in skaftfræser af typen kuglefræser. Dens afrundede spids følger gennemløbets radiale kontaktpunkter. Rotary Parallel planlægger også med en plan skaftfræser eller et værktøj med hjørneradius, men et sådant program kan endnu ikke postprocesseres: det materiale, det efterlader, bliver ikke målt. Til en maskindel, som du vil tage snit i, skal du bruge kuglefræseren.
 
-Klik på {{ <icon name="tools" /> }} **Tools** og derefter på **New tool…**. Indstil **Type** til **Ball nose**, og indtast disse værdier:
+Klik på {{ <icon name="tools" /> }} **Tools**, derefter på **New...** og **New tool…**. Indstil **Type** til **Ball nose**, og indtast disse værdier:
 
 | Felt | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Værktøjets spånspor er længere end stangens radius, 0.375 in, fordi værktø
 
 ## Operationen
 
-Tilføj en {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** fra workflow-fanen **Multi-axis**. Indstil dens **Tool** til `BN 1/8`, skaftfræseren af typen kuglefræser, og dens **Source** til modellen, `first-continuous-4axis-part`. Klik på **Rename**, skriv `Journal`, og vælg **Apply name**. Indstil derefter disse værdier:
+Tilføj en {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** fra båndets gruppe **Multi-axis**. Indstil dens **Tool** til `BN 1/8`, skaftfræseren af typen kuglefræser, og dens **Source** til modellen, `first-continuous-4axis-part`. Klik på **Rename**, skriv `Journal`, og vælg **Apply name**. Indstil derefter disse værdier:
 
 | Fane | Indstilling | Værdi |
 |---|---|---|
@@ -323,4 +323,4 @@ Programmet lader endefladen på centrerpatronens side blive siddende, så det ta
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

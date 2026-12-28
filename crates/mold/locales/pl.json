@@ -1,6 +1,6 @@
 {
   "_language": "Polski",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus 5.6, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "w formie napełnianej przy kierunku {up} do góry zostaje powietrze ({volume}), więc odlew ma w tym miejscu dziurę"},
   "air.limit": {"from": "12845c65", "text": "zero: powietrze musi mieć możliwość ujścia w górę do otworu"},
   "air.measure": {"from": "7fe82070", "text": "kieszeń o wysokości {height} mm, {volume}"},

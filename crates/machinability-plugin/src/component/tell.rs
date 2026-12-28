@@ -3,8 +3,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui};
-use super::{say, shown, status, store_rating, to_wit, token};
+use super::craft::plugin::{log, ui_v2 as ui, user_storage};
+use super::{redraw, say, shown, status, store_rating, token};
 use crate::failure::{self, Failure};
 use crate::options::PANEL;
 use serde_json::{Value, json};
@@ -33,19 +33,21 @@ pub(super) fn to_failure(e: &PluginError) -> Failure {
 /// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
 pub(super) fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
     let plain = failure::plain(&to_failure(e));
+    // Not a warning: SolidCraft would put it beside its own "finished" in one message.
     say(
-        log::Level::Warn,
+        log::Level::Info,
         &format!(
             "machinability: {entry} failed: {} {}",
             plain.problem, plain.todo
         ),
     );
     let key = if entry == "rate" {
-        ui::clear_data(PANEL)?;
-        ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
+        redraw(failure::rate_cells(&plain))?;
         // The listener must not mark the empty panel as an out-of-date rating.
         let now = token()?;
         store_rating(&now, Value::Null)?;
+        let why = crate::listen::failed(&now, &plain);
+        user_storage::set(crate::listen::SAID, &why.to_string())?;
         shown(&now)?;
         "rated"
     } else {

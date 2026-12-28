@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#1498: Other way goes through the ways that work and comes back. The plate with four sharp corners: the round, the relief through the corner point, the relief to one side, the round again. Then Fix this with the relief to one side: it cuts the four places that the button names, and no sharp corner needs a fix after it.",
+  "design": "sharp_corner.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}}},
+    {"entry": "step-other", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "fix": "fix-relieve-diagonal"}},
+    {"entry": "step-other", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "fix": "fix-relieve-side"}},
+    {"entry": "step-other", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "fix": "fix-row"}},
+    {"entry": "step-other", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "fix": "fix-relieve-diagonal"}},
+    {"entry": "step-other", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "fix": "fix-relieve-side"}},
+    {"entry": "fix", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true}}
+  ]
+}

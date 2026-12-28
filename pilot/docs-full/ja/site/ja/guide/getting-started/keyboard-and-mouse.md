@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 テキスト欄にキーボードフォーカスがあるあいだは、新規作成、開く、保存、ポスト出力、終了、コピー、貼り付け、削除は何も実行しないため、入力した文字でダイアログが開くことはありません。元に戻すとやり直しは、どこでも機能します。
 
+ウィンドウの背後のドキュメントを変更するキー（Delete、Copy、Paste、Ctrl+G、Ctrl+M、F、P、I）も、工具ライブラリなどのライブラリ、エディタ、設定、入力を求めるウィンドウが開いている間は機能せず、どのウィンドウがキーを受け取っているかがステータス行に表示されます。File のキー（New、Open、Save、Post、Quit）は引き続き機能します。
+
 ## ウィンドウと確認プロンプト
 
 Escape キーは、重なったウィンドウのうち一番上のものを閉じます。対象は **Tips**、**Keyboard shortcuts**、**Panel setups**、**Set API key** の入力欄などのウィンドウです。一回押すと一つのウィンドウが閉じ、その下のウィンドウは閉じません。確認プロンプトが開いているあいだ、Escape は待機します。**Set API key** の入力欄を閉じても、何も保存されません。
@@ -152,7 +154,7 @@ macOS では、選択の修飾キーは Cmd（プラットフォームのコマ�
 次の操作には、現在のところ、アプリでキーボードやマウスの割り当てがありません。
 
 - Ctrl と矢印キーによるパン。
-- リボンの Paths（工具経路）と Deviate、または Setup（段取り）の各グループ（Setups（段取り）、Stock（素材）、Origin（原点）、Tools（工具））のショートカット。
+- Paths と Deviate、または Setup（段取り）グループのコマンド（Setup（段取り）、Stock（素材）、Origin（原点）、Tools（工具））のショートカット。
 - テキスト入力欄の外でのすべて選択（Cmd+A または Ctrl+A）。
 - 既定のマウス割り当てでの、Ctrl、Shift、Alt を押しながらのドラッグによるパン、または中ボタンのみによるパン。他の割り当てにはこれらがあります。
 - 機械エディターと工具形状エディターでの Escape または Enter。どちらも入力中の未適用の内容を保持するため、キーで適用したり破棄したりすることはできません。**Apply**、**Revert to mounted**、または閉じるボタンを使ってください。
@@ -160,4 +162,4 @@ macOS では、選択の修飾キーは Cmd（プラットフォームのコマ�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

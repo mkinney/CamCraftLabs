@@ -15,13 +15,13 @@ weight = 6
 جرّب واجهة رسوميات خلفية أخرى: وهي الطريق الذي يستخدمه CamCraft لرسم نافذته. أغلق CamCraft، وانقر بالزر الأيمن على اختصاره في Windows، واختر **Properties**، ثم عدّل **Target**. أبقِ مسار الملف التنفيذي بين علامتي اقتباس وأضف الخيار بعد علامة الاقتباس الختامية. مثلًا، مع استبدال المسار بمسار التثبيت لديك:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 انقر **Apply** وشغّل ذلك الاختصار. جرّب واجهة خلفية واحدة في كل مرة:
 
-- `--gpu-backend dx12` يستخدم Direct3D 12، واجهة الرسوميات الأصلية في Windows.
-- `--gpu-backend vulkan` يستخدم Vulkan، وهي واجهة رسوميات بديلة يوفرها برنامج تشغيل رسوميات متوافق.
+- `--gpu-backend vulkan` يستخدم Vulkan. مع معالج رسوميات AMD المدمج، يجرب CamCraft بالفعل Vulkan قبل Direct3D 12. إذا أصبحت الشاشة سوداء مع الاختيار التلقائي، فابدأ بهذا الخيار.
+- `--gpu-backend dx12` يستخدم Direct3D 12، واجهة الرسوميات الأصلية في Windows. تظل البطاقة المنفصلة، والحاسوب المحمول الهجين، يجربان هذه الواجهة الخلفية أولًا.
 - `--gpu-backend gl` يستخدم OpenGL، وهي واجهة رسوميات أخرى يمكن أن تساعد عندما يواجه برنامج التشغيل مشكلة مع الواجهات الخلفية الأخرى.
 
 هذه الخيارات لا تصلح برنامج التشغيل ولا تضمن أن تعمل واجهة خلفية على حاسوبك. سجّل الخيارات التي يبدأ بها التطبيق بنجاح. أزل الخيار للعودة إلى الاختيار التلقائي. لرسالة خطأ محددة بالاسم، انظر [استكشاف الأخطاء وإصلاحها](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ weight = 6
 لتجربة واجهة رسوميات خلفية مختلفة، افتح **Command Prompt** (`cmd.exe`) وشغّل ما يلي، مستخدمًا مسار الملف التنفيذي لديك:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 أعد إظهار المشكلة ثم أغلق CamCraft. افحص السجل بحثًا عن معلومات شخصية قبل مشاركته. قد يمنع تجمّد الحاسوب بأكمله كتابة الرسائل الأخيرة.
@@ -75,4 +75,4 @@ weight = 6
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -1,6 +1,6 @@
 {
   "_language": "Français",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "le moule rempli avec {up} vers le haut retient {volume} d'air, la pièce coulée a donc un trou à cet endroit"},
   "air.limit": {"from": "12845c65", "text": "aucune : l'air doit pouvoir monter jusqu'à l'ouverture"},
   "air.measure": {"from": "7fe82070", "text": "poche d'air de {height} mm de haut, {volume}"},

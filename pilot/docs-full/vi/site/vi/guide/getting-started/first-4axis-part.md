@@ -52,12 +52,12 @@ CamCraft không tạo một lần gá đặt cho mỗi góc. Một lần gá đ�
 
 1. **Lắp máy.** Trong bảng duyệt dự án (browser) của CamCraft, nhấp vào hàng **Machine**. Trong danh sách **Library**, chọn `Tormach 770MX + microARC 4`. Máy được lắp ngay lập tức. Tệp mô tả máy khai báo một trục quay tên A quay quanh X, không có giới hạn hành trình (PathPilot coi A là trục quay liên tục, không có giới hạn mềm). Tệp này cũng khai báo `nose_to_axis` 10.6 (inch, từ đầu trục chính đến đường tâm A khi ở đỉnh hành trình Z). Phép [kiểm tra khoảng quét khi xoay](@/guide/multi-axis/checks.md) sử dụng con số đó.
 2. **Chọn bộ hậu xử lý.** Trong bảng duyệt dự án (browser) của CamCraft, nhấp vào hàng **Post** và chọn `Tormach PathPilot` trong danh sách.
-3. **Đặt đơn vị.** Nhấp {{ <icon name="tree-stock" /> }} **Stock** trên thanh ribbon. Trong hàng **Units**, chọn **Inches**. Đơn vị của tài liệu cũng là đơn vị của chương trình được xuất ra, vì vậy chương trình này bắt đầu bằng `G20`.
+3. **Đặt đơn vị.** Trên cùng trang đó, trong hàng **Program units**, chọn **Inches**. Đơn vị của tài liệu cũng là đơn vị của chương trình được xuất ra, vì vậy chương trình này bắt đầu bằng `G20`.
 
 ## Mô hình, phôi và gốc tọa độ phôi
 
-1. **Nhập mô hình.** Nhấp {{ <icon name="folder-open" /> }} **Model** và chọn `examples/models/first-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong tệp là milimét. Trang phôi (Stock) hiển thị kích thước mô hình: 1.5 x 0.75 x 0.75 in. Đường tâm dọc của thanh là trục toạ độ X. Đầu tự do nằm tại X 0 và đường tâm dọc này đi qua Y 0, Z 0.
-2. **Khớp phôi.** Trên trang phôi (Stock), chọn **Box**, đặt **Fit margin** bằng 0 và nhấp **Fit to Models**. Phôi lúc này là khối hộp vừa chứa thanh tròn: **Length (X)** 1.5, **Width (Y)** 0.75 và **Height (Z)** 0.75, với **X center** -0.75, **Y center** 0 và **Z bottom** -0.375. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X. Khối hộp tiếp xúc với thanh trên bốn bề mặt mà công việc này cắt.
+1. **Nhập mô hình.** Chọn **File** > **Import model…** và chọn `examples/models/first-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong tệp là milimét. Trang phôi (Stock) hiển thị kích thước mô hình: 1.5 x 0.75 x 0.75 in. Đường tâm dọc của thanh là trục X. Đầu tự do nằm tại X 0 và đường tâm dọc này đi qua Y 0, Z 0.
+2. **Khớp phôi.** Mở menu của nhóm **Setup** (nhấp vào tên nhóm bên dưới các nút) và chọn {{ <icon name="tree-stock" /> }} **Stock**. Chọn **Box** và **Around the model**, rồi đặt **Add sides**, **Add top** và **Add bottom** bằng 0. Mỗi giá trị được áp dụng khi bạn rời ô của nó. Phôi lúc này là khối hộp vừa chứa thanh tròn: **Length (X)** 1.5, **Width (Y)** 0.75 và **Height (Z)** 0.75, với (trong **Position and rotation**) **X center** -0.75, **Y center** 0 và **Z bottom** -0.375. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X. Khối hộp tiếp xúc với thanh trên bốn bề mặt mà công việc này cắt.
 3. **Kiểm tra gốc tọa độ phôi.** Nhấp {{ <icon name="tree-wcs" /> }} **Origin**. Giữ **X origin**, **Y origin** và **Z origin** bằng 0. Khi đó gốc tọa độ phôi G54 nằm ở đầu tự do của thanh, trên đường tâm A.
 
 Gốc tọa độ phôi phải nằm trên đường tâm A. `tormach.cps` ghi mỗi đường cắt ở góc xoay cố định theo hệ tọa độ của chi tiết đã xoay, và điều đó chỉ đúng khi G54 Y0 và Z0 nằm trên đường mà chi tiết quay quanh. Trên máy:
@@ -69,7 +69,7 @@ Gốc tọa độ phôi phải nằm trên đường tâm A. `tormach.cps` ghi m
 
 ## Công cụ
 
-Nhấp {{ <icon name="tools" /> }} **Tools**, rồi **New tool…**. Trình chỉnh sửa mở ra với một dao phay ngón. Tạo hai dao:
+Nhấp {{ <icon name="tools" /> }} **Tools**, rồi **New...** và **New tool…**. Trình chỉnh sửa mở ra với một dao phay ngón. Tạo hai dao:
 
 | Trường | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Chọn **Add tool** cho từng dao. Các dao được xuất thành T1 và T2, t
 
 ## Năm nguyên công
 
-Mỗi nguyên công là một {{ <icon name="op-slot" /> }} **Slot** từ thẻ quy trình **2D**: một lượt chạy dao thẳng giữa hai điểm được nhập. Với mỗi hàng trong các bảng bên dưới:
+Mỗi nguyên công là một {{ <icon name="op-slot" /> }} **Slot** từ nhóm **2D** trên ribbon: một lượt chạy dao thẳng giữa hai điểm được nhập. Với mỗi hàng trong các bảng bên dưới:
 
 1. Thêm một **Slot**. Đặt **Tool** cho nó, và giữ **Source** là Stock (phôi).
 2. Nhấp **Rename**, nhập tên và chọn **Apply name**.
@@ -311,4 +311,4 @@ Các giới hạn khác của gia công phân độ hiện nay:
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

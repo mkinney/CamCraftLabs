@@ -138,8 +138,8 @@ class ReadmeText(unittest.TestCase):
         self.assertEqual(len(buttons), int(size))
         for label in buttons:
             self.assertIn(f"**{text[label]}**", use)
-        # The ribbon step names every ribbon button of the manifest, in its tab (#384 added
-        # "Fix finding" next to Rate and Fix corners).
+        # The ribbon step names every ribbon button of the manifest, in its tab (#1498 took
+        # "Fix finding" away: it cannot run from there).
         tab = re.search(r'pub const RIBBON_TAB: &str = "([^"]+)";', code).group(1)
         ribbon = re.search(r"pub const RIBBON_LABELS: [^=]*= \[(.*?)\];", code, re.S).group(1)
         labels = [text[label] for label in re.findall(r',\s*"([^"]+)"\)', ribbon)]

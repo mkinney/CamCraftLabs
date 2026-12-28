@@ -30,7 +30,7 @@ Il selettore elenca i post per il tipo di macchina del piazzamento. Un post cari
 
 ## Fresatrice
 
-È il tipo predefinito. La barra multifunzione mostra le sezioni di fresatura (2D, 3D, Foratura, A più assi). Gli assi rotativi presenti nel file sbloccano le lavorazioni rotative e a più assi; un asse che dichiara una direzione di inclinazione (una testa inclinabile o una tavola basculante) inclina la fresa, mentre una tavola C fa solo ruotare il pezzo. Un programma che richiede un'inclinazione che la macchina non può mantenere viene rifiutato con un messaggio che lo nomina.
+È il tipo predefinito. La barra multifunzione mostra i gruppi di fresatura (2D, Drill, 3D, Probe). Gli assi rotativi presenti nel file aggiungono il gruppo Multi-axis con le lavorazioni rotative e a più assi; un asse che dichiara una direzione di inclinazione (una testa inclinabile o una tavola a culla) inclina la fresa, mentre una tavola C fa solo ruotare il pezzo. Un programma che richiede un'inclinazione che la macchina non può mantenere viene rifiutato con un messaggio che lo nomina.
 
 Per impostare lavorazioni 3+2, a 4 assi in continuo e a 5 assi, e per sapere quali macchine e quali post le consentono e che cosa viene verificato, vedere [Lavorazione a 4 e 5 assi](@/guide/multi-axis/_index.md).
 
@@ -96,7 +96,7 @@ La libreria fornisce anche le macchine **Sienci AltMill 2x4**, **4x4** e **4x8**
 
 ## Tornio
 
-Il mandrino portapezzo fa ruotare il pezzo; X è un diametro. La barra multifunzione mostra Foratura (la lavorazione Drill assiale) e Tornitura. Le lavorazioni di fresatura vengono rifiutate su un tornio, e la lavorazione Drill è ammessa solo perché un foro lungo l'asse del mandrino è il foro più semplice per la torretta portautensili: un foro fuori asse viene rifiutato con un messaggio che lo nomina.
+Il mandrino portapezzo fa ruotare il pezzo; X è un diametro. La barra multifunzione mostra Turning e Drill (la lavorazione Drill assiale). Le lavorazioni di fresatura vengono rifiutate su un tornio, e la lavorazione Drill è ammessa solo perché un foro lungo l'asse del mandrino è il foro più semplice per la torretta portautensili: un foro fuori asse viene rifiutato con un messaggio che lo nomina.
 
 Un piazzamento al tornio può dichiarare un **limite di giri del bloccaggio del pezzo**, cioè il valore massimo nominale del mandrino autocentrante o della pinza. Con velocità di taglio costante (G96), il limite massimo di rpm scritto dal post-processor è il più basso tra quello della macchina, quello dell'utensile e quello del bloccaggio del pezzo. Con rpm costanti (G97), una lavorazione oltre il limite viene rifiutata nella verifica del programma, mai limitata senza avviso. Le corse delle slitte vengono valutate sulla traiettoria generata dal post-processor.
 
@@ -161,4 +161,4 @@ Le lavorazioni vengono valutate rispetto alla macchina al momento del post, quin
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -49,7 +49,7 @@ Filele sunt:
 - **Feeds:** turația arborelui principal și vitezele de avans.
 - **Machine:** numai la cele câteva tipuri care comandă o funcție a mașinii specifică tipului respectiv.
 
-Modificările de pe o pagină rămân în așteptare până când faceți clic pe **Apply** sau pe {{ <icon name="act-generate" /> }} **Generate**. Ambele pot fi anulate cu Ctrl+Z (Cmd+Z pe macOS).
+Modificările de pe o pagină rămân în așteptare până când faceți clic pe **Apply** sau pe {{ <icon name="act-generate" /> }} **Generate**. **Close** și trecerea la altă pagină le aplică și ele; **Discard edits** din meniul cu mai multe opțiuni al paginii le abandonează. Modificările aplicate pot fi anulate cu Ctrl+Z (Cmd+Z pe macOS).
 
 Fiecare tip de strunjire are propria secțiune, cu setările, valorile implicite și refuzurile frecvente, în [Operații de strunjire](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Această rețetă nu este același lucru cu datele de așchiere ale unei scule w
 
 {{ <icon name="act-generate" /> }} **Generate** calculează traiectoria sculei și o verifică. O operație se poate afla într-una dintre trei stări (indicată de pictograma din browser):
 
-- {{ <icon name="badge-never" /> }} **Încă fără traiectorie:** nu a fost generată niciodată.
-- {{ <icon name="badge-stale" /> }} **Învechită:** ceva de care depinde (modelul, semifabricatul, scula, work offset-ul sau propriile setări) s-a modificat de când a fost generată. Generați-o din nou.
-- {{ <icon name="badge-ok" /> }} **Generată:** traiectoria din memoria cache corespunde datelor sale de intrare.
+- {{ <icon name="badge-never" /> }} **Never generated:** nu a fost generată niciodată.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** ceva de care depinde (modelul, semifabricatul, scula, work offset-ul sau propriile setări) s-a modificat de când a fost generată. Generați-o din nou.
+- {{ <icon name="badge-ok" /> }} **Up to date:** traseul sculei din memoria cache corespunde datelor sale de intrare.
 
 În aplicația desktop, traiectoria se generează în fundal. Cât timp rulează, un card aflat sus, în centrul zonei de vizualizare, afișează **Generarea** împreună cu numele operației, "(2 of 5)" când mai multe operații își așteaptă rândul, secundele scurse, o bară de progres și un buton **Cancel generation**. Cardul dispare când traiectoria este gata, când generarea este refuzată (motivul rămâne în cardul **Issues**) sau când anulați. Anularea păstrează vechea traiectorie și renunță la operațiile care așteaptă.
 
@@ -119,4 +119,4 @@ Tipurile de prelucrare pe mai multe axe, Probe, Plasma Profile, Waterjet Profile
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

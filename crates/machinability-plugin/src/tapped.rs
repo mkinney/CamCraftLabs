@@ -26,12 +26,21 @@ pub const REMOVE_ALL: &str = "all";
 /// The user-storage key of the last rating's proposals: the design they are of and the threads.
 pub const PROPOSED: &str = "tapped-proposed";
 
-/// The status of a call that changed nothing.
-pub fn unchanged(change: &Change) -> &'static str {
+/// The status of a call that changed nothing; `checked`: the check that the panel shows is of the design
+/// as it is, so another one would find no tap drill hole either (CamCraftLabs#1498).
+pub fn unchanged(change: &Change, checked: bool) -> &'static str {
     t(match change {
+        Change::Proposed if checked => "status.threads.none",
         Change::Proposed => "status.threads.nothing",
         _ => "status.threads.unchanged",
     })
+}
+
+/// The status after a call that changed the list: the threads that the design keeps `now`. None when
+/// the last one was taken out; the new rating stands for itself then.
+pub fn checked(now: &[String]) -> Option<String> {
+    let threads = now.join(", ");
+    (!now.is_empty()).then(|| tf("status.threads.checked", &[("threads", &threads)]))
 }
 
 /// The confirmed threads in the plugin's design document (none when it keeps none); an error
@@ -208,14 +217,8 @@ pub fn add(rated: &mut crate::Rated) {
     let Some(text) = sentence(&rated.analysis) else {
         return;
     };
-    let rows = crate::panel::wrap(&text, crate::panel::WIDTH);
-    rated.model.rating.extend(rows);
-    let saved = crate::list::Saved {
-        model: rated.model.clone(),
-        view: Default::default(),
-        chosen: None,
-        status: t("status.rated").into(),
-    };
+    rated.model.rating.push(text);
+    let saved = crate::list::Saved::new(rated.model.clone(), t("status.rated"));
     rated.cells = crate::report::screen(&saved);
 }
 
@@ -242,12 +245,16 @@ pub fn proposed_for(record: Option<&Value>, id: Option<&str>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The entry's input schema: no field confirms every proposal of the rating shown.
+/// The entry's input schema: no field confirms every proposal of the rating shown. SolidCraft opens
+/// a dialog for each entry with `properties`, so what a script may send stands beside them, and the
+/// button confirms at once (CamCraftLabs#1498).
 pub fn schema() -> Value {
-    json!({"type": "object", "additionalProperties": true, "properties": {
-        "thread": {"type": "string", "title": t("field.thread"), "default": "",
-            "description": t("field.thread.help")},
-        "remove": {"type": "string", "title": t("field.thread_remove"), "default": "",
-            "description": tf("field.thread_remove.help", &[("all", &REMOVE_ALL)])}
+    json!({"type": "object", "additionalProperties": true, "properties": {},
+        "x-solidcraft-dialog": false,
+        "patternProperties": {
+            "^thread$": {"type": "string", "title": t("field.thread"),
+                "description": t("field.thread.help")},
+            "^remove$": {"type": "string", "title": t("field.thread_remove"),
+                "description": tf("field.thread_remove.help", &[("all", &REMOVE_ALL)])}
     }})
 }

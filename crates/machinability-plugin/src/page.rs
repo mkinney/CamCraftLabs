@@ -133,7 +133,8 @@ fn block(rated: &Rated, k: usize, s: &Step) -> Block {
         tf("step.where", &[("place", &place(rated, s))]),
     ];
     lines.extend(s.measured.clone());
-    lines.extend(s.ways.iter().flat_map(|w| w.text.clone()));
+    let named = |w| crate::fixarea::named("button.step-fix", w);
+    lines.extend(s.ways.iter().map(named));
     if s.ways.is_empty() {
         lines.push(s.blocked.clone().unwrap_or(t("step.no_button").into()));
     }

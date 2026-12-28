@@ -1,6 +1,6 @@
 {
   "_language": "Română",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "forma umplută cu {up} în sus reține {volume} de aer, deci piesa turnată are un gol acolo"},
   "air.limit": {"from": "12845c65", "text": "niciuna: aerul trebuie să poată urca până la deschidere"},
   "air.measure": {"from": "7fe82070", "text": "pungă de aer cu înălțimea de {height} mm, {volume}"},

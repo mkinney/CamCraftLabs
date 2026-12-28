@@ -1,6 +1,6 @@
 {
   "_language": "简体中文",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
   "air.fill.what": {"from": "4c69ec02", "text": "以 {up} 朝上充填的模具会留住 {volume} 的空气，因此铸件在该处有空洞"},
   "air.limit": {"from": "12845c65", "text": "不允许：空气必须能上升到开口"},
   "air.measure": {"from": "7fe82070", "text": "气窝高 {height} mm，{volume}"},

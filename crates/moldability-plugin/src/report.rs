@@ -9,7 +9,7 @@
 use crate::kept::Kept;
 use crate::text::{severity as severity_word, t, tf, tn};
 use machinability_plugin::faces::{self, ScFace};
-use plugin_panel::{self as panel, Cell, WIDTH};
+use plugin_panel::{self as panel, Cell};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
@@ -18,18 +18,16 @@ pub use crate::row_id::parse_row;
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
-/// The most panel rows of a finding's "what", "where" and first fix sentences. A sentence of
-/// usual length is shown whole (CamCraftLabs#564); the limit only stops a list of hundreds of
-/// faces from filling the panel. The reply has the whole text.
-pub const SENTENCE_ROWS: usize = 8;
 /// The most bodies that one sentence names; the reply has them all.
 const MAX_NAMED: usize = 5;
 /// The text id of the panel's title. SolidCraft's header puts the plugin's name before it, so it
 /// is not the name again (CamCraftLabs#564).
 pub const PANEL_TITLE: &str = "panel.title";
-/// The rows of a status drawn over the panel without clearing it (a click, the listener): each
-/// such status fills them all, so none leaves a row of a longer one before it.
+/// The rows that a status drawn over the panel without clearing it (a click, the listener) fills at
+/// least, when it is not known what stands there.
 pub const LATER_STATUS_ROWS: usize = panel::STATUS_ROWS;
+/// A status that needs more rows stands in its tab, which scrolls, and the status says so.
+pub const LONG_STATUS_ROWS: usize = 10;
 /// The row id of the "no problems" sentence, which names no faces.
 pub const NONE_ROW: &str = "none|";
 /// The panel's height when SolidCraft first docks it, in points (the machinability panel's
@@ -91,7 +89,7 @@ pub fn rows_of(
 
 /// True for a row that names no finding (the "no problems" sentence).
 pub fn is_info_row(row: &str) -> bool {
-    row == NONE_ROW
+    row.starts_with(NONE_ROW)
 }
 
 /// Rule id to count.
@@ -210,9 +208,6 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         n => sentences.push(tn(("summary.hints.one", "summary.hints.other"), n, &[])),
     }
     sentences
-        .iter()
-        .flat_map(|t| panel::wrap(t, WIDTH))
-        .collect()
 }
 
 /// The first of `names`, for a sentence.
@@ -236,7 +231,7 @@ pub fn left_out(checked: &mut crate::Checked, copies: &[String]) {
         "summary.copies",
         &[("n", &copies.len()), ("names", &few(copies))],
     );
-    checked.panel.details.extend(sentence(&text));
+    checked.panel.details.push(sentence(&text));
 }
 
 /// The status rows of the summary table: `sentences`, each from the start of a row, and no
@@ -276,24 +271,26 @@ pub fn shown_over<'a>(noted: Option<&'a str>, last_status: Option<&'a str>) -> V
 }
 
 /// The status after a fix, drawn over the check just drawn on a cleared panel: the rows it
-/// needs, no empty row, and the whole text up to [`LATER_STATUS_ROWS`] rows (CamCraftLabs#564).
+/// needs and no empty row (CamCraftLabs#564).
 pub fn status_after_fix(text: &str) -> Vec<(String, Cell)> {
     panel::status_after_draw(text, LATER_STATUS_ROWS)
 }
 
-/// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
-pub fn sentence(text: &str) -> Vec<String> {
-    panel::sentence(text, SENTENCE_ROWS)
+/// `text` as a sentence: with a full stop when it has no end mark.
+pub fn sentence(text: &str) -> String {
+    if text.ends_with(['.', '!', '?', '。', '！', '？']) {
+        text.to_string()
+    } else {
+        format!("{text}{}", machinability::text::full_stop())
+    }
 }
 
-/// The text rows of each finding with their row ids: the severity and what, where, and the
-/// first fix, each a sentence that starts its own row.
+/// The sentences of each finding with their row ids: the severity and what, where, and the first
+/// fix. The list breaks them into rows (overview.rs). One that marks hundreds of faces names a few;
+/// the reply has them all.
 pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
     if c.report.findings.is_empty() {
-        return panel::wrap(t("finding.none"), WIDTH)
-            .into_iter()
-            .map(|t| (NONE_ROW.to_string(), t))
-            .collect();
+        return vec![(NONE_ROW.to_string(), t("finding.none").into())];
     }
     let mut out = Vec::new();
     for (n, f) in c.report.findings.iter().enumerate() {
@@ -305,20 +302,20 @@ pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
             "finding.head",
             &[("n", &(n + 1)), ("severity", &word), ("what", &f.what)],
         );
-        let mut lines = sentence(&head);
+        let mut lines = vec![sentence(&head)];
         let place = rows
             .get(n)
             .filter(|r| !r.faces.is_empty())
-            .map(|r| r.faces.join(", "))
+            .map(|r| few(&r.faces))
             .or_else(|| f.location.detail.clone());
         if let Some(p) = place {
-            lines.extend(sentence(&tf("finding.where", &[("place", &p)])));
+            lines.push(sentence(&tf("finding.where", &[("place", &p)])));
         }
         if let Some(s) = f.suggestions.first() {
             // A draft fix ends with the step's JSON, which is for a script or an agent: the
             // reply has it.
             let fix = mold::catalog::without_step(&s.fix);
-            lines.extend(sentence(&tf("finding.fix", &[("fix", &fix)])));
+            lines.push(sentence(&tf("finding.fix", &[("fix", &fix)])));
         }
         for (k, t) in lines.into_iter().enumerate() {
             let row = if k == 0 {

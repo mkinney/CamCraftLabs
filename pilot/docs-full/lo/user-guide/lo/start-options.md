@@ -21,7 +21,7 @@
 | `--gpu-backend` | `dx12`, `metal`, `vulkan` ຫຼື `gl` | `CAMCRAFT_GPU_BACKEND` | ອັດຕະໂນມັດ | ລອງໃຊ້ລະບົບກຣາຟິກນີ້ກ່ອນ. |
 | `--gpu` | ສ່ວນໜຶ່ງຂອງຊື່ອະແດັບເຕີ | `CAMCRAFT_GPU` | ອັດຕະໂນມັດ | ໃຊ້ກາດຈໍທີ່ຊື່ມີຂໍ້ຄວາມນີ້. |
 | `--mcp-port` | ໝາຍເລກພອດ | `CAMCRAFT_MCP_PORT` | ປິດ | ເປີດເຊີບເວີ MCP ສຳລັບ AI agent ຢູ່ພອດພາຍໃນເຄື່ອງນີ້. |
-| `--mcp-idle-timeout` | ວິນາທີເປັນຈຳນວນເຕັມ (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | ໄລຍະເວລາທີ່ອະນຸຍາດໃຫ້ບໍ່ມີການເຄື່ອນໄຫວ ສຳລັບໄຄລເອັນ MCP ແບບສົດ ແລະ ໄຄລເອັນ UI link ທີ່ຢືນຢັນຕົວຕົນແລ້ວ. `0` ປິດການໝົດອາຍຸຍ້ອນບໍ່ມີການເຄື່ອນໄຫວ. ການທັກທາຍ (hello) ຂອງ UI link ຍັງມີກຳນົດເວລາຫ້າວິນາທີຂອງມັນຄືເກົ່າ. |
+| `--mcp-idle-timeout` | ວິນາທີເປັນຈຳນວນເຕັມ (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | ຊ່ວງເວລາຫວ່າງສຳລັບ client MCP ທີ່ເຊື່ອມຕໍ່ຢູ່ ແລະ client UI link ທີ່ຢືນຢັນຕົວຕົນແລ້ວ. `0` ປິດການໝົດອາຍຸເມື່ອຫວ່າງ ແລະ ຂີດຈຳກັດການສະຫຼະບ່ອນຂອງ session. session `--mcp-port` ທີ່ບໍ່ມີ token ຈະສະຫຼະບ່ອນຫຼັງຈາກ 30 ນາທີ (ຫຼື ຫຼັງຊ່ວງເວລານີ້ ຖ້າຍາວກວ່າ) ເມື່ອມີ client ອື່ນເຊື່ອມຕໍ່. client ໃນຄິວທີ່ສົ່ງຂໍ້ຄວາມກ່ອນການປິດແບບສະອາດ (clean close) ຍັງນັບວ່າກຳລັງລໍຖ້າ. hello ຂອງ UI link ຍັງມີກຳນົດເວລາຫ້າວິນາທີຄືເດີມ. |
 | `--no-activate` | ບໍ່ມີ | ບໍ່ມີ | ປິດ | ສະແດງໜ້າຕ່າງ ແຕ່ບໍ່ໃຫ້ມັນເປັນໜ້າຕ່າງທີ່ຢູ່ດ້ານໜ້າ. ໜ້າຕ່າງທີ່ມີ focus ຢູ່ຈະຍັງຄົງ focus ໄວ້. |
 | `--minimized` | ບໍ່ມີ | ບໍ່ມີ | ປິດ | ເລີ່ມໂດຍໃຫ້ໜ້າຕ່າງຫຍໍ້ລົງ. ມັນບໍ່ຍຶດ focus ແລະ ບໍ່ບັງໜ້າຕ່າງອື່ນໃດ. ຕົວເລືອກນີ້ຍັງຕັ້ງ `--no-activate` ນຳ. |
 | `--read-only` | ບໍ່ມີ | ບໍ່ມີ | ປິດ | ເປີດໄຟລ໌ໂຄງການແບບອ່ານຢ່າງດຽວ. Save ຈະບໍ່ຂຽນທັບໄຟລ໌: ມັນຈະເປີດ Save As, ເຊິ່ງຂຽນສຳເນົາຂອງທ່ານເອງ. ແຖບຫົວຂໍ້ສະແດງ read-only. ອະນຸຍາດໃຫ້ປ່ຽນແປງໄດ້. ໄຟລ໌ໂມເດວຖືກນຳເຂົ້າຕາມປົກກະຕິ. |
@@ -40,4 +40,4 @@
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28lo%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28lo%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28lo%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28lo%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

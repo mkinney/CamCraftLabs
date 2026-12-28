@@ -52,12 +52,12 @@ CamCraft ne pravi po jedno stezanje za svaki ugao. Jedno stezanje sadrži svih p
 
 1. **Postavite mašinu.** U pregledniku kliknite na red **Machine**. U listi **Library** odaberite `Tormach 770MX + microARC 4`. Mašina se odmah postavlja. Datoteka mašine navodi obrtnu osu pod imenom A oko X bez ograničenja hoda (PathPilot tretira A kao kontinuiranu osu, bez softverskog ograničenja). Također navodi `nose_to_axis` 10.6 (inči, od nosa vretena do središnje linije ose A na vrhu hoda Z). [Provjera zamaha pri indeksiranju](@/guide/multi-axis/checks.md) koristi taj broj.
 2. **Odaberite postprocesor.** U pregledniku kliknite na red **Post** i u listi odaberite `Tormach PathPilot`.
-3. **Postavite jedinicu.** Na traci s alatima kliknite {{ <icon name="tree-stock" /> }} **Stock**. U redu **Units** odaberite **Inches**. Jedinica dokumenta ujedno je i jedinica programa dobijenog postprocesorom, pa ovaj program počinje s `G20`.
+3. **Postavite jedinicu.** Na istoj stranici, u redu **Program units**, odaberite **Inches**. Jedinica dokumenta ujedno je i jedinica NC programa dobijenog postprocesorom, pa ovaj NC program počinje s `G20`.
 
 ## Model, pripremak i nulta tačka radnog predmeta
 
-1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i odaberite `examples/models/first-4axis-part.obj`. OBJ datoteka nema jedinicu, a CamCraft njene brojeve čita kao milimetre. Stranica Stock prikazuje veličinu modela: 1.5 x 0.75 x 0.75 in. Osa šipke je osa X. Slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
-2. **Prilagodite pripremak.** Na stranici Stock odaberite **Box**, postavite **Fit margin** na 0 i kliknite **Fit to Models**. Pripremak je sada kvadar u koji staje okrugla šipka: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, uz **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Pripremak Cylinder uvijek stoji duž Z, pa ne može predstavljati šipku duž X. Kvadar dodiruje šipku na četiri strane koje se u ovom poslu obrađuju rezom.
+1. **Uvezite model.** Odaberite **File** > **Import model…** i izaberite `examples/models/first-4axis-part.obj`. OBJ datoteka nema jedinicu, a CamCraft njene brojeve čita kao milimetre. Stranica Stock prikazuje veličinu modela: 1.5 x 0.75 x 0.75 in. Osa šipke je osa X. Slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
+2. **Prilagodite pripremak.** Otvorite meni grupe **Setup** (kliknite njen naziv ispod dugmadi) i odaberite {{ <icon name="tree-stock" /> }} **Stock**. Odaberite **Box** i **Around the model**, te postavite **Add sides**, **Add top** i **Add bottom** na 0. Svaka vrijednost primjenjuje se kada napustite njeno polje. Pripremak je sada kvadar u koji staje okrugla šipka: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, uz (pod **Position and rotation**) **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Pripremak Cylinder uvijek stoji duž Z, pa ne može predstavljati šipku duž X. Kvadar dodiruje šipku na četiri strane koje se u ovom poslu obrađuju rezom.
 3. **Provjerite nultu tačku radnog predmeta.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0. Nulta tačka radnog predmeta G54 tada je na slobodnom kraju šipke, na središnjoj liniji ose A.
 
 Nulta tačka radnog predmeta mora biti na središnjoj liniji ose A. Postprocesor `tormach.cps` zapisuje svaki indeksirani rez u koordinatnom sistemu zakrenutog dijela, a to je ispravno samo kada su G54 Y0 i Z0 na liniji oko koje se dio okreće. Na mašini:
@@ -69,7 +69,7 @@ Nulta tačka radnog predmeta mora biti na središnjoj liniji ose A. Postprocesor
 
 ## Alati
 
-Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Uređivač se otvara s vretenastim glodalom. Napravite dva alata:
+Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New...** i **New tool…**. Uređivač se otvara s vretenastim glodalom. Napravite dva alata:
 
 | Polje | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Za svaki alat odaberite **Add tool**. Postprocesor ispisuje alate kao T1 i T2, p
 
 ## Pet operacija
 
-Svaka operacija je {{ <icon name="op-slot" /> }} **Slot** s kartice toka rada **2D**: jedan pravolinijski prolaz između dvije unesene tačke. Za svaki red u tabelama ispod:
+Svaka operacija je {{ <icon name="op-slot" /> }} **Slot** iz grupe **2D** na vrpci: jedan pravolinijski prolaz između dvije unesene tačke. Za svaki red u tabelama ispod:
 
 1. Dodajte **Slot**. Postavite opciju **Tool**, a opciju **Source** ostavite na Stock.
 2. Kliknite **Rename**, unesite ime i odaberite **Apply name**.
@@ -311,4 +311,4 @@ Dostupno je snimanje korisničkog interfejsa bez prikaza na ekranu (headless). O
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

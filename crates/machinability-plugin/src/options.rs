@@ -65,6 +65,21 @@ pub fn is_panel_event(params: &Value) -> bool {
     params.get("panel").and_then(Value::as_str) == Some(PANEL)
 }
 
+/// The parameters of a run: a press in the ribbon has no `panel`. **Export report** sends an empty
+/// object, and then uses the saved settings and tells the panel what went wrong, as a press in the
+/// panel does. **Show jaws** sends the fields of its dialog, as a script does: its refusal goes to
+/// the panel too, because the design is as it was and the reply says so (CamCraftLabs#1498).
+pub fn from_ribbon(entry: &str, mut params: Value) -> Value {
+    let Some(sent) = params.as_object_mut() else {
+        return params;
+    };
+    if entry == crate::jaws::ENTRY || entry == "report-save" && sent.is_empty() {
+        sent.insert("panel".into(), json!(PANEL));
+        sent.insert("event".into(), json!("press"));
+    }
+    params
+}
+
 /// The dialog values in `params`, without anything else the host may add: what is kept as the
 /// user's settings and shown again by **Settings**.
 pub fn dialog_values(params: &Value) -> Value {

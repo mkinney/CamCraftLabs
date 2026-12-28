@@ -33,6 +33,8 @@ Trang này liệt kê các phím và thao tác con trỏ mà CamCraft hiện đa
 
 Các lệnh tạo mới, mở, lưu, xuất mã, thoát, sao chép, dán và xóa không làm gì khi một ô văn bản đang nhận bàn phím, vì vậy một chữ được gõ không bao giờ mở hộp thoại. Hoàn tác và làm lại hoạt động ở mọi nơi.
 
+Các phím làm thay đổi tài liệu nằm phía sau một cửa sổ (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P và I) cũng không làm gì trong khi một cửa sổ thư viện, trình chỉnh sửa, cài đặt hoặc hộp nhắc đang mở, chẳng hạn thư viện dao, và dòng trạng thái cho biết cửa sổ nào đang giữ phím; các phím File (New, Open, Save, Post, Quit) vẫn hoạt động.
+
 ## Cửa sổ và hộp thoại nhắc
 
 Escape đóng cửa sổ trên cùng của một chồng cửa sổ: **Tips**, **Keyboard shortcuts**, **Panel setups**, ô nhập **Set API key** và các cửa sổ tương tự. Một lần nhấn đóng một cửa sổ, không bao giờ đóng cửa sổ nằm dưới nó, và Escape phải chờ khi một hộp thoại nhắc đang mở. Đóng ô nhập **Set API key** thì không lưu gì cả.
@@ -152,7 +154,7 @@ Trong khung Properties hẹp, ví dụ ở kích thước 1280 x 720, nút **Set
 Hiện nay các thao tác sau chưa được gán phím hoặc chuột trong ứng dụng:
 
 - Ctrl cùng các phím mũi tên để di chuyển khung nhìn.
-- Phím tắt cho Paths (đường chạy dao) và Deviate trên ribbon, hoặc cho các nhóm của Setup (gá đặt): Setups (các gá đặt), Stock (phôi), Origin (gốc tọa độ), Tools (dao).
+- Phím tắt cho Paths (đường chạy dao) và Deviate, hoặc cho các lệnh của nhóm Setup (gá đặt): Setup (gá đặt), Stock (phôi), Origin (gốc tọa độ), Tools (dao).
 - Chọn tất cả (Cmd+A hoặc Ctrl+A) bên ngoài ô nhập văn bản.
 - Trong kiểu gán chuột mặc định: di chuyển khung nhìn bằng cách kéo kèm Ctrl, Shift hoặc Alt, hoặc chỉ bằng nút giữa. Các kiểu gán khác có những thao tác này.
 - Escape hoặc Enter trong trình chỉnh sửa máy và trình chỉnh sửa hình dạng dao. Cả hai đều giữ một bản nháp do bạn nhập, nên không phím nào áp dụng hay hủy bỏ nó: hãy dùng **Apply**, **Revert to mounted** hoặc nút đóng.
@@ -160,4 +162,4 @@ Hiện nay các thao tác sau chưa được gán phím hoặc chuột trong ứ
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

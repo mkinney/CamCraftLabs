@@ -5,11 +5,11 @@
 
 use moldability_plugin::kept::Kept;
 use moldability_plugin::overview::{chosen, title};
-use moldability_plugin::report::NONE_ROW;
+use moldability_plugin::report::{NONE_ROW, is_info_row};
+use moldability_plugin::text::t;
 use moldability_plugin::{Checked, check, options, select_params};
-use plugin_panel::Cell;
-use plugin_panel::overview::{CELL, MORE_ROW};
 use plugin_panel::width::of;
+use plugin_panel::{Cell, WIDTH};
 use serde_json::json;
 use std::collections::BTreeSet;
 
@@ -40,7 +40,6 @@ fn listed(cells: &[(String, Cell)]) -> BTreeSet<usize> {
 fn choose(p: &Kept, line: usize) -> Kept {
     Kept {
         chosen: Some(line),
-        more: true,
         ..p.clone()
     }
 }
@@ -74,12 +73,13 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
         all.into_iter().collect::<BTreeSet<_>>(),
         (1..=whole).collect()
     );
-    // The names are plain, and no cell is longer than its column.
+    // The names are plain, and no row is longer than the panel.
     let names = mold::rules::rules().expect("rules");
     assert_eq!(title(&names, "MOLD-WALL"), steps[0].title);
     for (path, cell) in &p.cells() {
-        if let (true, Cell::Text(t)) = (path.starts_with("/overview/"), cell) {
-            assert!(path.ends_with("/id") || of(t) <= CELL, "{path}: {t}");
+        assert!(!path.starts_with("/overview/"), "one list: {path}");
+        if let (true, Cell::Text(t)) = (path.ends_with("/text"), cell) {
+            assert!(of(t) <= WIDTH, "{path}: {t}");
         }
     }
 }
@@ -87,28 +87,38 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
 #[test]
 fn the_details_follow_the_chosen_line() {
     let c = checked("wall");
-    let whole = Kept {
-        more: true,
-        ..c.panel.clone()
-    };
-    let p = &whole;
-    let first = details(&p.cells());
-    assert!(first.iter().all(|(id, _)| id == NONE_ROW), "none is chosen");
-    assert_eq!(first[0].1, "Click a row to see its places and its fix.");
+    let p = &c.panel;
+    let lines: BTreeSet<&String> = p.overview.iter().map(|e| &e.line.id).collect();
+    let shut = details(&p.cells());
+    let opened = |id: &String| !is_info_row(id) && !lines.contains(id);
+    assert!(
+        !shut.iter().any(|(id, _)| opened(id)),
+        "none is chosen: {shut:?}"
+    );
+    let findings: Vec<&String> = p
+        .findings
+        .iter()
+        .chain(&p.hints)
+        .map(|(id, _)| id)
+        .collect();
     let score = |cells: &[(String, Cell)]| {
-        details(cells)
-            .iter()
-            .any(|(_, t)| t.contains("material pp"))
+        let all: Vec<String> = details(cells).into_iter().map(|(_, t)| t).collect();
+        all.join(" ").contains("material pp")
     };
     assert!(score(&p.cells()));
     for (k, e) in p.overview.iter().enumerate() {
         // A click on the line, and on any row of its details, chooses the same line.
         assert_eq!(chosen(&p.overview, &e.line.id), Some(k), "{e:?}");
         let cells = choose(p, k).cells();
-        assert_eq!(listed(&cells), e.numbers.iter().copied().collect(), "{e:?}");
         assert!(score(&cells));
-        for (id, _) in details(&cells).iter().filter(|(id, _)| id != NONE_ROW) {
-            assert_eq!(chosen(&p.overview, id), Some(k), "{id}");
+        // Every place of the line stands under it, and none of another line.
+        let rows: Vec<String> = details(&cells).into_iter().map(|(id, _)| id).collect();
+        for id in &findings {
+            let own = chosen(&p.overview, id) == Some(k);
+            assert_eq!(own || lines.contains(id), rows.contains(id), "{e:?}: {id}");
+        }
+        for other in &p.overview {
+            assert!(rows.contains(&other.line.id), "the other lines stay");
         }
         // The line selects the faces of its findings.
         if !e.line.id.ends_with('|') {
@@ -128,7 +138,9 @@ fn show_all_loses_nothing() {
         assert_eq!(listed(&all_shown(&c.panel)), every, "{name}");
         // A panel that a version before the table kept shows everything too.
         let mut old = serde_json::to_value(&c.panel).expect("json");
-        for key in ["overview", "chosen", "all"] {
+        // A version before the lines kept neither the overview nor the flag that says
+        // the panel keeps them (CamCraftLabs#1498).
+        for key in ["overview", "chosen", "all", "lines"] {
             old.as_object_mut().expect("object").remove(key);
         }
         let old: Kept = serde_json::from_value(old).expect("an old panel reads");
@@ -142,32 +154,77 @@ fn a_part_with_nothing_to_fix_says_so() {
         findings: vec![(NONE_ROW.into(), "No problems found.".into())],
         ..Kept::default()
     };
-    let cells = p.cells();
-    let text = |key: &str| {
-        let path = format!("/overview/0/{key}");
-        let found = cells.iter().find(|(p, _)| *p == path);
-        found.map(|(_, c)| c.clone())
-    };
-    assert_eq!(text("problem"), Some(Cell::Text("Nothing to fix".into())));
-    assert_eq!(text("id"), Some(Cell::Text(NONE_ROW.into())));
+    let rows = details(&p.cells());
+    assert!(
+        rows.iter().any(|(_, t)| t == "No problems found."),
+        "{rows:?}"
+    );
+    assert!(rows.iter().all(|(id, _)| is_info_row(id)));
 }
 
+/// A clean check keeps its lines: the tab All says what its buttons do or why they are grey, not
+/// "Press Check part first" (CamCraftLabs#1498, review of #1499: the empty overview of a clean
+/// check stood for a panel of an older version).
 #[test]
-fn long_details_are_folded_under_a_long_table() {
-    let p = checked("wall").panel;
-    for k in 0..p.overview.len() {
-        let whole = details(&choose(&p, k).cells());
-        let short = details(
-            &Kept {
-                more: false,
-                ..choose(&p, k)
-            }
-            .cells(),
-        );
-        assert!(whole.iter().all(|(id, _)| id != MORE_ROW));
-        assert_eq!(short.len(), 6);
-        assert_eq!(whole[..5], short[..5]);
-        let text = format!("Click here to see all {} rows.", whole.len());
-        assert_eq!(short[5], (MORE_ROW.to_string(), text));
+fn a_clean_check_does_not_ask_to_check_again() {
+    let path = format!(
+        "{}/../../data/mold/solidcraft/clean.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let s =
+        options::settings(&json!({"process": "rubber", "material": "rubber"})).expect("settings");
+    let c = check(&text, &s, &["Body1".into()], &[]).expect("check");
+    let p = &c.panel;
+    assert!(p.lines, "the panel of a check keeps the lines");
+    assert!(
+        p.overview.is_empty(),
+        "a clean part has no lines: {:?}",
+        p.overview
+    );
+    let said = p.say();
+    assert_ne!(
+        said[1],
+        vec![t("step.press").to_string()],
+        "the tab All says the truth: {:?}",
+        said[1]
+    );
+    for (line, button) in said[1]
+        .iter()
+        .zip([t("button.fix-draft"), t("button.fix-corners")])
+    {
+        assert!(line.starts_with(&format!("{button}: ")), "{line}");
+    }
+}
+
+/// A panel of an older version, and one that no check has filled, still say to press Check part
+/// first (CamCraftLabs#1498).
+#[test]
+fn an_older_panel_asks_to_check_again() {
+    let none = Kept::default();
+    assert!(!none.lines);
+    assert_eq!(none.say()[1], vec![t("step.press").to_string()]);
+    // A kept panel of an older version has no `lines` field at all.
+    let mut value = serde_json::to_value(&none).expect("value");
+    value.as_object_mut().expect("object").remove("lines");
+    let bytes = serde_json::to_vec(&value).expect("bytes");
+    let old = moldability_plugin::kept::parse(&bytes).expect("parse");
+    assert!(!old.lines);
+    assert_eq!(old.say()[1], vec![t("step.press").to_string()]);
+}
+
+/// A panel with lines that a build before the flag kept has its lines still: it does not ask for a check
+/// while its buttons are on, and lists no finding twice (CamCraftLabs#1498).
+#[test]
+fn a_panel_with_lines_and_no_flag_is_not_an_older_one() {
+    for name in ["wall", "boss", "undercut"] {
+        let c = checked(name);
+        assert!(!c.panel.overview.is_empty(), "{name}");
+        let mut value = serde_json::to_value(&c.panel).expect("json");
+        value.as_object_mut().expect("object").remove("lines");
+        let kept: Kept = serde_json::from_value(value).expect("the panel reads");
+        assert!(!kept.lines);
+        assert_eq!(kept.say(), c.panel.say(), "{name}");
+        assert_eq!(kept.cells(), c.panel.cells(), "{name}");
     }
 }

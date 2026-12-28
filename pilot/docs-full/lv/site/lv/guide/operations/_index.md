@@ -49,7 +49,7 @@ Cilnes ir šādas:
 - **Feeds:** vārpstas ātrums un padeves ātrumi.
 - **Machine:** tikai dažiem veidiem, kas vada savu darbgalda funkciju.
 
-Izmaiņas lapā netiek piemērotas, līdz noklikšķināt uz **Apply** vai {{ <icon name="act-generate" /> }} **Generate**. Abas darbības var atsaukt ar Ctrl+Z (Cmd+Z operētājsistēmā macOS).
+Izmaiņas lapā netiek piemērotas, līdz noklikšķināt uz **Apply** vai {{ <icon name="act-generate" /> }} **Generate**. Tās piemēro arī **Close** un pāreja uz citu lapu; **Discard edits** lapas papildu izvēlnē tās atmet. Piemērotas izmaiņas var atsaukt ar Ctrl+Z (Cmd+Z operētājsistēmā macOS).
 
 Katram virpošanas veidam ir sava sadaļa ar tā iestatījumiem, noklusējumiem un biežākajiem atteikumiem lapā [Virpošanas operācijas](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Recepte tiek noraidīta, ziņojumā to nosaucot, ja tās instrumenta dokumentā 
 
 {{ <icon name="act-generate" /> }} **Generate** aprēķina instrumenta trajektoriju un pārbauda to. Operācija var būt vienā no trim stāvokļiem (to rāda tās ikona pārlūkā):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** instrumenta trajektorija nekad nav ģenerēta.
-- {{ <icon name="badge-stale" /> }} **Stale:** kopš ģenerēšanas ir mainījies kaut kas, no kā tā ir atkarīga (modelis, sagatave, instruments, darba koordinātu sistēmas nulles punkts vai pašas iestatījumi). Ģenerējiet to vēlreiz.
-- {{ <icon name="badge-ok" /> }} **Generated:** kešatmiņā saglabātā instrumenta trajektorija atbilst tās ievaddatiem.
+- {{ <icon name="badge-never" /> }} **Never generated:** instrumenta trajektorija nekad nav ģenerēta.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** kopš ģenerēšanas ir mainījies kaut kas, no kā tā ir atkarīga (modelis, sagatave, instruments, darba koordinātu sistēmas nulles punkts vai pašas iestatījumi). Ģenerējiet to vēlreiz.
+- {{ <icon name="badge-ok" /> }} **Up to date:** kešatmiņā saglabātā instrumenta trajektorija atbilst tās ievaddatiem.
 
 Darbvirsmas lietotnē instrumenta trajektorija tiek ģenerēta fonā. Kamēr tas notiek, skatloga augšdaļas vidū esošā kartītē redzams **Ģenerēšana** ar operācijas nosaukumu, "(2 of 5)", ja savu kārtu gaida vēl citas operācijas, pagājušās sekundes, progresa josla un poga **Cancel generation**. Kartīte pazūd, kad trajektorija ir gatava, kad ģenerēšana tiek noraidīta (iemesls paliek kartītē **Issues**) vai kad jūs to atceļat. Atcelšana saglabā veco trajektoriju un atmet gaidošās operācijas.
 
@@ -119,4 +119,4 @@ Daudzasu veidiem, Probe, Plasma Profile, Waterjet Profile, Laser Profile un EDM 
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

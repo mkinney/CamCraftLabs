@@ -134,16 +134,13 @@ fn a_finding_row_selects_its_faces() {
     for (n, id) in ids.iter().enumerate() {
         assert!(id.starts_with(&format!("{}|", n + 1)), "{id}");
     }
-    // Every row of the panel's list (rules, groups and places) and of its table selects faces.
-    let list = machinability_plugin::list::rows(&r.model, &Default::default());
-    let rows: Vec<String> = list
-        .iter()
-        .chain(r.cells.iter().filter(|(p, _)| p.starts_with("/overview/")))
-        .filter(|(p, _)| p.ends_with("/id"))
-        .map(|(_, c)| match c {
-            machinability_plugin::report::Cell::Text(t) => t.clone(),
-            other => panic!("{other:?}"),
-        })
+    // Every row of the panel's list (rules, groups and places) selects faces.
+    let mut saved = machinability_plugin::list::Saved::new(r.model.clone(), "");
+    saved.view.all = true;
+    let rows: Vec<String> = machinability_plugin::overview::items(&saved)
+        .into_iter()
+        .map(|i| i.id)
+        .filter(|id| !machinability_plugin::list::is_info_row(id))
         .collect();
     for id in ids.iter().chain(&rows) {
         let picks = parse_row(id).expect("row");

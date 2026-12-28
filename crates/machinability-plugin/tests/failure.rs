@@ -105,7 +105,7 @@ fn a_refusal_of_show_jaws_gives_advice_that_fits() {
     }
     for (code, _) in CATALOGS.others {
         with_language(code, || {
-            let button = t("button.show-jaws");
+            let button = t("entry.show-jaws.title");
             for field in ["bodies", "jaws"] {
                 let todo = refused(field, "no").todo;
                 assert!(todo.contains(button), "{code} {field}: {todo}");
@@ -128,9 +128,8 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
     };
     let cells = rate_cells(&p);
     // The answer is that it is not checked, and the status says so (CamCraftLabs#1386).
-    assert_eq!(text(&cells, "/summary/0/text"), "Not checked yet");
-    let first = machinability_plugin::panel::STATUS_ROW;
-    assert!(text(&cells, &format!("/summary/{first}/text")).starts_with("Not rated"));
+    assert_eq!(text(&cells, "/summary/0/label"), "Not checked yet");
+    assert!(text(&cells, "/status/0/label").starts_with("Not rated"));
     let step = text(&cells, "/step/0/text");
     assert!(p.problem.starts_with(&step), "the tab Fix says why: {step}");
     // The problem and what to do fill the list in whole rows (CamCraftLabs#309), each row at
@@ -151,11 +150,16 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
         list.iter()
             .all(|r| r.chars().count() <= machinability_plugin::panel::WIDTH)
     );
-    // Each row has the table's row id, and nothing of the old rating's tables.
-    for row in first..first + 3 {
-        assert!(!text(&cells, &format!("/summary/{row}/id")).is_empty());
-    }
-    let tables = ["/summary/", "/step/", "/findings/"];
+    // Nothing of the old rating's tables.
+    let tables = [
+        "/summary/",
+        "/status/",
+        "/say-fix/",
+        "/say-all/",
+        "/step/",
+        "/findings/",
+        "/make/",
+    ];
     assert!(
         cells
             .iter()
@@ -244,4 +248,34 @@ fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
 
     assert!(file.contains("**Open for the owner:** item 1"), "{file}");
     assert!(file.contains("peaks at 45.5 MiB") && file.contains("48.5 MiB"));
+}
+
+/// After a failed rating the say lists say what to do: the press that failed is not answered by
+/// pressing again (CamCraftLabs#1498).
+#[test]
+fn a_failed_rating_says_what_to_do_above_the_lists() {
+    let p = Plain {
+        problem: "SolidCraft could not export the design to STEP: no such folder.".into(),
+        todo: "Check the work folder.".into(),
+    };
+    let cells = rate_cells(&p);
+    for bind in ["/say-fix/", "/say-all/"] {
+        let rows: Vec<String> = (0..)
+            .map_while(|i| {
+                cells
+                    .iter()
+                    .find(|(path, _)| *path == format!("{bind}{i}/label"))
+                    .map(|(_, c)| match c {
+                        Cell::Text(t) => t.clone(),
+                        other => panic!("{other:?}"),
+                    })
+            })
+            .collect();
+        let joined = rows.join(" ");
+        assert!(joined.contains("Check the work folder"), "{bind}: {joined}");
+        assert!(
+            !joined.contains("Press Check part first"),
+            "{bind}: {joined}"
+        );
+    }
 }

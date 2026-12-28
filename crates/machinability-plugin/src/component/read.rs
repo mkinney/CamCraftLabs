@@ -4,13 +4,14 @@
 //! a copy is the same part again: a part that is placed twice is read once.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-use super::craft::plugin::files;
 use super::craft::plugin::types::PluginError;
-use super::run;
+use super::craft::plugin::{files, user_storage};
+use super::{run, stored};
 use crate::copies::own_and_copies;
 use crate::frame::export_in_place;
 use crate::placed::{Export, Part, export};
 use crate::text::t;
+use plugin_panel::folder;
 use serde_json::{Value, json};
 
 /// The part of the design by way of `file` in the work folder: `all` is every body of the design and
@@ -33,7 +34,10 @@ pub(super) fn part(
         Export::Whole => json!({ "path": path }),
         Export::Named => export_in_place(&own, &path),
     };
-    run("file.export_step", &params)?;
+    let reply = run("file.export_step", &params)?;
+    if let Some(folder) = folder::of(&reply) {
+        user_storage::set(folder::KEY, &json!(folder).to_string())?;
+    }
     let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, file)?);
     let brep = match crate::read(&text) {
         Ok(brep) => brep,
@@ -44,6 +48,13 @@ pub(super) fn part(
         Export::Whole => Part::whole(brep, &list, &own),
         Export::Named => Part::named(brep, &list, &own, || run("inspect.measure", &json!({})))?,
     }))
+}
+
+/// `file` of the work folder by its full path, as the last export named the folder.
+pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
+    let kept = stored(folder::KEY)?;
+    let kept = kept.as_ref().and_then(Value::as_str);
+    Ok(folder::full(kept, file))
 }
 
 /// [`part`] for a fix: it needs the place that SolidCraft's commands work on.

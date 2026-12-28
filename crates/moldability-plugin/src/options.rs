@@ -13,7 +13,7 @@ use crate::pick;
 use crate::text::{field_error, t, tf};
 use machinability::geom::V;
 use mold::Settings;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "moldability";
@@ -221,3 +221,12 @@ pub const GATES: [(&str, &str); 5] = [
     ("tunnel", "choice.gate.tunnel"),
     ("pin", "choice.gate.pin"),
 ];
+
+/// The parameters of a run: a press in the ribbon sends an empty object, and then **Export report**
+/// uses the saved settings and tells the panel what went wrong, as a press in the panel does.
+pub fn from_ribbon(entry: &str, params: Value) -> Value {
+    if entry == "export-report" && params.as_object().is_some_and(|p| p.is_empty()) {
+        return json!({"panel": PANEL, "event": "press"});
+    }
+    params
+}

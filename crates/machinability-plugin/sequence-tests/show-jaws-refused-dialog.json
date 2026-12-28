@@ -1,0 +1,27 @@
+{
+  "description": "CamCraftLabs#1498: the dialog of Show jaws in the ribbon sends its fields and no panel. A refusal ends without error, the panel says why and what to do, and the design stays as it was.",
+  "design": "clean.sc",
+  "steps": [
+    {
+      "entry": "show-jaws",
+      "params": {
+        "setup": "",
+        "jaws": "v"
+      },
+      "expect": {
+        "applied": false,
+        "error": "The V jaws need round stock, and this part is not round stock.",
+        "what_to_do": "Change the part, the way to hold it or the settings, then press Show jaws again."
+      },
+      "absent": [
+        "jaws"
+      ]
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 1
+      }
+    }
+  ]
+}

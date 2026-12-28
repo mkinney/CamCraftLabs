@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Bestand | Inhoud |
 |---|---|
 | `setup.json` | het manifest, de oorsprong van de nulpuntverschuiving en, bij een blok of cilinder, het analytische uitgangsmateriaal |
-| `tools.json` | de gereedschappen van de bewerkingen: snijdend deel, schacht en gereedschapshouder |
+| `tools.json` | de gereedschappen van de bewerkingen: soort, frees, schacht en gereedschapshouder, en de ingesloten punthoek van een boor (`tip_angle_deg`) |
 | `part.stl` | het stuk, gedraaid zoals het in de opspanning wordt vastgehouden |
 | `stock.stl` | het uitgangsmateriaal, als dat geen asparallel blok of rechtopstaande cilinder is |
 | `workholding/NN.stl` | de werkstukhouders van de opspanning en de machinetafel |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Alle lengtes zijn in millimeters in het coördinatenstelsel van de opspanning, ook de Z-hoogtes van het plan. Een programmacoördinaat is een opspanningscoördinaat min de oorsprong van de nulpuntverschuiving.
 
-`sim-job` schrijft niets en noemt de reden wanneer de job de werkelijkheid niet kan weergeven: een verouderde of ontbrekende gereedschapsbaan, geen uitgangsmateriaal of stuk, uitgangsmateriaal dat door een eerdere opspanning is achtergelaten, een ander gereedschap dan een vingerfrees, bolkopfrees of torusfrees, een draaibewerking, plaatbewerking, draadbewerking, gekantelde bewerking of draaitafelbewerking, een gepost patroon, of een gedraaide of omgeklapte nulpuntverschuiving. Een job geeft geometrie en banen weer. Het is geen bewijs dat het programma vrij van botsingen is.
+`sim-job` schrijft niets en noemt de reden wanneer de job de werkelijkheid niet kan weergeven: een verouderde of ontbrekende gereedschapsbaan, geen uitgangsmateriaal of stuk, uitgangsmateriaal dat door een eerdere opspanning is achtergelaten, een ander gereedschap dan een vingerfrees, kogelfrees of torusfrees of een boor met punt (een centreerboor, een boor met vlakke bodem, een tap en de andere gatgereedschappen worden geweigerd), een draaibewerking, plaatmateriaalbewerking, draadbewerking, gekantelde bewerking of bewerking met een draaitafel of een andere rotatieas, een gepost patroon, of een gedraaide of omgeklapte nulpuntverschuiving. Een job geeft geometrie en banen weer. Het is geen bewijs dat het programma vrij van botsingen is.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` drukt elk argument op een eigen regel af.) `importTools` accepteert de modus `"add"`, `"update"` of `"replace"`, optioneel `holders`, optioneel `format` (`"auto"`, `"camtools"`, `"pathpilot"` of `"hurco"`) en optioneel `units` (`"mm"` of `"inch"`). `exportTools` accepteert ook optioneel `format` en `units` (of herkent PathPilot-`.csv` en Hurco-`.TCM` aan de extensie van het pad). Het resultaat bevat `warnings`: elk gereedschap waarvoor een Hurco-`.TCM`-bestand de meetlengte weglaat. Lees [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md) voordat u een bibliotheek vervangt. Die pagina legt de ondersteunde formaten, gereedschapsnummers en weigeringen bij het importeren uit. Exporteer vóór een vervanging een kopie als u de huidige bibliotheek wilt behouden.
+(`cam.log` drukt elk argument op een eigen regel af.) `importTools` accepteert de modus `"add"`, `"update"` of `"replace"`, optioneel `holders`, optioneel `format` (`"auto"`, `"camtools"`, `"pathpilot"` of `"hurco"`) en optioneel `units` (`"mm"` of `"inch"`). `exportTools` accepteert ook optioneel `format` en `units` (of herkent PathPilot-`.csv` en Hurco-`.TCM` aan de extensie van het pad). Een Hurco-`.TCM`-export weigert een gereedschap waarvan de gereedschapshouder geen meetlengte vermeldt (exporteer zo'n gereedschap naar `.camtools`). Lees [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md) voordat u een bibliotheek vervangt. Die pagina legt de ondersteunde formaten, gereedschapsnummers en weigeringen bij het importeren uit. Exporteer vóór een vervanging een kopie als u de huidige bibliotheek wilt behouden.
 
 Een project genereren en posten (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | alleen `--ui`: geen actief venster heeft geantwoord (of de koppelingsbestanden zijn verouderd of niet bewezen); er is niets uitgevoerd | route voor het actieve venster |
 | 4 | alleen `--ui`: het venster is bezig met een andere aanroep; er is niets uitgevoerd | route voor het actieve venster |
 
-Weigeringen worden op stderr afgedrukt, en een geweigerde post schrijft geen bestand.
+Weigeringen worden op stderr afgedrukt, en een geweigerde post schrijft geen bestand. Wanneer de programmacontrole of een waarschuwing de post weigert, krijgt stdout ook één JSON-regel: `reason` (de tekst op stderr) en `findings`. Elke bevinding heeft `op`, `move`, `kind`, `message` en `blocks_post`, zoals de `verify`-tool ze geeft; een probleem van de programmacontrole heeft ook `gate_kind`. `kind` is `null` voor een tekst van het postscript. Een weigering met alleen een tekst, zoals de onderstaande, drukt geen JSON af.
+
+Met `-o` heeft het JSON-antwoord van `process` het veld `post_findings`: de waarschuwingen van de post die is weggeschreven, die niets blokkeren. In een jobscript geeft `cam.post` ze terug als `findings`, en de fout van een geweigerde `cam.post` heeft ook `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` en elke `--fixture` verwachten een blok `x0,y0,z0,x1,y1,z1` in mm, in het coördinatenstelsel van de eerste nulpuntverschuiving van het programma. `--tools` koppelt elk gereedschapsnummer aan de diameter ervan in mm, met optionele woorden: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` en `holder=<diameter>x<length>`, bijvoorbeeld `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. De spilcontrole keurt elke voedingsbeweging, boogbeweging of cyclusbeweging af die materiaal verspaant terwijl de spil stilstaat (geen `M3` of `M4` sinds de start, een `M5` of een gereedschapswissel); `probe` markeert een meetsonde, die geen materiaal verwijdert, en stelt dat gereedschap vrij. Een beweging met stilstaande spil die binnen ongeveer twee cellen van het materiaalraster langs materiaal loopt, zonder een materiaalafname die het materiaalraster kan weergeven, wordt gemeld als niet beoordeeld. `--wcs G54=x,y,z` geeft de machinepositie van een nulpuntverschuiving, één voor elke nulpuntverschuiving van G54 tot en met G59. Een controle die de machinepositie nodig heeft van een nulpuntverschuiving die door geen enkele `--wcs` wordt opgegeven, wordt gemeld als niet beoordeeld. `--cell <mm>` stelt de cel van het materiaalraster in; zonder deze optie wordt de cel afgeleid van het kleinste gereedschap. `--passive-m 10,11` (of `M10,M11`) noemt M-codes van de machine die geen as bewegen, zoals een klem of een deur: elke code wordt behouden en beweegt niets. Een code die de lezer al kent (M0 tot en met M9, M30, M88, M89) en M98 of M99 worden geweigerd.
+`--stock` en elke `--fixture` verwachten een blok `x0,y0,z0,x1,y1,z1` in mm, in het coördinatenstelsel van de eerste nulpuntverschuiving van het programma. `--tools` koppelt elk gereedschapsnummer aan de diameter ervan in mm, met optionele woorden: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` en `holder=<diameter>x<length>`, bijvoorbeeld `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. De spilcontrole keurt elke voedingsbeweging, boogbeweging of cyclusbeweging af die uitgangsmateriaal verspaant terwijl de spil stilstaat (geen `M3` of `M4` sinds de start, een `M5` of een gereedschapswissel); met `--dialect haas` start een `G84`-tapcyclus met een toerental boven nul zelf de spil, zodat de bewegingen ervan de spil laten draaien, en na de cyclus staat de spil weer stil (een `G84` zonder `S`-woord of `S0`, en een `G74`, tellen nog steeds als gangen met stilstaande spil); `probe` markeert een meetsonde, die geen uitgangsmateriaal verwijdert, en stelt dat gereedschap vrij. Een beweging met stilstaande spil die binnen ongeveer twee cellen van het raster van het uitgangsmateriaal langs materiaal loopt, zonder een materiaalafname die het raster van het uitgangsmateriaal kan weergeven, wordt gemeld als niet beoordeeld. `--wcs G54=x,y,z` geeft de machinepositie van een nulpuntverschuiving, één voor elke nulpuntverschuiving van G54 tot en met G59. Een controle die de machinepositie nodig heeft van een nulpuntverschuiving die door geen enkele `--wcs` wordt opgegeven, wordt gemeld als niet beoordeeld. De positie is de plaats van de spilneus wanneer die op het nulpunt van de verschuiving staat: de controle telt de hele lengte van elk gereedschap (spaangroef, schacht en gereedschapshouder) daarbij op. Een gereedschap zonder `flute=` of zonder `holder=` wordt gemeld als niet beoordeeld op het machinemodel, en bij de Z-eindaanslag wanneer de punt ervan niet voorbij de bovenste eindaanslag komt. Bij een machinebestand zonder URDF-model wordt elke regel waarin G28, G30 of G53 een Z vermeldt, gemeld als niet beoordeeld: het bestand geeft de eindaanslag van de Z-slede niet. `--cell <mm>` stelt de cel van het raster van het uitgangsmateriaal in; zonder deze optie wordt de cel afgeleid van het kleinste gereedschap. `--passive-m 10,11` (of `M10,M11`) noemt M-codes van de machine die geen as bewegen, zoals een klem of een deur: elke code wordt behouden en beweegt niets. Een code die de lezer al kent (M0 tot en met M9, M30, M88, M89) en M98 of M99 worden geweigerd.
+
+**Rechte insteekbewegingen.** De `entry`-controle leest elke rechte voedingsbeweging omlaag in het uitgangsmateriaal. Ze keurt per NC-regel af wanneer het gereedschap in het midden geen snijkant heeft of wanneer het gat dieper is dan de spaangroef. Geef het gereedschap op met `center-cut` of `no-center-cut` en met `flute=` in `--tools`, bijvoorbeeld `T1=10:flute=20:no-center-cut`; een `ball`-gereedschap heeft geen woord nodig. Insteken met een gereedschap dat deze niet vermeldt, wordt gemeld als niet beoordeeld. Dat geldt ook voor insteken bij een dunne bodem, een rand of een wand die het raster van het uitgangsmateriaal niet van lucht kan onderscheiden, wanneer het gereedschap dat insteken niet zou kunnen uitvoeren; een kleinere `--cell` leest nauwkeuriger. Insteken bij een geïndexeerde A, of na een gang bij een geïndexeerde A, wordt ook niet beoordeeld.
+
+Een voedingsbeweging omlaag die niet recht is, wordt alleen in één geval gelezen: ze is steiler dan 30 graden ten opzichte van het horizontale vlak, en het gereedschap ervan vermeldt `no-center-cut` of geen van beide woorden. Dat is voor zo'n gereedschap geen hellende intrede, en het is geen rechte insteekbeweging. Waar ze in materiaal gaat, of er te dicht bij komt voor het raster van het uitgangsmateriaal, wordt ze per NC-regel gemeld als niet beoordeeld. Een helling van enkele graden en een G2- of G3-schroeflijn worden niet gelezen, en de PASS-regel van de controle vermeldt dat.
+
+De controle moet de positie kennen waarvandaan een voedingsbeweging langs Z begint: X, Y en Z. Ze kent geen van de drie vóór de eerste beweging zonder `--start`, en na een G28-, G30- of G53-beweging in een nulpuntverschuiving zonder `--wcs`. Een as is weer bekend na een G0- of G1-regel in G90 die deze vermeldt, en de positie is bekend wanneer alle drie bekend zijn. Een voedingsbeweging langs Z daarvóór wordt per NC-regel gemeld als niet beoordeeld; geef `--wcs` en `--start` op, of vermeld X, Y en Z in ijlgang vóór het insteken. Een meetsonde (`probe`) die met voeding recht in materiaal beweegt, wordt ook gemeld als niet beoordeeld, en heeft geen `center-cut`- of `flute=`-woord nodig.
+
+### Controleren aan de hand van een simulatiejob
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Met `--job` komen het uitgangsmateriaal, de gereedschappen, de werkstukhouders en de nulpuntverschuiving uit de simulatiejob van één opspanning, dus `--stock`, `--tools` en `--fixture` worden geweigerd. `--job` accepteert ook het `.cc`- of `.camproj`-project zelf, met `--setup` wanneer het project meerdere opspanningen heeft: de `camcraft-cli` in dezelfde map als `camcraft-sim` schrijft de job naar een tijdelijke map, die wordt verwijderd.
+
+De controle weigert een programma dat een andere nulpuntverschuiving gebruikt dan die van de job, of `G10`, `G52` of `G92`. Ze beoordeelt niet wat de job niet exact vermeldt, en zegt dat ook: een uitgangsmateriaal dat als raster is opgegeven, een gereedschap zonder volledige gereedschapshouder, en een job zonder werkstukhouders of met een lijst van werkstukhouders die niet volledig is (een opspantafel zonder werkstukhoudermodel is zo'n lijst). Een werkstukhouder waarvan het raster niet gesloten is, wordt beoordeeld als zijn omhullende blok.
+
+Een boor verspaant met zijn puntkegel, bij elke boorstap van zijn boorcyclus. Een ijlgang die recht omhoog gaat, leest de boor met die kegel, zodat het terugtrekken uit een gat vrij is. Elke andere ijlgang leest de volle diameter van de boor tot aan de punt, zodat ze materiaal kan melden dat de punt zou missen, bijvoorbeeld een ijlgang terug omlaag in een geboord gat. Een stilstaande spil die een geboord gat alleen aanraakt, wordt niet beoordeeld. Een gereedschap zonder opgegeven soort in `tools.json` wordt beoordeeld als een vingerfrees, kogelfrees of torusfrees, en een opmerking noemt het.
+
+De `entry`-controle loopt ook op een job. Een boor van de job snijdt in zijn midden. De job vermeldt dit niet voor een gereedschap van een andere soort, dus het recht insteken daarvan in materiaal wordt gemeld als niet beoordeeld.
+
+Een positief resultaat betekent **niet** dat het programma overeenkomt met de geplande gereedschapsbanen van de job, of dat het het stuk spaart: geen van beide wordt vergeleken.
 
 De oudere headless materiaalsimulatie van een CLFile is nu `camcraft-sim cl`. `camcraft-sim cl --help` en `camcraft-sim check --help` drukken de opties van elk af.
 
@@ -285,4 +311,4 @@ De oudere headless materiaalsimulatie van een CLFile is nu `camcraft-sim cl`. `c
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

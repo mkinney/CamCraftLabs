@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** ຄວາມໄວຂອງ spindle ແລະ ອັດຕາປ້ອນ.
 - **Machine:** ມີສະເພາະໃນບາງຊະນິດທີ່ສັ່ງການໜ້າທີ່ຂອງເຄື່ອງຈັກສະເພາະຂອງມັນເອງ.
 
-ການແກ້ໄຂໃນໜ້າຈະຄ້າງໄວ້ ຈົນກວ່າທ່ານຈະຄລິກ **Apply** ຫຼື {{ <icon name="act-generate" /> }} **Generate**. ທັງສອງຢ່າງສາມາດຍົກເລີກໄດ້ດ້ວຍ Ctrl+Z (Cmd+Z ເທິງ macOS).
+ການແກ້ໄຂໃນໜ້າຈະຄ້າງໄວ້ ຈົນກວ່າທ່ານຈະຄລິກ **Apply** ຫຼື {{ <icon name="act-generate" /> }} **Generate**. **Close** ແລະ ການປ່ຽນໄປໜ້າອື່ນກໍນຳໃຊ້ການແກ້ໄຂນັ້ນເຊັ່ນກັນ; **Discard edits** ໃນເມນູເພີ່ມເຕີມຂອງໜ້າຈະຖິ້ມມັນ. ການແກ້ໄຂທີ່ນຳໃຊ້ແລ້ວສາມາດຍົກເລີກໄດ້ດ້ວຍ Ctrl+Z (Cmd+Z ເທິງ macOS).
 
 ການກຶງແຕ່ລະຊະນິດມີພາກສ່ວນຂອງຕົນເອງ, ພ້ອມດ້ວຍການຕັ້ງຄ່າ, ຄ່າເລີ່ມຕົ້ນ ແລະ ການປະຕິເສດທີ່ພົບເລື້ອຍ, ໃນ [ການດຳເນີນງານກຶງ](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** ຄຳນວນເສັ້ນທາງເຄື່ອງມື ແລະ ກວດສອບມັນ. ການດຳເນີນງານສາມາດຢູ່ໃນໜຶ່ງໃນສາມສະຖານະ (ສະແດງດ້ວຍໄອຄອນໃນບຣາວເຊີ):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** (ຍັງບໍ່ມີເສັ້ນທາງເຄື່ອງມື) ມັນບໍ່ເຄີຍຖືກສ້າງເລີຍ.
-- {{ <icon name="badge-stale" /> }} **Stale:** (ລ້າສະໄໝ) ບາງສິ່ງທີ່ມັນອີງໃສ່ (ໂມເດວ, ວັດສະດຸດິບ, ເຄື່ອງມື, ຈຸດສູນຂອງຊິ້ນວຽກ ຫຼື ການຕັ້ງຄ່າຂອງມັນເອງ) ໄດ້ປ່ຽນແປງຕັ້ງແຕ່ມັນຖືກສ້າງ. ໃຫ້ສ້າງມັນອີກຄັ້ງ.
-- {{ <icon name="badge-ok" /> }} **Generated:** (ສ້າງແລ້ວ) ເສັ້ນທາງເຄື່ອງມືທີ່ເກັບໄວ້ໃນແຄດກົງກັບຂໍ້ມູນນຳເຂົ້າຂອງມັນ.
+- {{ <icon name="badge-never" /> }} **Never generated:** (ບໍ່ເຄີຍສ້າງ) ມັນບໍ່ເຄີຍຖືກສ້າງເລີຍ.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** (ຕ້ອງສ້າງໃໝ່) ບາງສິ່ງທີ່ມັນອີງໃສ່ (ໂມເດວ, ວັດສະດຸດິບ, ເຄື່ອງມື, ຈຸດສູນຂອງຊິ້ນວຽກ ຫຼື ການຕັ້ງຄ່າຂອງມັນເອງ) ໄດ້ປ່ຽນແປງຕັ້ງແຕ່ມັນຖືກສ້າງ. ໃຫ້ສ້າງມັນອີກຄັ້ງ.
+- {{ <icon name="badge-ok" /> }} **Up to date:** (ເປັນປັດຈຸບັນ) ເສັ້ນທາງເຄື່ອງມືທີ່ເກັບໄວ້ໃນແຄດກົງກັບຂໍ້ມູນນຳເຂົ້າຂອງມັນ.
 
 ໃນແອັບເດັສທັອບ, ເສັ້ນທາງເຄື່ອງມືຖືກສ້າງໃນພື້ນຫຼັງ. ໃນຂະນະທີ່ມັນເຮັດວຽກ, ບັດຢູ່ກາງດ້ານເທິງຂອງຊ່ອງເບິ່ງ (viewport) ຈະສະແດງ **ການສ້າງ** ພ້ອມກັບຊື່ຂອງການດຳເນີນງານ, "(2 of 5)" ເມື່ອມີການດຳເນີນງານອື່ນລໍຖ້າຄິວຢູ່, ຈຳນວນວິນາທີທີ່ມັນໄດ້ເຮັດວຽກ, ແຖບຄວາມຄືບໜ້າ ແລະ ປຸ່ມ **Cancel generation**. ບັດຈະຫາຍໄປເມື່ອໄດ້ເສັ້ນທາງເຄື່ອງມືແລ້ວ, ເມື່ອການສ້າງຖືກປະຕິເສດ (ເຫດຜົນຈະຍັງຢູ່ໃນບັດ **Issues**), ຫຼື ເມື່ອທ່ານຍົກເລີກ. ການຍົກເລີກຈະຮັກສາເສັ້ນທາງເຄື່ອງມືເກົ່າໄວ້ ແລະ ຖິ້ມການດຳເນີນງານທີ່ລໍຖ້າຢູ່.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

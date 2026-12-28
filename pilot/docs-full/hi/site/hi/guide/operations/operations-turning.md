@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **"मिल-टर्न" के दो अर्थ।**
 >
-> - **मिल-टर्न (लाइव टूलिंग)**: लेथ, या मल्टीटास्किंग टर्निंग सेंटर, जो अपने टरेट में लगे ड्रिवन टूल से मिलिंग भी करता है, आम तौर पर C अक्ष के साथ और कभी-कभी Y अक्ष के साथ। CamCraft इसी मशीन प्रकार को **Mill-turn** कहता है: बिल्ट-इन `millturn.mch` (Multitasking 5-axis) और रिबन पर **Mill-turning** टैब।
+> - **मिल-टर्न (लाइव टूलिंग)**: लेथ, या मल्टीटास्किंग टर्निंग सेंटर, जो अपने टरेट में लगे ड्रिवन टूल से मिलिंग भी करता है, आम तौर पर C अक्ष के साथ और कभी-कभी Y अक्ष के साथ। CamCraft इसी मशीन प्रकार को **Mill-turn** कहता है: बिल्ट-इन `millturn.mch` (Multitasking 5-axis) और मशीन प्रकार **Mill-turning**।
 > - **मिल पर टर्निंग**: लेथ की तरह इस्तेमाल की गई मिल। पार्ट मिल के स्पिंडल में घूमता है, लेथ टूल मशीन टेबल पर खड़े रहते हैं, और हर टूल का अपना वर्क ऑफ़सेट होता है। यह सेटअप मोड MCP के माध्यम से उपलब्ध है, जो #2580 में किए गए शोध पर आधारित है। इसमें टर्निंग और ऑन-सेंटर ड्रिल की अनुमति है, पर मिलिंग और क्रॉस-होल ड्रिलिंग अस्वीकार की जाती है। पूरा UI और पोस्टिंग वर्कफ़्लो अभी उपलब्ध नहीं है।
 >
 > इस गाइड में "मिल-टर्न" का अर्थ हमेशा लाइव-टूलिंग वाला प्रकार है।
@@ -339,4 +339,4 @@ Fanuc **G76** पोस्ट विकल्प के साथ, फिनि�
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 Jauna dokumenta izveide, atvēršana, saglabāšana, postprocesora palaišana, iziešana, kopēšana, ielīmēšana un dzēšana nedarbojas, kamēr tastatūras fokuss ir teksta laukā, tāpēc ierakstīts burts nekad neatver dialoglodziņu. Atsaukšana un atsaukšanas atcelšana darbojas visur.
 
+Taustiņi, kas maina dokumentu aiz loga (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P un I), arī neko nedara, kamēr ir atvērts bibliotēkas, redaktora, iestatījumu vai uzvednes logs, piemēram, instrumentu bibliotēka, un statusa rinda pasaka, kurš logs ir pārņēmis taustiņu; File taustiņi (New, Open, Save, Post, Quit) joprojām darbojas.
+
 ## Logi un uzvednes
 
 Escape aizver augšējo logu no logu kaudzes: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** ievades logu un līdzīgus logus. Viens nospiediens aizver vienu logu, nekad to, kas atrodas zem tā, un, kamēr ir atvērta uzvedne, Escape gaida. Aizverot **Set API key** ievades logu, nekas netiek saglabāts.
@@ -152,7 +154,7 @@ Katram ievades elementam operāciju lapās ir ekrāna lasītājiem pieejams nosa
 Šīm darbībām lietotnē pašlaik nav tastatūras vai peles piesaistes:
 
 - Ctrl ar bulttaustiņiem skata pārbīdei.
-- Īsinājumtaustiņš lentes pogām Paths (trajektorijas) un Deviate vai Setup grupām (Setups, Stock (sagatave), Origin (nulles punkts), Tools (instrumenti)).
+- Īsinājumtaustiņš pogām Paths un Deviate vai grupas Setup komandām (Setup, Stock, Origin, Tools).
 - Visa atlasīšana (Cmd+A vai Ctrl+A) ārpus teksta lauka.
 - Noklusējuma peles shēmā: pārbīde, velkot ar Ctrl, Shift vai Alt, vai tikai ar vidējo pogu. Citās shēmās tas ir.
 - Escape vai Enter darbmašīnas redaktorā un instrumenta formas redaktorā. Abos ir melnraksts, ko jūs ievadāt, tāpēc neviens taustiņš to nepiemēro un neatmet: izmantojiet **Apply**, **Revert to mounted** vai aizvēršanas pogu.
@@ -160,4 +162,4 @@ Katram ievades elementam operāciju lapās ir ekrāna lasītājiem pieejams nosa
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

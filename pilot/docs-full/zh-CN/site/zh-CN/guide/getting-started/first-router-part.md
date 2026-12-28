@@ -31,11 +31,11 @@ camcraft-cli process examples/first-router-part.camproj -o first-router-part.nc
 1. **选择雕刻机配置和后处理器。**打开机床选择器，选择 **Sienci AltMill 4x4**（`X ±1260 mm`、`Y ±1248 mm`、`Z ±170 mm`，主轴 `1200–24000 RPM`）。将后处理器设为 **grblHAL**（`grblhal.cps`）。关于 CamCraft 如何将雕刻机归入 `mill` 机床类型进行建模，请参见[机床](@/guide/check-and-post/machines.md)。
 2. **定义板材毛坯（`Setup > Stock`）。**在 `140 × 100 × 12 mm` 模型周围使用 `200 × 160 × 12 mm` 的 `Box` 毛坯。这样四边各留出 `30 mm` 的压紧边距，可在 MDF 垫板上使用周边夹具、黄铜螺钉或双面胶带固定。
 3. **如果夹具靠近切削部位，请对其建模。**CamCraft 目前还没有专门用于雕刻机的垫板、真空吸附工作台或夹具生成器，请将实际使用的夹具作为夹具对象建模（参见[装夹](@/guide/set-up/workholding.md)），或者让退刀高度安全地高于紧固件头部。
-4. **设置角点零点偏移（`G54`）。**在 **设置 > 原点** 中，将 `G54` 放在板材毛坯的**左前上角**（文档坐标中的 `X = -100`、`Y = -80`、`Z = 12`）。在后处理生成的 G 代码（`G54`）中，所有 X/Y 坐标在 `0..200 mm × 0..160 mm` 范围内均保持为正值。切削深度相对于板材顶面为负值：轮廓铣削到达 `-12 mm`，钻头为钻穿而下到 `-14.803 mm`（即在 `12 mm` 毛坯下方，让全直径部分超出 `1 mm`，再加上 `118°` 钻尖所需的 `1.803 mm`）。这与放置在板材上的角点 Z 对刀板或零点对刀块相匹配。关于工件坐标系方向的更多信息，请参见[单位和坐标](@/guide/reference/units-and-coordinates.md)。
+4. **设置角点零点偏移（`G54`）。**在 **装夹 > 原点** 中，将 `G54` 放在板材毛坯的**左前上角**（文档坐标中的 `X = -100`、`Y = -80`、`Z = 12`）。在后处理生成的 G 代码（`G54`）中，所有 X/Y 坐标在 `0..200 mm × 0..160 mm` 范围内均保持为正值。切削深度相对于板材顶面为负值：轮廓铣削到达 `-12 mm`，钻头为钻穿而下到 `-14.803 mm`（即在 `12 mm` 毛坯下方，让全直径部分超出 `1 mm`，再加上 `118°` 钻尖所需的 `1.803 mm`）。这与放置在板材上的角点 Z 对刀板或零点对刀块相匹配。关于工件坐标系方向的更多信息，请参见[单位和坐标](@/guide/reference/units-and-coordinates.md)。
 
 ## 刀具选择（平底立铣刀和钻头）
 
-打开 **设置 > 刀具**，添加两把目录刀具：
+打开 **装夹 > 刀具**，添加两把目录刀具：
 
 - **平底立铣刀（`EM-0600-4FL`）：**直径 `6 mm`，圆角半径 `0 mm`，刃长 `15 mm`，柄部直径 `8 mm`，`9500 RPM`，进给 `1800 mm/min`。平底端可用同一把刀具切削型腔底面和外轮廓。进行轮廓切削之前，务必将可用刃长与板材厚度进行比较：此处 `15 mm` 的刃长足以切过 `12 mm` 板材并留有余量，而 `18 mm` 的板材则会使较粗的 `8 mm` 柄部抵在未切削的毛坯侧壁上，并因可达范围不足而被拒绝。
 - **钻头（`DR-0600`）：**`6 mm` 麻花钻（刃长 `18 mm`，`7500 RPM`，进给 `620 mm/min`），用于加工四个 `Ø6.2 mm` 角部安装孔。麻花钻在铣削切削使零件松动之前先钻出通孔。
@@ -110,4 +110,4 @@ RichAuto 后处理器默认每个程序使用一把刀具。要在一个程序�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-router-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-router-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-router-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-router-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-router-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-router-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-router-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-router-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

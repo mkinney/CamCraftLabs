@@ -38,7 +38,7 @@ pub fn of(text: &str) -> usize {
 }
 
 /// `text` split after the characters that fit in `width` columns.
-pub(crate) fn split(text: &str, width: usize) -> (&str, &str) {
+fn split(text: &str, width: usize) -> (&str, &str) {
     let mut used = 0;
     let end = text.char_indices().find(|(_, c)| {
         used += columns(*c);
@@ -48,20 +48,11 @@ pub(crate) fn split(text: &str, width: usize) -> (&str, &str) {
 }
 
 /// The first row of a `word` that is too long for one, and the rest; at least one character goes
-/// into the row. With `hyphen` a cut between two letters shows a "-".
-pub(crate) fn cut(word: &str, width: usize, hyphen: bool) -> (String, &str) {
+/// into the row.
+pub(crate) fn cut(word: &str, width: usize) -> (&str, &str) {
     let first = word.chars().next().map_or(0, char::len_utf8);
-    let at = |width: usize| match split(word, width) {
+    match split(word, width) {
         ("", _) => word.split_at(first),
         parts => parts,
-    };
-    let (head, tail) = at(width);
-    if hyphen && width > 2 {
-        let (short, rest) = at(width - 1);
-        let letter = |c: Option<char>| c.is_some_and(|c| c.is_alphabetic() && columns(c) == 1);
-        if letter(short.chars().last()) && letter(rest.chars().next()) {
-            return (format!("{short}-"), rest);
-        }
     }
-    (head.to_string(), tail)
 }

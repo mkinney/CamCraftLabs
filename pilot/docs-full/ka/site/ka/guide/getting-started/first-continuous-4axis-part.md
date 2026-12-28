@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **აირჩიეთ ჩარხი.** ბრაუზერში დააწკაპუნეთ **Machine** სტრიქონზე. **Library** სიაში აირჩიეთ `Tormach 770MX + microARC 4`.
 2. **აირჩიეთ პოსტპროცესორი.** ბრაუზერში დააწკაპუნეთ **Post** სტრიქონზე და სიაში აირჩიეთ `Tormach PathPilot`.
-3. **დააყენეთ საზომი ერთეული.** ლენტზე დააწკაპუნეთ {{ <icon name="tree-stock" /> }} **Stock**. **Units** სტრიქონში აირჩიეთ **Inches**. ეს პროგრამა `G20`-ით იწყება.
+3. **დააყენეთ საზომი ერთეული.** იმავე გვერდზე, **Program units** სტრიქონში აირჩიეთ **Inches**. ეს პროგრამა `G20`-ით იწყება.
 
 ჩარხის აღწერის ფაილი A ღერძის შესახებ ოთხ რამეს უთითებს. სანამ პროგრამას ენდობით, თითოეული შეადარეთ თქვენს ჩარხს:
 
@@ -61,8 +61,8 @@ A-ს სიჩქარე 360 გრადუსი წუთში არი�
 
 ## მოდელი, ნამზადი და ნამზადის ნულოვანი წერტილი
 
-1. **შემოიტანეთ მოდელი.** დააწკაპუნეთ {{ <icon name="folder-open" /> }} **Model** და აირჩიეთ `examples/models/first-continuous-4axis-part.obj`. OBJ ფაილს საზომი ერთეული არ აქვს და CamCraft მის რიცხვებს მილიმეტრებად კითხულობს. მოდელის ღერძი X ღერძია. მისი თავისუფალი ბოლო X 0-ზეა, ღერძი კი Y 0, Z 0-ზე გადის.
-2. **დააყენეთ ნამზადი.** Stock გვერდზე აირჩიეთ **Box**. ჩაწერეთ **Length (X)** 2, **Width (Y)** 0.75 და **Height (Z)** 0.75, შემდეგ **X center** -1, **Y center** 0 და **Z bottom** -0.375. დააწკაპუნეთ **Apply**. პარალელეპიპედი არის წნელის 2 in ნაწილი, რომელიც მუშტებიდან გამოშვერილია. Cylinder ტიპის ნამზადი ყოველთვის Z-ის გასწვრივ დგას, ამიტომ ის X-ის გასწვრივ მდებარე წნელი ვერ იქნება.
+1. **შემოიტანეთ მოდელი.** აირჩიეთ **File** > **Import model…** და შეარჩიეთ `examples/models/first-continuous-4axis-part.obj`. OBJ ფაილს საზომი ერთეული არ აქვს და CamCraft მის რიცხვებს მილიმეტრებად კითხულობს. მოდელის ღერძი X ღერძია. მისი თავისუფალი ბოლო X 0-ზეა, ღერძი კი Y 0, Z 0-ზე გადის.
+2. **დააყენეთ ნამზადი.** გახსენით **Setup** ჯგუფის მენიუ (დააწკაპუნეთ მის სახელზე ღილაკების ქვემოთ) და აირჩიეთ {{ <icon name="tree-stock" /> }} **Stock**. აირჩიეთ **Box** და **Fixed size**. ჩაწერეთ **Length (X)** 2, **Width (Y)** 0.75 და **Height (Z)** 0.75, შემდეგ, **Position and rotation** განყოფილებაში, **X center** -1, **Y center** 0 და **Z bottom** -0.375. თითოეული მნიშვნელობა მოქმედებს, როცა მის ველს ტოვებთ. პარალელეპიპედი არის წნელის 2 in ნაწილი, რომელიც მუშტებიდან გამოშვერილია. Cylinder ტიპის ნამზადი ყოველთვის Z-ის გასწვრივ დგას, ამიტომ ის X-ის გასწვრივ მდებარე წნელი ვერ იქნება.
 3. **შეამოწმეთ ნამზადის ნულოვანი წერტილი.** დააწკაპუნეთ {{ <icon name="tree-wcs" /> }} **Origin**. **X origin**, **Y origin** და **Z origin** დატოვეთ 0-ზე.
 
 თქვენ არ ეუბნებით CamCraft-ს, სად არის მბრუნავი მაგიდა. ბრუნვითი ოპერაცია ბრუნვის ღერძს მოდელიდან არგებს, და ეს ღერძი ჩარხის A ღერძის ხაზზე უნდა იყოს. შემდეგ პოსტპროცესორი ყოველ წერტილს ნამზადის ნულოვანი წერტილის გარშემო აბრუნებს. ამიტომ G54 Y0 და Z0 უნდა იყოს იმ ხაზზე, რომლის გარშემოც მაგიდა ბრუნავს. ჩარხზე:
@@ -77,7 +77,7 @@ A-ს სიჩქარე 360 გრადუსი წუთში არი�
 
 გამოიყენეთ 1/8 in სფერულბოლოიანი ტორსული ფრეზი. მისი მომრგვალებული წვერი მიჰყვება გავლის რადიალური შეხების წერტილებს. Rotary Parallel ასევე გეგმავს ბრტყელბოლოიანი ტორსული ფრეზით ან მომრგვალებულკუთხეებიანი (bull-nose) ინსტრუმენტით, მაგრამ ასეთი პროგრამის პოსტპროცესორით გამოტანა ჯერ შეუძლებელია: მის მიერ დატოვებული ნამზადის მასალა არ იზომება. დეტალისთვის, რომლის ჭრაც გსურთ, გამოიყენეთ სფერულბოლოიანი ინსტრუმენტი.
 
-დააწკაპუნეთ {{ <icon name="tools" /> }} **Tools**, შემდეგ **New tool…**. **Type** ველში აირჩიეთ **Ball nose** და ჩაწერეთ ეს მნიშვნელობები:
+დააწკაპუნეთ {{ <icon name="tools" /> }} **Tools**, შემდეგ **New...** და **New tool…**. **Type** ველში აირჩიეთ **Ball nose** და ჩაწერეთ ეს მნიშვნელობები:
 
 | ველი | T1 |
 |---|---|
@@ -94,7 +94,7 @@ A-ს სიჩქარე 360 გრადუსი წუთში არი�
 
 ## ოპერაცია
 
-**Multi-axis** სამუშაო პროცესის ჩანართიდან დაამატეთ {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel**. მის **Tool** ველში აირჩიეთ `BN 1/8`, სფერულბოლოიანი ტორსული ფრეზი, ხოლო **Source** ველში მოდელი `first-continuous-4axis-part`. დააწკაპუნეთ **Rename**, ჩაწერეთ `Journal` და აირჩიეთ **Apply name**. შემდეგ დააყენეთ ეს მნიშვნელობები:
+ლენტის **Multi-axis** ჯგუფიდან დაამატეთ {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel**. მის **Tool** ველში აირჩიეთ `BN 1/8`, სფერულბოლოიანი ტორსული ფრეზი, ხოლო **Source** ველში მოდელი `first-continuous-4axis-part`. დააწკაპუნეთ **Rename**, ჩაწერეთ `Journal` და აირჩიეთ **Apply name**. შემდეგ დააყენეთ ეს მნიშვნელობები:
 
 | ჩანართი | პარამეტრი | მნიშვნელობა |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

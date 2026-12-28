@@ -12,7 +12,7 @@ Výrobci upínacích desek, základových desek a modulárních svěráků zveř
 
 1. Zvolte **File > Model** (Ctrl+O) a vyberte soubor `.step` (nebo `.stp`).
 2. Soubor STEP, který deklaruje palce, se načte v palcích a zobrazí v milimetrech. Zkontrolujte jeden známý rozměr podle výkresu výrobce (například celkovou délku desky). Pokud se liší 25.4krát, jednotka v souboru neodpovídá tomu, co uvádí výkres; než budete pokračovat, vyžádejte si od výrobce metrický nebo opravený model.
-3. **Setup > Stock** má volbu **Units**, **Millimeters** nebo **Inches**. Mění pouze to, jak se čísla zobrazují a zadávají. Samotný model je vždy uložen v milimetrech.
+3. Stránka **Post** upnutí má volbu **Program units**, **Millimeters** nebo **Inches**. Mění to, jak se čísla zobrazují a zadávají, a jednotku postprocesovaného programu. Samotný model je vždy uložen v milimetrech.
 4. Sestava STEP, která prostřednictvím svých výskytů posouvá, otáčí nebo opakuje součást, je odmítnuta a zpráva uvede název daného tělesa. CamCraft zatím neuplatňuje umístění v sestavě (#6707). Před #6707 se taková součást načetla na nesprávné místo, nebo jen v jedné kopii. Vyžádejte si od výrobce model jako jednu součást, nebo ho z CAD programu exportujte jako jednu součást bez struktury sestavy.
 
 ## 2. Orientujte model tak, aby seděl na stole
@@ -49,4 +49,4 @@ Model musí sedět na stole stroje upínací plochou dolů.
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28cs%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28cs%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28cs%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28cs%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

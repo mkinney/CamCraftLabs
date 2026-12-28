@@ -43,7 +43,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Tornejat i fresat (mill-turn).** A CamCraft, un torn (un centre de tornejat multitasca) que també fresa amb eines motoritzades, normalment en un eix C, de manera que fresa i torneja en una sola estacada. Mill-turning al grup Setup mostra tant els grups d'operacions de fresatge com els de tornejat. La màquina integrada és `millturn.mch` (Multitasking 5-axis). De vegades s'utilitza el mateix terme per al tornejat en una fresadora, que és una estacada diferent: consulteu aquella entrada. Consulteu [Estacades](@/guide/set-up/setups.md#machines).
 
-**Model.** Una malla 3D, un fitxer STEP o un disseny de SolidCraft importats (STL, OBJ, STEP, `.sc` o `.solidcraft`) que descriuen la peça. Importeu-lo amb **Model** al grup File. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Una malla 3D, un fitxer STEP o un disseny de SolidCraft importats (STL, OBJ, STEP, `.sc` o `.solidcraft`) que descriuen la peça. Importeu-lo amb **File > Import model…**. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Fitxer natiu.** El fitxer propi d'un programa CAD (`.f3d`, `.sldprt`), amb el seu historial d'operacions editable. CamCraft no l'obre: exporteu-lo a STEP o convertiu-lo amb Dutchman. Consulteu [Del model a la màquina](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

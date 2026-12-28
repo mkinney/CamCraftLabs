@@ -57,7 +57,7 @@ CamCraft her açı için ayrı bir bağlama oluşturmaz. Tek bir bağlama beş o
 ## Model, ham parça ve iş parçası sıfır noktası
 
 1. **Modeli içe aktarın.** **File** > **Import model…** komutunu seçin ve `examples/models/first-4axis-part.obj` dosyasını seçin. OBJ dosyasında birim yoktur ve CamCraft dosyadaki sayıları milimetre olarak okur. Stock (ham parça) sayfası model boyutunu gösterir: 1.5 x 0.75 x 0.75 in. Çubuk ekseni X eksenidir. Serbest uç X 0 konumundadır ve eksen Y 0, Z 0 noktasından geçer.
-2. **Ham parçayı modele uydurun.** **Setup** grubunun menüsünü açın (düğmelerin altındaki grup adına tıklayın) ve {{ <icon name="tree-stock" /> }} **Stock** öğesini seçin. **Box** seçeneğini seçin, **Extra material** değerini 0 yapın ve **Fit to Models** düğmesine tıklayın. Ham parça artık yuvarlak çubuğun içine sığdığı kutudur: **Length (X)** 1.5, **Width (Y)** 0.75 ve **Height (Z)** 0.75; **X center** -0.75, **Y center** 0 ve **Z bottom** -0.375. Cylinder tipi bir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz. Kutu, bu işte kesim yapılan dört yüzde çubuğa temas eder.
+2. **Ham parçayı modele uydurun.** **Setup** grubunun menüsünü açın (düğmelerin altındaki grup adına tıklayın) ve {{ <icon name="tree-stock" /> }} **Stock** öğesini seçin. **Box** ve **Around the model** seçeneklerini seçin; **Add sides**, **Add top** ve **Add bottom** değerlerini 0 yapın. Her değer, alanından çıktığınızda uygulanır. Ham parça artık yuvarlak çubuğun içine sığdığı kutudur: **Length (X)** 1.5, **Width (Y)** 0.75 ve **Height (Z)** 0.75; (**Position and rotation** altında) **X center** -0.75, **Y center** 0 ve **Z bottom** -0.375. Cylinder tipi bir ham parça her zaman Z boyunca durur, bu nedenle X boyunca uzanan bir çubuk olamaz. Kutu, bu işte kesim yapılan dört yüzde çubuğa temas eder.
 3. **İş parçası sıfır noktasını kontrol edin.** {{ <icon name="tree-wcs" /> }} **Origin** öğesine tıklayın. **X origin**, **Y origin** ve **Z origin** değerlerini 0 olarak bırakın. Böylece G54 iş parçası sıfır noktası, çubuğun serbest ucunda, A merkez çizgisi üzerinde olur.
 
 İş parçası sıfır noktası A merkez çizgisi üzerinde olmalıdır. `tormach.cps` her indeksli kesimi döndürülmüş parçanın koordinat sisteminde yazar ve bu, yalnızca G54 Y0 ve Z0 parçanın etrafında döndüğü çizgi üzerinde olduğunda doğrudur. Tezgahta:
@@ -69,7 +69,7 @@ CamCraft her açı için ayrı bir bağlama oluşturmaz. Tek bir bağlama beş o
 
 ## Araçlar
 
-{{ <icon name="tools" /> }} **Tools** öğesine, ardından **New tool…** öğesine tıklayın. Düzenleyici bir parmak freze ile açılır. İki alet oluşturun:
+{{ <icon name="tools" /> }} **Tools** öğesine, ardından **New...** ve **New tool…** öğelerine tıklayın. Düzenleyici bir parmak freze ile açılır. İki alet oluşturun:
 
 | Alan | T1 | T2 |
 |---|---|---|
@@ -311,4 +311,4 @@ Arayüzün ekransız (headless) olarak görüntülenip yakalanması mümkündür
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

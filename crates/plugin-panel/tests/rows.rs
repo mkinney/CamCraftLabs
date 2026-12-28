@@ -1,11 +1,11 @@
 //! The shared panel rows (CamCraftLabs#575): wrapping to the panel's width, the summary table's
-//! score, status and rating rows, the findings list and the small text helpers.
+//! status rows, the findings list and the small text helpers.
 //! Provenance: our own tests.
 
 use plugin_panel::{
-    Cell, RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status,
-    later_status_over, list_rows, mm, rating_rows, row, rows_of, score_rows, sentence, severity_id,
-    severity_word, status_after_draw, status_fixed, status_rows, status_sentences, text_rows, wrap,
+    Cell, Item, SAY_ALL, SAY_FIX, STATUS_LEAST, WIDTH, cell_row, item_rows, later_status,
+    later_status_over, list_rows, mm, room, row, say_rows, severity_id, severity_word,
+    status_after_draw, status_over, status_rows, status_sentences, text_rows, wrap,
 };
 
 /// (path, text) of each text cell.
@@ -19,11 +19,11 @@ fn texts(cells: &[(String, Cell)]) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The texts of the `/text` cells, in order.
+/// The texts of the `/text` cells of a table or of the `/label` cells of the status, in order.
 fn lines(cells: &[(String, Cell)]) -> Vec<String> {
     texts(cells)
         .into_iter()
-        .filter(|(p, _)| p.ends_with("/text"))
+        .filter(|(p, _)| p.ends_with("/text") || p.ends_with("/label"))
         .map(|(_, t)| t)
         .collect()
 }
@@ -45,23 +45,6 @@ fn wrap_keeps_every_word_and_the_width() {
 }
 
 #[test]
-fn rows_of_ends_a_cut_text_with_dots() {
-    let cut = rows_of(LONG, 2);
-    assert_eq!(cut.len(), 2);
-    assert!(cut[1].ends_with("..."));
-    assert!(cut.iter().all(|r| r.chars().count() <= WIDTH));
-    assert_eq!(rows_of("short", 2), vec!["short"]);
-}
-
-#[test]
-fn sentence_adds_an_end_mark_once() {
-    assert_eq!(sentence("Where: faces 1, 2", 8), vec!["Where: faces 1, 2."]);
-    assert_eq!(sentence("Done!", 8), vec!["Done!"]);
-    assert_eq!(sentence("完成。", 8), vec!["完成。"]);
-    assert_eq!(sentence(LONG, 2).len(), 2);
-}
-
-#[test]
 fn row_and_cell_row_name_their_cells() {
     assert_eq!(
         texts(&row("summary", "3", "hi")),
@@ -80,132 +63,90 @@ fn row_and_cell_row_name_their_cells() {
 }
 
 #[test]
-fn summary_rows_keep_their_places() {
-    // The score first, the status under it, the rest under the status.
-    assert_eq!(STATUS_ROW, SCORE_ROWS);
-    assert_eq!(RATING_ROW, STATUS_ROW + STATUS_ROWS);
-    let score = score_rows(LONG);
-    assert_eq!(score.len(), 2 * SCORE_ROWS);
-    assert_eq!(score[0].0, "/summary/0/id");
-    let rest = rating_rows(&["a".into(), "b".into()]);
-    assert_eq!(rest[0].0, format!("/summary/{RATING_ROW}/id"));
-    assert_eq!(
-        rest[3],
-        (
-            format!("/summary/{}/text", RATING_ROW + 1),
-            Cell::Text("b".into())
-        )
+fn a_status_starts_each_sentence_on_its_row_and_is_never_without_a_row() {
+    let l = lines(&status_sentences(&["Checked.", "Click a finding."]));
+    assert_eq!(l, ["Checked.", "Click a finding."]);
+    // SolidCraft writes "No rows yet." in a list without a row.
+    assert_eq!(lines(&status_sentences(&[])), [""]);
+    assert_eq!(lines(&say_rows(SAY_FIX, &[""; 0], 0)), [""]);
+}
+
+/// What the buttons do goes over a longer one that the listener cannot clear.
+#[test]
+fn what_the_buttons_do_goes_over_the_rows_before_it() {
+    let cells = say_rows(SAY_ALL, &["Fix chosen: grey.", LONG], 0);
+    let long = lines(&cells);
+    assert_eq!(cells[0].0, "/say-all/0/label");
+    assert_eq!(long[0], "Fix chosen: grey.");
+    assert_eq!(long[1..].join(" "), LONG);
+    let after = lines(&say_rows(SAY_ALL, &["Press Check part first"], long.len()));
+    assert_eq!(after.len(), long.len());
+    assert!(after[1..].iter().all(String::is_empty), "{after:?}");
+}
+
+const THREE: &str = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
+
+/// Window test of #1498: a status keeps every word, however long it is.
+#[test]
+fn no_status_loses_its_end() {
+    let long = "Rounded the inside corners of the part. ".repeat(12);
+    let long = long.trim();
+    for (text, rows) in [("ok", 3), (THREE, 3), (LONG, 2), (long, 3)] {
+        let after = [
+            status_over(text, rows),
+            later_status(text, rows),
+            later_status_over(text, &["Checked."], rows),
+            status_after_draw(text, rows),
+        ];
+        for cells in after {
+            let l = lines(&cells);
+            assert!(l.iter().all(|r| r.chars().count() <= WIDTH), "{l:?}");
+            assert_eq!(l.join(" ").trim_end(), text);
+        }
+    }
+}
+
+#[test]
+fn a_status_replaces_every_row_of_the_one_before_it() {
+    assert_eq!(lines(&status_over("ok", 3)), ["ok", "", ""]);
+    assert_eq!(lines(&later_status("Short.", 4)), ["Short.", "", "", ""]);
+    let before = lines(&status_after_draw(LONG, 5)).len();
+    assert!(before > STATUS_LEAST);
+    let over = |shown: &[&str]| lines(&later_status_over("Short.", shown, 5)).len();
+    // The table under the status does not move from one short status to the next.
+    assert_eq!(over(&["Checked."]), STATUS_LEAST);
+    assert_eq!(over(&["Checked.", LONG]), before);
+    assert_eq!(over(&[]), 5, "the status before is not known");
+    let rows = lines(&status_after_draw(THREE, 5));
+    assert!(
+        rows.iter().all(|r| !r.is_empty()),
+        "no empty row after a draw"
     );
+    // Each sentence starts a row when there is room for it (#564).
+    assert!(rows.contains(&"Undo to go back.".to_string()), "{rows:?}");
+}
+
+/// A list with levels: a long text goes on in the next row, which is the same click.
+#[test]
+fn no_row_of_a_list_is_wider_than_its_level_leaves() {
+    let items = [Item::new("a", LONG, 0), Item::new("b", LONG, 2)];
+    let cells = item_rows("findings", &items);
+    let l = lines(&cells);
+    assert_eq!(cells.len(), 3 * l.len());
+    let first = wrap(LONG, room(0)).len();
+    assert_eq!(l[..first].join(" "), LONG);
+    assert_eq!(l[first..].join(" "), LONG);
+    assert!(l[first..].iter().all(|r| r.chars().count() <= room(2)));
+    assert!(room(2) < room(1) && room(1) < WIDTH);
+    let id = |k: usize| cells[3 * k].1.clone();
+    assert_eq!(id(first - 1), Cell::Text("a".into()));
+    assert_eq!(id(first), Cell::Text("b".into()));
+    assert_eq!(cells[3 * first + 2].1, Cell::Integer(2));
     let status = status_rows(&["s".into()]);
     assert_eq!(
         status[0],
-        (
-            format!("/summary/{STATUS_ROW}/id"),
-            Cell::Text(format!("summary{STATUS_ROW}"))
-        )
+        ("/status/0/label".into(), Cell::Text("s".into()))
     );
-}
-
-#[test]
-fn a_fixed_status_fills_every_row() {
-    for t in ["ok", LONG] {
-        let cells = status_fixed(t, STATUS_ROWS);
-        let l = lines(&cells);
-        assert_eq!(l.len(), STATUS_ROWS, "{t}");
-        assert!(l.iter().all(|r| r.chars().count() <= WIDTH));
-    }
-    assert_eq!(lines(&status_fixed("ok", 3)), vec!["ok", "", ""]);
-}
-
-#[test]
-fn sentence_status_starts_each_sentence_on_its_row_and_adds_no_empty_row() {
-    let l = lines(&status_sentences(&["Checked.", "Click a finding."]));
-    assert_eq!(l, vec!["Checked.", "Click a finding."]);
-}
-
-#[test]
-fn a_later_status_fills_its_rows() {
-    assert_eq!(lines(&later_status("Short.", 2)), vec!["Short.", ""]);
-    let l = lines(&later_status(
-        "The design changed since the check. Press Check again to see it now.",
-        2,
-    ));
-    assert_eq!(
-        l,
-        vec![
-            "The design changed since the check.",
-            "Press Check again to see it now."
-        ]
-    );
-    assert_eq!(lines(&later_status(LONG, 2)).len(), 2);
-}
-
-/// CamCraftLabs#564: a status of three sentences, a rounding message of two long rows included,
-/// keeps every word in the three status rows.
-#[test]
-fn a_later_status_keeps_the_whole_text_in_its_rows() {
-    let three = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
-    assert_eq!(
-        lines(&later_status(three, 3)),
-        vec![
-            "Added draft for 3 findings.",
-            "1 left: no automatic fix.",
-            "Undo to go back."
-        ]
-    );
-    // Four rows by sentence, three rows when broken at spaces: nothing is left out.
-    let long = "Rounded the inside corners of 12 findings with R2.5. 1 left: no automatic fix. \
-                Undo to go back.";
-    let l = lines(&later_status(long, 3));
-    assert_eq!(l.len(), 3);
-    assert_eq!(l.join(" "), long);
-    assert!(l.iter().all(|r| r.chars().count() <= WIDTH));
-}
-
-#[test]
-fn a_status_after_a_draw_has_no_empty_row() {
-    let l = lines(&status_after_draw(
-        "Added draft for 1 finding. Undo to go back.",
-        3,
-    ));
-    assert_eq!(l, vec!["Added draft for 1 finding. Undo to go back."]);
-    assert!(
-        lines(&status_after_draw("Short.", 3))
-            .iter()
-            .all(|r| !r.is_empty())
-    );
-}
-
-/// A status that needs more than `rows` rows even when broken at spaces ends its last row with
-/// "..." and keeps every row within the panel's width.
-#[test]
-fn a_status_too_long_for_its_rows_ends_with_dots() {
-    let long = "Rounded the inside corners of the part. ".repeat(12);
-    for l in [
-        lines(&later_status(&long, 3)),
-        lines(&status_after_draw(&long, 3)),
-    ] {
-        assert_eq!(l.len(), 3);
-        assert!(l.last().is_some_and(|r| r.ends_with("...")), "{l:?}");
-        assert!(l.iter().all(|r| r.chars().count() <= WIDTH), "{l:?}");
-    }
-}
-
-#[test]
-fn a_status_over_another_adds_only_the_rows_the_other_needs() {
-    let one = "Checked.";
-    let three = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
-    assert_eq!(
-        lines(&later_status_over("Short.", &[one], 3)),
-        vec!["Short."]
-    );
-    assert_eq!(
-        lines(&later_status_over("Short.", &[one, three], 3)),
-        vec!["Short.", "", ""]
-    );
-    assert_eq!(lines(&later_status_over("Short.", &[], 3)).len(), 3);
-    // A text longer than the one before it still shows whole.
-    assert_eq!(lines(&later_status_over(three, &[one], 3)).len(), 3);
 }
 
 #[test]
@@ -248,4 +189,17 @@ fn small_text_helpers() {
     assert_eq!(mm(3.9), "3.9");
     assert_eq!(mm(4.0), "4");
     assert_eq!(mm(25.46), "25.5");
+}
+
+/// A listener cannot clear the panel: what `old` wrote beyond the new cells is made empty.
+#[test]
+fn cells_go_over_all_of_the_old_ones() {
+    let old = plugin_panel::text_rows("step", &["one".into(), "two".into(), "three".into()]);
+    let new = plugin_panel::text_rows("step", &["new".into()]);
+    let out = plugin_panel::over(new.clone(), &old);
+    assert_eq!(out[..new.len()], new);
+    let rest: Vec<&plugin_panel::Cell> = out[new.len()..].iter().map(|(_, c)| c).collect();
+    let empty = plugin_panel::Cell::Text(String::new());
+    assert_eq!(rest, [&empty, &empty]);
+    assert_eq!(plugin_panel::over(new.clone(), &new), new);
 }

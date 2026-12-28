@@ -52,12 +52,12 @@ CamCraft არ ქმნის ცალკე მომართვას თ�
 
 1. **დააყენეთ ჩარხი.** ბრაუზერში დააწკაპუნეთ **Machine** სტრიქონზე. **Library** სიაში აირჩიეთ `Tormach 770MX + microARC 4`. ჩარხი მაშინვე ყენდება. ჩარხის ფაილში მითითებულია მბრუნავი ღერძი სახელით A, X-ის გარშემო, სვლის შეზღუდვის გარეშე (PathPilot A-ს უწყვეტად მიიჩნევს, პროგრამული ზღვრის გარეშე). მასში ასევე მითითებულია `nose_to_axis` 10.6 (დუიმებში, შპინდელის ცხვირიდან A ღერძულა ხაზამდე, Z-ის ზედა წერტილში). [ინდექსირებისას შემობრუნების შემოწმება](@/guide/multi-axis/checks.md) ამ რიცხვს იყენებს.
 2. **აირჩიეთ პოსტპროცესორი.** ბრაუზერში დააწკაპუნეთ **Post** სტრიქონზე და სიაში აირჩიეთ `Tormach PathPilot`.
-3. **დააყენეთ საზომი ერთეული.** ლენტაზე დააწკაპუნეთ {{ <icon name="tree-stock" /> }} **Stock**. **Units** სტრიქონში აირჩიეთ **Inches**. დოკუმენტის ერთეული ასევე არის პოსტპროცესორით მიღებული პროგრამის ერთეული, ამიტომ ეს პროგრამა იწყება `G20` კოდით.
+3. **დააყენეთ საზომი ერთეული.** იმავე გვერდზე, **Program units** სტრიქონში აირჩიეთ **Inches**. დოკუმენტის ერთეული ასევე არის პოსტპროცესორით მიღებული პროგრამის ერთეული, ამიტომ ეს პროგრამა იწყება `G20` კოდით.
 
 ## მოდელი, ნამზადი და ნამზადის ნულოვანი წერტილი
 
-1. **მოახდინეთ მოდელის იმპორტი.** დააწკაპუნეთ {{ <icon name="folder-open" /> }} **Model** და აირჩიეთ `examples/models/first-4axis-part.obj`. OBJ ფაილს საზომი ერთეული არ აქვს და CamCraft მის რიცხვებს მილიმეტრებად კითხულობს. Stock (ნამზადი) გვერდი აჩვენებს მოდელის ზომას: 1.5 x 0.75 x 0.75 in. წნელის ღერძი არის X ღერძი. თავისუფალი ბოლო X 0-ზეა, ხოლო ღერძი გადის Y 0, Z 0 წერტილზე.
-2. **მოარგეთ ნამზადი.** Stock გვერდზე აირჩიეთ **Box**, **Fit margin** დააყენეთ 0-ზე და დააწკაპუნეთ **Fit to Models**. ნამზადი ახლა არის პარალელეპიპედი, რომელშიც მრგვალი წნელი თავსდება: **Length (X)** 1.5, **Width (Y)** 0.75 და **Height (Z)** 0.75, ასევე **X center** -0.75, **Y center** 0 და **Z bottom** -0.375. Cylinder ტიპის ნამზადი ყოველთვის Z-ის გასწვრივ დგას, ამიტომ იგი X-ის გასწვრივ განლაგებული წნელი ვერ იქნება. პარალელეპიპედი წნელს ეხება იმ ოთხ წახნაგზე, რომლებსაც ეს სამუშაო ჭრის.
+1. **მოახდინეთ მოდელის იმპორტი.** აირჩიეთ **File** > **Import model…** და შეარჩიეთ `examples/models/first-4axis-part.obj`. OBJ ფაილს საზომი ერთეული არ აქვს და CamCraft მის რიცხვებს მილიმეტრებად კითხულობს. Stock (ნამზადი) გვერდი აჩვენებს მოდელის ზომას: 1.5 x 0.75 x 0.75 in. წნელის ღერძი არის X ღერძი. თავისუფალი ბოლო X 0-ზეა, ხოლო ღერძი გადის Y 0, Z 0 წერტილზე.
+2. **მოარგეთ ნამზადი.** გახსენით **Setup** ჯგუფის მენიუ (დააწკაპუნეთ მის სახელზე ღილაკების ქვემოთ) და აირჩიეთ {{ <icon name="tree-stock" /> }} **Stock**. აირჩიეთ **Box** და **Around the model**, და **Add sides**, **Add top** და **Add bottom** დააყენეთ 0-ზე. თითოეული მნიშვნელობა მოქმედებს, როცა მის ველს ტოვებთ. ნამზადი ახლა არის პარალელეპიპედი, რომელშიც მრგვალი წნელი თავსდება: **Length (X)** 1.5, **Width (Y)** 0.75 და **Height (Z)** 0.75, ასევე (**Position and rotation** განყოფილებაში) **X center** -0.75, **Y center** 0 და **Z bottom** -0.375. Cylinder ტიპის ნამზადი ყოველთვის Z-ის გასწვრივ დგას, ამიტომ იგი X-ის გასწვრივ განლაგებული წნელი ვერ იქნება. პარალელეპიპედი წნელს ეხება იმ ოთხ წახნაგზე, რომლებსაც ეს სამუშაო ჭრის.
 3. **შეამოწმეთ ნამზადის ნულოვანი წერტილი.** დააწკაპუნეთ {{ <icon name="tree-wcs" /> }} **Origin** (კოორდინატთა სათავე). **X origin**, **Y origin** და **Z origin** დატოვეთ 0-ზე. ამის შემდეგ ნამზადის ნულოვანი წერტილი G54 არის წნელის თავისუფალ ბოლოზე, A ღერძულა ხაზზე.
 
 ნამზადის ნულოვანი წერტილი A ღერძულა ხაზზე უნდა იყოს. `tormach.cps` თითოეულ ინდექსირებულ ჭრას მობრუნებული დეტალის კოორდინატთა სისტემაში წერს, და ეს სწორია მხოლოდ მაშინ, როცა G54 Y0 და Z0 იმ ხაზზეა, რომლის გარშემოც დეტალი ბრუნავს. ჩარხზე:
@@ -69,7 +69,7 @@ CamCraft არ ქმნის ცალკე მომართვას თ�
 
 ## ინსტრუმენტები
 
-დააწკაპუნეთ {{ <icon name="tools" /> }} **Tools**, შემდეგ **New tool…**. რედაქტორი თავიდან ტორსულ ფრეზს გთავაზობთ. შექმენით ორი ინსტრუმენტი:
+დააწკაპუნეთ {{ <icon name="tools" /> }} **Tools**, შემდეგ **New...** და **New tool…**. რედაქტორი თავიდან ტორსულ ფრეზს გთავაზობთ. შექმენით ორი ინსტრუმენტი:
 
 | ველი | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 არის 1/4 in ბრტყელი ტორსული ფრეზ�
 
 ## ხუთი ოპერაცია
 
-თითოეული ოპერაცია არის {{ <icon name="op-slot" /> }} **Slot** **2D** სამუშაო პროცესის ჩანართიდან: ერთი სწორი გავლა ორ აკრეფილ წერტილს შორის. ქვემოთ მოცემული ცხრილების თითოეული სტრიქონისთვის:
+თითოეული ოპერაცია არის {{ <icon name="op-slot" /> }} **Slot** ლენტის **2D** ჯგუფიდან: ერთი სწორი გავლა ორ აკრეფილ წერტილს შორის. ქვემოთ მოცემული ცხრილების თითოეული სტრიქონისთვის:
 
 1. დაამატეთ **Slot**. მიუთითეთ მისი **Tool**, ხოლო **Source** დატოვეთ მნიშვნელობაზე Stock (ნამზადი).
 2. დააწკაპუნეთ **Rename**, აკრიფეთ სახელი და აირჩიეთ **Apply name**.
@@ -311,4 +311,4 @@ microARC 4-ისთვის უწყვეტი 4-ღერძიანი �
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

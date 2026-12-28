@@ -246,3 +246,53 @@ Not read a third time: the 2324 segments that the script did not list. This is n
 | retry | 19 | 76 | 136170 | 288068 | 16328 | 0.74 | 2 |
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 10 / 13 / 3 |
+| 3, 42 safety paragraphs | 1 / 1 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 0 |
+
+Class A:
+
+- `49a91850`: Lead ('hauteur du pas') reads as the pitch: a quarter pitch instead of a quarter lead, so too little free space expected below the part.
+
+Class B:
+
+- `54bd2f2c`: Z stop (end of travel) read as a workholding stop (butée); 'reader' of the program read as the human reader.
+- `a2b06200`: Floor or wall cannot be told from air (empty space); draft said from an air pass.
+- `fa5dcdbb`: Lead covers lead-in and lead-out: exit leads seemed unchecked; rotary is the axis, not only a table.
+- `8cc602e6`: Heights still mean the radial distance only; draft said they remain the radial part.
+- `f9e704d4`: Rotary held means the rotary axis stands still, not a table being held.
+- `5b4707d5`: Lead angle was the relief angle; 'trou ponté' unclear; 'reads incomplete' is the state shown.
+- `49a91850`: Thread pitch was given as tooth pitch, and thread lead as feed per revolution.
+- `5110f30f`: Still in solid means in uncut material, not in a CAD solid.
+- `5fe489ae`: Side-on setup means the part is turned onto its side; draft read as clamped by the side.
+- `2aa76d08`: A clamp device was added to the verb; 'held with its distance' did not say the post is blocked.
+- `6e35c899`: 'rectiligne' means linear, so a steep linear ramp seemed excluded from this case; the English means not straight down (vertical).
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+- `5fe489ae`: 'field engine' is the height-field simulation.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 945 uses, 767 ok, 123 other sense, 55 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 13717 uses, 11992 ok, 1311 other sense, 414 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: *Passe à vide* for a spring pass can read as an air cut. *Table rotative* for "rotary" is the glossary word, but a rotary can be a head.
+
+This is not a native review. Tokens and time were not recorded.

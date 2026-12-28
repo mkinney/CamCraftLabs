@@ -4,13 +4,21 @@
 //! Provenance: our own tests.
 
 use plugin_panel::text::as_written;
-use plugin_panel::{Cell, Widget as W, declarations, table};
+use plugin_panel::{Cell, Widget as W, Workspace, declarations, table};
 use serde_json::json;
 
 const BUTTONS: [(&str, &str); 2] = [("check", "Check again"), ("settings", "Settings")];
-const COLUMNS: [(&str, &str); 2] = [("problem", "Problem"), ("fix", "Fix")];
-const LAYOUT: [W; 6] = [
-    W::Group(&[1, 2, 3, 5]),
+const FIX: [(&str, &str); 1] = [("fix", "Fix it")];
+const SEW: [Workspace; 1] = [Workspace {
+    id: "demo",
+    name: "Demo",
+    icon: "ws_design",
+    groups: &[("Save", &["report", "log"]), ("Set up", &["settings"])],
+    on_enter: "changed",
+    on_exit: "leave",
+}];
+const LAYOUT: [W; 7] = [
+    W::Group(&[1, 2, 3, 5, 6]),
     W::Toolbar(&BUTTONS),
     table("/summary", "Summary"),
     W::Tabs(&[("Findings", 4)]),
@@ -19,16 +27,13 @@ const LAYOUT: [W; 6] = [
         label: "Findings: click one",
         on_select: Some("show"),
     },
-    W::Columns {
-        bind: "/overview",
-        columns: &COLUMNS,
-        on_select: Some("show"),
-    },
+    W::Switched(&FIX),
+    W::List { bind: "/status" },
 ];
 
 #[test]
 fn declarations_write_every_node() {
-    let d = declarations("demo", "Demo results", 720.0, &LAYOUT, as_written);
+    let d = declarations("demo", "Demo results", 720.0, &LAYOUT, &[], as_written);
     let p = &d["panels"][0];
     assert_eq!(d["ui_version"], 1);
     assert_eq!(d["workspaces"], json!([]));
@@ -36,9 +41,12 @@ fn declarations_write_every_node() {
     assert_eq!(p["title"], "Demo results");
     assert_eq!(p["zones"], json!(["right", "bottom"]));
     assert_eq!(p["default_height"], 720.0);
+    // Else SolidCraft opens it in the workspace of another plugin after a restart, and in Design before
+    // anything was pressed (CamCraftLabs#1498).
+    assert_eq!(p["initially_visible"], false);
     assert_eq!(p["layout"]["root"], 0);
     let nodes = &p["layout"]["nodes"];
-    assert_eq!(nodes[0], json!({"widget": {"group": [1, 2, 3, 5]}}));
+    assert_eq!(nodes[0], json!({"widget": {"group": [1, 2, 3, 5, 6]}}));
     assert_eq!(
         nodes[1],
         json!({"widget": {"toolbar": [
@@ -59,10 +67,45 @@ fn declarations_write_every_node() {
     assert_eq!(nodes[4]["widget"]["table"]["on_select"], "show");
     assert_eq!(
         nodes[5],
-        json!({"widget": {"table": {"bind": "/overview", "row_id": "id",
-            "columns": [{"key": "problem", "label": "Problem", "unit": null},
-                {"key": "fix", "label": "Fix", "unit": null}],
-            "select": "single", "on_select": "show", "on_edit": null}}})
+        json!({"widget": {"toolbar": [{"label": "Fix it", "icon": null, "entry": "fix",
+            "enabled": {"bind": "/on/fix"}}]}})
+    );
+    assert_eq!(
+        nodes[6],
+        json!({"widget": {"item-list": {"bind": "/status", "on_select": null}}})
+    );
+}
+
+#[test]
+fn a_workspace_has_its_ribbon_and_the_panel() {
+    let d = declarations("results", "Results", 720.0, &LAYOUT, &SEW, as_written);
+    assert_eq!(
+        d["workspaces"],
+        json!([{"id": "demo", "name": "Demo", "icon": "ws_design",
+            "applies_to": ["part", "assembly"],
+            "ribbon": [{"name": "Demo", "groups": [
+                {"name": "Save", "entries": ["report", "log"]},
+                {"name": "Set up", "entries": ["settings"]}]}],
+            "panels": [["right", ["results"]]], "builtin_panels": ["browser"], "on_enter": "changed",
+            "on_exit": "leave"}])
+    );
+    let w = &glue::describe(&LAYOUT, &SEW).workspaces[0];
+    assert_eq!((w.id.as_str(), w.name.as_str()), ("demo", "Demo"));
+    assert_eq!(w.icon, "ws_design");
+    assert_eq!(
+        w.applies_to,
+        [wit::DesignKind::Part, wit::DesignKind::Assembly]
+    );
+    assert_eq!(w.ribbon.len(), 1);
+    assert_eq!(w.ribbon[0].name, "Demo");
+    let groups = w.ribbon[0].groups.iter();
+    let groups: Vec<_> = groups.map(|g| (g.name.as_str(), g.entries.len())).collect();
+    assert_eq!(groups, [("Save", 2), ("Set up", 1)]);
+    assert_eq!(w.panels, [(wit::DockZone::Right, vec!["demo".to_string()])]);
+    assert_eq!(w.builtin_panels, ["browser"]);
+    assert_eq!(
+        (w.on_enter.as_deref(), w.on_exit.as_deref()),
+        (Some("changed"), Some("leave"))
     );
 }
 
@@ -75,6 +118,7 @@ mod wit {
         Tabs(Vec<Tab>),
         Toolbar(Vec<ButtonSpec>),
         Table(TableSpec),
+        ItemList(ListSpec),
         #[allow(dead_code)]
         Text(String),
     }
@@ -88,6 +132,40 @@ mod wit {
         pub label: String,
         pub icon: Option<String>,
         pub entry: String,
+        pub enabled: Option<BindableBool>,
+    }
+    #[derive(Debug, PartialEq)]
+    pub enum BindableBool {
+        #[allow(dead_code)]
+        Literal(bool),
+        Bind(String),
+    }
+    #[derive(Debug, PartialEq)]
+    pub enum DesignKind {
+        Part,
+        Assembly,
+    }
+    #[derive(Debug, PartialEq)]
+    pub struct RibbonGroup {
+        pub name: String,
+        pub entries: Vec<String>,
+    }
+    #[derive(Debug, PartialEq)]
+    pub struct RibbonTab {
+        pub name: String,
+        pub groups: Vec<RibbonGroup>,
+    }
+    #[derive(Debug, PartialEq)]
+    pub struct WorkspaceSpec {
+        pub id: String,
+        pub name: String,
+        pub icon: String,
+        pub applies_to: Vec<DesignKind>,
+        pub ribbon: Vec<RibbonTab>,
+        pub panels: Vec<(DockZone, Vec<String>)>,
+        pub builtin_panels: Vec<String>,
+        pub on_enter: Option<String>,
+        pub on_exit: Option<String>,
     }
     #[derive(Debug, PartialEq)]
     pub struct Column {
@@ -110,6 +188,11 @@ mod wit {
         pub select: SelectionMode,
         pub on_select: Option<String>,
         pub on_edit: Option<String>,
+    }
+    #[derive(Debug, PartialEq)]
+    pub struct ListSpec {
+        pub bind: String,
+        pub on_select: Option<String>,
     }
     #[derive(Debug, PartialEq)]
     pub struct Node {
@@ -136,12 +219,13 @@ mod wit {
     pub struct Declarations {
         pub ui_version: u32,
         pub panels: Vec<PanelSpec>,
-        pub workspaces: Vec<String>,
+        pub workspaces: Vec<WorkspaceSpec>,
     }
     #[derive(Debug, PartialEq)]
     pub enum WitValue {
         #[allow(dead_code)]
         None,
+        Flag(bool),
         Integer(i64),
         Number(f64),
         Text(String),
@@ -155,17 +239,22 @@ mod wit {
 
 mod glue {
     use super::wit::{
-        ButtonSpec, Column, Datum, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode,
-        Tab, TableSpec, Widget, WitValue,
+        BindableBool, ButtonSpec, Column, Datum, Declarations, DesignKind, DockZone, Layout,
+        ListSpec, Node, PanelSpec, RibbonGroup, RibbonTab, SelectionMode, Tab, TableSpec, Widget,
+        WitValue, WorkspaceSpec,
     };
     plugin_panel::wit_ui!();
     plugin_panel::wit_data!();
 
-    pub fn describe(layout: &[plugin_panel::Widget]) -> Declarations {
+    pub fn describe(
+        layout: &[plugin_panel::Widget],
+        workspaces: &[plugin_panel::Workspace],
+    ) -> Declarations {
         declarations(
             "demo",
             "Demo results",
             layout,
+            workspaces,
             plugin_panel::text::as_written,
         )
     }
@@ -177,8 +266,8 @@ mod glue {
 
 #[test]
 fn wit_ui_copies_the_layout_into_the_records() {
-    use wit::{ButtonSpec, Column, DockZone, SelectionMode, Tab, TableSpec, Widget};
-    let d = glue::describe(&LAYOUT);
+    use wit::{ButtonSpec, Column, DockZone, ListSpec, SelectionMode, Tab, TableSpec, Widget};
+    let d = glue::describe(&LAYOUT, &[]);
     assert_eq!(d.ui_version, 1);
     assert!(d.workspaces.is_empty());
     let p = &d.panels[0];
@@ -186,19 +275,21 @@ fn wit_ui_copies_the_layout_into_the_records() {
     assert_eq!(p.zones, vec![DockZone::Right, DockZone::Bottom]);
     assert_eq!(p.layout.root, 0);
     let w: Vec<&Widget> = p.layout.nodes.iter().map(|n| &n.widget).collect();
-    assert_eq!(*w[0], Widget::Group(vec![1, 2, 3, 5]));
+    assert_eq!(*w[0], Widget::Group(vec![1, 2, 3, 5, 6]));
     assert_eq!(
         *w[1],
         Widget::Toolbar(vec![
             ButtonSpec {
                 label: "Check again".into(),
                 icon: None,
-                entry: "check".into()
+                entry: "check".into(),
+                enabled: None,
             },
             ButtonSpec {
                 label: "Settings".into(),
                 icon: None,
-                entry: "settings".into()
+                entry: "settings".into(),
+                enabled: None,
             },
         ])
     );
@@ -229,22 +320,27 @@ fn wit_ui_copies_the_layout_into_the_records() {
         }
         other => panic!("not a table: {other:?}"),
     }
-    match w[5] {
-        Widget::Table(t) => {
-            let columns = t.columns.iter().map(|c| (c.key.as_str(), c.label.as_str()));
-            assert_eq!(columns.collect::<Vec<_>>(), COLUMNS);
-            assert_eq!(t.select, SelectionMode::Single);
-            assert_eq!(t.on_select.as_deref(), Some("show"));
-        }
-        other => panic!("not a table: {other:?}"),
-    }
+    assert_eq!(
+        *w[5],
+        Widget::Toolbar(vec![ButtonSpec {
+            label: "Fix it".into(),
+            icon: None,
+            entry: "fix".into(),
+            enabled: Some(wit::BindableBool::Bind("/on/fix".into())),
+        }])
+    );
+    let status = ListSpec {
+        bind: "/status".into(),
+        on_select: None,
+    };
+    assert_eq!(*w[6], Widget::ItemList(status));
 }
 
 #[test]
 fn wit_ui_and_json_agree_on_every_node() {
     // The host checks that `describe` and plugin.json agree: the same node count and kinds.
-    let json = declarations("demo", "Demo results", 720.0, &LAYOUT, as_written);
-    let wit = glue::describe(&LAYOUT);
+    let json = declarations("demo", "Demo results", 720.0, &LAYOUT, &[], as_written);
+    let wit = glue::describe(&LAYOUT, &[]);
     let nodes = json["panels"][0]["layout"]["nodes"]
         .as_array()
         .cloned()
@@ -259,6 +355,8 @@ fn wit_ui_and_json_agree_on_every_node() {
             wit::Widget::Tabs(_) => "tabs",
             wit::Widget::Toolbar(_) => "toolbar",
             wit::Widget::Table(_) => "table",
+            // SolidCraft v0.75.0 `craft-plugin` `ui.rs` names the widgets in kebab case.
+            wit::Widget::ItemList(_) => "item-list",
             wit::Widget::Text(_) => "text",
         };
         assert_eq!(kind.as_deref(), Some(want));
@@ -272,6 +370,7 @@ fn wit_data_copies_each_cell() {
         ("/a".into(), Cell::Text("t".into())),
         ("/b".into(), Cell::Number(1.5)),
         ("/c".into(), Cell::Integer(-2)),
+        ("/on/fix".into(), Cell::Flag(true)),
     ]);
     assert_eq!(
         got,
@@ -287,6 +386,10 @@ fn wit_data_copies_each_cell() {
             Datum {
                 path: "/c".into(),
                 value: WitValue::Integer(-2)
+            },
+            Datum {
+                path: "/on/fix".into(),
+                value: WitValue::Flag(true)
             },
         ]
     );

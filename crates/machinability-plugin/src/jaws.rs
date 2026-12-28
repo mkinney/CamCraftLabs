@@ -14,17 +14,24 @@ use machinability::jaws_script::{self, Names};
 use machinability::settings::Settings;
 use serde_json::{Value, json};
 
-/// The entry of **Show jaws**: a panel button and an entry a script or an agent calls.
+/// The entry of **Show jaws**: a ribbon button and an entry a script or an agent calls.
 pub const ENTRY: &str = "show-jaws";
 
-/// The entry's input schema: both fields optional, the ways to hold suggest them when absent.
+/// The entry's input schema, also the dialog of its ribbon button: both fields may stay empty, then
+/// the ways to hold suggest them.
 pub fn schema() -> Result<Value, String> {
+    let kind = |id: &str, title: &'static str| json!({"const": id, "title": t(title)});
     Ok(
         json!({"type": "object", "additionalProperties": true, "properties": {
-        "setup": {"type": "string",
+        "setup": {"type": "string", "title": t("field.jaws.setup"), "default": "",
                   "description": t("field.jaws.setup.help")},
-        "jaws": {"type": "string", "enum": ["plain", "step", "v", "soft"],
-                 "description": t("field.jaws.kind.help")}}}),
+        "jaws": {"type": "string", "title": t("field.jaws.kind"), "default": "",
+                 "description": t("field.jaws.kind.help"), "oneOf": [
+                    kind("", "choice.jaws.suggested"),
+                    kind("plain", "choice.jaws.plain"),
+                    kind("step", "choice.jaws.step"),
+                    kind("v", "choice.jaws.v"),
+                    kind("soft", "choice.jaws.soft")]}}}),
     )
 }
 
@@ -36,6 +43,8 @@ pub fn schema() -> Result<Value, String> {
 pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), String> {
     let kind = match params.get("jaws") {
         None | Some(Value::Null) => None,
+        // The dialog sends an empty text for a field that is not filled in.
+        Some(Value::String(s)) if s.trim().is_empty() => None,
         Some(Value::String(s)) => Some(match s.trim().to_ascii_lowercase().as_str() {
             "plain" => JawType::Plain,
             "step" => JawType::Step,
@@ -47,7 +56,8 @@ pub fn pick(analysis: &Analysis, params: &Value) -> Result<(usize, JawType), Str
     };
     let side = match params.get("setup") {
         None | Some(Value::Null) => None,
-        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
+        Some(Value::String(s)) if s.trim().is_empty() => None,
+        Some(Value::String(s)) => Some(s.trim().to_string()),
         Some(_) => return Err(field_error("setup", t("error.jaws.badsetup_text"))),
     };
     let candidates: Vec<usize> = analysis

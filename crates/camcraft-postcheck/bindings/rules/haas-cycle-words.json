@@ -1,0 +1,19 @@
+{
+  "control": "haas-ngc-mill",
+  "rules": [
+    {"check": "word", "word": {"codes": ["G74"], "letters": "Z", "needed": true, "kept": true}, "severity": "warning",
+     "fact": {"subject": "G74", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 405}},
+    {"check": "word", "word": {"codes": ["G76"], "letters": "Z", "needed": true, "kept": true}, "severity": "warning",
+     "fact": {"subject": "G76", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 405}},
+    {"check": "word", "word": {"codes": ["G77"], "letters": "Z", "needed": true, "kept": true}, "severity": "warning",
+     "fact": {"subject": "G77", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 407}},
+    {"check": "word", "word": {"codes": ["G150"], "letters": "Z", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G150", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 433}},
+    {"check": "word", "word": {"codes": ["G150"], "letters": "Q", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G150", "qualifier": "", "predicate": "requires_word", "object": "Q", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 433}},
+    {"check": "axis-word-required", "codes": ["G174"], "severity": "warning",
+     "fact": {"subject": "G174", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 447}},
+    {"check": "axis-word-required", "codes": ["G184"], "severity": "warning",
+     "fact": {"subject": "G184", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 447}}
+  ]
+}

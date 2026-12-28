@@ -32,8 +32,6 @@ fn the_panel_says_it_under_the_score_and_before_the_setups() {
     assert!(at("Another way") < at("2.0 x 30.0 x 96.5 mm"));
     assert!(at("2.0 x 30.0 x 96.5 mm") < at("becomes chips"));
     assert!(at("becomes chips") < at("setup"), "{lines:#?}");
-    let wide = |l: &&String| l.chars().count() > panel::WIDTH;
-    assert_eq!(lines[1..].iter().find(wide), None);
     let page = machinability_plugin::page::html(&r);
     assert!(page.contains("Another way to make it"), "{page}");
 }

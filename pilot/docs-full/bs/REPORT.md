@@ -512,3 +512,45 @@ radius is *radijus*, *poluprečnik* or *polumjer*. The meaning is right, the wor
 | wordlist | 8 | 192 | 1486895 | 7996973 | 185608 | 19.88 | 33 |
 
 Wall time: 2026-12-23 19:14 PST to 2026-12-23 22:58 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 1 / 6 / 6 / 5 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class A:
+
+- `afe5d654`: vise and clamp were both stega, so "a clamp is not judged" also covered vises; held post read as kept.
+
+Class B:
+
+- `0260eb3d`: "path extension" was translated as toolpath; it is the file path.
+- `54bd2f2c`: Z stop, upper stop and slide stop used graničnik (also a workholding stop); now end of Z travel.
+- `1791ce79`: "tooltip" read as "description of the (cutting) tool".
+- `35b0292c`: "tooltip" read as "description of the (cutting) tool".
+- `d9b8b6ed`: "beside the program" said NC program; it is the CamCraft program.
+- `438c8717`: pass lead was only the lead-in; it is lead-in or lead-out.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 552 uses, 408 ok, 63 other sense, 81 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7006 uses, 5483 ok, 748 other sense, 775 violations.
+- Violations in the segments of this run: 12 ("part" 8, "axis" 4). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+This is not a native review. Tokens and time were not recorded.

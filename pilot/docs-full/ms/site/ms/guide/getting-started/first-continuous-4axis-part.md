@@ -61,8 +61,8 @@ Kadar A sebanyak 360 darjah seminit ialah kadar yang dijalankan oleh simulator P
 
 ## Model, bahan kerja dan ofset titik sifar bahan kerja
 
-1. **Import model.** Klik {{ <icon name="folder-open" /> }} **Model** dan pilih `examples/models/first-continuous-4axis-part.obj`. Fail OBJ tidak mempunyai unit dan CamCraft membaca nombornya sebagai milimeter. Paksi model ialah paksi X. Hujung bebasnya berada pada X 0 dan paksinya melalui Y 0, Z 0.
-2. **Tetapkan bahan kerja.** Klik {{ <icon name="tree-stock" /> }} **Stock** dalam reben. Pilih **Box**. Taip **Length (X)** 2, **Width (Y)** 0.75 dan **Height (Z)** 0.75, kemudian **X center** -1, **Y center** 0 dan **Z bottom** -0.375. Klik **Apply**. Kotak itu ialah 2 in bar yang terkeluar dari rahang. Bahan kerja Cylinder sentiasa berdiri di sepanjang Z, jadi ia tidak boleh menjadi bar di sepanjang X.
+1. **Import model.** Pilih **File** > **Import model…** dan pilih `examples/models/first-continuous-4axis-part.obj`. Fail OBJ tidak mempunyai unit dan CamCraft membaca nombornya sebagai milimeter. Paksi model ialah paksi X. Hujung bebasnya berada pada X 0 dan paksinya melalui Y 0, Z 0.
+2. **Tetapkan bahan kerja.** Buka menu kumpulan **Setup** (klik namanya di bawah butang) dan pilih {{ <icon name="tree-stock" /> }} **Stock**. Pilih **Box** dan **Fixed size**. Taip **Length (X)** 2, **Width (Y)** 0.75 dan **Height (Z)** 0.75, kemudian, di bawah **Position and rotation**, **X center** -1, **Y center** 0 dan **Z bottom** -0.375. Setiap nilai digunakan apabila anda meninggalkan medannya. Kotak itu ialah 2 in bar yang terkeluar dari rahang. Bahan kerja Cylinder sentiasa berdiri di sepanjang Z, jadi ia tidak boleh menjadi bar di sepanjang X.
 3. **Periksa ofset titik sifar bahan kerja.** Klik {{ <icon name="tree-wcs" /> }} **Origin**. Kekalkan **X origin**, **Y origin** dan **Z origin** pada 0.
 
 Anda tidak memberitahu CamCraft di mana meja putar berada. Operasi putar memadankan paksi kisaran daripada model, dan paksi itu mesti berada pada garisan paksi A mesin. Pascapemproses kemudian memutarkan setiap titik mengelilingi ofset titik sifar bahan kerja. Oleh itu, G54 Y0 dan Z0 mesti berada pada garisan yang menjadi pusat putaran meja. Pada mesin:
@@ -77,7 +77,7 @@ Anda tidak memberitahu CamCraft di mana meja putar berada. Operasi putar memadan
 
 Gunakan pengisar hujung ball-nose 1/8 in. Hujungnya yang bulat mengikut titik sentuhan jejarian larikan itu. Rotary Parallel juga merancang dengan pengisar hujung rata atau mata alat bull-nose, tetapi atur cara sedemikian belum boleh dijana oleh pascapemproses: bahan kerja yang ditinggalkannya tidak diukur. Untuk bahagian yang anda mahu potong, gunakan mata alat ball-nose.
 
-Klik {{ <icon name="tools" /> }} **Tools**, kemudian **New tool…**. Tetapkan **Type** kepada **Ball nose** dan taip nilai-nilai ini:
+Klik {{ <icon name="tools" /> }} **Tools**, kemudian **New...** dan **New tool…**. Tetapkan **Type** kepada **Ball nose** dan taip nilai-nilai ini:
 
 | Medan | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Lurah mata alat lebih panjang daripada jejari bar, 0.375 in, kerana mata alat tu
 
 ## Operasi
 
-Tambahkan {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** daripada tab aliran kerja **Multi-axis**. Tetapkan **Tool** operasi itu kepada `BN 1/8`, iaitu pengisar hujung ball-nose, dan **Source** kepada model, `first-continuous-4axis-part`. Klik **Rename**, taip `Journal` dan pilih **Apply name**. Kemudian tetapkan nilai-nilai ini:
+Tambahkan {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** daripada kumpulan **Multi-axis** pada reben. Tetapkan **Tool** operasi itu kepada `BN 1/8`, iaitu pengisar hujung ball-nose, dan **Source** kepada model, `first-continuous-4axis-part`. Klik **Rename**, taip `Journal` dan pilih **Apply name**. Kemudian tetapkan nilai-nilai ini:
 
 | Tab | Tetapan | Nilai |
 |---|---|---|
@@ -323,4 +323,4 @@ Atur cara ini membiarkan muka hujung di sebelah cuk, jadi pemotongannya tidak me
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -7,6 +7,7 @@ use machinability::Settings;
 use machinability::holefix::{Action, DEEP, DEEP_NARROW, EDGE_ROUND, FLAT_BOTTOM, SIZE};
 use machinability_plugin::fixmore::{self, Planned, Which};
 use machinability_plugin::list;
+use machinability_plugin::text::t;
 use serde_json::{Value, json};
 
 fn step(name: &str) -> String {
@@ -15,6 +16,13 @@ fn step(name: &str) -> String {
         env!("CARGO_MANIFEST_DIR")
     );
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
+}
+
+/// What the list says under the chosen row `row`.
+fn area(m: &list::Model, row: &str) -> Vec<String> {
+    let mut saved = list::Saved::new(m.clone(), "");
+    saved.chosen = Some(row.into());
+    list::chosen(&saved)
 }
 
 fn six() -> Settings {
@@ -157,17 +165,20 @@ fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
     // The fix area of a clicked row says what each of its fixes would do (list::chosen).
     for (i, f) in rated.analysis.report.findings.iter().enumerate() {
         let row = rated.reply["findings"][i]["row"].as_str().expect("row");
-        let area = list::chosen(&rated.model, Some(row)).join("\n");
+        let area = area(&rated.model, row).join("\n");
         match f.rule_id.as_str() {
             FLAT_BOTTOM => {
-                assert!(
-                    area.starts_with(&format!("Finding {}: press one of its fix", i + 1)),
-                    "{area}"
-                );
+                // Its floor is too far from the other side, so no button is on.
+                let grey = format!("Fix chosen: {}", t("step.no_button"));
+                assert!(area.starts_with(&grey), "{area}");
                 assert!(area.contains("Make it a through hole: not here"), "{area}");
                 assert!(!area.contains("Drill-point"), "{area}");
             }
-            DEEP => assert!(area.contains("Make it a through hole: not here"), "{area}"),
+            DEEP => {
+                // Only what works: the other ways, if any, are rows to click.
+                assert!(area.starts_with("Fix chosen: Shorten the hole: "), "{area}");
+                assert!(!area.contains("not here"), "{area}");
+            }
             _ => assert!(!area.is_empty()),
         }
     }
@@ -196,12 +207,12 @@ fn a_rule_without_a_fix_shows_its_suggestions_in_the_fix_area() {
         .expect("thin wall");
     assert!(rated.model.fixes.iter().all(|f| f.finding != i + 1));
     let row = rated.reply["findings"][i]["row"].as_str().expect("row");
-    let area = list::chosen(&rated.model, Some(row));
-    assert!(
-        area[0].ends_with("has no automatic fix. Suggested changes:"),
-        "{area:?}"
-    );
-    assert!(area.len() > 1, "{area:?}");
+    let area = area(&rated.model, row);
+    let grey = format!("Fix chosen: {}", t("step.no_button"));
+    let all = format!("Fix all corners: {}", t("fix.area.no_corners"));
+    let start = [&grey, &all, t("fix.area.suggested")];
+    assert_eq!(area[..3], start, "{area:?}");
+    assert!(area[3].starts_with("- "), "{area:?}");
 }
 
 /// CamCraftLabs#573: the deep narrow slot of the design SolidCraft exports is widened by one
@@ -280,7 +291,7 @@ fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
     let rated = machinability_plugin::rate(&step("edge_round"), &six(), &["Block".into()], &[])
         .expect("rate");
     let row = rated.reply["findings"][n - 1]["row"].as_str().expect("row");
-    let area = list::chosen(&rated.model, Some(row)).join("\n");
+    let area = area(&rated.model, row).join("\n");
     assert!(
         area.contains("Chamfer instead of the round: R7.00 round made"),
         "{area}"

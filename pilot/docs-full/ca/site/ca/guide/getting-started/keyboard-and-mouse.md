@@ -33,6 +33,8 @@ Aquesta pàgina llista les tecles i els gestos del punter que CamCraft té assig
 
 Les ordres de crear, obrir, desar, postprocessar, sortir, copiar, enganxar i suprimir no fan res mentre un camp de text té el teclat, de manera que una lletra escrita no obre mai cap diàleg. Desfer i refer funcionen a tot arreu.
 
+Les tecles que canvien el document de darrere d'una finestra (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P i I) tampoc no fan res mentre hi ha oberta una finestra de biblioteca, d'editor, de paràmetres o de sol·licitud, com ara Tool library, i la línia d'estat diu quina finestra reté la tecla; les tecles de File (New, Open, Save, Post, Quit) continuen funcionant.
+
 ## Finestres i avisos
 
 Escape tanca la finestra superior d'una pila: **Tips**, **Keyboard shortcuts**, **Panel setups**, el camp d'entrada **Set API key** i finestres similars. Cada pulsació tanca una sola finestra, mai la que hi ha a sota, i Escape espera mentre hi ha un avís obert. Tancar el camp d'entrada **Set API key** no desa res.
@@ -152,7 +154,7 @@ En un panell Properties estret, per exemple a 1280 x 720, el botó **Set** del l
 Actualment, aquestes accions no tenen cap assignació de teclat ni de ratolí a l'aplicació:
 
 - Ctrl amb les tecles de fletxa per desplaçar la vista.
-- Una drecera per a Paths i Deviate de la cinta, o per als grups de Setup (Setups, Stock, Origin, Tools).
+- Una drecera per a Paths i Deviate, o per a les ordres del grup Setup (Setup, Stock, Origin, Tools).
 - Seleccionar-ho tot (Cmd+A o Ctrl+A) fora d'un camp de text.
 - En l'assignació del ratolí predeterminada: desplaçar la vista arrossegant amb Ctrl, Shift o Alt, o només amb el botó central. Altres assignacions ho tenen.
 - Escape o Enter a l'editor de màquines i a l'editor de la forma de l'eina. Tots dos contenen un esborrany que teclegeu, de manera que cap tecla no l'aplica ni el descarta: useu **Apply**, **Revert to mounted** o el botó de tancar.
@@ -160,4 +162,4 @@ Actualment, aquestes accions no tenen cap assignació de teclat ni de ratolí a 
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

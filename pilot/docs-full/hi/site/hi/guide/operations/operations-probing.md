@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > यह पेज मशीनी अनुवाद है। किसी मूल भाषी ने अभी तक इसकी जाँच नहीं की है। यदि यह अंग्रेज़ी पेज से अलग है, तो अंग्रेज़ी पेज सही है।
 
-यह पृष्ठ [ऑपरेशन](@/guide/operations/_index.md) रिबन के **Drilling** समूह में मौजूद **Probe** का संदर्भ है। टैब के बारे में और क्लिक से क्या चुना जाता है, यह जानने के लिए वह पृष्ठ देखें; सामान्य रूप से अस्वीकृति का क्या अर्थ है, इसके लिए [अस्वीकृति को पढ़ना](@/guide/reference/refusals.md) देखें।
+यह पेज [ऑपरेशन](@/guide/operations/_index.md) रिबन के **Probe** समूह में मौजूद **Probe** का संदर्भ है। टैब के बारे में और क्लिक से क्या चुना जाता है, यह जानने के लिए वह पेज देखें; सामान्य रूप से अस्वीकृति का क्या अर्थ है, इसके लिए [अस्वीकृति को पढ़ना](@/guide/reference/refusals.md) देखें।
 
 लंबाइयाँ mm में हैं (इंच डॉक्यूमेंट में इंच में), फ़ीड mm/min (in/min) में।
 
@@ -81,4 +81,4 @@ Fanuc, Haas, Sinumerik, Mazak, Doosan DNM और Tormach पोस्ट प्�
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

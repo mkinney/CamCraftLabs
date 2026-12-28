@@ -1,8 +1,8 @@
 //! The status rows of the panel: a later status replaces every row of the one before it and adds
 //! no empty row, also after the `design.changed` listener, which cannot note what it draws.
 
-use machinability_plugin::panel::{RATING_ROW, STATUS_ROW};
 use moldability_plugin::report;
+use plugin_panel::STATUS_LEAST;
 use std::collections::BTreeMap;
 
 mod table;
@@ -12,19 +12,19 @@ use table::table;
 const CHECKED: &str = "Checked. Click a finding to see its faces.";
 const CLICKED: &str = "Selected the faces of the finding. Click another one, or press Check part.";
 const STALE: &str = "The design has changed since this check: press Check part.";
-const OTHER_DESIGN: &str = "The panel shows another design's check: press Check part.";
+const OTHER_DESIGN: &str = "This panel is not of this design: press Check part.";
 
 #[test]
-fn the_status_after_a_click_fits_above_the_summary() {
-    let rows = table(&report::later_status(CLICKED), "summary");
+fn the_status_after_a_click_is_whole() {
+    let rows = table(&report::later_status(CLICKED), "status");
     assert_eq!(rows.len(), report::LATER_STATUS_ROWS);
-    assert!(rows.keys().all(|k| (STATUS_ROW..RATING_ROW).contains(k)));
     // Each sentence starts its own row.
-    assert_eq!(rows[&STATUS_ROW].1, "Selected the faces of the finding.");
-    assert_eq!(
-        rows[&(STATUS_ROW + 1)].1,
-        "Click another one, or press Check part."
+    assert!(
+        rows.values()
+            .any(|(_, t)| t.starts_with("Click another one"))
     );
+    let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+    assert_eq!(text.join(" ").trim_end(), CLICKED);
 }
 
 /// A status drawn later goes over the panel without clearing it (SolidCraft's `set-data`
@@ -34,8 +34,8 @@ fn a_later_status_replaces_every_row_of_the_one_before() {
     let later = [CHECKED, CLICKED, STALE, OTHER_DESIGN];
     for before in later {
         for after in later {
-            let mut panel = table(&report::later_status(before), "summary");
-            panel.extend(table(&report::later_status(after), "summary"));
+            let mut panel = table(&report::later_status(before), "status");
+            panel.extend(table(&report::later_status(after), "status"));
             let text: Vec<&str> = panel
                 .values()
                 .map(|(_, t)| t.as_str())
@@ -45,7 +45,8 @@ fn a_later_status_replaces_every_row_of_the_one_before() {
         }
     }
     // A check's own status, drawn after a clear, has no empty row.
-    assert_eq!(table(&report::status(&[CHECKED]), "summary").len(), 1);
+    let own = table(&report::status(&[CHECKED]), "status");
+    assert!(own.values().all(|(_, t)| !t.is_empty()), "{own:?}");
 }
 
 /// CamCraftLabs#564: the status after a fix keeps "Undo to go back." and, drawn over a cleared
@@ -58,33 +59,30 @@ fn the_status_after_a_fix_is_whole_and_has_no_empty_row() {
         "Rounded the inside corners of 12 findings with R2.5. 1 left: no automatic fix. Undo to go back.",
     ];
     for text in texts {
-        let rows = table(&report::status_after_fix(text), "summary");
-        assert!(rows.len() <= report::LATER_STATUS_ROWS, "{text}");
-        assert!(rows.keys().all(|k| (STATUS_ROW..RATING_ROW).contains(k)));
+        let rows = table(&report::status_after_fix(text), "status");
         let shown: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
-        assert!(shown.iter().all(|t| !t.is_empty()), "{text}");
-        assert_eq!(shown.join(" "), text);
+        assert_eq!(shown.join(" ").trim_end(), text);
+        let empty = shown.iter().filter(|t| t.is_empty()).count();
+        assert!(empty == 0 || shown.len() == STATUS_LEAST, "{shown:?}");
     }
 }
 
-/// CamCraftLabs#564: a click or a listener message over a check's status (one row) adds no empty
-/// row, and still replaces every row of the status before it.
+/// CamCraftLabs#564: a click or a listener message over a check's status leaves nothing of it.
 #[test]
-fn a_status_after_a_check_adds_no_empty_row() {
+fn a_status_after_a_check_replaces_it() {
     let shown = [CHECKED, STALE, OTHER_DESIGN];
     for text in [CLICKED, STALE, OTHER_DESIGN] {
-        let mut panel = table(&report::status(&[CHECKED]), "summary");
-        panel.extend(table(&report::later_status_over(text, &shown), "summary"));
+        let mut panel = table(&report::status(&[CHECKED]), "status");
+        panel.extend(table(&report::later_status_over(text, &shown), "status"));
         let rows: Vec<&str> = panel.values().map(|(_, t)| t.as_str()).collect();
-        assert!(rows.iter().all(|t| !t.is_empty()), "{text}: {rows:?}");
-        assert_eq!(rows.join(" "), text);
+        assert_eq!(rows.join(" ").trim_end(), text);
     }
     // A fix's longer status is replaced whole, with no row left of it.
     let fixed = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
-    let mut panel = table(&report::status_after_fix(fixed), "summary");
+    let mut panel = table(&report::status_after_fix(fixed), "status");
     panel.extend(table(
         &report::later_status_over(CLICKED, &[fixed, STALE, OTHER_DESIGN]),
-        "summary",
+        "status",
     ));
     let rows: Vec<&str> = panel
         .values()
@@ -94,7 +92,7 @@ fn a_status_after_a_check_adds_no_empty_row() {
     assert_eq!(rows.join(" "), CLICKED);
     // With no check on record the panel's status is not known: every status row is filled.
     assert_eq!(
-        table(&report::later_status_over(CLICKED, &[]), "summary").len(),
+        table(&report::later_status_over(CLICKED, &[]), "status").len(),
         report::LATER_STATUS_ROWS
     );
 }
@@ -113,7 +111,7 @@ impl Sim {
     /// A check: clear, draw `CHECKED`, note it, keep it as the record's status.
     fn check() -> Sim {
         Sim {
-            panel: table(&report::status(&[CHECKED]), "summary"),
+            panel: table(&report::status(&[CHECKED]), "status"),
             noted: Some(CHECKED.into()),
             last_status: Some(CHECKED.into()),
         }
@@ -122,7 +120,7 @@ impl Sim {
     fn draw(&mut self, text: &str) {
         let shown = report::shown_over(self.noted.as_deref(), self.last_status.as_deref());
         self.panel
-            .extend(table(&report::later_status_over(text, &shown), "summary"));
+            .extend(table(&report::later_status_over(text, &shown), "status"));
     }
 
     fn edit(&mut self, text: &str) {
@@ -147,11 +145,10 @@ impl Sim {
 
 /// CamCraftLabs#564 (review of #607): the listener cannot note what it draws. Check, then the
 /// listener's `STALE` (2 rows), then the listener's `last.status` (an undo): no row of `STALE`
-/// stays under the check's status, and no empty row is added by a click.
+/// stays under the check's status.
 #[test]
 fn a_listener_status_that_is_not_noted_leaves_no_row_behind() {
     let mut sim = Sim::check();
-    assert_eq!(sim.panel.len(), 1);
     sim.listen(STALE);
     assert_eq!(sim.text(), STALE);
     // The same shape again: the listener draws the record's status.

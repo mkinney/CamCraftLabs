@@ -15,11 +15,15 @@ decision is in [663-o-words.md](../decisions/663-o-words.md).
 | a block with no end | warning | pp. 990 to 994 | the page of each keyword |
 | a call above the definition of its subroutine in the same file | error on LinuxCNC, warning on PathPilot | p. 990 | Programming - 1100MX, p. 26 |
 | a call of a subroutine that is defined below the M2 or M30 of the main program | warning | p. 990 | Programming - 1100MX, p. 26 |
+| ten calls inside each other, or a subroutine that always calls itself | error on LinuxCNC, warning on PathPilot | p. 990 | Programming - 1100MX, p. 26 |
 
 A block with no end is reported at its first line. When the label of the end is wrong, there are two
 findings: one at the end that fits nothing, and one at the block that stays open.
 
 `o0100` and `o100` are one label. Capitals and spaces in a name do not count: `o<Peck Hole>` is `o<peckhole>`.
+
+**Ten calls, not eleven.** The pages give 10 as the most. `rs274` refuses the tenth call, so nine are what a
+program can use. The finding is at the call that is too deep. A call of a subroutine in another file counts.
 
 Haas and FANUC have no O-words of this kind (there `O` is a program number): not covered.
 
@@ -39,6 +43,9 @@ Haas and FANUC have no O-words of this kind (there `O` is a program number): not
 - What stands below an M2 or M30 of the main program (also one with an assignment in its line, `M30 #1=1`) or below the second `%` line. A subroutine there is
   only looked up for the calls above it, and text there changes nothing.
 - A subroutine in a file of its own.
+- **How deep a call is that may not run**: one in a branch or a loop, or below a `return`, an M2 or an M30 that
+  a branch can reach. A subroutine that calls itself until a count is 0 is therefore not checked. The same goes
+  for a call of a label with two definitions, or of a label from an expression.
 
 The words inside a branch or a loop are still listed as not checked.
 

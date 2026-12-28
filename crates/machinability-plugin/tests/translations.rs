@@ -6,7 +6,7 @@
 mod translation_check;
 
 use machinability_plugin::failure::{Failure, plain};
-use machinability_plugin::panel::{STATUS_ROWS, WIDTH, rows_of};
+use machinability_plugin::panel::{WIDTH, wrap};
 use machinability_plugin::text::{CATALOGS, language, t, tf};
 use plugin_panel::text::placeholders;
 use std::path::Path;
@@ -45,6 +45,9 @@ fn filled(text: &str) -> String {
     })
 }
 
+/// The rows of the status that are in sight above a long table.
+const IN_SIGHT: usize = 6;
+
 /// The limits that tests/install_dialog.rs and tests/manifest.rs hold the English texts to.
 #[test]
 fn each_text_fits_where_it_is_shown() {
@@ -52,7 +55,7 @@ fn each_text_fits_where_it_is_shown() {
     for (tag, entries) in CATALOGS.languages() {
         for (id, text) in entries {
             let (bytes, chars) = (text.len(), text.chars().count());
-            let rows = |t: &str| rows_of(&filled(t), 20).len();
+            let rows = |t: &str| wrap(&filled(t), WIDTH).len();
             let kind = id.split('.').next().unwrap_or_default();
             let last = id.rsplit('.').next().unwrap_or_default();
             let fits = match (kind, last) {
@@ -61,7 +64,7 @@ fn each_text_fits_where_it_is_shown() {
                 ("ribbon", _) => !text.contains('-') && bytes <= 80,
                 ("button", _) => chars <= WIDTH,
                 ("plugin", "description") => chars <= 240,
-                ("status", _) => rows(text) <= rows(CATALOGS.text("en", id)).max(STATUS_ROWS),
+                ("status", _) => rows(text) <= rows(CATALOGS.text("en", id)).max(IN_SIGHT),
                 _ => true,
             };
             if !fits {

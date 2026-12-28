@@ -17,7 +17,7 @@ Soubor stroje (`.mch`) deklaruje **typ**: `mill`, `router`, `lathe`, `mill-turn`
 |---|---|---|---|
 | Frézka | Frézování 2D, frézování 3D, vrtání, víceosové obrábění | všechny postprocesory pro frézování | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Router | stejné operace jako u frézky, s možnostmi pro router | všechny postprocesory pro frézování | Tormach 24R, xsTECH, Sienci AltMill |
-| Soustruh | Soustružení a navíc osové vrtání (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (pracovní návrh) | Turning center 2-axis (centrum pro soustružení), Tormach 8L, 15L, 15LX |
+| Soustruh | Soustružení a navíc osové vrtání (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D a 801T, pracovní návrh), Centroid CNC12 Lathe (pracovní návrh), Doosan Puma Lathe (pracovní návrh) | Turning center 2-axis (centrum pro soustružení), Tormach 8L, 15L, 15LX |
 | Soustružnicko-frézovací stroj (poháněné nástroje) | frézování a soustružení | všechny postprocesory pro frézování a pro soustruhy, kromě Heidenhain Klartext | Multitasking 5-axis |
 | Plazma | Pouze Plasma Profile (plazmový profil) | Tormach PathPilot Plasma | Tormach 1300PL |
 | Drátová / hloubicí EDM | Wire Contour – obrys drátem (drátová EDM); Sinker Burn, Side Burn (hloubicí EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (doplňte jejich data EDM), AGIECUT Classic 2S (šablona, pouze pro postprocesor Agie Wire EDM (AgieVision)), G-EDM Wire EDM (šablona pro postprocesor G-EDM Wire EDM; zadejte své pojezdy a podmínky), Brother HS-70A (zadejte jeho pojezdy; nahraďte vzorové podmínky); soubor stroje pro hloubicí EDM dodejte vlastní |
@@ -30,7 +30,7 @@ Výběr nabízí postprocesory pro typ stroje daného upnutí. Načtený postpro
 
 ## Frézka
 
-Výchozí typ. Pás karet zobrazuje sekce pro frézování (2D, 3D, Drilling, Multi-axis). Rotační osy v souboru zpřístupní operace pro rotační osu a víceosové obrábění; osa, která uvádí směr naklápění (naklápěcí hlava nebo kolébka), naklápí frézu, zatímco stůl C pouze otáčí součást. Program, který požaduje naklopení, jež stroj nedokáže zaujmout, je odmítnut a hlášení to konkrétně uvede.
+Výchozí typ. Pás karet zobrazuje skupiny pro frézování (2D, Drill, 3D, Probe). Rotační osy v souboru přidají skupinu Multi-axis s operacemi pro rotační osu a víceosové obrábění; osa, která uvádí směr naklápění (naklápěcí hlava nebo kolébka), naklápí frézu, zatímco stůl C pouze otáčí součást. Program, který požaduje naklopení, jež stroj nedokáže zaujmout, je odmítnut a hlášení to konkrétně uvede.
 
 Nastavení obrábění 3+2 a plynulého 4osého a 5osého obrábění, stroje a postprocesory, které je umožňují, a prováděné kontroly popisuje [4osé a 5osé obrábění](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprocesor čte ze souboru stroje tato nastavení řídicího systému a nást
 
 - `controller.haas_control` vybírá `classic` nebo `ngc` pro postprocesor Haas, když je volba **Control generation** (generace řídicího systému) nastavena na **From machine**. Šablona Haas VF-7 Classic vybírá `classic`. Pokud toto pole chybí, postprocesor použije NGC.
 - `controller.work_offset_max` je poslední řádek presetů řídicího systému. Postprocesor odmítne posunutí počátku s vyšším číslem a uvede název upnutí.
+- `general.pallet_changer` má hodnotu true nebo false. True znamená, že stroj má dvoupaletový výměník. Postprocesor LinuxCNC potom mezi dvěma sekcemi, které uvádějí různé palety, zapíše po odskoku M60, a to jen pro tyto dva názvy. Hodnota, která není true ani false, je odmítnuta a hlášení ji jmenuje. Program, který uvádí třetí paletu nebo který uvádí paletu jen u některých sekcí, je odmítnut a hlášení to konkrétně uvede. Postprocesor čte paletu z proudu programu.
 - `tooling.marking_head` udává značicí hlavu plazmového, vodního nebo laserového stroje: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` a `dy` určují polohu značicí hlavy vůči řezací hlavě v délkových jednotkách souboru. `on_code` a `off_code` jsou čísla M kódů od 1 do 999. Kód, který řídicí systém již používá (M0-M9, M30, M60, M200-M213), je odmítnut a zpráva jej jmenuje; stejně jsou odmítnuty dva shodné kódy, nulový ofset a značicí hlava na jiném druhu stroje. Operace Center Punch, která značí značicí hlavou, tento blok vyžaduje.
 - `tooling.max_tool_number` je nejvyšší číslo nástroje v tabulce nástrojů. Každý postprocesor odmítne vyšší číslo nástroje a ve zprávě je uvede, a to ještě před zápisem programu: "tool number ... is above the machine tool table maximum ..." (číslo nástroje je nad maximem tabulky nástrojů stroje). Přečíslujte nástroj, nebo v souboru stroje uveďte skutečný limit řídicího systému. U stroje, který žádný limit neuvádí, zůstává v platnosti vlastní pravidlo postprocesoru. Dodávané frézky Tormach PathPilot uvádějí 1000 a soustruhy PathPilot 99.
 - `tooling.d_number: "tool-number"` způsobí, že postprocesor Siemens 840D zapíše břit D shodný s číslem nástroje T.
@@ -95,13 +96,13 @@ Knihovna dodává také stroje **Sienci AltMill 2x4**, **4x4** a **4x8**, spáro
 
 ## Soustruh
 
-Pracovní vřeteno otáčí součástí; X je průměr. Pás karet zobrazuje Vrtání (osová operace Drill) a Soustružení. Operace frézování se na soustruhu odmítají a operace Drill je přípustná jen proto, že díra v ose vřetena je nejjednodušší díra, kterou lze z revolverové hlavy vyrobit: díra mimo osu je odmítnuta a hlášení ji výslovně uvede.
+Pracovní vřeteno otáčí součástí; X je průměr. Pás karet zobrazuje Soustružení (Turning) a Drill (osový vrták, Drill). Operace frézování se na soustruhu odmítají a operace Drill je přípustná jen proto, že díra v ose vřetena je nejjednodušší díra, kterou lze z revolverové hlavy vyrobit: díra mimo osu je odmítnuta a hlášení ji výslovně uvede.
 
 Upnutí na soustruhu může udávat **limit otáček upínání**, tedy jmenovité maximum sklíčidla nebo kleštiny. Při konstantní řezné rychlosti (G96) je strop otáček v postprocesovaném výstupu nejnižší z limitů stroje, nástroje a upínání. Při konstantních otáčkách (G97) je operace nad limitem odmítnuta při kontrole programu, nikdy se potichu neomezí. Zdvihy suportů se posuzují na postprocesované dráze.
 
 Soubory Tormach 8L, 15L Slant-PRO a 15LX Slant-PRO udávají tuhé závitování (podle jejich návodů k obsluze), takže okno Machines u nich zobrazuje **yes**. V grafickém okně leží osa vřetena soustruhu zleva doprava a jeho pracovní prostor je válec kolem této osy.
 
-Postprocesory: Fanuc Lathe (výchozí pro soustruh) a Tormach PathPilot Lathe.
+Postprocesory: Fanuc Lathe (výchozí pro soustruh), Tormach PathPilot Lathe a Siemens Sinumerik Lathe (808D a 801T, pracovní návrh — uživatel, který má tento stroj, musí provést řez naprázdno a podat hlášení **Machine support report**, než bude v řádku uvedeno **supported**).
 
 Častá odmítnutí: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` a `<post> does not serve <machine>, a turning machine` (postprocesor pro frézování u soustružnického upnutí).
 
@@ -160,4 +161,4 @@ Operace se posuzují vůči stroji při postprocesování, takže přepnutí upn
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -43,7 +43,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Glodanje-struganje.** U CamCraftu to je strug (višenamjenski strugarski centar) koji obavlja i glodanje pogonjenim alatima, obično na C osi, tako da u jednom stezanju i gloda i struže. Mill-turning u grupi Setup prikazuje i grupe operacija glodanja i grupe operacija struganja. Ugrađena mašina je `millturn.mch` (Multitasking 5-axis). Ista riječ ponekad se koristi za struganje na glodalici, što je drugačije stezanje: pogledajte tu stavku. Pogledajte [Stezanja](@/guide/set-up/setups.md#machines).
 
-**Model.** Uvezena 3D mreža, STEP datoteka ili SolidCraft dizajn (STL, OBJ, STEP, `.sc` ili `.solidcraft`) koji opisuje dio. Uvezite ga pomoću **Model** u grupi File. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Uvezena 3D mreža, STEP datoteka ili SolidCraft dizajn (STL, OBJ, STEP, `.sc` ili `.solidcraft`) koji opisuje dio. Uvezite ga pomoću **File > Import model…**. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Izvorna datoteka.** Vlastita datoteka CAD programa (`.f3d`, `.sldprt`), s historijom karakteristika koja se može uređivati. CamCraft je ne otvara: izvezite STEP ili je konvertujte pomoću programa Dutchman. Pogledajte [Od modela do mašine](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

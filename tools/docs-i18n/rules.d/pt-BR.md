@@ -6,3 +6,4 @@ Brazilian Portuguese, peck drilling: *furação intermitente (pica-pau)*. *Perfu
 Brazilian Portuguese, gouge: *invasão*. *Sobrecorte* is the wanted Overcut. The Drill operation: *furação* or *Drill*. *Broca* is only the tool.
 Brazilian Portuguese, clearance as a height or a plane: *altura de segurança*, or with *plano* or *Z*, never a distance alone.
 Brazilian Portuguese, mesh: *malha*, not *grelha*. A tab of the app: *aba*, not *guia*. *Sobremetal*, without a hyphen; material left after a cut is not *sobremetal*.
+Brazilian Portuguese, chuck: *placa de torno*, its jaws *castanhas*; the jaws of a vise: *mordentes*. Thread pitch: *passo*; thread lead: *passo helicoidal*.

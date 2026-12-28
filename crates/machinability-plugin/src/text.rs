@@ -124,6 +124,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "step.place.hole.other",
     ),
     (
+        "step.left.one",
+        "step.left.few",
+        "step.left.many",
+        "step.left.other",
+    ),
+    (
         "step.place.pocket.one",
         "step.place.pocket.few",
         "step.place.pocket.many",

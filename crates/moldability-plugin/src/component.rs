@@ -3,17 +3,16 @@
 //! (component/make.rs), what the panel shows (component/drawn.rs) and its declarations. Only the
 //! WebAssembly build has it; everything it calls is tested natively in the other modules. The WIT
 //! file is the machinability plugin's copy of SolidCraft's (crates/machinability-plugin/wit), world
-//! `panel-plugin`.
+//! `panel-plugin-v2`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin", generate_all });
+wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin-v2", generate_all });
 
 use crate::failure::{self, Failure};
 use crate::kept::{self, Kept};
 use crate::options;
-use crate::stale;
 use crate::text::{t, tf};
-use crate::{hinge, pick, steps};
+use crate::{hinge, mold_tab, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, user_storage};
 use machinability_plugin::rated;
@@ -93,8 +92,9 @@ fn to_failure(e: &PluginError) -> Failure {
 /// fails (the machinability plugin's rule, CamCraftLabs#315). No rows of an old check stay.
 fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
     let plain = failure::plain(&to_failure(e));
+    // Not a warning: SolidCraft would put it beside its own "finished" in one message.
     say(
-        log::Level::Warn,
+        log::Level::Info,
         &format!(
             "moldability: check failed: {} {}",
             plain.problem, plain.todo
@@ -103,6 +103,7 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
     let cells = kept::failed_cells(&plain.problem, &plain.todo);
     draw(cells, t("status.not_checked"))?;
     keep(None)?;
+    drawn::keep_failed(Some((&plain.problem, &plain.todo)))?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
@@ -198,7 +199,8 @@ fn export_report(params: &Value) -> Result<Value, PluginError> {
     let checked = run_check(params)?;
     let page = crate::page::html(&checked);
     files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
-    status(t("status.exported"))?;
+    let name = design::full_name(crate::REPORT_FILE)?;
+    status(&tf("status.exported", &[("file", &name)]))?;
     let mut reply = checked.reply;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)
@@ -239,7 +241,9 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
 /// tab Make mold says with them.
 fn complete(panel: &mut Kept, values: Value, s: &mold::Settings, bodies: usize) {
     let (machine, gate) = (options::machine(&values), options::gate(&values));
-    panel.mold = crate::make_mold::about(s, machine, gate, bodies);
+    let missing = mold_tab::missing(s, machine, gate, bodies);
+    panel.mold_ready = missing.is_empty();
+    panel.mold = mold_tab::tab(&s.process, missing, None);
     panel.values = values;
 }
 
@@ -256,17 +260,17 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     if let Some(k) = crate::pour::step(row) {
         return step::pour(k);
     }
+    // A line of the tab Make mold opens its full text, or closes it.
+    if let Some(n) = plugin_panel::lines::line_of(row) {
+        return step::mold(n);
+    }
     // Rows of another shape may name other faces: nothing is selected.
     let last = last_check()?;
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
-        draw_over(l.take_away())?;
-        status(t("status.stale"))?;
+        draw_over(l.away(&now, shape.as_deref()))?;
+        status(l.why_old(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
-    }
-    // The row that opens folded details names no faces (CamCraftLabs#1415).
-    if row == plugin_panel::overview::MORE_ROW {
-        return step::more();
     }
     let args = selection(row)?;
     // The details of the chosen line (CamCraftLabs#1415), when the work folder has the panel.
@@ -291,7 +295,6 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let mut reply = json!({ "selected": selected });
     if let Some(mut panel) = kept {
         if let Some(line) = line {
-            panel.more &= panel.chosen == Some(line);
             (panel.chosen, panel.all) = (Some(line), false);
             reply["line"] = json!(line + 1);
         }
@@ -308,28 +311,6 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
-/// The `design.changed` listener: the panel says when its check is out of date (stale.rs), and its
-/// answer and steps go away until the checked shape is back. It is read-only with a small budget,
-/// so it does not check again by itself. A panel that no entry ever drew says how to start.
-fn changed(params: &Value) -> Result<Value, PluginError> {
-    let now = match machinability_plugin::options::event_design(params) {
-        Some(d) => d,
-        None => token()?,
-    };
-    let last = last_check()?;
-    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
-    if let Some(shown) = shown {
-        // No note: this entry is read-only. `shown_over` counts its texts instead.
-        let mut cells = status_over(&shown.status, last.as_ref())?;
-        cells.extend(shown.cells);
-        draw_over(cells)?;
-    } else if last.is_none() && drawn::noted()?.is_none() {
-        let mold = crate::make_mold::about(&mold::Settings::default(), None, None, 1);
-        draw_over(kept::first_cells(&mold))?;
-    }
-    Ok(reply)
-}
-
 fn settings() -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     forms::open("check", &values.to_string())?;
@@ -339,7 +320,9 @@ fn settings() -> Result<Value, PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
+        let p = options::from_ribbon(&entry, p);
         let result = match entry.as_str() {
+            "check" | "export-report" if make::stands(&p)? => make::undo_first(),
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),
@@ -351,7 +334,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "make-mold" => make::entry(&p),
             steps::FIX => step::fix(),
             steps::BACK | steps::NEXT | steps::WHY | steps::OTHER => step::press(&entry),
-            "changed" => changed(&p),
+            "changed" => changed::changed(&p),
+            "leave" => changed::leave(),
             _ => return Err(invalid("entry", tf("error.no_entry", &[("entry", &entry)]))),
         };
         let reply = match result {
@@ -372,6 +356,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod changed;
 mod design;
 mod drawn;
 mod limits;
@@ -380,6 +365,6 @@ mod panel;
 mod part;
 mod step;
 use design::{components, export, no_place, parts, selection, to_check};
-use drawn::{draw, draw_kept, draw_over, keep, last_check, status, status_over};
+use drawn::{draw, draw_kept, draw_over, keep, last_check, status};
 
 export!(Plugin);

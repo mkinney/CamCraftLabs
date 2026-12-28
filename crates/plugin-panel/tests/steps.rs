@@ -107,12 +107,8 @@ fn the_answer_and_the_counts_are_the_first_rows() {
     let paths: Vec<&str> = cells.iter().map(|(p, _)| p.as_str()).collect();
     assert_eq!(
         paths,
-        [
-            "/summary/0/id",
-            "/summary/0/text",
-            "/summary/1/id",
-            "/summary/1/text"
-        ]
+        // A list, whose row is its label: it has no header.
+        ["/summary/0/label", "/summary/1/label"]
     );
 }
 

@@ -5,3 +5,4 @@ German, the table of an A, B or C axis: *Rundtisch* or *Drehtisch*. *Maschinenti
 German, stock that is not cut yet: not *Restmaterial*. The reach of a tool: not *Auskraglänge*, which is the stick-out.
 German, flute length: *Span-Nutlänge*, the glossary word.
 German, names of settings and options that the app shows in English: "English (German)".
+German, lead angle of a face mill: *Einstellwinkel*. *Anstellwinkel* is the tool tilt. A rotary axis in general: *Rundachse*, because it can be in a head. End of travel: *Endanschlag*. Thread pitch: *Teilung*; thread lead: *Steigung*.

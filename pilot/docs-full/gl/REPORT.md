@@ -185,3 +185,42 @@ other reader has read them.
 | wordlist | 8 | 174 | 850955 | 4367449 | 182877 | 14.04 | 34 |
 
 Read 3 is not in this table: its tokens were not recorded in the same form. Wall time of the first run, without read 3: 2026-12-23 19:16 PST to 2026-12-23 20:02 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 0 / 7 / 2 / 1 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: Z stop / upper stop read as a mechanical stop, not the end of Z travel; "clamp" was a workholding strap clamp.
+- `316baf6c`: Probe that feeds "into material" was translated as feeding "towards the material".
+- `26bdeb1f`: "G50 S alone before G96" read as "only before G96"; now "in a block of its own".
+- `b9025335`: "frame commands" read as any coordinate system commands, not Sinumerik FRAME; false other sense "pass" removed (threading passes are pasadas).
+- `23b285a1`: "part turned about Y" read as already turned; the part rotates about Y.
+- `5b4707d5`: "bridged hole" was "furado salvado" (saved hole), not a hole the passes cross without lifting.
+- `49a91850`: Second "lead" was bare "avance", which is the glossary word for feed; now thread advance per turn.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 423 uses, 373 ok, 50 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 5199 uses, 4670 ok, 498 other sense, 31 violations.
+- Violations in the segments of this run: 0.
+
+This is not a native review. Tokens and time were not recorded.

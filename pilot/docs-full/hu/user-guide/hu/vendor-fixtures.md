@@ -12,7 +12,7 @@ A felfogólapok, alaplapok és moduláris satuk gyártói STEP-modelleket teszne
 
 1. Válassza a **File > Model** menüpontot (Ctrl+O), és jelölje ki a `.step` (vagy `.stp`) fájlt.
 2. A hüvelyk mértékegységet megadó STEP-fájlt a CamCraft hüvelykben olvassa be, és milliméterben jeleníti meg. Ellenőrizzen egy ismert méretet a gyártó műszaki rajza alapján (például egy lemez teljes hosszát). Ha az eltérés 25.4-szeres, a fájl mértékegysége nem az, amit a műszaki rajz megad; mielőtt folytatná, kérjen a gyártótól metrikus vagy javított modellt.
-3. A **Setup > Stock** alatt található egy **Units** választó: **Millimeters** vagy **Inches**. Ez csak a számok megjelenítését és beírását módosítja. Magát a modellt a program mindig milliméterben tárolja.
+3. A felfogás **Post** oldalán van egy **Program units** választó: **Millimeters** vagy **Inches**. Módosítja a számok megjelenítését és beírását, valamint a posztolt program mértékegységét. Magát a modellt a program mindig milliméterben tárolja.
 4. A CamCraft elutasítja az olyan STEP-összeállítást, amely az előfordulásain keresztül elmozgat, elforgat vagy megismétel egy alkatrészt, és az üzenet megnevezi a testet. A CamCraft még nem alkalmazza az összeállítási elhelyezéseket (#6707). A #6707 előtt az ilyen alkatrész rossz helyre került, vagy csak egy példányban jelent meg. Kérje a gyártótól a modellt egyetlen alkatrészként, vagy exportálja egy CAD-programból egyetlen alkatrészként, az összeállítási struktúra nélkül.
 
 ## 2. Tájolja úgy, hogy az asztalon üljön
@@ -49,4 +49,4 @@ A modellnek a felfogó felületével lefelé kell a gépasztalon ülnie.
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hu%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hu%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hu%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hu%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

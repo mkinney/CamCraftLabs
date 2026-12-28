@@ -30,9 +30,9 @@ camcraft-cli mcp
 | **无界面** | `camcraft-cli mcp` | 由服务器保存在内存中的一个文档。没有窗口。 |
 | **连接到已打开的应用** | 用 `camcraft-ui --mcp-port <port>` 启动应用（或设置 `CAMCRAFT_MCP_PORT`），然后由客户端运行 `camcraft-cli mcp --connect 127.0.0.1:<port>` | 打开窗口中的文档，实时操作：可以看着智能体工作，其操作步骤会记入窗口的撤销历史。 |
 
-除非主动启用，否则连接模式处于关闭状态。应用仅在环回地址（127.0.0.1）上监听，一次只为一个客户端提供服务，默认情况下，客户端 300 秒内未发送任何完整行即会被断开连接。端口 `0` 表示自动选择一个空闲端口。
+除非主动启用，否则连接模式处于关闭状态。应用仅在环回地址（127.0.0.1）上监听，一次只为一个客户端提供服务，默认情况下，客户端 300 秒内未发送任何完整行即会被断开连接。如果有另一个客户端在等待连接，活动的 `--mcp-port` 会话还会在 30 分钟后（或在 `--mcp-idle-timeout` 更长时，经过该时间后）让出。排队的客户端如果在正常关闭之前发送过消息，仍算作在等待，因为 TCP 无法区分正常关闭与等待应答的写端半关闭。端口 `0` 表示自动选择一个空闲端口。
 
-要延长空闲时间窗口，请设置 `camcraft-ui --mcp-port 7777 --mcp-idle-timeout 1800`。`CAMCRAFT_MCP_IDLE_TIMEOUT` 提供同一个值；两者同时存在时以命令行选项为准。请使用 64 位无符号整数可容纳的非负整秒数。`0` 禁用空闲超时，包括在 UI 连接上完成身份验证之后。环境变量为空白时使用默认值。值无效时会中止启动，并给出指明具体错误的信息。UI 连接仍要求在五秒内发出有效的 hello 消息。行限制、单客户端占用和关闭行为保持不变。请在应用上设置此选项，而不是在 stdio 桥接程序上设置。应用关闭连接后，桥接程序不会自动重新连接。
+要延长空闲时间窗口，请设置 `camcraft-ui --mcp-port 7777 --mcp-idle-timeout 1800`。`CAMCRAFT_MCP_IDLE_TIMEOUT` 提供同一个值；两者同时存在时以命令行选项为准。请使用 64 位无符号整数可容纳的非负整秒数。`0` 禁用空闲超时（包括在 UI 连接上完成身份验证之后），并禁用 30 分钟的会话让出。环境变量为空白时使用默认值。值无效时会中止启动，并给出指明具体错误的信息。UI 连接仍要求在五秒内发出有效的 hello 消息。行限制、单客户端占用和关闭行为保持不变。请在应用上设置此选项，而不是在 stdio 桥接程序上设置。应用关闭连接后，桥接程序不会自动重新连接。
 
 <a id="setting-up-an-mcp-client"></a>
 
@@ -216,13 +216,13 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 |---|---|
 | 文档与历史记录 | `open_project`, `new_document`, `list_documents`, `activate_document`, `close_document`, `save_project`, `get_job`, `get_selection`, `set_units`, `set_planner`, `undo`, `redo` |
 | 帮助 | `list_tips` |
-| 模型、模型组和共享几何 | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
+| 模型、模型组和共享几何 | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `replace_threads`, `restore_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `move_model_group`, `rotate_model_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
 | DXF 和 SVG 轮廓 | `import_dxf`, `import_svg`, `move_dxf_profile`, `move_profile_chains`, `split_profile` |
 | 雕刻文字 | `insert_text` |
 | 快速工序（按尺寸生成形状） | `add_sketch_recipe`, `edit_sketch_recipe`, `add_quick_op` |
 | 轮廓字体文字（封闭形状） | `insert_outline_text` |
-| 装夹与零点偏移 | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
-| 夹具与装夹 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
+| 装夹与零点偏移 | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `set_setup_probe_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
+| 夹具与装夹 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `confirm_fixture_gap`, `get_fixture_clearance`, `set_fixture_clearance_threshold`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `seat_fixture`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
 | 刀具与刀柄 | `list_tool_catalog`, `add_tool`, `set_tool`, `import_tool_library`, `export_tool_library`, `list_holder_library`, `set_tool_holder`, `get_tool_cutter_profile`, `set_tool_cutter_profile`, `set_tool_cutter_params`, `edit_tool`, `delete_tool`, `duplicate_tool`, `rename_tool`, `import_tool_holder_dxf`, `export_tool_holder_dxf`, `convert_tool_step_to_profile` |
 | 材料与切削数据 | `set_work_material`, `set_stock_material`, `suggest_cutting_data`, `apply_cutting_data` |
 | 工艺卡 | `export_setup_sheet_pdf` |
@@ -290,7 +290,9 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 `list_posts {}` 列出内置后处理器和用户的 `.cps` 文件。每一行给出支持的机床类型、程序单位、文件扩展名和声明的选项。`select_post {"post":"Haas"}` 以一个撤销步骤选定文档的后处理器。对自定义脚本给出 `.cps` 路径，使用默认值则给出 `null`。
 
-`preview_post` 运行脚本并返回程序文本，不写入文件。给出 `source` 或 `path`，以及一个 `sample`（`Facing`、`Contour`、`Pocket`、`Drilling`）。省略 `sample` 时使用文档中的工序及其安装的机床。`machine` 仅用于示例。脚本出错时返回 `ok: false` 和出错行号，行号从一开始计数。
+`preview_post` 运行脚本并返回程序文本，不写入文件。给出 `source` 或 `path`，以及一个 `sample`（`Facing`、`Contour`、`Pocket`、`Drilling`）。省略 `sample` 时使用文档中的工序及其安装的机床。`machine` 仅用于示例。脚本出错时返回 `ok: false` 和出错行号，行号从一开始计数。`findings` 按 `verify` 的检查发现的结构给出警告。
+
+当程序检查关卡或某条警告拒绝 `post` 或 `preview_post` 时，应答保留其文本，并添加结构化内容：`reason`（同一文本）和 `findings`，结构与 `verify` 的检查发现相同。已写出的 `post` 在 `findings` 中列出其自身的警告。
 
 `save_post_script {"file":"my-post","source":"..."}` 保存到 `CAMCRAFT_POSTS` 下，或保存到用户数据文件夹中的 `camcraft/posts` 下。请给出不带路径的文件名。使用 `"overwrite": true` 可替换现有文件。实时运行的应用程序在保存或选定后处理器之前会先询问。启动无界面服务器（`camcraft-cli mcp`）时加上 `--allow-post-save` 可启用保存功能。
 
@@ -314,7 +316,7 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 ### 刀具库与机床刀具表
 
-`import_tool_library` 和 `export_tool_library` 接受原生 `.camtools` 文件，以及 Tormach PathPilot `.csv` 刀具表和 Hurco WinMax `.TCM` 库。可传入可选的 `format`（`"auto"`、`"camtools"`、`"pathpilot"` 或 `"hurco"`）和 `units`（`"mm"` 或 `"inch"`，对于控制器刀具表默认使用文档单位）。导出结果的 `warnings` 会指出 Hurco `.TCM` 文件未写入量规长度的每一把刀具。字段映射和拒绝情形见[刀具与刀具库](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax)。
+`import_tool_library` 和 `export_tool_library` 接受原生 `.camtools` 文件，以及 Tormach PathPilot `.csv` 刀具表和 Hurco WinMax `.TCM` 库。可传入可选的 `format`（`"auto"`、`"camtools"`、`"pathpilot"` 或 `"hurco"`）和 `units`（`"mm"` 或 `"inch"`，对于控制器刀具表默认使用文档单位）。Hurco `.TCM` 导出会拒绝刀柄未声明量规长度的刀具（绘制的轮廓、导入的实体、组件叠层）：请将此类刀具导出为 `.camtools`。字段映射和拒绝情形见[刀具与刀具库](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax)。
 
 ### 刀具组件与装配体
 
@@ -397,4 +399,4 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

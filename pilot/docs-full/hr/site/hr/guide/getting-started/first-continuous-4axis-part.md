@@ -46,7 +46,7 @@ Os šipke je os X jer se microARC 4 okreće oko X. Nultočka obratka G54 nalazi 
 
 1. **Postavite stroj.** U pregledniku kliknite redak **Machine**. Na popisu **Library** odaberite `Tormach 770MX + microARC 4`.
 2. **Odaberite postprocesor.** U pregledniku kliknite redak **Post** i na popisu odaberite `Tormach PathPilot`.
-3. **Postavite jedinicu.** Kliknite {{ <icon name="tree-stock" /> }} **Stock** na vrpci. U retku **Units** odaberite **Inches**. Ovaj program počinje s `G20`.
+3. **Postavite jedinicu.** Na istoj stranici, u retku **Program units**, odaberite **Inches**. Ovaj NC program počinje s `G20`.
 
 Datoteka s opisom stroja navodi četiri podatka o osi A. Prije nego što se pouzdate u program, usporedite svaki od njih sa svojim strojem:
 
@@ -61,8 +61,8 @@ Brzina osi A od 360 stupnjeva u minuti jest brzina kojom je simulator PathPilot 
 
 ## Model, pripremak i nultočka obratka
 
-1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i odaberite `examples/models/first-continuous-4axis-part.obj`. OBJ datoteka nema mjernu jedinicu i CamCraft njezine brojeve čita kao milimetre. Os modela je os X. Njegov slobodni kraj je na X 0, a os prolazi kroz Y 0, Z 0.
-2. **Postavite pripremak.** Na stranici Stock odaberite **Box**. Upišite **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, zatim **X center** -1, **Y center** 0 i **Z bottom** -0.375. Kliknite **Apply**. Kvadar predstavlja 2 in šipke koji su izvan čeljusti. Pripremak oblika Cylinder uvijek stoji uzduž Z, pa ne može biti šipka uzduž X.
+1. **Uvezite model.** Odaberite **File** > **Import model…** i odaberite `examples/models/first-continuous-4axis-part.obj`. OBJ datoteka nema mjernu jedinicu i CamCraft njezine brojeve čita kao milimetre. Os modela je os X. Njegov slobodni kraj je na X 0, a os prolazi kroz Y 0, Z 0.
+2. **Postavite pripremak.** Otvorite izbornik grupe **Setup** (kliknite njezin naziv ispod gumba) i odaberite {{ <icon name="tree-stock" /> }} **Stock**. Odaberite **Box** i **Fixed size**. Upišite **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, zatim, pod **Position and rotation**, **X center** -1, **Y center** 0 i **Z bottom** -0.375. Svaka se vrijednost primjenjuje kada napustite njezino polje. Kvadar predstavlja 2 in šipke koji su izvan čeljusti. Pripremak oblika Cylinder uvijek stoji uzduž Z, pa ne može biti šipka uzduž X.
 3. **Provjerite nultočku obratka.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Zadržite **X origin**, **Y origin** i **Z origin** na 0.
 
 CamCraftu ne zadajete gdje se nalazi rotacijska os. Rotacijska operacija određuje os rotacije prilagodbom modelu, a ta os mora ležati na pravcu osi A stroja. Postprocesor zatim zakreće svaku točku oko nultočke obratka. Zato G54 Y0 i Z0 moraju biti na pravcu oko kojeg se stol okreće. Na stroju:
@@ -77,7 +77,7 @@ CamCraftu ne zadajete gdje se nalazi rotacijska os. Rotacijska operacija određu
 
 Upotrijebite kuglasto vretenasto glodalo od 1/8 in. Njegov zaobljeni vrh prati radijalne dodirne točke prolaza. Rotary Parallel planira i s ravnim vretenastim glodalom ili torusnim glodalom, ali takav se program još ne može postprocesirati: materijal koji ostavlja ne mjeri se. Za dio koji želite rezati upotrijebite kuglasti alat.
 
-Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Postavite **Type** na **Ball nose** i upišite ove vrijednosti:
+Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New...** i **New tool…**. Postavite **Type** na **Ball nose** i upišite ove vrijednosti:
 
 | Polje | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Spiralni žlijeb dulji je od polumjera šipke, 0.375 in, jer se alat spušta niz
 
 ## Operacija
 
-Dodajte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** s kartice tijeka rada **Multi-axis**. Postavite njegovo polje **Tool** na `BN 1/8`, kuglasto vretenasto glodalo, a polje **Source** na model, `first-continuous-4axis-part`. Kliknite **Rename**, upišite `Journal` i odaberite **Apply name**. Zatim postavite ove vrijednosti:
+Dodajte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** iz grupe **Multi-axis** na vrpci. Postavite njegovo polje **Tool** na `BN 1/8`, kuglasto vretenasto glodalo, a polje **Source** na model, `first-continuous-4axis-part`. Kliknite **Rename**, upišite `Journal` i odaberite **Apply name**. Zatim postavite ove vrijednosti:
 
 | Kartica | Postavka | Vrijednost |
 |---|---|---|
@@ -323,4 +323,4 @@ Program ostavlja čeonu plohu na strani stezne glave, pa ne prereže šipku. Nij
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

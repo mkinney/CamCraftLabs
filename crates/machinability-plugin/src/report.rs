@@ -6,7 +6,7 @@ use crate::faces::{ScFace, label};
 use crate::text::{t, tf};
 use machinability::Analysis;
 use machinability::brep::Brep;
-use plugin_panel::table;
+use plugin_panel::{SAY_ALL, SAY_FIX, say_rows, table};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -133,9 +133,8 @@ pub fn groups(m: &crate::list::Model) -> Value {
     Value::Array(list)
 }
 
-/// The panel's cells of a rating: the answer and the status at the top (`/summary`), the step
-/// (`/step`), the overview of four columns (`/overview`) and the details of its chosen row
-/// (`/findings`, CamCraftLabs#1415), and the list's model for later clicks.
+/// The panel's cells of a rating: the answer at the top (`/summary`), the step (`/step`), the list
+/// (`/findings`, CamCraftLabs#1415) and the status (`/status`), and the list's model for later clicks.
 pub fn cells(
     a: &Analysis,
     b: &Brep,
@@ -145,25 +144,23 @@ pub fn cells(
 ) -> (Vec<(String, Cell)>, crate::list::Model) {
     let mut model = crate::list::model(a, ids, radius);
     model.rating = crate::panel::rating_lines(a, bodies, b.faces.len());
-    let saved = crate::list::Saved {
-        model,
-        view: crate::list::View::default(),
-        chosen: None,
-        status: t("status.rated").into(),
-    };
+    let saved = crate::list::Saved::new(model, t("status.rated"));
     (screen(&saved), saved.model)
 }
 
-/// Every cell of the panel but the log, as `saved` keeps it: the answer, the status, the step, the
-/// overview and the details of the chosen row. SolidCraft's `set-data` cannot take a row away, so a
+/// Every cell of the panel but the log, as `saved` keeps it: the answer, the status, the step and the
+/// list. SolidCraft's `set-data` cannot take a row away, so a
 /// click clears the panel and draws it all again from this.
 pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
     let m = &saved.model;
     let mut out = crate::panel::status(&saved.status);
     out.extend(crate::steps::cells(saved));
-    out.extend(crate::overview::rows(m));
-    out.extend(crate::details::rows(saved));
-    out.extend(crate::make_it::rows(m.make_it.as_ref()));
+    out.extend(crate::overview::rows(saved));
+    out.extend(say_rows(SAY_FIX, &[crate::steps::say(m)], 0));
+    out.extend(say_rows(SAY_ALL, &crate::fixarea::say(saved), 0));
+    out.extend(crate::make_it::page(m));
+    // Each button that can work now is on, the others are grey.
+    out.extend(crate::on::rows(saved));
     out
 }
 
@@ -177,73 +174,98 @@ pub const PANEL_HEIGHT: f64 = 720.0;
 /// Moldability panel's title when both plugins share one dock (CamCraftLabs#563).
 pub const PANEL_TITLE: &str = "panel.title";
 
-/// The columns of the overview: the key (`plugin_panel::overview::KEYS`) and the text id.
-const COLUMNS: [(&str, &str); 4] = [
-    ("problem", "panel.column.problem"),
-    ("where", "panel.column.where"),
-    ("bad", "panel.column.bad"),
-    ("fix", "panel.column.fix"),
-];
+/// The panel before the first check, and of a design without one: each tab says what to do, so each
+/// grey button beside it has its reason. **Make it** works then: its run checks the design first.
+pub fn first(status: &str) -> Vec<(String, Cell)> {
+    let mut out = crate::panel::status(status);
+    out.extend(crate::steps::top_rows(&crate::steps::unchecked()));
+    for table in ["step", "findings"] {
+        out.extend(plugin_panel::text_rows(table, &[t("panel.first").into()]));
+    }
+    out.extend(say_first());
+    out.extend(crate::make_it::rows(None));
+    out.extend(plugin_panel::switch::cells(
+        [crate::make_it::ASK_ENTRY],
+        true,
+    ));
+    out
+}
+
+/// The lines about the buttons while the panel has no check: that is why they are grey.
+pub fn say_first() -> Vec<(String, Cell)> {
+    let say = |bind| say_rows(bind, &[t("step.press")], 0);
+    [SAY_FIX, SAY_ALL].into_iter().flat_map(say).collect()
+}
 
 /// The panel's layout as plain constants ([`Widget`], shared with the moldability panel):
 /// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
 /// copies them into the WIT records without any JSON (CamCraftLabs#384). Node 0 is the root.
-/// Each label is a text id; the declarations look it up (text.rs).
-pub const LAYOUT: [Widget; 20] = [
+/// Each label is a text id; the declarations look it up (text.rs). The panel of the workspace is about
+/// 250 points wide, so no row has more buttons than fit in it, and the list above the tabs always has
+/// two rows, so the tabs never move under the mouse. The status stands right under the buttons of each
+/// tab, and then what they do now or why they are grey: that is in sight there, however far the table
+/// below is scrolled (CamCraftLabs#1498).
+pub const LAYOUT: [Widget; 23] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
-    table("/summary", "panel.summary"),
+    Widget::List { bind: "/summary" },
     Widget::Tabs(&[
         ("panel.tab.fix", 4),
-        ("panel.tab.all", 8),
-        ("panel.tab.make_it", 14),
-        ("panel.tab.log", 17),
+        ("panel.tab.all", 10),
+        ("panel.tab.make_it", 16),
+        ("panel.tab.log", 20),
     ]),
     // One step at a time (CamCraftLabs#1386).
-    Widget::Group(&[5, 6, 7]),
+    Widget::Group(&[5, 6, 7, 8, 9]),
+    Widget::Switched(&crate::manifest::STEP_FIX),
+    Widget::Switched(&crate::manifest::STEP_BUTTONS),
+    STATUS,
+    Widget::List { bind: "/say-fix" },
     table("/step", "panel.step"),
-    Widget::Toolbar(&crate::manifest::STEP_FIX),
-    Widget::Toolbar(&crate::manifest::STEP_BUTTONS),
-    // Everything the rating found, with every button of its own.
-    Widget::Group(&[9, 10, 11, 12, 13]),
-    Widget::Toolbar(&crate::manifest::PART_BUTTONS),
-    Widget::Toolbar(&crate::manifest::FIX_BUTTONS),
-    // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
-    // rule; the details under them say which apply to the chosen row and what they do.
-    Widget::Toolbar(&crate::manifest::HOLE_BUTTONS),
-    // One line for each kind of problem, and the details of the chosen one (CamCraftLabs#1415).
-    Widget::Columns {
-        bind: "/overview",
-        columns: &COLUMNS,
-        on_select: Some("show"),
-    },
+    // Everything the rating found, with the fixes of the chosen line and of the part.
+    Widget::Group(&[11, 12, 13, 14, 15]),
+    Widget::Switched(&crate::manifest::FIX_BUTTONS),
+    Widget::Switched(&crate::manifest::PART_BUTTONS),
+    STATUS,
+    Widget::List { bind: "/say-all" },
     Widget::Table {
         bind: "/findings",
-        label: "panel.details",
+        label: "panel.list",
         on_select: Some("show"),
     },
     // The Make it page (CamCraftLabs#1295): a click on a line opens its why.
-    Widget::Group(&[15, 16]),
-    Widget::Toolbar(&crate::manifest::MAKE_BUTTONS),
+    Widget::Group(&[17, 18, 19]),
+    Widget::Switched(&crate::manifest::MAKE_BUTTONS),
+    STATUS,
     Widget::Table {
         bind: "/make",
         label: "panel.make_it",
         on_select: Some("show"),
     },
-    Widget::Group(&[18, 19]),
-    Widget::Toolbar(&crate::manifest::LOG_BUTTONS),
+    // Its file is in the ribbon.
+    Widget::Group(&[21, 22]),
+    STATUS,
     table("/log", "panel.log"),
 ];
+
+/// The status, in each tab.
+const STATUS: Widget = Widget::List { bind: "/status" };
 
 /// The panel's declarations, as `runtime.ui` in plugin.json holds them. The component's
 /// `ui-provider.describe` returns the same (the host checks that the two agree; the opening
 /// height is a manifest hint the WIT records do not carry).
 ///
-/// Every table but the overview has one text column: SolidCraft 0.60.2 gives each column the same
-/// width and cuts a cell's text at its edge (CamCraftLabs#309). At the top: Check part and Settings, then the
-/// answer, the counts and the status; under them four tabs (CamCraftLabs#1386): one step at a time,
-/// everything the rating found with its buttons, the Make it page, and the run log. A table SolidCraft draws above another one scrolls
-/// in what the later one leaves, so each tab holds one long table, last.
+/// Every table has one text column: SolidCraft gives each column the same width and cuts a cell's text at
+/// its edge (CamCraftLabs#309). At the top: Check part and Settings, then the answer and the counts;
+/// under them four tabs (CamCraftLabs#1386): one step at a time, everything the rating found with its
+/// buttons, the Make it page, and the run log.
 pub fn panel_declarations() -> Value {
-    plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT, t)
+    plugin_panel::declarations(
+        crate::options::PANEL,
+        PANEL_TITLE,
+        PANEL_HEIGHT,
+        &LAYOUT,
+        &crate::manifest::WORKSPACES,
+        t,
+    )
 }

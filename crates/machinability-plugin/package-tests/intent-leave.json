@@ -1,0 +1,9 @@
+{
+  "entry": "intent",
+  "description": "CamCraftLabs#1498: the user leaves the plugin's workspace, which SolidCraft tells this entry: the panel is hidden, and nothing else happens.",
+  "design": "clean.sc",
+  "params": {"workspace": "machinability"},
+  "expect": {
+    "reply": {"result": {"shown": false}}
+  }
+}

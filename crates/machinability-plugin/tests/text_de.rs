@@ -3,7 +3,7 @@
 //! names of the plugin's own buttons.
 //! Provenance: our own tests.
 
-use machinability_plugin::panel::{STATUS_ROWS, WIDTH, rows_of};
+use machinability_plugin::panel::{STATUS_ROWS, WIDTH, wrap};
 use machinability_plugin::text::CATALOGS;
 use plugin_panel::text::placeholders;
 
@@ -83,8 +83,8 @@ fn german_texts_fit_where_they_are_shown() {
 fn german_status_lines_take_no_more_rows_than_english() {
     for (id, text) in german().iter().filter(|(id, _)| id.starts_with("status.")) {
         let en = CATALOGS.text("en", id);
-        let most = rows_of(&filled(en), 20).len().max(STATUS_ROWS);
-        let rows = rows_of(&filled(text), 20);
+        let most = wrap(&filled(en), WIDTH).len().max(STATUS_ROWS);
+        let rows = wrap(&filled(text), WIDTH);
         assert!(rows.len() <= most, "{id}: {} rows: {rows:?}", rows.len());
     }
 }

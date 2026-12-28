@@ -6,8 +6,8 @@
 use machinability::Settings;
 use machinability_plugin::list::{self, Saved, View};
 use machinability_plugin::report::{Cell, screen};
-use machinability_plugin::{Rated, rate};
-use plugin_panel::overview::{CELL, MORE_ROW};
+use machinability_plugin::{Rated, fixarea, rate};
+use plugin_panel::room;
 use plugin_panel::width::of;
 
 fn rated(name: &str) -> Rated {
@@ -24,18 +24,13 @@ fn rated(name: &str) -> Rated {
     rate(&text, &s, &["Body1".into()], &[]).expect("rate")
 }
 
-/// The panel after a click on `row`, or before any click, with its details open.
+/// The panel after a click on `row`, or before any click.
 fn after(m: &list::Model, row: Option<&str>) -> Vec<(String, Cell)> {
+    let mut saved = Saved::new(m.clone(), "Rated.");
     let view = row.map(|r| list::clicked(m, &View::default(), r));
-    screen(&Saved {
-        model: m.clone(),
-        view: View {
-            more: true,
-            ..view.unwrap_or_default()
-        },
-        chosen: row.map(String::from),
-        status: "Rated.".into(),
-    })
+    saved.view = view.unwrap_or_default();
+    saved.chosen = row.map(String::from);
+    screen(&saved)
 }
 
 fn texts(cells: &[(String, Cell)], bind: &str, key: &str) -> Vec<String> {
@@ -67,10 +62,10 @@ fn the_lines_are_the_steps_in_order_then_the_notes() {
                 "{name}: a click on the line is a click on its rule"
             );
         }
-        for key in ["/problem", "/where", "/bad", "/fix"] {
-            for t in texts(&after(&m, None), "/overview/", key) {
-                assert!(of(&t) <= CELL, "{name}{key}: {t}");
-            }
+        let cells = after(&m, None);
+        assert!(!cells.iter().any(|(p, _)| p.starts_with("/overview/")));
+        for t in texts(&cells, "/findings/", "/text") {
+            assert!(of(&t) <= room(0), "{name}: {t}");
         }
     }
 }
@@ -86,85 +81,60 @@ fn the_details_follow_the_chosen_line() {
         let rows = texts(&cells, "/findings/", "/text");
         assert!(score(&rows), "{rows:?}");
         let ids = texts(&cells, "/findings/", "/id");
-        assert_eq!(ids[0], line.id, "the rule comes first");
+        // The details open under the line, so nothing above the click moves; the other lines stay.
+        let at = ids.iter().position(|id| *id == line.id).expect("the line");
+        let rule = m.rules.iter().find(|r| r.id == line.id).expect("rule");
+        let under = |id: &String| ids.iter().position(|x| x == id).expect("a row") > at;
+        assert!(rule.problems.iter().all(|p| under(&p.id)));
         let others = m.rules.iter().filter(|r| r.id != line.id);
-        assert!(others.into_iter().all(|r| !ids.contains(&r.id)));
-        let fix = list::chosen(&m, Some(&line.id)).join(" ");
-        assert!(rows.join(" ").contains(&fix), "{fix}: {rows:?}");
+        for r in others {
+            assert!(ids.contains(&r.id) && !ids.contains(&r.problems[0].id));
+        }
+        let mut saved = Saved::new(m.clone(), "");
+        saved.chosen = Some(line.id.clone());
+        // What the buttons do stands above the list (tests/say.rs).
+        for fix in fixarea::items(&saved).into_iter().map(|i| i.text) {
+            assert!(rows.join(" ").contains(&fix), "{fix}: {rows:?}");
+        }
     }
 }
 
 #[test]
 fn show_all_lists_every_rule_and_an_old_panel_still_opens() {
     let mut m = rated("slot_plate").model;
-    let saved = |m: &list::Model| Saved {
-        model: m.clone(),
-        view: View {
-            all: true,
-            ..View::default()
-        },
-        chosen: None,
-        status: "Rated.".into(),
-    };
-    let ids = texts(&screen(&saved(&m)), "/findings/", "/id");
+    let mut saved = Saved::new(m.clone(), "Rated.");
+    saved.view.all = true;
+    let ids = texts(&screen(&saved), "/findings/", "/id");
     for r in &m.rules {
         assert!(ids.contains(&r.id));
         assert!(r.problems.iter().all(|p| ids.contains(&p.id)));
     }
     // The file that a version before the table kept has no lines: the list makes them.
     m.overview.clear();
-    let first = texts(&after(&m, None), "/overview/", "/id");
-    assert_eq!(first[0], m.rules[0].id);
+    let ids = texts(&after(&m, None), "/findings/", "/id");
+    assert!(m.rules.iter().all(|r| ids.contains(&r.id)));
 }
 
 #[test]
 fn a_part_with_nothing_to_fix_says_so() {
     let m = rated("clean").model;
     let cells = after(&m, None);
-    let first = texts(&cells, "/overview/", "/problem");
-    if m.rules.is_empty() {
-        assert_eq!(first, ["Nothing to fix"]);
-        let ids = texts(&cells, "/overview/", "/id");
-        assert!(ids.iter().all(|id| list::is_info_row(id)));
-    }
+    assert!(m.rules.is_empty());
     let rows = texts(&cells, "/findings/", "/text");
+    assert_eq!(rows[0], list::none_found());
     assert!(rows.iter().any(|t| t.starts_with("Score 100")), "{rows:?}");
 }
 
+/// The sentences of the list are no findings: a click on one leaves the row of the fix buttons alone.
 #[test]
-fn long_details_are_folded_under_a_long_table() {
+fn a_click_on_a_sentence_keeps_the_chosen_line() {
     let m = rated("machinability_demo").model;
     let line = &m.overview[0].id;
-    let view = list::clicked(&m, &View::default(), line);
-    let draw = |view: &View| {
-        screen(&Saved {
-            model: m.clone(),
-            view: view.clone(),
-            chosen: Some(line.clone()),
-            status: "Rated.".into(),
-        })
-    };
-    let ids = |view: &View| texts(&draw(view), "/findings/", "/id");
-    let short = ids(&view);
-    assert_eq!((short.len(), short[5].as_str()), (6, MORE_ROW));
-    // A click on the last row opens them, with nothing left out and the same line chosen.
-    let open = list::clicked(&m, &view, MORE_ROW);
-    assert_eq!((open.more, &open.only), (true, &view.only));
-    let whole = ids(&open);
-    let last = texts(&draw(&view), "/findings/", "/text");
-    assert_eq!(
-        last[5],
-        format!("Click here to see all {} rows.", whole.len())
-    );
-    assert_eq!(whole[..5], short[..5]);
-    assert!(!whole.contains(&MORE_ROW.to_string()));
-    // They stay open for the same line and are short again for another one.
-    assert!(list::clicked(&m, &open, line).more);
-    assert!(!list::clicked(&m, &open, &m.overview[1].id).more);
-    // Each sentence row of the details leaves the row of the fix buttons alone.
+    let ids = texts(&after(&m, Some(line)), "/findings/", "/id");
     let event = |id: &String| serde_json::json!({"event": "press", "row": id});
-    let sentences = whole.iter().filter(|id| list::is_info_row(id));
-    for id in sentences.chain([&short[5]]) {
+    let sentences: Vec<_> = ids.iter().filter(|id| list::is_info_row(id)).collect();
+    assert!(!sentences.is_empty());
+    for id in sentences {
         let row = machinability_plugin::rated::row(&event(id), Some(line.clone()));
         assert_eq!(row.as_ref(), Some(line), "{id}");
     }

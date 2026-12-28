@@ -7,12 +7,25 @@
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
-use plugin_panel::Cell;
+use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, say_rows, switch, wrap};
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
+
+/// The lists of what the buttons of a tab do, in the order of [`Last::say`].
+pub const SAY: [&str; 3] = [SAY_FIX, SAY_ALL, SAY_MOLD];
+
+/// The mold that **Make mold** made of the checked part (CamCraftLabs#1498).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Made {
+    /// The shape of the design with the mold in it.
+    pub fingerprint: String,
+    /// What the button said.
+    pub status: String,
+}
 
 /// The check the panel shows, and the status line that goes with it.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +38,19 @@ pub struct Last {
     /// them away when the design is not the checked one, and gives them back when it is again.
     pub top: [String; 2],
     pub step: Vec<(bool, String)>,
+    /// The entries of the buttons that are on, with spaces between: they go grey with the steps.
+    pub on: String,
+    /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
+    pub say: [Vec<String>; 3],
+    pub made: Option<Made>,
+}
+
+/// What the design is to the check.
+enum Now {
+    Checked,
+    /// The finished mold of the checked part: Undo leads back to the check.
+    Mold,
+    Old,
 }
 
 /// What the listener writes on the panel.
@@ -44,7 +70,32 @@ impl Last {
             status: status.into(),
             top: steps::unchecked(),
             step: steps::old(),
+            on: String::new(),
+            say: Default::default(),
+            made: None,
         })
+    }
+
+    /// The record with what the tabs say of their buttons.
+    pub fn with_say(mut self, say: [Vec<String>; 3]) -> Last {
+        self.say = say;
+        self
+    }
+
+    /// The record after **Make mold** said `status`; `shape` is that of the design now.
+    pub fn with_made(mut self, shape: Option<String>, status: &str) -> Last {
+        self.made = shape.map(|fingerprint| Made {
+            fingerprint,
+            status: status.into(),
+        });
+        self
+    }
+
+    /// Whether the design that `token` names, with the shape `shape`, is the mold that was made of the
+    /// checked part. Not in another session: SolidCraft has no Undo there that leads back to the part.
+    pub fn is_mold(&self, token: &Value, shape: Option<&str>) -> bool {
+        let made = self.made.as_ref().map(|m| m.fingerprint.as_str());
+        made.is_some() && made == shape && self.is_of_design(token)
     }
 
     /// The record with the answer and the tab Fix of `steps`.
@@ -53,45 +104,109 @@ impl Last {
         self
     }
 
-    /// The record after a click under the new token `now`: the same check with another status.
-    pub fn moved(self, now: &Value, status: &str) -> Option<Last> {
-        let (top, step) = (self.top, self.step);
-        let last = Last::new(now, self.fingerprint, status)?;
-        Some(Last { top, step, ..last })
+    /// The record with the buttons `on`.
+    pub fn with_buttons(mut self, on: &[&str]) -> Last {
+        self.on = on.join(" ");
+        self
     }
 
-    /// The line of a press on the panel when the design `token` names has another shape.
-    pub fn why_old(&self, token: &Value) -> &'static str {
-        if rated::design_id(token).is_some_and(|id| id != self.document_id) {
+    /// The flags of the buttons that this check turned on.
+    fn buttons(&self, on: bool) -> Vec<(String, Cell)> {
+        switch::cells(self.on.split_whitespace(), on)
+    }
+
+    /// The record after a click under the new token `now`: the same check with another status.
+    pub fn moved(self, now: &Value, status: &str) -> Option<Last> {
+        let new = Last::new(now, self.fingerprint, status)?;
+        Some(Last {
+            document_id: new.document_id,
+            revision: new.revision,
+            fingerprint: new.fingerprint,
+            status: new.status,
+            ..self
+        })
+    }
+
+    /// Whether the check is of the design that `token` names, whatever its shape is now.
+    pub fn is_of_design(&self, token: &Value) -> bool {
+        rated::design_id(token).is_some_and(|id| id == self.document_id)
+    }
+
+    /// The line of a press on the panel when the design `token` names has another shape, `shape`.
+    pub fn why_old(&self, token: &Value, shape: Option<&str>) -> &'static str {
+        if self.is_mold(token, shape) {
+            t("mold.made.about")
+        } else if rated::design_id(token).is_some() && !self.is_of_design(token) {
             t("status.other_design")
         } else {
             t("status.stale")
         }
     }
 
-    /// The cells that take the answer and the steps of this check off the panel.
+    /// The cells that take the answer and the steps of this check off the panel, and turn its
+    /// buttons off: they work on the checked shape only.
     pub fn take_away(&self) -> Vec<(String, Cell)> {
-        steps::cells_over(&steps::unchecked(), &steps::old(), &self.step)
+        self.replaced(&steps::unchecked(), &steps::old(), t("step.press"))
+    }
+
+    /// [`Last::take_away`], but on the mold that was made of the part the panel says that it is one.
+    pub fn away(&self, token: &Value, shape: Option<&str>) -> Vec<(String, Cell)> {
+        if self.is_mold(token, shape) {
+            self.replaced(&mold_top(), &mold_step(), t("mold.made.undo"))
+        } else {
+            self.take_away()
+        }
+    }
+
+    fn replaced(
+        &self,
+        top: &[String; 2],
+        step: &[(bool, String)],
+        say: &str,
+    ) -> Vec<(String, Cell)> {
+        let mut out = steps::cells_over(top, step, &self.step);
+        let rows = |texts: &[String]| texts.iter().map(|x| wrap(x, WIDTH).len()).sum();
+        for (bind, before) in SAY.iter().zip(&self.say) {
+            out.extend(say_rows(bind, &[say], rows(before)));
+        }
+        out.extend(self.buttons(false));
+        out
+    }
+
+    /// The cells that give them back, over those of [`Last::away`].
+    fn give_back(&self) -> Vec<(String, Cell)> {
+        let gone = [t("step.press"), t("mold.made.undo")].map(|x| wrap(x, WIDTH).len());
+        let mut out = steps::cells_over(&self.top, &self.step, &mold_step());
+        for (bind, texts) in SAY.iter().zip(&self.say) {
+            out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
+        }
+        out.extend(self.buttons(true));
+        out
     }
 
     /// The record as user storage keeps it.
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
-            "top": self.top, "step": self.step})
+            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
     }
 
     /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
     pub fn from_json(v: &Value) -> Option<Last> {
         let text = |key: &str| v.get(key).and_then(Value::as_str).map(String::from);
+        // The steps of a version before the grey buttons would stand without any button.
+        let on = text("on");
+        let kept = |key| v.get(key).filter(|_| on.is_some());
         Some(Last {
             document_id: text("document_id")?,
             revision: text("revision"),
             fingerprint: text("fingerprint"),
             status: text("status").unwrap_or_default(),
-            // A record of a version before the steps has none.
-            top: read(v, "top").unwrap_or_else(steps::unchecked),
-            step: read(v, "step").unwrap_or_else(steps::old),
+            top: kept("top").and_then(read).unwrap_or_else(steps::unchecked),
+            step: kept("step").and_then(read).unwrap_or_else(steps::old),
+            on: on.unwrap_or_default(),
+            say: v.get("say").and_then(read).unwrap_or_default(),
+            made: v.get("made").and_then(read),
         })
     }
 
@@ -102,23 +217,20 @@ impl Last {
         matches!((self.fingerprint.as_deref(), now), (Some(a), Some(b)) if a == b)
     }
 
-    /// Why the panel's rows are not of the design `token` names as it is now: the status line
-    /// to show, or `None` when they are (or `token` names no design). `fingerprint` is called
-    /// only when the token is not the checked one.
-    fn outdated(
-        &self,
-        token: &Value,
-        fingerprint: impl FnOnce() -> Option<String>,
-    ) -> Option<&'static str> {
-        if rated::design_id(token)? != self.document_id {
-            return Some(t("status.other_design"));
+    /// What the design `token` names is to the check as it is now. `fingerprint` is called only when
+    /// the token is one of the checked design and not the checked one.
+    fn now(&self, token: &Value, fingerprint: impl FnOnce() -> Option<String>) -> Now {
+        if !self.is_of_design(token) {
+            return Now::Old;
         }
         if self.is_checked_token(token) {
-            return None;
+            return Now::Checked;
         }
-        match (self.fingerprint.as_deref(), fingerprint()) {
-            (Some(a), Some(b)) if a == b => None,
-            _ => Some(t("status.stale")),
+        let shape = fingerprint();
+        match shape.as_deref() {
+            shape if self.is_of_shape(shape) => Now::Checked,
+            shape if self.is_mold(token, shape) => Now::Mold,
+            _ => Now::Old,
         }
     }
 
@@ -128,14 +240,24 @@ impl Last {
     }
 }
 
-fn read<T: DeserializeOwned>(v: &Value, key: &str) -> Option<T> {
-    serde_json::from_value(v.get(key)?.clone()).ok()
+/// The two rows on top, and the tab Fix, on the finished mold.
+fn mold_top() -> [String; 2] {
+    [t("mold.made").into(), t("mold.made.undo").into()]
+}
+
+fn mold_step() -> Vec<(bool, String)> {
+    vec![(false, t("mold.made.about").into())]
+}
+
+fn read<T: DeserializeOwned>(v: &Value) -> Option<T> {
+    T::deserialize(v).ok()
 }
 
 /// The listener's reply and what it writes on the panel (`None`: leave the panel as it is).
 /// The same shape under a new token (a click on a finding, an undo) gives the check's own
 /// status, answer and steps back, in case an edit in between marked it out of date; else "Ready to
-/// make" and the steps go away with the shape that they are about (CamCraftLabs#1386).
+/// make" and the steps go away with the shape that they are about (CamCraftLabs#1386). On the mold that
+/// **Make mold** made of the part, what that button said stands again (CamCraftLabs#1498).
 pub fn changed(
     last: Option<&Last>,
     token: &Value,
@@ -144,19 +266,29 @@ pub fn changed(
     let Some(last) = last.filter(|_| rated::design_id(token).is_some()) else {
         return (json!({"checked": false}), None);
     };
-    match last.outdated(token, fingerprint) {
-        Some(why) => (
+    match last.now(token, fingerprint) {
+        Now::Old => (
             json!({"checked": true, "stale": true}),
             Some(Shown {
-                status: why.into(),
+                status: last.why_old(token, None).into(),
                 cells: last.take_away(),
             }),
         ),
-        None => (
+        Now::Mold => {
+            let made = last.made.as_ref();
+            (
+                json!({"checked": true, "stale": true, "mold": true}),
+                made.map(|m| Shown {
+                    status: m.status.clone(),
+                    cells: last.away(token, Some(&m.fingerprint)),
+                }),
+            )
+        }
+        Now::Checked => (
             json!({"checked": true, "stale": false}),
             (!last.is_checked_token(token)).then(|| Shown {
                 status: last.status.clone(),
-                cells: steps::cells(&last.top, &last.step),
+                cells: last.give_back(),
             }),
         ),
     }

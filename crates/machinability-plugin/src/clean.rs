@@ -4,7 +4,7 @@
 //! where the unchecked things are listed. The same words as the static page and the live page.
 //! Provenance: our own layout of the machinability crate's `checks`.
 
-use crate::panel::{self, WIDTH};
+use plugin_panel::Item;
 
 /// The list's headline when the rating found nothing.
 pub fn none_found() -> &'static str {
@@ -24,30 +24,22 @@ pub fn is_info_row(row: &str) -> bool {
         .is_some_and(|k| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// Adds the clean rows with `add(id, text, indent)`: the headline, the checks row (and under it,
-/// when `view` has it open, one row per check, indented) and "Not checked". A list saved before
-/// the checks were kept has no checks row.
-pub fn rows(checks: &[String], view: &crate::list::View, add: &mut dyn FnMut(&str, &str, i64)) {
-    let mut info = 0;
-    let mut sentence = |add: &mut dyn FnMut(&str, &str, i64), text: &str, indent: i64| {
-        for t in panel::wrap(text, WIDTH) {
-            add(&format!("{INFO_ROW}{info}"), &t, indent);
-            info += 1;
-        }
-    };
-    sentence(add, none_found(), 0);
+/// The clean rows: the headline, the checks row (and under it, when `view` has it open, one row per
+/// check, indented) and "Not checked". A list saved before the checks were kept has no checks row.
+pub fn items(checks: &[String], view: &crate::list::View) -> Vec<Item> {
+    let mut out = vec![Item::new(format!("{INFO_ROW}0"), none_found(), 0)];
     if !checks.is_empty() {
-        add(
-            CHECKS_ROW,
-            &machinability::summary::checks_label(checks.len()),
-            0,
-        );
+        let label = machinability::summary::checks_label(checks.len());
+        out.push(Item::new(CHECKS_ROW, label, 0));
         if view.open.as_deref() == Some(CHECKS_ROW) {
-            for c in checks {
-                sentence(add, &machinability::groups::capital(c), 1);
-            }
+            out.extend(checks.iter().enumerate().map(|(i, c)| {
+                let id = format!("{INFO_ROW}{}", i + 1);
+                Item::new(id, machinability::groups::capital(c), 1)
+            }));
         }
     }
     // The last row: where the things that are not checked are listed (the page's notes).
-    sentence(add, crate::text::t("list.not_checked"), 0);
+    let last = format!("{INFO_ROW}{}", checks.len() + 1);
+    out.push(Item::new(last, crate::text::t("list.not_checked"), 0));
+    out
 }

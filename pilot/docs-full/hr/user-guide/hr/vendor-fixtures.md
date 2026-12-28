@@ -12,7 +12,7 @@ Proizvođači steznih ploča s rasterom provrta, osnovnih ploča i modularnih š
 
 1. Odaberite **File > Model** (Ctrl+O) i izaberite datoteku `.step` (ili `.stp`).
 2. STEP datoteka u kojoj su deklarirani inči čita se u inčima, a prikazuje u milimetrima. Usporedite jednu poznatu kotu s crtežom proizvođača (na primjer, ukupnu duljinu ploče). Ako odstupa 25.4 puta, jedinica u datoteci nije ona koja je navedena na crtežu; prije nego što nastavite, zatražite od proizvođača metrički ili ispravljen model.
-3. **Setup > Stock** sadrži izbor **Units**, **Millimeters** ili **Inches**. On mijenja samo način na koji se brojevi prikazuju i upisuju. Sam model uvijek se sprema u milimetrima.
+3. Stranica **Post** stezanja ima izbor **Program units**, **Millimeters** ili **Inches**. On mijenja način na koji se brojevi prikazuju i upisuju te jedinicu postprocesiranog NC programa. Sam model uvijek se sprema u milimetrima.
 4. STEP sklop koji putem svojih pojavljivanja pomiče, okreće ili ponavlja neki dio odbija se, a u poruci se navodi tijelo. CamCraft još ne primjenjuje smještaje u sklopu (#6707). Prije #6707 takav se dio uvozio na pogrešno mjesto ili samo u jednom primjerku. Zatražite od proizvođača model kao jedan dio ili ga iz CAD programa izvezite kao jedan dio bez strukture sklopa.
 
 ## 2. Orijentiranje modela tako da sjedi na radnom stolu
@@ -49,4 +49,4 @@ Model mora sjediti na radnom stolu stroja s montažnom plohom prema dolje.
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28hr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28hr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

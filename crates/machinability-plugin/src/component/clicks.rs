@@ -4,16 +4,16 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{clock, files, ui, user_storage};
+use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
 use super::{
     bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
     usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
+use crate::panel::STATUS_ROWS;
 use crate::runlog;
 use crate::text::{t, tf};
-use plugin_panel::overview::MORE_ROW;
 use serde_json::{Value, json};
 
 /// A click on a row of the findings list: selects the row's faces and frames them (`view.fit`,
@@ -30,13 +30,15 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         // A line of the Make it page opens its why (CamCraftLabs#1295).
         return super::make_it::open(n);
     }
+    if let Some(k) = crate::ways::picked(row) {
+        return way(k);
+    }
     if list::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
     }
     // The checks row of a clean rating names no faces either: it opens or closes the list of the
     // checks that ran (CamCraftLabs#337), and leaves the row the fix buttons act on as it was.
-    // So does the row that opens folded details (CamCraftLabs#1415).
-    if row == list::CHECKS_ROW || row == MORE_ROW {
+    if row == list::CHECKS_ROW {
         return checks(row);
     }
     // The row names the body by its place in the list without the fixture bodies (the jaws of
@@ -63,7 +65,15 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         // and on a place row that Fix chosen still works (review of PR #410).
         Err(why) => {
             let text = crate::saved::click_status(row, &why);
-            status(&text)?;
+            // The list on the panel stays: another place in it can still be clicked.
+            ui::set_data(
+                PANEL,
+                &to_wit(crate::panel::status_over(&text, STATUS_ROWS)),
+            )?;
+            if text == t("status.place_still_fixes") {
+                let on = plugin_panel::switch::cells(["fix-row"], true);
+                ui::set_data(PANEL, &to_wit(on))?;
+            }
             ui::show_panel(PANEL, true)?;
             reply["status"] = json!(text);
             reply["saved_error"] = json!(why);
@@ -72,6 +82,9 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     };
     if let Some(mut saved) = saved {
         saved.view = list::clicked(&saved.model, &saved.view, row);
+        if saved.chosen.as_deref() != Some(row) {
+            saved.way = 0;
+        }
         saved.chosen = Some(row.to_string());
         saved.status = list::shown_status(!selected.is_null()).to_string();
         keep(&now, &saved)?;
@@ -79,15 +92,34 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         shown(&now)?;
         reply["only"] = json!(saved.view.only);
         reply["open"] = json!(saved.view.open);
-        reply["fix_area"] = json!(list::chosen(&saved.model, Some(row)));
+        reply["fix_area"] = json!(crate::fixarea::chosen(&saved));
         reply["status"] = json!(saved.status);
     }
     Ok(reply)
 }
 
+/// A click on another way to fix the chosen row: **Fix chosen** takes it now, and the status says that it
+/// is still to be pressed (CamCraftLabs#1498).
+fn way(k: usize) -> Result<Value, PluginError> {
+    let now = token()?;
+    let Ok(Some(mut saved)) = load(&now) else {
+        return Ok(json!({ "selected": null }));
+    };
+    saved.way = k;
+    saved.status = t("status.way").into();
+    keep(&now, &saved)?;
+    draw_kept(&now, &saved)?;
+    shown(&now)?;
+    Ok(json!({
+        "selected": null,
+        "way": crate::ways::chosen(&saved).map(|w| w.entry.clone()),
+        "status": saved.status,
+        "fix_area": crate::fixarea::chosen(&saved),
+    }))
+}
+
 /// A click on the checks row of a clean rating, which opens the checks (one row each) or closes
-/// them, or on the row that opens folded details: draws the panel again. The reply says whether the
-/// list is open.
+/// them: draws the panel again. The reply says whether the list is open.
 fn checks(row: &str) -> Result<Value, PluginError> {
     let now = token()?;
     let mut saved = match load(&now) {
@@ -109,7 +141,6 @@ fn checks(row: &str) -> Result<Value, PluginError> {
         "selected": null,
         "open": saved.view.open,
         "checks": saved.model.checks.len(),
-        "more": saved.view.more,
     }))
 }
 
@@ -143,10 +174,8 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
     let lines = log_lines()?;
     let text = runlog::file_text(&lines, env!("CARGO_PKG_VERSION"));
     files::write_file(crate::WORK_GRANT, runlog::LOG_FILE, text.as_bytes())?;
-    status(&tf(
-        "status.saved_log",
-        &[("n", &lines.len()), ("file", &runlog::LOG_FILE)],
-    ))?;
+    let name = super::read::full_name(runlog::LOG_FILE)?;
+    status(&tf("status.saved_log", &[("file", &name)]))?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
 }
@@ -154,10 +183,21 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
 /// **Export report** (CamCraftLabs#574): rates the design again, so the report is of the shape
 /// that is open, and writes the shop report as one web page to the work folder (page.rs).
 pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
+    let now = token()?;
+    // The rating below draws a new panel; the Make it page of the same shape stays in its tab.
+    let page = match super::step::is_current(&now)? {
+        true => load(&now).ok().flatten().and_then(|s| s.model.make_it),
+        false => None,
+    };
     let (mut reply, rated) = rate_run(params, false)?;
+    if let (Some(page), Ok(Some(mut saved))) = (page, load(&now)) {
+        saved.model.make_it = Some(page);
+        keep(&now, &saved)?;
+    }
     let page = crate::page::html(&rated);
     files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
-    status(&tf("status.saved_report", &[("file", &crate::REPORT_FILE)]))?;
+    let name = super::read::full_name(crate::REPORT_FILE)?;
+    status(&tf("status.saved_report", &[("file", &name)]))?;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)
 }

@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | Фрезова машина | 2D фрезоване, 3D фрезоване, пробиване, многоосова обработка | всеки постпроцесор за фрезоване | VMC 3-осова, 5-осова с накланяща се глава, Tormach, Carvera |
 | Рутер | същите операции като при фрезовата машина, с опции за рутер | всеки постпроцесор за фрезоване | Tormach 24R, xsTECH, Sienci AltMill |
-| Струг | Струговане, плюс аксиалната операция Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (чернова) | Струговащ център 2-осов, Tormach 8L, 15L, 15LX |
+| Струг | Струговане, плюс аксиалната операция Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D и 801T, чернова), Centroid CNC12 Lathe (чернова), Doosan Puma Lathe (чернова) | Струговащ център 2-осов, Tormach 8L, 15L, 15LX |
 | Струго-фрезова машина (задвижвани инструменти) | фрезоване и струговане | всеки постпроцесор за фрезоване и за струг, освен Heidenhain Klartext | Многозадачна 5-осова |
 | Плазма | Само Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | Телна / обемна електроерозия (EDM) | Wire Contour – контур с тел (телна EDM); Sinker Burn, Side Burn (обемна EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (допълнете EDM данните им), AGIECUT Classic 2S (шаблон, само за постпроцесора Agie Wire EDM (AgieVision)), G-EDM Wire EDM (шаблон, за постпроцесора G-EDM Wire EDM; въведете своите ходове и режими), Brother HS-70A (въведете неговите ходове; заменете примерните режими); за обемна EDM машина осигурете свой машинен файл |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## Фрезова машина
 
-Видът по подразбиране. Лентата показва разделите за фрезоване (2D, 3D, Drilling, Multi-axis). Ротационните оси във файла отключват ротационните и многоосовите операции; ос, която посочва посока на наклоняване (накланяща се глава или люлееща се маса (trunnion)), накланя фрезата, докато C маса само върти детайла. Програма, която иска наклон, който машината не може да заеме, се отхвърля, като отказът го назовава по име.
+Видът по подразбиране. Лентата показва групите за фрезоване (2D, Drill, 3D, Probe). Ротационните оси във файла добавят групата Multi-axis с ротационните и многоосовите операции; ос, която посочва посока на наклоняване (накланяща се глава или люлееща се маса (trunnion)), накланя фрезата, докато C маса само върти детайла. Програма, която иска наклон, който машината не може да заеме, се отхвърля, като отказът го назовава по име.
 
 За настройване на 3+2 обработване, непрекъсната 4-осова и 5-осова работа, кои машини и постпроцесори го позволяват и какво се проверява вижте [4-осова и 5-осова обработка](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ aliases = ["guide/machines/"]
 
 - `controller.haas_control` избира `classic` или `ngc` за постпроцесора Haas, когато **Control generation** е зададено на **From machine**. Шаблонът Haas VF-7 Classic избира `classic`. Ако полето липсва, постпроцесорът използва NGC.
 - `controller.work_offset_max` е последният ред с нулева точка в таблицата на управлението. Постпроцесорът отхвърля нулева точка с по-голям номер и назовава настройката по име.
+- `general.pallet_changer` е true или false. True означава, че машината има совалка с две палети. Тогава постпроцесорът за LinuxCNC записва M60 между две секции, които посочват различни палети, след изтеглянето, и само за тези две имена. Стойност, която не е true или false, се отхвърля, като отказът я назовава по име. Програма, която посочва трета палета или посочва палета само в някои секции, се отхвърля, като отказът я назовава по име. Постпроцесорът чете палетата от потока на програмата.
 - `tooling.marking_head` задава маркиращата глава на машина за плазмено, водоструйно или лазерно рязане: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` и `dy` са положението на маркиращата глава спрямо режещата глава, в мерната единица за дължина на файла. `on_code` и `off_code` са номера на M кодове от 1 до 999. Код, който CNC управлението вече използва (M0-M9, M30, M60, M200-M213), се отхвърля със съобщение, което го посочва по име; така се отхвърлят и два еднакви кода, нулево отместване и маркираща глава на друг вид машина. Операция Center Punch, която маркира с маркиращата глава, изисква този блок.
 - `tooling.max_tool_number` е най-големият номер на инструмент в таблицата с инструменти. Всеки постпроцесор отхвърля по-голям номер на инструмент със съобщение, което го посочва, преди да запише програмата: "tool number ... is above the machine tool table maximum ..." (номерът на инструмента е над максимума на таблицата с инструменти на машината). Преномерирайте инструмента или задайте действителното ограничение на CNC управлението в машинния файл. Машина, която не задава ограничение, запазва собственото правило на постпроцесора. Доставените фрезови машини Tormach PathPilot задават 1000, а стругове PathPilot – 99.
 - `tooling.d_number: "tool-number"` кара постпроцесора за Siemens 840D да записва режещ ръб D, равен на номера на инструмента T.
@@ -95,13 +96,13 @@ aliases = ["guide/machines/"]
 
 ## Струг
 
-Работният шпиндел върти детайла; X е диаметър. Лентата показва Drilling (аксиалната операция Drill) и Turning. Фрезовите операции се отхвърлят на струг, а Drill се допуска само защото отвор по оста на шпиндела е най-простият отвор за револверната глава: отвор извън оста се отхвърля, като съобщението го назовава.
+Работният шпиндел върти детайла; X е диаметър. Лентата показва Turning и Drill (аксиалната операция Drill). Фрезовите операции се отхвърлят на струг, а Drill се допуска само защото отвор по оста на шпиндела е най-простият отвор за револверната глава: отвор извън оста се отхвърля, като съобщението го назовава.
 
 Настройката за струг може да зададе **ограничение на оборотите от закрепването на детайла** – номиналния максимум на патронника или цангата. При постоянна скорост на рязане (G96) таванът на оборотите, изведен от постпроцесора, е най-ниският от тези на машината, инструмента и закрепването на детайла. При постоянни обороти (G97) операция над ограничението се отхвърля при проверката на програмата и никога не се ограничава мълчаливо. Ходовете на шейните се проверяват по траекторията, изведена от постпроцесора.
 
 Файловете за Tormach 8L, 15L Slant-PRO и 15LX Slant-PRO посочват твърдо нарязване на резба с метчик (според ръководствата им за оператора), затова прозорецът Machines показва **yes** за тях. В прозореца за изглед оста на шпиндела на струга е разположена отляво надясно, а работната му зона е цилиндър около тази ос.
 
-Постпроцесори: Fanuc Lathe (по подразбиране за струг) и Tormach PathPilot Lathe.
+Постпроцесори: Fanuc Lathe (по подразбиране за струг), Tormach PathPilot Lathe и Siemens Sinumerik Lathe (808D и 801T, чернова — потребител с машината трябва да изпълни въздушно рязане и да подаде **Machine support report**, преди редът да покаже **supported**).
 
 Чести откази: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` и `<post> does not serve <machine>, a turning machine` (фрезов постпроцесор в настройка за струг).
 
@@ -160,4 +161,4 @@ Wire Contour работи с машинен файл, който деклари�
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

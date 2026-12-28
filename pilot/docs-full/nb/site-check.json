@@ -1,13 +1,13 @@
 {
- "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "no": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 7417,
-    "ok": 6349,
-    "other_sense": 990,
+    "uses": 7625,
+    "ok": 6511,
+    "other_sense": 1033,
     "violations": [
      {
       "page": "developers/ai-agents.md",
@@ -21,7 +21,7 @@
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "8a6281f3048d23e4",
+      "hash": "0260eb3d1051be87",
       "term": "tool number"
      },
      {
@@ -321,6 +321,16 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "23b285a1c491add0",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "23b285a1c491add0",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "baf43ca403d5ff95",
       "term": "air"
      },
@@ -338,6 +348,11 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "41fca171d8c727fe",
       "term": "air"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "clearance"
      },
      {
       "page": "guide/operations/operations-3d.md",

@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## डॉक्यूमेंट इकाई और प्रोग्राम इकाई
 
-CamCraft के भीतर हर लंबाई हमेशा मिलीमीटर में होती है। **डॉक्यूमेंट इकाई** (मिलीमीटर या इंच, जिसे Setup > Stock पेज पर **Units** सेटिंग से चुना जाता है) केवल एक लेंस है: यह बदलती है कि लंबाई और फ़ीड कैसे दिखाए और टाइप किए जाते हैं, और संदेश उन्हें कैसे लिखते हैं। इंच में टाइप किया गया मान दर्ज होते ही मिलीमीटर में बदल जाता है, और लेंस को वापस बदलने पर सहेजी गई ज्यामिति और पैरामीटर नहीं बदलते।
+CamCraft के भीतर हर लंबाई हमेशा मिलीमीटर में होती है। **डॉक्यूमेंट इकाई** (मिलीमीटर या इंच, जिसे Post पेज पर **Program units** सेटिंग से चुना जाता है) केवल एक लेंस है: यह बदलती है कि लंबाई और फ़ीड कैसे दिखाए और टाइप किए जाते हैं, और संदेश उन्हें कैसे लिखते हैं। इंच में टाइप किया गया मान दर्ज होते ही मिलीमीटर में बदल जाता है, और लेंस को वापस बदलने पर सहेजी गई ज्यामिति और पैरामीटर नहीं बदलते।
 
 **प्रोग्राम की इकाई** वह है जिसे पोस्ट लिखता है, और वह डॉक्यूमेंट की इकाई होती है: हर पोस्ट को यही चुनाव बताया जाता है, मशीन फ़ाइल का कभी नहीं।
 
@@ -77,4 +77,4 @@ CamCraft के भीतर हर लंबाई हमेशा मिली
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।
