@@ -125,12 +125,15 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     let top = [t("step.answer.none").into(), String::new()];
     let mut out = steps::cells(&top, &said);
     out.extend(report::status(&[t("status.not_checked")]));
-    for bind in [plugin_panel::overview::BIND, mold_tab::BIND] {
+    for bind in [
+        plugin_panel::overview::BIND,
+        mold_tab::BIND,
+        crate::pour::BIND,
+    ] {
         let text = |x: &str| panel::Item::new(NONE_ROW, x, 0);
         out.extend(panel::item_rows(bind, &[text(problem), text(todo)]));
     }
     out.extend(say_first());
-    out.extend(no_advice());
     out
 }
 

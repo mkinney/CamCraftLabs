@@ -134,12 +134,18 @@ fn only_a_row_of_the_advice_names_a_step() {
 
 #[test]
 fn without_a_check_the_tab_says_which_processes_it_is_for() {
-    use moldability_plugin::kept::{failed_cells, first_cells};
-    for cells in [
-        first_cells(&Default::default()),
-        failed_cells("No.", "Do this."),
-    ] {
-        let rows = table(&cells, "pour");
-        assert!(rows[&0].1.starts_with("Only for casting"), "{rows:?}");
-    }
+    use moldability_plugin::kept::first_cells;
+    let rows = table(&first_cells(&Default::default()), "pour");
+    assert!(rows[&0].1.starts_with("Only for casting"), "{rows:?}");
+}
+
+/// A check that did not finish: the tab Pour gives the reason and the doing, as the other tabs do
+/// (CamCraftLabs#1512).
+#[test]
+fn a_failed_check_gives_the_pour_tab_its_reason() {
+    use moldability_plugin::kept::failed_cells;
+    let rows = table(&failed_cells("No.", "Do this."), "pour");
+    let texts: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+    assert!(texts.contains(&"No."), "{texts:?}");
+    assert!(texts.contains(&"Do this."), "{texts:?}");
 }

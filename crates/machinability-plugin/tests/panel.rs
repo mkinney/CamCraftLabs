@@ -186,10 +186,22 @@ fn the_slot_plate_lists_rules_then_groups() {
         ids.filter(|id| !list::is_info_row(id)).collect()
     };
     // One line for each rule: its title, and under it how bad it is, how to fix it and where.
+    // A rule that is a step stands under its step's number (CamCraftLabs#1512).
+    let numbered: Vec<(&str, usize)> = m.steps.as_ref().map_or_else(Vec::new, |s| {
+        s.list
+            .iter()
+            .enumerate()
+            .map(|(k, st)| (st.rule_id.as_str(), k + 1))
+            .collect()
+    });
     for r in &m.rules {
         let own: Vec<_> = shut.iter().filter(|(id, _, _)| *id == r.id).collect();
         assert!(own.len() >= 2, "{own:?}");
-        assert_eq!((own[0].1.as_str(), own[0].2), (r.title.as_str(), 0));
+        let want = numbered
+            .iter()
+            .find(|(id, _)| *id == r.rule_id)
+            .map_or_else(|| r.title.clone(), |(_, k)| format!("{k}. {}", r.title));
+        assert_eq!((own[0].1.as_str(), own[0].2), (want.as_str(), 0));
         assert!(own.iter().any(|(_, _, i)| *i == 1), "{own:?}");
     }
     assert!(ids(&shut).iter().all(|id| id.starts_with('r')), "{shut:?}");

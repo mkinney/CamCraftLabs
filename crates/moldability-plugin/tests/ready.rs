@@ -316,20 +316,24 @@ fn write(screen: &mut BTreeMap<String, String>, cells: Vec<(String, Cell)>) {
 }
 
 /// An edit takes the answer and every row of the step away, and an undo brings them back whole:
-/// from the record as user storage keeps it, on the panel as it stands.
+/// from the record as user storage keeps it, on the panel as it stands. The tab Mold goes out of
+/// sight behind one stale line, and comes back with its lines (CamCraftLabs#1512).
 #[test]
 fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
     for name in ["clean", "wall", "boss"] {
         let mut p = panel(name, json!({}));
         for _ in 0..2 {
             let last = Last::new(&token("a", 1), shape(100.0), &p.status).unwrap();
-            let last = Last::from_json(&last.with_steps(&p.steps).to_json()).unwrap();
+            let last =
+                Last::from_json(&last.with_steps(&p.steps).with_mold(&p.mold).to_json()).unwrap();
             let cells = p.cells();
-            let of_step = |(path, _): &(String, Cell)| {
-                path.starts_with("/step") || path.starts_with("/summary")
+            let of_panel = |(path, _): &(String, Cell)| {
+                path.starts_with("/step")
+                    || path.starts_with("/summary")
+                    || path.starts_with("/mold")
             };
             let mut screen = BTreeMap::new();
-            write(&mut screen, cells.into_iter().filter(of_step).collect());
+            write(&mut screen, cells.into_iter().filter(of_panel).collect());
             let drawn = screen.clone();
             let hear = |now: Value, volume| changed(Some(&last), &now, || shape(volume)).1;
             for (now, volume) in [(token("a", 2), 90.0), (token("b", 1), 100.0)] {
@@ -337,9 +341,15 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
                 assert!(status.contains("press Check part"), "{status}");
                 write(&mut screen, cells);
                 let left: Vec<&str> = screen.values().map(String::as_str).collect();
-                assert_eq!(left.len(), 4, "{left:?}");
-                assert_eq!(left[..2].join(" "), "Press Check part to see the steps.");
-                assert_eq!(left[2..], [UNCHECKED, "Press Check part first"]);
+                // The tab Mold stands behind one stale line, not behind the steps of another
+                // design: a click on them would only open their text of another design.
+                assert_eq!(left.len(), 7, "{left:?}");
+                assert_eq!(
+                    left[..3].join(" "),
+                    "The design has changed since this check: press Check part."
+                );
+                assert_eq!(left[3..5].join(" "), "Press Check part to see the steps.");
+                assert_eq!(left[5..], [UNCHECKED, "Press Check part first"]);
             }
             let shown = hear(token("a", 3), 100.0).unwrap();
             assert_eq!(shown.status, p.status);

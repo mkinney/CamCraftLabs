@@ -218,8 +218,20 @@ fn a_fix_keeps_the_step_and_counts_places() {
     let mut after = demo();
     after.steps.as_mut().unwrap().must = 9;
     let line = follow(&before, &mut after, None).unwrap();
-    assert_eq!(line, "Fixed. Places to fix: 17 → 9");
-    assert!(line.chars().count() <= WIDTH);
+    // The places stand in the steps they belong to (CamCraftLabs#1512).
+    let in_steps = after
+        .steps
+        .as_ref()
+        .unwrap()
+        .list
+        .iter()
+        .filter(|s| s.to_fix)
+        .count();
+    assert_eq!(
+        line,
+        format!("Fixed. 9 places to fix in {in_steps} steps (was 17).")
+    );
+    assert!(plugin_panel::wrap(&line, WIDTH).len() <= 3);
     let steps = after.steps.unwrap();
     assert_eq!((steps.at, steps.fixed), (0, true));
     assert!(text(&steps).contains("Undo takes the fix back."));
@@ -296,4 +308,52 @@ fn every_short_reason_fits_two_rows() {
         }
     }
     assert_eq!(own, 36);
+}
+
+/// The status after a fix: the count of places, kept with what the fix said when the fix left
+/// corners or made a new finding; `text` stands when the panel had no steps before. The status is
+/// the one line every tab sees (CamCraftLabs#1512).
+#[test]
+fn the_status_after_a_fix_joins_the_count_with_what_the_fix_said() {
+    let before = demo();
+    let mut after = demo();
+    after.steps.as_mut().unwrap().must = 9;
+    let count = follow(&before, &mut after, None).unwrap();
+    let told = "Rounded 8 of 12 corners with R3.9. Undo to go back.";
+    assert_eq!(
+        steps::status_after(Some(count.clone()), told, true),
+        format!("{count} {told}")
+    );
+    assert_eq!(steps::status_after(Some(count.clone()), told, false), count);
+    // A panel of an older version has no steps: the fix's own words stand.
+    assert_eq!(steps::status_after(None, told, true), told);
+    assert_eq!(steps::status_after(None, told, false), told);
+}
+
+/// The status under the counts names the tab the blue faces belong to, so that it is no claim of
+/// the tabs without a step (CamCraftLabs#1512). A machinability step marks its faces by its rule,
+/// so the test gives a row the faces a click can select.
+#[test]
+fn the_resting_line_names_the_tab_fix() {
+    let mut s = demo();
+    let steps = s.steps.as_mut().unwrap();
+    let at = steps
+        .list
+        .iter()
+        .position(|s| s.to_fix)
+        .expect("a step to fix");
+    // A row that names faces a click can select: the blue line names its tab.
+    steps.list[at].row.push_str("|0");
+    steps.at = at;
+    let line = steps.resting();
+    assert!(
+        line.contains(machinability_plugin::text::t("panel.tab.fix")),
+        "{line}"
+    );
+    // A step that marks no faces says only that the shape was checked.
+    steps.list[at].row = steps.list[at].row.split('|').next().unwrap().to_string();
+    assert_eq!(
+        steps.resting(),
+        machinability_plugin::text::t("step.rest.shape")
+    );
 }

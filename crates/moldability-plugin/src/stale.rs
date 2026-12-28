@@ -7,6 +7,7 @@
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
+use plugin_panel::lines::{self, Tab, TabLine};
 use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, say_rows, switch, wrap};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -43,6 +44,9 @@ pub struct Last {
     /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
     pub say: [Vec<String>; 3],
     pub made: Option<Made>,
+    /// The tab Mold of the checked design, which [`Last::take_away`] keeps out of sight until
+    /// the checked shape is back (CamCraftLabs#1512).
+    pub mold: Option<Tab>,
 }
 
 /// What the design is to the check.
@@ -73,6 +77,7 @@ impl Last {
             on: String::new(),
             say: Default::default(),
             made: None,
+            mold: None,
         })
     }
 
@@ -110,6 +115,12 @@ impl Last {
         self
     }
 
+    /// The record with the tab Mold `mold` of the checked design.
+    pub fn with_mold(mut self, mold: &Tab) -> Last {
+        self.mold = Some(mold.clone());
+        self
+    }
+
     /// The flags of the buttons that this check turned on.
     fn buttons(&self, on: bool) -> Vec<(String, Cell)> {
         switch::cells(self.on.split_whitespace(), on)
@@ -144,9 +155,19 @@ impl Last {
     }
 
     /// The cells that take the answer and the steps of this check off the panel, and turn its
-    /// buttons off: they work on the checked shape only.
+    /// buttons off: they work on the checked shape only. The tab Mold keeps its steps out of
+    /// sight as well: a click on them would only open their text of another design
+    /// (CamCraftLabs#1512).
     pub fn take_away(&self) -> Vec<(String, Cell)> {
-        self.replaced(&steps::unchecked(), &steps::old(), t("step.press"))
+        let mut out = self.replaced(&steps::unchecked(), &steps::old(), t("step.press"));
+        let stale = stale_mold();
+        let rows = tab_rows(&stale);
+        out.extend(lines::rows(crate::mold_tab::BIND, &stale));
+        // The listener cannot clear a row: the mold rows of the checked design that the stale
+        // heading does not cover become empty (CamCraftLabs#1512).
+        let before = self.mold.as_ref().map_or(0, tab_rows);
+        out.extend(over(crate::mold_tab::BIND, rows, before));
+        out
     }
 
     /// [`Last::take_away`], but on the mold that was made of the part the panel says that it is one.
@@ -180,6 +201,13 @@ impl Last {
         for (bind, texts) in SAY.iter().zip(&self.say) {
             out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
         }
+        let mold = self.mold.clone().unwrap_or_default();
+        let rows = tab_rows(&mold);
+        out.extend(lines::rows(crate::mold_tab::BIND, &mold));
+        // The stale heading took those rows; the ones it had and the kept tab does not fill
+        // become empty, for the listener cannot clear a row (CamCraftLabs#1512).
+        let taken = tab_rows(&stale_mold());
+        out.extend(over(crate::mold_tab::BIND, rows, taken));
         out.extend(self.buttons(true));
         out
     }
@@ -188,7 +216,8 @@ impl Last {
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
-            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
+            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made,
+            "mold": self.mold})
     }
 
     /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
@@ -207,6 +236,7 @@ impl Last {
             on: on.unwrap_or_default(),
             say: v.get("say").and_then(read).unwrap_or_default(),
             made: v.get("made").and_then(read),
+            mold: v.get("mold").and_then(read),
         })
     }
 
@@ -238,6 +268,34 @@ impl Last {
         let now = listen::revision(token);
         now.is_some() && now == self.revision
     }
+}
+
+/// The tab Mold while the design is not the checked one: one line that says so
+/// (CamCraftLabs#1512).
+fn stale_mold() -> Tab {
+    Tab {
+        lines: vec![TabLine::heading(t("status.stale"))],
+        open: None,
+    }
+}
+
+/// The rows the tab `tab` takes in the panel: one for each wrapped line of its table.
+fn tab_rows(tab: &Tab) -> usize {
+    lines::rows(crate::mold_tab::BIND, tab)
+        .iter()
+        .filter(|(path, _)| path.ends_with("/id"))
+        .count()
+}
+
+/// Empty rows from `from` up to `to`, so that the rows a table had and the new cells do not
+/// cover are cleared: `set-data` cannot take a row away (as [`steps::cells_over`]).
+fn over(bind: &str, from: usize, to: usize) -> Vec<(String, Cell)> {
+    let mut out = Vec::new();
+    for k in from..to {
+        out.extend(plugin_panel::cell_row(bind, k, "", ""));
+        out.push((format!("/{bind}/{k}/indent"), Cell::Integer(0)));
+    }
+    out
 }
 
 /// The two rows on top, and the tab Fix, on the finished mold.

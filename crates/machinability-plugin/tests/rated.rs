@@ -100,8 +100,7 @@ fn a_change_of_geometry_is_stale() {
 /// status stays; an Undo goes back to the shape before, which is stale.
 #[test]
 fn after_a_fix_the_rating_is_the_fixed_design() {
-    let status =
-        "1 corner(s) rounded with R1.3: 1 finding(s) gone, 72 left, 0 new. Undo takes it back.";
+    let status = "1 corner(s) rounded with R1.3: 1 finding(s) gone, 72 left, 0 new finding(s). Undo takes it back.";
     let fixed = rated::design_only(&token(2));
     let state = shown_d(rated::record(&fixed, shape(34945.45), status));
     let (reply, text) = listen::check(&state, &token(3), || shape(34945.45));

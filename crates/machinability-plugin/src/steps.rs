@@ -133,11 +133,12 @@ impl Steps {
         }
     }
 
-    /// The status under the counts when no action has more to say.
-    pub fn resting(&self) -> &'static str {
+    /// The status under the counts when no action has more to say. The blue line names the tab
+    /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
+    pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => t("step.rest.blue"),
-            _ => t("step.rest.shape"),
+            Some(s) if has_faces(&s.row) => tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]),
+            _ => t("step.rest.shape").to_string(),
         }
     }
 }
@@ -163,12 +164,28 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     new.fixed = true;
     new.told = told.map(String::from);
     let must = old.must != new.must || old.consider == new.consider && old.must > 0;
+    // The places stand in the steps they belong to, so that the count of the line and the
+    // count on top are one story (CamCraftLabs#1512).
+    let in_steps = new.list.iter().filter(|s| s.to_fix == must).count();
     let (id, before, after) = if must {
         ("step.fixed.must", old.must, new.must)
     } else {
         ("step.fixed.consider", old.consider, new.consider)
     };
-    Some(tf(id, &[("before", &before), ("after", &after)]))
+    Some(tf(
+        id,
+        &[("before", &before), ("after", &after), ("steps", &in_steps)],
+    ))
+}
+
+/// The status line after a fix: the count that `follow` gives, kept with what the fix said when
+/// the fix left corners or made a new finding; `text` stands when the panel had no steps before.
+/// The status is the one line every tab sees (CamCraftLabs#1512).
+pub fn status_after(line: Option<String>, text: &str, more: bool) -> String {
+    match line {
+        Some(line) if more => format!("{line} {text}"),
+        other => other.unwrap_or_else(|| text.to_string()),
+    }
 }
 
 /// The two rows on top while the panel has no answer for the design as it is now: what to press.

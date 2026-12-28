@@ -47,8 +47,13 @@ fn the_lines_are_the_steps_in_order_then_the_notes() {
         let m = rated(name).model;
         let steps = &m.steps.as_ref().expect("steps").list;
         assert_eq!(m.overview.len(), m.rules.len(), "{name}: one for each rule");
-        for (line, s) in m.overview.iter().zip(steps) {
-            assert_eq!((&line.id, &line.cells[0]), (&s.row, &s.title));
+        for (k, (line, s)) in m.overview.iter().zip(steps).enumerate() {
+            // The step's number stands before its title, so that "After step {k}" of another
+            // line names this one (CamCraftLabs#1512).
+            assert_eq!(
+                (&line.id, &line.cells[0]),
+                (&s.row, &format!("{}. {}", k + 1, s.title))
+            );
             let bad = if s.to_fix { "Must fix" } else { "Costly" };
             assert_eq!(line.cells[2], bad);
         }

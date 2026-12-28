@@ -73,6 +73,8 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         ),
     ];
     let [score, rest @ ..] = sentences;
+    // Which bodies the rating checked, when the design has more than one (CamCraftLabs#1512).
+    let bodies_line = (bodies.len() > 1).then(|| tf("rating.bodies.many", &[("n", &bodies.len())]));
     // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer,
     // the tool and its passes only ("90 deg chamfer mill from the top, 1 pass per edge").
     let tools = a.tools.iter().map(|t| {
@@ -94,6 +96,7 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
     // Another way to make the part (CamCraftLabs#1296) comes before all that is about milling it.
     let other = machinability::other_ways::lines(&a.other_ways);
     std::iter::once(score)
+        .chain(bodies_line)
         .chain(other)
         .chain(rest)
         .chain(tools)

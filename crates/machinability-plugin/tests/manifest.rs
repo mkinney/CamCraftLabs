@@ -367,6 +367,11 @@ fn the_fix_dialog_defaults_to_every_corner_with_the_rule_radius() {
         assert_eq!(p[k]["default"], 0, "{k}");
     }
     assert_eq!(p["radius"]["maximum"], 100);
+    // The finding field says where its number stands (CamCraftLabs#1512).
+    assert_eq!(
+        p["finding"]["description"],
+        json!(machinability_plugin::text::t("field.finding.help"))
+    );
     // The dialog's defaults are the same pick and radius as no parameters at all.
     let defaults = json!({"finding": 0, "like": 0, "radius": 0});
     let s = machinability::Settings::default();
@@ -451,4 +456,20 @@ fn the_dialog_offers_every_material_and_the_page_settings() {
     for d in &dirs {
         machinability::settings::parse_directions(d).expect("a direction set the CLI reads");
     }
+}
+
+/// CamCraftLabs#1512: the intent dialog's finish field says what it keeps, and its title is short
+/// enough for the dialog's column.
+#[test]
+fn the_intent_finish_field_says_what_it_keeps() {
+    let schema = machinability_plugin::intent::schema();
+    let p = &schema["properties"]["finish_ra"];
+    assert_eq!(
+        p["title"],
+        json!(machinability_plugin::text::t("field.intent.finish"))
+    );
+    assert_eq!(
+        p["description"],
+        json!(machinability_plugin::text::t("field.intent.finish.help"))
+    );
 }

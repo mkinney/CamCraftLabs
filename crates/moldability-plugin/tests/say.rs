@@ -61,7 +61,8 @@ fn other_way_changes_the_line_above_the_step() {
     let mut p = panel("draft", &json!({}));
     assert_eq!(
         text(&p.cells(), "say-fix"),
-        "Fix this: tilts 8 walls by 0.5-1 deg."
+        // The button tilts the walls of the findings, the one count of the step (#1512).
+        "Fix this: tilts 2 walls by 0.5-1 deg."
     );
     p.steps.press(WHY).expect("why");
     let mut seen = vec![text(&p.cells(), "say-fix")];
@@ -90,7 +91,7 @@ fn each_grey_button_has_its_reason_above_the_list() {
     assert_eq!(text(&clean.cells(), "say-fix"), "Nothing to fix");
     // Both work: what the first one does, and the other one's line is in the list.
     let draft = panel("draft", &json!({}));
-    assert!(text(&draft.cells(), "say-all").starts_with("Fix draft: tilts 8 walls"));
+    assert!(text(&draft.cells(), "say-all").starts_with("Fix draft: tilts 2 walls"));
     assert!(text(&draft.cells(), "findings").starts_with("Round corners: rounds 8"));
     // One is grey: its reason is above, and what the other does is on top of the list.
     let mut one = draft.clone();

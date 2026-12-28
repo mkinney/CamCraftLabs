@@ -93,7 +93,9 @@ pub fn entries(c: &Checked, s: &Steps, hint_rows: &[Row]) -> Result<Vec<Entry>, 
         out.push(Entry {
             line: Line {
                 id: row(c.rows, &numbers),
-                cells: [step.title.clone(), place, bad.into(), fix],
+                // The step's number, so that "After step {k}" of another line names this
+                // one (CamCraftLabs#1512).
+                cells: [format!("{}. {}", k + 1, step.title), place, bad.into(), fix],
             },
             numbers: numbers.iter().map(|n| n + 1).collect(),
         });

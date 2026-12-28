@@ -4,7 +4,7 @@
 //! (Apache-2.0), v0.60.2.
 
 use crate::options::{GATES, PARTING_LOWEST, PULLS, machines, materials};
-use crate::text::{t, tf};
+use crate::text::t;
 use crate::{hinge, pick};
 use serde_json::{Map, Value, json};
 
@@ -42,10 +42,11 @@ fn add(
 /// **Check part** button send its click event to the same entry.
 pub fn check_schema() -> Result<Value, String> {
     let mut processes = choices(&[("injection", "choice.process.injection")]);
+    // The process by its name in the table, never by its id (CamCraftLabs#1512).
     processes.extend(
         mold::cast::CASTING
             .iter()
-            .map(|p| choice(p, &tf("choice.process.casting", &[("process", p)]))),
+            .map(|p| choice(p, &crate::choices::process_name(p))),
     );
     processes.extend(choices(&[
         (mold::rotational::PROCESS, "choice.process.rotational"),

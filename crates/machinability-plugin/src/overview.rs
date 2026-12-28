@@ -37,7 +37,9 @@ pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
             Line {
                 id: step.row.clone(),
                 cells: [
-                    step.title.clone(),
+                    // The step's number, so that "After step {k}" of another line names this
+                    // one (CamCraftLabs#1512).
+                    format!("{}. {}", k + 1, step.title),
                     place(&step.place, step.count),
                     bad.into(),
                     fix,

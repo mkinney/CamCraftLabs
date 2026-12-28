@@ -125,7 +125,8 @@ fn a_step_says_what_the_button_does() {
     let mut s = steps("draft");
     assert_eq!(rules(&s), ["MOLD-DRAFT", "MOLD-CORNER"]);
     assert_eq!(s.button(), Ok("fix-draft"));
-    assert!(text(&s).contains("Fix this: tilts 8 walls by 0.5-1 deg."));
+    // The button counts the walls of the findings, the one count of the step (#1512).
+    assert!(text(&s).contains("Fix this: tilts 2 walls by 0.5-1 deg."));
     s.press(NEXT).unwrap();
     assert_eq!(s.button(), Ok("fix-corners"));
     let corners = text(&s);
@@ -259,4 +260,39 @@ fn the_short_texts_are_short_in_every_language() {
             }
         }
     }
+}
+
+/// The status under the counts names the tab the blue faces belong to, so that it is no claim of
+/// the tabs without a step (CamCraftLabs#1512).
+#[test]
+fn the_resting_line_names_the_tab_fix() {
+    let step = |row: &str| moldability_plugin::steps::Step {
+        rule_id: "MOLD-TEST".into(),
+        title: "A test step".into(),
+        to_fix: true,
+        count: 1,
+        row: row.into(),
+        place: String::new(),
+        measured: None,
+        short: String::new(),
+        why: String::new(),
+        source: String::new(),
+        blocked: None,
+        ways: vec![],
+    };
+    // A step whose row names faces a click can select: the blue line names its tab.
+    let mut steps = Steps::default();
+    steps.list.push(step("1|Box.4"));
+    let line = steps.resting();
+    assert!(
+        line.contains(moldability_plugin::text::t("panel.tab.fix")),
+        "{line}"
+    );
+    // A step that marks no faces says only that the shape was checked.
+    let mut bare = Steps::default();
+    bare.list.push(step("1|"));
+    assert_eq!(
+        bare.resting(),
+        moldability_plugin::text::t("step.rest.shape")
+    );
 }

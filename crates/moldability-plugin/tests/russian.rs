@@ -99,7 +99,7 @@ const SAYS: [(&str, &str); 22] = [
     ("mold.rule.MOLD-GATE-TAB.numbers", "квадратный"),
     ("thread.pitch.limit", "32 нитки на дюйм"),
     // The count stands alone, so that the noun fits each number.
-    ("summary.bodies", "тел: {n}"),
+    ("summary.bodies.many", "тел: {n}"),
     ("check.part.casting", "отливка"),
 ];
 

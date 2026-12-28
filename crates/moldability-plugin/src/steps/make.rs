@@ -195,7 +195,7 @@ fn step(
     if let Some((kind, Some(plan))) = plans.iter().find(|(k, _)| k.rules().contains(&rule)) {
         match plan {
             Ok(p) if p.targets.iter().any(|n| numbers.contains(&(n - 1))) => {
-                ways.push(button(*kind, p));
+                ways.push(button(*kind, p, found.len()));
             }
             Ok(_) => {}
             Err(why) => blocked = Some(why.clone()),
@@ -247,20 +247,22 @@ fn items(params: &Value, key: &str) -> usize {
 }
 
 /// What the button of `kind` does with the plan `p`.
-fn button(kind: Kind, p: &Plan) -> Way {
+fn button(kind: Kind, p: &Plan, n_places: usize) -> Way {
     let count = |forms, n: usize, args: &[(&str, &dyn std::fmt::Display)]| tn(forms, n, args);
     let mut text = Vec::new();
     let entry = match kind {
         Kind::Draft => {
-            let faces = p.commands.iter().map(|(_, c)| items(c, "faces")).sum();
             // The offered step has its angle as "0.5 deg".
             let angles: Vec<f64> = p
                 .commands
                 .iter()
                 .filter_map(|(_, c)| c["angle"].as_str()?.split(' ').next()?.parse().ok())
                 .collect();
+            // The button counts the walls of the findings, not their faces: the step says
+            // "2 places" and the button tilts those 2 walls, so the two counts are one
+            // (CamCraftLabs#1512).
             let forms = ("step.draft.one", "step.draft.other");
-            text.push(count(forms, faces, &[("deg", &places::range(&angles))]));
+            text.push(count(forms, n_places, &[("deg", &places::range(&angles))]));
             "fix-draft"
         }
         Kind::Corners => {

@@ -140,11 +140,12 @@ impl Steps {
         }
     }
 
-    /// The status under the counts when no action has more to say.
-    pub fn resting(&self) -> &'static str {
+    /// The status under the counts when no action has more to say. The blue line names the tab
+    /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
+    pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => t("step.rest.blue"),
-            _ => t("step.rest.shape"),
+            Some(s) if has_faces(&s.row) => tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]),
+            _ => t("step.rest.shape").to_string(),
         }
     }
 

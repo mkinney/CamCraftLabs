@@ -18,7 +18,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod check_part;
-mod choices;
+pub mod choices;
 mod dialog;
 pub mod direct;
 pub mod failure;
@@ -152,7 +152,7 @@ pub fn check_within(
         bodies: bodies.len() + copies.len(),
     };
     out.panel.steps = steps::make::steps(&of)?;
-    out.panel.status = out.panel.steps.resting().into();
+    out.panel.status = out.panel.steps.resting();
     overview::fill(&mut out.panel, &of, &out.hint_rows)?;
     report::left_out(&mut out, copies);
     out.brep = Some(brep);

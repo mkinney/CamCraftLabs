@@ -10,7 +10,7 @@
 use super::apply::FixFailed;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, read, run, status, stored};
+use super::{bodies, invalid, keep, load, read, remember, run, status, stored, token};
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -86,6 +86,15 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     let line = jaws::status(&drawn);
     status(&line).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;
+    // The panel keeps the line of the jaws until the next action: drawing them changes the
+    // design, and the `design.changed` listener draws the kept status over the panel; the
+    // resting line would take the jaws' away (CamCraftLabs#1512).
+    let now = token()?;
+    if let Ok(Some(mut saved)) = load(&now) {
+        saved.status = line.clone();
+        keep(&now, &saved)?;
+        remember(&now, &saved, &line)?;
+    }
     Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
 }
 

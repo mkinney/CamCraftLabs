@@ -92,8 +92,10 @@ pub(super) fn select(model: &Model, fit: bool) {
 /// Fix keeps `text`.
 pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str, more: bool) -> String {
     let old = load(now).unwrap_or_default();
-    old.and_then(|old| steps::follow(&old.model, model, more.then_some(text)))
-        .unwrap_or_else(|| text.to_string())
+    let line = old.and_then(|old| steps::follow(&old.model, model, more.then_some(text)));
+    // What the fix left or made new stands in the status too, not only in the tab Fix:
+    // the status is the one line every tab sees (CamCraftLabs#1512).
+    steps::status_after(line, text, more)
 }
 
 /// Whether the kept rating is of the design as it is now: its shape and the plugin's data in it.
@@ -134,9 +136,8 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     saved.status = if current {
         steps.resting()
     } else {
-        t("status.stale")
-    }
-    .into();
+        t("status.stale").to_string()
+    };
     let step = steps.now().map(|s| s.rule_id.clone());
     let reply = json!({
         "moved": true,
