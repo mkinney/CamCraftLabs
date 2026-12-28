@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** частота вращения шпинделя и скорости подачи.
 - **Machine:** только у тех немногих видов, которые управляют собственной функцией станка.
 
-Изменения на странице не применяются, пока вы не нажмёте **Apply** или {{ <icon name="act-generate" /> }} **Generate**. Оба действия можно отменить с помощью Ctrl+Z (Cmd+Z в macOS).
+Изменения на странице не применяются, пока вы не нажмёте **Apply** или {{ <icon name="act-generate" /> }} **Generate**. **Close** и переход на другую страницу тоже применяют их; **Discard edits** в меню дополнительных действий страницы отбрасывает их. Применённые изменения можно отменить с помощью Ctrl+Z (Cmd+Z в macOS).
 
 У каждого вида токарной обработки есть свой раздел с параметрами, значениями по умолчанию и типичными отказами: см. [Операции токарной обработки](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** рассчитывает траекторию и проверяет её. Операция может находиться в одном из трёх состояний (оно показано её значком в браузере):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** траектория ещё ни разу не генерировалась.
-- {{ <icon name="badge-stale" /> }} **Stale:** что-то, от чего зависит траектория (модель, заготовка, инструмент, смещение нуля или собственные настройки операции), изменилось после генерации. Сгенерируйте её заново.
-- {{ <icon name="badge-ok" /> }} **Generated:** сохранённая в кэше траектория соответствует своим исходным данным.
+- {{ <icon name="badge-never" /> }} **Never generated:** траектория ещё ни разу не генерировалась.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** что-то, от чего зависит траектория (модель, заготовка, инструмент, смещение нуля или собственные настройки операции), изменилось после генерации. Сгенерируйте её заново.
+- {{ <icon name="badge-ok" /> }} **Up to date:** сохранённая в кэше траектория соответствует своим исходным данным.
 
 В настольном приложении траектория генерируется в фоновом режиме. Пока идёт генерация, карточка вверху по центру окна просмотра показывает **Генерация** с именем операции, "(2 of 5)", когда своей очереди ждут другие операции, число секунд с начала расчёта, индикатор выполнения и кнопку **Cancel generation**. Карточка исчезает, когда траектория готова, когда в генерации отказано (причина остаётся в карточке **Issues**) или когда вы отменяете расчёт. Отмена сохраняет старую траекторию и удаляет из очереди ожидающие операции.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
