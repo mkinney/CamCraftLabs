@@ -1,11 +1,11 @@
 {
   "control": "linuxcnc",
   "rules": [
-    {"check": "axis-word-required", "codes": ["G10"], "l": [10], "or_letters": "RIJQ", "severity": "warning",
+    {"check": "axis-word-required", "codes": ["G10"], "l": [10], "or_letters": "RIJQ", "severity": "error",
      "fact": {"subject": "G10 L10", "qualifier": "", "predicate": "requires_word", "object": "P and axis words", "source": "LinuxCNC Documentation (PDF)", "page": 943}},
-    {"check": "axis-word-required", "codes": ["G10"], "l": [11], "or_letters": "RIJQ", "severity": "warning",
+    {"check": "axis-word-required", "codes": ["G10"], "l": [11], "or_letters": "RIJQ", "severity": "error",
      "fact": {"subject": "G10 L11", "qualifier": "", "predicate": "requires_word", "object": "P and axis words", "source": "LinuxCNC Documentation (PDF)", "page": 944}},
-    {"check": "axis-word-required", "codes": ["G10"], "l": [20], "or_letters": "R", "severity": "warning",
+    {"check": "axis-word-required", "codes": ["G10"], "l": [20], "severity": "warning",
      "fact": {"subject": "G10 L20", "qualifier": "", "predicate": "requires_word", "object": "P and axis words", "source": "LinuxCNC Documentation (PDF)", "page": 944}}
   ]
 }

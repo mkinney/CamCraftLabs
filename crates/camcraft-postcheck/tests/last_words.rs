@@ -40,14 +40,24 @@ fn missing(control: &str, program: &str) -> Vec<(usize, String)> {
 
 #[test]
 fn g10_l10_l11_and_l20_need_an_axis_word() {
-    for l in ["L10", "L11", "L20"] {
+    let g10 = |block: &str| found(LINUXCNC, &format!("{block}\n"), "with no axis word");
+    // rs274 refuses the first two and takes the third (harness/postcheck-rs274/needed-words).
+    for (l, severity) in [
+        ("L10", Severity::Error),
+        ("L11", Severity::Error),
+        ("L20", Severity::Warning),
+    ] {
         let bare = format!("G10 {l} P1\n");
-        let want = vec![(1, format!("G10 {l} with no axis word"))];
-        assert_eq!(missing(LINUXCNC, &bare), want);
-        // A radius or a rotation is something to set too.
-        assert_eq!(missing(LINUXCNC, &format!("G10 {l} P1 R2\n")), []);
+        let want = vec![(1, severity, format!("G10 {l} with no axis word"))];
+        assert_eq!(g10(&format!("G10 {l} P1")), want);
+        // The other values of a tool are something to set too. L20 has none.
+        for other in ["R2", "I10", "J20", "Q1"] {
+            let block = format!("G10 {l} P1 {other}");
+            let want = if l == "L20" { want.clone() } else { vec![] };
+            assert_eq!(g10(&block), want, "{block}");
+        }
         for axis in ["X", "Y", "Z", "A", "B", "C", "U", "V", "W"] {
-            assert_eq!(missing(LINUXCNC, &format!("G10 {l} P1 {axis}0\n")), []);
+            assert_eq!(g10(&format!("G10 {l} P1 {axis}0")), []);
         }
         // No fact of these controls asks for one.
         for control in [PATHPILOT, HAAS, "fanuc-0if-mc"] {
@@ -62,7 +72,7 @@ fn g10_l10_l11_and_l20_need_an_axis_word() {
         "G10 L#1 P1",
         "G10 L20 P#1",
     ] {
-        assert_eq!(missing(LINUXCNC, &format!("{other}\n")), [], "{other}");
+        assert_eq!(g10(other), [], "{other}");
     }
 }
 

@@ -1,6 +1,6 @@
 ---
 issue: 663
-summary: "Post checker: ten O-word calls inside each other are an error on LinuxCNC and a warning on PathPilot; a G10 L10, L11 or L20 with nothing to set is a warning on LinuxCNC; on Haas a G74, G76, G77 or G150 with no Z, a G150 with no Q and a G174 or G184 with no axis word are warnings"
+summary: "Post checker: ten O-word calls inside each other are an error on LinuxCNC and a warning on PathPilot; on LinuxCNC a G10 L10 or L11 with nothing to set is an error and a G10 L20 with no axis word a warning; on Haas a G74, G76, G77 or G150 with no Z, a G150 with no Q and a G174 or G184 with no axis word are warnings"
 ---
 
 ## CamCraftLabs#663 - Post checker: G10 axis words, words of the Haas cycles, how deep calls stand
@@ -9,7 +9,7 @@ summary: "Post checker: ten O-word calls inside each other are an error on Linux
 
 **Why.** These are the three parts that the pull request about needed words (CamCraftLabs#1483) named as left. The facts were in `data/ncfacts` and no rule used them.
 
-**G10 L10, L11 and L20: a warning, on LinuxCNC only.** The page asks for "P and axis words" and names no alarm. A block with an R, I, J or Q (L10 and L11) or an R (L20) has something to set, so it is not reported. The pages of PathPilot ask only for the P.
+**G10 L10, L11 and L20, on LinuxCNC only.** The page asks for "P and axis words" and names no alarm. `rs274` refuses an L10 or L11 with nothing to set ("without offsets has no effect") and takes one with only an R, so L10 and L11 are an error, but not with an R, I, J or Q. It takes an L20 with only a P, so that is a warning. It refuses an R in an L20 ("R not allowed in G10 L20"); no fact says so, and the block keeps the warning for its axis word. The pages of PathPilot ask only for the P.
 
 **Haas: only words that must be in the block.** G74, G76 and G77 keep their Z while they are on. The walk does not follow these three, so the rule holds only where no canned cycle is, or may be, active (the new field `kept` of a word rule). The Z and the Q of a G150 are asked for in each block. A G174 or G184 can tap along one axis, so one axis word is enough, although the page lists X, Y and Z.
 
@@ -21,6 +21,6 @@ summary: "Post checker: ten O-word calls inside each other are an error on Linux
 
 - Haas F and D: they stay from earlier blocks. Z of G12 and G13: the tool can be at depth before the block. X and Y of G150: the tool can be at the start hole.
 - How deep calls stand on Haas and FANUC. Haas has a limit for G65 and G66 only, and FANUC's number is from training material. Their calls lead to other files, which the checker does not read.
-- An error for G10 or for the Haas words: no fact says that the control stops.
+- An error for the Haas words: no fact says that the control stops.
 
 **Cost to change.** A line in a rule file for each code. The fields `l` and `or_letters` of `axis-word-required`, `kept` of a word rule and `depth` of an O-word rule are additions; bindings that are there need no change.

@@ -4,5 +4,6 @@ clean.ngc
 faults.ngc
 faults-axes.ngc
 warn-g53.ngc
+faults-g10.ngc
 warn-g10.ngc
 clean-g10.ngc

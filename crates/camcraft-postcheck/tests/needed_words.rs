@@ -209,7 +209,8 @@ fn the_harness_programs_have_their_findings() {
     assert_eq!(lines("clean.ngc"), Some(Vec::new()));
     // A G53 with G0 or G1 and no axis word: rs274 takes it, and the page asks for the word.
     assert_eq!(lines("warn-g53.ngc"), Some(vec![8, 9]));
-    // The same for G10 L10, L11 and L20.
-    assert_eq!(lines("warn-g10.ngc"), Some(vec![8, 9, 10]));
+    // The same for G10 L20. It refuses L10 and L11.
+    assert_eq!(lines("warn-g10.ngc"), Some(vec![8]));
+    assert_eq!(lines("faults-g10.ngc"), Some(vec![8, 9]));
     assert_eq!(lines("clean-g10.ngc"), Some(Vec::new()));
 }

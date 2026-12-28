@@ -1,12 +1,10 @@
-(Our own program: a G10 L10, L11 or L20 with no axis word)
+(Our own program: a G10 L20 with no axis word, which rs274 takes)
 G21 G17 G90 G94 G40 G49 G80
 G54
 T1 M6
 G43 H1
 S1000 M3
 G0 X0 Y0 Z5
-G10 L10 P1
-G10 L11 P1
 G10 L20 P1
 M5
 M30
