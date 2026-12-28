@@ -1,0 +1,8 @@
+- The status under the counts names the tab Fix when the blue faces mark the step shown, and says until when they stay.
+- The lines of the tab All stand under their step's number, and say "or fix it now" when the tab Fix offers the fix at once.
+- The details name every body the check took, when the design has more than one.
+- After a change of the design, the tab Mold keeps one line that says the design is not the checked one, instead of steps a click would only open.
+- The tab Pour says the reason and the todo of a check that did not finish.
+- The casting processes are called by their name in the process table, never by their id, in the dialog and the details.
+- The draft button counts the walls of the findings, so the step's places and the button's walls are one count.
+- The report and log names put the file name first, so a long folder path pushes it out of sight nowhere.

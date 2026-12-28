@@ -6,8 +6,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
 use super::{
-    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
-    usage,
+    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
+    to_wit, token, usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
@@ -185,7 +185,7 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
                 &plugin_panel::folder::named(Some(folder), runlog::LOG_FILE),
             )],
         ),
-        None => tf("status.saved_log_where", &[("file", runlog::LOG_FILE)]),
+        None => tf("status.saved_log_where", &[("file", &runlog::LOG_FILE)]),
     };
     status(&line)?;
     ui::show_panel(PANEL, true)?;
