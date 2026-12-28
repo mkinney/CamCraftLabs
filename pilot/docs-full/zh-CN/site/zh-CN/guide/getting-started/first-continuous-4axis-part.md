@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **装载机床。**在浏览器中单击 **机床** 行。在 **Library** 列表中选择 `Tormach 770MX + microARC 4`。
 2. **选择后处理器。**在浏览器中点击 **后处理** 行，然后在列表中选择 `Tormach PathPilot`。
-3. **设置单位。**单击功能区中的 {{ <icon name="tree-stock" /> }} **毛坯**。在 **Units** 行中选择 **Inches**。本程序以 `G20` 开头。
+3. **设置单位。**在同一页面的 **Program units** 行中选择 **Inches**。本程序以 `G20` 开头。
 
 机床文件对 A 轴给出了四项内容。在信任某个程序之前，请将每一项与您的机床进行比较：
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## 模型、毛坯和工件坐标系
 
-1. **导入模型。**单击 {{ <icon name="folder-open" /> }} **模型**，然后选取 `examples/models/first-continuous-4axis-part.obj`。OBJ 文件不带单位，CamCraft 将其中的数值按毫米读取。模型的轴线就是 X 轴。其自由端位于 X 0，轴线通过 Y 0、Z 0。
-2. **设置毛坯。**在毛坯页面上选择 **Box**。在 **长度（X）** 中输入 2，在 **宽度（Y）** 中输入 0.75，在 **高度（Z）** 中输入 0.75，然后将 **X center** 设为 -1，**Y center** 设为 0，**Z bottom** 设为 -0.375。单击 **应用**。该方块代表露出钳口的 2 in 棒料。圆柱毛坯总是沿 Z 方向竖立，因此不能用作沿 X 方向的棒料。
+1. **导入模型。**选择 **文件** > **Import model…** 并选取 `examples/models/first-continuous-4axis-part.obj`。OBJ 文件不带单位，CamCraft 将其中的数值按毫米读取。模型的轴线就是 X 轴。其自由端位于 X 0，轴线通过 Y 0、Z 0。
+2. **设置毛坯。**打开 **装夹** 组的菜单（单击按钮下方的组名），选择 {{ <icon name="tree-stock" /> }} **毛坯**。选择 **Box** 和 **Fixed size**。在 **长度（X）** 中输入 2，在 **宽度（Y）** 中输入 0.75，在 **高度（Z）** 中输入 0.75，然后在 **位置与旋转** 下将 **X center** 设为 -1，**Y center** 设为 0，**Z bottom** 设为 -0.375。每个值在离开其字段时生效。该方块代表露出钳口的 2 in 棒料。圆柱毛坯总是沿 Z 方向竖立，因此不能用作沿 X 方向的棒料。
 3. **检查工件坐标系。**单击 {{ <icon name="tree-wcs" /> }} **原点**。将 **X origin**、**Y origin** 和 **Z origin** 保持为 0。
 
 无需告诉 CamCraft 回转轴在哪里。回转工序会根据模型拟合出旋转轴线，该轴线必须位于机床 A 轴的轴线上。随后，后处理器绕工件坐标系旋转每个点。因此，G54 的 Y0 和 Z0 必须位于工作台回转所绕的直线上。在机床上：
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 使用 1/8 in 球头立铣刀。其圆弧刀尖跟随走刀的径向接触点。旋转平行也可以用平底立铣刀或牛鼻刀进行规划，但这样的程序目前还不能后处理：其留下的毛坯未经测量。对于要实际切削的零件，请使用球头刀具。
 
-单击 {{ <icon name="tools" /> }} **刀具**，然后单击 **新刀具…**。将 **类型** 设为 **球头刀**，并输入以下值：
+单击 {{ <icon name="tools" /> }} **刀具**，然后依次单击 **New...** 和 **新刀具…**。将 **类型** 设为 **球头刀**，并输入以下值：
 
 | 字段 | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## 工序
 
-从 **多轴** 工作流选项卡添加一个 {{ <icon name="op-rotary-parallel" /> }} **旋转平行**。将其 **刀具** 设为球头立铣刀 `BN 1/8`，将其 **来源** 设为模型 `first-continuous-4axis-part`。单击 **重命名**，输入 `Journal`，然后选择 **应用名称**。接着设置以下值：
+从功能区的 **多轴** 组添加一个 {{ <icon name="op-rotary-parallel" /> }} **旋转平行**。将其 **刀具** 设为球头立铣刀 `BN 1/8`，将其 **来源** 设为模型 `first-continuous-4axis-part`。单击 **重命名**，输入 `Journal`，然后选择 **应用名称**。接着设置以下值：
 
 | 选项卡 | 设置项 | 值 |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

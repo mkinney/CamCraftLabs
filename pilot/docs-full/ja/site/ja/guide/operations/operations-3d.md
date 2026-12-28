@@ -62,6 +62,19 @@ aliases = ["guide/operations-3d/"]
 
 Adaptive は、各レベルを一定の負荷で計画します。プランナーが拒否したレベルは Offset rings で切削され、工具経路にそのことが示されます。このようなレベルは、**Pass starts at** の指定（Inside または Outside）の側からリングを開始します。Auto の場合は Offset rings の順序を保ち、工具経路の注記にどちら側かが示されます。Adaptive では、**Method** で Spiral（らせん）か Trochoidal を選びます。Trochoidal は、そのレベルの領域内にとどまるループで各レベルを削り取ります。ループは専用の中ぐりヘリカルで進入し、退避平面上でつなぐため、Trochoidal のレベルではアプローチとリンクの設定は参照されません。ループで切削できないレベルは Spiral の計画で切削され、工具経路にその Z が示されます。オフセットシェル（Offset shells）と取り残し荒加工（Rest roughing）は Offset rings を使い続けます。**Offset shells** を使うと、レベル間でリングがモデルの表面に沿うため、急な壁は階段状ではなく、等高線（Waterline）加工のように切削されます。**Rest roughing** は、各レベルで残る部分に対して、半分の刻みの段階的な荒加工パスを最後に追加します。**Feed optimization** は、負荷の大きい切り込みで送りをプログラムされた送りより下げます（それより上げることはありません）。
 
+**最大ピックフィード。** 工具の先端が削れる幅より大きいピックフィードでは、Zigzag と Auto では列の間に残り山ができ、等高線加工（Waterline）ではリングの中央に削り残しの柱ができます。そのため上限は先端の形状で決まり、リングの上限は列の半分です。
+
+| ツール | Zigzag と Auto | 等高線加工（Waterline） |
+|---|---|---|
+| スクエアエンドミル | 直径 | 直径の半分 |
+| ラジアスエンドミル | 平らな部分（直径からコーナR二つ分を引いた値）と直径の 0.6 倍のうち、大きいほう | その半分 |
+| ボールエンドミル | 直径の 0.6 倍 | 直径の 0.3 倍 |
+| リード角が 90 度 未満の刃先交換式フライス工具 | 先端の平らな部分：45 度 の正面フライスでは、表示上の直径が 60 mm でも 48.4 mm | 先端の平らな部分の半分：24.2 mm |
+
+ボールエンドミル、またはコーナR の大きいラジアスエンドミルは、上限値で高さが直径の十分の一以下の残り山を残します。
+
+これより大きいピックフィードは、名前を示して拒否されます（"stepover ... mm leaves bands the tool cannot reach (at most ... mm for the ... strategy: ...)"（ピックフィードが大きく、工具が届かない帯が残ります））。Rotary Offset と Multi-Axis Rough にも同じ制限があります。
+
 **3D Adaptive** が Offset rings にフォールバックすると、**Adaptive fell back to Offset rings** という警告が出ます。この警告は、フォールバックしたレベル（と領域）ごとに一件と数えます。加工ステップのページのステータスには、警告の下に各フォールバックの注記が一覧表示されます。注記には、各領域の名前と、アダプティブのプランナーがその領域を切削できなかった理由が示されます。例えば、オフセットシェルは Offset rings を使い続けます。アダプティブ計画の持ち上げた戻り移動は、平面上で検証されるためです。フォールバックの警告は注意を促すものです。リングは引き続き検証されるため、**ポスト出力は保留されません**。干渉または切り込み過ぎの警告がある場合は、引き続きポスト出力できません。計画を変更するには、示された領域を確認し、その方式またはパラメータを調整してから、再生成してください。
 
 **残った素材の脇のリンク移動。** 前の加工ステップが壁に素材を残した場所（たとえば仕上げ代や、コーナーに対して太すぎる工具による削り残し）では、その壁の脇を下降するリンク移動は、残った素材の中を早送りで通りません。残った素材のすぐ上まで早送りで下降し、そこからは同じ直線上を垂直切り込みの送りで進みます。ボール工具やブルノーズ工具では、工具のコーナーも考慮します。丸いコーナー部が壁の脇に残った素材を通過してしまう早送りも、同じように送り速度で移動します。その旨は工具経路の注記に示されます。また Verify は、そのような素材を通る早送りがプログラムに残っていると、それを拒否し、どの早送りかを名指しします。
@@ -80,7 +93,7 @@ Adaptive では、円形のレベルには短いらせんが使われます。�
 
 Retract Z または Clearance Z を越える移動の後、レベル内でパスを再開する場合（たとえば島の反対側）、CamCraft は、その深さ、またはそれより深い位置で先に行った直線の切削移動が再開点の上をすでに通過し、工具の円板全体の範囲が空いていることを証明できるかを確認します（円弧移動では円板全体が空いていることは証明できません）。円板全体が空いていると証明できず、かつ **Entry** が **Plunge** でない場合、CamCraft は、先の移動を横切ることも中実部に垂直切り込みすることもなく、次の下降方法を順序どおりに試します。上の切削平面からの、加工ステップ自体の **Entry**（**Helix**、**Ramp**、または **Arc**）、パスに沿ったジグザグのランプ（注記 `entry: a pass start inside the level has no room for the entry - ramp along the pass instead`）、または真っすぐな垂直切り込み（注記 `entry: a pass start inside the level has no room for the entry or a ramp - plunged there`）です。センターカットできる工具で **Entry** が **Plunge** の場合、または円板全体が空いていると証明された場合、再開時は注記なしで垂直切り込みします。
 
-工具の **Centre cutting (may plunge into solid)** がオフの場合、レベル内でのパスの再開時には、その深さ、またはそれより深い位置での先の切削移動が工具の芯部の範囲（再開軸から工具半径の半分、つまり工具直径の四分の一以内）を除去したかどうかも確認します。芯部の範囲がまだ中実の場合、CamCraft は **Helix** か、最初の切削に沿ったジグザグのランプを試し、どちらも入らなければ加工ステップを拒否して、メッセージにその名前を示します（`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`）。先の切削で芯部の範囲が除去されている場合も、CamCraft はまず問題なく入る **Helix** か **Ramp** を試します。どちらも入らなくても加工ステップは拒否せず、除去済みの芯部の範囲に垂直切り込みし、注記 `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core` を付けます。
+工具の **Centre cutting** がオフの場合、レベル内でのパスの再開時には、その深さ、またはそれより深い位置での先の切削移動が工具の芯部の範囲（再開軸から工具半径の半分、つまり工具直径の四分の一以内）を除去したかどうかも確認します。芯部の範囲がまだ中実の場合、CamCraft は **Helix** か、最初の切削に沿ったジグザグのランプを試し、どちらも入らなければ加工ステップを拒否して、メッセージにその名前を示します（`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`）。先の切削で芯部の範囲が除去されている場合も、CamCraft はまず問題なく入る **Helix** か **Ramp** を試します。どちらも入らなくても加工ステップは拒否せず、除去済みの芯部の範囲に垂直切り込みし、注記 `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core` を付けます。
 
 **指定した面によって除去範囲が限定されます。** 面を選択した 3D Pocket は、指定した面の投影範囲だけを除去します。この範囲は 3D Finish と同じ方法で求められ、加工領域で切り取られます。除去範囲を限定できない選択は、モデル全体とは解釈されず、拒否されてメッセージにその名前が示されます。該当するのは、面がない場合、工具軸方向から見て真横になる壁、複数のモデルにまたがる指定、加工領域の外にある投影範囲です。何も指定しないか、エンティティ全体を指定した 3D Pocket は、モデル全体を除去します。部品の端に開いたポケットは、2D Pocket と同様に、開いた端を越えて切削します。工具より狭い切り欠きは拒否され、メッセージにその名前が示されます。
 
@@ -223,4 +236,4 @@ Geometryでは、**Exclude the picked edges**で、ピックしたエッジの�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

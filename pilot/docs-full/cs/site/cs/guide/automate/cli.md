@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Soubor | Obsah |
 |---|---|
 | `setup.json` | manifest, počátek daný posunutím počátku a u kvádru nebo válce analyticky popsaný polotovar |
-| `tools.json` | nástroje operací: řezná část, stopka a držák nástroje |
+| `tools.json` | nástroje operací: druh, řezná část, stopka a držák a vrcholový úhel vrtáku (`tip_angle_deg`) |
 | `part.stl` | součást natočená tak, jak je držena v upnutí |
 | `stock.stl` | polotovar, pokud to není kvádr rovnoběžný s osami ani svislý válec |
 | `workholding/NN.stl` | upínací přípravky daného upnutí a stůl stroje |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Všechny délky jsou v milimetrech v souřadném systému upnutí, včetně výšek Z v plánu. Souřadnice v programu je souřadnice upnutí minus počátek daný posunutím počátku.
 
-`sim-job` nezapíše nic a uvede důvod, když úloha nemůže popsat skutečnost: zastaralá nebo chybějící dráha nástroje, chybějící polotovar nebo součást, polotovar zbylý po dřívějším upnutí, jiný nástroj než stopková, kulová nebo toroidní fréza, soustružnická, plechová, drátová nebo nakloněná operace či operace s rotační osou, vzor vypsaný postprocesorem nebo otočené či překlopené posunutí počátku. Úloha popisuje geometrii a dráhy. Není důkazem, že v programu nejsou kolize.
+`sim-job` nezapíše nic a uvede důvod, když úloha nemůže popsat skutečnost: zastaralá nebo chybějící dráha nástroje, chybějící polotovar nebo součást, polotovar zbylý po dřívějším upnutí, jiný nástroj než stopková, kulová nebo toroidní fréza či hrotový vrták (NC navrtávák, vrták s plochým dnem, závitník a ostatní nástroje na díry se odmítají), soustružnická, plechová, drátová nebo nakloněná operace či operace s rotační osou, vzor vypsaný postprocesorem nebo otočené či překlopené posunutí počátku. Úloha popisuje geometrii a dráhy. Není důkazem, že v programu nejsou kolize.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` vypíše každý argument na samostatný řádek.) `importTools` přijímá režim `"add"`, `"update"` nebo `"replace"`, volitelně `holders`, volitelně `format` (`"auto"`, `"camtools"`, `"pathpilot"` nebo `"hurco"`) a volitelně `units` (`"mm"` nebo `"inch"`). `exportTools` také přijímá volitelně `format` a `units` (nebo rozpozná PathPilot `.csv` a Hurco `.TCM` podle přípony v cestě). Jeho výsledek obsahuje `warnings`: každý nástroj, pro který soubor Hurco `.TCM` vynechává měřicí délku. Před nahrazením knihovny si přečtěte [Nástroje a knihovny nástrojů](@/guide/set-up/tools.md). Tato stránka vysvětluje podporované formáty, čísla nástrojů a odmítnutí importu. Pokud si potřebujete ponechat aktuální knihovnu, před nahrazením exportujte její kopii.
+(`cam.log` vypíše každý argument na samostatný řádek.) `importTools` přijímá režim `"add"`, `"update"` nebo `"replace"`, volitelně `holders`, volitelně `format` (`"auto"`, `"camtools"`, `"pathpilot"` nebo `"hurco"`) a volitelně `units` (`"mm"` nebo `"inch"`). `exportTools` také přijímá volitelně `format` a `units` (nebo rozpozná PathPilot `.csv` a Hurco `.TCM` podle přípony v cestě). Export Hurco `.TCM` odmítne nástroj, jehož držák neuvádí referenční délku (takový nástroj exportujte do `.camtools`). Před nahrazením knihovny si přečtěte [Nástroje a knihovny nástrojů](@/guide/set-up/tools.md). Tato stránka vysvětluje podporované formáty, čísla nástrojů a odmítnutí importu. Pokud si potřebujete ponechat aktuální knihovnu, před nahrazením exportujte její kopii.
 
 Vygenerování a postprocesování projektu (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | pouze `--ui`: žádné spuštěné okno neodpovědělo (nebo jsou soubory propojení zastaralé či neověřené); nic se nespustilo | režim živého okna |
 | 4 | pouze `--ui`: okno je zaneprázdněné jiným voláním; nic se nespustilo | režim živého okna |
 
-Odmítnutí se vypisují na stderr a odmítnuté postprocesování nezapíše žádný soubor.
+Odmítnutí se vypisují na stderr a odmítnutý postprocesing nezapíše žádný soubor. Když postprocesing odmítne brána programu nebo varování, na stdout se navíc vypíše jeden řádek JSON: `reason` (text ze stderr) a `findings`. Každé zjištění obsahuje `op`, `move`, `kind`, `message` a `blocks_post`, tak jak je uvádí nástroj `verify`; problém brány má navíc `gate_kind`. `kind` je `null` u textu postprocesorového skriptu. Odmítnutí, které má pouze text, jako ta níže, žádný JSON nevypíše.
+
+S volbou `-o` obsahuje odpověď JSON z `process` položku `post_findings`: varování zapsaného postprocesingu, která nic neblokují. V dávkovém skriptu je `cam.post` vrací jako `findings` a chyba odmítnutého `cam.post` má také `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` a každý `--fixture` přijímají kvádr `x0,y0,z0,x1,y1,z1` v mm v souřadném systému prvního posunutí počátku v programu. `--tools` přiřazuje každému číslu nástroje jeho průměr v mm, s volitelnými slovy: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` a `holder=<diameter>x<length>`, například `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Kontrola vřetena označí jako chybný každý pohyb posuvovou rychlostí, po oblouku nebo v cyklu, který řeže polotovar, zatímco vřeteno stojí (od začátku programu, od posledního `M5` nebo od poslední výměny nástroje nebylo `M3` ani `M4`); `probe` označuje dotykovou sondu, která neodebírá žádný polotovar, a takový nástroj z kontroly vyjímá. Pohyb se zastaveným vřetenem, který vede do vzdálenosti přibližně dvou buněk polotovaru od materiálu bez řezu, jejž by mřížka polotovaru dokázala zobrazit, je uveden jako neposouzený. `--wcs G54=x,y,z` udává strojní polohu posunutí počátku, jeden pro každé posunutí od G54 do G59. Kontrola, která potřebuje strojní polohu posunutí počátku, kterou neudává žádný `--wcs`, je uvedena jako neposouzená. `--cell <mm>` nastavuje velikost buňky mřížky polotovaru; bez něj se buňka určí podle nejmenšího nástroje. `--passive-m 10,11` (nebo `M10,M11`) určuje strojní M kódy, které nepohybují žádnou osou, například upínku nebo dveře: každý z nich se ponechá a ničím nepohne. Kód, který čtečka už zná (M0 až M9, M30, M88, M89), a také M98 a M99 jsou odmítnuty.
+`--stock` a každý `--fixture` přijímají kvádr `x0,y0,z0,x1,y1,z1` v mm v souřadném systému prvního posunutí počátku v programu. `--tools` přiřazuje každému číslu nástroje jeho průměr v mm, s volitelnými slovy: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` a `holder=<diameter>x<length>`, například `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Kontrola vřetena označí jako chybný každý pohyb posuvovou rychlostí, po oblouku nebo v cyklu, který provádí řez do polotovaru, zatímco vřeteno stojí (od začátku programu, od posledního `M5` nebo od poslední výměny nástroje nebylo `M3` ani `M4`); s `--dialect haas` si cyklus závitování `G84` s otáčkami nad nulou spustí vřeteno sám, takže jeho pohyby vřetenem otáčejí, a po cyklu je vřeteno opět zastavené (`G84` bez slova `S` nebo se `S0` a také `G74` se stále počítají jako řezy se zastaveným vřetenem); `probe` označuje dotykovou sondu, která neodebírá žádný polotovar, a takový nástroj z kontroly vyjímá. Pohyb se zastaveným vřetenem, který vede ve vzdálenosti nejvýše přibližně dvou buněk polotovaru od materiálu, aniž by provedl řez, který by mřížka polotovaru dokázala zobrazit, je uveden jako neposouzený. `--wcs G54=x,y,z` udává strojní polohu posunutí počátku, jeden pro každé posunutí od G54 do G59. Kontrola, která potřebuje strojní polohu posunutí počátku, kterou neudává žádný `--wcs`, je uvedena jako neposouzená. Tato poloha je místo, kde je čelo vřetena, když je v počátku tohoto posunutí: kontrola přičítá celou délku každého nástroje (břity, stopka a držák). Nástroj bez `flute=` nebo bez `holder=` je uveden jako neposouzený na modelu stroje a také v kontrole koncové polohy osy Z, pokud jeho špička neleží za horní koncovou polohou. U souboru stroje bez modelu URDF je každý řádek, kde G28, G30 nebo G53 uvádí Z, uveden jako neposouzený: soubor neudává koncovou polohu saní osy Z. `--cell <mm>` nastavuje velikost buňky mřížky polotovaru; bez něj se buňka určí podle nejmenšího nástroje. `--passive-m 10,11` (nebo `M10,M11`) určuje strojní M kódy, které nepohybují žádnou osou, například upínku nebo dveře: každý z nich se ponechá a ničím nepohne. Kód, který čtečka už zná (M0 až M9, M30, M88, M89), a také M98 a M99 jsou odmítnuty.
+
+**Přímá zanoření.** Kontrola `entry` čte každé přímé zanoření posuvovou rychlostí dolů do polotovaru. Označí je jako chybné, s číslem řádku NC, když nástroj nemá ve středu břit nebo když je díra hlubší než délka břitu. Nástroj popište pomocí `center-cut` nebo `no-center-cut` a pomocí `flute=` v `--tools`, například `T1=10:flute=20:no-center-cut`; nástroj `ball` žádné slovo nepotřebuje. Zanoření nástrojem, který tyto údaje neuvádí, je uvedeno jako neposouzené. Stejně tak zanoření u tenkého dna, okraje nebo stěny, které mřížka polotovaru nedokáže odlišit od prázdného prostoru, pokud by je nástroj nedokázal provést; menší `--cell` čte přesněji. Neposuzuje se ani zanoření při indexovaném A nebo po řezu při něm.
+
+Pohyb posuvovou rychlostí dolů, který není přímý, se čte jen v jednom případě: je strmější než 30 stupňů od vodorovné roviny a jeho nástroj uvádí `no-center-cut` nebo ani jedno z obou slov. Pro takový nástroj to není rampa a není to ani přímé zanoření. Kde vede do materiálu nebo příliš blízko něj na to, aby to mřížka polotovaru rozlišila, je uveden jako neposouzený, s číslem řádku NC. Rampa o několika stupních a šroubovice G2 nebo G3 se nečtou a řádek PASS této kontroly to uvádí.
+
+Kontrola musí znát polohu, ze které vychází posuv podél osy Z: X, Y a Z. Před prvním pohybem bez `--start` a po pohybu G28, G30 nebo G53 v posunutí počátku bez `--wcs` nezná žádnou z těchto tří hodnot. Osa je opět známá po řádku G0 nebo G1 v G90, který ji uvádí, a poloha je známá, když jsou známé všechny tři. Posuv podél osy Z před tím je uveden jako neposouzený, s číslem řádku NC; zadejte `--wcs` a `--start`, nebo před zanořením uveďte X, Y a Z v rychloposuvech. Dotyková sonda (`probe`), která najíždí posuvovou rychlostí přímo do materiálu, je také uvedena jako neposouzená a nepotřebuje slovo `center-cut` ani `flute=`.
+
+### Kontrola proti simulační úloze
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+S `--job` pocházejí polotovar, nástroje, upínací přípravky a posunutí počátku ze simulační úlohy jednoho upnutí, takže `--stock`, `--tools` a `--fixture` jsou odmítnuty. `--job` přijímá také přímo projekt `.cc` nebo `.camproj`, s `--setup`, když má projekt několik upnutí: `camcraft-cli` ve stejné složce jako `camcraft-sim` zapíše úlohu do dočasné složky, která se potom odstraní.
+
+Kontrola odmítne program, který používá jiné posunutí počátku než úloha nebo používá `G10`, `G52` či `G92`. Neposuzuje to, co úloha neuvádí přesně, a oznámí to: polotovar zadaný jako síť, nástroj bez úplného držáku a úloha bez upínacích přípravků nebo se seznamem přípravků, který není úplný (stůl stroje bez modelu přípravku je takový seznam). Přípravek, jehož síť není uzavřená, se posuzuje jako jeho obalový kvádr.
+
+Řez vrtákem se počítá s kuželem jeho špičky, a to při každém přerušovaném kroku jeho pevného cyklu. Rychloposuv, který vede přímo nahoru, čte vrták s tímto kuželem, takže vyjetí z díry je v pořádku. Každý jiný rychloposuv čte plný průměr vrtáku až k jeho špičce, takže může hlásit materiál, který by špička minula, například rychloposuv zpět dolů do vyvrtané díry. Zastavené vřeteno, které se vyvrtané díry pouze dotýká, se neposuzuje. Nástroj bez uvedeného druhu v `tools.json` se posuzuje jako stopková, kulová nebo toroidní fréza a poznámka ho jmenuje.
+
+Kontrola `entry` se provádí i u úlohy. Vrták z úlohy provádí řez i svým středem. U nástroje jiného druhu to úloha neuvádí, takže jeho přímé zanoření do materiálu je uvedeno jako neposouzené.
+
+Výsledek pass **neříká**, že program odpovídá plánovaným drahám nástroje dané úlohy ani že ušetří součást: ani jedno se neporovnává.
 
 Starší simulace polotovaru ze souboru CLFile bez okna je nyní `camcraft-sim cl`. `camcraft-sim cl --help` a `camcraft-sim check --help` vypíšou volby každého z nich.
 
@@ -285,4 +311,4 @@ Starší simulace polotovaru ze souboru CLFile bez okna je nyní `camcraft-sim c
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

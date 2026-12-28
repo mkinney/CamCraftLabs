@@ -15,12 +15,12 @@ Receitas curtas de como fazer, uma por tarefa. Elas não são uma referência: c
 
 As receitas usam uma peça de exemplo: `testdata/models/Milling-test.step` no repositório, um pequeno modelo STEP. Qualquer peça STEP sua funciona da mesma forma.
 
-Todas as receitas começam da mesma forma: **File > Import model…** para importar a peça, {{ <icon name="tree-stock" /> }} **Stock** para descrever o bloco, {{ <icon name="tree-wcs" /> }} **Origin** para posicionar o deslocamento de ponto zero, {{ <icon name="tools" /> }} **Tools** > **New tool…** para criar as ferramentas de corte ([Primeira execução](@/guide/getting-started/first-run.md)).
+Todas as receitas começam da mesma forma: **File > Import model…** para importar a peça, {{ <icon name="tree-stock" /> }} **Stock** para descrever o bloco, {{ <icon name="tree-wcs" /> }} **Origin** para posicionar o deslocamento de ponto zero, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** para criar as ferramentas de corte ([Primeira execução](@/guide/getting-started/first-run.md)).
 
 ## Faceamento do topo da matéria-prima
 
-1. Na página **Stock**, escolha Box e use **Fit to Models** para que o bloco cubra a peça. O Fit to Models primeiro aplica o eixo, a forma, a posição e a rotação da matéria-prima que você deixou como rascunho na página, portanto você não precisa clicar em Apply antes dele. Cada face da caixa tem o seu próprio sobremetal: dê ao topo o material extra que você quer remover no faceamento.
-2. Crie uma fresa de topo reto ou uma fresa de faceamento em **Tools** > **New tool…**, maior que a largura de passe desejada.
+1. A primeira importação coloca um bloco em volta da peça. Verifique-o na página **Stock** e clique em **Use this stock**, ou altere-o: com **Around the model** o bloco acompanha a peça, e **Add top** fornece o material extra que você quer remover no faceamento. Um valor é aplicado quando você sai do respectivo campo.
+2. Crie uma fresa de topo reto ou uma fresa de faceamento em **Tools** > **New...** > **New tool…**, maior que a largura de passe desejada.
 3. Adicione **Face** na aba **2D**. O corte vai do topo da matéria-prima até o topo da peça, em etapas. Para mudar isso, use **Cut Z** e, em **Levels**, **Stepdown** em **Heights**. Em **Passes**, defina **Stepover**.
 4. Clique em **Generate** e depois em **Simulate**: a ferramenta deve limpar todo o topo da matéria-prima. **Deviate** mostra qualquer material que tenha sobrado.
 
@@ -106,4 +106,4 @@ A importação de uma biblioteca de ferramentas de outro sistema e um modo de m�
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -12,7 +12,7 @@ Stiprinājumu plākšņu, pamatplākšņu un moduļu skrūvspīļu ražotāji pu
 
 1. Izvēlieties **File > Model** (Ctrl+O) un atlasiet `.step` (vai `.stp`) failu.
 2. STEP fails, kurā deklarētas collas, tiek nolasīts collās un parādīts milimetros. Pārbaudiet vienu zināmu izmēru pēc ražotāja rasējuma (piemēram, plāksnes kopējo garumu). Ja tas atšķiras 25.4 reizes, faila mērvienība nav tāda, kā norādīts rasējumā; pirms turpināt, palūdziet ražotājam metrisku vai izlabotu modeli.
-3. Sadaļā **Setup > Stock** ir izvēle **Units**: **Millimeters** vai **Inches**. Tā maina tikai to, kā skaitļi tiek rādīti un ievadīti. Pats modelis vienmēr tiek glabāts milimetros.
+3. Uzstādījuma lapā **Post** ir izvēle **Program units**: **Millimeters** vai **Inches**. Tā maina to, kā skaitļi tiek rādīti un ievadīti, un postprocesētās programmas mērvienību. Pats modelis vienmēr tiek glabāts milimetros.
 4. STEP kopsalikums, kas ar detaļas eksemplāriem (occurrences) to pārvieto, pagriež vai atkārto, tiek noraidīts, un ziņojumā ir nosaukts ķermenis. CamCraft pagaidām nepiemēro kopsalikuma izvietojumus (#6707). Pirms #6707 šāda detaļa tika ielādēta nepareizā vietā vai tikai vienā eksemplārā. Palūdziet ražotājam modeli kā vienu detaļu vai eksportējiet to no CAD programmas kā vienu detaļu bez kopsalikuma struktūras.
 
 ## 2. Orientējiet to tā, lai tas stāvētu uz galda
@@ -49,4 +49,4 @@ Modelim jāstāv uz mašīnas galda ar montāžas skaldni uz leju.
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28lv%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28lv%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28lv%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28lv%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

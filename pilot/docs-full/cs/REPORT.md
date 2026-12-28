@@ -417,3 +417,47 @@ reasons of the flags that are gone stay as a record.
 | retry | 16 | 64 | 116366 | 243798 | 14234 | 0.63 | 2 |
 
 Wall time: 2026-12-23 09:49 PST to 2026-12-23 10:47 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `8384d13d6b` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 7 / 4 / 7 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 1 / 1 / 0 / 0 |
+
+Class A:
+
+- `413ecf4c`: 'plunges under it' could read as plunging under the part.
+
+Class B:
+
+- `54bd2f2c`: 'Z stop' read as a hardware stop, now end of travel; 'within about two cells without a visible cut' was garbled.
+- `fa5dcdbb`: Leads covered only the lead-in, so checks and omissions seemed not to apply to lead-outs; subject and object of radial lift ambiguous.
+- `413ecf4c`: 'C stamp' was a vague 'C setting'; it is the C value that the program states.
+- `23b285a1`: Part that turns about Y or X read as set at an angle once; Lift link style had another term than elsewhere.
+- `8aa7afdb`: Step that 'fits' (is allowed) read as physically fitting into the channel; 'finishing contour' garbled.
+- `2aa76d08`: 'What is further off is held': did not say that the post is blocked or that the message gives the distance.
+- `cf1c7fee`: 'its floor' pointed to the setup or stock instead of the vise.
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 532 uses, 435 ok, 96 other sense, 1 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7861 uses, 6867 ok, 975 other sense, 19 violations.
+- Violations in the segments of this run: 3 ("turning" 2, "plunge" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+This is not a native review. Tokens and time were not recorded.

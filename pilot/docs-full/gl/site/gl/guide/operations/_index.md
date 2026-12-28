@@ -49,7 +49,7 @@ Os separadores son:
 - **Feeds:** velocidade do fuso e velocidades de avance.
 - **Machine:** só nos poucos tipos que accionan unha función de máquina propia.
 
-Os cambios feitos nunha páxina quedan pendentes ata que preme **Apply** ou {{ <icon name="act-generate" /> }} **Generate**. Ambas accións pódense desfacer con Ctrl+Z (Cmd+Z en macOS).
+Os cambios feitos nunha páxina quedan pendentes ata que preme **Apply** ou {{ <icon name="act-generate" /> }} **Generate**. **Close** e o cambio a outra páxina tamén os aplican; **Discard edits** no menú de máis opcións da páxina descártaos. Os cambios aplicados pódense desfacer con Ctrl+Z (Cmd+Z en macOS).
 
 Cada tipo de torneadura ten a súa propia sección, cos seus axustes, valores predeterminados e rexeitamentos habituais, en [Operacións de torneadura](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Esta receita non é o mesmo que os datos de corte dunha ferramenta de chorro de 
 
 {{ <icon name="act-generate" /> }} **Generate** calcula a traxectoria da ferramenta e compróbaa. Unha operación pode estar nun de tres estados (indicado pola súa icona no navegador):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** nunca se xerou.
-- {{ <icon name="badge-stale" /> }} **Stale:** algo do que depende (o modelo, a peza en bruto, a ferramenta, o cero peza ou os seus propios axustes) cambiou desde que se xerou. Xérea de novo.
-- {{ <icon name="badge-ok" /> }} **Generated:** a traxectoria da ferramenta gardada na caché corresponde ás súas entradas.
+- {{ <icon name="badge-never" /> }} **Never generated:** nunca se xerou.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** algo do que depende (o modelo, a peza en bruto, a ferramenta, o cero peza ou os seus propios axustes) cambiou desde que se xerou. Xérea de novo.
+- {{ <icon name="badge-ok" /> }} **Up to date:** a traxectoria da ferramenta gardada na caché corresponde ás súas entradas.
 
 Na aplicación de escritorio, a traxectoria da ferramenta xérase en segundo plano. Mentres se executa, unha tarxeta na parte superior central da área de visualización mostra **Xeración** co nome da operación, "(2 of 5)" cando hai máis operacións agardando a súa quenda, os segundos que leva en execución, unha barra de progreso e un botón **Cancel generation**. A tarxeta desaparece cando a traxectoria da ferramenta está lista, cando se rexeita a xeración (o motivo queda na tarxeta **Issues**) ou cando vostede cancela. Cancel conserva a traxectoria da ferramenta antiga e descarta as operacións que están agardando.
 
@@ -119,4 +119,4 @@ Os tipos multieixe, Probe, Plasma Profile, Waterjet Profile, Laser Profile e os 
 
 ---
 
-**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

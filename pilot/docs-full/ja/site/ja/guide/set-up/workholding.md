@@ -64,9 +64,30 @@ MCP: `set_workholding_max_rpm`。
 
 CamCraft には、真空テーブルやスラットのモデルはありません。ルーターで平らなシートを加工する場合は、[シートジョブ](@/guide/check-and-post/machines.md)で、シート、Z の原点の位置（シート上面または捨て板）、捨て板への貫通切削の食い込み量、クランプとの隙間を指定します。治具は避けるべき鋼材なので、ねじやクランプは、読み込んだ治具やアクセサリの治具としてモデル化できます。シートを代わりに固定してくれるものはありません。
 
+## 素材が変わる場合
+
+治具は一度だけ素材に合わせます。後で素材の寸法や位置を変更しても、治具は移動しません。そのため、万力、平行台、プレート、ブロック、チャックが素材から離れたり、素材に食い込んだりした場合は、Issues カードにどれがどれだけずれているかが表示され、ポストは保留されます。**Seat on the stock** を押すか、部品を支えるものがなくジョーで保持している場合は **Part hangs here** を押してください。素材が唯一の万力や唯一のブロックから完全に外れた場合は、その行に距離が示されます。治具を素材に合わせ直すか、その位置へ移動してください。角形ブロックに対するチャックのように、新しい素材をつかめないチャックもポストを保留します。合うチャックか素材を使うか、インポートした治具で実際のジョーを示してください。インポートした治具や描いた治具の当たり面はここでは確認されないため、自分で確認してください。
+
+## 重ねて置く治具
+
+機械上では、ブロックや万力はその下にあるものの上に載ります。モデルで、部品の下の治具とその下の治具との間に隙間がある場合、機械上では下の治具がモデルより高い位置にあるため、切削が届くおそれがあります。このとき、ポストは保留されます："is modelled 2.000 mm over fixture ... and stands on nothing"（治具の上方に隙間を空けてモデル化され、何の上にも載っていません）。**Issues** にも同じ行が表示されます。**Place…** で高さを修正してください。機械上にもその隙間がある場合は、**Gap is right** を押します。この回答はその距離にだけ有効で、隙間が変わると再び確認されます。メッシュの面が多すぎて読み取れない場合は、判定されなかった各治具の名前がメッセージに示されます。確定する前に、それらの高さを機械と比較してください。一番下の治具はテーブルに載るため、回答は不要です。プレートにぶら下がるだけのピン、ボルト、ナットは何も支えません。この場合、メッセージには治具が "rests only on"（それだけに接している）と示され、"which is not shown to stand"（それが載っていることは示されていない）と続きます。数えられるのは平らで水平な接触だけです。丸棒、V ブロック、くさびは、高さが正しくても "touches ... on a line or a slope only"（線か斜面でしか接していない）と表示されるか、距離が表示されます。機械と比較してから **Gap is right** を押してください。下に隙間のあるクランプは判定されません。MCP：`confirm_fixture_gap`。
+
 ## 二番目の段取り
 
-**New setup** で **Carry stock and WCS over** にチェックを入れると、素材とワーク原点オフセットがコピーされます。つかみ直しを表すには、コピーを配置し直します。素材のソースが前の段取りの加工後の残りである段取りでは、その引き継いだボディに対して治具を判定します。前の段取りで削り残された材料の内側に万力のジョーやクランプがある場合は拒否されます。段取りの治具が、前の段取りから引き継いだ素材の内側にある（"stands inside the stock carried from"）と表示されるため、治具を移動するか、保持方法を再確認します。第2工程（二番目の段取りでの加工）用のソフトジョーは、二番目の段取りのアクセサリです。[段取り](@/guide/set-up/setups.md)を参照してください。
+**New setup** で **Carry stock and WCS over** にチェックを入れると、素材とワーク原点オフセットがコピーされます。つかみ直しを表すには、コピーを配置し直します。素材のソースが前の段取りの加工後の残りである段取りでは、その引き継いだボディに対して治具を判定します。前の段取りで削り残された材料の内側に万力のジョーやクランプがある場合は拒否されます。段取りの治具が、前の段取りから引き継いだ素材の内側にある（"stands inside the stock carried from"）と表示されるため、治具を移動するか、保持方法を再確認します。
+
+**Fit to the stock**、**Open to stock**、および平行台、チャック、モジュラーバイスの合わせ込みも、その引き継いだボディを使います。最初の段取りで上面を正面削りし、二番目の段取りで部品を裏返した場合、万力は正面削りした面の下に位置し、ジョーはその間にあるものを締め付けます。前の段取りの加工ステップが古くなっている場合、合わせ込みは名前を示して拒否されます。先にそれを生成するか、万力を位置指定で配置してください。
+
+このような段取りの組み込み万力は、その素材の位置に合っている必要があります。部品は万力の底面、または底面に置いた平行台の上に載り、両方のジョーが部品に接していなければなりません。そうでない場合は、Issues カードに何がどれだけ違うかが表示され、Fixture チェックは合格せず、ポストは保留されます。対処は二つあります。
+
+- **Seat on the stock** は、万力を平行台とともに移動してジョーを閉じます。これは元に戻すステップ一つになります。押すまでは何も移動しません。
+- **Part hangs here** は、部品を支えるものがなく、ジョーがこの高さで保持していることを示します。たとえば、平行台を取り外した場合です。対象は高さだけです。素材、ジョー、平行台、万力が変わると、CamCraft は再び確認します。
+
+万力を使わずにプレート、ブロック、平行台の上に置く部品は、そのいずれかに接している必要があります。プレート上のクランプやストッパーがあっても、これは変わりません。ソフトジョーのネストの底も対象になります。CamCraft は、治具が何の上に載っているかをまだ確認しません。万力やブロックがプレートの上方に隙間を空けて置かれている場合は、ポストがそれらの高さを確認するように伝えます。
+
+前の段取りで部品をフレームから切り離した場合、保持されるのは部品のある側だけです。フレームは段取りの素材に残っているため、フレームのあった位置でクランプするには、その段取りに独自の素材を指定してください。インポートした万力の当たり面は確認されず、ポストはその旨を示します。モデルを機械と比較し、**I checked the seat** を押してください。素材、部品、治具が変わるまで、この行は消えます。前の段取りで切削した、寝かせた丸棒も同じ回答になります。丸い側面の位置は約半ミリメートルの精度でしかわからないためです。それ以上ずれているものは、距離を示して保留されます。MCP：`seat_fixture`。
+
+第2工程用のソフトジョーは、二番目の段取りのアクセサリです。[段取り](@/guide/set-up/setups.md) を参照してください。
 
 ## よくある拒否
 
@@ -75,7 +96,13 @@ CamCraft には、真空テーブルやスラットのモデルはありませ�
 | 工具またはホルダが治具に届く | 移動と当たった鋼材を示す、ゲートの問題行 `<operation>: <hit>` | 治具を移動するか、工具経路または工具を変更する |
 | 治具を判定できない（開いたメッシュ） | 治具はバウンディングボックスで判定され、当たりと判定する側に誤差が出る | メッシュを修復するか、ボックスでの判定を受け入れる |
 | 治具を部品または素材の内側に配置した | 警告: 部品が "would sit inside the fixture"（治具の内側に入ることになる）、または素材が "would sink into the fixture"（治具に食い込むことになる） | 配置し直すか、合致をやり直す |
+| 部品内または未切削の素材内に治具が描かれたままポスト出力した | 治具が部品または素材の "is drawn inside"（内側に描かれている）と、点を示して表示される | 治具を機械上の実際の位置に置くか、治具の寸法、モデル、または素材を修正する |
+| 前の段取りで切削された可能性のある素材内に、後の段取りの治具が描かれている | "not checked for steel inside the work"（ワーク内の鋼材は確認していない）と、治具と素材を示して表示される | 素材が切り取られた位置に治具があることを確かめる |
 | チャックのジョーが、素材を引き継いだ段取りの素材の内側にある | 治具が前の段取りから "stands inside the stock carried from"（引き継いだ素材の内側にある） | 治具を移動する |
+| 隙間の上に治具がモデル化されている | 治具が "is modelled N mm over fixture ... and stands on nothing"（別の治具の上方に隙間を空けてモデル化され、何の上にも載っていない）と表示される | 高さを修正するか、Issues で **Gap is right** を押す |
+| 前の段取りが当たり面側を正面削りする前に、万力を合わせた | "the stock that 'NAME' leaves starts N mm over its floor"（その段取りが残す素材が、底より上から始まる） | Issues のその行で **Seat on the stock** を押す |
+| 万力を合わせた後で素材を変更した | "the stock starts N mm over the parallels"（素材が平行台より上から始まる）、または "a jaw stands N mm off the stock"（ジョーが素材から離れている） | Issues のその行で **Seat on the stock** を押す |
+| 前の加工ステップが古くなっている段取りで合わせ込みを行った | 前の段取りが残す素材が "is not known"（不明である） | その加工ステップを生成してから、もう一度合わせる |
 | チャックの定格を超える G97 | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm"（ワークを N rpm で回転させており、段取り 'NAME' のワーク固定の最高回転数 M rpm を超えている） | 工具の rpm を下げるか、チャックの実際の定格を指定する |
 | C 軸の旋回が定格を超える、または C の速度が指定されていない | "turns the work on the C axis ... over setup 'NAME''s workholding maximum"（C 軸でワークを回転させており、段取り 'NAME' のワーク固定の最高回転数を超えている）、または "the machine states no C rate"（機械に C の速度が指定されていない） | チャックの実際の定格、または機械の C の速度を指定する |
 | インポートした治具の開き幅を編集した | "is not a built-in vise (an imported fixture has a fixed shape)"（組み込みの万力ではない（インポートした治具の形状は固定である）） | 使用する開き幅でモデリングするか、組み込みの万力を使う |
@@ -87,4 +114,4 @@ CamCraft には、ソフトジョーの切削と心押し台のセンタに専�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

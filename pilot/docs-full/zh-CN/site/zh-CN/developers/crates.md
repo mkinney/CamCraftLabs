@@ -19,7 +19,7 @@ CamCraft 是一个 Cargo 工作区。每个 crate 只负责一项事务。
 | `crates/tools` | `camcraft-tools` | 刀具库和刀具定律 |
 | `crates/motion` | `camcraft-motion` | 刀具轨迹生成器：2D、3D、钻孔、多轴、车削 |
 | `crates/sim` | `camcraft-sim` | 毛坯仿真和校验器 |
-| `crates/simview` | `camcraft-simview` | 独立的 `camcraft-sim` 二进制程序：`cl` 按 CLFile 在方块毛坯中进行切削；`check` 对照机床文件、后置处理器和毛坯，评判经后置处理的 3 轴 G 代码文件 |
+| `crates/simview` | `camcraft-simview` | 独立的 `camcraft-sim` 二进制程序：`cl` 按 CLFile 在方块毛坯中进行切削；`check` 对照机床文件、后置处理器和毛坯，评判经后置处理的 3 轴 G 代码文件。特性 `window` 添加 `camcraft-sim-window`，它在程序旁显示该检查 |
 | `crates/post` | `camcraft-post` | `.cps` 后置处理器引擎和独立的 `post` 二进制程序 |
 | `crates/kernel` | `camcraft-kernel` | B-rep 内核接缝：一个精简的 `Kernel` trait（基本体、布尔运算、偏置、过渡面、测量），以及用于比较候选引擎的测试台 |
 | `crates/gcode` | `camcraft-gcode` | 将 3 轴铣削 G 代码（RS-274/NGC、ISO 6983）解析为 CL 刀具轨迹的解析器 |
@@ -54,4 +54,4 @@ CamCraft 依据公开文档、G 代码标准（RS-274、ISO 6983）和机械加�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

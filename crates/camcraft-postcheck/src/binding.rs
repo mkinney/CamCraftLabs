@@ -286,6 +286,12 @@ pub enum Rule {
         /// The rule holds only for a block with none of these codes.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         without: Option<crate::block_words::Codes>,
+        /// With numbers here, only a block whose L word is one of them (G10 L10, L11, L20).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        l: Vec<u32>,
+        /// A word with one of these letters also gives the block something to set.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        or_letters: String,
         severity: Severity,
         fact: FactRef,
     },

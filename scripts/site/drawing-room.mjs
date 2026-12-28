@@ -62,6 +62,10 @@ export async function drawingRoom(h) {
   await whole("after the pointer is up", 900);
 
   // Scrolled down, where the drawing sticks to the upper edge: neither the page nor the drawing moves.
+  // Room below: at the very end of a short page, the page itself moves when its padding changes (pdf2sc 8956a14d).
+  // In the panel, not below it: the drawing sticks only while the panel beside it is the longer one.
+  await h.run(`{ const room = document.createElement("div"); room.id = "test-below"; room.style.height = "600px"; document.querySelector(".panel").append(room); }`);
+  await frames();
   const still = await tall();
   await h.run("scrollTo(0, 300)");
   await frames();
@@ -70,7 +74,7 @@ export async function drawingRoom(h) {
   await h.run(`document.querySelector(".panel, main").style.paddingBottom = "5px"`); // measured again
   await frames();
   assert.deepEqual([await tall(), await h.run("scrollY")], [still, y], "scrolled down, the drawing or the page moves");
-  await h.run(`document.querySelector(".panel, main").style.paddingBottom = ""; document.getElementById("test-above").remove(); scrollTo(0, 0)`);
+  await h.run(`document.querySelector(".panel, main").style.paddingBottom = ""; document.getElementById("test-above").remove(); document.getElementById("test-below").remove(); scrollTo(0, 0)`);
   await frames();
 
   // No loop: while nothing changes, nothing is written.

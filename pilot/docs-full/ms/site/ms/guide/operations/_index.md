@@ -49,7 +49,7 @@ Tab-tab tersebut ialah:
 - **Feeds:** kelajuan pengumpar dan kadar suapan.
 - **Machine:** hanya pada beberapa jenis yang memacu fungsi mesin tersendiri.
 
-Suntingan pada halaman masih belum digunakan sehingga anda mengklik **Apply** atau {{ <icon name="act-generate" /> }} **Generate**. Kedua-duanya boleh dibuat asal dengan Ctrl+Z (Cmd+Z pada macOS).
+Suntingan pada halaman masih belum digunakan sehingga anda mengklik **Apply** atau {{ <icon name="act-generate" /> }} **Generate**. **Close** dan pertukaran ke halaman lain turut menggunakannya; **Discard edits** dalam menu lagi pada halaman itu membuangnya. Suntingan yang telah digunakan boleh dibuat asal dengan Ctrl+Z (Cmd+Z pada macOS).
 
 Setiap jenis melarik mempunyai bahagiannya sendiri, dengan tetapan, nilai lalai dan penolakan lazimnya, dalam [Operasi melarik](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Resipi ini tidak sama dengan data pemotongan bagi mata alat jet air atau laser (
 
 {{ <icon name="act-generate" /> }} **Generate** mengira laluan mata alat dan menyemaknya. Sesuatu operasi boleh berada dalam salah satu daripada tiga keadaan (ditunjukkan oleh ikonnya dalam pelayar):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** ia belum pernah dijana.
-- {{ <icon name="badge-stale" /> }} **Stale:** sesuatu yang menjadi kebergantungannya (model, bahan kerja, mata alat, ofset titik sifar bahan kerja atau tetapannya sendiri) telah berubah sejak ia dijana. Jana semula.
-- {{ <icon name="badge-ok" /> }} **Generated:** laluan mata alat dalam cache sepadan dengan inputnya.
+- {{ <icon name="badge-never" /> }} **Never generated:** ia belum pernah dijana.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** sesuatu yang menjadi kebergantungannya (model, bahan kerja, mata alat, ofset titik sifar bahan kerja atau tetapannya sendiri) telah berubah sejak ia dijana. Jana semula.
+- {{ <icon name="badge-ok" /> }} **Up to date:** laluan mata alat dalam cache sepadan dengan inputnya.
 
 Dalam aplikasi desktop, laluan mata alat dijana di latar belakang. Semasa penjanaan berjalan, kad di bahagian tengah atas port pandangan menunjukkan **Penjanaan** dengan nama operasi, "(2 of 5)" apabila lebih banyak operasi menunggu giliran, bilangan saat ia telah berjalan, bar kemajuan dan butang **Cancel generation**. Kad itu hilang apabila laluan mata alat siap, apabila penjanaan ditolak (sebabnya kekal dalam kad **Issues**), atau apabila anda membatalkannya. Cancel mengekalkan laluan mata alat lama dan menggugurkan operasi yang sedang menunggu.
 
@@ -119,4 +119,4 @@ Jenis berbilang paksi, Probe, Plasma Profile, Waterjet Profile, Laser Profile da
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

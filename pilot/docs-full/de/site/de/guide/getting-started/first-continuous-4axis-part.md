@@ -46,7 +46,7 @@ Die Stangenachse ist die X-Achse, weil der microARC 4 um X dreht. Der Werkstück
 
 1. **Maschine einrichten.** Klicken Sie im Browser auf die Zeile **Machine**. Wählen Sie in der Liste **Library** den Eintrag `Tormach 770MX + microARC 4`.
 2. **Den Postprozessor wählen.** Klicken Sie im Browser auf die Zeile **Post** und wählen Sie in der Liste `Tormach PathPilot`.
-3. **Einheit festlegen.** Klicken Sie in der Multifunktionsleiste auf {{ <icon name="tree-stock" /> }} **Stock**. Wählen Sie in der Zeile **Units** die Option **Inches**. Dieses Programm beginnt mit `G20`.
+3. **Einheit festlegen.** Wählen Sie auf derselben Seite in der Zeile **Program units** die Option **Inches**. Dieses Programm beginnt mit `G20`.
 
 Die Maschinendatei macht vier Angaben zur A-Achse. Vergleichen Sie jede davon mit Ihrer Maschine, bevor Sie einem Programm vertrauen:
 
@@ -61,8 +61,8 @@ Die A-Vorschubrate von 360 Grad pro Minute ist die Rate, mit der der PathPilot-S
 
 ## Modell, Rohteil und Werkstücknullpunkt
 
-1. **Modell importieren.** Klicken Sie auf {{ <icon name="folder-open" /> }} **Model** und wählen Sie `examples/models/first-continuous-4axis-part.obj`. Eine OBJ-Datei hat keine Einheit, und CamCraft liest ihre Zahlen als Millimeter. Die Achse des Modells ist die X-Achse. Sein freies Ende liegt bei X 0, und die Achse verläuft durch Y 0, Z 0.
-2. **Rohteil festlegen.** Wählen Sie auf der Seite Stock die Option **Box**. Geben Sie für **Length (X)** 2, für **Width (Y)** 0.75 und für **Height (Z)** 0.75 ein, dann **X center** -1, **Y center** 0 und **Z bottom** -0.375. Klicken Sie auf **Apply**. Der Quader entspricht dem 2 in langen Stück der Stange, das aus den Spannbacken herausragt. Ein Rohteil vom Typ Cylinder steht immer entlang Z und kann daher keine Stange entlang X sein.
+1. **Modell importieren.** Wählen Sie **File** > **Import model…** und dann `examples/models/first-continuous-4axis-part.obj`. Eine OBJ-Datei hat keine Einheit, und CamCraft liest ihre Zahlen als Millimeter. Die Achse des Modells ist die X-Achse. Sein freies Ende liegt bei X 0, und die Achse verläuft durch Y 0, Z 0.
+2. **Rohteil festlegen.** Öffnen Sie das Menü der Gruppe **Setup** (klicken Sie auf ihren Namen unter den Schaltflächen) und wählen Sie {{ <icon name="tree-stock" /> }} **Stock**. Wählen Sie **Box** und **Fixed size**. Geben Sie für **Length (X)** 2, für **Width (Y)** 0.75 und für **Height (Z)** 0.75 ein, dann unter **Position and rotation** **X center** -1, **Y center** 0 und **Z bottom** -0.375. Jeder Wert gilt, sobald Sie sein Feld verlassen. Der Quader entspricht dem 2 in langen Stück der Stange, das aus den Spannbacken herausragt. Ein Rohteil vom Typ Cylinder steht immer entlang Z und kann daher keine Stange entlang X sein.
 3. **Werkstücknullpunkt prüfen.** Klicken Sie auf {{ <icon name="tree-wcs" /> }} **Origin**. Belassen Sie **X origin**, **Y origin** und **Z origin** auf 0.
 
 Sie teilen CamCraft nicht mit, wo sich der Rundtisch befindet. Ein Arbeitsgang für den Rundtisch ermittelt die Rotationsachse aus dem Modell, und diese Achse muss auf der Linie der A-Achse der Maschine liegen. Der Postprozessor dreht dann jeden Punkt um den Werkstücknullpunkt. Daher müssen G54 Y0 und Z0 auf der Linie liegen, um die sich der Tisch dreht. An der Maschine:
@@ -77,7 +77,7 @@ Sie teilen CamCraft nicht mit, wo sich der Rundtisch befindet. Ein Arbeitsgang f
 
 Verwenden Sie einen 1/8 in Schaftfräser als Kugelkopffräser. Seine gerundete Spitze folgt den radialen Berührpunkten des Durchgangs. Rotary Parallel plant auch mit einem flachen Schaftfräser oder einem Torusfräser, aber ein solches Programm kann noch nicht über den Postprozessor ausgegeben werden: Was dabei vom Rohteil stehen bleibt, wird nicht gemessen. Für ein Teil, an dem Sie den Schnitt ausführen wollen, verwenden Sie das Werkzeug mit Kugelkopf.
 
-Klicken Sie auf {{ <icon name="tools" /> }} **Tools**, dann auf **New tool…**. Stellen Sie **Type** auf **Ball nose** und geben Sie diese Werte ein:
+Klicken Sie auf {{ <icon name="tools" /> }} **Tools**, dann auf **New...** und **New tool…**. Stellen Sie **Type** auf **Ball nose** und geben Sie diese Werte ein:
 
 | Feld | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Die Schneidenlänge ist größer als der Radius der Stange, 0.375 in, weil das W
 
 ## Der Arbeitsgang
 
-Fügen Sie über die Workflow-Registerkarte **Multi-axis** einen Arbeitsgang {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** hinzu. Setzen Sie dessen **Tool** auf `BN 1/8`, den Schaftfräser in der Ausführung als Kugelkopffräser, und dessen **Source** auf das Modell, `first-continuous-4axis-part`. Klicken Sie auf **Rename**, geben Sie `Journal` ein und wählen Sie **Apply name**. Stellen Sie dann diese Werte ein:
+Fügen Sie aus der Gruppe **Multi-axis** des Menübands einen Arbeitsgang {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** hinzu. Setzen Sie dessen **Tool** auf `BN 1/8`, den Schaftfräser in der Ausführung als Kugelkopffräser, und dessen **Source** auf das Modell, `first-continuous-4axis-part`. Klicken Sie auf **Rename**, geben Sie `Journal` ein und wählen Sie **Apply name**. Stellen Sie dann diese Werte ein:
 
 | Registerkarte | Einstellung | Wert |
 |---|---|---|
@@ -323,4 +323,4 @@ Das Programm lässt die futterseitige Stirnfläche stehen, es führt also keinen
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

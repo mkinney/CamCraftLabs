@@ -64,9 +64,30 @@ MCP：`set_workholding_max_rpm`。
 
 CamCraft 没有真空吸附工作台或栅条的模型。对于雕铣机上的平板料，[板材任务](@/guide/check-and-post/machines.md) 规定板材、Z 零点的位置（板材顶面或垫板）、切入垫板的切穿余量以及夹紧件安全间隙。夹具是需要避开的钢件，因此螺钉或夹紧件可以建模为导入夹具或附件夹具，并且不会有任何功能替用户固定板材。
 
+## 当毛坯更改时
+
+夹具只会向毛坯贴合一次。之后更改毛坯的尺寸或位置时，它不会移动。如果此时虎钳、垫铁、底板、垫块或卡盘与毛坯之间出现间隙或嵌入毛坯，Issues 卡片会指出是哪一个以及偏差多少，并且后处理被阻止。请按 **Seat on the stock**；如果没有任何东西承托零件而由钳口夹持，请按 **Part hangs here**。当毛坯已完全移出唯一的虎钳或离开唯一的垫块时，该行给出距离：请重新将夹具贴合到毛坯，或将其移到那里。无法在新毛坯上闭合的卡盘（例如用于矩形方料时）同样会阻止后处理：请使用合适的卡盘或毛坯，或用导入的夹具表示实际的卡爪。导入或绘制的夹具的支承面在此不作检查：请自行检查。
+
+## 相互叠放的夹具
+
+在机床上，垫块或虎钳立在其下方的物体上。当模型显示零件下方的某个夹具与其下面的夹具之间有间隙时，下面那个在机床上的实际位置比模型中高，切削可能触及它。此时后处理被阻止："is modelled 2.000 mm over fixture ... and stands on nothing"（建模位置高出某夹具，下方没有任何支承）。**Issues** 显示同一行。请用 **放置…** 修正高度。如果机床上确实也存在该间隙，请按 **Gap is right**。该答复仅对这个距离有效：出现其他间隙时会再次询问。当网格的面过多而无法读取时，提示信息会指出每个未判定的夹具：请在确认之前将这些高度与机床进行比较。最低的夹具立在工作台上，无需答复。仅挂在底板上的销、螺栓或螺母不承载任何东西：此时提示信息说该夹具仅靠在它上面（"rests only on"），而它并未被表明有支承（"which is not shown to stand"）。只有平坦且水平的接触才算数。圆棒料、V 形块或楔块只在一条线或斜面上接触（"touches ... on a line or a slope only"），或显示一个距离，即使其高度正确也是如此：请将其与机床进行比较，然后按 **Gap is right**。下方有空隙的压板不作判定。MCP：`confirm_fixture_gap`。
+
 ## 第二次装夹
 
-勾选 **沿用毛坯与工件坐标系** 后，**新装夹** 会复制毛坯和工件坐标系；请重新放置该副本，以描述重新夹紧的状态。如果某个装夹的毛坯来源是先前装夹的剩余部分，则它会对照沿用的该实体来读取自身的夹具。如果虎钳钳口或夹紧件位于先前装夹保留下来的材料内部，则会被拒绝：该装夹的夹具 "stands inside the stock carried from"（位于沿用自先前装夹的毛坯内部），因此请移动夹具或重新检查夹持方式。用于第 2 道工序的软爪是第二个装夹中的附件。参见[装夹](@/guide/set-up/setups.md)。
+勾选 **沿用毛坯与工件坐标系** 后，**新装夹** 会复制毛坯和工件坐标系；请重新放置该副本，以描述重新夹紧的状态。如果某个装夹的毛坯来源是先前装夹的剩余部分，则它会对照沿用的该实体来读取自身的夹具。如果虎钳钳口或夹紧件位于先前装夹保留下来的材料内部，则会被拒绝：该装夹的夹具 "stands inside the stock carried from"（位于沿用自先前装夹的毛坯内部），因此请移动夹具或重新检查夹持方式。
+
+**拟合毛坯**、**打开至毛坯** 以及垫铁、卡盘和模块化虎钳的拟合也使用该沿用实体。当第一个装夹加工顶面、第二个装夹将零件翻面时，虎钳位于已铣面一侧的下方，钳口闭合在两者之间的部分上。如果先前装夹的某个工序已过期，拟合会被拒绝，提示信息中会指明该工序：请先生成它，或按位置放置虎钳。
+
+此类装夹中的内置虎钳必须位于该毛坯处。零件必须放在虎钳底面上，或放在立于底面的垫铁上，并且两个钳口都必须接触零件。否则，Issues 卡片会说明问题所在以及偏差多少，夹具检查不通过，后处理被阻止。有两种答复：
+
+- **Seat on the stock** 将虎钳连同垫铁一起移动并闭合钳口，记为一个撤销步骤。在您按下之前，任何东西都不会移动。
+- **Part hangs here** 表示没有任何东西承托零件，由钳口在此高度夹持，例如因为您取出了垫铁。它只涉及高度。当毛坯、钳口、垫铁或虎钳改变时，CamCraft 会再次询问。
+
+在没有虎钳的情况下放在底板、垫块或垫铁上的零件，必须接触其中之一。底板上的压板或挡块不改变这一点。软爪钳口的定位槽底面也算数。CamCraft 目前还不检查夹具立在什么之上：当虎钳或垫块位于底板上方且存在间隙时，后处理会提示您检查这些高度。
+
+当先前装夹将零件从其框架上切离时，只有带零件的那一块被夹持。框架仍在该装夹的毛坯中：请为该装夹指定其自身的毛坯，以便在框架原来所在处夹紧。导入虎钳的支承面不作检查，后处理会对此作出说明。请将模型与机床进行比较，然后按 **I checked the seat**：该行消失，直到毛坯、零件或夹具发生变化。在先前装夹中经过切削的、平放的圆棒料采用同样的答复，因为其圆弧侧面的位置只能精确到约半毫米。偏差更大的情况会阻止后处理，并给出距离。MCP：`seat_fixture`。
+
+用于第 2 道工序的软爪是第二个装夹中的附件。参见[装夹](@/guide/set-up/setups.md)。
 
 ## 常见拒绝情况
 
@@ -75,7 +96,13 @@ CamCraft 没有真空吸附工作台或栅条的模型。对于雕铣机上的�
 | 刀具或刀柄碰到夹具 | 检查关卡给出的问题行 `<operation>: <hit>`，指明相应的移动和被撞的钢件 | 移动夹具，或更改刀具轨迹或刀具 |
 | 某个夹具无法判断（网格不封闭） | 按夹具的包围盒来判断，结果会偏向于判为碰撞 | 修复网格，或接受按包围盒判断 |
 | 把夹具放到了零件或毛坯内部 | 警告：零件 "would sit inside the fixture"（会位于夹具内部），或毛坯 "would sink into the fixture"（会陷入夹具） | 重新放置，或重新配合 |
+| 后处理时夹具被绘制在零件内或未切削的毛坯内 | 夹具被绘制在零件或毛坯内部（"is drawn inside"），并给出一个点 | 将夹具放到其在机床上的实际位置，或修正其尺寸、模型或毛坯 |
+| 后续装夹的夹具被绘制在先前装夹可能已切除过的毛坯内 | "not checked for steel inside the work"（未检查工件内部是否有钢件），并指出夹具和毛坯 | 确认夹具位于毛坯已被切除的位置 |
 | 卡盘卡爪位于沿用装夹的毛坯内部 | 夹具 "stands inside the stock carried from" 先前的装夹（夹具位于从先前装夹沿用来的毛坯内部） | 移动夹具 |
+| 夹具建模时下方有间隙 | 夹具建模位置高出另一夹具且下方无支承（"is modelled N mm over fixture ... and stands on nothing"） | 修正高度，或在 Issues 中按 **Gap is right** |
+| 在先前装夹铣平毛坯的支承面一侧之前就拟合了虎钳 | "the stock that 'NAME' leaves starts N mm over its floor"（该装夹留下的毛坯起始位置高出虎钳底面） | Issues 中其所在行上的 **Seat on the stock** |
+| 拟合虎钳后更改了毛坯 | "the stock starts N mm over the parallels"（毛坯起始位置高出垫铁），或 "a jaw stands N mm off the stock"（某个钳口与毛坯之间有间隙） | Issues 中其所在行上的 **Seat on the stock** |
+| 在先前工序已过期的装夹中进行拟合 | 先前装夹留下的毛坯未知（"is not known"） | 生成该工序，然后重新拟合 |
 | G97 超过卡盘的额定转速 | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm"（以 N rpm 旋转工件，超过装夹 'NAME' 的装夹最高转速 M rpm） | 降低刀具的转速，或填写卡盘的真实额定值 |
 | C 轴旋转超过额定值，或未给出 C 轴速率 | "turns the work on the C axis ... over setup 'NAME''s workholding maximum"（在 C 轴上旋转工件……超过装夹 'NAME' 的装夹最高转速），或 "the machine states no C rate"（机床未给出 C 轴速率） | 填写卡盘的真实额定值或机床的 C 轴速率 |
 | 修改了导入夹具的开口 | "is not a built-in vise (an imported fixture has a fixed shape)"（不是内置虎钳（导入的夹具形状固定）） | 按实际要用的开口建模，或使用内置虎钳 |
@@ -87,4 +114,4 @@ CamCraft 没有真空吸附工作台或栅条的模型。对于雕铣机上的�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

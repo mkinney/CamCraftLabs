@@ -5,3 +5,4 @@ Indonesian, a flute, when the tooth or the cutting part is meant: *mata potong*.
 Indonesian, a joint of the machine: *sendi*, not *sambungan*. The real machine or fixture is not *perangkat keras*. A boring bar is not a drill rod.
 Indonesian, the origin of the stock is not the work zero. "Generate the operation again" does not make a new operation. "The program ahead" is the earlier operations of the program.
 Indonesian, a low feed and rapid override: both override controls stand at a low percentage. Not a "small correction", which can mean nearly full speed.
+Indonesian, the "more" menu of a page is one menu, not the other menus. "Neither" of two words: *tidak satu pun*, not *salah satu*.

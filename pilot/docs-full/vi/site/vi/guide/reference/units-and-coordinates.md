@@ -15,7 +15,7 @@ Phần lớn sai sót về đơn vị và tọa độ xuất phát từ việc c
 
 ## Đơn vị tài liệu và đơn vị chương trình
 
-Bên trong CamCraft, mọi chiều dài luôn luôn là milimét. **Đơn vị tài liệu** (milimét hoặc inch, được chọn bằng cài đặt **Units** trên trang Setup > Stock) chỉ là một lăng kính: nó thay đổi cách hiển thị và nhập chiều dài và tốc độ tiến dao, cũng như cách các thông báo nêu các giá trị đó. Giá trị nhập bằng inch được đổi sang milimét ngay khi nhập, và hình học cùng các tham số đã lưu không thay đổi khi bạn chuyển lăng kính trở lại.
+Bên trong CamCraft, mọi chiều dài luôn luôn là milimét. **Đơn vị tài liệu** (milimét hoặc inch, được chọn bằng cài đặt **Program units** trên trang Post) chỉ là một lăng kính: nó thay đổi cách hiển thị và nhập chiều dài và tốc độ tiến dao, cũng như cách các thông báo nêu các giá trị đó. Giá trị nhập bằng inch được đổi sang milimét ngay khi nhập, và hình học cùng các tham số đã lưu không thay đổi khi bạn chuyển lăng kính trở lại.
 
 **Đơn vị của chương trình** là đơn vị mà bộ hậu xử lý ghi ra, và đó là đơn vị của tài liệu: mỗi bộ hậu xử lý được cho biết lựa chọn đó, không bao giờ lấy đơn vị của tệp mô tả máy.
 
@@ -77,4 +77,4 @@ Xem thêm [Gá đặt](@/guide/set-up/setups.md) và [Hậu xử lý](@/guide/ch
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

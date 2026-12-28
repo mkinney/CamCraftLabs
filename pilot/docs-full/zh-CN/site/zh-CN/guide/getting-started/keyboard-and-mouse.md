@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 当文本字段占用键盘时，新建、打开、保存、后处理、退出、复制、粘贴和删除均不起作用，因此键入字母绝不会打开对话框。撤销和重做在任何位置都有效。
 
+当库、编辑器、设置或提示窗口（例如刀具库）打开时，会更改窗口后方文档的按键（Delete、Copy、Paste、Ctrl+G、Ctrl+M、F、P 和 I）同样不起作用，状态行会说明是哪个窗口占用了该按键；File 类按键（New、Open、Save、Post、Quit）仍然有效。
+
 ## 窗口与提示框
 
 Escape 关闭层叠窗口中最上层的窗口：**Tips**、**Keyboard shortcuts**、**Panel setups**、**Set API key** 输入框及类似窗口。按一次只关闭一个窗口，绝不会关闭它下面的窗口；当有提示框打开时，Escape 暂不起作用。关闭 **Set API key** 输入框不会存储任何内容。
@@ -152,7 +154,7 @@ Orbit（旋转视图）、Pan（平移）和 Zoom（缩放）按钮用于为**�
 以下功能目前在应用中没有键盘或鼠标绑定：
 
 - 用 Ctrl 加方向键平移。
-- 功能区中“刀路”和“偏差”的快捷键，或“装夹”各组（装夹、毛坯、原点、刀具）的快捷键。
+- “偏差”和“刀路”的快捷键，或“装夹”组中各命令（装夹、毛坯、原点、刀具）的快捷键。
 - 在文本字段之外全选（Cmd+A 或 Ctrl+A）。
 - 在默认鼠标映射中：按住 Ctrl、Shift 或 Alt 拖动来平移，或仅用中键平移。其他映射具有这些功能。
 - 机床编辑器和刀具形状编辑器中的 Escape 或 Enter。两者都保存着键入的草稿，因此没有任何按键可以应用或丢弃草稿：请使用 **应用**、**恢复为已安装** 或关闭按钮。
@@ -160,4 +162,4 @@ Orbit（旋转视图）、Pan（平移）和 Zoom（缩放）按钮用于为**�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

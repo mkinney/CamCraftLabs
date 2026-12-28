@@ -33,6 +33,8 @@ Esta páxina enumera as teclas e os xestos do punteiro que CamCraft ten asignado
 
 Novo, abrir, gardar, posprocesar, saír, copiar, pegar e eliminar non fan nada mentres un campo de texto ten o teclado, de modo que unha letra escrita nunca abre un diálogo. Desfacer e refacer funcionan en todas partes.
 
+As teclas que cambian o documento detrás dunha xanela (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P e I) tampouco fan nada mentres está aberta unha xanela de biblioteca, de editor, de axustes ou de solicitude, como a biblioteca de ferramentas, e a liña de estado di que xanela retén a tecla; as teclas de File (New, Open, Save, Post, Quit) seguen funcionando.
+
 ## Xanelas e preguntas
 
 Escape pecha a xanela superior dunha pila: **Tips**, **Keyboard shortcuts**, **Panel setups**, a entrada **Set API key** e xanelas similares. Unha pulsación pecha unha xanela, nunca a que está debaixo, e Escape agarda mentres hai unha pregunta aberta. Pechar a entrada **Set API key** non garda nada.
@@ -152,7 +154,7 @@ Nun panel Properties estreito, por exemplo a 1280 x 720, o botón **Set** do lí
 Hoxe, o seguinte non ten asignada ningunha tecla nin acción do rato na aplicación:
 
 - Ctrl coas teclas de frecha para desprazar a vista.
-- Un atallo para Paths (traxectorias) e Deviate da cinta, ou para os grupos de Setup (Setups, Stock, Origin e Tools: amarres, peza en bruto, orixe e ferramentas).
+- Un atallo para Paths e Deviate, ou para os comandos do grupo Setup (Setup, Stock, Origin, Tools: amarre, peza en bruto, orixe e ferramentas).
 - Seleccionar todo (Cmd+A ou Ctrl+A) fóra dun campo de texto.
 - Na asignación do rato predeterminada: desprazar a vista arrastrando con Ctrl, Shift ou Alt, ou só co botón central. Outras asignacións teñen estas accións.
 - Escape ou Enter no editor de máquinas e no editor de forma de ferramenta. Ambos conteñen un borrador que vostede escribe, polo que ningunha tecla o aplica nin o descarta: use **Apply**, **Revert to mounted** ou o botón de pechar.
@@ -160,4 +162,4 @@ Hoxe, o seguinte non ten asignada ningunha tecla nin acción do rato na aplicaci
 
 ---
 
-**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

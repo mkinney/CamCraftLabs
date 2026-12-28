@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** स्पिंडल स्पीड और फ़ीड रेट।
 - **Machine:** केवल उन कुछ प्रकारों में जो मशीन का कोई ऐसा फ़ंक्शन चलाते हैं जो खास उसी प्रकार का होता है।
 
-किसी पेज पर किए गए बदलाव तब तक लंबित रहते हैं जब तक आप **Apply** या {{ <icon name="act-generate" /> }} **Generate** पर क्लिक नहीं करते। दोनों को Ctrl+Z (macOS पर Cmd+Z) से अनडू किया जा सकता है।
+किसी पेज पर किए गए बदलाव तब तक लंबित रहते हैं जब तक आप **Apply** या {{ <icon name="act-generate" /> }} **Generate** पर क्लिक नहीं करते। **Close** और किसी दूसरे पेज पर जाना भी उन्हें लागू करते हैं; पेज के more मेन्यू में **Discard edits** उन्हें हटा देता है। लागू किए गए बदलाव Ctrl+Z (macOS पर Cmd+Z) से अनडू किए जा सकते हैं।
 
 हर टर्निंग प्रकार का [टर्निंग ऑपरेशन](@/guide/operations/operations-turning.md) में अपना अलग सेक्शन है, जिसमें उसकी सेटिंग, डिफ़ॉल्ट और आम अस्वीकृतियाँ दी गई हैं।
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** टूलपाथ की गणना करता है और उसकी जाँच करता है। कोई ऑपरेशन तीन में से किसी एक स्थिति में हो सकता है (जिसे उसका ब्राउज़र आइकन दिखाता है):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** इसे कभी जनरेट नहीं किया गया है।
-- {{ <icon name="badge-stale" /> }} **Stale:** जिस चीज़ पर यह निर्भर है (मॉडल, स्टॉक, टूल, वर्क ऑफ़सेट या इसकी अपनी सेटिंग), वह जनरेट होने के बाद बदल गई है। इसे फिर से जनरेट करें।
-- {{ <icon name="badge-ok" /> }} **Generated:** कैश किया गया टूलपाथ अपने इनपुट से मेल खाता है।
+- {{ <icon name="badge-never" /> }} **Never generated:** इसे कभी जनरेट नहीं किया गया है।
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** जिस चीज़ पर यह निर्भर है (मॉडल, स्टॉक, टूल, वर्क ऑफ़सेट या इसकी अपनी सेटिंग), वह जनरेट होने के बाद बदल गई है। इसे फिर से जनरेट करें।
+- {{ <icon name="badge-ok" /> }} **Up to date:** कैश किया गया टूलपाथ अपने इनपुट से मेल खाता है।
 
 डेस्कटॉप ऐप में टूलपाथ बैकग्राउंड में जनरेट होता है। इसके चलते समय, व्यूपोर्ट के ऊपरी भाग में बीच में एक कार्ड **जनरेट करना** के साथ ऑपरेशन का नाम, अधिक ऑपरेशन अपनी बारी की प्रतीक्षा में हों तो "(2 of 5)", अब तक बीते सेकंड, एक प्रोग्रेस बार और एक **Cancel generation** बटन दिखाता है। कार्ड तब हट जाता है जब टूलपाथ तैयार होकर आ जाता है, जब जनरेशन अस्वीकार हो जाता है (कारण **Issues** कार्ड में बना रहता है), या जब आप रद्द करते हैं। रद्द करने पर पुराना टूलपाथ बना रहता है और प्रतीक्षा कर रहे ऑपरेशन हटा दिए जाते हैं।
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

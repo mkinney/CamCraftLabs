@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Datei | Inhalt |
 |---|---|
 | `setup.json` | das Manifest, der Ursprung des Werkstückversatzes und, bei einem Quader oder Zylinder, das analytische Rohteil |
-| `tools.json` | die Werkzeuge der Arbeitsgänge: Fräser, Schaft und Werkzeughalter |
+| `tools.json` | die Werkzeuge der Arbeitsgänge: Art, Fräser, Schaft und Werkzeughalter sowie der eingeschlossene Spitzenwinkel eines Bohrers (`tip_angle_deg`) |
 | `part.stl` | das Bauteil, so gedreht, wie die Aufspannung es hält |
 | `stock.stl` | das Rohteil, wenn es weder ein an den Achsen ausgerichteter Quader noch ein aufrecht stehender Zylinder ist |
 | `workholding/NN.stl` | die Spannvorrichtungen der Aufspannung und der Maschinentisch |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Alle Längen sind in Millimetern im Koordinatensystem der Aufspannung angegeben, einschließlich der Z-Höhen des Plans. Eine Programmkoordinate ist eine Koordinate der Aufspannung minus dem Ursprung des Werkstückversatzes.
 
-`sim-job` schreibt nichts und nennt den Grund, wenn der Job die Wahrheit nicht wiedergeben kann: eine veraltete oder fehlende Werkzeugbahn, kein Rohteil oder Bauteil, ein von einer früheren Aufspannung hinterlassenes Rohteil, ein anderes Werkzeug als ein Schaft-, Kugel- oder Torusfräser, ein Arbeitsgang zum Drehen, für Blech, mit Draht, angestellt oder mit Rundtisch, ein vom Postprozessor ausgegebenes Muster oder ein gedrehter oder umgeklappter Werkstückversatz. Ein Job gibt Geometrie und Werkzeugbahnen an. Er ist kein Beweis dafür, dass das Programm frei von Kollisionen ist.
+`sim-job` schreibt nichts und nennt den Grund, wenn der Job die Wahrheit nicht wiedergeben kann: eine veraltete oder fehlende Werkzeugbahn, kein Rohteil oder Bauteil, ein von einer früheren Aufspannung hinterlassenes Rohteil, ein anderes Werkzeug als ein Schaft-, Kugel- oder Torusfräser oder ein spitzer Bohrer (ein NC-Anbohrer, ein Flachbohrer, ein Gewindebohrer und die anderen Bohrungswerkzeuge werden abgelehnt), ein Arbeitsgang zum Drehen, für Blech, mit Draht, angestellt oder mit Rundtisch oder anderer Rundachse, ein vom Postprozessor ausgegebenes Muster oder ein gedrehter oder umgeklappter Werkstückversatz. Ein Job gibt Geometrie und Werkzeugbahnen an. Er ist kein Beweis dafür, dass das Programm frei von Kollisionen ist.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` gibt jedes Argument in einer eigenen Zeile aus.) `importTools` erwartet den Modus `"add"`, `"update"` oder `"replace"`, optional `holders`, optional `format` (`"auto"`, `"camtools"`, `"pathpilot"` oder `"hurco"`) und optional `units` (`"mm"` oder `"inch"`). `exportTools` akzeptiert ebenfalls optional `format` und `units` (oder erkennt PathPilot-`.csv` und Hurco-`.TCM` an der Dateiendung des Pfads). Das Ergebnis enthält `warnings`: jedes Werkzeug, für das eine Hurco-`.TCM`-Datei die Werkzeuglänge weglässt. Lesen Sie [Werkzeuge und Werkzeugbibliotheken](@/guide/set-up/tools.md), bevor Sie eine Bibliothek ersetzen. Diese Seite erläutert die unterstützten Formate, die Werkzeugnummern und die Gründe für eine Ablehnung beim Import. Exportieren Sie vor dem Ersetzen eine Kopie, wenn Sie die aktuelle Bibliothek behalten müssen.
+(`cam.log` gibt jedes Argument in einer eigenen Zeile aus.) `importTools` erwartet den Modus `"add"`, `"update"` oder `"replace"`, optional `holders`, optional `format` (`"auto"`, `"camtools"`, `"pathpilot"` oder `"hurco"`) und optional `units` (`"mm"` oder `"inch"`). `exportTools` akzeptiert ebenfalls optional `format` und `units` (oder erkennt PathPilot-`.csv` und Hurco-`.TCM` an der Dateiendung des Pfads). Ein Hurco-`.TCM`-Export lehnt ein Werkzeug ab, dessen Werkzeughalter keine Werkzeuglänge angibt (exportieren Sie ein solches Werkzeug nach `.camtools`). Lesen Sie [Werkzeuge und Werkzeugbibliotheken](@/guide/set-up/tools.md), bevor Sie eine Bibliothek ersetzen. Diese Seite erläutert die unterstützten Formate, die Werkzeugnummern und die Gründe für eine Ablehnung beim Import. Exportieren Sie vor dem Ersetzen eine Kopie, wenn Sie die aktuelle Bibliothek behalten müssen.
 
 Ein Projekt generieren und mit dem Postprozessor ausgeben (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | nur `--ui`: Kein laufendes Fenster hat geantwortet (oder die Verbindungsdateien sind veraltet oder nicht bestätigt); nichts wurde ausgeführt | Live-Fenster-Modus |
 | 4 | nur `--ui`: Das Fenster ist mit einem anderen Aufruf beschäftigt; nichts wurde ausgeführt | Live-Fenster-Modus |
 
-Ablehnungen werden auf stderr ausgegeben, und eine abgelehnte Postprozessor-Ausgabe schreibt keine Datei.
+Ablehnungen werden auf stderr ausgegeben, und ein abgelehnter Postprozessorlauf schreibt keine Datei. Wenn die Programmschranke oder eine Warnung die Ausgabe des Postprozessors ablehnt, erhält stdout zusätzlich eine JSON-Zeile: `reason` (der Text auf stderr) und `findings`. Jeder Befund hat `op`, `move`, `kind`, `message` und `blocks_post`, so wie sie das Werkzeug `verify` liefert; ein Problem der Schranke hat zusätzlich `gate_kind`. `kind` ist `null` bei einem Text des Postprozessorskripts. Eine Ablehnung, die nur aus einem Text besteht, wie die nachstehenden, gibt kein JSON aus.
+
+Mit `-o` enthält die JSON-Antwort von `process` das Feld `post_findings`: die Warnungen der geschriebenen Postprozessorausgabe, die nichts sperren. In einem Job-Skript gibt `cam.post` sie als `findings` zurück, und der Fehler eines abgelehnten `cam.post` hat ebenfalls `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` und jedes `--fixture` erwarten einen Quader `x0,y0,z0,x1,y1,z1` in mm, im Koordinatensystem des ersten Werkstückversatzes des Programms. `--tools` ordnet jeder Werkzeugnummer ihren Durchmesser in mm zu, mit optionalen Wörtern: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` und `holder=<diameter>x<length>`, zum Beispiel `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Die Hauptspindelprüfung beanstandet jede Vorschub-, Bogen- oder Bearbeitungszyklusbewegung, die Rohteil schneidet, während die Hauptspindel steht (kein `M3` oder `M4` seit dem Start, seit einem `M5` oder seit einem Werkzeugwechsel); `probe` kennzeichnet einen Messtaster, der kein Rohteilmaterial abträgt, und nimmt dieses Werkzeug von der Prüfung aus. Eine Bewegung bei stehender Hauptspindel, die innerhalb von etwa zwei Rohteilzellen Abstand zum Material verläuft, ohne einen Schnitt, den das Rohteilraster darstellen kann, wird als nicht beurteilt gemeldet. `--wcs G54=x,y,z` gibt die Maschinenposition eines Werkstückversatzes an, eine Angabe für jeden Versatz von G54 bis G59. Eine Prüfung, die die Maschinenposition eines Versatzes benötigt, die kein `--wcs` angibt, wird als nicht beurteilt gemeldet. `--cell <mm>` legt die Zelle des Rohteilrasters fest; ohne diese Angabe ergibt sich die Zelle aus dem kleinsten Werkzeug. `--passive-m 10,11` (oder `M10,M11`) benennt M-Codes der Maschine, die keine Achse bewegen, etwa für eine Klemmung oder eine Tür: Jeder davon bleibt erhalten und bewegt nichts. Ein Code, den der Reader bereits kennt (M0 bis M9, M30, M88, M89), sowie M98 oder M99 werden abgelehnt.
+`--stock` und jedes `--fixture` erwarten einen Quader `x0,y0,z0,x1,y1,z1` in mm, im Koordinatensystem des ersten Werkstückversatzes des Programms. `--tools` ordnet jeder Werkzeugnummer ihren Durchmesser in mm zu, mit optionalen Wörtern: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` und `holder=<diameter>x<length>`, zum Beispiel `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Die Hauptspindelprüfung beanstandet jede Vorschub-, Bogen- oder Bearbeitungszyklusbewegung, die Rohteil schneidet, während die Hauptspindel steht (kein `M3` oder `M4` seit dem Start, seit einem `M5` oder seit einem Werkzeugwechsel); mit `--dialect haas` startet ein `G84`-Gewindebohrzyklus mit einer Drehzahl über null die Hauptspindel selbst, sodass seine Bewegungen die Hauptspindel drehen, und nach dem Zyklus steht die Hauptspindel wieder (ein `G84` ohne `S`-Wort oder mit `S0` sowie ein `G74` gelten weiterhin als Schnitte bei stehender Hauptspindel); `probe` kennzeichnet einen Messtaster, der kein Rohteilmaterial abträgt, und nimmt dieses Werkzeug von der Prüfung aus. Eine Bewegung bei stehender Hauptspindel, die innerhalb von etwa zwei Rohteilzellen Abstand zum Material verläuft, ohne einen Schnitt, den das Rohteilraster darstellen kann, wird als nicht beurteilt gemeldet. `--wcs G54=x,y,z` gibt die Maschinenposition eines Werkstückversatzes an, eine Angabe für jeden Versatz von G54 bis G59. Eine Prüfung, die die Maschinenposition eines Versatzes benötigt, die kein `--wcs` angibt, wird als nicht beurteilt gemeldet. Die Position ist der Ort der Hauptspindelnase, wenn sie am Nullpunkt des Versatzes steht: Die Prüfung addiert die ganze Länge jedes Werkzeugs (Spannut, Schaft und Werkzeughalter). Ein Werkzeug ohne `flute=` oder ohne `holder=` wird beim Maschinenmodell als nicht beurteilt gemeldet, und beim Z-Endanschlag dann, wenn seine Spitze nicht über den oberen Endanschlag hinausragt. Bei einer Maschinendatei ohne URDF-Modell wird jede Zeile, in der G28, G30 oder G53 ein Z angibt, als nicht beurteilt gemeldet: Die Datei gibt den Endanschlag des Z-Schlittens nicht an. `--cell <mm>` legt die Zelle des Rohteilrasters fest; ohne diese Angabe ergibt sich die Zelle aus dem kleinsten Werkzeug. `--passive-m 10,11` (oder `M10,M11`) benennt M-Codes der Maschine, die keine Achse bewegen, etwa für eine Klemmung oder eine Tür: Jeder davon bleibt erhalten und bewegt nichts. Ein Code, den der Reader bereits kennt (M0 bis M9, M30, M88, M89), sowie M98 oder M99 werden abgelehnt.
+
+**Senkrechtes Eintauchen.** Die Prüfung `entry` liest jede gerade Vorschubbewegung nach unten in das Rohteil. Sie schlägt mit Angabe der NC-Zeile fehl, wenn das Werkzeug in seiner Mitte keine Schneide hat oder wenn die Bohrung tiefer ist, als die Spannut lang ist. Geben Sie das Werkzeug mit `center-cut` oder `no-center-cut` und mit `flute=` in `--tools` an, zum Beispiel `T1=10:flute=20:no-center-cut`; ein `ball`-Werkzeug braucht kein Wort. Ein Eintauchen mit einem Werkzeug, das diese Angaben nicht macht, wird als nicht beurteilt gemeldet. Dasselbe gilt für ein Eintauchen an einer dünnen Bodenfläche, einem Rand oder einer Wand, die das Rohteilraster nicht von Luft unterscheiden kann, wenn das Werkzeug es nicht ausführen könnte; ein kleineres `--cell` liest genauer. Ein Eintauchen bei indexierter A-Achse oder nach einem Schnitt bei einer solchen wird ebenfalls nicht beurteilt.
+
+Eine Vorschubbewegung nach unten, die nicht senkrecht ist, wird nur in einem Fall gelesen: Sie ist steiler als 30 Grad gegenüber der Waagerechten, und ihr Werkzeug gibt `no-center-cut` oder keines der beiden Wörter an. Für ein solches Werkzeug ist das keine Rampe, und es ist auch kein senkrechtes Eintauchen. Wo die Bewegung in Material führt oder ihm für das Rohteilraster zu nahe kommt, wird sie mit Angabe der NC-Zeile als nicht beurteilt gemeldet. Eine Rampe von wenigen Grad und eine G2- oder G3-Helix werden nicht gelesen, und die PASS-Zeile der Prüfung sagt das.
+
+Die Prüfung muss die Position kennen, von der eine Vorschubbewegung entlang Z ausgeht: X, Y und Z. Sie kennt keine der drei vor der ersten Bewegung ohne `--start` sowie nach einer G28-, G30- oder G53-Bewegung in einem Werkstückversatz ohne `--wcs`. Eine Achse ist nach einer G0- oder G1-Zeile in G90, die sie angibt, wieder bekannt, und die Position ist bekannt, wenn alle drei bekannt sind. Eine Vorschubbewegung entlang Z davor wird mit Angabe der NC-Zeile als nicht beurteilt gemeldet; geben Sie `--wcs` und `--start` an, oder geben Sie X, Y und Z vor dem Eintauchen in Eilgangbewegungen an. Ein Messtaster (`probe`), der mit Vorschub senkrecht in das Material fährt, wird ebenfalls als nicht beurteilt gemeldet und braucht kein Wort `center-cut` oder `flute=`.
+
+### Gegen einen Sim-Job prüfen
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Mit `--job` stammen das Rohteil, die Werkzeuge, die Spannvorrichtungen und der Werkstückversatz aus dem Sim-Job einer Aufspannung, daher werden `--stock`, `--tools` und `--fixture` abgelehnt. `--job` akzeptiert auch das `.cc`- oder `.camproj`-Projekt selbst, mit `--setup`, wenn das Projekt mehrere Aufspannungen hat: Das Programm `camcraft-cli` im selben Ordner wie `camcraft-sim` schreibt den Job in einen temporären Ordner, der wieder entfernt wird.
+
+Die Prüfung lehnt ein Programm ab, das einen anderen Werkstückversatz als den des Jobs verwendet, oder `G10`, `G52` oder `G92`. Was der Job nicht exakt angibt, beurteilt sie nicht und sagt das: ein als Netz angegebenes Rohteil, ein Werkzeug ohne vollständigen Werkzeughalter sowie einen Job ohne Spannvorrichtungen oder mit einer unvollständigen Liste der Spannvorrichtungen (ein Maschinentisch ohne Modell der Spannvorrichtung ist eine solche Liste). Eine Spannvorrichtung, deren Netz nicht geschlossen ist, wird als ihr Begrenzungsquader beurteilt.
+
+Ein Bohrer führt den Schnitt mit seinem Spitzenkegel aus, bei jedem Tieflochbohren-Schritt seines Bearbeitungszyklus. Ein Eilgang senkrecht nach oben liest den Bohrer mit diesem Kegel, daher ist das Herausfahren aus einer Bohrung frei. Jeder andere Eilgang liest den vollen Durchmesser des Bohrers bis hinab zu seiner Spitze und kann daher Material melden, das die Spitze verfehlen würde, zum Beispiel ein Eilgang zurück nach unten in eine gebohrte Bohrung. Eine stehende Hauptspindel, die eine gebohrte Bohrung nur berührt, wird nicht beurteilt. Ein Werkzeug ohne angegebene Art in `tools.json` wird als Schaft-, Kugel- oder Torusfräser beurteilt, und ein Hinweis nennt es.
+
+Die Prüfung `entry` läuft auch bei einem Job. Ein Bohrer des Jobs führt den Schnitt in seiner Mitte aus. Für ein Werkzeug einer anderen Art gibt der Job das nicht an, daher wird dessen senkrechtes Eintauchen in Material als nicht beurteilt gemeldet.
+
+Ein bestandenes Ergebnis sagt **nicht**, dass das Programm mit den geplanten Werkzeugbahnen des Jobs übereinstimmt oder dass es das Bauteil verschont: Keines von beiden wird verglichen.
 
 Die ältere Rohteilsimulation einer CLFile ohne Oberfläche ist jetzt `camcraft-sim cl`. `camcraft-sim cl --help` und `camcraft-sim check --help` geben die jeweiligen Optionen aus.
 
@@ -285,4 +311,4 @@ Die ältere Rohteilsimulation einer CLFile ohne Oberfläche ist jetzt `camcraft-
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

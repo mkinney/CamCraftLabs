@@ -15,7 +15,7 @@ De flesta misstag med enheter och koordinater beror på att man antar att två t
 
 ## Dokumentets enhet och programmets enhet
 
-Inuti CamCraft är alla längder alltid i millimeter. **Dokumentenheten** (millimeter eller tum, som väljs med inställningen **Units** på sidan Setup > Stock) är bara en lins: den ändrar hur längder och matningar visas och skrivs in, och hur meddelanden återger dem. Ett värde som skrivs i tum omvandlas till millimeter när det matas in, och den lagrade geometrin och parametrarna ändras inte när du byter tillbaka linsen.
+Inuti CamCraft är alla längder alltid i millimeter. **Dokumentenheten** (millimeter eller tum, som väljs med inställningen **Program units** på sidan Post) är bara en lins: den ändrar hur längder och matningar visas och skrivs in, och hur meddelanden återger dem. Ett värde som skrivs i tum omvandlas till millimeter när det matas in, och den lagrade geometrin och parametrarna ändras inte när du byter tillbaka linsen.
 
 **Programmets enhet** är den som postprocessorn skriver, och den är dokumentets enhet: varje postprocessor får veta det valet, aldrig maskinfilens.
 
@@ -77,4 +77,4 @@ Se även [Uppställningar](@/guide/set-up/setups.md) och [Postprocessning](@/gui
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

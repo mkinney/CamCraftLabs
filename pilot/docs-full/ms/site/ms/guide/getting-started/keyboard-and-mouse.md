@@ -33,6 +33,8 @@ Halaman ini menyenaraikan kekunci dan gerak isyarat penuding yang diikat oleh Ca
 
 Baharu, buka, simpan, pascaproses, keluar, salin, tampal dan padam tidak melakukan apa-apa semasa medan teks menerima input papan kekunci, jadi huruf yang ditaip tidak sekali-kali membuka dialog. Buat asal dan buat semula berfungsi di mana-mana.
 
+Kekunci yang mengubah dokumen di sebalik tetingkap (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P dan I) juga tidak melakukan apa-apa semasa tetingkap pustaka, editor, tetapan atau gesaan terbuka, seperti tetingkap Tool library, dan baris status menyatakan tetingkap mana yang memegang kekunci itu; kekunci File (New, Open, Save, Post, Quit) masih berfungsi.
+
 ## Tetingkap dan gesaan
 
 Escape menutup tetingkap teratas dalam satu tindanan: **Tips**, **Keyboard shortcuts**, **Panel setups**, entri **Set API key** dan tetingkap yang serupa. Satu tekanan menutup satu tetingkap, tidak sekali-kali tetingkap di bawahnya, dan Escape menunggu selagi ada gesaan yang terbuka. Menutup entri **Set API key** tidak menyimpan apa-apa.
@@ -152,7 +154,7 @@ Dalam anak tetingkap Properties yang sempit, contohnya pada 1280 x 720, butang *
 Perkara berikut belum mempunyai ikatan papan kekunci atau tetikus dalam aplikasi pada masa ini:
 
 - Ctrl dengan kekunci anak panah untuk menganjak.
-- Pintasan untuk Paths dan Deviate pada reben, atau untuk kumpulan Setup (Setups, Stock, Origin, Tools).
+- Pintasan untuk Paths dan Deviate, atau untuk perintah kumpulan Setup (Setup, Stock, Origin, Tools).
 - Pilih semua (Cmd+A atau Ctrl+A) di luar medan teks.
 - Dalam pemetaan tetikus lalai: menganjak dengan seretan Ctrl, Shift atau Alt, atau dengan butang tengah sahaja. Pemetaan lain mempunyai fungsi ini.
 - Escape atau Enter dalam editor mesin dan editor bentuk mata alat. Kedua-duanya memegang draf yang anda taip, jadi tiada kekunci yang menerapkan atau membuang draf itu: gunakan **Apply**, **Revert to mounted** atau butang tutup.
@@ -160,4 +162,4 @@ Perkara berikut belum mempunyai ikatan papan kekunci atau tetikus dalam aplikasi
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

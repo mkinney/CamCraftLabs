@@ -33,6 +33,8 @@ Orri honek CamCraft-ek gaur egun lotuta dituen teklak eta erakusle-keinuak zerre
 
 Berria, ireki, gorde, postprozesatu, irten, kopiatu, itsatsi eta ezabatu komandoek ez dute ezer egiten testu-eremu batek teklatua duen bitartean; beraz, idatzitako letra batek ez du inoiz elkarrizketa-koadrorik irekitzen. Desegin eta berregin edonon dabiltza.
 
+Leiho baten atzean dagoen dokumentua aldatzen duten teklek (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P eta I) ere ez dute ezer egiten liburutegi-, editore-, ezarpen- edo galdera-leiho bat irekita dagoen bitartean, hala nola erreminta-liburutegia, eta egoera-lerroak zein leihok duen tekla esaten du; File teklek (New, Open, Save, Post, Quit) funtzionatzen jarraitzen dute.
+
 ## Leihoak eta galdera-leihoak
 
 Escape teklak pila bateko goiko leihoa ixten du: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** sarrera-leihoa eta antzeko leihoak. Sakatze bakoitzak leiho bakarra ixten du, inoiz ez azpikoa, eta Escape teklak itxaron egiten du galdera-leiho bat irekita dagoen bitartean. **Set API key** sarrera-leihoa ixteak ez du ezer gordetzen.
@@ -152,7 +154,7 @@ Properties panel estu batean, adibidez 1280 x 720 bereizmenean, STEP fazeta-aurr
 Hauek ez dute gaur egun teklatuko edo saguko loturarik aplikazioan:
 
 - Ctrl gezi-teklekin panoramika egiteko.
-- Lasterbide bat zintako Paths (ibilbideak) eta Deviate aukeretarako, edo Setup taldeetarako (Setups, Stock, Origin (jatorria), Tools (erremintak)).
+- Lasterbide bat Paths eta Deviate aukeretarako, edo Setup taldeko komandoetarako (Setup, Stock, Origin, Tools).
 - Hautatu dena (Cmd+A edo Ctrl+A) testu-eremu batetik kanpo.
 - Saguaren mapaketa lehenetsian: panoramika Ctrl, Shift edo Alt sakatuta arrastatuz, edo erdiko botoiarekin soilik. Beste mapaketa batzuek badituzte.
 - Escape edo Enter makina-editorean eta erremintaren formaren editorean. Biek idazten duzun zirriborro bat gordetzen dute; beraz, ez dago hura aplikatzen edo baztertzen duen teklarik: erabili **Apply**, **Revert to mounted** edo ixteko botoia.
@@ -160,4 +162,4 @@ Hauek ez dute gaur egun teklatuko edo saguko loturarik aplikazioan:
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

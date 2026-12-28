@@ -59,7 +59,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
     """/docs/guide/."""
     here, title = SITE, fl.guide_title(len(langs))
     commits = sorted({pg.commit for pg in pages})
-    made = ", ".join(f'<a href="{fl.REPO}/tree/{c}"><code>{c[:10]}</code></a>' for c in commits)
+    made = ", ".join(map(fp.source_link, commits))
     html = "\n".join([
         dl.banner_html([dl.BANNER_EN.format(url=fl.REPO)], [], here), f"<h1>{title}</h1>",
         f'<p class="docs-review">Unofficial and machine translated. {fp.review(pages)}</p>',
@@ -68,7 +68,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
         f"<p>CamCraft's documentation (its website and its user guide), translated by a model for CamCraft Labs. "
         f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>. '
         "Use the English documentation for real work. Each page links its English original.</p>",
-        f"<p>Translated from CamCraft at {made}. The pages: "
+        f"<p>Translated from CamCraft {made}. The pages: "
         f'<a href="{dl.LABS}/tree/main/{fl.SOURCE}">{fl.SOURCE}</a>.</p>',
         "<h2>What each language has</h2>",
         "<p>A shop term has a source when a book, a term database, a machine manufacturer's manual or a native reader "

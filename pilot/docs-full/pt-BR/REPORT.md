@@ -267,3 +267,44 @@ The corrected segments went through the tool's text checks, then `build` and `ch
 | retry | 5 | 20 | 63098 | 95319 | 11994 | 0.38 | 1 |
 
 Wall time: 2026-12-25 07:39 PST to 2026-12-25 07:44 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Third run (2026-12-28)
+
+CamCraft's pages changed between `c39e07785e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 47 segments that were
+new or changed (46 of `site/content`, 1 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 13 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 47 segments | 0 / 2 / 3 / 0 |
+| 3, 13 safety paragraphs | 1 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class A:
+
+- `fab886fe`: "é removida pelo corte" can read as where the cut will remove stock; the fixture must stand where the stock is already cut away.
+
+Class B:
+
+- `5110f30f`: "still in solid" was "em sólido", which reads as a CAD solid; it means uncut material.
+- `beba03a2`: "speed" was bare "velocidade", which can read as cutting speed; it is the spindle speed.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 634 uses, 487 ok, 147 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8549 uses, 6829 ok, 1716 other sense, 4 violations.
+- Violations in the segments of this run: 4 ("vise" 2, "toolpath" 1, "mesh" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: *Retido* for a held post; *bloqueado* would be clearer. *Canelado* and *encabadouro* (glossary) stand beside *canal* and *haste* of the older pages. The glossary row *torno para máquinas* for vise can read as a lathe.
+
+This is not a native review. Tokens and time were not recorded.

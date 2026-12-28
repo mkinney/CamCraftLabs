@@ -15,7 +15,7 @@ Den här sidan är referensen för typerna i gruppen **Turning** i menyfliksomr�
 
 > **Två betydelser av "mill-turn".**
 >
-> - **Fräs-svarv (drivna verktyg)**: en svarv, eller ett multitaskingcenter för svarvning, som också fräser med drivna verktyg i sin revolver, vanligen med en C-axel och ibland en Y-axel. Detta är den maskintyp som CamCraft kallar **Mill-turn**: den inbyggda `millturn.mch` (Multitasking 5-axis) och fliken **Mill-turning** i menyfliksområdet.
+> - **Fräs-svarv (drivna verktyg)**: en svarv, eller ett multitaskingcenter för svarvning, som också fräser med drivna verktyg i sin revolver, vanligen med en C-axel och ibland en Y-axel. Detta är den maskintyp som CamCraft kallar **Mill-turn**: den inbyggda `millturn.mch` (Multitasking 5-axis) och maskintypen **Mill-turning**.
 > - **Svarvning i en fräs**: en fräs som används som svarv. Detaljen roterar i fräsens spindel, svarvverktygen står på bordet och varje verktyg har sitt eget arbetsoffset. Uppställningsläget är tillgängligt via MCP, efter utredningen i #2580. Det tillåter svarvning och en centrisk Borr-operation, men avvisar fräsning och borrning av tvärhål. Det fullständiga arbetsflödet för användargränssnitt och postning är ännu inte tillgängligt.
 >
 > I den här guiden avser "mill-turn" alltid typen med drivna verktyg.
@@ -339,4 +339,4 @@ Måttet som urborrningen håller bestäms av borrstångens nosradie, som ställs
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -19,7 +19,7 @@ CamCraft ir Cargo darbvieta. Katra crate pakotne atbild par vienu jomu.
 | `crates/tools` | `camcraft-tools` | Instrumentu bibliotēka un instrumentu likumsakarības |
 | `crates/motion` | `camcraft-motion` | Instrumenta trajektorijas ģeneratori: 2D, 3D, urbšana, daudzasu apstrāde, virpošana |
 | `crates/sim` | `camcraft-sim` | Sagataves simulācija un verifikators |
-| `crates/simview` | `camcraft-simview` | Atsevišķā programma `camcraft-sim`: `cl` apstrādā CLFile sagataves paralēlskaldnī; `check` novērtē postprocesora izvadītu 3 asu G koda failu, salīdzinot to ar darbgalda apraksta failu, postprocesoru un sagatavi |
+| `crates/simview` | `camcraft-simview` | Atsevišķā programma `camcraft-sim`: `cl` apstrādā CLFile sagataves paralēlskaldnī; `check` novērtē postprocesora izvadītu 3 asu G koda failu, salīdzinot to ar darbgalda apraksta failu, postprocesoru un sagatavi. Funkcija `window` pievieno `camcraft-sim-window`, kas rāda šo pārbaudi blakus programmai |
 | `crates/post` | `camcraft-post` | `.cps` postprocesoru dzinis un atsevišķā programma `post` |
 | `crates/kernel` | `camcraft-kernel` | B-rep kodola saskarne: neliels `Kernel` trait (primitīvi, Būla operācijas, nobīde, noapaļojumi un pārejas, mērīšana) un testēšanas stends, kas salīdzina kandidātu dziņus |
 | `crates/gcode` | `camcraft-gcode` | 3 asu frēzēšanas G koda (RS-274/NGC, ISO 6983) parsētājs, kas to pārvērš CL instrumenta trajektorijās |
@@ -54,4 +54,4 @@ CamCraft no jauna īsteno lietotājam redzamo darbību (operāciju tipus, parame
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -45,12 +45,13 @@ DXF 轮廓属于某个装夹的毛坯，它不是实体模型。参见[放置 DX
 **示例案例**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![横跨毛坯顶面的平行端面走刀的俯视图。](../../../operation-paths.svg#Face)
 
-**用途**：去除零件上方的毛坯，通常是第一道工序。新建的面铣工序从毛坯顶面分层向下切削到零件顶面。在 **几何** 选项卡上，起点组和退出点组各有一个 **Pick** 按钮：单击零件或毛坯即写入该点，生成器会将其捕捉到面的一个角点。仅在该选项卡上处于拾取状态。当要清除的区域是整个毛坯顶面，而不是零件内部的某个区域时，应选用它而不是挖槽。
+**用途**：去除零件上方的毛坯，通常是第一道工序。新建的面铣工序从毛坯顶面分层向下切削到零件顶面。起点和退出点为 **Automatic**。在展开的**几何**组中，使用 **Pick start** 或 **Pick exit** 并单击零件或毛坯即写入该点；生成器会将其捕捉到面的一个角点。**Type X Y** 从自动角点开始。当要清除的区域是整个毛坯顶面，而不是零件内部的某个区域时，应选用它而不是挖槽。
 
 **拾取**：无需拾取。默认对整个毛坯外形进行面铣；拾取内容可将其限制在较小的区域。
 
@@ -69,7 +70,9 @@ DXF 轮廓属于某个装夹的毛坯，它不是实体模型。参见[放置 DX
 
 **禁止触碰**位于 **Geometry > Boundary > Boundaries**（边界）下。选择 **Pick protected**，拾取模型面或边链，然后选择 **Done** 和 **应用**。**Clearance** 会在整个刀具装配体（刃部、柄部和刀柄）周围增加安全间隙。当每一层都能保持安全空间时，端面铣削的走刀行会在受保护项之前停止；该处的材料保留不铣。如果某个受保护项挡住了一个或多个较低的端面铣削层，使面铣会停在 **切削 Z** 上方，CamCraft 会拒绝该工序并在报错信息中指明名称（`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`），而不是只给出提示就提前停止。当没有任何一层具有安全的端面铣削空间时，CamCraft 会拒绝并显示 `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`。选中该工序时，受保护项保持高亮显示。
 
-**最大行距。** 如果行距大于刀具单行能够清除的宽度，面铣工序会拒绝该行距：否则两行之间会残留一道筋。立铣刀的清除宽度等于其直径。牛鼻刀的清除宽度等于其平底部分，即直径减去两倍圆角半径：直径 10 mm、圆角半径 1 mm 的牛鼻刀，行距最大为 8 mm。可转位面铣刀的清除宽度等于刀尖处的切削直径（DC）减去两倍刀尖圆角半径，而不是其切削部分顶部的较大直径：DC 50、刀尖圆角半径 0.8 mm 的 45 度面铣刀，行距最大为 48.4 mm。在侧壁旁，这种面铣刀会留下一条超出其可达范围的带状区域，工序会对此作出提示。新建的面铣工序对每种刀具的初始行距都是 3 mm，因此对 2 mm 立铣刀应设置更小的行距。只需一行即可完成的面铣不读取行距。
+**最大行距。**如果行距大于刀具单行能够清除的宽度，面铣工序会拒绝该行距：否则两行之间会残留一道筋。立铣刀的清除宽度等于其直径。牛鼻刀的清除宽度等于其平底部分，即直径减去两倍圆角半径：直径 10 mm、圆角半径 1 mm 的牛鼻刀，行距最大为 8 mm。可转位面铣刀的清除宽度等于刀尖处的切削直径（DC）减去两倍刀尖圆角半径，而不是其切削部分顶部的较大直径：DC 50、刀尖圆角半径 0.8 mm 的 45 度面铣刀，行距最大为 48.4 mm。新建的面铣工序对每种刀具的初始行距都是 3 mm，因此对 2 mm 立铣刀应设置更小的行距。只需一行即可完成的面铣不读取行距。
+
+**平底部分够不到之处。**牛鼻刀或带主偏角的铣刀会在其平底部分够不到的地方于 Cut Z 上方留下材料：沿侧壁、沿比平底部分宽且只走一行的面的边缘，以及在被跨越的孔旁。此时该工序显示为未完成状态，其备注给出尺寸：条带的宽度、角部残脊的高度和宽度，或孔旁区域的面积。平底立铣刀不留下此类残脊。
 
 **常见的拒绝信息：**"stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)"（行距会留下刀具可达范围之外的带状区域）；"staged facing needs a positive stepdown"（分层端面铣削需要正的每层切深）；"Top Z (first cut level) is below Cut Z"（首个切削层低于 Cut Z）；"clearance plane not above the first cut level"（安全距离平面未高于首个切削层）；"cannot face down to Cut Z ... clear of protected 'Do not touch' ..."（无法在避开受保护项的情况下将面铣到 Cut Z）。
 
@@ -81,6 +84,7 @@ DXF 轮廓属于某个装夹的毛坯，它不是实体模型。参见[放置 DX
 **示例案例**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![沿侧壁走一条偏置轮廓的俯视图。](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ DXF 轮廓属于某个装夹的毛坯，它不是实体模型。参见[放置 DX
 
 **拾取：**用面或封闭边链指定侧壁；开放链可以作为开放边界添加。
 
-**轮廓铣削页面。** 2D 轮廓铣削使用单栏页面，而不是标签页。顶部的状态栏给出一个状态词：**Never generated**、**Up to date**、**Needs regenerate**、**Review**、**后处理被拒绝**、**Failed** 或 **Blocked**。其下方有六个折叠组用于存放设置：**Tool and cutting data**（刀具和切削数据）、**几何**、**高度**、**走刀**、**进/退刀**和 **Accuracy and output**。折叠的组会用一行摘要显示其各项值，有问题的组会显示警告标记。每个高度行（**Clearance**（安全距离）、**Retract**（退刀）、**顶**、**底**）在其下方以装夹的工件坐标系中的 Z 值显示结果；如果无法给出工件坐标系 Z 值（工件坐标系（WCS）经过旋转、翻面，或为零件装在主轴上的情形），则显示世界坐标 Z 并说明原因。**生成**、**应用**和**关闭**位于页面底部；**重命名**、**清除刀路**和**删除工序**位于页面的更多菜单中。
+**轮廓铣削页面。**2D 轮廓铣削使用单栏页面，而不是标签页。顶部的状态栏给出一个状态词：**Never generated**、**Up to date**、**Needs regenerate**、**Review**、**后处理被拒绝**、**Failed** 或 **Blocked**。其下方有六个折叠组用于存放设置：**Tool and cutting data**（刀具和切削数据）、**几何**、**高度**、**走刀**、**进/退刀**和 **Accuracy and output**。折叠的组会用一行摘要显示其各项值，有问题的组会显示警告标记。每个高度行（**Clearance**（安全距离）、**Retract**（退刀）、**顶**、**底**）在其下方以装夹的工件坐标系中的 Z 值显示结果；如果无法给出工件坐标系 Z 值（工件坐标系（WCS）经过旋转、翻面，或为零件装在主轴上的情形），则显示世界坐标 Z 并说明原因。**生成**、**应用**和**关闭**位于页面底部；**重命名**、**清除刀路**、**放弃编辑**和**删除工序**位于页面的更多菜单中。
 
 **Finish in this operation**（在本工序中精加工，位于走刀组）在粗加工走刀之后执行一个精加工序列。关闭时，工序没有精加工记录。开启时，初始值为：**精加工余量**（`A`）0.25 mm（即精加工走刀在**留量** `S`之外切除的径向材料）、**精加工次数**（`N`）1（1 到 64），以及**光刀次数** 0（0 到 4）。
 
 - **径向切削带：**粗加工带在 `S + A` 处切削，每次精加工走刀 `i`（`1..=N`）在 `S + A * ((N - i) / N)` 处切削，因此最后一次精加工走刀落在 `S` 处，每次光刀走刀则在 `S` 处重复该最终侧壁刀路。最终的**留量**（`S`）保留在侧壁和底面上。例如，`S = 0` mm、`A = 0.30` mm、`N = 2` 和 `1` 次光刀走刀得到的各带余量为 `0.30, 0.15, 0, 0` mm：粗加工带留下 `0.30` mm，精加工走刀 1 留下 `0.15` mm，精加工走刀 2 切到 `0` mm（`S`），光刀走刀再重复该 `0` mm 的侧壁刀路。若 `S = 0.10` mm，而 `A`、`N` 和光刀走刀相同，则每个带都增大 `0.10` mm（`0.40, 0.25, 0.10, 0.10`），并保留 `0.10` mm 的留量；精加工余量 `A` 是粗加工带与 `S` 之间的材料，而不是最终毛坯余量。
-- **Finish feed**（精加工进给）：启用 **Override finish feed**（位于刀具和切削数据组）时，会将当前的**进给**复制到 **Finish feed** 中，此后该值保持独立，不受以后对**进给**的修改影响；清除该选项后，精加工走刀和光刀走刀重新继承**进给**。精加工序列关闭时，该覆盖值仍保留在工序中。
+- **Finish feed**（精加工进给）：启用 **Override finish feed**（位于刀具组）时，会将当前的**进给**复制到 **Finish feed** 中，此后该值保持独立，不受以后对**进给**的修改影响；清除该选项后，精加工走刀和光刀走刀重新继承**进给**。精加工序列关闭时，该覆盖值仍保留在工序中。
 - **引导、退刀与拒绝：**每个切削带都沿用工序的引导设置，并在径向切削带之间退刀到安全距离平面。现有的刀具补偿（G41/G42）限制同样适用；如果后面的某个切削带无法干净地切削，该工序会被拒绝，并指明名称。
 - **何时使用单独的工序：**当精加工需要不同的刀具或进刀策略时，应分别使用独立的粗加工工序和精加工工序；对于型腔区域清除，应使用单独的 **2D 型腔** 精加工走刀，而不是重复区域清除刀路。应用操作通过与 MCP 相同的可撤销编辑提交这些值，错误的值会被拒绝，并指明其名称。
 
@@ -179,6 +183,7 @@ MCP 在 `set_operation_geometry` 中使用同一设置：`sketch_chain` 拾取�
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ U 形盲槽可以使用其底面，或全部三条顶部边缘。两个侧壁和
 
 每一处刀具全宽切削都会在刀路上指明。后处理之前请阅读这些注释。
 
-**起点和退出点**（进刀/退刀选项卡）设置每一层进入和离开的位置。输入模型 X 和 Y 坐标，或者点击 **Pick start** 或 **Pick exit**，然后点击视口。
+**Start** 和 **Exit**（进入和退出组）设置每一层进入和离开的位置。单击 **Type X Y** 并输入模型 X 和 Y 坐标，或者单击 **Pick start** 或 **Pick exit**，然后单击视口。
 
 - 每一层的第一个环从环上最靠近起点的位置开始。下刀、螺旋或斜坡在该处向下进行。Arc 进刀在毛坯外的空程处下到深度，其圆弧在该处与环相接。**Pass starts at** 决定哪个环是第一个。
 - 每一层的最后一个环会继续走到环上最靠近退出点的位置，刀具在该处抬起。
@@ -468,7 +473,9 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 在每个深度，刀具先铣出一个进刀孔，再沿槽切出重叠的环形刀路。微抬刀返回时，在稍高的 Z 位置沿刚切过的圆弧原路返回。切削按此顺序推进，使每个环都从前一次切削已清除材料的位置开始。
 
-**常见拒绝信息：**"the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot"（通道太窄，刀具无法在其中做环形运动，请作为普通槽切削）；"a loop width of ... leaves the channel"（该环宽会超出通道）；"a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher"（微抬刀会使返回进给高于安全间隙平面，如需抬得更高，请使用退刀返回）。
+**最大前进步距。**两个环之间在侧壁上会留下一个小残脊，从进刀镗孔到第一个环的间隙还要更宽：在宽通道上，它大于一个刀具半径。如果某个前进步距产生的残脊高于刀具直径的 6.7 %（10 mm 刀具为 0.67 mm），工序会拒绝该步距，并给出可行的最大步距。一个刀具半径的步距适用于窄通道；宽通道需要更短的步距，而在非常宽的通道中任何前进步距都不适用——拒绝信息会指出需要更大的刀具，或改用型腔或自适应。默认的 90 度啮合限制会更早地缩短较长的步距。当值得做一次精加工轮廓铣削时，会有备注指出残脊。
+
+**常见拒绝信息：**"the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot"（通道太窄，刀具无法在其中做环形运动，请作为普通槽切削）；"a loop width of ... leaves the channel"（该环宽会超出通道）；"forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)"（该前进步距会留下刀具够不到的条带；对此刀具和通道，残脊规律只在不超过给定步距时成立；在非常宽的通道中没有任何前进步距成立——请用更大的刀具，或用型腔或自适应切削）；"a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher"（微抬刀会使返回进给高于安全间隙平面，如需抬得更高，请使用退刀返回）。
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 底切宽度在刀具最宽处测量：T 形槽铣刀或半圆键槽铣刀的外缘、燕尾铣刀的刀尖角点、棒棒糖铣刀的赤道。第一次走刀沿中心线进行。其后每一对走刀使底切加宽一个步距。
 
+**最大行距。**如果行距会在两次走刀之间留下一条未切的窄带，槽底切会拒绝该行距。T 形槽刀或半圆键槽刀在其底面处清除平底部分的宽度：即刀头直径减去两倍圆角半径，因此圆角半径 1 mm 的 10 mm 刀具行距最大为 8 mm。燕尾刀清除其刀头窄端的宽度：刀头高 5 mm 的 20 mm、60 度燕尾刀，行距最大为 14.226 mm。棒棒糖铣刀的行距最大为其球径；球头会在底面留下残脊，残脊较高时会有备注指出。窄到不会留下窄带的槽可使用任意行距。
+
 进刀引入距离是指从 A 点沿槽的直线向后，到刀具下刀和抬刀位置的距离。应将该点设在毛坯之外，或设在先前工序已切削出的型腔内。
 
 先用槽工序为颈部切削出槽，并将其宽度填为颈部槽宽。上方敞开的燕尾槽或半圆键槽不需要颈部槽。
 
 **会阻止后处理的检查：**刀具头部内部或上方有材料时做 Z 向移动（"moves the undercut cutter in Z with material in or over its head"，即头部内部或上方有材料时底切刀具做了 Z 向移动）；颈部或刀柄进入头部上方的材料（"shank/ holder ... collides with the uncut stock"，即柄部或刀柄与未切削毛坯碰撞），缺少颈部槽或颈部槽太窄就会导致这种情况；头部或颈部进入零件内部。
 
-**常见拒绝信息：**"entry slot ... mm is too narrow for the ... mm cutter neck"（进刀槽对刀具颈部而言太窄）；"undercut width ... mm is narrower than the ... mm cutter head"（底切宽度小于刀具头部）；"Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"（槽底切使用 T 形槽、半圆键槽、燕尾或棒棒糖铣刀切削）。
+**常见拒绝信息：**"entry slot ... mm is too narrow for the ... mm cutter neck"（进刀槽对刀具颈部而言太窄）；"undercut width ... mm is narrower than the ... mm cutter head"（底切宽度小于刀具头部）；"stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)"（该行距会留下刀具够不到的条带，对此刀具有最大行距限制）；"Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"（槽底切使用 T 形槽、半圆键槽、燕尾或棒棒糖铣刀切削）。
 
 **仿真：**毛坯视图按头部和颈部的真实形状去除材料，因此能显示顶壁下方的底切。后处理之前运行的程序检查从上方读取毛坯，并使底切处的毛坯保持原状；底切改由上述检查来判定。
 
@@ -576,6 +585,14 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 **拾取：**闭合轮廓。V 形刀在轮廓内部切削。
 
+以整个模型为来源时，V 形刀在模型于 Top Z 处的轮廓内切削。请使用只包含字母的模型，并使字母中的每个孔（例如 O 中的孔）一直贯通到模型底部。如果零件上刻有这些字母，或在轮廓旁有更低的平面，则会被拒绝：雕刻会切坏其已精加工的顶面。请改为拾取雕刻的边。
+
+以毛坯为来源时，V 形刀在毛坯轮廓内切削。当雕刻深度足以触及零件时，包含此类零件的毛坯同样会被拒绝。在 Bottom 上方带有斜面或圆弧面的零件也是如此。提示信息会指出该零件。如果只想雕刻零件上方的毛坯，请将 Bottom 设在零件上方。
+
+在毛坯上拾取（例如拾取其顶面）时，若拾取区域覆盖了此类零件的顶面，则遵循同一规则，毛坯旁被拾取的零件也一样。雕刻的边以及凸起字母周围的背景面会被雕刻。请将 Bottom 设为雕刻的底面或背景面：更深的 Bottom 会被拒绝。V 形刀还必须能够沿循雕刻的侧壁。当某侧壁比 V 形刀的侧面更平缓，或拾取的凹处中有陡峭面时，V-Carve 会被拒绝，提示信息给出切削深度。角度更大的 V 形刀可以沿循更平缓的侧壁。当两侧壁在零件的一个指向雕刻内部的角处相交时，它们必须比刀具侧面更陡。请将 Top 设为拾取轮廓旁零件的高度：如果零件在该处高于 Top，V 形刀的侧面会切到它，V-Carve 会被拒绝。
+
+模型的网格，或毛坯中零件的网格，必须能表明其哪一侧是外侧。面片双向缠绕的实体，或带有开放壳体的实体，会被拒绝，因为其中的雕刻可能会被遗漏。网格中宽于 0.005 mm 的缝隙即构成开放壳体。在 Bottom 之上带有封闭中空空间的模型同样会被拒绝。请修复网格或重新导出模型，或拾取雕刻的边。在毛坯上拾取且覆盖此类零件顶面时也是如此。
+
 | 选项卡 | 设置项 | 默认值 |
 |---|---|---|
 | 高度 | 顶部 Z | 模型顶面（起始深度） |
@@ -586,7 +603,9 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 在最大深度处，如果形状比锥面宽，刀尖停在底部 Z。随后平面清根按底面行距将该底面切削平整；关闭该选项时，宽处会保留锥面可达范围之外的材料。
 
-**常见拒绝信息：**"V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"（V 形雕刻用 V 形刀的锥面切削，需要倒角铣刀）；"the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"（锥面的刃长不足以达到本 V 形雕刻的最大深度）；"V-Carve needs Top of Part Z: set the height"（V 形雕刻需要零件顶部 Z：请设置高度）。
+**最大底面行距。**平面清理会拒绝可能残留全深度筋的底面行距。其限值是圆锥在最大深度处切削宽度的一半：2 mm 深的 90 度 V 形刀，行距最大为 1.990 mm。尖锐的刀尖会在每个行距处留下小残脊；残脊较高时会有备注指出。
+
+**常见拒绝信息：**"V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"（V-Carve 用 V 形刀的圆锥切削，需要倒角铣刀（V 形刀））；"the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"（圆锥的刃长不足以达到本次 V-Carve 的最大深度）；"floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)"（该底面行距会留下刀具够不到的条带，本次雕刻有最大行距限制）；"V-Carve needs Top of Part Z: set the height"（V-Carve 需要 Top of Part Z，请设置该高度）；"this model has a flat floor ... mm under Top beside that outline"（该模型在此轮廓旁、Top 下方有一个平底面）；"this model closes a hole of that outline under Top"（该模型在 Top 下方封闭了该轮廓的一个孔）；"the model has a body with facets that are wound both ways"（模型中有面片双向缠绕的实体）、"with an open shell"（带开放壳体）、"with an edge that more than two facets share"（有被两个以上面片共享的边）、"with no volume"（没有体积）或 "that is wound inside-out"（内外翻转缠绕）（Bottom of Part Z 之上的封闭中空空间也属于此类：请将 Bottom 设在其上方）；"the picked recess has a steep finished face that the V-bit cannot follow"（拾取的凹处有 V 形刀无法沿循的陡峭精加工面）；"this part stands over Top of Part Z beside the picked area"（该零件在拾取区域旁高出 Top of Part Z）。
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 **示例案例**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![倒角刀具锥面贴合倒角面的剖视图。](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +687,8 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 平底的圆形工序在深度处一次走完同一层的所有圆环，每层只进刀一次，位于 **Pass starts at** 顺序中的第一个圆环上。从一个圆环到下一个圆环的连接是切削平面内的径向进给，已由圆环规则证明无干涉，因此刀具不会在每个圆环处抬起后重新进刀。无法证明无干涉的连接则改为抬刀，刀具路径上的注释会说明原因。各圆环的半径和每个圆环的圆弧不变。
 
+平面 Circular 接受一个起点和一个退出点（通过 Geometry 选项卡，或在视口中单击）。每个点都按从圆心出发的射线读取；只有其 X 和 Y 有效。按 **Pass starts at** 顺序的第一个环从起点射线开始，之后的每个环从相对的射线开始。在最后一层，最后一个环切完一整圈后继续沿切削方向运行到退出射线。位于圆心、圆外，或在拱形（vault）Circular 或倾斜 Circular 上的点会被拒绝，提示信息中会指明该项。未设置任何点时，刀路不变。
+
 使用 **Perpendicular** 退刀时，每层的最后一个圆环在抬刀之前，以切削进给沿直线朝圆心方向离开侧壁。对引导段来说过小的圆环没有侧向离开的空间：此时刀具从自身切出的位置以进给速度竖直向上退出，刀具路径会说明这一点。未设置退刀时，刀具路径不变。
 
 抬起的连接按所选的斜坡或螺旋方式返回下方。无法这样做时，刀具改为直接下刀。如果该下刀进入了此前任何切削都未清除过的柱状区域，刀具路径会给出 `EntryStandIn` 警告（对每一次这样的下刀计数），注释为 "plunged into material at the plunge feed"（以下刀进给速度直接切入材料）。该警告仅为提示：不会阻止后处理。没有中心切削刃的刀具绝不会执行这种下刀；它抬起的连接按螺旋方式返回下方。偏离微米网格不足一微米的圆心，其圆环与其他情况一样在平面内连接。
@@ -697,6 +719,8 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 **沉孔下方的螺纹**从沉孔底面向下，在其下方较窄的内孔中切削。以下三种情况会被拒绝，消息中指出名称并给出该孔的 X Y：内孔没有不间断地向下延伸到螺纹底面（"thread milling cuts only a bore it can see"，即螺纹铣削只加工它能看到的内孔）；螺纹伸入台阶，即窄内孔在螺纹底面以上的深度不足一个螺距；以及台阶位于螺纹大径以内，铣刀的刀齿会切到它。
 
+**通孔**的螺纹加工到其出口。铣刀越过出口 **Break-through** 所设的距离（Heights 选项卡）。默认值为一个螺距；对于头数超过 4 的螺纹，默认值为导程的四分之一，因为进刀圆弧在螺纹开始前会爬升导程的四分之一。如果您指定的穿出量小于该爬升量，工序会有备注说明孔在出口处有多长没有螺纹。铣刀需要零件下方有同样多的自由空间。
+
 **常见拒绝信息：**"thread milling needs at least one hole"（螺纹铣削至少需要一个孔）；"a thread mill needs a positive pitch to time its helix against"（螺纹铣刀需要正的螺距值来确定其螺旋线）；"infeed must sit between 0 and the ... mm thread depth this pitch stands at"（径向进给必须介于零与该螺距对应的螺纹深度之间）；"the thread at (...) reaches into the step ..."（该处螺纹伸入台阶）；"the step above the thread at (...) stands inside the thread's ... mm major diameter ..."（螺纹上方的台阶位于螺纹大径以内）。
 
 ## 钻孔
@@ -707,6 +731,7 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![轴向钻孔行程和退刀的侧视图。](../../../operation-paths.svg#Drill)
@@ -797,4 +822,4 @@ A 和 B 字段位于 Geometry 选项卡上单独的 **手动** 分区中；槽�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

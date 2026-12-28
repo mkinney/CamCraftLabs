@@ -15,13 +15,13 @@ Resipi ringkas cara melakukan sesuatu, satu bagi setiap tugasan. Ia bukan rujuka
 
 Resipi ini menggunakan satu bahagian contoh: `testdata/models/Milling-test.step` dalam repositori, sebuah model STEP yang kecil. Mana-mana bahagian STEP milik anda sendiri berfungsi dengan cara yang sama.
 
-Semua resipi bermula dengan cara yang sama: {{ <icon name="folder-open" /> }} **Model** untuk mengimport bahagian, {{ <icon name="tree-stock" /> }} **Stock** untuk menerangkan blok, {{ <icon name="tree-wcs" /> }} **Origin** untuk meletakkan ofset titik sifar bahan kerja, {{ <icon name="tools" /> }} **Tools** > **New tool…** untuk membuat pemotong ([Larian pertama](@/guide/getting-started/first-run.md)).
+Semua resipi bermula dengan cara yang sama: **File > Import model…** untuk mengimport bahagian, {{ <icon name="tree-stock" /> }} **Stock** untuk menerangkan blok, {{ <icon name="tree-wcs" /> }} **Origin** untuk meletakkan ofset titik sifar bahan kerja, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** untuk membuat pemotong ([Larian pertama](@/guide/getting-started/first-run.md)).
 
 ## Ratakan muka atas bahan kerja
 
-1. Pada halaman **Stock** pilih Box, dan gunakan **Fit to Models** supaya blok meliputi bahagian itu. Fit to Models terlebih dahulu menerapkan paksi, bentuk, kedudukan dan pusingan bahan kerja yang anda rangka pada halaman itu, jadi anda tidak perlu mengklik Apply sebelumnya. Setiap muka kotak mempunyai basi pemesinannya sendiri: berikan bahagian atas bahan tambahan yang anda mahu dibuang dengan meratakan muka.
-2. Buat mata pengisar rata atau mata pengisar muka di bawah **Tools** > **New tool…**, yang lebih besar daripada lebar laluan yang anda mahu.
-3. Tambahkan **Face** pada tab **2D**. Operasi ini membuat pemotongan dari bahagian atas bahan kerja ke bawah hingga ke bahagian atas bahagian itu, dalam langkah 0.5 mm. Untuk mengubahnya, gunakan **Cut Z** dan, di bawah **Levels**, **Stepdown** pada **Heights**. Pada **Passes**, tetapkan **Stepover (Y spacing)**.
+1. Import pertama meletakkan blok di sekeliling bahagian. Semaknya pada halaman **Stock** dan klik **Use this stock**, atau ubahnya: dengan **Around the model**, blok mengikut bahagian, dan **Add top** memberikan bahan tambahan yang anda mahu dibuang melalui pengisaran muka. Nilai digunakan apabila anda meninggalkan medannya.
+2. Buat mata pengisar rata atau mata pengisar muka di bawah **Tools** > **New...** > **New tool…**, yang lebih besar daripada lebar laluan yang anda mahu.
+3. Tambahkan **Face** pada tab **2D**. Operasi ini membuat pemotongan dari bahagian atas bahan kerja ke bawah hingga ke bahagian atas bahagian itu, secara berperingkat. Untuk mengubahnya, gunakan **Cut Z** dan, di bawah **Levels**, **Stepdown** pada **Heights**. Pada **Passes**, tetapkan **Stepover**.
 4. Klik **Generate**, kemudian **Simulate**: mata alat mesti meliputi dan membersihkan seluruh muka atas bahan kerja. **Deviate** menunjukkan sebarang bahan yang tertinggal.
 
 Lagi: [Operasi](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Lagi: [Persediaan](@/guide/set-up/setups.md).
 ## Poket dan kontur bagi bahagian 2D
 
 1. Import model STEP dan tetapkan bahan kerja seperti di atas.
-2. Tambahkan **Pocket** pada tab **2D**. Pada **Geometry**, pilih muka dasar poket atau gelungnya dalam port pandangan (satu klik memilih keseluruhan muka).
+2. Tambahkan **Pocket** daripada kumpulan 2D. Pada **Geometry**, pilih muka dasar poket atau gelungnya dalam port pandangan (satu klik memilih keseluruhan muka).
 3. Pada **Heights** tetapkan **Bottom Z** pada dasar poket, dan tetapkan **Stepdown** di bawah **Levels**. Pada **Passes** tetapkan **Stepover** dan **Stock to leave** supaya larikan kasar meninggalkan bahan untuk laluan kemasan akhir.
 4. Klik **Generate**. Tambahkan **Pocket** kedua atau **Contour** pada geometri yang sama dengan **Stock to leave** pada sifar untuk laluan kemasan akhir, dan **Contour** di sekeliling bahagian luar dengan cara yang sama. Untuk kemasan dinding dengan satu mata alat, anda juga boleh menghidupkan **Finish in this operation** dalam **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, dan **Spring passes**) dan bukannya menambah operasi kedua; kekalkan operasi larikan kasar dan operasi kemasan yang berasingan apabila anda memerlukan mata alat yang berbeza, strategi kemasukan yang berbeza, atau laluan kemasan akhir **Pocket** yang berasingan.
 5. **Simulate** dan **Deviate**; butang **Frame gouge** dan **Frame rest** membawa pandangan ke tempat yang paling teruk.
 
 ## Gerudi dan tap corak lubang
 
-1. Tambahkan **Drill** pada tab **Drill**. Klik **Detect holes** untuk mencari lubang dalam model, atau anda sendiri boleh memilih lubang secara manual: klik **Pick holes** pada tab Geometry, kemudian klik dinding atau tepi bulat lubang dalam pandangan untuk menambahkannya, dan klik lubang yang tersenarai untuk mengeluarkannya. Setiap pilihan ialah satu langkah buat asal. Klik ini berfungsi dalam mod pemilihan lalai Models, dan klik kedua bagi klik dua kali tidak mengeluarkan lubang itu semula. Klik **Stop picking holes** apabila anda selesai. Operasi Bore (menggerek) dan Thread (ulir) mempunyai butang yang sama; melalui MCP, `add_picked_hole` dan `remove_picked_hole` melakukan perkara yang sama.
+1. Tambahkan **Drill** daripada kumpulan Drill. Klik **Detect holes** untuk mencari lubang dalam model, atau anda sendiri boleh memilih lubang secara manual: klik **Pick holes** pada tab Geometry, kemudian klik dinding atau tepi bulat lubang dalam paparan untuk menambahkannya, dan klik lubang yang tersenarai untuk mengeluarkannya. Setiap pilihan ialah satu langkah buat asal. Klik ini berfungsi dalam mod pemilihan lalai Models, dan klik kedua bagi klik dua kali tidak mengeluarkan lubang itu semula. Klik **Stop picking holes** apabila anda selesai. Operasi Bore (menggerek) dan Thread (ulir) mempunyai butang yang sama; melalui MCP, `add_picked_hole` dan `remove_picked_hole` melakukan perkara yang sama.
 2. Pilih kitaran (**Cycle**): gerudi bintik, gerudi, menggerudi berperingkat, menggerudi dalam atau tap. Untuk menggerudi berperingkat, tetapkan **Peck depth**.
-3. Tambahkan satu operasi bagi setiap mata alat: gerudi bintik dahulu, kemudian gerudi, kemudian tap (atau operasi **Thread** pada tab **2D** untuk mengisar ulir).
+3. Tambahkan satu operasi bagi setiap mata alat: gerudi bintik dahulu, kemudian gerudi, kemudian tap (atau operasi **Thread**, juga dalam kumpulan Drill, untuk mengisar ulir).
 4. **Generate** setiap satu, **Simulate**, dan **Post**. Pengetapan tegar memerlukan mesin yang menyatakan bahawa ia menyokongnya; mesin tanpa sokongan itu ditolak, dan mesej penolakan menyebut nama mesin tersebut.
 
 ## Serong dan nyahgerigis tepi
 
-1. Tambahkan **Chamfer** pada tab **2D** untuk tepi yang anda pilih, atau **Deburr** pada tab **3D** untuk menghilangkan ketajaman setiap tepi.
+1. Tambahkan **Chamfer** daripada kumpulan 2D untuk tepi yang anda pilih, atau **Deburr** daripada kumpulan 3D untuk menghilangkan ketajaman setiap tepi.
 2. Gunakan mata alat serong atau mata pengisar hujung bebola yang kecil untuk mengisar; tetapkan saiznya di bawah **Tools**.
 3. **Generate**, kemudian **Deviate** untuk menyemak serongan tepi kecil (edge break) berbanding model.
 
 ## Larikan kasar dan kemasan permukaan 3D
 
-1. Tambahkan **Adaptive** pada tab **2D** atau strategi larikan kasar 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk kemasan.
+1. Tambahkan **Adaptive** daripada kumpulan 2D atau strategi larikan kasar 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk kemasan akhir.
 2. Tambahkan **3D Finish** dan pilih strategi (selari, laluan dengan ketinggian rabung yang malar (scallop), laluan kontur pada aras Z tetap, laluan kemasan akhir di sepanjang bucu dalam dan lain-lain). Gunakan mata pengisar hujung bebola untuk mengisar.
 3. Untuk pemesinan baki bahan, gunakan tetapan **Rest roughing** pada operasi larikan kasar supaya ia mengerjakan apa yang ditinggalkan oleh operasi terdahulu.
 4. **Generate** setiap satu, **Simulate**, **Deviate**: cari pemotongan yang termasuk ke dalam bahagian (gouge) dahulu, baki bahan kemudian.
 
 ## Larik bahagian ringkas pada mesin larik
 
-1. Klik butang mod mesin di sebelah tab reben dan pilih **Turning**. Reben kini mengandungi tab **Turn**.
+1. Pilih mesin larik dalam kumpulan Machine pada halaman persediaan. Reben kini menunjukkan kumpulan Turning.
 2. Tetapkan bahan kerja sebagai silinder dan ofset titik sifar bahan kerja pada cuk atau pada muka hujung.
 3. Tambahkan **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** dan **Part**, mengikut urutan itu, setiap satu dengan mata alatnya sendiri.
 4. **Generate** setiap satu mengikut urutan, **Simulate**, kemudian **Post** dengan pascapemproses Fanuc Lathe.
@@ -106,4 +106,4 @@ Mengimport pustaka data mata alat daripada sistem lain, dan mod mesin router (ja
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

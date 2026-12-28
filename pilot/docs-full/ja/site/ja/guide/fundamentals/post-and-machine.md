@@ -26,7 +26,7 @@ weight = 8
 
 - **内蔵ポスト**はスクリプトです。例として、Fanuc、Haas、Siemens 840D、Heidenhain、Mazak、Tormach PathPilot、Makera Carvera、Fanuc Lathe があります。独自のポストを読み込むこともできます。ポストと機械は段取りで選択します。[段取り](@/guide/set-up/setups.md)と[機械の種類](@/guide/check-and-post/machines.md)を参照してください。
 - **開始ブロック。** Fanuc 系のポストは、各加工ステップで、アブソリュート指令、ワーク原点オフセット、工具径補正キャンセル、工具長補正キャンセル、固定サイクルキャンセルを出力し、その後に工具交換と工具長補正を出力します。Fanuc と Haas の両ポストは、XY 平面を指定します。
-- **単位。** ドキュメントの **Units** 設定で、表示とポスト出力されるプログラムの単位をミリメートルかインチから選びます。機械ファイルで選ぶものではありません。Fanuc と Haas のポストは、すべての移動より前の単独のブロックで、G21（ミリメートル）または G20（インチ）を出力します。Carvera のポストは、ファームウェアがミリメートルしか受け付けないため、インチのドキュメントを拒否します。最初のブロックが、制御装置が想定する単位と合っているか確認してください。
+- **単位。** ドキュメントの **Program units** 設定で、表示とポスト出力されるプログラムの単位をミリメートルかインチから選びます。機械ファイルで選ぶものではありません。Fanuc と Haas のポストは、すべての移動より前の単独のブロックで、G21（ミリメートル）または G20（インチ）を出力します。Carvera のポストは、ファームウェアがミリメートルしか受け付けないため、インチのドキュメントを拒否します。最初のブロックが、制御装置が想定する単位と合っているか確認してください。
 - **傾斜出力。** Fanuc のポストは、工具経路が工具を傾斜させる場合に、工具先端点モード (G43.4) を有効にします。中間ストリームの仕様では、機械を傾斜なしの角物加工に保つポストは、傾斜したレコードを別の意味に解釈し直すのではなく、拒否することになっています（[ストリーム仕様](https://github.com/NeoTech/Camcraft/blob/main/docs/CNC-INTERMEDIATE.md)）。[機械の種類](@/guide/check-and-post/machines.md)と[多軸の加工ステップ](@/guide/multi-axis/operations-multiaxis.md)を参照してください。
 - **機械ファイル**には、事実（軸のストローク、主軸回転数の範囲、工具交換装置、リジッドタッピング、クーラントのコード）を記述し、プログラムは記述された事実と照合されます。機械ファイルは、実際の機械が安全であることを保証するものではありません。その数値を取扱説明書と照合してください。新しい機械の記述方法は、[機械の導入ガイド](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md)で説明しています。
 
@@ -34,4 +34,4 @@ weight = 8
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fpost-and-machine.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fpost-and-machine.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

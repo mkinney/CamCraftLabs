@@ -43,7 +43,7 @@ Minden szócikk leírja, hogyan használja a CamCraft az adott fogalmat, és hiv
 
 **Mill-turn.** A CamCraftban olyan esztergagép (többfeladatos esztergaközpont), amely hajtott szerszámmal marni is tud, általában C tengelyen, így egy felfogásban végez marást és esztergálást. A Setup csoport Mill-turning eleme a marási és az esztergálási műveletcsoportokat is megjeleníti. A beépített gép a `millturn.mch` (Multitasking 5-axis). Ugyanezt a szót néha a marógépen végzett esztergálásra is használják, ami más felfogás: lásd azt a szócikket. Lásd: [Felfogások](@/guide/set-up/setups.md#machines).
 
-**Modell.** Importált 3D rácsháló, STEP-fájl vagy SolidCraft-terv (STL, OBJ, STEP, `.sc` vagy `.solidcraft`), amely leírja az alkatrészt. A File csoport **Model** elemével importálható. Lásd: [Első futtatás](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Modell.** Importált 3D rácsháló, STEP-fájl vagy SolidCraft-terv (STL, OBJ, STEP, `.sc` vagy `.solidcraft`), amely leírja az alkatrészt. A **File > Import model…** paranccsal importálható. Lásd: [Első futtatás](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Natív fájl.** Egy CAD-program saját fájlja (`.f3d`, `.sldprt`), szerkeszthető elemtörténettel. A CamCraft nem nyitja meg: exportáljon STEP-fájlt, vagy alakítsa át a Dutchman programmal. Lásd: [A modelltől a gépig](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Minden szócikk leírja, hogyan használja a CamCraft az adott fogalmat, és hiv
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

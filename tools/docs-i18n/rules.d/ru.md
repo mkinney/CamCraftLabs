@@ -10,3 +10,4 @@ Russian, deeper than the flute: deeper than the *режущая часть*, not
 Russian, drafted (a post that is not proved): *предварительная версия*. *Черновой* is the word for roughing. A finished wall: *готовая*; *чистовая* is the finishing pass.
 Russian, axis travel is not axis moves. The clamp of a rotary axis is not the clamp of the part. A tilting axis is not an inclined one.
 Russian, names of operations and options: the English name of the app, with the Russian in parentheses in headings, links and lists.
+Russian, vise jaws: *губки*. *Кулачки* are the jaws of a chuck. Spindle nose: *торец шпинделя*.

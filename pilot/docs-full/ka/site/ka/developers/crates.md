@@ -19,7 +19,7 @@ CamCraft არის Cargo workspace. თითოეული crate ერთ 
 | `crates/tools` | `camcraft-tools` | ინსტრუმენტების ბიბლიოთეკა და ინსტრუმენტის კანონები |
 | `crates/motion` | `camcraft-motion` | ინსტრუმენტის ტრაექტორიის გენერატორები: 2D, 3D, ბურღვა, მრავალღერძიანი დამუშავება, გაჩარხვა |
 | `crates/sim` | `camcraft-sim` | ნამზადის სიმულაცია და ვერიფიკატორი |
-| `crates/simview` | `camcraft-simview` | დამოუკიდებელი `camcraft-sim` ბინარული ფაილი: `cl` ასრულებს CLFile-ის ჭრას ნამზადის პარალელეპიპედში; `check` აფასებს პოსტპროცესორით მიღებულ 3-ღერძიან G-კოდის ფაილს ჩარხის აღწერის ფაილის, პოსტპროცესორისა და ნამზადის მიხედვით |
+| `crates/simview` | `camcraft-simview` | დამოუკიდებელი `camcraft-sim` ბინარული ფაილი: `cl` ასრულებს CLFile-ის ჭრას ნამზადის პარალელეპიპედში; `check` აფასებს პოსტპროცესორით მიღებულ 3-ღერძიან G-კოდის ფაილს ჩარხის აღწერის ფაილის, პოსტპროცესორისა და ნამზადის მიხედვით. ფუნქცია `window` ამატებს `camcraft-sim-window`-ს, რომელიც ამ შემოწმებას პროგრამის გვერდით აჩვენებს |
 | `crates/post` | `camcraft-post` | `.cps` პოსტპროცესორების ძრავა და დამოუკიდებელი `post` ბინარული ფაილი |
 | `crates/kernel` | `camcraft-kernel` | B-rep ბირთვის გამყოფი ინტერფეისი: თხელი `Kernel` trait (პრიმიტივები, ბულის ოპერაციები, წანაცვლება, შეუღლებები, გაზომვა) და სატესტო სტენდი, რომელიც კანდიდატ ძრავებს ადარებს |
 | `crates/gcode` | `camcraft-gcode` | 3-ღერძიანი ფრეზვის G-კოდის (RS-274/NGC, ISO 6983) პარსერი, რომელიც მას CL ტრაექტორიებად გარდაქმნის |
@@ -54,4 +54,4 @@ CamCraft მომხმარებლისთვის ხილულ ქც
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

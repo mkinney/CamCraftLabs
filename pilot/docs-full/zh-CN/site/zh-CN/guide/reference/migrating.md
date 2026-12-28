@@ -163,7 +163,7 @@ STEP 模型会被转换为三角形网格。该网格的上限为 STEP 面片预
 
 ## 机床与后处理器
 
-在 **设置** 中选择与实际机床最接近的内置机床和后处理器；请参阅[装夹](@/guide/set-up/setups.md)和[后处理](@/guide/check-and-post/posting.md)。CamCraft 随附用于通用铣床、一台车床和一台车铣复合机床（带动力刀具的车床）以及若干 Tormach 和其他机床的机床文件（`.mch`），还附带用于 Fanuc、Haas、Siemens 840D、Heidenhain、Mazak、Tormach PathPilot、Makera Carvera 和 Fanuc Lathe 的后处理器（`.cps` 脚本）。对于没有机床文件的机床，贡献者指南[机床接入](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md)说明了机床文件记录哪些内容以及这些数据的来源。
+在 **装夹** 中选择与实际机床最接近的内置机床和后处理器；请参阅[装夹](@/guide/set-up/setups.md)和[后处理](@/guide/check-and-post/posting.md)。CamCraft 随附用于通用铣床、一台车床和一台车铣复合机床（带动力刀具的车床）以及若干 Tormach 和其他机床的机床文件（`.mch`），还附带用于 Fanuc、Haas、Siemens 840D、Heidenhain、Mazak、Tormach PathPilot、Makera Carvera 和 Fanuc Lathe 的后处理器（`.cps` 脚本）。对于没有机床文件的机床，贡献者指南[机床接入](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md)说明了机床文件记录哪些内容以及这些数据的来源。
 
 当前系统的后处理器无法沿用，其输出也不应照搬。请根据机床自身的手册在 `.mch` 文件中重新建立机床，并使用或编写 CamCraft 后处理器。不会从其他系统的机床文件或后处理器文件中导入任何内容。
 
@@ -176,7 +176,7 @@ CamCraft 为某台机床后处理生成的第一个程序，要像任何新后�
 | 概念 | 在 CamCraft 中 |
 |---|---|
 | 零件的一种装夹方式和摆放方向 | **装夹**，如有需要，可有自己的机床和后处理器 |
-| 工件坐标系 | 装夹的**零点偏移**，通过 **设置 > 原点** 设置 |
+| 工件坐标系 | 装夹的**零点偏移**，通过 **装夹 > 原点** 设置 |
 | 原材料 | **毛坯**，可沿用之前装夹的结果 |
 | 一个切削步骤 | 一**个工序**，位于装夹的列表中 |
 | 一把切削刀具 | 刀具库中的一**把刀具**，带有数控系统刀号 |
@@ -200,4 +200,4 @@ CamCraft 为某台机床后处理生成的第一个程序，要像任何新后�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fmigrating.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fmigrating.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fmigrating.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fmigrating.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fmigrating.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fmigrating.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fmigrating.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fmigrating.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

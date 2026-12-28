@@ -17,7 +17,7 @@ A gépfájl (`.mch`) egy **típust** ad meg: `mill`, `router`, `lathe`, `mill-tu
 |---|---|---|---|
 | Marógép | 2D marás, 3D marás, Fúrás, Többtengelyes | minden marási posztprocesszor | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Router | ugyanazok a műveletek, mint a marógépnél, routerbeállításokkal | minden marási posztprocesszor | Tormach 24R, xsTECH, Sienci AltMill |
-| Eszterga | Esztergálás, valamint az axiális fúróművelet | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (tervezet) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| Eszterga | Esztergálás, valamint az axiális fúróművelet | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D és 801T, tervezet), Centroid CNC12 Lathe (tervezet), Doosan Puma Lathe (tervezet) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | Eszterga-maró (hajtott szerszámos) | marás és esztergálás | minden marási és esztergaposztprocesszor, kivéve a Heidenhain Klartext | Multitasking 5-axis |
 | Plazma | Csak Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | Huzalszikra / tömbszikra | Wire Contour kontúrművelet (huzalszikra); Sinker Burn, Side Burn (tömbszikra) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (egészítse ki a szikraforgácsolási adataikat), AGIECUT Classic 2S (sablon, csak az Agie Wire EDM (AgieVision) posztprocesszorhoz), G-EDM Wire EDM (sablon, a G-EDM Wire EDM posztprocesszorhoz; adja meg a saját mozgástartományait és technológiai beállításait), Brother HS-70A (adja meg a mozgástartományait; cserélje le a példaként szereplő technológiai beállításokat); tömbszikragéphez Önnek kell gépfájlt biztosítania |
@@ -30,7 +30,7 @@ A választó a felfogás géptípusához való posztprocesszorokat sorolja fel. 
 
 ## Marógép
 
-Ez az alapértelmezett. A menüszalag a marási szakaszokat mutatja (2D, 3D, Fúrás, Többtengelyes). A fájlban szereplő forgótengelyek teszik elérhetővé a forgótengelyes és a többtengelyes műveleteket; a dőlésirányt megadó tengely (billenőfej vagy bölcső) megdönti a marót, míg a C asztal csak az alkatrészt forgatja. Ha egy program olyan billentést kér, amelyet a gép nem tud tartani, a rendszer elutasítja, és megnevezi azt.
+Ez az alapértelmezett. A menüszalag a marási csoportokat mutatja (2D, Drill, 3D, Probe). A fájlban szereplő forgótengelyek hozzáadják a Multi-axis csoportot a forgótengelyes és a többtengelyes műveletekkel; a dőlésirányt megadó tengely (billenőfej vagy bölcső) megdönti a marót, míg a C asztal csak az alkatrészt forgatja. Ha egy program olyan billentést kér, amelyet a gép nem tud tartani, a rendszer elutasítja, és megnevezi azt.
 
 A 3+2, a folyamatos 4 tengelyes és az 5 tengelyes munka beállításáról, arról, hogy mely gépek és posztprocesszorok teszik ezt lehetővé, és mit ellenőriz a rendszer, lásd: [4 tengelyes és 5 tengelyes megmunkálás](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ A posztprocesszor a gépfájlból a vezérlőre és a szerszámozásra vonatkoz�
 
 - A `controller.haas_control` a `classic` vagy az `ngc` lehetőséget választja ki a Haas posztprocesszorhoz, ha a **Control generation** (vezérlőgeneráció) beállítása **From machine**. A Haas VF-7 Classic sablon a `classic` lehetőséget választja. Ha a mező hiányzik, a posztprocesszor az NGC-t használja.
 - A `controller.work_offset_max` a vezérlő utolsó preset sora. A posztprocesszor elutasítja az ennél magasabb nullponteltolást, és megnevezi a felfogást.
+- A `general.pallet_changer` értéke true vagy false. A true azt jelenti, hogy a gépnek kétpalettás cserélője van. A LinuxCNC posztprocesszor ekkor M60 kódot ír két olyan szakasz közé, amelyek különböző palettát neveznek meg, a visszahúzás után, és csak e két név esetén. A true és false értéktől eltérő értéket a program elutasítja és megnevezi. Azt a programot, amely harmadik palettát nevez meg, vagy csak egyes szakaszokon nevez meg palettát, a program elutasítja és megnevezi. A posztprocesszor a palettát a programfolyamból olvassa ki.
 - A `tooling.marking_head` egy plazma-, vízsugaras vagy lézergép jelölőfejét adja meg: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. A `dx` és a `dy` a jelölőfej helyzete a vágófejhez képest, a fájl hosszegységében. A `on_code` és a `off_code` 1 és 999 közötti M-kódszám. A vezérlő által már használt kódot (M0-M9, M30, M60, M200-M213) a rendszer elutasítja, és az üzenet megnevezi; ugyanígy elutasítja a két egyforma kódot, a nulla értékű eltolást és a más géptípuson megadott jelölőfejet. A jelölőfejjel jelölő Center Punch művelethez szükség van erre a blokkra.
 - A `tooling.max_tool_number` a szerszámtáblázat legnagyobb szerszámszáma. Minden posztprocesszor elutasítja az ennél nagyobb szerszámszámot, és megnevezi azt, még mielőtt megírná a programot: "tool number ... is above the machine tool table maximum ..." (a szerszámszám meghaladja a gép szerszámtáblázatának maximumát). Számozza át a szerszámot, vagy adja meg a vezérlő valódi határértékét a gépfájlban. Ha a gép nem ad meg határértéket, a posztprocesszor saját szabálya marad érvényben. A mellékelt Tormach PathPilot marógépek 1000, a PathPilot esztergák pedig 99 értéket adnak meg.
 - A `tooling.d_number: "tool-number"` hatására a Siemens 840D posztprocesszor a T szerszámszámmal megegyező D vágóélszámot ír.
@@ -95,13 +96,13 @@ A könyvtár a **Sienci AltMill 2x4**, **4x4** és **4x8** gépeket is tartalmaz
 
 ## Eszterga
 
-A munkaorsó forgatja az alkatrészt; az X átmérőt jelent. A menüszalagon a Drilling (az axiális Drill fúró) és a Turning (esztergálás) látható. Esztergán a program a marási műveleteket elutasítja, a Drill fúróműveletet pedig csak azért engedi, mert az orsótengely mentén készülő furat a revolverfej legegyszerűbb furata: a tengelyen kívüli furatot a program elutasítja, és megnevezi.
+A munkaorsó forgatja az alkatrészt; az X átmérőt jelent. A menüszalagon a Turning (esztergálás) és a Drill (az axiális Drill fúró) látható. Esztergán a program a marási műveleteket elutasítja, a Drill fúróműveletet pedig csak azért engedi, mert az orsótengely mentén készülő furat a revolverfej legegyszerűbb furata: a tengelyen kívüli furatot a program elutasítja, és megnevezi.
 
 Az esztergafelfogás megadhat egy **munkadarab-befogási fordulatszámkorlátot**, vagyis a tokmány vagy a patron névleges maximumát. Állandó forgácsolási sebességnél (G96) a posztolt fordulatszám-felső határ a gép, a szerszám és a munkadarab-befogás határértékei közül a legkisebb. Állandó fordulatszámnál (G97) a korlátot túllépő műveletet a program ellenőrző kapuja elutasítja, és soha nem vágja vissza csendben. A szánok löketét a posztolt pályán ellenőrzi.
 
 A Tormach 8L, 15L Slant-PRO és 15LX Slant-PRO fájlok merev menetfúrást adnak meg (a kezelési kézikönyveik alapján), ezért a Machines ablakban **yes** látható náluk. A nézetablakban az eszterga orsótengelye balról jobbra fekszik, a munkatere pedig egy e tengely körüli henger.
 
-Posztprocesszorok: Fanuc Lathe (az eszterga alapértelmezése) és Tormach PathPilot Lathe.
+Posztprocesszorok: Fanuc Lathe (esztergán az alapértelmezett), Tormach PathPilot Lathe és Siemens Sinumerik Lathe (808D és 801T, tervezet — a géppel rendelkező felhasználónak anyag nélküli próbafutást kell végeznie, és be kell küldenie egy **Machine support report** jelentést, mielőtt a sor állapota **supported** lesz).
 
 Gyakori elutasítások: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` és `<post> does not serve <machine>, a turning machine` (marási posztprocesszor esztergafelfogásnál).
 
@@ -160,4 +161,4 @@ A műveleteket a posztoláskor a géphez képest ítéli meg a program, ezért e
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

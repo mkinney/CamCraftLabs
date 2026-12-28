@@ -15,13 +15,13 @@ weight = 6
 Experimente outro backend gráfico: a via que o CamCraft usa para desenhar a sua janela. Feche o CamCraft, clique com o botão direito do rato no respetivo atalho do Windows, selecione **Properties** e edite **Target**. Mantenha o caminho do executável entre aspas e acrescente a opção depois das aspas de fecho. Por exemplo, substituindo o caminho pelo da sua instalação:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Clique em **Apply** e inicie esse atalho. Experimente um backend de cada vez:
 
-- `--gpu-backend dx12` usa o Direct3D 12, a interface gráfica nativa do Windows.
-- `--gpu-backend vulkan` usa o Vulkan, uma interface gráfica alternativa fornecida por um controlador gráfico compatível.
+- `--gpu-backend vulkan` usa o Vulkan. Num adaptador AMD integrado, o CamCraft já tenta o Vulkan antes do Direct3D 12. Se o ecrã ficar preto com a seleção automática, comece por esta opção.
+- `--gpu-backend dx12` usa o Direct3D 12, a interface gráfica nativa do Windows. Uma placa gráfica dedicada e um portátil híbrido continuam a tentar primeiro este backend.
 - `--gpu-backend gl` usa o OpenGL, outra interface gráfica que pode ajudar quando um controlador tem problemas com os outros backends.
 
 Estas opções não reparam um controlador nem garantem que um backend funcione no seu PC. Registe quais os que arrancam com êxito. Remova a opção para voltar à seleção automática. Para uma mensagem de erro específica, consulte [Resolução de problemas](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ O CamCraft mantém um ficheiro de registo, `%APPDATA%\camcraft\camcraft.log`, e 
 Para experimentar outro backend gráfico, abra o **Command Prompt** (`cmd.exe`) e execute o seguinte, utilizando o caminho do seu executável:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduza o problema e feche o CamCraft. Examine o registo à procura de informações pessoais antes de o partilhar. Um bloqueio de todo o PC pode impedir a escrita das mensagens finais.
@@ -75,4 +75,4 @@ Numa máquina virtual Parallels ARM de que há relato, o CamCraft foi executado 
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

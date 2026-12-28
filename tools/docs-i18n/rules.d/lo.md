@@ -4,3 +4,4 @@ Lao, clearance height, plane and radius: *ຄວາມສູງປອດໄພ*,
 Lao, fixture: *ຕົວຈັບຊິ້ນວຽກ*, not the bare word of the tool holder. Reach: *ໄລຍະເອື້ອມ (reach)*, not the stick-out.
 Lao, setup, where it could be read as settings: *ການຕັ້ງຄ່າຊິ້ນວຽກ (setup)*.
 Lao, the capture of a punch is not a recording. The clamp of a rotary axis is not the clamp of the part.
+Lao, flute and ball-nose have one term each, those of the tools page. Workholding tabs are not the tabs of the ribbon.

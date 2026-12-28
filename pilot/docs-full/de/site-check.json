@@ -1,58 +1,313 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "de": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 13174,
-    "ok": 11087,
-    "other_sense": 2073,
+    "uses": 13736,
+    "ok": 11535,
+    "other_sense": 2092,
     "violations": [
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "97b7c4d0acd57e5e",
+      "term": "link"
+     },
+     {
+      "page": "developers/crates.md",
+      "hash": "4249ea7790e7ab26",
+      "term": "link"
+     },
+     {
+      "page": "developers/crates.md",
+      "hash": "6bf5b6a8f18cd13a",
+      "term": "gouge"
+     },
+     {
+      "page": "guide/_index.md",
+      "hash": "c300e385e2a8e0e0",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "2ab6895793655d38",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "dc360a49569f81b4",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "2a934471d2f29fa3",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "cd2c2652ba7013ab",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "1581f91abaaad299",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "4bdfa4044e793a32",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "6188099ee28ea7fb",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "69d728cecf1c57b5",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "f179920751f54150",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "cd44e807e4ed76d2",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "bf925374b8543b5e",
+      "term": "link"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "603ee349f7939bc2",
+      "term": "link"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "eee0b4119f95fb8b",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "5f4225b64d3af481",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "3ea338a72643c494",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "941e86fdad4aa957",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "4bf289323966ec77",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "73971d885f41e660",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "699fb7eb702a5ddc",
+      "term": "link"
+     },
+     {
+      "page": "guide/fundamentals/_index.md",
+      "hash": "a769580257bb7326",
+      "term": "link"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "6374162b8a74d5a3",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "1e4fe97b62c8d56d",
+      "term": "link"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "52b7e5604a182893",
+      "term": "link"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "526a0f18fc7d0c30",
+      "term": "link"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "fa50c106eae85d9c",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "5d551e780805bdab",
+      "term": "mill-turn"
+     },
      {
       "page": "guide/multi-axis/continuous-4-axis.md",
       "hash": "71f76d16046ada99",
       "term": "ball-nose"
      },
      {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "aa683f299e2b6df4",
-      "term": "plunge"
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "678d36dce1429485",
+      "term": "mill-turn"
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "975eab4b45b1c007",
-      "term": "lead"
+      "hash": "f89173813920858d",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a7fc9215657f2e9a",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "9233efdb27bb5a26",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c42ef6990eaf4884",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c64557b6f04db055",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "69f2a6299f5305d3",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7f5d581c77e47515",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7c9acd0b4df76332",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "39f9e1cd9d622818",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b27f5ce7c5398f5f",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3eb91e85e225b650",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "6899bc198649ffe3",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e52d7716aa389207",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "baf43ca403d5ff95",
+      "term": "link"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c6882ffa0289f6d5",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "3d09c1fcfcd16b40",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "containment"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "fc91aa9885e8dd83",
-      "term": "lead"
+      "hash": "8f606668f3cf7d76",
+      "term": "containment"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "e1ea0bedaea71983",
-      "term": "lead"
+      "hash": "41fca171d8c727fe",
+      "term": "containment"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "43bf9d5678a96d1f",
-      "term": "lead"
+      "hash": "952894880c2cf712",
+      "term": "link"
      },
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "a5883648d8468020",
-      "term": "lead"
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a5883648d8468020",
+      "term": "link"
      },
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "deb17648913c7090",
-      "term": "lead"
+      "term": "link"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "0cabc366e99e122f",
-      "term": "lead"
+      "hash": "c59f75632f1dd6e9",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "link"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -61,23 +316,243 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "a8e839f2453d2fba",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6371347ce0f2b23",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "d04a94c7745146ca",
       "term": "plunge"
      },
      {
-      "page": "guide/operations/operations-waterjet.md",
-      "hash": "6363a8b3cc487e32",
-      "term": "lead"
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b3a8c37f70b674b2",
+      "term": "containment"
      },
      {
-      "page": "guide/operations/operations-waterjet.md",
-      "hash": "df6efd1aa95beb28",
-      "term": "lead"
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "15069b5d1c6b05ec",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5e4567248214eff7",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9d3bcef0125c0a5c",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ad45bafcccb0e24",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7251f75c616b137",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "addabd4f0399b1e7",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "269a052f6509fb27",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "af17fdcf1866cf0c",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f16e317af7bcbf3c",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "718381da37e1f5ff",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d5a3c854d7cb1ad4",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "503cecd3eb60807a",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9267d847b272aab3",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "link"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4831e0a629b2c417",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f344e896162c195c",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "9e276d400d2c1aef",
+      "term": "link"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "8b9f3cdb60a85727",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "a386be1c7c8328cd",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "6392a9d83273f316",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "2e24854964262a24",
+      "term": "mill-turn"
      },
      {
       "page": "guide/reference/refusals.md",
       "hash": "2fec080afbce260f",
       "term": "boundary"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "2d31bb98c0a88176",
+      "term": "link"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "e39946ca0a489d02",
+      "term": "containment"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "974bd48abd9fedf7",
+      "term": "link"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "2c8e1c22ca8b9d7e",
+      "term": "link"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3a4d9428108fd44c",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "fdf5f766864746be",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "9f0d1bac07d85243",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "142c833527913a61",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "9111a722a0f7e465",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "21c33cd6bd24c357",
+      "term": "mill-turn"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "9dd95f69153f912a",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "f97c2a975dd5ad2d",
+      "term": "link"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "89eb1459e25361f8",
+      "term": "mill-turn"
      }
     ]
    }

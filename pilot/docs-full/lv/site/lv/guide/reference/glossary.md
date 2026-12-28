@@ -43,7 +43,7 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Virpošana-frēzēšana.** CamCraft tā ir virpa (daudzfunkciju virpošanas centrs), kas arī frēzē ar piedziņas instrumentiem, parasti uz C ass, tāpēc tā frēzē un virpo vienā uzstādījumā. Komanda Mill-turning grupā Setup parāda gan frēzēšanas, gan virpošanas operāciju grupas. Iebūvētais darbgalds ir `millturn.mch` (Multitasking 5-axis). To pašu vārdu dažkārt lieto virpošanai uz frēzmašīnas, kas ir cits uzstādījums: skatiet atsevišķo šķirkli par virpošanu uz frēzmašīnas. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#machines).
 
-**Modelis.** Importēts 3D režģis, STEP fails vai SolidCraft konstrukcija (STL, OBJ, STEP, `.sc` vai `.solidcraft`), kas apraksta detaļu. Importējiet to ar **Model** grupā File. Skatiet [Pirmā palaišana](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Modelis.** Importēts 3D režģis, STEP fails vai SolidCraft konstrukcija (STL, OBJ, STEP, `.sc` vai `.solidcraft`), kas apraksta detaļu. Importējiet to ar **File > Import model…**. Skatiet [Pirmā palaišana](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Natīvais fails.** CAD programmas pašas fails (`.f3d`, `.sldprt`) ar rediģējamu modelēšanas operāciju vēsturi. CamCraft to neatver: eksportējiet STEP vai pārveidojiet to ar Dutchman. Skatiet [No modeļa līdz darbgaldam](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

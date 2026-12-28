@@ -52,12 +52,12 @@ CamCraft non crea un amarre para cada ángulo. Un só amarre contén as cinco op
 
 1. **Monte a máquina.** No navegador, prema a fila **Machine**. Na lista **Library**, escolla `Tormach 770MX + microARC 4`. A máquina móntase de inmediato. O ficheiro de datos da máquina declara un eixe xiratorio chamado A arredor de X sen límite de percorrido (PathPilot trata A como continuo, sen límite por software). Tamén declara `nose_to_axis` 10.6 (polgadas, desde o extremo do fuso ata a liña central de A no punto máis alto de Z). A [comprobación do xiro ao indexar](@/guide/multi-axis/checks.md) usa ese número.
 2. **Escolla o posprocesador.** No navegador, prema a fila **Post** e escolla `Tormach PathPilot` na lista.
-3. **Estableza a unidade.** Prema {{ <icon name="tree-stock" /> }} **Stock** na cinta. Na fila **Units**, escolla **Inches**. A unidade do documento é tamén a unidade do programa posprocesado, así que este programa comeza con `G20`.
+3. **Estableza a unidade.** Na mesma páxina, na fila **Program units**, escolla **Inches**. A unidade do documento é tamén a unidade do programa posprocesado, así que este programa comeza con `G20`.
 
 ## Modelo, peza en bruto e cero peza
 
-1. **Importe o modelo.** Prema {{ <icon name="folder-open" /> }} **Model** e escolla `examples/models/first-4axis-part.obj`. Un ficheiro OBJ non ten unidade e CamCraft le os seus números como milímetros. A páxina Stock mostra o tamaño do modelo: 1.5 x 0.75 x 0.75 in. O eixe da barra é o eixe X. O extremo libre está en X 0 e o eixe pasa por Y 0, Z 0.
-2. **Axuste a peza en bruto.** Na páxina Stock, escolla **Box**, poña **Fit margin** a 0 e prema **Fit to Models**. A peza en bruto é agora a caixa na que cabe a barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Unha peza en bruto Cylinder sempre está orientada ao longo de Z, así que non pode ser unha barra ao longo de X. A caixa toca a barra nas catro caras nas que o traballo fai o corte.
+1. **Importe o modelo.** Escolla **File** > **Import model…** e seleccione `examples/models/first-4axis-part.obj`. Un ficheiro OBJ non ten unidade e CamCraft le os seus números como milímetros. A páxina Stock mostra o tamaño do modelo: 1.5 x 0.75 x 0.75 in. O eixe da barra é o eixe X. O extremo libre está en X 0 e o eixe pasa por Y 0, Z 0.
+2. **Axuste a peza en bruto.** Abra o menú do grupo **Setup** (prema o seu nome debaixo dos botóns) e escolla {{ <icon name="tree-stock" /> }} **Stock**. Escolla **Box** e **Around the model**, e poña **Add sides**, **Add top** e **Add bottom** a 0. Cada valor aplícase ao saír do seu campo. A peza en bruto é agora a caixa na que cabe a barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con (en **Position and rotation**) **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Unha peza en bruto Cylinder sempre está orientada ao longo de Z, así que non pode ser unha barra ao longo de X. A caixa toca a barra nas catro caras nas que o traballo fai o corte.
 3. **Comprobe o cero peza.** Prema {{ <icon name="tree-wcs" /> }} **Origin**. Manteña **X origin**, **Y origin** e **Z origin** en 0. O cero peza G54 queda entón no extremo libre da barra, na liña central de A.
 
 O cero peza debe estar na liña central de A. `tormach.cps` escribe cada corte indexado no sistema de referencia da peza xirada, e iso só é correcto cando G54 Y0 e Z0 están na liña arredor da cal xira a peza. Na máquina:
@@ -69,7 +69,7 @@ O cero peza debe estar na liña central de A. `tormach.cps` escribe cada corte i
 
 ## Ferramentas
 
-Prema {{ <icon name="tools" /> }} **Tools** e despois **New tool…**. O editor comeza cunha fresa cilíndrica. Cree dúas ferramentas:
+Prema {{ <icon name="tools" /> }} **Tools**, despois **New...** e **New tool…**. O editor comeza cunha fresa cilíndrica. Cree dúas ferramentas:
 
 | Campo | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Escolla **Add tool** para cada unha. As ferramentas posprocésanse como T1 e T2,
 
 ## As cinco operacións
 
-Cada operación é unha {{ <icon name="op-slot" /> }} **Slot** da lapela de fluxo de traballo **2D**: unha pasada recta entre dous puntos escritos. Para cada fila das táboas seguintes:
+Cada operación é unha {{ <icon name="op-slot" /> }} **Slot** do grupo **2D** da cinta: unha pasada recta entre dous puntos escritos. Para cada fila das táboas seguintes:
 
 1. Engada unha **Slot**. Estableza a súa **Tool** e manteña **Source** en Stock.
 2. Prema **Rename**, escriba o nome e escolla **Apply name**.
@@ -311,4 +311,4 @@ Está dispoñible a captura da interface sen pantalla (headless). Estas imaxes d
 
 ---
 
-**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=gl&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suxira un cambio:** [corrixa a tradución](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28gl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrixa o texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28gl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=gl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

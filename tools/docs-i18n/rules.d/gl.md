@@ -8,3 +8,4 @@ Galician, open cutoff (wire EDM): *tronzado aberto*. *Corte de separación* is a
 Galician, step budget: *facetas STEP*, not *pasos*. Form gauge: *ferramenta de forma*, a cutting tool.
 Galician, a low feed and rapid override: both override controls stand at a low percentage. Not a "small correction", which can mean nearly full speed.
 Galician, names of operations: the English name of the app, with the Galician in parentheses in headings and tables.
+Galician, stepover: *distancia lateral*. Thread lead: *avance da rosca por volta*, not *avance* alone, which is the feed.

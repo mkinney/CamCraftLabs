@@ -240,3 +240,46 @@ From the first run:
 | wordlist | 8 | 230 | 1548570 | 10384804 | 192114 | 21.41 | 49 |
 
 Wall time: 2026-12-23 20:08 PST to 2026-12-24 04:18 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 1 / 4 / 5 / 2 |
+| 3, 26 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class A:
+
+- `48cae51c`: The condition (nothing carries the part, jaws hold it) could be read for both buttons; it belongs to Part hangs here only.
+
+Class B:
+
+- `a2b06200`: The relative clause hung on the plunge, not on the tool that does not state the words.
+- `26bdeb1f`: "Coolant changes" read as replacing the coolant fluid; it means switching the coolant mode.
+- `c7c80ec9`: "Part number" of a tool read as the workpiece number, and vendor as manufacturer; now catalogue number and supplier.
+- `1258dcba`: "Live" clients was "tiešraides" (broadcast); now active clients.
+- `49a91850`: "that climb" used the same word as thread lead, so the no-thread note seemed to apply below one full lead, not a quarter.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 593 uses, 471 ok, 65 other sense, 57 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7840 uses, 5901 ok, 1043 other sense, 896 violations.
+- Violations in the segments of this run: 1 ("axis" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: Gauge length is *bāzes garums* and, in the export texts, a description. *Piemontētie darbgaldi* for mounted machines.
+
+This is not a native review. Tokens and time were not recorded.

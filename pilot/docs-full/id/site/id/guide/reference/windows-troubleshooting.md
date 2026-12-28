@@ -15,13 +15,13 @@ weight = 6
 Coba backend grafis lain: jalur yang dipakai CamCraft untuk menggambar jendelanya. Tutup CamCraft, klik kanan pintasan Windows-nya, pilih **Properties**, lalu ubah **Target**. Biarkan lokasi file executable tetap dalam tanda kutip dan tambahkan opsi setelah tanda kutip penutup. Misalnya, dengan mengganti lokasinya sesuai instalasi Anda:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Klik **Apply** dan jalankan pintasan tersebut. Coba satu backend setiap kali:
 
-- `--gpu-backend dx12` memakai Direct3D 12, antarmuka grafis bawaan Windows.
-- `--gpu-backend vulkan` memakai Vulkan, antarmuka grafis alternatif yang disediakan oleh driver grafis yang kompatibel.
+- `--gpu-backend vulkan` memakai Vulkan. Pada adapter AMD terintegrasi, CamCraft sudah mencoba Vulkan sebelum Direct3D 12. Jika layar menjadi hitam pada pemilihan otomatis, jalankan dengan opsi ini.
+- `--gpu-backend dx12` memakai Direct3D 12, antarmuka grafis bawaan Windows. Kartu grafis diskret, dan laptop hibrida, tetap mencoba backend ini terlebih dahulu.
 - `--gpu-backend gl` memakai OpenGL, antarmuka grafis lain yang dapat membantu bila driver bermasalah dengan backend lainnya.
 
 Opsi-opsi ini tidak memperbaiki driver dan tidak menjamin suatu backend berfungsi di PC Anda. Catat opsi mana yang berhasil mulai. Hapus opsinya untuk kembali ke pemilihan otomatis. Untuk pesan kesalahan tertentu, lihat [Pemecahan masalah](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft menyimpan file log, `%APPDATA%\camcraft\camcraft.log`, dan menuliskan d
 Untuk mencoba backend grafis yang berbeda, buka **Command Prompt** (`cmd.exe`) dan jalankan perintah berikut, dengan menggunakan path file executable Anda:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduksi masalahnya, lalu tutup CamCraft. Periksa log untuk mencari informasi pribadi sebelum membagikannya. Jika seluruh PC freeze, pesan-pesan terakhir mungkin tidak sempat ditulis.
@@ -75,4 +75,4 @@ Dilaporkan bahwa satu mesin virtual Parallels ARM menjalankan CamCraft dengan so
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

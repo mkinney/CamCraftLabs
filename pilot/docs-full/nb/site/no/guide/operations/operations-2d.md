@@ -45,12 +45,13 @@ Eldre prosjekter og snittoppskrifter uten lagret **Emne igjen på bunnen** laste
 **Eksempeltilfeller**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Toppvisning av parallelle passeringer for planfresing over toppen av emnet.](../../../operation-paths.svg#Face)
 
-**Til:** å fjerne emnet over delen, vanligvis den første operasjonen. En ny Face (planfresing) skjærer fra toppen av emnet ned til toppen av delen, i trinn. På fanen **Geometry** har gruppene Start point og Exit point (utkjøring) hver sin **Pick**-knapp: et klikk på delen eller emnet skriver punktet, og generatoren fester det til et hjørne av flaten. Valget er bare aktivt på den fanen. Velg den fremfor en lomme når området som skal ryddes, er hele toppen av emnet, ikke et område inne i delen.
+**Til:** å fjerne emnet over delen, vanligvis den første operasjonen. En ny Face (planfresing) skjærer fra toppen av emnet ned til toppen av delen, i trinn. Start og utkjøring er **Automatic**. I den åpne gruppen **Geometry** skriver **Pick start** eller **Pick exit** og et klikk på delen eller emnet punktet; generatoren fester det til et hjørne av flaten. **Type X Y** starter fra det automatiske hjørnet. Velg den fremfor en lomme når området som skal ryddes, er hele toppen av emnet, ikke et område inne i delen.
 
 **Picks:** ingen er nødvendige. Den planfreser hele emneomrisset som standard; valg avgrenser den til et mindre område.
 
@@ -69,7 +70,9 @@ På **Passes** slår du på **Arc turns at row ends** for å runde av vendingene
 
 **Do not touch** finnes under **Geometry > Boundary > Boundaries**. Velg **Pick protected**, velg modellflater eller kantkjeder, og velg deretter **Done** og **Apply**. **Clearance** legger til plass rundt hele verktøyoppsettet (skjærdel, skaft og verktøyholder). Planfresingsradene stopper før de beskyttede elementene når hvert nivå beholder trygg plass; materialet der blir ikke planfrest. Når et beskyttet element sperrer ett eller flere nedre planfresingsnivåer, slik at planfresingen ville stoppet over **Cut Z**, avviser CamCraft operasjonen og navngir elementet (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) i stedet for å stoppe for tidlig med bare en merknad. Når ingen nivåer har trygg plass til planfresing, avviser CamCraft med `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Beskyttede elementer forblir uthevet mens operasjonen er valgt.
 
-**Største kuttbredde.** En Face (planfresing) avviser en kuttbredde som er større enn det verktøyet dekker i én rad: en ribbe ville blitt stående mellom to rader. En endefres dekker hele diameteren sin. En hjørneradiusfres dekker den flate delen, det vil si diameteren minus to hjørneradier: en 10 mm hjørneradiusfres med 1 mm hjørneradius tar høyst 8 mm. En planfres med vendeskjær dekker skjærediameteren ved spissen (DC) minus to neseradier, ikke den større diameteren øverst i snittet: en 45 degree fres med DC 50 og 0.8 mm neseradius tar høyst 48.4 mm. Inntil en vegg etterlater en slik fres et bånd som den ikke når, og operasjonen sier fra om det. En ny Face starter på 3 mm for hvert verktøy, så angi en mindre kuttbredde for en 2 mm endefres. En planfresing som bare tar én rad, leser ingen kuttbredde.
+**Største kuttbredde.** En Face (planfresing) avviser en kuttbredde som er større enn det verktøyet dekker i én rad: en ribbe ville blitt stående mellom to rader. En endefres dekker hele diameteren sin. En hjørneradiusfres dekker den flate delen, det vil si diameteren minus to hjørneradier: en 10 mm hjørneradiusfres med 1 mm hjørneradius tar høyst 8 mm. En planfres med vendeskjær dekker skjærediameteren ved spissen (DC) minus to neseradier, ikke den større diameteren øverst i snittet: en 45 grader fres med DC 50 og 0.8 mm neseradius tar høyst 48.4 mm. En ny Face starter på 3 mm for hvert verktøy, så angi en mindre kuttbredde for en 2 mm endefres. En planfresing som bare tar én rad, leser ingen kuttbredde.
+
+**Det den flate delen ikke når.** Et verktøy med hjørneradius eller en fres med innstillingsvinkel etterlater materiale over Cut Z der den flate delen ikke når: langs en vegg, langs kantene på en flate som er bredere enn den flate delen og tas i én rad, og ved siden av et hull som passeringene går tvers over. Operasjonen vises da som ufullstendig, og merknaden oppgir størrelsen: bredden på et bånd, høyden og bredden på en hjørnerygg, eller arealet ved siden av hullene. En flat endefres etterlater ingen slik rygg.
 
 **Vanlige avslag:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (kuttbredden etterlater bånd som verktøyet ikke når); "staged facing needs a positive stepdown" (trinnvis planfresing krever en positiv kuttdybde); "Top Z (first cut level) is below Cut Z" (nivået for det første snittet ligger under Cut Z); "clearance plane not above the first cut level" (sikkerhetsplanet ligger ikke over nivået for det første snittet); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (kan ikke planfrese ned til Cut Z uten å komme i konflikt med beskyttede elementer).
 
@@ -81,6 +84,7 @@ På **Passes** slår du på **Arc turns at row ends** for å runde av vendingene
 **Eksempeltilfeller**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Toppvisning av én profil med forskyvning, fulgt rundt en vegg.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ På **Passes** slår du på **Arc turns at row ends** for å runde av vendingene
 
 **Valg:** flater eller lukkede kantkjeder for veggen; en åpen kjede kan legges til som en åpen begrensning.
 
-**Contour-siden.** 2D Contour (kontur) har en side med én kolonne, ikke faner. Et statusfelt øverst viser ett statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Under det ligger innstillingene i seks sammenleggbare grupper: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** og **Accuracy and output**. En sammenlagt gruppe viser et sammendrag av verdiene på én linje, og en gruppe med et problem viser et varselmerke. Hver høyderad (**Clearance**, **Retract**, **Top**, **Bottom**) viser under seg resultatet som Z i oppspenningens nullpunktsforflytning; der ingen Z i nullpunktsforflytningen kan oppgis (en dreid eller vendt WCS, eller en WCS med delen i spindelen), viser den verdens-Z og forklarer hvorfor. **Generate**, **Apply** og **Close** står nederst på siden; **Rename**, **Clear toolpath** og **Delete operation** ligger i sidens meny for flere valg.
+**Contour-siden.** 2D Contour (kontur) har en side med én kolonne, ikke faner. Et statusfelt øverst viser ett statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Under det ligger innstillingene i seks sammenleggbare grupper: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** og **Accuracy and output**. En sammenlagt gruppe viser et sammendrag av verdiene på én linje, og en gruppe med et problem viser et varselmerke. Hver høyderad (**Clearance**, **Retract**, **Top**, **Bottom**) viser under seg resultatet som Z i oppspenningens nullpunktsforflytning; der ingen Z i nullpunktsforflytningen kan oppgis (en dreid eller vendt WCS, eller en WCS med delen i spindelen), viser den verdens-Z og forklarer hvorfor. **Generate**, **Apply** og **Close** står nederst på siden; **Rename**, **Clear toolpath**, **Discard edits** og **Delete operation** ligger i sidens meny for flere valg.
 
 **Finish in this operation** (gruppen Passes) tar en sekvens med finsnitt etter grovpasseringen. Når den er av, har operasjonen ingen oppføring for finbearbeiding. Når den er på, starter den med en **Finish allowance** (`A`) på 0.25 mm (det radiale materialet oppå **Stock to leave** `S` som finbearbeidingspasseringene fjerner), **Finishing passes** (`N`) 1 (1 til 64) og **Spring passes** 0 (0 til 4).
 
 - **Radiale bånd:** grovbåndet skjærer ved `S + A`, hver finbearbeidingspassering `i` (`1..=N`) skjærer ved `S + A * ((N - i) / N)`, slik at den siste finbearbeidingspasseringen havner på `S`, og hver fjærpassering gjentar den siste banen langs veggen ved `S`. Endelig **Stock to leave** (`S`) blir igjen på veggen og i bunnen. For eksempel gir `S = 0` mm, `A = 0.30` mm, `N = 2` og `1` fjærpassering båndene arbeidsmonnene `0.30, 0.15, 0, 0` mm: grovbåndet etterlater `0.30` mm, finbearbeidingspassering 1 etterlater `0.15` mm, finbearbeidingspassering 2 skjærer til `0` mm (`S`), og fjærpasseringen gjentar denne banen langs veggen ved `0` mm. Med `S = 0.10` mm og samme `A`, `N` og fjærpassering er hvert bånd `0.10` mm større (`0.40, 0.25, 0.10, 0.10`), og det blir igjen `0.10` mm arbeidsmonn; finmonnet `A` er materialet mellom grovbåndet og `S`, ikke det som til slutt blir igjen på emnet.
-- **Finish feed:** **Override finish feed** (gruppen Tool and cutting data) kopierer gjeldende **Feed** til **Finish feed** når den slås på, og holder deretter verdien uavhengig av senere endringer i **Feed**; når den slås av, arver finbearbeidings- og fjærpasseringene **Feed** igjen. Overstyringen blir værende i operasjonen mens sekvensen er av.
+- **Finish feed:** **Override finish feed** (gruppen Tool) kopierer gjeldende **Feed** til **Finish feed** når den slås på, og holder deretter verdien uavhengig av senere endringer i **Feed**; når den slås av, arver finbearbeidings- og fjærpasseringene **Feed** igjen. Overstyringen blir værende i operasjonen mens sekvensen er av.
 - **Inn- og utløp, returer og avslag:** hvert bånd bruker operasjonens innstillinger for inn- og utløp på nytt og går i retur til sikkerhetsplanet mellom de radiale båndene. De eksisterende begrensningene for verktøyradiuskorrigering (G41/G42) gjelder, og hvis et senere bånd ikke kan tas med et rent snitt, avvises operasjonen og navngis.
 - **Når du bør bruke en separat operasjon:** bruk separate operasjoner for grov- og finbearbeiding når finbearbeidingen krever et annet verktøy eller en annen innkjøringsstrategi, og bruk en separat finpassering med **2D Pocket (lomme)** ved utfresing av en lomme i stedet for å gjenta en bane som rydder området. Apply sender verdiene gjennom den samme angrebare redigeringen som MCP, og en ugyldig verdi avvises og navngis.
 
@@ -179,6 +183,7 @@ Med korrigering i styringen eller slitasjekorrigering (**In control (G41/G42)** 
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Der området går rundt en del (en Outside-avgrensning), tar Auto, Inside og Out
 
 Hvert snitt med full verktøybredde er navngitt på banen. Les disse merknadene før du postprosesserer.
 
-**Start point og Exit point** (fanen Lead in / Lead out) bestemmer hvor hvert nivå kjører inn og ut. Skriv inn modellens X og Y, eller klikk **Pick start** eller **Pick exit** og klikk deretter i visningsvinduet.
+**Start** og **Exit** (gruppen Entry and exit) bestemmer hvor hvert nivå kjører inn og ut. Klikk **Type X Y** og skriv inn modellens X og Y, eller klikk **Pick start** eller **Pick exit** og klikk deretter i visningsvinduet.
 
 - Den første ringen på hvert nivå starter i punktet på ringen som er nærmest startpunktet. Et innstikk, en skruelinje eller en rampe går ned der. En Arc-innkjøring går ned i friluft utenfor emnet, og buen møter ringen der. **Pass starts at** velger hvilken ring som er først.
 - Den siste ringen på hvert nivå fortsetter fram til punktet på ringen som er nærmest utkjøringspunktet, og verktøyet løftes der.
@@ -468,7 +473,9 @@ Med **Entry positions (pre-drilled)** slått på stikker en Slot-not ned i et hu
 
 I hver dybde åpner verktøyet en boring for innkjøring og freser overlappende sløyfer langs noten. En Microlift-retur går tilbake langs buen den nettopp har frest, i en litt høyere Z. Snittet rykker fram i denne rekkefølgen, slik at hver sløyfe starter fra materiale som det foregående snittet har fjernet.
 
-**Vanlige avvisninger:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen er for smal til at verktøyet kan gå i sløyfer i den – fres den som en vanlig not med Slot); "a loop width of ... leaves the channel" (sløyfebredden går utenfor kanalen); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikroløftet ville gitt en retur med matehastighet over sikkerhetsplanet – bruk Retract-retur for å løfte høyere).
+**Lengste steg framover.** Mellom to sløyfer blir det stående en liten spiss på veggen, og avstanden fra innkjøringsboringen til den første sløyfen er enda større: i en bred kanal er den større enn én verktøyradius. Operasjonen avviser et steg framover der spissene er høyere enn 6.7 % av verktøydiameteren (0.67 mm for et 10 mm verktøy), og oppgir det lengste steget som går. Et steg på én verktøyradius går i en smal kanal; en bred kanal trenger et kortere steg, og i en svært bred kanal går ikke noe steg framover - avvisningen nevner et større verktøy, eller en Pocket eller en Adaptive. Standardgrensen for inngrep på 90 grader korter ned et lengre steg. En merknad nevner spissen når en finbearbeiding av konturen lønner seg.
+
+**Vanlige avvisninger:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen er for smal til at verktøyet kan gå i sløyfer i den – fres den som en vanlig not med Slot); "a loop width of ... leaves the channel" (sløyfebredden går utenfor kanalen); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (steget framover etterlater bånd som verktøyet ikke når; i en svært bred kanal går ikke noe steg framover – et større verktøy, eller en Pocket eller en Adaptive, freser den); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikroløftet ville gitt en retur med matehastighet over sikkerhetsplanet – bruk Retract-retur for å løfte høyere).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Ingen katalogtilfeller ennå.
 
 Undersnittbredden måles på det bredeste punktet på fresen: ytterkanten på en T-notfres eller kilesporfres, spisshjørnet på en svalehalefres, ekvator på en lollipop-fres. Den første passeringen går på senterlinjen. Hvert par passeringer etter den gjør undersnittet bredere med kuttbredden.
 
+**Største kuttbredde.** Slot Undercut avviser en kuttbredde som etterlater en stripe mellom to passeringer. En T-notfres eller kilesporfres dekker den flate delen ved bunnen sin: hodediameteren minus to hjørneradier, så en 10 mm fres med 1 mm hjørneradius tar høyst 8 mm. En svalehalefres dekker den smale enden av hodet: en 20 mm svalehalefres på 60 grader med et 5 mm høyt hode tar høyst 14.226 mm. En lollipop-fres tar høyst kulediameteren sin; kulen etterlater rygger på bunnen, og en merknad nevner dem når de er høye. En not som er for smal til at det blir en stripe, tar enhver kuttbredde.
+
 Tilløpet ved innkjøring er avstanden fra A, bakover langs notens linje, til punktet der fresen går ned og kommer opp. Legg dette punktet utenfor emnet, eller i en lomme som en tidligere operasjon har frest.
 
 Fres noten for halsen først, med en Slot-operasjon, og oppgi bredden på den som notbredde for halsen. En svalehale eller et kilespor som er åpent oppover, trenger ingen not for halsen.
 
 **Kontroller som stopper postprosesseringen:** en Z-bevegelse mens det står materiale i eller over fresehodet ("moves the undercut cutter in Z with material in or over its head" – undersnittfresen flyttes i Z med materiale i eller over hodet); halsen eller holderen i materiale over hodet ("shank/ holder ... collides with the uncut stock" – skaftet eller holderen kolliderer med emnet som ikke er frest), noe en manglende eller for smal not for halsen fører til; hodet eller halsen inne i delen.
 
-**Vanlige avvisninger:** "entry slot ... mm is too narrow for the ... mm cutter neck" (noten for innkjøring er for smal for fresehalsen); "undercut width ... mm is narrower than the ... mm cutter head" (undersnittbredden er smalere enn fresehodet); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Slot Undercut freser med en T-notfres, kilesporfres, svalehalefres eller lollipop-fres).
+**Vanlige avvisninger:** "entry slot ... mm is too narrow for the ... mm cutter neck" (noten for innkjøring er for smal for fresehalsen); "undercut width ... mm is narrower than the ... mm cutter head" (undersnittbredden er smalere enn fresehodet); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (kuttbredden etterlater bånd som verktøyet ikke når); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Slot Undercut freser med en T-notfres, kilesporfres, svalehalefres eller lollipop-fres).
 
 **Simulering:** emnevisningen fjerner den virkelige formen på hodet og halsen, så undersnittet vises under taket sitt. Programkontrollen som kjøres før en postprosessering, leser emnet ovenfra og lar emnet i et undersnitt stå slik det var; kontrollene ovenfor vurderer undersnittet i stedet.
 
@@ -576,6 +585,14 @@ Midtlinjen er **medialaksen**: sentrene til sirkler som får plass inne i omriss
 
 **Valg:** lukkede omriss. V-skjæret tar snitt innenfor dem.
 
+Med en hel modell som kilde skjærer V-fresen innenfor omrisset som modellen har ved Top Z. Bruk en modell av bare bokstavene til dette, der hvert hull i en bokstav (som i en O) er åpent ned til bunnen av modellen. En del som har bokstavene gravert i seg, eller som har en lavere plan flate ved siden av omrisset, avvises: graveringen ville skåret i den ferdige toppflaten. Velg kantene på graveringen i stedet.
+
+Med emnet som kilde skjærer V-fresen innenfor omrisset av emnet. Et emne som inneholder en slik del, avvises også når graveringen går så dypt at den når delen. Det samme gjelder en del med en skrå eller en rund flate over Bottom. Meldingen navngir delen. Vil du bare gravere i emnet over delen, setter du Bottom over delen.
+
+Et valg på emnet, for eksempel toppflaten på det, følger samme regel når det valgte området dekker toppflaten på en slik del, også for en valgt del ved siden av emnet. Kantene på graveringen, og grunnflaten rundt opphøyde bokstaver, graveres. Sett Bottom til bunnen av graveringen, eller til grunnflaten: en dypere Bottom avvises. V-fresen må også kunne følge veggene i graveringen. Når en vegg er flatere enn flanken på V-fresen, eller når en bratt flate står i den valgte forsenkningen, avvises V-Carve, og meldingen oppgir dybden på snittet. En V-fres med større vinkel kan følge en flatere vegg. Der to vegger møtes i et hjørne på delen som peker inn i graveringen, må de være brattere enn flanken. Sett Top til høyden på delen ved siden av det valgte omrisset: når delen er høyere enn Top der, skjærer flanken på V-fresen i den, og V-Carve avvises.
+
+Gitternettet til modellen, eller til en del i emnet, må vise hvilken side av det som er utsiden. En kropp med fasetter som har omløpsretning begge veier, eller med et åpent skall, avvises, fordi en gravering i den kan bli oversett. En glipe i gitternettet som er bredere enn 0.005 mm, gir et åpent skall. En modell med et lukket hulrom over Bottom avvises også. Reparer gitternettet eller eksporter modellen på nytt, eller velg kantene på graveringen. Det samme gjelder et valg på emnet som dekker toppflaten på en slik del.
+
 | Fane | Innstilling | Standard |
 |---|---|---|
 | Heights (høyder) | Top Z | modelltoppen (startdybden) |
@@ -586,7 +603,9 @@ Midtlinjen er **medialaksen**: sentrene til sirkler som får plass inne i omriss
 
 Der formen er bredere enn konusen ved største dybde, stopper spissen ved Bottom Z. Rydding av flat bunn tar da snitt som gjør denne bunnen flat, med sidesteget for bunnen; når den er av, beholder de brede stedene materialet som konusen ikke når.
 
-**Vanlige avvisninger:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve tar snitt med konusen på et V-skjær og trenger en fasfres); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (skjærlengden på konusen er kortere enn største dybde for denne V-Carve); "V-Carve needs Top of Part Z: set the height" (V-Carve trenger Z for toppen av delen: angi høyden).
+**Største kuttbredde på bunnen.** Flat rydding avviser en kuttbredde på bunnen som kan etterlate en ribbe med full dybde. Grensen er halve bredden som konusen skjærer ved maksimal dybde: en 90 grader V-fres som går 2 mm dypt, tar høyst 1.990 mm. Den skarpe spissen etterlater små rygger ved hver kuttbredde; en merknad nevner dem når de er høye.
+
+**Vanlige avvisninger:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"; "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"; "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)"; "V-Carve needs Top of Part Z: set the height"; "this model has a flat floor ... mm under Top beside that outline"; "this model closes a hole of that outline under Top"; "the model has a body with facets that are wound both ways", "with an open shell", "with an edge that more than two facets share", "with no volume" eller "that is wound inside-out" (også et lukket hulrom over Bottom of Part Z: sett Bottom over det); "the picked recess has a steep finished face that the V-bit cannot follow"; "this part stands over Top of Part Z beside the picked area".
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Der formen er bredere enn konusen ved største dybde, stopper spissen ved Bottom
 **Eksempeltilfeller**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Snittvisning av konusen på fasverktøyet som ligger langs fasflaten.](../../../operation-paths.svg#Chamfer2D)
@@ -699,6 +719,8 @@ En **Vault**-bunn beholder rekkefølgen ring for ring: hver ring har sin egen dy
 
 **En gjenge under en planforsenking** skjæres fra bunnen av planforsenkingen og nedover, i den smalere boringen under den. Tre tilfeller avvises med navn, med hullets X Y: en boring som ikke går ubrutt ned til gjengens bunn ("thread milling cuts only a bore it can see"); en gjenge som rekker inn i trinnet, der den smale boringen er mindre enn én stigning dyp over gjengens bunn; og et trinn som står innenfor gjengens ytterdiameter, der tennene på gjengefresen ville skjære i det.
 
+**Et gjennomgående hull** gjenges helt til utløpet. Fresen går forbi utløpet med **Break-through** (fanen Heights). Standardverdien er én stigning, eller en fjerdedel av den aksiale fremføringen på én omdreining for en gjenge med mer enn 4 innganger, fordi innkjøringsbuen stiger en fjerdedel av denne fremføringen før gjengen begynner. Hvis du angir en break-through som er kortere enn høyden buen stiger, har operasjonen en merknad som sier hvor mye av hullet ved utløpet som ikke får gjenge. Fresen trenger så mye ledig plass under delen.
+
 **Vanlige avvisninger:** "thread milling needs at least one hole" (fresing av gjenger krever minst ett hull); "a thread mill needs a positive pitch to time its helix against" (en gjengefres krever en positiv stigning å tilpasse skruelinjen etter); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (tilførselen må ligge mellom null og gjengedybden som denne stigningen gir); "the thread at (...) reaches into the step ..." (gjengen strekker seg inn i trinnet); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (trinnet over gjengen står innenfor gjengens ytre diameter).
 
 ## Drill (boring)
@@ -709,6 +731,7 @@ En **Vault**-bunn beholder rekkefølgen ring for ring: hver ring har sin egen dy
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Sidevisning av et aksialt boreslag og retur.](../../../operation-paths.svg#Drill)
@@ -799,4 +822,4 @@ Eksempel: en M6 planforsenking, Ø11 x 7 dyp, med en Ø6 flat endefres og en sti
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

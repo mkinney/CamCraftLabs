@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **Монтирайте машината.** В браузъра щракнете върху реда **Machine**. В списъка **Library** изберете `Tormach 770MX + microARC 4`.
 2. **Изберете постпроцесора.** В браузъра щракнете върху реда **Post** и изберете `Tormach PathPilot` в списъка.
-3. **Задайте мерната единица.** Щракнете върху {{ <icon name="tree-stock" /> }} **Stock** в лентата (ribbon). В реда **Units** изберете **Inches**. Тази програма започва с `G20`.
+3. **Задайте мерната единица.** На същата страница, в реда **Program units**, изберете **Inches**. Тази програма започва с `G20`.
 
 Машинният файл посочва четири неща за оста A. Сравнете всяко от тях с вашата машина, преди да се доверите на програма:
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Модел, заготовка и работна нулева точка
 
-1. **Импортирайте модела.** Щракнете върху {{ <icon name="folder-open" /> }} **Model** и изберете `examples/models/first-continuous-4axis-part.obj`. OBJ файлът няма мерна единица и CamCraft чете числата в него като милиметри. Оста на модела е оста X. Свободният му край е при X 0, а оста минава през Y 0, Z 0.
-2. **Задайте заготовката.** На страницата Stock изберете **Box**. Въведете **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, след това **X center** -1, **Y center** 0 и **Z bottom** -0.375. Щракнете върху **Apply**. Паралелепипедът представлява 2 in от пръта, които са извън челюстите. Заготовка Cylinder винаги стои по Z, затова не може да бъде прът по X.
+1. **Импортирайте модела.** Изберете **File** > **Import model…** и посочете `examples/models/first-continuous-4axis-part.obj`. OBJ файлът няма мерна единица и CamCraft чете числата в него като милиметри. Оста на модела е оста X. Свободният му край е при X 0, а оста минава през Y 0, Z 0.
+2. **Задайте заготовката.** Отворете менюто на групата **Setup** (щракнете върху името ѝ под бутоните) и изберете {{ <icon name="tree-stock" /> }} **Stock**. Изберете **Box** и **Fixed size**. Въведете **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, след това, под **Position and rotation**, **X center** -1, **Y center** 0 и **Z bottom** -0.375. Всяка стойност се прилага, когато напуснете полето ѝ. Паралелепипедът представлява 2 in от пръта, които са извън челюстите. Заготовка Cylinder винаги стои по Z, затова не може да бъде прът по X.
 3. **Проверете работната нулева точка.** Щракнете върху {{ <icon name="tree-wcs" /> }} **Origin**. Оставете **X origin**, **Y origin** и **Z origin** на 0.
 
 Не посочвате на CamCraft къде се намира въртящото устройство. Ротационната операция определя оста на въртене по модела и тази ос трябва да лежи на линията на оста A на машината. След това постпроцесорът завърта всяка точка около работната нулева точка. Затова G54 Y0 и Z0 трябва да са на линията, около която се върти масата. На машината:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 Използвайте сферична палцова фреза 1/8 in. Заобленият ѝ връх следва радиалните точки на контакт на прохода. Rotary Parallel планира и с плоска палцова фреза или с фреза със заоблени ръбове (bull-nose), но такава програма все още не може да се постпроцесира: заготовката, която остава след нея, не се измерва. За детайл, който искате да изрежете, използвайте сферичната фреза.
 
-Щракнете върху {{ <icon name="tools" /> }} **Tools**, след това върху **New tool…**. Задайте **Type** на **Ball nose** и въведете тези стойности:
+Щракнете върху {{ <icon name="tools" /> }} **Tools**, след това върху **New...** и **New tool…**. Задайте **Type** на **Ball nose** и въведете тези стойности:
 
 | Поле | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Операцията
 
-Добавете {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** от раздела **Multi-axis** за работния процес. Задайте ѝ **Tool** на `BN 1/8`, сферичната палцова фреза, и **Source** на модела, `first-continuous-4axis-part`. Щракнете върху **Rename**, въведете `Journal` и изберете **Apply name**. След това задайте тези стойности:
+Добавете {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** от групата **Multi-axis** на лентата. Задайте ѝ **Tool** на `BN 1/8`, сферичната палцова фреза, и **Source** на модела, `first-continuous-4axis-part`. Щракнете върху **Rename**, въведете `Journal` и изберете **Apply name**. След това задайте тези стойности:
 
 | Раздел | Настройка | Стойност |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

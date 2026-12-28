@@ -1,14 +1,19 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "zh-CN": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 13983,
-    "ok": 12382,
-    "other_sense": 1588,
+    "uses": 14436,
+    "ok": 12757,
+    "other_sense": 1636,
     "violations": [
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "waterline"
+     },
      {
       "page": "guide/check-and-post/machines.md",
       "hash": "ab0483f88f0c5313",
@@ -35,6 +40,11 @@
       "term": "tool"
      },
      {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "da2ebc93968269fa",
+      "term": "waterline"
+     },
+     {
       "page": "guide/fundamentals/toolpath-strategy.md",
       "hash": "81629ab0695bd89a",
       "term": "milling"
@@ -45,14 +55,59 @@
       "term": "milling"
      },
      {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "0e52712b524317fe",
+      "term": "waterline"
+     },
+     {
       "page": "guide/getting-started/first-continuous-4axis-part.md",
       "hash": "e8ea866d679caef3",
       "term": "through"
      },
      {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "3062c9513f9d225c",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1f42a29984855399",
+      "term": "waterline"
+     },
+     {
       "page": "guide/multi-axis/machines-and-tcp.md",
       "hash": "4b68ba432bf73d51",
       "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "da47fd129b1f3410",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e38bc66199ca46c2",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b61a77821d02208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "waterline"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -61,8 +116,93 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "bef1c250276844d3",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1b16a0bd365bf4e7",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3af4d4c240d2b924",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd59815c74ea3689",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "212a268b62787438",
       "term": "chip"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "698cd077e0b1d208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "718381da37e1f5ff",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fd59788b828ab170",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d1f84b9197cb0b37",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fdfbcab3bb82246a",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "1d3bd6551a446266",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "waterline"
      },
      {
       "page": "guide/operations/operations-3d.md",
@@ -73,6 +213,16 @@
       "page": "guide/reference/refusals.md",
       "hash": "8ce6b4efa45e67df",
       "term": "air"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "16b775f54dd06156",
+      "term": "waterline"
      }
     ]
    }

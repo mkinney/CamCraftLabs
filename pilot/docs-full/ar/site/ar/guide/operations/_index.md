@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** سرعة الدوران ومعدل التغذية بقيمه المختلفة.
 - **Machine:** فقط في الأنواع القليلة التي تشغّل وظيفة خاصة بها في الماكينة.
 
-تبقى التعديلات في الصفحة معلّقة حتى تنقر **Apply** أو {{ <icon name="act-generate" /> }} **Generate**. ويمكن التراجع عن كليهما بالمفتاحين Ctrl+Z (Cmd+Z على macOS).
+تبقى التعديلات في الصفحة معلّقة حتى تنقر **Apply** أو {{ <icon name="act-generate" /> }} **Generate**. ويطبّقها أيضًا **Close** والانتقال إلى صفحة أخرى؛ أما **Discard edits** في قائمة المزيد الخاصة بالصفحة فيتجاهلها. يمكن التراجع عن التعديلات المطبَّقة بالمفتاحين Ctrl+Z (Cmd+Z على macOS).
 
 لكل نوع من أنواع الخراطة قسم خاص به، بإعداداته وقيمه الافتراضية وحالات الرفض الشائعة، في [عمليات الخراطة](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 يحسب {{ <icon name="act-generate" /> }} **Generate** مسارات الأدوات ويفحصها. ويمكن أن تكون العملية في إحدى ثلاث حالات (تبينها أيقونتها في المتصفح):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** لم تُولَّد مسارات الأدوات لها قط.
-- {{ <icon name="badge-stale" /> }} **Stale:** تغيّر شيء تعتمد عليه (النموذج، أو الخامة، أو الأداة، أو صفر الشغلة، أو إعداداتها هي) منذ أن وُلِّدت. ولّدها مرة أخرى.
-- {{ <icon name="badge-ok" /> }} **Generated:** مسارات الأدوات المخزنة مؤقتًا تطابق مدخلاتها.
+- {{ <icon name="badge-never" /> }} **Never generated:** لم تُولَّد قط.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** تغيّر شيء تعتمد عليه (النموذج، أو الخامة، أو الأداة، أو صفر الشغلة، أو إعداداتها هي) منذ أن وُلِّدت. ولّدها مرة أخرى.
+- {{ <icon name="badge-ok" /> }} **Up to date:** مسارات الأدوات المخزنة مؤقتًا تطابق مدخلاتها.
 
 في تطبيق سطح المكتب، تُولَّد مسارات الأدوات في الخلفية. وأثناء ذلك، تعرض بطاقة في أعلى وسط منفذ العرض **التوليد** مع اسم العملية، و"(2 of 5)" عندما تنتظر عمليات أخرى دورها، والثواني التي استغرقها التشغيل، وشريط تقدم، وزر **Cancel generation**. وتختفي البطاقة عند وصول مسارات الأدوات، أو عند رفض التوليد (يبقى السبب في بطاقة **Issues**)، أو عند الإلغاء. ويحتفظ الإلغاء بمسارات الأدوات القديمة ويُسقط العمليات المنتظرة.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

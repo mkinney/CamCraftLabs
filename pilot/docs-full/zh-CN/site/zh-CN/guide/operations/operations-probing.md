@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
 
-本页是 **测头** 的参考说明，它位于[工序](@/guide/operations/_index.md)功能区的 **钻孔** 组中。关于各选项卡本身以及单击会拾取什么，请参见该页面；关于拒绝消息的一般含义，请参见[解读拒绝消息](@/guide/reference/refusals.md)。
+本页是 **测头** 的参考说明，它位于[工序](@/guide/operations/_index.md)功能区的 **测头** 组中。关于各选项卡本身以及单击会拾取什么，请参见该页面；关于拒绝消息的一般含义，请参见[解读拒绝消息](@/guide/reference/refusals.md)。
 
 长度单位为 mm（英制文档中为英寸），进给单位为 mm/min（in/min）。
 
@@ -81,4 +81,4 @@ Fanuc、Haas、Sinumerik、Mazak、Doosan DNM 和 Tormach 后处理器可写出�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

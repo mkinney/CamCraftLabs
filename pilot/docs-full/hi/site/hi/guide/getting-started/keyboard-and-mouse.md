@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 जब कीबोर्ड किसी टेक्स्ट फ़ील्ड में इनपुट दे रहा हो, तब नया, खोलें, सहेजें, पोस्ट, बंद करें, कॉपी, पेस्ट और हटाएँ कुछ नहीं करते, इसलिए टाइप किया गया कोई अक्षर कभी डायलॉग नहीं खोलता। पूर्ववत करें और फिर से करें हर जगह काम करते हैं।
 
+किसी विंडो के पीछे के डॉक्यूमेंट को बदलने वाली कुंजियाँ (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P और I) भी कोई लाइब्रेरी, एडिटर, सेटिंग या प्रॉम्प्ट विंडो, जैसे Tool library, खुली रहने तक कुछ नहीं करतीं, और स्टेटस लाइन बताती है कि कुंजी किस विंडो ने रोक रखी है; File की कुंजियाँ (New, Open, Save, Post, Quit) तब भी काम करती हैं।
+
 ## विंडो और प्रॉम्प्ट
 
 Escape एक के ऊपर एक खुली विंडो में से सबसे ऊपर वाली विंडो को बंद करता है: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** प्रविष्टि और ऐसी ही अन्य विंडो। एक बार दबाने से एक विंडो बंद होती है, उसके नीचे वाली कभी नहीं, और जब तक कोई प्रॉम्प्ट खुला है, Escape रुका रहता है। **Set API key** प्रविष्टि को बंद करने पर कुछ भी सहेजा नहीं जाता।
@@ -152,7 +154,7 @@ macOS पर चुनने का मॉडिफ़ायर Cmd (प्ल�
 ऐप में आज इनकी कोई कीबोर्ड या माउस बाइंडिंग नहीं है:
 
 - पैन करने के लिए ऐरो कुंजियों के साथ Ctrl।
-- रिबन के Paths और Deviate के लिए, या Setup समूहों (Setups, Stock, Origin, Tools) के लिए कोई शॉर्टकट।
+- Paths और Deviate के लिए, या Setup समूह के कमांड (Setup, Stock, Origin, Tools) के लिए कोई शॉर्टकट।
 - टेक्स्ट फ़ील्ड के बाहर Select all (Cmd+A या Ctrl+A)।
 - डिफ़ॉल्ट माउस मैपिंग में: Ctrl, Shift या Alt ड्रैग से, या केवल मिडिल बटन से पैन करना। अन्य मैपिंग में ये उपलब्ध हैं।
 - मशीन एडिटर और टूल शेप एडिटर में Escape या Enter। दोनों में आपका टाइप किया हुआ ड्राफ्ट रहता है, इसलिए कोई कुंजी उसे न लागू करती है और न हटाती है: **Apply**, **Revert to mounted** या बंद करने के बटन का उपयोग करें।
@@ -160,4 +162,4 @@ macOS पर चुनने का मॉडिफ़ायर Cmd (प्ल�
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

@@ -15,13 +15,13 @@ aliases = ["guide/tools/"]
 
 ## Skapa och redigera ett verktyg
 
-Öppna {{ <icon name="tools" /> }} **Tools** i menyfliksgruppen Setup. Välj **New tool…**, ge verktyget ett unikt namn och välj dess typ. Ange värden för skärande del, spånkanaler, skaft, hållare, varvtal och matning. Välj **Add tool** för att spara det.
+Öppna {{ <icon name="tools" /> }} **Tools** till vänster i menyfliksområdet. Välj **New...**, sedan **New tool…**, ge verktyget ett unikt namn och välj dess typ. Ange värden för skärande del, spånkanaler, skaft, verktygshållare, varvtal och matning. Välj **Add tool** för att spara det.
 
 **Tools** öppnar det separata fönstret **Tool library**, inte en dockad panel. Du kan ha det öppet bredvid visningsfönstret medan Properties visar något annat. Den gamla dockade fliken för verktygsbiblioteket finns inte längre. **View > Tool library…** öppnar också fönstret. På **Cutting tools** väljer du **Document** för jobbets verktyg eller **Catalog** för inbyggda verktyg. Filtren för verktygstyp och namn gäller båda källorna. **My library** visar dina egna verktygskomponenter (se [Verktygskomponenter och staplar](#tool-components-and-stacks)).
 
-Fönstret har en sidrubrik och en sidfot på varje sida. Sidrubriken innehåller vägen tillbaka, sidans namn och flikarna **Cutting tools** och **Holders**. Sidfoten visar ett tips och sidans knappar: **Close** i en lista, eller **Duplicate**, **Cancel** och **Apply** i en redigerare.
+Fönstret har en sidrubrik och en sidfot på varje sida. Sidrubriken innehåller vägen tillbaka, sidans namn och flikarna **Cutting tools** och **Holders**. Sidfoten visar ett tips och sidans knappar: **Close** i en lista, eller **Duplicate**, **More**, **Revert** och **Apply** för ett öppet verktyg. Ett nytt verktyg har **Cancel** och **Add tool** där.
 
-**Duplicate** är inaktiverad så länge redigeraren har ett utkast som du inte har tillämpat: verktygsfälten, ett val av hållare eller en kontur för en Custom-hållare, en importerad eller omplacerad kropp, eller en komponentstapel som skiljer sig från den lagrade. Hjälptexten vid muspekaren anger varje utkast med ej tillämpade ändringar och den Apply-knapp som för in det. Ett klick på den inaktiverade knappen gör ingenting och behåller utkastet. När du har tillämpat utkastet fungerar Duplicate igen.
+**Duplicate** är inaktiverad så länge redigeraren har ett utkast som du inte har tillämpat: verktygsfälten, ett val av verktygshållare eller en kontur för en Custom-hållare, en importerad eller omplacerad kropp, eller en komponentstapel som skiljer sig från den lagrade. Hjälptexten vid muspekaren anger varje utkast med ej tillämpade ändringar. **Apply** för in alla. Ett klick på den inaktiverade knappen gör ingenting och behåller utkastet. När du har tillämpat utkastet fungerar Duplicate igen. **Export…** och **Save to My tools** under **More** väntar av samma skäl: de skriver det lagrade verktyget, inte de värden som du har skrivit in.
 
 Verktygslistan har en rubrikrad med en sökruta, **Search tools**. Sökningen läser namn, typ, diameter, hållare, verktygsnummer, artikelnummer och leverantör. Rubriken visar "N of M tools" (antalet visade verktyg av totalen). Sidofältet till vänster visar varje verktygskategori. Listan har en kolumn **Recipes** och en kolumn **in document**.
 
@@ -39,19 +39,19 @@ I listan Document anger kolumnen **Holder** vilken hållare ett verktyg har:
 
 En ritad profil och en importerad kropp anger ingen mätlängd, och CamCraft gissar inte någon utifrån konturen. Peka på cellen Holder för att se vad kollisionskontrollerna använder. För ett verktyg för fräsning med **No holder** använder de hållarcylindern från verktygets mått, och texten anger dess storlek.
 
-Om du vill ändra ett verktyg i dokumentet i det här fönstret väljer du **Edit** i listan Document. Listan blir ett sidofält med verktyg; **All tools** återgår till listan. Fliken **Tool** redigerar typ, geometri och verktygsnummer. Fliken **Details** redigerar materialgruppen och katalogfakta. Ändra fälten och välj **Apply**. En redigering av geometri och katalog är ett enda ångringssteg. Fönstret har sitt eget utkast; det du skriver där skriver inte över ett separat utkast i Properties. Att markera ett verktyg i fönstret byter inte vad Properties visar.
+Om du vill ändra ett dokumentverktyg i det här fönstret markerar du det i Document-listan och väljer **Edit...**. Verktyget tar hela fönstret, med sin ritning bredvid fälten; **‹ List** återgår till listan. Fälten står i avsnitten **Tool**, **Geometry**, **Holder**, **Cutting data** och **Details** (materialgruppen och katalogfakta). Ändra fälten och välj **Apply**: talen, verktygshållaren och namnet är ett enda ångra-steg. Om något av dem nekas lagras ingenting och varje inskrivet värde finns kvar. När du lämnar verktyget med **‹ List**, en annan sida eller **Close** tillämpas dina ändringar också. **Revert** förkastar dem. Fönstret har sitt eget utkast; det du skriver där skriver inte över ett separat utkast i Properties. Att markera ett verktyg i fönstret byter inte vad Properties visar.
 
-Fliken **Tool** visar namnet, verktygsnumret, spånkanalerna, skruvlinjevinkeln, verktygsmaterialet och centrumskär. Den visar också utsticket och den mätlängd som följer av det. En kontroll av spännområdet talar om när skaftet ligger utanför hållarens spännområde. Standardvyn är en skalenlig sidoritning av verktyget.
+Ett öppet verktyg visar namnet, verktygsnumret, spånkanalerna, skruvlinjevinkeln, verktygsmaterialet och centrumskär. Det visar också utsticket och den mätlängd som följer av det. En kontroll av spännområdet talar om när skaftet ligger utanför verktygshållarens spännområde. Utsticket följer verktygets längd utanför hållaren (spånkanaler och skaft tillsammans) tills du skriver in ditt eget mått. Det kan aldrig vara längre än den längden: sidan meddelar det när ett kortare verktyg minskar det. Standardvyn är en skalenlig sidoritning av verktyget.
 
 När du lägger till ett verktyg på en maskin med reserverade magasinsplatser visar fönstret samma nästa verktygsnummer som **Add tool** ger. En maskin där alla platser för sond är upptagna får ett avslag som säger vad du ska göra. Om verktygets varvtal ligger utanför spindelns varvtalsområde på den monterade maskinen varnar fönstret och MCP-verktyget `add_tool` direkt. Maskinkontrollen anger åtgärden: redigera verktygets varvtal eller tillämpa skärdata.
 
 Du kan fortfarande markera ett verktyg i dokumentet i Browser för att redigera dess inställningar i Properties. **Edit tool shape** öppnar det befintliga formfönstret; om Properties visar ett annat verktyg byter det först till detta verktyg för formredigering. Redigeringar och importer läggs i ångringshistoriken. En ändring av geometrin kan göra operationerna som använder verktyget inaktuella. Generera de operationerna igen före postning.
 
-Källan **Catalog** i fönstret för verktygsbiblioteket erbjuder inbyggda verktyg. Välj **Add** bredvid en tillgänglig post för att kopiera den till dokumentet. Kopian kan sedan redigeras. Fliken **Details** i redigeraren lagrar materialgrupp, artikelnummer, leverantör, beläggning och anteckningar; skruvlinjevinkeln finns på fliken **Tool**. I Properties finns dessa uppgifter i gruppen **Catalog**. De följer med verktyget i ett projekt och i ett verktygsbibliotek. Import matchar verktyg efter namn, inte efter artikelnummer.
+Källan **Catalog** i fönstret för verktygsbiblioteket erbjuder inbyggda verktyg. Välj **Add** bredvid en tillgänglig post för att kopiera den till dokumentet. Kopian kan sedan redigeras. Avsnittet **Details** i redigeraren lagrar materialgrupp, artikelnummer, leverantör, beläggning och anteckningar; skruvlinjevinkeln finns i avsnittet **Geometry**. De följer med verktyget i ett projekt och i ett verktygsbibliotek. Import matchar verktyg efter namn, inte efter artikelnummer.
 
 En gängtapp lagrar sin gängriktning. Redigeraren för gängtappar har en kryssruta **Left-hand tap**. Radens tips säger att en postprocessor som inte deklarerar `leftHandTapping` avvisar denna gängtapp vid postning. Äldre verktyg är högergängade. Haas-postprocessorn skriver en vänstergängad stel gängning som G74 under M04. Ingen av de andra inbyggda postprocessorerna skriver någon cykel för vänstergängning, så CamCraft avvisar en vänstergängad gängtapp på dem vid postning, innan någon NC-fil skrivs. Meddelandet anger operationens namn: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Utdata för högergängning är oförändrade. Gängriktningen följer med verktyget i projekt, verktygsbibliotek och ångring.
 
-Ett skärande verktyg lagrar också sin skärriktning. Varje verktygstyp som roterar en spindel har en rad **Left-hand cutter (spindle reverse, M4)**. Ett vänsterskärande verktyg postar `M4`. En postprocessor som inte kan reversera spindeln avvisar ett vänsterskärande verktyg och anger verktygets namn, både när det skapas och vid postning. En ändring av skärriktningen gör operationerna som använder verktyget inaktuella. Ett projekt med ett vänsterskärande verktyg kräver projektfilsversion 83 eller senare.
+Ett skärande verktyg lagrar också sin skärriktning. Varje verktygstyp som roterar en spindel har en rad **Left-hand cutter (M4)**. Ett vänsterskärande verktyg postar `M4`. En postprocessor som inte kan reversera spindeln avvisar ett vänsterskärande verktyg och anger verktygets namn, både när det skapas och vid postning. En ändring av skärriktningen gör operationerna som använder verktyget inaktuella. Ett projekt med ett vänsterskärande verktyg kräver projektfilsversion 83 eller senare.
 
 Välj **Edit tool shape** för att öppna `Tool shape: <name>`. Hållarbiblioteket kommer först, följt av flikarna **Body** och **Profile**. Import av kroppar och ritade profiler redigeras där; Properties behåller verktygets inställningar. **Close** stänger formfönstret och behåller verktyget.
 
@@ -65,7 +65,7 @@ Förhandsvisningen från sidan ritar de hållarband som kollisionskontrollen anv
 
 En **Lollipop cutter** har ett kulhuvud på en smalare hals. Diametern är kulans. Skärlängden anger var halsen lämnar kulan, inte kulans höjd: kulan fortsätter till en diameter ovanför spetsen. En 10 mm kula med en 4 mm hals godtar en skärlängd från 5 mm till cirka 9.583 mm; en skärlängd på 10 mm avvisas. Skaftets diameter och längd är halsens, och den angivna fräsen måste rymma hela kulan. Kontrollerna av oavsiktlig avverkning och materialsimuleringen bedömer hela kulan.
 
-**Centre cutting (may plunge into solid)** anger om fräsen kan dyka rakt ned i material. Ställ in det enligt det verkliga verktygets specifikation. Verktyg för svarvning har även inställningar för orientering eller avkänt hörn. Dessa beskriver punkten som har känts av på maskinen; se [Svarvning](@/guide/operations/operations-turning.md).
+**Centre cutting** anger om fräsen kan dyka rakt ned i material. Ställ in det enligt det verkliga verktygets specifikation. Verktyg för svarvning har även inställningar för orientering eller avkänt hörn. Dessa beskriver punkten som har känts av på maskinen; se [Svarvning](@/guide/operations/operations-turning.md).
 
 ### Svarvverktyg i katalogen
 
@@ -79,9 +79,9 @@ För till exempel en ficka i plywood med en ändfräs i hårdmetall väljer du P
 
 Om material, verktygsmaterial eller antal spånkanaler saknas visas **No suggestion** tillsammans med orsaken. Ange den uppgift som nämns; CamCraft gissar den inte. Gruppen **Cutting data** i verktygsredigeraren har även **Add material row** för att lagra egna värden för rpm och matning för varje material. **Apply** sparar dessa rader. Ett upprepat material, eller ett rpm-värde eller en matning som inte är positiv, avvisas med ett meddelande som anger verktygets namn. Raderna och materialvalet följer med projektet.
 
-## Fliken Recipes
+## Recept
 
-I fönstret för verktygsbiblioteket har fliken **Recipes** för ett verktyg ett recept för varje arbetsmaterial. Ett recept är verktygets spindelvarvtal och matning för det materialet. Fliken förklarar detta högst upp. Raden för detaljämnets material har en stjärna. Varje rad visar även ythastigheten och spånbelastningen som följer av radens varvtal och matning.
+I fönstret för verktygsbiblioteket har avsnittet **Cutting data** för ett öppet verktyg ett recept för varje arbetsmaterial. Ett recept är verktygets spindelvarvtal och matning för det materialet. Avsnittet förklarar detta högst upp. Raden för detaljämnets material har en stjärna. Varje rad visar även skärhastigheten och spånbelastningen som följer av radens varvtal och matning.
 
 - **Add material…** lägger till en rad för ett material som verktyget saknar rad för.
 - **Suggest feeds and speeds** fyller i en rad med matning och varvtal från tabellerna för skärdata.
@@ -229,9 +229,9 @@ Vad filen anger som `AbsoluteGaugeLength` beror på vilken verktygshållare verk
 | Ingen kropp för verktygshållaren | Verktygshållarens längd, så som den har angetts för verktyget |
 | Verktygshållare från biblioteket (vald, eller maskinens standard) | Bibliotekets mätlängd |
 | Kropp för stålhållare till svarv (en borrstång) | Verktygshållarens längd, så som den har angetts för verktyget |
-| Ritad profil för verktygshållare, importerad kropp för verktygshållare, komponentstapel | Utelämnas |
+| Ritad profil för verktygshållare, importerad kropp för verktygshållare, komponentstapel | Ingen fil: exporten avvisar verktyget |
 
-En ritad eller importerad verktygshållare, eller en komponentstapel, anger ingen mätlängd, så filen utelämnar elementet. Exporten skriver filen och namnger vart och ett av dessa verktyg i en varning (på statusraden och i `warnings` för MCP och skript). En import av den filen ger verktyget ingen verktygshållare. Mät eller mata in verktygets längd i kontrollsystemet.
+En ritad eller importerad verktygshållare, eller en komponentstapel, anger ingen mätlängd, och det är inte känt vad ett WinMax-styrsystem gör med ett verktyg som saknar elementet. Exporten avvisar ett sådant verktyg, anger det vid namn och skriver ingen fil. Exportera det till `.camtools`, som behåller hållaren hel.
 
 Exporten avvisar även ett verktyg vars hållardiameter filen inte kan lagra: importen ger ett verktyg med mätlängd en verktygshållare med dubbla skaftdiametern, dock minst 20 mm. En bredare verktygshållare, till exempel en från biblioteket, avvisas, och meddelandet anger dess namn; använd `.camtools` för att behålla den.
 
@@ -261,4 +261,4 @@ Dessa kontroller ersätter inte uppmätning, en korrekt verktygstabell i maskine
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

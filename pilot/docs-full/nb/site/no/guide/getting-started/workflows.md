@@ -15,13 +15,13 @@ Korte fremgangsmåter, én per oppgave. De er ikke et oppslagsverk: hver av dem 
 
 Oppskriftene bruker én eksempeldel: `testdata/models/Milling-test.step` i kodelageret, en liten STEP-modell. Alle dine egne STEP-deler virker på samme måte.
 
-Alle oppskriftene starter på samme måte: {{ <icon name="folder-open" /> }} **Model** for å importere delen, {{ <icon name="tree-stock" /> }} **Stock** for å beskrive blokken, {{ <icon name="tree-wcs" /> }} **Origin** for å plassere nullpunktsforflytningen og {{ <icon name="tools" /> }} **Tools** > **New tool…** for å lage skjæreverktøyene ([Første kjøring](@/guide/getting-started/first-run.md)).
+Alle oppskriftene starter på samme måte: **File > Import model…** for å importere delen, {{ <icon name="tree-stock" /> }} **Stock** for å beskrive blokken, {{ <icon name="tree-wcs" /> }} **Origin** for å plassere nullpunktsforflytningen og {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** for å lage skjæreverktøyene ([Første kjøring](@/guide/getting-started/first-run.md)).
 
 ## Planfresing av toppen av emnet
 
-1. Velg Box på siden **Stock**, og bruk **Fit to Models** slik at blokken dekker delen. Fit to Models tar først i bruk emnets akse, form, plassering og dreining som du har lagt inn som utkast på siden, så du trenger ikke å klikke Apply først. Hver flate på boksen har sitt eget tillegg: gi toppen det ekstra materialet du vil fjerne ved planfresing.
-2. Lag en flatfres eller en fres for planfresing under **Tools** > **New tool…**, større enn passeringsbredden du vil ha.
-3. Legg til **Face** i fanen **2D**. Den tar snitt fra toppen av emnet ned til toppen av delen, i trinn på 0.5 mm. Vil du endre dette, bruker du **Cut Z** og, under **Levels**, **Stepdown** på **Heights**. På **Passes** stiller du inn **Stepover (Y spacing)**.
+1. Den første importen legger en blokk rundt delen. Kontroller den på siden **Stock** og klikk **Use this stock**, eller endre den: med **Around the model** følger blokken delen, og **Add top** gir det ekstra materialet du vil planfrese bort. En verdi tas i bruk når du går ut av feltet.
+2. Lag en flatfres eller en fres for planfresing under **Tools** > **New...** > **New tool…**, større enn passeringsbredden du vil ha.
+3. Legg til **Face** i fanen **2D**. Den tar snitt fra toppen av emnet ned til toppen av delen, i trinn. Vil du endre dette, bruker du **Cut Z** og, under **Levels**, **Stepdown** på **Heights**. På **Passes** stiller du inn **Stepover**.
 4. Klikk **Generate** og deretter **Simulate**: verktøyet må fjerne materialet over hele toppen av emnet. **Deviate** viser eventuelt materiale som står igjen.
 
 Mer: [Operasjoner](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Mer: [Oppspenninger](@/guide/set-up/setups.md).
 ## Lomme og kontur på en 2D-del
 
 1. Importer STEP-modellen og angi emnet som ovenfor.
-2. Legg til **Pocket** i fanen **2D**. På **Geometry** velger du bunnflaten i lommen eller sløyfen rundt den i visningsområdet (et klikk velger hele flaten).
+2. Legg til **Pocket** fra gruppen 2D. På **Geometry** velger du bunnflaten i lommen eller sløyfen rundt den i visningsområdet (et klikk velger hele flaten).
 3. På **Heights** setter du **Bottom Z** til bunnen av lommen, og du stiller inn **Stepdown** under **Levels**. På **Passes** stiller du inn **Stepover** og **Stock to leave** slik at grovfresingen etterlater materiale til en finpassering.
 4. Klikk **Generate**. Legg til en ny **Pocket** eller en **Contour** på den samme geometrien med **Stock to leave** lik null for finpasseringen, og **Contour** rundt utsiden på samme måte. For finbearbeiding av veggen med ett verktøy kan du også slå på **Finish in this operation** i **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** og **Spring passes**) i stedet for å legge til en operasjon nummer to; behold separate operasjoner for grovbearbeiding og finbearbeiding når du trenger et annet verktøy, en annen innkjøringsstrategi eller en separat finpassering med **Pocket**.
 5. **Simulate** og **Deviate**; knappene **Frame gouge** og **Frame rest** flytter visningen til de verste stedene.
 
 ## Bore og gjenge et hullmønster
 
-1. Legg til **Drill** i fanen **Drill**. Klikk **Detect holes** for å finne hullene i modellen, eller velg hullene selv: klikk **Pick holes** i fanen Geometry, klikk deretter på veggen eller den runde kanten til et hull i visningen for å legge det til, og klikk på et hull som allerede står i listen, for å ta det ut. Hvert valg er ett angretrinn. Klikkene virker i standard valgmodus Models, og det andre klikket i et dobbeltklikk tar ikke hullet ut igjen. Klikk **Stop picking holes** når du er ferdig. Bore og Thread har den samme knappen; over MCP gjør `add_picked_hole` og `remove_picked_hole` det samme.
+1. Legg til **Drill** fra gruppen Drill. Klikk **Detect holes** for å finne hullene i modellen, eller velg hullene selv: klikk **Pick holes** i fanen Geometry, klikk deretter på veggen eller den runde kanten til et hull i visningen for å legge det til, og klikk på et hull som allerede står i listen, for å ta det ut. Hvert valg er ett angretrinn. Klikkene virker i standard valgmodus Models, og det andre klikket i et dobbeltklikk tar ikke hullet ut igjen. Klikk **Stop picking holes** når du er ferdig. Bore og Thread har den samme knappen; over MCP gjør `add_picked_hole` og `remove_picked_hole` det samme.
 2. Velg syklusen (**Cycle**): sentrerboring, boring, trinnvis boring, dyphullsboring eller gjenging. For trinnvis boring stiller du inn **Peck depth**.
-3. Legg til én operasjon per verktøy: først et NC-senterbor, deretter boret og så en gjengetapp (eller en **Thread**-operasjon i fanen **2D** for å gjengefrese).
+3. Legg til én operasjon per verktøy: først et NC-senterbor, deretter boret og så en gjengetapp (eller en **Thread**-operasjon, også i gruppen Drill, for å gjengefrese).
 4. **Generate** for hver operasjon, **Simulate** og **Post**. Stiv gjenging krever en maskin som oppgir at den støtter det; en maskin uten slik støtte avvises, og meldingen nevner maskinen ved navn.
 
 ## Avfasing og avgrading av kanter
 
-1. Legg til **Chamfer** i fanen **2D** for kanter du velger, eller **Deburr** i fanen **3D** for å bryte alle kanter.
+1. Legg til **Chamfer** fra gruppen 2D for kanter du velger, eller **Deburr** fra gruppen 3D for å bryte alle kanter.
 2. Bruk et fasverktøy eller en liten kulefres; angi størrelsen under **Tools**.
 3. **Generate**, og deretter **Deviate** for å kontrollere kantbruddet mot modellen.
 
 ## Grovbearbeid og finbearbeid en overflate i 3D
 
-1. Legg til **Adaptive** i fanen **2D** eller en 3D-strategi for grovbearbeiding under **3D Pocket**, med **Stock to leave** i **Passes** til finkuttet.
+1. Legg til **Adaptive** fra gruppen 2D eller en 3D-strategi for grovbearbeiding under **3D Pocket**, med **Stock to leave** i **Passes** til finkuttet.
 2. Legg til **3D Finish** og velg en strategi (parallel, scallop, waterline, pencil og andre). Bruk en kulefres.
 3. For restbearbeiding bruker du innstillingen **Rest roughing** i grovoperasjonen, slik at den bearbeider det den forrige operasjonen lot stå igjen.
 4. **Generate** for hver operasjon, **Simulate**, **Deviate**: se etter overskjæring først og gjenstående materiale deretter.
 
 ## Drei en enkel del på en dreiebenk
 
-1. Klikk på knappen for maskinmodus ved siden av båndfanene og velg **Turning**. Båndet inneholder nå fanen **Turn**.
+1. Velg en dreiebenk i gruppen Machine på siden for oppspenningen. Båndet viser nå gruppen Turning (dreiing).
 2. Angi emnet som en sylinder, og sett nullpunktsforflytningen ved chucken eller på endeflaten.
 3. Legg til **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** og **Part**, i den rekkefølgen, hver med sitt eget verktøy.
 4. **Generate** for hver operasjon i rekkefølge, **Simulate**, og deretter **Post** med postprosessoren Fanuc Lathe.
@@ -106,4 +106,4 @@ Import av et verktøybibliotek fra et annet system og en maskinmodus for overfre
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -17,7 +17,7 @@ Een machinebestand (`.mch`) declareert een **soort**: `mill`, `router`, `lathe`,
 |---|---|---|---|
 | Freesmachine | Frezen 2D, Frezen 3D, Boren, Meerassig | elke post voor frezen | VMC 3-assig, 5-assig met kop met helling, Tormach, Carvera |
 | Router | dezelfde bewerkingen als Freesmachine, met routeropties | elke post voor frezen | Tormach 24R, xsTECH, Sienci AltMill |
-| Draaibank | Draaien, plus de axiale Boor | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (concept) | Centrum voor draaien 2-assig, Tormach 8L, 15L, 15LX |
+| Draaibank | Draaien, plus de axiale Boor | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D en 801T, concept), Centroid CNC12 Lathe (concept), Doosan Puma Lathe (concept) | Centrum voor draaien 2-assig, Tormach 8L, 15L, 15LX |
 | Frees-draaimachine (aangedreven gereedschap) | frezen en draaien | elke post voor frezen en voor draaibanken, behalve Heidenhain Klartext | Multitasking 5-assig |
 | Plasma | Alleen Plasmaprofiel | Tormach PathPilot Plasma | Tormach 1300PL |
 | Draadvonken / zinkvonken | Draadcontour (draadvonken); Zinkvonkbewerking, Zijwaartse vonkbewerking (zinkvonken) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (vul hun EDM-gegevens aan), AGIECUT Classic 2S (sjabloon, alleen voor de post Agie Wire EDM (AgieVision)), G-EDM Wire EDM (sjabloon, voor de post G-EDM Wire EDM; voer uw slagen en condities in), Brother HS-70A (voer de slagen ervan in; vervang de voorbeeldcondities); lever zelf een machinebestand voor zinkvonken aan |
@@ -30,7 +30,7 @@ De keuzelijst toont de posts voor de machinesoort van de opspanning. Een geladen
 
 ## Freesmachine
 
-De standaard. Het lint toont de secties voor frezen (2D, 3D, Boren, Meerassig). Rotatieassen in het bestand maken de bewerkingen met een rotatieas en de meerassige bewerkingen beschikbaar; een as die een richting van helling vermeldt (een kantelkop of tap-kanteltafel) geeft de frees een helling, terwijl een C-tafel alleen het werkstuk draait. Een programma dat een helling vraagt die de machine niet kan aannemen, wordt geweigerd, en de melding noemt die bij naam.
+De standaard. Het lint toont de groepen voor frezen (2D, Drill, 3D, Probe). Rotatieassen in het bestand voegen de groep Multi-axis toe met de bewerkingen met een rotatieas en de meerassige bewerkingen; een as die een richting van helling vermeldt (een kantelkop of tap-kanteltafel) geeft de frees een helling, terwijl een C-tafel alleen het stuk draait. Een programma dat een helling vraagt die de machine niet kan aannemen, wordt geweigerd, en de melding noemt die bij naam.
 
 Zie [4-assig en 5-assig bewerken](@/guide/multi-axis/_index.md) voor het instellen van 3+2-bewerking en continu 4-assig en 5-assig werk, voor de machines en posts die dit toestaan en voor wat er wordt gecontroleerd.
 
@@ -56,6 +56,7 @@ De post leest deze instellingen voor de besturing en het gereedschap uit het mac
 
 - `controller.haas_control` selecteert `classic` of `ngc` voor de Haas-post wanneer **Control generation** is ingesteld op **From machine**. Het sjabloon Haas VF-7 Classic selecteert `classic`. Als het veld ontbreekt, gebruikt de post NGC.
 - `controller.work_offset_max` is de laatste presetregel van de besturing. De post weigert een hogere nulpuntverschuiving en noemt de opspanning.
+- `general.pallet_changer` is waar of onwaar (true of false). Waar betekent dat de machine een pallet shuttle met twee pallets heeft. De LinuxCNC-postprocessor schrijft dan M60 tussen twee secties die verschillende pallets noemen, na het terugtrekken, en alleen voor die twee namen. Een waarde die niet waar of onwaar is, wordt geweigerd met een melding die deze bij naam noemt. Een programma dat een derde pallet noemt, of dat slechts bij sommige secties een pallet noemt, wordt geweigerd met een melding die dit bij naam noemt. De postprocessor leest de pallet uit de programmastroom.
 - `tooling.marking_head` geeft de markeerkop van een plasma-, waterstraal- of lasermachine op: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` en `dy` zijn de positie van de markeerkop vanaf de snijkop, in de lengte-eenheid van het bestand. `on_code` en `off_code` zijn M-codenummers van 1 tot en met 999. Een code die de besturing al gebruikt (M0-M9, M30, M60, M200-M213) wordt geweigerd, en de melding noemt die bij naam; hetzelfde geldt voor twee gelijke codes, een verschuiving van nul en een markeerkop op een ander soort machine. Een Center Punch die met de markeerkop markeert, heeft dit blok nodig.
 - `tooling.max_tool_number` is het hoogste gereedschapsnummer van de gereedschapstabel. Elke postprocessor weigert een hoger gereedschapsnummer en noemt het bij naam, voordat hij het programma schrijft: "tool number ... is above the machine tool table maximum ...". Hernummer het gereedschap, of geef de werkelijke limiet van de besturing op in het machinebestand. Een machine die geen limiet opgeeft, behoudt de eigen regel van de postprocessor. De meegeleverde Tormach PathPilot-freesmachines geven 1000 op, en de PathPilot-draaibanken 99.
 - `tooling.d_number: "tool-number"` zorgt ervoor dat de Siemens 840D-postprocessor een snijkant D schrijft die gelijk is aan het gereedschapsnummer T.
@@ -95,13 +96,13 @@ De bibliotheek levert ook de machines **Sienci AltMill 2x4**, **4x4** en **4x8**
 
 ## Draaibank
 
-De hoofdspil draait het stuk; X is een diameter. Het lint toont Drilling (boren: de axiale Drill) en Turning (draaien). Freesbewerkingen worden op een draaibank geweigerd, en de Drill-boor is alleen toegelaten omdat een gat langs de as van de spil het eenvoudigste gat van de revolverkop is: een gat naast de as wordt geweigerd, en de melding noemt het.
+De hoofdspil draait het stuk; X is een diameter. Het lint toont Turning (draaien) en Drill (de axiale Drill). Freesbewerkingen worden op een draaibank geweigerd, en de Drill-boor is alleen toegelaten omdat een gat langs de as van de spil het eenvoudigste gat van de revolverkop is: een gat naast de as wordt geweigerd, en de melding noemt het.
 
 Een opspanning op een draaibank kan een **toerentallimiet van de werkstukopspanning** vermelden, het opgegeven maximum van de klauwplaat of spantang. Bij constante snijsnelheid (G96) is de geposte toerentalbovengrens de laagste van die van de machine, het gereedschap en de werkstukopspanning. Bij constant toerental (G97) wordt een bewerking boven de limiet geweigerd bij de controle van het programma, nooit stilzwijgend begrensd. De slagen van de sleden worden op de geposte baan beoordeeld.
 
 De bestanden van de Tormach 8L, 15L Slant-PRO en 15LX Slant-PRO vermelden star tappen (uit hun bedieningshandleidingen), dus het venster Machines toont er **yes** voor. In de viewport ligt de as van de spil van een draaibank van links naar rechts en is het werkbereik een cilinder rond die as.
 
-Posts: Fanuc Lathe (de standaard voor een draaibank) en Tormach PathPilot Lathe.
+Postprocessors: Fanuc Lathe (de standaard voor een draaibank), Tormach PathPilot Lathe en Siemens Sinumerik Lathe (808D en 801T, concept — een gebruiker met de machine moet een lege snede draaien en een **Machine support report** indienen voordat de regel **ondersteund** vermeldt).
 
 Veelvoorkomende weigeringen: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` en `<post> does not serve <machine>, a turning machine` (een post voor frezen op een opspanning op een draaibank).
 
@@ -160,4 +161,4 @@ Bewerkingen worden bij het posten aan de machine getoetst. Een opspanning naar e
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

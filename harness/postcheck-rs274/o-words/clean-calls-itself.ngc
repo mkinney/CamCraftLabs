@@ -1,0 +1,17 @@
+(Our own program: a subroutine that calls itself until its count is 0)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+o101 sub
+o102 if [#1 LE 0]
+o101 return
+o102 endif
+G1 X#1 F100
+o101 call [#1 - 1]
+o101 endsub
+o101 call [5]
+M5
+M30

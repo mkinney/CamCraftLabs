@@ -23,22 +23,35 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
     if names_axis(b) {
         return;
     }
-    let mut hits: Vec<(&Rule, Code)> = Vec::new();
+    let l_word = b.word('L');
+    let l_value = l_word.and_then(|w| w.value);
+    let mut hits: Vec<(&Rule, Code, String)> = Vec::new();
     for (r, codes) in cx.rules() {
-        let Rule::AxisWordRequired { without, .. } = r else {
+        let Rule::AxisWordRequired {
+            without,
+            l,
+            or_letters,
+            ..
+        } = r
+        else {
             continue;
         };
-        if without.as_ref().is_some_and(|w| w.any_in(b)) {
+        if without.as_ref().is_some_and(|w| w.any_in(b)) || or_letters.chars().any(|c| b.has(c)) {
+            continue;
+        }
+        if !l.is_empty() && !l.iter().any(|n| l_value == Some(f64::from(*n))) {
             continue;
         }
         if let Some(code) = codes.iter().find(|c| b.has_code(**c))
-            && !hits.iter().any(|(_, seen)| seen == code)
+            && !hits.iter().any(|(_, seen, _)| seen == code)
         {
-            hits.push((r, *code));
+            let with = l_word.filter(|_| !l.is_empty());
+            let with = with.map_or_else(String::new, |w| format!(" {}", w.raw));
+            hits.push((r, *code, with));
         }
     }
-    for (r, code) in hits {
-        let msg = format!("{}{} with no axis word", code.0, fmt_num(code.1));
+    for (r, code, with) in hits {
+        let msg = format!("{}{}{with} with no axis word", code.0, fmt_num(code.1));
         cx.emit(r, "axis-word-required", b.line, msg);
     }
 }

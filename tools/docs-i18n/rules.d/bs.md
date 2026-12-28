@@ -8,3 +8,4 @@ Bosnian, setup: *stezanje* where *postavka* could be read as a setting.
 Bosnian, a low feed and rapid override: both override controls stand at a low percentage. Not a "small correction", which can mean nearly full speed.
 Bosnian, offsets, when the English names no kind: work offsets and tool offsets, not only tool offsets.
 Bosnian, step budget: the limit of STEP facets, not of steps.
+Bosnian, vise: *škripac*. *Stega* is the clamp. A tooltip is not *opis alata*, a description of the cutting tool.

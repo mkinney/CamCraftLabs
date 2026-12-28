@@ -49,7 +49,7 @@ Les onglets sont :
 - **Feeds:** la vitesse de broche et les vitesses d'avance.
 - **Machine:** uniquement sur les quelques types qui pilotent une fonction machine qui leur est propre.
 
-Les modifications d'une page restent en attente jusqu'à ce que vous cliquiez sur **Apply** ou sur {{ <icon name="act-generate" /> }} **Generate**. Les deux actions peuvent être annulées avec Ctrl+Z (Cmd+Z sur macOS).
+Les modifications d'une page restent en attente jusqu'à ce que vous cliquiez sur **Apply** ou sur {{ <icon name="act-generate" /> }} **Generate**. **Close** et le passage à une autre page les appliquent aussi ; **Discard edits**, dans le menu d'options supplémentaires de la page, les abandonne. Les modifications appliquées peuvent être annulées avec Ctrl+Z (Cmd+Z sur macOS).
 
 Chaque type de tournage a sa propre section, avec ses paramètres, ses valeurs par défaut et ses refus courants, dans [Opérations de tournage](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Cette recette n'est pas la même chose que les données de coupe d'un outil jet 
 
 {{ <icon name="act-generate" /> }} **Generate** calcule la trajectoire d'outil et la vérifie. Une opération peut se trouver dans l'un de trois états (indiqué par son icône dans le navigateur) :
 
-- {{ <icon name="badge-never" /> }} **Pas encore de trajectoire d'outil :** elle n'a jamais été générée.
-- {{ <icon name="badge-stale" /> }} **Périmée :** un élément dont elle dépend (le modèle, le brut, l'outil, le décalage d'origine ou ses propres réglages) a changé depuis sa génération. Générez-la à nouveau.
-- {{ <icon name="badge-ok" /> }} **Générée :** la trajectoire d'outil en cache correspond à ses données d'entrée.
+- {{ <icon name="badge-never" /> }} **Never generated** (jamais générée) : elle n'a jamais été générée.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate** (à régénérer) : un élément dont elle dépend (le modèle, le brut, l'outil, le décalage d'origine ou ses propres réglages) a changé depuis sa génération. Générez-la à nouveau.
+- {{ <icon name="badge-ok" /> }} **Up to date** (à jour) : la trajectoire d'outil en cache correspond à ses données d'entrée.
 
 Dans l'application de bureau, une trajectoire d'outil se génère en arrière-plan. Pendant le calcul, une carte en haut au centre de la fenêtre graphique affiche **Génération** avec le nom de l'opération, "(2 of 5)" lorsque d'autres opérations attendent leur tour, le nombre de secondes écoulées, une barre de progression et un bouton **Cancel generation**. La carte disparaît quand la trajectoire d'outil est prête, quand la génération est refusée (le motif reste dans la carte **Issues**) ou quand vous annulez. L'annulation conserve l'ancienne trajectoire d'outil et abandonne les opérations en attente.
 
@@ -119,4 +119,4 @@ Les types multiaxe, Probe, Plasma Profile, Waterjet Profile, Laser Profile et le
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

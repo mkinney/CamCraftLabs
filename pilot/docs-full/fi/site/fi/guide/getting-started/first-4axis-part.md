@@ -52,12 +52,12 @@ CamCraft ei tee omaa asetusta jokaiselle kulmalle. Yksi asetus sisältää kaikk
 
 1. **Ota kone käyttöön.** Napsauta selaimessa **Machine**-riviä. Valitse **Library**-luettelosta `Tormach 770MX + microARC 4`. Kone otetaan käyttöön heti. Konetiedosto määrittelee A-nimisen kiertoakselin X-akselin ympäri ilman liikerajaa (PathPilot käsittelee A-akselia jatkuvana, ilman ohjelmallista rajaa). Se määrittelee myös arvon `nose_to_axis` 10.6 (tuumina, karan nokasta A-keskilinjaan Z-akselin yläasennossa). [Indeksoinnin pyörähdystarkistus](@/guide/multi-axis/checks.md) käyttää tätä lukua.
 2. **Valitse postprosessori.** Napsauta selaimessa **Post**-riviä ja valitse luettelosta `Tormach PathPilot`.
-3. **Aseta yksikkö.** Napsauta valintanauhassa {{ <icon name="tree-stock" /> }} **Stock**. Valitse **Units**-rivillä **Inches**. Asiakirjan yksikkö on myös postprosessoidun ohjelman yksikkö, joten tämä ohjelma alkaa koodilla `G20`.
+3. **Aseta yksikkö.** Valitse samalla sivulla **Program units** -rivillä **Inches**. Asiakirjan yksikkö on myös postprosessoidun ohjelman yksikkö, joten tämä ohjelma alkaa koodilla `G20`.
 
 ## Malli, aihio ja työkappaleen nollapiste
 
-1. **Tuo malli.** Napsauta {{ <icon name="folder-open" /> }} **Model** ja valitse `examples/models/first-4axis-part.obj`. OBJ-tiedostossa ei ole yksikköä, ja CamCraft lukee sen luvut millimetreinä. Stock-sivu näyttää mallin koon: 1.5 x 0.75 x 0.75 in. Tangon akseli on X-akseli. Vapaa pää on kohdassa X 0, ja akseli kulkee pisteen Y 0, Z 0 kautta.
-2. **Sovita aihio.** Valitse Stock-sivulla **Box**, aseta **Fit margin** arvoon 0 ja napsauta **Fit to Models**. Aihio on nyt laatikko, johon pyörötanko mahtuu: **Length (X)** 1.5, **Width (Y)** 0.75 ja **Height (Z)** 0.75, ja **X center** on -0.75, **Y center** 0 ja **Z bottom** -0.375. Cylinder-aihio on aina Z-akselin suuntainen, joten se ei voi olla X-akselin suuntainen tanko. Laatikko koskettaa tankoa niillä neljällä pinnalla, joita työssä lastutaan.
+1. **Tuo malli.** Valitse **File** > **Import model…** ja valitse `examples/models/first-4axis-part.obj`. OBJ-tiedostossa ei ole yksikköä, ja CamCraft lukee sen luvut millimetreinä. Stock-sivu näyttää mallin koon: 1.5 x 0.75 x 0.75 in. Tangon akseli on X-akseli. Vapaa pää on kohdassa X 0, ja akseli kulkee pisteen Y 0, Z 0 kautta.
+2. **Sovita aihio.** Avaa **Setup**-ryhmän valikko (napsauta sen nimeä painikkeiden alla) ja valitse {{ <icon name="tree-stock" /> }} **Stock**. Valitse **Box** ja **Around the model** ja aseta **Add sides**, **Add top** ja **Add bottom** arvoon 0. Kukin arvo tulee voimaan, kun poistut sen kentästä. Aihio on nyt laatikko, johon pyörötanko mahtuu: **Length (X)** 1.5, **Width (Y)** 0.75 ja **Height (Z)** 0.75, ja (kohdassa **Position and rotation**) **X center** on -0.75, **Y center** 0 ja **Z bottom** -0.375. Cylinder-aihio on aina Z-akselin suuntainen, joten se ei voi olla X-akselin suuntainen tanko. Laatikko koskettaa tankoa niillä neljällä pinnalla, joita työssä lastutaan.
 3. **Tarkista työkappaleen nollapiste.** Napsauta {{ <icon name="tree-wcs" /> }} **Origin**. Pidä **X origin**, **Y origin** ja **Z origin** arvossa 0. Työkappaleen nollapiste G54 on tällöin tangon vapaassa päässä, A-keskilinjalla.
 
 Työkappaleen nollapisteen on oltava A-keskilinjalla. `tormach.cps` kirjoittaa jokaisen indeksoidun lastuamisen käännetyn kappaleen koordinaatistossa, ja se on oikein vain, kun G54 Y0 ja Z0 ovat sillä suoralla, jonka ympäri kappale kääntyy. Koneella:
@@ -69,7 +69,7 @@ Työkappaleen nollapisteen on oltava A-keskilinjalla. `tormach.cps` kirjoittaa j
 
 ## Työkalut
 
-Napsauta {{ <icon name="tools" /> }} **Tools** ja sitten **New tool…**. Muokkaimessa on aluksi valittuna varsijyrsin. Tee kaksi työkalua:
+Napsauta {{ <icon name="tools" /> }} **Tools**, sitten **New...** ja **New tool…**. Muokkaimessa on aluksi valittuna varsijyrsin. Tee kaksi työkalua:
 
 | Kenttä | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Valitse kummankin kohdalla **Add tool**. Postprosessori kirjoittaa työkalut num
 
 ## Viisi työvaihetta
 
-Jokainen työvaihe on {{ <icon name="op-slot" /> }} **Slot** **2D**-työnkulkuvälilehdeltä: yksi suora työstökerta kahden syötetyn pisteen välillä. Tee seuraavat toimet jokaiselle alla olevien taulukoiden riville:
+Jokainen työvaihe on {{ <icon name="op-slot" /> }} **Slot** valintanauhan **2D**-ryhmästä: yksi suora työstökerta kahden syötetyn pisteen välillä. Tee seuraavat toimet jokaiselle alla olevien taulukoiden riville:
 
 1. Lisää **Slot**. Aseta sen **Tool** ja pidä **Source** asetuksessa Stock.
 2. Napsauta **Rename**, kirjoita nimi ja valitse **Apply name**.
@@ -311,4 +311,4 @@ Käyttöliittymän kuvakaappaus ilman näyttöä (headless) on käytettävissä.
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

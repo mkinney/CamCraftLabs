@@ -249,3 +249,45 @@ the site names the CamCraft commit that it was translated from; the site has no 
 | `site/content/guide/set-up/workholding.md` | 25 |
 | `docs/user-guide/start-options.md` | 1 |
 | `docs/user-guide/vendor-fixtures.md` | 1 |
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `43d50b41e4` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 197 segments that were
+new or changed (195 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 197 segments | 0 / 5 / 2 / 6 |
+| 3, 42 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 6 |
+
+Class B:
+
+- `8cc602e6`: 'The heights stay the radial part' read as heights being the radial workpiece; they still mean the radial distance only.
+- `f9e704d4`: a move is divided into shorter pieces; 'snitt' said shorter cuts.
+- `49a91850`: pitch and lead were both 'stigning', so the two defaults were unclear; hole exit was the tool's 'utkjøring'.
+- `3912b007`: the instruction 'start with this option' had become 'you can start'.
+- `5fe489ae`: 'feltmotoren' reads as an electric motor; it is the height-field simulation.
+- `413ecf4c`: "plunges under it" read as plunging under the part ("delen ... under den"); the tool plunges to the part in the leaned pose.
+- `2aa76d08`: did not say that the post is held.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 510 uses, 436 ok, 72 other sense, 2 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7625 uses, 6511 ok, 1033 other sense, 81 violations.
+- Violations in the segments of this run: 4 ("clearance" 2, "tool number" 1, "path" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: "First run" has different link texts. *Fjærpassering* (spring pass), *målelengde* (gauge length).
+
+This is not a native review. Tokens and time were not recorded.

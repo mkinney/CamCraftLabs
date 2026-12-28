@@ -17,7 +17,7 @@ Tệp máy (`.mch`) khai báo một **loại**: `mill`, `router`, `lathe`, `mill
 |---|---|---|---|
 | Máy phay | Phay 2D, Phay 3D, Khoan, Đa trục | mọi bộ hậu xử lý phay | VMC 3 trục, Đầu nghiêng 5 trục, Tormach, Carvera |
 | Router | các nguyên công giống như Máy phay, kèm các tùy chọn cho router | mọi bộ hậu xử lý phay | Tormach 24R, xsTECH, Sienci AltMill |
-| Máy tiện | Tiện, cùng với nguyên công khoan (Drill) dọc trục | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (bản nháp) | Trung tâm tiện 2 trục, Tormach 8L, 15L, 15LX |
+| Máy tiện | Tiện, cùng với nguyên công khoan (Drill) dọc trục | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D và 801T, bản nháp), Centroid CNC12 Lathe (bản nháp), Doosan Puma Lathe (bản nháp) | Trung tâm tiện 2 trục, Tormach 8L, 15L, 15LX |
 | Máy tiện phay (đầu dao động lực) | phay và tiện | mọi bộ hậu xử lý phay và tiện, trừ Heidenhain Klartext | Đa nhiệm 5 trục |
 | Plasma | Chỉ Plasma Profile (cắt biên dạng bằng plasma) | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM cắt dây / EDM xung | Wire Contour (biên dạng, cắt dây EDM); Sinker Burn, Side Burn (EDM xung) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (hãy bổ sung đầy đủ dữ liệu EDM của chúng), AGIECUT Classic 2S (tệp mẫu, chỉ dùng cho bộ hậu xử lý cắt dây EDM Agie Wire EDM (AgieVision)), G-EDM Wire EDM (tệp mẫu, dùng cho bộ hậu xử lý G-EDM Wire EDM; hãy nhập hành trình và bộ thông số cắt của bạn), Brother HS-70A (hãy nhập hành trình của máy; thay các bộ thông số cắt ví dụ); với máy xung, bạn phải tự cung cấp tệp máy |
@@ -30,7 +30,7 @@ Danh sách chọn liệt kê các bộ hậu xử lý cho loại máy của lầ
 
 ## Máy phay
 
-Loại mặc định. Thanh ribbon hiển thị các nhóm phay (2D, 3D, Khoan, Đa trục). Các trục quay trong tệp sẽ mở khóa các nguyên công trục quay và đa trục; trục nào có khai báo hướng nghiêng (đầu nghiêng hoặc bàn xoay nghiêng đỡ hai đầu) thì làm nghiêng dao, còn bàn xoay C chỉ xoay chi tiết. Chương trình yêu cầu một góc nghiêng mà máy không thể giữ sẽ bị từ chối, kèm thông báo nêu đích danh góc nghiêng đó.
+Loại mặc định. Thanh ribbon hiển thị các nhóm phay (2D, Drill, 3D, Probe). Các trục quay trong tệp bổ sung nhóm Multi-axis với các nguyên công trục quay và đa trục; trục nào có khai báo hướng nghiêng (đầu nghiêng hoặc bàn xoay nghiêng đỡ hai đầu) thì làm nghiêng dao, còn bàn xoay C chỉ xoay chi tiết. Chương trình yêu cầu một góc nghiêng mà máy không thể giữ sẽ bị từ chối, kèm thông báo nêu đích danh góc nghiêng đó.
 
 Về cách thiết lập gia công 3+2, gia công 4 trục liên tục và 5 trục, những máy và bộ hậu xử lý nào cho phép và những gì được kiểm tra, xem [Gia công 4 trục và 5 trục](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Bộ hậu xử lý đọc các thiết đặt sau về bộ điều khiển và
 
 - `controller.haas_control` chọn `classic` hoặc `ngc` cho bộ hậu xử lý Haas khi **Control generation** được đặt là **From machine**. Mẫu Haas VF-7 Classic chọn `classic`. Nếu không có trường này, bộ hậu xử lý dùng NGC.
 - `controller.work_offset_max` là hàng preset cuối cùng của bộ điều khiển. Bộ hậu xử lý từ chối gốc tọa độ phôi có số cao hơn và nêu tên gá đặt đó.
+- `general.pallet_changer` là đúng (true) hoặc sai (false). Đúng nghĩa là máy có bộ đổi hai pallet. Khi đó bộ hậu xử lý LinuxCNC ghi M60 giữa hai đoạn chương trình nêu tên các pallet khác nhau, sau khi lùi dao, và chỉ cho hai tên đó. Giá trị không phải đúng hoặc sai sẽ bị từ chối, kèm thông báo nêu đích danh. Chương trình nêu tên pallet thứ ba, hoặc chỉ nêu tên pallet ở một số đoạn, sẽ bị từ chối, kèm thông báo nêu đích danh. Bộ hậu xử lý đọc pallet từ dòng dữ liệu chương trình.
 - `tooling.marking_head` khai báo đầu đánh dấu của máy plasma, máy cắt tia nước hoặc máy laser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` và `dy` là vị trí của đầu đánh dấu tính từ đầu cắt, theo đơn vị chiều dài của tệp. `on_code` và `off_code` là số mã M từ 1 đến 999. Mã mà bộ điều khiển đã dùng (M0-M9, M30, M60, M200-M213) bị từ chối và thông báo nêu đích danh mã đó; hai mã trùng nhau, độ lệch bằng không và đầu đánh dấu trên loại máy khác cũng bị từ chối như vậy. Nguyên công Center Punch đánh dấu bằng đầu đánh dấu cần khối khai báo này.
 - `tooling.max_tool_number` là số hiệu dao cao nhất của bảng dao. Mọi bộ hậu xử lý đều từ chối số hiệu dao cao hơn, thông báo nêu đích danh số đó, trước khi ghi chương trình: "tool number ... is above the machine tool table maximum ...". Hãy đánh lại số cho dao, hoặc khai báo giới hạn thực của bộ điều khiển trong tệp mô tả máy. Máy không khai báo giới hạn thì giữ quy tắc riêng của bộ hậu xử lý. Các máy phay Tormach PathPilot đi kèm khai báo 1000, còn các máy tiện PathPilot khai báo 99.
 - `tooling.d_number: "tool-number"` khiến bộ hậu xử lý Siemens 840D ghi số lưỡi cắt D bằng với số hiệu dao T.
@@ -95,13 +96,13 @@ Thư viện còn cung cấp các máy **Sienci AltMill 2x4**, **4x4** và **4x8*
 
 ## Máy tiện
 
-Trục chính mang phôi làm quay chi tiết; X là đường kính. Thanh ribbon hiển thị Drilling (nguyên công khoan dọc trục Drill) và Turning (tiện). Các nguyên công phay bị từ chối trên máy tiện, và Drill được chấp nhận chỉ vì lỗ dọc theo đường tâm của trục chính là lỗ đơn giản nhất đối với đài dao: lỗ lệch khỏi đường tâm đó sẽ bị từ chối, và thông báo nêu đích danh nó.
+Trục chính mang phôi làm quay chi tiết; X là đường kính. Thanh ribbon hiển thị Turning (tiện) và Drill (nguyên công khoan dọc trục Drill). Các nguyên công phay bị từ chối trên máy tiện, và Drill được chấp nhận chỉ vì lỗ dọc theo đường tâm của trục chính là lỗ đơn giản nhất đối với đài dao: lỗ lệch khỏi đường tâm đó sẽ bị từ chối, và thông báo nêu đích danh nó.
 
 Một gá đặt tiện có thể khai báo **giới hạn rpm của đồ gá kẹp phôi**, tức mức tối đa định mức của mâm cặp hoặc ống kẹp. Ở chế độ tốc độ cắt không đổi (G96), trần rpm được xuất ra là giá trị thấp nhất trong các mức của máy, của dao và của đồ gá kẹp phôi. Ở chế độ rpm không đổi (G97), một nguyên công vượt giới hạn sẽ bị từ chối tại cổng kiểm tra chương trình, không bao giờ bị âm thầm giới hạn lại. Hành trình của các bàn trượt được đánh giá trên đường chạy dao đã qua hậu xử lý.
 
 Các tệp Tormach 8L, 15L Slant-PRO và 15LX Slant-PRO khai báo có taro cứng (theo sổ tay vận hành của chúng), vì vậy cửa sổ Machines hiển thị **yes** cho các máy này. Trong khung nhìn, đường tâm của trục chính máy tiện nằm từ trái sang phải và vùng làm việc của máy là một hình trụ quanh đường tâm đó.
 
-Bộ hậu xử lý: Fanuc Lathe (mặc định cho máy tiện) và Tormach PathPilot Lathe.
+Bộ hậu xử lý: Fanuc Lathe (mặc định cho máy tiện), Tormach PathPilot Lathe và Siemens Sinumerik Lathe (808D và 801T, bản nháp — người dùng có máy này phải chạy thử không cắt vào phôi và gửi một **Machine support report** trước khi hàng đó ghi là **được hỗ trợ (supported)**).
 
 Các thông báo từ chối thường gặp: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, và `<post> does not serve <machine>, a turning machine` (một bộ hậu xử lý phay dùng trong gá đặt tiện).
 
@@ -160,4 +161,4 @@ Các nguyên công được xét theo máy tại thời điểm xuất mã, nên
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

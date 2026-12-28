@@ -62,16 +62,18 @@ aliases = ["guide/operations-3d/"]
 
 Adaptive מתכנן כל מפלס בעומס קבוע; מפלס שהמתכנן שלו דוחה עובר חיתוך ב-Offset rings, ומסלול הכלי מציין זאת. מפלס כזה מתחיל את הטבעות שלו היכן ש-**Pass starts at** קובע (Inside או Outside); עם Auto הוא שומר על הסדר של Offset rings, והערה במסלול הכלי מציינת את הצד. תחת Adaptive, ‏**Method** בוחר ב-Spiral או ב-Trochoidal. ‏Trochoidal מפנה כל מפלס בלולאות שנשארות בתוך האזור של אותו מפלס. הלולאות נכנסות באמצעות סליל קדח משלהן ומתקשרות מעל מישור הנסיגה, ולכן הגדרות Entry והקישור אינן נקראות במפלס טרוכואידי. מפלס שהלולאות אינן יכולות לבצע בו חיתוך עובר חיתוך לפי תוכנית Spiral, ומסלול הכלי מציין את ה-Z שלו. ‏Offset shells ו-Rest roughing שומרים על Offset rings. ‏**Offset shells** מאפשר לטבעות לעקוב אחר המשטח של המודל בין המפלסים, כך שדופן תלולה נחתכת כמו ב-waterline ולא כמו גרם מדרגות. ‏**Rest roughing** מוסיף סדרת מפלסים משלימה בחצי מהצעד עבור מה שהמפלסים משאירים עומד. ‏**Feed optimization** מאט חיתוכים כבדים יותר אל מתחת לקידמה המתוכנתת (ולעולם לא מעליה).
 
-**רוחב העיבוד הגדול ביותר.** ב-Zigzag וב-Auto אפשר להגדיר רוחב עיבוד של עד קוטר הכלי. ב-Waterline הוא קטן יותר, מפני שרוחב גדול יותר עלול להשאיר עמוד חומר באמצע הכיס. המגבלה תלויה בקצה הכלי:
+**רוחב העיבוד המרבי.** רוחב עיבוד גדול ממה שקצה הכלי מנקה משאיר רכסים בין השורות של Zigzag ו-Auto, או עמוד חומר במרכז הטבעות של Waterline. לכן המגבלה תלויה בקצה, וטבעות מקבלות מחצית מרוחב העיבוד של שורות:
 
-| כלי | רוחב העיבוד הגדול ביותר ב-Waterline |
-|---|---|
-| כרסום אצבע עם פינה ניצבת | מחצית הקוטר |
-| כרסום עם רדיוס בפינה (Bull-nose) | מחצית החלק השטוח: הקוטר פחות שני רדיוסי פינה, חלקי שניים |
-| כרסום כדורי | 0.3 מהקוטר, מה שמשאיר רכסים בגובה של עשירית מהקוטר לכל היותר |
-| כרסם עם פלטות מתחלפות שזווית הגישה (lead angle) שלו קטנה משיעור של 90 מעלות | מחצית החלק השטוח בקצה: 24.2 mm בכרסם לכרסום מצח של 45 מעלות, אף שהקוטר הנקוב שלו הוא 60 mm |
+| כלי | Zigzag ו-Auto | Waterline |
+|---|---|---|
+| כרסום אצבע עם פינה ניצבת | הקוטר | מחצית הקוטר |
+| כרסום עם רדיוס בפינה (Bull-nose) | החלק השטוח (הקוטר פחות שני רדיוסי פינה) או 0.6 מהקוטר, הגדול מביניהם | מחצית מזה |
+| כרסום כדורי | 0.6 מהקוטר | 0.3 מהקוטר |
+| כרסם עם פלטות מתחלפות שזווית הגישה (lead angle) שלו קטנה משיעור של 90 מעלות | החלק השטוח בקצה: 48.4 mm בכרסם לכרסום מצח של 45 מעלות, אף שהקוטר הנקוב שלו הוא 60 mm | מחצית החלק השטוח בקצה: 24.2 mm |
 
-רוחב עיבוד גדול יותר נדחה, וההודעה מציינת אותו ("stepover ... mm leaves bands the tool cannot reach (at most ... mm for the Waterline strategy: ...)", כלומר רוחב העיבוד משאיר רצועות שהכלי אינו יכול להגיע אליהן). אותן מגבלות חלות על Rotary Offset ועל Multi-Axis Rough.
+כלי כדורי (ball nose), או כלי bull-nose עם רדיוס פינה גדול, משאיר במגבלה שלו רכסים של עשירית מקוטרו לכל היותר.
+
+רוחב עיבוד גדול יותר נדחה, וההודעה מציינת אותו ("stepover ... mm leaves bands the tool cannot reach (at most ... mm for the ... strategy: ...)", כלומר רוחב העיבוד משאיר רצועות שהכלי אינו יכול להגיע אליהן). אותן מגבלות חלות על Rotary Offset ועל Multi-Axis Rough.
 
 כאשר **3D Adaptive** עובר לשיטה החלופית Offset rings, מוצגת אזהרת **Adaptive fell back to Offset rings** שסופרת אחד לכל מפלס (ואזור) שעבר לשיטה החלופית. הסטטוס בדף הפעולה מפרט מתחת לאזהרה כל הערה על מעבר כזה: ההערות מציינות כל אזור ומדוע המתכנן האדפטיבי לא הצליח לבצע בו חיתוך. לדוגמה, קליפת היסט (offset shell) נשארת עם Offset rings, מפני שהחזרות המורמות של התוכנון האדפטיבי מוכחות על מישור. אזהרת המעבר לשיטה החלופית היא לידיעה בלבד: **הפוסט-פרוססור אינו נחסם**, מפני שהטבעות עדיין עוברות אימות. אזהרת התנגשות או חדירה לא רצויה של הכלי לחלק עדיין חוסמת את הפעלת הפוסט-פרוססור. כדי לשנות את התוכנון, בדקו את האזור שצוין, התאימו את האסטרטגיה או את הפרמטרים שלו, ואז צרו מחדש.
 
@@ -91,7 +93,7 @@ Adaptive מתכנן כל מפלס בעומס קבוע; מפלס שהמתכנן �
 
 כאשר מעבר מתחיל מחדש בתוך מפלס לאחר דילוג מעל Retract Z או Clearance Z (למשל, בצד הרחוק של אי), CamCraft בודק אם תנועת חיתוך ישרה קודמת, בעומק זה או מתחתיו, כבר עברה מעל נקודת ההתחלה מחדש, כדי להוכיח שדיסקת הכלי כולה פנויה (קשתות אינן מוכיחות פינוי של הדיסקה כולה). אם לא הוכח שהדיסקה כולה פנויה והאפשרות **Entry** אינה **Plunge**, התוכנה CamCraft מנסה את הירידות הבאות לפי הסדר, בלי לחצות תנועה קודמת ובלי לבצע כניסה ישרה לחומר מלא: ה-**Entry** של הפעולה עצמה (**Helix**, **Ramp** או **Arc**) ממישור החיתוך שמעל; כניסה משופעת בזיגזג לאורך המעבר (ההערה `entry: a pass start inside the level has no room for the entry - ramp along the pass instead`); או כניסה ישרה למטה (ההערה `entry: a pass start inside the level has no room for the entry or a ramp - plunged there`). כאשר **Entry** היא **Plunge** עם כלי שחותך במרכז, או כאשר הוכח שהדיסקה כולה פנויה, ההתחלה מחדש מבוצעת בכניסה ישרה ללא הערה.
 
-אם האפשרות **Centre cutting (may plunge into solid)** של הכלי כבויה, התחלה מחדש של מעבר בתוך מפלס בודקת גם אם תנועות חיתוך קודמות, בעומק זה או מתחתיו, פינו את ליבת הכלי (בתוך מחצית רדיוס הכלי, או רבע מקוטר הכלי, מציר ההתחלה מחדש). כאשר הליבה עדיין בחומר מלא, CamCraft מנסה **Helix** או כניסה משופעת בזיגזג לאורך החיתוך הראשון, ואם אף אחת מהן אינה מתאימה הוא דוחה את הפעולה, וההודעה מציינת אותה (`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`). כאשר חיתוכים קודמים פינו את הליבה, CamCraft עדיין מנסה תחילה **Helix** או **Ramp** נקיים; אם אף אחד מהם אינו מתאים, הוא אינו דוחה את הפעולה ומבצע כניסה ישרה מעל הליבה שפונתה, עם ההערה `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core`.
+אם האפשרות **Centre cutting** של הכלי כבויה, התחלה מחדש של מעבר בתוך מפלס בודקת גם אם תנועות חיתוך קודמות, בעומק זה או מתחתיו, פינו את ליבת הכלי (בתוך מחצית רדיוס הכלי, או רבע מקוטר הכלי, מציר ההתחלה מחדש). כאשר הליבה עדיין בחומר מלא, CamCraft מנסה **Helix** או כניסה משופעת בזיגזג לאורך החיתוך הראשון, ואם אף אחת מהן אינה מתאימה הוא דוחה את הפעולה, וההודעה מציינת אותה (`entry refused: the tool is not centre-cutting - a pass start inside the level, and no helix or ramp fits onto Z <z>`). כאשר חיתוכים קודמים פינו את הליבה, CamCraft עדיין מנסה תחילה **Helix** או **Ramp** נקיים; אם אף אחד מהם אינו מתאים, הוא אינו דוחה את הפעולה ומבצע כניסה ישרה מעל הליבה שפונתה, עם ההערה `entry: a pass start inside the level has no room for a helix or ramp - the tool is not centre-cutting, plunged over its cleared core`.
 
 **פאות שנבחרו מגבילות את הפינוי.** פעולת כיס 3D Pocket עם בחירת פאות מפנה רק את ההיטל של הפאות שנבחרו, שנמצא כפי שפעולת הגימור 3D Finish מוצאת אותן, לאחר חיתוך ההיטל לאזור העיבוד. בחירה שאינה יכולה להגביל את הפינוי נדחית, וההודעה מציינת אותה, ואינה מתפרשת כמודל כולו: אין פאה, דופן שבמבט לאורך ציר הכלי נראית כקו בלבד, בחירות בכמה מודלים, או היטל מחוץ לאזור העיבוד. פעולת 3D Pocket ללא בחירות, או על הישות כולה, מפנה את המודל כולו. כיס הפתוח לקצה החלק עובר חיתוך אל מעבר לקצה הפתוח שלו, כמו בפעולה 2D Pocket; חריץ הצר מהכלי נדחה, וההודעה מציינת אותו.
 
@@ -234,4 +236,4 @@ Adaptive מתכנן כל מפלס בעומס קבוע; מפלס שהמתכנן �
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
