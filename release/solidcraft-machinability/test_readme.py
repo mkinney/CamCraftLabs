@@ -79,7 +79,7 @@ class ReadmeText(unittest.TestCase):
     def test_use_update_and_troubleshooting_are_there(self):
         text = readme()
         use = section(text, "Use it")
-        for word in ("**Inspect**", "**Machinability**", "**Rate**", "**Fix corners**", "**Rate again**"):
+        for word in ("**Inspect**", "**Machinability**", "**Check part**", "**Fix corners**", "**Rate again**"):
             self.assertIn(word, use)
         update = section(text, "Update / remove")
         for word in ("**Update to x.y.z**", "**Install plugin…**", "**Update**", "**Remove**"):

@@ -76,11 +76,11 @@ plugins from a file only.)
 ## Use it
 
 1. Open a design.
-2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners**
-   and **Intent**. The Plugins menu has the same as **Rate this design**, **Fix sharp corners** and
+2. On the ribbon's **Inspect** tab, the **Machinability** group has **Check part**, **Fix corners**
+   and **Intent**. The Plugins menu has the same as **Check part**, **Fix sharp corners** and
    **Edit intent**, and also **Set the machining intent** and **Show the machining intent**. **Fix a
    hole or a small radius** is a call for agents and scripts only (see **Agents** below).
-3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
+3. Click **Check part**. A settings dialog opens (material, coolant, tool directions, smallest tool
    radius, stock, machine, and whether a steel part is hardened after machining); the defaults
    are fine for a first try. Then the **Machinability** panel opens on the right with the score, the
    verdict, the setups and the findings. If the list is cut off, make the panel taller,
