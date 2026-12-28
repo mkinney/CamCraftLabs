@@ -11,8 +11,8 @@ texts of the machinability plugin.
 
 **Decided.**
 
-- **Base.** This PR stacks on CamCraftLabs#1499's branch `plugins-grey-buttons`: the workspace,
-  the Settings entry and the panel buttons it mends exist only there.
+- **Base.** Main: CamCraftLabs#1499 (the workspace, the Settings entry and the panel buttons this
+  PR mends) merged while this PR was prepared, so the PR sits on main alone.
 - **Settings dialog.** The `settings` entry of each plugin takes the rating/check schema itself
   (Machinability: `options::rate_schema()`, Moldability: `options::check_schema()`), so its dialog
   carries the entry's own title, "Settings", and the fields of the work. The root of each schema
