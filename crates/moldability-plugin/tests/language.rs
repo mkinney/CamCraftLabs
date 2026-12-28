@@ -112,7 +112,11 @@ fn only_what_is_missing_stands_above_the_list_of_the_tab_mold() {
             format!("{} {}", t("mold.missing"), t("mold.machine"))
         });
         let cells = with_language(now, || p.cells());
-        assert_eq!(p.say()[2], [own.clone()], "{made} clicked in {now}");
+        assert_eq!(
+            p.say()[2],
+            std::slice::from_ref(&own),
+            "{made} clicked in {now}"
+        );
         let undo = with_language(made, || t("make.about.undo"));
         assert!(!rows(&cells, "say-mold").join(" ").contains(undo));
         // Not only because the panel knows its language: no line is found by its text.
