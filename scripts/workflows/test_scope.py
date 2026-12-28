@@ -69,8 +69,10 @@ class NoCrateReadsTheText(unittest.TestCase):
     def test_every_test_file_that_reads_the_glossary_is_run(self):
         code = subprocess.run(["git", "-C", str(ROOT), "grep", "-lE", r'"[^" ]*glossary"', "--", "crates/*.rs"],
                               check=True, capture_output=True, text=True).stdout.split()
+        # The moldability reader is a module of the translations test (tests/shop_words/), so the
+        # job's `--test translations` runs it with its test (CamCraftLabs#1533 moved it there).
         self.assertEqual(code, ["crates/make-parametric-plugin/tests/translations.rs",
-                                "crates/moldability-plugin/tests/translations.rs"],
+                                "crates/moldability-plugin/tests/shop_words/mod.rs"],
                          f"the job glossary_terms runs these test files; {GLOSSARY} is read by them")
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("cargo test -p make-parametric-plugin --test translations", workflow)
