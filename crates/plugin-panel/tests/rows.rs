@@ -220,13 +220,27 @@ fn the_rows_that_are_left_over_are_made_empty() {
     // A list whose name starts the same is another one.
     new.extend(say_rows("step-say", &["one", "two"], 0));
     let mut out = new.clone();
-    plugin_panel::empty_after(&mut out, "step", "text", 3);
+    let left = [("status", "label", 0), ("step", "text", 3)];
+    plugin_panel::empty_after(&mut out, &left);
     assert_eq!(out[..new.len()], new);
     let empty = |path: &str| (path.to_string(), String::new());
     let left = texts(&out[new.len()..]);
     assert_eq!(left, [empty("/step/1/text"), empty("/step/2/text")]);
     let mut same = new.clone();
-    plugin_panel::empty_after(&mut same, "step", "text", 1);
-    plugin_panel::empty_after(&mut same, "step-say", "label", 2);
+    let left = [("step", "text", 1), ("step-say", "label", 2)];
+    plugin_panel::empty_after(&mut same, &left);
     assert_eq!(same, new);
+}
+
+/// Counted rows are the rows that the text is broken into, with cut words and wide characters too.
+#[test]
+fn rows_are_counted_as_they_are_broken() {
+    let (word, wide) = ("x".repeat(65), "長".repeat(40));
+    let mixed = format!("a {word} b {wide} c {LONG}");
+    for text in ["", "  ", "One.", LONG, &word, &wide, &mixed] {
+        for width in [0, 1, 2, 7, WIDTH] {
+            let rows = plugin_panel::row_count(text, width);
+            assert_eq!(rows, wrap(text, width).len(), "{text:?} at {width}");
+        }
+    }
 }

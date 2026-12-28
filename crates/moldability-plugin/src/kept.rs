@@ -137,7 +137,9 @@ fn no_advice() -> Vec<(String, Cell)> {
 
 /// The lines about the buttons while the panel has no check: that is why they are grey.
 fn say_first() -> Vec<(String, Cell)> {
-    let say = |bind| panel::say_rows(bind, &[t("step.press")], 0);
+    // Broken into rows once for the three lists: the listener draws them too.
+    let lines = panel::wrap(t("step.press"), panel::WIDTH);
+    let say = |bind| panel::label_rows(bind, lines.iter().map(String::as_str));
     SAY.into_iter().flat_map(say).collect()
 }
 
@@ -193,7 +195,7 @@ impl Failed {
     /// How many rows [`failed_cells`] fills in each table and list, as (name, column, rows), without the
     /// two rows on top, which every panel has.
     fn rows(&self) -> [(&'static str, &'static str, usize); 8] {
-        let rows = |text: &str| panel::wrap(text, panel::WIDTH).len();
+        let rows = |text: &str| panel::row_count(text, panel::WIDTH);
         let todo = rows(&self.todo);
         let both = rows(&self.problem) + todo;
         let (status, pour) = with_language(&self.language, || {
@@ -228,12 +230,17 @@ pub fn unchecked_cells(
     let Some(noted) = noted else { return cells };
     let mut cells = cells;
     // Its own rows go over themselves; those of another design's reason must go.
-    let left = failed.filter(|_| own.is_none()).map(Failed::rows);
-    for (bind, column, rows) in left.into_iter().flatten() {
-        panel::empty_after(&mut cells, bind, column, rows);
+    let noted = panel::row_count(noted, panel::WIDTH);
+    let Some(mut left) = failed.filter(|_| own.is_none()).map(Failed::rows) else {
+        panel::empty_after(&mut cells, &[(panel::STATUS, "label", noted)]);
+        return cells;
+    };
+    for (bind, _, rows) in &mut left {
+        if *bind == panel::STATUS {
+            *rows = noted.max(*rows);
+        }
     }
-    let noted = panel::wrap(noted, panel::WIDTH).len();
-    panel::empty_after(&mut cells, panel::STATUS, "label", noted);
+    panel::empty_after(&mut cells, &left);
     cells
 }
 

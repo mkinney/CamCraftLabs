@@ -65,6 +65,23 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
     rows
 }
 
+/// How many rows [`wrap`] breaks `text` into, without making them (CamCraftLabs#1538).
+pub fn row_count(text: &str, width: usize) -> usize {
+    let width = width.max(1);
+    // The rows, and the columns of the last one.
+    let (mut rows, mut used) = (0, 0);
+    for word in text.split_whitespace() {
+        let (heads, _, wide) = cut(word, width);
+        if rows > 0 && heads.is_empty() && used + 1 + wide <= width {
+            used += 1 + wide;
+        } else {
+            rows += heads.len() + 1;
+            used = wide;
+        }
+    }
+    rows
+}
+
 /// The two cells of row `id` of table `bind`, whose row id is the table's name and the row's
 /// (`summary3`).
 pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
@@ -188,19 +205,33 @@ pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String
     status_rows(&lines)
 }
 
-/// Adds empty rows to `cells` for a panel whose table or list `bind` may still show `rows` rows and cannot
-/// be cleared, as in a listener, which may only call `set-data` (CamCraftLabs#1498). `column` is `text`
-/// for a table and `label` for a list. The old rows are only counted, because the listener has little
-/// fuel (CamCraftLabs#1538).
-pub fn empty_after(cells: &mut Vec<(String, Cell)>, bind: &str, column: &str, rows: usize) {
-    let mut row = 0;
+/// Adds empty rows to `cells` for a panel that may still show `left` and cannot be cleared, as in a
+/// listener, which may only call `set-data` (CamCraftLabs#1498). `left` has each table or list once, as
+/// (name, column, rows); the column is `text` for a table and `label` for a list. The listener has
+/// little fuel, so `cells` is read once for all of them (CamCraftLabs#1538).
+pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]) {
+    let mut have = vec![0; left.len()];
+    // The rows of a table stand together: the next cell is mostly of the same one.
+    let mut at = 0;
     for (path, _) in cells.iter() {
-        let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(bind));
-        let own = rest.is_some_and(|p| p.starts_with('/') && p.ends_with(column));
-        row += usize::from(own);
+        let own = |(bind, ..): &(&str, &str, usize)| {
+            let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(*bind));
+            rest.is_some_and(|p| p.starts_with('/'))
+        };
+        if !left.get(at).is_some_and(own) {
+            let Some(other) = left.iter().position(own) else {
+                continue;
+            };
+            at = other;
+        }
+        if let (Some((_, column, _)), Some(row)) = (left.get(at), have.get_mut(at)) {
+            *row += usize::from(path.ends_with(*column));
+        }
     }
-    for k in row..rows {
-        cells.push((path(bind, k, column), Cell::Text(String::new())));
+    for ((bind, column, rows), row) in left.iter().zip(have) {
+        for k in row..*rows {
+            cells.push((path(bind, k, column), Cell::Text(String::new())));
+        }
     }
 }
 
