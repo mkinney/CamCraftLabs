@@ -166,7 +166,8 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     for bind in SAY {
         out.extend(panel::label_rows(bind, todo.iter().map(String::as_str)));
     }
-    out.extend(no_advice());
+    // No [`no_advice`] under the reason: the process list would write over the reason's rows,
+    // for both number from the first row of the table (CamCraftLabs#1512).
     out
 }
 
@@ -201,9 +202,7 @@ impl Failed {
         let rows = |text: &str| panel::row_count(text, panel::WIDTH);
         let todo = rows(&self.todo);
         let both = rows(&self.problem) + todo;
-        let (status, pour) = with_language(&self.language, || {
-            (rows(t("status.not_checked")), rows(t("pour.none")))
-        });
+        let status = with_language(&self.language, || rows(t("status.not_checked")));
         let [fix, all, make] = SAY;
         [
             (steps::BIND, "text", both),
@@ -213,7 +212,8 @@ impl Failed {
             (all, "label", todo),
             (make, "label", todo),
             (panel::STATUS, "label", status),
-            (crate::pour::BIND, "text", pour),
+            // The tab Pour shows the reason's rows, not the process list (CamCraftLabs#1512).
+            (crate::pour::BIND, "text", both),
         ]
     }
 }
