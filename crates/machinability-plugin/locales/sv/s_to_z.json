@@ -29,6 +29,7 @@
   "status.saved_report": "Bedömt. Verkstadsrapport: {file}",
   "status.saved_unreadable": "Panelens sparade lista kan inte läsas ({reason}): tryck på Kontrollera del.",
   "status.selected": "Radens ytor har markerats och ramats in. Dolda bakom andra? Sätt SolidCrafts Visual Style till Wireframe.",
+  "status.selected.hint": "Dolda bakom andra? Sätt SolidCrafts Visual Style till Wireframe.",
   "status.stale": "Konstruktionen har ändrats sedan denna bedömning: tryck på Kontrollera del.",
   "status.threads.checked": "Kontrolleras nu som gängor: {threads}. Ångra för att gå tillbaka.",
   "status.threads.none": "Inget hål från borr för gängtapp att bekräfta: visad bedömning föreslår ingen gänga.",

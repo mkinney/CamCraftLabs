@@ -5,6 +5,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, forms, user_storage};
+use super::tell::tell_panel;
 use super::{bodies, draw, draw_kept, invalid, keep, load, rate_run, shown, stored, token};
 use crate::make_it::{self, FILE, KEY};
 use crate::options::PANEL;
@@ -23,7 +24,12 @@ pub(super) fn ask() -> Result<Value, PluginError> {
 pub(super) fn make(params: &Value) -> Result<Value, PluginError> {
     let (answers, kept) = make_it::answers(params).map_err(|e| invalid("answers", e))?;
     user_storage::set(KEY, &kept.to_string())?;
-    let (mut reply, rated) = rate_run(&json!({ "panel": PANEL }), false)?;
+    // An empty design fails the rating before any change: the panel says why, as Check part
+    // does, instead of SolidCraft's "did not run" box (CamCraftLabs#1515).
+    let (mut reply, rated) = match rate_run(&json!({ "panel": PANEL }), false) {
+        Ok(ok) => ok,
+        Err(e) => return tell_panel(crate::make_it::ENTRY, &e),
+    };
     control::progress(0.6, t("progress.make_it"));
     let name = match machinability::jaws::parts(&bodies()?).as_slice() {
         [one] => one.clone(),

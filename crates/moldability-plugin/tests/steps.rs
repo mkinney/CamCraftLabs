@@ -260,3 +260,32 @@ fn the_short_texts_are_short_in_every_language() {
         }
     }
 }
+
+/// The lines before the first check name the settings the user chose, not only the defaults
+/// (CamCraftLabs#1515): Settings on aluminium and gravity casting must not say Plastic: PP.
+#[test]
+fn the_first_panel_names_the_chosen_settings() {
+    let text = |v: Option<Value>| {
+        let (_, lines) = moldability_plugin::steps::first(v.as_ref());
+        lines
+            .into_iter()
+            .map(|(_, t)| t)
+            .collect::<Vec<_>>()
+            .join(" | ")
+    };
+    let plain = text(None);
+    assert!(plain.contains("Plastic: PP"), "{plain}");
+    assert!(
+        plain.contains("Way of making: injection molding"),
+        "{plain}"
+    );
+    assert!(plain.contains("The mold opens: upwards (+Z)"), "{plain}");
+    let casting =
+        json!({"material": "aluminium-a356", "process": "gravity-permanent", "pull": "-z"});
+    let given = text(Some(casting));
+    assert!(!given.contains("Plastic: PP"), "{given}");
+    assert!(!given.contains("injection molding"), "{given}");
+    assert!(given.contains("luminium"), "{given}");
+    assert!(given.contains("gravity-permanent"), "{given}");
+    assert!(given.contains("-Z (down)"), "{given}");
+}

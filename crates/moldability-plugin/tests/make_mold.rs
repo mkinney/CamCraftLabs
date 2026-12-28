@@ -400,3 +400,16 @@ fn the_gate_type_of_the_dialog_is_planned_or_refused() {
         .unwrap();
     assert!(e.starts_with("Gate type: gate 'banana'"), "{e}");
 }
+
+/// **Make mold** frames the mold after it makes it (CamCraftLabs#1515): the view would stay
+/// where the part was, which is now inside the block. The run itself is wasm glue, so the
+/// source is held here, as tests/unchecked.rs holds the listener's.
+#[test]
+fn make_mold_frames_the_mold_after_it_makes_it() {
+    let source = include_str!("../src/component/make.rs");
+    let made = source
+        .find("for (command, args) in &planned.commands")
+        .expect("the commands run");
+    let fit = source.find("run(\"view.fit\"").expect("the view fit");
+    assert!(fit > made, "the view must be framed after the commands run");
+}

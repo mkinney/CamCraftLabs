@@ -9,10 +9,10 @@
 wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin-v2", generate_all });
 
 use crate::failure::{self, Failure};
-use crate::kept::{self, Kept};
+use crate::kept;
 use crate::options;
 use crate::text::{t, tf};
-use crate::{hinge, mold_tab, pick, steps};
+use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, user_storage};
 use machinability_plugin::rated;
@@ -231,7 +231,10 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     drop(text);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
-    complete(&mut checked.panel, values_for(params)?, &s, all);
+    checked.panel.complete(values_for(params)?, &s, all);
+    // Whether Make mold can work stands in the reply too, as the grey button shows it
+    // (CamCraftLabs#1515).
+    checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
     draw_kept(&checked.panel, &token, shape)?;
     step::select(&checked.panel.steps, false);
     Ok(checked)
@@ -239,14 +242,6 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
 
 /// Puts what a check does not know in its panel: the dialog `values` of the check, and what the
 /// tab Make mold says with them.
-fn complete(panel: &mut Kept, values: Value, s: &mold::Settings, bodies: usize) {
-    let (machine, gate) = (options::machine(&values), options::gate(&values));
-    let missing = mold_tab::missing(s, machine, gate, bodies);
-    panel.mold_ready = missing.is_empty();
-    panel.mold = mold_tab::tab(&s.process, missing, None);
-    panel.values = values;
-}
-
 fn show(params: &Value) -> Result<Value, PluginError> {
     let row = params
         .get("row")

@@ -29,6 +29,7 @@
   "status.saved_report": "Valorado. Informe de taller: {file}",
   "status.saved_unreadable": "La lista guardada del panel no se puede leer ({reason}): pulse Revisar pieza.",
   "status.selected": "Caras de la fila seleccionadas y encuadradas. ¿Ocultas tras otras? Ponga Visual Style de SolidCraft en Wireframe.",
+  "status.selected.hint": "¿Ocultas tras otras? Ponga Visual Style de SolidCraft en Wireframe.",
   "status.stale": "El diseño ha cambiado desde esta valoración: pulse Revisar pieza.",
   "status.threads.checked": "Ahora se comprueban como roscas: {threads}. Deshacer lo revierte.",
   "status.threads.none": "Sin agujero de broca para roscar que confirmar: la valoración mostrada no propone roscas.",

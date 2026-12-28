@@ -26,9 +26,9 @@ fn shown(draws: &[&[(String, Cell)]]) -> BTreeMap<String, String> {
 fn the_listener_draws_over_all_that_stood_there() {
     // The listener draws the first lines of the tab Mold: they are the same rows as in the whole tab.
     let tab = mold_tab::top();
-    let whole = first_cells(&mold_tab::first());
+    let whole = first_cells(&mold_tab::first(), None);
     assert!(mold_tab::first().lines.starts_with(&tab.lines));
-    let over = unchecked_cells(None, &json!({}), &tab, Some(""));
+    let over = unchecked_cells(None, &json!({}), &tab, Some(""), None);
     assert_eq!(shown(&[&whole, &over]), shown(&[&whole]));
     let long = "There is no part in this design, and this reason is long. ".repeat(6);
     let empty = json!({"document_id": "a", "revision": "r:1"});
@@ -36,17 +36,17 @@ fn the_listener_draws_over_all_that_stood_there() {
     let other = json!({"document_id": "b", "revision": "r:1"});
     let failed = Failed::new(&empty, &long, &long);
     let failure = failed_cells(&long, &long);
-    let first = first_cells(&tab);
-    let at_start = unchecked_cells(None, &empty, &tab, Some(""));
+    let first = first_cells(&tab, None);
+    let at_start = unchecked_cells(None, &empty, &tab, Some(""), None);
     assert_eq!(shown(&[&at_start]), shown(&[&first]));
     // The reason stays on its own design, and goes whole from another one.
-    let same = unchecked_cells(Some(&failed), &later, &tab, Some("Not checked"));
+    let same = unchecked_cells(Some(&failed), &later, &tab, Some("Not checked"), None);
     assert_eq!(shown(&[&failure, &same]), shown(&[&failure]));
-    let gone = unchecked_cells(Some(&failed), &other, &tab, Some("Not checked"));
+    let gone = unchecked_cells(Some(&failed), &other, &tab, Some("Not checked"), None);
     assert_eq!(shown(&[&failure, &gone]), shown(&[&first]));
     // Without `over` rows would be left.
     assert_ne!(shown(&[&failure, &first]), shown(&[&first]));
-    let cleared = unchecked_cells(Some(&failed), &other, &tab, None);
+    let cleared = unchecked_cells(Some(&failed), &other, &tab, None, None);
     assert_eq!(cleared, first);
 }
 

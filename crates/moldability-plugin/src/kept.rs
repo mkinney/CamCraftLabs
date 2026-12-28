@@ -85,6 +85,22 @@ impl Kept {
         switch::switched(&LAYOUT).filter(works).collect()
     }
 
+    /// Puts what a check does not know in the panel: the dialog `values` of the check, the tab
+    /// Make mold with what is missing — the part's own must-fix places beside what the button
+    /// needs (CamCraftLabs#1515), so the tab never says nothing is missing while the head says
+    /// the part must be fixed — and whether the button can work.
+    pub fn complete(&mut self, values: Value, s: &mold::Settings, bodies: usize) {
+        let (machine, gate) = (
+            crate::options::machine(&values),
+            crate::options::gate(&values),
+        );
+        let must = self.steps.list.iter().filter(|x| x.to_fix).count();
+        let missing = mold_tab::missing(s, machine, gate, bodies, must);
+        self.mold_ready = missing.is_empty();
+        self.mold = mold_tab::tab(&s.process, missing, None);
+        self.values = values;
+    }
+
     fn works(&self, entry: &str) -> bool {
         let s = &self.steps;
         let ways = || s.list.iter().flat_map(|x| &x.ways);
@@ -164,20 +180,22 @@ pub fn unchecked_cells(
     now: &Value,
     mold: &Tab,
     noted: Option<&str>,
+    values: Option<&Value>,
 ) -> Vec<(String, Cell)> {
     let id = machinability_plugin::rated::design_id(now);
     let own = failed.filter(|f| id.is_some() && f.design == id);
-    let cells = own.map_or_else(|| first_cells(mold), Failed::cells);
+    let cells = own.map_or_else(|| first_cells(mold, values), Failed::cells);
     let Some(noted) = noted else { return cells };
     let mut old = failed.map(Failed::cells).unwrap_or_default();
     old.extend(report::status(&[noted]));
     panel::over(cells, &old)
 }
 
-/// The panel before the first check: what to press, and what is checked then. `mold` is the tab
-/// Mold. No button but the two at the top is on.
-pub fn first_cells(mold: &Tab) -> Vec<(String, Cell)> {
-    let (top, lines) = steps::first();
+/// The panel before the first check: what to press, and what is checked then, with the settings
+/// the user chose (CamCraftLabs#1515). `mold` is the tab Mold. No button but the two at the top
+/// is on.
+pub fn first_cells(mold: &Tab, values: Option<&Value>) -> Vec<(String, Cell)> {
+    let (top, lines) = steps::first(values);
     let mut out = steps::cells(&top, &lines);
     out.extend(report::status(&[t("status.not_checked_yet")]));
     let list = panel::Item::new(NONE_ROW, t("panel.first"), 0);

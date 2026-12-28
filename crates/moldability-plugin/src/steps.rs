@@ -9,6 +9,7 @@ use crate::text::{t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use plugin_panel::{Cell, room, wrap};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 pub mod make;
 pub mod open;
@@ -330,17 +331,61 @@ pub fn cells_over(
 }
 
 /// The answer and the tab Fix of a panel that never had a check: the settings that **Check part**
-/// takes then are the defaults (options.rs), so they are named.
-pub fn first() -> ([String; 2], Vec<(bool, String)>) {
+/// takes then are named, as the user chose them (CamCraftLabs#1515), or the defaults of
+/// options.rs when no setting is stored.
+pub fn first(values: Option<&Value>) -> ([String; 2], Vec<(bool, String)>) {
     let lines = [
-        (false, "step.start"),
-        (true, "step.start.material"),
-        (true, "step.start.process"),
-        (true, "step.start.pull"),
-        (false, "step.start.settings"),
+        (false, t("step.start").to_string()),
+        (true, first_material(values)),
+        (true, first_process(values)),
+        (true, first_pull(values)),
+        (false, t("step.start.settings").to_string()),
     ];
-    (
-        unchecked(),
-        lines.map(|(i, id)| (i, t(id).to_string())).to_vec(),
-    )
+    (unchecked(), lines.to_vec())
+}
+
+/// The material line: the name the settings give it, or the default's (CamCraftLabs#1515).
+fn first_material(values: Option<&Value>) -> String {
+    let id = values
+        .and_then(|v| v.get("material"))
+        .and_then(Value::as_str)
+        .unwrap_or(mold::material::DEFAULT);
+    if id == mold::material::DEFAULT {
+        return t("step.start.material").to_string();
+    }
+    crate::choices::materials()
+        .ok()
+        .and_then(|all| all.into_iter().find(|(i, _)| i == id))
+        .map(|(_, title)| title)
+        .unwrap_or_else(|| t("step.start.material").to_string())
+}
+
+/// The way of making line: the process the settings give, or the default's (CamCraftLabs#1515).
+fn first_process(values: Option<&Value>) -> String {
+    let id = values
+        .and_then(|v| v.get("process"))
+        .and_then(Value::as_str)
+        .unwrap_or("injection");
+    match id {
+        "injection" => t("step.start.process").to_string(),
+        p if p == mold::rotational::PROCESS => t("choice.process.rotational").to_string(),
+        p if p == mold::rubber::PROCESS => t("choice.process.rubber").to_string(),
+        p if mold::cast::is_casting(p) => tf("choice.process.casting", &[("process", &p)]),
+        _ => t("step.start.process").to_string(),
+    }
+}
+
+/// The pull line: the direction the settings give, or the default's (CamCraftLabs#1515).
+fn first_pull(values: Option<&Value>) -> String {
+    let id = values
+        .and_then(|v| v.get("pull"))
+        .and_then(Value::as_str)
+        .unwrap_or("+z");
+    if id == "+z" {
+        return t("step.start.pull").to_string();
+    }
+    match crate::options::PULLS.iter().find(|(axis, _)| *axis == id) {
+        Some((_, title)) => tf("step.start.pull.given", &[("direction", &t(title))]),
+        None => t("step.start.pull").to_string(),
+    }
 }

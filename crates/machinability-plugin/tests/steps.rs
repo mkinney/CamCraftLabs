@@ -297,3 +297,37 @@ fn every_short_reason_fits_two_rows() {
     }
     assert_eq!(own, 36);
 }
+
+/// The resting status of a step whose faces are blue carries the see-through advice of the tab
+/// All too (CamCraftLabs#1515): the view can frame the faces of a deep narrow slot and still
+/// leave them hidden inside the block.
+#[test]
+fn the_resting_status_advises_when_the_faces_are_blue() {
+    use machinability_plugin::text::t;
+    let step = |row: &str| Steps {
+        list: vec![machinability_plugin::steps::Step {
+            rule_id: "MACH-TEST".into(),
+            title: "test".into(),
+            to_fix: true,
+            count: 1,
+            row: row.into(),
+            place: "place".into(),
+            measured: None,
+            short: "short".into(),
+            why: "why".into(),
+            source: String::new(),
+            blocked: None,
+            by_hand: vec![],
+            ways: vec![],
+        }],
+        ..Default::default()
+    };
+    let blue = step("MACH-TEST|0|1");
+    let status = blue.resting();
+    assert!(
+        status.starts_with(t("step.rest.blue")) && status.ends_with(t("status.selected.hint")),
+        "{status}"
+    );
+    let shape = step("MACH-TEST|");
+    assert_eq!(shape.resting(), t("step.rest.shape"));
+}

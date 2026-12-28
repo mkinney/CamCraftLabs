@@ -10,8 +10,8 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{draw_kept, draw_over, keep, last_check, status};
 use super::{
-    complete, export, fingerprint, hinge_marks, limits, model_faces, no_place, parts, run, say,
-    settings_for, token, values_for, with_pick,
+    export, fingerprint, hinge_marks, limits, model_faces, no_place, parts, run, say, settings_for,
+    token, values_for, with_pick,
 };
 use crate::text::{t, tf};
 use crate::{make_mold, mold_tab, options};
@@ -66,7 +66,7 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     drop(text);
     // The rows name the faces of the part as it is now: after the mold is made the listener
     // marks them out of date, and an undo gives them back.
-    complete(&mut planned.panel, values.clone(), &s, bodies.len());
+    planned.panel.complete(values.clone(), &s, bodies.len());
     let plan = Some(&planned.made.plan);
     planned.panel.mold = mold_tab::tab(&s.process, Vec::new(), plan);
     draw_kept(&planned.panel, &token_before, shape_before)?;
@@ -94,6 +94,14 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
             }
             Err(e) => return Err(e),
         }
+    }
+    // The view frames the mold that was made, not the part inside the block where the view
+    // was before (CamCraftLabs#1515). A refused view command cannot unmake the mold.
+    if let Err(e) = run("view.fit", &json!({})) {
+        say(
+            log::Level::Warn,
+            &format!("moldability: the view is not framed on the mold ({e:?})"),
+        );
     }
     let text = make_mold::status(&planned.made.plan);
     // The design is the mold now: the panel says so, and does not send the user to check it.
