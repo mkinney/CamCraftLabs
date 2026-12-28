@@ -19,7 +19,7 @@ CamCraft är en Cargo-arbetsyta. Varje crate har ett enda ansvarsområde.
 | `crates/tools` | `camcraft-tools` | Verktygsbibliotek och verktygslagar |
 | `crates/motion` | `camcraft-motion` | Generatorer för verktygsbanor: 2D, 3D, borrning, fleraxlig bearbetning, svarvning |
 | `crates/sim` | `camcraft-sim` | Simulering av detaljämnet och verifieraren |
-| `crates/simview` | `camcraft-simview` | Den fristående binärfilen `camcraft-sim`: `cl` skär en CLFile i ett rätblocksformat detaljämne; `check` bedömer en postad 3-axlig G-kodsfil mot en maskinfil, en postprocessor och detaljämnet |
+| `crates/simview` | `camcraft-simview` | Den fristående binärfilen `camcraft-sim`: `cl` skär en CLFile i ett rätblocksformat detaljämne; `check` bedömer en postad 3-axlig G-kodsfil mot en maskinfil, en postprocessor och detaljämnet. Funktionen `window` lägger till `camcraft-sim-window`, som visar den kontrollen bredvid programmet |
 | `crates/post` | `camcraft-post` | Motorn för `.cps`-postprocessorer och den fristående binärfilen `post` |
 | `crates/kernel` | `camcraft-kernel` | Gränsskiktet mot B-rep-kärnan: en tunn `Kernel`-trait (primitiver, booleska operationer, offset, övergångsytor, mätning) och testbänken som jämför möjliga motorer |
 | `crates/gcode` | `camcraft-gcode` | Tolk som omvandlar G-kod för 3-axlig fräsning (RS-274/NGC, ISO 6983) till CL-verktygsbanor |
@@ -54,4 +54,4 @@ CamCraft återimplementerar det beteende som användaren ser (operationstyper, p
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -52,12 +52,12 @@ CamCraft ບໍ່ໄດ້ສ້າງການຕັ້ງຄ່າໜຶ່�
 
 1. **ຕິດຕັ້ງເຄື່ອງຈັກ.** ໃນ browser, ຄລິກແຖວ **Machine**. ໃນລາຍການ **Library**, ເລືອກ `Tormach 770MX + microARC 4`. ເຄື່ອງຈັກຈະຖືກຕິດຕັ້ງທັນທີ. ແຟ້ມຂໍ້ມູນເຄື່ອງຈັກລະບຸແກນໝູນຊື່ A ທີ່ໝຸນອ້ອມ X ໂດຍບໍ່ມີຂີດຈຳກັດໄລຍະເຄື່ອນທີ່ (PathPilot ຖືວ່າ A ໝຸນໄດ້ຕໍ່ເນື່ອງ, ບໍ່ມີ soft limit). ແຟ້ມນີ້ຍັງລະບຸ `nose_to_axis` 10.6 (ນິ້ວ, ຈາກປາຍເພົາຫຼັກ (spindle nose) ຫາເສັ້ນກາງຂອງ A ເມື່ອຢູ່ຈຸດສູງສຸດຂອງ Z). [ການກວດການໝຸນກວາດຕອນ index](@/guide/multi-axis/checks.md) ໃຊ້ຄ່ານີ້.
 2. **ເລືອກ post.** ໃນ browser, ຄລິກແຖວ **Post** ແລ້ວເລືອກ `Tormach PathPilot` ໃນລາຍການ.
-3. **ຕັ້ງຫົວໜ່ວຍ.** ຄລິກ {{ <icon name="tree-stock" /> }} **Stock** ໃນ ribbon. ໃນແຖວ **Units**, ເລືອກ **Inches**. ຫົວໜ່ວຍຂອງເອກະສານກໍແມ່ນຫົວໜ່ວຍຂອງໂປຣແກຣມທີ່ສ້າງຜ່ານ post ນຳ, ດັ່ງນັ້ນໂປຣແກຣມນີ້ຈຶ່ງເລີ່ມດ້ວຍ `G20`.
+3. **ຕັ້ງຫົວໜ່ວຍ.** ໃນໜ້າດຽວກັນ, ໃນແຖວ **Program units**, ເລືອກ **Inches**. ຫົວໜ່ວຍຂອງເອກະສານກໍແມ່ນຫົວໜ່ວຍຂອງໂປຣແກຣມທີ່ສ້າງຜ່ານ post ນຳ, ດັ່ງນັ້ນໂປຣແກຣມນີ້ຈຶ່ງເລີ່ມດ້ວຍ `G20`.
 
 ## ໂມເດວ, ວັດສະດຸດິບ ແລະ ຈຸດສູນຂອງຊິ້ນວຽກ (work offset)
 
-1. **ນຳເຂົ້າໂມເດວ.** ຄລິກ {{ <icon name="folder-open" /> }} **Model** ແລ້ວເລືອກ `examples/models/first-4axis-part.obj`. ແຟ້ມ OBJ ບໍ່ມີຫົວໜ່ວຍ ແລະ CamCraft ອ່ານຕົວເລກໃນແຟ້ມເປັນມິນລີແມັດ. ໜ້າ Stock ສະແດງຂະໜາດໂມເດວ: 1.5 x 0.75 x 0.75 in. ແກນຂອງແທ່ງແມ່ນແກນ X. ປາຍອິດສະຫຼະຢູ່ທີ່ X 0 ແລະ ແກນຜ່ານ Y 0, Z 0.
-2. **ປັບວັດສະດຸດິບໃຫ້ພໍດີ.** ໃນໜ້າ Stock, ເລືອກ **Box**, ຕັ້ງ **Fit margin** ເປັນ 0 ແລ້ວຄລິກ **Fit to Models**. ຕອນນີ້ວັດສະດຸດິບແມ່ນກ່ອງທີ່ແທ່ງກົມໃສ່ໄດ້ພໍດີ: **Length (X)** 1.5, **Width (Y)** 0.75 ແລະ **Height (Z)** 0.75, ໂດຍມີ **X center** -0.75, **Y center** 0 ແລະ **Z bottom** -0.375. ວັດສະດຸດິບແບບ Cylinder ຈະຕັ້ງຕາມແນວ Z ສະເໝີ, ດັ່ງນັ້ນຈຶ່ງໃຊ້ເປັນແທ່ງຕາມແນວ X ບໍ່ໄດ້. ກ່ອງນີ້ສຳຜັດກັບແທ່ງຢູ່ສີ່ໜ້າທີ່ວຽກນີ້ຈະເຮັດການຕັດ.
+1. **ນຳເຂົ້າໂມເດວ.** ເລືອກ **File** > **Import model…** ແລ້ວເລືອກ `examples/models/first-4axis-part.obj`. ແຟ້ມ OBJ ບໍ່ມີຫົວໜ່ວຍ ແລະ CamCraft ອ່ານຕົວເລກໃນແຟ້ມເປັນມິນລີແມັດ. ໜ້າ Stock ສະແດງຂະໜາດໂມເດວ: 1.5 x 0.75 x 0.75 in. ແກນຂອງແທ່ງແມ່ນແກນ X. ປາຍອິດສະຫຼະຢູ່ທີ່ X 0 ແລະ ແກນຜ່ານ Y 0, Z 0.
+2. **ປັບວັດສະດຸດິບໃຫ້ພໍດີ.** ເປີດເມນູຂອງກຸ່ມ **Setup** (ຄລິກຊື່ຂອງມັນທີ່ຢູ່ລຸ່ມປຸ່ມຕ່າງໆ) ແລ້ວເລືອກ {{ <icon name="tree-stock" /> }} **Stock**. ເລືອກ **Box** ແລະ **Around the model**, ແລະ ຕັ້ງ **Add sides**, **Add top** ແລະ **Add bottom** ເປັນ 0. ແຕ່ລະຄ່າຈະມີຜົນເມື່ອທ່ານອອກຈາກຊ່ອງຂອງມັນ. ຕອນນີ້ວັດສະດຸດິບແມ່ນກ່ອງທີ່ແທ່ງກົມໃສ່ໄດ້ພໍດີ: **Length (X)** 1.5, **Width (Y)** 0.75 ແລະ **Height (Z)** 0.75, ໂດຍມີ (ພາຍໃຕ້ **Position and rotation**) **X center** -0.75, **Y center** 0 ແລະ **Z bottom** -0.375. ວັດສະດຸດິບແບບ Cylinder ຈະຕັ້ງຕາມແນວ Z ສະເໝີ, ດັ່ງນັ້ນຈຶ່ງໃຊ້ເປັນແທ່ງຕາມແນວ X ບໍ່ໄດ້. ກ່ອງນີ້ສຳຜັດກັບແທ່ງຢູ່ສີ່ໜ້າທີ່ວຽກນີ້ຈະເຮັດການຕັດ.
 3. **ກວດຈຸດສູນຂອງຊິ້ນວຽກ (work offset).** ຄລິກ {{ <icon name="tree-wcs" /> }} **Origin**. ຄົງ **X origin**, **Y origin** ແລະ **Z origin** ໄວ້ທີ່ 0. ເມື່ອນັ້ນ work offset G54 ຈະຢູ່ທີ່ປາຍອິດສະຫຼະຂອງແທ່ງ, ເທິງເສັ້ນກາງຂອງ A.
 
 ຈຸດສູນຂອງຊິ້ນວຽກ (work offset) ຕ້ອງຢູ່ເທິງເສັ້ນກາງຂອງ A. `tormach.cps` ຂຽນການຕັດແບບໝຸນກຳນົດມຸມແຕ່ລະອັນໃນລະບົບພິກັດຂອງຊິ້ນສ່ວນທີ່ຖືກໝຸນແລ້ວ, ແລະ ສິ່ງນັ້ນຈະຖືກຕ້ອງກໍຕໍ່ເມື່ອ G54 Y0 ແລະ Z0 ຢູ່ເທິງເສັ້ນທີ່ຊິ້ນສ່ວນໝຸນອ້ອມເທົ່ານັ້ນ. ເທິງເຄື່ອງຈັກ:
@@ -69,7 +69,7 @@ CamCraft ບໍ່ໄດ້ສ້າງການຕັ້ງຄ່າໜຶ່�
 
 ## ເຄື່ອງມື
 
-ຄລິກ {{ <icon name="tools" /> }} **Tools**, ຈາກນັ້ນ **New tool…**. ຕົວແກ້ໄຂຈະເລີ່ມຕົ້ນດ້ວຍມີດ end mill. ສ້າງເຄື່ອງມືຕັດສອງອັນ:
+ຄລິກ {{ <icon name="tools" /> }} **Tools**, ຈາກນັ້ນ **New...** ແລະ **New tool…**. ຕົວແກ້ໄຂຈະເລີ່ມຕົ້ນດ້ວຍມີດ end mill. ສ້າງເຄື່ອງມືຕັດສອງອັນ:
 
 | ຊ່ອງຂໍ້ມູນ | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 ແມ່ນມີດ end mill ປາຍຮາບ 1/4 in. ປາຍຮາບ�
 
 ## ການດຳເນີນງານທັງຫ້າ
 
-ການດຳເນີນງານແຕ່ລະອັນແມ່ນ {{ <icon name="op-slot" /> }} **Slot** ຈາກແຖບຂັ້ນຕອນວຽກ **2D**: ການຜ່ານເປັນເສັ້ນຊື່ໜຶ່ງເທື່ອລະຫວ່າງສອງຈຸດທີ່ພິມໃສ່. ສຳລັບແຕ່ລະແຖວຂອງຕາຕະລາງຂ້າງລຸ່ມ:
+ການດຳເນີນງານແຕ່ລະອັນແມ່ນ {{ <icon name="op-slot" /> }} **Slot** ຈາກກຸ່ມ **2D** ຂອງ ribbon: ການຜ່ານເປັນເສັ້ນຊື່ໜຶ່ງເທື່ອລະຫວ່າງສອງຈຸດທີ່ພິມໃສ່. ສຳລັບແຕ່ລະແຖວຂອງຕາຕະລາງຂ້າງລຸ່ມ:
 
 1. ເພີ່ມ **Slot**. ຕັ້ງ **Tool** ຂອງມັນ, ແລະ ຄົງ **Source** ໄວ້ທີ່ Stock.
 2. ຄລິກ **Rename**, ພິມຊື່ ແລ້ວເລືອກ **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

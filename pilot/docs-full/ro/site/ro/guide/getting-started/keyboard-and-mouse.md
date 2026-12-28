@@ -33,6 +33,8 @@ Această pagină prezintă tastele și gesturile cu indicatorul pe care CamCraft
 
 Comenzile pentru document nou, deschidere, salvare, post-procesare, ieșire, copiere, lipire și ștergere nu fac nimic cât timp un câmp de text primește intrarea de la tastatură, astfel încât o literă tastată nu deschide niciodată un dialog. Anularea și refacerea funcționează peste tot.
 
+Tastele care modifică documentul din spatele unei ferestre (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P și I) nu fac nimic nici în timp ce este deschisă o fereastră de bibliotecă, de editor, de setări sau de solicitare, cum ar fi Tool library, iar linia de stare spune ce fereastră deține tasta; tastele File (New, Open, Save, Post, Quit) funcționează în continuare.
+
 ## Ferestre și solicitări
 
 Escape închide fereastra de deasupra dintr-o stivă: **Tips**, **Keyboard shortcuts**, **Panel setups**, câmpul de introducere **Set API key** și ferestre similare. O apăsare închide o singură fereastră, niciodată pe cea de dedesubt, iar Escape așteaptă cât timp o solicitare este deschisă. Închiderea câmpului **Set API key** nu memorează nimic.
@@ -152,7 +154,7 @@ Fiecare câmp de introducere din paginile operațiilor are un nume accesibil pen
 Următoarele nu au în prezent nicio asociere cu tastatura sau cu mouse-ul în aplicație:
 
 - Ctrl împreună cu tastele săgeți pentru deplasarea vederii.
-- O scurtătură pentru Paths (trasee) și Deviate din panglică sau pentru grupurile Setup (amplasare): Setups, Stock (semifabricat), Origin (origine), Tools (scule).
+- O scurtătură pentru Paths (trasee) și Deviate sau pentru comenzile grupului Setup (amplasare): Setup, Stock (semifabricat), Origin (origine), Tools (scule).
 - Selectarea tuturor (Cmd+A sau Ctrl+A) în afara unui câmp de text.
 - În maparea implicită a mouse-ului: deplasarea vederii prin tragere cu Ctrl, Shift sau Alt ori numai cu butonul din mijloc. Alte mapări au aceste funcții.
 - Escape sau Enter în editorul mașinii și în editorul formei sculei. Ambele păstrează o ciornă pe care o tastați, așa că nicio tastă nu o aplică și nu o abandonează: folosiți **Apply**, **Revert to mounted** sau butonul de închidere.
@@ -160,4 +162,4 @@ Următoarele nu au în prezent nicio asociere cu tastatura sau cu mouse-ul în a
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

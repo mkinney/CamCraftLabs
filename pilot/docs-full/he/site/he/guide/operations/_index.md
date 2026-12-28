@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** מהירות סיבוב הכוש ומהירויות קידמה.
 - **Machine:** רק בסוגים המעטים שמפעילים פונקציית מכונה משלהם.
 
-עריכות בדף ממתינות עד שתלחצו על **Apply** או על {{ <icon name="act-generate" /> }} **Generate**. את שתיהן אפשר לבטל עם Ctrl+Z (Cmd+Z ב-macOS).
+עריכות בדף ממתינות עד שתלחצו על **Apply** או על {{ <icon name="act-generate" /> }} **Generate**. גם **Close** ומעבר לדף אחר מחילים אותן; **Discard edits** בתפריט האפשרויות הנוספות של הדף מבטל אותן. את העריכות שהוחלו אפשר לבטל עם Ctrl+Z (Cmd+Z ב-macOS).
 
 לכל סוג של חריטה יש סעיף משלו, עם ההגדרות, ברירות המחדל והדחיות הנפוצות שלו, בדף [פעולות חריטה](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** מחשב את מסלול הכלי ובודק אותו. פעולה יכולה להיות באחד משלושה מצבים (המוצגים באמצעות הסמל שלה בדפדפן):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** מסלול כלי מעולם לא חושב עבורה.
-- {{ <icon name="badge-stale" /> }} **Stale:** משהו שהיא תלויה בו (המודל, חומר הגלם, הכלי, נקודת האפס או ההגדרות שלה עצמה) השתנה מאז שחושבה. חשבו אותה מחדש.
-- {{ <icon name="badge-ok" /> }} **Generated:** מסלול הכלי השמור במטמון תואם לנתוני הקלט שלו.
+- {{ <icon name="badge-never" /> }} **Never generated:** מסלול כלי מעולם לא חושב עבורה.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** משהו שהיא תלויה בו (המודל, חומר הגלם, הכלי, נקודת האפס או ההגדרות שלה עצמה) השתנה מאז שחושבה. חשבו אותה מחדש.
+- {{ <icon name="badge-ok" /> }} **Up to date:** מסלול הכלי השמור במטמון תואם לנתוני הקלט שלו.
 
 ביישום שולחן העבודה, מסלול כלי מחושב ברקע. בזמן שהחישוב רץ, כרטיס במרכז החלק העליון של חלון התצוגה מציג **חישוב מסלולי כלי** עם שם הפעולה, "(2 of 5)" כאשר פעולות נוספות ממתינות לתורן, מספר השניות שהחישוב רץ, פס התקדמות ולחצן **Cancel generation**. הכרטיס נעלם כאשר מסלול הכלי מוכן, כאשר החישוב נדחה (הסיבה נשארת בכרטיס **Issues**), או כאשר אתם מבטלים. הביטול שומר את מסלול הכלי הישן ומסיר את הפעולות הממתינות.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

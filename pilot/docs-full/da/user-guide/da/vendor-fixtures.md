@@ -12,7 +12,7 @@ Leverandører af opspændingsplader, grundplader og modulære maskinskruestikker
 
 1. Vælg **File > Model** (Ctrl+O), og vælg `.step`-filen (eller `.stp`-filen).
 2. En STEP-fil, der angiver tommer som enhed, læses i tommer og vises i millimeter. Kontrollér ét kendt mål mod leverandørens tegning (for eksempel den samlede længde af en plade). Hvis det afviger med en faktor 25.4, er filens enhed ikke den, tegningen angiver; bed leverandøren om en metrisk eller rettet model, før du går videre.
-3. **Setup > Stock** har et valg **Units** med **Millimeters** eller **Inches**. Det ændrer kun, hvordan tal vises og indtastes. Selve modellen gemmes altid i millimeter.
+3. Opspændingens side **Post** har et valg **Program units** med **Millimeters** eller **Inches**. Det ændrer, hvordan tal vises og indtastes, og enheden i det postprocesserede program. Selve modellen gemmes altid i millimeter.
 4. En sammensat enhed i STEP-format, der flytter, drejer eller gentager en maskindel via sine forekomster, afvises, og meddelelsen nævner det pågældende legeme ved navn. CamCraft anvender endnu ikke placeringer i en sammensat enhed (#6707). Før #6707 blev en sådan maskindel indlæst på det forkerte sted eller kun i ét eksemplar. Bed leverandøren om modellen som én maskindel, eller eksportér den fra et CAD-program som én maskindel uden strukturen for den sammensatte enhed.
 
 ## 2. Orientér den, så den står på bordet
@@ -49,4 +49,4 @@ Modellen skal stå med monteringsfladen nedad på maskinbordet.
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28da%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28da%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28da%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28da%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

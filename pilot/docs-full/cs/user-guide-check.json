@@ -1,12 +1,12 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "cs": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 530,
-    "ok": 433,
+    "uses": 532,
+    "ok": 435,
     "other_sense": 96,
     "violations": [
      {

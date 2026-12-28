@@ -15,7 +15,7 @@ Ez az oldal a [műveletek](@/guide/operations/_index.md) menüszalagjának **Tur
 
 > **A „mill-turn” két jelentése.**
 >
-> - **Mill-turn (hajtott szerszámos)**: eszterga vagy többfeladatos, esztergálásra szolgáló központ, amely a revolverfejében lévő hajtott szerszámokkal mar is, általában C tengellyel és néha Y tengellyel. Ezt a géptípust nevezi a CamCraft **Mill-turn** típusnak: ez a beépített `millturn.mch` (Multitasking 5-axis) és a menüszalag **Mill-turning** lapfüle.
+> - **Mill-turn (hajtott szerszámos)**: eszterga vagy többfeladatos, esztergálásra szolgáló központ, amely a revolverfejében lévő hajtott szerszámokkal mar is, általában C tengellyel és néha Y tengellyel. Ezt a géptípust nevezi a CamCraft **Mill-turn** típusnak: ez a beépített `millturn.mch` (Multitasking 5-axis) és a **Mill-turning** géptípus.
 > - **Esztergálás marógépen**: esztergaként használt marógép. Az alkatrész a marógép orsójában forog, az esztergakések az asztalon állnak, és minden szerszámnak saját nullponteltolása van. Ez a felfogási mód MCP-n keresztül érhető el, a #2580 alatti kutatás alapján. Engedi az esztergálást és a középen végzett fúróműveletet (Drill), de elutasítja a marást és a keresztfuratok fúrását. A teljes felhasználói felület és posztolási munkafolyamat még nem érhető el.
 >
 > Ebben az útmutatóban a „mill-turn” mindig a hajtott szerszámos típust jelenti.
@@ -339,4 +339,4 @@ A furat által tartott méret a rúd csúcssugarából adódik, amelyet a szersz
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

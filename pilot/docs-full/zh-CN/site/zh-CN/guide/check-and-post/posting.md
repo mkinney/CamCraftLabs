@@ -44,7 +44,9 @@ aliases = ["guide/posting/"]
 | Fanuc Lathe | `fanuc-lathe.cps` | Fanuc 车削 | 无特定数控系统专用的文件；通用模板 `lathe.mch` |
 | Haas Lathe | `haas-lathe.cps` | Haas 车削（`classic` 和 `ngc` 两个变体；草拟，必须进行空切削） | 无特定数控系统专用的文件；通用模板 `lathe.mch` |
 | Tormach PathPilot Lathe | `tormach-lathe.cps` | PathPilot 车削 | `tormach-8l.mch`, `tormach-15l-slant-pro.mch`, `tormach-15lx-slant-pro.mch` |
+| Siemens Sinumerik Lathe | `sinumerik-lathe.cps` | Siemens Sinumerik 808D 和 801T 车削，Siemens 模式（草拟；未在机床上验证） | 无专用文件；通用模板 `lathe.mch` |
 | Centroid CNC12 Lathe | `centroid-lathe.cps` | Centroid CNC12 / Acorn 2 轴车削（状态：草拟；未在机床上验证） | 无专用文件；通用模板 `lathe.mch` |
+| Doosan Puma Lathe | `doosan-puma-lathe.cps` | Doosan / DN Solutions Puma 车削（FANUC A 系统，2 轴 X/Z 单刀塔，主主轴）；草拟 | 无专用文件；后处理前请声明所有必需的机床属性 |
 | Tormach PathPilot Plasma | `tormach-plasma.cps` | PathPilot 等离子切割 | `tormach-1300pl.mch` |
 | 通用 ISO 线切割 | `wire-iso.cps` | 通用 RS-274 运动指令；EDM 指令字取自机床代码 | 无特定数控系统的配对；请填写线切割机床的 EDM 代码模板 |
 | Sodick 线切割（Mark 21） | `sodick-wire.cps` | Sodick Mark 21 / EX21，电极丝垂直的 2 轴加工 | `sodick-alc400g.mch`；请手动选择后处理器，并替换示例工艺参数值 |
@@ -65,7 +67,9 @@ aliases = ["guide/posting/"]
 
 后处理对话框会在本文档上次后处理的位置打开，或者在已保存项目的旁边打开，并使用项目名称和 `.nc` 扩展名。它是一个窗口，带有标题栏、关闭按钮，以及包含 **Post…**、**取消** 和 **应用** 的页脚。当后处理无法运行时，原因显示在该页脚左侧。Enter 键归文本框使用，绝不会触发 **Post…** 或 **应用**；Esc 键和关闭按钮的作用等同于 **取消**。
 
-后处理在后台运行检查：视图底部的卡片显示文件名、时间和 **Cancel post**。在所有检查通过之前，不会写入任何内容。**Cancel post** 不写入任何内容，先前后处理生成的文件会保留。如果在后处理运行期间更改了文档，则不会写入任何内容：请再次按 **Post…**。第二次后处理会停止第一次，并等待它结束。
+如果在对话框打开时编辑了后置处理脚本，并且其设置发生了变化，则下一次按 **Post…** 或 **应用** 时不写出任何内容。对话框会重新加载设置，并指出发生变化的设置。您在对话框中所做的选择保持不变。请检查这些值，然后再按一次。
+
+后处理在后台运行检查：视图底部的卡片显示文件名、时间、**Cancel post**、当前进行的步骤（例如 "checking stock, operation 3 of 12"，即正在检查毛坯和各道工序）以及进度条。在所有检查通过之前，不会写入任何内容。**Cancel post** 会停止处理且不写入任何内容，先前后处理生成的文件会保留。如果在后处理运行期间更改了文档，则不会写入任何内容：请再次按 **Post…**。第二次后处理会停止第一次，并等待它结束。
 
 后处理对话框右上角的范围标签显示所选后处理器的名称，并在适用时显示其装夹。将鼠标**悬停**在该标签上，可查看内置后处理脚本的完整路径。自定义后处理器的文件路径已直接显示在标签中。当两个脚本名称相似时，请核对此路径。
 
@@ -86,11 +90,19 @@ aliases = ["guide/posting/"]
 - **线切割：**用户后处理器必须声明 `wireEdm` 才能用于线切割加工。通用后处理器使用机床的 EDM 代码模板。Sodick Mark 21 后处理器仅支持 2 轴加工，拒绝锥度、4 轴加工以及数控系统侧的 G41/G42 H 偏置。Sodick LN2W 后处理器写入恒定锥度和数控系统侧的电极丝偏置（参见[线切割与电火花成形加工](@/guide/check-and-post/machines.md#wire-and-sinker-edm)）。工作液槽和冲液功能需在数控系统上设置；这些后处理器不对其编程。如果线切割的数值参数填入了文本值（空文本、`true` 或 `0x1A`），线切割 ISO 后处理器会拒绝，并在提示信息中指出该参数的名称，而以前会将其作为数字输出。Sodick 初始文件将其示例值标记为示例，当程序使用这些值时，后处理器会发出警告（导丝嘴高度：写入锥度 U V 指令字的 LN2W 后处理器；AWT：两个后处理器）：请将其替换为所用机床的实际值。
 - **Fanuc 和 Doosan DNM：**Fanuc 铣床后置处理器在每个加工段的开头部分写入 G17 和 G94，Doosan DNM 后置处理器写入 G94。因此，即使数控系统停留在 G18、G19 或 G95 状态，也会在 XY 平面内以 mm/min 运行程序。当最后一个倾斜加工段在零角度结束时，两个后置处理器都在程序结束的返回参考点动作之前写入 G49，因此在 G28 时 G43.4 未处于激活状态。当最后一个加工段使机床声明的任一回转轴停留在非零点位置时，两个后置处理器都会取消刀具长度补偿（`G49`），退刀 Z 轴（G28 模式下先 `G91 G28 Z0` 再 `G90`，G53 模式下为 `G53 G00 Z...`），并仅将停留在非零点位置的回转轴返回零点（例如 `G00 A0.` 或 `G00 A0. B0.`，不带任何 X、Y 或 Z 指令字）。在 G28 模式下，最后在 `M30` 之前写入增量方式的 `G91 G28 X0 Y0`。在 Doosan DNM 上，当 `A` 返回零点时，后置处理器根据当前制动状态的需要使用声明的 `rotaryUnclamp` 和 `rotaryClamp` 代码。启用 `rotaryBrake` 且没有自定义代码时，这些代码默认为移动前的 `M11` 和移动后的 `M10`。已经松开的轴不需要额外的松开代码。如果末尾的 **Go home** 已经完成 Z 轴退刀并恢复了 `G90`，后置处理器只写入回转轴返回零点的动作，不重复 `G49` 或退刀动作。没有回转轴停留在非零点位置的直立加工程序，结束方式与以前相同。
 - **Doosan DNM：**程序头会清理机床名称（不含嵌套括号，不含 `%`）。超出 O0001 到 O9999 范围的程序号会被拒绝，消息中会指明该程序号；它不会变成 O9999。启用 AICC 平滑时，钻孔加工段不会在固定循环组内写入 G5.1，并且 G80 位于 G5.1 Q0 之前。
+- **Doosan Puma Lathe（草拟）：**适用于使用 G 代码 A 系统的 FANUC 数控系统上的单刀塔、两轴（X/Z）Doosan / DN Solutions Puma 车床（仅主主轴）。后置处理器写出纯 ISO 代码、`%` 分界符、O0001 到 O7999 的程序号、区段安全启动行、G18 中的 I/K 圆弧、整数 `G04 P` 暂停、位于单独的 `G28 U0` / `G28 W0` 或 `G30 U0` / `G30 W0` 程序段之后的 4 位或 5 位 T 指令字、`G96` 之前单独成行的 `G50 S`、`M03`/`M04`/`M05` 上可选的 `P11`、每个程序段一个 M 代码、冷却液变更前的 `M09`、`G83` 钻孔、`G97`/`G98` 方式下的 `M29` + `G84` + `G80` 刚性攻丝、带整数 `P`/`Q`/`R` 指令字的两程序段 `G76`、`G32`，以及带 `Q` 的多头 `G92`。该后置处理器处于**草拟**状态：拥有该机床的用户必须进行一次空切削，并通过 **Machine support report** 表单报告结果，之后状态才会改为**受支持**。
 - **Haas：**安全起始程序段写明 G94。程序结束时在 M30 之前恢复 G90。G53 退刀会取消刀具长度偏置（G49），并使 Y 轴回参考点。在每次换刀之后以及程序开始时，写明了安全 Z 高度的机床文件（所有 Haas 机床文件都写明了）会先抬到该高度：`G53 G0 Z0.`，然后在该高度移动 X 和 Y，再将 Z 下降到安全距离高度。没有写明安全 Z 高度的机床文件则先移动到安全距离高度。主轴反转用 M4 启动。每个冷却液选项都用各自的关闭代码停止（M89、M84、M74）。在带有绕 X 轴的 A 回转轴的机床上（`haas-vf2-hrt210.mch`），每个工序以 `G53 G0 Z0.` 开始，接着单独一行写 `G0 A..`，并在旋转后的坐标系中输出（3+1）：工件坐标系（WCS）的 Y0 Z0 必须位于 A 轴中心线上。抬刀使用 G53，绝不使用会取消刀具长度偏置的 G28。**Use rotary brake codes** 选项在转动前写入 M11，在转动后写入 M10。在工序内部发生变化的 A 轴（缠绕刀路或回转平行（Rotary Parallel）刀路）以 G93 反比时间方式写入，与 Tormach 上相同：每个移动的时间取两者中较长者，即刀尖路径按进给速度所需的时间，以及按机床文件写明的 A 轴速率完成转动所需的时间。转动 A 轴的快速移动是按机床直线进给执行的 G93 G1，绝不是 G0。F 保持在 45000 或以下。在任何其他运动之前恢复 G94。使用制动选项时，M11 位于第一个 G93 移动之前，M10 位于 G94 之后。**Air test, spindle empty** 选项输出一个用于主轴上不装任何东西运行的程序：不换刀、无 G43，在第一个移动之前写 M5，不开冷却液，并且允许在主轴停止时进给。程序头写明 "AIR TEST - SPINDLE EMPTY AND STOPPED - NOTHING CUTS"（空切测试 - 主轴空置且停转 - 不进行任何切削）。如果指令流中有换刀、启动主轴或包含固定循环，则会被拒绝，消息中会指明该项。**Control generation** 默认为 **From machine**。Haas VF-7 Classic 机床自动选择 Classic。未写明数控系统代际的机床使用 NGC。明确选择 NGC 或 Classic 会覆盖机床默认值。Classic 输出总是写入 O 指令字（当文档未指定编号时为 `O00001`）。它拒绝正的平滑公差，因为后置处理器无法在所选的 Classic 数控系统上保证该界限。它拒绝冷却液代码 M7 和 M73，消息中会指明该代码。**Header & comments** 组中的三个选项在程序头中写明程序的来源，以便日后检查时可以重新后置处理并进行比较：**Source project**（`sourceProject`，项目名称，写为 `SOURCE PROJECT` 行）、**Source project sha256**（`sourceSha256`，64 位十六进制数字，写为两行 `SOURCE SHA256`）和 **Source post**（`sourcePost`，后置处理器，写为 `SOURCE POST` 行）。它们默认为空，此时不写入任何内容。程序头按原样写入这些值，绝不更改：包含 `(`、`)`、`%`、`;` 或纯 ASCII 以外字符的值、空白的项目名称、不是 64 位十六进制数字的 sha256，以及没有项目的 sha256 或后置处理器，都会被拒绝，消息中会指明该项。
 - **Siemens 840D：**起始程序段写明 G94。刀具调用选择第一个切削刃，例如 `T12 D1 M6`。每次 G53 退刀（包括程序结束时的退刀）都是 `G0 G53 Z.. D0`。
 - **Siemens 810M：**G18 或 G19 中的圆弧先写其平面轴。
+- **Siemens Sinumerik Lathe（808D 和 801T，草拟）：**一个车削后置处理器（`sinumerik-lathe.cps`）以 Siemens 模式支持 Sinumerik 808D 和 Sinumerik 801T。两个变体都写出不含保留字符的 `;` 注释、不写 `%` 行、写 `N` 顺序号、按象限分割的 `CR=` 圆弧、`G75` 换刀移动、在螺纹和换刀之前带 `G97` 的 `G96 S LIMS=`、单独占一个程序段的 `G4 F` 暂停，以及程序末尾的 `M2`。808D 变体写出 `G290`、`DIAMON`、`G710`/`G700`、`CYCLE81`–`CYCLE85`、`CYCLE840` 和 `CYCLE99`（或 `G33`）。801T 变体写出 `G23`、`G71`、用于钻孔的普通移动，以及 `G33` 螺纹切削走刀。两个变体都拒绝 808D ISO 方言（`G291`）、Sinumerik 802 控制器、801T 上的 `LCYC` 输出、动力刀具和 FRAME 指令。两行都保持**草拟**状态，直到拥有该机床的用户进行一次空切削并通过 **Machine support report** 表单报告结果，之后该行才会标为**受支持**。
+
+  | 变体 | 数控系统 | 状态 |
+  |---|---|---|
+  | `808d` | Siemens Sinumerik 808D 车削（Siemens 模式） | 草拟 |
+  | `801t` | Siemens Sinumerik 801T 车削（Siemens 模式） | 草拟 |
 - **Mach3：**写入扩展零点偏移 G59 P7 到 P254。顺序号保持在 Mach3 的限值之内，程序头设置 G64 刀路模式。
 - **Mach4：**暂停为 0 的反镗输出 G85。整秒数的暂停带小数点，例如 `P1.`。后置处理器写入一条说明平滑请求的注释。
+- **Mach4，同一把刀具：**后置处理器选项 **Skip tool change for the same tool**（`skipSameToolChange`，默认关闭）在同一装夹中使用相同刀具、转速和旋转方向的两个工序之间不写主轴停止、不写退刀、也不写 `M6`。转速或方向改变时会停止主轴并退刀，但不会再写第二个 `M6`。新刀具、新装夹或新工件坐标系、两工序之间的停机、手动装入的刀具以及探头，都执行完整的换刀。
 - **LinuxCNC：**程序头清除 G92 偏置并写明 G97。在预览模式下，测头测量检查受到保护。注释保护机制还能发现带空格书写的活动注释关键字以及 PYRELOAD。
 - **LinuxCNC，手动换刀：**在写明 `tooling.tool_change: "manual"` 的机床上，后置处理器在每个 `T<n> M6` 之后写入 `M5`、一条指明刀具名称的消息和 `M0`。操作者再次按下循环启动后，程序以 `G43` 继续运行。
 - **LinuxCNC 和 Tormach：**很小的混合公差不会写成 G64 P0。
@@ -100,6 +112,7 @@ aliases = ["guide/posting/"]
 - **G84 丝锥进给：**Fanuc、Doosan DNM、Mazak、Siemens 840D、Tormach 和 LinuxCNC 在 G84 程序段中写入精确的丝锥进给值，例如 `F34.5` 而不是 `F35`。该指令字在 mm/min 下有三位小数，在 inch/min 下有四位小数，不带尾随零。整数值的丝锥进给在 Fanuc、Doosan DNM 和 Mazak 上写为 `F750.`，在另外三个上写为 `F750`。每个后置处理器都将数控系统读到的螺距（写入的 F 除以写入的 S）与编程螺距进行比较。相差超过百分之 0.01 时会拒绝该丝锥，消息中会指明它。此时不写入任何 G84。请更改主轴转速或螺距，使这两个指令字能够准确表示该螺距。
 - **分度零点偏移：**grblHAL 和 TinyG 在分度加工中接受 G54 到 G59。超出该范围的偏置会被拒绝。
 - **Grbl 系列数控系统上的注释：**Grbl、grblHAL、FluidNC、Carvera、Grbl laser 和 G-EDM 后置处理器不会在注释中写入 `?`、`!` 或 `~`，也不写入任何非 ASCII 字节，因为 Grbl 数控系统会将这些字符读作实时命令（状态、进给保持、循环启动）。名称或备注中的非 ASCII 字符写为 `_`。TinyG 后置处理器还会省略 `%`，并将用户名称或备注中的非 ASCII 字符写为 `_`。
+- **在 grblHAL 和 FluidNC 上手动装刀：**程序在 `M0` 处停止，并要求设定新的 Z 零点。如果数控系统允许在此停止状态下点动，请就在此时设定。未设定不要继续运行：否则程序会沿用上一把刀具的 Z 零点进行切削，较长的刀具会切得更深。如果无法点动：对于程序的第一把刀具，请复位，设定 Z 零点，然后从头启动。对于后续刀具，请复位，将该刀具单独后处理为一个程序，设定 Z 零点并启动该程序。它会再次在装刀停止处停下：此时零点已经设定，因此继续运行即可。不要从程序中间重新启动：复位可能改变单位和工件坐标系。
 - **grblHAL 分度 A 轴：**通用 grblHAL 四轴机床有一个绕 +X 的 A 工作台，在工序之间分度。后置处理器退刀到机床的 Z 高度，在 XY 横移之前写入一个单独的绝对坐标 `G0 A` 程序段，并以 G94 切削分度后的直线移动。以下情况会被拒绝，消息中会指明该项：超出所声明的 A 轴行程或定位步距可达范围的角度、没有起始角度或没有 X Y Z 的分度移动，以及联动（缠绕）A 轴移动。三轴 grblHAL 机床拒绝倾斜移动，消息中会指明该移动。
 - **Grbl 1.1 分度 A 轴：**原版 Grbl 1.1 有三个轴。对于带 A 轴的 Grbl 固件版本，`grbl-4axis.mch` 定义了一个绕 +X 的 A 轴工作台。后处理器仅为机床型号 "Grbl 4-axis" 输出 A，因此修改该文件时要保留此名称。后处理器先抬刀到机床的 Z 位置，单独一行写入 `G0 A`，再做 X Y 横移，并在 G94 下切削倾斜工序。正放工序以同样的方式写入 `G0 A0`。在各次切削之间转动 A 的回转工序（Rotary Guided、Rotary Parallel），每次转动都同样先抬刀并写入 `G0 A`。切削过程中 A 转动时，以反比时间进给写入：`G93`，每个 `G1` 上都带 F，之后再写 `G94`。其 F 值使刀具刀尖在零件上达到该工序的进给。会使 X、Y、Z 或 A 超过其 `max_normal_speed` 的移动将被拒绝，提示信息会给出该移动允许的进给。A 不会循环归零：超过 180 度继续切削时，机床必须确实具备相应的 A 轴行程。以下情况会被拒绝，提示信息中会指明具体项目：A 转动时的圆弧、回转工序中的钻孔循环、A 不在 0 时回转工序中未带 A 角度的移动、B 或 C 倾斜、超出所定义 A 轴行程的角度、转过角度的面上的钻孔循环或圆弧、使零件转向的装夹，以及没有安全 Z 的机床。程序结束时，A 停在最后一道工序的角度上；下一个程序会先指定自己的 A。其他所有机床文件仍与以前一样拒绝倾斜移动。此输出尚未在机床上验证：请先运行一次空切。
 - **FluidNC A 轴：**FluidNC 后处理器仅为机床型号 "FluidNC 4-axis" 写入相同的 A 轴输出，拒绝条件也相同（`fluidnc-4axis.mch`；修改该文件时要保留此名称）。FluidNC 配置中的 `a:` 轴必须指定其每度步数。在机床文件中，将每个轴的 `max_rate_mm_per_min` 填写为其 `max_normal_speed`。后处理器对照机床文件中的 A 轴行程检查编程的 A 值。它无法读取 A 轴的工件坐标系偏置，因此检查时假定偏置为 0。如果 A 轴偏置为其他值，请为 `a:` 轴设置 `soft_limits: true` 和实际的 `max_travel_mm`：FluidNC 默认不检查行程。将 `idle_ms` 保持为 255，使工作台在停止时也能保持角度。每次运行程序前都要让机床回零。A 不会循环归零，因此跨越 +/-180 接缝的分度会在安全 Z 处沿长路径转动，接近一整圈：零件和夹具必须能在该位置避让整个回转范围。此输出尚未在机床上验证：请先运行一次空切。
@@ -208,4 +221,4 @@ DIN/ISO 后处理器：
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fposting.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fposting.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fposting.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fposting.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fposting.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fposting.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fposting.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fposting.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

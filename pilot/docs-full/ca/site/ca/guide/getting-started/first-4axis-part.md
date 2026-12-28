@@ -52,12 +52,12 @@ CamCraft no fa una estacada per a cada angle. Una sola estacada conté les cinc 
 
 1. **Munteu la màquina.** Al navegador, feu clic a la fila **Machine**. A la llista **Library**, trieu `Tormach 770MX + microARC 4`. La màquina es munta immediatament. El fitxer de màquina declara un eix rotatiu anomenat A al voltant de X sense límit de recorregut (PathPilot tracta A com a continu, sense límit per programari). També declara `nose_to_axis` 10.6 (polzades, de la punta del capçal a la línia central d'A amb Z a la posició més alta). La [comprovació del gir en indexar](@/guide/multi-axis/checks.md) fa servir aquest número.
 2. **Trieu el postprocessador.** Al navegador, feu clic a la fila **Post** i trieu `Tormach PathPilot` a la llista.
-3. **Definiu la unitat.** Feu clic a {{ <icon name="tree-stock" /> }} **Stock** a la cinta. A la fila **Units**, trieu **Inches**. La unitat del document és també la unitat del programa generat pel postprocessador, de manera que aquest programa comença amb `G20`.
+3. **Definiu la unitat.** A la mateixa pàgina, a la fila **Program units**, trieu **Inches**. La unitat del document és també la unitat del programa generat pel postprocessador, de manera que aquest programa comença amb `G20`.
 
 ## Model, peça en brut i zero peça
 
-1. **Importeu el model.** Feu clic a {{ <icon name="folder-open" /> }} **Model** i trieu `examples/models/first-4axis-part.obj`. Un fitxer OBJ no té unitat i CamCraft llegeix els seus números com a mil·límetres. La pàgina de la peça en brut (Stock) mostra la mida del model: 1.5 x 0.75 x 0.75 in. L'eix de la barra és l'eix X. L'extrem lliure és a X 0 i l'eix passa per Y 0, Z 0.
-2. **Ajusteu la peça en brut.** A la pàgina Stock, trieu **Box**, poseu **Fit margin** a 0 i feu clic a **Fit to Models**. La peça en brut és ara la caixa on s'ajusta la barra rodona: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, amb **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Una peça en brut Cylinder sempre està orientada al llarg de Z, per tant no pot ser una barra al llarg de X. La caixa toca la barra a les quatre cares que el treball talla.
+1. **Importeu el model.** Trieu **File** > **Import model…** i seleccioneu `examples/models/first-4axis-part.obj`. Un fitxer OBJ no té unitat i CamCraft llegeix els seus números com a mil·límetres. La pàgina de la peça en brut (Stock) mostra la mida del model: 1.5 x 0.75 x 0.75 in. L'eix de la barra és l'eix X. L'extrem lliure és a X 0 i l'eix passa per Y 0, Z 0.
+2. **Ajusteu la peça en brut.** Obriu el menú del grup **Setup** (feu clic al seu nom, sota els botons) i trieu {{ <icon name="tree-stock" /> }} **Stock**. Trieu **Box** i **Around the model**, i poseu **Add sides**, **Add top** i **Add bottom** a 0. Cada valor s'aplica quan sortiu del seu camp. La peça en brut és ara la caixa on s'ajusta la barra rodona: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, amb (sota **Position and rotation**) **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Una peça en brut Cylinder sempre està orientada al llarg de Z, per tant no pot ser una barra al llarg de X. La caixa toca la barra a les quatre cares que el treball talla.
 3. **Comproveu el zero peça.** Feu clic a {{ <icon name="tree-wcs" /> }} **Origin**. Mantingueu **X origin**, **Y origin** i **Z origin** a 0. El zero peça G54 és aleshores a l'extrem lliure de la barra, a la línia central d'A.
 
 El zero peça ha de ser a la línia central d'A. `tormach.cps` escriu cada tall indexat en el sistema de coordenades de la peça girada, i això només és correcte quan G54 Y0 i Z0 són a la línia al voltant de la qual gira la peça. A la màquina:
@@ -69,7 +69,7 @@ El zero peça ha de ser a la línia central d'A. `tormach.cps` escriu cada tall 
 
 ## Eines
 
-Feu clic a {{ <icon name="tools" /> }} **Tools** i després a **New tool…**. L'editor comença amb una fresa cilíndrica. Creeu dues eines:
+Feu clic a {{ <icon name="tools" /> }} **Tools**, després a **New...** i a **New tool…**. L'editor comença amb una fresa cilíndrica. Creeu dues eines:
 
 | Camp | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Trieu **Add tool** per a cadascuna. El postprocessador escriu les eines com a T1
 
 ## Les cinc operacions
 
-Cada operació és una {{ <icon name="op-slot" /> }} **Slot** de la pestanya de flux de treball **2D**: una passada recta entre dos punts introduïts a mà. Per a cada fila de les taules següents:
+Cada operació és una {{ <icon name="op-slot" /> }} **Slot** del grup **2D** de la cinta: una passada recta entre dos punts introduïts a mà. Per a cada fila de les taules següents:
 
 1. Afegiu una **Slot**. Definiu-ne **Tool** i mantingueu **Source** en Stock (peça en brut).
 2. Feu clic a **Rename**, escriviu el nom i trieu **Apply name**.
@@ -311,4 +311,4 @@ La captura de la interfície sense pantalla (headless) està disponible. Aqueste
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

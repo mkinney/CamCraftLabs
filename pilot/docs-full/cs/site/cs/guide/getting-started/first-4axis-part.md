@@ -52,12 +52,12 @@ CamCraft nevytváří pro každý úhel samostatné upnutí. Jedno upnutí obsah
 
 1. **Namontujte stroj.** V prohlížeči klikněte na řádek **Machine**. V seznamu **Library** vyberte `Tormach 770MX + microARC 4`. Stroj se ihned namontuje. Soubor stroje uvádí rotační osu s názvem A kolem X bez omezení pojezdu (PathPilot považuje osu A za plynulou, bez softwarového limitu). Uvádí také `nose_to_axis` 10.6 (v palcích, od čela vřetena k ose A při ose Z v horní poloze). Toto číslo používá [kontrola výkyvu při indexaci](@/guide/multi-axis/checks.md).
 2. **Vyberte postprocesor.** V prohlížeči klikněte na řádek **Post** a v seznamu vyberte `Tormach PathPilot`.
-3. **Nastavte jednotku.** Na pásu karet klikněte na {{ <icon name="tree-stock" /> }} **Stock**. V řádku **Units** zvolte **Inches**. Jednotka dokumentu je zároveň jednotkou postprocesovaného programu, takže tento program začíná kódem `G20`.
+3. **Nastavte jednotku.** Na téže stránce v řádku **Program units** zvolte **Inches**. Jednotka dokumentu je zároveň jednotkou postprocesovaného programu, takže tento program začíná kódem `G20`.
 
 ## Model, polotovar a posunutí počátku
 
-1. **Importujte model.** Klikněte na {{ <icon name="folder-open" /> }} **Model** a vyberte `examples/models/first-4axis-part.obj`. Soubor OBJ nemá jednotku a CamCraft čte jeho čísla jako milimetry. Stránka Stock zobrazuje velikost modelu: 1.5 x 0.75 x 0.75 in. Osou tyče je osa X. Volný konec je na X 0 a osa prochází bodem Y 0, Z 0.
-2. **Přizpůsobte polotovar.** Na stránce Stock zvolte **Box**, nastavte **Fit margin** na 0 a klikněte na **Fit to Models**. Polotovarem je nyní kvádr, do kterého se kruhová tyč vejde: **Length (X)** 1.5, **Width (Y)** 0.75 a **Height (Z)** 0.75, přičemž **X center** je -0.75, **Y center** 0 a **Z bottom** -0.375. Polotovar Cylinder stojí vždy podél osy Z, takže nemůže představovat tyč podél osy X. Kvádr se dotýká tyče na čtyřech plochách, které tato úloha obrábí.
+1. **Importujte model.** Zvolte **File** > **Import model…** a vyberte `examples/models/first-4axis-part.obj`. Soubor OBJ nemá jednotku a CamCraft čte jeho čísla jako milimetry. Stránka Stock zobrazuje velikost modelu: 1.5 x 0.75 x 0.75 in. Osou tyče je osa X. Volný konec je na X 0 a osa prochází bodem Y 0, Z 0.
+2. **Přizpůsobte polotovar.** Otevřete nabídku skupiny **Setup** (klikněte na její název pod tlačítky) a zvolte {{ <icon name="tree-stock" /> }} **Stock**. Zvolte **Box** a **Around the model** a nastavte **Add sides**, **Add top** a **Add bottom** na 0. Každá hodnota se použije, když opustíte její pole. Polotovarem je nyní kvádr, do kterého se kruhová tyč vejde: **Length (X)** 1.5, **Width (Y)** 0.75 a **Height (Z)** 0.75, přičemž (pod **Position and rotation**) **X center** je -0.75, **Y center** 0 a **Z bottom** -0.375. Polotovar Cylinder stojí vždy podél osy Z, takže nemůže představovat tyč podél osy X. Kvádr se dotýká tyče na čtyřech plochách, na kterých tato úloha provádí řez.
 3. **Zkontrolujte posunutí počátku.** Klikněte na {{ <icon name="tree-wcs" /> }} **Origin**. Ponechte **X origin**, **Y origin** a **Z origin** na 0. Posunutí počátku G54 je pak na volném konci tyče, na ose A.
 
 Posunutí počátku musí být na ose A. `tormach.cps` zapisuje každý indexovaný řez v souřadné soustavě natočené součásti a to je správné jen tehdy, když G54 Y0 a Z0 leží na přímce, kolem které se součást otáčí. Na stroji:
@@ -69,7 +69,7 @@ Posunutí počátku musí být na ose A. `tormach.cps` zapisuje každý indexova
 
 ## Nástroje
 
-Klikněte na {{ <icon name="tools" /> }} **Tools** a potom na **New tool…**. Editor začíná se stopkovou frézou. Vytvořte dva nástroje:
+Klikněte na {{ <icon name="tools" /> }} **Tools**, potom na **New...** a **New tool…**. Editor začíná se stopkovou frézou. Vytvořte dva nástroje:
 
 | Pole | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ U každého nástroje zvolte **Add tool**. Nástroje se do programu zapíší ja
 
 ## Pět operací
 
-Každá operace je {{ <icon name="op-slot" /> }} **Slot** ze záložky pracovního postupu **2D**: jeden přímý průchod mezi dvěma zadanými body. Pro každý řádek níže uvedených tabulek:
+Každá operace je {{ <icon name="op-slot" /> }} **Slot** ze skupiny **2D** na pásu karet: jeden přímý průchod mezi dvěma zadanými body. Pro každý řádek níže uvedených tabulek:
 
 1. Přidejte **Slot**. Nastavte jeho **Tool** a ponechte **Source** na hodnotě Stock.
 2. Klikněte na **Rename**, zadejte název a zvolte **Apply name**.
@@ -311,4 +311,4 @@ Snímání uživatelského rozhraní bez displeje (headless) je k dispozici. Tyt
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

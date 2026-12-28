@@ -15,13 +15,13 @@ weight = 6
 別のグラフィックスバックエンドを試してください。バックエンドとは、CamCraft がウィンドウを描画するために使う経路です。CamCraft を閉じ、Windows のショートカットを右クリックして **Properties** を選択し、**Target** を編集します。実行ファイルのパスは引用符で囲んだままにし、閉じ引用符の後にオプションを追加します。たとえば、パスはご使用のインストール先に置き換えてください。
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 **Apply** をクリックして、そのショートカットを起動します。バックエンドは一度に一つずつ試してください。
 
-- `--gpu-backend dx12` は、Windows ネイティブのグラフィックスインターフェイスである Direct3D 12 を使用します。
-- `--gpu-backend vulkan` は、対応するグラフィックスドライバーが提供する代替グラフィックスインターフェイスである Vulkan を使用します。
+- `--gpu-backend vulkan` は Vulkan を使用します。内蔵の AMD アダプターでは、CamCraft はすでに Direct3D 12 より先に Vulkan を試します。自動選択で画面が黒くなる場合は、このオプションで起動してください。
+- `--gpu-backend dx12` は、Windows ネイティブのグラフィックスインターフェイスである Direct3D 12 を使用します。ディスクリートカードとハイブリッド型のノート PC では、引き続きこのバックエンドが先に試されます。
 - `--gpu-backend gl` は、別のグラフィックスインターフェイスである OpenGL を使用します。ドライバーが他のバックエンドで問題を起こす場合に役立つことがあります。
 
 これらのオプションはドライバーを修復するものではなく、ご使用の PC でバックエンドが動作することを保証するものでもありません。どのバックエンドで正常に起動するかを記録してください。自動選択に戻すには、オプションを削除します。特定のエラーメッセージが表示される場合は、[トラブルシューティング](@/guide/reference/troubleshooting.md)を参照してください。
@@ -60,7 +60,7 @@ CamCraft はログファイル `%APPDATA%\camcraft\camcraft.log` を保存し、
 別のグラフィックスバックエンドを試すには、**Command Prompt**（`cmd.exe`）を開き、実行ファイルのパスを使って次のコマンドを実行します。
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 問題を再現してから、CamCraft を閉じます。共有する前に、ログに個人情報が含まれていないか確認してください。PC 全体がフリーズした場合は、最後のメッセージが書き込まれないことがあります。
@@ -75,4 +75,4 @@ Windows 版のリリースは x64 ビルドです。ARM 版の Windows 11 では
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

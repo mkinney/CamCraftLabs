@@ -43,7 +43,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Mill-turn.** Dalam CamCraft, mesin pelarik (pusat larik berbilang tugas) yang juga mengisar dengan mata alat bermotor, biasanya pada paksi C, jadi ia mengisar dan melarik dalam satu persediaan. Mill-turning pada kumpulan Setup memaparkan kedua-dua kumpulan operasi pengisaran dan kerja larik. Mesin terbina dalam ialah `millturn.mch` (Multitasking 5-axis). Perkataan yang sama kadangkala digunakan untuk kerja larik pada mesin kisar, iaitu persediaan yang berbeza: lihat entri itu. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
 
-**Model.** Jejaring 3D, fail STEP atau reka bentuk SolidCraft (STL, OBJ, STEP, `.sc` atau `.solidcraft`) yang diimport dan memerihalkan bahagian. Importnya dengan **Model** pada kumpulan File. Lihat [Larian pertama](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Jejaring 3D, fail STEP atau reka bentuk SolidCraft (STL, OBJ, STEP, `.sc` atau `.solidcraft`) yang diimport dan memerihalkan bahagian. Importnya dengan **File > Import model…**. Lihat [Larian pertama](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Fail asli.** Fail milik sesuatu program CAD (`.f3d`, `.sldprt`), dengan sejarah ciri yang boleh disunting. CamCraft tidak membukanya: eksport STEP, atau tukarkannya dengan Dutchman. Lihat [Daripada model ke mesin](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

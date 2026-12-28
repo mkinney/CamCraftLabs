@@ -19,7 +19,7 @@ CamCraft adalah workspace Cargo. Setiap crate menangani satu urusan.
 | `crates/tools` | `camcraft-tools` | Pustaka pahat dan hukum pahat |
 | `crates/motion` | `camcraft-motion` | Pembangkit lintasan pahat: 2D, 3D, pengeboran, multi-sumbu, pembubutan |
 | `crates/sim` | `camcraft-sim` | Simulasi benda kerja dan verifikator |
-| `crates/simview` | `camcraft-simview` | Biner mandiri `camcraft-sim`: `cl` memotong CLFile di dalam kotak benda kerja; `check` menilai file G-code 3 sumbu hasil post terhadap file mesin, sebuah post, dan benda kerja |
+| `crates/simview` | `camcraft-simview` | Biner mandiri `camcraft-sim`: `cl` memotong CLFile di dalam kotak benda kerja; `check` menilai file G-code 3 sumbu hasil post terhadap file mesin, sebuah post, dan benda kerja. Fitur `window` menambahkan `camcraft-sim-window`, yang menampilkan pemeriksaan tersebut di samping program |
 | `crates/post` | `camcraft-post` | Mesin post-processor `.cps` dan biner mandiri `post` |
 | `crates/kernel` | `camcraft-kernel` | Sambungan ke kernel B-rep: trait `Kernel` yang tipis (primitif, operasi boolean, offset, blend, pengukuran) dan bench yang membandingkan engine kernel kandidat |
 | `crates/gcode` | `camcraft-gcode` | Parser G-code frais 3 sumbu (RS-274/NGC, ISO 6983) menjadi lintasan pahat CL |
@@ -54,4 +54,4 @@ CamCraft mengimplementasikan ulang perilaku yang terlihat oleh pengguna (jenis o
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

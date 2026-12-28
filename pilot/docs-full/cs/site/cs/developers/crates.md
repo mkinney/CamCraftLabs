@@ -19,7 +19,7 @@ CamCraft je pracovní prostor Cargo. Každý crate má na starosti jednu oblast.
 | `crates/tools` | `camcraft-tools` | Knihovna nástrojů a pravidla nástrojů |
 | `crates/motion` | `camcraft-motion` | Generátory drah nástroje: 2D, 3D, vrtání, víceosové obrábění, soustružení |
 | `crates/sim` | `camcraft-sim` | Simulace polotovaru a verifikátor |
-| `crates/simview` | `camcraft-simview` | Samostatný binární program `camcraft-sim`: `cl` provádí řezy podle souboru CLFile v kvádru polotovaru; `check` posuzuje 3osý soubor G-kódu vygenerovaný postprocesorem vůči souboru stroje, postprocesoru a polotovaru |
+| `crates/simview` | `camcraft-simview` | Samostatný binární program `camcraft-sim`: `cl` provádí řezy podle souboru CLFile v kvádru polotovaru; `check` posuzuje 3osý soubor G-kódu vygenerovaný postprocesorem vůči souboru stroje, postprocesoru a polotovaru. Volba (feature) `window` přidává `camcraft-sim-window`, který tuto kontrolu zobrazuje vedle programu |
 | `crates/post` | `camcraft-post` | Jádro postprocesorů `.cps` a samostatný binární program `post` |
 | `crates/kernel` | `camcraft-kernel` | Rozhraní k jádru B-rep: tenký trait `Kernel` (primitiva, booleovské operace, ofset, přechodové plochy, měření) a srovnávací test, který porovnává kandidátní jádra |
 | `crates/gcode` | `camcraft-gcode` | Parser G-kódu pro 3osé frézování (RS-274/NGC, ISO 6983) do drah nástroje CL |
@@ -54,4 +54,4 @@ CamCraft znovu implementuje chování viditelné pro uživatele (typy operací, 
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

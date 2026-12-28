@@ -56,8 +56,8 @@ CamCraft non crea un piazzamento per ogni angolo. Un solo piazzamento contiene t
 
 ## Modello, grezzo e origine pezzo
 
-1. **Importare il modello.** Fare clic su {{ <icon name="folder-open" /> }} **Model** e scegliere `examples/models/first-4axis-part.obj`. Un file OBJ non ha unità di misura e CamCraft legge i suoi numeri come millimetri. La pagina Stock mostra le dimensioni del modello: 1.5 x 0.75 x 0.75 in. L'asse della barra è l'asse X. L'estremità libera è a X 0 e l'asse passa per Y 0, Z 0.
-2. **Adattare il grezzo.** Fare clic su {{ <icon name="tree-stock" /> }} **Stock** nella barra multifunzione. Scegliere **Box**, impostare **Extra material** a 0 e fare clic su **Fit to Models**. Il grezzo è ora il parallelepipedo che racchiude la barra tonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Un grezzo Cylinder è sempre orientato lungo Z, perciò non può essere una barra lungo X. Il parallelepipedo tocca la barra sulle quattro facce di cui il lavoro esegue il taglio.
+1. **Importare il modello.** Scegliere **File** > **Import model…** e selezionare `examples/models/first-4axis-part.obj`. Un file OBJ non ha unità di misura e CamCraft legge i suoi numeri come millimetri. La pagina Stock mostra le dimensioni del modello: 1.5 x 0.75 x 0.75 in. L'asse della barra è l'asse X. L'estremità libera è a X 0 e l'asse passa per Y 0, Z 0.
+2. **Adattare il grezzo.** Aprire il menu del gruppo **Setup** (fare clic sul suo nome sotto i pulsanti) e scegliere {{ <icon name="tree-stock" /> }} **Stock**. Scegliere **Box** e **Around the model**, e impostare **Add sides**, **Add top** e **Add bottom** a 0. Ogni valore viene applicato quando si esce dal suo campo. Il grezzo è ora il parallelepipedo che racchiude la barra tonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con (sotto **Position and rotation**) **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Un grezzo Cylinder è sempre orientato lungo Z, perciò non può essere una barra lungo X. Il parallelepipedo tocca la barra sulle quattro facce di cui il lavoro esegue il taglio.
 3. **Controllare l'origine pezzo.** Fare clic su {{ <icon name="tree-wcs" /> }} **Origin**. Mantenere **X origin**, **Y origin** e **Z origin** a 0. L'origine pezzo G54 si trova così all'estremità libera della barra, sulla linea d'asse A.
 
 L'origine pezzo deve trovarsi sulla linea d'asse A. `tormach.cps` scrive ogni taglio indicizzato nel sistema di riferimento del pezzo ruotato, e ciò è corretto solo quando G54 Y0 e Z0 sono sulla linea attorno alla quale ruota il pezzo. Sulla macchina:
@@ -69,7 +69,7 @@ L'origine pezzo deve trovarsi sulla linea d'asse A. `tormach.cps` scrive ogni ta
 
 ## Strumenti
 
-Fare clic su {{ <icon name="tools" /> }} **Tools**, poi su **New tool…**. L'editor parte con una fresa a candela. Creare due utensili:
+Fare clic su {{ <icon name="tools" /> }} **Tools**, poi su **New...** e **New tool…**. L'editor parte con una fresa a candela. Creare due utensili:
 
 | Campo | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Scegliere **Add tool** per ciascuno. Gli utensili escono dal postprocessore come
 
 ## Le cinque lavorazioni
 
-Ogni lavorazione è uno {{ <icon name="op-slot" /> }} **Slot** della scheda del flusso di lavoro **2D**: una passata rettilinea tra due punti digitati. Per ogni riga delle tabelle seguenti:
+Ogni lavorazione è uno {{ <icon name="op-slot" /> }} **Slot** del gruppo **2D** della barra multifunzione: una passata rettilinea tra due punti digitati. Per ogni riga delle tabelle seguenti:
 
 1. Aggiungere uno **Slot**. Impostare il suo **Tool** e mantenere **Source** su Stock.
 2. Fare clic su **Rename**, digitare il nome e scegliere **Apply name**.
@@ -311,4 +311,4 @@ La cattura headless dell'interfaccia è disponibile. Le seguenti immagini della 
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

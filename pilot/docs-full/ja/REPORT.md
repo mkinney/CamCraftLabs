@@ -243,3 +243,41 @@ Not read a third time: the 1811 segments that the script did not list. This is n
 Without read 3: its tokens were not recorded.
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:36 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 4 / 5 / 1 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 9 |
+
+Class B:
+
+- `a2b06200`: "Air" (empty space) was translated as air cut; "could not make it" was weakened to "may not be able to".
+- `413ecf4c`: "In the air" was translated as "at the air-cut position"; air cut means a test run or cutting nothing.
+- `23b285a1`: "Part turned about Y" read as a part once turned; it is a part that rotates about Y (same for X).
+- `5b4707d5`: "That takes one row" was attached to the flat of the tool; it belongs to the face being cut.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 964 uses, 836 ok, 114 other sense, 14 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 13248 uses, 11561 ok, 1357 other sense, 330 violations.
+- Violations in the segments of this run: 2 ("chip load" 1, "cut" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: "First run" has two translations as a link text; センタカット and センターカット are mixed; スポットドリリング names the operation more than the tool.
+
+This is not a native review. Tokens and time were not recorded.

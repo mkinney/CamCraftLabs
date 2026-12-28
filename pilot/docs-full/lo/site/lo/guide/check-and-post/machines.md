@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | ເຄື່ອງກັດ | ການກັດ 2D, ການກັດ 3D, ການເຈາະ, ຫຼາຍແກນ | ຕົວແປງ post ສຳລັບການກັດທຸກຕົວ | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | ເຣົາເຕີ (router) | ການດຳເນີນງານດຽວກັນກັບເຄື່ອງກັດ, ພ້ອມຕົວເລືອກຂອງເຣົາເຕີ | ຕົວແປງ post ສຳລັບການກັດທຸກຕົວ | Tormach 24R, xsTECH, Sienci AltMill |
-| ເຄື່ອງກຶງ | ການກຶງ, ແລະ ການເຈາະ (Drill) ຕາມແນວແກນ | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (ສະບັບຮ່າງ) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| ເຄື່ອງກຶງ | ການກຶງ, ແລະ ການເຈາະ (Drill) ຕາມແນວແກນ | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D ແລະ 801T, ສະບັບຮ່າງ), Centroid CNC12 Lathe (ສະບັບຮ່າງ), Doosan Puma Lathe (ສະບັບຮ່າງ) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | ເຄື່ອງກຶງ-ກັດ (mill-turn, ມີເຄື່ອງມືໝຸນທີ່ມີກຳລັງຂັບ) | ການກັດ ແລະ ການກຶງ | ຕົວແປງ post ສຳລັບການກັດ ແລະ ການກຶງທຸກຕົວ, ຍົກເວັ້ນ Heidenhain Klartext | Multitasking 5-axis |
 | ພລາສມາ | Plasma Profile ເທົ່ານັ້ນ | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM ແບບລວດ / ແບບຈຸ່ມ (sinker) | Wire Contour (ລວດ EDM); Sinker Burn, Side Burn (EDM ແບບຈຸ່ມ) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (ຕ້ອງເຕີມຂໍ້ມູນ EDM ຂອງມັນໃຫ້ຄົບ), AGIECUT Classic 2S (ແມ່ແບບ, ສຳລັບຕົວແປງ post Agie Wire EDM (AgieVision) ເທົ່ານັ້ນ), G-EDM Wire EDM (ແມ່ແບບ, ສຳລັບຕົວແປງ post G-EDM Wire EDM; ໃຫ້ປ້ອນໄລຍະເຄື່ອນທີ່ຂອງແກນ ແລະ ຊຸດຄ່າຕັ້ງໄຟຟ້າຂອງທ່ານ), Brother HS-70A (ໃຫ້ປ້ອນໄລຍະເຄື່ອນທີ່ຂອງແກນຂອງມັນ; ປ່ຽນແທນຊຸດຄ່າຕັ້ງໄຟຟ້າຕົວຢ່າງ); ສຳລັບ EDM ແບບຈຸ່ມ ທ່ານຕ້ອງຈັດຫາແຟ້ມຂໍ້ມູນເຄື່ອງຈັກເອງ |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## ເຄື່ອງກັດ
 
-ເປັນຄ່າເລີ່ມຕົ້ນ. ແຖບ ribbon ສະແດງໝວດການກັດ (2D, 3D, ການເຈາະ, ຫຼາຍແກນ). ແກນໝູນໃນແຟ້ມຈະປົດລັອກການດຳເນີນງານແບບແກນໝູນ ແລະ ຫຼາຍແກນ; ແກນທີ່ລະບຸທິດທາງການອຽງ (ຫົວອຽງ ຫຼື trunnion) ຈະອຽງມີດຕັດ, ສ່ວນໂຕະ C ພຽງແຕ່ໝຸນຊິ້ນສ່ວນ. ໂປຣແກຣມທີ່ຂໍການອຽງທີ່ເຄື່ອງຈັກຄ້າງໄວ້ບໍ່ໄດ້ ຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່.
+ເປັນຄ່າເລີ່ມຕົ້ນ. ແຖບ ribbon ສະແດງກຸ່ມການກັດ (2D, Drill, 3D, Probe). ແກນໝູນ (rotary axis) ໃນແຟ້ມຈະເພີ່ມກຸ່ມ Multi-axis ພ້ອມກັບການດຳເນີນງານແບບແກນໝູນ (rotary) ແລະ ຫຼາຍແກນ; ແກນທີ່ລະບຸທິດທາງການອຽງ (ຫົວອຽງ ຫຼື trunnion) ຈະອຽງມີດຕັດ, ສ່ວນໂຕະ C ພຽງແຕ່ໝຸນຊິ້ນສ່ວນ. ໂປຣແກຣມທີ່ຂໍການອຽງທີ່ເຄື່ອງຈັກຄ້າງໄວ້ບໍ່ໄດ້ ຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່.
 
 ສຳລັບການຕັ້ງວຽກ 3+2, ວຽກ 4 ແກນ ແລະ 5 ແກນແບບຕໍ່ເນື່ອງ, ເຄື່ອງຈັກ ແລະ ຕົວແປງ post ໃດອະນຸຍາດ ແລະ ມີການກວດສອບຫຍັງ, ເບິ່ງ [ການກັດ 4 ແກນ ແລະ 5 ແກນ](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ post ອ່ານການຕັ້ງຂອງຕົວຄວບຄຸມ ແ�
 
 - `controller.haas_control` ເລືອກ `classic` ຫຼື `ngc` ສຳລັບ post ຂອງ Haas ເມື່ອ **Control generation** ຖືກຕັ້ງເປັນ **From machine**. ແມ່ແບບ Haas VF-7 Classic ເລືອກ `classic`. ຖ້າບໍ່ມີຊ່ອງນີ້, post ຈະໃຊ້ NGC.
 - `controller.work_offset_max` ແມ່ນແຖວ preset ສຸດທ້າຍຂອງຕົວຄວບຄຸມ. post ຈະປະຕິເສດໝາຍເລກຈຸດສູນຂອງຊິ້ນວຽກ (work offset) ທີ່ເກີນແຖວນັ້ນ ແລະ ບອກຊື່ການຕັ້ງຄ່ານັ້ນ.
+- `general.pallet_changer` ເປັນ true ຫຼື false. true ໝາຍຄວາມວ່າເຄື່ອງຈັກມີລະບົບສະຫຼັບພາເລດແບບສອງພາເລດ. ເມື່ອນັ້ນ post ຂອງ LinuxCNC ຈະຂຽນ M60 ລະຫວ່າງສອງສ່ວນຂອງໂປຣແກຣມທີ່ລະບຸພາເລດຕ່າງກັນ, ຫຼັງການຖອຍມີດຂຶ້ນ, ແລະ ສະເພາະສຳລັບສອງຊື່ນັ້ນເທົ່ານັ້ນ. ຄ່າທີ່ບໍ່ແມ່ນ true ຫຼື false ຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່ຂອງມັນ. ໂປຣແກຣມທີ່ລະບຸພາເລດທີສາມ, ຫຼື ທີ່ລະບຸພາເລດໃນບາງສ່ວນເທົ່ານັ້ນ, ຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່. post ອ່ານພາເລດຈາກກະແສຂໍ້ມູນໂປຣແກຣມ.
 - `tooling.marking_head` ລະບຸຫົວໝາຍຂອງເຄື່ອງ plasma, waterjet ຫຼື laser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` ແລະ `dy` ແມ່ນຕຳແໜ່ງຂອງຫົວໝາຍທຽບຈາກຫົວຕັດ, ໃນຫົວໜ່ວຍຄວາມຍາວຂອງແຟ້ມ. `on_code` ແລະ `off_code` ແມ່ນໝາຍເລກ M code ຈາກ 1 ຫາ 999. ລະຫັດທີ່ຕົວຄວບຄຸມໃຊ້ຢູ່ແລ້ວ (M0-M9, M30, M60, M200-M213) ຈະຖືກປະຕິເສດໂດຍລະບຸຊື່ຂອງມັນ, ແລະ ລະຫັດສອງອັນທີ່ຄືກັນ, ໄລຍະຫຍັບເປັນສູນ, ແລະ ຫົວໝາຍເທິງເຄື່ອງຈັກປະເພດອື່ນກໍຖືກປະຕິເສດເຊັ່ນກັນ. Center Punch ທີ່ໝາຍດ້ວຍຫົວໝາຍຕ້ອງມີບລັອກນີ້.
 - `tooling.max_tool_number` ແມ່ນໝາຍເລກເຄື່ອງມືສູງສຸດຂອງຕາຕະລາງເຄື່ອງມື. ທຸກ post ຈະປະຕິເສດໝາຍເລກເຄື່ອງມືທີ່ສູງກວ່າ ໂດຍລະບຸຊື່ມັນ, ກ່ອນທີ່ຈະຂຽນໂປຣແກຣມ: "tool number ... is above the machine tool table maximum ...". ໃຫ້ປ່ຽນໝາຍເລກຂອງເຄື່ອງມື, ຫຼື ລະບຸຂີດຈຳກັດຕົວຈິງຂອງຕົວຄວບຄຸມໃນແຟ້ມຂໍ້ມູນເຄື່ອງຈັກ. ເຄື່ອງຈັກທີ່ບໍ່ລະບຸຂີດຈຳກັດຈະໃຊ້ກົດຂອງ post ເອງ. ເຄື່ອງກັດ Tormach PathPilot ທີ່ມາພ້ອມໂປຣແກຣມລະບຸ 1000, ແລະ ເຄື່ອງກຶງ PathPilot ລະບຸ 99.
 - `tooling.d_number: "tool-number"` ເຮັດໃຫ້ post ຂອງ Siemens 840D ຂຽນຄົມຕັດ D ເທົ່າກັບໝາຍເລກເຄື່ອງມື T.
@@ -95,13 +96,13 @@ post ອ່ານການຕັ້ງຂອງຕົວຄວບຄຸມ ແ�
 
 ## ເຄື່ອງກຶງ
 
-spindle ຂອງຊິ້ນວຽກໝຸນຊິ້ນສ່ວນ; X ແມ່ນເສັ້ນຜ່ານສູນກາງ. ແຖບ ribbon ສະແດງ Drilling (ການເຈາະ Drill ຕາມແນວແກນ) ແລະ Turning. ການດຳເນີນງານກັດຖືກປະຕິເສດເທິງເຄື່ອງກຶງ, ແລະ Drill ໄດ້ຮັບອະນຸຍາດພຽງເພາະວ່າ ຮູທີ່ຢູ່ຕາມແກນຂອງ spindle ແມ່ນຮູທີ່ງ່າຍທີ່ສຸດຂອງປ້ອມມີດ (turret): ຮູທີ່ຢູ່ນອກແກນຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່ຂອງສິ່ງນັ້ນ.
+ແກນໝູນ (spindle) ຂອງຊິ້ນວຽກໝຸນຊິ້ນສ່ວນ; X ແມ່ນເສັ້ນຜ່ານສູນກາງ. ແຖບ ribbon ສະແດງ Turning ແລະ Drill (ການເຈາະ Drill ຕາມແນວແກນ). ການດຳເນີນງານກັດຖືກປະຕິເສດເທິງເຄື່ອງກຶງ, ແລະ Drill ໄດ້ຮັບອະນຸຍາດພຽງເພາະວ່າ ຮູທີ່ຢູ່ຕາມແກນຂອງແກນໝູນ (spindle) ແມ່ນຮູທີ່ງ່າຍທີ່ສຸດຂອງປ້ອມມີດ (turret): ຮູທີ່ຢູ່ນອກແກນຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມລະບຸຊື່ຂອງສິ່ງນັ້ນ.
 
 ການຕັ້ງຄ່າຂອງເຄື່ອງກຶງສາມາດລະບຸ **ຂີດຈຳກັດ rpm ຂອງການຍຶດຊິ້ນວຽກ**, ເຊິ່ງເປັນຄ່າສູງສຸດທີ່ກຳນົດໄວ້ຂອງຫົວຈັບ (chuck) ຫຼື collet. ພາຍໃຕ້ຄວາມໄວຕັດຄົງທີ່ (G96) ເພດານ rpm ທີ່ post ອອກມາ ແມ່ນຄ່າຕໍ່າສຸດໃນບັນດາຄ່າຂອງເຄື່ອງຈັກ, ຂອງເຄື່ອງມື ແລະ ຂອງການຍຶດຊິ້ນວຽກ. ພາຍໃຕ້ rpm ຄົງທີ່ (G97) ການດຳເນີນງານທີ່ເກີນຂີດຈຳກັດຈະຖືກປະຕິເສດຢູ່ດ່ານກວດໂປຣແກຣມ, ບໍ່ມີການຈຳກັດຄ່າລົງແບບງຽບໆເລີຍ. ໄລຍະຊັກຂອງແທ່ນເລື່ອນຖືກກວດສອບຕາມເສັ້ນທາງທີ່ post ອອກມາ.
 
 ແຟ້ມ Tormach 8L, 15L Slant-PRO ແລະ 15LX Slant-PRO ລະບຸ rigid tapping (ຈາກຄູ່ມືຜູ້ປະຕິບັດງານຂອງມັນ), ດັ່ງນັ້ນໜ້າຕ່າງ Machines ຈຶ່ງສະແດງ **yes** ສຳລັບເຄື່ອງເຫຼົ່ານີ້. ໃນ viewport, ແກນຂອງ spindle ເຄື່ອງກຶງວາງຈາກຊ້າຍຫາຂວາ ແລະ ພື້ນທີ່ເຮັດວຽກຂອງມັນເປັນຮູບຊົງກະບອກອ້ອມແກນນັ້ນ.
 
-Post: Fanuc Lathe (ຄ່າເລີ່ມຕົ້ນສຳລັບເຄື່ອງກຶງ) ແລະ Tormach PathPilot Lathe.
+Post: Fanuc Lathe (ຄ່າເລີ່ມຕົ້ນສຳລັບເຄື່ອງກຶງ), Tormach PathPilot Lathe, ແລະ Siemens Sinumerik Lathe (808D ແລະ 801T, ສະບັບຮ່າງ — ຜູ້ໃຊ້ທີ່ມີເຄື່ອງຈັກນັ້ນຕ້ອງເດີນເຄື່ອງໃນອາກາດໂດຍບໍ່ມີການຕັດ (air cut) ແລະ ສົ່ງ **Machine support report** ກ່ອນທີ່ແຖວຈະຂຽນວ່າ **supported**).
 
 ການປະຕິເສດທີ່ພົບເລື້ອຍ: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, ແລະ `<post> does not serve <machine>, a turning machine` (post ການກັດທີ່ໃຊ້ໃນການຕັ້ງຄ່າຂອງເຄື່ອງກຶງ).
 
@@ -160,4 +161,4 @@ Wire Contour ເຮັດວຽກເທິງແຟ້ມຂໍ້ມູນເ�
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

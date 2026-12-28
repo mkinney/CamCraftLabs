@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Orri hau **Probe** eragiketaren erreferentzia da; [eragiketen](@/guide/operations/_index.md) zintako **Drilling** taldean dago. Fitxei berei eta klik batek zer hautatzen duen jakiteko, ikus orri hori; baztertze-mezu batek oro har zer esan nahi duen jakiteko, ikus [Baztertze-mezu bat irakurtzea](@/guide/reference/refusals.md).
+Orri hau **Probe** eragiketaren erreferentzia da; [eragiketen](@/guide/operations/_index.md) zintako **Probe** taldean dago. Fitxei berei eta klik batek zer hautatzen duen jakiteko, ikus orri hori; baztertze-mezu batek oro har zer esan nahi duen jakiteko, ikus [Baztertze-mezu bat irakurtzea](@/guide/reference/refusals.md).
 
 Luzerak mm-tan daude (hazbetetan, hazbetetako dokumentu batean), eta aitzinapenak mm/min-tan (in/min).
 
@@ -81,4 +81,4 @@ Fanuc, Haas, Sinumerik, Mazak, Doosan DNM eta Tormach postprozesatzaileek zundak
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

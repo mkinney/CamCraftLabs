@@ -46,7 +46,7 @@ microARC 4はXまわりに回転するため、棒材の軸はX軸です。ワ�
 
 1. **機械を設定します。** ブラウザーで**Machine**の行をクリックします。**Library**の一覧で`Tormach 770MX + microARC 4`を選びます。
 2. **ポストを選びます。** ブラウザで **Post** の行をクリックし、一覧で `Tormach PathPilot` を選びます。
-3. **単位を設定します。** リボンの{{ <icon name="tree-stock" /> }} **Stock**をクリックします。**Units**の行で**Inches**を選びます。このプログラムは`G20`で始まります。
+3. **単位を設定します。** 同じページの **Program units** の行で **Inches** を選びます。このプログラムは `G20` で始まります。
 
 機械ファイルには、A軸について四つの事項が記載されています。プログラムを信用する前に、それぞれをお使いの機械と照らし合わせてください。
 
@@ -61,8 +61,8 @@ Aの速度360度毎分は、テスト移動でPathPilotシミュレーターが�
 
 ## モデル、素材、ワーク原点オフセット
 
-1. **モデルを読み込みます。** {{ <icon name="folder-open" /> }} **Model** をクリックし、`examples/models/first-continuous-4axis-part.obj` を選びます。OBJ ファイルには単位がなく、CamCraft はその数値をミリメートルとして読み取ります。モデルの軸は X 軸です。自由端は X 0 にあり、軸は Y 0, Z 0 を通ります。
-2. **素材を設定します。** Stock ページで **Box** を選びます。**Length (X)** に 2、**Width (Y)** に 0.75、**Height (Z)** に 0.75 を入力し、続けて **X center** に -1、**Y center** に 0、**Z bottom** に -0.375 を入力します。**Apply** をクリックします。このボックスは、ジョーから出ている 2 in 分の棒です。Cylinder のストックは常に Z に沿って立つため、X に沿った棒にはできません。
+1. **モデルを読み込みます。** **File** > **Import model…** を選び、`examples/models/first-continuous-4axis-part.obj` を選びます。OBJ ファイルには単位がなく、CamCraft はその数値をミリメートルとして読み取ります。モデルの軸は X 軸です。自由端は X 0 にあり、軸は Y 0, Z 0 を通ります。
+2. **素材を設定します。** **Setup** グループのメニューを開き（ボタンの下のグループ名をクリックします）、{{ <icon name="tree-stock" /> }} **Stock** を選びます。**Box** と **Fixed size** を選びます。**Length (X)** に 2、**Width (Y)** に 0.75、**Height (Z)** に 0.75 を入力し、続けて **Position and rotation** の下の **X center** に -1、**Y center** に 0、**Z bottom** に -0.375 を入力します。各値は、その欄を離れると適用されます。このボックスは、ジョーから出ている 2 in 分の棒です。Cylinder の素材は常に Z に沿って立つため、X に沿った棒にはできません。
 3. **ワーク原点オフセットを確認します。** {{ <icon name="tree-wcs" /> }} **Origin** をクリックします。**X origin**、**Y origin**、**Z origin** は 0 のままにします。
 
 回転軸の位置を CamCraft に指定する必要はありません。回転軸の加工ステップは、モデルから回転の中心軸を割り出します。その軸は、機械の A 軸の線上になければなりません。その後、ポストは各点をワーク原点オフセットを中心に回転させます。したがって、G54 の Y0 と Z0 は、テーブルが回る中心線上になければなりません。機械上で次のようにします。
@@ -77,7 +77,7 @@ Aの速度360度毎分は、テスト移動でPathPilotシミュレーターが�
 
 1/8 in のボールエンドミルを使います。その丸い先端は、パスの半径方向の接触点に沿って動きます。Rotary Parallel はフラットエンドミルやブルノーズ工具でも経路を計算しますが、そのようなプログラムはまだポスト出力できません。その工具が残す素材が測定されないためです。実際に切削したい部品には、ボールエンドミルの工具を使ってください。
 
-{{ <icon name="tools" /> }} **Tools** をクリックし、次に **New tool…** をクリックします。**Type** を **Ball nose** に設定し、次の値を入力します。
+{{ <icon name="tools" /> }} **Tools** をクリックし、次に **New...** と **New tool…** をクリックします。**Type** を **Ball nose** に設定し、次の値を入力します。
 
 | 項目 | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Aの速度360度毎分は、テスト移動でPathPilotシミュレーターが�
 
 ## 加工ステップ
 
-**Multi-axis** ワークフロータブから {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** を追加します。その **Tool** をボールエンドミルの `BN 1/8` に、**Source** をモデルの `first-continuous-4axis-part` に設定します。**Rename** をクリックし、`Journal` と入力して **Apply name** を選びます。次に、以下の値を設定します。
+リボンの **Multi-axis** グループから {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** を追加します。その **Tool** をボールエンドミルの `BN 1/8` に、**Source** をモデルの `first-continuous-4axis-part` に設定します。**Rename** をクリックし、`Journal` と入力して **Apply name** を選びます。次に、以下の値を設定します。
 
 | タブ | 設定 | 値 |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

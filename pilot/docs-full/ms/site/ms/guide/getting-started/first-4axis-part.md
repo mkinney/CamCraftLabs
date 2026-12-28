@@ -56,8 +56,8 @@ CamCraft tidak membuat satu persediaan untuk setiap sudut. Satu persediaan memua
 
 ## Model, bahan kerja dan ofset titik sifar bahan kerja
 
-1. **Import model.** Klik {{ <icon name="folder-open" /> }} **Model** dan pilih `examples/models/first-4axis-part.obj`. Fail OBJ tidak mempunyai unit dan CamCraft membaca nombornya sebagai milimeter. Halaman Stock menunjukkan saiz model: 1.5 x 0.75 x 0.75 in. Paksi bar ialah paksi X. Hujung bebas berada pada X 0 dan paksi itu melalui Y 0, Z 0.
-2. **Padankan bahan kerja.** Klik {{ <icon name="tree-stock" /> }} **Stock** dalam reben. Pilih **Box**, tetapkan **Extra material** kepada 0 dan klik **Fit to Models**. Bahan kerja kini ialah kotak yang memuatkan bar bulat itu: **Length (X)** 1.5, **Width (Y)** 0.75 dan **Height (Z)** 0.75, dengan **X center** -0.75, **Y center** 0 dan **Z bottom** -0.375. Bahan kerja Cylinder sentiasa berdiri di sepanjang Z, jadi ia tidak boleh menjadi bar di sepanjang X. Kotak itu menyentuh bar pada empat muka yang dikenakan pemotongan oleh kerja ini.
+1. **Import model.** Pilih **File** > **Import model…** dan pilih `examples/models/first-4axis-part.obj`. Fail OBJ tidak mempunyai unit dan CamCraft membaca nombornya sebagai milimeter. Halaman Stock menunjukkan saiz model: 1.5 x 0.75 x 0.75 in. Paksi bar ialah paksi X. Hujung bebas berada pada X 0 dan paksi itu melalui Y 0, Z 0.
+2. **Padankan bahan kerja.** Buka menu kumpulan **Setup** (klik namanya di bawah butang) dan pilih {{ <icon name="tree-stock" /> }} **Stock**. Pilih **Box** dan **Around the model**, dan tetapkan **Add sides**, **Add top** dan **Add bottom** kepada 0. Setiap nilai digunakan apabila anda meninggalkan medannya. Bahan kerja kini ialah kotak yang memuatkan bar bulat itu: **Length (X)** 1.5, **Width (Y)** 0.75 dan **Height (Z)** 0.75, dengan (di bawah **Position and rotation**) **X center** -0.75, **Y center** 0 dan **Z bottom** -0.375. Bahan kerja Cylinder sentiasa berdiri di sepanjang Z, jadi ia tidak boleh menjadi bar di sepanjang X. Kotak itu menyentuh bar pada empat muka yang dikenakan pemotongan oleh kerja ini.
 3. **Semak ofset titik sifar bahan kerja.** Klik {{ <icon name="tree-wcs" /> }} **Origin**. Kekalkan **X origin**, **Y origin** dan **Z origin** pada 0. Ofset titik sifar bahan kerja G54 kemudiannya berada di hujung bebas bar, pada garis tengah A.
 
 Ofset titik sifar bahan kerja mesti berada pada garis tengah A. `tormach.cps` menulis setiap pemotongan terindeks dalam kerangka bahagian yang telah diputarkan, dan itu betul hanya apabila G54 Y0 dan Z0 berada pada garisan yang menjadi paksi putaran bahagian itu. Pada mesin:
@@ -69,7 +69,7 @@ Ofset titik sifar bahan kerja mesti berada pada garis tengah A. `tormach.cps` me
 
 ## Alat
 
-Klik {{ <icon name="tools" /> }} **Tools**, kemudian **New tool…**. Editor bermula dengan pengisar hujung. Buat dua mata alat:
+Klik {{ <icon name="tools" /> }} **Tools**, kemudian **New...** dan **New tool…**. Editor bermula dengan pengisar hujung. Buat dua mata alat:
 
 | Medan | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Pilih **Add tool** untuk setiap satu. Mata alat dipascaproses sebagai T1 dan T2,
 
 ## Lima operasi
 
-Setiap operasi ialah {{ <icon name="op-slot" /> }} **Slot** daripada tab aliran kerja **2D**: satu laluan lurus antara dua titik yang ditaip. Untuk setiap baris dalam jadual di bawah:
+Setiap operasi ialah {{ <icon name="op-slot" /> }} **Slot** daripada kumpulan **2D** pada reben: satu laluan lurus antara dua titik yang ditaip. Untuk setiap baris dalam jadual di bawah:
 
 1. Tambah **Slot**. Tetapkan **Tool** miliknya, dan kekalkan **Source** pada Stock.
 2. Klik **Rename**, taip nama itu dan pilih **Apply name**.
@@ -311,4 +311,4 @@ Tangkapan UI tanpa paparan (headless) tersedia. Imej panduan berikut masih perlu
 
 ---
 
-**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ms&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Cadangkan perubahan:** [betulkan terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ms%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [betulkan teks bahasa Inggeris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ms%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ms&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Tiedosto | Sisältö |
 |---|---|
 | `setup.json` | manifesti, nollapisteen siirron alkupiste ja, jos aihio on särmiö tai lieriö, analyyttinen aihio |
-| `tools.json` | työvaiheiden työkalut: terä, varsi ja työkalunpidin |
+| `tools.json` | työvaiheiden työkalut: tyyppi, terä, varsi ja pidin sekä poran kärkikulma (`tip_angle_deg`) |
 | `part.stl` | kappale käännettynä siihen asentoon, jossa se on asetuksessa kiinnitettynä |
 | `stock.stl` | aihio, kun se ei ole akselien suuntainen särmiö tai pystyssä oleva lieriö |
 | `workholding/NN.stl` | asetuksen kappaleen kiinnitysvälineet ja koneen työpöytä |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Kaikki pituudet ovat millimetreinä asetuksen koordinaatistossa, myös suunnitelman Z-korkeudet. Ohjelman koordinaatti on asetuksen koordinaatti, josta on vähennetty nollapisteen siirron alkupiste.
 
-`sim-job` ei kirjoita mitään ja ilmoittaa syyn, kun työ ei voi kuvata todellista tilannetta: työstörata on vanhentunut tai puuttuu, aihio tai kappale puuttuu, aihiona on aiemmasta asetuksesta jäljelle jäänyt aihio, työkalu on muu kuin varsijyrsin, pallopääjyrsin tai nurkkasädejyrsin, työvaihe on sorvaus-, levy-, lanka-, kallistettu tai kiertoakselia käyttävä työvaihe, mukana on postprosessoriin viety kuvio tai nollapisteen siirto on kierretty tai käännetty ympäri. Työ ilmoittaa geometrian ja radat. Se ei todista, että ohjelmassa ei ole törmäyksiä.
+`sim-job` ei kirjoita mitään ja ilmoittaa syyn, kun työ ei voi kuvata todellista tilannetta: työstörata on vanhentunut tai puuttuu, aihio tai kappale puuttuu, aihiona on aiemmasta asetuksesta jäljelle jäänyt aihio, työkalu on muu kuin varsijyrsin, pallojyrsin, nurkkapyöristetty jyrsin tai teräväkärkinen pora (NC-pora, tasapohjapora, kierretappi ja muut reikätyökalut hylätään), työvaihe on sorvaus-, levy-, lanka-, kallistettu tai kiertoakselia käyttävä työvaihe, mukana on postprosessoriin viety kuvio tai nollapisteen siirto on kierretty tai käännetty ympäri. Työ ilmoittaa geometrian ja radat. Se ei todista, että ohjelmassa ei ole törmäyksiä.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` tulostaa jokaisen argumentin omalle rivilleen.) `importTools` ottaa tilan `"add"`, `"update"` tai `"replace"`, valinnaisen `holders`-argumentin, valinnaisen `format`-argumentin (`"auto"`, `"camtools"`, `"pathpilot"` tai `"hurco"`) ja valinnaisen `units`-argumentin (`"mm"` tai `"inch"`). Myös `exportTools` ottaa valinnaiset `format`- ja `units`-argumentit (tai tunnistaa PathPilotin `.csv`-tiedoston ja Hurcon `.TCM`-tiedoston polun tiedostopäätteestä). Sen tuloksessa on `warnings`: jokainen työkalu, jonka mittapituuden Hurco `.TCM` -tiedosto jättää pois. Lue [Työkalut ja työkalukirjastot](@/guide/set-up/tools.md) ennen kirjaston korvaamista. Sivulla kerrotaan tuetut tiedostomuodot, työkalujen numerot ja tuonnin hylkäykset. Vie kopio ennen korvaamista, jos haluat säilyttää nykyisen kirjaston.
+(`cam.log` tulostaa jokaisen argumentin omalle rivilleen.) `importTools` ottaa tilan `"add"`, `"update"` tai `"replace"`, valinnaisen `holders`-argumentin, valinnaisen `format`-argumentin (`"auto"`, `"camtools"`, `"pathpilot"` tai `"hurco"`) ja valinnaisen `units`-argumentin (`"mm"` tai `"inch"`). Myös `exportTools` ottaa valinnaiset `format`- ja `units`-argumentit (tai tunnistaa PathPilotin `.csv`-tiedoston ja Hurcon `.TCM`-tiedoston polun tiedostopäätteestä). Hurcon `.TCM`-vienti hylkää työkalun, jonka pidin ei ilmoita mittapituutta (vie tällainen työkalu `.camtools`-tiedostoon). Lue [Työkalut ja työkalukirjastot](@/guide/set-up/tools.md) ennen kirjaston korvaamista. Sivulla kerrotaan tuetut tiedostomuodot, työkalujen numerot ja tuonnin hylkäykset. Vie kopio ennen korvaamista, jos haluat säilyttää nykyisen kirjaston.
 
 Luo projektin radat ja aja se postprosessorin läpi (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | vain `--ui`: yksikään käynnissä oleva ikkuna ei vastannut (tai linkkitiedostot ovat vanhentuneita tai todentamattomia); mitään ei suoritettu | avoimen ikkunan väylä |
 | 4 | vain `--ui`: ikkuna on varattu toisen kutsun takia; mitään ei suoritettu | avoimen ikkunan väylä |
 
-Hylkäysilmoitukset tulostuvat stderr-virtaan, eikä hylätty postprosessointi kirjoita tiedostoa.
+Hylkäykset tulostuvat stderr-virtaan, eikä hylätty postprosessorin ajo kirjoita tiedostoa. Kun ohjelman portti tai varoitus hylkää postprosessorin ajon, stdout-virtaan tulee lisäksi yksi JSON-rivi: `reason` (stderr-virran teksti) ja `findings`. Jokaisessa havainnossa on `op`, `move`, `kind`, `message` ja `blocks_post` samoin kuin työkalu `verify` ne antaa; portin ongelmassa on myös `gate_kind`. Postprosessorin skriptin tekstissä `kind` on `null`. Hylkäys, jossa on pelkkä teksti, kuten alla olevat, ei tulosta JSON-riviä.
+
+Valinnalla `-o` komennon `process` JSON-vastauksessa on `post_findings`: kirjoitetun postprosessorin ajon varoitukset, jotka eivät estä mitään. Työn komentosarjassa `cam.post` palauttaa ne nimellä `findings`, ja myös hylätyn `cam.post`-kutsun virheessä on `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` ja jokainen `--fixture` ottavat särmiön `x0,y0,z0,x1,y1,z1` millimetreinä (mm) ohjelman ensimmäisen työkappaleen nollapisteen koordinaatistossa. `--tools` liittää kuhunkin työkalun numeroon sen halkaisijan millimetreinä sekä valinnaiset sanat: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` ja `holder=<diameter>x<length>`, esimerkiksi `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Karan tarkistus hylkää jokaisen syöttö-, kaari- tai työkiertoliikkeen, joka lastuaa aihiota karan ollessa pysähdyksissä (ei komentoa `M3` tai `M4` ohjelman alun, komennon `M5` tai työkalunvaihdon jälkeen); `probe` merkitsee koskettavan kosketusjärjestelmän, joka ei poista aihiota, ja vapauttaa kyseisen työkalun tarkistuksesta. Jos liike kara pysähdyksissä kulkee enintään noin kahden aihion ruudun etäisyydellä materiaalista ilman sellaista lastuamista, jonka aihion ruudukko voi näyttää, se ilmoitetaan arvioimattomaksi. `--wcs G54=x,y,z` antaa työkappaleen nollapisteen koneaseman, yhden kullekin nollapisteen siirrolle välillä G54–G59. Tarkistus, joka tarvitsee sellaisen siirron koneaseman, jota mikään `--wcs` ei anna, ilmoitetaan arvioimattomaksi. `--cell <mm>` asettaa aihion ruudukon ruudun; ilman sitä ruutu määräytyy pienimmän työkalun mukaan. `--passive-m 10,11` (tai `M10,M11`) nimeää koneen M-koodit, jotka eivät liikuta yhtäkään akselia, kuten kiinnittimen tai oven koodit: jokainen niistä säilytetään, eikä se liikuta mitään. Koodi, jonka lukija jo tuntee (M0–M9, M30, M88, M89), sekä M98 tai M99 hylätään.
+`--stock` ja jokainen `--fixture` ottavat särmiön `x0,y0,z0,x1,y1,z1` millimetreinä (mm) ohjelman ensimmäisen työkappaleen nollapisteen koordinaatistossa. `--tools` liittää kuhunkin työkalun numeroon sen halkaisijan millimetreinä sekä valinnaiset sanat: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` ja `holder=<diameter>x<length>`, esimerkiksi `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Karan tarkistus hylkää jokaisen syöttö-, kaari- tai työkiertoliikkeen, joka lastuaa aihiota karan ollessa pysähdyksissä (ei komentoa `M3` tai `M4` ohjelman alun, komennon `M5` tai työkalunvaihdon jälkeen); valinnalla `--dialect haas` kierteitystyökierto `G84`, jonka pyörimisnopeus on suurempi kuin nolla, käynnistää karan itse, joten sen liikkeet pyörittävät karaa, ja kara on työkierron jälkeen taas pysähdyksissä (`G84` ilman `S`-sanaa tai sanalla `S0` sekä `G74` lasketaan edelleen lastuamiseksi karan ollessa pysähdyksissä); `probe` merkitsee koskettavan kosketusjärjestelmän, joka ei poista aihiota, ja vapauttaa kyseisen työkalun tarkistuksesta. Jos liike kara pysähdyksissä kulkee enintään noin kahden aihion ruudun etäisyydellä materiaalista ilman sellaista lastuamista, jonka aihion ruudukko voi näyttää, se ilmoitetaan arvioimattomaksi. `--wcs G54=x,y,z` antaa työkappaleen nollapisteen koneaseman, yhden kullekin nollapisteen siirrolle välillä G54–G59. Tarkistus, joka tarvitsee sellaisen siirron koneaseman, jota mikään `--wcs` ei anna, ilmoitetaan arvioimattomaksi. Asema on karan nokan paikka, kun se on siirron nollapisteessä: tarkistus lisää jokaisen työkalun koko pituuden (lastu-urat, varsi ja pidin). Työkalu, jolta puuttuu `flute=` tai `holder=`, ilmoitetaan arvioimattomaksi konemallia vasten ja Z-rajan osalta silloin, kun sen kärki ei ole ylärajan ohi. Konetiedostossa, jossa ei ole URDF-mallia, jokainen rivi, jolla G28, G30 tai G53 ilmoittaa Z-arvon, ilmoitetaan arvioimattomaksi: tiedosto ei anna Z-kelkan rajaa. `--cell <mm>` asettaa aihion ruudukon ruudun; ilman sitä ruutu määräytyy pienimmän työkalun mukaan. `--passive-m 10,11` (tai `M10,M11`) nimeää koneen M-koodit, jotka eivät liikuta yhtäkään akselia, kuten kiinnittimen tai oven koodit: jokainen niistä säilytetään, eikä se liikuta mitään. Koodi, jonka lukija jo tuntee (M0–M9, M30, M88, M89), sekä M98 tai M99 hylätään.
+
+**Suorat pistot.** `entry`-tarkistus lukee jokaisen suoran syöttöliikkeen alas aihioon. Se hylkää liikkeen NC-rivin mukaan, kun työkalulla ei ole terää keskellään tai kun reikä on syvempi kuin lastu-ura. Ilmoita työkalu sanalla `center-cut` tai `no-center-cut` sekä sanalla `flute=` valinnassa `--tools`, esimerkiksi `T1=10:flute=20:no-center-cut`; `ball`-työkalu ei tarvitse sanaa. Jos työkalu ei ilmoita näitä, sen pisto ilmoitetaan arvioimattomaksi. Samoin ilmoitetaan pisto ohueen pohjaan, reunaan tai seinään, jota aihion ruudukko ei erota ilmasta, kun työkalu ei pystyisi tekemään sitä; pienempi `--cell` lukee tarkemmin. Myöskään pistoa indeksoidussa A-asennossa tai sellaisessa asennossa tehdyn lastuamisen jälkeen ei arvioida.
+
+Syöttöliike alas, joka ei ole suora, luetaan vain yhdessä tapauksessa: se on jyrkempi kuin 30 astetta vaakatasosta, ja sen työkalu ilmoittaa sanan `no-center-cut` tai ei kumpaakaan sanaa. Tällaiselle työkalulle se ei ole ramppi, eikä se ole suora pisto. Kun se menee materiaaliin tai liian lähelle sitä aihion ruudukkoon nähden, se ilmoitetaan arvioimattomaksi NC-rivin mukaan. Muutaman asteen ramppia ja G2- tai G3-kierukkaa ei lueta, ja tarkistuksen PASS-rivi kertoo tämän.
+
+Tarkistuksen on tiedettävä asema, josta Z-suuntainen syöttöliike alkaa: X, Y ja Z. Se ei tiedä näistä yhtäkään ennen ensimmäistä liikettä ilman valintaa `--start` eikä sellaisen G28-, G30- tai G53-liikkeen jälkeen, joka tehdään työkappaleen nollapisteessä, jolle ei ole annettu valintaa `--wcs`. Akseli tunnetaan taas sellaisen G90-tilassa olevan G0- tai G1-rivin jälkeen, joka ilmoittaa sen, ja asema tunnetaan, kun kaikki kolme tunnetaan. Z-suuntainen syöttöliike ennen sitä ilmoitetaan arvioimattomaksi NC-rivin mukaan; anna `--wcs` ja `--start` tai ilmoita X, Y ja Z pikaliikkeissä ennen pistoa. Myös kosketusjärjestelmä (`probe`), joka ajaa syötöllä suoraan materiaaliin, ilmoitetaan arvioimattomaksi, eikä se tarvitse sanaa `center-cut` tai `flute=`.
+
+### Tarkistus sim-työtä vasten
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Valinnalla `--job` aihio, työkalut, kiinnitysvälineet ja työkappaleen nollapiste tulevat yhden asetuksen sim-työstä, joten `--stock`, `--tools` ja `--fixture` hylätään. `--job` ottaa myös itse `.cc`- tai `.camproj`-projektin ja valinnan `--setup`, kun projektissa on useita asetuksia: samassa kansiossa kuin `camcraft-sim` oleva `camcraft-cli` kirjoittaa työn väliaikaiseen kansioon, joka poistetaan.
+
+Tarkistus hylkää ohjelman, joka käyttää muuta työkappaleen nollapistettä kuin työ tai joka käyttää koodia `G10`, `G52` tai `G92`. Se ei arvioi sitä, mitä työ ei ilmoita tarkasti, ja sanoo sen: hilaverkkona annettua aihiota, työkalua, jolla ei ole täydellistä pidintä, eikä työtä, jossa ei ole kiinnitysvälineitä tai jonka kiinnitysvälineluettelo ei ole täydellinen (työpöytä, jolla ei ole kiinnitysvälineen mallia, on tällainen luettelo). Kiinnitysväline, jonka hilaverkko ei ole suljettu, arvioidaan sen rajaavana särmiönä.
+
+Pora lastuaa kärkikartiollaan työkiertonsa jokaisen pistoaskeleen läpi. Suoraan ylöspäin menevä pikaliike lukee poran tämän kartion kanssa, joten vetäytyminen reiästä on vapaa. Kaikki muut pikaliikkeet lukevat poran koko halkaisijan sen kärkeen asti, joten ne voivat ilmoittaa materiaalista, johon kärki ei osuisi, esimerkiksi pikaliike takaisin alas porattuun reikään. Pysähtynyttä karaa, joka vain koskettaa porattua reikää, ei arvioida. Työkalu, jonka tyyppiä ei ole ilmoitettu tiedostossa `tools.json`, arvioidaan varsijyrsimenä, pallojyrsimenä tai nurkkapyöristettynä jyrsimenä, ja huomautus nimeää sen.
+
+`entry`-tarkistus ajetaan myös työlle. Työn pora lastuaa keskeltään. Työ ei ilmoita tätä muuntyyppisestä työkalusta, joten sen suora pisto materiaaliin ilmoitetaan arvioimattomaksi.
+
+Hyväksytty tulos **ei** kerro, että ohjelma vastaa työn suunniteltuja työstöratoja tai että se säästää kappaleen: kumpaakaan ei verrata.
 
 Vanhempi CLFile-tiedoston aihiosimulointi ilman käyttöliittymää on nyt `camcraft-sim cl`. `camcraft-sim cl --help` ja `camcraft-sim check --help` tulostavat kummankin valitsimet.
 
@@ -285,4 +311,4 @@ Vanhempi CLFile-tiedoston aihiosimulointi ilman käyttöliittymää on nyt `camc
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

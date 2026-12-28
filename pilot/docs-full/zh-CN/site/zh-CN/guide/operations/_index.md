@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** 主轴转速和进给速率。
 - **Machine:** 仅出现在少数驱动自身专用机床功能的类型上。
 
-页面上的修改在单击 **应用** 或 {{ <icon name="act-generate" /> }} **生成** 之前处于待定状态。这两个操作都可以用 Ctrl+Z（macOS 上为 Cmd+Z）撤销。
+页面上的修改在单击 **应用** 或 {{ <icon name="act-generate" /> }} **生成** 之前处于待定状态。**关闭** 以及切换到另一页面也会应用这些修改；页面更多菜单中的 **放弃编辑** 则丢弃它们。已应用的修改可以用 Ctrl+Z（macOS 上为 Cmd+Z）撤销。
 
 每种车削类型在[车削工序](@/guide/operations/operations-turning.md)中都有单独的章节，介绍其设置、默认值和常见的拒绝情况。
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **生成**会计算刀路并对其进行检查。一道工序可处于三种状态之一（由其浏览器图标显示）：
 
-- {{ <icon name="badge-never" /> }} **尚无刀路：**从未生成过。
-- {{ <icon name="badge-stale" /> }} **已过时：**它所依赖的某项内容（模型、毛坯、刀具、工件坐标系或其自身设置）在生成之后发生了变化。请重新生成。
-- {{ <icon name="badge-ok" /> }} **已生成：**缓存的刀路与其输入一致。
+- {{ <icon name="badge-never" /> }} **Never generated：**从未生成过。
+- {{ <icon name="badge-stale" /> }} **Needs regenerate：**它所依赖的某项内容（模型、毛坯、刀具、工件坐标系或其自身设置）在生成之后发生了变化。请重新生成。
+- {{ <icon name="badge-ok" /> }} **Up to date：**缓存的刀路与其输入一致。
 
 在桌面应用中，刀路在后台生成。运行期间，视口顶部中央的卡片会显示 **生成**，以及工序名称、当还有更多工序排队等待时的 "(2 of 5)"、已运行的秒数、进度条和**取消生成**按钮。当刀路生成完毕、生成被拒绝（原因会保留在 **Issues** 卡片中）或您取消时，该卡片消失。取消会保留旧刀路，并丢弃排队等待的工序。
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

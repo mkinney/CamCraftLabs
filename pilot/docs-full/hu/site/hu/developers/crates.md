@@ -19,7 +19,7 @@ A CamCraft egy Cargo munkaterület. Minden crate egyetlen feladatkört lát el.
 | `crates/tools` | `camcraft-tools` | Szerszámkönyvtár és a szerszámokra vonatkozó törvények |
 | `crates/motion` | `camcraft-motion` | Szerszámpálya-generátorok: 2D, 3D, fúrás, többtengelyes, esztergálás |
 | `crates/sim` | `camcraft-sim` | Az előgyártmány szimulációja és az ellenőrző |
-| `crates/simview` | `camcraft-simview` | Az önálló `camcraft-sim` bináris: a `cl` a CLFile fogásait végzi el egy hasáb alakú előgyártmányon; a `check` egy posztolt, 3 tengelyes G-kód-fájlt bírál el egy gépfájl, egy posztprocesszor és az előgyártmány alapján |
+| `crates/simview` | `camcraft-simview` | Az önálló `camcraft-sim` bináris: a `cl` a CLFile fogásait végzi el egy hasáb alakú előgyártmányon; a `check` egy posztolt, 3 tengelyes G-kód-fájlt bírál el egy gépfájl, egy posztprocesszor és az előgyártmány alapján. A `window` funkció hozzáadja a `camcraft-sim-window` programot, amely ezt az ellenőrzést a program mellett jeleníti meg |
 | `crates/post` | `camcraft-post` | A `.cps` posztprocesszor-motor és az önálló `post` bináris |
 | `crates/kernel` | `camcraft-kernel` | A B-rep kernel illesztési rétege: egy vékony `Kernel` trait (primitívek, Boole-műveletek, eltolás, lekerekítő átmenetek, mérés) és a jelölt motorokat összehasonlító tesztpad |
 | `crates/gcode` | `camcraft-gcode` | 3 tengelyes marási G-kód (RS-274/NGC, ISO 6983) elemzője, amely CL szerszámpályákat állít elő |
@@ -54,4 +54,4 @@ A CamCraft a felhasználó által látható viselkedést (művelettípusok, para
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

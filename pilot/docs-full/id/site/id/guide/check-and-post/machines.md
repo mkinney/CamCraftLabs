@@ -17,7 +17,7 @@ File mesin (`.mch`) mendeklarasikan **jenis**: `mill`, `router`, `lathe`, `mill-
 |---|---|---|---|
 | Mesin frais | Frais 2D, Frais 3D, Pengeboran, Multi-sumbu | semua post frais | VMC 3 sumbu, Kepala miring 5 sumbu, Tormach, Carvera |
 | Router | operasi yang sama dengan Mesin frais, dengan opsi router | semua post frais | Tormach 24R, xsTECH, Sienci AltMill |
-| Mesin bubut | Pembubutan, ditambah operasi mengebor aksial (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (masih draf) | Pusat pembubutan 2 sumbu, Tormach 8L, 15L, 15LX |
+| Mesin bubut | Pembubutan, ditambah operasi mengebor aksial (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D dan 801T, masih draf), Centroid CNC12 Lathe (masih draf), Doosan Puma Lathe (masih draf) | Pusat pembubutan 2 sumbu, Tormach 8L, 15L, 15LX |
 | Mill-turn (pahat berputar bertenaga) | frais dan pembubutan | semua post frais dan bubut, kecuali Heidenhain Klartext | Multitasking 5 sumbu |
 | Plasma | Hanya Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | Wire / sinker EDM | Kontur kawat (wire EDM); Sinker Burn, Side Burn (sinker EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (lengkapi data EDM-nya), AGIECUT Classic 2S (templat, hanya untuk post Agie Wire EDM (AgieVision)), G-EDM Wire EDM (templat, untuk post G-EDM Wire EDM; masukkan jarak gerak sumbu dan kondisi Anda), Brother HS-70A (masukkan jarak gerak sumbunya; ganti kondisi contoh); sediakan file mesin sinker |
@@ -30,7 +30,7 @@ Pemilih mencantumkan post untuk jenis mesin pada setting benda kerja. Post yang 
 
 ## Mesin frais
 
-Jenis bawaan. Pita menampilkan bagian-bagian frais (2D, 3D, Pengeboran, Multi-sumbu). Sumbu putar di dalam file membuka operasi sumbu putar dan multi-sumbu; sumbu yang menyatakan arah kemiringan (kepala miring atau trunnion) memiringkan pahat, sedangkan meja C hanya memutar komponen. Program yang meminta kemiringan yang tidak dapat dipertahankan mesin ditolak dengan disebut namanya.
+Jenis bawaan. Ribbon menampilkan grup frais (2D, Drill, 3D, Probe). Sumbu putar di dalam file menambahkan grup Multi-axis dengan operasi sumbu putar dan multi-sumbu; sumbu yang menyatakan arah kemiringan (kepala miring atau trunnion) memiringkan pahat, sedangkan meja C hanya memutar komponen. Program yang meminta kemiringan yang tidak dapat dipertahankan mesin ditolak dengan disebut namanya.
 
 Untuk menyiapkan pekerjaan 3+2, 4 sumbu kontinu, dan 5 sumbu, mesin dan post mana yang mengizinkannya, serta apa yang diperiksa, lihat [Pemesinan 4 sumbu dan 5 sumbu](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Post membaca pengaturan kontrol dan perkakas berikut dari file mesin.
 
 - `controller.haas_control` memilih `classic` atau `ngc` untuk post Haas jika **Control generation** diatur ke **From machine**. Templat Haas VF-7 Classic memilih `classic`. Jika kolom ini tidak ada, post memakai NGC.
 - `controller.work_offset_max` adalah baris preset terakhir pada kontrol. Post menolak titik nol benda kerja dengan nomor preset di atas baris tersebut dan menyebut nama setting benda kerjanya.
+- `general.pallet_changer` bernilai true atau false. True berarti mesin memiliki pengangkut dua palet (shuttle). Post LinuxCNC kemudian menulis M60 di antara dua bagian yang menyebutkan palet berbeda, setelah retract, dan hanya untuk kedua nama tersebut. Nilai yang bukan true atau false ditolak dengan disebut namanya. Program yang menyebutkan palet ketiga, atau yang menyebutkan palet hanya pada sebagian bagian, ditolak dengan disebut namanya. Post membaca palet dari aliran program.
 - `tooling.marking_head` menyatakan kepala penanda pada mesin plasma, waterjet atau laser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` dan `dy` adalah posisi kepala penanda dari kepala potong, dalam satuan panjang file tersebut. `on_code` dan `off_code` adalah nomor kode M dari 1 hingga 999. Kode yang sudah dipakai oleh kontrol (M0-M9, M30, M60, M200-M213) ditolak dengan pesan yang menyebut namanya, begitu juga dua kode yang sama, offset bernilai nol, dan kepala penanda pada jenis mesin yang lain. Center Punch yang menandai dengan kepala penanda memerlukan blok ini.
 - `tooling.max_tool_number` adalah nomor pahat tertinggi pada tabel pahat. Setiap post menolak nomor pahat yang lebih tinggi dengan menyebutnya, sebelum menulis program: "tool number ... is above the machine tool table maximum ...". Ubah nomor pahat tersebut, atau nyatakan batas kontrol yang sebenarnya di file mesin. Mesin yang tidak menyatakan batas tetap memakai aturan post itu sendiri. Mesin frais Tormach PathPilot bawaan menyatakan 1000, dan mesin bubut PathPilot 99.
 - `tooling.d_number: "tool-number"` membuat post Siemens 840D menulis mata potong D yang sama dengan nomor pahat T.
@@ -95,13 +96,13 @@ Pustaka ini juga menyediakan mesin **Sienci AltMill 2x4**, **4x4**, dan **4x8**,
 
 ## Mesin bubut
 
-Spindel kerja memutar komponen; X adalah diameter. Ribbon menampilkan Drilling (Drill aksial) dan Turning (pembubutan). Operasi frais ditolak pada mesin bubut, dan Drill (mengebor) diterima hanya karena lubang di sepanjang sumbu spindel adalah lubang paling sederhana bagi turret: lubang di luar sumbu ditolak, dan pesannya menyebutkan namanya.
+Spindel kerja memutar komponen; X adalah diameter. Ribbon menampilkan Turning (pembubutan) dan Drill (Drill aksial). Operasi frais ditolak pada mesin bubut, dan Drill (mengebor) diterima hanya karena lubang di sepanjang sumbu spindel adalah lubang paling sederhana bagi turret: lubang di luar sumbu ditolak, dan pesannya menyebutkan namanya.
 
 Setting benda kerja pada mesin bubut dapat menyatakan **batas rpm pencekam benda kerja**, yaitu nilai maksimum yang ditetapkan untuk cekam atau kolet. Pada kecepatan potong konstan (G96), batas atas rpm yang ditulis post adalah yang terendah di antara batas mesin, pahat, dan pencekam benda kerja. Pada rpm konstan (G97), operasi yang melebihi batas ditolak di gerbang program, tidak pernah dibatasi secara diam-diam. Langkah eretan dinilai pada lintasan hasil post.
 
 File Tormach 8L, 15L Slant-PRO, dan 15LX Slant-PRO menyatakan rigid tapping (dari manual operatornya), sehingga jendela Machines menampilkan **yes** untuk mesin-mesin tersebut. Di viewport, sumbu spindel mesin bubut membentang dari kiri ke kanan dan ruang kerjanya berupa silinder di sekitar sumbu tersebut.
 
-Post: Fanuc Lathe (bawaan untuk mesin bubut) dan Tormach PathPilot Lathe.
+Post: Fanuc Lathe (default untuk mesin bubut), Tormach PathPilot Lathe, dan Siemens Sinumerik Lathe (808D dan 801T, masih draf — pengguna yang memiliki mesin tersebut harus menjalankan uji potong di udara (air cut) dan mengirim **Machine support report** sebelum barisnya menyatakan **supported**).
 
 Penolakan yang umum: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, dan `<post> does not serve <machine>, a turning machine` (post frais pada setting benda kerja mesin bubut).
 
@@ -160,4 +161,4 @@ Operasi dinilai terhadap mesin pada saat posting, sehingga memindahkan sebuah se
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

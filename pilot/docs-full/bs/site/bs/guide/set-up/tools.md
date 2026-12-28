@@ -15,13 +15,13 @@ aliases = ["guide/tools/"]
 
 ## Kreiranje i uređivanje alata
 
-Otvorite {{ <icon name="tools" /> }} **Tools** u grupi Setup na traci. Odaberite **New tool…**, dajte alatu jedinstven naziv i odaberite njegov tip. Unesite vrijednosti za rezni dio, spiralni utor, dršku, držač, brzinu i posmak. Odaberite **Add tool** da ga sačuvate.
+Otvorite {{ <icon name="tools" /> }} **Tools** na lijevom kraju vrpce. Odaberite **New...**, zatim **New tool…**, dajte alatu jedinstven naziv i odaberite njegov tip. Unesite vrijednosti za rezni dio, spiralni utor, dršku, držač alata, brzinu i posmak. Odaberite **Add tool** da ga sačuvate.
 
 **Tools** otvara zaseban prozor **Tool library**, a ne usidreno okno. Možete ga držati otvorenim pored prikaza modela dok Properties prikazuje drugi predmet. Stare usidrene kartice Tool library više nema. Prozor se otvara i preko **View > Tool library…**. Na stranici **Cutting tools** odaberite **Document** za alate ovog posla ili **Catalog** za ugrađene alate. Filteri po tipu alata i nazivu primjenjuju se na oba izvora. **My library** prikazuje vaše vlastite komponente alata (pogledajte [Komponente i sklopovi alata](#tool-components-and-stacks)).
 
-Prozor na svakoj stranici ima jedno zaglavlje i jedno podnožje. Zaglavlje sadrži put nazad, naziv stranice te kartice **Cutting tools** (rezni alati) i **Holders** (držači). Podnožje prikazuje savjet i dugmad stranice: **Close** na listi ili **Duplicate**, **Cancel** i **Apply** u uređivaču.
+Prozor na svakoj stranici ima jedno zaglavlje i jedno podnožje. Zaglavlje sadrži put nazad, naziv stranice te kartice **Cutting tools** (rezni alati) i **Holders** (držači alata). Podnožje prikazuje savjet i dugmad stranice: **Close** na listi ili **Duplicate**, **More**, **Revert** i **Apply** na otvorenom alatu. Novi alat tu ima **Cancel** i **Add tool**.
 
-**Duplicate** je onemogućeno dok uređivač sadrži nacrt koji niste primijenili: polja alata, izbor držača ili konturu držača Custom, uvezeno ili ponovo postavljeno tijelo, ili složaj komponenti koji se razlikuje od sačuvanog. Tekst koji se prikaže pri prelasku mišem navodi svaki nacrt s neprimijenjenim izmjenama i dugme Apply kojim se on primjenjuje. Klik na onemogućeno dugme ne radi ništa i zadržava nacrt. Nakon što primijenite nacrt, Duplicate ponovo radi.
+**Duplicate** je onemogućeno dok uređivač sadrži nacrt koji niste primijenili: polja alata, izbor držača alata ili konturu držača alata Custom, uvezeno ili ponovo postavljeno tijelo, ili složaj komponenti koji se razlikuje od sačuvanog. Tekst koji se prikaže pri prelasku mišem navodi svaki nacrt s neprimijenjenim izmjenama. **Apply** primjenjuje ih sve. Klik na onemogućeno dugme ne radi ništa i zadržava nacrt. Nakon što primijenite nacrt, Duplicate ponovo radi. **Export…** i **Save to My tools** pod **More** čekaju iz istog razloga: oni zapisuju sačuvani alat, a ne vrijednosti koje ste upisali.
 
 Lista alata ima jedan red zaglavlja s jednim poljem za pretragu, **Search tools**. Pretraga čita naziv, tip, promjer, držač, broj alata, kataloški broj dijela i dobavljača. Zaglavlje prikazuje "N of M tools" (N od M alata). Bočna traka lijevo prikazuje sve kategorije alata. Lista ima kolonu **Recipes** i kolonu **in document**.
 
@@ -39,19 +39,19 @@ U listi Document kolona **Holder** pokazuje koji držač alat ima:
 
 Nacrtani profil i uvezeno tijelo ne navode mjernu dužinu držača, a CamCraft je ne pogađa iz konture. Pokažite mišem na ćeliju držača (Holder) da vidite šta koriste provjere sudara. Za alat za glodanje s **No holder** one koriste cilindar držača iz dimenzija alata, a tekst navodi njegovu veličinu.
 
-Da izmijenite alat iz dokumenta u ovom prozoru, odaberite **Edit** u listi Document. Lista postaje bočna traka s alatima; **All tools** vraća na listu. Na kartici **Tool** uređuju se tip, geometrija i broj alata. Na kartici **Details** uređuju se grupa materijala i kataloški podaci. Izmijenite polja i odaberite **Apply**. Izmjena geometrije i kataloških podataka je jedan korak poništavanja. Prozor čuva vlastiti nacrt; kucanje u njemu ne prepisuje zaseban nacrt u Properties. Odabir alata u prozoru ne prebacuje Properties na taj alat.
+Da biste u ovom prozoru promijenili alat dokumenta, odaberite ga na listi Document i izaberite **Edit...**. Alat zauzima cijeli prozor, sa svojim crtežom pored polja; **‹ List** vraća na listu. Polja su raspoređena u odjeljke **Tool**, **Geometry**, **Holder**, **Cutting data** i **Details** (grupa materijala i kataloški podaci). Promijenite polja i odaberite **Apply**: brojevi, držač alata i naziv čine jedan korak za poništavanje. Ako je nešto od toga odbijeno, ništa se ne sprema, a svaka upisana vrijednost ostaje. Kada napustite alat pomoću **‹ List**, druge stranice ili **Close**, vaše izmjene se također primjenjuju. **Revert** ih odbacuje. Prozor vodi vlastiti nacrt; upisivanje u njemu ne prepisuje zaseban nacrt u Properties. Odabir alata u prozoru ne preusmjerava Properties.
 
-Kartica **Tool** prikazuje naziv, broj alata, broj zuba, ugao zavojnice, materijal alata i mogućnost rezanja centrom. Prikazuje i prepust te mjernu dužinu koja iz njega proizlazi. Provjera raspona stezanja upozorava vas kada je drška izvan raspona stezanja držača. Zadani prikaz je bočni crtež alata u mjerilu.
+Otvoreni alat prikazuje naziv, broj alata, broj zuba, ugao zavojnice, materijal alata i mogućnost rezanja centrom. Prikazuje i prepust te dužinu od mjerne linije vretena koja iz njega proizlazi. Provjera raspona stezanja upozorava vas kada je drška izvan raspona stezanja držača alata. Prepust prati dužinu alata izvan držača alata (rezni dio i drška zajedno) dok ne upišete vlastitu mjeru. Nikada ne može biti duži od te dužine: stranica to javlja kada ga kraći alat smanji. Zadani pogled je bočni crtež alata u mjerilu.
 
 Kada dodajete alat na mašini s rezervisanim džepovima, prozor prikazuje isti sljedeći broj alata koji daje **Add tool**. Mašina čiji su svi džepovi za sondu zauzeti dobija odbijanje u kojem piše šta treba učiniti. Ako je broj obrtaja alata izvan raspona vretena montirane mašine, prozor i MCP naredba `add_tool` odmah upozoravaju. Provjera mašine navodi rješenje: izmijenite broj obrtaja alata ili primijenite režime rezanja.
 
 I dalje možete odabrati alat iz dokumenta u pregledniku kako biste uredili njegove postavke u Properties. **Edit tool shape** otvara postojeći prozor oblika; ako Properties prikazuje drugi alat, prvo prelazi na ovaj alat radi uređivanja oblika. Izmjene i uvozi upisuju se u historiju poništavanja. Zbog promjene geometrije operacije koje koriste alat mogu postati zastarjele. Ponovo generišite te operacije prije postprocesiranja.
 
-Izvor **Catalog** u prozoru biblioteke alata nudi ugrađene alate. Odaberite **Add** pored dostupne stavke da je kopirate u dokument. Kopija se zatim može uređivati. Kartica **Details** u uređivaču sprema grupu materijala, broj dijela, dobavljača, prevlaku i napomene; ugao zavojnice nalazi se na kartici **Tool**. U Properties ti su podaci u grupi **Catalog**. Prenose se zajedno s alatom u projektu i u biblioteci. Pri uvozu alati se uparuju po imenu, a ne po broju dijela.
+Izvor **Catalog** u prozoru biblioteke alata nudi ugrađene alate. Odaberite **Add** pored dostupne stavke da je kopirate u dokument. Kopija se zatim može uređivati. Odjeljak **Details** u uređivaču sprema grupu materijala, broj dijela, dobavljača, prevlaku i napomene; ugao zavojnice nalazi se u odjeljku **Geometry**. Ti podaci prenose se zajedno s alatom u projektu i u biblioteci. Pri uvozu alati se uparuju po imenu, a ne po broju dijela.
 
 Ureznik pamti svoj smjer (lijevi ili desni). Uređivač ureznika ima potvrdni okvir **Left-hand tap**. Savjet uz taj red kaže da postprocesor koji ne deklarira `leftHandTapping` odbija ovaj ureznik pri postprocesiranju. Stariji alati su desni. Haas postprocesor lijevo kruto urezivanje navoja ispisuje kao G74 uz M04. Nijedan drugi ugrađeni postprocesor ne ispisuje ciklus lijevog urezivanja navoja, pa CamCraft na njemu odbija lijevi ureznik pri postprocesiranju, prije nego što se zapiše ijedna NC datoteka. Poruka navodi operaciju: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Izlaz za desni smjer ostaje nepromijenjen. Smjer se prenosi zajedno s alatom u projektima, bibliotekama alata i pri poništavanju.
 
-I rezni alat pamti svoj smjer (lijevi ili desni). Svaka vrsta alata koja okreće vreteno ima red **Left-hand cutter (spindle reverse, M4)**. Za lijevorezni alat postprocesor ispisuje `M4`. Postprocesor koji ne može okretati vreteno unazad odbija lijevorezni alat i pri tome navodi njegovo ime, i pri kreiranju i pri postprocesiranju. Zbog promjene smjera operacije koje koriste alat postaju zastarjele. Projekt s lijevoreznim alatom zahtijeva verziju datoteke projekta 83 ili noviju.
+I rezni alat pamti svoj smjer (lijevi ili desni). Svaka vrsta alata koja okreće vreteno ima red **Left-hand cutter (M4)**. Za lijevorezni alat postprocesor ispisuje `M4`. Postprocesor koji ne može okretati vreteno unazad odbija lijevorezni alat i pri tome navodi njegovo ime, i pri kreiranju i pri postprocesiranju. Zbog promjene smjera operacije koje koriste alat postaju zastarjele. Projekt s lijevoreznim alatom zahtijeva verziju datoteke projekta 83 ili noviju.
 
 Odaberite **Edit tool shape** da otvorite `Tool shape: <name>`. Prva je biblioteka držača, a zatim slijede kartice **Body** i **Profile**. Tu se uređuju uvezena tijela i nacrtani profili; Properties zadržava postavke alata. **Close** zatvara prozor oblika i zadržava alat.
 
@@ -65,7 +65,7 @@ Bočni pregled crta pojaseve držača koje koristi provjera sudara. Za zadani dr
 
 **Lollipop cutter** ima kuglastu glavu na užem vratu. Prečnik je prečnik kugle. Dužina reznog dijela određuje gdje vrat izlazi iz kugle, a ne visinu kugle: kugla se proteže do visine od jednog prečnika iznad vrha. Kugla od 10 mm s vratom od 4 mm prihvata dužinu reznog dijela od 5 mm do približno 9.583 mm; dužina reznog dijela od 10 mm se odbija. Prečnik i dužina drške odnose se na vrat, a zadani rezni alat mora sadržavati cijelu kuglu. Provjere neželjenog zasijecanja i simulacija pripremka uzimaju u obzir cijelu kuglu.
 
-**Centre cutting (may plunge into solid)** određuje može li rezni alat aksijalno zaroniti u materijal. Postavite to prema specifikaciji stvarnog alata. Alati za struganje imaju i postavke orijentacije ili vrška alata (corner) kojim se vrši dodir. One opisuju tačku koja se dodirom izmjeri na mašini; pogledajte [Struganje](@/guide/operations/operations-turning.md).
+**Centre cutting** određuje može li rezni alat aksijalno zaroniti u materijal obratka. Postavite to prema specifikaciji stvarnog alata. Alati za struganje imaju i postavke orijentacije ili vrška alata (corner) kojim se vrši dodir. One opisuju tačku koja se dodirom izmjeri na mašini; pogledajte [Struganje](@/guide/operations/operations-turning.md).
 
 ### Alati za strug iz kataloga
 
@@ -79,9 +79,9 @@ Na primjer, za džep u šperploči s vretenastim glodalom od tvrdog metala odabe
 
 Ako nedostaje materijal, materijal alata ili broj zuba, prikazuje se **No suggestion** s razlogom. Unesite navedeni podatak; CamCraft ga ne pogađa. Grupa **Cutting data** u uređivaču alata ima i **Add material row** za spremanje vlastitog broja obrtaja i posmaka za svaki materijal. **Apply** sprema te redove. Ponovljeni materijal ili broj obrtaja odnosno posmak koji nije pozitivan odbija se uz navođenje imena alata. Redovi i izbor materijala prenose se zajedno s projektom.
 
-## Kartica Recipes
+## Recepti
 
-U prozoru biblioteke alata kartica **Recipes** nekog alata sadrži po jedan recept za svaki materijal obratka. Recept su broj obrtaja vretena i posmak alata za taj materijal. Kartica to objašnjava na vrhu. Red s materijalom pripremka označen je zvjezdicom. Svaki red prikazuje i brzinu rezanja i posmak po zubu koji proizlaze iz njegovog broja obrtaja i posmaka.
+U prozoru biblioteke alata odjeljak **Cutting data** otvorenog alata sadrži po jedan recept za svaki materijal obratka. Recept su broj obrtaja vretena i posmak alata za taj materijal obratka. Odjeljak to objašnjava na vrhu. Red s materijalom pripremka označen je zvjezdicom. Svaki red prikazuje i brzinu rezanja i posmak po zubu koji proizlaze iz njegovog broja obrtaja i posmaka.
 
 - **Add material…** dodaje red za materijal za koji alat nema red.
 - **Suggest feeds and speeds** popunjava red iz tabela režima rezanja.
@@ -229,9 +229,9 @@ CamCraft iz svakog popunjenog reda čita broj alata (1–1000), prečnik, opis i
 | Bez tijela držača | Dužina držača alata, kako je unesena kod alata |
 | Držač iz biblioteke (odabrani ili zadani držač mašine) | Mjerna dužina iz biblioteke |
 | Tijelo držača za strug (strugarski nož za unutrašnju obradu) | Dužina držača alata, kako je unesena kod alata |
-| Nacrtani profil držača, uvezeno tijelo držača, sklop komponenti | Izostavljeno |
+| Nacrtani profil držača, uvezeno tijelo držača, sklop komponenti | Nema datoteke: izvoz odbija alat |
 
-Nacrtani ili uvezeni držač, ili sklop komponenti, ne navodi mjernu dužinu, pa datoteka taj element izostavlja. Izvoz zapisuje datoteku i u upozorenju navodi svaki od tih alata (u statusnom redu i u `warnings` za MCP i skripte). Uvoz te datoteke ne dodjeljuje alatu nikakav držač. Izmjerite ili unesite dužinu alata na upravljačkoj jedinici.
+Nacrtani ili uvezeni držač alata, ili složaj komponenti, ne navodi dužinu od mjerne linije vretena, a šta WinMax upravljačka jedinica radi s alatom kojem taj element nedostaje nije poznato. Izvoz takav alat odbija, uz navođenje njegovog imena, i ne zapisuje datoteku. Izvezite ga u `.camtools`, koji držač alata čuva u cijelosti.
 
 Izvoz također odbija alat čiji promjer držača datoteka ne može prenijeti: pri uvozu alat s mjernom dužinom dobija držač čiji je promjer dvostruki promjer drške, a najmanje 20 mm. Širi držač, kao što je držač iz biblioteke, odbija se uz navođenje njegovog naziva; da biste ga sačuvali, koristite `.camtools`.
 
@@ -261,4 +261,4 @@ Ove provjere ne zamjenjuju mjerenje, ispravnu tabelu alata mašine ni [probno pu
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -1,22 +1,27 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "id": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 6557,
-    "ok": 5725,
-    "other_sense": 649,
+    "uses": 3195,
+    "ok": 2720,
+    "other_sense": 294,
     "violations": [
      {
       "page": "developers/crates.md",
-      "hash": "dfcd55824598ce83",
+      "hash": "b6a16b5c642971b4",
       "term": "cut"
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
+      "hash": "54bd2f2c6295aade",
+      "term": "cut"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "5d1d7bea87dae114",
       "term": "cut"
      },
      {
@@ -306,7 +311,7 @@
      },
      {
       "page": "guide/getting-started/workflows.md",
-      "hash": "95b675f58482cecd",
+      "hash": "ca72ef5242d3e47e",
       "term": "cut"
      },
      {
@@ -401,36 +406,6 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "surface"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "tool"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "setup"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "stock"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "axis"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "e75477ffb53b3055",
       "term": "cut"
      },
@@ -476,7 +451,7 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "9d81b41f816ec6ed",
+      "hash": "e21de92aeed5e205",
       "term": "cut"
      },
      {
@@ -576,7 +551,7 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "8855d01216a77174",
+      "hash": "3d356f73a8b3ca73",
       "term": "cut"
      },
      {
@@ -601,12 +576,22 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "79002156324d4958",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ca48b5b6dc707d85",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "f27c198ba6720b52",
       "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "13fd60da58761677",
+      "hash": "06b4b66e8ee607f6",
       "term": "cut"
      },
      {
@@ -891,7 +876,7 @@
      },
      {
       "page": "guide/set-up/setups.md",
-      "hash": "31fa774f61608f69",
+      "hash": "8a0d4cb7219a2004",
       "term": "cut"
      },
      {
@@ -922,6 +907,11 @@
      {
       "page": "guide/set-up/workholding.md",
       "hash": "41fbc3614fac1271",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "afe5d654f83ad546",
       "term": "cut"
      }
     ]

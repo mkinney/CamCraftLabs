@@ -13,3 +13,4 @@ Finnish, the part that is cut: *kappale*, not *koneenosa*. The body of a tool or
 Finnish, regenerate: *generoida uudelleen*. *Luoda uudelleen* makes a new operation. A gouge: *ylileikkaus*.
 Finnish, names of operations and labels of the app stay in English; a Finnish word may follow in brackets.
 Finnish, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *kiinnittimien varmuuskorkeus*.
+Finnish, thread pitch and thread lead are both *nousu* in daily speech: say which one, *kierteen jako* or *etenemä yhdellä kierroksella*. Bull-nose tool: *nurkkapyöristetty jyrsin*.

@@ -12,7 +12,7 @@
 
 1. აირჩიეთ **File > Model** (Ctrl+O) და მონიშნეთ `.step` (ან `.stp`) ფაილი.
 2. STEP ფაილი, რომელშიც ერთეულად დუიმებია მითითებული, დუიმებში იკითხება და მილიმეტრებში ნაჩვენები იქნება. შეამოწმეთ ერთი ცნობილი ზომა მომწოდებლის ნახაზთან (მაგალითად, ფილის საერთო სიგრძე). თუ ის 25.4-ჯერ განსხვავდება, ფაილის ერთეული არ არის ის, რაც ნახაზზეა მითითებული; გაგრძელებამდე მომწოდებელს სთხოვეთ მეტრული ან შესწორებული მოდელი.
-3. **Setup > Stock** შეიცავს **Units** არჩევანს: **Millimeters** ან **Inches**. ის ცვლის მხოლოდ იმას, თუ როგორ ჩანს და შეიყვანება რიცხვები. თავად მოდელი ყოველთვის მილიმეტრებში ინახება.
+3. მომართვის **Post** გვერდზე არის **Program units** არჩევანი: **Millimeters** ან **Inches**. ის ცვლის, როგორ ჩანს და შეიყვანება რიცხვები, და პოსტპროცესირებული პროგრამის ერთეულს. თავად მოდელი ყოველთვის მილიმეტრებში ინახება.
 4. STEP ანაწყობი, რომელიც დეტალს მისი ჩასმული ეგზემპლარების მეშვეობით გადაადგილებს, აბრუნებს ან იმეორებს, უარყოფილია, და შეტყობინებაში სხეულის სახელია მითითებული. CamCraft ჯერ არ იყენებს ანაწყობში განლაგებებს (#6707). #6707-მდე ასეთი დეტალი არასწორ ადგილას ან მხოლოდ ერთი ასლის სახით შემოდიოდა. სთხოვეთ მომწოდებელს მოდელი ერთ დეტალად, ან CAD პროგრამიდან დააექსპორტეთ ის ერთ დეტალად, ანაწყობის სტრუქტურის გარეშე.
 
 ## 2. მოახდინეთ ორიენტირება, რომ მაგიდაზე დადგეს
@@ -49,4 +49,4 @@
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ka%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ka%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ka%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ka%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -52,12 +52,12 @@ O CamCraft não cria uma preparação para cada ângulo. Uma única preparação
 
 1. **Monte a máquina.** No navegador, clique na linha **Machine**. Na lista **Library**, escolha `Tormach 770MX + microARC 4`. A máquina é montada de imediato. O ficheiro da máquina declara um eixo rotativo chamado A, em torno de X, sem limite de curso (o PathPilot trata A como contínuo, sem limite por software). Declara também `nose_to_axis` 10.6 (polegadas, do nariz do fuso à linha central de A, no topo de Z). A [verificação da rotação na indexação](@/guide/multi-axis/checks.md) utiliza esse número.
 2. **Escolha o pós-processador.** No navegador, clique na linha **Post** e escolha `Tormach PathPilot` na lista.
-3. **Defina a unidade.** Clique em {{ <icon name="tree-stock" /> }} **Stock** no friso. Na linha **Units**, escolha **Inches**. A unidade do documento é também a unidade do programa pós-processado, por isso este programa começa com `G20`.
+3. **Defina a unidade.** Na mesma página, na linha **Program units**, escolha **Inches**. A unidade do documento é também a unidade do programa pós-processado, por isso este programa começa com `G20`.
 
 ## Modelo, matéria-prima e deslocação do zero peça
 
-1. **Importe o modelo.** Clique em {{ <icon name="folder-open" /> }} **Model** e escolha `examples/models/first-4axis-part.obj`. Um ficheiro OBJ não tem unidade, e o CamCraft lê os seus números como milímetros. A página Stock mostra o tamanho do modelo: 1.5 x 0.75 x 0.75 in. O eixo da barra é o eixo X. A extremidade livre está em X 0 e o eixo passa por Y 0, Z 0.
-2. **Faça o ajuste da matéria-prima.** Na página Stock, escolha **Box**, defina **Fit margin** como 0 e clique em **Fit to Models**. A matéria-prima é agora a caixa em que a barra redonda cabe: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, com **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Uma matéria-prima Cylinder fica sempre ao longo de Z, por isso não pode ser uma barra ao longo de X. A caixa toca na barra nas quatro faces em que o trabalho faz o corte.
+1. **Importe o modelo.** Escolha **File** > **Import model…** e selecione `examples/models/first-4axis-part.obj`. Um ficheiro OBJ não tem unidade, e o CamCraft lê os seus números como milímetros. A página Stock mostra o tamanho do modelo: 1.5 x 0.75 x 0.75 in. O eixo da barra é o eixo X. A extremidade livre está em X 0 e o eixo passa por Y 0, Z 0.
+2. **Faça o ajuste da matéria-prima.** Abra o menu do grupo **Setup** (clique no nome dele por baixo dos botões) e escolha {{ <icon name="tree-stock" /> }} **Stock**. Escolha **Box** e **Around the model**, e defina **Add sides**, **Add top** e **Add bottom** como 0. Cada valor é aplicado quando sai do respetivo campo. A matéria-prima é agora a caixa em que a barra redonda cabe: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, com (em **Position and rotation**) **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Uma matéria-prima Cylinder fica sempre ao longo de Z, por isso não pode ser uma barra ao longo de X. A caixa toca na barra nas quatro faces em que o trabalho faz o corte.
 3. **Verifique a deslocação do zero peça.** Clique em {{ <icon name="tree-wcs" /> }} **Origin**. Mantenha **X origin**, **Y origin** e **Z origin** em 0. A deslocação do zero peça G54 fica então na extremidade livre da barra, na linha central de A.
 
 A deslocação do zero peça tem de estar na linha central de A. `tormach.cps` escreve cada corte indexado no referencial da peça rodada, e isso só está correto quando G54 Y0 e Z0 estão na linha em torno da qual a peça roda. Na máquina:
@@ -69,7 +69,7 @@ A deslocação do zero peça tem de estar na linha central de A. `tormach.cps` e
 
 ## Ferramentas
 
-Clique em {{ <icon name="tools" /> }} **Tools** e depois em **New tool…**. O editor começa com uma fresa de topo. Crie duas ferramentas:
+Clique em {{ <icon name="tools" /> }} **Tools**, depois em **New...** e em **New tool…**. O editor começa com uma fresa de topo. Crie duas ferramentas:
 
 | Campo | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Escolha **Add tool** para cada uma. As ferramentas saem no pós-processamento co
 
 ## As cinco operações
 
-Cada operação é um {{ <icon name="op-slot" /> }} **Slot** do separador de fluxo de trabalho **2D**: um passe reto entre dois pontos introduzidos. Para cada linha das tabelas abaixo:
+Cada operação é um {{ <icon name="op-slot" /> }} **Slot** do grupo **2D** do friso: um passe reto entre dois pontos introduzidos. Para cada linha das tabelas abaixo:
 
 1. Adicione um **Slot**. Defina o respetivo **Tool** e mantenha **Source** em Stock.
 2. Clique em **Rename**, escreva o nome e escolha **Apply name**.
@@ -311,4 +311,4 @@ A captura da interface sem ecrã (headless) está disponível. Estas imagens do 
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

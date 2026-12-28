@@ -15,13 +15,13 @@ weight = 6
 Izmēģiniet citu grafikas aizmugursistēmu: veidu, kādā CamCraft zīmē savu logu. Aizveriet CamCraft, ar peles labo pogu noklikšķiniet uz tās Windows saīsnes, izvēlieties **Properties** un rediģējiet **Target**. Izpildfaila ceļu atstājiet pēdiņās un aiz aizverošās pēdiņas pievienojiet opciju. Piemēram, ceļu aizstājot ar savas instalācijas ceļu:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Noklikšķiniet uz **Apply** un palaidiet šo saīsni. Izmēģiniet aizmugursistēmas pa vienai:
 
-- `--gpu-backend dx12` izmanto Direct3D 12, Windows vietējo grafikas saskarni.
-- `--gpu-backend vulkan` izmanto Vulkan, alternatīvu grafikas saskarni, ko nodrošina saderīgs grafikas draiveris.
+- `--gpu-backend vulkan` izmanto Vulkan. Integrētā AMD adapterī CamCraft jau mēģina Vulkan pirms Direct3D 12. Ja ar automātisko izvēli ekrāns kļūst melns, palaidiet ar šo opciju.
+- `--gpu-backend dx12` izmanto Direct3D 12, Windows vietējo grafikas saskarni. Diskrēta videokarte un hibrīda portatīvais dators joprojām vispirms mēģina šo aizmugursistēmu.
 - `--gpu-backend gl` izmanto OpenGL, vēl vienu grafikas saskarni, kas var palīdzēt, ja draiverim ir problēmas ar pārējām aizmugursistēmām.
 
 Šīs opcijas nesalabo draiveri un negarantē, ka kāda aizmugursistēma darbosies jūsu datorā. Pierakstiet, kuras startējas veiksmīgi. Lai atgrieztos pie automātiskās izvēles, noņemiet opciju. Ja redzat konkrētu kļūdas ziņojumu, skatiet [Problēmu novēršana](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft uztur žurnālfailu `%APPDATA%\camcraft\camcraft.log` un to pašu diagn
 Lai izmēģinātu citu grafikas aizmugursistēmu, atveriet **Command Prompt** (`cmd.exe`) un izpildiet tālāk norādīto komandu, izmantojot ceļu uz savu izpildāmo failu:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Atkārtojiet problēmu un aizveriet CamCraft. Pirms žurnāla kopīgošanas pārbaudiet, vai tajā nav personiskas informācijas. Ja sasalst viss dators, pēdējie ziņojumi var netikt ierakstīti.
@@ -75,4 +75,4 @@ Ir ziņots par vienu Parallels ARM virtuālo mašīnu, kurā CamCraft darbojās 
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

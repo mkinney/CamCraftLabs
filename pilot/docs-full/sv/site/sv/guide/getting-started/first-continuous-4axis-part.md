@@ -46,7 +46,7 @@ Stångens axel är X-axeln, eftersom microARC 4 vrider sig kring X. Nollpunktsf�
 
 1. **Montera maskinen.** Klicka på raden **Machine** i projektträdet. Välj `Tormach 770MX + microARC 4` i listan **Library**.
 2. **Välj postprocessorn.** Klicka på raden **Post** i trädvyn och välj `Tormach PathPilot` i listan.
-3. **Ställ in enheten.** Klicka på {{ <icon name="tree-stock" /> }} **Stock** i menyfliksområdet. Välj **Inches** på raden **Units**. Det här programmet börjar med `G20`.
+3. **Ställ in enheten.** Välj **Inches** på raden **Program units** på samma sida. Det här programmet börjar med `G20`.
 
 Maskinfilen anger fyra saker om A-axeln. Jämför var och en med din maskin innan du litar på ett program:
 
@@ -61,8 +61,8 @@ A-matningen på 360 grader per minut är den hastighet som PathPilot-simulatorn 
 
 ## Modell, detaljämne och nollpunktsförskjutning
 
-1. **Importera modellen.** Klicka på {{ <icon name="folder-open" /> }} **Model** och välj `examples/models/first-continuous-4axis-part.obj`. En OBJ-fil har ingen enhet och CamCraft läser dess tal som millimeter. Modellens axel är X-axeln. Dess fria ände ligger vid X 0 och axeln går genom Y 0, Z 0.
-2. **Ställ in detaljämnet.** På sidan Stock väljer du **Box**. Skriv **Length (X)** 2, **Width (Y)** 0.75 och **Height (Z)** 0.75, sedan **X center** -1, **Y center** 0 och **Z bottom** -0.375. Klicka på **Apply**. Rätblocket är de 2 in av stången som sticker ut ur spännbackarna. Ett detaljämne av typen Cylinder står alltid längs Z, så det kan inte vara en stång längs X.
+1. **Importera modellen.** Välj **File** > **Import model…** och välj `examples/models/first-continuous-4axis-part.obj`. En OBJ-fil har ingen enhet och CamCraft läser dess tal som millimeter. Modellens axel är X-axeln. Dess fria ände ligger vid X 0 och axeln går genom Y 0, Z 0.
+2. **Ställ in detaljämnet.** Öppna menyn för gruppen **Setup** (klicka på gruppens namn under knapparna) och välj {{ <icon name="tree-stock" /> }} **Stock**. Välj **Box** och **Fixed size**. Skriv **Length (X)** 2, **Width (Y)** 0.75 och **Height (Z)** 0.75 och sedan, under **Position and rotation**, **X center** -1, **Y center** 0 och **Z bottom** -0.375. Varje värde börjar gälla när du lämnar dess fält. Rätblocket är de 2 in av stången som sticker ut ur spännbackarna. Ett detaljämne av typen Cylinder står alltid längs Z, så det kan inte vara en stång längs X.
 3. **Kontrollera nollpunktsförskjutningen.** Klicka på {{ <icon name="tree-wcs" /> }} **Origin**. Behåll origovärdena **X origin**, **Y origin** och **Z origin** på 0.
 
 Du anger inte för CamCraft var rundmatningsbordet finns. En operation för rundmatningsbord gör en inpassning av omvridningsaxeln utifrån modellen, och den axeln måste ligga på linjen för maskinens A-axel. Postprocessorn vrider sedan varje punkt kring nollpunktsförskjutningen. Därför måste G54 Y0 och Z0 ligga på den linje som bordet vrider sig kring. På maskinen:
@@ -77,7 +77,7 @@ Du anger inte för CamCraft var rundmatningsbordet finns. En operation för rund
 
 Använd en 1/8 in ändfräs med kulformad nos. Dess rundade spets följer stickets radiella kontaktpunkter. Rotary Parallel planerar även med en plan ändfräs eller ett verktyg med hörnradie, men ett sådant program kan ännu inte postprocessas: det material som det lämnar kvar mäts inte. För en detalj som du vill skära ska du använda verktyget med kulformad nos.
 
-Klicka på {{ <icon name="tools" /> }} **Tools** och sedan på **New tool…**. Ställ in **Type** på **Ball nose** och skriv dessa värden:
+Klicka på {{ <icon name="tools" /> }} **Tools**, sedan på **New...** och **New tool…**. Ställ in **Type** på **Ball nose** och skriv dessa värden:
 
 | Fält | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Skärlängden är längre än stångens radie, 0.375 in, eftersom verktyget går
 
 ## Operationen
 
-Lägg till en {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** från arbetsflödesfliken **Multi-axis**. Ställ in dess **Tool** på `BN 1/8`, ändfräsen med kulformad nos, och dess **Source** på modellen, `first-continuous-4axis-part`. Klicka på **Rename**, skriv `Journal` och välj **Apply name**. Ställ sedan in dessa värden:
+Lägg till en {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** från gruppen **Multi-axis** i menyfliksområdet. Ställ in dess **Tool** på `BN 1/8`, fullradiefräsen (en pinnfräs med kulformad nos), och dess **Source** på modellen, `first-continuous-4axis-part`. Klicka på **Rename**, skriv `Journal` och välj **Apply name**. Ställ sedan in dessa värden:
 
 | Flik | Inställning | Värde |
 |---|---|---|
@@ -323,4 +323,4 @@ Programmet lämnar ändytan på chucksidan, så det gör inget genomgående skä
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

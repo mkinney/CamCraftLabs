@@ -45,12 +45,13 @@ Under **Heights** i **Face**, **2D-kontur** eller **2D-fickfräsning** ställer 
 **Exempelfall**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Vy uppifrån av parallella planskärningsstick över detaljämnets överyta.](../../../operation-paths.svg#Face)
 
-**Till för:** att avlägsna materialet ovanför detaljen, vanligtvis den första operationen. En ny planfräsning skär i steg från detaljämnets överyta ned till detaljens överkant. På fliken **Geometry** har grupperna för startpunkt och utkörningspunkt var sin **Pick**-knapp: ett klick på detaljen eller detaljämnet skriver in punkten, och generatorn fäster den vid ett hörn på ytan. Valet är aktivt endast på den fliken. Välj denna operation framför en fickfräsning när det område som ska bearbetas är hela detaljämnets överyta, inte ett område inne i detaljen.
+**Till för:** att avlägsna materialet ovanför detaljen, vanligtvis den första operationen. En ny planfräsning skär i steg från detaljämnets överyta ned till detaljens överkant. Starten och utkörningen är **Automatic**. I den öppna gruppen **Geometry** skriver **Pick start** eller **Pick exit** och ett klick på detaljen eller detaljämnet in punkten; generatorn fäster den vid ett hörn på ytan. **Type X Y** utgår från det automatiska hörnet. Välj denna operation framför en fickfräsning när det område som ska bearbetas är hela detaljämnets överyta, inte ett område inne i detaljen.
 
 **Val:** inga krävs. Som standard planfräser den detaljämnets hela kontur; val begränsar den till ett mindre område.
 
@@ -69,7 +70,9 @@ Under **Passes** slår du på **Arc turns at row ends** för att runda av vändn
 
 **Do not touch** finns under **Geometry > Boundary > Boundaries**. Välj **Pick protected**, välj ytor eller kantkedjor på modellen, välj sedan **Done** och **Apply**. **Clearance** lägger till ett säkerhetsavstånd runt hela verktygsenheten (spånkanaler, skaft och verktygshållare). Planskärningsraderna stannar före skyddade objekt när varje nivå behåller tillräckligt säkert utrymme; materialet där förblir inte planskuret. När ett skyddat objekt blockerar en eller flera av de lägre planskärningsnivåerna, så att planskärningen skulle stanna ovanför **Cut Z**, avvisar CamCraft operationen och anger dess namn (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) i stället för att stanna för tidigt med bara en anmärkning. När ingen nivå har säkert utrymme för planskärning avvisar CamCraft med `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Skyddade objekt förblir markerade medan operationen är vald.
 
-**Det största sidosteget.** En planskärning avvisar ett sidosteg som är bredare än vad dess verktyg bearbetar i en rad: en rygg av obearbetat material skulle bli stående mellan två rader. En ändfräs bearbetar sin diameter. En torusfräs bearbetar sin plana del, det vill säga diametern minus två hörnradier: en 10 mm torusfräs med 1 mm hörnradie tar högst 8 mm. En planfräs med vändskär bearbetar sin skärdiameter vid spetsen (DC) minus två nosradier, inte den större diametern upptill på skäret: en 45 graders fräs med DC 50 och en 0.8 mm nos tar högst 48.4 mm. Intill en vägg lämnar en sådan fräs ett band som den inte kan nå, och operationen meddelar det. En ny planskärning börjar på 3 mm för alla verktyg, så ange ett mindre sidosteg för en 2 mm ändfräs. En planskärning som bara kräver en rad läser inte av något sidosteg.
+**Den största sidomatningen.** En planfräsning avvisar en sidomatning som är bredare än vad dess verktyg bearbetar i en rad: en ribba av obearbetat material skulle bli stående mellan två rader. En pinnfräs bearbetar sin diameter. En fräs med hörnradie bearbetar sin plana del, det vill säga diametern minus två hörnradier: en 10 mm fräs med 1 mm hörnradie tar högst 8 mm. En planfräs med vändskär bearbetar sin skärdiameter vid spetsen (DC) minus två nosradier, inte den större diametern upptill på skäret: en 45 graders fräs med DC 50 och en 0.8 mm nos tar högst 48.4 mm. En ny planfräsning börjar på 3 mm för alla verktyg, så ange en mindre sidomatning för en 2 mm pinnfräs. En planfräsning som bara kräver en rad läser inte av någon sidomatning.
+
+**Vad den plana delen inte når.** En fräs med hörnradie eller en fräs med ställvinkel lämnar material ovanför Cut Z där dess plana del inte når: längs en vägg, längs kanterna på en yta som är bredare än den plana delen men som tas i en enda rad, och bredvid ett överbryggat hål. Operationen visas då som ofullständig, och dess anmärkning anger storleken: bredden på ett band, höjden och bredden på en hörnrygg, eller ytan bredvid hålen. En plan pinnfräs lämnar ingen sådan rygg.
 
 **Vanliga avvisningar:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (sidosteget lämnar band som verktyget inte kan nå); "staged facing needs a positive stepdown" (stegvis planskärning kräver ett positivt skärdjup); "Top Z (first cut level) is below Cut Z" (nivån för det första skäret ligger under Cut Z); "clearance plane not above the first cut level" (frigångsplanet ligger inte ovanför den första skärnivån); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (kan inte planskära ned till Cut Z utan att gå in på skyddade objekt).
 
@@ -81,6 +84,7 @@ Under **Passes** slår du på **Arc turns at row ends** för att runda av vändn
 **Exempelfall**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Vy uppifrån av en offsetprofil som följs runt en vägg.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ Under **Passes** slår du på **Arc turns at row ends** för att runda av vändn
 
 **Val:** ytor eller slutna kantkedjor för väggen; en öppen kedja kan läggas till som en öppen begränsning.
 
-**Sidan Contour.** 2D-kontur har en sida med en kolumn, inte flikar. Ett statusfält överst visar ett statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Under det finns inställningarna i sex hopfällbara grupper: **Tool and cutting data** (verktyg och skärdata), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** och **Accuracy and output**. En hopfälld grupp visar en sammanfattning av sina värden på en rad, och en grupp med ett problem visar en varningssymbol. Varje höjdrad (**Clearance**, **Retract**, **Top**, **Bottom**) visar under sig sitt resultat som Z i uppställningens arbetsoffset; där inget Z i arbetsoffset kan anges (ett vänt eller vridet koordinatsystem, eller ett för detalj i spindeln) visar den världskoordinatens Z och förklarar varför. **Generate**, **Apply** och **Close** finns längst ned på sidan; **Rename**, **Clear toolpath** och **Delete operation** finns i sidans meny för fler alternativ.
+**Sidan Contour.** 2D-kontur har en sida med en kolumn, inte flikar. Ett statusfält överst visar ett statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Under det finns inställningarna i sex hopfällbara grupper: **Tool and cutting data** (verktyg och skärdata), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** och **Accuracy and output**. En hopfälld grupp visar en sammanfattning av sina värden på en rad, och en grupp med ett problem visar en varningssymbol. Varje höjdrad (**Clearance**, **Retract**, **Top**, **Bottom**) visar under sig sitt resultat som Z i uppställningens arbetsoffset; där inget Z i arbetsoffset kan anges (ett vänt eller vridet koordinatsystem, eller ett för detalj i spindeln) visar den världskoordinatens Z och förklarar varför. **Generate**, **Apply** och **Close** finns längst ned på sidan; **Rename**, **Clear toolpath**, **Discard edits** och **Delete operation** finns i sidans meny för fler alternativ.
 
 **Finish in this operation** (gruppen Passes) skär en färdigbearbetningssekvens efter sticket för grovbearbetning. När alternativet är av har operationen ingen post för färdigbearbetning. När det är på börjar den med en **Finish allowance** (`A`) på 0.25 mm (det radiella material som sticken för färdigbearbetning avverkar utöver **Stock to leave** `S`), **Finishing passes** (`N`) 1 (1 till 64) och **Spring passes** 0 (0 till 4).
 
 - **Radiella band:** bandet för grovbearbetning skär vid `S + A`, varje stick för färdigbearbetning `i` (`1..=N`) skär vid `S + A * ((N - i) / N)` så att det sista sticket för färdigbearbetning hamnar på `S`, och varje fjäderstick upprepar den sista banan längs väggen vid `S`. Det slutliga **Stock to leave** (`S`) blir kvar på väggen och botten. Till exempel ger `S = 0` mm, `A = 0.30` mm, `N = 2` och `1` fjäderstick banden arbetsmånerna `0.30, 0.15, 0, 0` mm: bandet för grovbearbetning lämnar `0.30` mm, stick 1 för färdigbearbetning lämnar `0.15` mm, stick 2 för färdigbearbetning skär till `0` mm (`S`), och fjädersticket upprepar den banan längs väggen vid `0` mm. Med `S = 0.10` mm och samma `A`, `N` och fjäderstick är varje band `0.10` mm större (`0.40, 0.25, 0.10, 0.10`), och `0.10` mm bearbetningstillägg blir kvar; arbetsmånen för färdigbearbetning `A` är materialet mellan bandet för grovbearbetning och `S`, inte det slutliga materialet som lämnas kvar.
-- **Matning för färdigbearbetning:** **Override finish feed** (gruppen Tool and cutting data, för verktyg och skärdata) kopierar det aktuella värdet för **Feed** till **Finish feed** när det aktiveras och håller det sedan oberoende av senare ändringar av **Feed**; om du avmarkerar det ärver sticken för färdigbearbetning och fjädersticken **Feed** igen. Det åsidosatta värdet finns kvar i operationen medan sekvensen är av.
+- **Matning för färdigbearbetning:** **Override finish feed** (gruppen Tool) kopierar det aktuella värdet för **Feed** till **Finish feed** när det aktiveras och håller det sedan oberoende av senare ändringar av **Feed**; om du avmarkerar det ärver sticken för färdigbearbetning och fjädersticken **Feed** igen. Det åsidosatta värdet finns kvar i operationen medan sekvensen är av.
 - **In- och utkörningar, återdragningar och avvisningar:** varje band återanvänder operationens inställningar för in- och utkörning och gör en återdragning till frigångsplanet mellan de radiella banden. De befintliga begränsningarna för fräsens radiekompensering (G41/G42) gäller, och om ett senare band inte kan skäras rent avvisas operationen, och dess namn anges.
 - **När du ska använda en separat operation:** använd separata operationer för grovbearbetning och färdigbearbetning när färdigbearbetningen kräver ett annat verktyg eller en annan strategi för inkörning, och använd ett separat stick för färdigbearbetning med **2D-fickfräsning** vid urfräsning av en ficka i stället för att upprepa en bana som rensar hela ytan. Apply skickar värdena via samma ångringsbara redigering som MCP, och ett felaktigt värde avvisas, och dess namn anges.
 
@@ -179,6 +183,7 @@ En urvalslista kan innehålla slutna ringar tillsammans med öppna sträckor. Va
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Där området går runt en detalj (en Outside-begränsning) skär Auto, Inside o
 
 Varje skär med hela verktygsbredden namnges på verktygsbanan. Läs dessa anmärkningar innan du postar.
 
-**Start point and Exit point** (fliken Lead in / Lead out) anger startpunkten och utkörningspunkten, där varje nivå går in och lämnar. Skriv in modellens X och Y, eller klicka på **Pick start** eller **Pick exit** och klicka sedan i visningsfönstret.
+**Start** och **Exit** (gruppen Entry and exit) anger var varje nivå går in och lämnar. Klicka på **Type X Y** och skriv in modellens X och Y, eller klicka på **Pick start** eller **Pick exit** och klicka sedan i vyporten.
 
 - Den första ringen på varje nivå börjar i den av sina punkter som ligger närmast startpunkten. En rak nedmatning, en skruvlinje eller en ramp går ned där. En Arc-inkörning går ned i tomskär utanför detaljämnet, och dess båge möter ringen där. **Pass starts at** (stickets start) väljer vilken ring som är först.
 - Den sista ringen på varje nivå fortsätter till den av sina punkter som ligger närmast utkörningspunkten, och verktyget lyfter där.
@@ -468,7 +473,9 @@ Med **Entry positions (pre-drilled)** aktiverat går ett Spår ner med en axiell
 
 På varje djup öppnar verktyget en urborrning för inkörningen och skär överlappande slingor längs spåret. En Microlift-retur följer tillbaka längs den båge som just har skurits, på ett något högre Z. Skärningen går framåt i denna ordning, så att varje slinga börjar från material som rensats av föregående skär.
 
-**Vanliga avvisningar:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen är för smal för att verktyget ska kunna gå i slingor: skär den som ett vanligt spår); "a loop width of ... leaves the channel" (slingbredden går utanför kanalen); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikrolyftet skulle ge en returmatning ovanför frigångsplanet: använd returen med återdragning för att hoppa högre).
+**Det längsta framåtsteget.** Mellan två slingor blir en liten uddhöjd kvar på väggen, och gapet från ingångsurborrningen till den första slingan är ännu större: i en bred kanal är det större än en verktygsradie. Operationen avvisar ett framåtsteg vars uddar är högre än 6.7 % av verktygsdiametern (0.67 mm för ett 10 mm verktyg) och anger det längsta steg som fungerar. Ett steg på en verktygsradie fungerar i en smal kanal; en bred kanal kräver ett kortare steg, och i en mycket bred kanal fungerar inget framåtsteg - avvisningen anger ett större verktyg, eller en Pocket eller en Adaptive. Standardgränsen för ingrepp på 90 grader kortar ett längre steg. En anmärkning anger uddhöjden när ett färdigbearbetande konturstick är värt besväret.
+
+**Vanliga avvisningar:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen är för smal för att verktyget ska kunna gå i slingor: skär den som ett vanligt spår); "a loop width of ... leaves the channel" (slingbredden går utanför kanalen); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (framåtsteget lämnar band som verktyget inte kan nå); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikrolyftet skulle ge en returmatning ovanför frigångsplanet: använd returen med återdragning för att hoppa högre).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Inget katalogfall ännu.
 
 Motsläppningens bredd mäts vid fräsens bredaste punkt: ytterkanten på en T-spårsfräs eller kilspårsfräs, spetshörnet på en laxstjärtfräs, ekvatorn på en klotfräs. Det första sticket går på centrumlinjen. Varje följande par av stick breddar motsläppningen med sidosteget.
 
+**Den största sidomatningen.** Slot Undercut avvisar en sidomatning som lämnar en remsa mellan två stick. En fräs för T-spår eller kilspår bearbetar sin plana del vid botten: huvudets diameter minus två hörnradier, så en 10 mm fräs med 1 mm hörnradie tar högst 8 mm. En laxstjärtfräs bearbetar den smala änden av sitt huvud: en laxstjärtfräs på 20 mm och 60 grader med ett 5 mm högt huvud tar högst 14.226 mm. En klotfräs tar högst sin kuldiameter; kulan lämnar ryggar på botten, och en anmärkning anger dem när de är höga. Ett spår som är för smalt för en remsa godtar vilken sidomatning som helst.
+
 Inkörningssträckan är avståndet från A, bakåt längs spårets linje, till den punkt där fräsen går ner och kommer upp. Lägg den punkten utanför detaljämnet eller i en ficka som en tidigare operation har skurit.
 
 Skär först spåret för halsen med en spåroperation och ange dess bredd som spårbredd för halsen. En laxstjärt eller ett kilspår som är öppet uppåt behöver inget spår för halsen.
 
 **Kontroller som stoppar postningen:** en Z-rörelse medan material står i eller över fräsens huvud ("moves the undercut cutter in Z with material in or over its head", motsläppningsfräsen flyttas i Z med material i eller över huvudet); halsen eller verktygshållaren i material ovanför huvudet ("shank/ holder ... collides with the uncut stock", skaftet eller verktygshållaren kolliderar med det oskurna detaljämnet), vilket blir följden när spåret för halsen saknas eller är för smalt; huvudet eller halsen inuti detaljen.
 
-**Vanliga avvisningar:** "entry slot ... mm is too narrow for the ... mm cutter neck" (inkörningsspåret är för smalt för fräsens hals); "undercut width ... mm is narrower than the ... mm cutter head" (motsläppningens bredd är mindre än fräsens huvud); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (operationen skär med en fräs för T-spår, kilspår eller laxstjärt eller en klotfräs).
+**Vanliga avvisningar:** "entry slot ... mm is too narrow for the ... mm cutter neck" (inkörningsspåret är för smalt för fräsens hals); "undercut width ... mm is narrower than the ... mm cutter head" (motsläppningens bredd är mindre än fräsens huvud); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (sidomatningen lämnar band som verktyget inte kan nå); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (operationen skär med en fräs för T-spår, kilspår eller laxstjärt eller en klotfräs).
 
 **Simulering:** materialvyn tar bort material enligt huvudets och halsens verkliga form, så motsläppningen syns under sitt tak. Programkontrollen som körs före postning läser detaljämnet uppifrån och lämnar detaljämnet vid en motsläppning som det var. Kontrollerna ovan bedömer i stället motsläppningen.
 
@@ -576,6 +585,14 @@ Mittlinjen är **medialaxeln**: mittpunkterna för de cirklar som får plats inn
 
 **Val:** slutna konturer. V-fräsen skär innanför dem.
 
+Med hela modellen som källa skär V-fräsen innanför den kontur som modellen har vid Top Z. Använd en modell med enbart bokstäverna för detta, där varje hål i en bokstav (som i ett O) är öppet ned till modellens botten. En detalj som har bokstäverna ingraverade, eller som har en lägre plan yta bredvid konturen, avvisas: gravyren skulle skära i dess färdiga ovansida. Välj i stället gravyrens kanter.
+
+Med detaljämnet som källa skär V-fräsen innanför detaljämnets kontur. Ett detaljämne som innehåller en sådan detalj avvisas också, när gravyren går så djupt att den når detaljen. Detsamma gäller en detalj med en lutande eller rund yta ovanför Bottom. Meddelandet anger detaljen. För att gravera endast materialet ovanför detaljen, ställ in Bottom ovanför detaljen.
+
+Ett val på detaljämnet, till exempel dess ovansida, följer samma regel när det valda området täcker ovansidan på en sådan detalj, även på en vald detalj bredvid detaljämnet. Gravyrens kanter, och bakgrunden kring upphöjda bokstäver, graveras. Ställ in Bottom till gravyrens botten, eller till bakgrunden: en djupare Bottom avvisas. V-fräsen måste också följa gravyrens väggar. När en vägg är flackare än V-fräsens flank, eller när en brant yta står i den valda försänkningen, avvisas V-Carve och meddelandet anger skärdjupet. En V-fräs med större spetsvinkel kan följa en flackare vägg. Där två väggar möts i ett hörn på detaljen som pekar in i gravyren måste de vara brantare än flanken. Ställ in Top till detaljens höjd bredvid den valda konturen: när detaljen är högre än Top där skär V-fräsens flank i den, och V-Carve avvisas.
+
+Modellens gallernät, eller gallernätet för en detalj i detaljämnet, måste visa vilken sida av det som är utsidan. En kropp med facetter som är vända åt båda håll, eller med ett öppet skal, avvisas, eftersom en gravyr i den kan missas. En glipa i gallernätet som är bredare än 0.005 mm ger ett öppet skal. En modell med ett slutet ihåligt utrymme ovanför Bottom avvisas också. Reparera gallernätet eller exportera modellen igen, eller välj gravyrens kanter. Detsamma gäller ett val på detaljämnet som täcker ovansidan på en sådan detalj.
+
 | Flik | Inställning | Standard |
 |---|---|---|
 | Höjder | Top Z | modellens ovansida (startdjupet) |
@@ -586,7 +603,9 @@ Mittlinjen är **medialaxeln**: mittpunkterna för de cirklar som får plats inn
 
 Där formen är bredare än konan vid största djupet stannar spetsen vid Bottom Z. Flat clearing skär då den botten plan med sidosteget för botten; när funktionen är av behåller de breda ställena det material som konan inte når.
 
-**Vanliga avslag:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve skär med konan på en V-fräs och kräver en fasfräs); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (konans skärlängd räcker inte till det största djupet för denna V-Carve); "V-Carve needs Top of Part Z: set the height" (V-Carve kräver detaljens övre Z-nivå: ställ in höjden).
+**Den största sidomatningen för botten.** Flat clearing avvisar en sidomatning för botten som kan lämna en ribba med fullt djup. Gränsen är halva den bredd som konan skär på största djupet: en 90-graders V-fräs 2 mm djupt tar högst 1.990 mm. Den skarpa spetsen lämnar små ryggar vid varje sidomatning; en anmärkning anger dem när de är höga.
+
+**Vanliga avvisningar:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"; "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"; "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)"; "V-Carve needs Top of Part Z: set the height"; "this model has a flat floor ... mm under Top beside that outline"; "this model closes a hole of that outline under Top"; "the model has a body with facets that are wound both ways", "with an open shell", "with an edge that more than two facets share", "with no volume" eller "that is wound inside-out" (även ett slutet ihåligt utrymme ovanför Bottom of Part Z: ställ in Bottom ovanför det); "the picked recess has a steep finished face that the V-bit cannot follow"; "this part stands over Top of Part Z beside the picked area".
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Där formen är bredare än konan vid största djupet stannar spetsen vid Bottom
 **Exempelfall**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Snittvy av fasverktygets kona som ligger an längs fasytan.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +687,8 @@ I ett slutet stick från en modellkälla skriver 2D Chamfer bågar med cirkulär
 
 En plan Circular skär alla ringar på en nivå i en enda genomgång på djupet, med en inkörning för varje nivå, på den första ringen i ordningen **Pass starts at**. Förbindningen från en ring till nästa är en radiell matning i skärplanet, som enligt ringregeln har bevisats vara fri, så att verktyget inte lyfter och går in igen vid varje ring. En förbindning som inte kan bevisas fri lyfter i stället, och en anmärkning på banan anger orsaken. Ringarnas radier och bågarna i varje ring ändras inte.
 
+En plan Circular tar en startpunkt och en utkörningspunkt (fliken Geometry, eller ett klick i vyporten). Varje punkt läses som en stråle från cirkelns mitt; endast dess X och Y räknas. Den första ringen i ordningen **Pass starts at** börjar på startstrålen, och varje följande ring börjar på den motsatta strålen. På den sista nivån skär den sista ringen ett helt varv och fortsätter sedan, i skärriktningen, till utkörningsstrålen. En punkt i mitten, utanför cirkeln, på en välvd Circular eller på en lutad Circular avvisas, och meddelandet anger den vid namn. När ingen punkt är angiven ändras inte banan.
+
 Med utkörningen **Perpendicular** lämnar den sista ringen på varje nivå väggen med skärande matning, rakt mot cirkelns mitt, innan verktyget lyfter. En ring som är för liten för utkörningen har ingen plats att gå ut i sidled: där matar verktyget rakt upp ur sitt eget skär, och banan anger det. Om ingen utkörning är inställd ändras inte banan.
 
 En lyft förbindning går ner igen med den Ramp eller den skruvlinje (Helix) som du valt. Där det inte är möjligt matar verktyget i stället rakt ner. Om den nedmatningen går in i en pelare som inget tidigare skär har rensat varnar banan med `EntryStandIn` (som räknar varje sådan nedmatning), och anmärkningen säger "plunged into material at the plunge feed" (matade ner i materialet med nedmatningshastigheten). Varningen är rådgivande: postningen stoppas inte. Ett verktyg som inte är centrumskärande får aldrig den nedmatningen; dess lyfta förbindningar går ner igen längs en skruvlinje. Ett centrum som ligger en bråkdel av en mikrometer utanför mikrometerrutnätet förbinder sina ringar i planet som vilket annat som helst.
@@ -697,6 +719,8 @@ En **Vault**-botten behåller ordningen ring för ring: varje ring har sin egen 
 
 **En gänga under en försänkning** skärs från försänkningens botten och nedåt, i den smalare urborrningen under den. Tre fall avvisas med ett meddelande som namnger fallet och anger hålets X Y: en urborrning som inte går obruten ner till gängans botten ("thread milling cuts only a bore it can see") (gängfräsning skär bara en urborrning som den kan se); en gänga som når in i steget, där den smala urborrningen är mindre än en stigning djup ovanför gängans botten; och ett steg som står innanför gängans ytterdiameter, där fräsens tänder skulle skära i det.
 
+**Ett genomgående hål** gängas till sin utgång. Fräsen går förbi utgången med **Break-through** (fliken Heights). Standardvärdet är en gängdelning, eller en fjärdedel av stigningen (den axiella vägen på ett varv) för en gänga med fler än 4 ingångar, eftersom inkörningsbågen stiger en fjärdedel av stigningen innan gängan börjar. Om du anger en kortare Break-through än den höjningen har operationen en anmärkning som anger hur mycket av hålet vid utgången som saknar gänga. Fräsen behöver så mycket fritt utrymme under detaljen.
+
 **Vanliga avvisningar:** "thread milling needs at least one hole" (gängfräsning kräver minst ett hål); "a thread mill needs a positive pitch to time its helix against" (ett verktyg för gängfräsning behöver en positiv stigning att tajma sin skruvlinje mot); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (ansättningen måste ligga mellan noll och det gängdjup i mm som den här stigningen ger); "the thread at (...) reaches into the step ..."; "the step above the thread at (...) stands inside the thread's ... mm major diameter ...".
 
 ## Borrning
@@ -707,6 +731,7 @@ En **Vault**-botten behåller ordningen ring för ring: varje ring har sin egen 
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Vy från sidan av en axiell borrörelse och återdragning.](../../../operation-paths.svg#Drill)
@@ -797,4 +822,4 @@ Exempel: en försänkning för M6, Ø11 x 7 djup, med en plan ändfräs på Ø6 
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

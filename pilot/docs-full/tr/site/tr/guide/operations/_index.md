@@ -49,7 +49,7 @@ Sekmeler şunlardır:
 - **Feeds:** devir sayısı ve ilerleme hızları.
 - **Machine:** yalnızca kendine ait bir makine fonksiyonunu çalıştıran az sayıdaki türde bulunur.
 
-Bir sayfadaki düzenlemeler, siz **Apply** veya {{ <icon name="act-generate" /> }} **Generate** düğmesine tıklayana kadar beklemede kalır. Her ikisi de Ctrl+Z (macOS'ta Cmd+Z) ile geri alınabilir.
+Bir sayfadaki düzenlemeler, siz **Apply** veya {{ <icon name="act-generate" /> }} **Generate** düğmesine tıklayana kadar beklemede kalır. **Close** ve başka bir sayfaya geçiş de bunları uygular; sayfanın diğer seçenekler menüsündeki **Discard edits** ise bunları atar. Uygulanan düzenlemeler Ctrl+Z (macOS'ta Cmd+Z) ile geri alınabilir.
 
 Her tornalama türünün ayarları, varsayılanları ve sık karşılaşılan retleriyle birlikte [Tornalama operasyonları](@/guide/operations/operations-turning.md) sayfasında kendi bölümü vardır.
 
@@ -89,9 +89,9 @@ Bu reçete, [Makineler](@/guide/check-and-post/machines.md) sayfasındaki bir su
 
 {{ <icon name="act-generate" /> }} **Generate** alet yolunu hesaplar ve kontrol eder. Bir operasyon üç durumdan birinde olabilir (tarayıcıdaki simgesiyle gösterilir):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** hiç oluşturulmamıştır.
-- {{ <icon name="badge-stale" /> }} **Stale:** bağlı olduğu bir şey (model, ham parça, alet, iş parçası sıfır noktası veya kendi ayarları) oluşturulduğundan bu yana değişmiştir. Yeniden oluşturun.
-- {{ <icon name="badge-ok" /> }} **Generated:** önbellekteki alet yolu girdileriyle eşleşir.
+- {{ <icon name="badge-never" /> }} **Never generated:** hiç oluşturulmamıştır.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** bağlı olduğu bir şey (model, ham parça, alet, iş parçası sıfır noktası veya kendi ayarları) oluşturulduğundan bu yana değişmiştir. Yeniden oluşturun.
+- {{ <icon name="badge-ok" /> }} **Up to date:** önbellekteki alet yolu girdileriyle eşleşir.
 
 Masaüstü uygulamasında alet yolu arka planda oluşturulur. İşlem sürerken, görüntü alanının üst ortasındaki bir kart **Oluşturma** yazısını operasyonun adıyla, daha fazla operasyon sırasını beklediğinde "(2 of 5)" ifadesiyle, geçen saniyelerle, bir ilerleme çubuğuyla ve bir **Cancel generation** düğmesiyle birlikte gösterir. Alet yolu hazır olduğunda, oluşturma reddedildiğinde (neden **Issues** kartında kalır) veya siz iptal ettiğinizde kart kaybolur. İptal, eski alet yolunu korur ve bekleyen operasyonları kuyruktan çıkarır.
 
@@ -119,4 +119,4 @@ Kaplamadaki **Cancel generation**, işleyiciyi bir sonraki kontrol noktasında d
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

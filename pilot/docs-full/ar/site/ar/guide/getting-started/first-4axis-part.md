@@ -52,12 +52,12 @@ camcraft-cli process examples/first-4axis-part.camproj -o first-4axis-part.nc
 
 1. **ركّب الماكينة.** في المتصفح، انقر صف **Machine**. في قائمة **Library**، اختر `Tormach 770MX + microARC 4`. تُركَّب الماكينة فورًا. ينص ملف الماكينة على محور دوّار اسمه A حول X بلا حد لمشوار المحور (يعامل PathPilot المحور A على أنه مستمر، بلا حد برمجي). وينص أيضًا على `nose_to_axis` بقيمة 10.6 (بالبوصة، من أنف عمود الدوران إلى خط مركز المحور A عند أعلى Z). يستخدم [فحص تأرجح الفهرسة](@/guide/multi-axis/checks.md) هذا الرقم.
 2. **اختر المعالج اللاحق.** في المتصفح، انقر صف **Post** واختر `Tormach PathPilot` من القائمة.
-3. **اضبط الوحدة.** انقر {{ <icon name="tree-stock" /> }} **Stock** في الشريط. في صف **Units**، اختر **Inches**. وحدة المستند هي أيضًا وحدة البرنامج الذي يُخرجه المعالج اللاحق، لذا يبدأ هذا البرنامج بـ `G20`.
+3. **اضبط الوحدة.** في الصفحة نفسها، في صف **Program units**، اختر **Inches**. وحدة المستند هي أيضًا وحدة البرنامج الذي يُخرجه المعالج اللاحق، لذا يبدأ هذا البرنامج بـ `G20`.
 
 ## النموذج والخامة وصفر الشغلة
 
-1. **استورد النموذج.** انقر {{ <icon name="folder-open" /> }} **Model** واختر `examples/models/first-4axis-part.obj`. ملف OBJ لا يحمل وحدة، ويقرأ CamCraft أرقامه على أنها مليمترات. تعرض صفحة الخامة مقاس النموذج: 1.5 x 0.75 x 0.75 in. محور القضيب هو المحور X. الطرف الحر عند X 0، ويمر المحور عبر Y 0, Z 0.
-2. **اضبط توافق الخامة.** في صفحة الخامة، اختر **Box**، واضبط **Fit margin** على 0 وانقر **Fit to Models**. أصبحت الخامة الآن الصندوق الذي يتسع للقضيب المدوَّر: **Length (X)** 1.5، و**Width (Y)** 0.75، و**Height (Z)** 0.75، مع **X center** -0.75، و**Y center** 0، و**Z bottom** -0.375. الخامة من نوع Cylinder تكون دائمًا قائمة على امتداد Z، لذا لا يمكن أن تكون قضيبًا على امتداد X. يلامس الصندوق القضيب على الأوجه الأربعة التي تقطعها هذه المهمة.
+1. **استورد النموذج.** اختر **File** > **Import model…** ثم اختر `examples/models/first-4axis-part.obj`. ملف OBJ لا يحمل وحدة، ويقرأ CamCraft أرقامه على أنها مليمترات. تعرض صفحة الخامة مقاس النموذج: 1.5 x 0.75 x 0.75 in. محور القضيب هو المحور X. الطرف الحر عند X 0، ويمر المحور عبر Y 0, Z 0.
+2. **اضبط مقاس الخامة.** افتح قائمة مجموعة **Setup** (انقر على اسمها تحت الأزرار) واختر {{ <icon name="tree-stock" /> }} **Stock**. اختر **Box** و**Around the model**، واضبط **Add sides** و**Add top** و**Add bottom** على 0. تُطبَّق كل قيمة عندما تغادر حقلها. أصبحت الخامة الآن الصندوق الذي يتسع للقضيب المدوَّر: **Length (X)** 1.5، و**Width (Y)** 0.75، و**Height (Z)** 0.75، مع (تحت **Position and rotation**) **X center** -0.75، و**Y center** 0، و**Z bottom** -0.375. الخامة من نوع Cylinder تكون دائمًا قائمة على امتداد Z، لذا لا يمكن أن تكون قضيبًا على امتداد X. يلامس الصندوق القضيب على الأوجه الأربعة التي تقطعها هذه المهمة.
 3. **افحص صفر الشغلة.** انقر {{ <icon name="tree-wcs" /> }} **Origin**. أبقِ **X origin** و**Y origin** و**Z origin** عند 0. يكون صفر الشغلة G54 عندئذ عند الطرف الحر للقضيب، على خط مركز المحور A.
 
 يجب أن يكون صفر الشغلة على خط مركز المحور A. يكتب `tormach.cps` كل قطع مفهرس في نظام إحداثيات القطعة بعد تدويرها، ولا يكون ذلك صحيحًا إلا عندما يكون G54 Y0 وZ0 على الخط الذي تدور القطعة حوله. على الماكينة:
@@ -69,7 +69,7 @@ camcraft-cli process examples/first-4axis-part.camproj -o first-4axis-part.nc
 
 ## الأدوات
 
-انقر {{ <icon name="tools" /> }} **Tools**، ثم **New tool…**. يبدأ المحرر بفريزة طرفية. أنشئ أداتين:
+انقر {{ <icon name="tools" /> }} **Tools**، ثم **New...** و**New tool…**. يبدأ المحرر بفريزة طرفية. أنشئ أداتين:
 
 | الحقل | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 فريزة طرفية مسطحة 1/4 in. يصنع طرفها المسطح ك�
 
 ## العمليات الخمس
 
-كل عملية هي {{ <icon name="op-slot" /> }} **Slot** من علامة تبويب سير العمل **2D**: شوط مستقيم واحد بين نقطتين تُكتبان يدويًا. لكل صف من الجداول أدناه:
+كل عملية هي {{ <icon name="op-slot" /> }} **Slot** من مجموعة **2D** في الشريط: شوط مستقيم واحد بين نقطتين تُكتبان يدويًا. لكل صف من الجداول أدناه:
 
 1. أضف **Slot**. اضبط **Tool** الخاص بها، وأبقِ **Source** على الخامة (Stock).
 2. انقر **Rename**، واكتب الاسم واختر **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

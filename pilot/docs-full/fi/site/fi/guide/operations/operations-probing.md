@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
 
-Tämä sivu on **Probe**-työvaiheen viiteohje. Työvaihe on [työvaiheiden](@/guide/operations/_index.md) valintanauhan **Drilling**-ryhmässä. Itse välilehdistä ja siitä, mitä napsautus valitsee, kerrotaan mainitulla sivulla; siitä, mitä hylkäys yleisesti tarkoittaa, katso [Hylkäyksen lukeminen](@/guide/reference/refusals.md).
+Tämä sivu on **Probe**-työvaiheen viiteohje. Työvaihe on [työvaiheiden](@/guide/operations/_index.md) valintanauhan **Probe**-ryhmässä. Itse välilehdistä ja siitä, mitä napsautus valitsee, kerrotaan mainitulla sivulla; siitä, mitä hylkäys yleisesti tarkoittaa, katso [Hylkäyksen lukeminen](@/guide/reference/refusals.md).
 
 Pituudet ovat yksikössä mm (tuumadokumentissa tuumina), syöttöarvot yksikössä mm/min (in/min).
 
@@ -81,4 +81,4 @@ Fanuc-, Haas-, Sinumerik-, Mazak-, Doosan DNM- ja Tormach-postprosessorit kirjoi
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -30,7 +30,7 @@ camcraft-cli mcp
 | **Headless** | `camcraft-cli mcp` | 서버가 메모리에 보관하는 문서 하나. 창은 없습니다. |
 | **열려 있는 앱에 연결** | `camcraft-ui --mcp-port <port>`로 앱을 시작하고(또는 `CAMCRAFT_MCP_PORT`를 설정하고), 그런 다음 클라이언트가 `camcraft-cli mcp --connect 127.0.0.1:<port>`를 실행합니다 | 열려 있는 창의 문서를 실시간으로 조작합니다. 에이전트가 작업하는 것을 지켜볼 수 있으며, 에이전트의 각 단계는 창의 실행 취소 기록에 남습니다. |
 
-연결 모드는 요청하지 않으면 꺼져 있습니다. 앱은 루프백 주소(127.0.0.1)에서만 수신 대기하고, 한 번에 클라이언트 하나만 처리하며, 기본적으로 300초 동안 완전한 줄을 보내지 않는 클라이언트의 연결을 끊습니다. 활성 `--mcp-port` 세션도 다른 클라이언트가 연결을 기다리고 있으면 30분 후(`--mcp-idle-timeout` 값이 더 길면 그 시간 후)에 자리를 내줍니다. 포트 `0`을 지정하면 비어 있는 포트를 선택합니다.
+연결 모드는 요청하지 않으면 꺼져 있습니다. 앱은 루프백 주소(127.0.0.1)에서만 수신 대기하고, 한 번에 클라이언트 하나만 처리하며, 기본적으로 300초 동안 완전한 줄을 보내지 않는 클라이언트의 연결을 끊습니다. 활성 `--mcp-port` 세션도 다른 클라이언트가 연결을 기다리고 있으면 30분 후(`--mcp-idle-timeout` 값이 더 길면 그 시간 후)에 자리를 내줍니다. 메시지를 보낸 후 정상적으로 연결을 닫은 대기 중인 클라이언트는 여전히 대기 중인 것으로 간주합니다. TCP는 정상 종료와 응답을 기다리는 쓰기 측 반종료(half-close)를 구별할 수 없기 때문입니다. 포트 `0`을 지정하면 비어 있는 포트를 선택합니다.
 
 유휴 허용 시간을 늘리려면 `camcraft-ui --mcp-port 7777 --mcp-idle-timeout 1800`처럼 설정하십시오. `CAMCRAFT_MCP_IDLE_TIMEOUT`도 같은 값을 지정하며, 둘 다 있으면 옵션이 우선합니다. 64비트 부호 없는 정수 범위에 들어가는, 음수가 아닌 정수 초 값을 사용하십시오. `0`은 UI 링크에서 인증한 후를 포함하여 유휴 만료를 비활성화하고, 30분 세션 양보도 비활성화합니다. 환경 변수가 비어 있으면 기본값을 사용합니다. 잘못된 값이면 오류 이름이 표시되고 시작이 중단됩니다. UI 링크에서는 여전히 다섯 초 이내에 유효한 hello가 필요합니다. 줄 길이 제한, 클라이언트 하나만의 점유, 종료 동작은 그대로입니다. 이 옵션은 stdio 브리지가 아니라 앱에 설정하십시오. 앱이 연결을 닫아도 브리지는 자동으로 다시 연결하지 않습니다.
 
@@ -399,4 +399,4 @@ ISO 형상을 가져오고, 스크립트를 가져오는 동안 해당 SBR을 SB
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

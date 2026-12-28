@@ -33,6 +33,8 @@ Cette page liste les touches et les gestes de pointeur que CamCraft associe à d
 
 Nouveau, ouvrir, enregistrer, post-traiter, quitter, copier, coller et supprimer ne font rien tant qu'un champ de texte a le clavier : une lettre saisie n'ouvre donc jamais de boîte de dialogue. Annuler et rétablir fonctionnent partout.
 
+Les touches qui modifient le document derrière une fenêtre (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P et I) restent aussi sans effet tant qu'une fenêtre de bibliothèque, d'éditeur, de réglages ou d'invite est ouverte, comme le tableau d'outils, et la ligne d'état indique quelle fenêtre détient la touche ; les touches de fichier (New, Open, Save, Post, Quit) fonctionnent toujours.
+
 ## Fenêtres et invites
 
 Escape ferme la fenêtre située au sommet d'une pile : **Tips**, **Keyboard shortcuts**, **Panel setups**, la saisie **Set API key** et les fenêtres similaires. Un appui ferme une seule fenêtre, jamais celle qui est en dessous, et Escape attend tant qu'une invite est ouverte. Fermer la saisie **Set API key** n'enregistre rien.
@@ -152,7 +154,7 @@ Dans un volet Properties étroit, par exemple en 1280 x 720, le bouton **Set** d
 Les actions suivantes n'ont actuellement aucune affectation au clavier ou à la souris dans l'application :
 
 - Ctrl avec les touches fléchées pour le panoramique.
-- Un raccourci pour Paths et Deviate du ruban, ou pour les groupes Setup (Setups, Stock, Origin, Tools).
+- Un raccourci pour Paths et Deviate, ou pour les commandes du groupe Setup (réglage : Setup, Stock, Origin, Tools).
 - Tout sélectionner (Cmd+A ou Ctrl+A) en dehors d'un champ de texte.
 - Dans la configuration de souris par défaut : le panoramique par glissement avec Ctrl, Shift ou Alt, ou avec le seul bouton du milieu. D'autres configurations le permettent.
 - Escape ou Enter dans l'éditeur de machine et dans l'éditeur de forme d'outil. Tous deux contiennent un brouillon que vous saisissez, aucune touche ne l'applique donc ni ne l'abandonne : utilisez **Apply**, **Revert to mounted** ou le bouton de fermeture.
@@ -160,4 +162,4 @@ Les actions suivantes n'ont actuellement aucune affectation au clavier ou à la 
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

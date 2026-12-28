@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 ສູດວຽກເຫຼົ່ານີ້ໃຊ້ຊິ້ນສ່ວນຕົວຢ່າງອັນດຽວ: `testdata/models/Milling-test.step` ໃນ repository, ເຊິ່ງເປັນໂມເດວ STEP ຂະໜາດນ້ອຍ. ຊິ້ນສ່ວນ STEP ໃດໆຂອງທ່ານເອງກໍໃຊ້ໄດ້ແບບດຽວກັນ.
 
-ທຸກສູດວຽກເລີ່ມຕົ້ນແບບດຽວກັນ: {{ <icon name="folder-open" /> }} **Model** ເພື່ອນຳເຂົ້າຊິ້ນສ່ວນ, {{ <icon name="tree-stock" /> }} **Stock** ເພື່ອອະທິບາຍກ້ອນວັດສະດຸ, {{ <icon name="tree-wcs" /> }} **Origin** ເພື່ອວາງຈຸດສູນຂອງຊິ້ນວຽກ (work offset), {{ <icon name="tools" /> }} **Tools** > **New tool…** ເພື່ອສ້າງເຄື່ອງມືຕັດ ([ການໃຊ້ງານຄັ້ງທຳອິດ](@/guide/getting-started/first-run.md)).
+ທຸກສູດວຽກເລີ່ມຕົ້ນແບບດຽວກັນ: **File > Import model…** ເພື່ອນຳເຂົ້າຊິ້ນສ່ວນ, {{ <icon name="tree-stock" /> }} **Stock** ເພື່ອອະທິບາຍກ້ອນວັດສະດຸ, {{ <icon name="tree-wcs" /> }} **Origin** ເພື່ອວາງຈຸດສູນຂອງຊິ້ນວຽກ (work offset), {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** ເພື່ອສ້າງເຄື່ອງມືຕັດ ([ການໃຊ້ງານຄັ້ງທຳອິດ](@/guide/getting-started/first-run.md)).
 
 ## ປາດໜ້າເທິງຂອງວັດສະດຸດິບ
 
-1. ໃນໜ້າ **Stock** ໃຫ້ເລືອກ Box, ແລະ ໃຊ້ **Fit to Models** ເພື່ອໃຫ້ກ້ອນວັດສະດຸຄຸມຊິ້ນສ່ວນ. Fit to Models ຈະນຳໃຊ້ແກນ, ຮູບຊົງ, ຕຳແໜ່ງ ແລະ ການໝຸນຂອງວັດສະດຸດິບທີ່ທ່ານຮ່າງໄວ້ໃນໜ້ານັ້ນກ່ອນ, ສະນັ້ນທ່ານບໍ່ຈຳເປັນຕ້ອງກົດ Apply ກ່ອນໃຊ້ມັນ. ແຕ່ລະໜ້າຂອງກ່ອງມີເນື້ອເຜື່ອຂອງຕົນເອງ: ໃຫ້ໜ້າເທິງມີວັດສະດຸເພີ່ມຕາມທີ່ທ່ານຕ້ອງການປາດອອກ.
-2. ສ້າງດອກກັດແບບ flat ຫຼື ດອກປາດໜ້າ (face mill) ພາຍໃຕ້ **Tools** > **New tool…**, ໃຫ້ໃຫຍ່ກວ່າຄວາມກວ້າງຂອງຮອບຕັດທີ່ທ່ານຕ້ອງການ.
-3. ເພີ່ມ **Face** ໃນແທັບ **2D**. ມັນເຮັດການຕັດຈາກໜ້າເທິງຂອງວັດສະດຸດິບລົງໄປຫາໜ້າເທິງຂອງຊິ້ນສ່ວນ, ເປັນຂັ້ນລະ 0.5 mm. ເພື່ອປ່ຽນຄ່ານີ້, ໃຫ້ໃຊ້ **Cut Z** ແລະ, ພາຍໃຕ້ **Levels**, ໃຊ້ **Stepdown** ໃນ **Heights**. ໃນ **Passes**, ໃຫ້ຕັ້ງ **Stepover (Y spacing)**.
+1. ການນຳເຂົ້າຄັ້ງທຳອິດຈະວາງກ້ອນວັດສະດຸຫຸ້ມຊິ້ນສ່ວນ. ໃຫ້ກວດມັນໃນໜ້າ **Stock** ແລ້ວຄລິກ **Use this stock**, ຫຼື ປ່ຽນມັນ: ເມື່ອໃຊ້ **Around the model** ກ້ອນວັດສະດຸຈະຕາມຊິ້ນສ່ວນ, ແລະ **Add top** ໃຫ້ວັດສະດຸສ່ວນເພີ່ມທີ່ທ່ານຕ້ອງການປາດອອກ. ຄ່າຈະມີຜົນເມື່ອທ່ານອອກຈາກຊ່ອງຂອງມັນ.
+2. ສ້າງດອກກັດແບບ flat ຫຼື ດອກປາດໜ້າ (face mill) ພາຍໃຕ້ **Tools** > **New...** > **New tool…**, ໃຫ້ໃຫຍ່ກວ່າຄວາມກວ້າງຂອງຮອບຕັດທີ່ທ່ານຕ້ອງການ.
+3. ເພີ່ມ **Face** ໃນແທັບ **2D**. ມັນເຮັດການຕັດຈາກໜ້າເທິງຂອງວັດສະດຸດິບລົງໄປຫາໜ້າເທິງຂອງຊິ້ນສ່ວນ, ເປັນຂັ້ນໆ. ເພື່ອປ່ຽນຄ່ານີ້, ໃຫ້ໃຊ້ **Cut Z** ແລະ, ພາຍໃຕ້ **Levels**, ໃຊ້ **Stepdown** ໃນ **Heights**. ໃນ **Passes**, ໃຫ້ຕັ້ງ **Stepover**.
 4. ກົດ **Generate**, ແລ້ວກົດ **Simulate**: ເຄື່ອງມືຕ້ອງກັດຜ່ານໜ້າເທິງທັງໝົດຂອງວັດສະດຸດິບ. **Deviate** ຈະສະແດງວັດສະດຸທີ່ຍັງເຫຼືອ.
 
 ເພີ່ມເຕີມ: [ການດຳເນີນງານ](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## ກັດຮ່ອງປິດ ແລະ ກັດຕາມແນວຂອບຂອງຊິ້ນສ່ວນ 2D
 
 1. ນຳເຂົ້າໂມເດວ STEP ແລະ ຕັ້ງວັດສະດຸດິບຕາມຂ້າງເທິງ.
-2. ເພີ່ມ **Pocket** ໃນແທັບ **2D**. ໃນ **Geometry**, ໃຫ້ເລືອກໜ້າພື້ນຂອງຮ່ອງປິດ ຫຼື ເສັ້ນຂອບວົງ (loop) ຂອງມັນໃນ viewport (ການຄລິກຈະເລືອກທັງໜ້າ).
+2. ເພີ່ມ **Pocket** ຈາກກຸ່ມ 2D. ໃນ **Geometry**, ໃຫ້ເລືອກໜ້າພື້ນຂອງຮ່ອງປິດ ຫຼື ເສັ້ນຂອບວົງ (loop) ຂອງມັນໃນ viewport (ການຄລິກຈະເລືອກທັງໜ້າ).
 3. ໃນ **Heights** ໃຫ້ຕັ້ງ **Bottom Z** ທີ່ພື້ນຂອງຮ່ອງປິດ, ແລະ ຕັ້ງ **Stepdown** ພາຍໃຕ້ **Levels**. ໃນ **Passes** ໃຫ້ຕັ້ງ **Stepover** ແລະ **Stock to leave** ເພື່ອໃຫ້ການຕັດຫຍາບເຫຼືອວັດສະດຸໄວ້ສຳລັບຮອບການສຳເລັດຮູບ.
 4. ກົດ **Generate**. ເພີ່ມ **Pocket** ອັນທີສອງ ຫຼື **Contour** ໃນຮູບຊົງເລຂາຄະນິດດຽວກັນ ໂດຍໃຫ້ **Stock to leave** ເປັນສູນ ສຳລັບຮອບການສຳເລັດຮູບ, ແລະ **Contour** ອ້ອມດ້ານນອກແບບດຽວກັນ. ສຳລັບການສຳເລັດຮູບຝາດ້ວຍເຄື່ອງມືອັນດຽວ, ທ່ານຍັງສາມາດເປີດ **Finish in this operation** ໃນ **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, ແລະ **Spring passes**) ແທນການເພີ່ມການດຳເນີນງານທີສອງ; ໃຫ້ແຍກການດຳເນີນງານຕັດຫຍາບ ແລະ ການສຳເລັດຮູບອອກຈາກກັນ ທຸກຄັ້ງທີ່ທ່ານຕ້ອງການເຄື່ອງມືອື່ນ, ວິທີເຂົ້າຫາວັດສະດຸແບບອື່ນ, ຫຼື ຮອບການສຳເລັດຮູບ **Pocket** ທີ່ແຍກຕ່າງຫາກ.
 5. **Simulate** ແລະ **Deviate**; ປຸ່ມ **Frame gouge** ແລະ **Frame rest** ຈະນຳມຸມເບິ່ງໄປຫາຈຸດທີ່ຮ້າຍແຮງທີ່ສຸດ.
 
 ## ເຈາະ ແລະ ຕັດກຽວໃນຊຸດຮູທີ່ຈັດເປັນຮູບແບບຊ້ຳ
 
-1. ເພີ່ມ **Drill** ໃນແທັບ **Drill**. ກົດ **Detect holes** ເພື່ອຊອກຫາຮູໃນໂມເດວ, ຫຼື ເລືອກຮູດ້ວຍຕົນເອງ: ກົດ **Pick holes** ໃນແທັບ Geometry, ແລ້ວຄລິກຝາ ຫຼື ຂອບມົນຂອງຮູໃນມຸມເບິ່ງເພື່ອເພີ່ມມັນ, ແລະ ຄລິກຮູທີ່ຢູ່ໃນລາຍການເພື່ອເອົາມັນອອກ. ການເລືອກແຕ່ລະຄັ້ງແມ່ນໜຶ່ງຂັ້ນຂອງ undo. ການຄລິກໃຊ້ໄດ້ໃນໂໝດການເລືອກ Models ທີ່ເປັນຄ່າເລີ່ມຕົ້ນ, ແລະ ການຄລິກຄັ້ງທີສອງຂອງການດັບເບິນຄລິກຈະບໍ່ເອົາຮູນັ້ນອອກອີກ. ກົດ **Stop picking holes** ເມື່ອທ່ານເລືອກແລ້ວໆ. Bore ແລະ Thread ມີປຸ່ມດຽວກັນ; ຜ່ານ MCP, `add_picked_hole` ແລະ `remove_picked_hole` ເຮັດແບບດຽວກັນ.
+1. ເພີ່ມ **Drill** ຈາກກຸ່ມ Drill. ກົດ **Detect holes** ເພື່ອຊອກຫາຮູໃນໂມເດວ, ຫຼື ເລືອກຮູດ້ວຍຕົນເອງ: ກົດ **Pick holes** ໃນແທັບ Geometry, ແລ້ວຄລິກຝາ ຫຼື ຂອບມົນຂອງຮູໃນມຸມເບິ່ງເພື່ອເພີ່ມມັນ, ແລະ ຄລິກຮູທີ່ຢູ່ໃນລາຍການເພື່ອເອົາມັນອອກ. ການເລືອກແຕ່ລະຄັ້ງແມ່ນໜຶ່ງຂັ້ນຂອງ undo. ການຄລິກໃຊ້ໄດ້ໃນໂໝດການເລືອກ Models ທີ່ເປັນຄ່າເລີ່ມຕົ້ນ, ແລະ ການຄລິກຄັ້ງທີສອງຂອງການດັບເບິນຄລິກຈະບໍ່ເອົາຮູນັ້ນອອກອີກ. ກົດ **Stop picking holes** ເມື່ອທ່ານເລືອກແລ້ວໆ. Bore ແລະ Thread ມີປຸ່ມດຽວກັນ; ຜ່ານ MCP, `add_picked_hole` ແລະ `remove_picked_hole` ເຮັດແບບດຽວກັນ.
 2. ເລືອກວົງຈອນ (**Cycle**): ເຈາະຈຸດ, ເຈາະ, ເຈາະເປັນຂັ້ນ, ເຈາະເລິກ ຫຼື ຕັດກຽວໃນ. ສຳລັບການເຈາະເປັນຂັ້ນ, ໃຫ້ຕັ້ງ **Peck depth**.
-3. ເພີ່ມໜຶ່ງການດຳເນີນງານຕໍ່ໜຶ່ງເຄື່ອງມື: ສະຫວ່ານຈຸດກ່ອນ, ແລ້ວສະຫວ່ານ, ແລ້ວດອກຕັດກຽວໃນ (ຫຼື ການດຳເນີນງານ **Thread** ໃນແທັບ **2D** ເພື່ອກັດກຽວ).
+3. ເພີ່ມໜຶ່ງການດຳເນີນງານຕໍ່ໜຶ່ງເຄື່ອງມື: ສະຫວ່ານຈຸດກ່ອນ, ແລ້ວສະຫວ່ານ, ແລ້ວດອກຕັດກຽວໃນ (ຫຼື ການດຳເນີນງານ **Thread**, ຢູ່ໃນກຸ່ມ Drill ເຊັ່ນກັນ, ເພື່ອກັດກຽວ).
 4. **Generate** ແຕ່ລະອັນ, **Simulate**, ແລະ **Post**. ການຕັດກຽວໃນແບບ rigid ຕ້ອງໃຊ້ເຄື່ອງຈັກທີ່ລະບຸວ່າຮອງຮັບມັນ; ເຄື່ອງຈັກທີ່ບໍ່ຮອງຮັບຈະຖືກປະຕິເສດ ໂດຍຂໍ້ຄວາມຈະບອກຊື່ເຄື່ອງນັ້ນ.
 
 ## ຕັດລ່ຽມມຸມ ແລະ ເອົາເສດຄົມອອກຈາກຂອບ
 
-1. ເພີ່ມ **Chamfer** ໃນແທັບ **2D** ສຳລັບຂອບທີ່ທ່ານເລືອກ, ຫຼື **Deburr** ໃນແທັບ **3D** ເພື່ອລົບຄົມທຸກຂອບ.
+1. ເພີ່ມ **Chamfer** ຈາກກຸ່ມ 2D ສຳລັບຂອບທີ່ທ່ານເລືອກ, ຫຼື **Deburr** ຈາກກຸ່ມ 3D ເພື່ອລົບຄົມທຸກຂອບ.
 2. ໃຊ້ເຄື່ອງມືຕັດລ່ຽມມຸມ ຫຼື ດອກກັດຫົວມົນຂະໜາດນ້ອຍ; ຕັ້ງຂະໜາດຂອງມັນພາຍໃຕ້ **Tools**.
 3. **Generate**, ແລ້ວ **Deviate** ເພື່ອກວດສອບການລົບຄົມຂອບທຽບກັບໂມເດວ.
 
 ## ການຕັດຫຍາບ ແລະ ການສຳເລັດຮູບພື້ນຜິວ 3D
 
-1. ເພີ່ມ **Adaptive** ໃນແທັບ **2D** ຫຼື ກົນລະຍຸດການຕັດຫຍາບ 3D ພາຍໃຕ້ **3D Pocket**, ໂດຍໃຫ້ມີ **Stock to leave** ໃນ **Passes** ສຳລັບການສຳເລັດຮູບ.
+1. ເພີ່ມ **Adaptive** ຈາກກຸ່ມ 2D ຫຼື ກົນລະຍຸດການຕັດຫຍາບ 3D ພາຍໃຕ້ **3D Pocket**, ໂດຍໃຫ້ມີ **Stock to leave** ໃນ **Passes** ສຳລັບການສຳເລັດຮູບ.
 2. ເພີ່ມ **3D Finish** ແລະ ເລືອກກົນລະຍຸດ (ຂະໜານ, scallop, ຕາມລະດັບ Z ຄົງທີ່ (waterline), ຕັດລະອຽດຕາມມຸມໃນ (pencil) ແລະ ອື່ນໆ). ໃຊ້ດອກກັດຫົວມົນ.
 3. ສຳລັບການຕັດວັດສະດຸທີ່ເຫຼືອ (rest machining), ໃຫ້ໃຊ້ການຕັ້ງ **Rest roughing** ໃນການດຳເນີນງານຕັດຫຍາບ ເພື່ອໃຫ້ມັນເຮັດວຽກກັບສິ່ງທີ່ການດຳເນີນງານກ່ອນໜ້າເຫຼືອໄວ້.
 4. **Generate** ແຕ່ລະອັນ, **Simulate**, **Deviate**: ຊອກຫາການຕັດກິນເກີນກ່ອນ, ແລ້ວຈຶ່ງຊອກຫາວັດສະດຸທີ່ເຫຼືອ.
 
 ## ກຶງຊິ້ນສ່ວນແບບງ່າຍເທິງເຄື່ອງກຶງ
 
-1. ກົດປຸ່ມໂໝດເຄື່ອງຈັກຂ້າງແທັບ ribbon ແລະ ເລືອກ **Turning**. ຕອນນີ້ ribbon ຈະມີແທັບ **Turn**.
+1. ເລືອກເຄື່ອງກຶງໃນກຸ່ມ Machine ຂອງໜ້າການຕັ້ງຄ່າຊິ້ນວຽກ (setup). ຕອນນີ້ ribbon ຈະສະແດງກຸ່ມ Turning.
 2. ຕັ້ງວັດສະດຸດິບເປັນຮູບທໍ່ກົມ (cylinder) ແລະ ຕັ້ງຈຸດສູນຂອງຊິ້ນວຽກທີ່ຫົວຈັບ ຫຼື ທີ່ໜ້າຊິ້ນວຽກ.
 3. ເພີ່ມ **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** ແລະ **Part**, ຕາມລຳດັບນັ້ນ, ແຕ່ລະອັນມີເຄື່ອງມືຂອງຕົນເອງ.
 4. **Generate** ແຕ່ລະອັນຕາມລຳດັບ, **Simulate**, ແລ້ວ **Post** ດ້ວຍຕົວແປງ post Fanuc Lathe.
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

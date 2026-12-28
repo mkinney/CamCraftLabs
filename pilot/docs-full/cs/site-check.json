@@ -1,14 +1,19 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "cs": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 7638,
-    "ok": 6677,
-    "other_sense": 944,
+    "uses": 7861,
+    "ok": 6867,
+    "other_sense": 975,
     "violations": [
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "b9025335fe04a477",
+      "term": "turning"
+     },
      {
       "page": "guide/fundamentals/toolpath-strategy.md",
       "hash": "158334c20d548829",
@@ -20,13 +25,18 @@
       "term": "block"
      },
      {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "plunge"
+     },
+     {
       "page": "guide/operations/_index.md",
       "hash": "11ea814649d84283",
       "term": "multi-axis"
      },
      {
       "page": "guide/operations/operations-turning.md",
-      "hash": "e9541d32a1b25af4",
+      "hash": "667da13f4dfdd462",
       "term": "turning"
      },
      {

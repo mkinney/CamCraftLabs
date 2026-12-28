@@ -33,6 +33,8 @@ Tato stránka uvádí klávesy a gesta ukazatele, které má CamCraft dnes při�
 
 Nový dokument, otevření, uložení, postprocesování, ukončení, kopírování, vložení a odstranění nedělají nic, dokud klávesnici používá textové pole, takže napsané písmeno nikdy neotevře dialog. Zpět a Znovu fungují všude.
 
+Klávesy, které mění dokument za oknem (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P a I), také nedělají nic, dokud je otevřené okno knihovny, editoru, nastavení nebo výzvy, například knihovna nástrojů, a stavový řádek uvádí, které okno klávesu drží; klávesy nabídky File (New, Open, Save, Post, Quit) fungují dál.
+
 ## Okna a dotazy
 
 Escape zavře horní okno z překrývajících se oken: **Tips**, **Keyboard shortcuts**, **Panel setups**, zadání **Set API key** a podobná okna. Jedno stisknutí zavře jedno okno, nikdy to pod ním, a dokud je otevřený dotaz, Escape čeká. Zavřením zadání **Set API key** se nic neuloží.
@@ -152,7 +154,7 @@ V úzkém panelu Properties, například při rozlišení 1280 x 720, zůstávaj
 Tyto akce dnes v aplikaci nemají žádné přiřazení na klávesnici ani myši:
 
 - Ctrl se šipkami pro posun pohledu.
-- Klávesová zkratka pro Paths a Deviate na pásu karet nebo pro skupiny Setup (Setups, Stock, Origin, Tools).
+- Klávesová zkratka pro Paths a Deviate nebo pro příkazy skupiny Setup (Setup, Stock, Origin, Tools).
 - Výběr všeho (Cmd+A nebo Ctrl+A) mimo textové pole.
 - Ve výchozím mapování myši: posun pohledu tažením s klávesou Ctrl, Shift nebo Alt, nebo samotným prostředním tlačítkem. Jiná mapování tyto možnosti mají.
 - Escape nebo Enter v editoru stroje a v editoru tvaru nástroje. Oba uchovávají rozpracovaný koncept, který zapisujete, takže žádná klávesa jej nepoužije ani nezahodí: použijte **Apply**, **Revert to mounted** nebo tlačítko pro zavření.
@@ -160,4 +162,4 @@ Tyto akce dnes v aplikaci nemají žádné přiřazení na klávesnici ani myši
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

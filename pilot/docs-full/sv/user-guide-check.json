@@ -1,14 +1,155 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "sv": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 814,
-    "ok": 672,
+    "uses": 886,
+    "ok": 716,
     "other_sense": 142,
-    "violations": []
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "a1691bef7e67370a",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "7197d47d8ea5ce99",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "18ff8b965286932e",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd3c71d2e0f3bb8c",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "869a79f6b870e5b4",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ab9f6b223548c52a",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "86323e0129a74a35",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "046a547cdd5bca1f",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2c427be828a44350",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c578256a19f741f1",
+      "term": "controller"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "85791cf4a8324cc6",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "6c7dc2c73e747f49",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cae5baa755c200b0",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "a0b8c867777658fd",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "a233d989a089ef0a",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "4b244e171561a9d3",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "4b79e601e12956fb",
+      "term": "post"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "post"
+     },
+     {
+      "page": "probe.md",
+      "hash": "21212674bc29d263",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ff47272f42c098c4",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "94bb5b58a0ea04bb",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "c85144cd74f0b426",
+      "term": "post"
+     }
+    ]
    }
   }
  }

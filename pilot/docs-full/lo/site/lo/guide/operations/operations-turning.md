@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **ສອງຄວາມໝາຍຂອງ "mill-turn".**
 >
-> - **Mill-turn (ເຄື່ອງມືໝຸນຂັບດ້ວຍກຳລັງ)**: ເຄື່ອງກຶງ, ຫຼື ສູນກຶງອະເນກປະສົງ, ທີ່ກັດໄດ້ນຳດ້ວຍເຄື່ອງມືຂັບເຄື່ອນໃນປ້ອມມີດ (turret) ຂອງມັນ, ໂດຍປົກກະຕິມີແກນ C ແລະ ບາງຄັ້ງມີແກນ Y. ນີ້ແມ່ນປະເພດເຄື່ອງຈັກທີ່ CamCraft ເອີ້ນວ່າ **Mill-turn**: `millturn.mch` ທີ່ມີມາໃນຕົວ (ອະເນກປະສົງ 5 ແກນ) ແລະ ແຖບ **Mill-turning** ໃນ ribbon.
+> - **Mill-turn (ເຄື່ອງມືໝຸນຂັບດ້ວຍກຳລັງ)**: ເຄື່ອງກຶງ, ຫຼື ສູນກຶງອະເນກປະສົງ, ທີ່ກັດໄດ້ນຳດ້ວຍເຄື່ອງມືຂັບເຄື່ອນໃນປ້ອມມີດ (turret) ຂອງມັນ, ໂດຍປົກກະຕິມີແກນ C ແລະ ບາງຄັ້ງມີແກນ Y. ນີ້ແມ່ນປະເພດເຄື່ອງຈັກທີ່ CamCraft ເອີ້ນວ່າ **Mill-turn**: `millturn.mch` ທີ່ມີມາໃນຕົວ (ອະເນກປະສົງ 5 ແກນ) ແລະ ຊະນິດເຄື່ອງຈັກ **Mill-turning**.
 > - **ການກຶງເທິງເຄື່ອງກັດ**: ເຄື່ອງກັດທີ່ໃຊ້ເປັນເຄື່ອງກຶງ. ຊິ້ນສ່ວນໝຸນຢູ່ໃນແກນໝູນ (spindle) ຂອງເຄື່ອງກັດ, ເຄື່ອງມືກຶງຕັ້ງຢູ່ເທິງໂຕະເຮັດວຽກ, ແລະ ເຄື່ອງມືແຕ່ລະອັນມີຈຸດສູນຂອງຊິ້ນວຽກຂອງຕົນເອງ. ໂໝດການຕັ້ງຄ່ານີ້ໃຊ້ໄດ້ຜ່ານ MCP, ຕາມການຄົ້ນຄວ້າໃນ #2580. ມັນອະນຸຍາດໃຫ້ກຶງ ແລະ ເຈາະຢູ່ກາງແກນ, ແຕ່ປະຕິເສດການກັດ ແລະ ການເຈາະຮູຂວາງ. ຂັ້ນຕອນເຮັດວຽກຜ່ານ UI ແລະ post ແບບຄົບຖ້ວນຍັງໃຊ້ບໍ່ໄດ້ເທື່ອ.
 >
 > ໃນຄູ່ມືນີ້, "mill-turn" ໝາຍເຖິງຊະນິດທີ່ມີເຄື່ອງມືໝຸນດ້ວຍກຳລັງຂັບສະເໝີ.
@@ -339,4 +339,4 @@ aliases = ["guide/operations-turning/"]
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

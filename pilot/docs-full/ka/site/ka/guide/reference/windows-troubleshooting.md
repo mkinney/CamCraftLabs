@@ -15,13 +15,13 @@ weight = 6
 სცადეთ სხვა გრაფიკული ბექენდი: გზა, რომლითაც CamCraft თავის ფანჯარას ხატავს. დახურეთ CamCraft, მაუსის მარჯვენა ღილაკით დააწკაპუნეთ მის Windows-ის მალსახმობზე, აირჩიეთ **Properties** და შეცვალეთ **Target**. გამშვები ფაილის გზა ბრჭყალებში დატოვეთ და პარამეტრი დამხურავი ბრჭყალის შემდეგ დაამატეთ. მაგალითად, გზა თქვენი ინსტალაციის გზით ჩაანაცვლეთ:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 დააწკაპუნეთ **Apply** ღილაკზე და გაუშვით ეს მალსახმობი. სცადეთ თითო-თითო ბექენდი:
 
-- `--gpu-backend dx12` იყენებს Direct3D 12-ს, Windows-ის საკუთარ გრაფიკულ ინტერფეისს.
-- `--gpu-backend vulkan` იყენებს Vulkan-ს, ალტერნატიულ გრაფიკულ ინტერფეისს, რომელსაც თავსებადი გრაფიკული დრაივერი უზრუნველყოფს.
+- `--gpu-backend vulkan` იყენებს Vulkan-ს. ინტეგრირებულ AMD ადაპტერზე CamCraft უკვე ცდის Vulkan-ს Direct3D 12-მდე. თუ ავტომატური არჩევისას ეკრანი შავდება, გაუშვით ამ პარამეტრით.
+- `--gpu-backend dx12` იყენებს Direct3D 12-ს, Windows-ის საკუთარ გრაფიკულ ინტერფეისს. დისკრეტული ვიდეობარათი და ჰიბრიდული ლეპტოპი კვლავ ჯერ ამ ბექენდს ცდის.
 - `--gpu-backend gl` იყენებს OpenGL-ს, კიდევ ერთ გრაფიკულ ინტერფეისს, რომელიც შეიძლება დაგეხმაროთ, როცა დრაივერს სხვა ბექენდებთან პრობლემა აქვს.
 
 ეს პარამეტრები დრაივერის გაუმართაობას არ ასწორებს და არ იძლევა გარანტიას, რომ ბექენდი თქვენს კომპიუტერზე იმუშავებს. ჩაინიშნეთ, რომლები ეშვება წარმატებით. ავტომატურ არჩევაზე დასაბრუნებლად პარამეტრი წაშალეთ. კონკრეტული შეცდომის შეტყობინებისთვის იხილეთ [პრობლემების მოგვარება](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft ინახავს ჟურნალის ფაილს `%APPDAT
 სხვა გრაფიკული ბექენდის საცდელად გახსენით **Command Prompt** (`cmd.exe`) და გაუშვით შემდეგი ბრძანება თქვენი შესრულებადი ფაილის მისამართის გამოყენებით:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 გაიმეორეთ პრობლემა და დახურეთ CamCraft. გაზიარებამდე შეამოწმეთ, ხომ არ შეიცავს ჟურნალი პირად ინფორმაციას. მთელი კომპიუტერის გაჭედვამ შესაძლოა ბოლო შეტყობინებების ჩაწერას ხელი შეუშალოს.
@@ -75,4 +75,4 @@ Windows-ის გამოშვება x64 ანაწყობია. Wind
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

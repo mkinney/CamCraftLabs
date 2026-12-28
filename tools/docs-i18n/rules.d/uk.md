@@ -5,3 +5,4 @@ Ukrainian, dry run: *холостий прогін*. *Пробний прогі�
 Ukrainian, a low feed and rapid override: both override controls stand at a low percentage. Not a "small correction", which can mean nearly full speed.
 Ukrainian, EDM condition: *режим*, not a circumstance. A captured punch is held, not seized.
 Ukrainian, step budget: the limit of STEP facets, not of steps. A chuck jaw is not a vise jaw. The peck of a tap is not a threading step.
+Ukrainian, a curved face is not a circular one. Removing stock is not taking the workpiece off.

@@ -15,7 +15,7 @@ Tämä sivu on [työvaiheiden](@/guide/operations/_index.md) valintanauhan **Tur
 
 > **Jyrsinsorvauksen kaksi merkitystä.**
 >
-> - **Sorvaus-jyrsintä (pyörivät työkalut)**: sorvi tai monitoiminen sorvauskeskus, joka myös jyrsii revolverinsa pyörivillä työkaluilla, yleensä C-akselin ja joskus Y-akselin kanssa. Tämä on konetyyppi, jota CamCraft kutsuu nimellä **Mill-turn**: sisäänrakennettu `millturn.mch` (Multitasking 5-axis) ja valintanauhan **Mill-turning**-välilehti.
+> - **Sorvaus-jyrsintä (pyörivät työkalut)**: sorvi tai monitoiminen sorvauskeskus, joka myös jyrsii revolverinsa pyörivillä työkaluilla, yleensä C-akselin ja joskus Y-akselin kanssa. Tämä on konetyyppi, jota CamCraft kutsuu nimellä **Mill-turn**: sisäänrakennettu `millturn.mch` (Multitasking 5-axis) ja konetyyppi **Mill-turning**.
 > - **Sorvaus jyrsinkoneessa**: jyrsinkone, jota käytetään sorvina. Kappale pyörii jyrsinkoneen karassa, sorvaustyökalut ovat työpöydällä, ja jokaisella työkalulla on oma nollapisteen siirtonsa. Tämä asetustila on käytettävissä MCP:n kautta tutkimuksen #2580 pohjalta. Se sallii sorvauksen ja keskilinjalla tehtävän Drill-porauksen, mutta hylkää jyrsinnän ja poikittaisreikien porauksen. Täydellinen käyttöliittymän ja postprosessoinnin työnkulku ei ole vielä käytettävissä.
 >
 > Tässä oppaassa ”jyrsinsorvaus” tarkoittaa aina pyörivien työkalujen konetyyppiä.
@@ -339,4 +339,4 @@ Reiän mitta määräytyy avartimen nirkon säteestä, joka asetetaan työkalull
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

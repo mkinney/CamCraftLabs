@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | כרסומת | כרסום 2D, כרסום 3D, קידוח, רב-צירי | כל פוסט-פרוססור לכרסום | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | ראוטר | אותן פעולות כמו בכרסומת, עם אפשרויות ראוטר | כל פוסט-פרוססור לכרסום | Tormach 24R, xsTECH, Sienci AltMill |
-| מחרטה | חריטה, ובנוסף קידוח צירי | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (טיוטה) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| מחרטה | חריטה, ובנוסף קידוח צירי | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D ו־801T, טיוטה), Centroid CNC12 Lathe (טיוטה), Doosan Puma Lathe (טיוטה) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | חריטה-כרסום (כלים מונעים) | כרסום וחריטה | כל פוסט-פרוססור לכרסום ולמחרטה, מלבד Heidenhain Klartext | Multitasking 5-axis |
 | פלזמה | Plasma Profile בלבד | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM חוט / EDM שקיעה | Wire Contour (חיתוך חוט); Sinker Burn, Side Burn (EDM שקיעה) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (יש להשלים את נתוני ה-EDM שלהם), AGIECUT Classic 2S (תבנית, אך ורק עבור הפוסט-פרוססור Agie Wire EDM (AgieVision)), G-EDM Wire EDM (תבנית, עבור הפוסט-פרוססור G-EDM Wire EDM; יש להזין את טווחי התנועה ואת סטי ההגדרות שלכם), Brother HS-70A (יש להזין את טווחי התנועה שלה; יש להחליף את סטי ההגדרות לדוגמה); למכונת שקיעה יש לספק קובץ הגדרות מכונה |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## כרסומת
 
-ברירת המחדל. רצועת הכלים (ribbon) מציגה את אזורי הכרסום (2D, 3D, קידוח, רב-צירי). צירי סיבוב בקובץ פותחים את פעולות ציר הסיבוב והפעולות הרב-ציריות; ציר שמצוין לו כיוון נטייה (ראש מוטה או trunnion) מטה את הכרסם, ואילו שולחן C רק מסובב את החלק. תוכנית שדורשת הטיה שהמכונה אינה יכולה להחזיק נדחית, והודעת הסירוב נוקבת בשם.
+ברירת המחדל. רצועת הכלים (ribbon) מציגה את קבוצות הכרסום (2D, Drill, 3D, Probe). צירי סיבוב בקובץ מוסיפים את הקבוצה Multi-axis עם פעולות ציר הסיבוב והפעולות הרב-ציריות; ציר שמצוין לו כיוון נטייה (ראש מוטה או trunnion) מטה את הכרסם, ואילו שולחן C רק מסובב את החלק. תוכנית שדורשת הטיה שהמכונה אינה יכולה להחזיק נדחית, והודעת הסירוב נוקבת בשם.
 
 להגדרת עבודת 3+2, עבודה רציפה ב־4 צירים וב־5 צירים, ולהסבר אילו מכונות ופוסט-פרוססורים מאפשרים זאת ומה נבדק, ראו [עיבוד ב־4 וב־5 צירים](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ aliases = ["guide/machines/"]
 
 - `controller.haas_control` בוחר ב-`classic` או ב-`ngc` עבור הפוסט-פרוססור של Haas כאשר **Control generation** (דור הבקר) מוגדר ל-**From machine**. התבנית Haas VF-7 Classic בוחרת ב-`classic`. אם השדה חסר, הפוסט-פרוססור משתמש ב-NGC.
 - `controller.work_offset_max` הוא שורת ה-preset האחרונה של הבקר. הפוסט-פרוססור דוחה אפס חלק במספר גבוה יותר ומציין את שם ההעמדה.
+- `general.pallet_changer` הוא true או false. הערך true אומר שלמכונה יש מחליף משטחים (shuttle) של שני משטחים. במקרה כזה הפוסט של LinuxCNC כותב M60 בין שני קטעים שנוקבים במשטחים שונים, אחרי הנסיגה, ורק עבור שני השמות האלה. ערך שאינו true או false נדחה, וההודעה נוקבת בשמו. תוכנית שנוקבת במשטח שלישי, או שנוקבת במשטח רק בחלק מהקטעים, נדחית, וההודעה נוקבת בשם. הפוסט קורא את המשטח מזרם התוכנית.
 - `tooling.marking_head` מציין את ראש הסימון של מכונת פלזמה, סילון מים או לייזר: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` ו-`dy` הם המיקום של ראש הסימון ביחס לראש החיתוך, ביחידת האורך של הקובץ. `on_code` ו-`off_code` הם מספרי קוד M בתחום 1 עד 999. קוד שהבקר כבר משתמש בו (M0-M9, M30, M60, M200-M213) נדחה וההודעה מציינת אותו בשמו, וכך גם שני קודים זהים, היסט השווה לאפס וראש סימון בסוג מכונה אחר. פעולת Center Punch שמסמנת בעזרת ראש הסימון זקוקה לבלוק הזה.
 - `tooling.max_tool_number` הוא מספר הכלי הגבוה ביותר בטבלת הכלים. כל פוסט-פרוססור דוחה מספר כלי גבוה יותר ומציין אותו בשמו, לפני שהוא כותב את התוכנית: "tool number ... is above the machine tool table maximum ...". מספרו מחדש את הכלי, או ציינו בקובץ הגדרות המכונה את הגבול האמיתי של הבקר. מכונה שאינה מציינת גבול שומרת על הכלל של הפוסט-פרוססור עצמו. כרסומות Tormach PathPilot המצורפות מציינות 1000, ומחרטות PathPilot מציינות 99.
 - `tooling.d_number: "tool-number"` גורם לפוסט-פרוססור של Siemens 840D לכתוב קצה חיתוך D השווה למספר הכלי T.
@@ -95,13 +96,13 @@ aliases = ["guide/machines/"]
 
 ## מחרטה
 
-כוש החלק מסובב את החלק; X הוא קוטר. סרט הכלים מציג את Drilling (הקידוח הצירי, Drill) ואת Turning (חריטה). פעולות כרסום נדחות במחרטה, ופעולת הקידוח Drill מותרת רק משום שקדח לאורך ציר הכוש הוא הקדח הפשוט ביותר של הצריח: קדח מחוץ לציר נדחה, וההודעה מציינת אותו בשמו.
+כוש החלק מסובב את החלק; X הוא קוטר. רצועת הכלים מציגה את Turning ואת Drill (הקידוח הצירי, Drill). פעולות כרסום נדחות במחרטה, ופעולת הקידוח Drill מותרת רק משום שקדח לאורך ציר הכוש הוא הקדח הפשוט ביותר של הצריח: קדח מחוץ לציר נדחה, וההודעה מציינת אותו בשמו.
 
 העמדת מחרטה יכולה לציין **מגבלת סל"ד של אמצעי הדפינה**, שהיא המרבי הנקוב של התפסנית או הקולט. במהירות חיתוך קבועה (G96), תקרת הסל"ד שנכתבת בפוסט היא הנמוכה מבין זו של המכונה, של הכלי ושל אמצעי הדפינה. בסל"ד קבוע (G97), פעולה החורגת מהמגבלה נדחית בבדיקת הסף של התוכנית, ולעולם אינה מוגבלת בשקט. מהלכי המזחלות נבדקים לפי מסלול הכלי שנכתב בפוסט.
 
 קובצי Tormach 8L, 15L Slant-PRO וגם 15LX Slant-PRO מציינים הברזה קשיחה (לפי מדריכי המפעיל שלהם), ולכן חלון Machines מציג עבורם **yes**. בחלון התצוגה, ציר הכוש של מחרטה מונח משמאל לימין, ותחום העבודה שלה הוא גליל סביב ציר זה.
 
-פוסט-פרוססורים: Fanuc Lathe (ברירת המחדל למחרטה) ו-Tormach PathPilot Lathe.
+פוסט-פרוססורים: Fanuc Lathe (ברירת המחדל למחרטה), Tormach PathPilot Lathe ו-Siemens Sinumerik Lathe (808D ו־801T, טיוטה — משתמש שיש לו את המכונה חייב להריץ חיתוך אוויר ולהגיש **Machine support report** לפני שבשורה כתוב **supported**).
 
 דחיות נפוצות: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, ‏`turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, ‏`move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, וכן `<post> does not serve <machine>, a turning machine` (פוסט-פרוססור כרסום בהעמדת מחרטה).
 
@@ -160,4 +161,4 @@ Wire Contour פועל על קובץ הגדרות מכונה שמצהיר על `w
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

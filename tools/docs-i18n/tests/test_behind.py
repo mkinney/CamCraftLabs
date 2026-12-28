@@ -97,8 +97,19 @@ class CountTests(unittest.TestCase):
         self.assertEqual(site['sources'][self.first]['changed'], {'b.md': 'text', 'c.md': 'safety', 'd.md': 'gone'})
         self.assertEqual((site['shown'], data['counted']), ('v0.10.0', '2026-12-27'))  # 0.10 is newer than 0.9
         text = behind.report(data, self.root)
-        self.assertIn('| de | 2026-12-01 | 4 | 3 | 1 | 3 |', text)
+        self.assertIn('| de | 2026-12-01 | 4 | 3 | 1 | 0 | 3 |', text)
         self.assertIn('Readers see `v0.10.0`', text)
+
+    def test_the_report_calls_a_page_that_was_never_compared_unknown(self):
+        self.cam.commit({'site/content/b.md': FRONT + 'New.\n\n%s\n' % AIR}, 'v0.10.0')
+        data = self.count()
+        translate(self.root, 'pilot/docs-full/de/site/de', 'late.md', self.first)  # after the count, from a commit it knows
+        translate(self.root, 'pilot/docs-full/de/user-guide/de', 'late.md', self.first)
+        text = behind.report(data, self.root)
+        self.assertIn('| Language | Source | Pages | Behind | Safety warning | Unknown | Behind `main` |', text)
+        self.assertIn('| de | 2026-12-01 | 5 | 1 | 0 | 1 | 1 |', text)  # the website: b.md is behind, late.md is unknown
+        self.assertIn('| de | 2026-12-01 | 2 | 0 | 0 | 1 |', text)  # the user guide
+        self.assertIn('| de | 2026-12-01 | 1 | 0 | 0 | 0 |', text)  # the book: each page was compared
 
     def test_the_website_counts_at_its_release_and_the_user_guide_at_once(self):
         new = FRONT + 'New.\n'
@@ -116,6 +127,15 @@ class CountTests(unittest.TestCase):
         for page in 'abcd':
             translate(self.root, 'pilot/docs-full/de/site/de', page + '.md', newer)
         self.assertEqual(self.changed('site'), {})
+
+    def test_a_release_that_is_not_on_main_is_found(self):
+        self.cam.git('switch', '-q', '-c', 'release')
+        released = self.cam.commit({'site/content/a.md': self.site['site/content/a.md'].replace('One', 'Released')}, 'v0.10.0')
+        self.cam.git('switch', '-q', 'main')
+        self.cam.commit({'docs/user-guide/u.md': '# U\n\nLater.\n'})
+        site = self.count()['parts']['site']
+        self.assertEqual((site['shown'], site['commit']), ('v0.10.0', released))
+        self.assertEqual(self.changed('site'), {'a.md': 'text'})
 
     def test_a_page_of_the_book_changes_with_the_file_that_it_includes(self):
         self.assertEqual(self.changed('book'), {})
