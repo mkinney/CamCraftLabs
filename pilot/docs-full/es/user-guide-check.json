@@ -1,14 +1,25 @@
 {
- "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "es": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 899,
-    "ok": 767,
+    "uses": 905,
+    "ok": 771,
     "other_sense": 132,
-    "violations": []
+    "violations": [
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "spark gap"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "2e431e81935ac099",
+      "term": "spark gap"
+     }
+    ]
    }
   }
  }
