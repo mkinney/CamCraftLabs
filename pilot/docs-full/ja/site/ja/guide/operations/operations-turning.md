@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **「ミルターン」の二つの意味。**
 >
-> - **複合加工（ライブツール）**：タレットの回転工具でフライス加工も行う旋盤または複合旋削センタです。通常は C 軸を備え、Y 軸を備える場合もあります。これは CamCraft が **Mill-turn** と呼ぶ機械の種類で、内蔵の `millturn.mch`（Multitasking 5-axis）と、リボンの **Mill-turning** タブが該当します。
+> - **複合加工（ライブツール）**：タレットの回転工具でフライス加工も行う旋盤または複合旋削センタです。通常は C 軸を備え、Y 軸を備える場合もあります。これは CamCraft が **Mill-turn** と呼ぶ機械の種類で、内蔵の `millturn.mch`（Multitasking 5-axis）と、機械の種類 **Mill-turning** が該当します。
 > - **フライス盤での旋削**：フライス盤を旋盤として使います。部品はフライス盤の主軸で回転し、旋削工具はテーブル上に立て、各工具は固有のワーク原点オフセットを持ちます。この段取りモードは、#2580 の調査に基づき、MCP から使用できます。旋削と中心上のドリルは使用できますが、フライス加工と横穴のドリル加工は拒否されます。UI とポスト出力の一連のワークフローは、まだ使用できません。
 >
 > このガイドでは、「ミルターン」は常にライブツールを使う種類を指します。
@@ -339,4 +339,4 @@ Fanuc の **G76** ポストオプションでは、仕上げ代とスプリン�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

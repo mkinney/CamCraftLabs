@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | フライス盤 | フライス加工 2D、フライス加工 3D、穴あけ、多軸 | すべてのフライス加工用ポスト | VMC 3軸、傾斜ヘッド5軸、Tormach、Carvera |
 | ルーター | フライス盤と同じ加工ステップ（ルーター用オプション付き） | すべてのフライス加工用ポスト | Tormach 24R、xsTECH、Sienci AltMill |
-| 旋盤 | 旋削、および軸方向のドリル | Fanuc Lathe、Haas Lathe、Tormach PathPilot Lathe、Centroid CNC12 Lathe（ドラフト版） | 旋削センタ 2軸、Tormach 8L、15L、15LX |
+| 旋盤 | 旋削、および軸方向のドリル | Fanuc Lathe、Haas Lathe、Tormach PathPilot Lathe、Siemens Sinumerik Lathe（808D と 801T、ドラフト版）、Centroid CNC12 Lathe（ドラフト版）、Doosan Puma Lathe（ドラフト版） | 旋削センタ 2軸、Tormach 8L、15L、15LX |
 | 複合工作機械（回転工具付き） | フライス加工と旋削 | Heidenhain Klartext を除く、すべてのフライス加工用ポストと旋盤用ポスト | 複合加工機 5軸 |
 | プラズマ | プラズマ輪郭加工のみ | Tormach PathPilot Plasma | Tormach 1300PL |
 | ワイヤ放電加工／形彫り放電加工 | ワイヤ輪郭加工（ワイヤ放電加工）、形彫り加工、側面形彫り加工（形彫り放電加工） | Generic ISO Wire EDM、Sodick Wire EDM (Mark 21)、Sodick Wire EDM (LN2W)、Agie Wire EDM (AgieVision)、G-EDM Wire EDM、Brother HS Wire EDM、Sinker EDM (ISO) | Sodick ALC400G、Sodick AQ600L（放電加工データを補完してください）、AGIECUT Classic 2S（テンプレート。Agie Wire EDM (AgieVision) ポスト専用）、G-EDM Wire EDM（テンプレート。G-EDM Wire EDM ポスト用。ストロークと加工条件を入力してください）、Brother HS-70A（ストロークを入力し、サンプルの加工条件を置き換えてください）。形彫り放電加工機の機械ファイルはご自身で用意してください |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## フライス盤
 
-これが既定の種類です。リボンにはフライス加工のセクション（2D、3D、穴あけ、多軸）が表示されます。ファイルに回転軸があると、回転軸と多軸の加工ステップが使えるようになります。傾き方向を指定した軸（傾斜ヘッドやトラニオン）は工具を傾斜させますが、Cテーブルは部品を回転させるだけです。機械が保持できない傾斜を要求するプログラムは、該当する項目の名前を示して拒否されます。
+これが既定の種類です。リボンにはフライス加工のグループ（2D、Drill、3D、Probe）が表示されます。ファイルに回転軸があると、回転軸と多軸の加工ステップを含む Multi-axis グループが追加されます。傾き方向を指定した軸（傾斜ヘッドやトラニオン）は工具を傾斜させますが、C テーブルは部品を回転させるだけです。機械が保持できない傾斜を要求するプログラムは、該当する項目の名前を示して拒否されます。
 
 3+2軸加工、同時4軸・5軸加工の設定方法、それを使用できる機械とポスト、およびチェックされる内容については、[4軸・5軸加工](@/guide/multi-axis/_index.md)を参照してください。
 
@@ -56,6 +56,7 @@ Machines ファイルエディタでは、機械の軸を追加、移動、削�
 
 - `controller.haas_control` は、**Control generation** が **From machine** に設定されている場合に、Haas ポスト用の `classic` または `ngc` を選択します。Haas VF-7 Classic テンプレートは `classic` を選択します。このフィールドがない場合、ポストは NGC を使用します。
 - `controller.work_offset_max` は、制御装置の最後のプリセット行です。ポストは、これより大きいワーク原点オフセットを拒否し、該当する段取りの名前を示します。
+- `general.pallet_changer` は true または false です。true は、機械に二パレットのシャトルがあることを意味します。この場合 LinuxCNC ポストは、異なるパレットを指定する二つのセクションの間で、退避の後に M60 を書き出します。これはその二つの名前の場合に限られます。true でも false でもない値は、その名前を示して拒否されます。三つ目のパレットを指定するプログラムや、一部のセクションにしかパレットを指定しないプログラムは、名前を示して拒否されます。ポストはプログラムのストリームからパレットを読み取ります。
 - `tooling.marking_head` は、プラズマ加工機、ウォータージェット加工機、レーザー加工機のマーキングヘッドを指定します：`{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`。`dx` と `dy` は、切断ヘッドから見たマーキングヘッドの位置で、単位はファイルの長さ単位です。`on_code` と `off_code` は、1 から 999 までの M コード番号です。制御装置がすでに使用しているコード（M0-M9、M30、M60、M200-M213）は、そのコード名を示して拒否されます。同じコードを二つ指定した場合、オフセットがゼロの場合、別の種類の機械にマーキングヘッドを指定した場合も同様です。マーキングヘッドでマーキングする Center Punch には、このブロックが必要です。
 - `tooling.max_tool_number` は、工具テーブルの最大工具番号です。どのポストも、これより大きい工具番号は、プログラムを出力する前に、その番号を示して拒否します："tool number ... is above the machine tool table maximum ..."（工具番号が機械の工具テーブルの上限を超えています）。工具番号を付け直すか、制御装置の実際の上限を機械ファイルに指定してください。上限を指定していない機械には、ポスト独自の規則がそのまま適用されます。付属の Tormach PathPilot フライス盤は 1000、PathPilot 旋盤は 99 を指定しています。
 - `tooling.d_number: "tool-number"` を指定すると、Siemens 840D ポストは、工具番号 T と同じ値の切れ刃番号 D を出力します。
@@ -95,13 +96,13 @@ LinuxCNC フライス盤の場合は、**LinuxCNC 3軸**（`linuxcnc-3axis.mch`�
 
 ## 旋盤
 
-ワーク主軸が部品を回転させ、X は直径を表します。リボンには Drilling（軸方向ドリルの Drill）と Turning（旋削）が表示されます。旋盤ではフライス加工の加工ステップは拒否されます。ドリルが許可されるのは、主軸の軸に沿った穴がタレットにとって最も単純な穴であるという理由だけです。軸から外れた穴は、該当するものの名前を示して拒否されます。
+ワーク主軸が部品を回転させ、X は直径を表します。リボンには Turning（旋削）と Drill（軸方向ドリルの Drill）が表示されます。旋盤ではフライス加工の加工ステップは拒否されます。Drill が許可されるのは、主軸の軸に沿った穴がタレットにとって最も単純な穴であるという理由だけです。軸から外れた穴は、該当するものの名前を示して拒否されます。
 
 旋盤の段取りでは、**ワーク固定の回転数上限**（チャックまたはコレットの定格最高回転数）を指定できます。周速一定制御（G96）では、ポスト出力される回転数の上限は、機械、工具、ワーク固定の各上限のうち最も低い値です。回転数一定（G97）では、上限を超える加工ステップはプログラムのゲートで拒否され、黙って上限値に抑えられることはありません。スライドのストロークは、ポスト出力された工具経路で判定されます。
 
 Tormach 8L、15L Slant-PRO、15LX Slant-PRO のファイルは（各オペレーターマニュアルに基づき）リジッドタップを指定しているため、Machines ウィンドウではこれらに **yes** と表示されます。ビューポートでは、旋盤の主軸の軸は左から右へ向き、加工領域はその軸を中心とする円筒です。
 
-ポスト: Fanuc Lathe（旋盤の既定）と Tormach PathPilot Lathe。
+ポスト：Fanuc Lathe（旋盤の既定）、Tormach PathPilot Lathe、Siemens Sinumerik Lathe（808D と 801T、ドラフト版。この行が **supported** になる前に、実機を持つユーザーがエアカットを実行し、**Machine support report** を提出する必要があります）。
 
 よくある拒否メッセージ: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`、`turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`、`move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`、および `<post> does not serve <machine>, a turning machine`（旋盤の段取りにフライス加工用のポストを使った場合）。
 
@@ -160,4 +161,4 @@ LN2W ポストでは、制御装置にワイヤオフセットを適用させる
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。
