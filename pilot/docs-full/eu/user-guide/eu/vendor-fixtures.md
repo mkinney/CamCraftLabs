@@ -12,7 +12,7 @@ Finkapenetarako plaka zulodunen, mahai gaineko oinarri-plaken eta tornuzil modul
 
 1. Aukeratu **File > Model** (Ctrl+O) eta hautatu `.step` (edo `.stp`) fitxategia.
 2. Hazbeteak deklaratzen dituen STEP fitxategi bat hazbetetan irakurtzen da eta milimetrotan erakusten da. Egiaztatu kota ezagun bat hornitzailearen planoarekin (adibidez, plaka baten luzera osoa). 25.4 aldiz desbideratuta badago, fitxategiaren unitatea ez da planoak dioena; eskatu hornitzaileari eredu metriko edo zuzendu bat jarraitu aurretik.
-3. **Setup > Stock** orrian **Units** aukera dago: **Millimeters** edo **Inches**. Zenbakiak nola erakusten eta idazten diren baino ez du aldatzen. Eredua bera beti milimetrotan gordetzen da.
+3. Loturaren **Post** orrian **Program units** aukera dago: **Millimeters** edo **Inches**. Zenbakiak nola erakusten eta idazten diren aldatzen du, eta postprozesatutako CNC programaren unitatea. Modeloa bera beti milimetrotan gordetzen da.
 4. Bere agerraldien bidez pieza bat mugitzen, biratzen edo errepikatzen duen STEP muntaketa bat baztertu egiten da, eta mezuak gorputzaren izena ematen du. CamCraft-ek oraindik ez ditu muntaketako kokapenak aplikatzen (#6707). #6707 baino lehen, halako pieza bat leku okerrean sartzen zen, edo kopia bakarra sartzen zen. Eskatu hornitzaileari eredua pieza bakar gisa, edo esportatu CAD programa batetik pieza bakar gisa, muntaketa-egiturarik gabe.
 
 ## 2. Orientatu eredua mahaiaren gainean egon dadin
@@ -49,4 +49,4 @@ Ereduak muntatze-aurpegia behera duela egon behar du, makinaren mahaiaren gainea
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28eu%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28eu%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28eu%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28eu%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
