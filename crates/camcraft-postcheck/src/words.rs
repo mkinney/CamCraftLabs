@@ -29,8 +29,8 @@ pub struct WordRule {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub or_path: bool,
     /// The control can keep the word from an earlier block of its canned cycles: the rule holds only
-    /// where no such cycle is, or may be, active before the block. A block with nothing but G codes is
-    /// out of it too: the words can come in the next one.
+    /// where no such cycle is, or may be, active before the block, and where the cycle drills along Z.
+    /// A block with nothing but G codes is out of it too: the words can come in the next one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub kept: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -121,9 +121,17 @@ fn is_program_path(text: &str) -> bool {
 }
 
 /// Whether a canned cycle is, or may be, active. The motion mode is not known after a cycle that the
-/// walk does not follow (G74, G76 and G77 of Haas). In G18 and G19 the depth is a different word.
+/// walk does not follow (G74, G76 and G77 of Haas).
 fn in_cycle(s: &State) -> bool {
-    s.motion.is_unknown() || s.motion.get().is_some_and(is_cycle) || s.drill_axis() != Some(2)
+    s.motion.is_unknown() || s.motion.get().is_some_and(is_cycle)
+}
+
+/// Whether a cycle of this block drills along Z. The plane code of the block itself counts: in G18
+/// and G19 the depth is a different word. `s` is the state before the block.
+fn drills_along_z(s: &State, b: &Block) -> bool {
+    let mut after = s.clone();
+    after.apply_modes(b);
+    after.drill_axis() == Some(2)
 }
 
 /// Checks numeric words in one block, including an unfollowed call.
@@ -141,7 +149,8 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
                             .iter()
                             .any(|c| CALL_CODES.contains(c) && b.has_code(*c))) =>
             {
-                Some((r, word.fault(b, codes)?))
+                let fault = word.fault(b, codes)?;
+                (!word.kept || drills_along_z(&cx.state, b)).then_some((r, fault))
             }
             _ => None,
         })

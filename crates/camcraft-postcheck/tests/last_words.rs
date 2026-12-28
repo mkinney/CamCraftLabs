@@ -98,8 +98,23 @@ fn the_haas_cycles_of_g74_g76_and_g77_need_a_depth() {
         }
         // A code alone: its words can come in the next block.
         assert_eq!(missing(HAAS, &format!("{code}\nX1. Z-1. F10.\n")), []);
-        // In G18 the depth is not Z.
-        assert_eq!(missing(HAAS, &format!("G18\n{bare}\n")), []);
+        // In G18 and G19 the depth is not Z, also with the plane code in the block of the cycle.
+        for plane in ["G18", "G19"] {
+            for program in [
+                format!("{plane}\n{bare}\n"),
+                format!("G17\n{plane} {bare}\n"),
+                format!("G17\n{bare} {plane}\n"),
+            ] {
+                assert_eq!(missing(HAAS, &program), [], "{program}");
+            }
+            // Back in G17 it is Z.
+            for program in [
+                format!("{plane}\nG17 {bare}\n"),
+                format!("{plane}\n{bare} G17\n"),
+            ] {
+                assert_eq!(missing(HAAS, &program), want(2), "{program}");
+            }
+        }
         for control in [LINUXCNC, PATHPILOT, "fanuc-0if-mc"] {
             assert_eq!(missing(control, &format!("{bare}\n")), [], "{control}");
         }
