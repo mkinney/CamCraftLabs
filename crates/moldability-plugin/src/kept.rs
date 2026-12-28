@@ -7,9 +7,10 @@
 use crate::layout::LAYOUT;
 use crate::mold_tab;
 use crate::report::{self, NONE_ROW};
-use crate::stale::SAY;
+use crate::stale::{Last, SAY};
 use crate::steps::{self, Steps};
 use crate::text::t;
+use machinability::text::with_language;
 use plugin_panel::lines::{self, Tab};
 use plugin_panel::{self as panel, Cell, switch};
 use serde::{Deserialize, Serialize};
@@ -21,6 +22,10 @@ pub const FILE: &str = "moldability-panel.json";
 /// A panel: what each table shows.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Kept {
+    /// The language that it was made in: it is drawn and compared in that one, whatever the Settings
+    /// say by then (CamCraftLabs#1504).
+    #[serde(default = "crate::language::english")]
+    pub language: String,
     pub steps: Steps,
     pub status: String,
     /// The score and the details.
@@ -51,8 +56,21 @@ pub struct Kept {
 }
 
 impl Kept {
-    /// The panel whole, for a panel that was cleared.
+    /// The panel whole, for a panel that was cleared, in its own language.
     pub fn cells(&self) -> Vec<(String, Cell)> {
+        with_language(&self.language, || self.all_cells())
+    }
+
+    /// The record of the check of the design `token` names, whose shape is `shape`, for the listener.
+    pub fn record(&self, token: &Value, shape: Option<String>) -> Option<Last> {
+        with_language(&self.language, || {
+            let last = Last::new(token, shape, &self.status)?;
+            let last = last.with_steps(&self.steps).with_buttons(&self.on());
+            Some(last.with_say(self.say()))
+        })
+    }
+
+    fn all_cells(&self) -> Vec<(String, Cell)> {
         let mut out = steps::cells(&self.steps.top(), &self.steps.lines());
         out.extend(report::status_after_fix(&self.status));
         out.extend(crate::overview::cells(self));
@@ -72,11 +90,13 @@ impl Kept {
 
     /// What the tabs Fix, All and Mold say of their buttons, above their tables (CamCraftLabs#1498).
     pub fn say(&self) -> [Vec<String>; 3] {
-        [
-            self.steps.say(),
-            crate::overview::say(self),
-            vec![mold_tab::say(&self.mold, self.mold_ready)],
-        ]
+        with_language(&self.language, || {
+            [
+                self.steps.say(),
+                crate::overview::say(self),
+                vec![mold_tab::say(&self.mold, self.mold_ready)],
+            ]
+        })
     }
 
     /// The buttons that work now; the others are grey, and the tab of each says why.

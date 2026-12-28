@@ -148,9 +148,11 @@ fn by_hand(m: &Model, row: &str, rule: &str) -> Vec<Item> {
     out
 }
 
-/// The texts of [`say`] and [`items`], for the reply of a click.
+/// The texts of [`say`] and [`items`], for the reply of a click, in the language of the panel.
 pub fn chosen(saved: &Saved) -> Vec<String> {
-    let mut out = say(saved);
-    out.extend(items(saved).into_iter().map(|i| i.text));
-    out
+    machinability::text::with_language(&saved.language, || {
+        let mut out = say(saved);
+        out.extend(items(saved).into_iter().map(|i| i.text));
+        out
+    })
 }

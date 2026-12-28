@@ -141,6 +141,7 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
 /// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
 fn draw(saved: &Saved) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
+    language::note_drawn()?;
     let mut cells = crate::report::screen(saved);
     cells.extend(crate::runlog::rows(&log_lines()?));
     ui::set_data(PANEL, &to_wit(cells))?;
@@ -184,6 +185,7 @@ fn status(text: &str) -> Result<(), PluginError> {
 /// Draws the panel of a design that has no rating.
 fn first(text: &str) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
+    language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(crate::report::first(text)))
 }
 
@@ -209,6 +211,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     let (s, used, design) = intent::settings(&values)?; // the design's intent first (#395)
     let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
         language::remember(&save)?;
     }
@@ -293,9 +296,11 @@ fn shown(token: &Value) -> Result<(), PluginError> {
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
-    /// Every entry, the `design.changed` listener too, speaks the language that the Settings chose.
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
-        machinability::text::with_language(&language::chosen(), || Self::run_entry(entry, params))
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
     }
 }
 

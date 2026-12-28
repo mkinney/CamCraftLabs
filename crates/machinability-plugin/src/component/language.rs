@@ -1,39 +1,55 @@
-//! The language the user chose in the Settings (CamCraftLabs#1504): its tag on a key of its own,
-//! so that the `design.changed` listener reads it on its fixed fuel, and the run that saves the
-//! settings keeps the two in step. Provenance: our own code.
+//! The languages in the user storage (CamCraftLabs#1504): the one that the Settings chose and the one
+//! of the panel on the screen, each as one small JSON string on a key of its own, so that the
+//! `design.changed` listener reads it on its fixed fuel. The rules are ../language.rs, tested
+//! natively. Provenance: our own code.
 
 use super::craft::plugin::{types::PluginError, user_storage};
-use super::{Value, options};
+use super::{Value, stored, token};
+use crate::language::{self, DRAWN, KEY};
 
-/// The language the Settings chose: the tag as one small JSON string on its own key, so that
-/// the listener reads it on its fixed fuel; "en" when there is none or it is not
-/// one the Settings offer. SolidCraft's user storage keeps JSON values only, so the tag is saved
-/// as a JSON string and read back as one.
-pub fn chosen() -> String {
-    let tag = user_storage::get(options::LANGUAGE_KEY)
-        .ok()
-        .flatten()
-        .and_then(|t| serde_json::from_str::<String>(&t).ok())
-        .unwrap_or_default();
-    if options::known_language(&tag) {
-        tag
-    } else {
-        "en".to_string()
-    }
+/// The tag on the key `key`. `with_language` takes one that it does not know as English.
+fn tag(key: &str) -> Option<String> {
+    let text = user_storage::get(key).ok().flatten()?;
+    Some(text.trim_matches('"').to_string())
 }
 
-/// Keeps the chosen language on its own cheap key beside the settings, wherever the settings are
-/// saved (CamCraftLabs#1504).
+fn set(key: &str, tag: &str) -> Result<(), PluginError> {
+    user_storage::set(key, &format!("\"{tag}\""))
+}
+
+/// The language that the Settings chose.
+fn chosen() -> String {
+    tag(KEY).unwrap_or_else(language::english)
+}
+
+/// The language of the run `entry`.
+pub fn of_run(entry: &str, params: &str) -> String {
+    language::of_run(entry, params, chosen, || panel(entry))
+}
+
+/// The language of the panel that the run `entry` works on. Each design keeps its own panel, and a
+/// click draws that of the open design; the listener and the way out of the workspace leave the one on
+/// the screen, and read only its key.
+fn panel(entry: &str) -> Option<String> {
+    if matches!(entry, "changed" | "intent") {
+        return tag(DRAWN);
+    }
+    let ratings = stored("ratings").ok().flatten();
+    let now = token().ok();
+    let kept = now.and_then(|now| crate::rated::language(ratings.as_ref(), &now));
+    kept.or_else(|| tag(DRAWN))
+}
+
+/// Notes that the panel is drawn from its first row in the language of this run.
+pub fn note_drawn() -> Result<(), PluginError> {
+    set(DRAWN, crate::text::language())
+}
+
+/// Saves the language of the settings `values` beside them. A run that fails after it saves neither:
+/// SolidCraft drops what a failed call wrote.
 pub fn remember(values: &Value) -> Result<(), PluginError> {
-    let tag = values
-        .get("language")
-        .and_then(Value::as_str)
-        .unwrap_or("en");
-    let tag = if options::known_language(tag) {
-        tag
-    } else {
-        "en"
+    let Some(new) = language::language_of(values) else {
+        return Ok(());
     };
-    let stored = serde_json::to_string(tag).map_err(|e| super::invalid("language", e))?;
-    user_storage::set(options::LANGUAGE_KEY, &stored)
+    set(KEY, new)
 }

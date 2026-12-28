@@ -215,6 +215,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     hinge::not_on_a_copy(params, &bodies, &copies).map_err(|e| invalid("hinge_faces", e))?;
     let marks = hinge_marks(params)?;
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
         language::remember(&save)?;
         user_storage::set(hinge::KEY, &json!(marks).to_string())?;
@@ -319,9 +320,11 @@ fn settings() -> Result<Value, PluginError> {
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
-    /// Every entry, the `design.changed` listener too, speaks the language that the Settings chose.
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
-        machinability::text::with_language(&language::chosen(), || Self::run_entry(entry, params))
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
     }
 }
 
