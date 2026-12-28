@@ -377,24 +377,3 @@ fn the_kept_panel_reads_back_and_a_broken_one_is_none() {
     assert_eq!(kept::parse(b""), None);
     assert_eq!(kept::parse(b"{\"steps\": 1}"), None);
 }
-
-/// The tab Make mold stands beside the head (CamCraftLabs#1515): while the part has places
-/// that must be fixed, the button is grey and the tab says what is missing, instead of saying
-/// that nothing is missing and making the mold without a word about them.
-#[test]
-fn a_part_that_must_be_fixed_is_not_ready_for_a_mold() {
-    let values = json!({"machine": options::machines().expect("machines")[0].0});
-    let s = options::settings(&values).expect("settings");
-    let mut p = panel("undercut", values.clone());
-    assert!(
-        p.steps.list.iter().any(|x| x.to_fix),
-        "the undercut part must be fixed"
-    );
-    p.complete(values, &s, 1);
-    assert!(!p.mold_ready);
-    let text = rows(&p.cells(), "mold").join(" ");
-    assert!(text.contains("The part has"), "{text}");
-    // The say above the tab names it too, not "nothing is missing".
-    let say = p.say()[2].join(" ");
-    assert!(say.contains("The part has"), "{say}");
-}

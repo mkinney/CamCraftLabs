@@ -28,6 +28,8 @@ pub(super) fn make(params: &Value) -> Result<Value, PluginError> {
     // does, instead of SolidCraft's "did not run" box (CamCraftLabs#1515).
     let (mut reply, rated) = match rate_run(&json!({ "panel": PANEL }), false) {
         Ok(ok) => ok,
+        // A cancel is no failed rating: the rating that stands stays, as after Check part.
+        Err(PluginError::Cancelled) => return Err(PluginError::Cancelled),
         Err(e) => return tell_panel(crate::make_it::ENTRY, &e),
     };
     control::progress(0.6, t("progress.make_it"));

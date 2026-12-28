@@ -2,8 +2,10 @@
 //! panel (CamCraftLabs#1498): it is whole, and no row of what stood there before is left.
 //! Provenance: our own tests.
 
+use machinability::text::with_language;
 use moldability_plugin::kept::{Failed, failed_cells, first_cells, unchecked_cells};
 use moldability_plugin::mold_tab;
+use moldability_plugin::text::{LANGUAGES, t};
 use plugin_panel::Cell;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -44,10 +46,34 @@ fn the_listener_draws_over_all_that_stood_there() {
     assert_eq!(shown(&[&failure, &same]), shown(&[&failure]));
     let gone = unchecked_cells(Some(&failed), &other, &tab, Some("Not checked"), None);
     assert_eq!(shown(&[&failure, &gone]), shown(&[&first]));
-    // Without `over` rows would be left.
+    // Without the empty rows some would be left.
     assert_ne!(shown(&[&failure, &first]), shown(&[&first]));
     let cleared = unchecked_cells(Some(&failed), &other, &tab, None, None);
     assert_eq!(cleared, first);
+}
+
+/// The rows of a reason are counted, not drawn, to empty them (CamCraftLabs#1538): none is left, in
+/// whatever language the reason and the page after it are.
+#[test]
+fn no_row_of_a_reason_in_another_language_is_left() {
+    let (a, b) = (json!({"document_id": "a"}), json!({"document_id": "b"}));
+    let tab = mold_tab::top();
+    let tags = || LANGUAGES.iter().map(|(tag, _)| *tag).chain(["en"]);
+    for made in tags() {
+        for (problem, todo) in [("P.", "T."), ("A long reason. ", "What to do. ")] {
+            let (problem, todo) = (problem.repeat(20), todo.repeat(20));
+            let failed = with_language(made, || Failed::new(&a, &problem, &todo));
+            let failure = with_language(made, || failed_cells(&problem, &todo));
+            let noted = with_language(made, || t("status.not_checked"));
+            for now in tags() {
+                let page = || unchecked_cells(Some(&failed), &b, &tab, Some(noted), None);
+                let gone = with_language(now, page);
+                let first = with_language(now, || first_cells(&tab, None));
+                let left = shown(&[&failure, &gone]);
+                assert_eq!(left, shown(&[&first]), "{made}, then {now}");
+            }
+        }
+    }
 }
 
 /// SolidCraft v0.75.0 lets a listener write cells and refuses `clear-data`: the whole panel then says

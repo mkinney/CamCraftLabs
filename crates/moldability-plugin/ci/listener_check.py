@@ -5,22 +5,24 @@
 Checks the design draft.sc with the installed release zip, then runs `changed` with a copy of
 the zip that asks for half the listener's fuel and its memory: on the checked design under a new
 revision the check is current; on the design boss.sc under the checked design's id (the shape an
-edit leaves) it is out of date. On a design that no check has seen it draws the first page. All of it
-runs in English and in Hungarian (CamCraftLabs#1504): a saved language makes the listener read other
-tables. The install steps and the fuel check are the machinability plugin's (its
-ci/plugin_listener.py, which says why half).
+edit leaves) it is out of date. On a design that no check has seen it draws the first page, and on one
+whose check failed the page that says why (CamCraftLabs#1538). All of it runs in English and in Hungarian
+(CamCraftLabs#1504): a saved language makes the listener read other tables. The install steps and the fuel
+check are the machinability plugin's (its ci/plugin_listener.py, which says why half).
 
 The first page names the saved material, process and pull (CamCraftLabs#1515), so it runs with the
 settings of the review, then with every material of the dialog in every language, then with every
-process in every language with the slowest of those materials, and last with a free pull direction. The
-log names the slowest of each. Each line of the page costs its own fuel whatever the others say, so
-the slowest material and the slowest process, found one after the other, are the slowest page.
-Original code.
+process in every language with the slowest of those materials, and last with a free pull direction, also
+after a failed check of another design, whose rows it must empty. The log names the slowest of each.
+Each line of the page costs its own fuel whatever the others say, so the slowest material and the slowest
+process, found one after the other, are the slowest page. Fuel counts instructions, not time, so these
+runs go side by side, each with a settings folder of its own. Original code.
 """
 import json
 import os
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,6 +37,20 @@ HALF = pl.LISTENER_FUEL // 2
 REVIEW = {"material": "aluminium-a356", "process": "gravity-permanent", "pull": "-z"}
 # A direction from a picked face, as src/pick.rs saves it: longer than the title of any axis.
 FREE = {"pull": "xyz", "pull_xyz": "-0.707107,-0.408248,-0.57735"}
+
+
+def failed(language, design):
+    """The record that a check of `design` leaves when the part is too large (src/kept.rs `Failed`), the
+    longest usual reason, in the words of `language`."""
+    with open(os.path.join(HERE, "..", "locales", f"{language}.json"), encoding="utf-8") as f:
+        texts = json.load(f)
+
+    def text(key):
+        t = texts[key]
+        return t if isinstance(t, str) else t["text"]
+
+    why = text("error.memory").format(need=2000, free=900, limit=1024)
+    return {"language": language, "design": design, "problem": why, "todo": text("failure.limit.todo")}
 
 
 def listener(zip_path, designs, solidcraft, scratch):
@@ -70,14 +86,22 @@ def saved_settings(zip_path, capped, design, scratch):
     """The first page with saved settings that are not the default (see the top of this file)."""
     (sc, installed, approval), pid, lists, fails = capped, pl.plugin_id(zip_path), dialog(zip_path), []
 
-    def slowest(what, choices):
-        """Runs each (language, settings) of `choices`; prints and gives the one with the most fuel."""
+    def page(folder, language, saved, after):
+        """One run in the settings folder `folder`, `after` a failed check of another design or not."""
+        pl.speak(folder, pid, language, saved)
+        if after:
+            keep_failed(folder, pid, language, "another-design")
+        return pl.first_page(sc, installed, approval, HALF, design, folder, {"checked": False})
+
+    def slowest(what, choices, after=False):
+        """Runs each (language, settings) of `choices`; prints and gives the settings with the most fuel."""
+        folders = [os.path.join(scratch, what.replace(" ", "-"), str(n)) for n in range(len(choices))]
+        with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+            done = list(pool.map(lambda f, c: page(f, *c, after), folders, choices))
         most = (0, None, None)
-        for language, saved in choices:
-            pl.speak(scratch, pid, language, saved)
-            used, why = pl.first_page(sc, installed, approval, HALF, design, scratch, {"checked": False})
+        for (language, saved), (used, why) in zip(choices, done):
             if why:
-                fails.append(f"unchecked ({language}, {json.dumps(saved)}): {why}")
+                fails.append(f"unchecked, {what} ({language}, {json.dumps(saved)}): {why}")
             elif used > most[0]:
                 most = (used, language, saved)
         print(f"unchecked, {what}: {len(choices)} runs, the most fuel {most[0]:,} of {HALF:,}: "
@@ -88,8 +112,17 @@ def saved_settings(zip_path, capped, design, scratch):
     slowest("the settings of the review", [(x, REVIEW) for x in languages])
     worst = slowest("every material", [(x, dict(REVIEW, material=m)) for x in languages for m in lists["material"]])
     worst = slowest("every process", [(x, dict(worst, process=p)) for x in languages for p in lists["process"]])
-    slowest("a free direction", [(x, dict(worst, **FREE)) for x in languages])
+    free = [(x, dict(worst, **FREE)) for x in languages]
+    slowest("a free direction", free)
+    slowest("a free direction after a failed check", free, after=True)
     return fails
+
+
+def keep_failed(settings, pid, language, of):
+    """Adds the record of a failed check of the design `of` to the user settings in `settings`."""
+    data = pl.user_data(settings, pid)
+    with open(pl.user_data_path(settings, pid), "w", encoding="utf-8") as f:
+        json.dump(dict(data, failed=failed(language, of)), f)
 
 
 def in_language(language, full, capped, designs, scratch, pid):
@@ -104,6 +137,13 @@ def in_language(language, full, capped, designs, scratch, pid):
         return os.path.abspath(os.path.join(designs, f"{name}.sc"))
 
     fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), new, {"checked": False})
+    # pl.unchecked runs on the design "never-checked": its own check failed, then that of another design.
+    for of in ("never-checked", "another-design"):
+        why = os.path.join(scratch, f"failed-{of}")
+        pl.speak(why, pid, language)
+        keep_failed(why, pid, language, of)
+        print(f"after a failed check of {of} ({language}):")
+        fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), why, {"checked": False})
     _, err = pl.sc_run(sc + ["exec", "--in", design("draft"), "plugin.run", json.dumps(
         {"path": installed, "approval": approval, "entry": "check", "params": {"language": language}})], settings)
     if err:

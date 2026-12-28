@@ -14,7 +14,7 @@ use super::{
     settings_for, token, values_for, with_pick,
 };
 use crate::text::{t, tf};
-use crate::{make_mold, mold_tab, options};
+use crate::{make_mold, options};
 use serde_json::{Value, json};
 
 fn refuse(why: &str) -> Result<Value, PluginError> {
@@ -75,9 +75,10 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     drop(text);
     // The rows name the faces of the part as it is now: after the mold is made the listener
     // marks them out of date, and an undo gives them back.
-    planned.panel.complete(values.clone(), &s, bodies.len());
     let plan = Some(&planned.made.plan);
-    planned.panel.mold = mold_tab::tab(&s.process, Vec::new(), plan);
+    planned
+        .panel
+        .complete(values.clone(), &s, bodies.len(), plan);
     draw_kept(&planned.panel, &token_before, shape_before)?;
     let mut reply = planned.reply;
     if let Some(why) = &planned.refusal {
@@ -112,7 +113,7 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
             &format!("moldability: the view is not framed on the mold ({e:?})"),
         );
     }
-    let text = make_mold::status(&planned.made.plan);
+    let text = make_mold::made(&planned.made.plan, planned.panel.must());
     // The design is the mold now: the panel says so, and does not send the user to check it.
     if let Some(last) = last_check()? {
         let last = last.with_made(fingerprint(), &text);

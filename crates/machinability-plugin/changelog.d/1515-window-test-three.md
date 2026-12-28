@@ -1,2 +1,2 @@
-- **Make it** on an empty design ends without an error: the panel says that the design has no body to rate and what to do, as **Check part** does, instead of SolidCraft's "The plugin did not run" box (CamCraftLabs#1515).
-- The status of the tab Fix when the step's faces are blue says, as the tab All does, that a hidden face stands in sight with SolidCraft's Visual Style on Wireframe (CamCraftLabs#1515).
+- **Make it** on an empty design ends without an error: the panel says that the design has no body to rate and what to do, as **Check part** does, instead of SolidCraft's "The plugin did not run" box. A cancelled **Make it** leaves the rating as it was (CamCraftLabs#1515).
+- **Why?** in the tab Fix says, when the step's faces are blue and as the tab All does, that a hidden face stands in sight with SolidCraft's Visual Style on Wireframe (CamCraftLabs#1515).

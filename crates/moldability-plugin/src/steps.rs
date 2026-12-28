@@ -327,8 +327,7 @@ pub fn cells_over(
         .iter()
         .map(|(i, text)| wrap(text, room(i64::from(*i))).len());
     for k in new..old.sum() {
-        out.extend(plugin_panel::cell_row(BIND, k, "", ""));
-        out.push((format!("/{BIND}/{k}/indent"),Cell::Integer(0)));
+        out.extend(plugin_panel::item_row(BIND, k, "", "", 0));
     }
     out
 }

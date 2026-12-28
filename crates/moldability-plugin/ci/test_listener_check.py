@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 import zipfile
 from contextlib import redirect_stdout
@@ -35,32 +36,38 @@ class SavedSettings(unittest.TestCase):
     def run_all(self, bad=None):
         """The problems, the log and the saved settings of each run; the run `bad` accepts fails."""
         seen = []
+        lock = threading.Lock()
 
         def page(_sc, _installed, _approval, fuel, _design, settings, want):
             self.assertEqual((fuel, want), (500_000, {"checked": False}))
             data = lc.pl.user_data(settings, "moldability")
             self.assertEqual(data["language"], data["settings"]["language"])
-            seen.append(data["settings"])
+            folder = os.path.relpath(settings, root)
+            with lock:
+                seen.append((folder, data["settings"], data.get("failed")))
             if bad and bad(data["settings"]):
                 return None, "out of fuel"
             return 300_000 + sum(COST.get(v, 0) for v in data["settings"].values()), None
 
         with tempfile.TemporaryDirectory() as d, mock.patch.object(lc.pl, "first_page", page):
-            log = io.StringIO()
+            root, log = os.path.join(d, "s"), io.StringIO()
             with redirect_stdout(log):
-                fails = lc.saved_settings(release(d), ("sc", "in", "ok"), "draft.sc", os.path.join(d, "s"))
+                fails = lc.saved_settings(release(d), ("sc", "in", "ok"), "draft.sc", root)
         return fails, log.getvalue(), seen
 
     def test_every_material_and_process_runs_in_every_language(self):
         fails, log, seen = self.run_all()
         self.assertEqual(fails, [])
         for field in ("material", "process"):
-            pairs = {(s["language"], s[field]) for s in seen}
+            pairs = {(s["language"], s[field]) for _, s, _ in seen}
             self.assertEqual(pairs, {(x, y) for x in LISTS["language"] for y in LISTS[field]}, field)
-        # The first runs are the settings of the review, the last ones the slowest with a free direction.
-        self.assertEqual(seen[0], dict(lc.REVIEW, language="en"))
-        slowest = {"language": "hu", "material": "rubber", "process": "zamak-gravity"}
-        self.assertEqual(seen[-1], dict(slowest, **lc.FREE))
+        # The runs go side by side, so no two share a settings folder.
+        self.assertEqual(len({f for f, _, _ in seen}), len(seen))
+        self.assertIn(dict(lc.REVIEW, language="en"), [s for _, s, _ in seen])
+        # The slowest with a free direction, once alone and once after a failed check of another design.
+        slowest = dict({"language": "hu", "material": "rubber", "process": "zamak-gravity"}, **lc.FREE)
+        last = [f and f["design"] for _, s, f in seen if s == slowest]
+        self.assertEqual(sorted(last, key=str), [None, "another-design"])
         self.assertIn("the most fuel 367,000 of 500,000: hu", log)
 
     def test_one_run_out_of_fuel_fails_the_check(self):

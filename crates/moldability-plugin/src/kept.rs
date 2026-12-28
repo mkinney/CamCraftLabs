@@ -5,11 +5,12 @@
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::layout::LAYOUT;
+use crate::make_mold::FIT_RULES;
 use crate::mold_tab;
 use crate::report::{self, NONE_ROW};
 use crate::stale::{Last, SAY};
 use crate::steps::{self, Steps};
-use crate::text::t;
+use crate::text::{language, t};
 use machinability::text::with_language;
 use plugin_panel::lines::{self, Tab};
 use plugin_panel::{self as panel, Cell, switch};
@@ -113,16 +114,29 @@ impl Kept {
     /// Make mold with what is missing — the part's own must-fix places beside what the button
     /// needs (CamCraftLabs#1515), so the tab never says nothing is missing while the head says
     /// the part must be fixed — and whether the button can work.
-    pub fn complete(&mut self, values: Value, s: &mold::Settings, bodies: usize) {
+    /// `plan` is the mold that **Make mold** planned, whose numbers the steps of the tab name.
+    pub fn complete(
+        &mut self,
+        values: Value,
+        s: &mold::Settings,
+        bodies: usize,
+        plan: Option<&mold::make::Plan>,
+    ) {
         let (machine, gate) = (
             crate::options::machine(&values),
             crate::options::gate(&values),
         );
-        let must = self.steps.list.iter().filter(|x| x.to_fix).count();
-        let missing = mold_tab::missing(s, machine, gate, bodies, must);
+        let missing = mold_tab::missing(s, machine, gate, bodies, self.must());
         self.mold_ready = missing.is_empty();
-        self.mold = mold_tab::tab(&s.process, missing, None);
+        self.mold = mold_tab::tab(&s.process, missing, plan);
         self.values = values;
+    }
+
+    /// How many steps of the part itself must be fixed. A mold that does not fit its machine is a step
+    /// too, but not one of the part.
+    pub fn must(&self) -> usize {
+        let of_part = |x: &&steps::Step| x.to_fix && !FIT_RULES.contains(&x.rule_id.as_str());
+        self.steps.list.iter().filter(of_part).count()
     }
 
     fn works(&self, entry: &str) -> bool {
@@ -153,26 +167,31 @@ fn no_advice() -> Vec<(String, Cell)> {
 
 /// The lines about the buttons while the panel has no check: that is why they are grey.
 fn say_first() -> Vec<(String, Cell)> {
-    let say = |bind| panel::say_rows(bind, &[t("step.press")], 0);
+    // Broken into rows once for the three lists: the listener draws them too.
+    let lines = panel::wrap(t("step.press"), panel::WIDTH);
+    let say = |bind| panel::label_rows(bind, lines.iter().map(String::as_str));
     SAY.into_iter().flat_map(say).collect()
 }
 
 /// The panel after a check that did not finish: no rows of an old check; the top and the status
 /// say so, and each tab says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let said = [problem, todo].map(|x| (false, x.to_string()));
+    // Broken into rows once for all the tables and lists: the listener draws this page too.
+    let mut said = panel::wrap(problem, panel::WIDTH);
+    let mut todo = panel::wrap(todo, panel::WIDTH);
+    said.extend_from_slice(&todo);
     // What to do stands in the tabs: pressing Check part again may not be it.
-    let top = [t("step.answer.none").into(), String::new()];
-    let mut out = steps::cells(&top, &said);
+    let mut out = panel::steps::answer_rows(t("step.answer.none"), "");
+    out.extend(panel::line_rows(steps::BIND, steps::BIND, &said));
     out.extend(report::status(&[t("status.not_checked")]));
-    for bind in [plugin_panel::overview::BIND, mold_tab::BIND] {
-        let text = |x: &str| panel::Item::new(NONE_ROW, x, 0);
-        out.extend(panel::item_rows(bind, &[text(problem), text(todo)]));
+    for bind in [panel::overview::BIND, mold_tab::BIND] {
+        out.extend(panel::line_rows(bind, NONE_ROW, &said));
     }
     // The say lists say what to do: a check that failed does not stand corrected by pressing
-    // Check part again (CamCraftLabs#1498).
+    // Check part again (CamCraftLabs#1498). A list has at least one row.
+    todo.resize(todo.len().max(1), String::new());
     for bind in SAY {
-        out.extend(panel::say_rows(bind, &[todo], 0));
+        out.extend(panel::label_rows(bind, todo.iter().map(String::as_str)));
     }
     out.extend(no_advice());
     out
@@ -181,6 +200,9 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 /// Why the last check did not finish, and on which design: the listener draws the same rows again.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Failed {
+    /// The language that the reason was said in: its rows are drawn in that one (CamCraftLabs#1538).
+    #[serde(default = "crate::language::english")]
+    pub language: String,
     pub design: Option<String>,
     pub problem: String,
     pub todo: String,
@@ -189,6 +211,7 @@ pub struct Failed {
 impl Failed {
     pub fn new(token: &Value, problem: &str, todo: &str) -> Failed {
         Failed {
+            language: language().into(),
             design: machinability_plugin::rated::design_id(token),
             problem: problem.into(),
             todo: todo.into(),
@@ -196,7 +219,29 @@ impl Failed {
     }
 
     fn cells(&self) -> Vec<(String, Cell)> {
-        failed_cells(&self.problem, &self.todo)
+        with_language(&self.language, || failed_cells(&self.problem, &self.todo))
+    }
+
+    /// How many rows [`failed_cells`] fills in each table and list, as (name, column, rows), without the
+    /// two rows on top, which every panel has.
+    fn rows(&self) -> [(&'static str, &'static str, usize); 8] {
+        let rows = |text: &str| panel::row_count(text, panel::WIDTH);
+        let todo = rows(&self.todo);
+        let both = rows(&self.problem) + todo;
+        let (status, pour) = with_language(&self.language, || {
+            (rows(t("status.not_checked")), rows(t("pour.none")))
+        });
+        let [fix, all, make] = SAY;
+        [
+            (steps::BIND, "text", both),
+            (panel::overview::BIND, "text", both),
+            (mold_tab::BIND, "text", both),
+            (fix, "label", todo),
+            (all, "label", todo),
+            (make, "label", todo),
+            (panel::STATUS, "label", status),
+            (crate::pour::BIND, "text", pour),
+        ]
     }
 }
 
@@ -214,9 +259,20 @@ pub fn unchecked_cells(
     let own = failed.filter(|f| id.is_some() && f.design == id);
     let cells = own.map_or_else(|| first_cells(mold, values), Failed::cells);
     let Some(noted) = noted else { return cells };
-    let mut old = failed.map(Failed::cells).unwrap_or_default();
-    old.extend(report::status(&[noted]));
-    panel::over(cells, &old)
+    let mut cells = cells;
+    // Its own rows go over themselves; those of another design's reason must go.
+    let noted = panel::row_count(noted, panel::WIDTH);
+    let Some(mut left) = failed.filter(|_| own.is_none()).map(Failed::rows) else {
+        panel::empty_after(&mut cells, &[(panel::STATUS, "label", noted)]);
+        return cells;
+    };
+    for (bind, _, rows) in &mut left {
+        if *bind == panel::STATUS {
+            *rows = noted.max(*rows);
+        }
+    }
+    panel::empty_after(&mut cells, &left);
+    cells
 }
 
 /// The panel before the first check: what to press, and what is checked then, with the settings
