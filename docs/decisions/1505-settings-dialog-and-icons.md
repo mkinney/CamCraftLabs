@@ -20,6 +20,12 @@ texts of the machinability plugin.
   one section after another, each heading once. The serde_json `preserve_order` feature keeps that
   order in the manifest (a feature of the existing dependency, not a new crate; the workspace
   build unifies it into the other crates, whose tests pass with it).
+- **The item hashes of the data texts.** `findings` names a list item without an `id` by the hash
+  of its shown texts, read in the order of the keys. The serde_json `preserve_order` feature of the
+  plugin crates unifies into every crate of a workspace build, and the catalogs' ids were made with
+  the keys in their alphabetical order, so `texts_of` reads the keys in that order always: an
+  item's hash is the same in every build, and the shipped component's translations keep their ids.
+  The two `findings` tests that read the order of the keys read them as a set instead.
 - **The marker.** SolidCraft's ribbon and menu presses open the entry's own dialog with the
   schema's defaults and no prefill from the plugin's storage (`docs/plugins.md`, "Menu and ribbon
   entries"); the plugin's WIT world has no `dialog-provider` export, so the `dialog@0.1` hook of
@@ -58,6 +64,9 @@ address the user does not have, raw backticks, and an empty Log tab after a rest
   dialog is exactly the rating's dialog.
 - `ws_design` for the workspace: it is the Design workspace's icon, and the plugin's workspace is
   its own (CamCraftLabs#1505).
+- Keeping the item hash as it was (the order of the keys of the file under the feature): the
+  catalogs would have to be re-made in every language, and the hash would change again with every
+  build that turns the feature on or off.
 - Renaming Moldability's check: its name, **Check moldability**, is already one everywhere.
 
 **Cost to change.** The marker is an extra schema property: dropping it means adopting the
