@@ -4,7 +4,7 @@
 //! Provenance: our own tests on parts drawn for this repository.
 
 use machinability::text::with_language;
-use moldability_plugin::kept::{Kept, parse};
+use moldability_plugin::kept::{Failed, Kept, parse, unchecked_cells};
 use moldability_plugin::language::{language_of, of_run, same_check, with_tag};
 use moldability_plugin::steps::{NEXT, OTHER, WHY};
 use moldability_plugin::text::{LANGUAGES, t};
@@ -237,6 +237,53 @@ fn the_language_is_the_users_and_not_a_setting_of_the_part() {
         &kept,
         &json!({"material": "pp", "language": "de"})
     ));
+}
+
+/// A script's call with settings and no language: `language` gives `zh-cn`, the Settings have `zh-CN`.
+#[test]
+fn every_language_stays_when_a_call_names_none() {
+    for (tag, _) in LANGUAGES {
+        let kept = with_language(tag, || with_tag(json!({"material": "ps"})));
+        assert_eq!(kept, json!({"material": "ps", "language": tag}));
+        assert_eq!(language_of(&kept), Some(*tag));
+        let lower = json!({"language": tag.to_lowercase()});
+        assert_eq!(language_of(&lower), Some(*tag));
+    }
+}
+
+/// Why a check failed, drawn again on its design after a check of another design in another language.
+#[test]
+fn the_page_of_a_failed_check_stays_in_the_language_of_its_reason() {
+    let token = json!({"document_id": "a", "revision": "r1"});
+    let other = json!({"document_id": "b", "revision": "r1"});
+    let tab = mold_tab::top();
+    // Wrapped rows: Japanese breaks a line without a space.
+    let bare = |text: &str| text.replace(' ', "");
+    let status = |cells: &[(String, Cell)]| bare(&rows(cells, "status").concat());
+    for (made, now) in PAIRS {
+        let failed = with_language(made, || Failed::new(&token, "P.", "T."));
+        let stored = serde_json::to_value(&failed).expect("json");
+        let failed: Failed = serde_json::from_value(stored).expect("reads");
+        for noted in [None, Some("")] {
+            let draw = |on: &Value| unchecked_cells(Some(&failed), on, &tab, noted);
+            let own = with_language(made, || draw(&token));
+            let said = with_language(made, || bare(t("status.not_checked")));
+            assert_eq!(status(&own), said, "{made}");
+            assert_eq!(with_language(now, || draw(&token)), own, "{made} in {now}");
+            // The first page of another design is in the language of the run.
+            let first = with_language(now, || bare(t("status.not_checked_yet")));
+            let page = with_language(now, || draw(&other));
+            assert_eq!(status(&page), first, "{made} in {now}");
+        }
+    }
+}
+
+/// A version before the setting kept the reason alone: it was English.
+#[test]
+fn a_reason_of_an_older_version_is_english() {
+    let old = json!({"design": "a", "problem": "P.", "todo": "T."});
+    let old: Failed = serde_json::from_value(old).expect("reads");
+    assert_eq!(old.language, "en");
 }
 
 /// The host calls, which only the component has: the run's language is chosen before anything else, and

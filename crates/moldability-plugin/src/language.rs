@@ -17,12 +17,19 @@ pub const DRAWN: &str = "language_drawn";
 /// The entries that make a new check and draw nothing of an old one.
 const CHECKS: [&str; 3] = ["check", "export-report", "check-part"];
 
+/// The tag of [`LANGUAGES`] for `given` in any case, English for one that the Settings do not offer:
+/// [`language`] gives `zh-cn` where the Settings have `zh-CN` (CamCraftLabs#1538).
+fn offered(given: &str) -> &'static str {
+    let mut known = LANGUAGES.iter().map(|(tag, _)| *tag);
+    known
+        .find(|tag| tag.eq_ignore_ascii_case(given))
+        .unwrap_or("en")
+}
+
 /// The language that the dialog `values` give, English for one that the Settings do not offer; none
 /// when they give none.
 pub fn language_of(values: &Value) -> Option<&'static str> {
-    let given = values.get("language")?.as_str()?;
-    let known = LANGUAGES.iter().find(|(tag, _)| *tag == given);
-    Some(known.map_or("en", |(tag, _)| *tag))
+    Some(offered(values.get("language")?.as_str()?))
 }
 
 /// The language of the run `entry` with `params`: `chosen` is the saved one, and `panel` that of the
@@ -47,7 +54,7 @@ pub fn of_run(
 /// the one that the user chose, which such a run speaks.
 pub fn with_tag(mut values: Value) -> Value {
     if language_of(&values).is_none() && language() != "en" {
-        values["language"] = json!(language());
+        values["language"] = json!(offered(language()));
     }
     values
 }
