@@ -1,0 +1,1 @@
+- New note `CAST-THIN-FEED` for sand and metal molds: a thin section with no feeder near it, with its place, its wall and the thickness under which it counts as thin; the advice is to pad it thicker, one founder's practice. What counts as thin and the reach of a feeder are our own choices, the reach following the 2 x of `CAST-JUNCTION`. It takes no points (CamCraftLabs#1406).

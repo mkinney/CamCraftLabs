@@ -1,6 +1,6 @@
-//! Texts of the casting checks of CamCraftLabs#1406: the floating core, the way of the feed and
-//! the lug on a wall. Provenance: our own wording; the sources are named in the rules and in
-//! docs/decisions/1406-casting-practice.md.
+//! Texts of the casting checks of CamCraftLabs#1406: the floating core, the way of the feed, the
+//! lug on a wall and the thin section far from a feeder. Provenance: our own wording; the sources are
+//! named in the rules and in docs/decisions/1406-casting-practice.md and 1406-thin-feed.md.
 use findings::catalog::Entries;
 
 #[rustfmt::skip]
@@ -28,4 +28,7 @@ pub const ENTRIES: Entries = &[
     ("cast_sand.fix", "Push a vent into the sand near {at}: push a thin wire through the sand and pull it out again."),
     ("cast_sand.more", "The sand is thin near {places} and at more places too."),
     ("cast_sand.what", "the sand between faces {faces} is {sand} mm thick, and the metal on each side of it is at least {metal} mm thick"),
+    // A thin section that no feeder stands on or near. {wall} and {limit} are thicknesses.
+    ("cast_thin_feed.more", "One founder padded a thin edge thicker, so that the feed metal could reach it (video by olfoundryman). No second source was found. What counts as thin and how far a feeder reaches are our own choice."),
+    ("cast_thin_feed.what", "the thin section near {at} (about {wall} mm on {faces}) has no feeder near it. It counts as thin because it is under {limit} mm."),
 ];

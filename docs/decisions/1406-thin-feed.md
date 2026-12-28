@@ -1,0 +1,30 @@
+---
+issue: 1406
+summary: "casting practice, part A, point 5: new note `CAST-THIN-FEED` (sand, permanent mold and Zamak; no points) for a thin section that no feeder stands on or near, with the advice to pad it thicker, one founder's practice; the relief pocket is not in it and stays open, because no source in the record shows it; the shares are our own choices"
+---
+
+## CamCraftLabs#1406 - A thin section far from a feeder: pad it thicker
+
+**Decided.** A new rule, `CAST-THIN-FEED`, for `gravity-sand`, `gravity-permanent` and `zamak-gravity`. It is a note, takes no points and changes no verdict. It gives one note for the thinnest section that is under `thin_below_share` of the section of the thickest feeder place and has no feeder on its face or within `fed_within_sections` of that feeder's section. The note names the place, the wall, the face and the thickness under which a section counts as thin, and advises to pad the section thicker.
+
+The places for a feeder are those of `CAST-RISER`. A part with no thick section has none, and the heaviest place that a feeder can stand on takes their place, so the rule can speak where `CAST-RISER` is silent.
+
+**Why.** A casting should freeze from its ends towards the feeder (docs/decisions/1406-casting-practice.md), so a thin end that freezes first is no fault, and the text says so. What the note adds is that the feed metal may not reach all of a thin section that is far from the feeder. Under the issue's own rule, a limit without a second source is advice, never a finding with points.
+
+**Source.** [A Gravity diecasting journey Part 3: Complex and hydraulic](https://youtu.be/KUJDB1jnomg?t=371), video by olfoundryman, at 6:11: a thin edge padded thicker so that the feed metal could reach it. Read on 2026-12-26 by its automatic subtitles; the video was not played, and it was not read again when the pocket was taken out.
+
+**Left open: the relief pocket** on the far side of a thin part that has no feeder. The first version of this work gave it as the founder's practice, but no place in the record shows it. It needs a source that shows it. That version also did not say how large a pocket may be: in the review of the PR (2026-12-28) a larger pocket on the test part got a `CAST-RISER` note of its own, as a place that freezes last.
+
+**Our own choices.** `thin_below_share` of 0.5 and `fed_within_sections` of 2.0: no source gives when a section counts as thin or how near a feeder must stand. The 2.0 follows the 2 x of `CAST-JUNCTION`. One note per part, the thinnest place.
+
+**Known limit.** The distance is a straight line from the feeder, and thicker metal on the way does not count. A part that gets thicker in steps towards its feeder can therefore get the note. That is CamCraftLabs#1537.
+
+**Also here.** Tests that the core lift (`CAST-CORE-FLOAT`) and the thin sand (`CAST-THIN-SAND`) reach `check-part`, so another plugin such as MoldCraft can ask for them: `crates/mold/tests/mcp.rs` over the MCP tool and `crates/moldability-plugin/tests/check_part_casting.rs` over the plugin entry.
+
+**Dropped.**
+- **The relief pocket**, see above.
+- **A second place in a video**, a feeder that had nowhere near enough metal: it says nothing about padding a thin section.
+- **A second rule for the thin sand.** It is `CAST-THIN-SAND` (docs/decisions/1406-thin-sand.md).
+- **A finding with points**, and **a note for every thin place**.
+
+**Cost to change.** The shares are in `data/mold/rules/CAST-THIN-FEED.json`; a source for one changes a number and the text of `numbers`, in every language. The geometry is in `crates/mold/src/cast_thin_feed.rs`.

@@ -1,0 +1,1 @@
+- Casting: the new note `CAST-THIN-FEED` says when a thin section has no feeder near it, and advises to pad it thicker so that the feed metal can reach it. It takes no points.
