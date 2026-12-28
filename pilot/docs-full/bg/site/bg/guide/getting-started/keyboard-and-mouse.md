@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 Командите за нов документ, отваряне, запазване, постпроцесиране, изход, копиране, поставяне и изтриване не правят нищо, докато текстово поле приема въвеждането от клавиатурата, така че въведена буква никога не отваря диалогов прозорец. Отмяната и повторението работят навсякъде.
 
+Клавишите, които променят документа зад прозорец (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P и I), също не правят нищо, докато е отворен прозорец на библиотека, редактор, настройки или въпрос, например библиотеката с инструменти, а редът за състоянието казва кой прозорец задържа клавиша; клавишите на File (New, Open, Save, Post, Quit) продължават да работят.
+
 ## Прозорци и подкани
 
 Escape затваря най-горния прозорец от натрупаните един върху друг: **Tips**, **Keyboard shortcuts**, **Panel setups**, полето за въвеждане **Set API key** и подобни прозорци. Едно натискане затваря един прозорец, никога този под него, а докато е отворена подкана, Escape изчаква. При затваряне на полето **Set API key** не се запазва нищо.
@@ -152,7 +154,7 @@ Enter никога не отговаря на подкана, която изи�
 Следните засега нямат клавиш или бутон на мишката в приложението:
 
 - Ctrl с клавишите със стрелки за преместване на изгледа.
-- Клавишна комбинация за Paths и Deviate в лентата или за групите на Setup (Setups, Stock, Origin, Tools).
+- Клавишна комбинация за Paths и Deviate или за командите на групата Setup (Setup, Stock (заготовка), Origin, Tools).
 - Избиране на всичко (Cmd+A или Ctrl+A) извън текстово поле.
 - В схемата на мишката по подразбиране: преместване на изгледа с влачене с Ctrl, Shift или Alt или само със средния бутон. Другите схеми имат тези действия.
 - Escape или Enter в редактора на машини и в редактора на формата на инструмента. И двата пазят чернова, която въвеждате, затова никой клавиш не я прилага и не я отхвърля: използвайте **Apply**, **Revert to mounted** или бутона за затваряне.
@@ -160,4 +162,4 @@ Enter никога не отговаря на подкана, която изи�
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

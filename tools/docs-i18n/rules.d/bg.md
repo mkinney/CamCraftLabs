@@ -6,3 +6,4 @@ Bulgarian, gouge: *зарязване*. Not *врязване*, which is the plu
 Bulgarian, a component of a tool assembly: *компонент*. *Детайл* is the workpiece.
 Bulgarian, pattern (repeated copies): *шаблон*, not a model. Wire EDM condition: *режим (condition)*. EDM wire: *тел*. A captured punch: *прихванат*.
 Bulgarian, names of operations, settings and tabs: the English name of the app first, the Bulgarian after it.
+Bulgarian, end of travel of an axis (Z stop): *край на хода*. A curved face is not a *circular* one.
