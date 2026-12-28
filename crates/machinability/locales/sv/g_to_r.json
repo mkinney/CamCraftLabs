@@ -157,6 +157,7 @@
   "material.list.default": "{material} (standard)",
   "material.list.no_rating": "ingen bedömning mot B1112",
   "material.list.unknown": "materials.json: listgruppen {group} anger {id}, som inte är ett material",
+  "material.shared": "Mer än ett material har namnet '{id}': använd något av {names}.",
   "material.slow.limit": "100 % eller mer för ingen minskning",
   "material.slow.measure": "bedömning {rating} % av B1112",
   "material.slow.what": "{material} ({id}) går långsammare att skära än automatstål",

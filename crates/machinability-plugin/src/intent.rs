@@ -66,13 +66,10 @@ pub struct Intent {
 }
 
 fn material(m: &str) -> Result<String, String> {
-    let asked = m.trim();
-    match machinability::material::lookup(asked) {
-        Ok((id, _)) => Ok(id),
-        // The name the rating dialog shows, or a shop name of it (CamCraftLabs#1503).
-        Err(e) => machinability::material_list::by_name(asked)
-            .map_or_else(|| Err(field_error("material", &e)), Ok),
-    }
+    // By its id, the name the rating dialog shows or a shop name of it (CamCraftLabs#1503).
+    machinability::material::lookup(m.trim())
+        .map(|(id, _)| id)
+        .map_err(|e| field_error("material", &e))
 }
 
 fn machine(m: &str) -> Result<String, String> {

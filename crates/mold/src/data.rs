@@ -6,6 +6,7 @@
 
 use crate::catalog::{f0, tr};
 use crate::rules::{Rules, is_web};
+use machinability::named::{self, Found, Named};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -120,6 +121,29 @@ pub fn names_of(table: &Table, ids: &[impl AsRef<str>]) -> String {
         .map(|id| name_of(table, id.as_ref()))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// The id of the row of `table` that `asked` names, by its id or by the name that [`names_of`]
+/// offers (CamCraftLabs#1503, the rule of `machinability::named`); none when no row or several do.
+pub fn find_id(table: &Table, asked: &str) -> Option<String> {
+    let rows: Vec<Named> = table
+        .rows
+        .iter()
+        .map(|(id, r)| Named {
+            id,
+            name: &r.name,
+            also: &[],
+        })
+        .collect();
+    match named::find(asked, &rows) {
+        Found::One(id) => Some(id),
+        Found::Several(_) | Found::Nothing => None,
+    }
+}
+
+/// [`find_id`], or `asked` in lower case when the table does not know it: its reader refuses it.
+pub fn id_in(table: &Table, asked: &str) -> String {
+    find_id(table, asked).unwrap_or_else(|| asked.trim().to_ascii_lowercase())
 }
 
 /// The table `name` (`materials.json`), its names and worded values in the user's language.

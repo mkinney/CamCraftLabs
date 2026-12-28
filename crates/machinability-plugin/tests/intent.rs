@@ -272,3 +272,31 @@ fn the_intent_takes_the_names_the_dialogs_show() {
     assert!(e.contains("Aluminium 6061-T6"), "{e}");
     assert!(!e.contains("aluminum-6061"), "{e}");
 }
+
+/// A shop name of two materials stores neither: a steel sheet is not rated as aluminium.
+#[test]
+fn a_shop_name_that_two_materials_share_is_refused_and_stores_nothing() {
+    for (word, names) in [
+        (
+            "sheet metal",
+            [
+                "Aluminium 1050-H14 sheet",
+                "Low-carbon steel sheet (half-hard)",
+            ],
+        ),
+        (
+            "garolite",
+            [
+                "G10 / FR4 (glass-epoxy)",
+                "Phenolic laminate (paper or canvas)",
+            ],
+        ),
+    ] {
+        let e = set(&Value::Null, json!({"material": word})).expect_err(word);
+        assert!(e.contains(&names.join(", ")), "{e}");
+        for name in names {
+            let (now, _) = set(&Value::Null, json!({"material": name})).expect(name);
+            assert!(now.expect("intent").material.is_some(), "{name}");
+        }
+    }
+}

@@ -157,6 +157,7 @@
   "material.list.default": "{material} (standaard)",
   "material.list.no_rating": "geen B1112-beoordeling",
   "material.list.unknown": "materials.json: lijstgroep {group} noemt {id}, dat geen materiaal is",
+  "material.shared": "Meer dan één materiaal heeft de naam '{id}': gebruik een van {names}.",
   "material.slow.limit": "100 % of meer voor geen verlaging",
   "material.slow.measure": "beoordeling {rating} % van B1112",
   "material.slow.what": "{material} ({id}) is langzamer te snijden dan automatenstaal",

@@ -1,1 +1,2 @@
 - Edit intent takes a material by the name the rating dialog shows (or a shop name of it) and a machine by the title Settings shows; refusals name names and titles, and the machine field offers the titles (CamCraftLabs#1503).
+- Edit intent refuses a shop name that two materials share ("sheet metal", "garolite") and names both, and stores nothing (CamCraftLabs#1503).

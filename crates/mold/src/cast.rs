@@ -9,7 +9,7 @@
 
 use crate::catalog::tr;
 use crate::check::{Check, Mark};
-use crate::data::{Row, materials, name_of, names_of, processes};
+use crate::data::{Row, id_in, materials, name_of, names_of, processes};
 use crate::hit::Hit;
 use crate::material::Material;
 use crate::rules::rules;
@@ -95,13 +95,13 @@ pub fn metals(process: &str) -> Result<Vec<String>, String> {
     Ok(row.materials.clone())
 }
 
-/// The metal with this id for the process (case does not matter). Nothing strips off a metal
+/// The metal with this id or name for the process. Nothing strips off a metal
 /// casting, so its strippable undercut is 0 %; its wall limits are read by the CAST-WALL check.
 pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
     let ids = metals(process)?;
-    let key = id.trim().to_ascii_lowercase();
+    let mats = materials()?;
+    let key = id_in(&mats, id);
     if !ids.contains(&key) {
-        let mats = materials()?;
         let process_name = processes()?
             .rows
             .get(process)
@@ -113,8 +113,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             choices = names_of(&mats, &ids)
         ));
     }
-    let m = materials()?;
-    let row = m
+    let row = mats
         .rows
         .get(&key)
         .filter(|r| r.kind == "metal")

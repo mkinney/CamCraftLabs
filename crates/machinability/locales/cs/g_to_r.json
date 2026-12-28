@@ -163,6 +163,7 @@
   "material.list.default": "{material} (výchozí)",
   "material.list.no_rating": "bez hodnocení B1112",
   "material.list.unknown": "materials.json: skupina seznamu {group} uvádí {id}, což není materiál",
+  "material.shared": "Název '{id}' má více materiálů: použijte jeden z {names}.",
   "material.slow.limit": "100 % nebo více, aby se skóre nesnížilo",
   "material.slow.measure": "hodnocení {rating} % oceli B1112",
   "material.slow.what": "{material} ({id}): obrábí se pomaleji než automatová ocel",

@@ -110,7 +110,8 @@ pub fn no_seat(check: &mold::Settings, machine: Option<&str>) -> Option<String> 
         return None;
     }
     let table = mold::data::machines().ok()?;
-    let row = table.rows.get(machine).filter(|r| r.kind == "machine")?;
+    let id = mold::data::find_id(&table, machine)?;
+    let row = table.rows.get(&id).filter(|r| r.kind == "machine")?;
     (!mold::make_feed::has_seat(row)).then(|| tf("make.about.noseat", &[("name", &row.name)]))
 }
 

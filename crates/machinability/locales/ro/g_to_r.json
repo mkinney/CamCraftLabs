@@ -157,6 +157,7 @@
   "material.list.default": "{material} (implicit)",
   "material.list.no_rating": "fără calificativ B1112",
   "material.list.unknown": "materials.json: grupa {group} a listei numește {id}, care nu este un material",
+  "material.shared": "Mai multe materiale au numele '{id}': folosiți unul dintre {names}.",
   "material.slow.limit": "100 % sau mai mult pentru nicio reducere",
   "material.slow.measure": "calificativ {rating} % din B1112",
   "material.slow.what": "{material} ({id}) se așchiază mai lent decât oțelul pentru automate",

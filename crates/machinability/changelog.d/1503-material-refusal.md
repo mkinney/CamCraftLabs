@@ -1,1 +1,2 @@
 - The refusal of a material the list does not know names the materials of the list as the rating dialog shows them, with no id, file name or command in it (CamCraftLabs#1503).
+- A material is taken by its id, its shown name or a shop name, on the command line, in MCP, on the page and in the plugin; a shop name that several materials share is refused with all their names (CamCraftLabs#1503).

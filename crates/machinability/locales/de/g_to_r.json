@@ -157,6 +157,7 @@
   "material.list.default": "{material} (Standard)",
   "material.list.no_rating": "keine B1112-Bewertung",
   "material.list.unknown": "materials.json: Listengruppe {group} nennt {id}, das kein Werkstoff ist",
+  "material.shared": "Mehr als ein Werkstoff hat den Namen '{id}': einen von {names} verwenden.",
   "material.slow.limit": "100 % oder mehr für keinen Abzug",
   "material.slow.measure": "Bewertung {rating} % von B1112",
   "material.slow.what": "{material} ({id}) ist langsamer zu schneiden als Automatenstahl",

@@ -157,6 +157,7 @@
   "material.list.default": "{material}（デフォルト）",
   "material.list.no_rating": "B1112 基準の評価なし",
   "material.list.unknown": "materials.json: リストグループ {group} に指定された {id} は材質ではありません",
+  "material.shared": "'{id}' という名前の材質が複数あります：{names} のいずれかを使用してください。",
   "material.slow.limit": "100 % 以上で減点なし",
   "material.slow.measure": "評価: B1112 の {rating} %",
   "material.slow.what": "{material} ({id}) は快削鋼より切削に時間がかかります",

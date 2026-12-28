@@ -183,6 +183,7 @@ pub const ENTRIES: Entries = &[
     ("material.list.default", "{material} (default)"),
     ("material.list.no_rating", "no B1112 rating"),
     ("material.list.unknown", "materials.json: list group {group} names {id}, which is not a material"),
+    ("material.shared", "More than one material has the name '{id}': use one of {names}."),
     ("material.slow.limit", "100 % or more for no reduction"),
     ("material.slow.measure", "rating {rating} % of B1112"),
     ("material.slow.what", "{material} ({id}) is slower to cut than free-cutting steel"),

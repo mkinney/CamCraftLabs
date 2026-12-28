@@ -56,18 +56,6 @@ pub fn list() -> Result<Vec<Entry>, String> {
     Ok(out)
 }
 
-/// The id of the material whose name or shop name (`also`) is `asked`, as the rating dialog
-/// shows it (CamCraftLabs#1503); none when nothing matches.
-pub fn by_name(asked: &str) -> Option<String> {
-    let key = asked.to_ascii_lowercase();
-    let same = |w: &str| w.to_ascii_lowercase() == key;
-    list()
-        .ok()?
-        .into_iter()
-        .find(|e| same(&e.material.name) || e.material.also.iter().any(|a| same(a)))
-        .map(|e| e.id)
-}
-
 fn words(t: &str) -> Vec<String> {
     search_key(t)
         .split(|c: char| c.is_whitespace() || c == ',')

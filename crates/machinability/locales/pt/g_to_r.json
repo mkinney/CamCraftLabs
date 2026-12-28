@@ -157,6 +157,7 @@
   "material.list.default": "{material} (padrão)",
   "material.list.no_rating": "sem índice B1112",
   "material.list.unknown": "materials.json: o grupo {group} da lista cita {id}, que não é um material",
+  "material.shared": "Mais de um material tem o nome '{id}': use um de {names}.",
   "material.slow.limit": "100 % ou mais para não haver redução",
   "material.slow.measure": "índice de {rating} % do B1112",
   "material.slow.what": "{material} ({id}) é mais lento de cortar que o aço de fácil usinagem",

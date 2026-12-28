@@ -5,7 +5,7 @@
 //! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use crate::catalog::{f0, tr};
-use crate::data::{name_of, names_of};
+use crate::data::{id_in, name_of, names_of, processes};
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
 
@@ -119,7 +119,7 @@ impl Default for Settings {
 /// the materials that it takes (CamCraftLabs#1503). `title` is the process as the user knows it. An
 /// unknown process or material passes: what reads it says so.
 pub fn goes_with(process: &str, material: &str, title: &str) -> Result<(), String> {
-    let process = process.trim().to_ascii_lowercase();
+    let process = process_id(process)?;
     let table = crate::data::materials()?;
     let takes = if process == "injection" {
         crate::material::ids(&table)
@@ -132,7 +132,7 @@ pub fn goes_with(process: &str, material: &str, title: &str) -> Result<(), Strin
     } else {
         return Ok(());
     };
-    let id = material.trim().to_ascii_lowercase();
+    let id = id_in(&table, material);
     if takes.contains(&id) || !table.rows.contains_key(&id) {
         return Ok(());
     }
@@ -144,24 +144,29 @@ pub fn goes_with(process: &str, material: &str, title: &str) -> Result<(), Strin
     ))
 }
 
+/// The id of the process that `asked` names, by its id or its name in processes.json
+/// (CamCraftLabs#1503); an unknown one comes back in lower case, for its reader to refuse.
+pub fn process_id(asked: &str) -> Result<String, String> {
+    Ok(id_in(&processes()?, asked))
+}
+
 /// [`goes_with`] with the name of the process in processes.json.
 pub fn fits(process: &str, material: &str) -> Result<(), String> {
-    let key = process.trim().to_ascii_lowercase();
     goes_with(
         process,
         material,
-        &name_of(&crate::data::processes()?, &key),
+        &name_of(&processes()?, &process_id(process)?),
     )
 }
 
 /// Reads `--process` and `--material` together: the process id, and the material checked
-/// against it (a plastic for injection, a metal the casting process takes). The command line and
-/// the agents type ids, so a refusal lists ids; the panel asks [`goes_with`] first.
+/// against it (a plastic for injection, a metal the casting process takes). Both are taken by id
+/// or by name, as the refusals offer them (CamCraftLabs#1503); the ids come back.
 pub fn process_and_material(
     process: Option<&str>,
     material: Option<&str>,
 ) -> Result<(String, String), String> {
-    let p = process.unwrap_or("injection").trim().to_ascii_lowercase();
+    let p = process_id(process.unwrap_or("injection"))?;
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;

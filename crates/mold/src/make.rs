@@ -17,7 +17,7 @@
 //! docs/decisions/234-mold-make.md and 236-mold-silicone-epoxy.md.
 
 use crate::catalog::{f2, t, tr};
-use crate::data::{machines, materials, names_of, processes};
+use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
 use crate::make_feed::{self, Sprue};
 use crate::make_runner_shape::{self, Runner};
@@ -36,6 +36,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
 
 /// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
 pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
+    let s = &crate::make_checks::by_id(s)?;
     let pull = s.check.pull;
     crate::rubber::refuse_make(&s.process)?;
     crate::rubber::refuse_make(&s.check.process)?;
@@ -60,18 +61,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         .rows
         .get(&check.material)
         .ok_or_else(|| tr!("make.no_material", id = check.material))?;
-    let machine = machs
-        .rows
-        .get(&s.machine)
-        .filter(|r| r.kind == "machine")
-        .ok_or_else(|| {
-            let ids: Vec<_> = machs.rows.keys().cloned().collect();
-            tr!(
-                "make.machine",
-                id = s.machine,
-                list = names_of(&machs, &ids)
-            )
-        })?;
+    let machine = crate::make_checks::machine(&machs, &s.machine)?;
     let cure = epoxy.as_ref().map_or(0.0, |e| e.1);
     let (plastic_pct, shrink_pct) = crate::make_checks::shrinkage(s, mat, &check.material, cure)?;
     let wall = check.nominal_wall.ok_or(t("make.no_wall"))?;

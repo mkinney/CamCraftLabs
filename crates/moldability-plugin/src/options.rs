@@ -137,8 +137,8 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     let (process, material) = (text(params, "process"), text(params, "material"));
     // With the names that the dialog shows (CamCraftLabs#1503).
     if let Some(m) = material {
-        let process = process.unwrap_or("injection");
-        mold::settings::goes_with(process, m, &process_title(process)?)?;
+        let process = mold::settings::process_id(process.unwrap_or("injection"))?;
+        mold::settings::goes_with(&process, m, &process_title(&process)?)?;
     }
     let (process, material) = mold::settings::process_and_material(process, material)
         .map_err(|e| field_error("material", &e))?;

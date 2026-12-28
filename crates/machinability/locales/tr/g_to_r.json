@@ -157,6 +157,7 @@
   "material.list.default": "{material} (varsayılan)",
   "material.list.no_rating": "B1112 oranı yok",
   "material.list.unknown": "materials.json: {group} liste grubunda {id} adı geçiyor, ancak bu bir malzeme değil",
+  "material.shared": "'{id}' adı birden fazla malzemede var: şunlardan birini kullanın: {names}.",
   "material.slow.limit": "puanın düşmemesi için 100 % veya daha fazla",
   "material.slow.measure": "B1112 çeliğine göre oran {rating} %",
   "material.slow.what": "{material} ({id}) malzemesi kolay işlenen çelikten daha yavaş kesilir",

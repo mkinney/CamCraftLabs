@@ -157,6 +157,7 @@
   "material.list.default": "{material} (predefinito)",
   "material.list.no_rating": "nessuna valutazione B1112",
   "material.list.unknown": "materials.json: il gruppo dell'elenco {group} cita {id}, che non è un materiale",
+  "material.shared": "Più di un materiale ha il nome '{id}': usa uno di {names}.",
   "material.slow.limit": "100 % o più per nessuna riduzione",
   "material.slow.measure": "valutazione {rating} % di B1112",
   "material.slow.what": "{material} ({id}): più lento da tagliare dell'acciaio a lavorabilità migliorata",

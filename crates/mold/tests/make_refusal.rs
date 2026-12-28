@@ -117,3 +117,57 @@ fn the_check_refuses_a_metal_for_injection_by_its_name() {
         );
     }
 }
+
+/// The programs themselves take the names that the refusals offer (every name of every list is
+/// typed back in moldability-plugin/tests/offered_names.rs).
+#[test]
+fn the_command_line_takes_the_offered_names() {
+    let run = |args: &[&str]| {
+        let o = std::process::Command::new(env!("CARGO_BIN_EXE_mold"))
+            .args(args)
+            .output()
+            .expect("run mold");
+        let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+        (o.status.success(), text(&o.stdout), text(&o.stderr))
+    };
+    let clean = data("parts/clean.brep.json");
+    let check = |more: [&str; 4]| run(&[&["check", clean.as_str()], &more[..]].concat());
+    let (_, _, refusal) = check(["--process", "gravity-permanent", "--material", "pp"]);
+    let (metal, process) = (
+        "Aluminium casting alloy (A356 and similar)",
+        "Gravity, permanent metal mold (aluminium, copper alloys)",
+    );
+    assert!(
+        refusal.contains(metal) && refusal.contains(process),
+        "{refusal}"
+    );
+    let by_name = check(["--process", process, "--material", metal]);
+    assert!(by_name.0, "{}", by_name.2);
+    let by_id = check([
+        "--process",
+        "gravity-permanent",
+        "--material",
+        "aluminium-a356",
+    ]);
+    assert_eq!(by_name, by_id);
+    let press = |machine| check(["--machine", machine, "--material", "Polypropylene (PP)"]);
+    let by_name = press("Morgan-Press G-100T");
+    assert!(by_name.0, "{}", by_name.2);
+    assert_eq!(by_name, press("morgan-g100t"));
+
+    let dir = std::env::temp_dir().join(format!("mold-make-names-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("dir");
+    let out = dir.join("m.json");
+    let make = |machine: &str| {
+        let out = out.to_str().expect("path");
+        let part = ["make", &clean, "--part-body", "clean", "--out", out];
+        run(&[&part[..], &["--machine", machine, "--format", "json"]].concat())
+    };
+    let (_, _, refusal) = make("nope");
+    assert!(refusal.contains("Morgan-Press G-100T"), "{refusal}");
+    let by_name = make("Morgan-Press G-100T");
+    let by_id = make("morgan-g100t");
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(by_name.0, "{}", by_name.2);
+    assert_eq!(by_name, by_id);
+}

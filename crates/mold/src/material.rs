@@ -245,10 +245,10 @@ pub fn ids(t: &Table) -> Vec<String> {
         .collect()
 }
 
-/// The material with this id (case does not matter).
+/// The material with this id or name.
 pub fn lookup(id: &str) -> Result<(String, Material), String> {
     let t = materials()?;
-    let key = id.trim().to_ascii_lowercase();
+    let key = crate::data::id_in(&t, id);
     match t.rows.get(&key).filter(|r| r.kind == KIND) {
         Some(row) => Ok((key.clone(), from_row(&key, row)?)),
         None => Err(tr!(

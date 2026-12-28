@@ -157,6 +157,7 @@
   "material.list.default": "{material} (alapértelmezett)",
   "material.list.no_rating": "nincs B1112 szerinti értékelés",
   "material.list.unknown": "materials.json: a lista {group} csoportjában olyan azonosító áll, amely nem anyag: {id}",
+  "material.shared": "Több anyagnak is '{id}' a neve: ezek egyikét használja: {names}.",
   "material.slow.limit": "100 % vagy több, hogy ne legyen levonás",
   "material.slow.measure": "értékelés: a B1112 {rating} %-a",
   "material.slow.what": "{material} ({id}): lassabban forgácsolható, mint a jól forgácsolható acél",

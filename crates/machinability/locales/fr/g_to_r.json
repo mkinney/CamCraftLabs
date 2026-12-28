@@ -157,6 +157,7 @@
   "material.list.default": "{material} (par défaut)",
   "material.list.no_rating": "aucune évaluation B1112",
   "material.list.unknown": "materials.json : le groupe {group} de la liste nomme {id}, qui n'est pas une matière",
+  "material.shared": "Plusieurs matières portent le nom '{id}' : utilisez l'une de {names}.",
   "material.slow.limit": "100 % ou plus pour aucune réduction",
   "material.slow.measure": "évaluation {rating} % de B1112",
   "material.slow.what": "{material} ({id}) se coupe plus lentement que l'acier de décolletage",

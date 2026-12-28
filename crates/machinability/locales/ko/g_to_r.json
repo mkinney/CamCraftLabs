@@ -157,6 +157,7 @@
   "material.list.default": "{material} (기본)",
   "material.list.no_rating": "B1112 평가 없음",
   "material.list.unknown": "materials.json: 목록 그룹 {group}에 {id}이(가) 있지만 재질이 아님",
+  "material.shared": "이름이 '{id}'인 재질이 둘 이상입니다: {names} 중 하나를 사용하십시오.",
   "material.slow.limit": "100 % 이상이면 감점 없음",
   "material.slow.measure": "B1112의 {rating} %로 평가",
   "material.slow.what": "{material} ({id})은(는) 쾌삭 강보다 절삭이 느림",

@@ -163,6 +163,7 @@
   "material.list.default": "{material} (по умолчанию)",
   "material.list.no_rating": "нет рейтинга B1112",
   "material.list.unknown": "materials.json: группа списка {group} называет {id}, который не является материалом",
+  "material.shared": "Название '{id}' есть у нескольких материалов: используйте один из {names}.",
   "material.slow.limit": "100 % или более, без снижения",
   "material.slow.measure": "рейтинг {rating} % от B1112",
   "material.slow.what": "{material} ({id}) режется медленнее свободнорежущей стали",

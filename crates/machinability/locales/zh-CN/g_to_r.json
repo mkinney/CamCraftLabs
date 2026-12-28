@@ -157,6 +157,7 @@
   "material.list.default": "{material}（默认）",
   "material.list.no_rating": "无 B1112 评级",
   "material.list.unknown": "materials.json：列表分组 {group} 中的 {id} 不是材料",
+  "material.shared": "有多种材料名为 '{id}'：请使用 {names} 之一。",
   "material.slow.limit": "100 % 或以上则不降低",
   "material.slow.measure": "评级为 B1112 的 {rating} %",
   "material.slow.what": "{material}（{id}）比易切削钢切削得慢",

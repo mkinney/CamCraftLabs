@@ -163,6 +163,7 @@
   "material.list.default": "{material} (domyślny)",
   "material.list.no_rating": "brak wskaźnika względem B1112",
   "material.list.unknown": "materials.json: grupa listy {group} podaje {id}, a to nie jest materiał",
+  "material.shared": "Nazwę '{id}' ma więcej niż jeden materiał: użyj jednego z {names}.",
   "material.slow.limit": "100 % lub więcej, aby wynik nie był obniżony",
   "material.slow.measure": "wskaźnik {rating} % względem B1112",
   "material.slow.what": "{material} ({id}): skrawanie wolniejsze niż stali automatowej",

@@ -5,9 +5,10 @@
 //! Table 1.4.14, Machinery's Handbook 28th ed. and the other sources named in
 //! data/machinability/materials.json; the factor is our own (rules.json weights).
 
+use crate::named::{self, Found, Named};
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
-use crate::text::{f0, f2, sentences, t, tr};
+use crate::text::{f0, f2, sentences, t, tf, tr};
 use findings::Severity;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -131,20 +132,34 @@ pub fn ids() -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// The material with this id (case and spaces ignored).
-pub fn lookup(id: &str) -> Result<(String, Material), String> {
-    let key = id.trim().to_ascii_lowercase().replace([' ', '_'], "-");
-    match table()?.materials.get(&key) {
-        Some(m) => Ok((key, m.clone())),
-        None => {
-            let names = crate::material_list::list()?
-                .into_iter()
-                .map(|e| e.material.name)
-                .collect::<Vec<_>>()
-                .join(", ");
-            Err(tr!("material.unknown", id = id, names = names))
-        }
+/// The material that `asked` names by its id, its shown name or a shop name (`crate::named`), with
+/// its id. A shop name that several materials have is refused with their names (CamCraftLabs#1503).
+pub fn lookup(asked: &str) -> Result<(String, Material), String> {
+    let list = crate::material_list::list()?;
+    let rows: Vec<Named> = list
+        .iter()
+        .map(|e| Named {
+            id: &e.id,
+            name: &e.material.name,
+            also: &e.material.also,
+        })
+        .collect();
+    let found = named::find(asked, &rows);
+    let (text, ids) = match found {
+        Found::One(id) => ("material.unknown", vec![id]),
+        Found::Several(ids) => ("material.shared", ids),
+        Found::Nothing => ("material.unknown", Vec::new()),
+    };
+    if let [id] = ids.as_slice()
+        && let Some(e) = list.iter().find(|e| e.id == *id)
+    {
+        return Ok((e.id.clone(), e.material.clone()));
     }
+    let offered = list
+        .iter()
+        .filter(|e| ids.is_empty() || ids.contains(&e.id));
+    let names: Vec<&str> = offered.map(|e| e.material.name.as_str()).collect();
+    Err(tf(text, &[("id", &asked), ("names", &names.join(", "))]))
 }
 
 /// Score factor: 1 for a rating of 100 (B1112) or more, falling in a straight line to `floor`
