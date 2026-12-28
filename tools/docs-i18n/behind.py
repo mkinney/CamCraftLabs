@@ -254,22 +254,26 @@ def count(root: Path, work: Path, deadline: float, base: str = 'https://github.c
 
 
 def report(data: dict, root: Path) -> str:
-    """The numbers of each language: pages, pages behind, those with a safety warning, and behind `main`."""
+    """The numbers of each language: pages, pages behind, those with a safety warning, those the count never compared
+    (`unknown`, as on the site: not behind, and not up to date), and behind `main`."""
     found, parts = translated(root), data['parts']
-    out = ['## Translated docs: pages whose English page has changed', '', 'Counted on %s.' % data['counted'], '']
+    out = ['## Translated docs: pages whose English page has changed', '',
+           'Counted on %s. Unknown: pages that this count did not compare.' % data['counted'], '']
     for name, part in PARTS.items():
         p = parts[name]
         out += ['### %s' % part.title, '', 'Readers see `%s` (`%s`, %s).' % (p['shown'], p['commit'][:10], p['date']), '',
-                '| Language | Source | Pages | Behind | Safety warning |' + (' Behind `main` |' if part.release else ''),
-                '|---|---|--:|--:|--:|' + ('--:|' if part.release else '')]
+                '| Language | Source | Pages | Behind | Safety warning | Unknown |' + (' Behind `main` |' if part.release else ''),
+                '|---|---|--:|--:|--:|--:|' + ('--:|' if part.release else '')]
         for lang in sorted({la for n, la, _ in found if n == name}):
             mine = {pg: c for (n, la, pg), c in found.items() if (n, la) == (name, lang)}
             lost = sorted(set(mine.values()) - set(p['sources']))
             if lost:
                 raise CountError('%s, %s: commit %s is not in the count' % (part.title, lang, lost[0][:10]))
-            states = [p['sources'][c]['changed'].get(pg) for pg, c in mine.items()]
+            states = [p['sources'][c]['changed'].get(pg, '') if pg in p['sources'][c]['pages'] else 'unknown'
+                      for pg, c in mine.items()]
+            unknown = states.count('unknown')
             row = [lang, ', '.join(sorted({p['sources'][c]['date'] for c in mine.values()})), len(mine),
-                   sum(map(bool, states)), states.count('safety')]
+                   sum(map(bool, states)) - unknown, states.count('safety'), unknown]
             if part.release:
                 row.append(sum(pg in p['sources'][c]['main'] for pg, c in mine.items()))
             out.append('| %s |' % ' | '.join(map(str, row)))
