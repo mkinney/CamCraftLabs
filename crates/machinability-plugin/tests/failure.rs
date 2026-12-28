@@ -249,3 +249,33 @@ fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
     assert!(file.contains("**Open for the owner:** item 1"), "{file}");
     assert!(file.contains("peaks at 45.5 MiB") && file.contains("48.5 MiB"));
 }
+
+/// After a failed rating the say lists say what to do: the press that failed is not answered by
+/// pressing again (CamCraftLabs#1498).
+#[test]
+fn a_failed_rating_says_what_to_do_above_the_lists() {
+    let p = Plain {
+        problem: "SolidCraft could not export the design to STEP: no such folder.".into(),
+        todo: "Check the work folder.".into(),
+    };
+    let cells = rate_cells(&p);
+    for bind in ["/say-fix/", "/say-all/"] {
+        let rows: Vec<String> = (0..)
+            .map_while(|i| {
+                cells
+                    .iter()
+                    .find(|(path, _)| *path == format!("{bind}{i}/label"))
+                    .map(|(_, c)| match c {
+                        Cell::Text(t) => t.clone(),
+                        other => panic!("{other:?}"),
+                    })
+            })
+            .collect();
+        let joined = rows.join(" ");
+        assert!(joined.contains("Check the work folder"), "{bind}: {joined}");
+        assert!(
+            !joined.contains("Press Check part first"),
+            "{bind}: {joined}"
+        );
+    }
+}
