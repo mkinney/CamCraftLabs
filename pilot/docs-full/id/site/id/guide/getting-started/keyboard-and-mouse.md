@@ -33,6 +33,8 @@ Halaman ini mencantumkan tombol dan gerakan penunjuk yang saat ini diikat oleh C
 
 Perintah baru, buka, simpan, post, keluar, salin, tempel, dan hapus tidak melakukan apa pun selama sebuah kolom teks menerima input keyboard, sehingga huruf yang diketik tidak pernah membuka dialog. Urungkan dan ulangi berfungsi di mana saja.
 
+Tombol yang mengubah dokumen di balik sebuah jendela (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P, dan I) juga tidak melakukan apa pun selama jendela pustaka, editor, pengaturan, atau prompt terbuka, seperti pustaka pahat, dan baris status menyebutkan jendela mana yang menahan tombol tersebut; tombol File (New, Open, Save, Post, Quit) tetap berfungsi.
+
 ## Jendela dan dialog konfirmasi
 
 Escape menutup jendela teratas dalam suatu tumpukan: **Tips**, **Keyboard shortcuts**, **Panel setups**, entri **Set API key**, dan jendela serupa. Satu kali tekan menutup satu jendela, tidak pernah jendela di bawahnya, dan Escape menunggu selama ada dialog konfirmasi yang terbuka. Menutup entri **Set API key** tidak menyimpan apa pun.
@@ -152,7 +154,7 @@ Di panel Properties yang sempit, misalnya pada 1280 x 720, tombol **Set** pada b
 Hal-hal berikut saat ini belum memiliki pintasan keyboard atau mouse di aplikasi:
 
 - Ctrl dengan tombol panah untuk menggeser pandangan.
-- Pintasan untuk Paths dan Deviate di ribbon, atau untuk grup Setup (setting benda kerja), yaitu Setups, Stock (benda kerja), Origin (titik nol), dan Tools (pahat).
+- Pintasan untuk Paths dan Deviate, atau untuk perintah grup Setup (Setup, Stock, Origin, Tools).
 - Pilih semua (Cmd+A atau Ctrl+A) di luar bidang teks.
 - Pada pemetaan mouse default: menggeser pandangan dengan seretan Ctrl, Shift, atau Alt, atau dengan tombol tengah saja. Pemetaan lain memiliki fungsi ini.
 - Escape atau Enter di editor mesin dan editor bentuk pahat. Keduanya menyimpan draf yang Anda ketik, sehingga tidak ada tombol keyboard yang menerapkan atau membuangnya: gunakan **Apply**, **Revert to mounted**, atau tombol tutup.
@@ -160,4 +162,4 @@ Hal-hal berikut saat ini belum memiliki pintasan keyboard atau mouse di aplikasi
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

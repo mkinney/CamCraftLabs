@@ -46,7 +46,7 @@ Sumbu batang adalah sumbu X, karena microARC 4 berputar mengelilingi X. Titik no
 
 1. **Pasang mesin.** Di browser, klik baris **Machine**. Di daftar **Library**, pilih `Tormach 770MX + microARC 4`.
 2. **Pilih post.** Di browser, klik baris **Post** dan pilih `Tormach PathPilot` dalam daftar.
-3. **Atur satuan.** Klik {{ <icon name="tree-stock" /> }} **Stock** di ribbon. Di baris **Units**, pilih **Inches**. Program ini diawali dengan `G20`.
+3. **Atur satuan.** Pada halaman yang sama, di baris **Program units**, pilih **Inches**. Program ini diawali dengan `G20`.
 
 File mesin menyatakan empat hal tentang sumbu A. Bandingkan masing-masing dengan mesin Anda sebelum Anda memercayai sebuah program:
 
@@ -61,8 +61,8 @@ Laju A sebesar 360 derajat per menit adalah laju yang dijalankan simulator PathP
 
 ## Model, benda kerja dan titik nol benda kerja
 
-1. **Impor model.** Klik {{ <icon name="folder-open" /> }} **Model** dan pilih `examples/models/first-continuous-4axis-part.obj`. File OBJ tidak memiliki satuan dan CamCraft membaca angkanya sebagai milimeter. Sumbu model adalah sumbu X. Ujung bebasnya berada di X 0 dan sumbunya melalui Y 0, Z 0.
-2. **Atur benda kerja.** Pada halaman Stock, pilih **Box**. Ketik **Length (X)** 2, **Width (Y)** 0.75, dan **Height (Z)** 0.75, lalu **X center** -1, **Y center** 0, dan **Z bottom** -0.375. Klik **Apply**. Kotak ini adalah bagian batang sepanjang 2 in yang menonjol dari rahang. Benda kerja Cylinder selalu berdiri sepanjang Z, sehingga tidak dapat berupa batang sepanjang X.
+1. **Impor model.** Pilih **File** > **Import model…** dan pilih `examples/models/first-continuous-4axis-part.obj`. File OBJ tidak memiliki satuan dan CamCraft membaca angkanya sebagai milimeter. Sumbu model adalah sumbu X. Ujung bebasnya berada di X 0 dan sumbunya melalui Y 0, Z 0.
+2. **Atur benda kerja.** Buka menu grup **Setup** (klik namanya di bawah tombol-tombol) dan pilih {{ <icon name="tree-stock" /> }} **Stock**. Pilih **Box** dan **Fixed size**. Ketik **Length (X)** 2, **Width (Y)** 0.75, dan **Height (Z)** 0.75, lalu, di bawah **Position and rotation**, **X center** -1, **Y center** 0, dan **Z bottom** -0.375. Setiap nilai diterapkan ketika Anda meninggalkan kolomnya. Kotak ini adalah bagian batang sepanjang 2 in yang menonjol dari rahang. Benda kerja Cylinder selalu berdiri sepanjang Z, sehingga tidak dapat berupa batang sepanjang X.
 3. **Periksa titik nol kerja.** Klik {{ <icon name="tree-wcs" /> }} **Origin**. Biarkan **X origin**, **Y origin**, dan **Z origin** pada 0.
 
 Anda tidak memberi tahu CamCraft di mana sumbu putar berada. Operasi putar mencocokkan sumbu revolusi dari model, dan sumbu itu harus berada pada garis sumbu A mesin. Post kemudian memutar setiap titik mengelilingi titik nol kerja. Jadi, G54 Y0 dan Z0 harus berada pada garis yang menjadi pusat putaran meja. Di mesin:
@@ -77,7 +77,7 @@ Anda tidak memberi tahu CamCraft di mana sumbu putar berada. Operasi putar menco
 
 Gunakan end mill ball-nose 1/8 in. Ujungnya yang membulat mengikuti titik-titik kontak radial pada lintasan. Rotary Parallel juga dapat membuat rencana dengan end mill datar atau pahat bull nose, tetapi program semacam itu belum dapat di-post: sisa benda kerja yang ditinggalkannya tidak diukur. Untuk komponen yang ingin Anda potong, gunakan pahat ball-nose.
 
-Klik {{ <icon name="tools" /> }} **Tools**, lalu **New tool…**. Atur **Type** ke **Ball nose** dan ketik nilai-nilai berikut:
+Klik {{ <icon name="tools" /> }} **Tools**, lalu **New...** dan **New tool…**. Atur **Type** ke **Ball nose** dan ketik nilai-nilai berikut:
 
 | Isian | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Bagian mata potong (flute) lebih panjang daripada radius batang, 0.375 in, karen
 
 ## Operasi
 
-Tambahkan {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** dari tab alur kerja **Multi-axis**. Atur **Tool** operasi ini ke `BN 1/8`, yaitu end mill ball-nose, dan **Source** ke model, `first-continuous-4axis-part`. Klik **Rename**, ketik `Journal`, dan pilih **Apply name**. Kemudian atur nilai-nilai berikut:
+Tambahkan {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** dari grup **Multi-axis** pada ribbon. Atur **Tool** operasi ini ke `BN 1/8`, yaitu end mill ball-nose, dan **Source** ke model, `first-continuous-4axis-part`. Klik **Rename**, ketik `Journal`, dan pilih **Apply name**. Kemudian atur nilai-nilai berikut:
 
 | Tab | Pengaturan | Nilai |
 |---|---|---|
@@ -323,4 +323,4 @@ Program menyisakan muka ujung di sisi cekam, sehingga tidak memotong batang samp
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

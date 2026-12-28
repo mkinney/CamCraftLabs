@@ -309,3 +309,47 @@ Without read 3 and read 4: their tokens were not recorded in this form.
 | wordlist | 7 | 142 | 1099569 | 5189451 | 152002 | 15.84 | 28 |
 
 Wall time: 2026-12-23 19:14 PST to 2026-12-23 22:56 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 1 / 3 / 2 / 2 |
+| 3, 26 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 0 |
+
+Class A:
+
+- `54bd2f2c`: "without a cut the grid can show" read as belonging to the material, not the move; "speed over zero" did not say spindle speed.
+
+Class B:
+
+- `f9d7e3f0`: "the page's more menu" read as "the other menus".
+- `5b4707d5`: "that takes one row" was attached to the flat of the tool instead of the face.
+- `c9244071`: "its more menu" read as "the other menus".
+- `48cae51c`: Part hangs here: read as "nothing supports the part and the jaws that hold it"; now: nothing carries the part, and the jaws hold it.
+- `6e35c899`: 'neither word' could read as 'lacks one of the two'.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 204 uses, 157 ok, 39 other sense, 8 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 3195 uses, 2720 ok, 294 other sense, 181 violations.
+- Violations in the segments of this run: 11 ("cut" 11). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: "First run" has two translations as a link text; "file" and *berkas* are mixed.
+
+This is not a native review. Tokens and time were not recorded.
