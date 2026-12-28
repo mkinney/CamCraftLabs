@@ -1,0 +1,40 @@
+(Our own program: ten calls inside each other)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+o110 sub
+G1 X1 F100
+o110 endsub
+o109 sub
+o110 call
+o109 endsub
+o108 sub
+o109 call
+o108 endsub
+o107 sub
+o108 call
+o107 endsub
+o106 sub
+o107 call
+o106 endsub
+o105 sub
+o106 call
+o105 endsub
+o104 sub
+o105 call
+o104 endsub
+o103 sub
+o104 call
+o103 endsub
+o102 sub
+o103 call
+o102 endsub
+o101 sub
+o102 call
+o101 endsub
+o101 call
+M5
+M30

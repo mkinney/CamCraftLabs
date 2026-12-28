@@ -78,8 +78,8 @@ def nclint_hero(report: dict) -> str:
     )
     return figure(
         inner,
-        f"nc-lint on its seeded example: line {line} has a mistake, and the finding is under it, "
-        "with the manual and the page.",
+        f"nc-lint with the Fanuc 0i-F MF rules on its seeded example: line {line} has a mistake, and the "
+        "finding is under it, with the manual and the page.",
         "nc-lint with the Fanuc 0i-F MF rules on the example the page loads: the line with the "
         "mistake, and the finding under it with the manual and page. Made by the nc-lint command "
         "on every build of the site.")
@@ -100,8 +100,8 @@ def postcheck_hero(report: dict) -> str:
     )
     return figure(
         inner,
-        "The post checker on its seeded example: a block the control refuses, and the finding "
-        "under it with the page of the manual.",
+        "The post checker with the Tormach PathPilot rules on its seeded example: a block the control "
+        "refuses, and the finding under it with the page of the manual.",
         "The post checker with the Tormach PathPilot rules on the example the page loads: a "
         "block the control refuses, with the page of its manual. Made on every build of the site.")
 

@@ -4,7 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{say, shown, status, store_rating, to_wit, token};
+use super::{redraw, say, shown, status, store_rating, token};
 use crate::failure::{self, Failure};
 use crate::options::PANEL;
 use serde_json::{Value, json};
@@ -44,8 +44,7 @@ pub(super) fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginEr
         ),
     );
     let key = if entry == "rate" || entry == crate::make_it::ENTRY {
-        ui::clear_data(PANEL)?;
-        ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
+        redraw(failure::rate_cells(&plain))?;
         // The listener must not mark the empty panel as an out-of-date rating.
         let now = token()?;
         store_rating(&now, Value::Null)?;

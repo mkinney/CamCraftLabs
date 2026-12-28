@@ -39,6 +39,10 @@ pub struct Kept {
     pub chosen: Option<usize>,
     #[serde(default)]
     pub all: bool,
+    /// The panel was kept by the version that keeps the lines of the tab All (CamCraftLabs#1498):
+    /// an empty `overview` of such a panel is a clean check, not a panel of an older version.
+    #[serde(default)]
+    pub lines: bool,
     /// The tab Make mold (mold_tab.rs).
     pub mold: Tab,
     /// Nothing is missing for a mold, and no press on **Make mold** was refused since the check.
@@ -145,7 +149,11 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
         let text = |x: &str| panel::Item::new(NONE_ROW, x, 0);
         out.extend(panel::item_rows(bind, &[text(problem), text(todo)]));
     }
-    out.extend(say_first());
+    // The say lists say what to do: a check that failed does not stand corrected by pressing
+    // Check part again (CamCraftLabs#1498).
+    for bind in SAY {
+        out.extend(panel::say_rows(bind, &[todo], 0));
+    }
     out.extend(no_advice());
     out
 }

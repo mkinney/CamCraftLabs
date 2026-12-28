@@ -22,8 +22,10 @@ fn run(control: &str, text: &str) -> Report {
     let json = r#"{"units":"in","source":"t","x":[-10,10],"y":[-5,5],"z":[-1,0.5]}"#;
     let l = Limits::from_json(json).expect("limits");
     let mut r = check(&format!("{HEAD}{text}\n"), &b, Some(&l)).expect("check");
-    // A code that the control does not have is its own finding (tests/g_codes.rs).
-    r.findings.retain(|f| f.check != "g-codes");
+    // A code that the control does not have is its own finding (tests/g_codes.rs), and so is a
+    // G10 L20 with no axis word (tests/last_words.rs).
+    r.findings
+        .retain(|f| !["g-codes", "axis-word-required"].contains(&f.check));
     r
 }
 
