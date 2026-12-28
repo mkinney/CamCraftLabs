@@ -94,7 +94,7 @@ class Fallback(Site):
         self.gh.add(OLD, 1)
         out = self.build()
         self.assertEqual(tp.problems(out) + topbar.problems(out) + versions.Versions(out).problems(), [])
-        self.assertIn("nc2sc/app.js", pages.stage(out, self.tmp / "pages"))
+        self.assertIn(f"nc2sc/{OLD[:12]}/app.js", pages.stage(out, self.tmp / "pages"))
         self.assertIn(OLD[:12], (out / "nc2sc/index.html").read_text())
 
     def test_only_broken_pages_stop_the_build(self):

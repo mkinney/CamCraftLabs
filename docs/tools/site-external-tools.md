@@ -29,8 +29,14 @@ it. Where less than 40 % of the window is left, the page scrolls instead.
 scripts/site/drawing-room.mjs, a part of tool-pages-test.mjs, checks this.
 The build also replaces the page's own tab icon with the Labs fox and adds
 `'self'` to `img-src` in the page's Content-Security-Policy, so the bar's
-pictures can load (scripts/site/topbar.py, CamCraftLabs#1494). Nothing else of
-the page is changed.
+pictures can load (scripts/site/topbar.py, CamCraftLabs#1494).
+
+On Cloudflare Pages the page's files stand in a folder for each version, and the
+page finds them through `<base>` (scripts/site/tool_versions.py,
+[decision](../decisions/1530-tool-page-versions.md)). Its policy gets
+`base-uri 'self'` for that. So a page must not have a `<base>` of its own, and a
+new tool needs its `no-cache` rule in scripts/site/pages_headers. The scripts and
+styles of the page are not changed.
 
 To look at one on your own machine, with a page file that you downloaded:
 `python3 -I scripts/site/tool_pages.py take OUT --local nc2sc=nc2sc-page-<commit>.tar.gz`.

@@ -229,7 +229,7 @@ class Site(Case):
         self.assertIn('href="../nc2sc/" aria-current="page"', html)
         self.assertIn(f'''content="{POLICY}; img-src 'self'"''', html)  # wider for the bar's pictures only (CamCraftLabs#1494)
         self.assertEqual(json.loads((out / "nc2sc" / tp.SOURCE).read_text())["commit"], NEW)
-        self.assertIn("nc2sc/app.js", pages.stage(out, self.tmp / "pages"))
+        self.assertIn(f"nc2sc/{NEW[:12]}/app.js", pages.stage(out, self.tmp / "pages"))
         self.assertNotIn("data-labs-tool", (out / "nclint-web/index.html").read_text())
 
     def test_a_changed_link_in_the_finished_site_is_found(self):
