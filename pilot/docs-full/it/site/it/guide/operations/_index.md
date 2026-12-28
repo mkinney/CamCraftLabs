@@ -49,7 +49,7 @@ Le schede sono:
 - **Feeds:** numero di giri del mandrino e velocità di avanzamento.
 - **Machine:** solo nei pochi tipi che comandano una funzione macchina propria.
 
-Le modifiche in una pagina restano in sospeso finché non si fa clic su **Apply** o su {{ <icon name="act-generate" /> }} **Generate**. Entrambe le azioni si possono annullare con Ctrl+Z (Cmd+Z su macOS).
+Le modifiche in una pagina restano in sospeso finché non si fa clic su **Apply** o su {{ <icon name="act-generate" /> }} **Generate**. Anche **Close** e il passaggio a un'altra pagina le applicano; **Discard edits** nel menu delle altre opzioni della pagina le scarta. Le modifiche applicate si possono annullare con Ctrl+Z (Cmd+Z su macOS).
 
 Ogni tipo di tornitura ha la propria sezione, con le impostazioni, i valori predefiniti e i rifiuti più comuni, in [Lavorazioni di tornitura](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Questa ricetta non è la stessa cosa dei dati di taglio di un utensile a getto d
 
 {{ <icon name="act-generate" /> }} **Generate** calcola il percorso dell'utensile e lo controlla. Una lavorazione può trovarsi in uno di tre stati (indicato dalla sua icona nel browser):
 
-- {{ <icon name="badge-never" /> }} **Ancora nessun percorso dell'utensile:** non è mai stato generato.
-- {{ <icon name="badge-stale" /> }} **Obsoleto:** qualcosa da cui dipende (il modello, il grezzo, l'utensile, l'origine pezzo o le sue stesse impostazioni) è cambiato da quando è stato generato. Generarlo di nuovo.
-- {{ <icon name="badge-ok" /> }} **Generato:** il percorso dell'utensile memorizzato nella cache corrisponde ai suoi dati di ingresso.
+- {{ <icon name="badge-never" /> }} **Never generated:** non è mai stato generato.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** qualcosa da cui dipende (il modello, il grezzo, l'utensile, lo spostamento origine o le sue stesse impostazioni) è cambiato da quando è stato generato. Generarlo di nuovo.
+- {{ <icon name="badge-ok" /> }} **Up to date:** il percorso dell'utensile memorizzato nella cache corrisponde ai suoi dati di ingresso.
 
 Nell'app desktop il percorso dell'utensile viene generato in background. Durante la generazione, una scheda in alto al centro dell'area di visualizzazione mostra **Generazione** con il nome della lavorazione, "(2 of 5)" quando altre lavorazioni attendono il loro turno, i secondi trascorsi dall'avvio, una barra di avanzamento e un pulsante **Cancel generation**. La scheda scompare quando il percorso dell'utensile è pronto, quando la generazione viene rifiutata (il motivo resta nella scheda **Issues**) o quando si annulla. L'annullamento mantiene il vecchio percorso dell'utensile e scarta le lavorazioni in attesa.
 
@@ -119,4 +119,4 @@ I tipi a più assi, Probe (sonda), Plasma Profile (profilo al plasma), Waterjet 
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
