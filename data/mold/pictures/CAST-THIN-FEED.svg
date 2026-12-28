@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a thin plate with a feeder on its thick boss; the thin end far from the feeder is padded thicker, so that the feed metal can reach it">
+<title>A thin end far from the feeder is padded thicker, so that the feed metal can reach it</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 98 H220 V112 H20 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M30 58 H74 V98 H30 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M42 30 H62 V58 H42 Z" fill="#8a8f96" stroke="#555555"/>
+<path d="M74 84 H220 V98 H74 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M52 70 V98 H206 M200 94 L206 98 L200 102" fill="none" stroke="#2f4f7f" stroke-width="2"/>
+<text x="12" y="22" font-family="sans-serif" font-size="11" fill="#555555">feeder on the thick boss</text>
+<text x="120" y="76" font-family="sans-serif" font-size="11" fill="#2f4f7f">padded thicker</text>
+<text x="12" y="134" font-family="sans-serif" font-size="11" fill="#222222">the feed metal can reach the thin end</text>
+</svg>

@@ -112,13 +112,14 @@ These follow the practice of an experienced founder, set beside other sources (C
 - `CAST-JUNCTION`, for a T: the finding also says that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part.
 - `CAST-DRAFT`, for an inside face that needs 5 deg or less: the finding also says that the casting shrinks onto that face. The limits are the same for inside and outside faces.
 
-### Casting: the relief pocket
+### Casting: a thin section far from a feeder
 
-This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-relief-pocket.md](decisions/1406-relief-pocket.md)).
+This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-thin-feed.md](decisions/1406-thin-feed.md)).
 
-- `CAST-RELIEF` (sand and metal molds): a thin section that no feeder stands on or near freezes first. The note names the thinnest such section, under half the section of the thickest feeder place and with no feeder on its face or within twice that feeder's section, and gives the relief pocket of one founder's practice on its far side, or padding the section thicker so the feed metal can reach.
-  - Not reported: a section a feeder stands on or near; every section but the thinnest, so a part gets one note; and a part that has no feeder at all, which is `CAST-RISER`'s to speak of. The rule is for a sand or a metal mold, so it is silent for the other processes.
-  - Not seen: a thin section shorter than the spacing of the face samples can fall between them, and the feeders are the places `CAST-RISER` finds for a feeder on the part.
+- `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, so that the feed metal can reach it. The note gives the thickness under which a section counts as thin.
+  - A part with no thick section has no `CAST-RISER` note. The rule then measures from the heaviest place that a feeder can stand on, so it can speak on such a part too.
+  - Not reported: a section that a feeder stands on or near; every section but the thinnest, so a part gets one note; and every process but sand and metal molds.
+  - Not seen: the way is a straight line from the feeder, so thicker metal between the feeder and the thin section does not count, and a part that gets thicker in steps towards the feeder can get the note although it freezes in the right order (CamCraftLabs#1537). A thin section shorter than the spacing of the face samples can fall between them.
 
 ### Casting: advice for the first pour
 

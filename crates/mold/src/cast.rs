@@ -15,7 +15,9 @@ use crate::material::Material;
 use crate::rules::rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label};
-use crate::{cast_core, cast_part, cast_relief, cast_riser, cast_sand, corners, undercut, walls};
+use crate::{
+    cast_core, cast_part, cast_riser, cast_sand, cast_thin_feed, corners, undercut, walls,
+};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -45,7 +47,7 @@ pub const PART_RULES: [&str; 14] = [
     "CAST-FILLET",
     "CAST-RISER",
     "CAST-JUNCTION",
-    "CAST-RELIEF",
+    "CAST-THIN-FEED",
     "CAST-SHRINK",
     "CAST-MACHINING",
     "CAST-DRY",
@@ -263,8 +265,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if feeders.is_empty() {
         feeders.extend(cast_riser::heaviest(brep, &mesh, &field, s.pull));
     }
-    if on(cast_relief::RULE) {
-        hits.extend(cast_relief::check(&rules, &field, &feeders)?);
+    if on(cast_thin_feed::RULE) {
+        hits.extend(cast_thin_feed::check(&rules, &field, &feeders)?);
     }
     let area: f64 = brep.faces.iter().map(|f| f.area).sum();
     let modulus_mm = if area > 0.0 { brep.volume / area } else { 0.0 };

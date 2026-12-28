@@ -1,9 +1,8 @@
-//! CAST-RELIEF (CamCraftLabs#1406, part A, point 5): a thin section of a casting that no feeder
-//! stands on or near can be helped by a relief pocket: a small pocket of metal in the mold on the
-//! far side of the section, which feeds it as it freezes. This is one founder's practice with no
-//! second source, so the note gives advice and takes no points.
-//! Provenance: one founder's practice, read by the automatic subtitles of the videos the rule's
-//! file names; our own geometry and our own shares (docs/decisions/1406-relief-pocket.md).
+//! CAST-THIN-FEED (CamCraftLabs#1406, part A, point 5): a thin section of a casting that no feeder
+//! stands on or near, which can be padded thicker so that the feed metal reaches it. This is one
+//! founder's practice with no second source, so the note gives advice and takes no points.
+//! Provenance: one founder's practice, read by the automatic subtitles of the video that the rule's
+//! file names; our own geometry and our own shares (docs/decisions/1406-thin-feed.md).
 
 use crate::cast::Feeder;
 use crate::catalog::{f1, faces_near, t, tr};
@@ -12,7 +11,7 @@ use crate::rules::Rules;
 use crate::sample::Field;
 use machinability::geom::{V, len, sub};
 
-pub const RULE: &str = "CAST-RELIEF";
+pub const RULE: &str = "CAST-THIN-FEED";
 
 /// The thinnest place of the part that no feeder stands on or near, as (the point, the wall in
 /// mm, the face); None when every thin place has a feeder near it. A feeder stands near a place
@@ -44,7 +43,7 @@ pub fn place(
     least
 }
 
-/// The note of the part, or nothing when no thin place lacks a feeder of its own. `feeders` are
+/// The note of the part, or nothing when every thin place has a feeder near it. `feeders` are
 /// the places for a feeder on the part (the thickest place when no thick section has one).
 pub fn check(rules: &Rules, field: &Field, feeders: &[Feeder]) -> Result<Vec<Hit>, String> {
     if feeders.is_empty() {
@@ -58,10 +57,11 @@ pub fn check(rules: &Rules, field: &Field, feeders: &[Feeder]) -> Result<Vec<Hit
         return Ok(Vec::new());
     };
     let what = tr!(
-        "cast_relief.what",
+        "cast_thin_feed.what",
         at = p3(at),
         wall = f1(wall),
-        faces = face_list(&[face])
+        faces = face_list(&[face]),
+        limit = f1(thin_below)
     );
     Ok(vec![hit(
         rules,
@@ -71,7 +71,7 @@ pub fn check(rules: &Rules, field: &Field, feeders: &[Feeder]) -> Result<Vec<Hit
             what,
             detail: faces_near(&[face], at),
             measure: None,
-            extra: t("cast_relief.more").to_string(),
+            extra: t("cast_thin_feed.more").to_string(),
             first_fix: None,
             faces: vec![face],
             at,

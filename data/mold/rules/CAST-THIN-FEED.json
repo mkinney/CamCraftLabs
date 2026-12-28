@@ -1,0 +1,26 @@
+{
+  "severity": "note",
+  "title": "A thin section with no feeder",
+  "why": "A casting should freeze from its ends towards the feeder, so it is right that a thin end freezes first. But far from a feeder, the feed metal may not reach all of a thin section.",
+  "numbers": "No source gives when a section counts as thin or how far a feeder reaches, so both are our own choice, and this is advice that takes no points. The section is under half of the section at the thickest place for a feeder, and no feeder stands within twice the section at its own place. The reach follows the 2 x of CAST-JUNCTION.",
+  "processes": [
+    "gravity-sand",
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "olfoundryman, A Gravity diecasting journey Part 3: Complex and hydraulic (video, one founder's practice), https://youtu.be/KUJDB1jnomg?t=371",
+  "source_checked": true,
+  "pages": [
+    "at 6:11, a thin edge padded thicker; subtitles read 2026-12-26"
+  ],
+  "suggestions": [
+    {
+      "fix": "Pad the thin section thicker, so that the feed metal can reach it.",
+      "trade_off": "More metal to pour, and to machine off if the part has to stay thin."
+    }
+  ],
+  "limits": {
+    "thin_below_share": 0.5,
+    "fed_within_sections": 2.0
+  }
+}

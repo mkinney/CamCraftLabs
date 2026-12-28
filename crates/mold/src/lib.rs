@@ -14,8 +14,8 @@
 //! mold), `cast_junction` (hot spots where walls meet, CamCraftLabs#646, on the cuts of
 //! `section`), `cast_riser`, `cast_path` and `cast_core` (feeders, the way of the feed and
 //! floating cores, found by `cast_space` on `cast_columns`, CamCraftLabs#1406), `cast_sand`
-//! (thin sand between two metal faces), `cast_relief` (the relief pocket of a thin section with
-//! no feeder) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
+//! (thin sand between two metal faces), `cast_thin_feed` (a thin section far from
+//! a feeder) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
@@ -58,11 +58,11 @@ pub mod cast_make;
 pub mod cast_notes;
 pub mod cast_part;
 mod cast_path;
-mod cast_relief;
 mod cast_riser;
 pub mod cast_sand;
 mod cast_space;
 mod cast_square;
+mod cast_thin_feed;
 pub mod catalog;
 pub mod check;
 pub mod checks;

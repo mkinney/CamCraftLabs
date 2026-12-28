@@ -1,1 +1,0 @@
-- Casting: the new note `CAST-RELIEF` says when a thin section has no feeder of its own, and gives the relief pocket of one founder's practice on its far side that feeds it as it freezes. It is a note and takes no points.
