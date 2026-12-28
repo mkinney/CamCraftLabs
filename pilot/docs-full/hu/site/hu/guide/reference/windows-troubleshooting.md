@@ -15,13 +15,13 @@ weight = 6
 Próbáljon ki másik grafikus háttérrendszert (backendet): ez az az út, amelyen a CamCraft az ablakát kirajzolja. Zárja be a CamCraftot, kattintson a jobb gombbal a Windows-parancsikonjára, válassza a **Properties** elemet, és szerkessze a **Target** mezőt. A végrehajtható fájl elérési útját hagyja idézőjelek között, és a kapcsolót a záró idézőjel után írja. Például, az elérési utat a saját telepítésére cserélve:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Kattintson a **Apply** gombra, és indítsa el azt a parancsikont. Egyszerre egy háttérrendszert próbáljon ki:
 
-- A `--gpu-backend dx12` a Direct3D 12-t használja, a Windows natív grafikus felületét.
-- A `--gpu-backend vulkan` a Vulkant használja, egy alternatív grafikus felületet, amelyet egy kompatibilis grafikus illesztőprogram biztosít.
+- A `--gpu-backend vulkan` a Vulkan grafikus felületet használja. Integrált AMD adapteren a CamCraft már eleve a Direct3D 12 előtt próbálja ki a Vulkant. Ha automatikus kiválasztásnál a képernyő elsötétül, kezdje ezzel a kapcsolóval.
+- A `--gpu-backend dx12` a Direct3D 12-t használja, a Windows natív grafikus felületét. A dedikált videokártya és a hibrid laptop továbbra is először ezt a háttérrendszert próbálja ki.
 - A `--gpu-backend gl` az OpenGL-t használja, egy további grafikus felületet, amely segíthet, ha az illesztőprogramnak gondja van a többi háttérrendszerrel.
 
 Ezek a kapcsolók nem javítják meg az illesztőprogramot, és nem garantálják, hogy egy háttérrendszer működik az Ön PC-jén. Jegyezze fel, melyek indulnak el sikeresen. Az automatikus választáshoz való visszatéréshez távolítsa el a kapcsolót. Ha megnevezett hibaüzenetet kap, lásd: [Hibaelhárítás](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ A CamCraft naplófájlt vezet (`%APPDATA%\camcraft\camcraft.log`), és ugyanezek
 Másik grafikus háttérrendszer kipróbálásához nyissa meg a **Command Prompt** ablakot (`cmd.exe`), és futtassa a következőt a saját végrehajtható fájljának elérési útjával:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Idézze elő újra a problémát, majd zárja be a CamCraftot. Megosztás előtt nézze át a naplót, nincs-e benne személyes adat. Az egész PC lefagyása megakadályozhatja az utolsó üzenetek kiírását.
@@ -75,4 +75,4 @@ Egy bejelentett Parallels ARM virtuális gépen a CamCraft szoftveres megjelení
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
