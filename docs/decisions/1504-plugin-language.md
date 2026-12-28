@@ -29,7 +29,7 @@ SolidCraft's plugin API does not tell a plugin the language of its window (its `
 
 ### The listener stays under its cap in every language
 
-**Decided.** `machinability::jaws::prefix()`, the name by which the plugins know a drawn fixture, reads the English table directly. A tag that a catalog has is found as it is, without taking it apart (`findings::catalog`), and `plugin_panel::wrap` measures each character once. The CI's listener checks of both plugins run in English and in Hungarian, whose texts cost the most fuel in Moldability: 479,043 on the draft part, with English at 412,862 and the other 14 languages between them, but for Chinese at 393,368 (Linux x86_64).
+**Decided.** `machinability::jaws::prefix()`, the name by which the plugins know a drawn fixture, reads the English table directly. A tag that a catalog has is found as it is, without taking it apart (`findings::catalog`), and `plugin_panel::wrap` measures each character once. The CI's listener checks of both plugins run in English and in Hungarian, whose texts cost the most fuel in Moldability: 479,043 on the draft part, with English at 412,862, Chinese at 393,368 and the other 13 between English and Hungarian (Linux x86_64).
 
 **Why.** CI held the 500,000 fuel in English only. With another language saved, the listener of both plugins ran over it. In Machinability, comparing the design's shape asked for the fixture's name, and the first finding text of a language unpacks its whole table (CamCraftLabs#1435); the name is the same in every language (`tests/jaws_names.rs`). In Moldability, which used 451,478 in English, each text looked up took the tag apart again, and each word put on a row measured the row again, a long Japanese one three times.
 

@@ -1,0 +1,15 @@
+{
+  "description": "CamCraftLabs#1504: a check that saves German (Language in the Settings), and then the plugin still works: Check part again, a step button that answers in German, the listener, and Settings. SolidCraft refuses each of these when the panel that ui-provider.describe gives is not the English one of plugin.json. Headless SolidCraft has no window, so Settings ends with interactive_required, which a refused plugin never reaches.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "de"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "changed", "params": {"design": null}},
+    {"entry": "settings", "params": {"panel": "machinability", "event": "press"},
+     "expect_error": "interactive_required"}
+  ]
+}

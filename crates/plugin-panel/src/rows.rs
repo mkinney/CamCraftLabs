@@ -7,7 +7,7 @@
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::Cell;
-use crate::width::{cut, of};
+use crate::width::cut;
 
 /// The most columns of one panel row (width.rs): what a table shows in a panel of 250 points, the
 /// width that SolidCraft v0.75.0 gives the panel of a plugin's workspace (CamCraftLabs#1498). A
@@ -32,28 +32,28 @@ pub const fn room(indent: i64) -> usize {
 }
 
 /// `text` broken into rows of at most `width` columns ([`crate::width::of`]), at spaces where it
-/// can; a word longer than a row is cut.
+/// can; a word longer than a row is cut. Each character is measured once: the `design.changed`
+/// listener breaks its texts here on a fixed fuel, in every language (CamCraftLabs#1504).
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
     let width = width.max(1);
     let mut rows = Vec::new();
-    let mut row = String::new();
+    // The row so far and its columns.
+    let (mut row, mut used) = (String::new(), 0);
     for word in text.split_whitespace() {
-        let mut word = word;
-        while of(word) > width {
-            if !row.is_empty() {
-                rows.push(std::mem::take(&mut row));
-            }
-            let (head, tail) = cut(word, width);
-            rows.push(head.to_string());
-            word = tail;
-        }
-        if !row.is_empty() && of(&row) + 1 + of(word) > width {
+        let (heads, tail, wide) = cut(word, width);
+        // A cut word starts on a row of its own.
+        if !row.is_empty() && (!heads.is_empty() || used + 1 + wide > width) {
             rows.push(std::mem::take(&mut row));
         }
-        if !row.is_empty() {
+        rows.extend(heads.into_iter().map(String::from));
+        if row.is_empty() {
+            used = 0;
+        } else {
             row.push(' ');
+            used += 1;
         }
-        row.push_str(word);
+        row.push_str(tail);
+        used += wide;
     }
     if !row.is_empty() {
         rows.push(row);
@@ -157,7 +157,10 @@ pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
 /// (CamCraftLabs#564). With `shown` empty (the panel's status is not known) it fills `rows`.
 pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String, Cell)> {
     let mut lines = status_lines(text, rows);
-    let before = shown.iter().map(|t| status_lines(t, rows).len()).max();
+    // The text itself is often one of them: it is not broken into rows again.
+    let others = shown.iter().filter(|t| **t != text);
+    let before = others.map(|t| status_lines(t, rows).len()).max();
+    let before = before.or((!shown.is_empty()).then_some(0));
     lines.resize(lines.len().max(before.unwrap_or(rows)), String::new());
     status_rows(&lines)
 }
