@@ -19,9 +19,11 @@ const JAWS_FILE: &str = include_str!("../../../data/machinability/jaws-4in.json"
 
 /// The prefix of every body the plugin draws as a fixture (the jaws now, any other hold later):
 /// the rating, the moldability and the make-parametric entries leave these bodies out. It is the
-/// same in every language (tests/jaws_names.rs), so a design is read the same in all of them.
+/// same in every language (tests/jaws_names.rs), so a design is read the same in all of them. It is
+/// the English table's: the plugins' `design.changed` listener reads it on its fixed fuel, and the
+/// first text of another language unpacks that whole table (CamCraftLabs#1504).
 pub fn prefix() -> &'static str {
-    crate::text::t("jaws.prefix")
+    crate::text::CATALOGS.text("en", "jaws.prefix")
 }
 /// The name of the fixed jaw, which the part is drawn against.
 pub fn fixed_jaw() -> &'static str {

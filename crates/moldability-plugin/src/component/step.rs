@@ -58,7 +58,8 @@ pub(super) fn fix() -> Result<Value, PluginError> {
         Err(line) => return refuse(line),
     };
     // The fix checks with the stored settings: a check that a script ran with others is not theirs.
-    if panel.values != stored("settings")?.unwrap_or_else(|| json!({})) {
+    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
+    if !crate::language::same_check(&panel.values, &saved) {
         return refuse(t("step.settings"));
     }
     let kind = if entry == "fix-draft" {

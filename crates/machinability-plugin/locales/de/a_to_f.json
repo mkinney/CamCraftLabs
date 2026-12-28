@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "Die Art der Backen; die Art, die der erste Spannweg vorschlägt, der ein Backenpaar ist, wenn leer. Weiche Backen kommen zuletzt.",
   "field.jaws.setup": "Seite",
   "field.jaws.setup.help": "Die Seite der Aufspannung, auf der die Backen zuspannen (`top`, `right` ...); die erste Aufspannung, deren Haltemöglichkeiten das Teil mit Backen halten, wenn leer.",
+  "field.language": "Sprache",
   "field.like": "Jeder Befund wie Nummer (0 = aus)",
   "field.machine": "Maschine",
   "field.machine.help": "Eine Maschine mit „Grenzen aus der Bedienungsanleitung“ prüft auch die Spindeldrehzahl, und ihre Befunde nennen die Seite der Anleitung.",

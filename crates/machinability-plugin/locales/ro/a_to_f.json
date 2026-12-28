@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "Tipul bacurilor; când lipsește, tipul pe care îl sugerează primul mod de prindere care e o pereche de bacuri. Bacurile moi vin ultimele.",
   "field.jaws.setup": "Partea",
   "field.jaws.setup.help": "Partea așezării pe care se închid bacurile (`top`, `right` ...); când lipsește, prima așezare căreia modurile ei de prindere țin piesa cu bacuri.",
+  "field.language": "Limbă",
   "field.like": "Toate observațiile ca numărul (0 = dezactivat)",
   "field.machine": "Mașină",
   "field.machine.help": "O mașină marcată „limite din manualul de utilizare” verifică și turația, iar observațiile ei citează pagina din manual.",

@@ -332,6 +332,7 @@ pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
 /// The panel of a check without its steps: the details, the findings and no hints.
 pub fn panel(c: &mold::Check, rows: &[Row], bodies: &[String], faces: usize) -> Kept {
     Kept {
+        language: crate::text::language().into(),
         details: summary_lines(c, bodies, faces),
         findings: finding_rows(c, rows),
         ..Kept::default()

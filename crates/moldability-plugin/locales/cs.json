@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Tvrdost Shore A (jen pryž; 0 = neuvedeno)"},
   "field.hinge": {"from": "fbcae00f", "text": "Filmový závěs (tenká blána, která se ohýbá)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Rovinná plocha tenké blány, jedna pro každý závěs"},
+  "field.language": {"from": "9a73db9b", "text": "Jazyk"},
   "field.machine": {"from": "8dd1def5", "text": "Vstřikovací stroj (Vytvořit formu podle něj určí rozměry formy)"},
   "field.material": {"from": "ea41873f", "text": "Materiál (plast pro vstřikování, HDPE nebo LDPE pro rotační tváření plastů, kov vhodný pro daný proces lití, pryž pro proces s pryží)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Délka toku dělená stěnou, které dosáhl váš vlastní zkušební vstřik, pro Vytvořit formu (0 = nezměřeno)"},

@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Durezza in Shore A (solo gomma; 0 = non indicata)"},
   "field.hinge": {"from": "fbcae00f", "text": "Cerniera integrale (una membrana sottile che si piega)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Faccia piana della membrana sottile, una per ogni cerniera"},
+  "field.language": {"from": "9a73db9b", "text": "Lingua"},
   "field.machine": {"from": "8dd1def5", "text": "Pressa a iniezione (Crea stampo dimensiona lo stampo per questa pressa)"},
   "field.material": {"from": "ea41873f", "text": "Materiale (una plastica per iniezione, HDPE o LDPE per stampaggio rotazionale, un metallo accettato dal processo di fusione, gomma per la gomma)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Rapporto tra lunghezza di flusso e parete raggiunto dalla tua iniettata di prova, per Crea stampo (0 = non misurato)"},

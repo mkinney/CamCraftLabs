@@ -84,10 +84,16 @@ pub fn button(
 /// and the fix (`fix::plan`) refuses a place of any other rule, so the sentence says the
 /// condition; the read error itself is in the click's reply.
 pub fn click_status(row: &str, text: &str) -> String {
-    match place_pick(row) {
-        Some(_) => t("status.place_still_fixes").to_string(),
-        None => text.to_string(),
+    if still_fixes(row) {
+        t("status.place_still_fixes").to_string()
+    } else {
+        text.to_string()
     }
+}
+
+/// Whether **Fix chosen** works on `row` without a saved panel that reads.
+pub fn still_fixes(row: &str) -> bool {
+    place_pick(row).is_some()
 }
 
 /// The pick of **Fix chosen** on `row` when it is the row of one place: the pick that

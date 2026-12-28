@@ -6,7 +6,7 @@
 use machinability::text::with_language;
 use moldability_plugin::kept::{Kept, failed_cells, first_cells};
 use moldability_plugin::layout::LAYOUT;
-use moldability_plugin::text::{CATALOGS, t, tf};
+use moldability_plugin::text::{CATALOGS, LANGUAGES, t, tf};
 use moldability_plugin::{mold_tab, options};
 use plugin_panel::{Cell, WIDTH, Widget, width};
 use serde_json::json;
@@ -143,5 +143,26 @@ fn before_the_first_check_each_tab_says_what_to_do() {
             "{bind}: {}",
             text(bind)
         );
+    }
+}
+
+/// The names of the buttons and the tabs in every language that the Settings offer (CamCraftLabs#1504).
+/// SolidCraft shows the English ones, as plugin.json has them; the others wait until it takes them.
+#[test]
+fn the_names_of_the_buttons_and_tabs_fit_in_every_language() {
+    let mut ids = Vec::new();
+    for w in &LAYOUT {
+        match w {
+            Widget::Toolbar(b) | Widget::Switched(b) => ids.extend(b.iter().map(|(_, l)| *l)),
+            Widget::Tabs(tabs) => ids.extend(tabs.iter().map(|(l, _)| *l)),
+            Widget::Group(_) | Widget::Table { .. } | Widget::List { .. } => {}
+        }
+    }
+    assert!(ids.len() > 10, "only {} labels found", ids.len());
+    for tag in std::iter::once("en").chain(LANGUAGES.iter().map(|(tag, _)| *tag)) {
+        for id in &ids {
+            let label = CATALOGS.text(tag, id);
+            assert!(width::of(label) <= WIDTH, "{tag} {id}: {label}");
+        }
     }
 }

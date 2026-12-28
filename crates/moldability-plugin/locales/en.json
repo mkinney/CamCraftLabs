@@ -132,6 +132,7 @@
   "field.hardness": "Hardness in Shore A (rubber only; 0 = not given)",
   "field.hinge": "Living hinge (a thin web that bends)",
   "field.hinge_faces": "Flat face of the thin web, one for each hinge",
+  "field.language": "Language",
   "field.machine": "Injection machine (Make mold sizes the mold for it)",
   "field.material": "Material (a plastic for injection, HDPE or LDPE for rotational molding, a metal the casting process takes, rubber for rubber)",
   "field.measured_ratio": "Flow length over wall that your own test shot reached, for Make mold (0 = not measured)",

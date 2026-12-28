@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "Çene türü; verilmezse, çene kullanan ilk tutma yönteminin önerdiği tür. Yumuşak çeneler en son gelir.",
   "field.jaws.setup": "Taraf",
   "field.jaws.setup.help": "Çenelerin kapandığı bağlamanın tarafı (`top`, `right` ...); verilmezse, tutma yöntemleri parçayı çenelerle tutan ilk bağlama.",
+  "field.language": "Dil",
   "field.like": "Bu numaralı bulguya benzeyen tüm bulgular (0 = kapalı)",
   "field.machine": "Tezgah",
   "field.machine.help": "\"sınırlar operatör el kitabından\" diye işaretli tezgah devir sayısını da kontrol eder ve bulguları el kitabının sayfasını kaynak gösterir.",

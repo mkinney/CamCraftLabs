@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Shore A 경도 (고무만; 0 = 주어지지 않음)"},
   "field.hinge": {"from": "fbcae00f", "text": "리빙 힌지 (구부러지는 얇은 살)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "얇은 살의 평평한 면, 각 리빙 힌지마다 하나"},
+  "field.language": {"from": "9a73db9b", "text": "언어"},
   "field.machine": {"from": "8dd1def5", "text": "사출 성형 기계 (금형 만들기가 이에 맞춰 금형의 크기를 지정함)"},
   "field.material": {"from": "ea41873f", "text": "재질 (사출용 플라스틱, 회전 성형용 HDPE 또는 LDPE, 주조 공정이 받는 금속, 고무용 고무)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "직접 한 시험 샷이 도달한 유동 길이 나누기 벽, 금형 만들기용 (0 = 측정하지 않음)"},

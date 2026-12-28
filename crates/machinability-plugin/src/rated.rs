@@ -81,9 +81,18 @@ pub fn fingerprint(measure: &str) -> Option<String> {
 }
 
 /// What the plugin stores as a design's rating: the token and the shape's fingerprint of the
-/// design that the panel shows, and the status line that goes with it.
+/// design that the panel shows, the status line that goes with it and the language of the panel.
 pub fn record(token: &Value, fingerprint: Option<String>, status: &str) -> Value {
-    json!({"token": token, "fingerprint": fingerprint, "status": status})
+    json!({"token": token, "fingerprint": fingerprint, "status": status,
+        "language": crate::text::language()})
+}
+
+/// The language of the rating of the design `token` names, and so of its kept panel
+/// (CamCraftLabs#1504); English for a rating of an older version, none without a rating.
+pub fn language(ratings: Option<&Value>, token: &Value) -> Option<String> {
+    let rated = of_design(ratings, token)?;
+    let tag = rated.get("language").and_then(Value::as_str);
+    Some(tag.map_or_else(crate::language::english, String::from))
 }
 
 /// `record` with what the listener needs to show the rating again: the two rows on top

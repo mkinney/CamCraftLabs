@@ -90,10 +90,15 @@ impl Catalogs {
     /// but a traditional one reads `zh-CN`, and both written forms of Norwegian read `no`.
     ///
     /// English is [`Catalogs::english`], never one of `others`, so it needs no search: a panel's
-    /// `describe` looks up every label before each entry, the listener's too (CamCraftLabs#1386).
+    /// `describe` looks up every label before each entry, the listener's too (CamCraftLabs#1386). A tag
+    /// of one of `others`, which a running entry always has, is found as it is: taking a tag apart for
+    /// each text cost the listener too much of its fuel (CamCraftLabs#1504).
     fn other(&self, language: &str) -> Option<&(&'static str, Texts)> {
         if language == "en" {
             return None;
+        }
+        if let Some(own) = self.others.iter().find(|(have, _)| *have == language) {
+            return Some(own);
         }
         let tag = language.trim().to_ascii_lowercase().replace('_', "-");
         let mut parts = tag.split('-');

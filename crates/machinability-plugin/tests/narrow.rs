@@ -7,7 +7,7 @@ use machinability::Settings;
 use machinability::text::with_language;
 use machinability_plugin::list::Saved;
 use machinability_plugin::report::{Cell, LAYOUT, Widget, first, screen};
-use machinability_plugin::text::{CATALOGS, t, tf};
+use machinability_plugin::text::{CATALOGS, LANGUAGES, t, tf};
 use plugin_panel::{WIDTH, width};
 
 /// Tenths of a point: the room of a row of buttons, the edges of one, the gap after it, a letter.
@@ -131,4 +131,43 @@ fn the_buttons_the_tabs_and_the_headers_fit() {
         }
     }
     assert!(rows >= 5, "{rows}");
+}
+
+/// The names of the buttons and the tabs in every language that the Settings offer (CamCraftLabs#1504).
+/// SolidCraft shows the English ones, as plugin.json has them; the others wait until it takes them.
+#[test]
+fn the_names_of_the_buttons_and_tabs_fit_in_every_language() {
+    let mut ids = Vec::new();
+    for w in &LAYOUT {
+        match w {
+            Widget::Toolbar(b) | Widget::Switched(b) => ids.extend(b.iter().map(|(_, l)| *l)),
+            Widget::Tabs(tabs) => ids.extend(tabs.iter().map(|(l, _)| *l)),
+            Widget::Group(_) | Widget::Table { .. } | Widget::List { .. } => {}
+        }
+    }
+    assert!(ids.len() > 10, "only {} labels found", ids.len());
+    for tag in std::iter::once("en").chain(LANGUAGES.iter().map(|(tag, _)| *tag)) {
+        for id in &ids {
+            let label = CATALOGS.text(tag, id);
+            assert!(width::of(label) <= WIDTH, "{tag} {id}: {label}");
+        }
+    }
+}
+
+/// [`LANGUAGES`] is the languages of `locales/` and of the machinability crate's catalogs, so no
+/// language is offered without its texts (CamCraftLabs#1106, #1504).
+#[test]
+fn the_languages_are_the_catalogs() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+    let mut folders: Vec<String> = std::fs::read_dir(dir)
+        .expect("locales")
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_ascii_lowercase())
+        .collect();
+    folders.sort();
+    let own: Vec<&str> = LANGUAGES.iter().map(|(tag, _)| *tag).collect();
+    assert_eq!(own, folders);
+    let others = machinability::text::CATALOGS.others.iter();
+    let of_findings: Vec<&str> = others.map(|(tag, _)| *tag).collect();
+    assert_eq!(own, of_findings);
 }

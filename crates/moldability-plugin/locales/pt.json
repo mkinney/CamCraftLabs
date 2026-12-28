@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Dureza em Shore A (só borracha; 0 = não informada)"},
   "field.hinge": {"from": "fbcae00f", "text": "Dobradiça integral (uma membrana fina que dobra)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Face plana da membrana fina, uma para cada dobradiça"},
+  "field.language": {"from": "9a73db9b", "text": "Idioma"},
   "field.machine": {"from": "8dd1def5", "text": "Injetora (Criar molde dimensiona o molde para ela)"},
   "field.material": {"from": "ea41873f", "text": "Material (um plástico para injeção, HDPE ou LDPE para rotomoldagem, um metal que o processo de fundição aceita, borracha para borracha)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Comprimento de fluxo que a sua própria injetada de teste alcançou, dividido pela espessura de parede, para Criar molde (0 = não medido)"},

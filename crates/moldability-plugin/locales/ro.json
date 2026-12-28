@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Duritate în Shore A (numai cauciuc; 0 = nedată)"},
   "field.hinge": {"from": "fbcae00f", "text": "Balama flexibilă (o membrană subțire care se îndoaie)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Fața plată a membranei subțiri, câte una pentru fiecare balama"},
+  "field.language": {"from": "9a73db9b", "text": "Limbă"},
   "field.machine": {"from": "8dd1def5", "text": "Mașina de injectat (butonul Creează matrița dimensionează matrița pentru ea)"},
   "field.material": {"from": "ea41873f", "text": "Material (un plastic pentru injecție, HDPE sau LDPE pentru formare rotațională, un metal acceptat de procesul de turnare, cauciuc pentru cauciuc)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Lungimea de curgere împărțită la perete, atinsă de propria dumneavoastră injectare de probă, pentru Creează matrița (0 = nemăsurată)"},

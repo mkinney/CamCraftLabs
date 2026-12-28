@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "钳口的类型；缺省时，由第一个用钳口的夹持方式建议的类型。软钳口排在最后。",
   "field.jaws.setup": "侧面",
   "field.jaws.setup.help": "钳口闭合所在的装夹侧（`top`、`right` ...）；缺省时，由夹持方式用钳口夹持零件的第一个装夹。",
+  "field.language": "语言",
   "field.like": "与此编号同类的所有检查发现（0 = 关闭）",
   "field.machine": "机床",
   "field.machine.help": "标有“限制取自操作手册”的机床还会检查主轴转速，其检查发现会注明手册页码。",

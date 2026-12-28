@@ -40,6 +40,8 @@ fn wrap_keeps_every_word_and_the_width() {
     // A word longer than a row is cut, never lost.
     assert_eq!(wrap(&"x".repeat(50), WIDTH).concat(), "x".repeat(50));
     assert!(wrap("", WIDTH).is_empty());
+    // A Chinese or Japanese word too, by its columns, and the next word goes on behind its end.
+    assert_eq!(wrap("x a長b長c d", 4), ["x", "a長b", "長c", "d"]);
     // A zero width is taken as one character, not a hang.
     assert_eq!(wrap("ab", 0), vec!["a", "b"]);
 }
