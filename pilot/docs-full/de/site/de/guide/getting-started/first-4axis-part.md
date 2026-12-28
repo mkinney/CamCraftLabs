@@ -52,12 +52,12 @@ CamCraft legt nicht für jeden Winkel eine eigene Aufspannung an. Eine Aufspannu
 
 1. **Die Maschine einbinden.** Klicken Sie im Browser auf die Zeile **Machine**. Wählen Sie in der Liste **Library** den Eintrag `Tormach 770MX + microARC 4`. Die Maschine wird sofort eingebunden. Die Maschinendatei gibt einen Drehtisch namens A um X ohne Begrenzung des Verfahrwegs an (PathPilot behandelt A als endlos drehend, ohne Software-Endschalter). Sie gibt außerdem `nose_to_axis` 10.6 an (Zoll, von der Nase der Hauptspindel zur A-Mittellinie am oberen Ende von Z). Die [Prüfung des Schwenkraums beim Teilen](@/guide/multi-axis/checks.md) verwendet diese Zahl.
 2. **Den Postprozessor wählen.** Klicken Sie im Browser auf die Zeile **Post** und wählen Sie in der Liste `Tormach PathPilot`.
-3. **Die Einheit einstellen.** Klicken Sie in der Multifunktionsleiste auf {{ <icon name="tree-stock" /> }} **Stock**. Wählen Sie in der Zeile **Units** die Option **Inches**. Die Einheit des Dokuments ist auch die Einheit des ausgegebenen Programms, daher beginnt dieses Programm mit `G20`.
+3. **Die Einheit einstellen.** Wählen Sie auf derselben Seite in der Zeile **Program units** die Option **Inches**. Die Einheit des Dokuments ist auch die Einheit des ausgegebenen Programms, daher beginnt dieses Programm mit `G20`.
 
 ## Modell, Rohteil und Werkstücknullpunkt
 
-1. **Das Modell importieren.** Klicken Sie auf {{ <icon name="folder-open" /> }} **Model** und wählen Sie `examples/models/first-4axis-part.obj`. Eine OBJ-Datei hat keine Einheit, und CamCraft liest ihre Zahlen als Millimeter. Die Seite Stock (Rohteil) zeigt die Modellgröße: 1.5 x 0.75 x 0.75 in. Die Achse der Stange ist die X-Achse. Das freie Ende liegt bei X 0, und die Achse verläuft durch Y 0, Z 0.
-2. **Das Rohteil anpassen.** Wählen Sie auf der Seite Stock (Rohteil) **Box**, setzen Sie **Fit margin** auf 0 und klicken Sie auf **Fit to Models**. Das Rohteil ist nun der Quader, in den der Rundstab passt: **Length (X)** 1.5, **Width (Y)** 0.75 und **Height (Z)** 0.75, mit **X center** -0.75, **Y center** 0 und **Z bottom** -0.375. Ein Rohteil vom Typ Cylinder steht immer entlang Z, daher kann es keine Stange entlang X sein. Der Quader berührt die Stange an den vier Flächen, die der Auftrag bearbeitet.
+1. **Das Modell importieren.** Wählen Sie **File** > **Import model…** und dann `examples/models/first-4axis-part.obj`. Eine OBJ-Datei hat keine Einheit, und CamCraft liest ihre Zahlen als Millimeter. Die Seite Stock (Rohteil) zeigt die Modellgröße: 1.5 x 0.75 x 0.75 in. Die Achse der Stange ist die X-Achse. Das freie Ende liegt bei X 0, und die Achse verläuft durch Y 0, Z 0.
+2. **Das Rohteil anpassen.** Öffnen Sie das Menü der Gruppe **Setup** (klicken Sie auf ihren Namen unter den Schaltflächen) und wählen Sie {{ <icon name="tree-stock" /> }} **Stock**. Wählen Sie **Box** und **Around the model** und setzen Sie **Add sides**, **Add top** und **Add bottom** auf 0. Jeder Wert gilt, sobald Sie sein Feld verlassen. Das Rohteil ist nun der Quader, in den der Rundstab passt: **Length (X)** 1.5, **Width (Y)** 0.75 und **Height (Z)** 0.75, mit (unter **Position and rotation**) **X center** -0.75, **Y center** 0 und **Z bottom** -0.375. Ein Rohteil vom Typ Cylinder steht immer entlang Z, daher kann es keine Stange entlang X sein. Der Quader berührt die Stange an den vier Flächen, an denen der Auftrag Schnitte ausführt.
 3. **Den Werkstücknullpunkt prüfen.** Klicken Sie auf {{ <icon name="tree-wcs" /> }} **Origin**. Lassen Sie **X origin**, **Y origin** und **Z origin** auf 0. Der Werkstücknullpunkt G54 liegt dann am freien Ende der Stange, auf der A-Mittellinie.
 
 Der Werkstücknullpunkt muss auf der A-Mittellinie liegen. `tormach.cps` schreibt jeden Schnitt nach dem Teilen im Koordinatensystem des gedrehten Teils, und das ist nur dann richtig, wenn G54 Y0 und Z0 auf der Linie liegen, um die sich das Teil dreht. An der Maschine:
@@ -69,7 +69,7 @@ Der Werkstücknullpunkt muss auf der A-Mittellinie liegen. `tormach.cps` schreib
 
 ## Werkzeuge
 
-Klicken Sie auf {{ <icon name="tools" /> }} **Tools**, dann auf **New tool…**. Der Editor beginnt mit einem Schaftfräser. Legen Sie zwei Werkzeuge an:
+Klicken Sie auf {{ <icon name="tools" /> }} **Tools**, dann auf **New...** und **New tool…**. Der Editor beginnt mit einem Schaftfräser. Legen Sie zwei Werkzeuge an:
 
 | Feld | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Wählen Sie für jedes Werkzeug **Add tool**. Der Postprozessor gibt die Werkzeu
 
 ## Die fünf Arbeitsgänge
 
-Jeder Arbeitsgang ist ein {{ <icon name="op-slot" /> }} **Slot** aus der Workflow-Registerkarte **2D**: ein gerader Durchgang zwischen zwei eingegebenen Punkten. Für jede Zeile der folgenden Tabellen:
+Jeder Arbeitsgang ist ein {{ <icon name="op-slot" /> }} **Slot** aus der Gruppe **2D** des Menübands: ein gerader Durchgang zwischen zwei eingegebenen Punkten. Für jede Zeile der folgenden Tabellen:
 
 1. Fügen Sie einen **Slot** hinzu. Stellen Sie sein **Tool** ein und lassen Sie **Source** auf Stock (Rohteil).
 2. Klicken Sie auf **Rename**, geben Sie den Namen ein und wählen Sie **Apply name**.
@@ -311,4 +311,4 @@ Die Aufnahme der Benutzeroberfläche im Headless-Modus ist verfügbar. Diese Bil
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

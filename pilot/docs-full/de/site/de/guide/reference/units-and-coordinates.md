@@ -15,7 +15,7 @@ Die meisten Fehler bei Einheiten und Koordinaten entstehen durch die Annahme, da
 
 ## Dokumenteinheit und Programmeinheit
 
-Innerhalb von CamCraft ist jede Länge immer in Millimetern angegeben. Die **Dokumenteinheit** (Millimeter oder Zoll, gewählt mit der Einstellung **Units** auf der Seite Setup > Stock) ist nur eine Linse: Sie ändert, wie Längen und Vorschübe angezeigt und eingegeben werden und wie Meldungen sie angeben. Ein in Zoll eingegebener Wert wird bei der Eingabe in Millimeter umgerechnet, und die gespeicherte Geometrie und die Parameter ändern sich nicht, wenn Sie die Linse wieder zurückstellen.
+Innerhalb von CamCraft ist jede Länge immer in Millimetern angegeben. Die **Dokumenteinheit** (Millimeter oder Zoll, gewählt mit der Einstellung **Program units** auf der Seite Post) ist nur eine Linse: Sie ändert, wie Längen und Vorschübe angezeigt und eingegeben werden und wie Meldungen sie angeben. Ein in Zoll eingegebener Wert wird bei der Eingabe in Millimeter umgerechnet, und die gespeicherte Geometrie und die Parameter ändern sich nicht, wenn Sie die Linse wieder zurückstellen.
 
 Die **Einheit des Programms** ist die, die der Postprozessor schreibt, und das ist die Einheit des Dokuments: Jedem Postprozessor wird diese Wahl mitgeteilt, niemals die der Maschinendatei.
 
@@ -77,4 +77,4 @@ Siehe auch [Aufspannungen](@/guide/set-up/setups.md) und [Postprozessor-Ausgabe]
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
