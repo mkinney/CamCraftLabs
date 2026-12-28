@@ -12,7 +12,7 @@
 
 1. בחרו **File > Model** (Ctrl+O) ובחרו את קובץ ה-`.step` (או `.stp`).
 2. קובץ STEP שמצהיר על אינצ'ים נקרא באינצ'ים ומוצג במילימטרים. בדקו מידה ידועה אחת מול השרטוט של היצרן (לדוגמה, האורך הכולל של לוח). אם היא שגויה פי 25.4, יחידת הקובץ אינה מה שכתוב בשרטוט; בקשו מהיצרן מודל מטרי או מתוקן לפני שתמשיכו.
-3. ב-**Setup > Stock** יש בחירת **Units**, ‏**Millimeters** או **Inches**. היא משנה רק את אופן ההצגה וההקלדה של מספרים. המודל עצמו נשמר תמיד במילימטרים.
+3. בדף **Post** של ההעמדה יש בחירת **Program units**, ‏**Millimeters** או **Inches**. היא משנה את אופן ההצגה וההקלדה של מספרים, ואת היחידה של התוכנית המופקת. המודל עצמו נשמר תמיד במילימטרים.
 4. מכלול STEP שמזיז, מסובב או משכפל חלק באמצעות המופעים (occurrences) שלו נדחה, וההודעה נוקבת בשמו של הגוף. CamCraft עדיין אינו מחיל מיקומים של מכלול (#6707). לפני #6707 חלק כזה נכנס במקום הלא נכון, או בעותק אחד בלבד. בקשו מהיצרן את המודל כחלק אחד, או ייצאו אותו מתוכנת CAD כחלק אחד ללא מבנה המכלול.
 
 ## 2. כיוון המודל כך שיעמוד על השולחן
@@ -49,4 +49,4 @@
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28he%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28he%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28he%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28he%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
