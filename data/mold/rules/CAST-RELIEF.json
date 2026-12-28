@@ -1,0 +1,27 @@
+{
+  "severity": "note",
+  "title": "A thin section with no feeder",
+  "why": "A thin section that no feeder stands on or near freezes first; a relief pocket of metal on its far side feeds it as it freezes.",
+  "numbers": "No source gives when a section counts as thin or how near a feeder must stand: under half the section of the thickest feeder place, and no feeder within twice that feeder's section, are our own choices; the reach follows the 2 x of CAST-JUNCTION.",
+  "processes": [
+    "gravity-sand",
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "Video by olfoundryman, A Gravity diecasting journey Part 3: Complex and hydraulic, https://youtu.be/KUJDB1jnomg?t=371; Video by olfoundryman, Airport runway light frangible coupling, https://youtu.be/1L1RDNTR2n8?t=788",
+  "source_checked": true,
+  "pages": [
+    "6:11, read 2026-12-26 by its automatic subtitles",
+    "13:08, read 2026-12-26 by its automatic subtitles"
+  ],
+  "suggestions": [
+    {
+      "fix": "Cut a relief pocket in the mold on the far side of the thin section: a small pocket of metal that feeds it as it freezes; or pad the section thicker so the feed metal can reach.",
+      "trade_off": "Extra metal to machine off and a mark in the casting."
+    }
+  ],
+  "limits": {
+    "thin_below_share": 0.5,
+    "fed_within_sections": 2.0
+  }
+}

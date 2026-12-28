@@ -1,0 +1,1 @@
+- New note `CAST-RELIEF` for sand and metal molds: a thin section with no feeder of its own, with its place and wall; the note gives the relief pocket of one founder's practice on its far side, or padding the section thicker. The thin share and the reach of a feeder are our own choices, the reach following the 2 x of `CAST-JUNCTION`. It takes no points (CamCraftLabs#1406).

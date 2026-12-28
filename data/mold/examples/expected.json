@@ -44,7 +44,7 @@
       "volume_cm3": 54.16,
       "mold": "sand casting with a core",
       "settings": { "process": "gravity-sand", "material": "aluminium-a356" },
-      "rules": { "CAST-DRAFT-SAND": 2, "CAST-DRY": 1, "CAST-MACHINING": 1, "CAST-SHRINK": 1, "MOLD-CORNER": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 6 },
+      "rules": { "CAST-DRAFT-SAND": 2, "CAST-DRY": 1, "CAST-MACHINING": 1, "CAST-RELIEF": 1, "CAST-SHRINK": 1, "MOLD-CORNER": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 6 },
       "held": { "faces": [3, 4, 6], "z": [8, 52] }
     },
     "float": {

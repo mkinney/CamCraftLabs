@@ -112,6 +112,14 @@ These follow the practice of an experienced founder, set beside other sources (C
 - `CAST-JUNCTION`, for a T: the finding also says that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part.
 - `CAST-DRAFT`, for an inside face that needs 5 deg or less: the finding also says that the casting shrinks onto that face. The limits are the same for inside and outside faces.
 
+### Casting: the relief pocket
+
+This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-relief-pocket.md](decisions/1406-relief-pocket.md)).
+
+- `CAST-RELIEF` (sand and metal molds): a thin section that no feeder stands on or near freezes first. The note names the thinnest such section, under half the section of the thickest feeder place and with no feeder on its face or within twice that feeder's section, and gives the relief pocket of one founder's practice on its far side, or padding the section thicker so the feed metal can reach.
+  - Not reported: a section a feeder stands on or near; every section but the thinnest, so a part gets one note; and a part that has no feeder at all, which is `CAST-RISER`'s to speak of. The rule is for a sand or a metal mold, so it is silent for the other processes.
+  - Not seen: a thin section shorter than the spacing of the face samples can fall between them, and the feeders are the places `CAST-RISER` finds for a feeder on the part.
+
 ### Casting: advice for the first pour
 
 For `gravity-sand`, `gravity-permanent` and `zamak-gravity`, the page and the [plugin](moldability-plugin.md) end with "Before you pour" (CamCraftLabs#1406, [decisions/1406-pour-advice.md](decisions/1406-pour-advice.md)): six safety lines, then the steps in the order of work, from the feeder to opening the mold. A click on a line opens the reason and the sources. The steps are the same for every part of a process: they are no findings and change no score.
