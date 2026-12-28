@@ -44,13 +44,14 @@ fn a_part_that_must_be_fixed_is_not_ready_for_a_mold() {
     assert!(say.contains("The part has"), "{say}");
 }
 
-/// The molds that a script can plan of `part`, one for each machine, with their panel as the run keeps it.
-fn planned(part: &str) -> Vec<(Planned, Kept)> {
+/// The molds that a script can plan of `part` in `material`, one for each machine, with their panel as the
+/// run keeps it.
+fn planned(part: &str, material: &str) -> Vec<(Planned, Kept)> {
     let step = step_file(part);
     let machines = options::machines().expect("machines");
     let mut out = Vec::new();
     for (id, _) in &machines {
-        let values: Value = json!({"machine": id});
+        let values: Value = json!({"machine": id, "material": material});
         let s = options::settings(&values).expect("settings");
         if let Ok(mut p) = make_mold::plan(&step, &s, Some(id), None, &bodies(), &[]) {
             p.panel.complete(values, &s, 1, Some(&p.made.plan));
@@ -67,9 +68,13 @@ fn planned(part: &str) -> Vec<(Planned, Kept)> {
 /// what is missing. The steps keep the numbers of the plan. The status of the run says it too.
 #[test]
 fn the_panel_and_the_status_of_a_made_mold_say_what_must_be_fixed() {
-    let all = planned("undercut");
+    // PS on the machine pim-150a is the run that the review of CamCraftLabs#1535 found.
+    let mut all = planned("undercut", mold::material::DEFAULT);
+    let review = planned("undercut", "ps");
+    let on = |k: &Kept| k.values["machine"] == "pim-150a";
+    assert!(review.iter().any(|(p, k)| p.refusal.is_none() && on(k)));
+    all.extend(review);
     let made: Vec<_> = all.iter().filter(|(p, _)| p.refusal.is_none()).collect();
-    assert!(!made.is_empty(), "no mold of the part can be made");
     for (p, kept) in made {
         let must = kept.must();
         assert!(must > 0 && !kept.mold_ready);
@@ -96,7 +101,7 @@ fn the_panel_and_the_status_of_a_made_mold_say_what_must_be_fixed() {
 /// to fix, and not one of the part.
 #[test]
 fn a_mold_that_does_not_fit_is_not_a_place_of_the_part() {
-    let all = planned("boss");
+    let all = planned("boss", mold::material::DEFAULT);
     let plan = &all[0].0.made.plan;
     assert_eq!(make_mold::made(plan, 0), make_mold::status(plan));
     let refused = all.iter().find(|(p, _)| p.refusal.is_some());

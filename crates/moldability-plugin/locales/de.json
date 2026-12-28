@@ -352,7 +352,7 @@
   "step.start.material": {"from": "c2d883e9", "text": "Kunststoff: PP"},
   "step.start.process": {"from": "651cf61d", "text": "Herstellungsart: Spritzgießen"},
   "step.start.pull": {"from": "6a3e7c7b", "text": "Die Form öffnet: nach oben (+Z)"},
-  "step.start.pull.given": {"from": "8707b528", "text": "Die Form öffnet sich: {direction}"},
+  "step.start.pull.given": {"from": "8707b528", "text": "Die Form öffnet: {direction}"},
   "step.start.settings": {"from": "af6efe6f", "text": "Stimmt nicht? Einstellungen drücken."},
   "step.stay.one": {"from": "cc61095d", "text": "{n} Stelle bleibt: Kein Knopf kann sie beheben."},
   "step.stay.other": {"from": "7d844d44", "text": "{n} Stellen bleiben: Kein Knopf kann sie beheben."},

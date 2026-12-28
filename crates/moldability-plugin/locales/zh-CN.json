@@ -352,7 +352,7 @@
   "step.start.material": {"from": "c2d883e9", "text": "塑料：PP"},
   "step.start.process": {"from": "651cf61d", "text": "制造方式：注塑成型"},
   "step.start.pull": {"from": "6a3e7c7b", "text": "模具打开方向：向上 (+Z)"},
-  "step.start.pull.given": {"from": "8707b528", "text": "模具开启方向: {direction}"},
+  "step.start.pull.given": {"from": "8707b528", "text": "模具打开方向：{direction}"},
   "step.start.settings": {"from": "af6efe6f", "text": "不对吗？请按“设置”。"},
   "step.stay.one": {"from": "cc61095d", "text": "剩下 {n} 处：没有按钮能修正。"},
   "step.stay.other": {"from": "7d844d44", "text": "剩下 {n} 处：没有按钮能修正。"},

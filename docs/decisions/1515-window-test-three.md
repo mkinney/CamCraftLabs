@@ -19,7 +19,7 @@ test; the other two are answered as SolidCraft limits, with the reason (below).
   and still leave them hidden inside the block; both tabs now say how to see them.
 - **The view after Make mold** (point 5): the run frames the view on the mold after its commands
   (`view.fit`, best effort: a refused view command cannot unmake the mold, and the log says so).
-  The glue is wasm-only, so `tests/make_mold.rs` holds the source as `tests/unchecked.rs` holds
+  The glue is wasm-only, so `tests/must_fix.rs` holds the source as `tests/unchecked.rs` holds
   the listener's.
 - **Make mold with a "Must fix" open** (point 6): the part's own places that must be fixed stand
   beside what the button needs in `mold_tab::missing`, so the tab Mold lists them, the button is
@@ -42,7 +42,8 @@ test; the other two are answered as SolidCraft limits, with the reason (below).
 - **A failed check counts its rows once.** The listener empties the rows of another design's failed check
   under the first page, and counted them there each time: with the slowest saved settings in Russian that
   page took more than half its fuel. The record of the failed check now has the counts (`rows`); one of
-  an older version has none, and is counted as before.
+  an older version has none, and is counted as before. The rows of every text are broken by their bytes
+  (`plugin-panel` `width.rs` `words`), not by decoding each character of a text that is not ASCII.
 - **The fuel check runs saved settings that are not the default**, for both plugins. In Moldability
   every material and every process of the dialog runs in every language, at half the listener's fuel,
   so the slowest one is found at each run and not written down once.
@@ -77,6 +78,5 @@ to two when the one above is long).
   ribbon press that shows the panel again is #1498's chosen behaviour.
 
 **Cost to change.** The `mold_ready` reply key, the `rows` of a failed check's record and the two new texts
-are additive; a later change
-can drop or reword them. If SolidCraft gains a workspace event or binds a panel to its workspace,
+are additive; a later change can drop or reword them. If SolidCraft gains a workspace event or binds a panel to its workspace,
 points 3 and 4 can be mended in the glue without a change to the panel's layout.

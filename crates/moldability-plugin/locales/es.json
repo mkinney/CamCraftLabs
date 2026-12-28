@@ -203,7 +203,7 @@
   "mold.made.undo": {"from": "56fc38db", "text": "Deshacer: volver a la pieza"},
   "mold.missing": {"from": "b823eabf", "text": "Falta antes de poder crear un molde:"},
   "mold.must_fix": {"from": "418d136d", "text": "La pieza tiene {n} por corregir."},
-  "mold.must_fix.more": {"from": "ea1e322b", "text": "Un molde de una pieza que aún tiene algo por corregir conserva el problema. Corrige la pieza y revísala primero."},
+  "mold.must_fix.more": {"from": "ea1e322b", "text": "Un molde de una pieza que aún tiene algo por corregir conserva el problema. Corrija la pieza y revísela primero."},
   "mold.no_mold.more": {"from": "53004809", "text": "Esta forma de fabricar necesita otro tipo de molde, que el plugin no dibuja. Elija otro proceso en Ajustes para crear un molde."},
   "mold.one_body.more": {"from": "a114a835", "text": "Una los cuerpos en uno solo, o quite los demás del diseño. Después pulse Revisar pieza."},
   "mold.ready": {"from": "ceca68ac", "text": "no falta nada."},

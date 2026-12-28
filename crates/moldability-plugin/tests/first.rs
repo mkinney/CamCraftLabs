@@ -4,7 +4,7 @@
 use machinability::text::with_language;
 use moldability_plugin::choices::{material_name, materials, process_title, row_name};
 use moldability_plugin::steps::first;
-use moldability_plugin::text::LANGUAGES;
+use moldability_plugin::text::{LANGUAGES, t};
 use serde_json::{Value, json};
 
 fn text(values: Option<Value>) -> String {
@@ -50,6 +50,20 @@ fn the_first_panel_names_a_free_direction() {
     }
     let axis = text(Some(json!({"pull": "+x"})));
     assert!(axis.contains("The mold opens: +X |"), "{axis}");
+}
+
+/// The line of a saved direction starts as the one of the default does, in every language: the mold keeps
+/// its word when a direction is saved (review of CamCraftLabs#1535).
+#[test]
+fn a_saved_direction_changes_only_the_direction() {
+    for tag in LANGUAGES.iter().map(|(tag, _)| *tag).chain(["en"]) {
+        with_language(tag, || {
+            let given = t("step.start.pull.given");
+            let start = given.strip_suffix("{direction}").expect("ends with it");
+            let plain = t("step.start.pull");
+            assert!(plain.starts_with(start), "{tag}: {plain} / {given}");
+        });
+    }
 }
 
 /// The build-time names are those of the data files, in every language: a check and the panel before

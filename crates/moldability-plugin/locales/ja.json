@@ -352,7 +352,7 @@
   "step.start.material": {"from": "c2d883e9", "text": "プラスチック：PP"},
   "step.start.process": {"from": "651cf61d", "text": "作り方：射出成形"},
   "step.start.pull": {"from": "6a3e7c7b", "text": "金型の開く向き：上（+Z）"},
-  "step.start.pull.given": {"from": "8707b528", "text": "金型の開き方: {direction}"},
+  "step.start.pull.given": {"from": "8707b528", "text": "金型の開く向き：{direction}"},
   "step.start.settings": {"from": "af6efe6f", "text": "違いますか？「設定」を押してください。"},
   "step.stay.one": {"from": "cc61095d", "text": "{n} か所が残ります：ボタンでは直せません。"},
   "step.stay.other": {"from": "7d844d44", "text": "{n} か所が残ります：ボタンでは直せません。"},
