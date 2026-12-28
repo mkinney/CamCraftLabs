@@ -203,3 +203,28 @@ fn cells_go_over_all_of_the_old_ones() {
     assert_eq!(rest, [&empty, &empty]);
     assert_eq!(plugin_panel::over(new.clone(), &new), new);
 }
+
+/// The counted rows of a tab are the rows its cells build (CamCraftLabs#1512): the listeners
+/// count a tab's rows without building its cells.
+#[test]
+fn the_counted_rows_of_a_tab_are_the_rows_its_cells_build() {
+    use plugin_panel::lines::{Tab, TabLine, row_count, rows};
+    let tabs = [
+        Tab::default(),
+        Tab {
+            lines: vec![TabLine::heading("A heading"), TabLine::new(LONG, LONG)],
+            open: None,
+        },
+        Tab {
+            lines: vec![TabLine::heading("A heading"), TabLine::new(LONG, LONG)],
+            open: Some(1),
+        },
+    ];
+    for tab in tabs {
+        let built = rows("m", &tab)
+            .iter()
+            .filter(|(p, _)| p.ends_with("/id"))
+            .count();
+        assert_eq!(row_count(&tab), built, "{tab:?}");
+    }
+}

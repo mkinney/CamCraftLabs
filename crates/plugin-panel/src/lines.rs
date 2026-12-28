@@ -5,7 +5,7 @@
 //! Provenance: our own layout.
 
 use crate::Cell;
-use crate::rows::{Item, item_rows};
+use crate::rows::{self, Item, item_rows};
 use serde::{Deserialize, Serialize};
 
 /// The tab as the panel keeps it: its lines, and the one that is open.
@@ -60,8 +60,9 @@ pub fn note(bind: &str, id: &str, text: &str) -> Vec<(String, Cell)> {
     item_rows(bind, &[Item::new(id, text, 0)])
 }
 
-/// The cells of the tab in the table `bind`.
-pub fn rows(bind: &str, tab: &Tab) -> Vec<(String, Cell)> {
+/// The items of the tab in the table's order: one for each line, and the full text of the open
+/// line after it.
+fn items(tab: &Tab) -> Vec<Item> {
     let mut out = Vec::new();
     for (n, l) in tab.lines.iter().enumerate() {
         let id = format!("m{n}");
@@ -76,5 +77,16 @@ pub fn rows(bind: &str, tab: &Tab) -> Vec<(String, Cell)> {
             out.push(Item::new(id, why, 2));
         }
     }
-    item_rows(bind, &out)
+    out
+}
+
+/// The cells of the tab in the table `bind`.
+pub fn rows(bind: &str, tab: &Tab) -> Vec<(String, Cell)> {
+    item_rows(bind, &items(tab))
+}
+
+/// The rows the tab takes in the table: as many as [`rows`] would build, counted without the cells
+/// (CamCraftLabs#1512).
+pub fn row_count(tab: &Tab) -> usize {
+    rows::items_rows(&items(tab))
 }

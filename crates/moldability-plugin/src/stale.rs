@@ -160,12 +160,13 @@ impl Last {
     /// (CamCraftLabs#1512).
     pub fn take_away(&self) -> Vec<(String, Cell)> {
         let mut out = self.replaced(&steps::unchecked(), &steps::old(), t("step.press"));
-        let stale = stale_mold();
-        let rows = tab_rows(&stale);
-        out.extend(lines::rows(crate::mold_tab::BIND, &stale));
+        let stale = lines::rows(crate::mold_tab::BIND, &stale_mold());
+        let rows = drawn(&stale);
+        out.extend(stale);
         // The listener cannot clear a row: the mold rows of the checked design that the stale
-        // heading does not cover become empty (CamCraftLabs#1512).
-        let before = self.mold.as_ref().map_or(0, tab_rows);
+        // heading does not cover become empty (CamCraftLabs#1512). The kept tab is counted, not
+        // built: the cells of a whole tab are a dear part of the listener's fixed fuel.
+        let before = self.mold.as_ref().map_or(0, lines::row_count);
         out.extend(over(crate::mold_tab::BIND, rows, before));
         out
     }
@@ -201,23 +202,29 @@ impl Last {
         for (bind, texts) in SAY.iter().zip(&self.say) {
             out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
         }
-        let mold = self.mold.clone().unwrap_or_default();
-        let rows = tab_rows(&mold);
-        out.extend(lines::rows(crate::mold_tab::BIND, &mold));
+        let empty = Tab::default();
+        let mold = self.mold.as_ref().unwrap_or(&empty);
+        let kept = lines::rows(crate::mold_tab::BIND, mold);
+        let rows = drawn(&kept);
+        out.extend(kept);
         // The stale heading took those rows; the ones it had and the kept tab does not fill
         // become empty, for the listener cannot clear a row (CamCraftLabs#1512).
-        let taken = tab_rows(&stale_mold());
+        let taken = lines::row_count(&stale_mold());
         out.extend(over(crate::mold_tab::BIND, rows, taken));
         out.extend(self.buttons(true));
         out
     }
 
-    /// The record as user storage keeps it.
+    /// The record as user storage keeps it. The tab Mold is kept without the full text of its
+    /// closed lines (CamCraftLabs#1512): the listener draws the tab as the check left it, so a
+    /// closed line needs its text and the fact that it opens, not its full text — which the kept
+    /// panel of the work folder has. Reading the whole tab back would be the largest cost a
+    /// listener run pays under the mold tab. The open line keeps its text: the panel shows it open.
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
             "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made,
-            "mold": self.mold})
+            "mold": self.mold.as_ref().map(kept_mold)})
     }
 
     /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
@@ -279,12 +286,35 @@ fn stale_mold() -> Tab {
     }
 }
 
-/// The rows the tab `tab` takes in the panel: one for each wrapped line of its table.
-fn tab_rows(tab: &Tab) -> usize {
-    lines::rows(crate::mold_tab::BIND, tab)
+/// The rows the cells `cells` draw: one for each row of their table.
+fn drawn(cells: &[(String, Cell)]) -> usize {
+    cells
         .iter()
         .filter(|(path, _)| path.ends_with("/id"))
         .count()
+}
+
+/// The tab Mold as the record keeps it: each closed line's text without its full text
+/// (CamCraftLabs#1512).
+fn kept_mold(mold: &Tab) -> Tab {
+    Tab {
+        lines: mold
+            .lines
+            .iter()
+            .enumerate()
+            .map(|(n, l)| TabLine {
+                text: l.text.clone(),
+                why: l.why.as_ref().map(|why| {
+                    if mold.open == Some(n) {
+                        why.clone()
+                    } else {
+                        String::new()
+                    }
+                }),
+            })
+            .collect(),
+        open: mold.open,
+    }
 }
 
 /// Empty rows from `from` up to `to`, so that the rows a table had and the new cells do not

@@ -73,3 +73,121 @@ fn with_no_check_the_panel_is_left_as_it_is() {
     assert_eq!(status, None);
     assert_eq!(Last::new(&Value::Null, None, DONE), None);
 }
+
+/// The record keeps the tab Mold compact (CamCraftLabs#1512): each closed line's text without its
+/// full text, the open line with its text — the listener's fixed fuel leaves no room to read a
+/// whole tab back that it does not draw, and a click on a "+" line reads the full text from the
+/// kept panel, never from the record.
+#[test]
+fn the_record_keeps_the_mold_tab_without_the_text_it_does_not_draw() {
+    use plugin_panel::lines::{Tab, TabLine};
+    let long = "A full text that the panel opens only on the line that is open.";
+    let mut last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    last = last.with_mold(&Tab {
+        lines: vec![
+            TabLine::heading("Missing before a mold can be made:"),
+            TabLine::new("No injection machine is chosen.", long),
+            TabLine::new("1. Check that the mold fits", long),
+        ],
+        open: Some(2),
+    });
+    let kept = Last::from_json(&last.to_json())
+        .expect("reads")
+        .mold
+        .expect("mold");
+    assert_eq!(kept.lines[0].why, None);
+    // The closed line keeps its text and the fact that it opens, not its full text.
+    assert_eq!(kept.lines[1].text, "No injection machine is chosen.");
+    assert_eq!(kept.lines[1].why.as_deref(), Some(""));
+    // The open line keeps its text: the panel shows it open.
+    assert_eq!(kept.lines[2].why.as_deref(), Some(long));
+    assert_eq!(kept.open, Some(2));
+}
+
+/// The restored tab keeps the "+" of its lines (CamCraftLabs#1512): the compact record says which
+/// lines open, so the listener draws the tab as the check left it.
+#[test]
+fn the_restored_tab_keeps_its_plus_lines() {
+    use plugin_panel::Cell;
+    use plugin_panel::lines::{Tab, TabLine};
+    let mut last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    last = last.with_mold(&Tab {
+        lines: vec![
+            TabLine::heading("Make mold builds the mold around your part:"),
+            TabLine::new(
+                "1. Check that the mold fits",
+                "It first checks that the mold fits.",
+            ),
+        ],
+        open: None,
+    });
+    let last = Last::from_json(&last.to_json()).expect("reads");
+    // The checked shape under a new token: the tab comes back as it was.
+    let shown = changed(Some(&last), &token("a", 2), || shape(100.0))
+        .1
+        .expect("shown");
+    let texts: Vec<&str> = shown
+        .cells
+        .iter()
+        .filter(|(p, _)| p.starts_with("/mold/") && p.ends_with("/text"))
+        .filter_map(|(_, c)| match c {
+            Cell::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
+        .collect();
+    // The rows break at the panel's 28 columns, as the check's own drawing did.
+    assert!(texts.contains(&"+ 1. Check that the mold"), "{texts:?}");
+    assert!(texts.contains(&"fits"), "{texts:?}");
+    assert!(texts.contains(&"Make mold builds the mold"), "{texts:?}");
+    assert!(texts.contains(&"around your part:"), "{texts:?}");
+}
+
+/// The stale mark empties exactly the rows the kept tab had beyond the stale heading
+/// (CamCraftLabs#1512): the rows are counted without building the tab's cells, and the count is
+/// the count those cells would build.
+#[test]
+fn the_stale_mark_empties_the_rows_the_kept_tab_had() {
+    use plugin_panel::Cell;
+    use plugin_panel::lines::{Tab, TabLine, row_count};
+    let long = "a full text that breaks into many rows of the panel, again and again, until the \
+                rows of the tab are many";
+    let tab = Tab {
+        lines: vec![TabLine::new("1. Check that the mold fits", long)],
+        open: None,
+    };
+    let mut last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    last = last.with_mold(&tab);
+    let last = Last::from_json(&last.to_json()).expect("reads");
+    // Another shape under a new token: the check is out of date, and the tab Mold goes with it.
+    let shown = changed(Some(&last), &token("a", 2), || shape(90.0))
+        .1
+        .expect("shown");
+    let heading = Tab {
+        lines: vec![TabLine::heading(STALE)],
+        open: None,
+    };
+    let rows = row_count(&tab);
+    let taken = row_count(&heading);
+    let ids: Vec<&(String, Cell)> = shown
+        .cells
+        .iter()
+        .filter(|(p, _)| p.starts_with("/mold/") && p.ends_with("/id"))
+        .collect();
+    assert_eq!(ids.len(), rows.max(taken));
+    let empty = ids
+        .iter()
+        .filter(|(_, c)| matches!(c, Cell::Text(t) if t.is_empty()))
+        .count();
+    assert_eq!(empty, rows.saturating_sub(taken));
+    // The first row of the table is the stale heading.
+    let first = shown
+        .cells
+        .iter()
+        .find(|(p, _)| p == "/mold/0/text")
+        .map(|(_, c)| match c {
+            Cell::Text(t) => t.clone(),
+            _ => String::new(),
+        })
+        .expect("a text cell");
+    assert!(first.starts_with("The design has changed"), "{first}");
+}
