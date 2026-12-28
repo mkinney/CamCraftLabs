@@ -12,7 +12,7 @@
 
 1. ເລືອກ **File > Model** (Ctrl+O) ແລ້ວເລືອກໄຟລ໌ `.step` (ຫຼື `.stp`).
 2. ໄຟລ໌ STEP ທີ່ປະກາດຫົວໜ່ວຍເປັນນິ້ວ ຈະຖືກອ່ານເປັນນິ້ວ ແລະ ສະແດງເປັນມິນລີແມັດ. ກວດຂະໜາດໜຶ່ງທີ່ຮູ້ຄ່າແລ້ວ ທຽບກັບຮູບແຕ້ມຂອງຜູ້ຂາຍ (ຕົວຢ່າງ, ຄວາມຍາວລວມຂອງແຜ່ນ). ຖ້າມັນຜິດໄປ 25.4 ເທົ່າ, ຫົວໜ່ວຍຂອງໄຟລ໌ບໍ່ຕົງກັບທີ່ຮູບແຕ້ມລະບຸ; ໃຫ້ຂໍໂມເດວແບບເມຕຣິກ ຫຼື ໂມເດວທີ່ແກ້ໄຂແລ້ວຈາກຜູ້ຂາຍກ່ອນດຳເນີນການຕໍ່.
-3. **Setup > Stock** ມີຕົວເລືອກ **Units**, ຄື **Millimeters** ຫຼື **Inches**. ມັນປ່ຽນພຽງແຕ່ວິທີສະແດງ ແລະ ພິມຕົວເລກເທົ່ານັ້ນ. ຕົວໂມເດວເອງຖືກເກັບເປັນມິນລີແມັດສະເໝີ.
+3. ໜ້າ **Post** ຂອງການຕັ້ງຄ່າຊິ້ນວຽກ (setup) ມີຕົວເລືອກ **Program units**, ຄື **Millimeters** ຫຼື **Inches**. ມັນປ່ຽນວິທີສະແດງ ແລະ ພິມຕົວເລກ, ແລະ ຫົວໜ່ວຍຂອງໂປຣແກຣມທີ່ສ້າງຜ່ານ post. ຕົວໂມເດວເອງຖືກເກັບເປັນມິນລີແມັດສະເໝີ.
 4. ຊຸດປະກອບ STEP ທີ່ຍ້າຍ, ໝຸນ ຫຼື ໃຊ້ຊ້ຳຊິ້ນສ່ວນຜ່ານ occurrence ຂອງມັນ ຈະຖືກປະຕິເສດ, ແລະ ຂໍ້ຄວາມແຈ້ງຈະບອກຊື່ຂອງຮູບຊົງນັ້ນ. CamCraft ຍັງບໍ່ນຳໃຊ້ການຈັດວາງຂອງຊຸດປະກອບເທື່ອ (#6707). ກ່ອນ #6707 ຊິ້ນສ່ວນແບບນີ້ຈະເຂົ້າມາຜິດບ່ອນ, ຫຼື ມີພຽງສຳເນົາດຽວ. ໃຫ້ຂໍໂມເດວທີ່ເປັນຊິ້ນສ່ວນດຽວຈາກຜູ້ຂາຍ, ຫຼື ສົ່ງອອກຈາກໂປຣແກຣມ CAD ເປັນຊິ້ນສ່ວນດຽວໂດຍບໍ່ມີໂຄງສ້າງຊຸດປະກອບ.
 
 ## 2. ຈັດທິດທາງໃຫ້ມັນຕັ້ງຢູ່ເທິງໂຕະເຄື່ອງ
@@ -49,4 +49,4 @@
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28lo%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28lo%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28lo%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28lo%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
