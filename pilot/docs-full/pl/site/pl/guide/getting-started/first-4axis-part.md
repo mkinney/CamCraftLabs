@@ -57,7 +57,7 @@ CamCraft nie tworzy osobnego zamocowania dla każdego kąta. Jedno zamocowanie o
 ## Model, półfabrykat i przesunięcie punktu zerowego
 
 1. **Zaimportuj model.** Wybierz **File** > **Import model…** i wskaż `examples/models/first-4axis-part.obj`. Plik OBJ nie ma jednostki, a CamCraft odczytuje zawarte w nim liczby jako milimetry. Strona półfabrykatu pokazuje rozmiar modelu: 1.5 x 0.75 x 0.75 in. Osią pręta jest oś X. Swobodny koniec znajduje się w X 0, a oś przechodzi przez Y 0, Z 0.
-2. **Dopasuj półfabrykat.** Otwórz menu grupy **Setup** (kliknij jej nazwę pod przyciskami) i wybierz {{ <icon name="tree-stock" /> }} **Stock**. Wybierz **Box**, ustaw **Extra material** na 0 i kliknij **Fit to Models**. Półfabrykat jest teraz prostopadłościanem, w którym mieści się okrągły pręt: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, przy czym **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Półfabrykat typu Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X. Prostopadłościan styka się z prętem na czterech ścianach, na których w tym zadaniu wykonywane są przejścia.
+2. **Dopasuj półfabrykat.** Otwórz menu grupy **Setup** (kliknij jej nazwę pod przyciskami) i wybierz {{ <icon name="tree-stock" /> }} **Stock**. Wybierz **Box** i **Around the model**, a następnie ustaw **Add sides**, **Add top** i **Add bottom** na 0. Każda wartość jest stosowana po opuszczeniu jej pola. Półfabrykat jest teraz prostopadłościanem, w którym mieści się okrągły pręt: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, przy czym (w sekcji **Position and rotation**) **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Półfabrykat typu Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X. Prostopadłościan styka się z prętem na czterech ścianach, na których w tym zadaniu wykonywane są przejścia.
 3. **Sprawdź przesunięcie punktu zerowego.** Kliknij {{ <icon name="tree-wcs" /> }} **Origin**. Pozostaw **X origin**, **Y origin** i **Z origin** równe 0. Przesunięcie punktu zerowego G54 znajduje się wtedy na swobodnym końcu pręta, na osi obrotu A.
 
 Przesunięcie punktu zerowego musi leżeć na osi obrotu A. `tormach.cps` zapisuje każde indeksowane przejście w układzie obróconej części, a jest to poprawne tylko wtedy, gdy G54 Y0 i Z0 leżą na linii, wokół której obraca się część. Na maszynie:
@@ -69,7 +69,7 @@ Przesunięcie punktu zerowego musi leżeć na osi obrotu A. `tormach.cps` zapisu
 
 ## Narzędzia
 
-Kliknij {{ <icon name="tools" /> }} **Tools**, a następnie **New tool…**. Edytor otwiera się z frezem trzpieniowym. Utwórz dwa narzędzia:
+Kliknij {{ <icon name="tools" /> }} **Tools**, następnie **New...** i **New tool…**. Edytor otwiera się z frezem trzpieniowym. Utwórz dwa narzędzia:
 
 | Pole | T1 | T2 |
 |---|---|---|
@@ -311,4 +311,4 @@ Dostępne jest przechwytywanie interfejsu w trybie headless. Te obrazy do przewo
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

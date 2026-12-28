@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** број обртаја вретена и брзине помака.
 - **Machine:** само код неколико врста које покрећу сопствену функцију машине.
 
-Измене на страници су на чекању док не кликнете на **Apply** или {{ <icon name="act-generate" /> }} **Generate**. Обе радње могу се поништити помоћу Ctrl+Z (Cmd+Z на macOS).
+Измене на страници су на чекању док не кликнете на **Apply** или {{ <icon name="act-generate" /> }} **Generate**. **Close** и прелазак на другу страницу такође их примењују; **Discard edits** у менију за додатне опције странице одбацује их. Примењене измене могу се поништити помоћу Ctrl+Z (Cmd+Z на macOS).
 
 Свака врста стругања има свој одељак, са подешавањима, подразумеваним вредностима и честим одбијањима, на страници [Операције стругања](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** израчунава путању алата и проверава је. Операција може бити у једном од три стања (које приказује њена икона у прегледачу):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** путања алата још никада није генерисана.
-- {{ <icon name="badge-stale" /> }} **Stale:** нешто од чега зависи (модел, припремак, алат, сачувана нулта тачка обратка или њена сопствена подешавања) промењено је откако је генерисана. Генеришите је поново.
-- {{ <icon name="badge-ok" /> }} **Generated:** кеширана путања алата одговара својим улазним подацима.
+- {{ <icon name="badge-never" /> }} **Never generated:** никада није генерисана.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** нешто од чега зависи (модел, припремак, алат, сачувана нулта тачка обратка или њена сопствена подешавања) промењено је откако је генерисана. Генеришите је поново.
+- {{ <icon name="badge-ok" /> }} **Up to date:** кеширана путања алата одговара својим улазним подацима.
 
 У десктоп апликацији путања алата се генерише у позадини. Док се то извршава, картица на врху радног приказа, по средини, приказује **Генерисање** са називом операције, "(2 of 5)" када још операција чека на ред, број секунди од почетка, траку напретка и дугме **Cancel generation**. Картица нестаје када путања алата буде готова, када генерисање буде одбијено (разлог остаје у картици **Issues**) или када откажете. Отказивање задржава стару путању алата и избацује из реда за генерисање операције које чекају.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

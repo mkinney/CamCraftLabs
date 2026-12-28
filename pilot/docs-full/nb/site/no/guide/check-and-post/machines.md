@@ -17,7 +17,7 @@ En maskinfil (`.mch`) angir en **type**: `mill`, `router`, `lathe`, `mill-turn`,
 |---|---|---|---|
 | Fresemaskin | Fresing 2D, fresing 3D, boring, flerakse | alle postprosessorer for fresing | VMC 3-akset, vippehode 5-akset, Tormach, Carvera |
 | Router | de samme bearbeidingene som for fresemaskin, med routeralternativer | alle postprosessorer for fresing | Tormach 24R, xsTECH, Sienci AltMill |
-| Dreiebenk | Dreiing, pluss den aksiale boreoperasjonen Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (utkast) | Dreiesenter 2-akset, Tormach 8L, 15L, 15LX |
+| Dreiebenk | Dreiing, pluss den aksiale boreoperasjonen Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D og 801T, utkast), Centroid CNC12 Lathe (utkast), Doosan Puma Lathe (utkast) | Dreiesenter 2-akset, Tormach 8L, 15L, 15LX |
 | Mill-turn (drevne verktøy) | fresing og dreiing | alle postprosessorer for fresing og dreiebenk, unntatt Heidenhain Klartext | Multitasking 5-akset |
 | Plasma | Bare Plasma Profile (plasmaprofil) | Tormach PathPilot Plasma | Tormach 1300PL |
 | Trådgnisting / senkgnisting | Wire Contour (trådkontur, trådgnisting); Sinker Burn (senkgnisting), Side Burn (sidegnisting) (senkgnist-EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (fyll ut EDM-dataene deres), AGIECUT Classic 2S (mal, bare for postprosessoren Agie Wire EDM (AgieVision)), G-EDM Wire EDM (mal, for postprosessoren G-EDM Wire EDM; legg inn dine vandringer og betingelser), Brother HS-70A (legg inn vandringene; erstatt eksempelbetingelsene); legg selv til en maskinfil for senkgnisting |
@@ -30,7 +30,7 @@ Velgeren viser postprosessorer for maskintypen i oppspenningen. En innlastet pos
 
 ## Fresemaskin
 
-Standardtypen. Båndet viser seksjonene for fresing (2D, 3D, boring, flerakse). Roteringsakser i filen låser opp bearbeidingene for roteringsakse og flerakse; en akse som angir en helningsretning (et vippehode eller en vugge), vipper fresen, mens et C-bord bare dreier delen. Et program som ber om en tilting maskinen ikke kan holde, avvises med en melding som navngir det.
+Standardtypen. Båndet viser gruppene for fresing (2D, Drill, 3D, Probe). Roteringsakser i filen legger til gruppen Multi-axis med operasjonene for roteringsakse og flerakse; en akse som angir en helningsretning (et vippehode eller en vugge), vipper fresen, mens et C-bord bare dreier delen. Et program som ber om en tilting maskinen ikke kan holde, avvises med en melding som navngir det.
 
 Om oppsett av 3+2-arbeid, kontinuerlig 4-akset og 5-akset arbeid, hvilke maskiner og postprosessorer som tillater det, og hva som kontrolleres, se [4-akset og 5-akset maskinering](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprosessoren leser disse innstillingene for styring og verktøy fra maskinfil
 
 - `controller.haas_control` velger `classic` eller `ngc` for Haas-postprosessoren når **Control generation** (generasjon av styringen) er satt til **From machine**. Malen Haas VF-7 Classic velger `classic`. Hvis feltet mangler, bruker postprosessoren NGC.
 - `controller.work_offset_max` er den siste raden i styringens nullpunktstabell (preset). Postprosessoren avviser en nullpunktsforflytning med høyere nummer og navngir oppspenningen.
+- `general.pallet_changer` er true eller false. True betyr at maskinen har en palettveksler med to paletter. LinuxCNC-postprosessoren skriver da M60 mellom to seksjoner som oppgir ulike paletter, etter returen, og bare for de to navnene. En verdi som ikke er true eller false, avvises med en melding som navngir den. Et program som oppgir en tredje palett, eller som oppgir en palett bare i noen seksjoner, avvises med en melding som navngir det. Postprosessoren leser paletten fra programstrømmen.
 - `tooling.marking_head` angir merkehodet til en plasma-, vannjet- eller lasermaskin: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` og `dy` er merkehodets posisjon regnet fra skjærehodet, i filens lengdeenhet. `on_code` og `off_code` er M-kodenumre fra 1 til 999. En kode som styringen allerede bruker (M0-M9, M30, M60, M200-M213), avvises, og meldingen nevner koden. Det samme gjelder to like koder, en forskyvning på null og et merkehode på en annen maskintype. En Center Punch som merker med merkehodet, trenger denne blokken.
 - `tooling.max_tool_number` er det høyeste verktøynummeret i verktøytabellen. Alle postprosessorer avviser et høyere verktøynummer og nevner nummeret, før de skriver programmet: "tool number ... is above the machine tool table maximum ..." (verktøynummeret er over maksimum for maskinens verktøytabell). Gi verktøyet et nytt nummer, eller oppgi styringens virkelige grense i maskinfilen. En maskin som ikke oppgir noen grense, beholder postprosessorens egen regel. De medfølgende Tormach PathPilot-fresemaskinene oppgir 1000, og PathPilot-dreiebenkene 99.
 - `tooling.d_number: "tool-number"` gjør at postprosessoren for Siemens 840D skriver en skjæreegg D som er lik verktøynummeret T.
@@ -95,13 +96,13 @@ Biblioteket leverer også maskinene **Sienci AltMill 2x4**, **4x4** og **4x8**, 
 
 ## Dreiebenk
 
-Arbeidsspindelen roterer delen; X er en diameter. Båndet viser Drilling (den aksiale operasjonen Drill) og Turning (dreiing). Operasjoner for fresing avvises på en dreiebenk, og Drill tillates bare fordi et hull langs spindelaksen er det enkleste hullet for revolveren: et hull utenfor aksen avvises med en melding som navngir det.
+Arbeidsspindelen roterer delen; X er en diameter. Båndet viser Turning (dreiing) og Drill (den aksiale operasjonen Drill). Operasjoner for fresing avvises på en dreiebenk, og Drill tillates bare fordi et hull langs spindelaksen er det enkleste hullet for revolveren: et hull utenfor aksen avvises med en melding som navngir det.
 
 En oppspenning på en dreiebenk kan oppgi en **turtallsgrense for emneoppspenningen**, det vil si det høyeste turtallet chucken eller spennhylsen er beregnet for. Ved konstant skjærehastighet (G96) er turtallstaket som postes, det laveste av grensene til maskinen, verktøyet og emneoppspenningen. Ved konstant turtall (G97) avvises en operasjon over grensen i programsperren, og den begrenses aldri i stillhet. Sleidenes slaglengder vurderes på den postede banen.
 
 Filene for Tormach 8L, 15L Slant-PRO og 15LX Slant-PRO oppgir stiv gjenging (fra operatørhåndbøkene), så vinduet Machines viser **yes** for dem. I visningsvinduet ligger spindelaksen til en dreiebenk fra venstre mot høyre, og arbeidsområdet er en sylinder om denne aksen.
 
-Postprosessorer: Fanuc Lathe (standard for en dreiebenk) og Tormach PathPilot Lathe.
+Postprosessorer: Fanuc Lathe (standard for en dreiebenk), Tormach PathPilot Lathe og Siemens Sinumerik Lathe (808D og 801T, utkast — en bruker med maskinen må kjøre en prøvekjøring i luft, uten kontakt med materialet, og sende inn en **Machine support report** før raden sier **støttet**).
 
 Vanlige avvisninger: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` og `<post> does not serve <machine>, a turning machine` (en postprosessor for fresing på en oppspenning på dreiebenk).
 
@@ -160,4 +161,4 @@ Operasjoner vurderes mot maskinen ved posting, så å bytte en oppspenning til e
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

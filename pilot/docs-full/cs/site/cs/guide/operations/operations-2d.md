@@ -45,12 +45,13 @@ Starší projekty a řezné recepty bez uloženého **Přídavek na dně** se na
 **Ukázkové příklady**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Pohled shora na rovnoběžné průchody čelního frézování přes horní plochu polotovaru.](../../../operation-paths.svg#Face)
 
-**K čemu:** odebrání polotovaru nad součástí, obvykle jako první operace. Nové čelní frézování (Face) provádí řez od horní plochy polotovaru dolů k horní ploše součásti, po krocích. Na kartě **Geometry** mají skupiny Start point (počáteční bod) a Exit point (bod výjezdu) každá tlačítko **Pick**: kliknutí na součást nebo polotovar zapíše bod a generátor ho přichytí k rohu plochy. Výběr je aktivní pouze na této kartě. Zvolte tuto operaci místo kapsy, pokud je plochou k obrobení celá horní plocha polotovaru, a ne oblast uvnitř součásti.
+**K čemu:** odebrání polotovaru nad součástí, obvykle jako první operace. Nové čelní frézování (Face) provádí řez od horní plochy polotovaru dolů k horní ploše součásti, po krocích. Počáteční bod a bod výjezdu jsou **Automatic**. V otevřené skupině **Geometry** zapíše bod volba **Pick start** nebo **Pick exit** a kliknutí na součást nebo polotovar; generátor ho přichytí k rohu plochy. **Type X Y** vychází z automatického rohu. Zvolte tuto operaci místo kapsy, pokud je plochou k obrobení celá horní plocha polotovaru, a ne oblast uvnitř součásti.
 
 **Výběry:** žádné nejsou potřeba. Ve výchozím stavu provede čelní frézování celého obrysu polotovaru; výběry ho omezí na menší oblast.
 
@@ -69,7 +70,9 @@ V **Passes** zapněte **Arc turns at row ends**, chcete-li zaoblit obraty mezi �
 
 **Do not touch** najdete v **Geometry > Boundary > Boundaries** (hranice). Zvolte **Pick protected**, vyberte plochy modelu nebo řetězce hran, potom zvolte **Done** a **Apply**. **Clearance** přidává bezpečnou vzdálenost kolem celé sestavy nástroje (břity, stopka a držák nástroje). Řádky čelního frézování končí před chráněnými položkami, pokud na každé úrovni zbývá bezpečné místo; materiál v těchto místech zůstane neofrézovaný. Když chráněná položka zabrání jedné nebo více nižším úrovním čelního frézování, takže by čelní frézování skončilo nad **Cut Z**, CamCraft operaci odmítne s hlášením, které uvádí názvy (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`), místo aby skončil výš jen s poznámkou. Když na žádné úrovni není bezpečné místo pro čelní frézování, CamCraft operaci odmítne s hlášením `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Chráněné položky zůstávají zvýrazněné, dokud je operace vybraná.
 
-**Největší boční krok.** Operace čelního frézování odmítne boční krok širší, než kolik její nástroj obrobí v jednom řádku: mezi dvěma řádky by zůstalo stát žebro. Stopková fréza obrobí šířku rovnou svému průměru. Toroidní fréza obrobí šířku své rovné části, tedy průměr minus dva rádiusy rohu: toroidní fréza 10 mm s rádiusem rohu 1 mm dovolí nejvýše 8 mm. Čelní fréza s vyměnitelnými břitovými destičkami obrobí svůj řezný průměr na špičce (DC) minus dva rádiusy špičky, ne větší průměr na horním okraji svého řezu: fréza s úhlem 45 stupňů, DC 50 a špičkou 0.8 mm dovolí nejvýše 48.4 mm. Vedle stěny taková fréza nechá pás, na který nedosáhne, a operace to oznámí. Nové čelní frézování začíná s hodnotou 3 mm pro každý nástroj, proto pro stopkovou frézu 2 mm nastavte menší boční krok. Čelní frézování, kterému stačí jediný řádek, boční krok nepoužívá.
+**Největší boční krok.** Operace čelního frézování odmítne boční krok širší, než kolik její nástroj obrobí v jednom řádku: mezi dvěma řádky by zůstalo stát žebro. Stopková fréza obrobí šířku rovnou svému průměru. Toroidní fréza obrobí šířku své rovné části, tedy průměr minus dva rádiusy rohu: toroidní fréza 10 mm s rádiusem rohu 1 mm dovolí nejvýše 8 mm. Čelní fréza s vyměnitelnými břitovými destičkami obrobí svůj řezný průměr na špičce (DC) minus dva rádiusy špičky, ne větší průměr na horním okraji svého řezu: fréza s úhlem 45 stupňů, DC 50 a špičkou 0.8 mm dovolí nejvýše 48.4 mm. Nové čelní frézování začíná s hodnotou 3 mm pro každý nástroj, proto pro stopkovou frézu 2 mm nastavte menší boční krok. Čelní frézování, kterému stačí jediný řádek, boční krok nepoužívá.
+
+**Kam rovná část nedosáhne.** Toroidní fréza nebo fréza s úhlem nastavení ponechá materiál nad Cut Z tam, kam její rovná část nedosáhne: podél stěny, podél hran plochy širší než rovná část, která se obrobí jedním řádkem, a vedle přemostěné díry. Operace je potom ve stavu neúplné (incomplete) a její poznámka uvádí velikost: šířku pásu, výšku a šířku rohového hřebene nebo plochu vedle děr. Plochá stopková fréza žádný takový hřeben neponechá.
 
 **Časté důvody odmítnutí:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (boční krok ... mm nechává pásy, na které nástroj nedosáhne (pro tento nástroj nejvýše ... mm)); "staged facing needs a positive stepdown" (etážové čelní frézování vyžaduje kladnou hloubku řezu); "Top Z (first cut level) is below Cut Z" (Top Z, první úroveň řezu, je pod Cut Z); "clearance plane not above the first cut level" (rovina bezpečné vzdálenosti není nad první úrovní řezu); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (čelní frézování nemůže sjet na Cut Z mimo chráněné položky 'Do not touch').
 
@@ -81,6 +84,7 @@ V **Passes** zapněte **Arc turns at row ends**, chcete-li zaoblit obraty mezi �
 **Ukázkové příklady**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Pohled shora na jeden profil v ofsetu, sledovaný kolem stěny.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ V **Passes** zapněte **Arc turns at row ends**, chcete-li zaoblit obraty mezi �
 
 **Výběry:** plochy nebo uzavřené řetězce hran pro stěnu; otevřený řetězec lze přidat jako otevřenou hranici.
 
-**Stránka operace obrys.** 2D Contour (obrys) má jednosloupcovou stránku, ne karty. Stavový pruh nahoře zobrazuje jedno slovo stavu: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** nebo **Blocked**. Pod ním je šest sbalovacích skupin s nastavením: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** a **Accuracy and output**. Sbalená skupina zobrazuje jednořádkový souhrn svých hodnot a skupina s problémem zobrazuje výstražnou značku. Každý řádek výšky (**Clearance**, **Retract**, **Top**, **Bottom**) pod sebou zobrazuje výsledek jako Z v posunutí počátku daného upnutí; kde nelze určit Z v posunutí počátku (otočený nebo překlopený souřadný systém obrobku, případně souřadný systém pro součást ve vřeteni), zobrazí světové Z a uvede důvod. **Generate**, **Apply** a **Close** jsou v zápatí stránky; **Rename**, **Clear toolpath** a **Delete operation** jsou v její nabídce dalších možností.
+**Stránka operace obrys.** 2D Contour (obrys) má jednosloupcovou stránku, ne karty. Stavový pruh nahoře zobrazuje jedno slovo stavu: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** nebo **Blocked**. Pod ním je šest sbalovacích skupin s nastavením: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** a **Accuracy and output**. Sbalená skupina zobrazuje jednořádkový souhrn svých hodnot a skupina s problémem zobrazuje výstražnou značku. Každý řádek výšky (**Clearance**, **Retract**, **Top**, **Bottom**) pod sebou zobrazuje výsledek jako Z v posunutí počátku daného upnutí; kde nelze určit Z v posunutí počátku (otočený nebo překlopený souřadný systém obrobku, případně souřadný systém pro součást ve vřeteni), zobrazí světové Z a uvede důvod. **Generate**, **Apply** a **Close** jsou v zápatí stránky; **Rename**, **Clear toolpath**, **Discard edits** a **Delete operation** jsou v její nabídce dalších možností.
 
 **Finish in this operation** (skupina Passes) provede po hrubovacím průchodu řez dokončovací sekvencí. Je-li volba vypnutá, operace nemá žádný záznam dokončení. Je-li zapnutá, začíná s hodnotami **Finish allowance** (`A`) 0.25 mm (radiální materiál, který průchody dokončování odeberou navíc k **Stock to leave** `S`), **Finishing passes** (`N`) 1 (1 až 64) a **Spring passes** 0 (0 až 4).
 
 - **Radiální pásma:** hrubovací pásmo řeže na `S + A`, každý průchod dokončování `i` (`1..=N`) řeže na `S + A * ((N - i) / N)`, takže poslední průchod dokončování skončí na `S`, a každý vyjiskřovací průchod zopakuje tuto konečnou dráhu po stěně na `S`. Na stěně a dně zůstane konečný **Stock to leave** (`S`). Například `S = 0` mm, `A = 0.30` mm, `N = 2` a `1` vyjiskřovací průchod dávají přídavky pásem `0.30, 0.15, 0, 0` mm: hrubovací pásmo ponechá `0.30` mm, průchod dokončování 1 ponechá `0.15` mm, průchod dokončování 2 řeže na `0` mm (`S`) a vyjiskřovací průchod zopakuje tuto dráhu po stěně na `0` mm. S `S = 0.10` mm a stejnými hodnotami `A`, `N` a vyjiskřovacím průchodem je každé pásmo o `0.10` mm větší (`0.40, 0.25, 0.10, 0.10`) a zůstane `0.10` mm přídavku k ponechání; dokončovací přídavek `A` je materiál mezi hrubovacím pásmem a `S`, ne konečný ponechaný přídavek.
-- **Finish feed:** **Override finish feed** (skupina Tool and cutting data) po zapnutí zkopíruje aktuální posuvovou rychlost **Feed** do **Finish feed** a potom ji drží nezávisle na pozdějších úpravách hodnoty **Feed**; po vypnutí průchody dokončování a vyjiskřovací průchody opět přebírají **Feed**. Přepsaná hodnota zůstává v operaci, i když je sekvence vypnutá.
+- **Finish feed:** **Override finish feed** (skupina Tool) po zapnutí zkopíruje aktuální posuvovou rychlost **Feed** do **Finish feed** a potom ji drží nezávisle na pozdějších úpravách hodnoty **Feed**; po vypnutí průchody dokončování a vyjiskřovací průchody opět přebírají **Feed**. Přepsaná hodnota zůstává v operaci, i když je sekvence vypnutá.
 - **Nájezdy a výjezdy, odskoky a odmítnutí:** každé pásmo používá stejné nastavení nájezdu a výjezdu jako operace a mezi radiálními pásmy provede odskok do roviny bezpečné vzdálenosti. Platí stávající omezení korekce frézy (G41/G42), a pokud některé pozdější pásmo nelze čistě obrobit řezem, operace je odmítnuta s hlášením, které uvádí její název.
 - **Kdy použít samostatnou operaci:** samostatnou hrubovací a dokončovací operaci použijte, když dokončování vyžaduje jiný nástroj nebo jinou strategii nájezdu, a pro plošné vybírání kapsy použijte samostatný dokončovací průchod **2D Pocket**, místo abyste opakovali dráhu plošného vybírání. Apply odešle hodnoty stejnou úpravou s možností vrácení zpět jako MCP a chybná hodnota je odmítnuta s hlášením, které ji jmenuje.
 
@@ -179,6 +183,7 @@ Jeden seznam výběru může obsahovat uzavřené smyčky spolu s otevřenými �
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Tam, kde oblast obchází součást (omezení Outside), vedou Auto, Inside i Out
 
 Každý řez v plné šířce nástroje je na dráze uveden. Než spustíte postprocesor, přečtěte si tyto poznámky.
 
-**Start point and Exit point** (karta Lead in / Lead out) určují, kde se na každé úrovni najíždí a kde je výjezd. Zadejte X a Y v souřadnicích modelu, nebo klikněte na **Pick start** či **Pick exit** a potom klikněte do zobrazovacího okna.
+**Start** a **Exit** (skupina Entry and exit) určují, kde se na každé úrovni najíždí a kde je výjezd. Klikněte na **Type X Y** a zadejte X a Y v souřadnicích modelu, nebo klikněte na **Pick start** či **Pick exit** a potom klikněte do výřezu.
 
 - První prstenec každé úrovně začíná ve svém bodě nejbližším počátečnímu bodu. Tam se provede zanoření, sjezd po šroubovici nebo po rampě. Nájezd Arc sjíždí dolů mimo materiál, vně polotovaru, a jeho oblouk se tam napojí na prstenec. **Pass starts at** určuje, který prstenec je první.
 - Poslední prstenec každé úrovně pokračuje dál až do svého bodu nejbližšího bodu výjezdu a tam se nástroj zvedne.
@@ -468,7 +473,9 @@ Když je zapnuto **Entry positions (pre-drilled)**, provede drážka (operace Sl
 
 V každé hloubce nástroj vytvoří nájezdový otvor a řeže překrývající se smyčky podél drážky. Návrat Microlift projede zpět po právě vyříznutém oblouku v o něco vyšší souřadnici Z. Řez postupuje v tomto pořadí, takže každá smyčka začíná z místa, kde materiál odebral předchozí řez.
 
-**Časté důvody odmítnutí:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanál je příliš úzký na to, aby v něm nástroj dělal smyčky – vyřízněte ho jako obyčejnou drážku); "a loop width of ... leaves the channel" (smyčka dané šířky vyjíždí z kanálu); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikrozdvih by vedl návrat pracovní posuvovou rychlostí nad rovinou bezpečné vzdálenosti – pro vyšší přeskok použijte návrat s odskokem Retract).
+**Nejdelší dopředný krok.** Mezi dvěma smyčkami zůstává na stěně malý hrot a mezera od nájezdového otvoru k první smyčce je ještě širší: u širokého kanálu je širší než jeden poloměr nástroje. Operace odmítne dopředný krok, jehož hroty jsou vyšší než 6.7 % průměru nástroje (0.67 mm u nástroje 10 mm), a uvede nejdelší krok, který vyhoví. Krok o velikosti jednoho poloměru nástroje vyhoví v úzkém kanálu; široký kanál potřebuje kratší krok a ve velmi širokém kanálu žádný dopředný krok nevyhoví - hlášení o odmítnutí uvede větší nástroj nebo operaci Pocket či Adaptive. Výchozí mez záběru 90 stupňů delší krok zkrátí. Poznámka uvede hrot, když se vyplatí obrys pro dokončování.
+
+**Časté důvody odmítnutí:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanál je příliš úzký na to, aby v něm nástroj dělal smyčky - vyřízněte ho jako obyčejnou drážku); "a loop width of ... leaves the channel" (smyčka dané šířky vyjíždí z kanálu); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (dopředný krok ponechá pásy, na které nástroj nedosáhne; pravidlo o hrotech platí jen do uvedené délky kroku pro tento nástroj a kanál; ve velmi širokém kanálu nevyhoví žádný dopředný krok - řez provede větší nástroj nebo operace Pocket či Adaptive); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikrozdvih by vedl návrat pracovní posuvovou rychlostí nad rovinou bezpečné vzdálenosti - pro vyšší přeskok použijte návrat s odskokem Retract).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ V katalogu zatím není žádný příklad.
 
 Šířka vybrání se měří v nejširším místě frézy: na obvodu frézy na T-drážky nebo na drážky pro pera, v rohu špičky rybinové frézy, na rovníku frézy lollipop. První průchod vede po ose. Každá další dvojice průchodů rozšíří vybrání o boční krok.
 
+**Největší boční krok.** Slot Undercut (vybrání v drážce) odmítne boční krok, který mezi dvěma průchody ponechá proužek. Fréza na T-drážky nebo na drážky pro pera obrobí na dně šířku své rovné části: průměr hlavy minus dva rádiusy rohu, takže fréza 10 mm s rádiusem rohu 1 mm dovolí nejvýše 8 mm. Rybinová fréza obrobí úzký konec své hlavy: rybinová fréza 20 mm, 60 stupňů, s hlavou vysokou 5 mm dovolí nejvýše 14.226 mm. Fréza lollipop dovolí nejvýše průměr své koule; koule ponechá na dně hřebínky a poznámka je uvede, když jsou vysoké. Drážka příliš úzká na to, aby vznikl proužek, dovolí libovolný boční krok.
+
 Délka nájezdu je vzdálenost od A zpět po linii drážky k bodu, kde fréza sjíždí dolů a vyjíždí nahoru. Tento bod umístěte mimo polotovar nebo do kapsy, kterou vyřízla dřívější operace.
 
 Nejprve operací Slot vyřízněte drážku pro krček a její šířku zadejte jako šířku drážky pro krček. Rybina nebo drážka pro pero, která je nahoře otevřená, žádnou drážku pro krček nepotřebuje.
 
 **Kontroly, které zablokují postprocesing:** pohyb v ose Z, když materiál stojí v hlavě frézy nebo nad ní ("moves the undercut cutter in Z with material in or over its head" – fréza na vybrání se pohybuje v Z s materiálem v hlavě nebo nad ní); krček nebo držák nástroje v materiálu nad hlavou ("shank/ holder ... collides with the uncut stock" – stopka nebo držák koliduje s neobrobeným polotovarem), což nastane, když drážka pro krček chybí nebo je příliš úzká; hlava nebo krček uvnitř součásti.
 
-**Časté důvody odmítnutí:** "entry slot ... mm is too narrow for the ... mm cutter neck" (nájezdová drážka je pro krček frézy příliš úzká); "undercut width ... mm is narrower than the ... mm cutter head" (šířka vybrání je menší než hlava frézy); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (řez operací Slot Undercut se provádí frézou na T-drážky, na drážky pro pera, rybinovou frézou nebo frézou lollipop).
+**Časté důvody odmítnutí:** "entry slot ... mm is too narrow for the ... mm cutter neck" (nájezdová drážka je pro krček frézy příliš úzká); "undercut width ... mm is narrower than the ... mm cutter head" (šířka vybrání je menší než hlava frézy); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (boční krok ponechá pásy, na které nástroj nedosáhne; uvedena je největší přípustná hodnota pro tento nástroj); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (řez operací Slot Undercut se provádí frézou na T-drážky, na drážky pro pera, rybinovou frézou nebo frézou lollipop).
 
 **Simulace:** zobrazení polotovaru odebírá skutečný tvar hlavy a krčku, takže vybrání je vidět pod svým stropem. Kontrola programu, která probíhá před postprocesingem, čte polotovar shora a polotovar ve vybrání ponechává tak, jak byl; vybrání místo ní posuzují výše uvedené kontroly.
 
@@ -576,6 +585,14 @@ Středová linie je **střední osa**: středy kružnic, které se vejdou dovnit
 
 **Výběry:** uzavřené obrysy. V-bit vede řez uvnitř nich.
 
+S celým modelem jako zdrojem provádí V-nástroj řez uvnitř obrysu, který má model na Top Z. Použijte k tomu model, který obsahuje jen písmena, přičemž každý otvor písmene (jako v O) je otevřený až ke spodní straně modelu. Součást, která má písmena vyrytá v sobě nebo která má vedle obrysu níže položenou rovnou plochu, je odmítnuta: řez operací Carve by poškodil její hotovou horní plochu. Místo toho vyberte hrany gravírování.
+
+S polotovarem jako zdrojem provádí V-nástroj řez uvnitř obrysu polotovaru. Polotovar, který obsahuje takovou součást, je také odmítnut, pokud řez operací Carve jde dostatečně hluboko, aby součást zasáhl. Totéž platí pro součást se šikmou nebo zaoblenou plochou nad Bottom. Hlášení součást jmenuje. Chcete-li obrobit jen polotovar nad součástí, nastavte Bottom nad součást.
+
+Výběr na polotovaru, například jeho horní plochy, se řídí stejným pravidlem, když vybraná oblast překrývá horní plochu takové součásti, a to i vybrané součásti vedle polotovaru. Hrany gravírování a podklad kolem vystouplých písmen se vyřezávají. Nastavte Bottom na dno gravírování nebo na podklad: hlubší Bottom je odmítnut. V-nástroj musí také sledovat stěny gravírování. Když je stěna plošší než bok V-nástroje nebo když ve vybraném zahloubení stojí strmá plocha, operace V-Carve je odmítnuta a hlášení uvádí hloubku řezu. V-nástroj s větším úhlem může sledovat plošší stěnu. Kde se dvě stěny setkávají v rohu součásti, který směřuje do gravírování, musí být strmější než bok nástroje. Nastavte Top na výšku součásti vedle vybraného obrysu: když je tam součást výš než Top, bok V-nástroje do ní udělá řez a operace V-Carve je odmítnuta.
+
+Síť modelu nebo součásti v polotovaru musí ukazovat, která její strana je vnější. Těleso s ploškami orientovanými oběma směry nebo s otevřenou skořepinou je odmítnuto, protože by v něm mohlo být přehlédnuto gravírování. Otevřenou skořepinu vytvoří mezera v síti širší než 0.005 mm. Odmítnut je také model s uzavřeným dutým prostorem nad Bottom. Opravte síť nebo model znovu exportujte, nebo vyberte hrany gravírování. Totéž platí pro výběr na polotovaru, který překrývá horní plochu takové součásti.
+
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
 | Výšky | Top Z | horní strana modelu (počáteční hloubka) |
@@ -586,7 +603,9 @@ Středová linie je **střední osa**: středy kružnic, které se vejdou dovnit
 
 Kde je tvar širší než kužel v maximální hloubce, špička se zastaví na Bottom Z. Flat clearing pak toto dno zarovná řezem s bočním krokem na dně; je-li vypnuto, zůstane v širokých místech materiál, na který kužel nedosáhne.
 
-**Častá odmítnutí:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve provádí řez kuželem V-bitu – potřebuje frézu na srážení hran); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (délka břitu na kuželu nástroje nestačí na maximální hloubku této operace); "V-Carve needs Top of Part Z: set the height" (V-Carve potřebuje horní stranu součásti v Z: nastavte výšku).
+**Největší boční krok na dně.** Čištění dna odmítne boční krok na dně, který může ponechat žebro v plné hloubce. Mez je polovina šířky řezu kužele v maximální hloubce: 90stupňový V-nástroj v hloubce 2 mm dovolí nejvýše 1.990 mm. Ostrá špička ponechá při každém bočním kroku malé hřebínky; když jsou vysoké, poznámka je uvede.
+
+**Časté důvody odmítnutí:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (řez operací V-Carve se provádí kuželem V-nástroje - je potřeba fréza na srážení hran); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (břit kužele je kratší než maximální hloubka této operace); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (boční krok na dně ponechá pásy, na které nástroj nedosáhne); "V-Carve needs Top of Part Z: set the height" (nastavte výšku Top of Part Z); "this model has a flat floor ... mm under Top beside that outline" (model má vedle tohoto obrysu rovné dno pod Top); "this model closes a hole of that outline under Top" (model uzavírá pod Top díru tohoto obrysu); "the model has a body with facets that are wound both ways" (těleso má plošky orientované oběma směry), "with an open shell" (s otevřenou skořepinou), "with an edge that more than two facets share" (s hranou sdílenou více než dvěma ploškami), "with no volume" (bez objemu) nebo "that is wound inside-out" (orientované naruby) (také uzavřený dutý prostor nad Bottom of Part Z: nastavte Bottom nad něj); "the picked recess has a steep finished face that the V-bit cannot follow" (vybrané zahloubení má strmou hotovou plochu, kterou V-nástroj nedokáže sledovat); "this part stands over Top of Part Z beside the picked area" (tato součást vyčnívá vedle vybrané oblasti nad Top of Part Z).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Kde je tvar širší než kužel v maximální hloubce, špička se zastaví na 
 **Ukázkové příklady**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Pohled v řezu na kužel nástroje pro zkosení, který leží podél plochy zkosení.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +687,8 @@ Při uzavřeném průchodu ze zdroje z modelu zapisuje 2D Chamfer oblouky kruhov
 
 Plochá operace Circular obrobí všechny prstence jedné úrovně jedním průjezdem v hloubce, s jedním nájezdem na každé úrovni, a to na prvním prstenci podle pořadí **Pass starts at**. Přechod z prstence na další je radiální pohyb posuvovou rychlostí v rovině řezu, jehož bezpečnost je prokázána pravidlem prstenců, takže nástroj u každého prstence nestoupá a znovu nenajíždí. Přechod, u kterého to prokázat nelze, se místo toho provede se zdvihem a poznámka u dráhy uvede důvod. Poloměry prstenců a oblouky jednotlivých prstenců se nemění.
 
+Rovná operace Circular má počáteční bod a bod výjezdu (karta Geometry nebo kliknutí ve výřezu). Každý bod se čte jako polopřímka ze středu kruhu; počítají se jen jeho X a Y. První prstenec pořadí **Pass starts at** začíná na počáteční polopřímce a každý další začíná na protilehlé. Na poslední úrovni udělá poslední prstenec řez po celé otáčce a potom pokračuje ve směru řezu k polopřímce výjezdu. Bod ve středu, mimo kruh, u klenuté operace Circular nebo u nakloněné operace Circular je odmítnut a hlášení to konkrétně uvede. Bez nastaveného bodu se dráha nemění.
+
 Při výjezdu **Perpendicular** opouští poslední prstenec každé úrovně stěnu řeznou posuvovou rychlostí, přímo směrem ke středu kruhu, než se nástroj zdvihne. Prstenec příliš malý pro výjezd nemá místo na odjetí do strany: tam nástroj vyjede posuvovou rychlostí přímo nahoru ze svého vlastního řezu a dráha to uvede. Bez nastaveného výjezdu se dráha nemění.
 
 Zdvižený přechod se vrací dolů pomocí Ramp nebo Helix, podle vaší volby. Kde to není možné, nástroj se místo toho zanoří. Pokud toto zanoření vjede do sloupce, který žádný dřívější řez neuvolnil, dráha vydá varování `EntryStandIn` (počítá každé takové zanoření) a poznámka uvede "plunged into material at the plunge feed" (zanoření do materiálu posuvovou rychlostí pro zanoření). Varování je jen informativní: postprocesing se neblokuje. Nástroj, který neřeže přes střed, takové zanoření nikdy nedostane; jeho zdvižené přechody se vracejí dolů po šroubovici. Střed, který leží mimo mikrometrovou mřížku o zlomek mikrometru, spojuje své prstence v rovině jako každý jiný.
@@ -697,6 +719,8 @@ Dno typu **Vault** zachovává pořadí prstenec po prstenci: každý prstenec m
 
 **Závit pod válcovým zahloubením** se řeže od dna zahloubení dolů, v užším otvoru pod ním. Tři případy jsou odmítnuty s uvedením názvu a s X Y otvoru: otvor, který nevede nepřerušeně dolů až ke dnu závitu ("thread milling cuts only a bore it can see"); závit, který zasahuje do osazení, kde je úzký otvor nad dnem závitu hluboký méně než jedno stoupání; a osazení, které stojí uvnitř velkého průměru závitu, kde by do něj zuby frézy řezaly.
 
+**Průchozí díra** se opatří závitem až ke svému výstupnímu konci. Fréza vyjede za výstupní konec o hodnotu **Break-through** (karta Heights). Výchozí je jedna rozteč, nebo čtvrtina stoupání u závitu s více než 4 chody, protože nájezdový oblouk vystoupá o čtvrtinu stoupání, než závit začne. Pokud zadáte kratší přesah než toto stoupnutí, operace má poznámku, která uvádí, jaká část díry u výstupního konce nemá závit. Fréza potřebuje pod součástí tolik volného místa.
+
 **Běžná odmítnutí:** "thread milling needs at least one hole" (frézování závitu vyžaduje alespoň jeden otvor); "a thread mill needs a positive pitch to time its helix against" (závitová fréza vyžaduje kladné stoupání pro časování šroubovice); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (přísuv musí ležet mezi nulou a hloubkou závitu pro toto stoupání); "the thread at (...) reaches into the step ..." (závit zasahuje do osazení); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (osazení nad závitem stojí uvnitř velkého průměru závitu).
 
 ## Drill (vrtání)
@@ -707,6 +731,7 @@ Dno typu **Vault** zachovává pořadí prstenec po prstenci: každý prstenec m
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Boční pohled na osový vrtací zdvih a odskok.](../../../operation-paths.svg#Drill)
@@ -797,4 +822,4 @@ Příklad: zahloubení pro M6, Ø11 x 7 do hloubky, se stopkovou frézou Ø6 s r
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

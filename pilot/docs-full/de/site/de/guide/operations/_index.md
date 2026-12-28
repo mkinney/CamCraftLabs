@@ -49,7 +49,7 @@ Die Registerkarten sind:
 - **Feeds:** Drehzahl und Vorschübe.
 - **Machine:** nur bei den wenigen Arten, die eine eigene Maschinenfunktion ansteuern.
 
-Änderungen auf einer Seite bleiben ausstehend, bis Sie auf **Apply** oder {{ <icon name="act-generate" /> }} **Generate** klicken. Beides lässt sich mit Ctrl+Z (Cmd+Z unter macOS) rückgängig machen.
+Änderungen auf einer Seite bleiben ausstehend, bis Sie auf **Apply** oder {{ <icon name="act-generate" /> }} **Generate** klicken. **Close** und ein Wechsel auf eine andere Seite übernehmen sie ebenfalls; **Discard edits** im Menü für weitere Befehle der Seite verwirft sie. Übernommene Änderungen lassen sich mit Ctrl+Z (Cmd+Z unter macOS) rückgängig machen.
 
 Jede Art des Drehens hat einen eigenen Abschnitt mit Einstellungen, Standardwerten und häufigen Ablehnungen unter [Arbeitsgänge zum Drehen](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Dieses Rezept ist nicht dasselbe wie die Schnittdaten eines Wasserstrahl- oder L
 
 {{ <icon name="act-generate" /> }} **Generate** berechnet die Werkzeugbahn und prüft sie. Ein Arbeitsgang kann sich in einem von drei Zuständen befinden (angezeigt durch sein Symbol im Browser):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** Die Werkzeugbahn wurde noch nie erzeugt.
-- {{ <icon name="badge-stale" /> }} **Stale:** Etwas, wovon der Arbeitsgang abhängt (das Modell, das Rohteil, das Werkzeug, der Werkstücknullpunkt oder seine eigenen Einstellungen), hat sich seit dem Erzeugen geändert. Erzeugen Sie ihn erneut.
-- {{ <icon name="badge-ok" /> }} **Generated:** Die zwischengespeicherte Werkzeugbahn passt zu ihren Eingaben.
+- {{ <icon name="badge-never" /> }} **Never generated:** Die Werkzeugbahn wurde noch nie erzeugt.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** Etwas, wovon der Arbeitsgang abhängt (das Modell, das Rohteil, das Werkzeug, der Werkstücknullpunkt oder seine eigenen Einstellungen), hat sich seit dem Erzeugen geändert. Erzeugen Sie ihn erneut.
+- {{ <icon name="badge-ok" /> }} **Up to date:** Die zwischengespeicherte Werkzeugbahn passt zu ihren Eingaben.
 
 In der Desktop-App wird eine Werkzeugbahn im Hintergrund generiert. Währenddessen zeigt eine Karte oben in der Mitte des Ansichtsfensters **Erzeugen** mit dem Namen des Arbeitsgangs, "(2 of 5)", wenn weitere Arbeitsgänge darauf warten, an die Reihe zu kommen, die bisherige Laufzeit in Sekunden, einen Fortschrittsbalken und eine Schaltfläche **Cancel generation**. Die Karte verschwindet, wenn die Werkzeugbahn fertig vorliegt, wenn die Generierung abgelehnt wird (der Grund bleibt in der Karte **Issues**) oder wenn Sie abbrechen. Beim Abbrechen bleibt die alte Werkzeugbahn erhalten, und die wartenden Arbeitsgänge werden verworfen.
 
@@ -119,4 +119,4 @@ Die mehrachsigen Arten, Probe, Plasma Profile, Waterjet Profile, Laser Profile u
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

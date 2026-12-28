@@ -33,6 +33,8 @@ Deze pagina geeft de toetsen en aanwijzergebaren die CamCraft nu koppelt. Elke r
 
 Nieuw, openen, opslaan, posten, afsluiten, kopiëren, plakken en verwijderen doen niets zolang een tekstveld de toetsenbordinvoer heeft, zodat een getypte letter nooit een dialoogvenster opent. Ongedaan maken en opnieuw uitvoeren werken overal.
 
+De toetsen die het document achter een venster wijzigen (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P en I) doen ook niets zolang een bibliotheek-, editor-, instellingen- of vraagvenster open is, zoals de gereedschapsbibliotheek, en de statusregel zegt welk venster de toets vasthoudt; de toetsen voor File (New, Open, Save, Post, Quit) werken nog wel.
+
 ## Vensters en vragen
 
 Escape sluit het bovenste venster van een stapel: **Tips**, **Keyboard shortcuts**, **Panel setups**, de invoer **Set API key** en vergelijkbare vensters. Eén druk sluit één venster, nooit het venster eronder, en Escape wacht zolang er een vraag openstaat. Bij het sluiten van de invoer **Set API key** wordt niets opgeslagen.
@@ -152,7 +154,7 @@ In een smal Properties-deelvenster, bijvoorbeeld bij 1280 x 720, blijven de knop
 Hiervoor is er nu in de app geen toetsenbord- of muisbediening:
 
 - Ctrl met de pijltoetsen om het beeld te verschuiven.
-- Een sneltoets voor Paths (banen) en Deviate in het lint, of voor de Setup-groepen (de groepen voor de opspanning): Setups (opspanningen), Stock, Origin (oorsprong), Tools (gereedschappen).
+- Een sneltoets voor Paths (banen) en Deviate, of voor de opdrachten van de groep Setup (Setup, Stock, Origin (oorsprong), Tools (gereedschappen)).
 - Alles selecteren (Cmd+A of Ctrl+A) buiten een tekstveld.
 - In de standaard muisindeling: het beeld verschuiven door te slepen met Ctrl, Shift of Alt, of met alleen de middelste knop. Andere muisindelingen hebben dit wel.
 - Escape of Enter in de machine-editor en de editor voor de gereedschapsvorm. Beide bevatten een concept dat u typt, dus geen enkele toets past het toe of verwerpt het: gebruik **Apply**, **Revert to mounted** of de sluitknop.
@@ -160,4 +162,4 @@ Hiervoor is er nu in de app geen toetsenbord- of muisbediening:
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

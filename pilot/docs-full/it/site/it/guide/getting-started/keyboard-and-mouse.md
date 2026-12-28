@@ -154,7 +154,7 @@ In un riquadro Properties stretto, per esempio a 1280 x 720, il pulsante **Set**
 Per queste funzioni oggi nell'app non esiste alcuna assegnazione a tastiera o mouse:
 
 - Ctrl con i tasti freccia per la panoramica.
-- Una scorciatoia per Paths (traiettorie) e Deviate della barra multifunzione, o per i gruppi Setup (piazzamento): Setups, Stock, Origin (origine), Tools (utensili).
+- Una scorciatoia per Paths (traiettorie) e Deviate, o per i comandi del gruppo Setup (piazzamento): Setup, Stock (grezzo), Origin (origine), Tools (utensili).
 - Seleziona tutto (Cmd+A o Ctrl+A) al di fuori di un campo di testo.
 - Nella mappatura predefinita del mouse: la panoramica trascinando con Ctrl, Shift o Alt, oppure con il solo pulsante centrale. Altre mappature offrono queste funzioni.
 - Escape o Enter nell'editor della macchina e nell'editor della forma dell'utensile. Entrambi contengono una bozza che si digita, quindi nessun tasto la applica o la scarta: usare **Apply**, **Revert to mounted** o il pulsante di chiusura.
@@ -162,4 +162,4 @@ Per queste funzioni oggi nell'app non esiste alcuna assegnazione a tastiera o mo
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

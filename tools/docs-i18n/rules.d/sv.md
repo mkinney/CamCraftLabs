@@ -4,3 +4,4 @@ Swedish, the clamp of a rotary axis: its brake or lock. *Klämma* reads as the c
 Swedish, the tool library of the app: *verktygsbibliotek*. *Verktygstabell* is the tool table in the control.
 Swedish, a geometric feature: *geometrielement*, not *funktion*. A tilt is not *lutningsbar*, able to tilt. Gauge length is not the tool length.
 Swedish, rapid: *snabbmatning*, the word of the guide.
+Swedish, lead angle of a face mill: *ställvinkel*. *Framlutningsvinkel* is the tool tilt. Thread pitch: *gängdelning*; thread lead: *stigning*. A flat end mill: *plan pinnfräs*, because *planfräs* is a face mill.

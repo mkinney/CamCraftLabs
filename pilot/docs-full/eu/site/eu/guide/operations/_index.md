@@ -49,7 +49,7 @@ Fitxak hauek dira:
 - **Feeds:** ardatz nagusiaren biraketa-abiadura eta aitzinapen-abiadurak.
 - **Machine:** beren makina-funtzio propio bat gidatzen duten mota gutxi batzuetan bakarrik.
 
-Orri bateko aldaketak zain geratzen dira **Apply** edo {{ <icon name="act-generate" /> }} **Generate** sakatu arte. Biak desegin daitezke Ctrl+Z bidez (Cmd+Z macOS-en).
+Orri bateko aldaketak zain geratzen dira **Apply** edo {{ <icon name="act-generate" /> }} **Generate** sakatu arte. **Close** botoiak eta beste orri batera aldatzeak ere aplikatu egiten dituzte; orriaren menu gehigarriko **Discard edits** aukerak baztertu egiten ditu. Aplikatutako aldaketak Ctrl+Z bidez desegin daitezke (Cmd+Z macOS-en).
 
 Torneaketa mota bakoitzak bere atala du, ezarpenekin, balio lehenetsiekin eta ohiko errefusekin, [Torneaketa-eragiketak](@/guide/operations/operations-turning.md) orrian.
 
@@ -89,9 +89,9 @@ Errezeta hau ez da ur-zorrotadako edo laserreko erreminta baten ebaketa-datuen g
 
 {{ <icon name="act-generate" /> }} **Generate** botoiak erremintaren ibilbidea kalkulatzen eta egiaztatzen du. Eragiketa bat hiru egoeratako batean egon daiteke (arakatzaileko ikonoak erakusten du):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** erremintaren ibilbidea ez da inoiz sortu.
-- {{ <icon name="badge-stale" /> }} **Stale:** eragiketak oinarri duen zerbait (modeloa, pieza gordina, erreminta, piezaren zero-puntu gordea edo eragiketaren beraren ezarpenak) aldatu egin da erremintaren ibilbidea sortu zenetik. Sortu ibilbidea berriro.
-- {{ <icon name="badge-ok" /> }} **Generated:** cachean dagoen erremintaren ibilbidea bat dator bere sarrera-datuekin.
+- {{ <icon name="badge-never" /> }} **Never generated:** ez da inoiz sortu.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** eragiketak oinarri duen zerbait (modeloa, pieza gordina, erreminta, piezaren zero-puntua edo eragiketaren beraren ezarpenak) aldatu egin da sortu zenetik. Sortu berriro.
+- {{ <icon name="badge-ok" /> }} **Up to date:** cachean dagoen erremintaren ibilbidea bat dator bere sarrera-datuekin.
 
 Mahaigaineko aplikazioan, erremintaren ibilbidea atzeko planoan sortzen da. Sortzen ari den bitartean, bista-leihoaren goiko erdialdean txartel batek **Sortzea** erakusten du, eragiketaren izenarekin, "(2 of 5)" eragiketa gehiago beren txandaren zain daudenean, exekutatzen daraman segundo kopurua, aurrerapen-barra bat eta **Cancel generation** botoia. Txartela desagertu egiten da erremintaren ibilbidea iristen denean, sortzea errefusatzen denean (arrazoia **Issues** txartelean geratzen da), edo zuk bertan behera uzten duzunean. Bertan behera uzteak erremintaren ibilbide zaharra mantentzen du eta zain dauden eragiketak baztertzen ditu.
 
@@ -119,4 +119,4 @@ Ardatz anitzeko motek, Probe, Plasma Profile, Waterjet Profile, Laser Profile et
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

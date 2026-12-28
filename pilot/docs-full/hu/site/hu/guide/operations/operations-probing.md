@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Ez az oldal gépi fordítás. Anyanyelvi beszélő még nem ellenőrizte. Ha eltér az angol oldaltól, az angol oldal a helyes.
 
-Ez az oldal a **Probe** művelet referenciája; a művelet a [műveletek](@/guide/operations/_index.md) menüszalag **Drilling** csoportjában található. Magukról a fülekről és arról, hogy egy kattintás mit jelöl ki, az említett oldalon olvashat; arról, hogy egy elutasítás általában mit jelent, lásd: [Az elutasítás értelmezése](@/guide/reference/refusals.md).
+Ez az oldal a **Probe** művelet referenciája; a művelet a [műveletek](@/guide/operations/_index.md) menüszalag **Probe** csoportjában található. Magukról a fülekről és arról, hogy egy kattintás mit jelöl ki, az említett oldalon olvashat; arról, hogy egy elutasítás általában mit jelent, lásd: [Az elutasítás értelmezése](@/guide/reference/refusals.md).
 
 A hosszak mm-ben (hüvelykes dokumentumban hüvelykben), az előtolások mm/min (in/min) egységben értendők.
 
@@ -81,4 +81,4 @@ A Fanuc, Haas, Sinumerik, Mazak, Doosan DNM és Tormach posztprocesszorok kiírj
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

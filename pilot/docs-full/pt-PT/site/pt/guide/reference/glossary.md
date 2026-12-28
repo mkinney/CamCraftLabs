@@ -43,7 +43,7 @@ Cada entrada indica como o CamCraft usa o termo e tem uma ligação para a pági
 
 **Mill-turn.** No CamCraft, um torno (um centro de torneamento multitarefa) que também faz fresagem com ferramentas acionadas, geralmente num eixo C, pelo que fresa e torneia numa única preparação. Mill-turning, no grupo Setup, mostra os grupos de operações de fresagem e de torneamento. A máquina integrada é `millturn.mch` (Multitasking 5-axis). O mesmo termo é por vezes usado para o torneamento numa fresadora, que é uma preparação diferente: veja essa entrada. Consulte [Preparações](@/guide/set-up/setups.md#machines).
 
-**Modelo.** Uma grelha 3D, um ficheiro STEP ou um projeto do SolidCraft importado (STL, OBJ, STEP, `.sc` ou `.solidcraft`) que descreve a peça. Importe-o com **Model** no grupo File. Consulte [Primeira utilização](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Modelo.** Uma grelha 3D, um ficheiro STEP ou um projeto do SolidCraft importado (STL, OBJ, STEP, `.sc` ou `.solidcraft`) que descreve a peça. Importe-o com **File > Import model…**. Consulte [Primeira execução](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Ficheiro nativo.** O ficheiro próprio de um programa CAD (`.f3d`, `.sldprt`), com o seu histórico editável de operações de modelação (features). O CamCraft não o abre: exporte em STEP ou converta-o com o Dutchman. Consulte [Do modelo à máquina](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Cada entrada indica como o CamCraft usa o termo e tem uma ligação para a pági
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

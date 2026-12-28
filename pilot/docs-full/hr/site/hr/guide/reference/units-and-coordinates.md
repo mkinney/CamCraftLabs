@@ -15,7 +15,7 @@ Većina pogrešaka s jedinicama i koordinatama nastaje zbog pretpostavke da dva 
 
 ## Jedinica dokumenta i jedinica programa
 
-Unutar CamCrafta svaka je duljina uvijek u milimetrima. **Jedinica dokumenta** (milimetri ili inči, bira se postavkom **Units** na stranici Setup > Stock) samo je leća kroz koju gledate: mijenja način na koji se duljine i posmaci prikazuju i upisuju te kako ih poruke navode. Vrijednost upisana u inčima pretvara se u milimetre pri unosu, a pohranjena geometrija i parametri ne mijenjaju se kad leću vratite natrag.
+Unutar CamCrafta svaka je duljina uvijek u milimetrima. **Jedinica dokumenta** (milimetri ili inči, bira se postavkom **Program units** na stranici Post) samo je leća kroz koju gledate: mijenja način na koji se duljine i posmaci prikazuju i upisuju te kako ih poruke navode. Vrijednost upisana u inčima pretvara se u milimetre pri unosu, a pohranjena geometrija i parametri ne mijenjaju se kad leću vratite natrag.
 
 **Jedinica programa** je ona koju zapisuje postprocesor, a to je jedinica dokumenta: svakom se postprocesoru prenosi taj izbor, nikad jedinica iz datoteke s opisom stroja.
 
@@ -77,4 +77,4 @@ Pogledajte i [Stezanja](@/guide/set-up/setups.md) te [Postprocesiranje](@/guide/
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

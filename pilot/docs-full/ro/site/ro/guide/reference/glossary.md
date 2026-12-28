@@ -43,7 +43,7 @@ Fiecare intrare spune cum folosește CamCraft termenul și conține o legătură
 
 **Mill-turn.** În CamCraft, un strung (un centru de strunjire multitasking) care și frezează cu scule antrenate, de obicei pe o axă C, astfel încât frezează și strunjește într-o singură amplasare. Mill-turning din grupul Setup afișează atât grupurile de operații de frezare, cât și pe cele de strunjire. Mașina încorporată este `millturn.mch` (Multitasking 5-axis). Același termen este folosit uneori pentru strunjirea pe o mașină de frezat, care este o amplasare diferită: consultați acel articol. Consultați [Amplasări](@/guide/set-up/setups.md#machines).
 
-**Model.** Un caroiaj 3D importat, un fișier STEP sau un proiect SolidCraft (STL, OBJ, STEP, `.sc` sau `.solidcraft`) care descrie piesa. Importați-l cu **Model** din grupul File. Consultați [Prima rulare](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Un caroiaj 3D importat, un fișier STEP sau un proiect SolidCraft (STL, OBJ, STEP, `.sc` sau `.solidcraft`) care descrie piesa. Importați-l cu **File > Import model…**. Consultați [Prima rulare](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Fișier nativ.** Fișierul propriu al unui program CAD (`.f3d`, `.sldprt`), cu istoricul său editabil de caracteristici. CamCraft nu îl deschide: exportați STEP sau convertiți-l cu Dutchman. Consultați [De la model la mașină](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Fiecare intrare spune cum folosește CamCraft termenul și conține o legătură
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

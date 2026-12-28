@@ -49,7 +49,7 @@ Las pestañas son:
 - **Feeds:** velocidad del husillo y velocidades de avance.
 - **Machine:** solo en los pocos tipos que accionan una función de máquina específica de ese tipo.
 
-Los cambios en una página quedan pendientes hasta que haga clic en **Apply** o en {{ <icon name="act-generate" /> }} **Generate**. Ambas acciones se pueden deshacer con Ctrl+Z (Cmd+Z en macOS).
+Los cambios en una página quedan pendientes hasta que haga clic en **Apply** o en {{ <icon name="act-generate" /> }} **Generate**. **Close** y un cambio a otra página también los aplican; **Discard edits**, en el menú de más opciones de la página, los descarta. Los cambios aplicados se pueden deshacer con Ctrl+Z (Cmd+Z en macOS).
 
 Cada tipo de torneado tiene su propia sección, con sus ajustes, valores predeterminados y rechazos habituales, en [Operaciones de mecanizado de torneado](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Esta receta no es lo mismo que los datos de corte de una herramienta de chorro d
 
 {{ <icon name="act-generate" /> }} **Generate** calcula la trayectoria de la herramienta y la comprueba. Una operación de mecanizado puede estar en uno de tres estados (indicado por su icono en el navegador):
 
-- {{ <icon name="badge-never" /> }} **Aún sin trayectoria de la herramienta:** nunca se ha generado.
-- {{ <icon name="badge-stale" /> }} **Obsoleta:** algo de lo que depende (el modelo, la pieza en bruto, la herramienta, el decalaje de origen o sus propios ajustes) ha cambiado desde que se generó. Vuelva a generarla.
-- {{ <icon name="badge-ok" /> }} **Generada:** la trayectoria de la herramienta almacenada en caché coincide con sus datos de entrada.
+- {{ <icon name="badge-never" /> }} **Never generated:** nunca se ha generado.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** algo de lo que depende (el modelo, la pieza en bruto, la herramienta, el decalaje de origen o sus propios ajustes) ha cambiado desde que se generó. Vuelva a generarla.
+- {{ <icon name="badge-ok" /> }} **Up to date:** la trayectoria de la herramienta almacenada en caché coincide con sus datos de entrada.
 
 En la aplicación de escritorio, la trayectoria de la herramienta se genera en segundo plano. Mientras se ejecuta, una tarjeta en la parte superior central del área de visualización muestra **Generación** con el nombre de la operación de mecanizado, "(2 of 5)" cuando hay más operaciones esperando su turno, los segundos transcurridos, una barra de progreso y un botón **Cancel generation**. La tarjeta desaparece cuando la trayectoria de la herramienta está lista, cuando se rechaza la generación (el motivo permanece en la tarjeta **Issues**) o cuando usted cancela. Cancel conserva la trayectoria anterior y descarta las operaciones en espera.
 
@@ -119,4 +119,4 @@ Los tipos multieje, Probe, Plasma Profile, Waterjet Profile, Laser Profile y los
 
 ---
 
-**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=es&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerir un cambio:** [corregir la traducción](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28es%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregir el texto en inglés](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28es%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=es&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

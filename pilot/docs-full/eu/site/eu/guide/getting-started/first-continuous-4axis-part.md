@@ -46,7 +46,7 @@ Barraren ardatza X ardatza da, microARC 4 X-ren inguruan biratzen delako. G54 la
 
 1. **Muntatu makina.** Arakatzailean, egin klik **Machine** errenkadan. **Library** zerrendan, hautatu `Tormach 770MX + microARC 4`.
 2. **Hautatu postprozesatzailea.** Arakatzailean, egin klik **Post** errenkadan eta hautatu `Tormach PathPilot` zerrendan.
-3. **Ezarri unitatea.** Egin klik zintako {{ <icon name="tree-stock" /> }} **Stock** botoian. **Units** errenkadan, aukeratu **Inches**. Programa hau `G20` kodearekin hasten da.
+3. **Ezarri unitatea.** Orri berean, **Program units** errenkadan, aukeratu **Inches**. CNC programa hau `G20` kodearekin hasten da.
 
 Makina-fitxategiak lau gauza adierazten ditu A ardatzari buruz. Alderatu bakoitza zure makinarekin programa batez fidatu aurretik:
 
@@ -61,8 +61,8 @@ A-ren 360 gradu minutuko abiadura PathPilot simulagailuak proba-mugimenduetan er
 
 ## Modeloa, pieza gordina eta piezaren zero-puntua
 
-1. **Inportatu modeloa.** Egin klik {{ <icon name="folder-open" /> }} **Model** botoian eta hautatu `examples/models/first-continuous-4axis-part.obj`. OBJ fitxategi batek ez du unitaterik, eta CamCraft-ek haren zenbakiak milimetrotzat irakurtzen ditu. Modeloaren ardatza X ardatza da. Haren mutur librea X 0 puntuan dago, eta ardatza Y 0, Z 0 puntutik igarotzen da.
-2. **Ezarri pieza gordina.** Stock orrian, aukeratu **Box**. Idatzi **Length (X)** 2, **Width (Y)** 0.75 eta **Height (Z)** 0.75, eta gero **X center** -1, **Y center** 0 eta **Z bottom** -0.375. Egin klik **Apply** botoian. Kutxa atzaparretatik kanpo dagoen 2 in-ko barra zatia da. Cylinder motako pieza gordina beti Z-ren norabidean dago zutik; beraz, ezin da X-ren norabideko barra bat izan.
+1. **Inportatu modeloa.** Aukeratu **File** > **Import model…** eta hautatu `examples/models/first-continuous-4axis-part.obj`. OBJ fitxategi batek ez du unitaterik, eta CamCraft-ek haren zenbakiak milimetrotzat irakurtzen ditu. Modeloaren ardatza X ardatza da. Haren mutur librea X 0 puntuan dago, eta ardatza Y 0, Z 0 puntutik igarotzen da.
+2. **Ezarri pieza gordina.** Ireki **Setup** taldearen menua (egin klik haren izenean, botoien azpian) eta aukeratu {{ <icon name="tree-stock" /> }} **Stock**. Aukeratu **Box** eta **Fixed size**. Idatzi **Length (X)** 2, **Width (Y)** 0.75 eta **Height (Z)** 0.75, eta gero, **Position and rotation** atalean, **X center** -1, **Y center** 0 eta **Z bottom** -0.375. Balio bakoitza eremutik irtetean aplikatzen da. Kutxa atzaparretatik kanpo dagoen 2 in-ko barra zatia da. Cylinder motako pieza gordina beti Z-ren norabidean dago zutik; beraz, ezin da X-ren norabideko barra bat izan.
 3. **Egiaztatu lanaren zero-puntua (work offset).** Egin klik {{ <icon name="tree-wcs" /> }} **Origin** botoian. Utzi **X origin**, **Y origin** eta **Z origin** 0 balioan.
 
 Ez diozu CamCraft-i esaten ardatz birakaria non dagoen. Eragiketa birakari batek modelotik doitzen du biraketa-ardatza, eta ardatz horrek makinaren A ardatzaren lerroan egon behar du. Gero, postprozesatzaileak puntu bakoitza lanaren zero-puntuaren inguruan biratzen du. Beraz, G54 Y0 eta Z0 mahaiaren biraketa-lerroan egon behar dira. Makinan:
@@ -77,7 +77,7 @@ Ez diozu CamCraft-i esaten ardatz birakaria non dagoen. Eragiketa birakari batek
 
 Erabili 1/8 in-ko punta esferikoko fresa bat. Haren punta biribilduak iraganaldiaren ukipen-puntu erradialei jarraitzen die. Rotary Parallel eragiketak fresa lau batekin edo fresaketa-erreminta toriko batekin (bull nose) ere planifikatzen du, baina halako programa bat ezin da oraindik postprozesatu: uzten duen materiala ez da neurtzen. Ebaki nahi duzun pieza baterako, erabili punta esferikoko erreminta.
 
-Egin klik {{ <icon name="tools" /> }} **Tools** botoian, eta gero **New tool…** botoian. Ezarri **Type** eremuan **Ball nose** eta idatzi balio hauek:
+Egin klik {{ <icon name="tools" /> }} **Tools** botoian, eta gero **New...** eta **New tool…** aukeretan. Ezarri **Type** eremuan **Ball nose** eta idatzi balio hauek:
 
 | Eremua | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Ildaska barraren erradioa (0.375 in) baino luzeagoa da, erreminta muturreko aurp
 
 ## Eragiketa
 
-Gehitu {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** eragiketa bat **Multi-axis** lan-fluxuaren fitxatik. Ezarri haren **Tool** eremuan `BN 1/8`, punta esferikoko fresa, eta **Source** eremuan modeloa, `first-continuous-4axis-part`. Egin klik **Rename** botoian, idatzi `Journal` eta aukeratu **Apply name**. Gero, ezarri balio hauek:
+Gehitu {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** eragiketa bat zintaren **Multi-axis** taldetik. Ezarri haren **Tool** eremuan `BN 1/8`, punta esferikoko fresa, eta **Source** eremuan modeloa, `first-continuous-4axis-part`. Egin klik **Rename** botoian, idatzi `Journal` eta aukeratu **Apply name**. Gero, ezarri balio hauek:
 
 | Fitxa | Ezarpena | Balioa |
 |---|---|---|
@@ -323,4 +323,4 @@ Programak platerraren aldeko muturreko aurpegia uzten du, beraz ez du barra alde
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

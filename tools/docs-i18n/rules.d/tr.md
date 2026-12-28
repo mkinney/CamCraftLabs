@@ -5,3 +5,4 @@ Turkish, a captured punch: *tutulan*, not *yakalanan*. Undercut in Slot Undercut
 Turkish, the machining setup: *bağlama*. The title of the setups page stays *Kurulumlar*.
 Turkish, a tool with a ball end: *bilye frezesi*. A percentage keeps the form of the English, `6.7 %`.
 Turkish, names on the screen: the English name is there; a table row that names a setting is "English (Turkish)".
+Turkish, library: *kütüphane*. The window **Tool library** stays in English.

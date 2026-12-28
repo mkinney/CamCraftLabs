@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **Две значения на „mill-turn“.**
 >
-> - **Mill-turn (със задвижвани инструменти)**: струг или многофункционален стругов център, който също така фрезова със задвижвани инструменти в револверната си глава, обикновено с ос C и понякога с ос Y. Това е видът машина, който CamCraft нарича **Mill-turn**: вградената `millturn.mch` (Multitasking 5-axis) и разделът **Mill-turning** на лентата.
+> - **Mill-turn (със задвижвани инструменти)**: струг или многофункционален стругов център, който също така фрезова със задвижвани инструменти в револверната си глава, обикновено с ос C и понякога с ос Y. Това е видът машина, който CamCraft нарича **Mill-turn**: вградената `millturn.mch` (Multitasking 5-axis) и типът машина **Mill-turning**.
 > - **Струговане на фрезова машина**: фрезова машина, използвана като струг. Детайлът се върти в шпиндела на фрезата, стругарските инструменти стоят на работната маса и всеки инструмент има собствена нулева точка. Този режим на затягане (setup) е достъпен чрез MCP след проучването в #2580. Той позволява струговане и операция Drill в центъра, но отказва фрезоване и пробиване на напречни отвори. Пълният работен процес в потребителския интерфейс и при постпроцесирането все още не е наличен.
 >
 > В това ръководство „mill-turn“ винаги означава вида със задвижвани инструменти.
@@ -339,4 +339,4 @@ Profile Rough (грубо престъргване на профил) прием
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

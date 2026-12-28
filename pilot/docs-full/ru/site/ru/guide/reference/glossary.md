@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **Mill-turn.** В CamCraft это токарный станок (многозадачный токарный центр), который выполняет также фрезерование приводным инструментом, обычно по оси C, так что фрезерование и токарная обработка выполняются за один установ. Mill-turning в группе Setup показывает группы операций и фрезерования, и токарной обработки. Встроенный станок — `millturn.mch` (Multitasking 5-axis). Тем же словом иногда называют токарную обработку на фрезерном станке, а это другой установ: см. соответствующую статью. См. [Установы](@/guide/set-up/setups.md#machines).
 
-**Модель.** Импортированная 3D-сетка, файл STEP или проект SolidCraft (STL, OBJ, STEP, `.sc` или `.solidcraft`), описывающие деталь. Импортируйте модель кнопкой **Model** в группе File. См. [Первый запуск](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Модель.** Импортированная 3D-сетка, файл STEP или проект SolidCraft (STL, OBJ, STEP, `.sc` или `.solidcraft`), описывающие деталь. Импортируйте модель командой **File > Import model…**. См. [Первый запуск](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Нативный файл.** Собственный файл CAD-программы (`.f3d`, `.sldprt`) с редактируемой историей построения. CamCraft его не открывает: экспортируйте STEP или преобразуйте файл с помощью Dutchman. См. [От модели к станку](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ru&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

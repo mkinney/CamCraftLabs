@@ -12,7 +12,7 @@
 
 1. اختر **File > Model** (Ctrl+O) وحدد ملف `.step` (أو `.stp`).
 2. ملف STEP الذي يصرّح بأن وحدته البوصة يُقرأ بالبوصة ويُعرض بالمليمتر. تحقق من بُعد واحد معروف بمقارنته برسم المورّد، أي الرسم الهندسي (مثلًا، الطول الكلي لأحد الألواح). إذا كان الفرق بمقدار 25.4 مرة، فوحدة الملف ليست ما يذكره الرسم الهندسي؛ اطلب من المورّد نموذجًا متريًا أو مصححًا قبل المتابعة.
-3. يوجد في **Setup > Stock** خيار **Units**، وهو إما **Millimeters** أو **Inches**. وهو لا يغيّر سوى طريقة عرض الأرقام وكتابتها. أما النموذج نفسه فيُخزَّن دائمًا بالمليمتر.
+3. تحتوي صفحة **Post** الخاصة بتثبيت الشغلة على خيار **Program units**، وهو إما **Millimeters** أو **Inches**. وهو يغيّر طريقة عرض الأرقام وكتابتها، ووحدة البرنامج الذي يُخرجه المعالج اللاحق. أما النموذج نفسه فيُخزَّن دائمًا بالمليمتر.
 4. يُرفض تجميع STEP الذي ينقل قطعة أو يديرها أو يكررها عبر مواضع ورودها فيه، وتذكر الرسالة اسم الجسم. لا يطبّق CamCraft مواضع التجميع بعد (#6707). وقبل #6707 كانت مثل هذه القطعة تُستورد في موضع خاطئ، أو تُستورد منها نسخة واحدة فقط. اطلب من المورّد النموذج في صورة قطعة واحدة، أو صدّره من برنامج CAD في صورة قطعة واحدة دون بنية التجميع.
 
 ## 2. توجيه النموذج ليستقر على الطاولة
@@ -49,4 +49,4 @@
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ar%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ar%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ar%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ar%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

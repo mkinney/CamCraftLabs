@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Fichier | Contenu |
 |---|---|
 | `setup.json` | le manifeste, l'origine du décalage d'origine et, pour un parallélépipède ou un cylindre, le brut analytique |
-| `tools.json` | les outils des opérations : fraise, queue et porte-outil |
+| `tools.json` | les outils des opérations : type, partie coupante, queue et porte-outil, et l'angle de pointe inclus d'un foret (`tip_angle_deg`) |
 | `part.stl` | la pièce, orientée comme le réglage la maintient |
 | `stock.stl` | le brut, quand ce n'est ni un parallélépipède aligné sur les axes ni un cylindre vertical |
 | `workholding/NN.stl` | les montages du réglage et la table de la machine |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Toutes les longueurs sont en millimètres dans le repère du réglage, y compris les hauteurs Z des trajectoires planifiées. Une coordonnée du programme est une coordonnée du réglage moins l'origine du décalage d'origine.
 
-`sim-job` n'écrit rien et indique la raison quand la tâche ne peut pas décrire la réalité : une trajectoire d'outil périmée ou manquante, l'absence de brut ou de pièce, un brut laissé par un réglage précédent, un outil autre qu'une fraise deux tailles, hémisphérique ou torique, une opération de tournage, de tôle, à fil, inclinée ou sur table rotative, un motif post-traité, ou un décalage d'origine tourné ou retourné. Une tâche décrit la géométrie et les trajectoires. Elle ne prouve pas que le programme est exempt de collisions.
+`sim-job` n'écrit rien et indique la raison quand la tâche d'usinage ne peut pas décrire la réalité : une trajectoire d'outil périmée ou manquante, l'absence de brut ou de pièce, un brut laissé par un réglage précédent, un outil autre qu'une fraise deux tailles, hémisphérique ou torique ou qu'un foret pointu (un foret à pointer, un foret à fond plat, un taraud et les autres outils pour trous sont refusés), une opération de tournage, de tôle, à fil, inclinée ou sur table rotative, un motif post-traité, ou un décalage d'origine tourné ou retourné. Une tâche d'usinage décrit la géométrie et les trajectoires. Elle ne prouve pas que le programme est exempt de collisions.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` affiche chaque argument sur sa propre ligne.) `importTools` accepte le mode `"add"`, `"update"` ou `"replace"`, `holders` en option, `format` en option (`"auto"`, `"camtools"`, `"pathpilot"` ou `"hurco"`), et `units` en option (`"mm"` ou `"inch"`). `exportTools` accepte aussi `format` et `units` en option (ou détecte les fichiers PathPilot `.csv` et Hurco `.TCM` d'après l'extension du chemin). Son résultat contient `warnings` : chaque outil pour lequel un fichier Hurco `.TCM` omet la longueur d'outil. Lisez [Outils et tableaux d'outils](@/guide/set-up/tools.md) avant de remplacer un tableau d'outils. Cette page explique les formats pris en charge, les numéros d'outil et les refus d'importation. Exportez une copie avant un remplacement si vous devez conserver le tableau d'outils actuel.
+(`cam.log` affiche chaque argument sur sa propre ligne.) `importTools` accepte le mode `"add"`, `"update"` ou `"replace"`, `holders` en option, `format` en option (`"auto"`, `"camtools"`, `"pathpilot"` ou `"hurco"`), et `units` en option (`"mm"` ou `"inch"`). `exportTools` accepte aussi `format` et `units` en option (ou détecte les fichiers PathPilot `.csv` et Hurco `.TCM` d'après l'extension du chemin). Une exportation Hurco `.TCM` refuse un outil dont le porte-outil n'indique aucune longueur d'outil (exportez un tel outil vers `.camtools`). Lisez [Outils et tableaux d'outils](@/guide/set-up/tools.md) avant de remplacer un tableau d'outils. Cette page explique les formats pris en charge, les numéros d'outil et les refus d'importation. Exportez une copie avant un remplacement si vous devez conserver le tableau d'outils actuel.
 
 Générer et post-traiter un projet (`scratch/job.js`) :
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | `--ui` uniquement : aucune fenêtre en cours d'exécution n'a répondu (ou les fichiers de lien sont périmés ou non prouvés) ; rien n'a été exécuté | voie de la fenêtre en cours d'exécution |
 | 4 | `--ui` uniquement : la fenêtre est occupée par un autre appel ; rien n'a été exécuté | voie de la fenêtre en cours d'exécution |
 
-Les refus sont affichés sur stderr, et un post-traitement refusé n'écrit aucun fichier.
+Les refus sont affichés sur stderr, et un post-traitement refusé n'écrit aucun fichier. Quand le contrôle du programme ou un avertissement refuse le post-traitement, stdout reçoit aussi une ligne JSON : `reason` (le texte affiché sur stderr) et `findings`. Chaque constat comporte `op`, `move`, `kind`, `message` et `blocks_post`, tels que l'outil `verify` les donne ; un problème relevé par ce contrôle comporte aussi `gate_kind`. `kind` vaut `null` pour un texte du script de post-processeur. Un refus qui ne comporte qu'un texte, comme ceux ci-dessous, n'affiche pas de JSON.
+
+Avec `-o`, la réponse JSON de `process` contient `post_findings` : les avertissements du post-processeur pour la sortie qui a été écrite, qui ne bloquent rien. Dans un script de tâche, `cam.post` les renvoie dans `findings`, et l'erreur d'un `cam.post` refusé contient aussi `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` et chaque `--fixture` prennent un parallélépipède `x0,y0,z0,x1,y1,z1` en mm, dans le repère du premier décalage d'origine du programme. `--tools` associe à chaque numéro d'outil son diamètre en mm, avec des mots facultatifs : `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` et `holder=<diameter>x<length>`, par exemple `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Le contrôle de broche met en échec chaque mouvement en avance, en arc ou de cycle fixe qui coupe le brut alors que la broche est arrêtée (aucun `M3` ni `M4` depuis le départ, depuis un `M5` ou depuis un changement d'outil) ; `probe` désigne un palpeur à contact, qui n'enlève pas de brut, et exempte cet outil. Un mouvement avec la broche arrêtée qui passe à une distance de la matière ne dépassant pas environ deux cellules de la grille du brut, sans coupe que cette grille puisse montrer, est signalé comme non évalué. `--wcs G54=x,y,z` donne la position machine d'un décalage d'origine, un pour chaque décalage de G54 à G59. Un contrôle qui a besoin de la position machine d'un décalage qu'aucun `--wcs` ne donne est signalé comme non évalué. `--cell <mm>` définit la cellule de la grille du brut ; sans lui, la cellule est déduite du plus petit outil. `--passive-m 10,11` (ou `M10,M11`) désigne les codes M de la machine qui ne déplacent aucun axe, comme ceux d'une bride de serrage ou d'une porte : chacun est conservé et ne déplace rien. Un code que le lecteur connaît déjà (M0 à M9, M30, M88, M89), de même que M98 ou M99, est refusé.
+`--stock` et chaque `--fixture` prennent un parallélépipède `x0,y0,z0,x1,y1,z1` en mm, dans le repère du premier décalage d'origine du programme. `--tools` associe à chaque numéro d'outil son diamètre en mm, avec des mots facultatifs : `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` et `holder=<diameter>x<length>`, par exemple `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Le contrôle de broche met en échec chaque mouvement en avance, en arc ou de cycle fixe qui coupe le brut alors que la broche est arrêtée (aucun `M3` ni `M4` depuis le départ, depuis un `M5` ou depuis un changement d'outil) ; avec `--dialect haas`, un cycle de taraudage `G84` dont la vitesse est supérieure à zéro démarre lui-même la broche, de sorte que ses mouvements font tourner la broche, et la broche est de nouveau arrêtée après le cycle (un `G84` sans mot `S` ou avec `S0`, et un `G74`, comptent toujours comme des coupes avec la broche arrêtée) ; `probe` désigne un palpeur à contact, qui n'enlève pas de brut, et exempte cet outil. Un mouvement avec la broche arrêtée qui passe à une distance de la matière ne dépassant pas environ deux cellules de la grille du brut, sans coupe que cette grille puisse montrer, est signalé comme non évalué. `--wcs G54=x,y,z` donne la position machine d'un décalage d'origine, un pour chaque décalage de G54 à G59. Un contrôle qui a besoin de la position machine d'un décalage qu'aucun `--wcs` ne donne est signalé comme non évalué. Cette position est celle du nez de la broche quand il est au point zéro du décalage : le contrôle ajoute la longueur totale de chaque outil (goujure, queue et porte-outil). Un outil sans `flute=` ou sans `holder=` est signalé comme non évalué sur le modèle de la machine, et sur la fin de course Z quand sa pointe ne dépasse pas la fin de course supérieure. Avec un fichier machine sans modèle URDF, chaque ligne où G28, G30 ou G53 indique un Z est signalée comme non évaluée : le fichier ne donne pas la fin de course du coulisseau Z. `--cell <mm>` définit la cellule de la grille du brut ; sans lui, la cellule est déduite du plus petit outil. `--passive-m 10,11` (ou `M10,M11`) désigne les codes M de la machine qui ne déplacent aucun axe, comme ceux d'une bride de serrage ou d'une porte : chacun est conservé et ne déplace rien. Un code que le module de lecture connaît déjà (M0 à M9, M30, M88, M89), de même que M98 ou M99, est refusé.
+
+**Plongées rectilignes.** Le contrôle `entry` lit chaque avance verticale descendante dans le brut. Il échoue, en indiquant la ligne CN, quand l'outil n'a pas d'arête au centre ou quand le trou est plus profond que la goujure. Déclarez l'outil avec `center-cut` ou `no-center-cut` et avec `flute=` dans `--tools`, par exemple `T1=10:flute=20:no-center-cut` ; un outil `ball` n'a besoin d'aucun mot. Une plongée d'un outil qui ne les déclare pas est signalée comme non évaluée. Il en va de même d'une plongée sur un fond mince, un bord ou une paroi que la grille du brut ne peut pas distinguer du vide, quand l'outil ne pourrait pas la réaliser ; une valeur `--cell` plus petite lit plus finement. Une plongée avec l'axe A indexé, ou après une coupe à une telle position, n'est pas évaluée non plus.
+
+Une avance descendante qui n'est pas verticale n'est lue que dans un seul cas : sa pente dépasse 30 degrés par rapport à l'horizontale, et son outil déclare `no-center-cut` ou aucun des deux mots. Ce n'est pas une rampe pour un tel outil, et ce n'est pas une plongée rectiligne (verticale). Là où elle entre dans la matière, ou en passe trop près pour la grille du brut, elle est signalée comme non évaluée, avec la ligne CN. Une rampe de quelques degrés et une hélice G2 ou G3 ne sont pas lues, et la ligne PASS du contrôle le dit.
+
+Le contrôle doit connaître la position de départ d'une avance suivant Z : X, Y et Z. Il n'en connaît aucune des trois avant le premier mouvement sans `--start`, ni après un mouvement G28, G30 ou G53 dans un décalage d'origine sans `--wcs`. Un axe est de nouveau connu après une ligne G0 ou G1 en G90 qui l'indique, et la position est connue quand les trois le sont. Une avance suivant Z avant cela est signalée comme non évaluée, avec la ligne CN ; donnez `--wcs` et `--start`, ou indiquez X, Y et Z en déplacements rapides avant la plongée. Un palpeur à contact (`probe`) qui avance verticalement dans la matière est aussi signalé comme non évalué, et n'a besoin d'aucun mot `center-cut` ou `flute=`.
+
+### Contrôler par rapport à une tâche de simulation
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Avec `--job`, le brut, les outils, les montages et le décalage d'origine proviennent de la tâche de simulation d'un seul réglage ; `--stock`, `--tools` et `--fixture` sont donc refusés. `--job` accepte aussi le projet `.cc` ou `.camproj` lui-même, avec `--setup` quand le projet a plusieurs réglages : le `camcraft-cli` situé dans le même dossier que `camcraft-sim` écrit la tâche dans un dossier temporaire, qui est supprimé.
+
+Le contrôle refuse un programme qui utilise un autre décalage d'origine que celui de la tâche, ou `G10`, `G52` ou `G92`. Il n'évalue pas ce que la tâche ne décrit pas exactement, et il le dit : un brut donné sous forme de maillage, un outil sans porte-outil complet, et une tâche sans montages ou avec une liste de montages incomplète (une table de la machine sans modèle de montage est une telle liste). Un montage dont le maillage n'est pas fermé est évalué comme sa boîte englobante.
+
+Un foret coupe avec son cône de pointe, à chaque débourrage de son cycle fixe. Un mouvement rapide qui remonte verticalement lit le foret avec ce cône, de sorte que la remontée du foret hors d'un trou se fait sans contact. Tout autre mouvement rapide lit le diamètre entier du foret jusqu'à sa pointe : il peut donc signaler de la matière que la pointe éviterait, par exemple lors d'un retour rapide vers le bas dans un trou percé. Une broche arrêtée qui ne fait que toucher un trou percé n'est pas évaluée. Un outil sans type indiqué dans `tools.json` est évalué comme une fraise deux tailles, hémisphérique ou torique, et une note le nomme.
+
+Le contrôle `entry` s'exécute aussi sur une tâche. Un foret de la tâche coupe au centre. La tâche ne l'indique pas pour un outil d'un autre type ; sa plongée rectiligne dans la matière est donc signalée comme non évaluée.
+
+Un résultat réussi ne signifie **pas** que le programme correspond aux trajectoires d'outil prévues de la tâche, ni qu'il épargne la pièce : ni l'un ni l'autre n'est comparé.
 
 L'ancienne simulation du brut sans interface à partir d'un CLFile est désormais `camcraft-sim cl`. `camcraft-sim cl --help` et `camcraft-sim check --help` affichent les options de chacune des commandes.
 
@@ -285,4 +311,4 @@ L'ancienne simulation du brut sans interface à partir d'un CLFile est désormai
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

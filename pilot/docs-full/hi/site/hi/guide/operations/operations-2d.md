@@ -45,12 +45,13 @@ DXF प्रोफ़ाइल किसी सेटअप के स्टॉ
 **उदाहरण केस**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![स्टॉक के ऊपरी तल पर समानांतर फेसिंग पास का ऊपर से दृश्य।](../../../operation-paths.svg#Face)
 
-**उपयोग:** पार्ट के ऊपर का स्टॉक हटाना, आमतौर पर पहला ऑपरेशन। नया Face स्टॉक के ऊपरी तल से पार्ट के ऊपरी सिरे तक स्टेप में काटता है। **Geometry** टैब पर Start point और Exit point समूहों में से हर एक में एक **Pick** बटन है: पार्ट या स्टॉक पर क्लिक करने से बिंदु लिखा जाता है, और जनरेटर उसे फ़ेस के किसी कोने पर स्नैप करता है। पिक केवल उसी टैब पर सक्रिय रहता है। जब साफ़ किया जाने वाला क्षेत्र स्टॉक का पूरा ऊपरी तल हो, पार्ट के अंदर का कोई क्षेत्र नहीं, तो पॉकेट के बजाय इसे चुनें।
+**उपयोग:** पार्ट के ऊपर का स्टॉक हटाना, आमतौर पर पहला ऑपरेशन। नया Face स्टॉक की ऊपरी सतह से नीचे पार्ट की ऊपरी सतह तक स्टेप में काटता है। स्टार्ट और एग्ज़िट **Automatic** होते हैं। खुले **Geometry** समूह में **Pick start** या **Pick exit** और पार्ट या स्टॉक पर क्लिक करने से बिंदु लिखा जाता है; जनरेटर उसे फ़ेस के किसी कोने पर स्नैप करता है। **Type X Y** स्वचालित कोने से शुरू होता है। जब साफ़ किया जाने वाला क्षेत्र स्टॉक की पूरी ऊपरी सतह हो, पार्ट के अंदर का कोई क्षेत्र नहीं, तो पॉकेट के बजाय इसे चुनें।
 
 **चयन:** किसी की ज़रूरत नहीं। डिफ़ॉल्ट रूप से यह स्टॉक की पूरी आउटलाइन पर फ़ेसिंग करता है; चयन इसे छोटे क्षेत्र तक सीमित करते हैं।
 
@@ -69,7 +70,9 @@ DXF प्रोफ़ाइल किसी सेटअप के स्टॉ
 
 **Do not touch** **Geometry > Boundary > Boundaries** पर है। **Pick protected** चुनें, मॉडल के फ़ेस या एज चेन चुनें, फिर **Done** और **Apply** चुनें। **Clearance** पूरी टूल असेंबली (फ़्लूट, शैंक और टूल होल्डर) के चारों ओर जगह जोड़ता है। जब हर लेवल पर सुरक्षित जगह बची रहती है, तो फेसिंग की पंक्तियाँ संरक्षित आइटम से पहले ही रुक जाती हैं; वहाँ के मटीरियल पर फेसिंग नहीं होती। जब कोई संरक्षित आइटम नीचे के एक या अधिक फेसिंग लेवल को रोकता है और इस कारण फ़ेस **Cut Z** से ऊपर ही रुक जाता, तो CamCraft केवल एक नोट देकर पहले रुकने के बजाय ऑपरेशन को अस्वीकार करता है और संदेश में आइटम का नाम देता है (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`)। जब किसी भी लेवल पर फेसिंग के लिए सुरक्षित जगह नहीं होती, तो CamCraft `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains` के साथ अस्वीकार करता है। ऑपरेशन चुना हुआ रहने तक संरक्षित आइटम हाइलाइट रहते हैं।
 
-**सबसे चौड़ा स्टेपओवर।** Face ऑपरेशन ऐसा स्टेपओवर अस्वीकार करता है जो उसके टूल द्वारा एक पंक्ति में साफ़ की जाने वाली चौड़ाई से अधिक हो: दो पंक्तियों के बीच एक रिब खड़ी रह जाती। एंड मिल अपने व्यास जितनी चौड़ाई साफ़ करती है। बुल-नोज़ अपना सपाट भाग साफ़ करता है, यानी व्यास में से दो कॉर्नर रेडियस घटाकर: 1 mm कॉर्नर रेडियस वाला 10 mm बुल-नोज़ अधिकतम 8 mm लेता है। इंडेक्सेबल फ़ेस मिल सिरे पर अपने कटिंग व्यास (DC) में से दो नोज़ रेडियस घटाकर बची चौड़ाई साफ़ करती है, न कि अपने कट के ऊपरी भाग वाला बड़ा व्यास: DC 50 और 0.8 mm नोज़ वाली 45 degree मिल अधिकतम 48.4 mm लेती है। दीवार के पास ऐसी मिल एक पट्टी छोड़ देती है जहाँ तक वह पहुँच नहीं सकती, और ऑपरेशन यह बताता है। नया Face हर टूल के लिए 3 mm से शुरू होता है, इसलिए 2 mm एंड मिल के लिए छोटा स्टेपओवर सेट करें। जिस Face में केवल एक पंक्ति लगती है, वह कोई स्टेपओवर नहीं पढ़ता।
+**सबसे चौड़ा स्टेपओवर।** Face ऑपरेशन ऐसा स्टेपओवर अस्वीकार करता है जो उसके टूल द्वारा एक पंक्ति में साफ़ की जाने वाली चौड़ाई से अधिक हो: दो पंक्तियों के बीच एक रिब खड़ी रह जाती। एंड मिल अपने व्यास जितनी चौड़ाई साफ़ करती है। बुल-नोज़ अपना सपाट भाग साफ़ करता है, यानी व्यास में से दो कॉर्नर रेडियस घटाकर: 1 mm कॉर्नर रेडियस वाला 10 mm बुल-नोज़ अधिकतम 8 mm लेता है। इंडेक्सेबल फ़ेस मिल सिरे पर अपने कटिंग व्यास (DC) में से दो नोज़ रेडियस घटाकर बची चौड़ाई साफ़ करती है, न कि अपने कट के ऊपरी भाग वाला बड़ा व्यास: DC 50 और 0.8 mm नोज़ वाली 45 डिग्री मिल अधिकतम 48.4 mm लेती है। नया Face हर टूल के लिए 3 mm से शुरू होता है, इसलिए 2 mm एंड मिल के लिए छोटा स्टेपओवर सेट करें। जिस Face में केवल एक पंक्ति लगती है, वह कोई स्टेपओवर नहीं पढ़ता।
+
+**जहाँ सपाट भाग नहीं पहुँचता।** बुल-नोज़ या लीड कोण वाली मिल Cut Z के ऊपर वहाँ मटीरियल छोड़ती है जहाँ उसका सपाट भाग नहीं पहुँचता: दीवार के साथ-साथ, एक पंक्ति लगने वाले और सपाट भाग से चौड़े फ़ेस के किनारों के साथ, और ब्रिज किए गए छेद के बगल में। तब ऑपरेशन incomplete दिखता है, और उसका नोट आकार बताता है: किसी पट्टी की चौड़ाई, कोने की रिज की ऊँचाई और चौड़ाई, या छेदों के बगल का क्षेत्रफल। फ़्लैट एंड मिल ऐसी कोई रिज नहीं छोड़ती।
 
 **सामान्य अस्वीकृति संदेश:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)"; "staged facing needs a positive stepdown"; "Top Z (first cut level) is below Cut Z"; "clearance plane not above the first cut level"; "cannot face down to Cut Z ... clear of protected 'Do not touch' ..."।
 
@@ -81,6 +84,7 @@ DXF प्रोफ़ाइल किसी सेटअप के स्टॉ
 **उदाहरण केस**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![एक दीवार के चारों ओर चलती एक ऑफ़सेट प्रोफ़ाइल का ऊपर से दृश्य।](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ DXF प्रोफ़ाइल किसी सेटअप के स्टॉ
 
 **चयन:** दीवार के लिए फ़ेस या बंद एज चेन; खुली चेन को खुली बाउंड्री के रूप में जोड़ा जा सकता है।
 
-**Contour पेज।** 2D Contour में टैब नहीं, बल्कि एक कॉलम वाला पेज होता है। सबसे ऊपर की स्थिति पट्टी स्थिति बताने वाला एक शब्द दिखाती है: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** या **Blocked**। उसके नीचे, छह फ़ोल्ड होने वाले समूहों में सेटिंग होती हैं: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** और **Accuracy and output**। फ़ोल्ड किया हुआ समूह अपने मानों का एक पंक्ति का सारांश दिखाता है, और समस्या वाला समूह चेतावनी चिह्न दिखाता है। ऊँचाई की हर पंक्ति (**Clearance**, **Retract**, **Top**, **Bottom**) अपने नीचे अपना परिणाम सेटअप के वर्क ऑफ़सेट में Z के रूप में दिखाती है; जहाँ वर्क ऑफ़सेट Z का दावा नहीं किया जा सकता (घुमाया हुआ, पलटा हुआ या part-in-spindle WCS), वहाँ वह वर्ल्ड Z दिखाती है और कारण बताती है। **Generate**, **Apply** और **Close** पेज के निचले भाग में हैं; **Rename**, **Clear toolpath** और **Delete operation** उसके more मेनू में हैं।
+**Contour पेज।** 2D Contour में टैब नहीं, बल्कि एक कॉलम वाला पेज होता है। सबसे ऊपर की स्थिति पट्टी स्थिति बताने वाला एक शब्द दिखाती है: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** या **Blocked**। उसके नीचे, छह फ़ोल्ड होने वाले समूहों में सेटिंग होती हैं: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** और **Accuracy and output**। फ़ोल्ड किया हुआ समूह अपने मानों का एक पंक्ति का सारांश दिखाता है, और समस्या वाला समूह चेतावनी चिह्न दिखाता है। ऊँचाई की हर पंक्ति (**Clearance**, **Retract**, **Top**, **Bottom**) अपने नीचे अपना परिणाम सेटअप के वर्क ऑफ़सेट में Z के रूप में दिखाती है; जहाँ वर्क ऑफ़सेट Z का दावा नहीं किया जा सकता (घुमाया हुआ, पलटा हुआ या part-in-spindle WCS), वहाँ वह वर्ल्ड Z दिखाती है और कारण बताती है। **Generate**, **Apply** और **Close** पेज के निचले भाग में हैं; **Rename**, **Clear toolpath**, **Discard edits** और **Delete operation** उसके more मेन्यू में हैं।
 
 **Finish in this operation** (Passes समूह) रफ़ पास के बाद फिनिश पास का एक क्रम काटता है। बंद होने पर, ऑपरेशन में कोई फिनिश रिकॉर्ड नहीं होता। चालू होने पर, यह इनसे शुरू होता है: 0.25 mm का **Finish allowance** (`A`) (वह रेडियल मटीरियल जिसे फिनिशिंग पास **Stock to leave** `S` के ऊपर से हटाते हैं), **Finishing passes** (`N`) 1 (1 से 64), और **Spring passes** 0 (0 से 4)।
 
 - **रेडियल बैंड:** रफ़ बैंड `S + A` पर काटता है, हर फिनिशिंग पास `i` (`1..=N`) `S + A * ((N - i) / N)` पर काटता है ताकि आखिरी फिनिशिंग पास `S` पर पहुँचे, और हर स्प्रिंग पास उसी अंतिम दीवार पथ को `S` पर दोहराता है। अंतिम **Stock to leave** (`S`) दीवार और तल पर बचा रहता है। उदाहरण के लिए, `S = 0` mm, `A = 0.30` mm, `N = 2` और `1` स्प्रिंग पास से बैंड अलाउंस `0.30, 0.15, 0, 0` mm मिलते हैं: रफ़ बैंड `0.30` mm छोड़ता है, फिनिशिंग पास 1 `0.15` mm छोड़ता है, फिनिशिंग पास 2 `0` mm (`S`) तक काटता है, और स्प्रिंग पास उसी `0` mm वाले दीवार पथ को दोहराता है। `S = 0.10` mm तथा उन्हीं `A`, `N` और स्प्रिंग पास के साथ, हर बैंड `0.10` mm बड़ा होता है (`0.40, 0.25, 0.10, 0.10`) और `0.10` mm का छोड़ा जाने वाला स्टॉक बचा रहता है; फिनिशिंग अलाउंस `A` रफ़ बैंड और `S` के बीच का मटीरियल है, न कि अंतिम स्टॉक।
-- **Finish feed:** **Override finish feed** (Tool and cutting data समूह) चालू करने पर मौजूदा **Feed** को **Finish feed** में कॉपी करता है, और फिर उसे **Feed** में बाद में किए गए बदलावों से स्वतंत्र रखता है; इसे हटाने पर फिनिशिंग और स्प्रिंग पास फिर से **Feed** अपना लेते हैं। क्रम बंद रहने पर भी ओवरराइड ऑपरेशन में बना रहता है।
+- **Finish feed:** **Override finish feed** (Tool समूह) चालू करने पर मौजूदा **Feed** को **Finish feed** में कॉपी करता है, और फिर उसे **Feed** में बाद में किए गए बदलावों से स्वतंत्र रखता है; इसे हटाने पर फिनिशिंग और स्प्रिंग पास फिर से **Feed** अपना लेते हैं। क्रम बंद रहने पर भी ओवरराइड ऑपरेशन में बना रहता है।
 - **लीड, रिट्रैक्ट और अस्वीकृति:** हर बैंड ऑपरेशन की लीड सेटिंग का ही दोबारा उपयोग करता है और रेडियल बैंड के बीच क्लीयरेंस समतल तक रिट्रैक्ट करता है। कटर कंपनसेशन (G41/G42) के मौजूदा प्रतिबंध लागू होते हैं, और यदि बाद का कोई बैंड साफ़-सुथरे ढंग से नहीं काटा जा सकता, तो ऑपरेशन अस्वीकार किया जाता है और संदेश में उसका नाम दिया जाता है।
 - **अलग ऑपरेशन का उपयोग कब करें:** जब फिनिशिंग के लिए अलग टूल या एंट्री रणनीति चाहिए, तो अलग रफ़ और फिनिश ऑपरेशन का उपयोग करें, और पॉकेट का क्षेत्र साफ़ करने के लिए क्षेत्र साफ़ करने वाले पथ को दोहराने के बजाय अलग **2D Pocket** फिनिश पास का उपयोग करें। Apply मानों को MCP वाले उसी अनडू किए जा सकने वाले एडिट के माध्यम से भेजता है, और गलत मान अस्वीकार किया जाता है तथा संदेश में उसका नाम दिया जाता है।
 
@@ -179,6 +183,7 @@ MCP `set_operation_geometry` में इसी सेटिंग का उ�
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ DXF प्रोफ़ाइल पर 2D Offset वही चयन लेत�
 
 टूल की पूरी चौड़ाई वाले हर कट का नाम पाथ पर बताया जाता है। पोस्ट करने से पहले इन नोट्स को पढ़ें।
 
-**Start point and Exit point** (Lead in / Lead out टैब) तय करते हैं कि हर लेवल कहाँ से प्रवेश करे और कहाँ से बाहर निकले। मॉडल के X और Y टाइप करें, या **Pick start** अथवा **Pick exit** पर क्लिक करें और फिर viewport में क्लिक करें।
+**Start** और **Exit** (Entry and exit समूह) तय करते हैं कि हर लेवल कहाँ से प्रवेश करे और कहाँ से बाहर निकले। **Type X Y** पर क्लिक करें और मॉडल के X और Y टाइप करें, या **Pick start** अथवा **Pick exit** पर क्लिक करें और फिर व्यूपोर्ट में क्लिक करें।
 
 - हर लेवल की पहली रिंग, start point के सबसे नज़दीकी अपने बिंदु से शुरू होती है। plunge, helix या ramp वहीं नीचे उतरता है। Arc एंट्री स्टॉक के बाहर खाली जगह में नीचे उतरती है, और उसका आर्क वहाँ रिंग से मिलता है। **Pass starts at** से चुना जाता है कि कौन-सी रिंग पहली हो।
 - हर लेवल की आखिरी रिंग, exit point के सबसे नज़दीकी अपने बिंदु तक आगे चलती रहती है, और टूल वहाँ ऊपर उठता है।
@@ -502,13 +507,15 @@ A और B फ़ील्ड Geometry टैब पर अपने अलग *
 
 अंडरकट की चौड़ाई कटर के सबसे चौड़े बिंदु पर मापी जाती है: T-स्लॉट या कीसीट कटर का रिम, डवटेल का टिप कोना, लॉलीपॉप की भूमध्य रेखा। पहला पास सेंटर लाइन पर चलता है। उसके बाद पासों का हर जोड़ा अंडरकट की चौड़ाई में स्टेपओवर के बराबर बढ़ोतरी करता है।
 
+**सबसे चौड़ा स्टेपओवर।** Slot Undercut ऐसा स्टेपओवर अस्वीकार करता है जो दो पास के बीच एक पट्टी छोड़ दे। T-slot या कीसीट कटर अपने तल पर सपाट भाग साफ़ करता है: उसके हेड व्यास में से दो कॉर्नर रेडियस घटाकर, इसलिए 1 mm कॉर्नर रेडियस वाला 10 mm कटर अधिकतम 8 mm लेता है। डवटेल अपने हेड का सँकरा सिरा साफ़ करता है: 5 mm ऊँचे हेड वाला 20 mm, 60 डिग्री डवटेल अधिकतम 14.226 mm लेता है। लॉलीपॉप अधिकतम अपना बॉल व्यास लेता है; बॉल तल पर रिज छोड़ती है, और ऊँची होने पर एक नोट उन्हें बताता है। पट्टी के लिए बहुत सँकरा स्लॉट कोई भी स्टेपओवर स्वीकार करता है।
+
 एंट्री रन-इन, A से स्लॉट की रेखा के साथ पीछे की ओर उस बिंदु तक की दूरी है जहाँ कटर नीचे उतरता है और ऊपर आता है। उस बिंदु को स्टॉक के बाहर, या किसी पहले वाले ऑपरेशन से काटे गए पॉकेट में रखें।
 
 पहले Slot ऑपरेशन से नेक के लिए स्लॉट काटें, और उसकी चौड़ाई को नेक स्लॉट चौड़ाई के रूप में दें। ऊपर से खुले डवटेल या कीसीट को नेक स्लॉट की ज़रूरत नहीं होती।
 
 **पोस्ट को रोकने वाली जाँचें:** कटर के हेड के अंदर या ऊपर मटीरियल खड़ा होने पर Z मूव ("moves the undercut cutter in Z with material in or over its head"); हेड के ऊपर के मटीरियल में नेक या टूल होल्डर ("shank/ holder ... collides with the uncut stock"), जो नेक स्लॉट के न होने या बहुत सँकरा होने पर होता है; पार्ट के अंदर हेड या नेक।
 
-**आम अस्वीकृतियाँ:** "entry slot ... mm is too narrow for the ... mm cutter neck"; "undercut width ... mm is narrower than the ... mm cutter head"; "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"।
+**आम अस्वीकृतियाँ:** "entry slot ... mm is too narrow for the ... mm cutter neck"; "undercut width ... mm is narrower than the ... mm cutter head"; "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)"; "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter"।
 
 **सिमुलेशन:** स्टॉक व्यू हेड और नेक के वास्तविक आकार के अनुसार मटीरियल हटाता है, इसलिए अंडरकट अपनी छत के नीचे दिखाई देता है। पोस्ट से पहले चलने वाली प्रोग्राम जाँच स्टॉक को ऊपर से पढ़ती है और अंडरकट वाले स्टॉक को जैसा था वैसा ही छोड़ती है; इसके बजाय अंडरकट को ऊपर बताई गई जाँचें परखती हैं।
 
@@ -578,6 +585,14 @@ Engrave, Trace के **Start point** और **Exit point** लेता है,
 
 **चयन:** बंद आउटलाइन। V-bit उनके अंदर काटता है।
 
+पूरे मॉडल को स्रोत बनाने पर V-बिट उस आउटलाइन के भीतर काटती है जो मॉडल की Top Z पर है। इसके लिए केवल अक्षरों वाला मॉडल इस्तेमाल करें, जिसमें अक्षर का हर छेद (जैसे O में) मॉडल के निचले भाग तक खुला हो। जिस पार्ट में अक्षर उकेरे हुए हैं, या जिसमें आउटलाइन के बगल में कोई निचला सपाट फ़ेस है, उसे अस्वीकार किया जाता है: कार्विंग उसके तैयार ऊपरी फ़ेस को काट देती। इसके बजाय उकेराई के किनारे चुनें।
+
+स्टॉक को स्रोत बनाने पर V-बिट स्टॉक की आउटलाइन के भीतर काटती है। जिस स्टॉक में ऐसा पार्ट है, उसे भी अस्वीकार किया जाता है, जब कार्विंग इतनी गहरी हो कि पार्ट तक पहुँचे। Bottom के ऊपर ढलवाँ या गोल फ़ेस वाले पार्ट पर भी यही लागू होता है। संदेश पार्ट का नाम बताता है। केवल पार्ट के ऊपर के स्टॉक को कार्व करने के लिए Bottom को पार्ट के ऊपर सेट करें।
+
+स्टॉक पर किया गया चयन, उदाहरण के लिए उसका ऊपरी फ़ेस, उसी नियम का पालन करता है जब चुना गया क्षेत्र ऐसे पार्ट के ऊपरी फ़ेस को ढकता है, स्टॉक के बगल में चुने गए पार्ट के लिए भी। उकेराई के किनारे, और उभरे हुए अक्षरों के चारों ओर की पृष्ठभूमि, कार्व किए जाते हैं। Bottom को उकेराई के तल पर, या पृष्ठभूमि पर सेट करें: इससे गहरा Bottom अस्वीकार किया जाता है। V-बिट को उकेराई की दीवारों का अनुसरण भी कर पाना चाहिए। जब कोई दीवार V-बिट के फ़्लैंक से कम खड़ी (चपटी) हो, या चुने गए रिसेस में कोई खड़ा फ़ेस हो, तो V-Carve अस्वीकार किया जाता है और संदेश कट की गहराई बताता है। अधिक चौड़े कोण वाली V-बिट चपटी दीवार का अनुसरण कर सकती है। जहाँ पार्ट के ऐसे कोने पर, जो उकेराई के भीतर की ओर निकला है, दो दीवारें मिलती हैं, वहाँ उन्हें फ़्लैंक से अधिक खड़ा होना चाहिए। Top को चुनी गई आउटलाइन के बगल में पार्ट की ऊँचाई पर सेट करें: जब वहाँ पार्ट Top से ऊँचा होता है, तो V-बिट का फ़्लैंक उसे काटता है, और V-Carve अस्वीकार किया जाता है।
+
+मॉडल के, या स्टॉक में मौजूद पार्ट के, मेश से यह पता चलना चाहिए कि उसकी कौन-सी तरफ़ बाहर है। दोनों दिशाओं में वाइंडिंग वाले फ़ेसट वाली बॉडी, या खुले शेल वाली बॉडी अस्वीकार की जाती है, क्योंकि उसमें कोई उकेराई छूट सकती है। मेश में 0.005 mm से चौड़ा गैप खुला शेल बनाता है। Bottom के ऊपर बंद खोखली जगह वाला मॉडल भी अस्वीकार किया जाता है। मेश की मरम्मत करें या मॉडल को दोबारा एक्सपोर्ट करें, या उकेराई के किनारे चुनें। स्टॉक पर ऐसे चयन पर भी यही लागू होता है जो ऐसे पार्ट के ऊपरी फ़ेस को ढकता है।
+
 | टैब | सेटिंग | डिफ़ॉल्ट |
 |---|---|---|
 | ऊँचाइयाँ | Top Z | मॉडल का ऊपरी सिरा (शुरुआती गहराई) |
@@ -588,7 +603,9 @@ Engrave, Trace के **Start point** और **Exit point** लेता है,
 
 जहाँ अधिकतम गहराई पर आकृति कोन से चौड़ी होती है, वहाँ टिप Bottom Z पर रुक जाती है। तब Flat clearing उस तल को floor stepover पर समतल काटता है; इसके बंद होने पर, चौड़ी जगहों में वह मटीरियल बचा रहता है जहाँ तक कोन नहीं पहुँचता।
 
-**आम अस्वीकृतियाँ:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"; "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"; "V-Carve needs Top of Part Z: set the height"।
+**तल का सबसे चौड़ा स्टेपओवर।** फ़्लैट क्लियरिंग ऐसा फ़्लोर स्टेपओवर अस्वीकार करती है जो पूरी गहराई की रिब छोड़ सकता है। सीमा उस चौड़ाई की आधी है जो कोन अधिकतम गहराई पर काटता है: 2 mm गहरी 90 डिग्री V-बिट अधिकतम 1.990 mm लेती है। तीखी नोक हर स्टेपओवर पर छोटी रिज छोड़ती है; ऊँची होने पर एक नोट उन्हें बताता है।
+
+**आम अस्वीकृतियाँ:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"; "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"; "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)"; "V-Carve needs Top of Part Z: set the height"; "this model has a flat floor ... mm under Top beside that outline"; "this model closes a hole of that outline under Top"; "the model has a body with facets that are wound both ways", "with an open shell", "with an edge that more than two facets share", "with no volume" या "that is wound inside-out" (Bottom of Part Z के ऊपर बंद खोखली जगह भी: Bottom को उसके ऊपर सेट करें); "the picked recess has a steep finished face that the V-bit cannot follow"; "this part stands over Top of Part Z beside the picked area"।
 
 <a id="2d-chamfer"></a>
 
@@ -598,6 +615,7 @@ Engrave, Trace के **Start point** और **Exit point** लेता है,
 **उदाहरण केस**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![चम्फरिंग फ़ेस के साथ लगे चम्फरिंग टूल के कोन का सेक्शन दृश्य।](../../../operation-paths.svg#Chamfer2D)
@@ -701,6 +719,8 @@ Geometry टैब पर **Do not touch** मॉडल के फ़ेस य�
 
 **काउंटर बोरिंग के नीचे की चूड़ी** काउंटर बोरिंग के तल से नीचे की ओर, उसके नीचे वाली तंग बोरिंग में काटी जाती है। तीन मामले अस्वीकार किए जाते हैं, और संदेश में मामले का नाम और छेद का X Y बताया जाता है: ऐसी बोरिंग जो चूड़ी के तल तक बिना टूटे नीचे नहीं जाती ("thread milling cuts only a bore it can see"); ऐसी चूड़ी जो स्टेप तक पहुँचती है, जहाँ तंग बोरिंग चूड़ी के तल से ऊपर एक पिच से कम गहरी है; और ऐसा स्टेप जो चूड़ी के मेजर व्यास के अंदर तक निकला है, जहाँ थ्रेड मिल के दाँत उसे काट देंगे।
 
+**आर-पार छेद** में थ्रेड उसके निकास तक काटा जाता है। मिल निकास से **Break-through** (Heights टैब) जितना आगे तक जाती है। डिफ़ॉल्ट एक पिच है, या 4 से अधिक स्टार्ट वाले थ्रेड के लिए लीड का चौथाई, क्योंकि थ्रेड शुरू होने से पहले लीड-इन आर्क लीड का चौथाई भाग ऊपर चढ़ता है। यदि आप उस चढ़ाई से छोटा break-through बताते हैं, तो ऑपरेशन में एक नोट होता है जो बताता है कि निकास पर छेद के कितने भाग में थ्रेड नहीं है। मिल को पार्ट के नीचे उतनी खाली जगह चाहिए।
+
 **आम अस्वीकृतियाँ:** "thread milling needs at least one hole" (थ्रेड मिलिंग के लिए कम से कम एक छेद चाहिए); "a thread mill needs a positive pitch to time its helix against" (थ्रेड मिल को अपने हेलिक्स का तालमेल बैठाने के लिए धनात्मक पिच चाहिए); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (इनफ़ीड शून्य और इस पिच की चूड़ी गहराई के बीच होना चाहिए); "the thread at (...) reaches into the step ..." (चूड़ी स्टेप तक पहुँचती है); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (चूड़ी के ऊपर का स्टेप चूड़ी के मेजर व्यास के अंदर है)।
 
 ## ड्रिल
@@ -711,6 +731,7 @@ Geometry टैब पर **Do not touch** मॉडल के फ़ेस य�
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![अक्षीय ड्रिलिंग स्ट्रोक और रिट्रैक्ट का साइड व्यू।](../../../operation-paths.svg#Drill)
@@ -801,4 +822,4 @@ Heights टैब में स्टेपडाउन को **Helix pitch** �
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

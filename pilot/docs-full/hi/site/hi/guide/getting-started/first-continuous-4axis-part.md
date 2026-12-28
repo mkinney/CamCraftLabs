@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **मशीन लगाएँ।** ब्राउज़र में **Machine** पंक्ति पर क्लिक करें। **Library** सूची में `Tormach 770MX + microARC 4` चुनें।
 2. **पोस्ट चुनें।** ब्राउज़र में **Post** पंक्ति पर क्लिक करें और सूची में `Tormach PathPilot` चुनें।
-3. **इकाई सेट करें।** रिबन में {{ <icon name="tree-stock" /> }} **Stock** पर क्लिक करें। **Units** पंक्ति में **Inches** चुनें। यह प्रोग्राम `G20` से शुरू होता है।
+3. **इकाई सेट करें।** उसी पेज पर **Program units** पंक्ति में **Inches** चुनें। यह प्रोग्राम `G20` से शुरू होता है।
 
 मशीन फ़ाइल A अक्ष के बारे में चार बातें बताती है। किसी प्रोग्राम पर भरोसा करने से पहले हर एक को अपनी मशीन से मिलाएँ:
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## मॉडल, स्टॉक और वर्क ऑफ़सेट
 
-1. **मॉडल इम्पोर्ट करें।** {{ <icon name="folder-open" /> }} **Model** पर क्लिक करें और `examples/models/first-continuous-4axis-part.obj` चुनें। OBJ फ़ाइल में कोई इकाई नहीं होती और CamCraft उसकी संख्याओं को मिलीमीटर मानकर पढ़ता है। मॉडल का अक्ष X अक्ष है। उसका खुला सिरा X 0 पर है और अक्ष Y 0, Z 0 से होकर जाता है।
-2. **स्टॉक सेट करें।** Stock पेज पर **Box** चुनें। **Length (X)** 2, **Width (Y)** 0.75 और **Height (Z)** 0.75 टाइप करें, फिर **X center** -1, **Y center** 0 और **Z bottom** -0.375 टाइप करें। **Apply** पर क्लिक करें। यह बॉक्स बार का वह 2 in हिस्सा है जो जॉ से बाहर है। Cylinder स्टॉक हमेशा Z की दिशा में खड़ा होता है, इसलिए वह X की दिशा वाला बार नहीं हो सकता।
+1. **मॉडल इम्पोर्ट करें।** **File** > **Import model…** चुनें और `examples/models/first-continuous-4axis-part.obj` चुनें। OBJ फ़ाइल में कोई इकाई नहीं होती और CamCraft उसकी संख्याओं को मिलीमीटर मानकर पढ़ता है। मॉडल का अक्ष X अक्ष है। उसका खुला सिरा X 0 पर है और अक्ष Y 0, Z 0 से होकर जाता है।
+2. **स्टॉक सेट करें।** **Setup** समूह का मेन्यू खोलें (बटनों के नीचे उसके नाम पर क्लिक करें) और {{ <icon name="tree-stock" /> }} **Stock** चुनें। **Box** और **Fixed size** चुनें। **Length (X)** 2, **Width (Y)** 0.75 और **Height (Z)** 0.75 टाइप करें, फिर **Position and rotation** के अंतर्गत **X center** -1, **Y center** 0 और **Z bottom** -0.375 टाइप करें। हर मान तब लागू होता है जब आप उसका फ़ील्ड छोड़ते हैं। यह बॉक्स बार का वह 2 in हिस्सा है जो जॉ से बाहर है। Cylinder स्टॉक हमेशा Z की दिशा में खड़ा होता है, इसलिए वह X की दिशा वाला बार नहीं हो सकता।
 3. **वर्क ऑफ़सेट जाँचें।** {{ <icon name="tree-wcs" /> }} **Origin** पर क्लिक करें। **X origin**, **Y origin** और **Z origin** को 0 पर रखें।
 
 आप CamCraft को यह नहीं बताते कि रोटरी कहाँ है। रोटरी ऑपरेशन मॉडल से घूर्णन का अक्ष फिट करता है, और वह अक्ष मशीन के A अक्ष की रेखा पर होना चाहिए। इसके बाद पोस्ट हर बिंदु को वर्क ऑफ़सेट के चारों ओर घुमाता है। इसलिए G54 Y0 और Z0 उस रेखा पर होने चाहिए जिसके चारों ओर टेबल घूमती है। मशीन पर:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1/8 in की बॉल-नोज़ एंड मिल इस्तेमाल करें। उसकी गोल नोक पास के रेडियल संपर्क बिंदुओं पर चलती है। Rotary Parallel फ़्लैट एंड मिल या बुल-नोज़ टूल से भी पाथ प्लान करता है, लेकिन ऐसा प्रोग्राम अभी पोस्ट नहीं हो सकता: वह जो स्टॉक छोड़ता है, उसे मापा नहीं जाता। जिस पार्ट को आप काटना चाहते हैं, उसके लिए बॉल-नोज़ टूल इस्तेमाल करें।
 
-{{ <icon name="tools" /> }} **Tools** पर क्लिक करें, फिर **New tool…** पर। **Type** को **Ball nose** पर सेट करें और ये मान टाइप करें:
+{{ <icon name="tools" /> }} **Tools** पर क्लिक करें, फिर **New...** और **New tool…** पर। **Type** को **Ball nose** पर सेट करें और ये मान टाइप करें:
 
 | फ़ील्ड | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## ऑपरेशन
 
-**Multi-axis** वर्कफ़्लो टैब से एक {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** जोड़ें। उसका **Tool** बॉल-नोज़ एंड मिल `BN 1/8` पर सेट करें, और उसका **Source** मॉडल `first-continuous-4axis-part` पर। **Rename** पर क्लिक करें, `Journal` टाइप करें और **Apply name** चुनें। फिर ये मान सेट करें:
+रिबन के **Multi-axis** समूह से एक {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** जोड़ें। उसका **Tool** बॉल-नोज़ एंड मिल `BN 1/8` पर सेट करें, और उसका **Source** मॉडल `first-continuous-4axis-part` पर। **Rename** पर क्लिक करें, `Journal` टाइप करें और **Apply name** चुनें। फिर ये मान सेट करें:
 
 | टैब | सेटिंग | मान |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

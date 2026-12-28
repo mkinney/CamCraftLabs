@@ -15,13 +15,13 @@ Resep panduan singkat, satu untuk setiap tugas. Resep ini bukan referensi: masin
 
 Resep-resep ini memakai satu komponen contoh: `testdata/models/Milling-test.step` di repositori, sebuah model STEP kecil. Komponen STEP apa pun milik Anda juga dapat dipakai dengan cara yang sama.
 
-Semua resep dimulai dengan cara yang sama: {{ <icon name="folder-open" /> }} **Model** untuk mengimpor komponen, {{ <icon name="tree-stock" /> }} **Stock** untuk mendeskripsikan blok, {{ <icon name="tree-wcs" /> }} **Origin** untuk menempatkan titik nol kerja, {{ <icon name="tools" /> }} **Tools** > **New tool…** untuk membuat pahat ([Menjalankan pertama kali](@/guide/getting-started/first-run.md)).
+Semua resep dimulai dengan cara yang sama: **File > Import model…** untuk mengimpor komponen, {{ <icon name="tree-stock" /> }} **Stock** untuk mendeskripsikan blok, {{ <icon name="tree-wcs" /> }} **Origin** untuk menempatkan titik nol kerja, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** untuk membuat pahat ([Menjalankan pertama kali](@/guide/getting-started/first-run.md)).
 
 ## Frais muka bagian atas benda kerja
 
-1. Di halaman **Stock** pilih Box, lalu gunakan **Fit to Models** agar blok menutupi komponen. Fit to Models terlebih dahulu menerapkan sumbu, bentuk, posisi, dan putaran benda kerja yang sudah Anda rancang di halaman tersebut, sehingga Anda tidak perlu mengklik Apply sebelumnya. Setiap muka kotak memiliki sisa bahan untuk pengerjaan berikutnya (allowance) sendiri: beri muka atas bahan lebih yang ingin Anda buang dengan frais muka.
-2. Buat pisau frais datar atau frais muka di **Tools** > **New tool…**, yang lebih besar daripada lebar lintasan yang Anda inginkan.
-3. Tambahkan **Face** pada tab **2D**. Operasi ini memotong dari bagian atas benda kerja turun sampai bagian atas komponen, dengan langkah 0.5 mm. Untuk mengubahnya, gunakan **Cut Z** dan, di bawah **Levels**, **Stepdown** pada **Heights**. Pada **Passes**, atur **Stepover (Y spacing)**.
+1. Impor pertama menempatkan sebuah blok di sekeliling komponen. Periksa blok itu pada halaman **Stock** dan klik **Use this stock**, atau ubah: dengan **Around the model** blok mengikuti komponen, dan **Add top** memberikan bahan tambahan yang ingin Anda ratakan dari muka atas. Sebuah nilai diterapkan ketika Anda meninggalkan kolomnya.
+2. Buat pisau frais datar atau frais muka di **Tools** > **New...** > **New tool…**, yang lebih besar daripada lebar lintasan yang Anda inginkan.
+3. Tambahkan **Face** pada tab **2D**. Operasi ini memotong dari bagian atas benda kerja turun sampai bagian atas komponen, secara bertahap. Untuk mengubahnya, gunakan **Cut Z** dan, di bawah **Levels**, **Stepdown** pada **Heights**. Pada **Passes**, atur **Stepover**.
 4. Klik **Generate**, lalu **Simulate**: pahat harus membersihkan seluruh bagian atas benda kerja. **Deviate** menampilkan bahan yang masih tersisa.
 
 Selengkapnya: [Operasi](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Selengkapnya: [Setting benda kerja](@/guide/set-up/setups.md).
 ## Membuat pocket dan kontur pada komponen 2D
 
 1. Impor model STEP dan atur benda kerja seperti di atas.
-2. Tambahkan **Pocket** pada tab **2D**. Pada **Geometry**, pilih muka dasar pocket atau loop-nya di viewport (satu klik memilih seluruh muka).
+2. Tambahkan **Pocket** dari grup 2D. Pada **Geometry**, pilih muka dasar pocket atau loop-nya di viewport (satu klik memilih seluruh muka).
 3. Pada **Heights** atur **Bottom Z** di dasar pocket, dan atur **Stepdown** di bawah **Levels**. Pada **Passes** atur **Stepover** dan **Stock to leave** agar roughing menyisakan bahan untuk lintasan finishing.
 4. Klik **Generate**. Tambahkan **Pocket** kedua atau **Contour** pada geometri yang sama dengan **Stock to leave** bernilai nol untuk lintasan finishing, dan **Contour** di sekeliling bagian luar dengan cara yang sama. Untuk finishing dinding dengan satu pahat, Anda juga dapat mengaktifkan **Finish in this operation** di **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, dan **Spring passes**) alih-alih menambahkan operasi kedua; tetap gunakan operasi pengkasaran dan finishing yang terpisah setiap kali Anda memerlukan pahat yang berbeda, strategi gerakan masuk yang berbeda, atau lintasan finishing **Pocket** tersendiri.
 5. **Simulate** dan **Deviate**; tombol **Frame gouge** dan **Frame rest** membawa tampilan ke titik-titik terburuk.
 
 ## Mengebor dan mengetap pola lubang
 
-1. Tambahkan **Drill** pada tab **Drill**. Klik **Detect holes** untuk menemukan lubang pada model, atau pilih sendiri lubangnya: klik **Pick holes** pada tab Geometry, lalu klik dinding lubang atau tepi bulatnya di tampilan untuk menambahkannya, dan klik lubang yang ada di daftar untuk mengeluarkannya. Setiap pemilihan merupakan satu langkah undo. Klik tersebut berfungsi dalam mode pemilihan Models bawaan, dan klik kedua dari klik ganda tidak mengeluarkan lubang itu lagi. Klik **Stop picking holes** jika sudah selesai. Bore (boring) dan Thread (ulir) memiliki tombol yang sama; melalui MCP, `add_picked_hole` dan `remove_picked_hole` melakukan hal yang sama.
+1. Tambahkan **Drill** dari grup Drill. Klik **Detect holes** untuk menemukan lubang pada model, atau pilih sendiri lubangnya: klik **Pick holes** pada tab Geometry, lalu klik dinding lubang atau tepi bulatnya di tampilan untuk menambahkannya, dan klik lubang yang ada di daftar untuk mengeluarkannya. Setiap pemilihan merupakan satu langkah undo. Klik tersebut berfungsi dalam mode pemilihan Models bawaan, dan klik kedua dari klik ganda tidak mengeluarkan lubang itu lagi. Klik **Stop picking holes** jika sudah selesai. Bore (boring) dan Thread (ulir) memiliki tombol yang sama; melalui MCP, `add_picked_hole` dan `remove_picked_hole` melakukan hal yang sama.
 2. Pilih siklus (**Cycle**): spot, drill (mengebor), peck (peck drilling), deep, atau tap. Untuk peck, atur **Peck depth**.
-3. Tambahkan satu operasi untuk setiap pahat: spot drill (bor pendek dan kaku untuk titik awal lubang) terlebih dahulu, lalu mata bor, lalu tap (atau operasi **Thread** pada tab **2D** untuk memfrais ulir).
+3. Tambahkan satu operasi untuk setiap pahat: spot drill (bor pendek dan kaku untuk titik awal lubang) terlebih dahulu, lalu mata bor, lalu tap (atau operasi **Thread**, juga di grup Drill, untuk memfrais ulir).
 4. **Generate** masing-masing, **Simulate**, lalu **Post**. Rigid tapping memerlukan mesin yang menyatakan mendukungnya; mesin tanpa dukungan itu ditolak, dan pesan penolakannya menyebut nama mesin tersebut.
 
 ## Membuat chamfer dan deburring pada tepi
 
-1. Tambahkan **Chamfer** pada tab **2D** untuk tepi yang Anda pilih, atau **Deburr** pada tab **3D** untuk menumpulkan semua tepi.
+1. Tambahkan **Chamfer** dari grup 2D untuk tepi yang Anda pilih, atau **Deburr** dari grup 3D untuk menumpulkan semua tepi.
 2. Gunakan pahat chamfer atau pisau frais ujung bola kecil; atur ukurannya di **Tools**.
 3. **Generate**, lalu **Deviate** untuk memeriksa penumpulan tepi terhadap model.
 
 ## Roughing dan finishing 3D pada permukaan
 
-1. Tambahkan **Adaptive** pada tab **2D** atau strategi roughing 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk finishing.
+1. Tambahkan **Adaptive** dari grup 2D atau strategi roughing 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk finishing.
 2. Tambahkan **3D Finish** dan pilih strategi (paralel, scallop, waterline, pencil, dan lainnya). Gunakan pisau frais ujung bola.
 3. Untuk pemesinan sisa material, gunakan pengaturan **Rest roughing** pada operasi roughing agar operasi itu mengerjakan apa yang ditinggalkan operasi sebelumnya.
 4. **Generate** masing-masing, **Simulate**, **Deviate**: cari gouge (pahat memotong terlalu dalam) terlebih dahulu, material sisa kemudian.
 
 ## Membubut komponen sederhana pada mesin bubut
 
-1. Klik tombol mode mesin di samping tab ribbon dan pilih **Turning**. Ribbon kini menyertakan tab **Turn**.
+1. Pilih mesin bubut pada grup Machine di halaman setting benda kerja. Ribbon sekarang menampilkan grup Turning.
 2. Atur benda kerja sebagai silinder dan tempatkan titik nol kerja di cekam atau pada permukaan ujung (face) benda kerja.
 3. Tambahkan **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading**, dan **Part**, dalam urutan tersebut, masing-masing dengan pahatnya sendiri.
 4. **Generate** masing-masing secara berurutan, **Simulate**, lalu **Post** dengan post Fanuc Lathe.
@@ -106,4 +106,4 @@ Mengimpor pustaka pahat dari sistem lain, dan mode mesin router (jembatan penaha
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -6,7 +6,9 @@ Provenance: our own code, split from docs_full.py (CamCraftLabs#1336).
 
 from __future__ import annotations
 
+import re
 import sys
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 
@@ -19,6 +21,7 @@ import docs_md  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 SITE = fl.SITE
+RELEASES = HERE.parents[1] / "tools" / "docs-i18n" / "releases.d"
 PART_NAMES = {"site": "website", "user-guide": "user guide"}
 UNOFFICIAL = ("This is CamCraft Labs' translation of CamCraft's documentation, not a page of the CamCraft project, "
               "and CamCraft does not endorse it. A model translated it; the English page is right where they differ.")
@@ -34,6 +37,25 @@ def unofficial(commit: str) -> str:
     return (f'<div class="docs-unofficial" lang="en"><p><strong>Unofficial.</strong> {escape(UNOFFICIAL)} '
             f'The CamCraft project: <a href="{fl.REPO}">{fl.REPO.removeprefix("https://")}</a>.</p>'
             f"{sl.banner(commit)}</div>")
+
+
+@lru_cache(maxsize=None)
+def releases(folder: Path = RELEASES) -> dict[str, str]:
+    """Commit -> the CamCraft release that it is. One file for each release: `v0.34.0.txt` holds the 40-digit commit."""
+    out = {}
+    for f in sorted(folder.glob("*.txt")):
+        commit = f.read_text(encoding="utf-8").strip()
+        if not re.fullmatch(r"v\d+\.\d+\.\d+", f.stem) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise dl.DocsError(f"{f.name}: not the 40-digit commit of a release vN.N.N")
+        out[commit] = f.stem
+    return out
+
+
+def source_link(commit: str) -> str:
+    """The CamCraft that a page was translated from: the commit, and the name of the release when it is one."""
+    name = releases().get(commit)
+    link = f'<a href="{fl.REPO}/tree/{commit}"><code>{commit[:10]}</code></a>'
+    return f"{escape(name)} ({link})" if name else link
 
 
 def crumbs(here: str, items: list[tuple[str, str, str]], more: str = "") -> str:

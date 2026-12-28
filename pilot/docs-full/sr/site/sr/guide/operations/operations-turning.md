@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **Два значења израза „mill-turn“.**
 >
-> - **Глодачко-стругарски центар (погоњени алати)**: струг, или мултитаскинг стругарски центар, који обавља и глодање погоњеним алатима у својој револвер глави, обично са C осом, а понекад и са Y осом. То је врста машине коју CamCraft назива **Mill-turn**: уграђена `millturn.mch` (Multitasking 5-axis) и картица **Mill-turning** на траци.
+> - **Глодачко-стругарски центар (погоњени алати)**: струг, или мултитаскинг стругарски центар, који обавља и глодање погоњеним алатима у својој револвер глави, обично са C осом, а понекад и са Y осом. То је врста машине коју CamCraft назива **Mill-turn**: уграђена `millturn.mch` (Multitasking 5-axis) и тип машине **Mill-turning**.
 > - **Стругање на глодалици**: глодалица која се користи као струг. Део се окреће у вретену глодалице, стругарски алати стоје на радном столу, а сваки алат има сопствену нулту тачку обратка. Овај режим стезања доступан је преко MCP, на основу истраживања из #2580. Он дозвољава стругање и бушење у центру (Drill), али одбија глодање и бушење попречних отвора. Комплетан поступак кроз кориснички интерфејс и постпроцесирање још није доступан.
 >
 > У овом водичу „mill-turn“ увек означава врсту са погоњеним алатима.
@@ -339,4 +339,4 @@ Profile Rough прихвата ротациони део са конусом и 
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

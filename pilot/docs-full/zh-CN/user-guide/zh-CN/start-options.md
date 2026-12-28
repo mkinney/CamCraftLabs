@@ -21,7 +21,7 @@
 | `--gpu-backend` | `dx12`、`metal`、`vulkan`或`gl` | `CAMCRAFT_GPU_BACKEND` | 自动 | 先尝试此图形系统。 |
 | `--gpu` | 适配器名称的一部分 | `CAMCRAFT_GPU` | 自动 | 使用名称包含此文本的显卡。 |
 | `--mcp-port` | 端口号 | `CAMCRAFT_MCP_PORT` | 关 | 在此本地端口上为 AI 智能体打开 MCP 服务器。 |
-| `--mcp-idle-timeout` | 整数秒 (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | 实时 MCP 客户端和已认证的 UI 连接客户端的空闲时限。`0`禁用空闲过期。UI 连接的 hello 仍有五秒的期限。 |
+| `--mcp-idle-timeout` | 整数秒 (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | 实时 MCP 客户端和已通过身份验证的 UI 连接客户端的空闲时间窗口。`0` 禁用空闲超时和会话让出限制。当另一个客户端连接时，无令牌的 `--mcp-port` 会话在 30 分钟后（或在此窗口更长时，经过该时间后）让出。排队的客户端如果在正常关闭之前发送过消息，仍算作在等待。UI 连接的 hello 仍有五秒的期限。 |
 | `--no-activate` | 无 | 无 | 关 | 显示窗口，但不使其成为前台窗口。拥有焦点的窗口保持焦点。 |
 | `--minimized` | 无 | 无 | 关 | 以最小化窗口启动。它不获得焦点，也不覆盖任何其他窗口。这也会设置`--no-activate`。 |
 | `--read-only` | 无 | 无 | 关 | 以只读方式打开项目文件。保存不会覆盖该文件：它会打开另存为，保存为你自己的副本。标题栏显示只读。允许更改。模型文件照常导入。 |
@@ -40,4 +40,4 @@
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -15,7 +15,7 @@ Useimmat yksikkö- ja koordinaattivirheet johtuvat oletuksesta, että kahdella l
 
 ## Dokumentin yksikkö ja ohjelman yksikkö
 
-CamCraftin sisällä kaikki pituudet ovat aina millimetrejä. **Dokumentin yksikkö** (millimetrit tai tuumat, valitaan **Units**-asetuksella Setup > Stock -sivulla) on vain linssi: se muuttaa sen, miten pituudet ja syöttöarvot näytetään ja syötetään ja miten viesteissä ne ilmoitetaan. Tuumina syötetty arvo muunnetaan millimetreiksi syöttöhetkellä, eivätkä tallennettu geometria ja parametrit muutu, kun vaihdat linssin takaisin.
+CamCraftin sisällä kaikki pituudet ovat aina millimetrejä. **Dokumentin yksikkö** (millimetrit tai tuumat, valitaan **Program units** -asetuksella Post-sivulla) on vain linssi: se muuttaa sen, miten pituudet ja syöttöarvot näytetään ja syötetään ja miten viesteissä ne ilmoitetaan. Tuumina syötetty arvo muunnetaan millimetreiksi syöttöhetkellä, eivätkä tallennettu geometria ja parametrit muutu, kun vaihdat linssin takaisin.
 
 **Ohjelman yksikkö** on se, jossa postprosessori kirjoittaa, ja se on dokumentin yksikkö: jokaiselle postprosessorille välitetään tämä valinta, ei koskaan konetiedoston yksikköä.
 
@@ -77,4 +77,4 @@ Katso myös [Asetukset](@/guide/set-up/setups.md) ja [Postprosessointi](@/guide/
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

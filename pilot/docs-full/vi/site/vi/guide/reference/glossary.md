@@ -43,7 +43,7 @@ Mỗi mục cho biết CamCraft dùng thuật ngữ đó như thế nào và li�
 
 **Máy tiện phay.** Trong CamCraft, đây là máy tiện (trung tâm tiện đa nhiệm) còn phay được bằng đầu dao động lực, thường trên trục quay C, nên nó vừa phay vừa tiện trong một gá đặt. Chế độ Mill-turning trên nhóm Setup hiển thị cả nhóm nguyên công phay lẫn nhóm nguyên công tiện. Máy tích hợp sẵn là `millturn.mch` (Multitasking 5-axis). Từ tiếng Anh này đôi khi cũng được dùng để chỉ việc tiện trên máy phay, vốn là một kiểu gá đặt khác: xem mục đó. Xem [Gá đặt](@/guide/set-up/setups.md#machines).
 
-**Mô hình.** Lưới 3D, tệp STEP hoặc thiết kế SolidCraft (STL, OBJ, STEP, `.sc` hoặc `.solidcraft`) được nhập vào, mô tả chi tiết. Nhập mô hình bằng **Model** trên nhóm File. Xem [Lần chạy đầu tiên](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Mô hình.** Lưới 3D, tệp STEP hoặc thiết kế SolidCraft (STL, OBJ, STEP, `.sc` hoặc `.solidcraft`) được nhập vào, mô tả chi tiết. Nhập mô hình bằng **File > Import model…**. Xem [Lần chạy đầu tiên](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Tệp gốc.** Tệp riêng của một chương trình CAD (`.f3d`, `.sldprt`), có lịch sử tính năng chỉnh sửa được. CamCraft không mở tệp này: hãy xuất ra STEP, hoặc chuyển đổi bằng Dutchman. Xem [Từ mô hình đến máy](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Mỗi mục cho biết CamCraft dùng thuật ngữ đó như thế nào và li�
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

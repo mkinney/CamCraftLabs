@@ -45,12 +45,13 @@ På **Heights** i **Face**, **2D-kontur** (kontur) eller **2D-lomme** (lomme) ka
 **Eksempler**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Parallelle gennemløb til planfræsning hen over råemnets overside, set ovenfra.](../../../operation-paths.svg#Face)
 
-**Formål:** at fjerne råemnet over maskindelen, normalt som den første operation. En ny planfræsning tager snit fra råemnets overside ned til toppen af maskindelen, i trin. På fanen **Geometry** har grupperne for startpunkt og udkørselspunkt hver en **Pick**-knap: Et klik på maskindelen eller råemnet indsætter punktet, og generatoren fastgør det til et hjørne på fladen. Valget er kun aktivt på den fane. Vælg den frem for en lomme, når området, der skal ryddes, er hele råemnets overside og ikke et område inde i maskindelen.
+**Formål:** at fjerne råmaterialet over maskindelen, normalt som den første operation. En ny planfræsning tager snit fra råemnets overside ned til toppen af maskindelen, i trin. Start og udkørsel er **Automatic**. I den åbne gruppe **Geometry** skriver **Pick start** eller **Pick exit** og et klik på maskindelen eller råemnet punktet; generatoren fastgør det til et hjørne på fladen. **Type X Y** starter fra det automatiske hjørne. Vælg den frem for en lomme, når området, der skal ryddes, er hele råemnets overside og ikke et område inde i maskindelen.
 
 **Valg:** ingen påkrævet. Som standard udføres planfræsning af hele råemnets omrids; valg begrænser den til et mindre område.
 
@@ -69,7 +70,9 @@ På **Passes** skal du slå **Arc turns at row ends** til for at afrunde vending
 
 **Do not touch** findes under **Geometry > Boundary > Boundaries**. Vælg **Pick protected**, vælg modelflader eller kantkæder, og vælg derefter **Done** og **Apply**. **Clearance** lægger plads til omkring hele værktøjets sammensatte enhed (skær, skaft og holder). Planfræsningsrækkerne stopper før de beskyttede elementer, når hvert niveau stadig har sikker plads; materialet dér bliver ikke planfræset. Når et beskyttet element blokerer et eller flere lavere planfræsningsniveauer, så planfræsningen ville stoppe over **Cut Z**, afviser CamCraft operationen og nævner den ved navn (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) i stedet for at stoppe for tidligt med kun en bemærkning. Når intet niveau har sikker plads til planfræsning, afviser CamCraft med `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Beskyttede elementer forbliver fremhævet, mens operationen er valgt.
 
-**Den største sideværts fremrykning.** En planfræsning afviser en sideværts fremrykning, der er bredere, end dens værktøj rydder i én række: en kam af ubearbejdet materiale ville blive stående mellem to rækker. En skaftfræser rydder sin diameter. En torusfræser rydder sin flade del, det vil sige diameteren minus to hjørneradier: en 10 mm torusfræser med en hjørneradius på 1 mm kan højst have 8 mm. En planfræser med vendeskær rydder sin skærediameter ved spidsen (DC) minus to næseradier, ikke den større diameter øverst i dens snit: en 45 graders fræser med DC 50 og en næseradius på 0.8 mm kan højst have 48.4 mm. Langs en væg efterlader en sådan fræser et bånd, som den ikke kan nå, og operationen oplyser det. En ny planfræsning starter med 3 mm for hvert værktøj, så angiv en mindre sideværts fremrykning for en 2 mm skaftfræser. En planfræsning, der kun kræver én række, læser ingen sideværts fremrykning.
+**Den største sideværts fremrykning.** En planfræsning afviser en sideværts fremrykning, der er bredere, end dens værktøj rydder i én række: en kam af ubearbejdet materiale ville blive stående mellem to rækker. En skaftfræser rydder sin diameter. En torusfræser rydder sin flade del, det vil sige diameteren minus to hjørneradier: en 10 mm torusfræser med en hjørneradius på 1 mm kan højst have 8 mm. En planfræser med vendeskær rydder sin skærediameter ved spidsen (DC) minus to næseradier, ikke den større diameter øverst i dens snit: en 45 graders fræser med DC 50 og en næseradius på 0.8 mm kan højst have 48.4 mm. En ny planfræsning starter med 3 mm for hvert værktøj, så angiv en mindre sideværts fremrykning for en 2 mm skaftfræser. En planfræsning, der kun kræver én række, læser ingen sideværts fremrykning.
+
+**Det, den flade del ikke når.** En torusfræser eller en fræser med en indstillingsvinkel efterlader materiale over Cut Z, hvor dens flade del ikke når: langs en væg, langs kanterne af en flade, der er bredere end den flade del og kun tager én række, og ved siden af et overbroet hul. Operationen vises så som ufuldstændig, og dens note angiver størrelsen: bredden af et bånd, højden og bredden af en hjørneryg eller arealet ved siden af hullerne. En flad skaftfræser efterlader ingen sådan ryg.
 
 **Almindelige afvisninger:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (den sideværts fremrykning efterlader bånd, som værktøjet ikke kan nå); "staged facing needs a positive stepdown" (trinvis planfræsning kræver en positiv fremrykdybde); "Top Z (first cut level) is below Cut Z" (det første snitniveau ligger under snitdybden); "clearance plane not above the first cut level" (planet for sikkerhedsafstand ligger ikke over det første snitniveau); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (planfræsningen kan ikke nå ned uden at komme for tæt på beskyttede elementer).
 
@@ -81,6 +84,7 @@ På **Passes** skal du slå **Arc turns at row ends** til for at afrunde vending
 **Eksempler**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Set ovenfra: én forskudt profil, der følges rundt om en væg.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ På **Passes** skal du slå **Arc turns at row ends** til for at afrunde vending
 
 **Valg:** flader eller lukkede kantkæder til væggen; en åben kæde kan tilføjes som en åben begrænsning.
 
-**Siden Contour.** 2D-kontur har en side med én kolonne, ikke faner. Et statusfelt øverst viser ét statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Nedenunder indeholder seks foldbare grupper indstillingerne: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** og **Accuracy and output**. En foldet gruppe viser en oversigt på én linje over sine værdier, og en gruppe med et problem viser et advarselsmærke. Hver højderække (**Clearance**, **Retract**, **Top**, **Bottom**) viser under sig sit resultat som Z i opspændingens nulpunktforskydning; hvor der ikke kan angives et Z i nulpunktforskydningen (et drejet eller vendt WCS eller et WCS med emnet i spindlen), viser den verdens-Z og oplyser hvorfor. **Generate**, **Apply** og **Close** findes nederst på siden; **Rename**, **Clear toolpath** og **Delete operation** findes i sidens menu med flere valg.
+**Siden Contour.** 2D-kontur har en side med én kolonne, ikke faner. Et statusfelt øverst viser ét statusord: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** eller **Blocked**. Nedenunder indeholder seks foldbare grupper indstillingerne: **Tool and cutting data**, **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** og **Accuracy and output**. En foldet gruppe viser en oversigt på én linje over sine værdier, og en gruppe med et problem viser et advarselsmærke. Hver højderække (**Clearance**, **Retract**, **Top**, **Bottom**) viser under sig sit resultat som Z i opspændingens nulpunktforskydning; hvor der ikke kan angives et Z i nulpunktforskydningen (et drejet eller vendt WCS eller et WCS med maskindelen i spindlen), viser den verdens-Z og oplyser hvorfor. **Generate**, **Apply** og **Close** findes nederst på siden; **Rename**, **Clear toolpath**, **Discard edits** og **Delete operation** findes i sidens menu med flere valg.
 
 **Finish in this operation** (gruppen Passes) udfører en sekvens af færdigbearbejdningssnit efter skrubgennemløbet. Når den er slået fra, har operationen ingen færdigbearbejdningspost. Når den er slået til, starter den med en **Finish allowance** (`A`) på 0.25 mm (det radiale materiale oven på **Stock to leave** `S`, som færdigbearbejdningsgennemløbene fjerner), **Finishing passes** (`N`) 1 (1 til 64) og **Spring passes** 0 (0 til 4).
 
 - **Radiale bånd:** skrubbåndets snit ligger ved `S + A`, hvert færdigbearbejdningsgennemløb `i` (`1..=N`) går i snit ved `S + A * ((N - i) / N)`, så det sidste færdigbearbejdningsgennemløb ender ved `S`, og hvert fjedergennemløb gentager den sidste bane langs væggen ved `S`. Det endelige **Stock to leave** (`S`) bliver tilbage på væggen og bunden. For eksempel giver `S = 0` mm, `A = 0.30` mm, `N = 2` og `1` fjedergennemløb båndenes overmål `0.30, 0.15, 0, 0` mm: skrubbåndet efterlader `0.30` mm, færdigbearbejdningsgennemløb 1 efterlader `0.15` mm, færdigbearbejdningsgennemløb 2 går i snit til `0` mm (`S`), og fjedergennemløbet gentager den bane langs væggen ved `0` mm. Med `S = 0.10` mm og samme `A`, `N` og fjedergennemløb er hvert bånd `0.10` mm større (`0.40, 0.25, 0.10, 0.10`), og der bliver `0.10` mm sletmål tilbage; færdigbearbejdningsovermålet `A` er materialet mellem skrubbåndet og `S`, ikke det endelige sletmål.
-- **Finish feed:** **Override finish feed** (gruppen Tool and cutting data) kopierer den aktuelle tilspænding i **Feed** til **Finish feed**, når den slås til, og holder den derefter uafhængig af senere ændringer af **Feed**; hvis den slås fra, arver færdigbearbejdnings- og fjedergennemløbene igen **Feed**. Den tilsidesatte værdi bliver i operationen, mens sekvensen er slået fra.
+- **Finish feed:** **Override finish feed** (gruppen Tool) kopierer den aktuelle tilspænding i **Feed** til **Finish feed**, når den slås til, og holder den derefter uafhængig af senere ændringer af **Feed**; hvis den slås fra, arver færdigbearbejdnings- og fjedergennemløbene igen **Feed**. Den tilsidesatte værdi bliver i operationen, mens sekvensen er slået fra.
 - **Ind- og udkørsler, tilbagekørsler og afvisninger:** hvert bånd genbruger operationens indstillinger for ind- og udkørsel, og mellem de radiale bånd sker der tilbagekørsel til planet for sikkerhedsafstand. De eksisterende begrænsninger for fræserkorrektur (G41/G42) gælder, og hvis et senere bånd ikke kan skæres med et rent snit, afvises operationen, og den nævnes ved navn.
 - **Hvornår en separat operation skal bruges:** brug separate operationer til skrubning og sletning, når færdigbearbejdningen kræver et andet værktøj eller en anden indkørselsstrategi, og brug et separat sletgennemløb med **2D-lomme** til rydning af lommens areal i stedet for at gentage en bane til arealrydning. Apply sender værdierne gennem den samme redigering, der kan fortrydes, som MCP, og en ugyldig værdi afvises og nævnes ved navn.
 
@@ -179,6 +183,7 @@ Med korrektur i styringen eller slidkorrektur (**In control (G41/G42)** eller **
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Hvor området går rundt om en maskindel (en Outside-afgrænsning), tager Auto, 
 
 Hvert snit i fuld værktøjsbredde nævnes på banen. Læs disse bemærkninger, før du postprocesserer.
 
-**Start point and Exit point** (fanen Lead in / Lead out til tilkørsel og frakørsel) bestemmer, hvor hvert niveau har indkørsel og udkørsel. Indtast modellens X og Y, eller klik på **Pick start** eller **Pick exit**, og klik derefter i visningsvinduet.
+**Start** og **Exit** (gruppen Entry and exit) bestemmer, hvor hvert niveau har indkørsel og udkørsel. Klik på **Type X Y**, og indtast modellens X og Y, eller klik på **Pick start** eller **Pick exit**, og klik derefter i visningsvinduet.
 
 - Den første ring på hvert niveau starter i det punkt på ringen, der ligger nærmest startpunktet. En indstikning, en skruelinje eller en rampe går ned dér. En Arc-indkørsel går ned i fri luft uden for råemnet, og dens bue møder ringen dér. **Pass starts at** vælger, hvilken ring der er den første.
 - Den sidste ring på hvert niveau fortsætter til det punkt på ringen, der ligger nærmest udkørselspunktet, og værktøjet løftes dér.
@@ -468,7 +473,9 @@ Når **Entry positions (pre-drilled)** er slået til, foretager operationen Not 
 
 I hver dybde åbner værktøjet en indkørselsboring og tager overlappende sløjfesnit langs noten. Ved en Microlift-retur kører værktøjet tilbage ad den bue, hvor det netop har taget snit, i en lidt højere Z. Snittet skrider frem i denne rækkefølge, så hver sløjfe starter fra materiale, der er ryddet af det foregående snit.
 
-**Almindelige afvisninger:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen er for smal til, at værktøjet kan køre sløjfer i den: tag snittet som en almindelig not); "a loop width of ... leaves the channel" (sløjfebredden går uden for kanalen); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikroløftet ville føre returen med tilspænding over sikkerhedsafstandens plan: brug returen med tilbagekørsel for at springe højere).
+**Det længste fremadgående trin.** Mellem to sløjfer bliver der en lille spids tilbage på væggen, og afstanden fra indkørselsboringen til den første sløjfe er endnu større: i en bred kanal er den større end en værktøjsradius. Operationen afviser et fremadgående trin, hvis spidser er højere end 6.7 % af værktøjsdiameteren (0.67 mm for et 10 mm værktøj), og nævner det længste trin, der kan være der. Et trin på en værktøjsradius kan være i en smal kanal; en bred kanal kræver et kortere trin, og i en meget bred kanal kan intet fremadgående trin være der - afvisningen nævner et større værktøj eller en Pocket eller en Adaptive. Standardgrænsen for indgreb på 90 grader afkorter et længere trin. En note nævner spidsen, når en færdigbearbejdningskontur kan betale sig.
+
+**Almindelige afvisninger:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanalen er for smal til, at værktøjet kan køre sløjfer i den: tag snittet som en almindelig not); "a loop width of ... leaves the channel" (sløjfebredden går uden for kanalen); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (det fremadgående trin efterlader bånd, som værktøjet ikke kan nå; i en meget bred kanal holder intet fremadgående trin - et større værktøj eller en lomme eller en Adaptive kan tage snittet); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (mikroløftet ville føre returen med tilspænding over sikkerhedsplanet: brug returen med tilbagekørsel for at springe højere).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Intet eksempel i kataloget endnu.
 
 Modslippets bredde måles ved fræserens bredeste punkt: randen på en T-not- eller kilenotfræser, spidshjørnet på en svalehalefræser, ækvator på en lollipop-fræser. Det første gennemløb kører på centerlinjen. Hvert efterfølgende par gennemløb gør modslippet bredere med den sideværts fremrykning.
 
+**Den største sideværts fremrykning.** Slot Undercut afviser en sideværts fremrykning, der efterlader en stribe mellem to gennemløb. En T-notfræser eller kilenotfræser rydder den flade del ved sin bund: hovedets diameter minus to hjørneradier, så en 10 mm fræser med en hjørneradius på 1 mm kan højst have 8 mm. En svalehale rydder den smalle ende af sit hoved: en svalehale på 20 mm og 60 grader med et 5 mm højt hoved kan højst have 14.226 mm. En lollipop-fræser kan højst have sin kuglediameter; kuglen efterlader rygge på bunden, og en note nævner dem, når de er høje. En not, der er for smal til en stribe, accepterer enhver sideværts fremrykning.
+
 Tilløbet før indkørslen er afstanden fra A, tilbage langs nottens linje, til det punkt, hvor fræseren går ned og kommer op. Placer dette punkt uden for råemnet eller i en lomme, hvor en tidligere operation har taget snit.
 
 Tag først snittet til noten til halsen med en Not-operation, og angiv dens bredde som bredden på noten til halsen. En svalehale eller en kilenot, der er åben foroven, kræver ingen not til halsen.
 
 **Kontroller, der stopper postprocesseringen:** en Z-bevægelse, mens der står materiale i eller over fræserens hoved ("moves the undercut cutter in Z with material in or over its head"); halsen eller holderen i materiale over hovedet ("shank/ holder ... collides with the uncut stock"), hvilket er følgen af en manglende eller for smal not til halsen; hovedet eller halsen inde i maskindelen.
 
-**Almindelige afvisninger:** "entry slot ... mm is too narrow for the ... mm cutter neck" (indkørselsnoten er for smal til fræserens hals); "undercut width ... mm is narrower than the ... mm cutter head" (modslippets bredde er mindre end fræserens hoved); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Slot Undercut tager snit med en T-not-, kilenot-, svalehale- eller lollipop-fræser).
+**Almindelige afvisninger:** "entry slot ... mm is too narrow for the ... mm cutter neck" (indkørselsnoten er for smal til fræserens hals); "undercut width ... mm is narrower than the ... mm cutter head" (modslippets bredde er mindre end fræserens hoved); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (den sideværts fremrykning efterlader bånd, som værktøjet ikke kan nå); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Slot Undercut tager snit med en T-not-, kilenot-, svalehale- eller lollipop-fræser).
 
 **Simulering:** råemnevisningen fjerner materiale efter hovedets og halsens faktiske form, så modslippet ses under sit tag. Den programkontrol, der kører før en postprocessering, aflæser råemnet ovenfra og lader råemnet ved et modslip stå, som det var; kontrollerne ovenfor vurderer modslippet i stedet.
 
@@ -576,6 +585,14 @@ Centerlinjen er **medialaksen**: centrene for de cirkler, der kan være inden fo
 
 **Valg:** lukkede omrids. V-boret skærer sine snit inden for dem.
 
+Når en hel model er kilden, skærer V-fræseren inden for det omrids, som modellen har ved Top Z. Brug en model med kun bogstaverne til dette, hvor hvert hul i et bogstav (som i et O) er åbent til bunden af modellen. En maskindel, der har bogstaverne graveret ind i sig, eller som har en lavere plan flade ved siden af omridset, afvises: udskæringen ville tage snit i dens færdige topflade. Vælg i stedet graveringens kanter.
+
+Når råemnet er kilden, skærer V-fræseren inden for råemnets omrids. Et råemne, der rummer en sådan maskindel, afvises også, når udskæringen går så dybt, at den når maskindelen. Det samme gælder for en maskindel med en skrå eller en rund flade over Bottom. Meddelelsen nævner maskindelen. Hvis du kun vil tage snit i råemnet over maskindelen, skal du sætte Bottom over maskindelen.
+
+Et valg på råemnet, for eksempel dets topflade, følger den samme regel, når det valgte område dækker topfladen på en sådan maskindel, også på en valgt maskindel ved siden af råemnet. Graveringens kanter og grundfladen rundt om ophøjede bogstaver udskæres. Sæt Bottom til graveringens bund eller til grundfladen: en dybere Bottom afvises. V-fræseren skal også følge graveringens vægge. Når en væg er fladere end V-fræserens frigangsflade, eller når en stejl flade står i den valgte fordybning, afvises V-Carve, og meddelelsen angiver snitdybden. En V-fræser med en større vinkel kan følge en fladere væg. Hvor to vægge mødes i et hjørne på maskindelen, der peger ind i graveringen, skal de være stejlere end frigangsfladen. Sæt Top til højden af maskindelen ved siden af det valgte omrids: når maskindelen er højere end Top dér, tager V-fræserens frigangsflade snit i den, og V-Carve afvises.
+
+Gitteret i modellen, eller i en maskindel i råemnet, skal vise, hvilken side af det der er udvendig. Et legeme med facetter, der er viklet begge veje, eller med en åben skal, afvises, fordi en gravering i det kan blive overset. Et mellemrum i gitteret, der er bredere end 0.005 mm, giver en åben skal. En model med et lukket hulrum over Bottom afvises også. Reparér gitteret, eller eksportér modellen igen, eller vælg graveringens kanter. Det samme gælder for et valg på råemnet, der dækker topfladen på en sådan maskindel.
+
 | Fane | Indstilling | Standard |
 |---|---|---|
 | Højder | Top Z | modellens overside (startdybden) |
@@ -586,7 +603,9 @@ Centerlinjen er **medialaksen**: centrene for de cirkler, der kan være inden fo
 
 Hvor formen er bredere end konussen ved den maksimale dybde, stopper spidsen ved Bottom Z. Den plane rydning tager derefter snit, der gør den bund plan, med den sideværts fremrykning for bunden; er den slået fra, beholder de brede steder det materiale, som konussen ikke når.
 
-**Almindelige afvisninger:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve tager sine snit med konussen på et V-bor og kræver en affasningsfræser); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (konussens spor er kortere end den maksimale dybde for denne V-Carve); "V-Carve needs Top of Part Z: set the height" (V-Carve kræver maskindelens øverste Z: indstil højden).
+**Den største sideværts fremrykning på bunden.** Flat clearing afviser en sideværts fremrykning på bunden, der kan efterlade en kam i fuld dybde. Grænsen er halvdelen af den bredde, keglen tager snit i ved den største dybde: en 90 graders V-fræser i 2 mm dybde må højst have 1.990 mm. Den skarpe spids efterlader små rygge ved hver sideværts fremrykning; en note nævner dem, når de er høje.
+
+**Almindelige afvisninger:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve tager snit med keglen på en V-fræser og kræver en affasningsfræser); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (keglen har for kort spor til den største dybde); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (den sideværts fremrykning på bunden efterlader bånd, som værktøjet ikke kan nå); "V-Carve needs Top of Part Z: set the height" (angiv højden for maskindelens overside); "this model has a flat floor ... mm under Top beside that outline" (modellen har en flad bund under Top ved siden af omridset); "this model closes a hole of that outline under Top" (modellen lukker et hul i omridset under Top); "the model has a body with facets that are wound both ways", "with an open shell", "with an edge that more than two facets share", "with no volume" eller "that is wound inside-out" (også et lukket hulrum over Bottom of Part Z: sæt Bottom over det); "the picked recess has a steep finished face that the V-bit cannot follow" (den valgte fordybning har en stejl færdig flade, som V-fræseren ikke kan følge); "this part stands over Top of Part Z beside the picked area" (maskindelen rager op over Top ved siden af det valgte område).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Hvor formen er bredere end konussen ved den maksimale dybde, stopper spidsen ved
 **Eksempler**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Snitbillede af affasningsværktøjets konus, der ligger langs affasningsfladen.](../../../operation-paths.svg#Chamfer2D)
@@ -699,6 +719,8 @@ En **Vault**-bund beholder rækkefølgen ring for ring: hver ring har sin egen d
 
 **Et gevind under et tapsænkerhul** skæres fra bunden af tapsænkerhullet og nedad, i den smallere boring under det. Tre tilfælde afvises ved navn, med hullets X Y: en boring, der ikke løber ubrudt ned til gevindets bund ("thread milling cuts only a bore it can see" (gevindfræsning skærer kun i en boring, den kan se)); et gevind, der når op i trinnet, hvor den smalle boring er mindre end én deling dyb over gevindets bund; og et trin, der står inden for gevindets udvendige diameter (major diameter), hvor fræserens fortanding ville tage et snit i det.
 
+**Et gennemgående hul** gevindskæres helt til sin udgang. Fræseren kører forbi udgangen med værdien **Break-through** (fanen Heights). Standard er én deling eller en fjerdedel af stigningen for et gevind med mere end 4 løb, fordi tilkørselsbuen stiger en fjerdedel af stigningen, før gevindet begynder. Hvis du angiver en kortere gennembrydning end denne stigning i buen, har operationen en note, der siger, hvor meget af hullet ved udgangen der ikke har gevind. Fræseren kræver så meget fri plads under maskindelen.
+
 **Almindelige afvisninger:** "thread milling needs at least one hole" (gevindfræsning kræver mindst ét hul); "a thread mill needs a positive pitch to time its helix against" (en gevindfræser kræver en positiv deling at afstemme sin skruelinje efter); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (tilføringen skal ligge mellem nul og den gevinddybde i mm, som denne deling giver); "the thread at (...) reaches into the step ..." (gevindet ved (...) når ind i trinnet); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (trinnet over gevindet ved (...) står inden for gevindets udvendige diameter i mm).
 
 ## Bor
@@ -709,6 +731,7 @@ En **Vault**-bund beholder rækkefølgen ring for ring: hver ring har sin egen d
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Set fra siden: en aksial borebevægelse og tilbagekørsel.](../../../operation-paths.svg#Drill)
@@ -799,4 +822,4 @@ Eksempel: et M6-tapsænkerhul, Ø11 x 7 dybt, med en Ø6 flad skaftfræser og en
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

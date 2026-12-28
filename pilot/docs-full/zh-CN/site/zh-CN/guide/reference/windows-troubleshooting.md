@@ -15,13 +15,13 @@ weight = 6
 尝试其他图形后端，即 CamCraft 绘制窗口所用的途径。关闭 CamCraft，右键单击其 Windows 快捷方式，选择**属性**，然后编辑 **Target**。可执行文件路径保留在引号内，并在后引号之后添加该选项。例如（请将路径替换为实际安装路径）：
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 单击**应用**，然后启动该快捷方式。每次尝试一个后端：
 
-- `--gpu-backend dx12` 使用 Direct3D 12，即 Windows 的原生图形接口。
-- `--gpu-backend vulkan` 使用 Vulkan，这是一种由兼容的图形驱动程序提供的替代图形接口。
+- `--gpu-backend vulkan` 使用 Vulkan。在集成 AMD 显卡上，CamCraft 本来就会先尝试 Vulkan，再尝试 Direct3D 12。如果自动选择时黑屏，请从此选项开始。
+- `--gpu-backend dx12` 使用 Direct3D 12，即 Windows 的原生图形接口。独立显卡和混合显卡笔记本电脑仍会优先尝试此后端。
 - `--gpu-backend gl` 使用 OpenGL，这是另一种图形接口，当驱动程序与其他后端配合出现问题时可能有所帮助。
 
 这些选项不能修复驱动程序，也不保证某个后端能在您的电脑上正常工作。请记录哪些后端能够成功启动。删除该选项即可恢复自动选择。如需查找某条具体的错误信息，请参阅[故障排除](@/guide/reference/troubleshooting.md)。
@@ -60,7 +60,7 @@ CamCraft 保存一个日志文件 `%APPDATA%\camcraft\camcraft.log`，并将相�
 要尝试其他图形后端，请打开 **Command Prompt**（`cmd.exe`），使用您的可执行文件路径运行以下命令：
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 重现问题后关闭 CamCraft。分享日志前，请检查其中是否包含个人信息。整机死机可能导致最后的消息无法写入。
@@ -75,4 +75,4 @@ Windows 发行版是 x64 构建。Windows 11 on ARM 通过 x64 仿真运行它�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

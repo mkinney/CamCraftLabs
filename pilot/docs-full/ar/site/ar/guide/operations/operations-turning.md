@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **لمصطلح "mill-turn" معنيان.**
 >
-> - **الخراطة والتفريز (أدوات دوّارة)**: مخرطة، أو مركز خراطة متعدد المهام، تقوم أيضًا بالتفريز بأدوات مُدارة في برج الأدوات، وعادةً ما يكون لها محور C وأحيانًا محور Y. هذا هو نوع الماكينة الذي يسميه CamCraft باسم **Mill-turn**: الملف المدمج `millturn.mch` (متعدد المهام ذو 5 محاور) وعلامة التبويب **Mill-turning** في الشريط.
+> - **الخراطة والتفريز (أدوات دوّارة)**: مخرطة، أو مركز خراطة متعدد المهام، تقوم أيضًا بالتفريز بأدوات مُدارة في برج الأدوات، وعادةً ما يكون لها محور C وأحيانًا محور Y. هذا هو نوع الماكينة الذي يسميه CamCraft باسم **Mill-turn**: الملف المدمج `millturn.mch` (متعدد المهام ذو 5 محاور) ونوع الماكينة **Mill-turning**.
 > - **الخراطة على ماكينة تفريز**: ماكينة تفريز تُستخدم مخرطةً. تدور القطعة في عمود دوران ماكينة التفريز، وتُثبَّت أدوات الخراطة على طاولة الماكينة، ولكل أداة نقطة صفر الشغلة الخاصة بها. وضع الإعداد هذا متاح عبر MCP، بناءً على البحث في #2580. وهو يسمح بالخراطة وبعملية ثقب (Drill) على المركز، لكنه يرفض التفريز وثقب الثقوب المستعرضة. سير العمل الكامل في واجهة المستخدم والمعالجة اللاحقة غير متاح بعد.
 >
 > في هذا الدليل، يعني مصطلح "mill-turn" دائمًا النوع ذا الأدوات المدارة.
@@ -339,4 +339,4 @@ aliases = ["guide/operations-turning/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

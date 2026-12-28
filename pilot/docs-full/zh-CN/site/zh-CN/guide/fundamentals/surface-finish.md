@@ -26,10 +26,10 @@ weight = 6
 - **Chord tolerance**（弦公差）可用于提供拟合直线和圆弧的 3D 精加工模式。当这些移动沿模型行进时，它限制弦误差。**Auto** 取 cusp height 的四分之一。该设置控制曲线逼近精度，与走刀之间的残脊高度相互独立。
 - 3D 精加工上的**残脊检查**会报告超出公差的残脊。它会在工序上显示并指明，但只是一条质量提示，绝不会阻止后处理（它既不是过切，也不是干涉）。
 - **留量**就是精加工余量。
-- **装夹**可以在各装夹之间沿用毛坯和工件坐标系（**沿用毛坯与工件坐标系**），后续装夹能看到先前装夹留下的材料。请参阅[装夹](@/guide/set-up/setups.md)。
+- **Setups**可以在各装夹之间沿用毛坯和工件坐标系（**沿用毛坯与工件坐标系**），后续装夹能看到先前装夹留下的材料。请参阅[装夹](@/guide/set-up/setups.md)。
 
 CamCraft 不从模型读取公差，也不对照图纸检查编程尺寸。程序是趋向模型几何形状的刀具路径；零件是否符合图纸，要通过测量来判定。多次重新装夹的装夹精度取决于装夹方式和对刀，CamCraft 无法校验。
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fsurface-finish.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fsurface-finish.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fsurface-finish.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fsurface-finish.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Ffundamentals%2Fsurface-finish.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fsurface-finish.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Ffundamentals%2Fsurface-finish.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Ffundamentals%2Fsurface-finish.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -19,7 +19,7 @@ CamCraft は Cargo ワークスペースです。各クレートは一つの関�
 | `crates/tools` | `camcraft-tools` | 工具管理ライブラリと工具の法則 |
 | `crates/motion` | `camcraft-motion` | 工具経路ジェネレーター：2D、3D、穴あけ、多軸、旋削 |
 | `crates/sim` | `camcraft-sim` | 素材シミュレーションと検証機能 |
-| `crates/simview` | `camcraft-simview` | 単体で動作する `camcraft-sim` バイナリ：`cl` は直方体の素材を CLFile に従って切削します。`check` は、ポスト出力した 3 軸の G コードファイルを、機械ファイル、ポスト、素材に照らして判定します |
+| `crates/simview` | `camcraft-simview` | 単体で動作する `camcraft-sim` バイナリ：`cl` は直方体の素材を CLFile に従って切削します。`check` は、ポスト出力した 3 軸の G コードファイルを、機械ファイル、ポスト、素材に照らして判定します。フィーチャー `window` を有効にすると `camcraft-sim-window` が追加され、そのチェック結果をプログラムと並べて表示します |
 | `crates/post` | `camcraft-post` | `.cps` ポストプロセッサーエンジンと、単体で動作する `post` バイナリ |
 | `crates/kernel` | `camcraft-kernel` | B-rep カーネルとの境界：薄い `Kernel` トレイト（プリミティブ、ブーリアン演算、オフセット、ブレンド、計測）と、候補エンジンを比較するベンチ |
 | `crates/gcode` | `camcraft-gcode` | 3 軸フライス加工の G コード（RS-274/NGC、ISO 6983）を CL 工具経路に変換するパーサー |
@@ -54,4 +54,4 @@ CamCraft は、ユーザーから見える動作（加工ステップの種類�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

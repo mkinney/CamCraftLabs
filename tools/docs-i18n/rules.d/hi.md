@@ -3,3 +3,4 @@ Hindi, a low feed and rapid override: both override controls stand at a low perc
 Hindi, the output of a command goes into a folder: do not say that the command runs in that folder.
 Hindi, only: keep it. A lost *केवल* is the fault that the readers missed most.
 Hindi, tolerance: *छूट*, the glossary word.
+Hindi, hole: छेद. Degrees in a sentence: डिग्री.

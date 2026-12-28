@@ -12,7 +12,7 @@
 
 1. Изберете **File > Model** (Ctrl+O) и посочете файла `.step` (или `.stp`).
 2. STEP файл, в който са декларирани инчове, се прочита в инчове и се показва в милиметри. Проверете един известен размер спрямо чертежа на доставчика (например общата дължина на плоча). Ако се различава 25.4 пъти, мерната единица на файла не е тази, която е посочена в чертежа; преди да продължите, поискайте от доставчика метричен или коригиран модел.
-3. В **Setup > Stock** има избор **Units**: **Millimeters** или **Inches**. Той променя само начина, по който числата се показват и въвеждат. Самият модел винаги се съхранява в милиметри.
+3. Страницата **Post** на затягането има избор **Program units**: **Millimeters** или **Inches**. Той променя начина, по който числата се показват и въвеждат, и мерната единица на постпроцесираната програма. Самият модел винаги се съхранява в милиметри.
 4. STEP сглобка, която премества, завърта или повтаря детайл чрез неговите екземпляри, се отхвърля и съобщението посочва името на тялото. CamCraft все още не прилага разположенията в сглобки (#6707). Преди #6707 такъв детайл се внасяше на грешно място или само в едно копие. Поискайте от доставчика модела като един детайл или го експортирайте от CAD програма като един детайл без структурата на сглобката.
 
 ## 2. Ориентиране на модела, така че да стои върху работната маса
@@ -49,4 +49,4 @@
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28bg%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28bg%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28bg%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28bg%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

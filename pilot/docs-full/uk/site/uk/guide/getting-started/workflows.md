@@ -15,12 +15,12 @@ aliases = ["guide/workflows/"]
 
 В інструкціях використано одну зразкову деталь: `testdata/models/Milling-test.step` у репозиторії, невелику STEP-модель. Будь-яка ваша STEP-деталь підійде так само.
 
-Усі інструкції починаються однаково: **File > Import model…**, щоб імпортувати деталь, {{ <icon name="tree-stock" /> }} **Stock**, щоб описати брусок, {{ <icon name="tree-wcs" /> }} **Origin**, щоб розмістити зміщення нуля, {{ <icon name="tools" /> }} **Tools** > **New tool…**, щоб створити різальні інструменти ([Перший запуск](@/guide/getting-started/first-run.md)).
+Усі інструкції починаються однаково: **File > Import model…**, щоб імпортувати деталь, {{ <icon name="tree-stock" /> }} **Stock**, щоб описати брусок, {{ <icon name="tree-wcs" /> }} **Origin**, щоб розмістити зміщення нуля, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…**, щоб створити різальні інструменти ([Перший запуск](@/guide/getting-started/first-run.md)).
 
 ## Обробка верхньої грані заготовки
 
-1. На сторінці **Stock** виберіть Box і скористайтеся **Fit to Models**, щоб брусок охоплював деталь. Fit to Models спочатку застосовує вісь заготовки, форму, положення та поворот, які ви попередньо задали на сторінці, тому перед цим не потрібно натискати Apply. Кожна грань паралелепіпеда має власний припуск: задайте для верхньої грані додатковий матеріал, який потрібно зняти торцюванням.
-2. Створіть фрезу з плоским торцем або торцеву фрезу через **Tools** > **New tool…**, більшу за бажану ширину проходу.
+1. Перший імпорт розміщує брусок навколо деталі. Перевірте його на сторінці **Stock** і клацніть **Use this stock** або змініть його: з **Around the model** брусок підлаштовується під деталь, а **Add top** задає додатковий матеріал, який ви хочете зняти торцюванням. Значення застосовується, коли ви залишаєте його поле.
+2. Створіть фрезу з плоским торцем або торцеву фрезу через **Tools** > **New...** > **New tool…**, більшу за бажану ширину проходу.
 3. Додайте **Face** на вкладці **2D**. Ця операція виконує різання від верху заготовки до верху деталі кроками. Щоб змінити це, скористайтеся **Cut Z** та, у розділі **Levels**, параметром **Stepdown** на **Heights**. На **Passes** задайте **Stepover**.
 4. Натисніть **Generate**, а потім **Simulate**: інструмент має обробити весь верх заготовки. **Deviate** показує матеріал, що залишився.
 
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=uk&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

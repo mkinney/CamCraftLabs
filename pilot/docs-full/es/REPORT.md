@@ -246,3 +246,52 @@ Without read 3: its tokens were not recorded.
 | retry | 7 | 28 | 47650 | 104126 | 5488 | 0.26 | 1 |
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:48 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 2 / 10 / 7 / 2 |
+| 3, 42 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class A:
+
+- `54bd2f2c`: Z stop / upper stop were "tope" (workholding stop); now travel limit. M-code clamp was "brida"; now clamping mechanism.
+- `413ecf4c`: "plunges under it" read as plunging below the part; now down to the part in that pose. C stamp was "marca C".
+
+Class B:
+
+- `b6a16b5c`: "a post" was "archivo de postprocesado", readable as the posted file; now the post-processor.
+- `a2b06200`: "cannot tell from air" was "corte en vacío" (an air cut); now air.
+- `c2c8f0eb`: Added "pasante o no pasante" (through or blind), not in the English; removed, "through" declared.
+- `26bdeb1f`: G50 S "alone before" G96 read as "only before" G96; now "en solitario".
+- `de48e0f5`: Lead angle was explained as the angle of the lead-in move; now tilt along the feed.
+- `23b285a1`: "part turned about Y" read as an already turned part; now a part that rotates about Y (same for X).
+- `5b4707d5`: "bridged hole" read as a hole with a physical bridge; now a hole the passes cross without lifting.
+- `f39a3b04`: "order" of the rings was "secuencia de operaciones" (operation sequence); now "orden", declared.
+- `5fe489ae`: "field engine" was "motor de campo" (a motor); now the height-field simulation engine.
+- `2aa76d08`: "held with its distance" did not say that the post is blocked and the message gives the distance.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 905 uses, 771 ok, 132 other sense, 2 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 12720 uses, 11125 ok, 1470 other sense, 125 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: *retenido* for a held post; *bloqueado* would be clearer. *Pasada en vacío* for a spring pass can read as an air cut.
+
+This is not a native review. Tokens and time were not recorded.

@@ -1,14 +1,240 @@
 {
- "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "it": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 666,
-    "ok": 505,
+    "uses": 825,
+    "ok": 619,
     "other_sense": 161,
-    "violations": []
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b5270006058030f7",
+      "term": "pass"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "86323e0129a74a35",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "046a547cdd5bca1f",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "post"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "envelope"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "a0b8c867777658fd",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "b55000f63c27fc2b",
+      "term": "table"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "a233d989a089ef0a",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "4b244e171561a9d3",
+      "term": "post"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "4b79e601e12956fb",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "2861f2511e3dec83",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "2a7dfd4fe825fbb0",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "7e4119a182599b0e",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "edb10cff640d94dc",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "pass"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "through"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a5554622c655c7a7",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "ec0c1c7a2c9686d1",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "140603abe802255d",
+      "term": "post"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "73b69cad65fa9436",
+      "term": "climb"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a546f03ca0b7cfef",
+      "term": "pass"
+     },
+     {
+      "page": "probe.md",
+      "hash": "07d7ea0e958097eb",
+      "term": "post"
+     },
+     {
+      "page": "probe.md",
+      "hash": "293bef57de06b8e1",
+      "term": "feature"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "table"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "post"
+     },
+     {
+      "page": "probe.md",
+      "hash": "21212674bc29d263",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ff47272f42c098c4",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "85f157295d936a21",
+      "term": "through"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "85f157295d936a21",
+      "term": "feature"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "465c87e302f12c05",
+      "term": "feature"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a2b31a736f72dc2b",
+      "term": "feature"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fe7ba3a7c85d0e28",
+      "term": "pass"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "94bb5b58a0ea04bb",
+      "term": "through"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "94bb5b58a0ea04bb",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "94bb5b58a0ea04bb",
+      "term": "finish"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "341a0aa6d0eaccc5",
+      "term": "feature"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "post"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "c85144cd74f0b426",
+      "term": "post"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "4169a5608604998c",
+      "term": "table"
+     },
+     {
+      "page": "themes.md",
+      "hash": "536abdbf2c4da9dc",
+      "term": "tabs"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "30a8b03c0f449bee",
+      "term": "through"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "06da20aef5f90b2e",
+      "term": "mate"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c79bb4d821e6892e",
+      "term": "post"
+     }
+    ]
    }
   }
  }

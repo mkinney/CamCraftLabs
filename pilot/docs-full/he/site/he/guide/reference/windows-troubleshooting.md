@@ -15,13 +15,13 @@ weight = 6
 נסו מנגנון גרפי (backend) אחר: הדרך שבה CamCraft משתמשת כדי לצייר את החלון שלה. סגרו את CamCraft, לחצו לחיצה ימנית על קיצור הדרך שלה ב-Windows, בחרו **Properties** וערכו את **Target**. השאירו את נתיב קובץ ההפעלה במירכאות והוסיפו את האפשרות אחרי המירכאות הסוגרות. לדוגמה, כשמחליפים את הנתיב בנתיב ההתקנה שלכם:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 לחצו על **Apply** והפעילו את קיצור הדרך הזה. נסו backend אחד בכל פעם:
 
-- `--gpu-backend dx12` משתמש ב-Direct3D 12, הממשק הגרפי המקורי של Windows.
-- `--gpu-backend vulkan` משתמש ב-Vulkan, ממשק גרפי חלופי שמספק מנהל התקן גרפי תואם.
+- `--gpu-backend vulkan` משתמש ב-Vulkan. במתאם AMD משולב, CamCraft כבר מנסה את Vulkan לפני Direct3D 12. אם המסך נעשה שחור בבחירה אוטומטית, התחילו באפשרות הזו.
+- `--gpu-backend dx12` משתמש ב-Direct3D 12, הממשק הגרפי המקורי של Windows. כרטיס נפרד, ומחשב נייד היברידי, עדיין מנסים את ה-backend הזה ראשון.
 - `--gpu-backend gl` משתמש ב-OpenGL, ממשק גרפי נוסף שיכול לעזור כאשר למנהל התקן יש בעיה עם ה-backends האחרים.
 
 אפשרויות אלה אינן מתקנות מנהל התקן ואינן מבטיחות ש-backend יפעל במחשב שלכם. רשמו אילו מהם עולים בהצלחה. הסירו את האפשרות כדי לחזור לבחירה אוטומטית. להודעת שגיאה מסוימת, ראו [פתרון בעיות](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft שומרת קובץ יומן, `%APPDATA%\camcraft\camcraft.log`, וכו
 כדי לנסות backend גרפי אחר, פתחו את **Command Prompt** (`cmd.exe`) והריצו את הפקודה הבאה, עם הנתיב של קובץ ההפעלה שלכם:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 שחזרו את הבעיה וסגרו את CamCraft. בדקו אם יש ביומן מידע אישי לפני שאתם משתפים אותו. קפיאה של המחשב כולו עלולה למנוע את כתיבת ההודעות האחרונות.
@@ -75,4 +75,4 @@ CamCraft שומרת קובץ יומן, `%APPDATA%\camcraft\camcraft.log`, וכו
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

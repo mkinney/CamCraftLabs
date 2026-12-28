@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 ຄຳສັ່ງ ໃໝ່, ເປີດ, ບັນທຶກ, post, ອອກ, ສຳເນົາ, ວາງ ແລະ ລຶບ ຈະບໍ່ເຮັດຫຍັງໃນຂະນະທີ່ຊ່ອງຂໍ້ຄວາມກຳລັງຮັບການພິມຈາກແປ້ນພິມ, ດັ່ງນັ້ນຕົວອັກສອນທີ່ພິມຈຶ່ງບໍ່ເປີດກ່ອງໂຕ້ຕອບເດັດຂາດ. ຍົກເລີກ ແລະ ເຮັດຄືນ ໃຊ້ໄດ້ທຸກບ່ອນ.
 
+ປຸ່ມທີ່ປ່ຽນແປງເອກະສານທີ່ຢູ່ຫຼັງໜ້າຕ່າງ (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P ແລະ I) ກໍບໍ່ເຮັດຫຍັງເຊັ່ນກັນ ໃນຂະນະທີ່ໜ້າຕ່າງຄັງຂໍ້ມູນ, ຕົວແກ້ໄຂ, ການຕັ້ງຄ່າ ຫຼື ກ່ອງຖາມເປີດຢູ່, ເຊັ່ນ ຄັງຂໍ້ມູນເຄື່ອງມື, ແລະ ແຖວສະຖານະຈະບອກວ່າໜ້າຕ່າງໃດກຳລັງຍຶດປຸ່ມນັ້ນ; ປຸ່ມຂອງ File (New, Open, Save, Post, Quit) ຍັງໃຊ້ໄດ້.
+
 ## ໜ້າຕ່າງ ແລະ ກ່ອງຖາມ
 
 Escape ປິດໜ້າຕ່າງເທິງສຸດຂອງຊ້ອນໜ້າຕ່າງ: **Tips**, **Keyboard shortcuts**, **Panel setups**, ຊ່ອງປ້ອນ **Set API key** ແລະ ໜ້າຕ່າງທີ່ຄ້າຍກັນ. ກົດໜຶ່ງຄັ້ງປິດໜ້າຕ່າງດຽວ, ບໍ່ປິດອັນທີ່ຢູ່ກ້ອງມັນເດັດຂາດ, ແລະ Escape ຈະລໍຖ້າໃນຂະນະທີ່ກ່ອງຖາມເປີດຢູ່. ການປິດຊ່ອງປ້ອນ **Set API key** ຈະບໍ່ບັນທຶກຫຍັງ.
@@ -152,7 +154,7 @@ Enter ບໍ່ເຄີຍຕອບກ່ອງຖາມທີ່ຕ້ອງ�
 ສິ່ງເຫຼົ່ານີ້ຍັງບໍ່ມີການກຳນົດປຸ່ມແປ້ນພິມ ຫຼື ເມົ້າໃນແອັບໃນປັດຈຸບັນ:
 
 - Ctrl ພ້ອມກັບປຸ່ມລູກສອນເພື່ອເລື່ອນມຸມມອງ.
-- ປຸ່ມລັດສຳລັບ Paths ແລະ Deviate ໃນ ribbon, ຫຼື ສຳລັບກຸ່ມຂອງການຕັ້ງຄ່າ Setup (Setups, Stock, Origin, Tools).
+- ປຸ່ມລັດສຳລັບ Paths ແລະ Deviate, ຫຼື ສຳລັບຄຳສັ່ງຂອງກຸ່ມ Setup (Setup, Stock, Origin, Tools).
 - ເລືອກທັງໝົດ (Cmd+A ຫຼື Ctrl+A) ນອກຊ່ອງຂໍ້ຄວາມ.
 - ໃນການກຳນົດປຸ່ມເມົ້າຄ່າເລີ່ມຕົ້ນ: ການເລື່ອນມຸມມອງດ້ວຍການລາກພ້ອມ Ctrl, Shift ຫຼື Alt, ຫຼື ດ້ວຍປຸ່ມກາງຢ່າງດຽວ. ການກຳນົດປຸ່ມແບບອື່ນມີສິ່ງເຫຼົ່ານີ້.
 - Escape ຫຼື Enter ໃນຕົວແກ້ໄຂເຄື່ອງຈັກ ແລະ ຕົວແກ້ໄຂຮູບຊົງເຄື່ອງມື. ທັງສອງເກັບສະບັບຮ່າງທີ່ທ່ານພິມໄວ້, ດັ່ງນັ້ນຈຶ່ງບໍ່ມີປຸ່ມແປ້ນພິມໃດນຳໃຊ້ ຫຼື ຖິ້ມມັນ: ໃຫ້ໃຊ້ **Apply**, **Revert to mounted** ຫຼື ປຸ່ມປິດ.
@@ -160,4 +162,4 @@ Enter ບໍ່ເຄີຍຕອບກ່ອງຖາມທີ່ຕ້ອງ�
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

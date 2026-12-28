@@ -33,6 +33,8 @@ Ova stranica navodi tipke i pokrete pokazivača koje CamCraft danas koristi. Sva
 
 Novi dokument, otvaranje, spremanje, pokretanje postprocesora, izlaz, kopiranje, lijepljenje i brisanje ne rade ništa dok tekstualno polje prima unos s tastature, pa upisano slovo nikada ne otvara dijalog. Poništavanje i ponavljanje rade svugdje.
 
+Tipke koje mijenjaju dokument iza prozora (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P i I) također ne rade ništa dok je otvoren prozor biblioteke, uređivača, postavki ili upita, kao što je biblioteka alata, a statusni red navodi koji prozor drži tipku; tipke za File (New, Open, Save, Post, Quit) i dalje rade.
+
 ## Prozori i upiti
 
 Escape zatvara gornji prozor u nizu naslaganih prozora: **Tips**, **Keyboard shortcuts**, **Panel setups**, polje za unos **Set API key** i slične prozore. Jedan pritisak zatvara jedan prozor, nikada onaj ispod njega, a Escape čeka dok je otvoren upit. Zatvaranjem polja za unos **Set API key** ništa se ne sprema.
@@ -152,7 +154,7 @@ U uskom oknu Properties, na primjer pri 1280 x 720, dugme **Set** za budžet fac
 Za sljedeće u aplikaciji trenutno nema prečice na tastaturi ni radnje mišem:
 
 - Ctrl s tipkama sa strelicama za pomicanje pogleda.
-- Prečica za putanje (Paths) i Deviate na traci, ili za grupe Setup (stezanja – Setups, pripremak – Stock, koordinatni početak – Origin, alati – Tools).
+- Prečica za Paths (putanje alata) i Deviate, ili za komande grupe Setup (stezanje – Setup, pripremak – Stock, koordinatni početak – Origin, alati – Tools).
 - Odabir svega (Cmd+A ili Ctrl+A) izvan tekstualnog polja.
 - U zadanom mapiranju miša: pomicanje pogleda prevlačenjem uz Ctrl, Shift ili Alt, ili samo srednjom tipkom. Druga mapiranja to imaju.
 - Escape ili Enter u uređivaču mašine i uređivaču oblika alata. Oba sadrže skicu izmjena koju vi upisujete, pa je nijedna tipka ne primjenjuje niti odbacuje: koristite **Apply**, **Revert to mounted** ili dugme za zatvaranje.
@@ -160,4 +162,4 @@ Za sljedeće u aplikaciji trenutno nema prečice na tastaturi ni radnje mišem:
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

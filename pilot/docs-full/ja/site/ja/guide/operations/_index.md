@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** 主軸回転数と送り速度。
 - **Machine:** 独自のマシン機能を駆動する一部の種類にのみ表示されます。
 
-ページ上の編集は、**Apply** または {{ <icon name="act-generate" /> }} **Generate** をクリックするまで保留されます。どちらの操作も Ctrl+Z（macOS では Cmd+Z）で元に戻せます。
+ページ上の編集は、**Apply** または {{ <icon name="act-generate" /> }} **Generate** をクリックするまで保留されます。**Close** と別のページへの切り替えでも編集は適用されます。ページのその他メニューの **Discard edits** は編集を破棄します。適用した編集は Ctrl+Z（macOS では Cmd+Z）で元に戻せます。
 
 旋削の各種類には、それぞれの設定、既定値、よくある拒否条件を説明する項目が[旋削の加工ステップ](@/guide/operations/operations-turning.md)にあります。
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** は、工具経路を計算してチェックします。加工ステップは、次の三つの状態のいずれかになります（ブラウザーのアイコンで示されます）。
 
-- {{ <icon name="badge-never" /> }} **工具経路なし：** まだ一度も生成されていません。
+- {{ <icon name="badge-never" /> }} **未生成：** まだ一度も生成されていません。
 - {{ <icon name="badge-stale" /> }} **要再生成：** 依存しているもの（モデル、素材、工具、ワーク原点オフセット、または加工ステップ自体の設定）が、生成後に変更されています。もう一度生成してください。
-- {{ <icon name="badge-ok" /> }} **生成済み：** キャッシュされた工具経路は、その入力と一致しています。
+- {{ <icon name="badge-ok" /> }} **最新：** キャッシュされた工具経路は、その入力と一致しています。
 
 デスクトップアプリでは、工具経路はバックグラウンドで生成されます。生成中は、ビューポート上部中央のカードに、**生成** の表示とともに、加工ステップの名前、ほかの加工ステップが順番を待っている場合は "(2 of 5)"、経過秒数、進行状況バー、**Cancel generation** ボタンが表示されます。このカードは、工具経路ができあがったとき、生成が拒否されたとき（理由は **Issues** カードに残ります）、またはキャンセルしたときに消えます。キャンセルすると、古い工具経路は保持され、待機中の加工ステップは取り消されます。
 
@@ -119,4 +119,4 @@ CamCraft が加工ステップの一部について安全な工具経路を計�
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 Нови документ, отварање, чување, постпроцесор, излаз, копирање, лепљење и брисање не раде ништа док је тастатура у текстуалном пољу, тако да откуцано слово никада не отвара дијалог. Опозивање и понављање раде свуда.
 
+Тастери који мењају документ иза прозора (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P и I) такође не раде ништа док је отворен прозор библиотеке, уређивача, подешавања или упита, као што је Tool library, а статусна линија наводи који прозор задржава тастер; тастери менија File (New, Open, Save, Post, Quit) и даље раде.
+
 ## Прозори и упити
 
 Escape затвара горњи прозор у низу наслаганих прозора: **Tips**, **Keyboard shortcuts**, **Panel setups**, унос **Set API key** и сличне прозоре. Један притисак затвара један прозор, никада онај испод њега, а Escape чека док је отворен упит. Затварањем уноса **Set API key** ништа се не чува.
@@ -152,7 +154,7 @@ Enter никада не одговара на упит који тражи од�
 Следеће у апликацији данас нема доделу на тастатури ни мишу:
 
 - Ctrl са тастерима са стрелицама за померање приказа.
-- Пречица за Paths и Deviate на траци са командама, или за групе Setup (Setups, Stock, Origin, Tools).
+- Пречица за Paths и Deviate, или за команде групе Setup (Setup, Stock, Origin, Tools).
 - Избор свега (Cmd+A или Ctrl+A) ван поља за текст.
 - У подразумеваном мапирању миша: померање приказа превлачењем уз Ctrl, Shift или Alt, или само средњим тастером. Друга мапирања то имају.
 - Escape или Enter у уређивачу машине и уређивачу облика алата. Оба садрже нацрт који куцате, тако да га ниједан тастер не примењује нити одбацује: користите **Apply**, **Revert to mounted** или дугме за затварање.
@@ -160,4 +162,4 @@ Enter никада не одговара на упит који тражи од�
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

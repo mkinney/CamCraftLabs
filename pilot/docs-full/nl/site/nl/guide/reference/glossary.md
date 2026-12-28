@@ -43,7 +43,7 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 **Mill-turn.** In CamCraft is dit een draaibank (een multitasking-draaicentrum) die ook freest met aangedreven gereedschap, meestal op een C-as, zodat hij in één opspanning freest en draait. Mill-turning in de groep Setup toont zowel de bewerkingsgroepen voor frezen als die voor draaien. De ingebouwde machine is `millturn.mch` (Multitasking 5-axis). Hetzelfde woord wordt soms gebruikt voor draaien op een freesmachine, wat een andere opspanning is: zie dat lemma. Zie [Opspanningen](@/guide/set-up/setups.md#machines).
 
-**Model.** Een geïmporteerd 3D-raster, STEP-bestand of SolidCraft-ontwerp (STL, OBJ, STEP, `.sc` of `.solidcraft`) dat het werkstuk beschrijft. Importeer het met **Model** in de groep File. Zie [Eerste gebruik](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Een geïmporteerd 3D-raster, STEP-bestand of SolidCraft-ontwerp (STL, OBJ, STEP, `.sc` of `.solidcraft`) dat het stuk beschrijft. Importeer het met **File > Import model…**. Zie [Eerste gebruik](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Native bestand.** Het eigen bestand van een CAD-programma (`.f3d`, `.sldprt`), met de bewerkbare kenmerkgeschiedenis. CamCraft opent het niet: exporteer STEP, of converteer het met Dutchman. Zie [Van model tot machine](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 ---
 
-**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=nl&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Stel een wijziging voor:** [verbeter de vertaling](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28nl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) of [verbeter de Engelse tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28nl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=nl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -15,7 +15,7 @@ Tato stránka je referencí pro druhy operací ve skupině **Turning** na pásu 
 
 > **Dva významy pojmu „mill-turn“.**
 >
-> - **Mill-turn (poháněné nástroje)**: soustruh nebo multifunkční soustružnické centrum, které také frézuje poháněnými nástroji v revolverové hlavě, obvykle s osou C a někdy s osou Y. To je druh stroje, který CamCraft nazývá **Mill-turn**: vestavěný `millturn.mch` (Multitasking 5-axis) a karta **Mill-turning** na pásu karet.
+> - **Mill-turn (poháněné nástroje)**: soustruh nebo multifunkční soustružnické centrum, které také frézuje poháněnými nástroji v revolverové hlavě, obvykle s osou C a někdy s osou Y. To je druh stroje, který CamCraft nazývá **Mill-turn**: vestavěný `millturn.mch` (Multitasking 5-axis) a typ stroje **Mill-turning**.
 > - **Soustružení na frézce**: frézka použitá jako soustruh. Součást se otáčí ve vřetenu frézky, soustružnické nástroje stojí na stole a každý nástroj má vlastní posunutí počátku. Tento režim upnutí je dostupný přes MCP v návaznosti na průzkum v #2580. Umožňuje soustružení a vrtání vrtákem v ose, ale odmítá frézování a vrtání příčných otvorů. Kompletní postup v uživatelském rozhraní a postprocesování zatím není k dispozici.
 >
 > V této příručce znamená „mill-turn“ vždy druh s poháněnými nástroji.
@@ -339,4 +339,4 @@ Rozměr, který otvor dodrží, vychází z poloměru špičky tyče, nastavené
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

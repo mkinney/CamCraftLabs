@@ -15,12 +15,12 @@ aliases = ["guide/workflows/"]
 
 이 작업 방법들은 샘플 부품 하나를 사용합니다. 저장소에 있는 작은 STEP 모델인 `testdata/models/Milling-test.step`입니다. 사용자의 STEP 부품도 같은 방식으로 작업할 수 있습니다.
 
-모든 작업 방법은 같은 순서로 시작합니다. **File > Import model…** 항목으로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
+모든 작업 방법은 같은 순서로 시작합니다. **File > Import model…** 항목으로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
 
 ## 소재 윗면 페이스 가공
 
-1. **Stock** 페이지에서 Box를 선택하고, 블록이 부품을 덮도록 **Fit to Models**를 사용합니다. Fit to Models는 먼저 페이지에서 입력해 둔 소재의 축, 형상, 위치, 회전을 적용하므로 그 전에 Apply를 클릭할 필요가 없습니다. 상자의 각 면에는 자체 여유량이 있습니다. 윗면에는 페이스 가공으로 깎아낼 추가 재료만큼을 지정합니다.
-2. **Tools** > **New tool…** 항목에서 원하는 패스 폭보다 큰 플랫 엔드밀 또는 페이스 밀을 만듭니다.
+1. 처음 가져오면 부품 둘레에 블록이 만들어집니다. **Stock** 페이지에서 확인하고 **Use this stock**를 클릭하거나 블록을 변경하십시오. **Around the model**을 선택하면 블록이 부품을 따라가며, **Add top**은 정면 가공으로 제거할 여분의 재료를 지정합니다. 값은 해당 필드를 벗어날 때 적용됩니다.
+2. **Tools** > **New...** > **New tool…** 항목에서 원하는 패스 폭보다 큰 플랫 엔드밀 또는 페이스 밀을 만듭니다.
 3. **2D** 탭에서 **Face**를 추가합니다. 이 작업은 소재 윗면에서 부품 윗면까지 단계적으로 절삭합니다. 이를 변경하려면 **Cut Z**를 사용하고, **Heights**의 **Levels** 아래에 있는 **Stepdown**를 사용합니다. **Passes**에서 **Stepover**를 설정합니다.
 4. **Generate**를 클릭한 다음 **Simulate**를 클릭합니다. 공구가 소재 윗면 전체를 빠짐없이 가공해야 합니다. **Deviate**는 남아 있는 재료를 보여 줍니다.
 
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

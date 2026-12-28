@@ -52,12 +52,12 @@ CamCraft lager ikke én oppspenning for hver vinkel. Én oppspenning inneholder 
 
 1. **Monter maskinen.** Klikk på raden **Machine** i prosjekttreet i appen. Velg `Tormach 770MX + microARC 4` i listen **Library**. Maskinen monteres med en gang. Maskinfilen angir en roteringsakse kalt A rundt X uten vandringsgrense (PathPilot behandler A som kontinuerlig, uten programvaregrense). Den angir også `nose_to_axis` 10.6 (tommer, fra spindelnesen til A-senterlinjen med Z øverst). [Kontrollen av svingradius ved indeksering](@/guide/multi-axis/checks.md) bruker det tallet.
 2. **Velg postprosessoren.** Klikk på raden **Post** i prosjekttreet i appen og velg `Tormach PathPilot` i listen.
-3. **Angi enheten.** Klikk på {{ <icon name="tree-stock" /> }} **Stock** i båndet. Velg **Inches** i raden **Units**. Dokumentenheten er også enheten i det postprosesserte programmet, så dette programmet starter med `G20`.
+3. **Angi enheten.** På den samme siden velger du **Inches** i raden **Program units**. Dokumentenheten er også enheten i det postprosesserte programmet, så dette programmet starter med `G20`.
 
 ## Modell, emne og nullpunktsforflytning
 
-1. **Importer modellen.** Klikk på {{ <icon name="folder-open" /> }} **Model** og velg `examples/models/first-4axis-part.obj`. En OBJ-fil har ingen enhet, og CamCraft leser tallene i den som millimeter. Siden Stock (emne) viser modellstørrelsen: 1.5 x 0.75 x 0.75 in. Stangaksen er X-aksen. Den frie enden er ved X 0, og aksen går gjennom Y 0, Z 0.
-2. **Tilpass emnet.** Velg **Box** på siden Stock, sett **Fit margin** til 0 og klikk på **Fit to Models**. Emnet er nå boksen som rundstangen passer inn i: **Length (X)** 1.5, **Width (Y)** 0.75 og **Height (Z)** 0.75, med **X center** -0.75, **Y center** 0 og **Z bottom** -0.375. Et Cylinder-emne står alltid langs Z, så det kan ikke være en stang langs X. Boksen berører stangen på de fire flatene som jobben skjærer.
+1. **Importer modellen.** Velg **File** > **Import model…** og velg `examples/models/first-4axis-part.obj`. En OBJ-fil har ingen enhet, og CamCraft leser tallene i den som millimeter. Siden Stock (emne) viser modellstørrelsen: 1.5 x 0.75 x 0.75 in. Stangaksen er X-aksen. Den frie enden er ved X 0, og aksen går gjennom Y 0, Z 0.
+2. **Tilpass emnet.** Åpne menyen til gruppen **Setup** (klikk på navnet under knappene) og velg {{ <icon name="tree-stock" /> }} **Stock**. Velg **Box** og **Around the model**, og sett **Add sides**, **Add top** og **Add bottom** til 0. Hver verdi tas i bruk når du går ut av feltet. Emnet er nå boksen som rundstangen passer inn i: **Length (X)** 1.5, **Width (Y)** 0.75 og **Height (Z)** 0.75, med (under **Position and rotation**) **X center** -0.75, **Y center** 0 og **Z bottom** -0.375. Et Cylinder-emne står alltid langs Z, så det kan ikke være en stang langs X. Boksen berører stangen på de fire flatene som jobben skjærer.
 3. **Kontroller nullpunktsforflytningen.** Klikk på {{ <icon name="tree-wcs" /> }} **Origin**. La **X origin**, **Y origin** og **Z origin** stå på 0. Nullpunktsforflytningen G54 ligger da i den frie enden av stangen, på A-senterlinjen.
 
 Nullpunktsforflytningen må ligge på A-senterlinjen. `tormach.cps` skriver hvert indekserte snitt i koordinatsystemet til den dreide delen, og det er riktig bare når G54 Y0 og Z0 ligger på linjen som delen dreier rundt. På maskinen:
@@ -69,7 +69,7 @@ Nullpunktsforflytningen må ligge på A-senterlinjen. `tormach.cps` skriver hver
 
 ## Verktøy
 
-Klikk på {{ <icon name="tools" /> }} **Tools**, deretter på **New tool…**. Redigeringsvinduet starter med en endefres. Lag to verktøy:
+Klikk på {{ <icon name="tools" /> }} **Tools**, deretter på **New...** og **New tool…**. Redigeringsvinduet starter med en endefres. Lag to verktøy:
 
 | Felt | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Velg **Add tool** for hvert av dem. Verktøyene postprosesseres som T1 og T2, i 
 
 ## De fem operasjonene
 
-Hver operasjon er en {{ <icon name="op-slot" /> }} **Slot** fra arbeidsflytfanen **2D**: én rett passering mellom to inntastede punkter. For hver rad i tabellene nedenfor:
+Hver operasjon er en {{ <icon name="op-slot" /> }} **Slot** fra gruppen **2D** på båndet: én rett passering mellom to inntastede punkter. For hver rad i tabellene nedenfor:
 
 1. Legg til en **Slot**. Angi **Tool** for den, og la **Source** stå på Stock (emne).
 2. Klikk på **Rename**, skriv inn navnet og velg **Apply name**.
@@ -311,4 +311,4 @@ Opptak av brukergrensesnittet uten skjerm (headless) er tilgjengelig. Disse bild
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

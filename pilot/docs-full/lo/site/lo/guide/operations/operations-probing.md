@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > ໜ້ານີ້ແປດ້ວຍເຄື່ອງ. ຍັງບໍ່ມີເຈົ້າຂອງພາສາກວດສອບເທື່ອ. ຖ້າມັນແຕກຕ່າງຈາກໜ້າພາສາອັງກິດ, ໃຫ້ຖືໜ້າພາສາອັງກິດເປັນຖືກຕ້ອງ. ຄຳສັບຊ່າງຂອງພາສານີ້ມີຄວາມແນ່ນອນໜ້ອຍກວ່າຂອງພາສາອື່ນໆ.
 
-ໜ້ານີ້ແມ່ນເອກະສານອ້າງອີງສຳລັບ **Probe**, ໃນກຸ່ມ **Drilling** ຂອງແຖບ ribbon [ການດຳເນີນງານ](@/guide/operations/_index.md). ສຳລັບຕົວແຖບເອງ ແລະ ສິ່ງທີ່ການຄລິກຈະເລືອກ, ໃຫ້ເບິ່ງໜ້ານັ້ນ; ສຳລັບຄວາມໝາຍຂອງການປະຕິເສດໂດຍທົ່ວໄປ, ໃຫ້ເບິ່ງ [ການອ່ານຂໍ້ຄວາມປະຕິເສດ](@/guide/reference/refusals.md).
+ໜ້ານີ້ແມ່ນເອກະສານອ້າງອີງສຳລັບ **Probe**, ໃນກຸ່ມ **Probe** ຂອງແຖບ ribbon [ການດຳເນີນງານ](@/guide/operations/_index.md). ສຳລັບຕົວແທັບເອງ ແລະ ສິ່ງທີ່ການຄລິກຈະເລືອກ, ໃຫ້ເບິ່ງໜ້ານັ້ນ; ສຳລັບຄວາມໝາຍຂອງການປະຕິເສດໂດຍທົ່ວໄປ, ໃຫ້ເບິ່ງ [ການອ່ານຂໍ້ຄວາມປະຕິເສດ](@/guide/reference/refusals.md).
 
 ຄວາມຍາວມີຫົວໜ່ວຍເປັນ mm (ເປັນນິ້ວໃນເອກະສານແບບນິ້ວ), ອັດຕາປ້ອນເປັນ mm/min (in/min).
 
@@ -81,4 +81,4 @@ aliases = ["guide/operations-probing/"]
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

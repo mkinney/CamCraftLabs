@@ -6,3 +6,4 @@ Croatian, a low feed and rapid override: both override controls stand at a low p
 Croatian, the spark gap of wire and sinker EDM: *radni razmak*. A V-bit is not a drill. A flute, when the tooth or the cutting length is meant, is not the groove.
 Croatian, offsets, when the English names no kind: work offsets and tool offsets. A facet budget is not a number of steps.
 Croatian, names of operations: the name of the app, with the Croatian in brackets.
+Croatian, a tooltip is not *opis alata*, a description of the cutting tool: *skočni opis*. Flute length as a cutting length: *rezna duljina*.

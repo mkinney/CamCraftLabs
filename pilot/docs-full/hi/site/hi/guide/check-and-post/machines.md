@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | मिल | मिलिंग 2D, मिलिंग 3D, ड्रिलिंग, मल्टी-एक्सिस | हर मिलिंग पोस्ट | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | राउटर | मिल वाले ही ऑपरेशन, राउटर विकल्पों के साथ | हर मिलिंग पोस्ट | Tormach 24R, xsTECH, Sienci AltMill |
-| लेथ | टर्निंग, साथ में अक्षीय Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (मसौदा) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| लेथ | टर्निंग, साथ में अक्षीय Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D और 801T, मसौदा), Centroid CNC12 Lathe (मसौदा), Doosan Puma Lathe (मसौदा) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | मिल-टर्न (लाइव टूलिंग) | मिलिंग और टर्निंग | Heidenhain Klartext को छोड़कर हर मिलिंग और लेथ पोस्ट | Multitasking 5-axis |
 | प्लाज़्मा | केवल Plasma Profile | Tormach PathPilot Plasma | Tormach 1300PL |
 | वायर / सिंकर EDM | Wire Contour (वायर EDM); Sinker Burn, Side Burn (सिंकर EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (इनका EDM डेटा पूरा करें), AGIECUT Classic 2S (टेम्पलेट, केवल Agie Wire EDM (AgieVision) पोस्ट के लिए), G-EDM Wire EDM (टेम्पलेट, G-EDM Wire EDM पोस्ट के लिए; अपने ट्रैवल और कंडीशन दर्ज करें), Brother HS-70A (इसके ट्रैवल दर्ज करें; उदाहरण वाली कंडीशन बदलें); सिंकर मशीन फ़ाइल आप स्वयं दें |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## मिल
 
-यह डिफ़ॉल्ट है। रिबन मिलिंग के सेक्शन (2D, 3D, Drilling, Multi-axis) दिखाता है। फ़ाइल में दिए गए रोटरी अक्ष रोटरी और मल्टी-एक्सिस ऑपरेशन अनलॉक करते हैं; जो अक्ष झुकने की दिशा बताता है (टिल्टिंग हेड या ट्रनियन), वह कटर को टिल्ट करता है, जबकि C टेबल केवल पार्ट को घुमाती है। जो प्रोग्राम ऐसा टिल्ट माँगता है जिसे मशीन बनाए नहीं रख सकती, उसे अस्वीकार कर दिया जाता है और संदेश में उसका नाम बताया जाता है।
+यह डिफ़ॉल्ट है। रिबन मिलिंग के समूह (2D, Drill, 3D, Probe) दिखाता है। फ़ाइल में दिए गए रोटरी अक्ष, रोटरी और मल्टी-एक्सिस ऑपरेशन वाला Multi-axis समूह जोड़ते हैं; जो अक्ष झुकने की दिशा बताता है (टिल्टिंग हेड या ट्रनियन), वह कटर को टिल्ट करता है, जबकि C टेबल केवल पार्ट को घुमाती है। जो प्रोग्राम ऐसा टिल्ट माँगता है जिसे मशीन बनाए नहीं रख सकती, उसे अस्वीकार कर दिया जाता है और संदेश में उसका नाम बताया जाता है।
 
 3+2, निरंतर 4-अक्ष और 5-अक्ष काम का सेटअप कैसे करें, कौन-सी मशीनें और पोस्ट इसकी अनुमति देते हैं और क्या जाँचा जाता है, इसके लिए [4-अक्ष और 5-अक्ष मशीनिंग](@/guide/multi-axis/_index.md) देखें।
 
@@ -56,6 +56,7 @@ Machines फ़ाइल एडिटर मशीन के अक्ष जो
 
 - जब **Control generation** को **From machine** पर सेट किया जाता है, तब `controller.haas_control` Haas पोस्ट के लिए `classic` या `ngc` चुनता है। Haas VF-7 Classic टेम्पलेट `classic` चुनता है। यदि यह फ़ील्ड मौजूद नहीं है, तो पोस्ट NGC का उपयोग करता है।
 - `controller.work_offset_max` कंट्रोल की आख़िरी प्रीसेट पंक्ति है। पोस्ट इससे बड़े वर्क ऑफ़सेट को अस्वीकार करता है और संदेश में सेटअप का नाम बताता है।
+- `general.pallet_changer` का मान true या false होता है। True का अर्थ है कि मशीन में दो पैलेट वाला शटल है। तब LinuxCNC पोस्ट अलग-अलग पैलेट का नाम लेने वाले दो सेक्शन के बीच, रिट्रैक्ट के बाद, M60 लिखता है, और केवल उन्हीं दो नामों के लिए। जो मान true या false नहीं है, उसे अस्वीकार किया जाता है और संदेश में उसका नाम बताया जाता है। जो प्रोग्राम तीसरे पैलेट का नाम लेता है, या केवल कुछ सेक्शन पर पैलेट का नाम देता है, उसे अस्वीकार किया जाता है और संदेश में यह बताया जाता है। पोस्ट पैलेट को प्रोग्राम स्ट्रीम से पढ़ता है।
 - `tooling.marking_head` प्लाज़्मा, वॉटरजेट या लेज़र मशीन का मार्किंग हेड बताता है: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`। `dx` और `dy` कटिंग हेड से मार्किंग हेड की स्थिति हैं, फ़ाइल की लंबाई इकाई में। `on_code` और `off_code` 1 से 999 तक के M कोड नंबर हैं। जिस कोड का कंट्रोल पहले से उपयोग करता है (M0-M9, M30, M60, M200-M213), उसे अस्वीकार किया जाता है और संदेश में उसका नाम आता है। इसी तरह दो समान कोड, शून्य ऑफ़सेट और किसी दूसरे प्रकार की मशीन पर मार्किंग हेड भी अस्वीकार किए जाते हैं और संदेश में उनका नाम आता है। मार्किंग हेड से मार्क करने वाले Center Punch को इस ब्लॉक की ज़रूरत होती है।
 - `tooling.max_tool_number` टूल टेबल का सबसे बड़ा टूल नंबर है। हर पोस्ट इससे बड़े टूल नंबर को प्रोग्राम लिखने से पहले ही अस्वीकार करता है और संदेश में उस नंबर का नाम देता है: "tool number ... is above the machine tool table maximum ..." (टूल नंबर मशीन की टूल टेबल की अधिकतम सीमा से ऊपर है)। टूल का नंबर बदलें, या मशीन फ़ाइल में कंट्रोल की वास्तविक सीमा बताएँ। जो मशीन कोई सीमा नहीं बताती, उस पर पोस्ट का अपना नियम लागू रहता है। साथ में दी गई Tormach PathPilot मिलें 1000 बताती हैं, और PathPilot लेथ 99।
 - `tooling.d_number: "tool-number"` होने पर Siemens 840D पोस्ट कटिंग एज D को टूल नंबर T के बराबर लिखता है।
@@ -95,13 +96,13 @@ LinuxCNC मिल के लिए **LinuxCNC 3-axis** (`linuxcnc-3axis.mch`) �
 
 ## लेथ
 
-वर्क स्पिंडल पार्ट को घुमाता है; X व्यास है। रिबन में Drilling (अक्षीय Drill) और Turning दिखते हैं। लेथ पर मिलिंग ऑपरेशन अस्वीकार किए जाते हैं, और Drill को अनुमति केवल इसलिए है कि स्पिंडल अक्ष पर बना छेद टरेट का सबसे सरल छेद है: अक्ष से हटकर बने छेद को उसका नाम बताकर अस्वीकार किया जाता है।
+वर्क स्पिंडल पार्ट को घुमाता है; X व्यास है। रिबन में Turning और Drill (अक्षीय Drill) दिखते हैं। लेथ पर मिलिंग ऑपरेशन अस्वीकार किए जाते हैं, और Drill को अनुमति केवल इसलिए है कि स्पिंडल अक्ष पर बना छेद टरेट का सबसे सरल छेद है: अक्ष से हटकर बने छेद को उसका नाम बताकर अस्वीकार किया जाता है।
 
 लेथ सेटअप में **वर्कहोल्डिंग rpm सीमा** बताई जा सकती है, जो चक या कॉलेट की निर्धारित अधिकतम rpm है। कॉन्स्टेंट सरफेस स्पीड (G96) में पोस्ट की गई rpm की ऊपरी सीमा मशीन, टूल और वर्कहोल्डिंग की सीमाओं में से सबसे कम होती है। कॉन्स्टेंट rpm (G97) में सीमा से ऊपर वाला ऑपरेशन प्रोग्राम गेट पर अस्वीकार किया जाता है, उसे कभी चुपचाप सीमा तक घटाया नहीं जाता। स्लाइड के स्ट्रोक पोस्ट किए गए पाथ पर जाँचे जाते हैं।
 
 Tormach 8L, 15L Slant-PRO और 15LX Slant-PRO की फ़ाइलें रिजिड टैपिंग बताती हैं (उनके ऑपरेटर मैनुअल के अनुसार), इसलिए Machines विंडो उनके लिए **yes** दिखाती है। व्यूपोर्ट में लेथ का स्पिंडल अक्ष बाएँ से दाएँ होता है और उसका वर्क एनवेलप उस अक्ष के चारों ओर एक सिलेंडर होता है।
 
-पोस्ट: Fanuc Lathe (लेथ के लिए डिफ़ॉल्ट) और Tormach PathPilot Lathe।
+पोस्ट: Fanuc Lathe (लेथ के लिए डिफ़ॉल्ट), Tormach PathPilot Lathe, और Siemens Sinumerik Lathe (808D और 801T, मसौदा — पंक्ति में **supported** लिखे जाने से पहले मशीन रखने वाले किसी उपयोगकर्ता को एयर कट चलाना और **Machine support report** जमा करना होगा)।
 
 आम अस्वीकृतियाँ: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, और `<post> does not serve <machine>, a turning machine` (लेथ सेटअप पर मिलिंग पोस्ट)।
 
@@ -160,4 +161,4 @@ Wire Contour ऐसी मशीन फ़ाइल पर चलता है �
 
 ---
 
-**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hi&commit=7b82217c0dd57fa55c6a53235b818b4343225218)।
+**बदलाव का सुझाव दें:** [अनुवाद ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) या [अंग्रेज़ी पाठ ठीक करें](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28hi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=hi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)।

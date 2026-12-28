@@ -49,7 +49,7 @@ Tab-tabnya adalah:
 - **Feeds:** putaran spindel dan kecepatan pemakanan.
 - **Machine:** hanya pada sedikit jenis yang menggerakkan fungsi mesin tersendiri.
 
-Perubahan pada halaman masih tertunda sampai Anda mengklik **Apply** atau {{ <icon name="act-generate" /> }} **Generate**. Keduanya dapat dibatalkan dengan Ctrl+Z (Cmd+Z di macOS).
+Perubahan pada halaman masih tertunda sampai Anda mengklik **Apply** atau {{ <icon name="act-generate" /> }} **Generate**. **Close** dan perpindahan ke halaman lain juga menerapkannya; **Discard edits** pada menu tambahan di halaman tersebut membuangnya. Perubahan yang sudah diterapkan dapat dibatalkan dengan Ctrl+Z (Cmd+Z di macOS).
 
 Setiap jenis pembubutan memiliki bagiannya sendiri, berisi pengaturan, nilai bawaan, dan penolakan yang umum, di [Operasi pembubutan](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Resep ini tidak sama dengan data potong pahat waterjet atau laser (per bahan dan
 
 {{ <icon name="act-generate" /> }} **Generate** menghitung lintasan pahat dan memeriksanya. Sebuah operasi dapat berada dalam salah satu dari tiga keadaan (ditunjukkan oleh ikonnya di browser):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** lintasan pahat belum pernah dibuat.
-- {{ <icon name="badge-stale" /> }} **Stale:** sesuatu yang menjadi dasarnya (model, benda kerja, pahat, titik nol benda kerja atau pengaturannya sendiri) telah berubah sejak lintasan dibuat. Jalankan generate lagi.
-- {{ <icon name="badge-ok" /> }} **Generated:** lintasan pahat yang tersimpan di cache sesuai dengan masukannya.
+- {{ <icon name="badge-never" /> }} **Never generated:** lintasan pahat belum pernah dibuat.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** sesuatu yang menjadi dasarnya (model, benda kerja, pahat, titik nol kerja, atau pengaturannya sendiri) telah berubah sejak lintasan dibuat. Jalankan generate lagi.
+- {{ <icon name="badge-ok" /> }} **Up to date:** lintasan pahat yang tersimpan di cache sesuai dengan masukannya.
 
 Di aplikasi desktop, lintasan pahat dibuat di latar belakang. Selama proses berjalan, sebuah kartu di bagian tengah atas viewport menampilkan **Pembuatan lintasan** beserta nama operasi, "(2 of 5)" jika ada operasi lain yang menunggu giliran, jumlah detik yang sudah berjalan, bilah kemajuan dan tombol **Cancel generation**. Kartu tersebut hilang ketika lintasan pahat selesai dibuat, ketika pembuatan ditolak (alasannya tetap ada di kartu **Issues**), atau ketika Anda membatalkan. Cancel mempertahankan lintasan pahat lama dan membuang operasi yang sedang menunggu.
 
@@ -119,4 +119,4 @@ Jenis multi-axis, Probe, Plasma Profile, Waterjet Profile, Laser Profile dan jen
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

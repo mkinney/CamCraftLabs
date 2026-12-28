@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## ドキュメントの単位とプログラムの単位
 
-CamCraft の内部では、長さはすべて常にミリメートルです。**ドキュメントの単位**（ミリメートルまたはインチ。Setup > Stock ページの **Units** 設定で選びます）は、表示用のレンズにすぎません。長さと送りの表示と入力の形式、およびメッセージ内での数値の示し方を変えるだけです。インチで入力した値は、入力時にミリメートルに換算されます。レンズを元に戻しても、保存された形状とパラメーターは変わりません。
+CamCraft の内部では、長さはすべて常にミリメートルです。**ドキュメントの単位**（ミリメートルまたはインチ。Post ページの **Program units** 設定で選びます）は、表示用のレンズにすぎません。長さと送りの表示と入力の形式、およびメッセージ内での数値の示し方を変えるだけです。インチで入力した値は、入力時にミリメートルに換算されます。レンズを元に戻しても、保存された形状とパラメーターは変わりません。
 
 **プログラムの単位**はポストが書き出す単位で、ドキュメントの単位と同じです。各ポストにはこの選択が伝えられ、機械ファイルの単位が伝えられることはありません。
 
@@ -77,4 +77,4 @@ CamCraft の内部では、長さはすべて常にミリメートルです。**
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

@@ -216,3 +216,47 @@ Read 3 also declared another sense for the components of a tool stack in more se
 | retry | 23 | 92 | 171530 | 354440 | 20504 | 0.93 | 3 |
 
 Wall time: 2026-12-23 13:00 PST to 2026-12-23 13:44 PST. List price is what the tokens would cost on the API; the run used a subscription. Read 3 and read 4 are not in this table.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `2a9f5cb0f7` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 183 segments that were
+new or changed (181 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 37 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 183 segments | 0 / 11 / 4 / 3 |
+| 3, 37 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `03dc75ef`: "pointed drill" was "sharp drill"; "pattern" was not the decided word; end mill and bull mill named differently from other segments.
+- `54bd2f2c`: "Z stop" and "upper stop" read as a physical limiter; they mean the end of Z travel.
+- `900ff88b`: "speed" was the general word, readable as feed; it is spindle speed. "no ... no ... no" made clear.
+- `7d46d595`: "before any motion" read as "before each motion".
+- `fa5dcdbb`: "runs onto the part" said that the lead goes into the part.
+- `413ecf4c`: "plunges under it" lost that the pose is kept down to the part; "C stamp" read as a fixed C.
+- `8cc602e6`: "The heights stay the radial part" was a literal calque without sense; heights mean only the radial distance.
+- `23b285a1`: "part turned about Y" read as already rotated, not as a part that rotates about Y.
+- `5b4707d5`: Face mill lead angle was the tool tilt term; "bridged hole" read as hopped over, the opposite of no lift.
+- `ca48b5b6`: "round face" read as circular; it means a curved face.
+- `5fe489ae`: "field engine" was a meaningless "field module"; it stores the stock as a field of heights.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 106 uses, 90 ok, 13 other sense, 3 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 1679 uses, 1458 ok, 166 other sense, 55 violations.
+- Violations in the segments of this run: 2 ("rapid" 2). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+This is not a native review. Tokens and time were not recorded.

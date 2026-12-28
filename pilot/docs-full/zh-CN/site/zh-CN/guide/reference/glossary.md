@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **车铣。**在 CamCraft 中，指还能用动力刀具进行铣削的车床（多任务车削中心），通常借助 C 轴，因此可在一次装夹中完成铣削和车削。Setup 组上的 Mill-turning 会同时显示铣削和车削两类工序组。内置机床为 `millturn.mch`（Multitasking 5-axis）。同一个词有时也用来指在铣床上车削，那是另一种装夹方式：见相应条目。参见[装夹](@/guide/set-up/setups.md#machines)。
 
-**模型。**描述零件的导入 3D 网格、STEP 文件或 SolidCraft 设计（STL、OBJ、STEP、`.sc` 或 `.solidcraft`）。使用 File 组上的 **模型** 导入。参见[首次运行](@/guide/getting-started/first-run.md#a-first-toolpath)。
+**模型。**描述零件的导入 3D 网格、STEP 文件或 SolidCraft 设计（STL、OBJ、STEP、`.sc` 或 `.solidcraft`）。使用 **File > Import model…** 导入。参见[首次运行](@/guide/getting-started/first-run.md#a-first-toolpath)。
 
 **原生文件。**CAD 程序自有的文件（`.f3d`、`.sldprt`），带有可编辑的特征历史。CamCraft 无法打开它：请导出 STEP，或用 Dutchman 转换。参见[从模型到机床](@/guide/model-to-machine.md#design-files-native-and-neutral)。
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

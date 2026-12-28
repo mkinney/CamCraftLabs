@@ -314,3 +314,42 @@ From the first run:
 | wordlist | 8 | 196 | 1535503 | 8454378 | 210956 | 21.67 | 34 |
 
 Wall time: 2026-12-23 19:16 PST to 2026-12-23 22:59 PST. List price is what the tokens would cost on the API; the run used a subscription. Reads 3 and 4 are not in this table.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 0 / 5 / 3 / 5 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class B:
+
+- `900ff88b`: 'operacija stezanja' reads as clamping operations; now two operations of the same setup.
+- `1791ce79`: tooltip as 'opis alata' reads as description of the cutting tool; now 'skočni opis'.
+- `35b0292c`: tooltip as 'opis alata' reads as the cutting tool's description, right beside 'has no tool'; now 'skočni opis'.
+- `23b285a1`: part turned about Y is a part rotating about Y, not re-oriented; also stepdown now 'dubina reza' as in the glossary.
+- `9d08eba5`: 'određuje smije li' (determines whether it may) changed 'states whether it can'.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 612 uses, 471 ok, 62 other sense, 79 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8318 uses, 6741 ok, 881 other sense, 696 violations.
+- Violations in the segments of this run: 12 ("part" 8, "floor" 4). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: Stepover is *bočni pomak*, the hint is *širina zahvata*. A held post is *zaustavljeno*; *blokirano* may be clearer.
+
+This is not a native review. Tokens and time were not recorded.

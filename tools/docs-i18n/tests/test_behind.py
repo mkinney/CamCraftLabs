@@ -128,6 +128,15 @@ class CountTests(unittest.TestCase):
             translate(self.root, 'pilot/docs-full/de/site/de', page + '.md', newer)
         self.assertEqual(self.changed('site'), {})
 
+    def test_a_release_that_is_not_on_main_is_found(self):
+        self.cam.git('switch', '-q', '-c', 'release')
+        released = self.cam.commit({'site/content/a.md': self.site['site/content/a.md'].replace('One', 'Released')}, 'v0.10.0')
+        self.cam.git('switch', '-q', 'main')
+        self.cam.commit({'docs/user-guide/u.md': '# U\n\nLater.\n'})
+        site = self.count()['parts']['site']
+        self.assertEqual((site['shown'], site['commit']), ('v0.10.0', released))
+        self.assertEqual(self.changed('site'), {'a.md': 'text'})
+
     def test_a_page_of_the_book_changes_with_the_file_that_it_includes(self):
         self.assertEqual(self.changed('book'), {})
         self.solid.commit({'docs/more.md': 'More and more.\n'})

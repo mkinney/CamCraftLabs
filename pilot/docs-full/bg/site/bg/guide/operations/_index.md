@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** обороти на вретеното и стойности на скоростта на подаване.
 - **Machine:** само при малкото видове, които задействат собствена функция на машината.
 
-Промените на една страница остават неприложени, докато не щракнете върху **Apply** или {{ <icon name="act-generate" /> }} **Generate**. И двете могат да се отменят с Ctrl+Z (Cmd+Z на macOS).
+Промените на една страница остават неприложени, докато не щракнете върху **Apply** или {{ <icon name="act-generate" /> }} **Generate**. **Close** и преминаването към друга страница също ги прилагат; **Discard edits** в менюто с още действия на страницата ги отхвърля. Приложените промени могат да се отменят с Ctrl+Z (Cmd+Z на macOS).
 
 Всеки вид струговане има собствен раздел с настройките си, стойностите по подразбиране и честите откази в [Стругови операции](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** изчислява траекторията на инструмента и я проверява. Една операция може да бъде в едно от три състояния (показани с нейната икона в браузъра):
 
-- {{ <icon name="badge-never" /> }} **Още няма траектория:** никога не е била генерирана.
-- {{ <icon name="badge-stale" /> }} **Остаряла:** нещо, от което зависи (моделът, заготовката, инструментът, работната нулева точка или собствените ѝ настройки), е променено, след като е била генерирана. Генерирайте я отново.
-- {{ <icon name="badge-ok" /> }} **Генерирана:** кешираната траектория съответства на входните си данни.
+- {{ <icon name="badge-never" /> }} **Никога не е генерирана:** тя никога не е била генерирана.
+- {{ <icon name="badge-stale" /> }} **Нуждае се от повторно генериране:** нещо, от което зависи (моделът, заготовката, инструментът, работната нулева точка или собствените ѝ настройки), е променено, след като е била генерирана. Генерирайте я отново.
+- {{ <icon name="badge-ok" /> }} **Актуална:** кешираната траектория съответства на входните си данни.
 
 В настолното приложение траекторията се генерира във фонов режим. Докато това тече, карта горе в средата на работния прозорец показва **Генериране** с името на операцията, "(2 of 5)", когато още операции чакат реда си, изминалите секунди, лента за напредъка и бутон **Cancel generation**. Картата изчезва, когато траекторията е готова, когато генерирането бъде отказано (причината остава в картата **Issues**) или когато отмените. Отмяната запазва старата траектория и премахва чакащите операции.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

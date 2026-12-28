@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 手順では、一つのサンプル部品を使います。リポジトリ内の `testdata/models/Milling-test.step` という小さな STEP モデルです。お手持ちの STEP 部品でも同じように進められます。
 
-どの手順も始め方は同じです。{{ <icon name="folder-open" /> }} **Model** で部品をインポートし、{{ <icon name="tree-stock" /> }} **Stock** でブロックを定義し、{{ <icon name="tree-wcs" /> }} **Origin** でワーク原点オフセットを配置し、{{ <icon name="tools" /> }} **Tools** > **New tool…** で刃物を作成します（[初めての実行](@/guide/getting-started/first-run.md)）。
+どの手順も始め方は同じです。**File > Import model…** で部品をインポートし、{{ <icon name="tree-stock" /> }} **Stock** でブロックを定義し、{{ <icon name="tree-wcs" /> }} **Origin** でワーク原点オフセットを配置し、{{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** で刃物を作成します（[初めての実行](@/guide/getting-started/first-run.md)）。
 
 ## 素材の上面を面削りする
 
-1. **Stock** ページで Box を選び、**Fit to Models** を使って、ブロックが部品を覆うようにします。Fit to Models は、ページ上で入力中の素材の軸、形状、位置、回転を先に適用するため、その前に Apply をクリックする必要はありません。ボックスの各面には、それぞれ個別の余裕量（部品の外側に加える材料の厚さ）があります。上面には、面削りで取り除きたい分の材料を余分に持たせます。
-2. **Tools** > **New tool…** で、フライス加工用のフラットエンドミルまたは正面フライスを作成します。必要なパス幅より大きいものにします。
-3. **2D** タブで **Face** を追加します。素材の上面から部品の上面まで、0.5 mm ずつ切削します。これを変更するには、**Cut Z** を使うほか、**Heights** の **Levels** にある **Stepdown** を使います。**Passes** では **Stepover (Y spacing)** を設定します。
+1. 最初のインポートでは、部品を囲むブロックが置かれます。**Stock** ページで確認して **Use this stock** をクリックするか、変更します。**Around the model** ではブロックが部品に追従し、**Add top** で正面削りで除去したい余分な材料を指定します。値は、その欄を離れると適用されます。
+2. **Tools** > **New...** > **New tool…** で、必要なパス幅より大きいフラットエンドミルまたは正面フライスを作成します。
+3. **2D** タブで **Face** を追加します。素材の上面から部品の上面まで、段階的に切削します。これを変更するには、**Cut Z** を使うほか、**Heights** の **Levels** にある **Stepdown** を使います。**Passes** では **Stepover** を設定します。
 4. **Generate** をクリックし、次に **Simulate** をクリックします。工具は素材の上面全体を削り切る必要があります。**Deviate** は、残っている材料を表示します。
 
 詳しくは[加工ステップ](@/guide/operations/_index.md)。
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## 2D 部品のポケット加工と輪郭加工
 
 1. STEP モデルをインポートし、上記のように素材を設定します。
-2. **2D** タブで **Pocket** を追加します。**Geometry** で、ビューポート内のポケットの底面またはそのループを選択します（クリックすると面全体が選択されます）。
+2. 2D グループから **Pocket** を追加します。**Geometry** で、ビューポート内のポケットの底面またはそのループを選択します（クリックすると面全体が選択されます）。
 3. **Heights** で **Bottom Z** をポケットの底に設定し、**Levels** の **Stepdown** を設定します。**Passes** では、荒加工で仕上げパス用の材料が残るように、**Stepover** と **Stock to leave** を設定します。
 4. **Generate** をクリックします。仕上げパス用に、同じジオメトリに対して **Stock to leave** をゼロにした二つ目の **Pocket** または **Contour** を追加し、外周の **Contour**（輪郭）も同じようにします。単一の工具で壁を仕上げる場合は、二つ目の加工ステップを追加する代わりに、**2D Contour** の **Finish in this operation** をオンにすることもできます（**Passes** -> **Finish allowance**、**Finishing passes**、**Spring passes**）。別の工具、別のアプローチ方法、または別の **Pocket** 仕上げパスが必要な場合は、必ず荒削りと仕上げの加工ステップを分けてください。
 5. **Simulate** と **Deviate** を実行します。**Frame gouge** ボタンと **Frame rest** ボタンで、ビューが最も問題のある箇所に移動します。
 
 ## 穴パターンのドリル加工とタップ加工
 
-1. **Drill** タブで **Drill** を追加します。**Detect holes** をクリックしてモデル内の穴を検出するか、自分で穴を選択します。自分で選択するには、Geometry タブの **Pick holes** をクリックしてから、ビューで穴の壁または円形のエッジをクリックして追加します。一覧にある穴をクリックすると外れます。選択するたびに、元に戻すステップが一つできます。クリックは既定の Models 選択モードで機能し、ダブルクリックの二回目のクリックで穴が外れることはありません。終わったら **Stop picking holes** をクリックします。Bore（中ぐり）と Thread（ねじ切り）にも同じボタンがあります。MCP では、`add_picked_hole` と `remove_picked_hole` で同じことができます。
+1. Drill グループから **Drill** を追加します。**Detect holes** をクリックしてモデル内の穴を検出するか、自分で穴を選択します。自分で選択するには、Geometry タブの **Pick holes** をクリックしてから、ビューで穴の壁または丸いエッジをクリックして追加します。一覧にある穴をクリックすると外れます。選択するたびに、元に戻すステップが一つできます。クリックは既定の Models 選択モードで機能し、ダブルクリックの二回目のクリックで穴が外れることはありません。終わったら **Stop picking holes** をクリックします。Bore（中ぐり）と Thread（ねじ切り）にも同じボタンがあります。MCP では、`add_picked_hole` と `remove_picked_hole` で同じことができます。
 2. 固定サイクル（**Cycle**）を、スポット、ドリル、ペック、深穴、タップから選びます。ペックの場合は **Peck depth** を設定します。
-3. 工具ごとに加工ステップを一つ追加します。まずスポットドリリング、次にドリル、その次にタップです（ねじフライス加工をする場合は、**2D** タブの **Thread** 加工ステップを使います）。
+3. 工具ごとに加工ステップを一つ追加します。まずスポットドリリング、次にドリル、その次にタップです（ねじフライス加工をする場合は、同じく Drill グループの **Thread** 加工ステップを使います）。
 4. それぞれを **Generate** し、**Simulate** して、**Post** します。リジッドタップには、対応していることが明記された機械が必要です。対応していない機械の場合は、その機械名を示して拒否されます。
 
 ## エッジの面取りとばり取り
 
-1. 選択したエッジには **2D** タブの **Chamfer** を、すべてのエッジを処理するには **3D** タブの **Deburr** を追加します。
+1. 選択したエッジには 2D グループから **Chamfer** を、すべてのエッジを面取りするには 3D グループから **Deburr** を追加します。
 2. 面取り工具または小径のボールエンドミルを使います。サイズは **Tools** で設定します。
 3. **Generate** してから **Deviate** で、エッジの処理量をモデルと照らし合わせて確認します。
 
 ## サーフェスの 3D 荒削りと仕上げ
 
-1. **2D** タブの **Adaptive**、または **3D Pocket** にある 3D 荒加工ストラテジーを追加し、仕上げ用に **Passes** の **Stock to leave** を設定します。
+1. 2D グループの **Adaptive**、または **3D Pocket** にある 3D 荒加工ストラテジーを追加し、仕上げ用に **Passes** の **Stock to leave** を設定します。
 2. **3D Finish** を追加し、ストラテジー（平行、スカロップ、等高線、ペンシルなど）を選びます。ボールエンドミルを使います。
 3. 削り残し加工には、荒加工の加工ステップで **Rest roughing** の設定を使います。これにより、前の加工ステップで残った部分を加工します。
 4. それぞれを **Generate** し、**Simulate**、**Deviate** を行います。まず切り込み過ぎを、次に削り残しを確認します。
 
 ## 旋盤で単純な部品を加工する
 
-1. リボンタブの横にある機械モードボタンをクリックして、**Turning** を選びます。リボンに **Turn** タブが表示されるようになります。
+1. 段取りのページの Machine グループで旋盤を選びます。リボンに Turning グループが表示されます。
 2. 素材を円柱として設定し、ワーク原点オフセットをチャックまたは端面に設定します。
 3. **Facing**、**Profile Rough**、**Profile Finish**、**Groove Rough**、**Threading**、**Part** をこの順序で追加し、それぞれに専用の工具を割り当てます。
 4. 順序どおりにそれぞれを **Generate** し、**Simulate** してから、Fanuc Lathe ポストで **Post** します。
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

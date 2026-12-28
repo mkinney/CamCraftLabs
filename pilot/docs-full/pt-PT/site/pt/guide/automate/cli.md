@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Ficheiro | Conteúdo |
 |---|---|
 | `setup.json` | o manifesto, a origem da deslocação do zero peça e, para um bloco ou cilindro, a matéria-prima analítica |
-| `tools.json` | as ferramentas das operações: ferramenta de corte, encabadouro e porta-ferramenta |
+| `tools.json` | as ferramentas das operações: tipo, fresa, encabadouro e porta-ferramenta, e o ângulo de ponta incluído de uma broca (`tip_angle_deg`) |
 | `part.stl` | a peça, virada da forma como a preparação a fixa |
 | `stock.stl` | a matéria-prima, quando não é um bloco alinhado com os eixos nem um cilindro na vertical |
 | `workholding/NN.stl` | os dispositivos de fixação da peça da preparação e a mesa da máquina |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Todos os comprimentos estão em milímetros no sistema de coordenadas da preparação, incluindo as alturas Z das trajetórias planeadas. Uma coordenada de programa é uma coordenada da preparação menos a origem da deslocação do zero peça.
 
-`sim-job` não escreve nada e indica o motivo quando o trabalho não pode declarar a verdade: uma trajetória do utensílio desatualizada ou em falta, falta de matéria-prima ou de peça, matéria-prima deixada por uma preparação anterior, uma ferramenta que não seja uma fresa de topo, esférica ou toroidal, uma operação de torno, chapa, fio, inclinada ou com eixo rotativo, um padrão pós-processado, ou uma deslocação do zero peça rodada ou invertida. Um trabalho declara geometria e trajetórias. Não é prova de que o programa esteja livre de colisões.
+`sim-job` não escreve nada e indica o motivo quando o trabalho não pode declarar a verdade: uma trajetória do utensílio desatualizada ou em falta, falta de matéria-prima ou de peça, matéria-prima deixada por uma preparação anterior, uma ferramenta que não seja uma fresa de topo, esférica ou toroidal nem uma broca pontiaguda (uma broca de marcação, uma broca de fundo plano, um macho de roscar e as outras ferramentas para furos são recusados), uma operação de torno, chapa, fio, inclinada ou com eixo rotativo, um padrão pós-processado, ou uma deslocação do zero peça rodada ou invertida. Um trabalho declara geometria e trajetórias. Não é prova de que o programa esteja livre de colisões.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` imprime cada argumento numa linha própria.) `importTools` recebe o modo `"add"`, `"update"` ou `"replace"`, `holders` opcional, `format` opcional (`"auto"`, `"camtools"`, `"pathpilot"` ou `"hurco"`) e `units` opcional (`"mm"` ou `"inch"`). `exportTools` também aceita `format` e `units` opcionais (ou deteta `.csv` do PathPilot e `.TCM` da Hurco pela extensão do caminho). O resultado tem `warnings`: cada ferramenta para a qual um ficheiro `.TCM` da Hurco omite o comprimento de referência (gauge length). Leia [Ferramentas e bibliotecas de ferramentas](@/guide/set-up/tools.md) antes de substituir uma biblioteca. Essa página explica os formatos suportados, os números das ferramentas e as recusas de importação. Exporte uma cópia antes de uma substituição quando precisar de manter a biblioteca atual.
+(`cam.log` imprime cada argumento numa linha própria.) `importTools` recebe o modo `"add"`, `"update"` ou `"replace"`, `holders` opcional, `format` opcional (`"auto"`, `"camtools"`, `"pathpilot"` ou `"hurco"`) e `units` opcional (`"mm"` ou `"inch"`). `exportTools` também aceita `format` e `units` opcionais (ou deteta `.csv` do PathPilot e `.TCM` da Hurco pela extensão do caminho). Uma exportação `.TCM` da Hurco recusa uma ferramenta cujo porta-ferramenta não declara o comprimento de referência (gauge length) (exporte essa ferramenta para `.camtools`). Leia [Ferramentas e bibliotecas de ferramentas](@/guide/set-up/tools.md) antes de substituir uma biblioteca. Essa página explica os formatos suportados, os números das ferramentas e as recusas de importação. Exporte uma cópia antes de uma substituição quando precisar de manter a biblioteca atual.
 
 Gerar e pós-processar um projeto (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | apenas `--ui`: nenhuma janela em execução respondeu (ou os ficheiros de ligação estão obsoletos ou não comprovados); nada foi executado | modo de janela em execução |
 | 4 | apenas `--ui`: a janela está ocupada com outra chamada; nada foi executado | modo de janela em execução |
 
-As recusas são impressas no stderr, e um pós-processamento recusado não escreve nenhum ficheiro.
+As recusas são impressas no stderr, e um pós-processamento recusado não escreve nenhum ficheiro. Quando a barreira de verificação do programa ou um aviso recusa o pós-processamento, o stdout recebe também uma linha JSON: `reason` (o texto no stderr) e `findings`. Cada constatação tem `op`, `move`, `kind`, `message` e `blocks_post`, tal como a ferramenta `verify` os apresenta; um problema da barreira tem também `gate_kind`. `kind` é `null` para um texto do script do pós-processador. Uma recusa que só tem um texto, como as abaixo, não imprime JSON.
+
+Com `-o`, a resposta JSON de `process` tem `post_findings`: os avisos do pós-processamento que foi escrito, os quais não bloqueiam nada. Num script de trabalho, `cam.post` devolve-os como `findings`, e o erro de um `cam.post` recusado também tem `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` e cada `--fixture` recebem um bloco `x0,y0,z0,x1,y1,z1` em mm, no sistema de coordenadas da primeira deslocação do zero peça do programa. `--tools` associa cada número de ferramenta ao respetivo diâmetro em mm, com palavras opcionais: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` e `holder=<diameter>x<length>`, por exemplo `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. A verificação do fuso reprova cada movimento de avanço, de arco ou de ciclo que corte a matéria-prima enquanto o fuso está parado (nenhum `M3` ou `M4` desde o início, desde um `M5` ou desde uma troca de ferramenta); `probe` assinala um apalpador de toque, que não remove matéria-prima, e isenta essa ferramenta. Um movimento com o fuso parado que passa a uma distância até cerca de duas células da grelha da matéria-prima em relação ao material, sem um corte que essa grelha consiga mostrar, é indicado como não avaliado. `--wcs G54=x,y,z` indica a posição na máquina de uma deslocação do zero peça, um para cada deslocação de G54 a G59. Uma verificação que necessite da posição na máquina de uma deslocação do zero peça que nenhum `--wcs` indique é assinalada como não avaliada. `--cell <mm>` define a célula da grelha da matéria-prima; sem ele, a célula é determinada pela ferramenta mais pequena. `--passive-m 10,11` (ou `M10,M11`) indica os códigos M da máquina que não movem nenhum eixo, como os de um grampo ou de uma porta: cada um é mantido e não move nada. Um código que o leitor já conhece (M0 a M9, M30, M88, M89) e M98 ou M99 são recusados.
+`--stock` e cada `--fixture` recebem um bloco `x0,y0,z0,x1,y1,z1` em mm, no sistema de coordenadas da primeira deslocação do zero peça do programa. `--tools` associa cada número de ferramenta ao respetivo diâmetro em mm, com palavras opcionais: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` e `holder=<diameter>x<length>`, por exemplo `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. A verificação do fuso reprova cada movimento de avanço, de arco ou de ciclo que corte a matéria-prima enquanto o fuso está parado (nenhum `M3` ou `M4` desde o início, desde um `M5` ou desde uma troca de ferramenta); com `--dialect haas`, é o próprio ciclo de roscagem com macho `G84`, com uma velocidade superior a zero, que arranca o fuso, pelo que os seus movimentos fazem rodar o fuso, e o fuso volta a ficar parado depois do ciclo (um `G84` sem a palavra `S` ou com `S0`, e um `G74`, continuam a contar como cortes com o fuso parado); `probe` assinala um apalpador de toque, que não remove matéria-prima, e isenta essa ferramenta. Um movimento com o fuso parado que passa a uma distância até cerca de duas células da grelha da matéria-prima em relação ao material, sem um corte que essa grelha consiga mostrar, é indicado como não avaliado. `--wcs G54=x,y,z` indica a posição na máquina de uma deslocação do zero peça, uma para cada deslocação de G54 a G59. Uma verificação que necessite da posição na máquina de uma deslocação do zero peça que nenhum `--wcs` indique é assinalada como não avaliada. A posição é o lugar do nariz do fuso quando este está no ponto zero da deslocação: a verificação soma o comprimento total de cada ferramenta (canelado, encabadouro e porta-ferramenta). Uma ferramenta sem `flute=` ou sem `holder=` é assinalada como não avaliada no modelo da máquina, e no fim de curso do Z quando a sua ponta não passa além do fim de curso superior. Num ficheiro de máquina sem modelo URDF, cada linha em que G28, G30 ou G53 declaram um Z é assinalada como não avaliada: o ficheiro não indica o fim de curso do carro Z. `--cell <mm>` define a célula da grelha da matéria-prima; sem ele, a célula é determinada pela ferramenta mais pequena. `--passive-m 10,11` (ou `M10,M11`) indica os códigos M da máquina que não movem nenhum eixo, como os de um grampo ou de uma porta: cada um é mantido e não move nada. Um código que o leitor já conhece (M0 a M9, M30, M88, M89) e M98 ou M99 são recusados.
+
+**Mergulhos a direito.** A verificação `entry` lê cada movimento reto de descida em avanço para dentro da matéria-prima. Reprova, indicando a linha NC, quando a ferramenta não tem aresta de corte no centro ou quando o furo é mais fundo do que o canelado. Declare a ferramenta com `center-cut` ou `no-center-cut` e com `flute=` em `--tools`, por exemplo `T1=10:flute=20:no-center-cut`; uma ferramenta `ball` não precisa de nenhuma palavra. Um mergulho de uma ferramenta que não os declara é assinalado como não avaliado. O mesmo acontece com um mergulho num fundo fino, num rebordo ou numa parede que a grelha da matéria-prima não consiga distinguir do vazio, quando a ferramenta não o poderia executar; um `--cell` mais pequeno lê com mais pormenor. Um mergulho com um A indexado, ou depois de um corte feito com um A indexado, também não é avaliado.
+
+Um movimento de descida em avanço que não seja reto só é lido num caso: quando a sua inclinação é superior a 30 graus em relação à horizontal e a sua ferramenta declara `no-center-cut` ou nenhuma das duas palavras. Para uma ferramenta assim, isso não é uma rampa, nem é um mergulho a direito. Quando entra no material, ou fica demasiado perto dele para a grelha da matéria-prima, é assinalado como não avaliado, indicando a linha NC. Uma rampa de poucos graus e uma hélice G2 ou G3 não são lidas, e a linha PASS da verificação indica-o.
+
+A verificação tem de conhecer a posição de onde parte um avanço ao longo de Z: X, Y e Z. Não conhece nenhuma das três antes do primeiro movimento sem `--start`, nem depois de um movimento G28, G30 ou G53 numa deslocação do zero peça sem `--wcs`. Um eixo volta a ser conhecido depois de uma linha G0 ou G1 em G90 que o declare, e a posição é conhecida quando os três o são. Um avanço ao longo de Z antes disso é assinalado como não avaliado, indicando a linha NC; forneça `--wcs` e `--start`, ou declare X, Y e Z em movimentos rápidos antes do mergulho. Um apalpador de toque (`probe`) que avança a direito para dentro do material também é assinalado como não avaliado, e não precisa da palavra `center-cut` nem de `flute=`.
+
+### Verificar em relação a um trabalho de simulação
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Com `--job`, a matéria-prima, as ferramentas, os dispositivos de fixação da peça e a deslocação do zero peça vêm do trabalho de simulação de uma preparação, pelo que `--stock`, `--tools` e `--fixture` são recusados. `--job` também aceita o próprio projeto `.cc` ou `.camproj`, com `--setup` quando o projeto tem várias preparações: o `camcraft-cli` na mesma pasta que o `camcraft-sim` escreve o trabalho numa pasta temporária, que é removida.
+
+A verificação recusa um programa que utilize uma deslocação do zero peça diferente da do trabalho, ou `G10`, `G52` ou `G92`. Não avalia aquilo que o trabalho não declara com exatidão, e indica-o: uma matéria-prima fornecida como grelha, uma ferramenta sem porta-ferramenta completo e um trabalho sem dispositivos de fixação da peça ou com uma lista de dispositivos de fixação da peça incompleta (uma mesa da máquina sem modelo de dispositivo de fixação é uma lista assim). Um dispositivo de fixação da peça cuja grelha não é fechada é avaliado como a sua caixa envolvente.
+
+Uma broca corta com o cone da sua ponta, em cada passo da perfuração profunda com quebra de cavacos do seu ciclo fixo. Um avanço rápido a direito para cima lê a broca com esse cone, pelo que a retirada de um furo não acusa nada. Todos os outros avanços rápidos leem o diâmetro total da broca até à ponta, pelo que podem comunicar material que a ponta não atingiria, por exemplo um avanço rápido de volta para baixo para dentro de um furo feito com broca. Um fuso parado que apenas toca num furo feito com broca não é avaliado. Uma ferramenta sem tipo declarado em `tools.json` é avaliada como uma fresa de topo, esférica ou toroidal, e uma nota indica o nome dela.
+
+A verificação `entry` também é executada num trabalho. Uma broca do trabalho corta no centro. O trabalho não declara isto para uma ferramenta de outro tipo, pelo que o seu mergulho a direito no material é assinalado como não avaliado.
+
+Uma aprovação **não** indica que o programa corresponde às trajetórias do utensílio planeadas do trabalho, nem que poupa a peça: nenhum dos dois é comparado.
 
 A simulação headless mais antiga da matéria-prima de um CLFile é agora `camcraft-sim cl`. `camcraft-sim cl --help` e `camcraft-sim check --help` imprimem as opções de cada um.
 
@@ -285,4 +311,4 @@ A simulação headless mais antiga da matéria-prima de um CLFile é agora `camc
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pt&commit=7b82217c0dd57fa55c6a53235b818b4343225218).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

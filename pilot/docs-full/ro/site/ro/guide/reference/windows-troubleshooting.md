@@ -15,13 +15,13 @@ weight = 6
 Încercați alt backend grafic: calea pe care o folosește CamCraft pentru a-și desena fereastra. Închideți CamCraft, faceți clic dreapta pe comanda rapidă Windows a aplicației, selectați **Properties** și editați **Target**. Păstrați calea fișierului executabil între ghilimele și adăugați opțiunea după ghilimelele de închidere. De exemplu, înlocuind calea cu cea a instalării dumneavoastră:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Faceți clic pe **Apply** și porniți acea comandă rapidă. Încercați pe rând câte un backend:
 
-- `--gpu-backend dx12` folosește Direct3D 12, interfața grafică nativă a Windows.
-- `--gpu-backend vulkan` folosește Vulkan, o interfață grafică alternativă oferită de un driver grafic compatibil.
+- `--gpu-backend vulkan` folosește Vulkan. Pe un adaptor AMD integrat, CamCraft încearcă deja Vulkan înainte de Direct3D 12. Dacă ecranul devine negru la selecția automată, porniți cu această opțiune.
+- `--gpu-backend dx12` folosește Direct3D 12, interfața grafică nativă a Windows. O placă video dedicată și un laptop hibrid încearcă în continuare mai întâi acest backend.
 - `--gpu-backend gl` folosește OpenGL, o altă interfață grafică, care poate ajuta atunci când un driver are probleme cu celelalte backenduri.
 
 Aceste opțiuni nu repară un driver și nu garantează că un backend funcționează pe PC-ul dumneavoastră. Notați care dintre ele pornesc cu succes. Eliminați opțiunea pentru a reveni la selecția automată. Pentru un mesaj de eroare anume, vedeți [Depanare](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft păstrează un fișier jurnal, `%APPDATA%\camcraft\camcraft.log`, și s
 Pentru a încerca alt backend grafic, deschideți **Command Prompt** (`cmd.exe`) și rulați următoarea comandă, folosind calea fișierului executabil:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduceți problema și închideți CamCraft. Verificați dacă jurnalul conține informații personale înainte de a-l trimite. O blocare a întregului PC poate împiedica scrierea ultimelor mesaje.
@@ -75,4 +75,4 @@ O mașină virtuală Parallels ARM raportată a rulat CamCraft folosind un randa
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

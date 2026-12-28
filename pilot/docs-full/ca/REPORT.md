@@ -418,3 +418,43 @@ Without read 3 and read 4: their tokens were not recorded.
 | wordlist | 8 | 160 | 900579 | 4042127 | 150785 | 13.46 | 28 |
 
 Wall time: 2026-12-23 19:16 PST to 2026-12-23 20:04 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 0 / 5 / 10 / 1 |
+| 3, 26 safety paragraphs | 0 / 2 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: Z stop was "topall" (also a workholding stop), now end of travel; also work offset and tool number terms made the same as elsewhere.
+- `1d4ce550`: The setting values true and false were only translated (cert, fals); a reader who types them gets a refusal.
+- `438c8717`: A pass lead is the lead-in or the lead-out; the text named only the entry.
+- `23b285a1`: "Part turned about Y" read as a part set at an angle; it is a part that rotates about Y.
+- `06b4b66e`: "Wound inside-out" read as facing from inside to outside, which is the correct orientation; now reversed, facing inward; "alçada" made "altura".
+- `48cae51c`: "The post is held" was "retingut / reté" (kept, retained), twice; it does not say that output is blocked. Now "bloquejat / bloqueja".
+- `afe5d654`: "The post is then held" was "retingut" (kept, retained); it does not say that output is blocked. Now "bloquejat".
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 340 uses, 295 ok, 44 other sense, 1 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 5076 uses, 4556 ok, 509 other sense, 11 violations.
+- Violations in the segments of this run: 0.
+
+This is not a native review. Tokens and time were not recorded.

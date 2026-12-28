@@ -1,5 +1,3 @@
-{"hash": "b8d31e852725afb1", "source": "on", "text": "开", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
-{"hash": "21b111cbfe6e8fca", "source": "Default", "text": "默认值", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "6c7dc2c73e747f49", "source": "Testing the Brother HS-70A post", "text": "测试 Brother HS-70A 后处理", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "cae5baa755c200b0", "source": "The post `brother-hs-wire.cps` (\"Brother HS Wire EDM\") and the machine file `brother-hs70a.mch` (\"Brother HS-70A\") are written from Brother manuals, not from a running control (#7518). Nobody has run their output on an HS-70A yet. This page tells the first tester how to check the program safely, step by step, and what to report.", "text": "后处理`brother-hs-wire.cps`（\"Brother HS Wire EDM\"）和机床文件`brother-hs70a.mch`（\"Brother HS-70A\"）是根据 Brother 手册编写的，不是根据运行中的数控系统（#7518）。尚无人在 HS-70A 上运行过它们的输出。本页告诉第一位测试者如何逐步安全地检查程序，以及要报告什么。", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": ["wire EDM"]}
 {"hash": "d98d4bdca298bd16", "source": "The sources and the page of each fact are in `docs/decisions/7518-brother-hs-wire-post.md`.", "text": "各项事实的来源和页码见`docs/decisions/7518-brother-hs-wire-post.md`。", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
@@ -38,6 +36,7 @@
 {"hash": "3631bbb01b11319b", "source": "Measure the square. Report the size that you measured and the wire, gap and offset that you used.", "text": "测量方形。报告测得的尺寸以及所用的电极丝、间隙和偏移。", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": ["square"]}
 {"hash": "a233d989a089ef0a", "source": "Post options to try if the control refuses a word", "text": "数控系统拒绝某个字时可尝试的后处理选项", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "45aaacba7ea1a668", "source": "Option", "text": "选项", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
+{"hash": "21b111cbfe6e8fca", "source": "Default", "text": "默认值", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "fecb568251d7b926", "source": "Try this when", "text": "出现以下情况时尝试", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "457421f8b5d4c967", "source": "Number format", "text": "数字格式", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "e243e1c2db090346", "source": "Decimal point (`X12.5`)", "text": "小数点（`X12.5`）", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
@@ -45,6 +44,7 @@
 {"hash": "ee1dd1bf2940a1e3", "source": "Start point", "text": "起点", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "bc276a65892755ae", "source": "The control refuses `G92`: choose Work offset, set the work zero at the control", "text": "数控系统拒绝`G92`：选择零点偏移，并在数控系统上设置工件零点", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "32f00dded4de61db", "source": "Write G21 / G20", "text": "写出 G21 / G20", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
+{"hash": "b8d31e852725afb1", "source": "on", "text": "开", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "2649cfb3d4021a74", "source": "The control refuses `G21`", "text": "数控系统拒绝`G21`", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "689d2c7d6348687c", "source": "Write the O line", "text": "写出 O 行", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "c4d870e6116fc35a", "source": "The control refuses the `O` line in a file", "text": "数控系统拒绝文件中的`O`行", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}

@@ -52,12 +52,12 @@ CamCraft-ek ez du lotura bat egiten angelu bakoitzerako. Lotura bakar batek bost
 
 1. **Muntatu makina.** Arakatzailean, egin klik **Machine** errenkadan. **Library** zerrendan, hautatu `Tormach 770MX + microARC 4`. Makina berehala muntatzen da. Makina-fitxategiak A izeneko ardatz birakari bat adierazten du, X-ren inguruan biratzen dena eta ibiltarte-mugarik gabea (PathPilot-ek A jarraitutzat hartzen du, software bidezko mugarik gabe). Halaber, `nose_to_axis` 10.6 adierazten du (hazbetetan, ardatz nagusiaren muturretik A-ren erdiko lerrora, Z-ren goiko muturrean). [Indexazioko biraketa-tartearen egiaztapenak](@/guide/multi-axis/checks.md) zenbaki hori erabiltzen du.
 2. **Hautatu postprozesatzailea.** Arakatzailean, egin klik **Post** errenkadan eta hautatu `Tormach PathPilot` zerrendan.
-3. **Ezarri unitatea.** Egin klik erreminta-barrako {{ <icon name="tree-stock" /> }} **Stock** botoian. **Units** errenkadan, aukeratu **Inches**. Dokumentuaren unitatea postprozesatutako programaren unitatea ere bada, beraz programa hau `G20` kodearekin hasten da.
+3. **Ezarri unitatea.** Orri berean, **Program units** errenkadan, aukeratu **Inches**. Dokumentuaren unitatea postprozesatutako CNC programaren unitatea ere bada, beraz programa hau `G20` kodearekin hasten da.
 
 ## Modeloa, pieza gordina eta piezaren zero-puntua
 
-1. **Inportatu modeloa.** Egin klik {{ <icon name="folder-open" /> }} **Model** botoian eta hautatu `examples/models/first-4axis-part.obj`. OBJ fitxategi batek ez du unitaterik, eta CamCraft-ek haren zenbakiak milimetrotan irakurtzen ditu. Stock orriak modeloaren neurria erakusten du: 1.5 x 0.75 x 0.75 in. Barraren ardatza X ardatza da. Mutur librea X 0 puntuan dago, eta ardatza Y 0, Z 0 puntutik igarotzen da.
-2. **Doitu pieza gordina.** Stock orrian, aukeratu **Box**, ezarri **Fit margin** 0 balioan eta egin klik **Fit to Models** botoian. Pieza gordina orain barra biribila sartzen den kutxa da: **Length (X)** 1.5, **Width (Y)** 0.75 eta **Height (Z)** 0.75, eta **X center** -0.75, **Y center** 0 eta **Z bottom** -0.375. Cylinder motako pieza gordina beti Z-ren norabidean dago zutik, beraz ezin da X-ren norabideko barra bat izan. Kutxak barra ukitzen du lanak ebaketa egiten duen lau aurpegietan.
+1. **Inportatu modeloa.** Aukeratu **File** > **Import model…** eta hautatu `examples/models/first-4axis-part.obj`. OBJ fitxategi batek ez du unitaterik, eta CamCraft-ek haren zenbakiak milimetrotan irakurtzen ditu. Stock orriak modeloaren neurria erakusten du: 1.5 x 0.75 x 0.75 in. Barraren ardatza X ardatza da. Mutur librea X 0 puntuan dago, eta ardatza Y 0, Z 0 puntutik igarotzen da.
+2. **Doitu pieza gordina.** Ireki **Setup** taldearen menua (egin klik haren izenean, botoien azpian) eta aukeratu {{ <icon name="tree-stock" /> }} **Stock**. Aukeratu **Box** eta **Around the model**, eta ezarri **Add sides**, **Add top** eta **Add bottom** 0 balioan. Balio bakoitza eremutik irtetean aplikatzen da. Pieza gordina orain barra biribila sartzen den kutxa da: **Length (X)** 1.5, **Width (Y)** 0.75 eta **Height (Z)** 0.75, eta (**Position and rotation** atalean) **X center** -0.75, **Y center** 0 eta **Z bottom** -0.375. Cylinder motako pieza gordina beti Z-ren norabidean dago zutik, beraz ezin da X-ren norabideko barra bat izan. Kutxak barra ukitzen du lanak ebaketa egiten duen lau aurpegietan.
 3. **Egiaztatu piezaren zero-puntua.** Egin klik {{ <icon name="tree-wcs" /> }} **Origin** botoian. Utzi **X origin**, **Y origin** eta **Z origin** 0 balioan. Orduan, G54 zero-puntua barraren mutur librean dago, A-ren erdiko lerroan.
 
 Piezaren zero-puntuak A-ren erdiko lerroan egon behar du. `tormach.cps` postprozesatzaileak ebaketa indexatu bakoitza biratutako piezaren koordenatu-sisteman idazten du, eta hori zuzena da soilik G54 Y0 eta Z0 pieza biratzen den lerroan daudenean. Makinan:
@@ -69,7 +69,7 @@ Piezaren zero-puntuak A-ren erdiko lerroan egon behar du. `tormach.cps` postproz
 
 ## Tresnak
 
-Egin klik {{ <icon name="tools" /> }} **Tools** botoian, eta ondoren **New tool…** aukeran. Editorea fresa batekin hasten da. Sortu bi erreminta:
+Egin klik {{ <icon name="tools" /> }} **Tools** botoian, eta ondoren **New...** eta **New tool…** aukeretan. Editorea fresa batekin hasten da. Sortu bi erreminta:
 
 | Eremua | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Aukeratu **Add tool** bakoitzerako. Erremintak T1 eta T2 gisa postprozesatzen di
 
 ## Bost eragiketak
 
-Eragiketa bakoitza **2D** lan-fluxuaren fitxako {{ <icon name="op-slot" /> }} **Slot** bat da: idatzitako bi punturen arteko iraganaldi zuzen bakarra. Beheko tauletako errenkada bakoitzerako:
+Eragiketa bakoitza zintaren **2D** taldeko {{ <icon name="op-slot" /> }} **Slot** bat da: idatzitako bi punturen arteko iraganaldi zuzen bakarra. Beheko tauletako errenkada bakoitzerako:
 
 1. Gehitu **Slot** bat. Ezarri haren **Tool**, eta utzi **Source** Stock aukeran.
 2. Egin klik **Rename** botoian, idatzi izena eta aukeratu **Apply name**.
@@ -311,4 +311,4 @@ Interfazearen pantaila-argazkiak pantailarik gabe (headless) atera daitezke. Gid
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

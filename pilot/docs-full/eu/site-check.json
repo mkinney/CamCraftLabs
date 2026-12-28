@@ -1,13 +1,13 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "eu": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 8589,
-    "ok": 6703,
-    "other_sense": 1031,
+    "uses": 8741,
+    "ok": 6844,
+    "other_sense": 1063,
     "violations": [
      {
       "page": "_index.md",
@@ -211,22 +211,12 @@
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "5d19f545e165a7d1",
-      "term": "post"
-     },
-     {
-      "page": "guide/automate/cli.md",
       "hash": "feb4fbfe437ea5ae",
       "term": "program"
      },
      {
       "page": "guide/automate/cli.md",
       "hash": "bc81e880698636c5",
-      "term": "program"
-     },
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "be7e701d74710dfd",
       "term": "program"
      },
      {
@@ -311,11 +301,6 @@
      },
      {
       "page": "guide/automate/mcp.md",
-      "hash": "acf92e50542121c3",
-      "term": "program"
-     },
-     {
-      "page": "guide/automate/mcp.md",
       "hash": "add18ecccda29afc",
       "term": "program"
      },
@@ -383,11 +368,6 @@
       "page": "guide/check-and-post/machines.md",
       "hash": "0a44881de2e01792",
       "term": "control"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "b4e94f70b0ac68b0",
-      "term": "program"
      },
      {
       "page": "guide/check-and-post/machines.md",
@@ -1051,11 +1031,6 @@
      },
      {
       "page": "guide/fundamentals/post-and-machine.md",
-      "hash": "5c837fed44829bca",
-      "term": "program"
-     },
-     {
-      "page": "guide/fundamentals/post-and-machine.md",
       "hash": "dc3e622965f0ecea",
       "term": "program"
      },
@@ -1196,13 +1171,8 @@
      },
      {
       "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "02d118f39b1d21db",
-      "term": "program"
-     },
-     {
-      "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "89951e0b827a12a1",
-      "term": "stock"
+      "hash": "0d322757b944661a",
+      "term": "fit"
      },
      {
       "page": "guide/getting-started/first-4axis-part.md",
@@ -1378,11 +1348,6 @@
       "page": "guide/getting-started/first-continuous-4axis-part.md",
       "hash": "20090a9c74a3cadb",
       "term": "post"
-     },
-     {
-      "page": "guide/getting-started/first-continuous-4axis-part.md",
-      "hash": "e3ce96a01011df15",
-      "term": "program"
      },
      {
       "page": "guide/getting-started/first-continuous-4axis-part.md",
@@ -1621,36 +1586,6 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "b5d1dda758b0977c",
-      "term": "stock"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
-      "term": "post"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
-      "term": "stock"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "77d3ce4c9edfbe80",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "85c62fe01dc1270d",
-      "term": "program"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
       "hash": "9f83d832b9d94f99",
       "term": "program"
      },
@@ -1666,28 +1601,13 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "0b1a08f68fdb16bf",
-      "term": "control"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "0b1a08f68fdb16bf",
-      "term": "post"
+      "hash": "562e2eecf1c172bf",
+      "term": "fit"
      },
      {
       "page": "guide/getting-started/first-run.md",
       "hash": "f37c0b76578db3de",
       "term": "control"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "36c4a04557d96462",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "163a954aebadc50a",
-      "term": "program"
      },
      {
       "page": "guide/getting-started/first-run.md",
@@ -1707,11 +1627,6 @@
      {
       "page": "guide/getting-started/first-run.md",
       "hash": "b75a18537e476707",
-      "term": "post"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "19c7ea17194c7234",
       "term": "post"
      },
      {
@@ -1780,16 +1695,6 @@
       "term": "control"
      },
      {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "setup"
-     },
-     {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "stock"
-     },
-     {
       "page": "guide/getting-started/workflows.md",
       "hash": "52b7e5604a182893",
       "term": "post"
@@ -1801,17 +1706,17 @@
      },
      {
       "page": "guide/getting-started/workflows.md",
+      "hash": "ca72ef5242d3e47e",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
       "hash": "ef61162c56b9f2b5",
       "term": "program"
      },
      {
       "page": "guide/getting-started/workflows.md",
       "hash": "6b8ec50286e733e1",
-      "term": "roughing"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "35db835a4c517d86",
       "term": "roughing"
      },
      {
@@ -2331,17 +2236,7 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "0edbee42ead1ec94",
-      "term": "roughing"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "0edbee42ead1ec94",
-      "term": "program"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "0edbee42ead1ec94",
+      "hash": "d9cfbf6be03dae11",
       "term": "post"
      },
      {
@@ -2608,6 +2503,11 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "9b112e2358d46e30",
       "term": "pocket"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e21de92aeed5e205",
+      "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -4016,16 +3916,6 @@
      },
      {
       "page": "guide/reference/units-and-coordinates.md",
-      "hash": "db48b18c425f4066",
-      "term": "setup"
-     },
-     {
-      "page": "guide/reference/units-and-coordinates.md",
-      "hash": "db48b18c425f4066",
-      "term": "stock"
-     },
-     {
-      "page": "guide/reference/units-and-coordinates.md",
       "hash": "5551468799ba4997",
       "term": "program"
      },
@@ -4206,11 +4096,6 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "cf8bcf665ea92cdf",
-      "term": "setup"
-     },
-     {
-      "page": "guide/set-up/tools.md",
       "hash": "1007297858b03ea3",
       "term": "post"
      },
@@ -4246,11 +4131,6 @@
      },
      {
       "page": "guide/set-up/tools.md",
-      "hash": "2034ee52a497e652",
-      "term": "control"
-     },
-     {
-      "page": "guide/set-up/tools.md",
       "hash": "f4ff534856740c04",
       "term": "post"
      },
@@ -4271,6 +4151,11 @@
      },
      {
       "page": "guide/set-up/workholding.md",
+      "hash": "48cae51ccbb0fa2e",
+      "term": "fit"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
       "hash": "63a840fc4dc1c5a5",
       "term": "fixture"
      },
@@ -4278,6 +4163,16 @@
       "page": "guide/set-up/workholding.md",
       "hash": "63a840fc4dc1c5a5",
       "term": "post"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "5efeb55adf6ad122",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "fab886fec030f85e",
+      "term": "cut"
      },
      {
       "page": "guide/set-up/workholding.md",

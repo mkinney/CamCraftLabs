@@ -5,3 +5,4 @@ Polish, offsets, when the English names no kind: work offsets and tool offsets, 
 Polish, infeed: *dosuw*. Setup: *zamocowanie*. Wear: *zużycie*. The swing of an index: *przestrzeń obrotu przy indeksowaniu*.
 Polish, clearance is a height where the English means a height.
 Polish, names of operations stay in English, as the app shows them. Headings and the names of settings are "English (Polish)".
+Polish, thread pitch: *podziałka*; thread lead: *skok*. A held post: *wstrzymane*. A cut as such: *skrawanie*; *przejście* is one pass.

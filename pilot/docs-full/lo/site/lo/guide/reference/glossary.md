@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **ກຶງ-ກັດ (Mill-turn).** ໃນ CamCraft, ແມ່ນເຄື່ອງກຶງ (ສູນກຶງອະເນກປະສົງ) ທີ່ກັດໄດ້ດ້ວຍເຄື່ອງມືໝຸນນຳ, ໂດຍທົ່ວໄປຢູ່ເທິງແກນ C, ດັ່ງນັ້ນມັນຈຶ່ງກັດ ແລະ ກຶງໄດ້ໃນການຕັ້ງຄ່າດຽວ. Mill-turning ໃນກຸ່ມ Setup ຈະສະແດງທັງກຸ່ມການດຳເນີນງານກັດ ແລະ ກຶງ. ເຄື່ອງຈັກທີ່ມີມາໃນຕົວແມ່ນ `millturn.mch` (Multitasking 5-axis). ບາງເທື່ອຄຳດຽວກັນນີ້ຖືກໃຊ້ກັບການກຶງເທິງເຄື່ອງກັດ, ເຊິ່ງເປັນການຕັ້ງຄ່າອີກແບບໜຶ່ງ: ເບິ່ງລາຍການນັ້ນ. ເບິ່ງ [ການຕັ້ງຄ່າ](@/guide/set-up/setups.md#machines).
 
-**ໂມເດວ (Model).** ຕາໜ່າງ 3D, ໄຟລ໌ STEP ຫຼື ແບບ SolidCraft ທີ່ນຳເຂົ້າ (STL, OBJ, STEP, `.sc` ຫຼື `.solidcraft`) ເຊິ່ງອະທິບາຍຊິ້ນສ່ວນ. ນຳເຂົ້າດ້ວຍ **Model** ໃນກຸ່ມ File. ເບິ່ງ [ການໃຊ້ຄັ້ງທຳອິດ](@/guide/getting-started/first-run.md#a-first-toolpath).
+**ໂມເດວ (Model).** ຕາໜ່າງ 3D, ໄຟລ໌ STEP ຫຼື ແບບ SolidCraft ທີ່ນຳເຂົ້າ (STL, OBJ, STEP, `.sc` ຫຼື `.solidcraft`) ເຊິ່ງອະທິບາຍຊິ້ນສ່ວນ. ນຳເຂົ້າດ້ວຍ **File > Import model…**. ເບິ່ງ [ການໃຊ້ຄັ້ງທຳອິດ](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **ໄຟລ໌ຕົ້ນສະບັບ (Native file).** ໄຟລ໌ສະເພາະຂອງໂປຣແກຣມ CAD (`.f3d`, `.sldprt`), ພ້ອມປະຫວັດຄຸນລັກສະນະທີ່ແກ້ໄຂໄດ້. CamCraft ບໍ່ເປີດໄຟລ໌ນີ້: ໃຫ້ສົ່ງອອກເປັນ STEP, ຫຼື ແປງດ້ວຍ Dutchman. ເບິ່ງ [ຈາກໂມເດວສູ່ເຄື່ອງຈັກ](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

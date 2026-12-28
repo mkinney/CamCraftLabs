@@ -15,12 +15,12 @@ Her görev için bir tane olmak üzere kısa nasıl yapılır tarifleri. Bunlar 
 
 Tariflerde tek bir örnek parça kullanılır: depodaki `testdata/models/Milling-test.step`, küçük bir STEP modeli. Kendinize ait herhangi bir STEP parçası da aynı şekilde çalışır.
 
-Tüm tarifler aynı şekilde başlar: parçayı içe aktarmak için **File > Import model…**, bloğu tanımlamak için {{ <icon name="tree-stock" /> }} **Stock**, iş parçası sıfır noktasını yerleştirmek için {{ <icon name="tree-wcs" /> }} **Origin**, kesicileri oluşturmak için {{ <icon name="tools" /> }} **Tools** > **New tool…** ([İlk çalıştırma](@/guide/getting-started/first-run.md)).
+Tüm tarifler aynı şekilde başlar: parçayı içe aktarmak için **File > Import model…**, bloğu tanımlamak için {{ <icon name="tree-stock" /> }} **Stock**, iş parçası sıfır noktasını yerleştirmek için {{ <icon name="tree-wcs" /> }} **Origin**, kesicileri oluşturmak için {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** ([İlk çalıştırma](@/guide/getting-started/first-run.md)).
 
 ## Ham parçanın üstüne satıh frezeleme
 
-1. **Stock** sayfasında Box seçeneğini seçin ve bloğun parçayı kaplaması için **Fit to Models** kullanın. Fit to Models önce sayfada taslak olarak girdiğiniz ham parça eksenini, şeklini, konumunu ve dönüşünü uygular; bu nedenle ondan önce Apply'a tıklamanız gerekmez. Kutunun her yüzünün kendi ek ölçüsü vardır: üst yüze, satıh frezeleme ile alınmasını istediğiniz fazladan malzemeyi verin.
-2. **Tools** > **New tool…** altında, istediğiniz paso genişliğinden daha büyük bir düz freze veya satıh frezeleme kafası oluşturun.
+1. İlk içe aktarma, parçanın etrafına bir blok yerleştirir. Bunu **Stock** sayfasında kontrol edin ve **Use this stock** düğmesine tıklayın ya da değiştirin: **Around the model** ile blok parçayı izler, **Add top** ise satıh frezeleme ile kaldırılmasını istediğiniz fazla malzemeyi verir. Bir değer, alanından çıktığınızda uygulanır.
+2. **Tools** > **New...** > **New tool…** altında, istediğiniz paso genişliğinden daha büyük bir düz freze veya satıh frezeleme kafası oluşturun.
 3. **2D** sekmesinde **Face** ekleyin. Ham parçanın üstünden parçanın üstüne kadar adım adım kesim yapar. Bunu değiştirmek için **Cut Z** öğesini ve **Heights** sekmesinde **Levels** altındaki **Stepdown** öğesini kullanın. **Passes** sekmesinde **Stepover** değerini ayarlayın.
 4. **Generate**, ardından **Simulate** düğmesine tıklayın: alet ham parçanın üst yüzeyinin tamamını temizlemelidir. **Deviate** kalan malzemeyi gösterir.
 
@@ -106,4 +106,4 @@ Başka bir sistemden alet kütüphanesi içe aktarma ve router makine modu (tutm
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

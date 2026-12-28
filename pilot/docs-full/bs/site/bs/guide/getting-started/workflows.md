@@ -15,13 +15,13 @@ Kratke upute, po jedna za svaki zadatak. One nisu referentni priručnik: svaka s
 
 Postupci koriste jedan ogledni dio: `testdata/models/Milling-test.step` u repozitoriju, mali STEP model. Bilo koji vaš STEP dio funkcioniše na isti način.
 
-Svi postupci počinju na isti način: {{ <icon name="folder-open" /> }} **Model** za uvoz dijela, {{ <icon name="tree-stock" /> }} **Stock** za opis bloka, {{ <icon name="tree-wcs" /> }} **Origin** za postavljanje nulte tačke radnog predmeta, {{ <icon name="tools" /> }} **Tools** > **New tool…** za izradu reznih alata ([Prvo pokretanje](@/guide/getting-started/first-run.md)).
+Svi postupci počinju na isti način: **File > Import model…** za uvoz dijela, {{ <icon name="tree-stock" /> }} **Stock** za opis bloka, {{ <icon name="tree-wcs" /> }} **Origin** za postavljanje nulte tačke radnog predmeta, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** za izradu reznih alata ([Prvo pokretanje](@/guide/getting-started/first-run.md)).
 
 ## Čeona obrada vrha pripremka
 
-1. Na stranici **Stock** odaberite Box i upotrijebite **Fit to Models** tako da blok pokrije dio. Fit to Models prvo primjenjuje osu, oblik, položaj i zakret pripremka koje ste pripremili na stranici, pa prije toga ne morate kliknuti Apply. Svaka strana kvadra ima svoj dodatak za obradu: gornjoj strani dajte dodatni materijal koji želite skinuti čeonom obradom.
-2. Napravite ravni ili čeoni alat za glodanje pod **Tools** > **New tool…**, veći od širine prolaza koju želite.
-3. Dodajte **Face** na kartici **2D**. Reže od vrha pripremka naniže do vrha dijela, u koracima od 0.5 mm. Da biste to promijenili, upotrijebite **Cut Z** i, pod **Levels**, **Stepdown** na **Heights**. Na **Passes** podesite **Stepover (Y spacing)**.
+1. Prvi uvoz postavlja blok oko dijela. Provjerite ga na stranici **Stock** i kliknite **Use this stock**, ili ga promijenite: uz **Around the model** blok prati dio, a **Add top** daje dodatni materijal koji želite skinuti čeonom obradom. Vrijednost se primjenjuje kada napustite njeno polje.
+2. Napravite ravno vretenasto ili čeono glodalo pod **Tools** > **New...** > **New tool…**, veće od širine prolaza koju želite.
+3. Dodajte **Face** na kartici **2D**. Reže od vrha pripremka naniže do vrha dijela, u koracima. Da biste to promijenili, upotrijebite **Cut Z** i, pod **Levels**, **Stepdown** na **Heights**. Na **Passes** podesite **Stepover**.
 4. Kliknite **Generate**, zatim **Simulate**: alat mora obraditi cijelu gornju stranu pripremka. **Deviate** prikazuje preostali materijal.
 
 Više: [Operacije](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Više: [Postavke](@/guide/set-up/setups.md).
 ## Džep i konturna obrada 2D dijela
 
 1. Uvezite STEP model i postavite pripremak kao gore.
-2. Dodajte **Pocket** na kartici **2D**. Na **Geometry** odaberite dno džepa (lice) ili njegovu petlju u prozoru prikaza (klik bira cijelo lice).
+2. Dodajte **Pocket** iz grupe 2D. Na **Geometry** odaberite dno džepa (lice) ili njegovu petlju u prozoru prikaza (klik bira cijelo lice).
 3. Na **Heights** podesite **Bottom Z** na dno džepa i podesite **Stepdown** pod **Levels**. Na **Passes** podesite **Stepover** i **Stock to leave** tako da gruba obrada ostavi materijal za prolaz završne obrade.
 4. Kliknite **Generate**. Dodajte drugi **Pocket** ili **Contour** na istoj geometriji, uz **Stock to leave** na nuli, za prolaz završne obrade, a na isti način i **Contour** oko vanjske strane. Za završnu obradu stijenke jednim alatom možete i uključiti **Finish in this operation** u **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) umjesto dodavanja druge operacije; zadržite zasebne operacije za grubu i završnu obradu kad god vam treba drugi alat, drugačija strategija ulaza u materijal ili zaseban prolaz završne obrade operacijom **Pocket**.
 5. **Simulate** i **Deviate**; dugmad **Frame gouge** i **Frame rest** pomjeraju pogled na najgora mjesta.
 
 ## Bušenje i urezivanje navoja u nizu rupa
 
-1. Dodajte **Drill** na kartici **Drill**. Kliknite **Detect holes** da pronađete rupe u modelu ili sami odaberite rupe: kliknite **Pick holes** na kartici Geometry, zatim u prikazu kliknite stijenku rupe ili njenu kružnu ivicu da je dodate, a kliknite rupu na popisu da je uklonite. Svaki odabir je jedan korak za poništavanje. Klikovi rade u zadanom načinu odabira Models, a drugi klik dvoklika ne uklanja rupu ponovo. Kliknite **Stop picking holes** kada završite. Operacije za izbušivanje provrta (Bore) i navoj (Thread) imaju isto dugme; preko MCP-a, `add_picked_hole` i `remove_picked_hole` rade isto.
+1. Dodajte **Drill** iz grupe Drill. Kliknite **Detect holes** da pronađete rupe u modelu ili sami odaberite rupe: kliknite **Pick holes** na kartici Geometry, zatim u pogledu kliknite stijenku rupe ili njenu kružnu ivicu da je dodate, a kliknite rupu na popisu da je uklonite. Svaki odabir je jedan korak za poništavanje. Klikovi rade u zadanom načinu odabira Models, a drugi klik dvoklika ne uklanja rupu ponovo. Kliknite **Stop picking holes** kada završite. Operacije za izbušivanje provrta (Bore) i navoj (Thread) imaju isto dugme; preko MCP-a, `add_picked_hole` i `remove_picked_hole` rade isto.
 2. Odaberite ciklus (**Cycle**): zabušivanje, bušenje, bušenje s prekidima (peck), duboko bušenje ili urezivanje navoja. Za bušenje s prekidima (peck) podesite **Peck depth**.
-3. Dodajte po jednu operaciju za svaki alat: prvo zabušivač (kratka burgija za početak rupe), zatim burgiju, zatim ureznik (ili operaciju **Thread** na kartici **2D** za glodanje navoja).
+3. Dodajte po jednu operaciju za svaki alat: prvo zabušivač (kratka burgija za početak rupe), zatim burgiju, zatim ureznik (ili operaciju **Thread**, također u grupi Drill, za glodanje navoja).
 4. **Generate** za svaku, **Simulate** i **Post**. Kruto urezivanje navoja zahtijeva mašinu za koju je navedeno da ga podržava; mašina bez te podrške se odbija, uz navođenje njenog naziva.
 
 ## Skošenje i skidanje srha s ivica
 
-1. Dodajte **Chamfer** na kartici **2D** za ivice koje odaberete ili **Deburr** na kartici **3D** da oborite svaku ivicu.
+1. Dodajte **Chamfer** iz grupe 2D za ivice koje odaberete ili **Deburr** iz grupe 3D da oborite svaku ivicu.
 2. Upotrijebite alat za skošenje ili mali kuglasti alat za glodanje; njegovu veličinu podesite pod **Tools**.
 3. **Generate**, zatim **Deviate** da provjerite obaranje ivice u odnosu na model.
 
 ## 3D gruba obrada i završna obrada površine
 
-1. Dodajte **Adaptive** na kartici **2D** ili 3D strategiju za grubu obradu pod **3D Pocket**, uz **Stock to leave** na **Passes** za završnu obradu.
+1. Dodajte **Adaptive** iz grupe 2D ili 3D strategiju za grubu obradu pod **3D Pocket**, uz **Stock to leave** na **Passes** za završnu obradu.
 2. Dodajte **3D Finish** i odaberite strategiju (paralelno, scallop, waterline, pencil i druge). Upotrijebite kuglasti alat za glodanje.
 3. Za obradu ostatka materijala upotrijebite postavku **Rest roughing** u operaciji grube obrade, tako da ona radi na onome što je prethodna operacija ostavila.
 4. **Generate** za svaku, **Simulate**, **Deviate**: prvo potražite neželjeno zasijecanje alata u komad, a zatim preostali materijal.
 
 ## Tokarenje jednostavnog dijela na strugu
 
-1. Kliknite dugme za način rada mašine pored kartica trake i odaberite **Turning**. Traka sada sadrži i karticu **Turn**.
+1. Odaberite tokarilicu u grupi Machine na stranici stezanja. Vrpca sada prikazuje grupu Turning (struganje).
 2. Postavite pripremak kao valjak, a nultu tačku radnog predmeta na steznoj glavi ili na čelu.
 3. Dodajte **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** i **Part**, tim redoslijedom, svaku sa svojim alatom.
 4. **Generate** za svaku po redoslijedu, **Simulate**, zatim **Post** s postprocesorom Fanuc Lathe.
@@ -106,4 +106,4 @@ Uvoz biblioteke alata iz drugog sistema i način rada mašine za ruter (mostići
 
 ---
 
-**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=bs&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28bs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28bs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=bs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

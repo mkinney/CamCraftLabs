@@ -1,13 +1,13 @@
 {
- "commit": "7b82217c0dd57fa55c6a53235b818b4343225218",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "hi": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 668,
-    "ok": 632,
-    "other_sense": 35,
+    "uses": 677,
+    "ok": 640,
+    "other_sense": 36,
     "violations": [
      {
       "page": "guide/operations/operations-turning.md",

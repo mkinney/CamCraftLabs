@@ -11,3 +11,4 @@ Serbian, clearance height, plane and radius: *сигурносна висина*
 Serbian, a setup of the part: *стезање*. *Подешавање* is a setting. A face of a solid: *површина*. *Страница* is a page of the app.
 Serbian, an EDM condition: *скуп подешавања генератора*. *Услов* is a condition of a rule.
 Serbian, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *сигурносна висина за стеге*.
+Serbian, vise: *машинска стега*; clamp: *стезач*. A held post: *блокиран*. Spindle speed: *број обртаја вретена*, not *брзина* alone.
