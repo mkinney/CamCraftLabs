@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## وحدة المستند ووحدة البرنامج
 
-داخل CamCraft تكون جميع الأطوال بالملّيمتر، دائمًا. أما **وحدة المستند** (ملّيمتر أو بوصة، وتُختار بالإعداد **Units** في صفحة Setup > Stock، أي الإعداد > الخامة) فهي مجرد عدسة عرض: تغيّر طريقة عرض الأطوال وقيم معدل التغذية وكتابتها، وطريقة ذكرها في الرسائل. القيمة المكتوبة بالبوصة تُحوَّل إلى الملّيمتر عند إدخالها، ولا تتغير الأشكال الهندسية والمعاملات المخزّنة عندما تعيد تبديل العدسة.
+داخل CamCraft تكون جميع الأطوال بالملّيمتر، دائمًا. أما **وحدة المستند** (ملّيمتر أو بوصة، وتُختار بالإعداد **Program units** في صفحة Post) فهي مجرد عدسة عرض: تغيّر طريقة عرض الأطوال وقيم التغذية وكتابتها، وطريقة ذكرها في الرسائل. القيمة المكتوبة بالبوصة تُحوَّل إلى الملّيمتر عند إدخالها، ولا تتغير الأشكال الهندسية والمعاملات المخزّنة عندما تعيد تبديل العدسة.
 
 **وحدة البرنامج** هي الوحدة التي يكتبها المعالج اللاحق، وهي وحدة المستند: يُبلَّغ كل معالج لاحق بهذا الاختيار، لا باختيار ملف الماكينة أبدًا.
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

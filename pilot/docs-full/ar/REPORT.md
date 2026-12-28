@@ -501,3 +501,48 @@ the site names the CamCraft commit that it was translated from; the site has no 
 
 The table "Numbers" says that 29 segments of `site/content` are still refused. None is open: `check` at the source commit
 gives 0 segments missing in both parts.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `2a9f5cb0f7` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 183 segments that were
+new or changed (181 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 37 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 183 segments | 1 / 7 / 20 / 3 |
+| 3, 37 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 1 |
+
+Class A:
+
+- `413ecf4c`: "plunges under it" read as plunging beneath the part; now down to the part in the leaned pose; C stamp was "fixed C value".
+
+Class B:
+
+- `c0cde583`: included point angle was rendered "implied/embedded angle"; now the total angle of the drill point.
+- `26bdeb1f`: integer dwells read as "correct dwells"; now "dwells as whole numbers".
+- `fa5dcdbb`: a lead that fails a check is "left out", text said "left (as is)"; bull-nose term also corrected.
+- `5b4707d5`: face mill lead angle was the tool tilt angle; now angle of the cutting edge; bridged hole explained; bull-nose term.
+- `5fe489ae`: field engine was "field motor" and column simulation "vertical simulation"; now height-field engine and simulation of columns.
+- `2e94056e`: Revert "ignores" the changes, could read as leaving them; now it cancels them.
+- `42780d53`: hand of a cutter was glossed as a human hand; now its cutting direction.
+- `6e35c899`: 'not straight' read as not linear, so a steep linear ramp seemed excluded from this case; the English means not straight down (vertical).
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 562 uses, 485 ok, 55 other sense, 22 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7213 uses, 6009 ok, 811 other sense, 393 violations.
+- Violations in the segments of this run: 16 ("tool" 5, "work offset" 3, "setup" 2, "toolpath" 1, "wall" 1, "roughing" 1, "stock to leave" 1, "finishing" 1, "through" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+This is not a native review. Tokens and time were not recorded.

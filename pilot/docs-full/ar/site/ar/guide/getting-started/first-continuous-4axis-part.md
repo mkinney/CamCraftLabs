@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **ركّب الماكينة.** في المتصفح، انقر صف **Machine**. في قائمة **Library**، اختر `Tormach 770MX + microARC 4`.
 2. **اختر المعالج اللاحق.** في المتصفح، انقر صف **Post** واختر `Tormach PathPilot` من القائمة.
-3. **اضبط الوحدة.** انقر {{ <icon name="tree-stock" /> }} **Stock** في الشريط. في صف **Units**، اختر **Inches**. يبدأ هذا البرنامج بالأمر `G20`.
+3. **اضبط الوحدة.** في الصفحة نفسها، في صف **Program units**، اختر **Inches**. يبدأ هذا البرنامج بالأمر `G20`.
 
 يذكر ملف الماكينة أربعة أمور عن المحور A. قارن كلًّا منها بماكينتك قبل أن تثق ببرنامج:
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## النموذج والخامة وصفر الشغلة
 
-1. **استورد النموذج.** انقر {{ <icon name="folder-open" /> }} **Model** واختر `examples/models/first-continuous-4axis-part.obj`. ملف OBJ ليست له وحدة، ويقرأ CamCraft أرقامه على أنها مليمترات. محور النموذج هو المحور X. طرفه الحر عند X 0، ويمر المحور عبر Y 0, Z 0.
-2. **اضبط الخامة.** في صفحة الخامة، اختر **Box**. اكتب **Length (X)** 2 و**Width (Y)** 0.75 و**Height (Z)** 0.75، ثم **X center** -1 و**Y center** 0 و**Z bottom** -0.375. انقر **Apply**. الصندوق هو الجزء البالغ 2 in من القضيب البارز خارج الفكوك. الخامة من نوع Cylinder تقف دائمًا على امتداد Z، لذا لا يمكن أن تكون قضيبًا على امتداد X.
+1. **استورد النموذج.** اختر **File** > **Import model…** ثم اختر `examples/models/first-continuous-4axis-part.obj`. ملف OBJ ليست له وحدة، ويقرأ CamCraft أرقامه على أنها مليمترات. محور النموذج هو المحور X. طرفه الحر عند X 0، ويمر المحور عبر Y 0, Z 0.
+2. **اضبط الخامة.** افتح قائمة مجموعة **Setup** (انقر على اسمها تحت الأزرار) واختر {{ <icon name="tree-stock" /> }} **Stock**. اختر **Box** و**Fixed size**. اكتب **Length (X)** 2 و**Width (Y)** 0.75 و**Height (Z)** 0.75، ثم، تحت **Position and rotation**، **X center** -1 و**Y center** 0 و**Z bottom** -0.375. تُطبَّق كل قيمة عندما تغادر حقلها. الصندوق هو الجزء البالغ 2 in من القضيب البارز خارج الفكوك. الخامة من نوع Cylinder تقف دائمًا على امتداد Z، لذا لا يمكن أن تكون قضيبًا على امتداد X.
 3. **تحقّق من صفر الشغلة.** انقر {{ <icon name="tree-wcs" /> }} **Origin**. أبقِ **X origin** و**Y origin** و**Z origin** عند 0.
 
 أنت لا تُخبر CamCraft بموضع المحور الدوّار. العملية الدورانية تستخرج محور الدوران من النموذج عن طريق التوافق، ويجب أن يقع هذا المحور على خط المحور A في الماكينة. ثم يدير المعالج اللاحق كل نقطة حول صفر الشغلة. لذلك يجب أن يقع Y0 وZ0 في G54 على الخط الذي تدور حوله الطاولة. على الماكينة:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 استخدم فريزة طرفية برأس كروي قطرها 1/8 in. يتتبّع طرفها المستدير نقاط التلامس القطرية للشوط. تستطيع Rotary Parallel أيضًا التخطيط بفريزة طرفية مسطحة أو بأداة bull-nose، لكن لا يمكن بعدُ إجراء المعالجة اللاحقة لمثل هذا البرنامج: فالخامة التي تتركها الأداة لا تُقاس. للقطعة التي تريد قطعها، استخدم الأداة ذات الرأس الكروي.
 
-انقر {{ <icon name="tools" /> }} **Tools**، ثم **New tool…**. اضبط **Type** على **Ball nose** واكتب هذه القيم:
+انقر {{ <icon name="tools" /> }} **Tools**، ثم **New...** و**New tool…**. اضبط **Type** على **Ball nose** واكتب هذه القيم:
 
 | الحقل | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## العملية
 
-أضف {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** من علامة تبويب سير العمل **Multi-axis**. اضبط **Tool** الخاصة بها على `BN 1/8`، وهي الفريزة الطرفية ذات الرأس الكروي، واضبط **Source** الخاص بها على النموذج، `first-continuous-4axis-part`. انقر **Rename**، واكتب `Journal` واختر **Apply name**. ثم اضبط هذه القيم:
+أضف {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** من مجموعة **Multi-axis** في الشريط. اضبط **Tool** الخاصة بها على `BN 1/8`، وهي الفريزة الطرفية ذات الرأس الكروي، واضبط **Source** الخاص بها على النموذج، `first-continuous-4axis-part`. انقر **Rename**، واكتب `Journal` واختر **Apply name**. ثم اضبط هذه القيم:
 
 | علامة التبويب | الإعداد | القيمة |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
