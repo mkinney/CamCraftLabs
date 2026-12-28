@@ -1,0 +1,2 @@
+- The workspace **Moldability** and every ribbon button have an icon of their own; before, all of them showed the generic plugin icon, and the workspace wore SolidCraft's Design workspace icon.
+- **Settings** opens its own dialog, titled **Settings** and filled with the saved values, instead of the dialog of **Check moldability**. Its fields stand in the order of the work: the process first, and the heading "Mold" once instead of three times.

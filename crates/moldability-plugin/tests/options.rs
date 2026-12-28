@@ -2,7 +2,7 @@
 //! refusals that name their field.
 
 use moldability_plugin::options::{
-    self, PANEL, PARTING_LOWEST, check_schema, dialog_values, is_panel_event, settings,
+    self, PANEL, PARTING_LOWEST, REOPEN, check_schema, dialog_values, is_panel_event, settings,
     settings_to_save,
 };
 use serde_json::json;
@@ -367,4 +367,20 @@ fn the_dialog_offers_molded_rubber_with_a_hardness() {
         let e = settings(&values).expect_err("refused");
         assert!(e.contains(word), "{values}: {e}");
     }
+}
+
+/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
+/// with the saved values. The plugin marks the values it opens the dialog with; the host keeps an
+/// extra property of the schema through Apply, and what is saved keeps only the dialog's fields.
+#[test]
+fn the_settings_dialog_marker_is_no_field_and_is_not_saved() {
+    // The marker is no field of the dialog: the schema has no such property.
+    let schema = check_schema().expect("schema");
+    assert!(schema["properties"].get(REOPEN).is_none());
+    // A press in the ribbon or the Plugins menu comes without the marker; the plugin then opens
+    // the filled dialog instead of keeping the schema's defaults (component.rs `settings`).
+    let mut params = json!({"material": "abs"});
+    params[REOPEN] = json!(true);
+    assert_eq!(dialog_values(&params), json!({"material": "abs"}));
+    assert_eq!(settings_to_save(&params), Some(json!({"material": "abs"})));
 }

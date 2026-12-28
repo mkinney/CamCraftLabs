@@ -68,6 +68,13 @@ pub fn is_panel_event(params: &Value) -> bool {
     params.get("panel").and_then(Value::as_str) == Some(PANEL)
 }
 
+/// The marker of the Settings dialog the plugin fills itself (CamCraftLabs#1505): the plugin adds
+/// it to the values of `forms.open`, and the host keeps an extra property of the schema through
+/// Apply, so the run knows the values come from the filled dialog and keeps them. A press in the
+/// ribbon or the Plugins menu opens the entry's dialog with the schema's defaults and no marker;
+/// its Run must not overwrite the saved settings, so the plugin opens the filled dialog instead.
+pub const REOPEN: &str = "settings_reopen";
+
 /// The dialog values in `params`, without anything else the host may add: what is kept as the
 /// user's settings and shown again by **Settings**.
 pub fn dialog_values(params: &Value) -> Value {

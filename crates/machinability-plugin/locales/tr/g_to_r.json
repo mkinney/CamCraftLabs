@@ -9,7 +9,7 @@
   "intent.square_fit": "ceplerine keskin köşeli bir şey girer",
   "intent.stock": "ham parça {x} x {y} x {z} mm",
   "intent.tool": "en küçük takım {diameter} mm",
-  "list.not_checked": "Kontrol edilmeyenler: docs/machinability.md, Limits bölümüne bakın.",
+  "list.not_checked": "Kontrol edilmeyenler: https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits adresine bakın.",
   "log.done": "tamamlandı",
   "log.faces": ", {n} adet yüz",
   "log.failed": "başarısız: {reason}",
@@ -108,7 +108,7 @@
   "ribbon.group.save": "Kaydet",
   "ribbon.group.setup": "Hazırla",
   "ribbon.intent-edit": "Koşullar",
-  "ribbon.rate": "Değerlendir",
+  "ribbon.rate": "Parçayı kontrol et",
   "row.places.one": "{n} yer",
   "row.places.other": "{n} yer",
   "row.points": ", -{points} puan"

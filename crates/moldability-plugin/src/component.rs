@@ -311,10 +311,23 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
-fn settings() -> Result<Value, PluginError> {
-    let values = stored("settings")?.unwrap_or_else(|| json!({}));
-    forms::open("check", &values.to_string())?;
-    Ok(json!({"opened": "check"}))
+/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
+/// with the saved values. A press in the ribbon or the Plugins menu opens the entry's own dialog
+/// first, with the schema's defaults and no marker; its Run comes here without the marker, and the
+/// plugin opens the filled dialog instead of keeping those defaults. Apply in the filled dialog
+/// carries the marker: its fields are kept as the user's settings.
+fn settings(params: &Value) -> Result<Value, PluginError> {
+    if params.get(options::REOPEN).and_then(Value::as_bool) == Some(true) {
+        let save = options::dialog_values(params);
+        user_storage::set("settings", &save.to_string())?;
+        return Ok(json!({"saved": true}));
+    }
+    let mut values = stored("settings")?.unwrap_or_else(|| json!({}));
+    if let Some(o) = values.as_object_mut() {
+        o.insert(options::REOPEN.into(), json!(true));
+    }
+    forms::open("settings", &values.to_string())?;
+    Ok(json!({"opened": "settings"}))
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
@@ -328,7 +341,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "export-report" => export_report(&p),
             "show" => show(&p),
             "show-all" => step::show_all(),
-            "settings" => settings(),
+            "settings" => settings(&p),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
             "make-mold" => make::entry(&p),

@@ -5,7 +5,7 @@
 use machinability_plugin::failure::{Plain, rate_cells};
 use machinability_plugin::listen;
 use machinability_plugin::make_it::ASK_ENTRY;
-use machinability_plugin::report::{Cell, LAYOUT, Widget, first};
+use machinability_plugin::report::{Cell, LAYOUT, Widget, first, first_with_log};
 use machinability_plugin::text::t;
 use serde_json::json;
 
@@ -102,4 +102,30 @@ fn the_listener_does_not_clear_the_panel() {
         let used = helpers.split(|c: char| !c.is_alphanumeric() && c != '_');
         assert!(!used.into_iter().any(|w| w == name), "{name}");
     }
+}
+
+/// The Log tab keeps the saved log after a restart (CamCraftLabs#1505): the panel before the
+/// first check of a new SolidCraft lists the earlier runs, as the panel after a run does, and the
+/// status still says what to do first.
+#[test]
+fn the_log_tab_keeps_the_saved_log_after_a_restart() {
+    let run = machinability_plugin::runlog::Run {
+        started: 951_868_800,
+        seconds: 4,
+        entry: "rate".into(),
+        design: "Body1".into(),
+        faces: Some(171),
+        memory_bytes: 50 << 20,
+        memory_limit_bytes: 512 << 20,
+        result: "score 39, 73 findings".into(),
+    };
+    let line = machinability_plugin::runlog::line(&run);
+    let rows = machinability_plugin::runlog::rows(std::slice::from_ref(&line));
+    let cells = first_with_log(t("panel.first"), &[line]);
+    assert!(cells.ends_with(&rows[..]));
+    assert!(cells.len() > rows.len());
+    assert_eq!(
+        text(&cells, "summary"),
+        "Not checked yet Press Check part first"
+    );
 }

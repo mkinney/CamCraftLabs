@@ -68,6 +68,10 @@ pub fn check_schema() -> Result<Value, String> {
     let text = || json!({"type": "string", "default": ""});
 
     let mut props = Map::new();
+    // The fields stand in the order of the work (CamCraftLabs#1505): the process first, the way to
+    // pull it, then one section after another, each heading once. The root's
+    // `x-solidcraft-field-order` keeps that order in SolidCraft's dialog, and the serde_json
+    // `preserve_order` feature keeps it in the manifest.
     let p = &mut props;
     add(
         p,
@@ -150,21 +154,48 @@ pub fn check_schema() -> Result<Value, String> {
         Some("section.rubber"),
         json!({"type": "number", "default": 0, "minimum": 0, "maximum": 100}),
     );
-    for (key, title, section) in [
-        ("side_actions", "field.side_actions", "section.side_actions"),
-        ("snap_arms", "field.snap_arms", "section.snap_arms"),
-        ("flow_leaders", "field.flow_leaders", "section.walls"),
-        ("texture_faces", "field.texture_faces", "section.texture"),
-        ("cosmetic_faces", "field.cosmetic_faces", "section.finish"),
-        ("threads", "field.threads", "section.threads"),
-    ] {
-        add(p, (key, title), Some(section), text());
-    }
+    add(
+        p,
+        ("side_actions", "field.side_actions"),
+        Some("section.side_actions"),
+        text(),
+    );
+    add(
+        p,
+        ("snap_arms", "field.snap_arms"),
+        Some("section.snap_arms"),
+        text(),
+    );
+    add(
+        p,
+        ("flow_leaders", "field.flow_leaders"),
+        Some("section.walls"),
+        text(),
+    );
+    add(
+        p,
+        ("texture_faces", "field.texture_faces"),
+        Some("section.texture"),
+        text(),
+    );
     add(
         p,
         ("texture_depth", "field.texture_depth"),
         Some("section.texture"),
         json!({"type": "number", "default": 0, "minimum": 0, "unit": "mm"}),
     );
-    Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
+    add(
+        p,
+        ("cosmetic_faces", "field.cosmetic_faces"),
+        Some("section.finish"),
+        text(),
+    );
+    add(
+        p,
+        ("threads", "field.threads"),
+        Some("section.threads"),
+        text(),
+    );
+    Ok(json!({"type": "object", "additionalProperties": true,
+             "x-solidcraft-field-order": "declared", "properties": props}))
 }

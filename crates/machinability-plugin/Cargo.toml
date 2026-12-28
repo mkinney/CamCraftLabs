@@ -29,7 +29,9 @@ machinability-web = { path = "../machinability-web" }
 # The panel layout shared with the Moldability plugin (CamCraftLabs#575); no outside dependency.
 plugin-panel = { path = "../plugin-panel" }
 serde = { workspace = true }
-serde_json = { workspace = true }
+# preserve_order (CamCraftLabs#1505): the dialog fields stand in the order the schema
+# declares them, so the manifest keeps that order instead of sorting the keys.
+serde_json = { workspace = true, features = ["preserve_order"] }
 
 [build-dependencies]
 # Reads the translated texts (locales/); not new, the plugin uses it already.

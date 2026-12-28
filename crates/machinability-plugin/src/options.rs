@@ -80,6 +80,13 @@ pub fn from_ribbon(entry: &str, mut params: Value) -> Value {
     params
 }
 
+/// The marker of the Settings dialog the plugin fills itself (CamCraftLabs#1505): the plugin adds
+/// it to the values of `forms.open`, and the host keeps an extra property of the schema through
+/// Apply, so the run knows the values come from the filled dialog and keeps them. A press in the
+/// ribbon or the Plugins menu opens the entry's dialog with the schema's defaults and no marker;
+/// its Run must not overwrite the saved settings, so the plugin opens the filled dialog instead.
+pub const REOPEN: &str = "settings_reopen";
+
 /// The dialog values in `params`, without anything else the host may add: what is kept as the
 /// user's settings and shown again by **Settings**.
 pub fn dialog_values(params: &Value) -> Value {
@@ -282,6 +289,10 @@ pub fn rate_schema() -> Result<Value, String> {
         json!({"const": m.id, "title": title})
     }));
     let mut props = Map::new();
+    // The fields stand in the order of the work (CamCraftLabs#1505): what to make first, then one
+    // section after another, each heading once. The root's `x-solidcraft-field-order` keeps that
+    // order in SolidCraft's dialog, and the serde_json `preserve_order` feature keeps it in the
+    // manifest.
     props.insert(
         "material".into(),
         json!({"type": "string", "title": t("field.material"), "default": machinability::material::DEFAULT,
@@ -300,6 +311,30 @@ pub fn rate_schema() -> Result<Value, String> {
             {"const": "3+2", "title": t("choice.directions.six_tilted")}
         ]}),
     );
+    // The part's own ways (CamCraftLabs#1296) and the vise of the ways to hold (CamCraftLabs#1084):
+    // they have no heading of their own, so they stand before the first section.
+    props.insert(
+        "hardened".into(),
+        json!({"type": "boolean", "title": t("field.hardened"),
+               "default": false}),
+    );
+    props.insert(
+        "own".into(),
+        json!({"type": "string", "title": t("field.own"), "default": "",
+               "description": tf("field.own.help", &[
+                   ("words", &machinability::other_ways::OWN.join(", "))])}),
+    );
+    props.insert(
+        "prototype".into(),
+        json!({"type": "boolean", "title": t("field.prototype"), "default": false}),
+    );
+    let mut vise = length(
+        t("field.vise_width"),
+        machinability::settings::DEFAULT_VISE_WIDTH,
+        1.0,
+    );
+    vise["description"] = json!(t("field.vise_width.help"));
+    props.insert("vise_width".into(), vise);
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
     props.insert(
@@ -323,61 +358,40 @@ pub fn rate_schema() -> Result<Value, String> {
             {"const": "given", "title": t("choice.stock.given")}
         ], "x-solidcraft-section": t("section.stock")}),
     );
+    for axis in ["x", "y", "z"] {
+        let mut f = length(
+            &tf("field.stock.axis", &[("axis", &axis.to_uppercase())]),
+            0.0,
+            0.0,
+        );
+        f["x-solidcraft-visible-when"] = json!({"field": "stock", "eq": "given"});
+        f["x-solidcraft-section"] = json!(t("section.stock"));
+        props.insert(format!("stock_{axis}"), f);
+    }
     props.insert(
         "travel".into(),
         json!({"type": "string", "title": t("field.machine"), "default": NO_LIMIT,
                "description": t("field.machine.help"),
                "oneOf": machines, "x-solidcraft-section": t("section.travel")}),
     );
-    for (what, title, when) in [
-        (
-            "stock",
-            "field.stock.axis",
-            json!({"field": "stock", "eq": "given"}),
-        ),
-        (
-            "travel",
-            "field.travel.axis",
-            json!({"field": "travel", "eq": CUSTOM}),
-        ),
-    ] {
-        for axis in ["x", "y", "z"] {
-            let mut f = length(&tf(title, &[("axis", &axis.to_uppercase())]), 0.0, 0.0);
-            f["x-solidcraft-visible-when"] = when.clone();
-            props.insert(format!("{what}_{axis}"), f);
-        }
+    for axis in ["x", "y", "z"] {
+        let mut f = length(
+            &tf("field.travel.axis", &[("axis", &axis.to_uppercase())]),
+            0.0,
+            0.0,
+        );
+        f["x-solidcraft-visible-when"] = json!({"field": "travel", "eq": CUSTOM});
+        f["x-solidcraft-section"] = json!(t("section.travel"));
+        props.insert(format!("travel_{axis}"), f);
     }
-    props.insert(
-        "hardened".into(),
-        json!({"type": "boolean", "title": t("field.hardened"),
-               "default": false}),
-    );
-    // Another way to make the part (CamCraftLabs#1296): what is there, and a first try.
-    props.insert(
-        "own".into(),
-        json!({"type": "string", "title": t("field.own"), "default": "",
-               "description": tf("field.own.help", &[
-                   ("words", &machinability::other_ways::OWN.join(", "))])}),
-    );
-    props.insert(
-        "prototype".into(),
-        json!({"type": "boolean", "title": t("field.prototype"), "default": false}),
-    );
     props.insert(
         "verbose".into(),
         json!({"type": "boolean", "title": t("field.verbose"),
                "default": false, "x-solidcraft-section": t("section.log")}),
     );
-    // The vise the ways to hold check the part against (CamCraftLabs#1084).
-    let mut vise = length(
-        t("field.vise_width"),
-        machinability::settings::DEFAULT_VISE_WIDTH,
-        1.0,
-    );
-    vise["description"] = json!(t("field.vise_width.help"));
-    props.insert("vise_width".into(), vise);
     Ok(
         // The title and description are the entry's (manifest::ENTRIES).
-        json!({"type": "object", "additionalProperties": true, "properties": props}),
+        json!({"type": "object", "additionalProperties": true,
+               "x-solidcraft-field-order": "declared", "properties": props}),
     )
 }

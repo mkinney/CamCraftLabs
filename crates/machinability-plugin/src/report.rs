@@ -191,6 +191,14 @@ pub fn first(status: &str) -> Vec<(String, Cell)> {
     out
 }
 
+/// The panel before the first check, with the saved log in its Log tab (CamCraftLabs#1505): a
+/// restart does not empty the log, so the tab stands as after a run.
+pub fn first_with_log(status: &str, log: &[String]) -> Vec<(String, Cell)> {
+    let mut cells = first(status);
+    cells.extend(crate::runlog::rows(log));
+    cells
+}
+
 /// The lines about the buttons while the panel has no check: that is why they are grey.
 pub fn say_first() -> Vec<(String, Cell)> {
     let say = |bind| say_rows(bind, &[t("step.press")], 0);

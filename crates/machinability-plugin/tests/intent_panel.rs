@@ -124,7 +124,7 @@ fn the_guide_names_the_runs_the_log_tab_lists() {
     .expect("guide");
     assert!(
         guide.contains(
-            "**Log** tab lists the last 50 runs of **Rate**, the fixes and their buttons, newest first"
+            "**Log** tab lists the last 50 runs of **Check part**, the fixes and their buttons, newest first"
         ),
         "the guide's Log section"
     );

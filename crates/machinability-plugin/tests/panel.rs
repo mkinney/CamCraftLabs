@@ -367,8 +367,13 @@ fn a_clean_part_says_so() {
     );
     let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
     let text_shown = text.join(" ");
-    let start = "Not checked: see docs/machinability.md, section Limits. Score 100 of 100: easy.";
-    assert!(text_shown.starts_with(start), "{text_shown}");
+    // The address of the Limits page (CamCraftLabs#1505): the panel wraps it over rows, and the
+    // join above puts a space where a row broke, so both sides lose their spaces.
+    let squash = |s: &str| s.replace(' ', "");
+    let start = squash(
+        "Not checked: see https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits. Score 100 of 100: easy.",
+    );
+    assert!(squash(&text_shown).starts_with(&start), "{text_shown}");
     assert_eq!(none_found(), "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
     // Why the button is grey.

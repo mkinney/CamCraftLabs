@@ -181,10 +181,12 @@ fn status(text: &str) -> Result<(), PluginError> {
     }
 }
 
-/// Draws the panel of a design that has no rating.
+/// Draws the panel of a design that has no rating. The saved log stands in the Log tab as after a
+/// run (CamCraftLabs#1505): a restart does not empty it.
 fn first(text: &str) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(crate::report::first(text)))
+    let cells = crate::report::first_with_log(text, &log_lines()?);
+    ui::set_data(PANEL, &to_wit(cells))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {
@@ -273,10 +275,25 @@ fn say(level: log::Level, text: &str) {
     log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
-fn settings() -> Result<Value, PluginError> {
-    let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
-    forms::open("rate", &values.to_string())?;
-    Ok(json!({"opened": "rate"}))
+/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
+/// with the saved values. A press in the ribbon or the Plugins menu opens the entry's own dialog
+/// first, with the schema's defaults and no marker; its Run comes here without the marker, and the
+/// plugin opens the filled dialog instead of keeping those defaults. Apply in the filled dialog
+/// carries the marker: its fields are kept as the user's settings, and the design's requirement
+/// when its line changed.
+fn settings(params: &Value) -> Result<Value, PluginError> {
+    if params.get(options::REOPEN).and_then(Value::as_bool) == Some(true) {
+        requirement::for_rating(params)?;
+        let save = options::dialog_values(params);
+        user_storage::set("settings", &save.to_string())?;
+        return Ok(json!({"saved": true}));
+    }
+    let mut values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
+    if let Some(o) = values.as_object_mut() {
+        o.insert(options::REOPEN.into(), json!(true));
+    }
+    forms::open("settings", &values.to_string())?;
+    Ok(json!({"opened": "settings"}))
 }
 
 /// Notes which design the panel now shows, for the listener (listen.rs).
@@ -307,7 +324,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
-            "settings" => settings().map_err(FixFailed::from),
+            "settings" => settings(&p).map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
             BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
                 step::press(&entry).map_err(FixFailed::from)
