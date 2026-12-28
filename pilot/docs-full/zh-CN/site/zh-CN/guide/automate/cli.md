@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | 文件 | 内容 |
 |---|---|
 | `setup.json` | 清单文件、工件坐标系原点，以及长方体或圆柱体情况下的解析毛坯 |
-| `tools.json` | 各工序的刀具：切削刀具、柄部和刀柄 |
+| `tools.json` | 各工序的刀具：类型、切削部分、柄部和刀柄，以及钻头的顶角（夹角）（`tip_angle_deg`） |
 | `part.stl` | 零件，按装夹中的摆放方位转向 |
 | `stock.stl` | 毛坯（当它不是与坐标轴对齐的长方体或直立圆柱体时） |
 | `workholding/NN.stl` | 该装夹的夹具和机床工作台 |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 所有长度均为装夹坐标系中的毫米值，包括规划路径中的 Z 高度。程序坐标等于装夹坐标减去工件坐标系的原点。
 
-当任务无法如实表述时，`sim-job` 不写出任何内容，并指明原因：刀具路径过期或缺失、没有毛坯或零件、之前的装夹留下的毛坯、除立铣刀、球头铣刀或圆鼻铣刀以外的刀具、车削、板材、电极丝、倾斜或回转工序、经后处理输出的阵列，或经过旋转或翻转的工件坐标系。任务表述的是几何形状和刀具路径，并不能证明程序不会发生碰撞。
+当任务无法如实表述时，`sim-job` 不写出任何内容，并指明原因：刀具路径过期或缺失、没有毛坯或零件、之前的装夹留下的毛坯、除立铣刀、球头铣刀、圆鼻铣刀或尖头钻头以外的刀具（中心钻、平底钻头、丝锥和其他孔加工刀具会被拒绝）、车削、板材、线切割、倾斜或回转工序、经后处理输出的阵列，或经过旋转或翻转的工件坐标系。任务表述的是几何形状和刀具路径，并不能证明程序不会发生碰撞。
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-（`cam.log` 将每个参数单独打印在一行。）`importTools` 接受模式 `"add"`、`"update"` 或 `"replace"`，可选的 `holders`，可选的 `format`（`"auto"`、`"camtools"`、`"pathpilot"` 或 `"hurco"`），以及可选的 `units`（`"mm"` 或 `"inch"`）。`exportTools` 同样接受可选的 `format` 和 `units`（或根据路径扩展名识别 PathPilot `.csv` 和 Hurco `.TCM`）。其结果包含 `warnings`：Hurco `.TCM` 文件中省略了量规长度的每一把刀具。替换刀具库之前，请阅读[刀具和刀具库](@/guide/set-up/tools.md)。该页面说明了支持的格式、刀号以及导入被拒绝的情形。如需保留当前刀具库，请在替换前导出一份副本。
+（`cam.log` 将每个参数单独打印在一行。）`importTools` 接受模式 `"add"`、`"update"` 或 `"replace"`，可选的 `holders`，可选的 `format`（`"auto"`、`"camtools"`、`"pathpilot"` 或 `"hurco"`），以及可选的 `units`（`"mm"` 或 `"inch"`）。`exportTools` 同样接受可选的 `format` 和 `units`（或根据路径扩展名识别 PathPilot `.csv` 和 Hurco `.TCM`）。Hurco `.TCM` 导出会拒绝刀柄未声明量规长度的刀具（请将此类刀具导出为 `.camtools`）。替换刀具库之前，请阅读[刀具和刀具库](@/guide/set-up/tools.md)。该页面说明了支持的格式、刀号以及导入被拒绝的情形。如需保留当前刀具库，请在替换前导出一份副本。
 
 生成项目并进行后处理（`scratch/job.js`）：
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | 仅限 `--ui`：没有正在运行的窗口应答（或连接文件已过期或未经证实）；未执行任何操作 | 实时窗口通道 |
 | 4 | 仅限 `--ui`：窗口正忙于另一个调用；未执行任何操作 | 实时窗口通道 |
 
-拒绝信息打印到 stderr，被拒绝的后处理不写出任何文件。
+拒绝信息打印到 stderr，被拒绝的后处理不写出任何文件。当程序检查关卡或某条警告拒绝后处理时，stdout 还会得到一行 JSON：`reason`（即 stderr 上的文本）和 `findings`。每条检查发现都有 `op`、`move`、`kind`、`message` 和 `blocks_post`，与 `verify` 工具给出的一致；关卡问题还带有 `gate_kind`。对于来自后置处理脚本的文本，`kind` 为 `null`。只带文本的拒绝（例如下面列出的那些）不打印 JSON。
+
+使用 `-o` 时，`process` 的 JSON 应答带有 `post_findings`：即已写出的后处理结果的警告，这些警告不阻止任何操作。在任务脚本中，`cam.post` 以 `findings` 返回这些警告，被拒绝的 `cam.post` 的错误同样带有 `findings`。
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` 和每个 `--fixture` 接受一个以 mm 为单位的长方体 `x0,y0,z0,x1,y1,z1`，位于程序第一个工件坐标系中。`--tools` 将每个刀号对应到其直径（单位 mm），并可附加以下词：`ball`、`probe`、`flute=<length>`、`shank=<diameter>x<length>` 和 `holder=<diameter>x<length>`，例如 `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`。对于主轴停转时（从开始起没有 `M3` 或 `M4`，或遇到 `M5` 或换刀之后）切削毛坯的每个进给、圆弧或循环运动，主轴检查都判为不通过；`probe` 表示接触式探头，它不切除毛坯，该刀具免于此项检查。如果主轴停转时的某个运动在距材料约两个毛坯单元以内运行，但没有产生毛坯网格能够显示的切削，则该运动会被列为未判定。`--wcs G54=x,y,z` 给出某个工件坐标系的机床位置，G54 到 G59 的每个偏置各给一个。如果某项检查需要某个偏置的机床位置，而没有任何 `--wcs` 给出该位置，则该检查会被列为未判定。`--cell <mm>` 设置毛坯网格的单元；不带它时，单元由最小的刀具确定。`--passive-m 10,11`（或 `M10,M11`）指定不移动任何轴的机床 M 代码，例如用于夹紧装置或防护门的代码：每个此类代码都会保留，且不引起任何运动。读取器已经识别的代码（M0 到 M9、M30、M88、M89）以及 M98 或 M99 会被拒绝。
+`--stock` 和每个 `--fixture` 接受一个以 mm 为单位的长方体 `x0,y0,z0,x1,y1,z1`，位于程序第一个工件坐标系中。`--tools` 将每个刀号对应到其直径（单位 mm），并可附加以下词：`ball`、`probe`、`flute=<length>`、`shank=<diameter>x<length>` 和 `holder=<diameter>x<length>`，例如 `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`。对于主轴停转时（从开始起没有 `M3` 或 `M4`，或遇到 `M5` 或换刀之后）切削毛坯的每个进给、圆弧或循环运动，主轴检查都判为不通过；使用 `--dialect haas` 时，转速大于零的 `G84` 攻丝循环会自行启动主轴，因此其运动期间主轴在旋转，循环结束后主轴再次停转（不带 `S` 指令字或带 `S0` 的 `G84`，以及 `G74`，仍计为主轴停转时的切削）；`probe` 表示接触式探头，它不切除毛坯，该刀具免于此项检查。如果主轴停转时的某个运动在距材料约两个毛坯单元以内运行，但没有产生毛坯网格能够显示的切削，则该运动会被列为未判定。`--wcs G54=x,y,z` 给出某个工件坐标系的机床位置，G54 到 G59 的每个偏置各给一个。如果某项检查需要某个偏置的机床位置，而没有任何 `--wcs` 给出该位置，则该检查会被列为未判定。该位置是主轴端位于该偏置零点时所在的位置：检查会加上每把刀具的完整长度（刃长、柄部和刀柄）。没有 `flute=` 或没有 `holder=` 的刀具在机床模型上会被列为未判定；如果其刀尖未越过 Z 轴上行程终点，则在 Z 轴行程终点检查上也会被列为未判定。在没有 URDF 模型的机床文件上，每个由 G28、G30 或 G53 指定 Z 的程序行都会被列为未判定：该文件未给出 Z 轴滑板的行程终点。`--cell <mm>` 设置毛坯网格的单元；不带它时，单元由最小的刀具确定。`--passive-m 10,11`（或 `M10,M11`）指定不移动任何轴的机床 M 代码，例如用于夹紧装置或防护门的代码：每个此类代码都会保留，且不引起任何运动。读取器已经识别的代码（M0 到 M9、M30、M88、M89）以及 M98 或 M99 会被拒绝。
+
+**直线下刀。**`entry` 检查读取每一个竖直向下切入毛坯的进给。当刀具中心处没有切削刃，或孔深超过刃长时，检查判为不通过，并指出 NC 行号。请在 `--tools` 中用 `center-cut` 或 `no-center-cut` 以及 `flute=` 声明刀具信息，例如 `T1=10:flute=20:no-center-cut`；`ball` 刀具无需任何附加词。未声明这些信息的刀具所做的下刀会被列为未判定。在薄底面、边缘或侧壁处的下刀，如果毛坯网格无法将其与空切区分开，而该刀具又无法完成该下刀，同样列为未判定；较小的 `--cell` 读得更精细。在分度 A 轴位置的下刀，或在此类位置切削之后的下刀，也不作判定。
+
+非竖直向下的下行进给只在一种情况下会被读取：它与水平面的夹角大于 30 度，并且其刀具声明了 `no-center-cut` 或两个词都未声明。对这样的刀具而言，它不是斜坡进刀，也不是直线下刀。当它切入材料，或与材料过近以致毛坯网格无法分辨时，会按 NC 行号列为未判定。几度的斜坡以及 G2 或 G3 螺旋线不会被读取，检查的 PASS 行会说明这一点。
+
+检查必须知道沿 Z 进给的起始位置：X、Y 和 Z。在不带 `--start` 时的第一个运动之前，以及在没有 `--wcs` 的工件坐标系中执行 G28、G30 或 G53 运动之后，三者均为未知。某个轴在 G90 下由指定它的 G0 或 G1 程序行给出后即重新变为已知，三个轴都已知时位置才算已知。在此之前沿 Z 的进给会按 NC 行号列为未判定；请给出 `--wcs` 和 `--start`，或在下刀之前用快速移动指定 X、Y 和 Z。直接向材料中进给的接触式探头（`probe`）同样列为未判定，且无需 `center-cut` 或 `flute=` 词。
+
+### 对照仿真任务进行检查
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+使用 `--job` 时，毛坯、刀具、夹具和工件坐标系均来自某一个装夹的仿真任务，因此 `--stock`、`--tools` 和 `--fixture` 会被拒绝。`--job` 也可直接接受 `.cc` 或 `.camproj` 项目本身，当项目有多个装夹时需配合 `--setup`：与 `camcraft-sim` 位于同一文件夹中的 `camcraft-cli` 将任务写入一个临时文件夹，该文件夹随后会被删除。
+
+如果程序使用了与任务不同的工件坐标系，或使用了 `G10`、`G52` 或 `G92`，检查会拒绝该程序。对任务未精确声明的内容，检查不作判定，并会说明：以网格给出的毛坯、没有完整刀柄的刀具，以及没有夹具或夹具清单不完整的任务（没有夹具模型的机床工作台就属于这样的清单）。网格未闭合的夹具按其包围盒判定。
+
+钻头按带钻尖圆锥的形状进行切削，并经过其固定循环中的每一次啄钻。竖直向上的快速移动按带该圆锥的钻头读取，因此从孔中退出判为无干涉。其他所有快速移动都按钻头的全直径一直读到刀尖，因此可能报告钻尖实际上碰不到的材料，例如快速移回已钻好的孔内。停转的主轴仅接触已钻好的孔时不作判定。在 `tools.json` 中未声明类型的刀具按立铣刀、球头铣刀或圆鼻铣刀判定，并有备注指出该刀具。
+
+`entry` 检查也对任务运行。任务中的钻头在其中心处可以切削。任务对其他类型的刀具不声明这一点，因此其向材料中的直线下刀会被列为未判定。
+
+检查通过**并不**表示程序与任务中规划的刀具路径一致，也不表示程序不会伤及零件：这两项都没有进行比较。
 
 原先对 CLFile 进行的无界面毛坯仿真现在是 `camcraft-sim cl`。`camcraft-sim cl --help` 和 `camcraft-sim check --help` 分别打印两者的选项。
 
@@ -285,4 +311,4 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。
