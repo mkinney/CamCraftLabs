@@ -19,7 +19,7 @@ CamCraft je Cargo radni prostor. Svaki crate pokriva jedno područje.
 | `crates/tools` | `camcraft-tools` | Biblioteka alata i zakonitosti alata |
 | `crates/motion` | `camcraft-motion` | Generatori putanja alata: 2D, 3D, bušenje, višeosna obrada, tokarenje |
 | `crates/sim` | `camcraft-sim` | Simulacija pripremka i verifikator |
-| `crates/simview` | `camcraft-simview` | Samostalni izvršni program `camcraft-sim`: `cl` izvodi rezanje prema CLFile datoteci u kvadru pripremka; `check` ocjenjuje postprocesiranu G-kod datoteku za 3 osi u odnosu na datoteku s opisom stroja, postprocesor i pripremak |
+| `crates/simview` | `camcraft-simview` | Samostalni izvršni program `camcraft-sim`: `cl` izvodi rezanje prema CLFile datoteci u kvadru pripremka; `check` ocjenjuje postprocesiranu G-kod datoteku za 3 osi u odnosu na datoteku s opisom stroja, postprocesor i pripremak. Opcija `window` dodaje `camcraft-sim-window`, koji tu provjeru prikazuje uz NC program |
 | `crates/post` | `camcraft-post` | Pogon za `.cps` postprocesore i samostalni izvršni program `post` |
 | `crates/kernel` | `camcraft-kernel` | Spojno mjesto prema B-rep jezgri: tanki trait `Kernel` (primitivi, booleove operacije, odmak, zaobljeni prijelazi, mjerenje) i ispitni stol koji uspoređuje moguće jezgre |
 | `crates/gcode` | `camcraft-gcode` | Parser G-koda za glodanje s 3 osi (RS-274/NGC, ISO 6983) u CL putanje alata |
@@ -54,4 +54,4 @@ CamCraft ponovno implementira ponašanje vidljivo korisniku (vrste operacija, pa
 
 ---
 
-**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hr&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Predložite izmjenu:** [ispravite prijevod](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28hr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ili [ispravite engleski tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28hr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=hr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
