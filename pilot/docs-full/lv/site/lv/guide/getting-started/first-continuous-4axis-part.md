@@ -46,7 +46,7 @@ Stieņa ass ir X ass, jo microARC 4 griežas ap X. Darba koordinātu sistēmas n
 
 1. **Uzstādiet darbgaldu.** Pārlūka panelī noklikšķiniet uz rindas **Machine**. Sarakstā **Library** izvēlieties `Tormach 770MX + microARC 4`.
 2. **Izvēlieties postprocesoru.** Pārlūkā noklikšķiniet uz rindas **Post** un sarakstā izvēlieties `Tormach PathPilot`.
-3. **Iestatiet mērvienību.** Lentē noklikšķiniet uz {{ <icon name="tree-stock" /> }} **Stock**. Rindā **Units** izvēlieties **Inches**. Šī programma sākas ar `G20`.
+3. **Iestatiet mērvienību.** Tajā pašā lapā rindā **Program units** izvēlieties **Inches**. Šī programma sākas ar `G20`.
 
 Darbgalda failā par A asi ir norādītas četras lietas. Pirms uzticaties programmai, salīdziniet katru no tām ar savu darbgaldu:
 
@@ -61,8 +61,8 @@ A ass ātrums 360 grādi minūtē ir ātrums, ar kādu PathPilot simulators izpi
 
 ## Modelis, sagatave un darba koordinātu sistēmas nulles punkts
 
-1. **Importējiet modeli.** Noklikšķiniet uz {{ <icon name="folder-open" /> }} **Model** un izvēlieties `examples/models/first-continuous-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Modeļa ass ir X ass. Tā brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
-2. **Iestatiet sagatavi.** Lapā Stock izvēlieties **Box**. Ievadiet **Length (X)** 2, **Width (Y)** 0.75 un **Height (Z)** 0.75, pēc tam **X center** -1, **Y center** 0 un **Z bottom** -0.375. Noklikšķiniet uz **Apply**. Šis paralēlskaldnis ir tie 2 in stieņa, kas ir ārpus žokļiem. Cylinder tipa sagatave vienmēr stāv gar Z, tāpēc tā nevar būt stienis gar X.
+1. **Importējiet modeli.** Izvēlieties **File** > **Import model…** un atlasiet `examples/models/first-continuous-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Modeļa ass ir X ass. Tā brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
+2. **Iestatiet sagatavi.** Atveriet grupas **Setup** izvēlni (noklikšķiniet uz tās nosaukuma zem pogām) un izvēlieties {{ <icon name="tree-stock" /> }} **Stock**. Izvēlieties **Box** un **Fixed size**. Ievadiet **Length (X)** 2, **Width (Y)** 0.75 un **Height (Z)** 0.75, pēc tam sadaļā **Position and rotation** **X center** -1, **Y center** 0 un **Z bottom** -0.375. Katra vērtība tiek piemērota, kad izejat no tās lauka. Šis paralēlskaldnis ir tie 2 in stieņa, kas ir ārpus žokļiem. Cylinder tipa sagatave vienmēr stāv gar Z, tāpēc tā nevar būt stienis gar X.
 3. **Pārbaudiet darba koordinātu sistēmas nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0.
 
 Jūs nenorādāt CamCraft, kur atrodas rotācijas ass. Rotācijas operācija pēc modeļa nosaka rotācijas ķermeņa asi, un šai asij jāatrodas uz darbgalda A ass līnijas. Pēc tam postprocesors pagriež katru punktu ap darba koordinātu sistēmas nulles punktu. Tāpēc G54 Y0 un Z0 jāatrodas uz līnijas, ap kuru griežas galds. Uz darbgalda:
@@ -77,7 +77,7 @@ Jūs nenorādāt CamCraft, kur atrodas rotācijas ass. Rotācijas operācija pē
 
 Izmantojiet 1/8 in lodveida gala frēzi. Tās noapaļotais gals seko darba gājiena radiālajiem saskares punktiem. Rotary Parallel plāno arī ar plakanu gala frēzi vai instrumentu ar noapaļotiem stūriem, bet šādu programmu vēl nevar izvadīt ar postprocesoru: tās atstātais sagataves materiāls netiek mērīts. Detaļai, kuru vēlaties griezt, izmantojiet lodveida instrumentu.
 
-Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New tool…**. Iestatiet **Type** uz **Ball nose** un ievadiet šīs vērtības:
+Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New...** un **New tool…**. Iestatiet **Type** uz **Ball nose** un ievadiet šīs vērtības:
 
 | Lauks | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Skaidrieva ir garāka par stieņa rādiusu, 0.375 in, jo instruments iet lejup g
 
 ## Operācija
 
-Pievienojiet {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** no darbplūsmas cilnes **Multi-axis**. Iestatiet tās **Tool** uz `BN 1/8`, lodveida gala frēzi, un tās **Source** uz modeli `first-continuous-4axis-part`. Noklikšķiniet uz **Rename**, ierakstiet `Journal` un izvēlieties **Apply name**. Pēc tam iestatiet šīs vērtības:
+Pievienojiet {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** no lentes grupas **Multi-axis**. Iestatiet tās **Tool** uz `BN 1/8`, lodveida gala frēzi, un tās **Source** uz modeli `first-continuous-4axis-part`. Noklikšķiniet uz **Rename**, ierakstiet `Journal` un izvēlieties **Apply name**. Pēc tam iestatiet šīs vērtības:
 
 | Cilne | Iestatījums | Vērtība |
 |---|---|---|
@@ -323,4 +323,4 @@ Programma atstāj neapstrādātu patronas puses gala virsmu, tāpēc tā nepārg
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
