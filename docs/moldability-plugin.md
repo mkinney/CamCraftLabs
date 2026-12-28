@@ -264,12 +264,14 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
-  its own name, kept with the other settings, and used by every run and by the `design.changed`
-  listener. The texts in the panel's lists, the refusals and the findings are in it after the next
-  press that checks
-  (**Check part**, a fix, **Make mold**); a panel redrawn from a kept check keeps the language of
-  the check that made it. SolidCraft's plugin API does not give the window's language, so the user
-  chooses it; `language()` in `src/text.rs` is the one place to read it.
+  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
+  report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
+  Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that
+  it works on, so a panel never mixes two. A panel of a version before the field is English. A call by
+  a script that gives settings and no `language` keeps the saved one, and a call that fails saves
+  nothing. SolidCraft's plugin API does not give the window's language, so the user chooses it;
+  `language()` in `src/text.rs` is the one place to read it.
 - **Still English:** the labels of `plugin.json` — the panel's buttons, tabs and list headers, the
   ribbon buttons, the rows of the Plugins menu, the title and the fields of the dialogs, and the
   install card — because `plugin.json` is made when the package is built, before SolidCraft knows any
