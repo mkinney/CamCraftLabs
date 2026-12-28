@@ -2,7 +2,7 @@
   "severity": "note",
   "title": "A thin section with no feeder",
   "why": "A casting should freeze from its ends towards the feeder, so it is right that a thin end freezes first. But far from a feeder, the feed metal may not reach all of a thin section.",
-  "numbers": "No source gives when a section counts as thin or how far a feeder reaches, so both are our own choice, and this is advice that takes no points. The section is under half of the section at the thickest place for a feeder, and no feeder stands within twice the section at its own place. The reach follows the 2 x of CAST-JUNCTION.",
+  "numbers": "No source gives when a section counts as thin, so that share is our own choice, and this is advice that takes no points. The section is under half of the section at the thickest place for a feeder, and no feeder stands within twice the section at its own place. The reach is the feeding distance in aluminium of CAST-RISER, about 2 x the section (Chastain p. 105); to use it here, and for Zamak too, is our own choice.",
   "processes": [
     "gravity-sand",
     "gravity-permanent",
@@ -15,7 +15,7 @@
   ],
   "suggestions": [
     {
-      "fix": "Pad the thin section thicker, so that the feed metal can reach it.",
+      "fix": "Pad the thin section thicker, all the way up to the feeder, so that the feed metal can reach it.",
       "trade_off": "More metal to pour, and to machine off if the part has to stay thin."
     }
   ],

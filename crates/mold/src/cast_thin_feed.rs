@@ -2,7 +2,8 @@
 //! stands on or near, which can be padded thicker so that the feed metal reaches it. This is one
 //! founder's practice with no second source, so the note gives advice and takes no points.
 //! Provenance: one founder's practice, read by the automatic subtitles of the video that the rule's
-//! file names; our own geometry and our own shares (docs/decisions/1406-thin-feed.md).
+//! file names; our own geometry and thin share; the reach is the feeding distance that CAST-RISER
+//! cites (docs/decisions/1406-thin-feed.md).
 
 use crate::cast::Feeder;
 use crate::catalog::{f1, faces_near, t, tr};
