@@ -19,7 +19,9 @@ The places for a feeder are those of `CAST-RISER`. A part with no thick section 
 
 **Our own choices.** `thin_below_share` of 0.5: no source gives when a section counts as thin. To use the aluminium feeding distance for this rule, and for Zamak too, is also our own choice (CamCraftLabs#1539). One note per part, the thinnest place.
 
-**Known limit.** The distance is a straight line from the feeder, and thicker metal on the way does not count. A part that gets thicker in steps towards its feeder can therefore get the note. That is CamCraftLabs#1537.
+**The way through the metal (CamCraftLabs#1537).** At first the distance was only a straight line from the feeder, so a part that gets thicker in steps towards its feeder got the note. Now the rule also follows the widest way through the metal. It is silent when that way is no longer than the reach up to the thick metal under the feeder, or when the metal gets thicker on it and gets clearly thinner nowhere. No limit in the data changed. Our own choices: thicker is 1.25 times (the 0.8 of `cast_path`, turned round), and it has to last for twice the thin section, the same feeding distance used for the thin section itself. A plate of one thickness up to the feeder still gets the note.
+
+**Known limit.** The length of each step is not judged, and where no way is found the rule speaks.
 
 **Also here.** Tests that the core lift (`CAST-CORE-FLOAT`) and the thin sand (`CAST-THIN-SAND`) reach `check-part`, so another plugin such as MoldCraft can ask for them: `crates/mold/tests/mcp.rs` over the MCP tool and `crates/moldability-plugin/tests/check_part_casting.rs` over the plugin entry.
 
@@ -29,4 +31,4 @@ The places for a feeder are those of `CAST-RISER`. A part with no thick section 
 - **A second rule for the thin sand.** It is `CAST-THIN-SAND` (docs/decisions/1406-thin-sand.md).
 - **A finding with points**, and **a note for every thin place**.
 
-**Cost to change.** The shares are in `data/mold/rules/CAST-THIN-FEED.json`; a source for one changes a number and the text of `numbers`, in every language. The geometry is in `crates/mold/src/cast_thin_feed.rs`.
+**Cost to change.** The shares are in `data/mold/rules/CAST-THIN-FEED.json`; a source for one changes a number and the text of `numbers`, in every language. The geometry is in `crates/mold/src/cast_thin_feed.rs` and `cast_thin_way.rs`.

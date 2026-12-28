@@ -1,0 +1,1 @@
+- `CAST-THIN-FEED` follows the way through the metal from the thin section to the feeder. It is silent when the metal gets thicker towards the feeder, such as in a plate in steps, and when the thick metal under the feeder is near, such as beside a flange along a thick bar. A long plate of one thickness still gets the note. No limit changed (CamCraftLabs#1537).

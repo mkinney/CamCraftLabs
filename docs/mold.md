@@ -118,8 +118,10 @@ This is the practice of one founder, with no second source beside it, so it is a
 
 - `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, all the way up to the feeder, so that the feed metal can reach it. The reach is the feeding distance in aluminium of `CAST-RISER`, used for Zamak too. The note gives the thickness under which a section counts as thin.
   - A part with no thick section has no `CAST-RISER` note. The rule then measures from the heaviest place that a feeder can stand on, so it can speak on such a part too.
+  - The rule follows the way through the metal from the thin section to the feeder (CamCraftLabs#1537). It is silent when the metal gets thicker on that way and gets clearly thinner nowhere, because such a part freezes in the right order. It is also silent when the way to the thick metal under the feeder is no longer than twice the section of that metal, such as in a flange along a thick bar.
+  - "Thicker" is a thickness of at least 1.25 times the thin section, for a length of at least twice the thin section. So a fillet at the foot of a boss does not count. "Clearly thinner" is under 0.8 of what came before. These are our own choices.
   - Not reported: a section that a feeder stands on or near; every section but the thinnest, so a part gets one note; and every process but sand and metal molds.
-  - Not seen: the way is a straight line from the feeder, so thicker metal between the feeder and the thin section does not count, and a part that gets thicker in steps towards the feeder can get the note although it freezes in the right order (CamCraftLabs#1537). A thin section shorter than the spacing of the face samples can fall between them.
+  - Not seen: how long each step of the way is, so a very long thin plate with one thicker step before the feeder gets no note. When the way cannot be followed, such as in a wall much thinner than the voxels of a large part, the note speaks as it would for a plate of one thickness. A thin section shorter than the spacing of the face samples can fall between them.
 
 ### Casting: advice for the first pour
 

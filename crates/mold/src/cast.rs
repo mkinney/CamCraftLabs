@@ -266,7 +266,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         feeders.extend(cast_riser::heaviest(brep, &mesh, &field, s.pull));
     }
     if on(cast_thin_feed::RULE) {
-        hits.extend(cast_thin_feed::check(&rules, &field, &feeders)?);
+        hits.extend(cast_thin_feed::check(
+            &rules, &mesh, &field, &feeders, s.pull,
+        )?);
     }
     let area: f64 = brep.faces.iter().map(|f| f.area).sum();
     let modulus_mm = if area > 0.0 { brep.volume / area } else { 0.0 };
