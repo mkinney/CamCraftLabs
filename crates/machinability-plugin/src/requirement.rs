@@ -14,8 +14,9 @@ pub use syntax::{Clause, Op, Requirement, What, parse};
 use crate::Rated;
 use crate::panel::severity_id;
 use crate::text::{severity, t, tf, tn};
+use findings::letters::{lower, lower_first};
 use machinability::Analysis;
-use machinability::text::full_stop;
+use machinability::text::{full_stop, language};
 use serde_json::{Value, json};
 
 /// The key of the requirement in the plugin's design document.
@@ -130,8 +131,9 @@ pub struct Check {
 /// ran; the stock, travel, thread and finish rules run only with their setting).
 fn ran(a: &Analysis, id: &str) -> Result<bool, String> {
     let rules = machinability::rules::rules()?;
-    let title = rules.rules.get(id).map(|r| r.title.to_lowercase());
-    Ok(title.is_some_and(|t| a.checks.iter().any(|c| c.to_lowercase() == t)))
+    let small = |text: &str| lower(language(), text);
+    let title = rules.rules.get(id).map(|r| small(&r.title));
+    Ok(title.is_some_and(|t| a.checks.iter().any(|c| small(c) == t)))
 }
 
 /// Why rule `id` did not run: the setting it needs.
@@ -180,7 +182,7 @@ fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
                 .iter()
                 .filter(|f| severity_id(&f.severity) == *s)
                 .count();
-            let word = severity(s).to_lowercase();
+            let word = lower(language(), severity(s));
             let forms = ("requirement.severity.one", "requirement.severity.other");
             (n == 0, tn(forms, n, &[("severity", &word)]))
         }
@@ -294,13 +296,7 @@ pub fn add(rated: &mut Rated, text: Option<&str>) {
     }
     let at = rating.len().min(1);
     // "Requirement failed: score>=70 (score 39), ...": the whole line is in Settings and the reply.
-    let mut words = j.summary.chars();
-    let lower: String = words
-        .next()
-        .into_iter()
-        .flat_map(char::to_lowercase)
-        .collect();
-    let verdict = format!("{lower}{}", words.as_str());
+    let verdict = lower_first(language(), &j.summary);
     let sentence = tf("requirement.row", &[("verdict", &verdict)]);
     rating.splice(at..at, crate::panel::rows_of(&sentence, ROWS));
     if j.verdict != Verdict::Passed {

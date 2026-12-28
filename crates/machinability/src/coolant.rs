@@ -13,6 +13,7 @@ use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{CATALOGS, f1, f2, language, one_or, tr};
 use findings::Severity;
+use findings::letters::lower;
 use serde::{Deserialize, Serialize};
 
 /// The coolant that a machine delivers, or that a material wants, from least to most.
@@ -187,9 +188,9 @@ pub fn check(
     let extra = tr!(
         "coolant.extra",
         material = m.name,
-        need = need.need.label().to_lowercase(),
+        need = lower(language(), need.need.label()),
         why = need.why,
-        have = have.label().to_lowercase(),
+        have = lower(language(), have.label()),
         consequence = if need.tool_life_only {
             tr!("coolant.tool_life")
         } else {
@@ -219,8 +220,8 @@ pub fn check(
                 "coolant.what",
                 material = m.name,
                 id = id,
-                need = need.need.label().to_lowercase(),
-                have = have.label().to_lowercase()
+                need = lower(language(), need.need.label()),
+                have = lower(language(), have.label())
             ),
             detail,
             measure: Some((

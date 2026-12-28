@@ -119,7 +119,7 @@ fn only(mesh: &Mesh, keep: impl Fn(usize) -> bool) -> Mesh {
 }
 
 /// The nearest triangle of `mesh` that `p` touches.
-fn touching(mesh: &Mesh, p: V) -> Option<&Tri> {
+pub(crate) fn touching(mesh: &Mesh, p: V) -> Option<&Tri> {
     let far = |t: &Tri, _: f64| len(sub(closest_on_triangle(p, t.a, t.b, t.c), p));
     let (i, _) = mesh.nearest(p, TOUCH_MM, None, far)?;
     mesh.tris.get(i)

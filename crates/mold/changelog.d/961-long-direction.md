@@ -1,0 +1,1 @@
+- A direction with very large numbers, for example `--pull 0,0,1e308`, is read as the direction that it is. Before, it became no direction at all (CamCraftLabs#961).

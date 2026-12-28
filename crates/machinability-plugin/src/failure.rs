@@ -8,10 +8,11 @@
 
 use crate::report::Cell;
 use crate::text::{t, tf};
+use findings::letters::upper_first;
 use machinability::Settings;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, sample_count};
-use machinability::text::full_stop;
+use machinability::text::{full_stop, language};
 use plugin_panel::text::is_filled;
 
 /// SolidCraft's `plugin-error`, without the WebAssembly bindings, so it is tested natively.
@@ -35,11 +36,10 @@ pub struct Plain {
 
 fn sentence(s: &str) -> String {
     let s = s.trim().trim_end_matches(['.', '。']);
-    let mut c = s.chars();
-    match c.next() {
-        Some(first) => format!("{}{}{}", first.to_uppercase(), c.as_str(), full_stop()),
-        None => String::new(),
+    if s.is_empty() {
+        return String::new();
     }
+    format!("{}{}", upper_first(language(), s), full_stop())
 }
 
 /// The failure of a run in plain words, with what to do.

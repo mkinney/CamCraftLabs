@@ -112,7 +112,7 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
-  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []));
+  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);

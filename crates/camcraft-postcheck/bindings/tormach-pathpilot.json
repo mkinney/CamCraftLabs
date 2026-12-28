@@ -8,6 +8,8 @@
   ],
   "dynamic_comp":
     {"subject": "G41.1", "qualifier": "mill", "predicate": "is_a", "object": "dynamic cutter compensation left using programmed diameter", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12},
+  "saves_state":
+    {"subject": "M72", "qualifier": "", "predicate": "is_a", "object": "restore modal state", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 3},
   "rules": [
     {"check": "modal-group", "group": "Group 1 (Motion)", "codes": ["G00", "G01", "G02", "G03", "G80", "G81", "G82", "G85", "G86", "G88", "G89"], "severity": "error",
      "fact": {"subject": "block-format", "qualifier": "", "predicate": "same_block", "object": "multiple G words allowed from distinct modal groups", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 1}},

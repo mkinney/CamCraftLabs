@@ -18,6 +18,10 @@ fn run(args: &[String]) -> Result<(), String> {
             print!("{}", mold::finished_cli::run(&args[1..])?);
             Ok(())
         }
+        Some("shell") => {
+            print!("{}", mold::shell_cli::run(&args[1..])?);
+            Ok(())
+        }
         Some("render") => {
             print!("{}", mold::render_cli::run(&args[1..])?);
             Ok(())
@@ -163,7 +167,12 @@ fn run(args: &[String]) -> Result<(), String> {
             t("cli.air.usage"),
             t("cli.bubbles.usage"),
             t("cli.render.usage"),
-            [t("cli.stretch.usage"), t("cli.finished.usage")].join("\n")
+            [
+                t("cli.stretch.usage"),
+                t("cli.finished.usage"),
+                t("cli.shell.usage")
+            ]
+            .join("\n")
         )),
     }
 }

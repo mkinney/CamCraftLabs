@@ -1,0 +1,7 @@
+# Our own programs: the modal state that M70 and M73 save, M71 drops and M72 restores.
+# differ-*: errors of rs274 in blocks that the checker lists as not checked.
+clean.ngc
+faults.ngc
+spindle.ngc
+sub.ngc
+differ-not-followed.ngc

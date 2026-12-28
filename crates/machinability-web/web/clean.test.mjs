@@ -80,6 +80,8 @@ test("the checks are a closed list under the headline, one per line", () => {
   );
   assert.equal(checksLabel(17), "What was checked (17 checks)");
   assert.equal(checksLabel(1), "What was checked (1 check)");
+  const turkish = cleanItem(doc, ["iç köşe", "ısı"], "tr").find("ul").all("li");
+  assert.deepEqual(turkish.map((x) => x.textContent), ["İç köşe", "Isı"], "Turkish has two letters i");
 });
 
 // The list can be in another language, which the page sets on the list itself (CamCraftLabs#1107).
@@ -127,7 +129,7 @@ test("the live page uses the same words as the static page", () => {
 
 test("app.js shows the clean list and hides the finding filters, help and key lines only then", () => {
   const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\]\)\);\n\s*showClean\(a\.report\.findings\.length === 0\);/);
+  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\], \$\("findings"\)\.lang \|\| "en"\)\);\n\s*showClean\(a\.report\.findings\.length === 0\);/);
   const body = app.slice(app.indexOf("function showClean(clean)"), app.indexOf("\n}\n", app.indexOf("function showClean(clean)")));
   for (const what of ['$("legend").hidden = clean', '$("list-hint").hidden = clean', '#view-key li[data-findings]']) {
     assert.ok(body.includes(what), what);

@@ -3,7 +3,7 @@
 //! places. Every finding stays in the report; a group only names its findings.
 //! Provenance: our own code.
 
-use crate::text::{one_or, t, tr};
+use crate::text::{language, one_or, t, tr};
 use findings::{Finding, Severity};
 use serde::Serialize;
 
@@ -148,10 +148,7 @@ pub fn render_text(findings: &[Finding], groups: &[Group]) -> String {
 
 /// `t` with its first letter in capitals.
 pub fn capital(t: &str) -> String {
-    let mut c = t.chars();
-    c.next()
-        .map(|x| x.to_uppercase().collect::<String>() + c.as_str())
-        .unwrap_or_default()
+    findings::letters::upper_first(language(), t)
 }
 
 /// The points one rule takes off (CamCraftLabs#263, docs/decisions/263-grouped-findings.md):

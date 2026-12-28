@@ -23,6 +23,7 @@ const WORDS: &[(&str, &str, &[&str])] = &[
     ("ro", "paraleli cu", &["perpendicular"]),
     ("ru", "параллельными", &["перпендикуляр"]),
     ("sv", "parallella med", &["vinkelrät", "raka mot"]),
+    ("tr", "paralel", &["dik"]),
     ("zh-cn", "平行", &["垂直", "直角"]),
 ];
 

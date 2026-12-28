@@ -1,0 +1,7 @@
+{
+  "control": "linuxcnc",
+  "rules": [
+    {"check": "restore-unsaved", "severity": "error",
+     "fact": {"subject": "M72", "qualifier": "", "predicate": "alarm_if", "object": "no prior M70 save exists at current call level", "source": "LinuxCNC Documentation (PDF)", "page": 985}}
+  ]
+}

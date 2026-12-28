@@ -3,6 +3,7 @@
 
 pub mod catalog;
 pub mod data_text;
+pub mod letters;
 mod markdown;
 pub mod packed;
 pub mod plural;

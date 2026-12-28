@@ -1,0 +1,108 @@
+(Our own program: modes that M70 and M73 save and M72 brings back)
+o100 sub
+G91
+G93
+o100 endsub
+o200 sub
+M70
+G91
+M72
+o200 endsub
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+F100
+(distance mode: G90 is back, so the arc is right)
+G0 X0 Y0
+M70
+G91
+M72
+G1 X10
+G2 X15 Y5 I0 J5
+(a second M72 of the same save)
+G91
+M72
+G0 X0 Y0
+G1 X10
+G2 X15 Y5 I0 J5
+(units: the position is in mm again)
+G0 X10 Y0
+M70
+G20
+M72
+G2 X15 Y5 I0 J5
+(plane: I and J are the words of G17)
+G0 X10 Y0
+M70
+G18
+M72
+G2 X15 Y5 I0 J5
+(centre mode: I and J are from the start again)
+G0 X10 Y0
+M70
+G90.1
+M72
+G2 X15 Y5 I0 J5
+(feed mode and feed: no F is needed again)
+M70
+G93
+M72
+G1 X0
+M70
+F0
+M72
+G1 X1
+(compensation: G40 is back, so the plane can change)
+M70
+G41 D1
+M72
+G18
+G17
+(work offset: the arc starts at X10 of G54 again)
+G10 L2 P2 X100 Y0 Z0
+G0 X10 Y0
+M70
+G55
+M72
+G2 X15 Y5 I0 J5
+(G97 is back: the flag is 1, and 0 in G96, where rs274 cannot divide by it)
+M70
+G96 S100
+M72
+G1 X[16/#<_spindle_rpm_mode>]
+(the tool offset is back: X10 is X20 with no offset, and the same for Y)
+G49
+M70
+G43.1 X10
+G0 X10 Y0
+M72
+G2 X25 Y5 I0 J5
+M70
+G43.1 Y10
+G0 X0 Y10
+M72
+G2 X5 Y25 I0 J5
+(M73 saves too)
+M73
+G93
+M72
+G1 X2
+(a call does not take the save of the caller)
+M70
+o100 call
+M72
+G1 X3
+(the save of a subroutine is its own)
+o200 call
+G21 G17 G91.1 G94 F100
+(the save comes before the G codes of its block)
+G90
+M70 G91
+M72
+G0 X10 Y0
+G2 X15 Y5 I0 J5
+M5
+M30

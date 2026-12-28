@@ -13,7 +13,8 @@ CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none';
 # Appended to the style sheet of every page, also to the copied nclint-web page.
 BANNER_CSS = """
 .labs-banner{border:2px solid #7a4b00;background:#fff4dc;color:#1b1b1b;padding:.5rem .8rem;margin:0 0 1rem;font:14px/1.4 system-ui,sans-serif}
-.labs-banner code{font-family:ui-monospace,monospace}
+/* The commit is one word of 40 letters: it may break on a phone (CamCraftLabs#1490). */
+.labs-banner code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
 """
 
 SITE_CSS = (

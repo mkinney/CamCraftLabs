@@ -7,11 +7,12 @@ export const NO_PROBLEMS = "No problems found.";
 
 export const checksLabel = (n) => `What was checked (${n} check${n === 1 ? "" : "s"})`;
 
-const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// Turkish writes the capital of "i" with its dot, so the language decides.
+const capital = (t, language) => t.charAt(0).toLocaleUpperCase(language) + t.slice(1);
 
 // doc: the page's document (a stand-in in the tests); checks: the analysis's `checks`, which can be in
-// another language than the page's own words (CamCraftLabs#1107).
-export function cleanItem(doc, checks) {
+// another language than the page's own words (CamCraftLabs#1107); language: its tag.
+export function cleanItem(doc, checks, language = "en") {
   const make = (tag, cls = "", text = "") => {
     const e = doc.createElement(tag);
     if (cls) e.className = cls;
@@ -27,7 +28,7 @@ export function cleanItem(doc, checks) {
   head.append(make("strong", "", NO_PROBLEMS));
   const box = make("details", "checks");
   const list = make("ul");
-  list.append(...checks.map((c) => make("li", "", capital(c))));
+  list.append(...checks.map((c) => make("li", "", capital(c, language))));
   box.append(english(make("summary", "", checksLabel(checks.length))), list);
   const link = make("a", "", "notes below");
   link.href = "#notes";

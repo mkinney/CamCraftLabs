@@ -155,7 +155,7 @@ impl<'a> Ctx<'a> {
         if is_call(b) {
             self.report
                 .skip(b.line, "subprogram or macro call, not followed");
-            self.state.forget_all();
+            self.state.after_call();
             return;
         }
         let before = Before {
@@ -185,6 +185,7 @@ impl<'a> Ctx<'a> {
         crate::block_words::check(self, b, &fx);
         crate::axis_word::check(self, b);
         crate::offset_number::check(self, b);
+        crate::saved::check(self, b);
         if fx.skip {
             crate::skip::check(self, b);
         }

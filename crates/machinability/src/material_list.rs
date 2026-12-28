@@ -6,6 +6,7 @@
 use crate::material::{Material, Table};
 use crate::rules::Rules;
 use crate::text::{f0, t, tr};
+use findings::letters::search_key;
 use serde::Serialize;
 
 /// The list groups, in the order the list shows them (CamCraftLabs#289): the words of
@@ -68,7 +69,7 @@ pub fn by_name(asked: &str) -> Option<String> {
 }
 
 fn words(t: &str) -> Vec<String> {
-    t.to_lowercase()
+    search_key(t)
         .split(|c: char| c.is_whitespace() || c == ',')
         .filter(|w| !w.is_empty())
         .map(str::to_string)
@@ -78,14 +79,13 @@ fn words(t: &str) -> Vec<String> {
 /// True when every word of `query` is in the name (with its shop names), the id, the group or
 /// one of the other names (`also`): "crs" finds cold-rolled 1018, "delrin" finds acetal.
 pub fn matches(e: &Entry, query: &str) -> bool {
-    let hay = format!(
+    let hay = search_key(&format!(
         "{} {} {} {}",
         e.material.name,
         e.id,
         e.group,
         e.material.also.join(" ")
-    )
-    .to_lowercase();
+    ));
     words(query).iter().all(|w| hay.contains(w.as_str()))
 }
 

@@ -1,0 +1,30 @@
+(Our own program: faults that rs274 finds, and that the checker lists as not checked)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+F100
+(the tool offset is back, so X10 is X20, and Y10 is Y20: both arcs are wrong)
+G49
+M70
+G43.1 X10
+G0 X10 Y0
+M72
+G2 X15 Y5 I5 J0
+G0 X0 Y0
+M70
+G43.1 Y10
+G0 X0 Y10
+M72
+G2 X5 Y15 I0 J5
+(G96 is back: the flag of G97 is 0)
+G96 S100
+M70
+G97 S1000
+M72
+G1 X[22/#<_spindle_rpm_mode>]
+G97 S1000
+M5
+M30

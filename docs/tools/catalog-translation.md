@@ -33,8 +33,8 @@ writes job files and checks answers; it calls no model (CamCraftLabs#1106).
    ```
 
 An action has the same name in both crates (`fix.action.*` and the title of its `entry.fix-*`), and the tests check it. A
-language that ends a sentence with another mark than "." has it in `findings::catalog::full_stop`, and one with its own
-rule for counts in `findings::plural`.
+language that ends a sentence with another mark than "." has it in `findings::catalog::full_stop`, one with its own
+rule for counts in `findings::plural`, and one with its own capitals (Turkish i and İ) in `findings::letters`.
 
 A language whose counts need few and many (`findings::plural::has_forms`, today Russian) also gets jobs for the
 derived `x.few` and `x.many` ids of every counted pair: the tool adds them to the job list, checks an answer against

@@ -4,7 +4,8 @@
 
 use crate::rules::Rules;
 use crate::settings::Settings;
-use crate::text::{full_stop, one_or, sentences, t, tr};
+use crate::text::{full_stop, language, one_or, sentences, t, tr};
+use findings::letters::lower_first;
 
 /// The end of the summary. The page links "the notes below" to its notes on what is not checked.
 pub fn not_checked() -> &'static str {
@@ -54,16 +55,8 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             }
             _ => true,
         })
-        .map(|(_, r)| lower_first(&r.title))
+        .map(|(_, r)| lower_first(language(), &r.title))
         .collect()
-}
-
-fn lower_first(t: &str) -> String {
-    let mut c = t.chars();
-    match c.next() {
-        Some(f) => f.to_lowercase().chain(c).collect(),
-        None => String::new(),
-    }
 }
 
 /// `1 setup (top)`, `2 setups (top, bottom)`.

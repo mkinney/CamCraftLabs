@@ -38,6 +38,11 @@ python3 -I "$here/tool_pages.py" take "$out" ${TOOL_PAGES:-}
 python3 -I "$here/plugins_page.py" "$out" --commit "$commit" --gh "$gh_json"
 # The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.
 python3 -I support/build_page.py --site "$out/support" --commit "$commit"
+# The picture at the top of each tool page and the small pictures of the home page
+# (CamCraftLabs#1490): the real output of the tools, made here. The checkers and the formulas run
+# from the two site-hero commands (the rlib of the two web crates, one per command); the part
+# pictures from the two CLIs.
+cargo build -p nc-lint -p site-hero-postcheck -p site-hero-formulas --release --locked
 # The example reports of machinability (CamCraftLabs#256): one page per SolidCraft test part and an
 # index, in <out>/machinability/examples/, made again with the CLI of this commit (so they follow the
 # rules) and deployed with the machinability folder.
@@ -61,6 +66,12 @@ python3 -I "$here/glossary_page.py" "$out" --commit "$commit"
 # The shared top bar (CamCraftLabs#427) on every page, from scripts/site/topbar.*: after the last page
 # is written, before the content hashes (it adds labs-bar.css and labs-bar.js at the site root).
 python3 -I "$here/topbar.py" "$out"
+# The pictures at the top of the tool pages and beside each tool of the home page (CamCraftLabs#1490):
+# after the last page is written, before the content hashes (it adds labs-hero.css at the site root).
+python3 -I "$here/heroes.py" "$out" --machinability "$root/target/release/machinability" \
+  --mold "$root/target/release/mold" --nc-lint "$root/target/release/nc-lint" \
+  --postcheck-hero "$root/target/release/site-hero-postcheck" \
+  --formulas-hero "$root/target/release/site-hero-formulas"
 # Every CSS, JS and WebAssembly link gets the file's content hash (CamCraftLabs#329), last, when no
 # file changes any more; then the check that none was missed.
 python3 -I "$here/versions.py" "$out"

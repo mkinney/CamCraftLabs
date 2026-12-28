@@ -159,6 +159,12 @@ impl JobFrame {
         };
     }
 
+    /// After a restore of the modes: the work offset of `then` is active again. What the program
+    /// wrote or shifted since stays.
+    pub fn select_again(&mut self, then: &Self) {
+        self.now = then.now;
+    }
+
     /// After a line that can do anything. In a program that never leaves the coordinates of the
     /// job they stay: otherwise nothing after a subprogram call would be checked.
     pub fn forget(&mut self) {

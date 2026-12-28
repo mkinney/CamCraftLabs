@@ -293,7 +293,7 @@ test("a part with no findings gets the CLI's plain summary and its list of check
   }
   const clean = await readFile(join(dir, "clean.js"), "utf8");
   assert.match(clean, /link\.href = "#notes"/);
-  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\]\)\)/);
+  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\], \$\("findings"\)\.lang \|\| "en"\)\)/);
 });
 
 // CamCraftLabs#269: every finding has a card with a close-up of the part, the sketch of its rule

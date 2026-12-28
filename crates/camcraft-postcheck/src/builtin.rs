@@ -97,6 +97,7 @@ impl Binding {
             .chain(&self.cycle_follows_plane)
             .chain(&self.length_offset_takes_axes)
             .chain(&self.dynamic_comp)
+            .chain(&self.saves_state)
             .chain(&self.semicolon_ends_block)
             .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
     }

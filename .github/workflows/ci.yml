@@ -408,6 +408,16 @@ jobs:
           name: topbar-screenshots
           path: ${{ runner.temp }}/topbar
           if-no-files-found: ignore
+      # CamCraftLabs#1490: the picture at the top of each tool page and the small pictures of the home page, at
+      # 360, 390 and 1440 px, light and dark: nothing sideways, the start control without a scroll, words to read.
+      - name: The tool pictures and the home pictures in headless Chrome (two phones and a desktop)
+        run: node scripts/site/hero-phone-test.mjs target/site "$RUNNER_TEMP/heroes"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hero-screenshots
+          path: ${{ runner.temp }}/heroes
+          if-no-files-found: ignore
       # CamCraftLabs#1494: the fox in the bar and in the tab of every page, and the big picture of the home page.
       - name: The Labs fox in headless Chrome (every page names it, it loads, the bar is no higher, the home page)
         run: node scripts/site/brand-test.mjs target/site "$RUNNER_TEMP/brand"
@@ -1634,6 +1644,11 @@ jobs:
         run: |
           cd harness/postcheck-rs274/needed-words
           sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/needed-words" linuxcnc -
+      - name: Our own programs that save and restore the modal state, against rs274
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/postcheck-rs274/saved-state
+          sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/saved-state" linuxcnc -
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

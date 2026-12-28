@@ -31,6 +31,8 @@ Message catalog and contributor checks: [Mold check messages](mold-check-catalog
 
 [mold finished](mold-finished.md): a last look at the bodies of a silicone mold: the thinnest silicone, the inserts and the scale of the master.
 
+[mold shell](mold-shell.md): whether the rigid shell round a silicone mold comes off, half by half.
+
 [Silicone grade reference](silicone-grade-data.md): grade-specific Mold Star
 properties for material comparison and downloadable source records.
 - `mold stretch PART` gives the least stretch that lets a one-piece silicone mold come straight off the part, beside the silicone's elongation at break: [mold stretch](mold-stretch.md).
