@@ -8,3 +8,4 @@ Norwegian, air that is only empty space: *luft*. A proving run clear of the mate
 Norwegian, a program record is not a *post*, the post processor. The brake of a rotary axis is not the clamp of the part. Holding tabs are not pins.
 Norwegian, a name of an operation, a tab or a strategy of the app stays in English, with the Norwegian word in brackets where it helps: *Drill (boring)*, *Bore (utboring)*. *Boring* alone is never a name: it is Drill in Norwegian and reads as Bore in English.
 Norwegian, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *sikkerhetshøyden for klemmene*.
+Norwegian, thread pitch: *stigning*; thread lead: the axial advance in one turn, in words. Posted: *postprosessert*. A guide: *ledekant*, *ledekjede*. Degrees in a sentence: *grader*.
