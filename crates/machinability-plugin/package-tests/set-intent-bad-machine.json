@@ -3,5 +3,5 @@
   "description": "CamCraftLabs#395: a machine that is not one of the intent's choices is refused with the choices, before anything is stored.",
   "design": "clean.sc",
   "params": {"machine": "5axis"},
-  "expect": {"error": "invalid_input", "message": "machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"}
+  "expect": {"error": "invalid_input", "message": "machine: `5axis` is not one of 3-axis mill, from the top only; 3-axis mill, the part turned to any of its six sides; 3+2: the six sides and the 45 degree directions; 4-axis indexer around X (A axis); 4-axis indexer around Y (B axis)"}
 }

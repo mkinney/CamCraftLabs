@@ -198,7 +198,7 @@
   "field.intent.hardened": "İşlendikten sonra sertleştirilir (çelikler)",
   "field.intent.hardened.help": "yes: işlendikten sonra su verilen çelik parça (MACH-HARDEN); no: sertleştirilmez. Boş: aynı kalır.",
   "field.intent.machine.help": "Şunlardan biri: {machines}. Boş: aynı kalır.",
-  "field.intent.material.help": "Değerlendirme penceresindeki listeden bir malzeme kimliği, örneğin aluminum-6061 veya stainless-304. Boş: aynı kalır.",
+  "field.intent.material.help": "Değerlendirme penceresindeki listeden bir malzeme, adına veya kimliğine göre. Boş: aynı kalır.",
   "field.intent.remove": "Alanları kaldır",
   "field.intent.remove.help": "Kaldırılacak alanlar, örneğin \"finish_ra stock\", veya {all}. Boş: hiçbiri.",
   "field.intent.square_fit": "Ceplere keskin köşeli bir şey girer",
