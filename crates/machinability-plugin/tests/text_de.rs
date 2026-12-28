@@ -104,18 +104,20 @@ fn german_keeps_the_words_a_user_types() {
     }
 }
 
-/// A name in „German quotes“ is the German name of a button, a ribbon label, a command or a
-/// choice of the plugin, as the user sees it.
+/// A name in „German quotes“ is the name a button, a ribbon label, a command or a choice of the
+/// plugin shows: the labels of the panel are the English ones of `plugin.json`, in every language
+/// (CamCraftLabs#1533), and the choices are German.
 #[test]
 fn german_names_its_own_buttons_as_they_are_shown() {
-    let names: Vec<&str> = german()
+    let names: Vec<String> = german()
         .iter()
         .filter(|(id, _)| {
             id.starts_with("button.")
                 || id.starts_with("ribbon.")
                 || (id.starts_with("entry.") && id.ends_with(".title"))
+                || id.starts_with("panel.tab.")
         })
-        .map(|(_, text)| *text)
+        .map(|(id, _)| CATALOGS.text("en", id).to_string())
         .collect();
     let choices: Vec<&str> = german()
         .iter()
@@ -127,7 +129,7 @@ fn german_names_its_own_buttons_as_they_are_shown() {
         for name in quoted(text, '„', '“').iter().filter(|n| !n.contains('{')) {
             seen += 1;
             assert!(
-                names.contains(&name.as_str()) || choices.iter().any(|c| c.contains(name.as_str())),
+                names.contains(name) || choices.iter().any(|c| c.contains(name.as_str())),
                 "{id}: „{name}“ is no button, command or choice"
             );
         }

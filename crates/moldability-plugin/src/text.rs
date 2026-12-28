@@ -149,6 +149,14 @@ pub fn t(id: &'static str) -> &'static str {
     CATALOGS.text(language(), id)
 }
 
+/// The label of a button or an entry as the panel shows it. The labels of `plugin.json` are the
+/// English ones: SolidCraft 0.75.0 refuses every call of a plugin whose `ui-provider.describe`
+/// differs from them (CamCraftLabs#1514), so a text that names a button names it by this English
+/// label in every language (CamCraftLabs#1533).
+pub fn label(id: &'static str) -> &'static str {
+    CATALOGS.text("en", id)
+}
+
 /// The text `id` with its `{name}` placeholders filled from `args`.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(t(id), args)

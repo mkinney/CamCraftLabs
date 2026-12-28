@@ -4,7 +4,7 @@
 //! Provenance: our own wording; the steps are those of `mold::make_script::script`.
 
 use crate::make_mold::{block_mm, settings};
-use crate::text::{t, tf};
+use crate::text::{label, t, tf};
 use mold::make::Plan;
 use plugin_panel::lines::{Tab, TabLine};
 use plugin_panel::mm;
@@ -105,7 +105,10 @@ pub fn first() -> Tab {
 pub fn say(tab: &Tab, ready: bool) -> String {
     if ready {
         let named = [
-            ("button", &t("button.make-mold") as &dyn std::fmt::Display),
+            (
+                "button",
+                &label("button.make-mold") as &dyn std::fmt::Display,
+            ),
             ("what", &t("mold.ready")),
         ];
         return tf("fix.area.named", &named);

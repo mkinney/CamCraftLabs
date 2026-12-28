@@ -41,8 +41,8 @@ fn a_panel_text_says_what_the_english_says() {
         ("entry.intent.text", "표면 거칠기", "정삭"),
         ("entry.set-intent.text", "표면 거칠기", "정삭"),
         ("requirement.not_run.finish", "표면 거칠기", "정삭"),
-        // One instruction: Confirm threads, with "all" in its remove field.
-        ("error.threads.unreadable", "나사 확인에서", "거나"),
+        // One instruction: the Confirm threads button as it is shown, with "all" in its remove field.
+        ("error.threads.unreadable", "Confirm threads", "거나"),
     ] {
         let text = with_language("ko", || t(id));
         assert!(text.contains(says), "{id} does not say {says}: {text}");

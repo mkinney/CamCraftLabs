@@ -8,7 +8,7 @@ use crate::clean::INFO_ROW;
 use crate::list::{FIXABLE, Model, Saved, find, kind};
 use crate::steps::Way;
 use crate::steps::make::sentence;
-use crate::text::{t, tf};
+use crate::text::{label, t, tf};
 use crate::ways::{self, ROUND};
 use plugin_panel::Item;
 
@@ -32,7 +32,10 @@ pub fn named(button: &'static str, way: &Way) -> String {
 
 /// What a button does, or why it is grey, after its name.
 fn said(button: &'static str, what: &str) -> String {
-    tf("fix.area.named", &[("button", &t(button)), ("what", &what)])
+    tf(
+        "fix.area.named",
+        &[("button", &label(button)), ("what", &what)],
+    )
 }
 
 /// The line of **Fix all corners**: whether it works, and what it does or why it is grey.
