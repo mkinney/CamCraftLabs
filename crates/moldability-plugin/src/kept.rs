@@ -9,7 +9,7 @@ use crate::mold_tab;
 use crate::report::{self, NONE_ROW};
 use crate::stale::{Last, SAY};
 use crate::steps::{self, Steps};
-use crate::text::t;
+use crate::text::{language, t};
 use machinability::text::with_language;
 use plugin_panel::lines::{self, Tab};
 use plugin_panel::{self as panel, Cell, switch};
@@ -165,6 +165,9 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 /// Why the last check did not finish, and on which design: the listener draws the same rows again.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Failed {
+    /// The language that the reason was said in: its rows are drawn in that one (CamCraftLabs#1538).
+    #[serde(default = "crate::language::english")]
+    pub language: String,
     pub design: Option<String>,
     pub problem: String,
     pub todo: String,
@@ -173,6 +176,7 @@ pub struct Failed {
 impl Failed {
     pub fn new(token: &Value, problem: &str, todo: &str) -> Failed {
         Failed {
+            language: language().into(),
             design: machinability_plugin::rated::design_id(token),
             problem: problem.into(),
             todo: todo.into(),
@@ -180,7 +184,7 @@ impl Failed {
     }
 
     fn cells(&self) -> Vec<(String, Cell)> {
-        failed_cells(&self.problem, &self.todo)
+        with_language(&self.language, || failed_cells(&self.problem, &self.todo))
     }
 }
 
@@ -197,7 +201,11 @@ pub fn unchecked_cells(
     let own = failed.filter(|f| id.is_some() && f.design == id);
     let cells = own.map_or_else(|| first_cells(mold), Failed::cells);
     let Some(noted) = noted else { return cells };
-    let mut old = failed.map(Failed::cells).unwrap_or_default();
+    // The reason's own rows are made once: the listener has little fuel.
+    let mut old = match own {
+        Some(_) => cells.clone(),
+        None => failed.map(Failed::cells).unwrap_or_default(),
+    };
     old.extend(report::status(&[noted]));
     panel::over(cells, &old)
 }
