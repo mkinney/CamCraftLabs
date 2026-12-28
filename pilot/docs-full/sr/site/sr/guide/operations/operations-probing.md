@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Ова страница је машински превод. Још је није проверио ниједан изворни говорник. Ако се разликује од енглеске странице, тачна је енглеска страница. Радионички термини на овом језику мање су поуздани од термина на другим језицима.
 
-Ова страница је референца за **Probe**, у групи **Drilling** на траци [операција](@/guide/operations/_index.md). За саме картице и шта се бира кликом погледајте ту страницу; шта уопштено значи одбијање, погледајте у [Читање поруке о одбијању](@/guide/reference/refusals.md).
+Ова страница је референца за **Probe**, у групи **Probe** на траци [операција](@/guide/operations/_index.md). За саме картице и шта се бира кликом погледајте ту страницу; шта уопштено значи одбијање, погледајте у [Читање поруке о одбијању](@/guide/reference/refusals.md).
 
 Дужине су у mm (инчи у документу у инчима), помаци у mm/min (in/min).
 
@@ -81,4 +81,4 @@ aliases = ["guide/operations-probing/"]
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -56,8 +56,8 @@ CamCraft не прави посебно стезање за сваки угао.
 
 ## Модел, припремак и нулта тачка обратка
 
-1. **Увезите модел.** Кликните на {{ <icon name="folder-open" /> }} **Model** и изаберите `examples/models/first-4axis-part.obj`. OBJ датотека нема мерну јединицу и CamCraft њене бројеве чита као милиметре. Страница Stock приказује величину модела: 1.5 x 0.75 x 0.75 in. Оса шипке је оса X. Слободни крај је на X 0, а оса пролази кроз Y 0, Z 0.
-2. **Подесите припремак.** На траци кликните на {{ <icon name="tree-stock" /> }} **Stock**. Изаберите **Box**, поставите **Extra material** на 0 и кликните на **Fit to Models**. Припремак је сада квадар у који стаје округла шипка: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, уз **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Припремак типа Cylinder увек стоји дуж Z, па не може представљати шипку дуж X. Квадар додирује шипку на четири стране које се у овом послу обрађују.
+1. **Увезите модел.** Изаберите **File** > **Import model…** и одаберите `examples/models/first-4axis-part.obj`. OBJ датотека нема мерну јединицу и CamCraft њене бројеве чита као милиметре. Страница Stock приказује величину модела: 1.5 x 0.75 x 0.75 in. Оса шипке је оса X. Слободни крај је на X 0, а оса пролази кроз Y 0, Z 0.
+2. **Прилагодите припремак.** Отворите мени групе **Setup** (кликните на њен назив испод дугмади) и изаберите {{ <icon name="tree-stock" /> }} **Stock**. Изаберите **Box** и **Around the model** и поставите **Add sides**, **Add top** и **Add bottom** на 0. Свака вредност се примењује када напустите њено поље. Припремак је сада квадар у који стаје округла шипка: **Length (X)** 1.5, **Width (Y)** 0.75 и **Height (Z)** 0.75, уз (под **Position and rotation**) **X center** -0.75, **Y center** 0 и **Z bottom** -0.375. Припремак типа Cylinder увек стоји дуж Z, па не може представљати шипку дуж X. Квадар додирује шипку на четири стране које се у овом послу обрађују.
 3. **Проверите нулту тачку обратка.** Кликните на {{ <icon name="tree-wcs" /> }} **Origin**. Оставите координате исходишта **X origin**, **Y origin** и **Z origin** на 0. Нулта тачка обратка G54 тада је на слободном крају шипке, на средишњој линији A.
 
 Нулта тачка обратка мора бити на средишњој линији A. `tormach.cps` записује сваки позиционирани рез у координатном систему заокренутог дела, а то је тачно само када су G54 Y0 и Z0 на линији око које се део обрће. На машини:
@@ -69,7 +69,7 @@ CamCraft не прави посебно стезање за сваки угао.
 
 ## Алати
 
-Кликните на {{ <icon name="tools" /> }} **Tools**, затим на **New tool…**. Уређивач се отвара са вретенастим глодалом. Направите два алата:
+Кликните на {{ <icon name="tools" /> }} **Tools**, затим на **New...** и **New tool…**. Уређивач се отвара са вретенастим глодалом. Направите два алата:
 
 | Поље | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 је равно вретенасто глодало 1/4 in. Његово ра
 
 ## Пет операција
 
-Свака операција је {{ <icon name="op-slot" /> }} **Slot** са картице радног тока **2D**: један прав пролаз између две унете тачке. За сваки ред у табелама испод:
+Свака операција је {{ <icon name="op-slot" /> }} **Slot** из групе **2D** на траци: један прав пролаз између две унете тачке. За сваки ред у табелама испод:
 
 1. Додајте **Slot**. Подесите **Tool**, а **Source** оставите на Stock.
 2. Кликните на **Rename**, унесите име и изаберите **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sr&commit=44e08de6b5a8fde1826b2323b462d469fece30b6).
+**Предложите измену:** [исправите превод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [исправите енглески текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
