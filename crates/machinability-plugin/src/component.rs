@@ -74,13 +74,7 @@ fn data() -> Option<String> {
 fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginError> {
     let record = crate::rated::record(token, fingerprint(), status);
     let top = crate::steps::top(&saved.model);
-    // The lines above the list of the tabs Fix and All, for the listener (CamCraftLabs#1498).
-    let say = [
-        vec![crate::steps::say(&saved.model)],
-        crate::fixarea::say(saved),
-    ];
-    let record = crate::rated::with_top(record, top, data());
-    store_rating(token, crate::rated::with_say(record, say))
+    store_rating(token, crate::rated::with_top(record, top, data()))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
@@ -144,12 +138,20 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
     files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), &text)
 }
 
-/// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
-fn draw(saved: &Saved) -> Result<(), PluginError> {
+/// Clears the panel (`set-data` cannot take a row away), draws `cells` and keeps their say lines for
+/// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
+fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
+    let said = crate::listen::say_of(&cells);
     ui::clear_data(PANEL)?;
+    ui::set_data(PANEL, &to_wit(cells))?;
+    user_storage::set(crate::listen::SAY, &said)
+}
+
+/// Draws `saved` and the log.
+fn draw(saved: &Saved) -> Result<(), PluginError> {
     let mut cells = crate::report::screen(saved);
     cells.extend(crate::runlog::rows(&log_lines()?));
-    ui::set_data(PANEL, &to_wit(cells))?;
+    redraw(cells)?;
     // The buttons that are on, for the listener.
     let on = json!(crate::on::record(saved)).to_string();
     user_storage::set(crate::on::KEY, &on)?;
@@ -189,8 +191,7 @@ fn status(text: &str) -> Result<(), PluginError> {
 
 /// Draws the panel of a design that has no rating.
 fn first(text: &str) -> Result<(), PluginError> {
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(crate::report::first(text)))
+    redraw(crate::report::first(text))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {

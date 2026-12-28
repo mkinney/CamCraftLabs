@@ -94,13 +94,6 @@ pub fn with_top(mut record: Value, top: [String; 2], data: Option<String>) -> Va
     record
 }
 
-/// `record` with the lines above the list of the tabs Fix and All that the rating drew, for the
-/// listener to write them over the panel again (CamCraftLabs#1498).
-pub fn with_say(mut record: Value, say: [Vec<String>; 2]) -> Value {
-    record["say"] = json!(say);
-    record
-}
-
 /// The plugin's data in the design (the requirement, the intent and the confirmed threads) as a
 /// short text, from the reply of `storage.get`: another text is a design that no longer asks for
 /// what was checked. `None` when the reply does not read.

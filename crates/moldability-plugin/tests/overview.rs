@@ -212,3 +212,19 @@ fn an_older_panel_asks_to_check_again() {
     assert!(!old.lines);
     assert_eq!(old.say()[1], vec![t("step.press").to_string()]);
 }
+
+/// A panel with lines that a build before the flag kept has its lines still: it does not ask for a check
+/// while its buttons are on, and lists no finding twice (CamCraftLabs#1498).
+#[test]
+fn a_panel_with_lines_and_no_flag_is_not_an_older_one() {
+    for name in ["wall", "boss", "undercut"] {
+        let c = checked(name);
+        assert!(!c.panel.overview.is_empty(), "{name}");
+        let mut value = serde_json::to_value(&c.panel).expect("json");
+        value.as_object_mut().expect("object").remove("lines");
+        let kept: Kept = serde_json::from_value(value).expect("the panel reads");
+        assert!(!kept.lines);
+        assert_eq!(kept.say(), c.panel.say(), "{name}");
+        assert_eq!(kept.cells(), c.panel.cells(), "{name}");
+    }
+}

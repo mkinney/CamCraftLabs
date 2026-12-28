@@ -195,11 +195,17 @@ fn buttons(s: &Steps) -> (Vec<String>, Vec<String>) {
     (above, on_top)
 }
 
+/// Whether no check filled `k`, or one of a version before the lines of this tab: it has neither the flag
+/// nor any line. A panel with lines and no flag is of a version between the two (CamCraftLabs#1498).
+fn is_old(k: &Kept) -> bool {
+    !k.lines && k.overview.is_empty()
+}
+
 /// The lines above the list of the kept panel `k`: a panel that no check of this version filled
 /// says to press Check part first; a kept check says what its buttons do or why they are grey,
 /// also when the check found nothing at all (CamCraftLabs#1498).
 pub fn say(k: &Kept) -> Vec<String> {
-    if !k.lines {
+    if is_old(k) {
         return vec![t("step.press").into()];
     }
     buttons(&k.steps).0
@@ -210,7 +216,7 @@ pub fn items(k: &Kept) -> Vec<Item> {
     let info = |text: &str| Item::new(NONE_ROW, text, 0);
     let mut out = Vec::new();
     // A panel that a version before the lines kept has none: it shows everything.
-    let old = !k.lines;
+    let old = is_old(k);
     if !old {
         out.extend(buttons(&k.steps).1.iter().map(|text| info(text)));
     }
