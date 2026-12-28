@@ -96,6 +96,13 @@ class TextHeroes(unittest.TestCase):
         self.assertIn("G83 with no Q given in this cycle run", hero)
         self.assertIn("Tormach Knowledge Base: Programming - 1100MX p.18", hero)
 
+    def test_the_label_names_the_rules_that_the_caption_names(self):
+        # A phone and a low window hide the caption, and role="img" hides it from a screen reader (CamCraftLabs#1523).
+        for hero in (heroes.nclint_hero(NC), heroes.postcheck_hero(POST)):
+            label = re.search(r'aria-label="([^"]*)"', hero).group(1)
+            rules = re.search(r"<figcaption>.*? (with the .+? rules) ", hero).group(1)
+            self.assertIn(rules, label)
+
     def test_postcheck_hero_needs_an_error(self):
         with self.assertRaises(heroes.HeroError):
             heroes.postcheck_hero({"findings": [POST["findings"][0]]})

@@ -22,3 +22,7 @@ fault-continue-in-repeat.ngc
 fault-break-in-repeat.ngc
 fault-break-in-if.ngc
 fault-continue-in-if.ngc
+fault-ten-calls.ngc
+clean-nine-calls.ngc
+fault-calls-itself.ngc
+clean-calls-itself.ngc
