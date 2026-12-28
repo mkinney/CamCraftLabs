@@ -7,7 +7,6 @@
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
-use plugin_panel::lines::{self, Tab, TabLine};
 use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, say_rows, switch, wrap};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -44,9 +43,6 @@ pub struct Last {
     /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
     pub say: [Vec<String>; 3],
     pub made: Option<Made>,
-    /// The tab Mold of the checked design, which [`Last::take_away`] keeps out of sight until
-    /// the checked shape is back (CamCraftLabs#1512).
-    pub mold: Option<Tab>,
 }
 
 /// What the design is to the check.
@@ -77,7 +73,6 @@ impl Last {
             on: String::new(),
             say: Default::default(),
             made: None,
-            mold: None,
         })
     }
 
@@ -115,12 +110,6 @@ impl Last {
         self
     }
 
-    /// The record with the tab Mold `mold` of the checked design.
-    pub fn with_mold(mut self, mold: &Tab) -> Last {
-        self.mold = Some(mold.clone());
-        self
-    }
-
     /// The flags of the buttons that this check turned on.
     fn buttons(&self, on: bool) -> Vec<(String, Cell)> {
         switch::cells(self.on.split_whitespace(), on)
@@ -155,20 +144,9 @@ impl Last {
     }
 
     /// The cells that take the answer and the steps of this check off the panel, and turn its
-    /// buttons off: they work on the checked shape only. The tab Mold keeps its steps out of
-    /// sight as well: a click on them would only open their text of another design
-    /// (CamCraftLabs#1512).
+    /// buttons off: they work on the checked shape only.
     pub fn take_away(&self) -> Vec<(String, Cell)> {
-        let mut out = self.replaced(&steps::unchecked(), &steps::old(), t("step.press"));
-        let stale = lines::rows(crate::mold_tab::BIND, &stale_mold());
-        let rows = drawn(&stale);
-        out.extend(stale);
-        // The listener cannot clear a row: the mold rows of the checked design that the stale
-        // heading does not cover become empty (CamCraftLabs#1512). The kept tab is counted, not
-        // built: the cells of a whole tab are a dear part of the listener's fixed fuel.
-        let before = self.mold.as_ref().map_or(0, lines::row_count);
-        out.extend(over(crate::mold_tab::BIND, rows, before));
-        out
+        self.replaced(&steps::unchecked(), &steps::old(), t("step.press"))
     }
 
     /// [`Last::take_away`], but on the mold that was made of the part the panel says that it is one.
@@ -202,29 +180,15 @@ impl Last {
         for (bind, texts) in SAY.iter().zip(&self.say) {
             out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
         }
-        let empty = Tab::default();
-        let mold = self.mold.as_ref().unwrap_or(&empty);
-        let kept = lines::rows(crate::mold_tab::BIND, mold);
-        let rows = drawn(&kept);
-        out.extend(kept);
-        // The stale heading took those rows; the ones it had and the kept tab does not fill
-        // become empty, for the listener cannot clear a row (CamCraftLabs#1512).
-        let taken = lines::row_count(&stale_mold());
-        out.extend(over(crate::mold_tab::BIND, rows, taken));
         out.extend(self.buttons(true));
         out
     }
 
-    /// The record as user storage keeps it. The tab Mold is kept without the full text of its
-    /// closed lines (CamCraftLabs#1512): the listener draws the tab as the check left it, so a
-    /// closed line needs its text and the fact that it opens, not its full text — which the kept
-    /// panel of the work folder has. Reading the whole tab back would be the largest cost a
-    /// listener run pays under the mold tab. The open line keeps its text: the panel shows it open.
+    /// The record as user storage keeps it.
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
-            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made,
-            "mold": self.mold.as_ref().map(kept_mold)})
+            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
     }
 
     /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
@@ -243,7 +207,6 @@ impl Last {
             on: on.unwrap_or_default(),
             say: v.get("say").and_then(read).unwrap_or_default(),
             made: v.get("made").and_then(read),
-            mold: v.get("mold").and_then(read),
         })
     }
 
@@ -275,57 +238,6 @@ impl Last {
         let now = listen::revision(token);
         now.is_some() && now == self.revision
     }
-}
-
-/// The tab Mold while the design is not the checked one: one line that says so
-/// (CamCraftLabs#1512).
-fn stale_mold() -> Tab {
-    Tab {
-        lines: vec![TabLine::heading(t("status.stale"))],
-        open: None,
-    }
-}
-
-/// The rows the cells `cells` draw: one for each row of their table.
-fn drawn(cells: &[(String, Cell)]) -> usize {
-    cells
-        .iter()
-        .filter(|(path, _)| path.ends_with("/id"))
-        .count()
-}
-
-/// The tab Mold as the record keeps it: each closed line's text without its full text
-/// (CamCraftLabs#1512).
-fn kept_mold(mold: &Tab) -> Tab {
-    Tab {
-        lines: mold
-            .lines
-            .iter()
-            .enumerate()
-            .map(|(n, l)| TabLine {
-                text: l.text.clone(),
-                why: l.why.as_ref().map(|why| {
-                    if mold.open == Some(n) {
-                        why.clone()
-                    } else {
-                        String::new()
-                    }
-                }),
-            })
-            .collect(),
-        open: mold.open,
-    }
-}
-
-/// Empty rows from `from` up to `to`, so that the rows a table had and the new cells do not
-/// cover are cleared: `set-data` cannot take a row away (as [`steps::cells_over`]).
-fn over(bind: &str, from: usize, to: usize) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    for k in from..to {
-        out.extend(plugin_panel::cell_row(bind, k, "", ""));
-        out.push((format!("/{bind}/{k}/indent"), Cell::Integer(0)));
-    }
-    out
 }
 
 /// The two rows on top, and the tab Fix, on the finished mold.

@@ -222,15 +222,6 @@ impl Item {
     }
 }
 
-/// The rows `items` take in the table: as many as [`item_rows`] would build, counted without the
-/// cells. The listeners run on a small fixed fuel, and a tab's cells are dear to build (CamCraftLabs#1512).
-pub fn items_rows(items: &[Item]) -> usize {
-    items
-        .iter()
-        .map(|i| wrap(&i.text, room(i.indent)).len())
-        .sum()
-}
-
 /// The cells of the list `items` in the table `bind`, three for each row. A text that is longer than
 /// its row goes on in the next one, which has the same id and indent: no text is cut, and a click on
 /// either row is a click on the same thing.

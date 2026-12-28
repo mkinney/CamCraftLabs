@@ -45,7 +45,7 @@ pub(super) fn draw_kept(
     let last = Last::new(token, shape, &panel.status);
     keep(last.map(|l| {
         let l = l.with_steps(&panel.steps).with_buttons(&panel.on());
-        l.with_say(panel.say()).with_mold(&panel.mold)
+        l.with_say(panel.say())
     }))
 }
 

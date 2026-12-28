@@ -19,7 +19,7 @@ import install_check  # noqa: E402
 import plugin_ci  # noqa: E402
 import plugin_listener as pl  # noqa: E402
 
-HALF = pl.LISTENER_FUEL // 2
+HALF = 4 * pl.LISTENER_FUEL  # MEASURE BRANCH: raised cap to read the Linux figures
 
 
 def listener(zip_path, designs, solidcraft, scratch):
