@@ -1,0 +1,20 @@
+{
+  "description": "CamCraftLabs#1504: a plugin that starts with German already saved, as an earlier build may have left it, is not locked: Check part, a step button that answers in German, a check that saves English again, the same button in English, and Settings (interactive_required: headless SolidCraft has no window).",
+  "design": "slot_plate.sc",
+  "user_data": {
+    "settings": {"directions": "6", "tool_min_radius": 1, "language": "de"},
+    "language": "de"
+  },
+  "steps": [
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "en"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"moved": false, "status": "This is the first step."}},
+    {"entry": "settings", "params": {"panel": "machinability", "event": "press"},
+     "expect_error": "interactive_required"}
+  ]
+}

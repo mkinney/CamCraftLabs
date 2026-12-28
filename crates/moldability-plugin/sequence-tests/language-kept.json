@@ -1,0 +1,18 @@
+{
+  "description": "CamCraftLabs#1504: a plugin that starts with German already saved, as an earlier build may have left it, is not locked: Check part, a step button that answers in German, a check that saves English again, the same button in English, and Settings (interactive_required: headless SolidCraft has no window).",
+  "design": "draft.sc",
+  "user_data": {
+    "settings": {"language": "de"},
+    "language": "de"
+  },
+  "steps": [
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"finding_count": 3}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"},
+     "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "check", "params": {"language": "en"}, "expect": {"finding_count": 3}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"},
+     "expect": {"moved": false, "status": "This is the first step."}},
+    {"entry": "settings", "params": {"panel": "moldability", "event": "press"},
+     "expect_error": "interactive_required"}
+  ]
+}

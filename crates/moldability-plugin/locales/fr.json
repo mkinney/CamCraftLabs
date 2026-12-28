@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Dureté en Shore A (caoutchouc uniquement ; 0 = non indiquée)"},
   "field.hinge": {"from": "fbcae00f", "text": "Charnière intégrée (un voile mince qui plie)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Face plane du voile mince, une par charnière"},
+  "field.language": {"from": "9a73db9b", "text": "Langue"},
   "field.machine": {"from": "8dd1def5", "text": "Presse à injecter (Créer le moule dimensionne le moule pour elle)"},
   "field.material": {"from": "ea41873f", "text": "Matériau (un plastique pour l'injection, HDPE ou LDPE pour le rotomoulage, un métal que le procédé de coulée accepte, du caoutchouc pour le caoutchouc)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Longueur d'écoulement divisée par la paroi que votre propre injection d'essai a atteinte, pour Créer le moule (0 = non mesurée)"},

@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Dureza en Shore A (solo caucho; 0 = no indicada)"},
   "field.hinge": {"from": "fbcae00f", "text": "Bisagra integral (una membrana delgada que se dobla)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Cara plana de la membrana delgada, una por cada bisagra"},
+  "field.language": {"from": "9a73db9b", "text": "Idioma"},
   "field.machine": {"from": "8dd1def5", "text": "Máquina de inyección (Crear molde dimensiona el molde para ella)"},
   "field.material": {"from": "ea41873f", "text": "Material (un plástico para inyección, HDPE o LDPE para rotomoldeo, un metal que admita el proceso de colada, caucho para el caucho)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Longitud de flujo dividida por la pared que alcanzó su propia inyectada de prueba, para Crear molde (0 = no medida)"},

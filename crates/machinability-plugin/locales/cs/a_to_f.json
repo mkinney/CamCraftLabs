@@ -215,6 +215,7 @@
   "field.jaws.kind.help": "Druh čelistí; když chybí, použije se druh, který navrhuje první způsob upnutí s čelistmi. Měkké čelisti jsou poslední.",
   "field.jaws.setup": "Strana",
   "field.jaws.setup.help": "Upnutí, ve kterém se čelisti zavírají, podle jeho strany (`top`, `right` ...); když chybí, první upnutí, jehož způsoby drží součást čelistmi.",
+  "field.language": "Jazyk",
   "field.like": "Každý nález jako číslo (0 = vypnuto)",
   "field.machine": "Stroj",
   "field.machine.help": "U stroje označeného „meze z návodu k obsluze“ se kontrolují i otáčky vřetena a jeho nálezy citují stránku návodu.",

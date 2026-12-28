@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "Le type de mors ; en son absence, le type que suggère la première prise de pièce qui est une paire de mors. Les mors doux viennent en dernier.",
   "field.jaws.setup": "Côté",
   "field.jaws.setup.help": "Le côté du posage sur lequel les mors ferment (`top`, `right` ...) ; en son absence, le premier posage dont les prises de pièce tiennent la pièce avec des mors.",
+  "field.language": "Langue",
   "field.like": "Tous les constats similaires au numéro (0 = désactivé)",
   "field.machine": "Machine",
   "field.machine.help": "Une machine marquée « limites du manuel opérateur » vérifie aussi la vitesse de broche, et ses constats citent la page du manuel.",

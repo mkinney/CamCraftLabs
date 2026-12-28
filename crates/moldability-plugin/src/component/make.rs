@@ -10,8 +10,8 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{draw_kept, draw_over, keep, last_check, status};
 use super::{
-    complete, export, fingerprint, hinge_marks, limits, model_faces, no_place, parts, run, say,
-    settings_for, token, values_for, with_pick,
+    complete, export, fingerprint, hinge_marks, language, limits, model_faces, no_place, parts,
+    run, say, settings_for, token, values_for, with_pick,
 };
 use crate::text::{t, tf};
 use crate::{make_mold, mold_tab, options};
@@ -29,8 +29,13 @@ pub(super) fn stands(params: &Value) -> Result<bool, PluginError> {
     Ok(last.is_mold(&token()?, fingerprint().as_deref()))
 }
 
-/// What such a press does: it says that Undo comes first, after what was made (CamCraftLabs#1503).
+/// What such a press does: it says that Undo comes first, after what was made (CamCraftLabs#1503),
+/// on the panel that is there and so in its language.
 pub(super) fn undo_first() -> Result<Value, PluginError> {
+    machinability::text::with_language(&language::drawn(), say_undo_first)
+}
+
+fn say_undo_first() -> Result<Value, PluginError> {
     let (now, shape) = (token()?, fingerprint());
     let line = match last_check()? {
         Some(last) => last.pressed(&now, shape.as_deref()),

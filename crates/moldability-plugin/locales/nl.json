@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Hardheid in Shore A (alleen rubber; 0 = niet opgegeven)"},
   "field.hinge": {"from": "fbcae00f", "text": "Filmscharnier (een dunne brug die buigt)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Plat vlak van de dunne brug, één voor elk scharnier"},
+  "field.language": {"from": "9a73db9b", "text": "Taal"},
   "field.machine": {"from": "8dd1def5", "text": "Spuitgietmachine (Matrijs maken bemeet de matrijs hierop)"},
   "field.material": {"from": "ea41873f", "text": "Materiaal (een kunststof voor spuitgieten, HDPE of LDPE voor rotatiegieten, een metaal dat het gietproces verwerkt, rubber voor rubber)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Vloeilengte gedeeld door de wand die uw eigen proefshot haalde, voor Matrijs maken (0 = niet gemeten)"},

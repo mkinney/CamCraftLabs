@@ -20,9 +20,11 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): cosmetic_faces, flow_leaders, gate,
-/// gate_at, hardness, hinge, hinge_faces, machine, material, measured_ratio, parting, process, pull, pull_pick,
-/// pull_xyz, shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 21] = [
+/// gate_at, hardness, hinge, hinge_faces, language (the user's language, CamCraftLabs#1504),
+/// machine, material, measured_ratio, parting, process, pull, pull_pick, pull_xyz, shutoff_faces,
+/// side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 22] = [
+    "language",
     "process",
     "material",
     "machine",

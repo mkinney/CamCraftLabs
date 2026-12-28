@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Shore A keménység (csak guminál; 0 = nincs megadva)"},
   "field.hinge": {"from": "fbcae00f", "text": "Filmzsanér (vékony, hajló filmréteg)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "A vékony filmréteg sík lapja, zsanéronként egy"},
+  "field.language": {"from": "9a73db9b", "text": "Nyelv"},
   "field.machine": {"from": "8dd1def5", "text": "Fröccsöntő gép (a Szerszám létrehozása ehhez méretezi a szerszámot)"},
   "field.material": {"from": "ea41873f", "text": "Anyag (fröccsöntéshez műanyag, rotációs öntéshez HDPE vagy LDPE, öntéshez az eljárásnak megfelelő fém, gumihoz gumi)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "A folyási úthossz és a falvastagság aránya, amelyet az Ön saját próbafröccsöntése elért, a Szerszám létrehozása gomb számára (0 = nincs megmérve)"},

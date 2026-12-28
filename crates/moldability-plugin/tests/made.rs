@@ -171,7 +171,8 @@ fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
     let mut p = planned();
     let part = || Some("part".to_string());
     let draw_again = |p: &Kept, before: Last, n: u32| {
-        let last = Last::drawn(Some(before), p, &token("a", n), part()).expect("record");
+        let before = Some((before, p.language.clone()));
+        let last = Last::drawn(before, p, &token("a", n), part()).expect("record");
         Last::from_json(&last.to_json()).expect("reads")
     };
     let mut last = record(&p);
@@ -188,10 +189,16 @@ fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(shown.status, p.status);
     // The check of another shape, or of another design, is not of the part of that mold.
-    let other = Last::drawn(Some(last.clone()), &p, &token("a", 6), Some("x".into()));
+    let before = |spoken: &str| Some((last.clone(), spoken.to_string()));
+    let other = Last::drawn(before("en"), &p, &token("a", 6), Some("x".into()));
     assert_eq!(other.expect("record").made, None);
-    let other = Last::drawn(Some(last), &p, &token("b", 1), part());
+    let other = Last::drawn(before("en"), &p, &token("b", 1), part());
     assert_eq!(other.expect("record").made, None);
+    // Nor is the check in another language: what was made is said in the first one (CamCraftLabs#1504).
+    let other = Last::drawn(before("de"), &p, &token("a", 6), part());
+    assert_eq!(other.expect("record").made, None);
+    let same = Last::drawn(before("en"), &p, &token("a", 6), part());
+    assert!(same.expect("record").made.is_some());
 }
 
 /// The sequence that CI clicks through in SolidCraft expects the line that the plan of its design gives.

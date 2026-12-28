@@ -211,6 +211,7 @@
   "field.jaws.kind.help": "El tipo de mordaza; cuando falta, el tipo que sugiere la primera forma de sujetar que es un par de mordazas. Las mordazas blandas van en último lugar.",
   "field.jaws.setup": "Lado",
   "field.jaws.setup.help": "El lado del amarre sobre el que cierran las mordazas (`top`, `right` ...); cuando falta, el primer amarre cuyas formas de sujetar sostienen la pieza con mordazas.",
+  "field.language": "Idioma",
   "field.like": "Todos los hallazgos como el número (0 = desactivado)",
   "field.machine": "Máquina",
   "field.machine.help": "Una máquina marcada como \"límites según el manual del operador\" comprueba además la velocidad del husillo, y sus hallazgos citan la página del manual.",

@@ -91,7 +91,8 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         return refuse(&tf("fix.one_body", &[("n", &bodies.len())]));
     }
     // The steps to go on from: of this shape, checked with the same settings.
-    let old = current()?.ok().filter(|k| k.values == values);
+    let same = |k: &crate::kept::Kept| crate::language::same_check(&k.values, &values);
+    let old = current()?.ok().filter(same);
     control::progress(0.1, t("progress.checking"));
     let text = export(&bodies)?;
     // The second check uses the memory of the first again: WebAssembly memory never shrinks, so

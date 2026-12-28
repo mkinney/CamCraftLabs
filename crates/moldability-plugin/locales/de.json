@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Härte in Shore A (nur Gummi; 0 = nicht angegeben)"},
   "field.hinge": {"from": "fbcae00f", "text": "Filmscharnier (ein dünner Steg, der sich biegt)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Ebene Fläche des dünnen Stegs, eine je Scharnier"},
+  "field.language": {"from": "9a73db9b", "text": "Sprache"},
   "field.machine": {"from": "8dd1def5", "text": "Spritzgießmaschine (Form erzeugen legt die Form auf sie aus)"},
   "field.material": {"from": "ea41873f", "text": "Material (ein Kunststoff für das Spritzgießen, HDPE oder LDPE für das Rotationsformen, ein Metall, das das Gießverfahren verarbeitet, Gummi für Gummi)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Fließlänge geteilt durch Wanddicke, die Ihr eigener Probeschuss erreicht hat, für Form erzeugen (0 = nicht gemessen)"},

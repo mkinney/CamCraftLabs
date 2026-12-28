@@ -215,6 +215,7 @@
   "field.jaws.kind.help": "Rodzaj szczęk; gdy go brak, rodzaj z pierwszego sposobu mocowania, który używa szczęk. Szczęki miękkie są ostatnie.",
   "field.jaws.setup": "Strona",
   "field.jaws.setup.help": "Strona zamocowania, w którym zaciskają się szczęki (`top`, `right` ...); gdy jej brak, pierwsze zamocowanie, którego sposoby trzymają część szczękami.",
+  "field.language": "Język",
   "field.like": "Każda uwaga podobna do numeru (0 = wył.)",
   "field.machine": "Obrabiarka",
   "field.machine.help": "Dla obrabiarki z opisem „limity z instrukcji obsługi” sprawdzana jest też prędkość obrotowa wrzeciona, a uwagi podają stronę instrukcji.",

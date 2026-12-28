@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Shore A 硬度（仅用于橡胶；0 = 未给出）"},
   "field.hinge": {"from": "fbcae00f", "text": "活动铰链（可弯曲的薄片）"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "薄片的平面，每个铰链一个"},
+  "field.language": {"from": "9a73db9b", "text": "语言"},
   "field.machine": {"from": "8dd1def5", "text": "注塑机（生成模具按它确定模具尺寸）"},
   "field.material": {"from": "ea41873f", "text": "材料（注塑用塑料，滚塑用 HDPE 或 LDPE，铸造工艺可用的金属，橡胶工艺用橡胶）"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "您自己的试模所达到的流长除以壁厚，用于生成模具（0 = 未测量）"},

@@ -27,6 +27,7 @@ const CATALOGS: Catalogs = Catalogs {
 fn a_language_gives_its_own_text() {
     assert_eq!(CATALOGS.text("en", "a.title"), "Results");
     assert_eq!(CATALOGS.text("de", "a.title"), "Ergebnisse");
+    assert_eq!(CATALOGS.text("de-at", "a.title"), "Ergebnis");
     for tag in ["de-CH", "de_CH", "DE", " de "] {
         assert_eq!(CATALOGS.text(tag, "a.title"), "Ergebnisse", "{tag}");
     }

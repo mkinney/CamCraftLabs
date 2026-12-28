@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Twardość w Shore A (tylko guma; 0 = nie podano)"},
   "field.hinge": {"from": "fbcae00f", "text": "Zawias filmowy (cienka błona, która się zgina)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Płaska powierzchnia cienkiej błony, jedna dla każdego zawiasu"},
+  "field.language": {"from": "9a73db9b", "text": "Język"},
   "field.machine": {"from": "8dd1def5", "text": "Wtryskarka („Utwórz formę” wymiaruje do niej formę)"},
   "field.material": {"from": "ea41873f", "text": "Materiał (tworzywo do wtrysku, HDPE lub LDPE do formowania rotacyjnego, metal odpowiedni dla procesu odlewania, guma do gumy formowanej)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Długość płynięcia podzielona przez grubość ścianki, którą osiągnął Twój własny wtrysk próbny, dla „Utwórz formę” (0 = nie zmierzono)"},

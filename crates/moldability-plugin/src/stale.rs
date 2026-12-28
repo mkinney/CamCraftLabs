@@ -78,21 +78,23 @@ impl Last {
     }
 
     /// The record of `panel`, drawn for the design `token` names with the shape `shape`, over the
-    /// record `before`. A panel that is drawn again (**Show all**, a line that opens, a step) is
-    /// still of the part that the mold was made of: a redo is that mold again (CamCraftLabs#1503).
+    /// record `before` of a panel in the language beside it. A panel that is drawn again (**Show
+    /// all**, a line that opens, a step) is still of the part that the mold was made of: a redo is
+    /// that mold again (CamCraftLabs#1503). In another language it is not kept: what the button said
+    /// is a text of the first one (CamCraftLabs#1504).
     pub fn drawn(
-        before: Option<Last>,
+        before: Option<(Last, String)>,
         panel: &Kept,
         token: &Value,
         shape: Option<String>,
     ) -> Option<Last> {
-        let same = |l: &Last| l.is_of_design(token) && l.is_of_shape(shape.as_deref());
-        let made = before.filter(same).and_then(|l| l.made);
-        let last = Last::new(token, shape, &panel.status)?;
-        let last = last.with_steps(&panel.steps).with_buttons(&panel.on());
+        let same = |(l, spoken): &(Last, String)| {
+            *spoken == panel.language && l.is_of_design(token) && l.is_of_shape(shape.as_deref())
+        };
+        let made = before.filter(same).and_then(|(l, _)| l.made);
         Some(Last {
             made,
-            ..last.with_say(panel.say())
+            ..panel.record(token, shape)?
         })
     }
 

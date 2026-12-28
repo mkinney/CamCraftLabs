@@ -4,7 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{files, ui_v2 as ui, user_storage};
-use super::{fingerprint, invalid, stored, to_wit, token};
+use super::{fingerprint, invalid, language, stored, to_wit, token};
 use crate::kept::{self, Failed, Kept};
 use crate::options::PANEL;
 use crate::stale::{self, Last};
@@ -28,6 +28,7 @@ fn noted() -> Result<Option<String>, PluginError> {
 /// away).
 pub(super) fn draw(cells: Vec<(String, Cell)>, status: &str) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
+    language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(cells))?;
     user_storage::set(SHOWN_KEY, &json!(status).to_string())?;
     ui::show_panel(PANEL, true)
@@ -39,10 +40,12 @@ pub(super) fn draw_kept(
     token: &Value,
     shape: Option<String>,
 ) -> Result<(), PluginError> {
+    // The record and the language of the panel that this one takes the place of.
+    let before = last_check()?.map(|last| (last, language::drawn()));
     draw(panel.cells(), &panel.status)?;
     let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
     files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)?;
-    keep(Last::drawn(last_check()?, panel, token, shape))
+    keep(Last::drawn(before, panel, token, shape))
 }
 
 /// The user-storage key of why the last check did not finish.

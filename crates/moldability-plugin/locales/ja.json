@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "硬度 Shore A（ゴムのみ。0 = 指定なし）"},
   "field.hinge": {"from": "fbcae00f", "text": "インテグラルヒンジ（曲がる薄肉部）"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "薄肉部の平らな面。ヒンジごとに一つ"},
+  "field.language": {"from": "9a73db9b", "text": "言語"},
   "field.machine": {"from": "8dd1def5", "text": "射出成形機（金型を作成はこれに合わせて金型の寸法を決めます）"},
   "field.material": {"from": "ea41873f", "text": "材料（射出成形はプラスチック、回転成形は HDPE か LDPE、鋳造は工法が扱える金属、ゴム成形はゴム）"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "お手元の試し打ちで到達した流動長÷肉厚、金型を作成で使用（0 = 未測定）"},

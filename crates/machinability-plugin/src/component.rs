@@ -19,7 +19,7 @@ use crate::steps::{BACK, NEXT, OTHER, WHY};
 use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{
-    clock, commands, control, design_state, files, forms, log, ui_v2 as ui, user_storage,
+    clock, commands, control, design_state, files, log, ui_v2 as ui, user_storage,
 };
 use serde_json::{Value, json};
 
@@ -143,6 +143,7 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
 fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
     let said = crate::listen::say_of(&cells);
     ui::clear_data(PANEL)?;
+    language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(cells))?;
     user_storage::set(crate::listen::SAY, &said)
 }
@@ -216,7 +217,9 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     let (s, used, design) = intent::settings(&values)?; // the design's intent first (#395)
     let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
+        language::remember(&save)?;
     }
     control::progress(0.05, t("progress.reading"));
     // The jaws and other fixtures (CamCraftLabs#1085) are not the part.
@@ -280,12 +283,6 @@ fn say(level: log::Level, text: &str) {
     log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
-fn settings() -> Result<Value, PluginError> {
-    let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
-    forms::open("rate", &values.to_string())?;
-    Ok(json!({"opened": "rate"}))
-}
-
 /// Notes which design the panel now shows, for the listener (listen.rs).
 fn shown(token: &Value) -> Result<(), PluginError> {
     let id = crate::rated::design_id(token);
@@ -299,7 +296,16 @@ fn shown(token: &Value) -> Result<(), PluginError> {
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
+    }
+}
+
+impl Plugin {
+    fn run_entry(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let (entry, p) = step::resolve(entry, p)?;
         let p = options::from_ribbon(&entry, p);
@@ -314,7 +320,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
-            "settings" => settings().map_err(FixFailed::from),
+            "settings" => requirement::settings().map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
             BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
                 step::press(&entry).map_err(FixFailed::from)
@@ -374,6 +380,7 @@ mod apply_more;
 mod changed;
 mod clicks;
 mod intent;
+mod language;
 mod limits;
 mod make_it;
 mod panel;

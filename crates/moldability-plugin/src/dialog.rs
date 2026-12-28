@@ -4,7 +4,7 @@
 //! (Apache-2.0), v0.60.2.
 
 use crate::options::{GATES, PARTING_LOWEST, PULLS, machines, materials, process_title};
-use crate::text::t;
+use crate::text::{language_choices, t};
 use crate::{hinge, pick};
 use serde_json::{Map, Value, json};
 
@@ -81,6 +81,15 @@ pub fn check_schema() -> Result<Value, String> {
         ("pull", "field.pull"),
         None,
         json!({"type": "string", "default": "+z", "oneOf": pulls}),
+    );
+    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
+    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
+    // stay English: they are made when the package is built.
+    add(
+        p,
+        ("language", "field.language"),
+        None,
+        json!({"type": "string", "default": "en", "oneOf": language_choices()}),
     );
     add(
         p,

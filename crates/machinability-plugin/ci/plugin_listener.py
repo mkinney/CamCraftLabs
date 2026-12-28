@@ -22,6 +22,9 @@ fingerprints (review of CamCraftLabs#389: a mock reply of 8 bodies measured over
 rating's fingerprint must name each body the part's script makes, so a SolidCraft that joined
 them into one body fails the step rather than check a smaller design (review of #404).
 
+The first page and the eight-body design run in English and in Hungarian (CamCraftLabs#1504): a saved
+language makes the listener read other tables, and one unpacked table costs more than the budget.
+
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
 `plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
 v0.55.0 tag), so the log shows the headroom under half the limit. A reply without it, or with
@@ -53,6 +56,9 @@ EXPECT = {"rated": True, "stale": False}
 LISTENER_PARTS = ["eight_bodies"]
 PARTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listener-parts")
 KEEP_DESIGNS = 8
+# The languages that the listener runs in: English, and Hungarian, whose texts cost it the most fuel
+# of all the languages in the Moldability plugin (docs/decisions/1504-plugin-language.md).
+LANGUAGES = ["en", "hu"]
 
 
 def plugin_id(zip_path):
@@ -207,9 +213,18 @@ def install_capped(zip_path, solidcraft, scratch):
     return sc, os.path.join(plugins, plugin_id(zip_path)), review["approval"], []
 
 
+def speak(settings, pid, language):
+    """Makes `settings` the folder of a user who chose `language` in plugin `pid`'s Settings
+    (src/component/language.rs)."""
+    path = user_data_path(settings, pid)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"language": language}, f)
+
+
 def unchecked(sc, installed, approval, fuel, design, settings, want):
-    """The listener on a design that no check has seen, with no user settings: it draws the whole first
-    page of the panel (CamCraftLabs#1498), within `fuel`."""
+    """The listener on a design that no check has seen, with no user settings but the language, if
+    [`speak`] saved one: it draws the whole first page of the panel (CamCraftLabs#1498), within `fuel`."""
     os.makedirs(settings, exist_ok=True)
     params = {"design": {"document_id": "never-checked", "revision": REVISION}}
     reply, err = sc_run(sc + ["exec", "--in", os.path.abspath(design), "plugin.run", json.dumps(
@@ -234,15 +249,20 @@ def listener(zip_path, designs, solidcraft, scratch):
     pid = plugin_id(zip_path)
     own = os.path.join(scratch, "parts")
     make_parts(solidcraft, own)
-    parts = [(n, designs) for n in MEMORY_PARTS] + [(n, own) for n in LISTENER_PARTS]
-    fails += unchecked(sc2, installed2, approval2, half, os.path.join(own, f"part-{LISTENER_PARTS[0]}.sc"),
-                       os.path.join(scratch, "settings-unchecked"), {"rated": False, "state": "not_rated"})
-    for name, folder in parts:
-        design = os.path.abspath(os.path.join(folder, f"part-{name}.sc"))
-        settings = os.path.join(scratch, f"settings-{name}")
-        os.makedirs(settings, exist_ok=True)
+    parts = [(n, designs, "en") for n in MEMORY_PARTS] + [(n, own, lang) for n in LISTENER_PARTS for lang in LANGUAGES]
+    for lang in LANGUAGES:
+        settings = os.path.join(scratch, f"settings-unchecked-{lang}")
+        speak(settings, pid, lang)
+        fails += unchecked(sc2, installed2, approval2, half, os.path.join(own, f"part-{LISTENER_PARTS[0]}.sc"),
+                           settings, {"rated": False, "state": "not_rated"})
+    for part, folder, lang in parts:
+        name = f"{part} ({lang})"
+        design = os.path.abspath(os.path.join(folder, f"part-{part}.sc"))
+        settings = os.path.join(scratch, f"settings-{part}-{lang}")
+        speak(settings, pid, lang)
         _, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
-            {"path": installed, "approval": approval, "entry": "rate", "params": {"directions": DIRECTIONS}})], settings)
+            {"path": installed, "approval": approval, "entry": "rate",
+             "params": {"directions": DIRECTIONS, "language": lang}})], settings)
         if err:
             fails.append(f"{name}: rate: {err}")
             continue
@@ -251,8 +271,8 @@ def listener(zip_path, designs, solidcraft, scratch):
         if why:
             fails.append(f"{name}: {why}")
             continue
-        if name in LISTENER_PARTS:
-            why = body_problem(name, data)
+        if part in LISTENER_PARTS:
+            why = body_problem(part, data)
             if why:
                 fails.append(f"{name}: {why}")
                 continue

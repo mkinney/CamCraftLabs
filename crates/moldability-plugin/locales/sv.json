@@ -134,6 +134,7 @@
   "field.hardness": {"from": "4c30dddd", "text": "Hårdhet i Shore A (endast gummi; 0 = inte angiven)"},
   "field.hinge": {"from": "fbcae00f", "text": "Filmgångjärn (en tunn film som böjs)"},
   "field.hinge_faces": {"from": "a8c3dee3", "text": "Plan yta på den tunna filmen, en för varje gångjärn"},
+  "field.language": {"from": "9a73db9b", "text": "Språk"},
   "field.machine": {"from": "8dd1def5", "text": "Formsprutningsmaskin (Skapa form dimensionerar formen efter den)"},
   "field.material": {"from": "ea41873f", "text": "Material (en plast för formsprutning, HDPE eller LDPE för rotationsgjutning, en metall som gjutprocessen klarar, gummi för gummi)"},
   "field.measured_ratio": {"from": "55ca1b41", "text": "Flytlängd delad med vägg som din egen provsprutning nådde, för Skapa form (0 = inte uppmätt)"},
