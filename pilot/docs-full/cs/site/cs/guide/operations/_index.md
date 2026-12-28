@@ -49,7 +49,7 @@ Karty jsou tyto:
 - **Feeds:** otáčky vřetena a posuvové rychlosti.
 - **Machine:** jen u několika druhů, které ovládají vlastní funkci stroje.
 
-Úpravy na stránce se neuplatní, dokud nekliknete na **Apply** nebo {{ <icon name="act-generate" /> }} **Generate**. Obojí lze vrátit zpět pomocí Ctrl+Z (Cmd+Z v macOS).
+Úpravy na stránce se neuplatní, dokud nekliknete na **Apply** nebo {{ <icon name="act-generate" /> }} **Generate**. Uplatní je také **Close** a přechod na jinou stránku; **Discard edits** v nabídce dalších možností stránky je zahodí. Uplatněné úpravy lze vrátit zpět pomocí Ctrl+Z (Cmd+Z v macOS).
 
 Každý druh soustružení má vlastní oddíl s nastavením, výchozími hodnotami a běžnými důvody odmítnutí v části [Operace soustružení](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Tato receptura není totéž co řezné údaje nástroje pro vodní paprsek nebo
 
 {{ <icon name="act-generate" /> }} **Generate** vypočítá dráhu nástroje a zkontroluje ji. Operace může být v jednom ze tří stavů (ukazuje ho její ikona v prohlížeči):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** dráha nástroje ještě nikdy nebyla vygenerována.
-- {{ <icon name="badge-stale" /> }} **Stale:** něco, na čem operace závisí (model, polotovar, nástroj, posunutí počátku nebo její vlastní nastavení), se od vygenerování změnilo. Vygenerujte ji znovu.
-- {{ <icon name="badge-ok" /> }} **Generated:** dráha nástroje uložená v mezipaměti odpovídá svým vstupům.
+- {{ <icon name="badge-never" /> }} **Never generated:** dráha nástroje ještě nikdy nebyla vygenerována.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** něco, na čem operace závisí (model, polotovar, nástroj, posunutí počátku nebo její vlastní nastavení), se od vygenerování změnilo. Vygenerujte ji znovu.
+- {{ <icon name="badge-ok" /> }} **Up to date:** dráha nástroje uložená v mezipaměti odpovídá svým vstupům.
 
 V desktopové aplikaci se dráha nástroje generuje na pozadí. Během generování ukazuje karta nahoře uprostřed zobrazovacího okna **Generování** s názvem operace, "(2 of 5)", když na řadu čekají další operace, počet sekund od spuštění, ukazatel průběhu a tlačítko **Cancel generation**. Karta zmizí, když je dráha nástroje hotová, když je generování odmítnuto (důvod zůstane na kartě **Issues**) nebo když ho zrušíte. Cancel ponechá starou dráhu nástroje a vyřadí čekající operace.
 
@@ -119,4 +119,4 @@ Druhy operací pro víceosové obrábění, Probe, Plasma Profile, Waterjet Prof
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

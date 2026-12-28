@@ -46,7 +46,7 @@ Osou tyče je osa X, protože microARC 4 se otáčí kolem X. Posunutí počátk
 
 1. **Vyberte stroj.** V prohlížeči klikněte na řádek **Machine**. V seznamu **Library** vyberte `Tormach 770MX + microARC 4`.
 2. **Vyberte postprocesor.** V prohlížeči klikněte na řádek **Post** a v seznamu vyberte `Tormach PathPilot`.
-3. **Nastavte jednotky.** Na pásu karet klikněte na {{ <icon name="tree-stock" /> }} **Stock**. V řádku **Units** zvolte **Inches**. Tento program začíná příkazem `G20`.
+3. **Nastavte jednotky.** Na téže stránce v řádku **Program units** zvolte **Inches**. Tento program začíná příkazem `G20`.
 
 Soubor stroje uvádí o ose A čtyři údaje. Než budete programu důvěřovat, porovnejte každý z nich se svým strojem:
 
@@ -61,8 +61,8 @@ Rychlost osy A 360 stupňů za minutu je rychlost, kterou simulátor PathPilot p
 
 ## Model, polotovar a posunutí počátku
 
-1. **Importujte model.** Klikněte na {{ <icon name="folder-open" /> }} **Model** a vyberte `examples/models/first-continuous-4axis-part.obj`. Soubor OBJ nemá žádnou jednotku a CamCraft čte jeho čísla jako milimetry. Osou modelu je osa X. Jeho volný konec je v X 0 a osa prochází bodem Y 0, Z 0.
-2. **Nastavte polotovar.** Na stránce Stock zvolte **Box**. Zadejte **Length (X)** 2, **Width (Y)** 0.75 a **Height (Z)** 0.75, potom **X center** -1, **Y center** 0 a **Z bottom** -0.375. Klikněte na **Apply**. Kvádr představuje 2 in tyče, které vyčnívají z čelistí. Polotovar typu Cylinder vždy stojí podél osy Z, takže nemůže představovat tyč podél osy X.
+1. **Importujte model.** Zvolte **File** > **Import model…** a vyberte `examples/models/first-continuous-4axis-part.obj`. Soubor OBJ nemá žádnou jednotku a CamCraft čte jeho čísla jako milimetry. Osou modelu je osa X. Jeho volný konec je v X 0 a osa prochází bodem Y 0, Z 0.
+2. **Nastavte polotovar.** Otevřete nabídku skupiny **Setup** (klikněte na její název pod tlačítky) a zvolte {{ <icon name="tree-stock" /> }} **Stock**. Zvolte **Box** a **Fixed size**. Zadejte **Length (X)** 2, **Width (Y)** 0.75 a **Height (Z)** 0.75 a potom pod **Position and rotation** **X center** -1, **Y center** 0 a **Z bottom** -0.375. Každá hodnota se použije, když opustíte její pole. Kvádr představuje 2 in tyče, které vyčnívají z čelistí. Polotovar typu Cylinder vždy stojí podél osy Z, takže nemůže představovat tyč podél osy X.
 3. **Zkontrolujte posunutí počátku.** Klikněte na {{ <icon name="tree-wcs" /> }} **Origin**. Ponechte **X origin**, **Y origin** a **Z origin** na 0.
 
 CamCraftu nesdělujete, kde je rotační osa. Operace s rotační osou proloží modelem osu rotace a tato osa musí ležet na přímce osy A stroje. Postprocesor pak každý bod otočí kolem posunutí počátku. G54 Y0 a Z0 tedy musí ležet na přímce, kolem které se stůl otáčí. Na stroji:
@@ -77,7 +77,7 @@ CamCraftu nesdělujete, kde je rotační osa. Operace s rotační osou proloží
 
 Použijte stopkovou frézu typu kulový nástroj o průměru 1/8 in. Její zaoblená špička sleduje radiální body dotyku daného průchodu. Rotary Parallel plánuje dráhy také s plochou stopkovou frézou nebo s nástrojem s rohovým rádiusem, ale takový program zatím nelze zpracovat postprocesorem: polotovar, který po něm zůstane, se neměří. Pro součást, kterou chcete skutečně obrobit, použijte kulový nástroj.
 
-Klikněte na {{ <icon name="tools" /> }} **Tools** a potom na **New tool…**. Nastavte **Type** na **Ball nose** a zadejte tyto hodnoty:
+Klikněte na {{ <icon name="tools" /> }} **Tools**, potom na **New...** a **New tool…**. Nastavte **Type** na **Ball nose** a zadejte tyto hodnoty:
 
 | Pole | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Zvolte **Add tool**. Otáčky a posuvové rychlosti v tomto projektu jsou hodnot
 
 ## Operace
 
-Z karty pracovního postupu **Multi-axis** přidejte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel**. Nastavte u ní **Tool** na `BN 1/8`, tedy stopkovou frézu typu kulový nástroj, a **Source** na model `first-continuous-4axis-part`. Klikněte na **Rename**, napište `Journal` a zvolte **Apply name**. Potom nastavte tyto hodnoty:
+Ze skupiny **Multi-axis** na pásu karet přidejte {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel**. Nastavte u ní **Tool** na `BN 1/8`, tedy stopkovou frézu typu kulový nástroj, a **Source** na model `first-continuous-4axis-part`. Klikněte na **Rename**, napište `Journal` a zvolte **Apply name**. Potom nastavte tyto hodnoty:
 
 | Karta | Nastavení | Hodnota |
 |---|---|---|
@@ -323,4 +323,4 @@ Program ponechává koncovou plochu na straně sklíčidla, takže neprovede ře
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

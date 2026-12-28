@@ -6,3 +6,4 @@ Czech, dry run: *běh naprázdno*. *Zkušební běh* can be a test cut.
 Czech, the clamp of a rotary axis: *zpevnění (zablokování brzdou)*. The clamp of a tool holder: *způsob upínání*. *Upnutí* is the setup.
 Czech, flutes of a tool: *břity*. A component of a tool assembly: *díl*. The machine mounted in the project: *nasazený stroj*, not *připojený*.
 Czech, names of operations: the English name of the app, with the Czech in parentheses.
+Czech, thread pitch: *rozteč*; thread lead: *stoupání*. A lead of a pass: *nájezd* or *výjezd*, both where the English means both.

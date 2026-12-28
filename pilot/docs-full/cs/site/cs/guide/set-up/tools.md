@@ -15,13 +15,13 @@ aliases = ["guide/tools/"]
 
 ## Vytvoření a úprava nástroje
 
-Otevřete {{ <icon name="tools" /> }} **Tools** ve skupině Setup na pásu karet. Zvolte **New tool…**, zadejte jedinečný název nástroje a vyberte jeho typ. Zadejte hodnoty řezné části, břitů, stopky, držáku, otáček a posuvové rychlosti. Uložte nástroj volbou **Add tool**.
+Otevřete {{ <icon name="tools" /> }} **Tools** na levé straně pásu karet. Zvolte **New...**, potom **New tool…**, zadejte jedinečný název nástroje a vyberte jeho typ. Zadejte hodnoty řezné části, břitů, stopky, držáku, otáček a posuvové rychlosti. Uložte nástroj volbou **Add tool**.
 
 **Tools** otevírá samostatné okno **Tool library**, nikoli ukotvený panel. Můžete ho nechat otevřené vedle grafického okna, zatímco Properties zobrazuje jiný objekt. Stará ukotvená karta Tool library byla odstraněna. Okno otevírá také **View > Tool library…**. Na stránce **Cutting tools** zvolte **Document** pro nástroje zakázky nebo **Catalog** pro vestavěné nástroje. Filtry podle typu a názvu nástroje platí pro oba zdroje. **My library** zobrazuje vaše vlastní součásti nástrojů (viz [Součásti a sestavy nástrojů](#tool-components-and-stacks)).
 
-Okno má na každé stránce jedno záhlaví a jedno zápatí. V záhlaví je cesta zpět, název stránky a karty **Cutting tools** a **Holders**. Zápatí zobrazuje nápovědu a tlačítka stránky: **Close** u seznamu, nebo **Duplicate**, **Cancel** a **Apply** v editoru.
+Okno má na každé stránce jedno záhlaví a jedno zápatí. V záhlaví je cesta zpět, název stránky a karty **Cutting tools** a **Holders**. Zápatí zobrazuje nápovědu a tlačítka stránky: **Close** u seznamu, nebo **Duplicate**, **More**, **Revert** a **Apply** u otevřeného nástroje. Nový nástroj tam má **Cancel** a **Add tool**.
 
-**Duplicate** je neaktivní, dokud editor obsahuje koncept, který jste nepoužili: pole nástroje, výběr držáku nebo obrys držáku Custom, importované nebo znovu umístěné těleso, nebo sestavu součástí, která se liší od uložené. Text po najetí myší vyjmenuje každý koncept s nepoužitými změnami a tlačítko Apply, kterým se použije. Kliknutí na neaktivní tlačítko nic neudělá a koncept zůstane zachován. Po použití konceptu Duplicate opět funguje.
+**Duplicate** je neaktivní, dokud editor obsahuje koncept, který jste nepoužili: pole nástroje, výběr držáku nebo obrys držáku Custom, importované nebo znovu umístěné těleso, nebo sestavu dílů, která se liší od uložené. Text po najetí myší vyjmenuje každý koncept s nepoužitými změnami. **Apply** je použije všechny. Kliknutí na neaktivní tlačítko nic neudělá a koncept zůstane zachován. Po použití konceptu Duplicate opět funguje. **Export…** a **Save to My tools** pod **More** čekají ze stejného důvodu: zapisují uložený nástroj, ne hodnoty, které jste zadali.
 
 Seznam nástrojů má jeden řádek záhlaví s jedním vyhledávacím polem **Search tools**. Vyhledávání prochází název, typ, průměr, držák, číslo nástroje, číslo dílu a dodavatele. V záhlaví je uvedeno "N of M tools" (N z M nástrojů). Pruh vlevo zobrazuje jednotlivé kategorie nástrojů. Seznam má sloupec **Recipes** a sloupec **in document**.
 
@@ -39,19 +39,19 @@ V seznamu Document sloupec **Holder** uvádí, jaký držák nástroj má:
 
 Nakreslený profil a importované těleso neudávají žádnou měrnou délku a CamCraft ji z obrysu neodhaduje. Najeďte myší na buňku Holder a uvidíte, s čím počítají kontroly kolizí. U nástroje pro frézování s **No holder** používají válec držáku podle rozměrů nástroje a text uvádí jeho velikost.
 
-Chcete-li v tomto okně změnit nástroj z dokumentu, zvolte **Edit** v seznamu Document. Seznam se změní na postranní pruh s nástroji; **All tools** vrací zpět na seznam. Karta **Tool** slouží k úpravě typu, geometrie a čísla nástroje. Karta **Details** slouží k úpravě skupiny materiálu a katalogových údajů. Změňte pole a zvolte **Apply**. Úprava geometrie a katalogových údajů je jeden krok Undo. Okno si uchovává vlastní koncept; psaní v něm nepřepíše samostatný koncept v Properties. Výběr nástroje v okně nepřepne Properties na tento nástroj.
+Chcete-li v tomto okně změnit nástroj dokumentu, vyberte ho v seznamu Document a zvolte **Edit...**. Nástroj zabere celé okno, s výkresem vedle polí; **‹ List** se vrátí k seznamu. Pole jsou v sekcích **Tool**, **Geometry**, **Holder**, **Cutting data** a **Details** (skupina materiálu a údaje z katalogu). Změňte pole a zvolte **Apply**: čísla, držák a název jsou jeden krok pro vrácení zpět. Pokud je jeden z nich odmítnut, neuloží se nic a každá zadaná hodnota zůstane. Když nástroj opustíte přes **‹ List**, přechodem na jinou stránku nebo přes **Close**, vaše změny se také použijí. **Revert** je zahodí. Okno si udržuje vlastní koncept; psaní v něm nepřepíše samostatný koncept v Properties. Výběr nástroje v okně nepřesměruje Properties.
 
-Karta **Tool** zobrazuje název, číslo nástroje, břity, úhel šroubovice, materiál nástroje a řezání středem. Zobrazuje také vyložení a měrnou délku, která z něj vyplývá. Kontrola upínacího rozsahu vás upozorní, když je stopka mimo upínací rozsah držáku. Výchozím zobrazením je boční výkres nástroje v měřítku.
+Otevřený nástroj zobrazuje název, číslo nástroje, břity, úhel šroubovice, materiál nástroje a řezání středem. Zobrazuje také vyložení a referenční délku, která z něj vyplývá. Kontrola upínacího rozsahu vás upozorní, když je stopka mimo upínací rozsah držáku. Vyložení sleduje délku nástroje mimo držák (břity a stopka dohromady), dokud nezadáte vlastní míru. Nikdy nemůže být delší než tato délka: stránka to oznámí, když ho kratší nástroj sníží. Výchozím zobrazením je boční výkres nástroje v měřítku.
 
 Když přidáváte nástroj na stroji s rezervovanými pozicemi, okno ukazuje stejné další číslo nástroje, jaké přidělí **Add tool**. U stroje, jehož pozice pro dotykové sondy jsou všechny obsazené, se zobrazí odmítnutí, které říká, co dělat. Pokud jsou otáčky nástroje mimo rozsah otáček vřetena nasazeného stroje, okno i nástroj MCP `add_tool` na to ihned upozorní. Kontrola stroje uvádí, jak to napravit: upravte otáčky nástroje, nebo použijte řezné podmínky.
 
 Nástroj z dokumentu můžete stále vybrat v Browser a upravit jeho nastavení v Properties. **Edit tool shape** otevře stávající okno tvaru; pokud Properties zobrazuje jiný nástroj, nejprve se přepne na tento nástroj, aby bylo možné upravit jeho tvar. Úpravy a importy se zapisují do historie Undo. Po změně geometrie mohou být operace, které nástroj používají, neaktuální. Před postprocesingem tyto operace znovu vygenerujte.
 
-Zdroj **Catalog** v okně Tool library nabízí vestavěné nástroje. Volbou **Add** vedle dostupné položky ji zkopírujete do dokumentu. Kopii pak lze upravovat. Karta **Details** v editoru ukládá skupinu materiálu, číslo dílu, dodavatele, povlak a poznámky; úhel šroubovice je na kartě **Tool**. V Properties jsou tyto údaje ve skupině **Catalog**. Přenášejí se s nástrojem v projektu i v knihovně. Import páruje nástroje podle názvu, ne podle čísla dílu.
+Zdroj **Catalog** v okně Tool library nabízí vestavěné nástroje. Volbou **Add** vedle dostupné položky ji zkopírujete do dokumentu. Kopii pak lze upravovat. Sekce **Details** v editoru ukládá skupinu materiálu, číslo dílu, dodavatele, povlak a poznámky; úhel šroubovice je v sekci **Geometry**. Přenášejí se s nástrojem v projektu i v knihovně. Import páruje nástroje podle názvu, ne podle čísla dílu.
 
 U závitníku se ukládá, zda je pravý, nebo levý. Editor závitníku má zaškrtávací políčko **Left-hand tap**. Nápověda k řádku uvádí, že postprocesor, který nedeklaruje `leftHandTapping`, tento závitník při postprocesingu odmítne. Starší nástroje jsou pravé. Postprocesor Haas zapisuje levé pevné závitování (rigid tapping) jako G74 pod M04. Žádný jiný vestavěný postprocesor nezapisuje cyklus pro levý závit, takže CamCraft v něm levý závitník při postprocesingu odmítne, ještě než se zapíše jakýkoli NC soubor. Hlášení uvádí název operace: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Výstup pro pravé nástroje se nemění. Údaj o pravém či levém provedení se přenáší s nástrojem v projektech, knihovnách nástrojů i při Undo.
 
-Také u frézy se ukládá, zda je pravá, nebo levá. Každý druh nástroje, který se otáčí ve vřetenu, má řádek **Left-hand cutter (spindle reverse, M4)**. Pro levý nástroj postprocesor zapíše `M4`. Postprocesor, který neumí reverzovat vřeteno, levý nástroj odmítne a uvede jeho název, a to při vytvoření i při postprocesingu. Po změně tohoto údaje jsou operace, které nástroj používají, neaktuální. Projekt s levým nástrojem vyžaduje soubor projektu verze 83 nebo novější.
+Také u frézy se ukládá, zda je pravá, nebo levá. Každý druh nástroje, který otáčí vřeteno, má řádek **Left-hand cutter (M4)**. Pro levý nástroj postprocesor zapíše `M4`. Postprocesor, který neumí reverzovat vřeteno, levý nástroj odmítne a uvede jeho název, a to při vytvoření i při postprocesingu. Po změně tohoto údaje jsou operace, které nástroj používají, neaktuální. Projekt s levým nástrojem vyžaduje soubor projektu verze 83 nebo novější.
 
 Volbou **Edit tool shape** otevřete `Tool shape: <name>`. Jako první je knihovna držáků, za ní následují karty **Body** a **Profile**. Tam se upravují importovaná tělesa a nakreslené profily; nastavení nástroje zůstává v Properties. **Close** zavře okno tvaru a nástroj ponechá.
 
@@ -65,7 +65,7 @@ Boční náhled vykresluje pásma držáku, která používá kontrola kolizí. 
 
 **Lollipop cutter** má kulovou hlavu na užším krčku. Průměr je průměr koule. Délka břitu udává, kde krček vychází z koule, nikoli výšku koule: koule pokračuje až do výšky jednoho průměru nad špičkou. Koule 10 mm s krčkem 4 mm přijímá délku břitu od 5 mm do přibližně 9.583 mm; délka břitu 10 mm se odmítne. Průměr a délka stopky jsou průměr a délka krčku a zadaná fréza musí obsahovat celou kouli. Kontroly zaříznutí a simulace polotovaru posuzují celou kouli.
 
-**Centre cutting (may plunge into solid)** udává, zda se fréza může zanořovat do materiálu (zanoření). Nastavte tuto volbu podle specifikace skutečného nástroje. Nástroje pro soustružení mají také nastavení orientace nebo rohu odměřeného dotykem. Tato nastavení popisují bod, který se na stroji odměřuje dotykem; viz [Soustružení](@/guide/operations/operations-turning.md).
+**Centre cutting** udává, zda fréza může provádět zanoření do materiálu. Nastavte tuto volbu podle specifikace skutečného nástroje. Nástroje pro soustružení mají také nastavení orientace nebo rohu odměřeného dotykem. Tato nastavení popisují bod, který se na stroji odměřuje dotykem; viz [Soustružení](@/guide/operations/operations-turning.md).
 
 ### Soustružnické nástroje z katalogu
 
@@ -79,9 +79,9 @@ Například pro kapsu v překližce s karbidovou stopkovou frézou vyberte Plywo
 
 Chybějící materiál, materiál nástroje nebo počet břitů vede k výsledku **No suggestion** s uvedením důvodu. Doplňte uvedený údaj; CamCraft ho neodhaduje. Skupina **Cutting data** v editoru nástroje obsahuje také **Add material row** pro uložení vlastních otáček a posuvové rychlosti pro každý materiál. **Apply** tyto řádky uloží. Opakovaný materiál nebo nekladné otáčky či posuvová rychlost se odmítnou a hlášení uvede název nástroje. Řádky a volba materiálu se přenášejí s projektem.
 
-## Karta Recipes
+## Recepty
 
-V okně Tool library obsahuje karta **Recipes** nástroje jeden recept pro každý obráběný materiál. Recept tvoří otáčky vřetena a posuvová rychlost nástroje pro daný materiál. Karta to vysvětluje nahoře. Řádek materiálu polotovaru je označen hvězdičkou. Každý řádek také ukazuje řeznou rychlost a posuv na zub, které vyplývají z jeho otáček a posuvové rychlosti.
+V okně Tool library obsahuje sekce **Cutting data** otevřeného nástroje jeden recept pro každý obráběný materiál. Recept tvoří otáčky vřetena a posuvová rychlost nástroje pro daný materiál. Sekce to vysvětluje nahoře. Řádek materiálu polotovaru je označen hvězdičkou. Každý řádek také ukazuje řeznou rychlost a posuv na zub, které vyplývají z jeho otáček a posuvové rychlosti.
 
 - **Add material…** přidá řádek pro materiál, pro který nástroj žádný řádek nemá.
 - **Suggest feeds and speeds** vyplní řádek z tabulek řezných podmínek.
@@ -229,9 +229,9 @@ Co soubor uvádí jako `AbsoluteGaugeLength`, závisí na držáku nástroje:
 | Bez tělesa držáku nástroje | Délka držáku nástroje, jak je zadána u nástroje |
 | Držák nástroje z knihovny (vybraný nebo výchozí pro stroj) | Měřicí délka z knihovny |
 | Těleso soustružnického držáku nástroje (vyvrtávací tyč) | Délka držáku nástroje, jak je zadána u nástroje |
-| Nakreslený profil držáku nástroje, importované těleso držáku, sestava součástí | Vynecháno |
+| Nakreslený profil držáku nástroje, importované těleso držáku, sestava součástí | Žádný soubor: export nástroj odmítne |
 
-Nakreslený nebo importovaný držák nástroje ani sestava součástí neuvádějí měřicí délku, takže soubor tento prvek vynechá. Export soubor zapíše a každý z těchto nástrojů uvede ve varování (na stavovém řádku a v `warnings` pro MCP a skripty). Import takového souboru nepřiřadí nástroji žádný držák. Délku nástroje změřte nebo zadejte na řídicím systému.
+Nakreslený nebo importovaný držák či sestava dílů neuvádí referenční délku a není známo, co řídicí systém WinMax udělá s nástrojem, kterému tento prvek chybí. Export takový nástroj odmítne, uvede jeho název a nezapíše žádný soubor. Exportujte ho do `.camtools`, který zachová celý držák.
 
 Export také odmítne nástroj, jehož průměr držáku soubor nedokáže přenést: import dá nástroji s měřicí délkou držák o průměru rovném dvojnásobku průměru stopky, nejméně 20 mm. Širší držák nástroje, například držák z knihovny, se odmítne s uvedením jeho názvu; chcete-li jej zachovat, použijte `.camtools`.
 
@@ -261,4 +261,4 @@ Tyto kontroly nenahrazují měření, správnou tabulku nástrojů stroje ani [o
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

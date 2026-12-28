@@ -15,13 +15,13 @@ weight = 6
 Vyzkoušejte jiný grafický backend: způsob, jakým CamCraft vykresluje své okno. Zavřete CamCraft, klikněte pravým tlačítkem na jeho zástupce ve Windows, vyberte **Properties** a upravte pole **Target**. Cestu ke spustitelnému souboru ponechte v uvozovkách a volbu přidejte za koncové uvozovky. Například takto, přičemž cestu nahraďte cestou ke své instalaci:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Klikněte na **Apply** a spusťte tohoto zástupce. Zkoušejte vždy jen jeden backend:
 
-- `--gpu-backend dx12` používá Direct3D 12, nativní grafické rozhraní systému Windows.
-- `--gpu-backend vulkan` používá Vulkan, alternativní grafické rozhraní, které poskytuje kompatibilní grafický ovladač.
+- `--gpu-backend vulkan` používá Vulkan. U integrovaného adaptéru AMD CamCraft už zkouší Vulkan před Direct3D 12. Pokud při automatickém výběru obrazovka zčerná, spusťte aplikaci s touto volbou.
+- `--gpu-backend dx12` používá Direct3D 12, nativní grafické rozhraní systému Windows. Samostatná grafická karta a hybridní notebook stále zkoušejí toto rozhraní jako první.
 - `--gpu-backend gl` používá OpenGL, další grafické rozhraní, které může pomoci, když má ovladač potíže s ostatními backendy.
 
 Tyto volby neopraví ovladač ani nezaručují, že backend bude na vašem počítači fungovat. Zaznamenejte si, se kterými se aplikace úspěšně spustí. Chcete-li se vrátit k automatickému výběru, volbu odstraňte. Pokud se zobrazí konkrétní chybové hlášení, viz [Řešení potíží](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft vede soubor protokolu `%APPDATA%\camcraft\camcraft.log` a stejnou diagn
 Chcete-li vyzkoušet jiný grafický backend, otevřete **Command Prompt** (`cmd.exe`) a spusťte následující příkaz s cestou ke svému spustitelnému souboru:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Vyvolejte problém znovu a zavřete CamCraft. Před sdílením protokolu zkontrolujte, zda neobsahuje osobní údaje. Zamrznutí celého počítače může zabránit zápisu posledních zpráv.
@@ -75,4 +75,4 @@ U jednoho nahlášeného virtuálního stroje Parallels ARM běžel CamCraft se 
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

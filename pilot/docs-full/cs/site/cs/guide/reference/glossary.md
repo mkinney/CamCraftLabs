@@ -43,7 +43,7 @@ Každé heslo uvádí, jak CamCraft daný pojem používá, a odkazuje na strán
 
 **Mill-turn.** V CamCraft soustruh (multifunkční soustružnické centrum), který také provádí frézování poháněnými nástroji, obvykle s osou C, takže v jednom upnutí provádí frézování i soustružení. Volba Mill-turning ve skupině Setup zobrazí skupiny operací pro frézování i pro soustružení. Vestavěný stroj je `millturn.mch` (Multitasking 5-axis). Stejné slovo se někdy používá pro soustružení na frézce, což je jiné upnutí: viz příslušné heslo. Viz [Upnutí](@/guide/set-up/setups.md#machines).
 
-**Model.** Importovaná 3D síť, soubor STEP nebo návrh SolidCraft (STL, OBJ, STEP, `.sc` nebo `.solidcraft`), který popisuje součást. Importuje se tlačítkem **Model** ve skupině File. Viz [První spuštění](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Importovaná 3D síť, soubor STEP nebo návrh SolidCraft (STL, OBJ, STEP, `.sc` nebo `.solidcraft`), který popisuje součást. Importuje se volbou **File > Import model…**. Viz [První spuštění](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Nativní soubor.** Vlastní soubor programu CAD (`.f3d`, `.sldprt`) s editovatelnou historií prvků. CamCraft jej neotevře: exportujte STEP nebo jej převeďte pomocí Dutchman. Viz [Od modelu ke stroji](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Každé heslo uvádí, jak CamCraft daný pojem používá, a odkazuje na strán
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
