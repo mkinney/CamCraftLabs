@@ -200,7 +200,7 @@
   "field.intent.hardened": "가공 후 경화(강)",
   "field.intent.hardened.help": "yes: 가공 후 담금질한 강 파트(MACH-HARDEN). no: 경화되지 않음. 비어 있으면: 유지.",
   "field.intent.machine.help": "{machines} 중 하나. 비어 있으면: 유지.",
-  "field.intent.material.help": "평가 대화상자 목록의 재질 ID, 예: aluminum-6061 또는 stainless-304. 비어 있으면: 유지.",
+  "field.intent.material.help": "평가 대화상자 목록의 재질을 이름 또는 ID로 지정. 비어 있으면: 유지.",
   "field.intent.remove": "필드 삭제",
   "field.intent.remove.help": "제거할 필드, 예: \"finish_ra stock\" 또는 {all}. 비어 있으면: 없음.",
   "field.intent.square_fit": "각진 것이 포켓에 들어감",

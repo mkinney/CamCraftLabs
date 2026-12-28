@@ -200,7 +200,7 @@
   "field.intent.hardened": "Temperado após a usinagem (aços)",
   "field.intent.hardened.help": "yes: uma peça de aço temperada após a usinagem (MACH-HARDEN); no: sem têmpera. Vazio: manter.",
   "field.intent.machine.help": "Um destes: {machines}. Vazio: manter.",
-  "field.intent.material.help": "O id de um material da lista do diálogo de avaliação, por exemplo aluminum-6061 ou stainless-304. Vazio: manter.",
+  "field.intent.material.help": "Um material da lista do diálogo de avaliação, pelo nome ou pelo id. Vazio: manter.",
   "field.intent.remove": "Remover campos",
   "field.intent.remove.help": "Campos a retirar, por exemplo \"finish_ra stock\", ou {all}. Vazio: nenhum.",
   "field.intent.square_fit": "Algo de cantos vivos entra nos bolsões",

@@ -271,7 +271,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
         draw_over(l.away(&now, shape.as_deref()))?;
-        status(l.why_old(&now, shape.as_deref()))?;
+        status(&l.pressed(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
     let args = selection(row)?;
@@ -333,7 +333,11 @@ impl Plugin {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let p = options::from_ribbon(&entry, p);
         let result = match entry.as_str() {
-            "check" | "export-report" if make::stands(&p)? => make::undo_first(),
+            "check" | "export-report" | "make-mold" | "fix-draft" | "fix-corners"
+                if make::stands(&p)? =>
+            {
+                make::undo_first()
+            }
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),

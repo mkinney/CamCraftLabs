@@ -200,7 +200,7 @@
   "field.intent.hardened": "Nach der Bearbeitung gehärtet (Stähle)",
   "field.intent.hardened.help": "yes: ein Stahlteil, nach der Bearbeitung abgeschreckt (MACH-HARDEN); no: nicht gehärtet. Leer: behalten.",
   "field.intent.machine.help": "Eine von: {machines}. Leer: behalten.",
-  "field.intent.material.help": "Eine Werkstoff-ID aus der Liste des Bewertungsdialogs, zum Beispiel aluminum-6061 oder stainless-304. Leer: behalten.",
+  "field.intent.material.help": "Ein Werkstoff aus der Liste des Bewertungsdialogs, nach seinem Namen oder seiner Id. Leer: behalten.",
   "field.intent.remove": "Felder entfernen",
   "field.intent.remove.help": "Zu entfernende Felder, zum Beispiel \"finish_ra stock\", oder {all}. Leer: keine.",
   "field.intent.square_fit": "Etwas Eckiges kommt in die Taschen",

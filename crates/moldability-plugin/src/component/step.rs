@@ -51,7 +51,7 @@ pub(super) fn select(steps: &Steps, fit: bool) {
 pub(super) fn fix() -> Result<Value, PluginError> {
     let panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     let entry = match panel.steps.button() {
         Ok(entry) => entry,
@@ -74,7 +74,7 @@ pub(super) fn fix() -> Result<Value, PluginError> {
 pub(super) fn pour(k: usize) -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     let open = panel.pour.press(k);
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -93,7 +93,7 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
     }
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     panel.mold = lines::clicked(&panel.mold, n);
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -104,7 +104,7 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
 pub(super) fn show_all() -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     panel.all = true;
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -115,7 +115,7 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
 pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     if let Err(line) = panel.steps.press(entry) {
         return refuse(line);

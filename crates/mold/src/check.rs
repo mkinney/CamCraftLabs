@@ -107,6 +107,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         ));
     }
     let rules = rules()?;
+    crate::settings::fits(&s.process, &s.material)?;
     let (mat_id, mat) = material::lookup(&s.material)?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
         return Err(tr!("check.no_pull"));

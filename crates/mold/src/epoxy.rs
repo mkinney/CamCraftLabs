@@ -8,7 +8,7 @@
 //! docs/decisions/226-mold-research.md sections 2.3, 3 and 5.3.
 
 use crate::catalog::{f0, f1, sentences, t, tr};
-use crate::data::{Row, Table, Value};
+use crate::data::{Row, Table, Value, name_of, names_of};
 use crate::fit::{Ctx, finding, known};
 use findings::{Finding, Severity};
 
@@ -58,9 +58,9 @@ pub fn select(
     if !process.materials.iter().any(|m| m == material) {
         return Err(tr!(
             "make.takes",
-            process = s.process,
-            list = process.materials.join(", "),
-            id = material
+            name = name_of(materials, material),
+            process = &process.name,
+            list = names_of(materials, &process.materials)
         ));
     }
     match (s.process.as_str(), &s.mold_material) {

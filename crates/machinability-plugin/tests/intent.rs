@@ -103,7 +103,11 @@ fn every_bad_value_is_refused_before_anything_is_stored() {
         (json!({"material": "unobtainium"}), "material"),
         (
             json!({"machine": "5axis"}),
-            "machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b",
+            "machine: `5axis` is not one of 3-axis mill, from the top only; \
+             3-axis mill, the part turned to any of its six sides; \
+             3+2: the six sides and the 45 degree directions; \
+             4-axis indexer around X (A axis); \
+             4-axis indexer around Y (B axis)",
         ),
         (json!({"finish_ra": 0.001}), "finish_ra"),
         (json!({"finish_ra": 100}), "finish_ra"),
@@ -237,5 +241,62 @@ fn every_machine_is_a_direction_choice_of_the_shared_library() {
         machinability::settings::parse_directions(id).expect(id);
         let c = change(&json!({"machine": id.to_uppercase()})).expect(id);
         assert_eq!(c.set.machine.as_deref(), Some(id));
+    }
+}
+
+#[test]
+fn the_intent_takes_the_names_the_dialogs_show() {
+    // The machine by the title Settings shows, not only its id (CamCraftLabs#1503).
+    let (now, _) = set(
+        &Value::Null,
+        json!({"machine": "3+2: the six sides and the 45 degree directions"}),
+    )
+    .expect("set");
+    assert_eq!(now.expect("intent").machine.as_deref(), Some("3+2"));
+    // The material by the name the rating dialog shows, or a shop name of it.
+    let (now, _) = set(&Value::Null, json!({"material": "Aluminium 6061-T6"})).expect("set");
+    assert_eq!(
+        now.expect("intent").material.as_deref(),
+        Some("aluminum-6061")
+    );
+    let (now, _) = set(&Value::Null, json!({"material": "T351"})).expect("set");
+    assert_eq!(
+        now.expect("intent").material.as_deref(),
+        Some("aluminum-2024")
+    );
+    // The refusal names the machines and materials as the dialogs show them, not their ids.
+    let e = change(&json!({"machine": "5axis"})).expect_err("bad machine");
+    assert!(e.contains("3-axis mill, from the top only"), "{e}");
+    assert!(!e.contains("3axis"), "{e}");
+    let e = change(&json!({"material": "unobtainium"})).expect_err("bad material");
+    assert!(e.contains("Aluminium 6061-T6"), "{e}");
+    assert!(!e.contains("aluminum-6061"), "{e}");
+}
+
+/// A shop name of two materials stores neither: a steel sheet is not rated as aluminium.
+#[test]
+fn a_shop_name_that_two_materials_share_is_refused_and_stores_nothing() {
+    for (word, names) in [
+        (
+            "sheet metal",
+            [
+                "Aluminium 1050-H14 sheet",
+                "Low-carbon steel sheet (half-hard)",
+            ],
+        ),
+        (
+            "garolite",
+            [
+                "G10 / FR4 (glass-epoxy)",
+                "Phenolic laminate (paper or canvas)",
+            ],
+        ),
+    ] {
+        let e = set(&Value::Null, json!({"material": word})).expect_err(word);
+        assert!(e.contains(&names.join(", ")), "{e}");
+        for name in names {
+            let (now, _) = set(&Value::Null, json!({"material": name})).expect(name);
+            assert!(now.expect("intent").material.is_some(), "{name}");
+        }
     }
 }

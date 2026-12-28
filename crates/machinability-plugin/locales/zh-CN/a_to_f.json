@@ -200,7 +200,7 @@
   "field.intent.hardened": "加工后淬硬（钢）",
   "field.intent.hardened.help": "yes：钢零件在加工后淬火（MACH-HARDEN）；no：不淬硬。留空：保持不变。",
   "field.intent.machine.help": "可选其一：{machines}。留空：保持不变。",
-  "field.intent.material.help": "评级对话框列表中的材料 ID，例如 aluminum-6061 或 stainless-304。留空：保持不变。",
+  "field.intent.material.help": "评级对话框列表中的材料，按名称或 ID 指定。留空：保持不变。",
   "field.intent.remove": "移除字段",
   "field.intent.remove.help": "要移除的字段，例如 \"finish_ra stock\"，或 {all}。留空：不移除。",
   "field.intent.square_fit": "有方角零件要装入型腔",

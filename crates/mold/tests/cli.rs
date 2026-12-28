@@ -237,9 +237,16 @@ fn check_and_make_take_a_gravity_casting_process() {
     ] {
         assert!(names.contains(&piece), "{piece}: {names:?}");
     }
+    // The refusal names the material and the process as the dialogs show them, and the metals
+    // that do go with it (CamCraftLabs#1503).
     let (code, _, err) = with(&["--material", "pp"]);
     assert_eq!(
-        (code, err.contains("takes aluminium-a356")),
+        (
+            code,
+            err.contains("Polypropylene (PP)")
+                && err.contains("does not take it")
+                && err.contains("Aluminium casting alloy (A356 and similar)")
+        ),
         (2, true),
         "{err}"
     );

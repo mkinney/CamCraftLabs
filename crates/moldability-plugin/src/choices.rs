@@ -1,17 +1,37 @@
 //! The machines and materials that the `check` dialog offers (options.rs).
 //! Provenance: our own lists, read from the tables of the `mold` crate (data/mold).
 
-use crate::text::tf;
+use crate::text::{t, tf};
 
-/// The injection machines of data/mold/machines.json, as `(id, title)`.
+/// The injection machines of data/mold/machines.json, as `(id, title)`. A machine whose data
+/// gives no nozzle seat says so in its title, before the press (CamCraftLabs#1503).
 pub fn machines() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::machines()?;
     Ok(table
         .rows
         .iter()
         .filter(|(_, r)| r.kind == "machine")
-        .map(|(id, _)| (id.clone(), name_of(&table, id)))
+        .map(|(id, r)| {
+            let name = name_of(&table, id);
+            let title = if mold::make_feed::has_seat(r) {
+                name
+            } else {
+                tf("choice.machine.noseat", &[("name", &name)])
+            };
+            (id.clone(), title)
+        })
         .collect())
+}
+
+/// The title of `process` in the dialog. A casting process has its name of processes.json
+/// (CamCraftLabs#1503); the others have a short title.
+pub fn process_title(process: &str) -> Result<String, String> {
+    Ok(match process {
+        "injection" => t("choice.process.injection").into(),
+        mold::rotational::PROCESS => t("choice.process.rotational").into(),
+        mold::rubber::PROCESS => t("choice.process.rubber").into(),
+        _ => name_of(&mold::data::processes()?, process),
+    })
 }
 
 /// The materials of the dialog: the plastics of injection (those of rotational molding marked),

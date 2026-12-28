@@ -226,7 +226,7 @@ const A_TO_O: Entries = &[
     ("field.intent.hardened", "Hardened after machining (steels)"),
     ("field.intent.hardened.help", "yes: a steel part quenched after machining (MACH-HARDEN); no: not hardened. Empty: keep."),
     ("field.intent.machine.help", "One of: {machines}. Empty: keep."),
-    ("field.intent.material.help", "A material id of the rating dialog's list, for example aluminum-6061 or stainless-304. Empty: keep."),
+    ("field.intent.material.help", "A material of the rating dialog's list, by its name or its id. Empty: keep."),
     ("field.intent.remove", "Remove fields"),
     ("field.intent.remove.help", "Fields to take out, for example \"finish_ra stock\", or {all}. Empty: none."),
     ("field.intent.square_fit", "Something square goes into the pockets"),

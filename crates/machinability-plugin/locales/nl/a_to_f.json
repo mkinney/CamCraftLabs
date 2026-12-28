@@ -200,7 +200,7 @@
   "field.intent.hardened": "Gehard na bewerking (staal)",
   "field.intent.hardened.help": "yes: een stalen onderdeel dat na de bewerking wordt afgeschrikt (MACH-HARDEN); no: niet gehard. Leeg: behouden.",
   "field.intent.machine.help": "Een van: {machines}. Leeg: behouden.",
-  "field.intent.material.help": "Een materiaal-id uit de lijst van het beoordelingsvenster, bijvoorbeeld aluminum-6061 of stainless-304. Leeg: behouden.",
+  "field.intent.material.help": "Een materiaal uit de lijst van het beoordelingsvenster, op zijn naam of zijn id. Leeg: behouden.",
   "field.intent.remove": "Velden verwijderen",
   "field.intent.remove.help": "Te verwijderen velden, bijvoorbeeld \"finish_ra stock\", of {all}. Leeg: geen.",
   "field.intent.square_fit": "Iets vierkants gaat in de kamers",
