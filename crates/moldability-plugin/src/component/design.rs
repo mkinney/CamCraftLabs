@@ -3,13 +3,14 @@
 //! the place of the part is known, for the commands that change it (frame.rs, CamCraftLabs#1382).
 //! Provenance: our own code.
 
-use super::craft::plugin::files;
 use super::craft::plugin::types::PluginError;
-use super::{bodies, run, step_text};
+use super::craft::plugin::{files, user_storage};
+use super::{bodies, run, step_text, stored};
 use crate::frame::{Place, export_in_place, of_body};
 use crate::in_place::own_and_copies;
 use crate::text::t;
 use machinability::jaws;
+use plugin_panel::folder;
 use serde_json::{Value, json};
 
 /// The bodies of the part, each copy of a component too.
@@ -46,11 +47,21 @@ pub(super) fn selection(row: &str) -> Result<Result<Value, String>, PluginError>
 /// (CamCraftLabs#1382). The fixture bodies and the copies are left out by the same list.
 pub(super) fn export(bodies: &[String]) -> Result<String, PluginError> {
     let path = format!("grant:{}", crate::manifest::step_file());
-    run("file.export_step", &export_in_place(bodies, &path))?;
+    let reply = run("file.export_step", &export_in_place(bodies, &path))?;
+    if let Some(folder) = folder::of(&reply) {
+        user_storage::set(folder::KEY, &json!(folder).to_string())?;
+    }
     Ok(step_text(files::read_file(
         crate::WORK_GRANT,
         crate::STEP_FILE,
     )?))
+}
+
+/// `file` of the work folder by its full path, as the last export named the folder.
+pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
+    let kept = stored(folder::KEY)?;
+    let kept = kept.as_ref().and_then(Value::as_str);
+    Ok(folder::full(kept, file))
 }
 
 /// Why nothing can be changed on the part `body`: the list does not say where it is. SolidCraft takes

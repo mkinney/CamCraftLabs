@@ -149,8 +149,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 379	lathe	machine that spins the work against a fixed cutting tool	nl	draaibank	NL-TUD-VERSPANEN p. 25	medium	
 389	5-axis	machining with five simultaneous axes	nl	vijfassig	NL-TUD-VERSPANEN p. 25	low	spelling variant of 5-assig; the other spelling would be an error; it would be the only word that the check accepts
 392	waterjet	cutting with high-pressure water and abrasive	nl	waterstraalsnijden	NL-KENTEQ-SCHEIDEN p. 12	medium	
-399	mold	hollow tool whose closed halves give a molded or cast part its shape	nl	matrijs	NL-MIKRONIEK-1989 p. 66	high	agrees with NL-TUD-GIETEN p. 18
-399	mold	hollow tool whose closed halves give a molded or cast part its shape	nl	matrijs	NL-TUD-GIETEN p. 18	high	agrees with NL-MIKRONIEK-1989 p. 66
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	nl	matrijs	NL-MIKRONIEK-1989 p. 66	low	the two articles agree on the word; was high until 2026-12-27 (CamCraftLabs#1502): the casting words mal and gietvorm would be an error; it would be the only word that the check accepts
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	nl	matrijs	NL-TUD-GIETEN p. 18	low	the two articles agree on the word; was high until 2026-12-27 (CamCraftLabs#1502): the casting words mal and gietvorm would be an error; it would be the only word that the check accepts
 400	injection molding	forming a part by forcing molten plastic into a closed mold	nl	spuitgieten	NL-MIKRONIEK-1979 p. 34	medium	
 403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	nl	rotatiegieten	NL-MADEIN-PLASTIGI section Plastigi werkt voor grote afnemers	medium	
 404	silicone mold	flexible mold cast in silicone rubber around a master	nl	siliconen mal	NL-POLYESTERSHOPPEN-MAL section Omschrijving	low	near sense: A ready-made reusable hobby mold of silicone; casting it around a master is not shown

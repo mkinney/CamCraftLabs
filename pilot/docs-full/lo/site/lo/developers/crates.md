@@ -19,7 +19,7 @@ CamCraft ເປັນ Cargo workspace. ແຕ່ລະ crate ຮັບຜິດ�
 | `crates/tools` | `camcraft-tools` | ຄັງຂໍ້ມູນເຄື່ອງມື ແລະ ກົດຂອງເຄື່ອງມື |
 | `crates/motion` | `camcraft-motion` | ຕົວສ້າງເສັ້ນທາງເດີນຂອງເຄື່ອງມື: 2D, 3D, ການເຈາະ, ຫຼາຍແກນ, ການກຶງ |
 | `crates/sim` | `camcraft-sim` | ການຈຳລອງວັດສະດຸດິບ ແລະ ຕົວກວດຢືນຢັນ |
-| `crates/simview` | `camcraft-simview` | ໄບນາຣີ `camcraft-sim` ທີ່ເຮັດວຽກແບບເອກະເທດ: `cl` ເຮັດການຕັດຕາມ CLFile ໃນກ່ອງວັດສະດຸດິບ; `check` ຕັດສິນໄຟລ໌ G-code 3 ແກນ ທີ່ຜ່ານ post ແລ້ວ ໂດຍທຽບກັບແຟ້ມຂໍ້ມູນເຄື່ອງຈັກ, post ແລະ ວັດສະດຸດິບ |
+| `crates/simview` | `camcraft-simview` | ໄບນາຣີ `camcraft-sim` ທີ່ເຮັດວຽກແບບເອກະເທດ: `cl` ເຮັດການຕັດຕາມ CLFile ໃນກ່ອງວັດສະດຸດິບ; `check` ຕັດສິນໄຟລ໌ G-code 3 ແກນ ທີ່ຜ່ານ post ແລ້ວ ໂດຍທຽບກັບແຟ້ມຂໍ້ມູນເຄື່ອງຈັກ, post ແລະ ວັດສະດຸດິບ. ຄຸນສົມບັດ `window` ເພີ່ມ `camcraft-sim-window`, ຊຶ່ງສະແດງການກວດນັ້ນຄຽງຂ້າງໂປຣແກຣມ |
 | `crates/post` | `camcraft-post` | ເຄື່ອງຈັກປະມວນຜົນ post-processor `.cps` ແລະ ໄບນາຣີເອກະເທດ `post` |
 | `crates/kernel` | `camcraft-kernel` | ຮອຍຕໍ່ຂອງ B-rep kernel: trait `Kernel` ແບບບາງ (ຮູບຊົງພື້ນຖານ, ການດຳເນີນການ boolean, offset, blend, ການວັດແທກ) ແລະ ແທ່ນທົດສອບທີ່ປຽບທຽບເຄື່ອງຈັກປະມວນຜົນທີ່ເປັນຕົວເລືອກ |
 | `crates/gcode` | `camcraft-gcode` | ຕົວແຍກວິເຄາະ G-code ການກັດ 3 ແກນ (RS-274/NGC, ISO 6983) ໃຫ້ເປັນເສັ້ນທາງເດີນຂອງເຄື່ອງມືແບບ CL |
@@ -54,4 +54,4 @@ CamCraft ຈັດເຮັດພຶດຕິກຳທີ່ຜູ້ໃຊ້�
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -1,37 +1,17 @@
 {
- "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "gl": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 5122,
-    "ok": 4600,
-    "other_sense": 485,
+    "uses": 5199,
+    "ok": 4670,
+    "other_sense": 498,
     "violations": [
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "432fd8fdc3779530",
-      "term": "turning"
-     },
-     {
-      "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "89951e0b827a12a1",
-      "term": "stock"
-     },
      {
       "page": "guide/getting-started/first-4axis-part.md",
       "hash": "9094eed5cf3be1e3",
-      "term": "stock"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b5d1dda758b0977c",
-      "term": "stock"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "b7e723ba237c0b53",
       "term": "stock"
      },
      {
@@ -48,11 +28,6 @@
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "813fcc361470c5a0",
       "term": "stepdown"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "stock"
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
@@ -168,11 +143,6 @@
       "page": "guide/reference/troubleshooting.md",
       "hash": "1c7d38110b0481f6",
       "term": "stepdown"
-     },
-     {
-      "page": "guide/reference/units-and-coordinates.md",
-      "hash": "db48b18c425f4066",
-      "term": "stock"
      },
      {
       "page": "guide/reference/units-and-coordinates.md",

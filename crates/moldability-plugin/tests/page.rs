@@ -81,7 +81,7 @@ fn the_steps_stand_in_order_and_the_first_is_blue() {
     );
     assert!(steps[0].must);
     for b in steps {
-        for start in ["What: ", "Why: ", "Where: ", "Source: "] {
+        for start in ["Why: ", "Where: ", "Source: "] {
             let found = b.lines.iter().any(|l| l.starts_with(start));
             assert!(found, "{start}: {b:?}");
         }

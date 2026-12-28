@@ -23,13 +23,45 @@
 //! changed requirement or intent makes the answer old too (CamCraftLabs#1386).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
+use crate::failure::Plain;
+use crate::on::Design;
 use crate::rated;
+use crate::report::Cell;
 use crate::text::t;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
+
+/// The user storage key of what the last press said on a design without a rating.
+pub const SAID: &str = "said";
+
+/// [`SAID`]'s value: `text` for the design `token` names.
+pub fn said(token: &Value, text: &str) -> Value {
+    json!({"design": rated::design_id(token), "text": text})
+}
+
+/// [`SAID`]'s value after a check of the design `token` names that failed: why, and what to do.
+pub fn failed(token: &Value, p: &Plain) -> Value {
+    json!({"design": rated::design_id(token), "problem": p.problem, "todo": p.todo})
+}
+
+/// The panel of the design `token` names, which has no rating, with what the last press said on it, from
+/// [`SAID`]'s value: Show jaws changes the design itself, and its result must stay in sight; so must the
+/// reason of a failed check (CamCraftLabs#1498). `none` is the status when no press said anything.
+pub fn unrated(stored: Option<&Value>, token: &Value, none: &str) -> Vec<(String, Cell)> {
+    let id = rated::design_id(token);
+    let kept = stored.filter(|v| id.is_some_and(|id| v["design"] == *id));
+    let word = |key: &str| kept.and_then(|v| v[key].as_str());
+    match (word("problem"), word("todo")) {
+        (Some(problem), Some(todo)) => crate::failure::rate_cells(&Plain {
+            problem: problem.into(),
+            todo: todo.into(),
+        }),
+        _ => crate::report::first(word("text").unwrap_or(none)),
+    }
+}
 
 /// What the listener needs, and nothing else: the design the panel shows, the designs that have
 /// a rating, and the rating of the shown design.
@@ -214,4 +246,13 @@ pub fn shown(
         }
     }
     (reply, Some(Shown { status, top }))
+}
+
+/// What the design is to the panel's buttons, from [`shown`]'s reply; `None` without a design.
+pub fn design(reply: &Value) -> Option<Design> {
+    match reply["stale"].as_bool() {
+        Some(true) => Some(Design::Changed),
+        Some(false) => Some(Design::Rated),
+        None => reply.get("state").map(|_| Design::Other),
+    }
 }

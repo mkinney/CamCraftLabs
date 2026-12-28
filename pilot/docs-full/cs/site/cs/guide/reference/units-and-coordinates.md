@@ -15,7 +15,7 @@ Většina chyb v jednotkách a souřadnicích vzniká z předpokladu, že dvě �
 
 ## Jednotky dokumentu a jednotky programu
 
-Uvnitř CamCraft jsou všechny délky vždy v milimetrech. **Jednotky dokumentu** (milimetry nebo palce, volí se nastavením **Units** na stránce Setup > Stock) jsou jen způsob zobrazení: mění, jak se zobrazují a zadávají délky a posuvové rychlosti a jak je uvádějí hlášení. Hodnota zadaná v palcích se při zadání převede na milimetry a uložená geometrie ani parametry se po přepnutí zobrazení zpět nezmění.
+Uvnitř CamCraft jsou všechny délky vždy v milimetrech. **Jednotky dokumentu** (milimetry nebo palce, volí se nastavením **Program units** na stránce Post) jsou jen způsob zobrazení: mění, jak se zobrazují a zadávají délky a posuvové rychlosti a jak je uvádějí hlášení. Hodnota zadaná v palcích se při zadání převede na milimetry a uložená geometrie ani parametry se po přepnutí zobrazení zpět nezmění.
 
 **Jednotky programu** jsou ty, které zapisuje postprocesor, a jsou to jednotky dokumentu: každému postprocesoru se předává tato volba, nikdy volba ze souboru stroje.
 
@@ -77,4 +77,4 @@ Viz také [Upnutí](@/guide/set-up/setups.md) a [Postprocesing](@/guide/check-an
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

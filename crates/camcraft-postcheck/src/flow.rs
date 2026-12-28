@@ -7,7 +7,7 @@ use camcraft_nclint::token::{Block, Word};
 use camcraft_nclint::unread::repeated;
 
 use crate::blocks::{open_comment, with_open_comment};
-use crate::known::is_probe;
+use crate::known::{Mode, is_probe};
 use crate::run::Ctx;
 use crate::state::{g, m};
 
@@ -130,11 +130,13 @@ impl Ctx<'_> {
             "SUB" => {
                 self.before_sub = Some(self.state.clone());
                 self.state.forget_all();
+                self.state.saved = Mode::Unset;
             }
             "ENDSUB" => match self.before_sub.take() {
                 Some(s) => self.state = s,
                 None => self.state.forget_all(),
             },
+            "CALL" => self.state.after_call(),
             _ => self.state.forget_all(),
         }
     }

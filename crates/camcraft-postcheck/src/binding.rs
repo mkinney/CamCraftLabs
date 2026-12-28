@@ -8,6 +8,7 @@ use crate::{
     params::ParamForm, program_end::EndForm, tool_number::ToolWord, words::WordRule,
 };
 
+pub use crate::arc_checks::ArcTolerance;
 pub use crate::builtin::BUILTIN;
 pub use crate::cycle_words::KeptWords;
 
@@ -74,19 +75,6 @@ pub enum Switch {
     Start,
     /// G40.
     Cancel,
-}
-
-/// Arc end-radius tolerance: a centre-format arc fails when the start and end radii differ by
-/// more than `max`, or by more than `small` and more than `fraction` of the radius. Values per
-/// unit system, as the cited fact gives them.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ArcTolerance {
-    pub max_in: f64,
-    pub max_mm: f64,
-    pub small_in: f64,
-    pub small_mm: f64,
-    pub fraction: f64,
 }
 
 /// One rule: a check kind, its parameters and the fact it cites.
@@ -173,6 +161,8 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// M72 with no modal state saved before it at its call level (M70 or M73).
+    RestoreUnsaved { severity: Severity, fact: FactRef },
     /// M6 with no tool selected by a T word before it or in its block.
     ToolChangeNoTool { severity: Severity, fact: FactRef },
     /// M6 while cutter radius compensation is on.
@@ -387,6 +377,10 @@ pub struct Binding {
     /// another function (normal direction control on FANUC), and the walk does not follow them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dynamic_comp: Option<FactRef>,
+    /// The fact that M72 restores the modes that M70 or M73 saved. Without one, M70 to M73 can be
+    /// other functions, and the walk does not follow them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saves_state: Option<FactRef>,
     /// The fact that `;` ends a block, so that text after it is the next block. Without one, `;`
     /// starts a comment.
     #[serde(default, skip_serializing_if = "Option::is_none")]

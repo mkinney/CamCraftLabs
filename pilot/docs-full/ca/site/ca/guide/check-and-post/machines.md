@@ -17,7 +17,7 @@ Un fitxer de màquina (`.mch`) declara un **tipus**: `mill`, `router`, `lathe`, 
 |---|---|---|---|
 | Fresadora | Fresatge 2D, fresatge 3D, trepatge, més de tres eixos | tots els postprocessadors de fresatge | VMC de 3 eixos, 5 eixos amb capçal d'inclinació, Tormach, Carvera |
 | Router | les mateixes operacions que la fresadora, amb opcions de router | tots els postprocessadors de fresatge | Tormach 24R, xsTECH, Sienci AltMill |
-| Torn | Tornejat, més el trepatge axial | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (en esborrany) | Centre de tornejat de 2 eixos, Tormach 8L, 15L, 15LX |
+| Torn | Tornejat, més el trepatge axial | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D i 801T, en esborrany), Centroid CNC12 Lathe (en esborrany), Doosan Puma Lathe (en esborrany) | Centre de tornejat de 2 eixos, Tormach 8L, 15L, 15LX |
 | Màquina de tornejat i fresat (eines motoritzades) | fresatge i tornejat | tots els postprocessadors de fresatge i de torn, excepte Heidenhain Klartext | Multitasca de 5 eixos |
 | Plasma | Només perfil de plasma (Plasma Profile) | Tormach PathPilot Plasma | Tormach 1300PL |
 | Electroerosió per fil / per penetració | Wire Contour (electroerosió per fil); Sinker Burn, Side Burn (electroerosió per penetració) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (completeu-ne les dades d'electroerosió), AGIECUT Classic 2S (plantilla, només per al postprocessador Agie Wire EDM (AgieVision)), G-EDM Wire EDM (plantilla, per al postprocessador G-EDM Wire EDM; introduïu els vostres recorreguts i conjunts de paràmetres del generador), Brother HS-70A (introduïu-ne els recorreguts; substituïu els conjunts de paràmetres d'exemple); per a l'electroerosió per penetració, proporcioneu un fitxer de màquina |
@@ -30,7 +30,7 @@ El selector mostra els postprocessadors per al tipus de màquina de l'estacada. 
 
 ## Fresadora
 
-El tipus per defecte. La cinta mostra les seccions de fresatge (2D, 3D, trepatge, més de tres eixos). Els eixos rotatius del fitxer desbloquegen les operacions rotatives i de més de tres eixos; un eix que indica una direcció d'inclinació (un capçal inclinable o una taula basculant amb suport a banda i banda) inclina l'eina de tall, mentre que una taula C només fa girar la peça. Un programa que demana una inclinació que la màquina no pot assolir es rebutja, amb un missatge que l'anomena.
+El tipus per defecte. La cinta mostra els grups de fresatge (2D, Drill, 3D, Probe). Els eixos rotatius del fitxer afegeixen el grup Multi-axis amb les operacions rotatives i de més de tres eixos; un eix que indica una direcció d'inclinació (un capçal inclinable o una taula basculant amb suport a banda i banda) inclina l'eina de tall, mentre que una taula C només fa girar la peça. Un programa que demana una inclinació que la màquina no pot assolir es rebutja, amb un missatge que l'anomena.
 
 Per preparar treballs de 3+2 eixos, de 4 eixos en continu i de 5 eixos, i per saber quines màquines i quins postprocessadors els permeten i què es comprova, vegeu [Mecanització de 4 i 5 eixos](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ El postprocessador llegeix aquests paràmetres de control i d'eines del fitxer d
 
 - `controller.haas_control` selecciona `classic` o `ngc` per al postprocessador Haas quan **Control generation** està definit com a **From machine**. La plantilla Haas VF-7 Classic selecciona `classic`. Si el camp no hi és, el postprocessador fa servir NGC.
 - `controller.work_offset_max` és l'última fila de preset del control. El postprocessador rebutja un decalatge d'origen superior i indica el nom de l'estacada.
+- `general.pallet_changer` és true (cert) o false (fals). True vol dir que la màquina té un canviador de dos palets. Aleshores, el postprocessador de LinuxCNC escriu M60 entre dues seccions que indiquen palets diferents, després de la retirada, i només per a aquests dos noms. Un valor que no és true ni false es rebutja amb un missatge que l'anomena. Un programa que indica un tercer palet, o que indica un palet només en algunes seccions, es rebutja amb un missatge que l'anomena. El postprocessador llegeix el palet del flux del programa.
 - `tooling.marking_head` declara el capçal de marcatge d'una màquina de plasma, de tall per aigua o làser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` i `dy` són la posició del capçal de marcatge respecte del capçal de tall, en la unitat de longitud del fitxer. `on_code` i `off_code` són números de codi M de l'1 al 999. Un codi que el control ja fa servir (M0-M9, M30, M60, M200-M213) es rebutja i el missatge l'anomena, i també es rebutgen dos codis iguals, un desplaçament de zero i un capçal de marcatge en un altre tipus de màquina. Un Center Punch que marca amb el capçal de marcatge necessita aquest bloc.
 - `tooling.max_tool_number` és el nombre d'eina més alt de la taula d'eines. Tots els postprocessadors rebutgen un nombre d'eina superior, i l'anomenen, abans d'escriure el programa: "tool number ... is above the machine tool table maximum ...". Renumereu l'eina o declareu el límit real del control al fitxer de descripció de la màquina. Una màquina que no declara cap límit manté la regla pròpia del postprocessador. Les fresadores Tormach PathPilot subministrades declaren 1000, i els torns PathPilot, 99.
 - `tooling.d_number: "tool-number"` fa que el postprocessador Siemens 840D escrigui una aresta de tall D igual al nombre d'eina T.
@@ -95,13 +96,13 @@ La biblioteca també proporciona les màquines **Sienci AltMill 2x4**, **4x4** i
 
 ## Torn
 
-El capçal de treball fa girar la peça; X és un diàmetre. La cinta mostra Drilling (el trepatge axial) i Turning (tornejat). Les operacions de fresatge es rebutgen en un torn, i el trepatge només s'admet perquè un forat al llarg de l'eix del capçal és el forat més senzill de la torreta: un forat fora de l'eix es rebutja, i el missatge l'anomena.
+El capçal de treball fa girar la peça; X és un diàmetre. La cinta mostra Turning (tornejat) i Drill (el trepatge axial). Les operacions de fresatge es rebutgen en un torn, i el trepatge només s'admet perquè un forat al llarg de l'eix del capçal és el forat més senzill de la torreta: un forat fora de l'eix es rebutja, i el missatge l'anomena.
 
 Una estacada de torn pot indicar un **límit de rpm de la subjecció de la peça**, el màxim nominal del plat o de la pinça. Amb velocitat de tall constant (G96), el límit superior de rpm postprocessat és el més baix entre el de la màquina, el de l'eina i el de la subjecció de la peça. Amb rpm constants (G97), una operació que supera el límit es rebutja en la verificació del programa, mai no es limita en silenci. Les curses dels carros es comproven sobre la trajectòria postprocessada.
 
 Els fitxers de les Tormach 8L, 15L Slant-PRO i 15LX Slant-PRO indiquen roscatge rígid (segons els manuals d'operador), de manera que la finestra Machines hi mostra **yes**. A la finestra gràfica, l'eix del capçal d'un torn va d'esquerra a dreta i el seu volum de treball és un cilindre al voltant d'aquest eix.
 
-Postprocessadors: Fanuc Lathe (el predeterminat per a un torn) i Tormach PathPilot Lathe.
+Postprocessadors: Fanuc Lathe (el predeterminat per a un torn), Tormach PathPilot Lathe i Siemens Sinumerik Lathe (808D i 801T, en esborrany: un usuari amb la màquina ha de fer un tall en buit i enviar un informe **Machine support report** abans que la fila digui **supported**).
 
 Rebuigs habituals: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` i `<post> does not serve <machine>, a turning machine` (un postprocessador de fresatge en una estacada de torn).
 
@@ -160,4 +161,4 @@ Les operacions s'avaluen respecte de la màquina en el moment del postprocessame
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

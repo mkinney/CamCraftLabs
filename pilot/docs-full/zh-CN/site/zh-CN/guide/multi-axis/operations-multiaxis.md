@@ -19,7 +19,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 ## 各多轴类型的共同点
 
-**刀具。**下列精加工和粗加工类型使用球头刀具。回转平行还可使用平底立铣刀或牛鼻刀，回转引导可使用平底立铣刀，但使用这些刀具的程序目前还不能进行后处理（参见[回转平行](#rotary-parallel)和[回转引导](#rotary-guided)）。多轴去毛刺则使用倒角铣刀。用错刀具会被拒绝，提示信息中会指出其名称。
+**刀具。**下列精加工和粗加工类型使用球头刀具。回转平行、Rotary Flow 和回转引导还可使用平底立铣刀或牛鼻刀，但使用这些刀具的程序目前还不能进行后处理（参见[回转平行](#rotary-parallel)、[Rotary Flow](#rotary-flow)和[回转引导](#rotary-guided)）。多轴去毛刺则使用倒角铣刀。用错刀具会被拒绝，提示信息中会指出其名称。
 
 **姿态：前倾、侧向倾斜和最大倾斜。**每种类型在其走刀选项卡上都有这三个角度。默认值为 0 / 0 / 90，但多轴去毛刺除外，其最大倾斜角的初始值为 30 度：
 
@@ -193,7 +193,10 @@ aliases = ["guide/operations-multiaxis/"]
 | 高度 | 安全距离半径 | 关闭；开启时，由安全距离半径决定快速移动和连接，Clearance Z 处保留一条说明。Clearance Z 应保持在工件上方：低于工件的值可能改变程序。Top Z 和 Bottom Z 仍然保留：它们是沿轴线的站位 |
 | 走刀次数 | 前倾 / 侧向倾斜 / 最大倾斜 | 0 / 0 / 90，相对径向偏离 |
 | 走刀次数 | 残脊高度 | 0.05：各站位按残脊高度公式递降 |
+| 进刀 / 退刀 | 进刀/退刀 / 引导圆弧半径 | 无：径向下刀切入，径向抬刀退出（选择 Tangential 时预设 2 mm 半径） |
 | 进给 | 进给 / 下刀进给 / 顺铣 | 1200 / 300 / 开 |
+
+**Lead in / Lead out。**当 **进/退刀** 设为 **Tangential** 时，由径向下刀切入的每次走刀（在回转轮廓上为每个环）沿 **引导圆弧半径** 的半圆切入零件，该半圆在走刀起点处与走刀相切。由径向抬刀离开的每次走刀沿镜像的半圆切出。该圆位于走刀与径向所构成的平面内，因此下刀在距零件两倍半径处停止。在整个引导过程中刀具保持同一姿态，因此回转轴不转动。每个引导都用与走刀相同的球头间隙检查对照零件进行检查，并且必须保持在退刀半径之内。在回转平行上设置了 **留量** 时，检查按相应加大的球头、柄部和刀柄读取，因此引导也保持该余量。在回转平行上设置了 **禁止触碰** 项目时，每个引导还必须与这些项目保持安全间隙。对于中心不能切削的刀具，会下刀切入毛坯的引导不会写出。未通过检查的引导会被省去：该走刀保留其下刀或抬刀，并有备注指出该走刀和原因。备注还统计已写出的引导数量。非径向的连接不带引导，例如不带径向高度的竖立零件的轴向连接。不是大于 0 的数值的半径会被拒绝，提示信息中会指明该项。在回转平行上，对平底立铣刀或牛鼻刀使用 Tangential 引导也会被拒绝（"a pass lead ... is not proved for a flat or bull-nose tool yet - set the pass lead to none"，即平底刀或牛鼻刀的走刀进退刀尚未得到证明，请将走刀进退刀设为无）；与 **每层切深** 同时使用同样会被拒绝（"a tangential lead's arc is proven against the part, not against the stock the stepdown's levels leave - turn the tangential lead off, or leave the stepdown empty"，即切向引导的圆弧只对照零件得到证明，而未对照各切深层留下的毛坯；请关闭切向引导，或将每层切深留空）：请在粗加工各层中关闭引导，或将每层切深留空。**None** 即不带引导的程序，保持不变。
 
 **Resolved rotation axis.** 在 **走刀** 选项卡上，回转轮廓、回转平行、回转偏置、回转流线和回转引导会显示 **Resolved rotation axis** 及其来源（**Stated by operation**、**Stated by machine** 或 **Fitted from model**）、**Axis point (setup frame)**（装夹坐标系中的轴线点）以及 **Axis direction**。这些行读取当前草稿，并使用与生成刀路时相同的解析器。当解析器无法给出轴线时，这些行显示 **Unavailable**。
 
@@ -263,7 +266,7 @@ Passes 选项卡上的**径向切深**（mm，默认为空）使用与精加工�
 - 每一层都用规划所用的球头刀对照零件进行检查。在朝向与半径方向交叉的侧壁（键槽的侧面）旁，如果某一层必须向侧壁内退让，该层会被拒绝并在提示信息中指明，绝不会切削。
 - 留空时生成的程序与以前相同，项目文件也不写入这些键。通过 MCP 时，在`add_operation`或`edit_operation`的`params`中设置`stepdown`和`max_passes`。每层切深不大于 0、Max passes 小于 1，或设置了 Max passes 但没有每层切深时，在应用或打开文件时会被拒绝。
 
-**常见拒绝信息：**"the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"（工件沿其轴线竖立——竖立棒料上的走刀就是它的环形走刀：回转轮廓）；"Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"（回转平行将该高度读作绕棒料轴线的半径：该值未高出工件半径——请调高）；"Rotary Parallel: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."（每层切深的顶部取自毛坯半径，底部取自零件）；"Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."（每层切深沿半径方向切入每一段，需要中心可切削的球头刀）；"Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"（需要 N 层，但最大走刀数为 M——请增大最大走刀数或每层切深）；"Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."（每层切深不对照禁止触碰项目进行读取——请在本工序中清除这些项目，或将每层切深留空）；"Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."（每层切深对绕自身轴线回转的零件进行径向分层切削，而此零件不是旋转体）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes 限制每层切深的层数——请设置 stepdown，或清除 max_passes）。
+**常见拒绝信息：**"the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"（工件沿其轴线竖立——竖立棒料上的走刀就是它的环形走刀：回转轮廓）；"Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"（回转平行将该高度读作绕棒料轴线的半径：该值未高出工件半径——请调高）；"Rotary Parallel: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."（每层切深的顶部取自毛坯半径，底部取自零件）；"Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."（每层切深沿半径方向切入每一段，需要中心可切削的球头刀）；"Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"（需要 N 层，但最大走刀数为 M——请增大最大走刀数或每层切深）；"Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."（每层切深不对照禁止触碰项目进行读取——请在本工序中清除这些项目，或将每层切深留空）；"Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."（每层切深对绕自身轴线回转的零件进行径向分层切削，而此零件不是旋转体）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes 限制每层切深的层数——请设置 stepdown，或清除 max_passes）；"Rotary Parallel with a flat end mill: a pass lead (its moves are added after the seat and proved for a ball) is not proved for a flat or bull-nose tool yet - set the pass lead to none"（使用平底立铣刀时：走刀进退刀的移动是在贴合之后添加的，并且只对球头刀得到证明，对平底或牛鼻刀具尚未证明——请将走刀进退刀设为无；使用 "a bull-nose tool" 时信息相同）；"Rotary Parallel: a tangential lead's arc is proven against the part, not against the stock the stepdown's levels leave - turn the tangential lead off, or leave the stepdown empty"（切向引导的圆弧只对照零件得到证明，而未对照各切深层留下的毛坯——请关闭切向引导，或将每层切深留空）。
 
 **Geometry > Boundary** 上的**禁止触碰**用于保护模型面或边链，与 3D 精加工相同（走刀如何在这些位置停止，参见[回转引导](#rotary-guided)）。
 
@@ -329,22 +332,40 @@ Passes 选项卡上的**径向切深**（mm，默认为空）使用与精加工�
 
 指定的轴线不要求零件是回转体形状。斜切圆柱体（一端为直角，另一端斜切）、螺杆转子、椭圆或带凸瓣的零件以及带 D 形扁面的零件，都采用指定的直线，无论它是工序自身的轴线还是机床的回转轴线。判定程序读取指定的直线本身，绝不读取重新拟合的结果。当零件的可信拟合结果位于同一直线上时，接受指定的直线。当可信拟合结果位于另一条直线上时，工序会被拒绝，提示中会指明零件自身的拟合轴线并要求将零件对正，指定的直线绝不会被悄悄覆盖。没有可信回转形状的零件（自由曲面件）采用第一条指定的直线。对于带少量端部特征（例如斜端平面）的回转体零件，判定门限容许少数不一致的面。球头能够到达带凸瓣零件的凹谷，扫掠球检查仍会对照每个面片验证输出的每一个移动。其他回转类型仍会拒绝非回转体形状的零件。
 
-**横向偏移。**球头可以位于轴线旁侧而不是正上方，这样用侧面而不是刀尖切削。Passes 选项卡上的 **Lateral shift** 将球头横跨轴线移动相应距离：正值朝前（机床 -Y，针对绕 +X 的 A 轴），负值朝后。各高度仍表示径向分量。默认值 0 使球头保持在轴线正上方。偏移需要指定的轴线（工序自身的轴线，或机床的回转轴）；使用拟合轴线时会拒绝偏移，因为拟合轴线没有前后之分。如果偏移过大，球头无法到达零件，则会被拒绝，提示中会指明该项。
+**让切削避开刀具的刀尖。**球头刀的刀尖处线速度几乎为零，因此它在那里是摩擦而不是切削。Passes 选项卡上的这一行用两种作用相同的方法之一，将切削位置从刀具中心线上移开。请在其下拉列表中选择一种；下方只显示该方法的各行，并附一行文字说明它在机床上的动作：
 
-**倾斜或偏移，二者不可兼用。**刀具的前倾角、侧向倾斜角和横向偏移都会使刀具姿态偏离径向：前倾使刀具在零件转动的平面内倾斜，偏移也是如此；侧向倾斜则使刀具倾出该平面。只能指定倾斜（前倾或侧向倾斜）或偏移之一，绝不能同时指定倾斜和偏移：设置前倾或侧向倾斜会停用 **Lateral shift** 行，设置偏移会停用前倾和侧向倾斜行；每一行都会说明原因。同时指定两者的项目在生成时会被拒绝："Rotary Flow: lead/side tilt and shift both set; pick one"（前倾/侧向倾斜与偏移同时设置了，请选其一）。在只有一个回转轴的机床（4 轴工作台）上，刀具只能绕该回转轴转动：前倾使刀具绕该轴转动（前倾保持角度，偏移保持偏置距离），并朝每次走刀绕轴线转动的那一侧倾斜。沿轴线方向的走刀，或两个方向都转的走刀（S 形曲线导向），没有这样的一侧，生成时会被拒绝，提示中会指明该走刀。侧向倾斜使刀具朝回转轴倾斜，生成时会被拒绝，提示中会指明该项。在唯一回转轴为主轴 C 轴的车铣机床上，写入的 C 值将动力刀具保持在其径向工位上，因此任何前倾或侧向倾斜在生成时都会被拒绝，提示中会指明该项。刀具在零件上方的空程中摆好该走刀的倾斜姿态，并保持该姿态下刀。
+- **Off**（默认）：刀具位于轴线正上方，在其中心线上切削。
+- **Tilt the tool**：即 **刀具前倾角**、**刀具侧倾角** 和 **最大倾角** 行。刀具按这些角度偏离径向倾斜；**最大倾角** 是倾斜可张开的圆锥，它不限制其他任何内容。在带两个回转轴的机床上，两轴都运动以保持倾斜。在只有一个回转轴的机床（4 轴工作台）上，前倾角使刀具绕该回转轴倾斜，朝各走刀绕轴线转动的那一侧倾斜；沿轴线方向运行的走刀，或两个方向都转动的走刀（S 形导向线），会在生成时被拒绝并指明名称；侧倾角同样会被拒绝，因为它使刀具朝回转轴倾斜。在唯一回转轴是主轴 C 轴的车铣机床上，程序写出的 C 值使动力刀具保持在其径向位置，因此任何倾斜都会在生成时被拒绝并指明名称。刀具在零件上方的空程中摆到该走刀的倾斜姿态，然后以该姿态向下下刀至零件。
+- **Shift the tool**：即 **Lateral shift** 行。刀具保持直立，沿径向，球头位于轴线旁侧相应距离处，因此用侧面而不是刀尖切削：正值朝前（机床 -Y，针对绕 +X 的 A 轴），负值朝后。各高度仍表示径向分量。偏移需要指定的轴线（工序自身的轴线，或机床的回转轴）；使用拟合轴线时会拒绝偏移，因为拟合轴线没有前后之分。如果偏移过大，球头无法到达零件，则会被拒绝，提示中会指明该项。
+
+在下拉列表中更改方法不会改变任何值：在您设置新方法的某个值之前，旧方法仍保留在程序中，设置之后旧方法即被搁置。**Off** 将两种方法都设为 0；只要页面仍停留在该工序上，再次选择某种方法会恢复其值。同时声明了倾斜和偏移的项目（在两者互斥之前保存的，或通过 MCP 设置的）会将该选项显示为需要修正，两种方法的行都展开，并且生成功能会拒绝它："Rotary Flow: lead/side tilt and shift both set; pick one"（前倾/侧倾与偏移同时设置，请选择其一）。请将其中一种设为 0，或选择要保留的方法。
+
+**刀具。**球头刀具、平底立铣刀或牛鼻刀。后两种沿用球头刀的流线走刀：每个点沿刀轴向外移动，直到实际刀具贴靠在零件上。在平面上，刀具与球头刀的姿态一样垂直于该平面，并以一个移动越过它。
+
+> 使用平底立铣刀或牛鼻刀的程序**目前还不能进行后处理**。检查能发现实际刀具的过切，但不会测量该刀具残留的毛坯，因此后处理会被拒绝。要切削实际零件，请使用球头刀具。
+
+使用这两种刀具时，工序会拒绝以下情况，并在提示信息中指明具体是哪一项：
+
+- 留量；
+- 每层切深；
+- 走刀进退刀："Rotary Flow with ...: a pass lead (its moves are planned and proved for a ball) is not proved for a flat or bull-nose tool yet - set the pass lead to none"（走刀进退刀的移动只针对球头刀规划和证明，对平底或牛鼻刀具尚未得到证明——请将走刀进退刀设为无）；
+- 引导角或后倾角；
+- 横向偏移；
+- **Spiral** 和 **Spiral lap** 连接样式（请使用 **Lift**）。
 
 | 选项卡 | 设置项 | 默认值 |
 |---|---|---|
 | 高度 | 安全距离半径 | 毛坯顶面上方 25，按绕轴线的球心半径读取；显示为[圆柱面](#height-cylinders-of-the-rotary-kinds) |
 | 高度 | 退刀半径 | 关闭：在安全距离半径处连接 |
 | 走刀次数 | 回转轴线 | 随机床而定 |
-| 走刀次数 | 横向偏移 | 0：球头位于轴线正上方 |
+| 走刀次数 | 让切削避开刀具的刀尖 | Off：球头位于轴线正上方 |
 | 走刀次数 | 留量 | 0：球头贴着零件走 |
 | 走刀次数 | 每层切深（径向） | 一次走刀：整个深度在一层内完成（见 [Rotary Flow 的每层切深](#stepdown-on-rotary-flow)） |
 | 走刀次数 | 最大走刀次数 | 无上限；设置了每层切深后才显示 |
 | 走刀次数 | 行距 | Auto：按残脊规律确定；指定值为条带最外半径处的间距 |
 | 走刀次数 | 连接方式 | Lift |
-| 走刀次数 | 前倾 / 侧向倾斜 / 最大倾斜 | 0 / 0 / 90 |
+| 走刀次数 | 前倾 / 侧向倾斜 / 最大倾斜（倾斜） | 0 / 0 / 90 |
+| 走刀次数 | 横向偏移（偏移） | 0 |
 | 走刀次数 | 残脊高度 | 0.05：走刀之间允许的残脊高度 |
 | 进刀 / 退刀 | 切向引导 | 关闭：径向下刀切入每次走刀，并径向抬刀离开；开启：半径，单位 mm（启用时为 2） |
 | 进给 | 进给 / 下刀进给 / 顺铣 | 1200 / 300 / 开 |
@@ -410,7 +431,7 @@ Passes 选项卡上的 **径向切深**（单位 mm，默认为空）用与精�
 
 **Tangential lead.** Lead in / Lead out 选项卡中的引导与 Rotary Guided 的相同。开启引导后，刀具不再垂直向下插入到每次走刀的起点，也不再从终点直接抬起，否则这些痕迹会留在精加工完的条带上。刀具沿指定半径的半圆进入，该半圆以走刀的运动方向与走刀相接，并沿镜像的半圆离开。该圆位于走刀与从轴线出发的径向所构成的平面内，刀具在整个半圆上保持其姿态：引导过程中回转轴不转动。带前倾角或后倾角，或带横向偏移时，引导同样保持该姿态。凡是刀具抬起的地方都使用引导：进入第一次走刀时、使用 **Lift** 连接的走刀之间、条带之间，以及离开最后一次走刀时。保持在切削中的 **Spiral** 连接不加引导：螺旋线只在进入时有一个进刀，在离开时有一个退刀。当 **Spiral** 连接退回到 **Lift** 跳刀时，该跳刀会加引导。每个引导在写入前都会检查，与 Rotary Guided 的引导一样：它必须保持在退刀半径（或安全距离半径）以下，并且刀具的任何部分（球头、刃部、柄部和刀柄，各按其自身直径和各自的平端面）在下刀或抬刀、半圆，或倾斜刀具在空程中转动的全过程中，任何位置都不得接触零件。引导是对照模型检查的，而不是对照毛坯。未通过检查的引导会被略去：该次走刀保留其下刀或抬刀，备注中会指明该走刀（条带 1 的走刀 3）及原因。最后一条备注给出已写入的引导数量。不大于 0 的半径会被拒绝，提示信息会指明其名称。引导目前还不能与**每层切深**或大于 0 的**留量**组合使用：每种情况都会被拒绝，提示信息会指明其名称（"the tangential lead is not proved on a stepdown level"（切向引导在每层切深的层上未经验证）、"... with a stock to leave"（……带留量时）），因为某一层的引导尚未对照上一层留下的毛坯进行检查，而带加工余量的引导也尚未在整个工序中从头到尾得到验证。对这些走刀请关闭引导。
 
-**常见的拒绝信息：**"Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"（Rotary Flow 至少需要拾取一条导向链，但实际没有拾取到；请拾取一条螺旋边以覆盖整圈，或拾取界定条带的两条边）；"Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"（链之间的条带沿相反方向推进；请沿曲面按条带顺序拾取导向链）；"Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"（Rotary Flow 将安全距离高度按绕指定轴线的球心半径读取；请提高该值）；"Rotary Flow needs a ball-nose tool, ..."（Rotary Flow 需要球头刀具）；"Rotary Flow: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"（需要 N 层，但最大走刀次数为 M；请增大最大走刀次数或每层切深）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes 限制每层切深的层数；请设置 stepdown，或清除 max_passes）；"Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty"（此处每层切深的层无法将螺旋线保持在其底面之外，因为曲线穿过了回转轴线；请使用 Lift 连接样式，或将每层切深留空）。
+**常见的拒绝信息：**"Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"（Rotary Flow 至少需要拾取一条导向链，但实际没有拾取到；请拾取一条螺旋边以覆盖整圈，或拾取界定条带的两条边）；"Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"（链之间的条带沿相反方向推进；请沿曲面按条带顺序拾取导向链）；"Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"（Rotary Flow 将安全距离高度按绕指定轴线的球心半径读取；请提高该值）；"Rotary Flow needs a ball-nose, flat end mill or bull-nose tool, ..."（Rotary Flow 需要球头刀、平底立铣刀或牛鼻刀）；"Rotary Flow with a flat end mill: ... is not proved for a flat or bull-nose tool yet - ..."（使用平底立铣刀时：该项对平底刀或牛鼻刀尚未得到证明）；"Rotary Flow: move N turns the tool from ... to ... on a path the controller's letters do not follow (B wraps through 180 degrees) - turn the part about X, or use a ball-nose tool"（该移动使刀具沿数控系统轴地址字无法跟随的刀具路径转动，B 轴发生回绕——请绕 X 转动零件，或使用球头刀）（指绕 Y 转动的零件上使用平底刀或牛鼻刀的情况，此时刀具的转动会使 `B` 回绕越过 180 度）；"Rotary Flow: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"（需要 N 层，但最大走刀次数为 M；请增大最大走刀次数或每层切深）；"max_passes caps the stepdown's levels - set stepdown, or clear max_passes"（max_passes 限制每层切深的层数；请设置 stepdown，或清除 max_passes）；"Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty"（此处每层切深的层无法将螺旋线保持在其底面之外，因为曲线穿过了回转轴线；请使用 Lift 连接样式，或将每层切深留空）。
 
 <a id="rotary-guided"></a>
 
@@ -438,6 +459,8 @@ Passes 选项卡上的 **径向切深**（单位 mm，默认为空）用与精�
 
 **Rotation axis.** 与 Rotary Flow 相同：优先使用工序自身指定的轴线，否则使用机床穿过工件坐标系的回转轴，再否则使用拟合到模型的轴线。**Lateral shift** 需要指定轴线。
 
+**让切削避开刀具的刀尖。**与 [Rotary Flow](#rotary-flow) 上的同一行，但 **Tilt the tool** 保持关闭：此类型尚无刀具倾斜，项目中声明的前倾或侧倾会在生成时被拒绝（此时该选项显示为 Tilt，其各行展开，以便将它们设为 0）。**Shift the tool** 打开 **Lateral shift**。
+
 **Do not touch.** 在 Geometry 选项卡的 **Boundary** 下，选择 **Pick protected**，拾取刀具必须避开的面或边链（已精加工的面、基准面、被夹持端），选择 **Done**，设置 **Clearance** 并点击**应用**。如果某次走刀会使球头、刃部或柄部与受保护项的距离小于安全间隙，走刀会在到达该处之前停止，抬到退刀半径，并在越过它之后重新开始。备注会列出每个受保护项的名称，以及有多少段走刀在该处停止。越过受保护项的连接也会检查：如果退刀半径过低，使抬刀、横移或下刀时的距离小于安全间隙，工序会被拒绝并提示 "raise the retract"（提高退刀高度）；请增大 **Retract**（和 **Clearance**）或减小安全间隙。随后，每个移动都会用包括刀柄在内的整个刀具对照受保护项进行检查；仍然过近的移动会被拒绝，提示信息会指明其名称，并且无法进行后处理。回转轴线和导向线仍按整个模型读取。设置了**留量**时，与其他类型一样，刀具与受保护项保持的距离为安全间隙加上留量。Rotary Parallel 的工作方式相同。
 
 | 选项卡 | 设置项 | 默认值 |
@@ -445,7 +468,7 @@ Passes 选项卡上的 **径向切深**（单位 mm，默认为空）用与精�
 | 高度 | 安全距离半径 | 毛坯顶面上方 25，按绕轴线的球心半径读取；显示为[圆柱面](#height-cylinders-of-the-rotary-kinds) |
 | 高度 | 退刀半径 | 关闭：在安全距离半径处连接 |
 | 走刀次数 | 回转轴线 | 随机床而定 |
-| 走刀次数 | 横向偏移 | 0：球头位于轴线正上方 |
+| 走刀次数 | 让切削避开刀具的刀尖 | Off；Shift the tool 打开 **Lateral shift**（0）。无法选择 Tilt the tool：此类型尚无刀具倾斜 |
 | 走刀次数 | 留量 | 0：球头贴着零件运行（同 [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)） |
 | 走刀次数 | 每层切深（径向） | 一次走刀：整个深度在一层内完成（参见 [Rotary Guided 的每层切深](#stepdown-on-rotary-guided)） |
 | 走刀次数 | 最大走刀次数 | 无上限；设置了每层切深后才显示 |
@@ -455,11 +478,11 @@ Passes 选项卡上的 **径向切深**（单位 mm，默认为空）用与精�
 | 进刀 / 退刀 | 切向引导 | 关闭：径向下刀切入每次走刀，并径向抬刀离开；开启：半径，单位 mm（启用时为 2） |
 | 进给 | 进给 / 下刀进给 / 顺铣 | 1200 / 300 / 开 |
 
-**刀具。** 球头刀具或平底立铣刀。平底立铣刀沿用球头刀的走刀，每个点沿其径向向外移动，直到实际刀具（其平底面或刃口外缘）贴靠在零件上。两个这样的点之间的每段运动都用实际刀具进行检查，并在必要处分成更短的小段切削。当走刀在回转轴保持不动的情况下越过一处平面时，同一直线上的小段会重新连接起来，因此该走刀仍是一个长运动。此类工序尚不能使用牛鼻刀：检查功能还无法判读它的圆角在转动走刀中的情况。
+**刀具。**球头刀具、平底立铣刀或牛鼻刀。平底立铣刀和牛鼻刀沿用球头刀的走刀，每个点沿其径向向外移动，直到实际刀具（其平底面、刃口外缘或圆角）贴靠在零件上。两个这样的点之间的每段运动都用实际刀具进行检查，并在必要处分成更短的小段切削。当走刀在回转轴保持不动的情况下越过一处平面时，同一直线上的小段会重新连接起来，因此该走刀仍是一个长运动。刃长小于其圆角半径的牛鼻刀会被拒绝，提示信息中会指明该项：检查功能无法在转动的走刀上判读此类刀具的圆角。
 
-> 使用平底立铣刀的程序**目前还不能进行后置处理**。检查能发现实际刀具的过切，但不测量该刀具残留的毛坯，因此后置处理会被拒绝。要实际切削的零件，请使用球头刀具。
+> 使用平底立铣刀或牛鼻刀的程序**目前还不能进行后处理**。检查能发现实际刀具的过切，但不会测量该刀具残留的毛坯，因此后处理会被拒绝。要切削实际零件，请使用球头刀具。
 
-使用平底立铣刀时，该工序会拒绝以下各项，并在提示信息中指明其名称：
+使用平底立铣刀或牛鼻刀具时，该工序会拒绝以下各项，并在提示信息中指明其名称：
 
 - 横向偏移；
 - 留量；
@@ -490,7 +513,7 @@ Passes 选项卡上的**径向切深**（mm，默认为空）使用与精加工�
 - 使用每层切深需要装夹的毛坯和中心可切削的球头刀：每个区段都通过沿半径下刀进入上一层残留的毛坯。**Lateral shift** 可以与每层切深一起使用；引导角和侧向倾斜在此类工序中仍会被拒绝，无论是否使用每层切深。
 - 开启 **Tangential lead** 时使用每层切深会被拒绝，提示信息中会指明该项。引导是对照零件检查的，而不是对照上面各层残留的毛坯，并且其圆弧会超出区段起点：超出零件端部时，那里是任何一层都未切削过的毛坯。请在粗加工各层时关闭引导；不使用每层切深的精加工走刀可以保留引导。不大于 0 的每层切深、小于 1 的 Max passes，或未设置每层切深却设置了 Max passes，都会在应用设置或打开文件时被拒绝。
 
-**常见的拒绝提示：**"Rotary Guided machines picked edge chains - pick them in the Geometry section, ..."（回转引导加工的是所拾取的边链——请在 Geometry 部分中拾取）；"Rotary Guided needs a ball-nose tool or a flat end mill, ..."（回转引导需要球头刀具或平底立铣刀）；"Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..."（回转引导使用平底立铣刀时：对平底刀或牛鼻刀，加工余量尚未得到证明）；"Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim"（该引导链在某点沿轴向折返——一次走刀无法从头到尾沿循它；请拾取沿走刀方向顺着零件延伸的边，不要拾取端部环或边缘）；"Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim"（该引导链沿轴向的跨度小于一个球头直径——请拾取更长的引导：沿走刀方向顺着零件延伸的边，不要拾取端部环或边缘）；"Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations"（两条引导链在某轴向位置上不一致——请拾取沿循同一条沟槽的引导，或位于不同位置的引导）；"Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball"（球头会在某轴向位置越过旋转轴线——请使用更小的球头）；"Rotary Guided: a lateral shift needs a stated rotation axis ..."（横向偏移需要已指明的旋转轴线）；"Rotary Guided: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..."（每层切深以沿半径方向的下刀进入每一段，而该球头刀中心不能切削）；"Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty"（每层切深只沿下刀的径向，对照上方各层留下的毛坯来证明每一层；请关闭切向引入，或将每层切深留空）；"Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown"（所需层数超过最大走刀数——请增大最大走刀数或每层切深）；"max_passes caps the stepdown's levels
+**常见的拒绝提示：**"Rotary Guided machines picked edge chains - pick them in the Geometry section, ..."（回转引导加工的是所拾取的边链——请在 Geometry 部分中拾取）；"Rotary Guided needs a ball-nose, flat end mill or bull-nose tool, ..."（回转引导需要球头刀、平底立铣刀或牛鼻刀）；"Rotary Guided with a bull-nose tool (...) whose flute length ... is shorter than its corner radius ... - use a bull nose whose flute reaches its whole corner, ..."（所用牛鼻刀的刃长小于其圆角半径——请使用刃部覆盖整个圆角的牛鼻刀）；"Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..."（回转引导使用平底立铣刀时：对平底或牛鼻刀具，加工余量尚未得到证明）；"Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim"（该引导链在某点沿轴向折返——一次走刀无法从头到尾沿循它；请拾取沿走刀方向顺着零件延伸的边，不要拾取端部环或边缘）；"Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim"（该引导链沿轴向的跨度小于一个球头直径——请拾取更长的引导：沿走刀方向顺着零件延伸的边，不要拾取端部环或边缘）；"Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations"（两条引导链在某轴向位置上不一致——请拾取沿循同一条沟槽的引导，或位于不同位置的引导）；"Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball"（球头会在某轴向位置越过旋转轴线——请使用更小的球头）；"Rotary Guided: a lateral shift needs a stated rotation axis ..."（横向偏移需要已指明的旋转轴线）；"Rotary Guided: a stepdown needs the setup's stock ..."（每层切深需要装夹的毛坯）；"Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..."（每层切深以沿半径方向的下刀进入每一段，而该球头刀中心不能切削）；"Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty"（每层切深只沿下刀的径向，对照上方各层留下的毛坯来证明每一层；请关闭切向引导，或将每层切深留空）；"Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown"（所需层数超过最大走刀数——请增大最大走刀数或每层切深）；"max_passes caps the stepdown's levels
 - set stepdown, or clear max_passes"。在回转行程有限的机床上，转动超出行程的走刀会被拒绝，后置处理会被阻止，提示信息中会指明该项。
 
 ## 多轴粗加工
@@ -554,4 +577,4 @@ Passes 选项卡上的**径向切深**（mm，默认为空）使用与精加工�
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

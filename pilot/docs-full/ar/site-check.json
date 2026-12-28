@@ -1,13 +1,13 @@
 {
- "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "ar": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 7045,
-    "ok": 5874,
-    "other_sense": 785,
+    "uses": 7213,
+    "ok": 6009,
+    "other_sense": 811,
     "violations": [
      {
       "page": "_index.md",
@@ -166,18 +166,38 @@
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "e4c4891e150cf735",
+      "hash": "03dc75ef96c37646",
       "term": "toolpath"
      },
      {
       "page": "guide/automate/cli.md",
-      "hash": "e4c4891e150cf735",
+      "hash": "03dc75ef96c37646",
+      "term": "setup"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
       "term": "work offset"
      },
      {
       "page": "guide/automate/cli.md",
       "hash": "bc81e880698636c5",
       "term": "tool"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "316baf6cc83db4f6",
+      "term": "work offset"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "24004771c0a70bfb",
+      "term": "tool"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "65ce78dd78694496",
+      "term": "work offset"
      },
      {
       "page": "guide/automate/cli.md",
@@ -536,12 +556,7 @@
      },
      {
       "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "b8f2c2bd656b2808",
-      "term": "fit"
-     },
-     {
-      "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "1de2d4d5d50d9bd6",
+      "hash": "02d10afb33fa7f5a",
       "term": "tool"
      },
      {
@@ -596,7 +611,7 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "0b1a08f68fdb16bf",
+      "hash": "562e2eecf1c172bf",
       "term": "tool"
      },
      {
@@ -616,7 +631,7 @@
      },
      {
       "page": "guide/getting-started/first-run.md",
-      "hash": "19c7ea17194c7234",
+      "hash": "a3392a6353cc5082",
       "term": "wall"
      },
      {
@@ -666,8 +681,13 @@
      },
      {
       "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
+      "hash": "139776f3e48a234f",
       "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f8f354fc747d83f6",
+      "term": "roughing"
      },
      {
       "page": "guide/model-to-machine.md",
@@ -946,7 +966,7 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
+      "hash": "aabcdda6ae53210c",
       "term": "stock to leave"
      },
      {
@@ -1146,6 +1166,11 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "8aa7afdb01530c2a",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "5ba32f13db1fc554",
       "term": "groove"
      },
@@ -1193,6 +1218,11 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "dde9900dd903a6b9",
       "term": "material"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "49a9185037bbb0af",
+      "term": "through"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -1351,7 +1381,7 @@
      },
      {
       "page": "guide/operations/operations-turning.md",
-      "hash": "e9541d32a1b25af4",
+      "hash": "667da13f4dfdd462",
       "term": "tool"
      },
      {
@@ -1938,6 +1968,11 @@
       "page": "guide/set-up/workholding.md",
       "hash": "91d701a2e5ab766d",
       "term": "through"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "5efeb55adf6ad122",
+      "term": "setup"
      }
     ]
    }

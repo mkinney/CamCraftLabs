@@ -52,12 +52,12 @@ CamCraft tidak membuat satu setting benda kerja untuk setiap sudut. Satu setting
 
 1. **Pasang mesin.** Di browser, klik baris **Machine**. Dalam daftar **Library**, pilih `Tormach 770MX + microARC 4`. Mesin langsung terpasang. File mesin menyatakan sumbu putar bernama A yang berputar pada X tanpa batas jarak gerak (PathPilot memperlakukan A sebagai sumbu kontinu, tanpa soft limit). File itu juga menyatakan `nose_to_axis` 10.6 (inci, dari ujung spindel ke garis sumbu A saat Z di posisi teratas). [Pemeriksaan ayunan indeks](@/guide/multi-axis/checks.md) menggunakan angka tersebut.
 2. **Pilih post.** Di browser, klik baris **Post** dan pilih `Tormach PathPilot` dalam daftar.
-3. **Tetapkan satuan.** Klik {{ <icon name="tree-stock" /> }} **Stock** di ribbon. Pada baris **Units**, pilih **Inches**. Satuan dokumen juga menjadi satuan program hasil posting, sehingga program ini diawali dengan `G20`.
+3. **Tetapkan satuan.** Pada halaman yang sama, pada baris **Program units**, pilih **Inches**. Satuan dokumen juga menjadi satuan program hasil posting, sehingga program ini diawali dengan `G20`.
 
 ## Model, benda kerja dan titik nol benda kerja
 
-1. **Impor model.** Klik {{ <icon name="folder-open" /> }} **Model** dan pilih `examples/models/first-4axis-part.obj`. File OBJ tidak memiliki satuan dan CamCraft membaca angkanya sebagai milimeter. Halaman Stock menampilkan ukuran model: 1.5 x 0.75 x 0.75 in. Sumbu batang adalah sumbu X. Ujung bebas berada di X 0 dan sumbunya melalui Y 0, Z 0.
-2. **Sesuaikan benda kerja.** Pada halaman Stock, pilih **Box**, atur **Fit margin** ke 0 dan klik **Fit to Models**. Benda kerja sekarang berupa kotak yang memuat batang bulat tersebut: **Length (X)** 1.5, **Width (Y)** 0.75 dan **Height (Z)** 0.75, dengan **X center** -0.75, **Y center** 0 dan **Z bottom** -0.375. Benda kerja Cylinder selalu berdiri di sepanjang Z, sehingga tidak dapat menjadi batang di sepanjang X. Kotak menyentuh batang pada keempat muka yang dipotong dalam pekerjaan ini.
+1. **Impor model.** Pilih **File** > **Import model…** dan pilih `examples/models/first-4axis-part.obj`. File OBJ tidak memiliki satuan dan CamCraft membaca angkanya sebagai milimeter. Halaman Stock menampilkan ukuran model: 1.5 x 0.75 x 0.75 in. Sumbu batang adalah sumbu X. Ujung bebas berada di X 0 dan sumbunya melalui Y 0, Z 0.
+2. **Sesuaikan benda kerja.** Buka menu grup **Setup** (klik namanya di bawah tombol-tombol) dan pilih {{ <icon name="tree-stock" /> }} **Stock**. Pilih **Box** dan **Around the model**, lalu atur **Add sides**, **Add top**, dan **Add bottom** ke 0. Setiap nilai diterapkan ketika Anda meninggalkan kolomnya. Benda kerja sekarang berupa kotak yang memuat batang bulat tersebut: **Length (X)** 1.5, **Width (Y)** 0.75 dan **Height (Z)** 0.75, dengan (di bawah **Position and rotation**) **X center** -0.75, **Y center** 0 dan **Z bottom** -0.375. Benda kerja Cylinder selalu berdiri di sepanjang Z, sehingga tidak dapat menjadi batang di sepanjang X. Kotak menyentuh batang pada keempat muka yang dipotong dalam pekerjaan ini.
 3. **Periksa titik nol benda kerja.** Klik {{ <icon name="tree-wcs" /> }} **Origin**. Biarkan **X origin**, **Y origin** dan **Z origin** bernilai 0. Titik nol benda kerja G54 kemudian berada di ujung bebas batang, pada garis sumbu A.
 
 Titik nol benda kerja harus berada pada garis sumbu A. `tormach.cps` menulis setiap pemotongan terindeks dalam kerangka koordinat komponen yang sudah diputar, dan itu hanya benar jika G54 Y0 dan Z0 berada pada garis yang menjadi pusat putaran komponen. Pada mesin:
@@ -69,7 +69,7 @@ Titik nol benda kerja harus berada pada garis sumbu A. `tormach.cps` menulis set
 
 ## Alat
 
-Klik {{ <icon name="tools" /> }} **Tools**, lalu **New tool…**. Editor dimulai dengan sebuah end mill. Buat dua pahat:
+Klik {{ <icon name="tools" /> }} **Tools**, lalu **New...** dan **New tool…**. Editor dimulai dengan sebuah end mill. Buat dua pahat:
 
 | Isian | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Pilih **Add tool** untuk masing-masing. Pahat diposting sebagai T1 dan T2, sesua
 
 ## Lima operasi
 
-Setiap operasi adalah {{ <icon name="op-slot" /> }} **Slot** dari tab alur kerja **2D**: satu lintasan lurus di antara dua titik yang diketik. Untuk setiap baris pada tabel-tabel di bawah:
+Setiap operasi adalah {{ <icon name="op-slot" /> }} **Slot** dari grup **2D** pada ribbon: satu lintasan lurus di antara dua titik yang diketik. Untuk setiap baris pada tabel-tabel di bawah:
 
 1. Tambahkan sebuah **Slot**. Atur **Tool** miliknya, dan biarkan **Source** pada Stock.
 2. Klik **Rename**, ketik namanya dan pilih **Apply name**.
@@ -311,4 +311,4 @@ Pengambilan gambar UI secara headless tersedia. Gambar panduan berikut masih per
 
 ---
 
-**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=id&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Usulkan perubahan:** [perbaiki terjemahan](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28id%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) atau [perbaiki teks bahasa Inggris](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28id%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=id&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

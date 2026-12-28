@@ -20,6 +20,10 @@ from links import linked_ids
 from memory import Memory
 from protect import has_words, hide, labels, show_labels, ui_label
 
+# Headings of a page that are also a name in the app that CamCraft's catalogue does not have. In bold they are that name,
+# which the app shows in English, and not a reference to the section: the **Recipes** column of the tool list.
+APP_NAMES = frozenset({'Recipes'})
+
 
 def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
     """True when a segment of the page with words has no reviewed translation: the page needs the notice."""
@@ -30,11 +34,11 @@ def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
 def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, str]:
     """English heading -> translated heading, for bold references such as `see **Select a die opening** below`.
 
-    A heading that is also an app label is left out: the bold text can be the label."""
+    A heading that is also an app label or in APP_NAMES is left out: the bold text can be the label."""
     out = {}
     for s in segment.segments(text):
         r = memory.get(s.text) if s.kind == 'heading' and ui_label(s.text, ui) is None else None
-        if r:
+        if r and s.text not in APP_NAMES:
             out[s.text] = r['text']
     return out
 

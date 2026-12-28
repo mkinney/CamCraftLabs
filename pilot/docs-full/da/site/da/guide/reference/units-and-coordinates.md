@@ -15,7 +15,7 @@ De fleste fejl med enheder og koordinater skyldes, at man antager, at to tal har
 
 ## Dokumentenhed og programenhed
 
-Inde i CamCraft er alle længder altid i millimeter. **Dokumentenheden** (millimeter eller tommer, valgt med indstillingen **Units** på siden Setup > Stock) er kun en linse: den ændrer, hvordan længder og tilspændinger vises og indtastes, og hvordan meddelelser angiver dem. En værdi, der indtastes i tommer, omregnes til millimeter, når den indtastes, og den gemte geometri og de gemte parametre ændres ikke, når du skifter linsen tilbage.
+Inde i CamCraft er alle længder altid i millimeter. **Dokumentenheden** (millimeter eller tommer, valgt med indstillingen **Program units** på siden Post) er kun en linse: den ændrer, hvordan længder og tilspændinger vises og indtastes, og hvordan meddelelser angiver dem. En værdi, der indtastes i tommer, omregnes til millimeter, når den indtastes, og den gemte geometri og de gemte parametre ændres ikke, når du skifter linsen tilbage.
 
 **Programmets enhed** er den, som postprocessoren skriver, og det er dokumentets enhed: hver postprocessor får det valg oplyst, aldrig maskinfilens.
 
@@ -77,4 +77,4 @@ Se også [Opspændinger](@/guide/set-up/setups.md) og [Postprocessering](@/guide
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

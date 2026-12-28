@@ -187,3 +187,43 @@ native opinion. Stock is *bahan kerja*, but *stok* on the Agie page and in parts
 | wordlist | 8 | 164 | 745413 | 3524412 | 205158 | 12.81 | 35 |
 
 Wall time: 2026-12-23 22:58 PST to 2026-12-23 23:52 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `44e08de6b5` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 139 segments that were
+new or changed (138 of `site/content`, 1 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 25 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 139 segments | 0 / 4 / 4 / 2 |
+| 3, 25 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 2 / 0 / 0 |
+
+Class B:
+
+- `5b4707d5`: "Bridged hole" was "dirintangi" (obstructed); it is a hole the passes cross without lifting.
+- `42780d53`: Hand of the cutter was "arah tangan" (direction of a human hand); it is the cutting rotation direction.
+- `5efeb55a`: "Can have cut" was "boleh dipotong" (can be cut); it means the earlier setup may already have cut it.
+- `fab886fe`: "Cut away" was only "dipotong" (cut); the stock must have been removed where the fixture stands.
+- `6e35c899`: 'neither word' could read as 'not both'.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 472 uses, 342 ok, 37 other sense, 93 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 5778 uses, 4345 ok, 581 other sense, 852 violations.
+- Violations in the segments of this run: 9 ("program" 5, "cut" 4). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: The glossary has *aturcara*, the guide writes *atur cara*. Older pages still have *seruling* (the musical instrument) for a flute.
+
+This is not a native review. Tokens and time were not recorded.

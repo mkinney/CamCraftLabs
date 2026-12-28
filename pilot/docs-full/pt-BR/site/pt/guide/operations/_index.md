@@ -49,7 +49,7 @@ As abas são:
 - **Feeds:** velocidade de rotação do fuso e taxas de avanço.
 - **Machine:** apenas nos poucos tipos que têm uma função da máquina específica deles para acionar.
 
-As alterações em uma página ficam pendentes até você clicar em **Apply** ou em {{ <icon name="act-generate" /> }} **Generate**. Ambas as ações podem ser desfeitas com Ctrl+Z (Cmd+Z no macOS).
+As alterações em uma página ficam pendentes até você clicar em **Apply** ou em {{ <icon name="act-generate" /> }} **Generate**. **Close** e a mudança para outra página também as aplicam; **Discard edits**, no menu de mais opções da página, as descarta. As alterações aplicadas podem ser desfeitas com Ctrl+Z (Cmd+Z no macOS).
 
 Cada tipo de torneamento tem sua própria seção, com suas configurações, valores padrão e recusas comuns, em [Operações de torneamento](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Esta receita não é a mesma coisa que os dados de corte de uma ferramenta de ja
 
 {{ <icon name="act-generate" /> }} **Generate** calcula a trajetória da ferramenta e a verifica. Uma operação pode estar em um de três estados (indicados pelo seu ícone no navegador):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** nunca foi gerada.
-- {{ <icon name="badge-stale" /> }} **Stale:** algo de que ela depende (o modelo, a matéria-prima, a ferramenta, o deslocamento de ponto zero ou suas próprias configurações) mudou desde que foi gerada. Gere-a novamente.
-- {{ <icon name="badge-ok" /> }} **Generated:** a trajetória da ferramenta em cache corresponde às suas entradas.
+- {{ <icon name="badge-never" /> }} **Never generated:** nunca foi gerada.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** algo de que ela depende (o modelo, a matéria-prima, a ferramenta, o deslocamento de ponto zero ou suas próprias configurações) mudou desde que foi gerada. Gere-a novamente.
+- {{ <icon name="badge-ok" /> }} **Up to date:** a trajetória da ferramenta em cache corresponde às suas entradas.
 
 No aplicativo para desktop, a trajetória da ferramenta é gerada em segundo plano. Enquanto isso, um cartão no centro superior da viewport mostra **Geração** com o nome da operação, "(2 of 5)" quando há mais operações aguardando a vez, os segundos decorridos, uma barra de progresso e um botão **Cancel generation**. O cartão desaparece quando a trajetória da ferramenta fica pronta, quando a geração é recusada (o motivo permanece no cartão **Issues**) ou quando você cancela. O cancelamento mantém a trajetória da ferramenta antiga e descarta as operações que estão aguardando.
 
@@ -119,4 +119,4 @@ Os tipos de eixos múltiplos, Sonda, Perfil de plasma, Perfil de jato de água, 
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pt&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

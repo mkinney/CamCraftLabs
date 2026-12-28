@@ -1,6 +1,6 @@
 ---
 issue: 1504
-summary: "the plugin's language is a setting of each plugin: a Language field in the Settings, kept with the other settings and mirrored on its own cheap key for describe and the listener; plugin.json labels stay English"
+summary: "the plugin's language is a setting of each plugin: a Language field in the Settings, kept with the other settings and mirrored on its own cheap key for the listener; the labels of plugin.json and of describe stay English, because SolidCraft refuses a plugin whose two differ"
 ---
 
 ## CamCraftLabs#1504 - the plugin's language is a setting, not the window's
@@ -9,7 +9,7 @@ SolidCraft's plugin API does not tell a plugin the language of its window (its `
 
 ### The language is a Language field in each plugin's Settings, kept with the other settings
 
-**Decided.** Each plugin's settings dialog (the `rate` dialog of Machinability, the `check` dialog of Moldability) has a **Language** field: English and every language of the plugin's catalogs, each by its own name, which no translation changes. The chosen tag is one more dialog value, so it is kept with the other settings and the dialog shows it again. Every entry run, the `design.changed` listener and `ui-provider.describe` wrap their work in `machinability::text::with_language`, the one thread-local of the analysis crates: the plugin's texts, the findings' texts and the refusals follow it at once.
+**Decided.** Each plugin's settings dialog (the `rate` dialog of Machinability, the `check` dialog of Moldability) has a **Language** field: English and every language of the plugin's catalogs, each by its own name, which no translation changes. The chosen tag is one more dialog value, so it is kept with the other settings and the dialog shows it again. Every entry run, the `design.changed` listener too, wraps its work in `machinability::text::with_language`, the one thread-local of the analysis crates: the plugin's texts, the findings' texts and the refusals follow it at once.
 
 **Why.** The issue asks for what a plugin can do itself: a setting, not a window fact. `with_language` already sets both catalogs (the plugin's own and the findings'), so one wrap covers the panel, the refusals and the findings with no second lookup path. A language is named by its own name (Deutsch, 日本語), as Moldability's web page already does, so no translation of the name itself is needed.
 
@@ -17,32 +17,52 @@ SolidCraft's plugin API does not tell a plugin the language of its window (its `
 
 **Cost to change.** Low. When SolidCraft gives the window's language, the component reads it instead of the stored tag; the field and the catalogs stay.
 
-### The chosen tag is mirrored on its own user-storage key, because describe and the listener run on a fixed fuel
+### The chosen tag is mirrored on its own user-storage key, because the listener runs on a fixed fuel
 
-**Decided.** Wherever a plugin saves the settings, it also writes the chosen tag under the user-storage key `language`, as one small JSON string (SolidCraft's user storage keeps JSON values only). `describe` and the start of every entry read that key: one storage call and a six-byte parse.
+**Decided.** Wherever a plugin saves the settings, it also writes the chosen tag under the user-storage key `language`, as one small JSON string (SolidCraft's user storage keeps JSON values only). The start of every entry reads that key: one storage call and a six-byte parse.
 
 **Why.** SolidCraft calls `describe` before every entry, the listener's too, on the listener's fixed 1,000,000 fuel (CamCraftLabs#384); the JSON way cost about 700,000 of it once (#389). Parsing the whole settings object there would put the listener's cap at risk, and the issue says the cap has to hold. The tag is a few bytes of JSON.
 
-**Dropped.** Reading and parsing the stored settings in `describe`: the fuel risk above. A language in the design's data: the language is the user's, not the design's, and the design data is read by the listener too.
+**Dropped.** Reading and parsing the stored settings at the start of every entry: the fuel risk above. A language in the design's data: the language is the user's, not the design's, and the design data is read by the listener too.
 
-**Cost to change.** Low. If SolidCraft raises the listener's fuel or gives `describe` a cheaper host, the mirror can go and `describe` can read the settings.
+**Cost to change.** Low. If SolidCraft raises the listener's fuel, the mirror can go and each entry can read the settings.
 
-### The labels of plugin.json stay English, and the panel's widgets follow the setting
+### The listener stays under its cap in every language
 
-**Decided.** The docs pages of both plugins say what stays English — the ribbon buttons, the Plugins-menu rows, the dialog titles and fields, the install card — because `plugin.json` is made when the package is built, before SolidCraft knows any setting. The panel's own buttons and tabs are not in that case: `ui-provider.describe` looks their labels up at run time, in the chosen language.
+**Decided.** `machinability::jaws::prefix()`, the name by which the plugins know a drawn fixture, reads the English table directly. A tag that a catalog has is found as it is, without taking it apart (`findings::catalog`), and `plugin_panel::wrap` measures each character once. The CI's listener checks of both plugins run in English and in Hungarian, whose texts cost the most fuel in Moldability: 479,043 on the draft part, with English at 412,862 and the other 14 languages between them, but for Chinese at 393,368 (Linux x86_64).
 
-**Why.** The issue asks the docs to state what stays English and why. The split is not a choice but where the text lives: `plugin.json` is fixed at build, `describe` runs per call.
+**Why.** CI held the 500,000 fuel in English only. With another language saved, the listener of both plugins ran over it. In Machinability, comparing the design's shape asked for the fixture's name, and the first finding text of a language unpacks its whole table (CamCraftLabs#1435); the name is the same in every language (`tests/jaws_names.rs`). In Moldability, which used 451,478 in English, each text looked up took the tag apart again, and each word put on a row measured the row again, a long Japanese one three times.
 
-**Dropped.** Translating `plugin.json` per language: one package per language, and SolidCraft installs by id. Leaving the panel's widgets English too: the issue's width paragraph asks for the buttons and the tabs in every language whose labels can be shown, which is them.
+**Dropped.** A higher cap: half of SolidCraft's fixed 1,000,000 is the room for other computers (CamCraftLabs#384). The listener in English always: the panel would change its language with each edit of the design.
 
-**Cost to change.** Low. A future SolidCraft that reads dialog titles from the plugin at run time would let the field titles follow the setting too.
+**Cost to change.** Low.
 
-### The buttons and the tabs are held to the panel's width in every language
+### The labels of plugin.json and of describe stay English
 
-**Decided.** `tests/narrow.rs` of both plugins walks the panel layout and checks every button and tab label of every language the Settings offer against `plugin_panel::rows::WIDTH` (44 columns, a CJK character two), the width the docked panel shows at its opening width (about 250 points, CamCraftLabs#1499). Every label of every language fits today, so no wording changed; the test keeps it so.
+**Decided.** `ui-provider.describe` gives the labels of `plugin.json` as they are, in English, whatever language is saved: the panel's buttons, tabs and list headers do not follow the setting. The texts that the plugin draws into the panel's lists do, and so do the refusals and the findings. The docs pages of both plugins say what stays English and why.
 
-**Why.** The issue: when a language can be chosen, the buttons and the tabs have to be checked in every language, and the long ones need shorter words. The check is the shared width, so a layout fix in `plugin-panel` holds both panels at once (CamCraftLabs#575).
+**Why.** SolidCraft 0.75.0 compares what `describe` returns with the `runtime.ui` that the user approved and refuses the call when they differ (`ui-provider.describe differs from the manifest's approved declarations`), before the entry runs. The first form of this change translated `describe`; one saved German check then stopped every later call, **Settings** included, so nobody could take the choice back (the reviews of the pull request). `describe` does not read the saved language at all, so a language that is already saved, by any build, cannot stop the plugin.
 
-**Dropped.** A per-language width table: one number already means the panel. Shortening labels before a test shows one too long: the translations are reviewed work, and none is too long today.
+**Dropped.** Translated labels in `describe`: refused, as above. Translating `plugin.json` per language: one package per language, and SolidCraft installs by id.
 
-**Cost to change.** Low. If SolidCraft narrows the panel, `WIDTH` or the test's bound changes in one place.
+**Cost to change.** Low. When SolidCraft takes labels per language, `describe` and the manifest can give them; the translations are in the catalogs already.
+
+### An installed plugin with a saved language is run in CI
+
+**Decided.** `sequence-tests/language-saved.json` and `language-kept.json` of both plugins run on the installed release zip: a check that saves German, then more calls and **Settings**; and a plugin that starts with German already saved. Headless SolidCraft has no window, so **Settings** ends with its `interactive_required`, which it reaches only when the plugin is not refused.
+
+**Why.** Only SolidCraft checks that `describe` and `plugin.json` agree, and only on a call after the language is saved.
+
+**Dropped.** A test that reads the source of `describe`: it says how the code looks, not that SolidCraft takes it.
+
+**Cost to change.** Low: two files per plugin.
+
+### The translated names of the buttons and the tabs are held to the panel's width
+
+**Decided.** `tests/narrow.rs` of both plugins checks every button and tab label of every language that the Settings offer against `plugin_panel::WIDTH`. No panel shows them today; the check keeps them short enough for the day one can.
+
+**Why.** The issue asks for the labels that can be shown to fit. Today those are the English ones, which the same file holds to the room of a whole row.
+
+**Dropped.** Shorter words now for a row of buttons in every language: no user can see them.
+
+**Cost to change.** Low. If SolidCraft narrows the panel, `WIDTH` changes in one place.

@@ -43,7 +43,7 @@ Hver oppføring forklarer hvordan CamCraft bruker begrepet og lenker til siden i
 
 **Mill-turn.** I CamCraft en dreiebenk (et multitasking-dreiesenter) som også freser med drevne verktøy, vanligvis på en C-akse, slik at den utfører fresing og dreiing i én oppspenning. Mill-turning i Setup-gruppen viser både operasjonsgruppene for fresing og for dreiing. Den innebygde maskinen er `millturn.mch` (Multitasking 5-axis). Det samme ordet brukes noen ganger om dreiing på en fresemaskin, som er en annen oppspenning: se den oppføringen. Se [Oppspenninger](@/guide/set-up/setups.md#machines).
 
-**Modell.** Et importert 3D-gitternett, en STEP-fil eller en SolidCraft-konstruksjon (STL, OBJ, STEP, `.sc` eller `.solidcraft`) som beskriver delen. Importer den med **Model** i File-gruppen. Se [Første gangs bruk](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Modell.** Et importert 3D-gitternett, en STEP-fil eller en SolidCraft-konstruksjon (STL, OBJ, STEP, `.sc` eller `.solidcraft`) som beskriver delen. Importer den med **File > Import model…**. Se [Første gangs bruk](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Nativ fil.** Et CAD-programs egen fil (`.f3d`, `.sldprt`), med redigerbar funksjonshistorikk. CamCraft åpner den ikke: eksporter STEP, eller konverter den med Dutchman. Se [Fra modell til maskin](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Hver oppføring forklarer hvordan CamCraft bruker begrepet og lenker til siden i
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

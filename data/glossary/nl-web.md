@@ -7,9 +7,9 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 
 | Terms looked up | 221 |
 |---|---|
-| have a word from two publishers (`high`) | 17 |
+| have a word from two publishers (`high`) | 16 |
 | from one publisher (`medium`) | 47 |
-| only a translated page, a near sense or a weak page (`low`) | 72 |
+| only a translated page, a near sense or a weak page (`low`) | 73 |
 | nothing found | 85 |
 | pages and documents cited | 58 |
 
@@ -136,6 +136,7 @@ rules are those above. Words of the first reader that the second one refused are
 - The Mikroniek articles are from 1979 to 1989: a native reader should say whether their words are still the usual ones.
 - Refused us, and nothing was read there: `maken.wikiwijs.nl`, `research.tudelft.nl`, `mtsprout.nl`, `resinex.com`.
 - Lowered in the review, because each would be the only word that the check accepts and make another right word an error: *through* `doorlopend` (`doorgaand` is right too), *5-axis* `vijfassig` (one spelling) and *punch* `pons` (the tool that makes holes only). The rows stay as `low`.
+- Lowered for CamCraftLabs#1502, because each would be the only word that the check accepts and make another right word an error: *mold* `matrijs` (the casting words `mal` and `gietvorm` would be errors; the TU Delft casting article writes `matrijs` itself, and no page we read gives the casting words). The rows stay as `low`.
 
 ## Nothing found
 

@@ -6,7 +6,7 @@
 //! storage (`storage@0.1`)", Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui, user_storage};
+use super::craft::plugin::{log, ui_v2 as ui, user_storage};
 use super::requirement::document;
 use super::{invalid, rate_run, run, status, stored, token};
 use crate::options::PANEL;
@@ -35,12 +35,13 @@ pub(super) fn keep_after_fix(now: &Value, a: &Analysis) {
 /// or takes confirmations out, and rates the design again when the design's list changed.
 pub(super) fn confirm(params: &Value) -> Result<Value, PluginError> {
     let change = tapped::change(params).map_err(|e| invalid(KEY, e))?;
-    let id = crate::rated::design_id(&token()?);
+    let design = token()?;
+    let id = crate::rated::design_id(&design);
     let proposed = tapped::proposed_for(stored(PROPOSED)?.as_ref(), id.as_deref());
     let (now, write) =
         tapped::apply(&document()?, &change, &proposed).map_err(|e| invalid(KEY, e))?;
     let Some(doc) = write else {
-        let text = tapped::unchanged(&change);
+        let text = tapped::unchanged(&change, super::step::is_current(&design)?);
         status(text)?;
         ui::show_panel(PANEL, true)?;
         return Ok(json!({"changed": false, "confirmed": now, "status": text}));
@@ -48,6 +49,11 @@ pub(super) fn confirm(params: &Value) -> Result<Value, PluginError> {
     run("storage.set", &json!({ "document": doc }))?;
     // The panel's rating used the old list: rate again with the saved settings.
     let (mut reply, _) = rate_run(&json!({ "panel": PANEL }), false)?;
+    // Without its own words the press looks as if it did nothing (CamCraftLabs#1498).
+    if let Some(text) = tapped::checked(&now) {
+        status(&text)?;
+        reply["status"] = json!(text);
+    }
     reply["changed"] = json!(true);
     reply["confirmed"] = json!(now);
     Ok(reply)

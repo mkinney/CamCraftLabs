@@ -108,9 +108,21 @@ impl State {
         self.lead = Lead::None;
         self.feed_switched = false;
         self.length_pending = false;
+        self.saved = Mode::Unknown;
+        self.tool_offset += 1;
         self.transforms.forget();
         self.frame.forget();
         self.forget_moves();
+    }
+
+    /// Resets at program end (M2/M30): comp off, spindle off (RS-274/NGC 3.6.1).
+    pub fn end_program(&mut self) {
+        self.comp = Mode::Set(false);
+        self.lead = Lead::None;
+        self.spindle = Spindle::Off;
+        self.motion = Mode::Unset;
+        self.spline = Mode::Unset;
+        self.saved = Mode::Unset;
     }
 
     /// After a block whose words may belong to a G code that the walk does not know: that code
@@ -185,8 +197,12 @@ impl State {
     /// count, the axes that it moves are unknown after it.
     pub fn follow(&mut self, b: &Block) {
         let code_unknown = |l| b.words.iter().any(|w| w.letter == l && w.value.is_none());
-        if code_unknown('G') || code_unknown('M') || is_call(b) {
+        if code_unknown('G') || code_unknown('M') {
             self.forget_all();
+            return;
+        }
+        if is_call(b) {
+            self.after_call();
             return;
         }
         let fx = self.apply_modes(b);
@@ -267,6 +283,12 @@ impl State {
             length_pending: self.length_pending && ran.length_pending,
             pos,
             cycle,
+            saved: self.saved.merge(ran.saved),
+            tool_offset: if self.tool_offset == ran.tool_offset {
+                self.tool_offset
+            } else {
+                self.tool_offset.max(ran.tool_offset) + 1
+            },
             transforms: self.transforms.merge(ran.transforms),
             frame: self.frame.merge(ran.frame),
             ..self.clone()

@@ -264,3 +264,41 @@ that had lost one.
 | read2 | 8 | 32 | 165963 | 221198 | 9998 | 1.57 | 1 |
 
 Wall time: 2026-12-25 07:23 PST to 2026-12-25 07:26 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Third run (2026-12-28)
+
+CamCraft's pages changed between `c39e07785e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 47 segments that were
+new or changed (46 of `site/content`, 1 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 13 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 47 segments | 1 / 0 / 4 / 1 |
+| 3, 13 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class A:
+
+- `49a91850`: Pitch and lead were both "skok"; on a multi-start thread the default break-through read as one lead, not one pitch. Pitch is now "podziałka".
+
+Class B:
+
+- `54bd2f2c`: "cut" with the spindle stopped was "przejście" (a pass) twice, which can read as a move that does not cut; now "skrawanie".
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 545 uses, 454 ok, 91 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7833 uses, 6554 ok, 1271 other sense, 8 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: *Przejścia sprężynujące* (spring passes) and *nos wrzeciona* (spindle nose).
+
+This is not a native review. Tokens and time were not recorded.

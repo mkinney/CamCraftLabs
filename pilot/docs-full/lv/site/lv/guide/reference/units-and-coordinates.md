@@ -15,7 +15,7 @@ Lielākā daļa mērvienību un koordinātu kļūdu rodas, pieņemot, ka diviem 
 
 ## Dokumenta mērvienība un programmas mērvienība
 
-CamCraft iekšienē visi garumi vienmēr ir milimetros. **Dokumenta mērvienība** (milimetri vai collas, ko izvēlas ar iestatījumu **Units** lapā Setup > Stock) ir tikai lēca: tā maina to, kā tiek rādīti un ievadīti garumi un padeves un kā tie tiek minēti ziņojumos. Collās ievadīta vērtība ievadīšanas brīdī tiek pārvērsta milimetros, un, pārslēdzot lēcu atpakaļ, saglabātā ģeometrija un parametri nemainās.
+CamCraft iekšienē visi garumi vienmēr ir milimetros. **Dokumenta mērvienība** (milimetri vai collas, ko izvēlas ar iestatījumu **Program units** lapā Post) ir tikai lēca: tā maina to, kā tiek rādīti un ievadīti garumi un padeves un kā tie tiek minēti ziņojumos. Collās ievadīta vērtība ievadīšanas brīdī tiek pārvērsta milimetros, un, pārslēdzot lēcu atpakaļ, saglabātā ģeometrija un parametri nemainās.
 
 **Programmas mērvienība** ir tā, kurā raksta postprocesors, un tā ir dokumenta mērvienība: katram postprocesoram tiek nodota šī izvēle, nekad darbgalda apraksta faila izvēle.
 
@@ -77,4 +77,4 @@ Skatiet arī [Uzstādījumi](@/guide/set-up/setups.md) un [Postprocesēšana](@/
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

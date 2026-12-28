@@ -199,11 +199,22 @@ pub fn parse_pull(text: &str) -> Result<V, String> {
         .collect::<Result<_, _>>()
         .map_err(|_| tr!("settings.direction", text = text))?;
     match n.as_slice() {
-        [x, y, z] if len([*x, *y, *z]) > 1e-9 && [x, y, z].iter().all(|v| v.is_finite()) => {
-            Ok(unit([*x, *y, *z]))
-        }
-        _ => Err(tr!("settings.direction.zero", text = text)),
+        [x, y, z] => direction([*x, *y, *z]),
+        _ => None,
     }
+    .ok_or_else(|| tr!("settings.direction.zero", text = text))
+}
+
+/// The unit vector along `v`, or nothing when `v` has no direction. The square of a very large
+/// number is infinite, so such a vector is made smaller first.
+pub fn direction(v: V) -> Option<V> {
+    let most = v.iter().fold(0.0_f64, |m, x| m.max(x.abs()));
+    let v = if len(v).is_finite() {
+        v
+    } else {
+        v.map(|x| x / most)
+    };
+    (v.iter().all(|x| x.is_finite()) && len(v) > 1e-9).then(|| unit(v))
 }
 
 /// Reads a point `X,Y,Z` in mm (a gate).

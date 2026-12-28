@@ -49,7 +49,7 @@ Les pestanyes són:
 - **Feeds:** la velocitat de gir del fusell i les velocitats d'avanç.
 - **Machine:** només en els pocs tipus que accionen una funció de màquina pròpia.
 
-Els canvis d'una pàgina queden pendents fins que feu clic a **Apply** o a {{ <icon name="act-generate" /> }} **Generate**. Tots dos es poden desfer amb Ctrl+Z (Cmd+Z a macOS).
+Els canvis d'una pàgina queden pendents fins que feu clic a **Apply** o a {{ <icon name="act-generate" /> }} **Generate**. **Close** i el canvi a una altra pàgina també els apliquen; **Discard edits**, al menú de més opcions de la pàgina, els descarta. Els canvis aplicats es poden desfer amb Ctrl+Z (Cmd+Z a macOS).
 
 Cada tipus de tornejat té la seva pròpia secció, amb la configuració, els valors per defecte i els rebuigs habituals, a [Operacions de tornejat](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Aquesta recepta no és el mateix que les dades de tall d'una eina de raig d'aigu
 
 {{ <icon name="act-generate" /> }} **Generate** calcula la trajectòria de l'eina i la comprova. Una operació pot estar en un de tres estats (indicat per la seva icona al navegador):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** no s'ha generat mai.
-- {{ <icon name="badge-stale" /> }} **Stale:** alguna cosa de la qual depèn (el model, la peça en brut, l'eina, el decalatge d'origen o els seus propis paràmetres) ha canviat des que es va generar. Torneu-la a generar.
-- {{ <icon name="badge-ok" /> }} **Generated:** la trajectòria de l'eina desada a la memòria cau correspon a les seves dades d'entrada.
+- {{ <icon name="badge-never" /> }} **Never generated:** no s'ha generat mai.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** alguna cosa de la qual depèn (el model, la peça en brut, l'eina, el decalatge d'origen o els seus propis paràmetres) ha canviat des que es va generar. Torneu-la a generar.
+- {{ <icon name="badge-ok" /> }} **Up to date:** la trajectòria de l'eina desada a la memòria cau correspon a les seves dades d'entrada.
 
 A l'aplicació d'escriptori, la trajectòria de l'eina es genera en segon pla. Mentre s'executa, una targeta a la part superior central de la finestra gràfica mostra **Generació** amb el nom de l'operació, "(2 of 5)" quan hi ha més operacions esperant el seu torn, els segons que fa que s'executa, una barra de progrés i un botó **Cancel generation**. La targeta desapareix quan la trajectòria de l'eina està llesta, quan es rebutja la generació (el motiu es manté a la targeta **Issues**) o quan la cancel·leu. La cancel·lació conserva la trajectòria de l'eina antiga i descarta les operacions que esperen.
 
@@ -119,4 +119,4 @@ Els tipus de més de tres eixos, Probe, Plasma Profile, Waterjet Profile, Laser 
 
 ---
 
-**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ca&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Suggeriu un canvi:** [corregiu la traducció](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ca%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [corregiu el text en anglès](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ca%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ca&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

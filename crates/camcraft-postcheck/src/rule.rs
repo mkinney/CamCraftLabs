@@ -69,6 +69,7 @@ impl Rule {
             | Rule::SetBeforeMotion { fact, severity, .. }
             | Rule::AxisWordRequired { fact, severity, .. }
             | Rule::OffsetNumber { fact, severity, .. }
+            | Rule::RestoreUnsaved { fact, severity }
             | Rule::ToolChangeNoTool { fact, severity }
             | Rule::ToolChangeUnderComp { fact, severity }
             | Rule::LengthAfterChange { fact, severity }
@@ -133,6 +134,7 @@ impl Rule {
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
             Rule::SetBeforeMotion { .. }
             | Rule::AxisWordRequired { .. }
+            | Rule::RestoreUnsaved { .. }
             | Rule::OffsetNumber { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
             | Rule::ToolChangeUnderComp { .. }

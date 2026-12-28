@@ -4,13 +4,14 @@
 //! work folder. No score changes.
 //! Provenance: our own form; the page itself is `machinability::worksheet`.
 
-use crate::panel::{WIDTH, wrap};
+use crate::list::Model;
 use crate::report::Cell;
 use crate::text::{t, tf};
 use machinability::Settings;
 use machinability::brep::Brep;
 use machinability::worksheet::{self, Answers, Sheet, page, words};
-use serde::{Deserialize, Serialize};
+use plugin_panel::lines;
+pub use plugin_panel::lines::{Tab, TabLine, clicked, line_of};
 use serde_json::{Map, Value, json};
 
 /// The entry that makes the page, and the one behind the panel's button, which opens its dialog.
@@ -25,22 +26,6 @@ const QUESTIONS: [&str; 3] = ["load", "wet", "slide"];
 /// A part with more faces is not a first part, and rating it and making its page in one run could
 /// pass SolidCraft's limit for a run. Our own number.
 pub const MOST_FACES: usize = 150;
-
-/// The tab as the panel keeps it: the lines of the page, and the one whose why is open.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct Tab {
-    pub lines: Vec<TabLine>,
-    #[serde(default)]
-    pub open: Option<usize>,
-}
-
-/// A line of the tab; a heading has no why.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct TabLine {
-    pub text: String,
-    #[serde(default)]
-    pub why: Option<String>,
-}
 
 /// The dialog: the three questions, each yes, no or not said.
 pub fn schema() -> Value {
@@ -107,53 +92,30 @@ pub fn html(sheet: &Sheet) -> String {
 pub fn tab(sheet: &Sheet) -> Tab {
     let mut lines = Vec::new();
     for s in &sheet.sections {
-        lines.push(TabLine {
-            text: s.title.clone(),
-            why: None,
-        });
-        lines.extend(s.lines.iter().map(|l| TabLine {
-            text: words::numbered(l),
-            why: Some(words::why(l)),
-        }));
+        lines.push(TabLine::heading(s.title.clone()));
+        let line = |l| TabLine::new(words::numbered(l), words::why(l));
+        lines.extend(s.lines.iter().map(line));
     }
     Tab { lines, open: None }
 }
 
-/// The line that a click in the tab names: its rows are `m<n>`. None for a row of another table.
-pub fn line_of(row: &str) -> Option<usize> {
-    row.strip_prefix('m')?.parse().ok()
-}
-
-/// The tab after a click on line `n`: its why opens, or closes when it was open. A heading and a
-/// line that is not there change nothing.
-pub fn clicked(tab: &Tab, n: usize) -> Tab {
-    let mut out = tab.clone();
-    if tab.lines.get(n).is_some_and(|l| l.why.is_some()) {
-        out.open = (tab.open != Some(n)).then_some(n);
-    }
-    out
-}
-
 /// The cells of the tab; before the first page one line says how to get it.
 pub fn rows(tab: Option<&Tab>) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    let mut add = |id: &str, text: &str, indent: i64| {
-        for line in wrap(text, WIDTH) {
-            let k = out.len() / 3;
-            out.extend(plugin_panel::cell_row("make", k, id, &line));
-            out.push((format!("/make/{k}/indent"), Cell::Integer(indent)));
-        }
-    };
-    let Some(tab) = tab else {
-        add(crate::list::INFO_ROW, t("make_it.none"), 0);
-        return out;
-    };
-    for (n, l) in tab.lines.iter().enumerate() {
-        let id = format!("m{n}");
-        add(&id, &l.text, i64::from(l.why.is_some()));
-        if let Some(why) = l.why.as_ref().filter(|_| tab.open == Some(n)) {
-            add(&id, why, 2);
-        }
+    match tab {
+        Some(tab) => lines::rows("make", tab),
+        None => say(t("make_it.none")),
     }
-    out
+}
+
+/// [`rows`] of the panel `m`; for a part that gets no page the line says why.
+pub fn page(m: &Model) -> Vec<(String, Cell)> {
+    let why = m.on.as_ref().and_then(|on| on.no_page.as_ref());
+    match why {
+        Some(why) if m.make_it.is_none() => say(why),
+        _ => rows(m.make_it.as_ref()),
+    }
+}
+
+fn say(text: &str) -> Vec<(String, Cell)> {
+    lines::note("make", crate::list::INFO_ROW, text)
 }

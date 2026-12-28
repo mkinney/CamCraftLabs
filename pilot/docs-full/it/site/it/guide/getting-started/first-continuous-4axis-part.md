@@ -61,8 +61,8 @@ La velocità di A di 360 gradi al minuto è quella che il simulatore PathPilot h
 
 ## Modello, grezzo e origine pezzo
 
-1. **Importare il modello.** Fare clic su {{ <icon name="folder-open" /> }} **Model** e scegliere `examples/models/first-continuous-4axis-part.obj`. Un file OBJ non ha unità di misura e CamCraft ne legge i numeri come millimetri. L'asse del modello è l'asse X. La sua estremità libera è a X 0 e l'asse passa per Y 0, Z 0.
-2. **Impostare il grezzo.** Fare clic su {{ <icon name="tree-stock" /> }} **Stock** nella barra multifunzione. Scegliere **Box**. Digitare **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, poi **X center** -1, **Y center** 0 e **Z bottom** -0.375. Fare clic su **Apply**. Il parallelepipedo rappresenta i 2 in di barra che sporgono dalle ganasce. Un grezzo Cylinder è sempre orientato lungo Z, quindi non può essere una barra lungo X.
+1. **Importare il modello.** Scegliere **File** > **Import model…** e selezionare `examples/models/first-continuous-4axis-part.obj`. Un file OBJ non ha unità di misura e CamCraft ne legge i numeri come millimetri. L'asse del modello è l'asse X. La sua estremità libera è a X 0 e l'asse passa per Y 0, Z 0.
+2. **Impostare il grezzo.** Aprire il menu del gruppo **Setup** (fare clic sul suo nome sotto i pulsanti) e scegliere {{ <icon name="tree-stock" /> }} **Stock**. Scegliere **Box** e **Fixed size**. Digitare **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, poi, sotto **Position and rotation**, **X center** -1, **Y center** 0 e **Z bottom** -0.375. Ogni valore viene applicato quando si esce dal suo campo. Il parallelepipedo rappresenta i 2 in di barra che sporgono dalle ganasce. Un grezzo Cylinder è sempre orientato lungo Z, quindi non può essere una barra lungo X.
 3. **Controllare l'origine pezzo.** Fare clic su {{ <icon name="tree-wcs" /> }} **Origin**. Lasciare **X origin**, **Y origin** e **Z origin** a 0.
 
 Non si indica a CamCraft dove si trova il dispositivo rotativo. Una lavorazione rotativa ricava dal modello l'asse di rivoluzione, e quell'asse deve trovarsi sulla linea dell'asse A della macchina. Il postprocessore ruota poi ogni punto attorno all'origine pezzo. Quindi G54 Y0 e Z0 devono trovarsi sulla linea attorno a cui ruota la tavola. Sulla macchina:
@@ -77,7 +77,7 @@ Non si indica a CamCraft dove si trova il dispositivo rotativo. Una lavorazione 
 
 Usare una fresa a candela (fresa sferica) da 1/8 in. La sua punta arrotondata segue i punti di contatto radiali della passata. Rotary Parallel calcola il percorso anche con una fresa a candela piana o con un utensile torico, ma un programma di questo tipo non può ancora essere postprocessato: il materiale che lascia non viene misurato. Per un pezzo di cui si vuole eseguire il taglio, usare l'utensile a fresa sferica.
 
-Fare clic su {{ <icon name="tools" /> }} **Tools**, poi su **New tool…**. Impostare **Type** su **Ball nose** e digitare i seguenti valori:
+Fare clic su {{ <icon name="tools" /> }} **Tools**, poi su **New...** e **New tool…**. Impostare **Type** su **Ball nose** e digitare i seguenti valori:
 
 | Campo | T1 |
 |---|---|
@@ -94,7 +94,7 @@ Il tagliente è più lungo del raggio della barra, 0.375 in, perché l'utensile 
 
 ## La lavorazione
 
-Aggiungere una lavorazione {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** dalla scheda del flusso di lavoro **Multi-axis**. Impostare il suo **Tool** su `BN 1/8`, la fresa a candela (fresa sferica), e il suo **Source** sul modello, `first-continuous-4axis-part`. Fare clic su **Rename**, digitare `Journal` e scegliere **Apply name**. Poi impostare i seguenti valori:
+Aggiungere una lavorazione {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** dal gruppo **Multi-axis** della barra multifunzione. Impostare il suo **Tool** su `BN 1/8`, la fresa a candela (fresa sferica), e il suo **Source** sul modello, `first-continuous-4axis-part`. Fare clic su **Rename**, digitare `Journal` e scegliere **Apply name**. Poi impostare i seguenti valori:
 
 | Scheda | Impostazione | Valore |
 |---|---|---|
@@ -323,4 +323,4 @@ Il programma lascia la faccia di estremità lato mandrino autocentrante, quindi 
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -1,7 +1,16 @@
 {
-  "description": "CamCraftLabs#1085: the V jaws refuse a part that is not round stock, with the reason, and the design stays as it was.",
+  "description": "CamCraftLabs#1085, #1498: the V jaws refuse a part that is not round stock, with the reason, and the design stays as it was. A script's call is the same as the dialog's with Side left empty.",
   "design": "clean.sc",
   "steps": [
-    {"entry": "show-jaws", "params": {"jaws": "v"}, "expect_error": "the V jaws need round stock, and this part is not round stock"}
+    {
+      "entry": "show-jaws",
+      "params": {"jaws": "v"},
+      "expect": {
+        "applied": false,
+        "error": "The V jaws need round stock, and this part is not round stock."
+      },
+      "absent": ["jaws"]
+    },
+    {"command": "inspect.measure", "expect": {"body_count": 1}}
   ]
 }

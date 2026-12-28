@@ -375,13 +375,7 @@ pub fn add(rated: &mut crate::Rated, used: Value, intent: Option<&Intent>) {
     rated.reply[KEY] = used;
     let rating = &mut rated.model.rating;
     let at = rating.len().min(1);
-    let rows = crate::panel::wrap(&sentence(intent), crate::panel::WIDTH);
-    rating.splice(at..at, rows);
-    let saved = crate::list::Saved {
-        model: rated.model.clone(),
-        view: Default::default(),
-        chosen: None,
-        status: t("status.rated").into(),
-    };
+    rating.insert(at, sentence(intent));
+    let saved = crate::list::Saved::new(rated.model.clone(), t("status.rated"));
     rated.cells = crate::report::screen(&saved);
 }

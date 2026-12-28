@@ -15,7 +15,7 @@ Cele mai multe greșeli legate de unități și coordonate apar când se presupu
 
 ## Unitatea documentului și unitatea programului
 
-În interiorul CamCraft, orice lungime este în milimetri, întotdeauna. **Unitatea documentului** (milimetri sau inci, aleasă cu setarea **Units** din pagina Setup > Stock) este doar o lentilă: schimbă modul în care lungimile și avansurile sunt afișate și introduse, precum și modul în care mesajele le citează. O valoare introdusă în inci este convertită în milimetri la introducere, iar geometria și parametrii stocați nu se modifică atunci când comutați lentila înapoi.
+În interiorul CamCraft, orice lungime este în milimetri, întotdeauna. **Unitatea documentului** (milimetri sau inci, aleasă cu setarea **Program units** din pagina Post) este doar o lentilă: schimbă modul în care lungimile și avansurile sunt afișate și introduse, precum și modul în care mesajele le citează. O valoare introdusă în inci este convertită în milimetri la introducere, iar geometria și parametrii stocați nu se modifică atunci când comutați lentila înapoi.
 
 **Unitatea programului** este cea în care scrie post-procesorul și este unitatea documentului: fiecărui post-procesor i se comunică această alegere, niciodată cea din fișierul mașinii.
 
@@ -77,4 +77,4 @@ Vedeți și [Amplasări](@/guide/set-up/setups.md) și [Post-procesare](@/guide/
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

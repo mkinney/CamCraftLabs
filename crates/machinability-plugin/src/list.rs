@@ -4,14 +4,12 @@
 //! row per place. A click on a problem opens it; a click on a rule shows only that rule's
 //! findings, until **Show all**. SolidCraft 0.60.2 tables indent a row by its `indent` cell.
 //! The list is kept in the work folder (`model_file`) so that a click can draw it again without
-//! rating the design again.
+//! rating the design again. overview.rs draws it.
 //! Provenance: our own layout of the machinability crate's groups and deductions.
 
-use crate::panel::{self, WIDTH, severity_id, short_place, wrap};
-use crate::report::Cell;
+use crate::panel::{severity_id, short_place};
 use crate::text::{severity, t, tf, tn};
 use machinability::Analysis;
-use plugin_panel::overview::MORE_ROW;
 use serde::{Deserialize, Serialize};
 
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
@@ -68,10 +66,13 @@ pub struct Model {
     /// The steps of the tab Fix (CamCraftLabs#1386); a panel of an older version has none.
     #[serde(default)]
     pub steps: Option<crate::steps::Steps>,
-    /// The lines of the table of four columns (CamCraftLabs#1415); a panel of an older version has
+    /// The lines of the list, one for each rule (CamCraftLabs#1415); a panel of an older version has
     /// none, and overview.rs makes them from its rules.
     #[serde(default)]
     pub overview: Vec<plugin_panel::overview::Line>,
+    /// Which fixes can work (on.rs); a panel of an older version has none.
+    #[serde(default)]
+    pub on: Option<crate::on::On>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -96,6 +97,22 @@ pub struct Saved {
     pub chosen: Option<String>,
     #[serde(default)]
     pub status: String,
+    /// Which way to fix the chosen row **Fix chosen** takes (ways.rs).
+    #[serde(default)]
+    pub way: usize,
+}
+
+impl Saved {
+    /// The panel of a rating: nothing chosen and nothing open.
+    pub fn new(model: Model, status: impl Into<String>) -> Saved {
+        Saved {
+            model,
+            view: View::default(),
+            chosen: None,
+            status: status.into(),
+            way: 0,
+        }
+    }
 }
 
 /// Which part of the list is open: one rule only (a rule row clicked), one problem opened.
@@ -106,9 +123,6 @@ pub struct View {
     /// Every rule with its problems (**Show all**, CamCraftLabs#1415).
     #[serde(default)]
     pub all: bool,
-    /// The details are whole, not folded (`plugin_panel::overview::folded`).
-    #[serde(default)]
-    pub more: bool,
 }
 
 /// The work-folder file that keeps the list of the design `document_id`: one file per open design,
@@ -202,6 +216,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         make_it: None,
         steps: None,
         overview: Vec::new(),
+        on: None,
     }
 }
 
@@ -209,14 +224,11 @@ fn places(n: usize) -> String {
     tn(("row.places.one", "row.places.other"), n, &[])
 }
 
-/// The text of a rule's row: "<title>: 72 places, -<points> points".
-pub fn rule_text(r: &Rule) -> String {
-    let points = if r.points > 0.0 {
-        tf("row.points", &[("points", &panel::mm(r.points))])
-    } else {
-        String::new()
-    };
-    format!("{}: {}{points}", r.title, places(r.count))
+/// What an opened rule costs in the score: "72 places, -12 points".
+pub fn cost_text(r: &Rule) -> Option<String> {
+    let points = crate::panel::mm(r.points);
+    let cost = || tf("row.points", &[("points", &points)]);
+    (r.points > 0.0).then(|| format!("{}{}", places(r.count), cost()))
 }
 
 /// The text of a problem's row: "Cannot be made as designed: 72 places".
@@ -227,41 +239,6 @@ pub fn problem_text(p: &Problem) -> String {
         .map(|m| format!(" ({m})"))
         .unwrap_or_default();
     format!("{}: {}{measured}", p.severity, places(p.count))
-}
-
-/// The cells of the list as `view` shows it. A text longer than the panel's width goes on in the
-/// next row, which has the same id, so a click on either row is a click on the same thing
-/// (CamCraftLabs#309: no text cut off, the points always shown). A rating with no findings has
-/// the clean rows of CamCraftLabs#337 ([`crate::clean::rows`]) in place of an empty table.
-pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    let mut add = |id: &str, text: &str, indent: i64| {
-        for line in wrap(text, WIDTH) {
-            let k = out.len() / 3;
-            out.extend(plugin_panel::cell_row("findings", k, id, &line));
-            out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
-        }
-    };
-    if m.rules.is_empty() {
-        crate::clean::rows(&m.checks, view, &mut add);
-        return out;
-    }
-    for r in &m.rules {
-        if view.only.as_ref().is_some_and(|o| *o != r.rule_id) {
-            continue;
-        }
-        add(&r.id, &rule_text(r), 0);
-        for p in &r.problems {
-            add(&p.id, &problem_text(p), 1);
-            let open = view.only.is_some() || view.open.as_deref() == Some(p.id.as_str());
-            if open || p.count == 1 {
-                for pl in &p.places {
-                    add(&pl.id, &pl.text, 2);
-                }
-            }
-        }
-    }
-    out
 }
 
 /// A saved panel as the work folder keeps it (`model_file`). An empty file is no panel (the
@@ -346,14 +323,9 @@ pub fn clicked(m: &Model, view: &View, row: &str) -> View {
             open: (view.open.as_deref() != Some(row)).then(|| row.to_string()),
             ..view.clone()
         },
-        _ if row == MORE_ROW => View {
-            more: true,
-            ..view.clone()
-        },
         Some((Kind::Rule, _)) => {
             let only = find(m, row).map(|(r, _)| r.rule_id.clone());
             View {
-                more: view.more && only == view.only,
                 only,
                 open: None,
                 all: false,
@@ -363,8 +335,6 @@ pub fn clicked(m: &Model, view: &View, row: &str) -> View {
             let open = view.open.as_deref() != Some(row);
             View {
                 open: open.then(|| row.to_string()),
-                // The places that open would stand behind the fold.
-                more: open,
                 ..view.clone()
             }
         }

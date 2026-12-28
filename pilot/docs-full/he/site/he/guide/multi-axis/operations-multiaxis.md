@@ -19,7 +19,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 ## מה משותף לכל הסוגים הרב-ציריים
 
-**הכלי.** סוגי עיבוד הגמר והעיבוד הגס שלהלן משתמשים בכלי מסוג כרסום כדורי. Rotary Parallel ו-Rotary Guided מקבלים גם כרסום אצבע שטוח או כלי עם רדיוס בפינה (bull-nose), אבל תוכנית עם אחד מאלה אינה יכולה עדיין לעבור פוסט (ראו [Rotary Parallel](#rotary-parallel) ו-[Rotary Guided](#rotary-guided)). Multi-Axis Deburr משתמש במקום זאת בכרסום ליצירת פאזות (chamfer mill). כלי לא מתאים נדחה, וההודעה נוקבת בשמו.
+**הכלי.** סוגי עיבוד הגמר והעיבוד הגס שלהלן משתמשים בכלי מסוג כרסום כדורי. Rotary Parallel,‏ Rotary Flow ו-Rotary Guided מקבלים גם כרסום אצבע שטוח או כלי עם רדיוס בפינה (bull-nose), אבל תוכנית עם אחד מאלה אינה יכולה עדיין לעבור פוסט (ראו [Rotary Parallel](#rotary-parallel), ‏[Rotary Flow](#rotary-flow) ו-[Rotary Guided](#rotary-guided)). Multi-Axis Deburr משתמש במקום זאת בכרסום ליצירת פאזות (chamfer mill). כלי לא מתאים נדחה, וההודעה נוקבת בשמו.
 
 **התנוחה: זווית הטיה לפנים (lead), הטיה צידית והטיה מרבית.** כל סוג נושא את אותן שלוש זוויות בלשונית המעברים (Passes) שלו. ברירות המחדל הן 0 / 0 / 90, למעט Multi-Axis Deburr, שההטיה המרבית שלו מתחילה בערך של 30 מעלות:
 
@@ -340,6 +340,19 @@ Rotary Flow דוחה קבוצת מנחים שבה שתי שרשראות מנחו
 
 שינוי השיטה ברשימה הנפתחת אינו משנה שום ערך: השיטה הישנה נשארת בתוכנית עד שקובעים ערך של החדשה, ואז היא מוסרת הצידה. **Off** קובע את שתי השיטות לערך 0; כל עוד הדף נשאר על הפעולה, בחירה חוזרת בשיטה מחזירה את הערכים שלה. פרויקט שמצהיר גם על הטיה וגם על היסט (שנשמר לפני שהשניים הוציאו זה את זה, או שהוגדר דרך MCP) מציג את הבחירה כדורשת תיקון, כשהשורות של שתי השיטות פתוחות, והיצירה (generate) דוחה אותו: "Rotary Flow: lead/side tilt and shift both set; pick one" (ההטיה וההיסט מוגדרים שניהם; בחרו אחד). קבעו את אחד מהם לערך 0, או בחרו את השיטה שברצונכם להשאיר.
 
+**הכלי.** כרסום כדורי, כרסום אצבע שטוח או כלי bull-nose. שני האחרונים עוקבים אחר מעברי הזרימה של הכלי הכדורי: כל נקודה מוזזת החוצה לאורך ציר הכלי עד שכלי החיתוך האמיתי נשען על החלק. על פאה שטוחה הכלי עומד בניצב לשטח השטוח, כמו בתנוחה של הכלי הכדורי, וחוצה אותו בתנועה אחת.
+
+> תוכנית עם כרסום אצבע שטוח או עם כלי מסוג כרסום עם רדיוס בפינה **עדיין לא ניתנת לעיבוד בפוסט**. הבדיקה מוצאת חדירה לא רצויה של הכלי האמיתי לחלק, אבל אינה מודדת את חומר הגלם שהכלי משאיר, ולכן הפוסט נדחה. השתמשו בכלי מסוג כרסום כדורי עבור חלק שאתם רוצים לבצע בו חיתוך.
+
+עם שני הכלים האלה, הפעולה דוחה את הדברים הבאים, בהודעה שנוקבת בשמם:
+
+- תוספת עיבוד;
+- עומק שבב (stepdown);
+- תנועת כניסה ויציאה למעבר (pass lead): "Rotary Flow with ...: a pass lead (its moves are planned and proved for a ball) is not proved for a flat or bull-nose tool yet - set the pass lead to none";
+- זווית הקדמה או זווית הטיית הכלי לאחור;
+- הסטה רוחבית;
+- סגנונות הקישור **Spiral** ו-**Spiral lap** (השתמשו ב-**Lift**).
+
 | לשונית | הגדרה | ברירת מחדל |
 |---|---|---|
 | גבהים | רדיוס מרווח | 25 מעל ראש חומר הגלם, נקרא כרדיוס למרכז הכדור סביב הציר; מוצג כ-[גליל](#height-cylinders-of-the-rotary-kinds) |
@@ -418,7 +431,7 @@ Rotary Flow דוחה קבוצת מנחים שבה שתי שרשראות מנחו
 
 **Tangential lead.** בלשונית Lead in / Lead out יש אותה תנועת כניסה ויציאה כמו ב-Rotary Guided. כשתנועת הכניסה והיציאה מופעלת, הכלי כבר לא מבצע כניסה ישרה למטה אל תחילת כל מעבר ולא מתרומם ישר מסופו, במקומות שבהם הסימנים האלה היו נשארים על הרצועה הגמורה. הוא נכנס לאורך חצי מעגל ברדיוס שהוגדר, שפוגש את המעבר בתנועה לאורכו, ויוצא לאורך חצי מעגל בתמונת ראי. המעגל נמצא במישור של המעבר ושל הכיוון הרדיאלי מהציר, והכלי שומר על התנוחה שלו לאורכו: ציר הסיבוב אינו מסתובב במהלך תנועת כניסה או יציאה. גם עם זווית הטיה קדימה (lead) או לאחור (lag), או עם הסטה צידית, תנועת הכניסה והיציאה שומרת על אותה תנוחה. תנועה כזו משמשת בכל מקום שבו הכלי מתרומם: בכניסה למעבר הראשון, בין מעברים עם תנועת החיבור **Lift**, בין רצועות, וביציאה מהמעבר האחרון. תנועת חיבור **Spiral** שנשארת בתוך החיתוך אינה מקבלת תנועת כניסה או יציאה: הספירלה מקבלת תנועת כניסה אחת אליה ותנועת יציאה אחת ממנה. כאשר תנועת חיבור **Spiral** חוזרת לדילוג **Lift**, הדילוג הזה מקבל את תנועת הכניסה והיציאה. כל תנועת כניסה או יציאה נבדקת לפני שהיא נכתבת, כמו ב-Rotary Guided: היא חייבת להישאר מתחת לרדיוס הנסיגה (או לרדיוס המרווח), ואסור ששום רכיב של הכלי - הכדור, השיניים, הקנה ומחזיק הכלי, כל אחד בקוטר שלו ועם הקצה השטוח שלו - ייגע בחלק בשום מקום לאורך הכניסה הישרה או ההרמה, חצי המעגל, או הסיבוב של כלי נטוי באוויר. תנועות הכניסה והיציאה נבדקות מול המודל, לא מול חומר הגלם. תנועה שנכשלת בבדיקה מושמטת: המעבר הזה שומר על הכניסה הישרה או על ההרמה שלו, וההערות מציינות את המעבר (מעבר 3 של רצועה 1) ואת הסיבה. ההערה האחרונה מונה את תנועות הכניסה והיציאה שנכתבו. רדיוס שאינו מעל 0 נדחה, וההודעה מציינת אותו בשמו. עדיין אי אפשר לשלב את תנועת הכניסה והיציאה עם **Stepdown** או עם **Stock to leave** מעל 0: כל אחד מהם נדחה, וההודעה מציינת אותו בשמו ("the tangential lead is not proved on a stepdown level", "... with a stock to leave"), משום שתנועת כניסה או יציאה של שכבה עדיין אינה נבדקת מול חומר הגלם שהשכבה שמעליה משאירה, ותנועת כניסה או יציאה עם תוספת עיבוד עדיין לא הוכחה מקצה לקצה לאורך הפעולה. כבו את תנועת הכניסה והיציאה במעברים האלה.
 
-**סירובים נפוצים:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"; "Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"; "Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"; "Rotary Flow needs a ball-nose tool, ..."; "Rotary Flow: a stepdown needs the setup's stock ..."; "Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"; "max_passes caps the stepdown's levels - set stepdown, or clear max_passes"; "Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty".
+**סירובים נפוצים:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"; "Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"; "Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"; "Rotary Flow needs a ball-nose, flat end mill or bull-nose tool, ..."; "Rotary Flow with a flat end mill: ... is not proved for a flat or bull-nose tool yet - ..."; "Rotary Flow: move N turns the tool from ... to ... on a path the controller's letters do not follow (B wraps through 180 degrees) - turn the part about X, or use a ball-nose tool" (כלי שטוח או bull-nose על חלק המסתובב סביב Y, כאשר סיבוב של הכלי היה מעביר את `B` דרך 180 מעלות); "Rotary Flow: a stepdown needs the setup's stock ..."; "Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"; "max_passes caps the stepdown's levels - set stepdown, or clear max_passes"; "Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty".
 
 <a id="rotary-guided"></a>
 
@@ -564,4 +577,4 @@ Rotary Flow דוחה קבוצת מנחים שבה שתי שרשראות מנחו
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fmulti-axis%2Foperations-multiaxis.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fmulti-axis%2Foperations-multiaxis.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

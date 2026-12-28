@@ -19,7 +19,7 @@ CamCraft הוא workspace של Cargo. כל crate אחראי על נושא אחד
 | `crates/tools` | `camcraft-tools` | ספריית הכלים וחוקי הכלים |
 | `crates/motion` | `camcraft-motion` | מחוללי מסלול כלי: 2D,‏ 3D, קידוח, רב-צירי, חריטה |
 | `crates/sim` | `camcraft-sim` | סימולציית חומר גלם והמאמת |
-| `crates/simview` | `camcraft-simview` | הקובץ הבינארי העצמאי `camcraft-sim`:‏ `cl` מבצע חיתוך של CLFile בתוך תיבת חומר גלם; `check` בודק קובץ G-code של 3 צירים שעבר פוסט מול קובץ הגדרות המכונה, פוסט-פרוססור וחומר הגלם |
+| `crates/simview` | `camcraft-simview` | הקובץ הבינארי העצמאי `camcraft-sim`:‏ `cl` מבצע חיתוך של CLFile בתוך תיבת חומר גלם; `check` בודק קובץ G-code של 3 צירים שעבר פוסט מול קובץ הגדרות המכונה, פוסט-פרוססור וחומר הגלם. ה-feature‏ `window` מוסיף את `camcraft-sim-window`, שמציג את הבדיקה הזו לצד התוכנית |
 | `crates/post` | `camcraft-post` | מנוע הפוסט-פרוססור `.cps` והקובץ הבינארי העצמאי `post` |
 | `crates/kernel` | `camcraft-kernel` | התפר של ליבת B-rep:‏ trait דק `Kernel` (פרימיטיבים, פעולות בוליאניות, היסט, מעברים מעוגלים, מדידה) ומערך המדידה שמשווה בין מנועים מועמדים |
 | `crates/gcode` | `camcraft-gcode` | מנתח תחבירי של G-code לכרסום 3 צירים (RS-274/NGC, ISO 6983) אל מסלולי כלי מסוג CL |
@@ -54,4 +54,4 @@ CamCraft מממש מחדש את ההתנהגות הגלויה למשתמש (סו
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

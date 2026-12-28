@@ -19,7 +19,7 @@ CamCraft er et Cargo-arbeidsområde. Hver crate har ett ansvarsområde.
 | `crates/tools` | `camcraft-tools` | Verktøybibliotek og verktøylover |
 | `crates/motion` | `camcraft-motion` | Generatorer for verktøybaner: 2D, 3D, boring, flerakse, dreiing |
 | `crates/sim` | `camcraft-sim` | Emnesimulering og verifikatoren |
-| `crates/simview` | `camcraft-simview` | Den frittstående binærfilen `camcraft-sim`: `cl` skjærer en CLFile i en emneboks; `check` vurderer en postprosessert 3-akse G-kodefil mot en maskinfil, en postprosessor og emnet |
+| `crates/simview` | `camcraft-simview` | Den frittstående binærfilen `camcraft-sim`: `cl` skjærer en CLFile i en emneboks; `check` vurderer en postprosessert 3-akse G-kodefil mot en maskinfil, en postprosessor og emnet. Funksjonen `window` legger til `camcraft-sim-window`, som viser den kontrollen ved siden av programmet |
 | `crates/post` | `camcraft-post` | Postprosessormotoren for `.cps` og den frittstående binærfilen `post` |
 | `crates/kernel` | `camcraft-kernel` | Grensesnittet mot B-rep-kjernen: en tynn `Kernel`-trait (primitiver, boolske operasjoner, forskyvning, avrundinger, måling) og testbenken som sammenligner kandidatmotorer |
 | `crates/gcode` | `camcraft-gcode` | Parser for G-kode for 3-akse fresing (RS-274/NGC, ISO 6983) til CL-verktøybaner |
@@ -54,4 +54,4 @@ CamCraft implementerer brukersynlig oppførsel (operasjonstyper, parametere, arb
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

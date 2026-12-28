@@ -52,12 +52,12 @@ CamCraft אינו יוצר העמדה נפרדת לכל זווית. העמדה �
 
 1. **טענו את המכונה.** בדפדפן, לחצו על השורה **Machine**. ברשימה **Library**, בחרו ב-`Tormach 770MX + microARC 4`. המכונה נטענת מיד. קובץ הגדרות המכונה מציין ציר סיבוב בשם A סביב X ללא גבול לטווח התנועה (PathPilot מתייחס ל-A כציר רציף, ללא גבול תוכנה). הוא גם מציין `nose_to_axis` 10.6 (באינצ'ים, מקצה הכוש עד קו המרכז של A כאשר Z בראש המהלך). [בדיקת מעגל התנופה באינדוקס](@/guide/multi-axis/checks.md) משתמשת במספר זה.
 2. **בחרו את הפוסט-פרוססור.** בדפדפן, לחצו על השורה **Post** ובחרו ב-`Tormach PathPilot` ברשימה.
-3. **הגדירו את היחידות.** לחצו על {{ <icon name="tree-stock" /> }} **Stock** ברצועת הכלים. בשורה **Units**, בחרו **Inches**. יחידת המסמך היא גם היחידה של התוכנית שמופקת בפוסט-פרוססור, ולכן תוכנית זו מתחילה ב-`G20`.
+3. **הגדירו את היחידות.** באותו דף, בשורה **Program units**, בחרו **Inches**. יחידת המסמך היא גם היחידה של התוכנית שמופקת בפוסט-פרוססור, ולכן תוכנית זו מתחילה ב-`G20`.
 
 ## מודל, חומר גלם ונקודת אפס
 
-1. **ייבאו את המודל.** לחצו על {{ <icon name="folder-open" /> }} **Model** ובחרו ב-`examples/models/first-4axis-part.obj`. לקובץ OBJ אין יחידה, ו-CamCraft קורא את המספרים שבו כמילימטרים. הדף Stock מציג את מידות המודל: ‎1.5 x 0.75 x 0.75 in. ציר המוט הוא ציר X. הקצה החופשי נמצא ב-X 0 והציר עובר דרך Y 0, Z 0.
-2. **התאימו את חומר הגלם.** בדף Stock, בחרו **Box**, הגדירו את **Fit margin** לערך 0 ולחצו על **Fit to Models**. חומר הגלם הוא עכשיו התיבה שהמוט העגול נכנס בתוכה: **Length (X)** 1.5, **Width (Y)** 0.75 וכן **Height (Z)** 0.75, עם **X center** -0.75, **Y center** 0 וכן **Z bottom** -0.375. חומר גלם מסוג Cylinder תמיד עומד לאורך Z, ולכן הוא לא יכול להיות מוט לאורך X. התיבה נוגעת במוט בארבע הפאות שבהן העבודה מבצעת חיתוך.
+1. **ייבאו את המודל.** בחרו **File** > **Import model…** ובחרו ב-`examples/models/first-4axis-part.obj`. לקובץ OBJ אין יחידה, ו-CamCraft קורא את המספרים שבו כמילימטרים. הדף Stock מציג את מידות המודל: ‎1.5 x 0.75 x 0.75 in. ציר המוט הוא ציר X. הקצה החופשי נמצא ב-X 0 והציר עובר דרך Y 0, Z 0.
+2. **התאימו את חומר הגלם.** פתחו את התפריט של הקבוצה **Setup** (לחצו על שמה שמתחת ללחצנים) ובחרו {{ <icon name="tree-stock" /> }} **Stock**. בחרו **Box** ו-**Around the model**, והגדירו את **Add sides**, **Add top** ו-**Add bottom** לערך 0. כל ערך מוחל כאשר יוצאים מהשדה שלו. חומר הגלם הוא עכשיו התיבה שהמוט העגול נכנס בתוכה: **Length (X)** 1.5, **Width (Y)** 0.75 וכן **Height (Z)** 0.75, עם (תחת **Position and rotation**) **X center** -0.75, **Y center** 0 וכן **Z bottom** -0.375. חומר גלם מסוג Cylinder תמיד עומד לאורך Z, ולכן הוא לא יכול להיות מוט לאורך X. התיבה נוגעת במוט בארבע הפאות שבהן העבודה מבצעת חיתוך.
 3. **בדקו את נקודת האפס.** לחצו על {{ <icon name="tree-wcs" /> }} **Origin**. השאירו את **X origin**, **Y origin** ו-**Z origin** על 0. נקודת האפס G54 נמצאת אז בקצה החופשי של המוט, על קו המרכז של A.
 
 נקודת האפס חייבת להיות על קו המרכז של A. `tormach.cps` כותב כל חיתוך באינדוקס במערכת הצירים של החלק המסובב, וזה נכון רק כאשר G54 Y0 ו-Z0 נמצאים על הקו שסביבו החלק מסתובב. במכונה:
@@ -69,7 +69,7 @@ CamCraft אינו יוצר העמדה נפרדת לכל זווית. העמדה �
 
 ## כלים
 
-לחצו על {{ <icon name="tools" /> }} **Tools**, ואז על **New tool…**. העורך נפתח עם כרסום אצבע. צרו שני כלים:
+לחצו על {{ <icon name="tools" /> }} **Tools**, אחר כך על **New...** ועל **New tool…**. העורך נפתח עם כרסום אצבע. צרו שני כלים:
 
 | שדה | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 הוא כרסום אצבע שטוח 1/4 in. הקצה השטוח שלו יוצ
 
 ## חמש הפעולות
 
-כל פעולה היא {{ <icon name="op-slot" /> }} **Slot** מלשונית תהליך העבודה **2D**: מעבר ישר אחד בין שתי נקודות שמקלידים. עבור כל שורה בטבלאות שלהלן:
+כל פעולה היא {{ <icon name="op-slot" /> }} **Slot** מהקבוצה **2D** ברצועת הכלים: מעבר ישר אחד בין שתי נקודות שמקלידים. עבור כל שורה בטבלאות שלהלן:
 
 1. הוסיפו **Slot**. הגדירו את ה-**Tool** שלו, והשאירו את **Source** על Stock.
 2. לחצו על **Rename**, הקלידו את השם ובחרו **Apply name**.
@@ -311,4 +311,4 @@ M30
 
 ---
 
-**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=he&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**הציעו שינוי:** [תקנו את התרגום](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28he%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) או [תקנו את הטקסט באנגלית](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28he%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=he&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

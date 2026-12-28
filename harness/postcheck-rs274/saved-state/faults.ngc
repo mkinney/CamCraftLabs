@@ -1,0 +1,42 @@
+(Our own program: M72 with nothing saved, and faults in the modes that come back)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+F100
+(nothing is saved)
+N10 M72
+(M71 drops the save)
+M70
+M71
+N20 M72
+(the restore brings G91 back, so this arc is wrong)
+G0 X10 Y0
+G91
+M70
+G90
+M72
+G2 X15 Y5 I0 J5
+G90
+(the restore brings G93 back: each block needs an F)
+G93
+M70
+G94 F100
+M72
+G1 X20
+G94 F100
+(a feed of 0 is back)
+F0
+M70
+F100
+M72
+G1 X21
+F100
+(a lead for each move of a thread, also when only a rotary axis moves)
+G33 Z-1 K1
+A1
+G0 Z5
+M5
+M30

@@ -407,3 +407,51 @@ program messages are in English only, which the rules permit. This is not a nati
 | retry | 13 | 52 | 82940 | 188190 | 9670 | 0.45 | 1 |
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:33 PST. List price is what the tokens would cost on the API; the run used a subscription. Reads 3 and 4 are not in this table: the session reports only a total for each reader.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `322142d5cf` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 203 segments that were
+new or changed (201 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 203 segments | 0 / 7 / 3 / 1 |
+| 3, 42 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 2 / 1 / 0 / 0 |
+
+Class A:
+
+- `413ecf4c`: 'plunges under it' could read as plunging under the part.
+- `49a91850`: pitch and lead were both 'stigning'.
+
+Class B:
+
+- `54bd2f2c`: "The reader" (the program parser) was "läsaren", which reads as the human reader.
+- `fa5dcdbb`: "Standing part" was "stillastående" (not moving), it means upright; pose was "inställning" (setting); garbled sentence on entering the pass repaired.
+- `413ecf4c`: "C stamp" was "C-stämpel" (punch or rubber stamp); it is the C value the program states. Plunge below the leaned pose clarified.
+- `5b4707d5`: Lead angle of the cutter was "framlutningsvinkel" (tool tilt); now "ställvinkel". One-row condition on the wide face was garbled.
+- `8aa7afdb`: "Fits" was "får plats" (has room), nonsense for a very wide channel; "framsteg" means progress, now "framåtsteg".
+- `5fe489ae`: "Field engine" was "fältmotor", an electric motor; it is the height-field simulation.
+- `2aa76d08`: "Held with its distance" did not say that the post is blocked and that the message gives the distance.
+- `5110f30f`: "also checks whether earlier moves cleared the core" read as "checks even if earlier moves cleared the core" ("även om").
+- `54bd2f2c`: an M code for a clamp is any clamping of the machine, not the strap clamp of a part.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 886 uses, 716 ok, 142 other sense, 28 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 12127 uses, 10091 ok, 1668 other sense, 368 violations.
+- Violations in the segments of this run: 8 ("tool library" 7, "cut" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: *Formrum* (glossary) for a machined cavity suggests a mould. The checker asks for *verktygstabell* where the rule says *verktygsbibliotek*.
+
+This is not a native review. Tokens and time were not recorded.

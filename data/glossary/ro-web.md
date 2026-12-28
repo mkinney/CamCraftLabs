@@ -99,6 +99,7 @@ rules are those above. Words of the first reader that the second one refused are
 - `Lungimea filetului` is `low` for *thread depth*: the page means the length of a thread, on screws too. `Deplasare cu avans` is not offered for *feed move*: the course uses it for the rapid move as well.
 - Refused us: `dspace.upt.ro` (its robots.txt names our reader; one file was fetched before this was understood, it was not opened, and nothing comes from it) and `mec.gov.md`.
 - Lowered in the review, because each would be the only word that the check accepts and make another right word an error: *start point* `punct de start` (the guides write `punct de pornire`), *runner* `canal de curgere` (plastics only), *injection molding* `injectare în matriță`, *full thread* `filet cu spire complete` (the shorter form is right too), *junction* `îmbinare` (any joint) and *punch* `poanson` (the bending tool only). The rows stay as `low`.
+- *mold* (rank 399) has a second word now, for CamCraftLabs#1502: `formă de turnare` from RO-TUIASI-TURNARE PDF p. 29, the casting mold, beside `matriță` (sense: injection mold), so the word of an injection or pressing mold and the word of a casting mold are both accepted.
 
 ## Nothing found
 

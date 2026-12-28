@@ -30,9 +30,9 @@ camcraft-cli mcp
 | **ヘッドレス** | `camcraft-cli mcp` | サーバーがメモリ上に保持する一つのドキュメント。ウィンドウはありません。 |
 | **開いているアプリにアタッチ** | `camcraft-ui --mcp-port <port>` でアプリを起動し（または `CAMCRAFT_MCP_PORT` を設定し）、次にクライアントが `camcraft-cli mcp --connect 127.0.0.1:<port>` を実行します | 開いているウィンドウのドキュメントをリアルタイムで操作します。エージェントの作業を見ることができ、その各ステップはウィンドウの元に戻す履歴に記録されます。 |
 
-アタッチモードは、指定しない限り無効です。アプリはループバックアドレス（127.0.0.1）のみで待ち受け、一度に一つのクライアントだけに対応し、既定では 300 秒間完全な行を送らないクライアントを切断します。ポート `0` を指定すると、空きポートが選ばれます。
+アタッチモードは、指定しない限り無効です。アプリはループバックアドレス（127.0.0.1）のみで待ち受け、一度に一つのクライアントだけに対応し、既定では 300 秒間完全な行を送らないクライアントを切断します。アクティブな `--mcp-port` セッションも、別のクライアントが接続を待っている場合は、30 分後（`--mcp-idle-timeout` のほうが長い場合はその時間の後）に接続を譲ります。正常に切断する前にメッセージを送ったキュー内のクライアントは、引き続き待機中と数えます。TCP では、正常な切断と、応答を待つ書き込み側のハーフクローズを区別できないためです。ポート `0` を指定すると、空きポートが選ばれます。
 
-アイドル時間を長くするには、`camcraft-ui --mcp-port 7777 --mcp-idle-timeout 1800` を指定します。`CAMCRAFT_MCP_IDLE_TIMEOUT` でも同じ値を指定できます。両方ある場合はオプションが優先されます。値には、64-bit 符号なし整数に収まる、負でない整数の秒数を使ってください。`0` を指定すると、UI リンクでの認証後も含め、アイドルによる期限切れが無効になります。環境変数が空白の場合は、既定値が使われます。無効な値の場合は、名前付きのエラーを出して起動を中止します。UI リンクでは、引き続き五秒以内に有効な hello が必要です。行の制限、クライアントは一つという占有、シャットダウンの動作は変わりません。このオプションは stdio ブリッジではなく、アプリに指定してください。アプリが接続を閉じた場合、ブリッジは自動的には再接続しません。
+アイドル時間を長くするには、`camcraft-ui --mcp-port 7777 --mcp-idle-timeout 1800` を指定します。`CAMCRAFT_MCP_IDLE_TIMEOUT` でも同じ値を指定できます。両方ある場合はオプションが優先されます。値には、64-bit 符号なし整数に収まる、負でない整数の秒数を使ってください。`0` を指定すると、UI リンクでの認証後も含め、アイドルによる期限切れが無効になり、30 分でのセッションの譲り渡しも無効になります。環境変数が空白の場合は、既定値が使われます。無効な値の場合は、名前付きのエラーを出して起動を中止します。UI リンクでは、引き続き五秒以内に有効な hello が必要です。行の制限、クライアントは一つという占有、シャットダウンの動作は変わりません。このオプションは stdio ブリッジではなく、アプリに指定してください。アプリが接続を閉じた場合、ブリッジは自動的には再接続しません。
 
 <a id="setting-up-an-mcp-client"></a>
 
@@ -216,13 +216,13 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 |---|---|
 | ドキュメントと履歴 | `open_project`, `new_document`, `list_documents`, `activate_document`, `close_document`, `save_project`, `get_job`, `get_selection`, `set_units`, `set_planner`, `undo`, `redo` |
 | ヘルプ | `list_tips` |
-| モデル、モデルグループ、共有ジオメトリ | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
+| モデル、モデルグループ、共有ジオメトリ | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `replace_threads`, `restore_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `move_model_group`, `rotate_model_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
 | DXF と SVG の輪郭 | `import_dxf`, `import_svg`, `move_dxf_profile`, `move_profile_chains`, `split_profile` |
 | 彫刻テキスト | `insert_text` |
 | クイック加工ステップ(寸法指定の形状) | `add_sketch_recipe`, `edit_sketch_recipe`, `add_quick_op` |
 | 輪郭フォントのテキスト(閉じた形状) | `insert_outline_text` |
-| 段取りとワーク原点オフセット | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
-| 治具とワーク固定 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
+| 段取りとワーク原点オフセット | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `set_setup_probe_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
+| 治具とワーク固定 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `confirm_fixture_gap`, `get_fixture_clearance`, `set_fixture_clearance_threshold`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `seat_fixture`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
 | 工具とホルダ | `list_tool_catalog`, `add_tool`, `set_tool`, `import_tool_library`, `export_tool_library`, `list_holder_library`, `set_tool_holder`, `get_tool_cutter_profile`, `set_tool_cutter_profile`, `set_tool_cutter_params`, `edit_tool`, `delete_tool`, `duplicate_tool`, `rename_tool`, `import_tool_holder_dxf`, `export_tool_holder_dxf`, `convert_tool_step_to_profile` |
 | 材料と切削データ | `set_work_material`, `set_stock_material`, `suggest_cutting_data`, `apply_cutting_data` |
 | 段取りシート | `export_setup_sheet_pdf` |
@@ -290,7 +290,9 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 `list_posts {}` は、内蔵ポストとユーザーの `.cps` ファイルを一覧表示します。各行には、対応する機械の種類、プログラムの単位、ファイル拡張子、宣言されているオプションが示されます。`select_post {"post":"Haas"}` は、ドキュメントのポストを選択します。これは元に戻すの一ステップです。カスタムスクリプトの場合は `.cps` のパスを指定し、既定のポストに戻す場合は `null` を指定します。
 
-`preview_post` はスクリプトを実行し、ファイルを書き出さずにプログラムのテキストを返します。`source` または `path` と、`sample`（`Facing`、`Contour`、`Pocket`、`Drilling`）を指定します。ドキュメントの加工ステップと、それらに装着された機械を使うには、`sample` を省略します。`machine` は、サンプルの場合にのみ指定します。スクリプトエラーの場合は、`ok: false` と、一から数えたエラー行が返されます。
+`preview_post` はスクリプトを実行し、ファイルを書き出さずにプログラムのテキストを返します。`source` または `path` と、`sample`（`Facing`、`Contour`、`Pocket`、`Drilling`）を指定します。ドキュメントの加工ステップと、それらに装着された機械を使うには、`sample` を省略します。`machine` は、サンプルの場合にのみ指定します。スクリプトエラーの場合は、`ok: false` と、一から数えたエラー行が返されます。`findings` には、`verify` の指摘と同じ形式で警告が入ります。
+
+プログラムゲートまたは警告が `post` または `preview_post` を拒否した場合、応答はそのテキストを保ったまま、構造化された内容を追加します。内容は `reason`（同じテキスト）と、`verify` の指摘と同じ形式の `findings` です。書き出された `post` は、自身の警告を `findings` に一覧します。
 
 `save_post_script {"file":"my-post","source":"..."}` は、`CAMCRAFT_POSTS` の下、またはユーザーデータフォルダの `camcraft/posts` の下に保存します。ディレクトリを含まない単純なファイル名を指定してください。既存のファイルを置き換えるには、`"overwrite": true` を使います。起動中のアプリは、ポストを保存または選択する前に確認を求めます。保存を有効にするには、ヘッドレスサーバー（`camcraft-cli mcp`）を `--allow-post-save` を付けて起動します。
 
@@ -314,7 +316,7 @@ ISO 形状をインポートし、スクリプトのインポート中は SBR �
 
 ### 工具管理ライブラリと機械の工具テーブル
 
-`import_tool_library` と `export_tool_library` は、ネイティブの `.camtools` ファイルに加えて、Tormach PathPilot の `.csv` 工具テーブルと Hurco WinMax の `.TCM` ライブラリを扱えます。必要に応じて、`format`（`"auto"`、`"camtools"`、`"pathpilot"`、`"hurco"` のいずれか）と `units`（`"mm"` または `"inch"`。制御器のテーブルでは、既定でドキュメントの単位）を渡します。エクスポートの `warnings` には、Hurco の `.TCM` ファイルでゲージ長が省かれる工具がそれぞれ示されます。項目の対応関係と拒否される条件については、[工具と工具管理ライブラリ](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax) を参照してください。
+`import_tool_library` と `export_tool_library` は、ネイティブの `.camtools` ファイルに加えて、Tormach PathPilot の `.csv` 工具テーブルと Hurco WinMax の `.TCM` ライブラリを扱えます。必要に応じて、`format`（`"auto"`、`"camtools"`、`"pathpilot"`、`"hurco"` のいずれか）と `units`（`"mm"` または `"inch"`。制御装置のテーブルでは、既定でドキュメントの単位）を渡します。Hurco の `.TCM` エクスポートは、工具ホルダにゲージ長の指定がない工具（描いた輪郭、読み込んだボディ、構成部品のスタック）を拒否します。そのような工具は `.camtools` にエクスポートしてください。項目の対応関係と拒否される条件については、[工具と工具ライブラリ](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax) を参照してください。
 
 ### 工具の構成部品とアセンブリ
 
@@ -397,4 +399,4 @@ ISO 形状をインポートし、スクリプトのインポート中は SBR �
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

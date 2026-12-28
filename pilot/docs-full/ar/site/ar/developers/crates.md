@@ -19,7 +19,7 @@ CamCraft مساحة عمل Cargo. تتولى كل حزمة crate شأنًا وا
 | `crates/tools` | `camcraft-tools` | مكتبة الأدوات وقوانين الأدوات |
 | `crates/motion` | `camcraft-motion` | مولّدات مسارات الأدوات: 2D و3D والثقب ومتعدد المحاور والخراطة |
 | `crates/sim` | `camcraft-sim` | محاكاة الخامة والمدقق |
-| `crates/simview` | `camcraft-simview` | الملف التنفيذي المستقل `camcraft-sim`: يقوم `cl` بقطع ملف CLFile داخل صندوق خامة؛ ويحكم `check` على ملف G-code بعدد 3 محاور ناتج من المعالج اللاحق، قياسًا على ملف الماكينة والمعالج اللاحق والخامة |
+| `crates/simview` | `camcraft-simview` | الملف التنفيذي المستقل `camcraft-sim`: يقوم `cl` بقطع ملف CLFile داخل صندوق خامة؛ ويحكم `check` على ملف G-code بعدد 3 محاور ناتج من المعالج اللاحق، قياسًا على ملف الماكينة والمعالج اللاحق والخامة. تضيف الميزة `window` الملف `camcraft-sim-window`، الذي يعرض ذلك الفحص بجانب البرنامج |
 | `crates/post` | `camcraft-post` | محرك المعالج اللاحق `.cps` والملف التنفيذي المستقل `post` |
 | `crates/kernel` | `camcraft-kernel` | طبقة الوصل مع نواة B-rep: سمة `Kernel` رفيعة (الأشكال الأولية، العمليات البوليانية، الإزاحة، عمليات المزج، القياس) ومنصة القياس التي تقارن بين المحركات المرشحة |
 | `crates/gcode` | `camcraft-gcode` | محلل لملفات G-code الخاصة بالتفريز على 3 محاور (RS-274/NGC، ISO 6983) يحولها إلى مسارات الأدوات بصيغة CL |
@@ -54,4 +54,4 @@ CamCraft مساحة عمل Cargo. تتولى كل حزمة crate شأنًا وا
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

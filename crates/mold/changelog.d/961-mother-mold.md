@@ -1,0 +1,1 @@
+- New command `mold shell`: whether the rigid shell round a silicone mold (the mother mold) comes off (CamCraftLabs#961). For each half it gives the way off, what of the silicone or of a later half is in its way and by how much (rule RESIN-SHELL), and which faces have no draft along that way. It is not in the Moldability panel yet.

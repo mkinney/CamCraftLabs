@@ -364,7 +364,7 @@ def main(argv):
         with large if name in config.get("one_at_a_time", []) else contextlib.nullcontext():
             until = min(end, time.monotonic() + config["seconds_per_design"])
             run = Runner(sc, installed, approval, os.path.join(scratch, f"design-{k}"),
-                         config["seconds_per_run"], until)
+                         config["seconds_per_run" if whole else "seconds_per_piece_run"], until)
             return timed(run, name, os.path.join(repo, name), None if whole else {
                 "piece": piece, "sizes": config["in_pieces"][name]})
 

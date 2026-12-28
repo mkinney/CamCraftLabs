@@ -1,0 +1,12 @@
+{
+  "description": "CamCraftLabs#1498: in the tab All a click on another way to fix the chosen row changes nothing in the design; the status says that Fix chosen is still to be pressed, and that press takes the way that was clicked.",
+  "design": "sharp_corner.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": "w2"},
+     "expect": {"selected": null, "way": "fix-relieve-side", "status": "Nothing is changed yet. Press Fix chosen to do it this way."}},
+    {"command": "document.inspect", "fillets": 0},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true}}
+  ]
+}

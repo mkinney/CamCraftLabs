@@ -45,12 +45,13 @@ A régebbi projektek és a mentett **Fenékráhagyás** nélküli fogásreceptek
 **Példák**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-face" /> }} ![Párhuzamos síkmaró fogások felülnézete az előgyártmány tetején.](../../../operation-paths.svg#Face)
 
-**Mire való:** az alkatrész fölötti előgyártmány-anyag eltávolítására, általában ez az első művelet. Az új Síkmarás az előgyártmány tetejétől az alkatrész tetejéig forgácsol, lépcsőkben. A **Geometry** fülön a Start point és az Exit point csoportnak egyaránt van egy **Pick** gombja: az alkatrészre vagy az előgyártmányra kattintva a program beírja a pontot, a generátor pedig a lap egyik sarkára illeszti. A kiválasztás csak ezen a fülön aktív. Zsebmarás helyett akkor válassza ezt, ha a megmunkálandó terület az előgyártmány teljes teteje, nem pedig az alkatrészen belüli tartomány.
+**Mire való:** az alkatrész fölötti előgyártmány-anyag eltávolítására, általában ez az első művelet. Az új Síkmarás az előgyártmány tetejétől az alkatrész tetejéig vesz fogást, lépcsőkben. A kezdőpont és a kilépési pont **Automatic**. A megnyitott **Geometry** csoportban a **Pick start** vagy a **Pick exit** gomb, majd egy kattintás az alkatrészre vagy az előgyártmányra beírja a pontot; a generátor a lap egyik sarkára illeszti. A **Type X Y** az automatikus sarokból indul. Zsebmarás helyett akkor válassza ezt, ha a megmunkálandó terület az előgyártmány teljes teteje, nem pedig az alkatrészen belüli tartomány.
 
 **Picks:** nem szükséges. Alapértelmezés szerint a síkmarás az előgyártmány teljes körvonalára kiterjed; a kiválasztásokkal kisebb területre korlátozható.
 
@@ -69,7 +70,9 @@ A **Passes** részen kapcsolja be a **Arc turns at row ends** opciót a síkmar�
 
 A **Do not touch** a **Geometry > Boundary > Boundaries** (határolás) alatt található. Válassza a **Pick protected** lehetőséget, jelöljön ki modellfelületeket vagy élláncokat, majd válassza a **Done** lehetőséget, és nyomja meg a **Apply** gombot. A **Clearance** (biztonsági távolság) helyet hagy a teljes szerszám-összeállítás (forgácshornyok, szár és szerszámtartó) körül. A síkmarás sorai a védett elemek előtt megállnak, ha minden szinten marad biztonságos hely; ott az anyag síkba munkálatlan marad. Ha egy védett elem egy vagy több alsó síkmarási szintet elzár, és ezért a síkmarás a **Cut Z** fölött állna meg, a CamCraft a védett elemet megnevező üzenettel (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) elutasítja a műveletet, ahelyett hogy csak egy megjegyzéssel idő előtt megállna. Ha egyik szinten sincs biztonságos hely a síkmaráshoz, a CamCraft ezzel az üzenettel utasítja el: `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. A védett elemek kiemelve maradnak, amíg a művelet ki van választva.
 
-**A legnagyobb marási szélesség.** A síkmarás (Face) elutasítja azt a marási szélességet, amely nagyobb annál, amennyit a szerszáma egy sorban lemunkál: két sor között borda maradna. A szármaró az átmérőjének megfelelő sávot munkálja le. A sarokrádiuszos maró a sík homlokrészének megfelelő sávot, vagyis az átmérőt mínusz két sarokrádiuszt: egy 10 mm átmérőjű, 1 mm sarokrádiuszú sarokrádiuszos maró legfeljebb 8 mm-t enged. A váltólapkás síkmaró a csúcsnál mért forgácsolóátmérőjét (DC) mínusz két csúcssugarat munkálja le, nem pedig a fogás tetején lévő nagyobb átmérőt: egy 45 fokos maró DC 50 és 0.8 mm csúcssugár esetén legfeljebb 48.4 mm-t enged. Fal mellett az ilyen maró olyan sávot hagy, amelyet nem ér el, és a művelet ezt jelzi. Az új síkmarás minden szerszámnál 3 mm értékkel indul, ezért 2 mm-es szármaróhoz adjon meg kisebb marási szélességet. Az a síkmarás, amely csak egy sorból áll, nem veszi figyelembe a marási szélességet.
+**A legnagyobb marási szélesség.** A síkmarás (Face) elutasítja azt a marási szélességet, amely nagyobb annál, amennyit a szerszáma egy sorban lemunkál: két sor között borda maradna. A szármaró az átmérőjének megfelelő sávot munkálja le. A sarokrádiuszos maró a sík homlokrészének megfelelő sávot, vagyis az átmérőt mínusz két sarokrádiuszt: egy 10 mm átmérőjű, 1 mm sarokrádiuszú sarokrádiuszos maró legfeljebb 8 mm-t enged. A váltólapkás síkmaró a csúcsnál mért forgácsolóátmérőjét (DC) mínusz két csúcssugarat munkálja le, nem pedig a fogás tetején lévő nagyobb átmérőt: egy 45 fokos maró DC 50 és 0.8 mm csúcssugár esetén legfeljebb 48.4 mm-t enged. Az új síkmarás minden szerszámnál 3 mm értékkel indul, ezért 2 mm-es szármaróhoz adjon meg kisebb marási szélességet. Az a síkmarás, amely csak egy sorból áll, nem veszi figyelembe a marási szélességet.
+
+**Amit a sík homlokrész nem ér el.** A sarokrádiuszos maró vagy az elhelyezési szöggel rendelkező maró anyagot hagy a Cut Z fölött ott, ahová a sík homlokrésze nem ér el: fal mentén, a sík homlokrésznél szélesebb, egy sorból megmunkált lap élei mentén, valamint az áthidalt furat mellett. A művelet ekkor befejezetlennek mutatkozik, és a megjegyzése megadja a méretet: egy sáv szélességét, egy sarokgerinc magasságát és szélességét, illetve a furatok melletti területet. A sík végű szármaró nem hagy ilyen gerincet.
 
 **Gyakori elutasítások:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (a marási szélesség olyan sávokat hagy, amelyeket a szerszám nem ér el); "staged facing needs a positive stepdown" (a lépcsőzetes síkmaráshoz pozitív fogásmélység kell); "Top Z (first cut level) is below Cut Z" (a Top Z, az első fogás szintje, a Cut Z alatt van); "clearance plane not above the first cut level" (a biztonsági távolság síkja nincs az első fogás szintje fölött); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (a síkmarás nem végezhető el a Cut Z szintig a védett elemek elkerülésével).
 
@@ -81,6 +84,7 @@ A **Do not touch** a **Geometry > Boundary > Boundaries** (határolás) alatt ta
 **Példák**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Felülnézet: egyetlen, eltolással kapott profil követése egy fal mentén.](../../../operation-paths.svg#Contour)
@@ -89,12 +93,12 @@ A **Do not touch** a **Geometry > Boundary > Boundaries** (határolás) alatt ta
 
 **Kijelölések:** lapok vagy zárt élláncok a falhoz; nyitott lánc nyitott határolásként adható hozzá.
 
-**A kontúr (Contour) oldal.** A 2D Contour egyoszlopos oldallal rendelkezik, nem fülekkel. A felül lévő állapotsáv egyetlen állapotszót mutat: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** vagy **Blocked**. Alatta hat összecsukható csoport tartalmazza a beállításokat: **Tool and cutting data** (szerszám és forgácsolási adatok), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** és **Accuracy and output**. Az összecsukott csoport egysoros összefoglalót mutat az értékeiről, a hibás csoport pedig figyelmeztető jelet. Minden magasságsor (**Clearance** – biztonsági távolság, **Retract** – visszahúzás, **Top**, **Bottom**) maga alatt a felfogás nullponteltolásában értett Z értékként mutatja az eredményét; ahol nem adható meg nullponteltolás szerinti Z (elforgatott, átfordított vagy az orsóban lévő alkatrészhez kötött MKR), ott a globális Z értéket mutatja, és megindokolja. A **Generate**, **Apply** és **Close** az oldal alján található; a **Rename**, **Clear toolpath** és **Delete operation** a további lehetőségek menüjében.
+**A kontúr (Contour) oldal.** A 2D Contour egyoszlopos oldallal rendelkezik, nem fülekkel. A felül lévő állapotsáv egyetlen állapotszót mutat: **Never generated**, **Up to date**, **Needs regenerate**, **Review**, **Post refused**, **Failed** vagy **Blocked**. Alatta hat összecsukható csoport tartalmazza a beállításokat: **Tool and cutting data** (szerszám és forgácsolási adatok), **Geometry**, **Heights**, **Passes**, **Lead in / Lead out** és **Accuracy and output**. Az összecsukott csoport egysoros összefoglalót mutat az értékeiről, a hibás csoport pedig figyelmeztető jelet. Minden magasságsor (**Clearance** – biztonsági távolság, **Retract** – visszahúzás, **Top**, **Bottom**) maga alatt a felfogás nullponteltolásában értett Z értékként mutatja az eredményét; ahol nem adható meg nullponteltolás szerinti Z (elforgatott, átfordított vagy az orsóban lévő alkatrészhez kötött MKR), ott a globális Z értéket mutatja, és megindokolja. A **Generate**, **Apply** és **Close** az oldal alján található; a **Rename**, **Clear toolpath**, **Discard edits** és **Delete operation** a további lehetőségek menüjében.
 
 A **Finish in this operation** (a Passes csoportban) a nagyoló fogás után simító sorozatot forgácsol. Kikapcsolva a műveletnek nincs simítási bejegyzése. Bekapcsolva a következő értékekkel indul: **Finish allowance** (`A`) 0.25 mm (az a sugárirányú anyag, amelyet a simítás fogásai a **Stock to leave** `S` fölött választanak le), **Finishing passes** (`N`) 1 (1 és 64 között), valamint **Spring passes** 0 (0 és 4 között).
 
 - **Sugárirányú sávok:** a nagyoló sáv `S + A` értéknél forgácsol, minden `i` simító fogás (`1..=N`) `S + A * ((N - i) / N)` értéknél, így az utolsó simító fogás `S` értékre érkezik, és minden kiszikráztató fogás ezt a végső falpályát ismétli `S` értéknél. A végső **Stock to leave** (`S`) a falon és a fenéken marad. Például `S = 0` mm, `A = 0.30` mm, `N = 2` és `1` kiszikráztató fogás esetén a sávráhagyások: `0.30, 0.15, 0, 0` mm: a nagyoló sáv `0.30` mm-t hagy, az 1. simító fogás `0.15` mm-t hagy, a 2. simító fogás `0` mm-ig (`S`) forgácsol, a kiszikráztató fogás pedig megismétli ezt a `0` mm-es falpályát. `S = 0.10` mm és azonos `A`, `N` és kiszikráztató fogás mellett minden sáv `0.10` mm-rel nagyobb (`0.40, 0.25, 0.10, 0.10`), és `0.10` mm ráhagyás marad; a `A` simítási ráhagyás a nagyoló sáv és `S` közötti anyag, nem a végső ráhagyás.
-- **Simító előtolás:** az **Override finish feed** (a Tool and cutting data, azaz szerszám és forgácsolási adatok csoportban) bekapcsoláskor az aktuális **Feed** értéket átmásolja a **Finish feed** mezőbe, majd azt a **Feed** későbbi módosításaitól függetlenül megtartja; a jelölés törlésekor a simítás fogásai és a kiszikráztató fogások ismét a **Feed** értékét öröklik. A felülírás a műveletben marad, amíg a simító sorozat ki van kapcsolva.
+- **Simító előtolás:** az **Override finish feed** (a Tool csoportban) bekapcsoláskor az aktuális **Feed** értéket átmásolja a **Finish feed** mezőbe, majd azt a **Feed** későbbi módosításaitól függetlenül megtartja; a jelölés törlésekor a simítás fogásai és a kiszikráztató fogások ismét a **Feed** értékét öröklik. A felülírás a műveletben marad, amíg a simító sorozat ki van kapcsolva.
 - **Rávezetések, visszahúzások és elutasítások:** minden sáv újra felhasználja a művelet rávezetési és elvezetési beállításait, és a sugárirányú sávok között a biztonsági távolság síkjára történik a visszahúzás. A szerszámsugár-korrekció (G41/G42) meglévő korlátozásai érvényesek, és ha egy későbbi sávban nem lehet tisztán fogást venni, a CamCraft a műveletet megnevezve elutasítja.
 - **Mikor használjon külön műveletet:** használjon külön nagyoló és simító műveletet, ha a simítás más szerszámot vagy más belépési stratégiát igényel, a zsebkimunkáláshoz pedig használjon külön **2D Pocket (zseb)** simító fogást ahelyett, hogy a zsebet kimunkáló pályát ismételné. Az Apply ugyanazon a visszavonható módosításon keresztül küldi el az értékeket, mint az MCP, és a hibás értéket a CamCraft megnevezve utasítja el.
 
@@ -179,6 +183,7 @@ Egy kiválasztási lista zárt gyűrűket és nyitott élsorozatokat együtt is 
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -367,7 +372,7 @@ Ahol a terület körbeveszi az alkatrészt (Outside határolás), az Auto, az In
 
 A pálya minden teljes szerszámszélességű fogást megnevez. Posztolás előtt olvassa el ezeket a megjegyzéseket.
 
-A **Start point and Exit point** (Lead in / Lead out, azaz ráállás / leállás lap) határozza meg, hol lép be és hol lép ki az egyes szinteken. Írja be a pont X és Y koordinátáját a modell koordináta-rendszerében, vagy kattintson a **Pick start** vagy a **Pick exit** gombra, majd kattintson a nézetablakba.
+A **Start** és az **Exit** (Entry and exit csoport) határozza meg, hol lép be és hol lép ki az egyes szinteken. Kattintson a **Type X Y** gombra, és írja be a modell X és Y koordinátáját, vagy kattintson a **Pick start** vagy a **Pick exit** gombra, majd kattintson a nézetablakba.
 
 - Minden szint első gyűrűje a kezdőponthoz legközelebbi pontjában indul. A bemerülés, a csavarvonal vagy a rámpa ott halad lefelé. Az Arc (íves) belépés az előgyártmányon kívül, a levegőben süllyed le, és az íve ott csatlakozik a gyűrűhöz. A **Pass starts at** választja ki, melyik gyűrű az első.
 - Minden szint utolsó gyűrűje továbbfut a kilépési ponthoz legközelebbi pontjáig, és a szerszám ott emelkedik ki.
@@ -468,7 +473,9 @@ Az **Extend past A** és az **Extend past B** a fogást mindkét végen túlfutt
 
 A szerszám minden mélységben belépő furatot nyit, majd a horony mentén egymást átfedő hurkokat mar. A Microlift visszatérés az imént kimart íven halad vissza, kissé magasabb Z-n. A fogás ebben a sorrendben halad előre, így minden hurok az előző fogás által már eltávolított anyag helyéről indul.
 
-**Gyakori elutasítások:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (a csatorna túl keskeny ahhoz, hogy a szerszám hurkot írjon le benne: a fogást sima Horony műveletként végezze); "a loop width of ... leaves the channel" (a hurokszélesség kilép a csatornából); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (a microlift a visszatérést előtolással a biztonsági távolság síkja fölé vinné: magasabb átemeléshez használja a Retract, azaz visszahúzásos visszatérést).
+**A leghosszabb előrelépés.** Két hurok között kis csúcs marad a falon, a belépő furat és az első hurok közötti hézag pedig még szélesebb: széles csatornában egy szerszámsugárnál is szélesebb. A művelet elutasítja azt az előrelépést, amelynek csúcsai magasabbak a szerszámátmérő 6.7 %-ánál (0.67 mm egy 10 mm-es szerszámnál), és megnevezi a még elférő leghosszabb lépést. Egy szerszámsugárnyi lépés keskeny csatornában elfér; a széles csatorna rövidebb lépést igényel, a nagyon széles csatornában pedig egyetlen előrelépés sem fér el: az elutasítás nagyobb szerszámot, zsebmarást (Pocket) vagy Adaptive műveletet nevez meg. Az alapértelmezett 90 fokos kapcsolódási határ a hosszabb lépést lerövidíti. Megjegyzés nevezi meg a csúcsot, ha érdemes simító kontúrt futtatni.
+
+**Gyakori elutasítások:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (a csatorna túl keskeny ahhoz, hogy a szerszám hurkot írjon le benne: a fogást sima Horony műveletként végezze); "a loop width of ... leaves the channel" (a hurokszélesség kilép a csatornából); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (az előrelépés olyan sávokat hagy, amelyeket a szerszám nem ér el; nagyon széles csatornában egyetlen előrelépés sem tartható: nagyobb szerszám, zsebmarás vagy Adaptive művelet vágja ki); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (a microlift a visszatérést előtolással a biztonsági távolság síkja fölé vinné: magasabb átemeléshez használja a Retract, azaz visszahúzásos visszatérést).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Még nincs katalóguspélda.
 
 Az alászúrás szélessége a maró legszélesebb pontján értendő: T-horonymarónál vagy reteszhoronymarónál a peremen, fecskefarokmarónál a csúcssarkon, gömbfejű (lollipop) marónál az egyenlítőn. Az első fogás a középvonalon halad. Az utána következő minden fogáspár az oldallépés értékével szélesíti az alászúrást.
 
+**A legnagyobb marási szélesség.** A Slot Undercut (horony-alászúrás) elutasítja azt a marási szélességet, amely két fogás között csíkot hagy. A T-horonymaró vagy reteszhoronymaró a fenekénél lévő sík részét munkálja le: a fej átmérőjét mínusz két sarokrádiuszt, így egy 10 mm-es, 1 mm sarokrádiuszú maró legfeljebb 8 mm-t enged. A fecskefarokmaró a fejének keskeny végét munkálja le: egy 20 mm-es, 60 fokos, 5 mm magas fejű fecskefarokmaró legfeljebb 14.226 mm-t enged. A gömbfejű (lollipop) maró legfeljebb a gömbátmérőjét engedi; a gömb bordákat hagy a fenéken, és megjegyzés nevezi meg őket, ha magasak. A csíkhoz túl keskeny horony bármilyen marási szélességet elfogad.
+
 A belépő ráfutás az A ponttól a horony egyenese mentén visszafelé mért távolság addig a pontig, ahol a maró lemegy és feljön. Ezt a pontot az előgyártmányon kívülre helyezze, vagy egy olyan zsebbe, amelynek fogását egy korábbi művelet már elvégezte.
 
 Először a nyak hornyának fogását végezze el egy Horony művelettel, és annak szélességét adja meg a nyakhorony szélességeként. A felül nyitott fecskefarokhoz vagy reteszhoronyhoz nem kell nyakhorony.
 
 **A posztprocesszálást visszatartó ellenőrzések:** Z irányú mozgás, miközben anyag van a maró fejében vagy fölötte ("moves the undercut cutter in Z with material in or over its head"); a nyak vagy a szerszámbefogó a fej fölötti anyagban ("shank/ holder ... collides with the uncut stock"), amit a hiányzó vagy túl keskeny nyakhorony okoz; a fej vagy a nyak az alkatrész belsejében.
 
-**Gyakori elutasítások:** "entry slot ... mm is too narrow for the ... mm cutter neck" (a belépő horony túl keskeny a maró nyakához); "undercut width ... mm is narrower than the ... mm cutter head" (az alászúrás keskenyebb a maró fejénél); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (a horony-alászúrás fogásait T-horonymaró, reteszhoronymaró, fecskefarokmaró vagy gömbfejű maró végzi).
+**Gyakori elutasítások:** "entry slot ... mm is too narrow for the ... mm cutter neck" (a belépő horony túl keskeny a maró nyakához); "undercut width ... mm is narrower than the ... mm cutter head" (az alászúrás keskenyebb a maró fejénél); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (a marási szélesség olyan sávokat hagy, amelyeket a szerszám nem ér el); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (a horony-alászúrás fogásait T-horonymaró, reteszhoronymaró, fecskefarokmaró vagy gömbfejű maró végzi).
 
 **Szimuláció:** az előgyártmány nézete a fej és a nyak valós alakját távolítja el, így az alászúrás látszik a teteje alatt. A posztprocesszálás előtt futó programellenőrzés felülről olvassa az előgyártmányt, és az alászúrásnál az előgyártmányt változatlanul hagyja; az alászúrást helyette a fenti ellenőrzések bírálják el.
 
@@ -576,6 +585,14 @@ A középvonal a **mediális tengely**: azoknak a köröknek a középpontjai, a
 
 **Kiválasztás:** zárt körvonalak. A V-maró ezeken belül forgácsol.
 
+Ha a forrás a teljes modell, az élletörő maró (V-maró) a modell Top Z magasságában lévő körvonalán belül vesz fogást. Ehhez olyan modellt használjon, amely csak a betűket tartalmazza, és amelyben a betűk minden belső lyuka (például az O betűé) a modell aljáig nyitott. Azt az alkatrészt, amelybe a betűk bele vannak vésve, vagy amelynek a körvonal mellett alacsonyabb sík lapja van, a program elutasítja: a vésés belevágna a kész felső lapjába. Helyette jelölje ki a gravírozás éleit.
+
+Ha a forrás az előgyártmány, a V-maró az előgyártmány körvonalán belül vesz fogást. Az ilyen alkatrészt tartalmazó előgyártmányt a program szintén elutasítja, ha a vésés elég mélyre megy ahhoz, hogy elérje az alkatrészt. Ugyanez igaz arra az alkatrészre, amelynek a Bottom fölött ferde vagy íves lapja van. Az üzenet megnevezi az alkatrészt. Ha csak az alkatrész fölötti előgyártmányt akarja vésni, állítsa a Bottom értékét az alkatrész fölé.
+
+Az előgyártmányon végzett kijelölés, például a felső lapjáé, ugyanezt a szabályt követi, ha a kijelölt terület lefedi egy ilyen alkatrész felső lapját, az előgyártmány mellett kijelölt alkatrészét is. A program kivési a gravírozás éleit és a kiemelkedő betűk körüli háttérfelületet. A Bottom értékét állítsa a gravírozás fenekére vagy a háttérfelületre: a mélyebb Bottom értéket a program elutasítja. A V-marónak a gravírozás falait is követnie kell. Ha egy fal laposabb a V-maró oldalélénél, vagy ha meredek lap áll a kijelölt mélyedésben, a program a V-Carve műveletet elutasítja, és az üzenet megadja a fogás mélységét. A nagyobb szögű V-maró laposabb falat is tud követni. Ahol két fal az alkatrész gravírozásba nyúló sarkánál találkozik, meredekebbeknek kell lenniük az oldalélnél. A Top értékét állítsa a kijelölt körvonal melletti alkatrész magasságára: ha ott az alkatrész magasabb a Top értékénél, a V-maró oldaléle belevág, és a program a V-Carve műveletet elutasítja.
+
+A modell, illetve az előgyártmányban lévő alkatrész rácshálójának mutatnia kell, melyik oldala van kívül. Azt a testet, amelynek lapjai mindkét körüljárással szerepelnek, vagy amelynek héja nyitott, a program elutasítja, mert a benne lévő gravírozás észrevétlen maradhat. A rácshálóban lévő 0.005 mm-nél szélesebb hézag nyitott héjat eredményez. A Bottom fölött zárt üreges teret tartalmazó modellt a program szintén elutasítja. Javítsa a rácshálót, vagy exportálja újra a modellt, vagy jelölje ki a gravírozás éleit. Ugyanez igaz az előgyártmányon végzett kijelölésre, amely lefedi egy ilyen alkatrész felső lapját.
+
 | Lap | Beállítás | Alapértelmezés |
 |---|---|---|
 | Magasságok | Top Z | a modell teteje (a kezdőmélység) |
@@ -586,7 +603,9 @@ A középvonal a **mediális tengely**: azoknak a köröknek a középpontjai, a
 
 Ahol az alakzat a legnagyobb mélységben szélesebb a kúpnál, a csúcs a Bottom Z szintjén megáll. A Flat clearing ekkor ezt a feneket a fenék marási szélességével síkra marja; kikapcsolt állapotban a széles helyeken megmarad az az anyag, amelyet a kúp nem ér el.
 
-**Gyakori elutasítások:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"; "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"; "V-Carve needs Top of Part Z: set the height".
+**A legnagyobb fenék-marási szélesség.** A síkbeli kitakarítás elutasítja azt a fenék-marási szélességet, amely teljes mélységű bordát hagyhat. A határ a kúp által a legnagyobb mélységben vett fogás szélességének fele: egy 90 fokos V-maró 2 mm mélyen legfeljebb 1.990 mm-t enged. A hegyes csúcs minden marási szélességnél kis bordákat hagy; megjegyzés nevezi meg őket, ha magasak.
+
+**Gyakori elutasítások:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (a V-Carve a V-maró kúpjával vesz fogást, ezért élletörő maró kell); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (a kúp forgácshornya rövidebb a legnagyobb mélységnél); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (a fenék-marási szélesség olyan sávokat hagy, amelyeket a szerszám nem ér el); "V-Carve needs Top of Part Z: set the height" (adja meg a Top of Part Z magasságot); "this model has a flat floor ... mm under Top beside that outline" (a modellnek a körvonal mellett a Top alatt sík feneke van); "this model closes a hole of that outline under Top" (a modell a Top alatt lezárja a körvonal egyik lyukát); "the model has a body with facets that are wound both ways" (mindkét körüljárású lapok), "with an open shell" (nyitott héj), "with an edge that more than two facets share" (kettőnél több lap közös éle), "with no volume" (nulla térfogat) vagy "that is wound inside-out" (kifordított körüljárás) (ugyanígy a Bottom of Part Z fölötti zárt üreges tér: állítsa fölé a Bottom értékét); "the picked recess has a steep finished face that the V-bit cannot follow" (a kijelölt mélyedésben olyan meredek kész lap van, amelyet a V-maró nem tud követni); "this part stands over Top of Part Z beside the picked area" (az alkatrész a kijelölt terület mellett a Top of Part Z fölé nyúlik).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +615,7 @@ Ahol az alakzat a legnagyobb mélységben szélesebb a kúpnál, a csúcs a Bott
 **Példák**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![A letörés felületére felfekvő élletörő szerszám kúpjának metszeti nézete.](../../../operation-paths.svg#Chamfer2D)
@@ -699,6 +719,8 @@ A **Vault** fenék megtartja a gyűrűnkénti sorrendet: minden gyűrűnek sajá
 
 **A homloksüllyesztés alatti menetet** a program a homloksüllyesztés fenekétől lefelé marja, az alatta lévő szűkebb furatban. Három esetet név szerint, a furat X Y koordinátáival utasít el: olyan furat, amely nem halad megszakítás nélkül a menet fenekéig ("thread milling cuts only a bore it can see", azaz a menetmarás csak a látható furatban forgácsol); olyan menet, amely benyúlik a lépcsőbe, ahol a szűk furat a menet feneke fölött egy menetemelkedésnél sekélyebb; valamint olyan lépcső, amely a menet legnagyobb átmérőjén belül áll, ahol a maró fogai belemarnának.
 
+**Az átmenő furatba** a menet a kilépésig készül. A maró a **Break-through** értékkel (Heights lap) fut túl a kilépésen. Az alapértelmezés egy osztás, illetve 4-nél több bekezdésű menetnél a menetemelkedés negyede, mert a ráállás íve a menetemelkedés negyedét emelkedi, mielőtt a menet elkezdődik. Ha ennél az emelkedésnél rövidebb túlfutást ad meg, a művelet megjegyzése megadja, hogy a furatból a kilépésnél mennyin nincs menet. A marónak ennyi szabad helyre van szüksége az alkatrész alatt.
+
 **Gyakori elutasítások:** "thread milling needs at least one hole" (a menetmaráshoz legalább egy furat szükséges); "a thread mill needs a positive pitch to time its helix against" (a menetmarónak pozitív menetemelkedés kell, amelyhez a csavarvonalát igazítja); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (a fogásvétel nulla és az ehhez a menetemelkedéshez tartozó menetmélység között kell legyen); "the thread at (...) reaches into the step ..." (a menet belenyúlik a lépcsőbe); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (a menet feletti lépcső a menet külső átmérőjén belülre esik).
 
 ## Fúró
@@ -709,6 +731,7 @@ A **Vault** fenék megtartja a gyűrűnkénti sorrendet: minden gyűrűnek sajá
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Egy tengelyirányú fúrólöket és visszahúzás oldalnézete.](../../../operation-paths.svg#Drill)
@@ -799,4 +822,4 @@ Példa: egy M6-os homloksüllyesztés, Ø11 x 7 mély, Ø6 síkvégű szármaró
 
 ---
 
-**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hu&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Javasoljon módosítást:** [javítsa a fordítást](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vagy [javítsa az angol szöveget](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28hu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=hu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -15,13 +15,13 @@ aliases = ["guide/tools/"]
 
 ## Opprette og redigere et verktøy
 
-Åpne {{ <icon name="tools" /> }} **Tools** i båndgruppen Setup (oppspenning). Velg **New tool…**, gi verktøyet et unikt navn, og velg typen. Angi verdiene for skjæredel, skjær, skaft, holder, turtall og mating. Velg **Add tool** for å lagre det.
+Åpne {{ <icon name="tools" /> }} **Tools** til venstre på båndet. Velg **New...**, deretter **New tool…**, gi verktøyet et unikt navn, og velg typen. Angi verdiene for skjæredel, skjær, skaft, holder, turtall og mating. Velg **Add tool** for å lagre det.
 
 **Tools** åpner det separate vinduet **Tool library**, ikke et forankret panel. Du kan la det stå åpent ved siden av visningsvinduet mens Properties viser noe annet. Den gamle forankrede fanen Tool library er borte. **View > Tool library…** åpner også vinduet. På **Cutting tools** velger du **Document** for jobbens verktøy eller **Catalog** for innebygde verktøy. Filtrene for verktøytype og navn gjelder for begge kildene. **My library** viser dine egne verktøykomponenter (se [Verktøykomponenter og stabler](#tool-components-and-stacks)).
 
-Vinduet har ett toppfelt og ett bunnfelt på hver side. Toppfeltet har veien tilbake, navnet på siden og fanene **Cutting tools** og **Holders**. Bunnfeltet viser et hint og knappene for siden: **Close** i en liste, eller **Duplicate**, **Cancel** og **Apply** på en redigeringsside.
+Vinduet har ett toppfelt og ett bunnfelt på hver side. Toppfeltet har veien tilbake, navnet på siden og fanene **Cutting tools** og **Holders**. Bunnfeltet viser et hint og knappene for siden: **Close** i en liste, eller **Duplicate**, **More**, **Revert** og **Apply** på et åpent verktøy. Et nytt verktøy har **Cancel** og **Add tool** der.
 
-**Duplicate** er deaktivert så lenge redigeringsvinduet har et utkast som du ikke har brukt: verktøyfeltene, et holdervalg eller en Custom-holderkontur, en importert eller omplassert kropp, eller en komponentstabel som er forskjellig fra den lagrede. Teksten som vises når du holder pekeren over knappen, navngir hvert utkast med endringer som ikke er brukt, og Apply-knappen som tar det i bruk. Et klikk på den deaktiverte knappen gjør ingenting og beholder utkastet. Etter at du har brukt utkastet, virker Duplicate igjen.
+**Duplicate** er deaktivert så lenge redigeringsvinduet har et utkast som du ikke har brukt: verktøyfeltene, et holdervalg eller en Custom-holderkontur, en importert eller omplassert kropp, eller en komponentstabel som er forskjellig fra den lagrede. Teksten som vises når du holder pekeren over knappen, navngir hvert utkast med endringer som ikke er brukt. **Apply** tar alle i bruk. Et klikk på den deaktiverte knappen gjør ingenting og beholder utkastet. Etter at du har brukt utkastet, virker Duplicate igjen. **Export…** og **Save to My tools** under **More** venter av samme grunn: de skriver det lagrede verktøyet, ikke verdiene du har skrevet inn.
 
 Verktøylisten har én overskriftsrad med ett søkefelt, **Search tools**. Søket leser navn, type, diameter, holder, verktøynummer, delenummer og leverandør. Overskriften viser "N of M tools". Feltet til venstre viser hver verktøykategori. Listen har en **Recipes**-kolonne og en **in document**-kolonne.
 
@@ -39,19 +39,19 @@ I Document-listen viser **Holder**-kolonnen hvilken holder et verktøy har:
 
 En tegnet profil og en importert kropp oppgir ingen målelengde, og CamCraft gjetter ikke en ut fra konturen. Hold pekeren over Holder-cellen for å se hva kollisjonskontrollene bruker. For et verktøy for fresing med **No holder** bruker de holdersylinderen fra verktøyets dimensjoner, og teksten oppgir størrelsen.
 
-For å endre et dokumentverktøy i dette vinduet velger du **Edit** i Document-listen. Listen blir til et sidefelt med verktøy; **All tools** går tilbake til listen. Fanen **Tool** redigerer type, geometri og verktøynummer. Fanen **Details** redigerer materialgruppen og katalogopplysningene. Endre feltene og velg **Apply**. En redigering av geometri og katalog er ett angretrinn. Vinduet har sitt eget utkast; det du skriver der, overskriver ikke et separat utkast i Properties. Når du velger et verktøy i vinduet, bytter ikke Properties til det.
+Vil du endre et verktøy i dokumentet i dette vinduet, velger du det i listen Document og velger **Edit...**. Verktøyet tar hele vinduet, med tegningen ved siden av feltene; **‹ List** går tilbake til listen. Feltene står i seksjonene **Tool**, **Geometry**, **Holder**, **Cutting data** og **Details** (materialgruppen og katalogopplysningene). Endre feltene og velg **Apply**: tallene, holderen og navnet er ett angretrinn. Hvis en av dem avvises, lagres ingenting, og hver inntastet verdi blir stående. Når du går ut av verktøyet med **‹ List**, en annen side eller **Close**, tas endringene dine også i bruk. **Revert** forkaster dem. Vinduet har sitt eget utkast; det du skriver der, overskriver ikke et separat utkast i Properties. Å velge et verktøy i vinduet flytter ikke Properties til et annet verktøy.
 
-Fanen **Tool** viser navnet, verktøynummeret, skjærene, skruelinjevinkelen, verktøymaterialet og om verktøyet er senterskjærende. Den viser også utstikket og målelengden som følger av det. En kontroll av spennområdet forteller deg når skaftet er utenfor spennområdet til holderen. Standardvisningen er en sidetegning av verktøyet i målestokk.
+Et åpent verktøy viser navnet, verktøynummeret, skjærene, skruelinjevinkelen, verktøymaterialet og om verktøyet er senterskjærende. Det viser også utstikket og målelengden som følger av det. En kontroll av spennområdet forteller deg når skaftet er utenfor spennområdet til holderen. Utstikket følger lengden av verktøyet utenfor holderen (skjær og skaft til sammen) til du skriver inn ditt eget mål. Det kan aldri være lengre enn den lengden: siden sier fra når et kortere verktøy reduserer det. Standardvisningen er en sidetegning av verktøyet i målestokk.
 
 Når du legger til et verktøy på en maskin med reserverte lommer, viser vinduet det samme neste verktøynummeret som **Add tool** gir. En maskin der alle touch-probe-lommene er i bruk, får en avvisning som sier hva du skal gjøre. Hvis verktøyets turtall er utenfor spindelens område på den monterte maskinen, advarer vinduet og MCP-verktøyet `add_tool` straks. Maskinkontrollen navngir løsningen: rediger verktøyets turtall, eller bruk skjæredata.
 
 Du kan fortsatt velge et dokumentverktøy i browserpanelet i CamCraft for å redigere innstillingene i Properties. **Edit tool shape** åpner det eksisterende formvinduet; hvis Properties viser et annet verktøy, går det først til dette verktøyet for redigering av formen. Redigeringer og importer legges i angrehistorikken. En geometriendring kan gjøre operasjonene som bruker verktøyet, utdaterte. Generer disse operasjonene på nytt før postprosessering.
 
-Kilden **Catalog** i vinduet Tool library tilbyr innebygde verktøy. Velg **Add** ved siden av en tilgjengelig oppføring for å kopiere den inn i dokumentet. Kopien kan deretter redigeres. Fanen **Details** i redigeringsvinduet lagrer materialgruppen, delenummeret, leverandøren, belegget og merknadene; skruelinjevinkelen ligger på fanen **Tool**. I Properties ligger disse opplysningene i gruppen **Catalog**. De følger med verktøyet i et prosjekt og i et bibliotek. Import sammenligner verktøy etter navn, ikke etter delenummer.
+Kilden **Catalog** i vinduet Tool library tilbyr innebygde verktøy. Velg **Add** ved siden av en tilgjengelig oppføring for å kopiere den inn i dokumentet. Kopien kan deretter redigeres. Seksjonen **Details** i redigeringsvinduet lagrer materialgruppen, delenummeret, leverandøren, belegget og merknadene; skruelinjevinkelen ligger i seksjonen **Geometry**. De følger med verktøyet i et prosjekt og i et bibliotek. Import sammenligner verktøy etter navn, ikke etter delenummer.
 
 En gjengetapp lagrer gjengeretningen sin. Redigeringsvinduet for gjengetapper har en avmerkingsboks **Left-hand tap**. Hjelpeteksten på raden sier at en postprosessor som ikke deklarerer `leftHandTapping`, avviser denne gjengetappen ved postprosessering. Eldre verktøy er høyregjengede. Haas-postprosessoren skriver en venstregjenget stiv gjenging som G74 under M04. Ingen av de andre innebygde postprosessorene skriver en syklus for venstregjenging, så CamCraft avviser en venstregjenget gjengetapp på dem ved postprosessering, før noen NC-fil skrives. Meldingen navngir operasjonen: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Utdata for høyregjenger er uendret. Gjengeretningen følger med verktøyet i prosjekter, verktøybiblioteker og angring.
 
-En fres lagrer også skjæreretningen sin. Hver verktøytype som roterer med en spindel, har en rad **Left-hand cutter (spindle reverse, M4)**. En venstreskjærende fres postprosesseres med `M4`. En postprosessor som ikke kan reversere spindelen, avviser en venstreskjærende fres med en melding som navngir fresen, både ved oppretting og ved postprosessering. En endring av skjæreretningen gjør operasjonene som bruker verktøyet, utdaterte. Et prosjekt med en venstreskjærende fres krever prosjektfilversjon 83 eller nyere.
+En fres lagrer også skjæreretningen sin. Hver verktøytype som roterer med en spindel, har en rad **Left-hand cutter (M4)**. En venstreskjærende fres postprosesseres med `M4`. En postprosessor som ikke kan reversere spindelen, avviser en venstreskjærende fres med en melding som navngir fresen, både ved oppretting og ved postprosessering. En endring av skjæreretningen gjør operasjonene som bruker verktøyet, utdaterte. Et prosjekt med en venstreskjærende fres krever prosjektfilversjon 83 eller nyere.
 
 Velg **Edit tool shape** for å åpne `Tool shape: <name>`. Holderbiblioteket kommer først, etterfulgt av fanene **Body** og **Profile**. Importerte kropper og tegnede profiler redigeres der; Properties beholder verktøyets innstillinger. **Close** lukker formvinduet og beholder verktøyet.
 
@@ -65,7 +65,7 @@ En **Waterjet nozzle** er en verktøytype for vannskjæremaskiner (se [Maskintyp
 
 En **Lollipop cutter** har et kulehode på en smalere hals. Diameteren er kulens. Skjærlengden angir hvor halsen går ut fra kulen, ikke kulens høyde: kulen fortsetter opp til én diameter over spissen. En 10 mm kule med en 4 mm hals godtar en skjærlengde fra 5 mm til omtrent 9.583 mm; en skjærlengde på 10 mm avvises. Skaftdiameteren og skaftlengden er halsens, og den oppgitte fresen må omfatte hele kulen. Kontrollene mot overskjæring og emnesimuleringen vurderer hele kulen.
 
-**Centre cutting (may plunge into solid)** angir om fresen kan stikke ned i materiale. Still det inn etter spesifikasjonen til det virkelige verktøyet. Verktøy for dreiing har også innstillinger for orientering eller innmålt hjørne. Disse beskriver punktet som er målt inn på maskinen; se [Dreiing](@/guide/operations/operations-turning.md).
+**Centre cutting** angir om fresen kan stikke ned i materiale. Still det inn etter spesifikasjonen til det virkelige verktøyet. Verktøy for dreiing har også innstillinger for orientering eller innmålt hjørne. Disse beskriver punktet som er målt inn på maskinen; se [Dreiing](@/guide/operations/operations-turning.md).
 
 ### Dreieverktøy i katalogen
 
@@ -79,9 +79,9 @@ For eksempel, for en lomme i kryssfiner med en endefres av hardmetall velger du 
 
 Et manglende materiale, verktøymateriale eller antall skjær gir **No suggestion** med begrunnelsen. Oppgi verdien som nevnes; CamCraft gjetter den ikke. Gruppen **Cutting data** i redigeringsvinduet for verktøy har også **Add material row** for å lagre egne verdier for rpm og mating for hvert materiale. **Apply** lagrer disse radene. Et gjentatt materiale eller en rpm eller mating som ikke er positiv, avvises med en melding som navngir verktøyet. Radene og materialvalget følger med prosjektet.
 
-## Fanen Recipes
+## Recipes (oppskrifter)
 
-I vinduet Tool library inneholder fanen **Recipes** for et verktøy én oppskrift for hvert arbeidsmateriale. En oppskrift er verktøyets turtall og mating for dette materialet. Fanen forklarer dette øverst. Raden for emnematerialet har en stjerne. Hver rad viser også skjærehastigheten og matingen per tann som følger av turtallet og matingen.
+I vinduet Tool library inneholder seksjonen **Cutting data** for et åpent verktøy én oppskrift for hvert arbeidsmateriale. En oppskrift er verktøyets turtall og mating for dette materialet. Seksjonen forklarer dette øverst. Raden for emnematerialet har en stjerne. Hver rad viser også skjærehastigheten og matingen per tann som følger av turtallet og matingen.
 
 - **Add material…** legger til en rad for et materiale som verktøyet ikke har noen rad for.
 - **Suggest feeds and speeds** fyller ut en rad fra tabellene med skjæredata.
@@ -229,9 +229,9 @@ Hva filen angir som `AbsoluteGaugeLength`, avhenger av verktøyets holder:
 | Ingen holderkropp | Verktøyets holderlengde, slik den er angitt på verktøyet |
 | Holder fra biblioteket (valgt, eller maskinens standard) | Målelengden fra biblioteket |
 | Holderkropp for dreiebenk (en borestang) | Verktøyets holderlengde, slik den er angitt på verktøyet |
-| Tegnet holderprofil, importert holderkropp, komponentstabel | Utelatt |
+| Tegnet holderprofil, importert holderkropp, komponentstabel | Ingen fil: eksporten avviser verktøyet |
 
-En tegnet eller importert holder, eller en komponentstabel, angir ingen målelengde, så filen utelater elementet. Eksporten skriver filen og navngir hvert av disse verktøyene i en advarsel (på statuslinjen, og i `warnings` for MCP og skript). En import av den filen gir verktøyet ingen holder. Mål eller legg inn verktøyets lengde på styringen.
+En tegnet eller importert holder, eller en komponentstabel, angir ingen målelengde, og det er ikke kjent hva en WinMax-styring gjør med et verktøy som mangler elementet. Eksporten avviser et slikt verktøy med en melding som navngir det, og skriver ingen fil. Eksporter det til `.camtools`, som beholder hele holderen.
 
 Eksporten avviser også et verktøy med en holderdiameter som filen ikke kan overføre: ved import får et verktøy med målelengde en holder med dobbelt så stor diameter som skaftet, minst 20 mm. En bredere holder, for eksempel en holder fra biblioteket, avvises med en melding som navngir den. Bruk `.camtools` for å beholde den.
 
@@ -261,4 +261,4 @@ Disse kontrollene erstatter ikke måling, en korrekt verktøytabell i maskinen e
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

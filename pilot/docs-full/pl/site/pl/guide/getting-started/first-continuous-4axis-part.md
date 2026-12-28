@@ -62,7 +62,7 @@ Prędkość osi A równa 360 stopni na minutę to prędkość, z jaką symulator
 ## Model, półfabrykat i przesunięcie punktu zerowego
 
 1. **Zaimportuj model.** Wybierz **File** > **Import model…** i wskaż `examples/models/first-continuous-4axis-part.obj`. Plik OBJ nie ma jednostki i CamCraft odczytuje zapisane w nim liczby jako milimetry. Osią modelu jest oś X. Jego wolny koniec znajduje się w X 0, a oś przechodzi przez Y 0, Z 0.
-2. **Ustaw półfabrykat.** Otwórz menu grupy **Setup** (kliknij jej nazwę pod przyciskami) i wybierz {{ <icon name="tree-stock" /> }} **Stock**. Wybierz **Box**. Wpisz **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, a następnie **X center** -1, **Y center** 0 i **Z bottom** -0.375. Kliknij **Apply**. Prostopadłościan to 2 in pręta wystające ze szczęk. Półfabrykat Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X.
+2. **Ustaw półfabrykat.** Otwórz menu grupy **Setup** (kliknij jej nazwę pod przyciskami) i wybierz {{ <icon name="tree-stock" /> }} **Stock**. Wybierz **Box** i **Fixed size**. Wpisz **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, a następnie, w sekcji **Position and rotation**, **X center** -1, **Y center** 0 i **Z bottom** -0.375. Każda wartość jest stosowana po opuszczeniu jej pola. Prostopadłościan to 2 in pręta wystające ze szczęk. Półfabrykat Cylinder zawsze stoi wzdłuż Z, więc nie może być prętem wzdłuż X.
 3. **Sprawdź przesunięcie punktu zerowego.** Kliknij {{ <icon name="tree-wcs" /> }} **Origin**. Pozostaw **X origin**, **Y origin** i **Z origin** równe 0.
 
 Nie podaje się CamCraft, gdzie znajduje się oś obrotowa. Operacja na osi obrotowej dopasowuje oś obrotu na podstawie modelu i ta oś musi leżeć na linii osi A maszyny. Następnie postprocesor obraca każdy punkt wokół przesunięcia punktu zerowego. Dlatego Y0 i Z0 układu G54 muszą leżeć na linii, wokół której obraca się stół obrotowy. Na maszynie:
@@ -77,7 +77,7 @@ Nie podaje się CamCraft, gdzie znajduje się oś obrotowa. Operacja na osi obro
 
 Użyj frezu trzpieniowego 1/8 in typu frez kulkowy. Jego zaokrąglona końcówka podąża za radialnymi punktami styku przejścia. Rotary Parallel planuje również z płaskim frezem trzpieniowym lub narzędziem z narożem zaokrąglonym (bull-nose), ale takiego programu nie można jeszcze wygenerować w postprocesorze: pozostawiany przez niego półfabrykat nie jest mierzony. W przypadku części, na której chcesz wykonać rzeczywiste przejścia, użyj narzędzia typu frez kulkowy.
 
-Kliknij {{ <icon name="tools" /> }} **Tools**, a następnie **New tool…**. Ustaw **Type** na **Ball nose** i wpisz te wartości:
+Kliknij {{ <icon name="tools" /> }} **Tools**, następnie **New...** i **New tool…**. Ustaw **Type** na **Ball nose** i wpisz te wartości:
 
 | Pole | T1 |
 |---|---|
@@ -323,4 +323,4 @@ Program pozostawia powierzchnię czołową od strony uchwytu, więc nie przecina
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

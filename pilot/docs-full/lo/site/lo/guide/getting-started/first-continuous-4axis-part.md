@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **ຕິດຕັ້ງເຄື່ອງຈັກ.** ໃນ browser, ຄລິກແຖວ **Machine**. ໃນລາຍການ **Library**, ເລືອກ `Tormach 770MX + microARC 4`.
 2. **ເລືອກ post.** ໃນ browser, ຄລິກແຖວ **Post** ແລ້ວເລືອກ `Tormach PathPilot` ໃນລາຍການ.
-3. **ຕັ້ງຫົວໜ່ວຍ.** ຄລິກ {{ <icon name="tree-stock" /> }} **Stock** ໃນ ribbon. ໃນແຖວ **Units**, ເລືອກ **Inches**. ໂປຣແກຣມນີ້ເລີ່ມດ້ວຍ `G20`.
+3. **ຕັ້ງຫົວໜ່ວຍ.** ໃນໜ້າດຽວກັນ, ໃນແຖວ **Program units**, ເລືອກ **Inches**. ໂປຣແກຣມນີ້ເລີ່ມດ້ວຍ `G20`.
 
 ແຟ້ມຂໍ້ມູນເຄື່ອງຈັກລະບຸສີ່ຢ່າງກ່ຽວກັບແກນ A. ໃຫ້ປຽບທຽບແຕ່ລະຢ່າງກັບເຄື່ອງຈັກຂອງທ່ານກ່ອນທີ່ທ່ານຈະໄວ້ໃຈໂປຣແກຣມ:
 
@@ -61,8 +61,8 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## ໂມເດວ, ວັດສະດຸດິບ ແລະ ຈຸດສູນຂອງຊິ້ນວຽກ (work offset)
 
-1. **ນຳເຂົ້າໂມເດລ.** ຄລິກ {{ <icon name="folder-open" /> }} **Model** ແລະ ເລືອກ `examples/models/first-continuous-4axis-part.obj`. ແຟ້ມ OBJ ບໍ່ມີຫົວໜ່ວຍ ແລະ CamCraft ອ່ານຕົວເລກຂອງມັນເປັນມິນລີແມັດ. ແກນຂອງໂມເດລແມ່ນແກນ X. ປາຍອິດສະຫຼະຂອງມັນຢູ່ທີ່ X 0 ແລະ ແກນຜ່ານ Y 0, Z 0.
-2. **ຕັ້ງວັດສະດຸດິບ.** ໃນໜ້າ Stock, ເລືອກ **Box**. ພິມ **Length (X)** 2, **Width (Y)** 0.75 ແລະ **Height (Z)** 0.75, ຈາກນັ້ນ **X center** -1, **Y center** 0 ແລະ **Z bottom** -0.375. ຄລິກ **Apply**. ກ່ອງນີ້ແມ່ນແທ່ງສ່ວນ 2 in ທີ່ຍື່ນອອກຈາກປາກຈັບ. ວັດສະດຸດິບແບບ Cylinder ຕັ້ງຕາມ Z ສະເໝີ, ດັ່ງນັ້ນມັນບໍ່ສາມາດເປັນແທ່ງຕາມ X ໄດ້.
+1. **ນຳເຂົ້າໂມເດລ.** ເລືອກ **File** > **Import model…** ແລະ ເລືອກ `examples/models/first-continuous-4axis-part.obj`. ແຟ້ມ OBJ ບໍ່ມີຫົວໜ່ວຍ ແລະ CamCraft ອ່ານຕົວເລກຂອງມັນເປັນມິນລີແມັດ. ແກນຂອງໂມເດລແມ່ນແກນ X. ປາຍອິດສະຫຼະຂອງມັນຢູ່ທີ່ X 0 ແລະ ແກນຜ່ານ Y 0, Z 0.
+2. **ຕັ້ງວັດສະດຸດິບ.** ເປີດເມນູຂອງກຸ່ມ **Setup** (ຄລິກຊື່ຂອງມັນທີ່ຢູ່ລຸ່ມປຸ່ມຕ່າງໆ) ແລ້ວເລືອກ {{ <icon name="tree-stock" /> }} **Stock**. ເລືອກ **Box** ແລະ **Fixed size**. ພິມ **Length (X)** 2, **Width (Y)** 0.75 ແລະ **Height (Z)** 0.75, ຈາກນັ້ນ, ພາຍໃຕ້ **Position and rotation**, **X center** -1, **Y center** 0 ແລະ **Z bottom** -0.375. ແຕ່ລະຄ່າຈະມີຜົນເມື່ອທ່ານອອກຈາກຊ່ອງຂອງມັນ. ກ່ອງນີ້ແມ່ນແທ່ງສ່ວນ 2 in ທີ່ຍື່ນອອກຈາກປາກຈັບ. ວັດສະດຸດິບແບບ Cylinder ຕັ້ງຕາມ Z ສະເໝີ, ດັ່ງນັ້ນມັນບໍ່ສາມາດເປັນແທ່ງຕາມ X ໄດ້.
 3. **ກວດສອບຈຸດສູນຂອງຊິ້ນວຽກ.** ຄລິກ {{ <icon name="tree-wcs" /> }} **Origin**. ໃຫ້ **X origin**, **Y origin** ແລະ **Z origin** ຢູ່ທີ່ 0.
 
 ທ່ານບໍ່ໄດ້ບອກ CamCraft ວ່າແກນໝູນຢູ່ໃສ. ການດຳເນີນງານແບບໝຸນຈະປັບຫາແກນຂອງການໝຸນຮອບຈາກໂມເດລ, ແລະ ແກນນັ້ນຕ້ອງຢູ່ເທິງເສັ້ນຂອງແກນ A ຂອງເຄື່ອງຈັກ. ຈາກນັ້ນໂພສຈະໝຸນແຕ່ລະຈຸດອ້ອມຈຸດສູນຂອງຊິ້ນວຽກ. ດັ່ງນັ້ນ G54 Y0 ແລະ Z0 ຕ້ອງຢູ່ເທິງເສັ້ນທີ່ໂຕະໝຸນອ້ອມ. ເທິງເຄື່ອງຈັກ:
@@ -77,7 +77,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ໃຊ້ end mill ປາຍດັງບານ 1/8 in. ປາຍມົນຂອງມັນຕາມຈຸດສຳຜັດໃນແນວລັດສະໝີຂອງການຜ່ານ. Rotary Parallel ຍັງວາງແຜນໄດ້ດ້ວຍ end mill ປາຍແປ ຫຼື ເຄື່ອງມືຕັດແບບ bull nose, ແຕ່ໂປຣແກຣມແບບນັ້ນຍັງໂພສບໍ່ໄດ້: ວັດສະດຸທີ່ມັນປະໄວ້ບໍ່ໄດ້ຖືກວັດແທກ. ສຳລັບຊິ້ນສ່ວນທີ່ທ່ານຕ້ອງການເຮັດການຕັດ, ໃຫ້ໃຊ້ເຄື່ອງມືຕັດປາຍດັງບານ.
 
-ຄລິກ {{ <icon name="tools" /> }} **Tools**, ຈາກນັ້ນ **New tool…**. ຕັ້ງ **Type** ເປັນ **Ball nose** ແລະ ພິມຄ່າເຫຼົ່ານີ້:
+ຄລິກ {{ <icon name="tools" /> }} **Tools**, ຈາກນັ້ນ **New...** ແລະ **New tool…**. ຕັ້ງ **Type** ເປັນ **Ball nose** ແລະ ພິມຄ່າເຫຼົ່ານີ້:
 
 | ຊ່ອງຂໍ້ມູນ | T1 |
 |---|---|
@@ -94,7 +94,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## ການດຳເນີນງານ
 
-ເພີ່ມ {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** ຈາກແທັບຂັ້ນຕອນການເຮັດວຽກ **Multi-axis**. ຕັ້ງ **Tool** ຂອງມັນເປັນ `BN 1/8`, ຄື end mill ປາຍດັງບານ, ແລະ **Source** ຂອງມັນເປັນໂມເດລ, `first-continuous-4axis-part`. ຄລິກ **Rename**, ພິມ `Journal` ແລະ ເລືອກ **Apply name**. ຈາກນັ້ນຕັ້ງຄ່າເຫຼົ່ານີ້:
+ເພີ່ມ {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** ຈາກກຸ່ມ **Multi-axis** ຂອງ ribbon. ຕັ້ງ **Tool** ຂອງມັນເປັນ `BN 1/8`, ຄື ມີດກັດ end mill ປາຍມົນກົມ (ball-nose), ແລະ **Source** ຂອງມັນເປັນໂມເດລ, `first-continuous-4axis-part`. ຄລິກ **Rename**, ພິມ `Journal` ແລະ ເລືອກ **Apply name**. ຈາກນັ້ນຕັ້ງຄ່າເຫຼົ່ານີ້:
 
 | ແທັບ | ການຕັ້ງຄ່າ | ຄ່າ |
 |---|---|---|
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lo&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**ສະເໜີການປ່ຽນແປງ:** [ແກ້ໄຂຄຳແປ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lo%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ຫຼື [ແກ້ໄຂຂໍ້ຄວາມພາສາອັງກິດ](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28lo%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=lo&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

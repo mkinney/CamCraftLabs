@@ -1,0 +1,15 @@
+(Our own program: a subroutine cannot restore the save of its caller)
+o300 sub
+M72
+o300 endsub
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+F100
+M70
+o300 call
+M5
+M30

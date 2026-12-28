@@ -5,15 +5,16 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, ui};
+use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{current, draw_kept, status};
 use super::{
     checked, complete, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run,
     say, settings_for, step, token, values_for, with_pick,
 };
 use crate::fix::{self, Kind};
+use crate::mold_tab;
 use crate::options::PANEL;
-use crate::report::LATER_STATUS_ROWS;
+use crate::report::LONG_STATUS_ROWS;
 use crate::text::{t, tf};
 use plugin_panel::{WIDTH, wrap};
 use serde_json::{Value, json};
@@ -33,8 +34,13 @@ fn refuse(why: &str) -> Result<Value, PluginError> {
 /// [`refuse`] for the buttons of `tab`.
 pub(super) fn refuse_in(tab: Tab, why: &str) -> Result<Value, PluginError> {
     let text = tf("fix.nothing", &[("why", &why)]);
-    let long = wrap(&text, WIDTH).len() > LATER_STATUS_ROWS;
-    let panel = if long { current()?.ok() } else { None };
+    let long = wrap(&text, WIDTH).len() > LONG_STATUS_ROWS;
+    // The tab Make mold always keeps the reason: its button goes grey with it.
+    let panel = if long || matches!(tab, Tab::Mold) {
+        current()?.ok()
+    } else {
+        None
+    };
     match panel {
         Some(mut panel) => {
             panel.status = match tab {
@@ -43,8 +49,13 @@ pub(super) fn refuse_in(tab: Tab, why: &str) -> Result<Value, PluginError> {
                     t("fix.nothing.see_fix")
                 }
                 Tab::Mold => {
-                    panel.mold_told = Some(text.clone());
-                    t("fix.nothing.see_mold")
+                    mold_tab::told(&mut panel.mold, why);
+                    panel.mold_ready = false;
+                    if long {
+                        t("fix.nothing.see_mold")
+                    } else {
+                        &text
+                    }
                 }
             }
             .into();
@@ -53,7 +64,7 @@ pub(super) fn refuse_in(tab: Tab, why: &str) -> Result<Value, PluginError> {
         None => status(&text)?,
     }
     ui::show_panel(PANEL, true)?;
-    say(log::Level::Warn, &format!("moldability: {text}"));
+    say(log::Level::Info, &format!("moldability: {text}"));
     Ok(crate::reply::refused(&text))
 }
 

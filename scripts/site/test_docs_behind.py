@@ -25,16 +25,21 @@ import docs_site as ds  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 BOOK = dl.source_commit(dl.ROOT, dl.SOLIDCRAFT)
+SITE_PAGES = sorted({path for (_lang, part_name, path) in sample.PAGES if part_name == "site"})
+BOOK_PAGES = sorted({pg.path for pg in dl.collect(dl.ROOT, (dl.SOLIDCRAFT,))})
 
 
-def part(shown: str, source: str, changed: dict) -> dict:
-    return {"shown": shown, "commit": COMMIT, "date": "2026-12-27", "sources": {source: {"date": "2026-12-20", "changed": changed}}}
+def part(shown: str, source: str, changed: dict, pages: list[str]) -> dict:
+    """A part of the count: PAGES are the pages SOURCE was compared for; a page outside them was never counted."""
+    return {"shown": shown, "commit": COMMIT, "date": "2026-12-27",
+            "sources": {source: {"date": "2026-12-20", "changed": changed, "pages": pages}}}
 
 
 COUNT = {"format": db.FORMAT, "counted": "2026-12-27", "parts": {
-    "site": part("v9.9.0", sample.SOURCE_COMMIT, {"guide/set-up/tools.md": "safety", "guide/_index.md": "text"}),
-    "user-guide": part("main", sample.SOURCE_COMMIT, {"work-origin.md": "text"}),
-    "book": part("main", BOOK, {"introduction.md": "gone", "guide/parameters.md": "text"})}}
+    "site": part("v9.9.0", sample.SOURCE_COMMIT,
+                 {"guide/set-up/tools.md": "safety", "guide/_index.md": "text"}, SITE_PAGES),
+    "user-guide": part("main", sample.SOURCE_COMMIT, {"work-origin.md": "text"}, ["work-origin.md"]),
+    "book": part("main", BOOK, {"introduction.md": "gone", "guide/parameters.md": "text"}, BOOK_PAGES)}}
 
 
 class BuiltTests(unittest.TestCase):
@@ -98,6 +103,12 @@ class CountTests(unittest.TestCase):
         self.assertIsNone(behind.state("site/content", "guide/_index.md", COMMIT))
         self.assertEqual(behind.amount([("site/content", "guide/_index.md", COMMIT)]), "changes in English not counted yet")
 
+    def test_a_page_the_count_never_compared_is_not_up_to_date(self):
+        behind = db.Behind(COUNT)
+        self.assertIsNone(behind.state("site/content", "guide/never-counted.md", sample.SOURCE_COMMIT))
+        self.assertEqual(behind.amount([("site/content", "guide/never-counted.md", sample.SOURCE_COMMIT)]),
+                         "changes in English not counted yet")
+
     def test_without_a_count_nothing_is_said(self):
         behind = db.Behind.read(None)
         self.assertEqual((behind.about("site"), behind.amount([("site/content", "a.md", COMMIT)])), ("", ""))
@@ -106,9 +117,15 @@ class CountTests(unittest.TestCase):
         wrong = [{}, [], {**COUNT, "format": 0}, {**COUNT, "counted": "today"}]
         broken = copy.deepcopy(COUNT)
         del broken["parts"]["book"]
+        no_pages = copy.deepcopy(COUNT)
+        for part_data in no_pages["parts"].values():
+            for source in part_data["sources"].values():
+                del source["pages"]
+        not_compared = copy.deepcopy(COUNT)
+        not_compared["parts"]["site"]["sources"][sample.SOURCE_COMMIT]["changed"]["guide/not-there.md"] = "text"
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "count.json"
-            for data in (*wrong, broken):
+            for data in (*wrong, broken, no_pages, not_compared):
                 f.write_text(json.dumps(data), encoding="utf-8")
                 with self.assertRaisesRegex(dl.DocsError, "count.json: not a count"):
                     db.Behind.read(f)

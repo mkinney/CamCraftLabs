@@ -15,13 +15,13 @@ De courtes recettes pratiques, une par tâche. Ce n'est pas un manuel de référ
 
 Les recettes utilisent une pièce d'exemple : `testdata/models/Milling-test.step` dans le dépôt, un petit modèle STEP. Toute pièce STEP à vous convient tout aussi bien.
 
-Toutes les recettes commencent de la même façon : {{ <icon name="folder-open" /> }} **Model** pour importer la pièce, {{ <icon name="tree-stock" /> }} **Stock** pour décrire le bloc, {{ <icon name="tree-wcs" /> }} **Origin** pour placer le décalage d'origine, {{ <icon name="tools" /> }} **Tools** > **New tool…** pour créer les outils de coupe ([Première utilisation](@/guide/getting-started/first-run.md)).
+Toutes les recettes commencent de la même façon : **File > Import model…** pour importer la pièce, {{ <icon name="tree-stock" /> }} **Stock** pour décrire le bloc, {{ <icon name="tree-wcs" /> }} **Origin** pour placer le décalage d'origine, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** pour créer les outils de coupe ([Première utilisation](@/guide/getting-started/first-run.md)).
 
 ## Surfacer le dessus du brut
 
-1. Sur la page **Stock**, choisissez Box, puis utilisez **Fit to Models** pour que le bloc recouvre la pièce. Fit to Models applique d'abord l'axe, la forme, la position et la rotation du brut que vous avez saisis en brouillon sur la page : il n'est donc pas nécessaire de cliquer sur Apply auparavant. Chaque face de la boîte a sa propre surépaisseur : donnez au dessus la matière supplémentaire que vous voulez enlever au surfaçage.
-2. Créez une fraise à bout plat ou une fraise à surfacer sous **Tools** > **New tool…**, plus grande que la largeur de passe souhaitée.
-3. Ajoutez **Face** dans l'onglet **2D**. L'opération coupe depuis le dessus du brut jusqu'au dessus de la pièce, par paliers de 0.5 mm. Pour modifier cela, utilisez **Cut Z** et, sous **Levels**, **Stepdown** dans **Heights**. Dans **Passes**, réglez **Stepover (Y spacing)**.
+1. La première importation place un bloc autour de la pièce. Vérifiez-le sur la page **Stock** et cliquez sur **Use this stock**, ou modifiez-le : avec **Around the model**, le bloc suit la pièce, et **Add top** donne la matière supplémentaire que vous voulez enlever en surfaçage. Une valeur s'applique quand vous quittez son champ.
+2. Créez une fraise à bout plat ou une fraise à surfacer sous **Tools** > **New...** > **New tool…**, plus grande que la largeur de passe souhaitée.
+3. Ajoutez **Face** dans l'onglet **2D**. L'opération coupe depuis le dessus du brut jusqu'au dessus de la pièce, par paliers. Pour modifier cela, utilisez **Cut Z** et, sous **Levels**, **Stepdown** dans **Heights**. Dans **Passes**, réglez **Stepover**.
 4. Cliquez sur **Generate**, puis sur **Simulate** : l'outil doit dégager tout le dessus du brut. **Deviate** montre la matière restante éventuelle.
 
 Pour en savoir plus : [Opérations](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Pour en savoir plus : [Réglages](@/guide/set-up/setups.md).
 ## Usiner la poche et le contour d'une pièce 2D
 
 1. Importez le modèle STEP et définissez le brut comme ci-dessus.
-2. Ajoutez **Pocket** dans l'onglet **2D**. Dans **Geometry**, sélectionnez la face de fond de la poche ou sa boucle dans la fenêtre graphique (un clic sélectionne la face entière).
+2. Ajoutez **Pocket** depuis le groupe 2D. Dans **Geometry**, sélectionnez la face de fond de la poche ou sa boucle dans la fenêtre graphique (un clic sélectionne la face entière).
 3. Dans **Heights**, réglez **Bottom Z** au fond de la poche, et réglez **Stepdown** sous **Levels**. Dans **Passes**, réglez **Stepover** et **Stock to leave** pour que le dégrossissage laisse de la matière pour une passe de finition.
 4. Cliquez sur **Generate**. Ajoutez un second **Pocket** ou un **Contour** sur la même géométrie avec **Stock to leave** à zéro pour la passe de finition, et procédez de même avec **Contour** autour de l'extérieur. Pour une finition de paroi avec un seul outil, vous pouvez aussi activer **Finish in this operation** dans **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** et **Spring passes**) au lieu d'ajouter une seconde opération ; conservez des opérations d'ébauche et de finition séparées chaque fois que vous avez besoin d'un outil différent, d'une stratégie d'entrée différente ou d'une passe de finition **Pocket** séparée.
 5. **Simulate** et **Deviate** ; les boutons **Frame gouge** et **Frame rest** amènent la vue sur les endroits les plus critiques.
 
 ## Percer et tarauder un motif de trous
 
-1. Ajoutez **Drill** dans l'onglet **Drill**. Cliquez sur **Detect holes** pour trouver les trous du modèle, ou sélectionnez les trous vous-même : cliquez sur **Pick holes** dans l'onglet Geometry, puis cliquez sur la paroi ou l'arête circulaire d'un trou dans la vue pour l'ajouter, et cliquez sur un trou de la liste pour le retirer. Chaque sélection constitue une étape d'annulation. Les clics fonctionnent dans le mode de sélection par défaut Models, et le second clic d'un double-clic ne retire pas le trou aussitôt ajouté. Cliquez sur **Stop picking holes** lorsque vous avez terminé. L'alésage (Bore) et le filetage (Thread) ont le même bouton ; via MCP, `add_picked_hole` et `remove_picked_hole` font la même chose.
+1. Ajoutez **Drill** depuis le groupe Drill (perçage). Cliquez sur **Detect holes** pour trouver les trous du modèle, ou sélectionnez les trous vous-même : cliquez sur **Pick holes** dans l'onglet Geometry, puis cliquez sur la paroi ou l'arête circulaire d'un trou dans la vue pour l'ajouter, et cliquez sur un trou de la liste pour le retirer. Chaque sélection constitue une étape d'annulation. Les clics fonctionnent dans le mode de sélection par défaut Models, et le second clic d'un double-clic ne retire pas le trou aussitôt ajouté. Cliquez sur **Stop picking holes** lorsque vous avez terminé. L'alésage (Bore) et le filetage (Thread) ont le même bouton ; via MCP, `add_picked_hole` et `remove_picked_hole` font la même chose.
 2. Choisissez le cycle fixe (**Cycle**) : pointage, perçage, débourrage, perçage profond ou taraudage. Pour le débourrage, réglez **Peck depth**.
-3. Ajoutez une opération par outil : d'abord un foret à pointer, puis le foret, puis un taraud (ou une opération **Thread** sur l'onglet **2D** pour fraiser le filetage).
+3. Ajoutez une opération par outil : d'abord un foret à pointer, puis le foret, puis un taraud (ou une opération **Thread**, également dans le groupe Drill, pour fraiser le filetage).
 4. **Generate** pour chacune, **Simulate**, puis **Post**. Le taraudage rigide nécessite une machine qui déclare le prendre en charge ; une machine qui ne le fait pas est refusée, et le message la nomme.
 
 ## Chanfreiner et ébavurer des arêtes
 
-1. Ajoutez **Chamfer** sur l'onglet **2D** pour les arêtes que vous sélectionnez, ou **Deburr** sur l'onglet **3D** pour casser toutes les arêtes.
+1. Ajoutez **Chamfer** depuis le groupe 2D pour les arêtes que vous sélectionnez, ou **Deburr** depuis le groupe 3D pour casser toutes les arêtes.
 2. Utilisez un outil à chanfreiner ou une petite fraise à bout hémisphérique ; réglez sa taille sous **Tools**.
 3. **Generate**, puis **Deviate** pour comparer l'arête cassée au modèle.
 
 ## Ébauche et finition 3D d'une surface
 
-1. Ajoutez **Adaptive** sur l'onglet **2D** ou une stratégie de dégrossissage 3D sous **3D Pocket**, avec **Stock to leave** dans **Passes** pour la finition.
+1. Ajoutez **Adaptive** depuis le groupe 2D ou une stratégie de dégrossissage 3D sous **3D Pocket**, avec **Stock to leave** dans **Passes** pour la finition.
 2. Ajoutez **3D Finish** et choisissez une stratégie (passes parallèles, à crête constante, waterline, crayon et d'autres). Utilisez une fraise à bout hémisphérique.
 3. Pour la reprise de matière, utilisez le réglage **Rest roughing** de l'opération d'ébauche afin qu'elle travaille sur ce que l'opération précédente a laissé.
 4. **Generate** pour chacune, **Simulate**, **Deviate** : cherchez d'abord le surusinage, puis la matière restante.
 
 ## Tourner une pièce simple sur un tour
 
-1. Cliquez sur le bouton du mode machine à côté des onglets du ruban et choisissez **Turning**. Le ruban comprend maintenant l'onglet **Turn**.
+1. Choisissez un tour dans le groupe Machine de la page du réglage. Le ruban affiche maintenant le groupe Turning (tournage).
 2. Définissez le brut comme un cylindre et le décalage d'origine au mandrin ou sur la face.
 3. Ajoutez **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** et **Part**, dans cet ordre, chacune avec son propre outil.
 4. **Generate** pour chacune dans l'ordre, **Simulate**, puis **Post** avec le post-processeur Fanuc Lathe.
@@ -106,4 +106,4 @@ L'importation d'une bibliothèque d'outils depuis un autre système et un mode m
 
 ---
 
-**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fr&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28fr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=fr&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

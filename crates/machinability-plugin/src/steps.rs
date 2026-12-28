@@ -29,7 +29,7 @@ pub const FIX: &str = "fix";
 pub struct Way {
     pub entry: String,
     pub row: String,
-    /// What the button does, in whole sentences.
+    /// What the button does, in whole sentences, without the name of the button.
     pub text: Vec<String>,
 }
 
@@ -171,9 +171,9 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     Some(tf(id, &[("before", &before), ("after", &after)]))
 }
 
-/// The two rows on top while the panel has no answer for the design as it is now.
+/// The two rows on top while the panel has no answer for the design as it is now: what to press.
 pub fn unchecked() -> [String; 2] {
-    [t("step.answer.none").into(), String::new()]
+    [t("step.answer.none").into(), t("step.press").into()]
 }
 
 /// The two rows on top: the answer and the counts. "Ready to make" and "Can be made" stand only
@@ -213,14 +213,27 @@ pub fn cells(saved: &Saved) -> Vec<(String, Cell)> {
         out.extend(step_rows("step", &[(false, t("step.old").into())]));
         return out;
     };
-    let rows = |text: &String| crate::panel::rows_of(text, crate::requirement::ROWS);
-    let open: Vec<String> = steps.open.iter().flat_map(rows).collect();
-    out.extend(crate::panel::rating_rows(&open));
     out.extend(step_rows("step", &lines(steps, saved.model.checks.len())));
     out
 }
 
-/// The sentences of the tab Fix, each with whether it is indented.
+/// What **Fix this** does on the step that shows, or why it is grey, in the list above the step: there
+/// **Why?** and the scroll of the step cannot put it out of sight (CamCraftLabs#1498).
+pub fn say(model: &Model) -> String {
+    let Some(steps) = model.steps.as_ref() else {
+        return t("step.press").into();
+    };
+    let Some(s) = steps.now() else {
+        return steps.nothing().into();
+    };
+    match steps.way() {
+        Some(way) => crate::fixarea::named("button.step-fix", way),
+        None => crate::ways::brief(s.blocked.as_deref().unwrap_or(t("step.no_button"))).0,
+    }
+}
+
+/// The sentences of the tab Fix, each with whether it is indented; what the button does stands above
+/// them ([`say`]).
 pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
     let Some(s) = steps.now() else {
         return clean(steps, checks);
@@ -233,24 +246,28 @@ pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
     let mut out = vec![(false, head)];
     let mut add = |text: String| out.push((true, text));
     add(tf("step.what", &[("title", &s.title), ("places", &places)]));
-    let why = if steps.why { &s.why } else { &s.short };
-    add(tf("step.why", &[("why", why)]));
-    add(tf("step.where", &[("place", &s.place)]));
-    if let Some(m) = &s.measured {
-        add(m.clone());
+    if steps.why {
+        add(tf("step.why", &[("why", &s.why)]));
     }
-    match steps.way() {
-        Some(way) => way.text.iter().for_each(|x| add(x.clone())),
-        None => {
-            let why = s.blocked.as_deref().unwrap_or(t("step.no_button"));
-            add(why.into());
-            if let Some(fix) = s.by_hand.first() {
-                add(tf("step.by_hand", &[("fix", fix)]));
-            }
-            add(t("step.then").into());
+    if steps.way().is_none() {
+        // The whole reason, when only its start stands above.
+        let whole = s.blocked.iter().filter(|w| crate::ways::brief(w).1);
+        whole.for_each(|w| add(w.clone()));
+        if let Some(fix) = s.by_hand.first() {
+            add(tf("step.by_hand", &[("fix", fix)]));
         }
+        add(t("step.then").into());
     }
     after(steps).into_iter().for_each(&mut add);
+    add(tf("step.where", &[("place", &s.place)]));
+    if !steps.why {
+        add(tf("step.why", &[("why", &s.short)]));
+    }
+    s.measured.iter().cloned().for_each(&mut add);
+    // Why **Other way** is grey.
+    if s.ways.len() == 1 {
+        add(t("step.one_way").into());
+    }
     if steps.why {
         // The first one stands above already when no button can fix the step.
         let shown = usize::from(s.ways.is_empty());

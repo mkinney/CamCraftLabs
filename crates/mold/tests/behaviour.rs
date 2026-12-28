@@ -244,7 +244,20 @@ fn pull_and_texture_are_read_and_checked() {
     assert_eq!(parse_pull("Y").expect("y"), [0.0, 1.0, 0.0]);
     let d = parse_pull("0,3,4").expect("vector");
     assert!((d[1] - 0.6).abs() < 1e-12 && (d[2] - 0.8).abs() < 1e-12);
-    for bad in ["", "w", "0,0,0", "1,2", "+q"] {
+    // The square of such a number is infinite; the direction is still plain.
+    assert_eq!(parse_pull("0,0,-1e308").expect("long"), [0.0, 0.0, -1.0]);
+    let d = parse_pull("0,3e200,4e200").expect("long");
+    assert!((d[1] - 0.6).abs() < 1e-12 && (d[2] - 0.8).abs() < 1e-12);
+    for bad in [
+        "",
+        "w",
+        "0,0,0",
+        "1,2",
+        "+q",
+        "0,0,inf",
+        "nan,0,1",
+        "0,0,1e999",
+    ] {
         assert!(parse_pull(bad).is_err(), "{bad}");
     }
     assert_eq!(parse_texture("0.05").expect("t"), (0.05, vec![]));

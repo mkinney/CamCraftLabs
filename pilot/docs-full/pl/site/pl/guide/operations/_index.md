@@ -49,7 +49,7 @@ Dostępne są karty:
 - **Feeds:** prędkość obrotowa wrzeciona i prędkości posuwu.
 - **Machine:** tylko w nielicznych rodzajach, które sterują własną funkcją maszyny.
 
-Zmiany na stronie pozostają niezatwierdzone, dopóki nie klikniesz **Apply** lub {{ <icon name="act-generate" /> }} **Generate**. Obie te czynności można cofnąć skrótem Ctrl+Z (Cmd+Z w systemie macOS).
+Zmiany na stronie pozostają niezatwierdzone, dopóki nie klikniesz **Apply** lub {{ <icon name="act-generate" /> }} **Generate**. **Close** oraz przejście na inną stronę również je stosują; **Discard edits** w menu dodatkowym strony je odrzuca. Zastosowane zmiany można cofnąć skrótem Ctrl+Z (Cmd+Z w systemie macOS).
 
 Każdy rodzaj toczenia ma własną sekcję z ustawieniami, wartościami domyślnymi i typowymi odmowami na stronie [Operacje toczenia](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Ta receptura to nie to samo co dane skrawania narzędzia do cięcia strumieniem 
 
 {{ <icon name="act-generate" /> }} **Generate** oblicza tor narzędzia i sprawdza go. Operacja może być w jednym z trzech stanów (pokazywanych przez jej ikonę w przeglądarce):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** operacja nigdy nie została wygenerowana.
-- {{ <icon name="badge-stale" /> }} **Stale:** coś, od czego operacja zależy (model, półfabrykat, narzędzie, przesunięcie punktu zerowego lub jej własne ustawienia), zmieniło się od czasu jej wygenerowania. Wygeneruj ją ponownie.
-- {{ <icon name="badge-ok" /> }} **Generated:** tor narzędzia w pamięci podręcznej odpowiada danym wejściowym.
+- {{ <icon name="badge-never" /> }} **Never generated:** operacja nigdy nie została wygenerowana.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** coś, od czego operacja zależy (model, półfabrykat, narzędzie, przesunięcie punktu zerowego lub jej własne ustawienia), zmieniło się od czasu jej wygenerowania. Wygeneruj ją ponownie.
+- {{ <icon name="badge-ok" /> }} **Up to date:** tor narzędzia w pamięci podręcznej odpowiada danym wejściowym.
 
 W aplikacji desktopowej tor narzędzia generuje się w tle. Podczas generowania karta u góry pośrodku widoku pokazuje **Generowanie** z nazwą operacji, "(2 of 5)", gdy na swoją kolej czeka więcej operacji, liczbę sekund, które upłynęły, pasek postępu i przycisk **Cancel generation**. Karta znika, gdy tor narzędzia jest gotowy, gdy generowanie zostaje odrzucone (przyczyna pozostaje na karcie **Issues**) albo gdy je anulujesz. Cancel zachowuje stary tor narzędzia i usuwa oczekujące operacje z kolejki generowania.
 
@@ -119,4 +119,4 @@ Rodzaje obróbki wieloosiowej, Probe, Plasma Profile, Waterjet Profile, Laser Pr
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=pl&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

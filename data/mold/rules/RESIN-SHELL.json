@@ -1,0 +1,26 @@
+{
+  "severity": "costly",
+  "title": "Shell half does not come off freely",
+  "why": "The shell round the silicone is rigid and comes off first, half by half. Where the silicone or another half reaches over a half, that half is hooked: it must be forced, and this can tear the silicone or break the shell.",
+  "numbers": "How far the silicone or the other half must go to the side until the half can pass, seen along its way off. No source gives an undercut that the silicone lets go, so anything over 0.2 mm, the least that the mesh can show, is a finding, with its size.",
+  "processes": [
+    "resin-silicone",
+    "pewter-silicone"
+  ],
+  "source": "Own rule: geometry of the mother mold (CamCraftLabs#961)",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Pull the half another way, or take the halves off in another order.",
+      "trade_off": "The room round the mold must allow it."
+    },
+    {
+      "fix": "Fill the hollow on the outside of the silicone, so that the shell has no edge behind it.",
+      "trade_off": "More silicone."
+    },
+    {
+      "fix": "Split the shell at that place into one more piece.",
+      "trade_off": "One more piece to make and to line up."
+    }
+  ]
+}

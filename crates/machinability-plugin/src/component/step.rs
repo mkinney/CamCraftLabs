@@ -4,7 +4,7 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui};
+use super::craft::plugin::{log, ui_v2 as ui};
 use super::{
     bodies, data, draw_kept, fingerprint, keep, load, run, say, shown, status, stored, token,
 };
@@ -18,9 +18,16 @@ use serde_json::{Value, json};
 pub(super) const NO_BUTTON: &str = "step-no-button";
 
 /// The entry and parameters to run: a press of **Fix this** (a panel event of the entry `fix`)
-/// runs the fix of the step that the panel shows; every other call is as it came.
+/// runs the fix of the step that the panel shows, and one of **Fix chosen** the way that the list
+/// names under the chosen row; every other call is as it came.
 pub(super) fn resolve(entry: String, params: Value) -> Result<(String, Value), PluginError> {
-    if entry != steps::FIX || !options::is_panel_event(&params) {
+    if !options::is_panel_event(&params) {
+        return Ok((entry, params));
+    }
+    if entry == crate::ways::ROUND {
+        return chosen(entry, params);
+    }
+    if entry != steps::FIX {
         return Ok((entry, params));
     }
     let saved = load(&token()?).unwrap_or_default();
@@ -31,6 +38,27 @@ pub(super) fn resolve(entry: String, params: Value) -> Result<(String, Value), P
             (way.entry.clone(), event)
         }
         None => (NO_BUTTON.into(), params),
+    })
+}
+
+/// The way that **Fix chosen** takes on the row of its event. Without one the entry `entry` says why.
+fn chosen(entry: String, params: Value) -> Result<(String, Value), PluginError> {
+    let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
+    let Some(row) = crate::rated::row(&params, last) else {
+        return Ok((entry, params));
+    };
+    let Some(mut saved) = load(&token()?).unwrap_or_default() else {
+        return Ok((entry, params));
+    };
+    if saved.chosen.as_deref() != Some(&row) {
+        (saved.way, saved.chosen) = (0, Some(row));
+    }
+    Ok(match crate::ways::chosen(&saved) {
+        Some(way) => {
+            let event = json!({"panel": PANEL, "event": "press", "row": way.row});
+            (way.entry.clone(), event)
+        }
+        None => (entry, params),
     })
 }
 

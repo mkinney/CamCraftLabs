@@ -4,10 +4,10 @@
 //! Provenance: our own rules of order and layout.
 
 use crate::Cell;
-use crate::rows::{WIDTH, cell_row, row, wrap};
+use crate::rows::{Item, item_rows, label_rows, room};
 
-/// The most characters of an indented row: SolidCraft's indent takes about two.
-pub const INDENTED: usize = WIDTH - 2;
+/// The most characters of an indented row.
+pub const INDENTED: usize = room(1);
 
 /// The one answer on top of the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -75,29 +75,19 @@ pub fn waits_for(rules: &[&str], at: usize, pairs: &[(&str, &str)]) -> Option<us
     earlier.rposition(|first| pairs.contains(&(*first, *then)))
 }
 
-/// The cells of the answer and the counts, the first two rows of the summary table.
+/// The list of the answer and the counts. It has no header: that would take two rows of the step under
+/// it at 1280 x 720 (CamCraftLabs#1498).
+pub const SUMMARY: &str = "summary";
+
+/// The cells of the answer and the counts, the two rows on top.
 pub fn answer_rows(answer: &str, counts: &str) -> Vec<(String, Cell)> {
-    [answer, counts]
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &i.to_string(), t))
-        .collect()
+    label_rows(SUMMARY, [answer, counts])
 }
 
 /// The cells of the step table `bind`: `lines` are (indented, sentence); a sentence longer than
 /// the panel's width goes on in the next row, so none is cut.
 pub fn step_rows(bind: &str, lines: &[(bool, String)]) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    let mut k = 0;
-    for (indented, text) in lines {
-        for line in wrap(text, if *indented { INDENTED } else { WIDTH }) {
-            out.extend(cell_row(bind, k, &format!("{bind}{k}"), &line));
-            out.push((
-                format!("/{bind}/{k}/indent"),
-                Cell::Integer(i64::from(*indented)),
-            ));
-            k += 1;
-        }
-    }
-    out
+    let item = |(indented, text): &(bool, String)| Item::new(bind, text, i64::from(*indented));
+    let items: Vec<Item> = lines.iter().map(item).collect();
+    item_rows(bind, &items)
 }

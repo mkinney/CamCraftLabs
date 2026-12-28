@@ -4,3 +4,4 @@ Hebrew, soft jaw: לסת רכה. A file path: נתיב. מסלול is the toolpa
 Hebrew, the spark gap of a sinker EDM condition: not the word for clearance.
 Hebrew, at the value: not בערך, which reads as "approximately". A negative value after a prefix must not show two minus signs.
 Hebrew, spindle is not an axis; Bore (the turning operation) is not a hole; the program (CamCraft) is not the NC program; the step budget is the limit of STEP facets, not of steps.
+Hebrew, end of travel: קצה המהלך. A tooltip is hover text, not a description of a tool.

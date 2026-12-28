@@ -1,12 +1,12 @@
 //! The language the user chose in the Settings (CamCraftLabs#1504): its tag on a key of its own,
-//! so that `describe` and the `design.changed` listener read it on their fixed fuel, and the run
-//! that saves the settings keeps the two in step. Provenance: our own code.
+//! so that the `design.changed` listener reads it on its fixed fuel, and the run that saves the
+//! settings keeps the two in step. Provenance: our own code.
 
 use super::craft::plugin::{types::PluginError, user_storage};
 use super::{Value, options};
 
 /// The language the Settings chose: the tag as one small JSON string on its own key, so that
-/// `describe` and the listener read it on their fixed fuel; "en" when there is none or it is not
+/// the listener reads it on its fixed fuel; "en" when there is none or it is not
 /// one the Settings offer. SolidCraft's user storage keeps JSON values only, so the tag is saved
 /// as a JSON string and read back as one.
 pub fn chosen() -> String {

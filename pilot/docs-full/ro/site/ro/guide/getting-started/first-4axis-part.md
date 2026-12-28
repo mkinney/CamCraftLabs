@@ -52,12 +52,12 @@ CamCraft nu creează câte o amplasare pentru fiecare unghi. O singură amplasar
 
 1. **Montați mașina.** În browser, faceți clic pe rândul **Machine**. În lista **Library**, alegeți `Tormach 770MX + microARC 4`. Mașina este montată imediat. Fișierul mașinii declară o axă rotativă numită A, în jurul lui X, fără limită de cursă (PathPilot tratează A ca axă continuă, fără limită software). De asemenea, declară `nose_to_axis` 10.6 (inch, de la nasul arborelui principal la linia de centru A, cu Z în capătul de sus). [Verificarea rotirii la divizare](@/guide/multi-axis/checks.md) folosește acest număr.
 2. **Alegeți post-procesorul.** În browser, faceți clic pe rândul **Post** și alegeți `Tormach PathPilot` din listă.
-3. **Setați unitatea.** Faceți clic pe {{ <icon name="tree-stock" /> }} **Stock** în panglică. În rândul **Units**, alegeți **Inches**. Unitatea documentului este și unitatea programului generat de post-procesor, așa că acest program începe cu `G20`.
+3. **Setați unitatea.** Pe aceeași pagină, în rândul **Program units**, alegeți **Inches**. Unitatea documentului este și unitatea programului generat de post-procesor, așa că acest program începe cu `G20`.
 
 ## Model, semifabricat și work offset
 
-1. **Importați modelul.** Faceți clic pe {{ <icon name="folder-open" /> }} **Model** și alegeți `examples/models/first-4axis-part.obj`. Un fișier OBJ nu are unitate, iar CamCraft citește numerele din el ca milimetri. Pagina Stock (semifabricat) arată dimensiunea modelului: 1.5 x 0.75 x 0.75 in. Axa barei este axa X. Capătul liber este la X 0, iar axa trece prin Y 0, Z 0.
-2. **Potriviți semifabricatul.** În pagina Stock, alegeți **Box**, setați **Fit margin** la 0 și faceți clic pe **Fit to Models**. Semifabricatul este acum paralelipipedul în care încape bara rotundă: **Length (X)** 1.5, **Width (Y)** 0.75 și **Height (Z)** 0.75, cu **X center** -0.75, **Y center** 0 și **Z bottom** -0.375. Un semifabricat Cylinder stă întotdeauna de-a lungul lui Z, deci nu poate fi o bară de-a lungul lui X. Paralelipipedul atinge bara pe cele patru fețe pe care lucrarea le prelucrează prin așchiere.
+1. **Importați modelul.** Alegeți **File** > **Import model…** și selectați `examples/models/first-4axis-part.obj`. Un fișier OBJ nu are unitate, iar CamCraft citește numerele din el ca milimetri. Pagina Stock (semifabricat) arată dimensiunea modelului: 1.5 x 0.75 x 0.75 in. Axa barei este axa X. Capătul liber este la X 0, iar axa trece prin Y 0, Z 0.
+2. **Potriviți semifabricatul.** Deschideți meniul grupului **Setup** (faceți clic pe numele lui de sub butoane) și alegeți {{ <icon name="tree-stock" /> }} **Stock**. Alegeți **Box** și **Around the model** și setați **Add sides**, **Add top** și **Add bottom** la 0. Fiecare valoare se aplică atunci când părăsiți câmpul ei. Semifabricatul este acum paralelipipedul în care încape bara rotundă: **Length (X)** 1.5, **Width (Y)** 0.75 și **Height (Z)** 0.75, cu (sub **Position and rotation**) **X center** -0.75, **Y center** 0 și **Z bottom** -0.375. Un semifabricat Cylinder stă întotdeauna de-a lungul lui Z, deci nu poate fi o bară de-a lungul lui X. Paralelipipedul atinge bara pe cele patru fețe pe care lucrarea le prelucrează prin așchiere.
 3. **Verificați work offset-ul.** Faceți clic pe {{ <icon name="tree-wcs" /> }} **Origin**. Păstrați **X origin**, **Y origin** și **Z origin** la 0. Work offset-ul G54 se află atunci la capătul liber al barei, pe linia de centru A.
 
 Work offset-ul trebuie să fie pe linia de centru A. `tormach.cps` scrie fiecare așchiere cu divizare în sistemul de referință al piesei rotite, iar acest lucru este corect numai când G54 Y0 și Z0 sunt pe linia în jurul căreia se rotește piesa. Pe mașină:
@@ -69,7 +69,7 @@ Work offset-ul trebuie să fie pe linia de centru A. `tormach.cps` scrie fiecare
 
 ## Instrumente
 
-Faceți clic pe {{ <icon name="tools" /> }} **Tools**, apoi pe **New tool…**. Editorul pornește cu o freză-deget. Creați două scule:
+Faceți clic pe {{ <icon name="tools" /> }} **Tools**, apoi pe **New...** și **New tool…**. Editorul pornește cu o freză-deget. Creați două scule:
 
 | Câmp | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Alegeți **Add tool** pentru fiecare. Sculele apar după post-procesare ca T1 ș
 
 ## Cele cinci operații
 
-Fiecare operație este un {{ <icon name="op-slot" /> }} **Slot** din fila de flux de lucru **2D**: o singură trecere dreaptă între două puncte introduse de la tastatură. Pentru fiecare rând din tabelele de mai jos:
+Fiecare operație este un {{ <icon name="op-slot" /> }} **Slot** din grupul **2D** al panglicii: o singură trecere dreaptă între două puncte introduse de la tastatură. Pentru fiecare rând din tabelele de mai jos:
 
 1. Adăugați un **Slot**. Setați **Tool** al său și lăsați **Source** pe Stock (semifabricat).
 2. Faceți clic pe **Rename**, tastați numele și alegeți **Apply name**.
@@ -311,4 +311,4 @@ Capturarea interfeței fără afișaj (headless) este disponibilă. Aceste imagi
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

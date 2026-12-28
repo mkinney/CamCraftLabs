@@ -131,7 +131,7 @@ fn the_panel_says_what_was_rounded_and_what_was_left() {
         "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, kept as they were. Score 31 → 45. Undo to go back."
     );
     // All of it shows: the panel has three status rows.
-    assert_eq!(panel::rows_of(&text, panel::STATUS_ROWS).join(" "), text);
+    assert_eq!(panel::wrap(&text, panel::WIDTH).join(" "), text);
     let reply = partial::reply(&outcome(8), &left);
     assert_eq!(reply["applied"], true);
     assert_eq!(

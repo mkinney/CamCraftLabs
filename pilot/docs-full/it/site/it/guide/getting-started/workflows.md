@@ -15,13 +15,13 @@ Brevi procedure pratiche, una per attività. Non sono un riferimento: ciascuna r
 
 Le procedure usano un unico pezzo di esempio: `testdata/models/Milling-test.step` nel repository, un piccolo modello STEP. Qualsiasi pezzo STEP proprio funziona allo stesso modo.
 
-Tutte le procedure iniziano allo stesso modo: {{ <icon name="folder-open" /> }} **Model** per importare il pezzo, {{ <icon name="tree-stock" /> }} **Stock** per descrivere il blocco, {{ <icon name="tree-wcs" /> }} **Origin** per posizionare l'origine pezzo, {{ <icon name="tools" /> }} **Tools** > **New tool…** per creare gli utensili ([Primo utilizzo](@/guide/getting-started/first-run.md)).
+Tutte le procedure iniziano allo stesso modo: **File > Import model…** per importare il pezzo, {{ <icon name="tree-stock" /> }} **Stock** per descrivere il blocco, {{ <icon name="tree-wcs" /> }} **Origin** per posizionare l'origine pezzo, {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** per creare gli utensili ([Primo avvio](@/guide/getting-started/first-run.md)).
 
 ## Fresatura a spianare della parte superiore del grezzo
 
-1. Nella pagina **Stock** scegliere Box e usare **Fit to Models** affinché il blocco copra il pezzo. Fit to Models applica prima l'asse, la forma, la posizione e la rotazione del grezzo impostati in bozza nella pagina, quindi non è necessario fare clic su Apply prima di usarlo. Ogni faccia del box ha il proprio sovrametallo: assegnare alla faccia superiore il materiale in più che si vuole spianare.
-2. Creare una fresa piana o una fresa per fresatura a spianare in **Tools** > **New tool…**, più grande della larghezza di passata desiderata.
-3. Aggiungere **Face** nella scheda **2D**. Esegue il taglio dalla parte superiore del grezzo fino alla parte superiore del pezzo, con passi di 0.5 mm. Per modificarlo, usare **Cut Z** e, sotto **Levels**, **Stepdown** in **Heights**. In **Passes** impostare **Stepover (Y spacing)**.
+1. La prima importazione crea un blocco attorno al pezzo. Controllarlo nella pagina **Stock** e fare clic su **Use this stock**, oppure modificarlo: con **Around the model** il blocco segue il pezzo, e **Add top** aggiunge il materiale in più che si vuole asportare con la spianatura. Un valore viene applicato quando si esce dal suo campo.
+2. Creare una fresa piana o una fresa per fresatura a spianare in **Tools** > **New...** > **New tool…**, più grande della larghezza di passata desiderata.
+3. Aggiungere **Face** nella scheda **2D**. Esegue il taglio a passi dalla parte superiore del grezzo fino alla parte superiore del pezzo. Per modificarlo, usare **Cut Z** e, sotto **Levels**, **Stepdown** in **Heights**. In **Passes** impostare **Stepover**.
 4. Fare clic su **Generate**, quindi su **Simulate**: l'utensile deve ripulire tutta la parte superiore del grezzo. **Deviate** mostra l'eventuale materiale rimasto.
 
 Per saperne di più: [Lavorazioni](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Per saperne di più: [Piazzamenti](@/guide/set-up/setups.md).
 ## Tasca e contornatura di un pezzo 2D
 
 1. Importare il modello STEP e impostare il grezzo come sopra.
-2. Aggiungere **Pocket** nella scheda **2D**. In **Geometry**, selezionare nella finestra di visualizzazione la faccia del fondo della tasca o il suo anello di spigoli (un clic seleziona l'intera faccia).
+2. Aggiungere **Pocket** dal gruppo 2D. In **Geometry**, selezionare nella finestra di visualizzazione la faccia del fondo della tasca o il suo anello di spigoli (un clic seleziona l'intera faccia).
 3. In **Heights** impostare **Bottom Z** sul fondo della tasca e impostare **Stepdown** sotto **Levels**. In **Passes** impostare **Stepover** e **Stock to leave** in modo che la sgrossatura lasci materiale per una passata di finitura.
 4. Fare clic su **Generate**. Aggiungere un secondo **Pocket** o un **Contour** sulla stessa geometria con **Stock to leave** a zero per la passata di finitura, e **Contour** lungo l'esterno allo stesso modo. Per la finitura di una parete con un solo utensile, si può anche attivare **Finish in this operation** in **2D Contour** (contornatura) (**Passes** -> **Finish allowance**, **Finishing passes** e **Spring passes**) invece di aggiungere una seconda lavorazione; mantenere lavorazioni di sgrossatura e finitura separate ogni volta che serve un utensile diverso, una strategia di inserimento diversa o una passata di finitura **Pocket** separata.
 5. **Simulate** e **Deviate**; i pulsanti **Frame gouge** e **Frame rest** portano la vista sui punti peggiori.
 
 ## Forare e maschiare una serie di fori
 
-1. Aggiungere **Drill** nella scheda **Drill**. Fare clic su **Detect holes** per trovare i fori nel modello, oppure selezionare i fori manualmente: fare clic su **Pick holes** nella scheda Geometry, quindi fare clic nella vista sulla parete o sul bordo circolare di un foro per aggiungerlo, e fare clic su un foro in elenco per toglierlo. Ogni selezione è un passo di annullamento. I clic funzionano nella modalità di selezione predefinita Models, e il secondo clic di un doppio clic non toglie il foro appena aggiunto. Al termine fare clic su **Stop picking holes**. Le lavorazioni Bore e Thread (filettatura) hanno lo stesso pulsante; tramite MCP, `add_picked_hole` e `remove_picked_hole` fanno lo stesso.
+1. Aggiungere **Drill** dal gruppo Drill. Fare clic su **Detect holes** per trovare i fori nel modello, oppure selezionare i fori manualmente: fare clic su **Pick holes** nella scheda Geometry, quindi fare clic nella vista sulla parete o sul bordo circolare di un foro per aggiungerlo, e fare clic su un foro in elenco per toglierlo. Ogni selezione è un passo di annullamento. I clic funzionano nella modalità di selezione predefinita Models, e il secondo clic di un doppio clic non toglie il foro appena aggiunto. Al termine fare clic su **Stop picking holes**. Le lavorazioni Bore e Thread (filettatura) hanno lo stesso pulsante; tramite MCP, `add_picked_hole` e `remove_picked_hole` fanno lo stesso.
 2. Scegliere il ciclo (**Cycle**): centratura, foratura con punta da trapano, foratura a tratti (peck), foratura profonda o maschiatura. Per la foratura a tratti (peck), impostare **Peck depth**.
-3. Aggiungere una lavorazione per ogni utensile: prima una punta per centrare, poi la punta da trapano, poi un maschio per filettare (oppure una lavorazione **Thread** nella scheda **2D** per la fresatura del filetto).
+3. Aggiungere una lavorazione per ogni utensile: prima una punta da centro, poi la punta da trapano, poi un maschio per filettare (oppure una lavorazione **Thread**, anch'essa nel gruppo Drill, per la fresatura del filetto).
 4. **Generate** per ciascuna, **Simulate** e **Post**. La maschiatura rigida richiede una macchina che dichiari di supportarla; una macchina senza tale supporto viene rifiutata, con un messaggio che ne indica il nome.
 
 ## Smusso e sbavatura dei bordi
 
-1. Aggiungere **Chamfer** nella scheda **2D** per i bordi selezionati, oppure **Deburr** nella scheda **3D** per rompere tutti gli spigoli.
+1. Aggiungere **Chamfer** dal gruppo 2D per i bordi selezionati, oppure **Deburr** dal gruppo 3D per rompere tutti gli spigoli.
 2. Usare un utensile per smusso o una piccola fresa a testa sferica; impostarne le dimensioni in **Tools**.
 3. **Generate**, quindi **Deviate** per controllare la rottura degli spigoli rispetto al modello.
 
 ## Sgrossare e finire una superficie in 3D
 
-1. Aggiungere **Adaptive** nella scheda **2D** o una strategia di sgrossatura 3D sotto **3D Pocket**, con **Stock to leave** in **Passes** per la finitura.
+1. Aggiungere **Adaptive** dal gruppo 2D o una strategia di sgrossatura 3D sotto **3D Pocket**, con **Stock to leave** in **Passes** per la finitura.
 2. Aggiungere **3D Finish** e scegliere una strategia (parallela, a cresta costante, waterline, pencil e altre). Usare una fresa a testa sferica.
 3. Per la lavorazione del materiale residuo, usare l'impostazione **Rest roughing** nella sgrossatura, in modo che lavori su ciò che ha lasciato la lavorazione precedente.
 4. **Generate** per ciascuna, **Simulate**, **Deviate**: cercare prima i punti in cui l'utensile ha asportato materiale oltre la superficie del modello, poi il materiale residuo.
 
 ## Tornire un pezzo semplice al tornio
 
-1. Fare clic sul pulsante della modalità macchina accanto alle schede della barra multifunzione e scegliere **Turning**. La barra multifunzione ora include la scheda **Turn**.
+1. Scegliere un tornio nel gruppo Machine della pagina del piazzamento. La barra multifunzione mostra ora il gruppo Turning.
 2. Impostare il grezzo come cilindro e l'origine pezzo sul mandrino autocentrante o sulla faccia frontale.
 3. Aggiungere **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** e **Part**, in quest'ordine, ciascuna con il proprio utensile.
 4. **Generate** per ciascuna in ordine, **Simulate**, quindi **Post** con il post-processor Fanuc Lathe.
@@ -106,4 +106,4 @@ L'importazione di una libreria utensili da un altro sistema e una modalità macc
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=it&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

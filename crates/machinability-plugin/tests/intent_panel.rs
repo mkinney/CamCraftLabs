@@ -9,11 +9,13 @@ use machinability_plugin::intent::{
     stored,
 };
 use machinability_plugin::list;
-use machinability_plugin::manifest::{PART_BUTTONS, RIBBON_LABELS, manifest};
+use machinability_plugin::manifest::{RIBBON_LABELS, WORKSPACES, entry_text, manifest};
+use machinability_plugin::report::Cell;
 use machinability_plugin::text::t;
 use machinability_plugin::{Rated, rate};
 
-const NONE: &str = "No intent in the design: rated with the plugin settings (Edit intent).";
+const NONE: &str =
+    "No intent in the design: rated with the plugin settings (Machinability > Edit intent).";
 use serde_json::{Value, json};
 
 fn step(part: &str) -> String {
@@ -46,6 +48,20 @@ fn rated(design: Option<&Intent>, requirement: Option<&str>) -> Rated {
     r
 }
 
+/// The list of the tab All, its rows put together again; none is wider than the panel.
+fn shown(r: &Rated) -> String {
+    let saved = list::Saved::new(r.model.clone(), "");
+    let rows = machinability_plugin::overview::rows(&saved);
+    let texts = rows.into_iter().filter_map(|(path, cell)| match cell {
+        Cell::Text(t) if path.ends_with("/text") => Some(t),
+        _ => None,
+    });
+    let texts: Vec<String> = texts.collect();
+    let fits = |t: &String| t.chars().count() <= machinability_plugin::panel::WIDTH;
+    assert!(texts.iter().all(fits), "{texts:#?}");
+    texts.join(" ")
+}
+
 #[test]
 fn the_panel_shows_the_intent_under_the_score_above_the_requirement() {
     let r = rated(Some(&hard()), Some("score>=70"));
@@ -59,15 +75,9 @@ fn the_panel_shows_the_intent_under_the_score_above_the_requirement() {
     let at_intent = joined.find("design's intent").expect("intent");
     let at_req = joined.find("Requirement failed").expect("requirement");
     assert!(at_intent < at_req, "{joined}");
-    for row in &rating[1..] {
-        assert!(
-            row.chars().count() <= machinability_plugin::panel::WIDTH,
-            "{row}"
-        );
-    }
     // The panel's cells carry it too (what a click draws again).
-    let cells = format!("{:?}", r.cells);
-    assert!(cells.contains("Rated with the design's intent"), "{cells}");
+    let shown = shown(&r);
+    assert!(shown.contains("Rated with the design's intent"), "{shown}");
 }
 
 /// Every field of a full intent is in the panel's rows, for every machine (review of
@@ -88,25 +98,10 @@ fn the_panel_shows_every_field_of_a_full_intent() {
         );
         let joined = rows.join(" ");
         assert!(joined.starts_with(&want), "{id}: {joined}");
-        // The open details have the same rows, none wider than the panel.
-        let cells = format!(
-            "{:?}",
-            machinability_plugin::report::screen(&list::Saved {
-                model: r.model.clone(),
-                view: list::View {
-                    more: true,
-                    ..Default::default()
-                },
-                chosen: None,
-                status: String::new(),
-            })
-        );
+        // The list has all of it.
+        let shown = shown(&r);
         for row in rows {
-            assert!(
-                row.chars().count() <= machinability_plugin::panel::WIDTH,
-                "{id}: {row}"
-            );
-            assert!(cells.contains(&format!("{row:?}")), "{id}: {row}");
+            assert!(shown.contains(row), "{id}: {row}: {shown}");
         }
     }
 }
@@ -225,8 +220,8 @@ fn edit_intent_on_an_intent_that_does_not_read_offers_to_remove_it() {
     assert_eq!(write, Some(json!({})));
 }
 
-/// `intent-edit` only opens a dialog: from the ribbon (**Intent**) and the panel's top row
-/// (**Edit intent**). The dialog it opens is `set-intent`'s.
+/// `intent-edit` only opens a dialog: from the Inspect tab (**Intent**) and the workspace's
+/// ribbon (**Edit intent**). The dialog it opens is `set-intent`'s.
 #[test]
 fn the_manifest_has_the_edit_button_and_its_entry() {
     let m = manifest("1.2.3").expect("manifest");
@@ -244,10 +239,9 @@ fn the_manifest_has_the_edit_button_and_its_entry() {
             .iter()
             .any(|(e, label)| (*e, t(label)) == (EDIT_ENTRY, "Intent"))
     );
-    assert_eq!(
-        PART_BUTTONS.last().map(|(e, label)| (*e, t(label))),
-        Some((EDIT_ENTRY, "Edit intent"))
-    );
+    let mut workspace = WORKSPACES[0].groups.iter().flat_map(|(_, e)| *e);
+    assert!(workspace.any(|e| *e == EDIT_ENTRY));
+    assert_eq!(entry_text(EDIT_ENTRY).map(|(t, _)| t), Some("Edit intent"));
     // Every field the dialog is opened with is a field of set-intent's closed schema.
     let props = &entry(SET_ENTRY).expect("set-intent")["input_schema"]["properties"];
     let v = dialog(Some(&hard()), &json!({}));

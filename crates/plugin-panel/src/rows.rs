@@ -1,5 +1,5 @@
 //! The rows of the panel's tables (CamCraftLabs#309, #384, #564, #575): short rows that fit the
-//! panel's width, the summary table's score, status and rating rows, and the findings list. A
+//! panel's width, the rows of the status table, and the findings list. A
 //! SolidCraft 0.60.2 panel table draws each cell on one line and cuts what does not fit, with
 //! every column the same width (`ui-egui` `panel_runtime/plugin.rs`), so the panels use tables of
 //! one column and break long sentences into rows here. The severity words are the machinability
@@ -7,32 +7,33 @@
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::Cell;
-use crate::width::{cut, of, split};
+use crate::width::{cut, of};
 
-/// The most columns of one panel row (width.rs): about what the side panel shows at its opening
-/// width.
-pub const WIDTH: usize = 44;
-/// The rows of the score sentence, the first rows of the summary table (CamCraftLabs#384):
-/// SolidCraft 0.60.2 gives a table with more widgets under it only what they leave, about three
-/// rows, and scrolls the rest (`ui-egui` `panel_runtime/plugin.rs` `above`), so the score that
-/// came after the three status rows was hidden.
-pub const SCORE_ROWS: usize = 2;
-/// The first status row, under the score.
-pub const STATUS_ROW: usize = SCORE_ROWS;
-/// The status rows under the score; a longer status ends with "..." and its whole text is in
-/// the run log.
-pub const STATUS_ROWS: usize = 3;
-/// The first row of the rest of the summary, under the status rows.
-pub const RATING_ROW: usize = STATUS_ROW + STATUS_ROWS;
+/// The most columns of one panel row (width.rs): what a table shows in a panel of 250 points, the
+/// width that SolidCraft v0.75.0 gives the panel of a plugin's workspace (CamCraftLabs#1498). A
+/// plugin cannot ask for another width.
+pub const WIDTH: usize = 28;
+/// The columns that one level of a row's `indent` takes: 14 points.
+const INDENT: usize = 3;
+/// The list of the status, under the buttons of each tab: what the last action did, or why it did
+/// nothing. SolidCraft v0.75.0 squeezes the last table of a panel to two rows when the one above it is
+/// long, and gives each one above the last at least four table rows, so the status stands above.
+pub const STATUS: &str = "status";
+/// The rows that the status always has: SolidCraft writes "No rows yet." in a list without one. An
+/// empty row more would push the step under it out of sight at 1280 x 720 (CamCraftLabs#1498).
+pub const STATUS_LEAST: usize = 1;
+/// The rows that a status is written for; a longer one takes the rows it needs, and none is cut.
+pub const STATUS_ROWS: usize = 5;
+
+/// The columns of a row that is indented by `indent` levels.
+pub const fn room(indent: i64) -> usize {
+    let taken = indent.unsigned_abs() as usize * INDENT;
+    WIDTH.saturating_sub(taken)
+}
 
 /// `text` broken into rows of at most `width` columns ([`crate::width::of`]), at spaces where it
 /// can; a word longer than a row is cut.
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
-    broken(text, width, false)
-}
-
-/// [`wrap`], and with `hyphen` a word that is cut between two letters gets a "-" there.
-pub(crate) fn broken(text: &str, width: usize, hyphen: bool) -> Vec<String> {
     let width = width.max(1);
     let mut rows = Vec::new();
     let mut row = String::new();
@@ -42,8 +43,8 @@ pub(crate) fn broken(text: &str, width: usize, hyphen: bool) -> Vec<String> {
             if !row.is_empty() {
                 rows.push(std::mem::take(&mut row));
             }
-            let (head, tail) = cut(word, width, hyphen);
-            rows.push(head);
+            let (head, tail) = cut(word, width);
+            rows.push(head.to_string());
             word = tail;
         }
         if !row.is_empty() && of(&row) + 1 + of(word) > width {
@@ -58,30 +59,6 @@ pub(crate) fn broken(text: &str, width: usize, hyphen: bool) -> Vec<String> {
         rows.push(row);
     }
     rows
-}
-
-/// `text` in at most `max` rows; the last row ends with "..." when text was left out.
-pub fn rows_of(text: &str, max: usize) -> Vec<String> {
-    let mut rows = wrap(text, WIDTH);
-    if rows.len() > max {
-        rows.truncate(max);
-        if let Some(last) = rows.last_mut() {
-            let (keep, _) = split(last, WIDTH.saturating_sub(3));
-            *last = format!("{}...", keep.trim_end());
-        }
-    }
-    rows
-}
-
-/// `text` as a sentence (a "." added when it has no end mark), in the rows it needs, at most
-/// `max`.
-pub fn sentence(text: &str, max: usize) -> Vec<String> {
-    let end = if text.ends_with(['.', '!', '?', '。', '！', '？']) {
-        ""
-    } else {
-        "."
-    };
-    rows_of(&format!("{text}{end}"), max)
 }
 
 /// The two cells of row `id` of table `bind`, whose row id is the table's name and the row's
@@ -105,102 +82,107 @@ pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 
     ]
 }
 
-/// The cells of the score sentence `text` in the first rows of the summary table, at most
-/// [`SCORE_ROWS`], so it shows without scrolling (CamCraftLabs#384).
-pub fn score_rows(text: &str) -> Vec<(String, Cell)> {
-    rows_of(text, SCORE_ROWS)
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &i.to_string(), t))
-        .collect()
-}
-
-/// The cells of the status `lines`, one row each from [`STATUS_ROW`] on.
-pub fn status_rows(lines: &[String]) -> Vec<(String, Cell)> {
+/// The cells of the list `bind`: a list row is one cell, its `label`.
+pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> Vec<(String, Cell)> {
+    let lines = lines.into_iter().enumerate();
     lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &(STATUS_ROW + i).to_string(), t))
+        .map(|(i, t)| (format!("/{bind}/{i}/label"), Cell::Text(t.into())))
         .collect()
 }
 
-/// A status of always `rows` rows: `text` in at most `rows` rows (the last ending "..." when
-/// text was left out), then empty rows, so a short status replaces every row of a longer one
-/// before it.
-pub fn status_fixed(text: &str, rows: usize) -> Vec<(String, Cell)> {
-    let mut lines = rows_of(text, rows);
-    lines.resize(rows, String::new());
+/// The cells of the status `lines`, one row each, and empty rows up to [`STATUS_LEAST`].
+pub fn status_rows(lines: &[String]) -> Vec<(String, Cell)> {
+    let empty = STATUS_LEAST.saturating_sub(lines.len());
+    let lines = lines.iter().map(String::as_str);
+    label_rows(STATUS, lines.chain(std::iter::repeat_n("", empty)))
+}
+
+/// The lists under the status that say what the buttons of a tab do now, or why one is grey
+/// (CamCraftLabs#1498): in the tabs Fix, All and Mold. SolidCraft keeps the scroll of a table when its
+/// rows change, so such a line in the table can be out of sight; a list has no scroll of its own.
+pub const SAY_FIX: &str = "say-fix";
+pub const SAY_ALL: &str = "say-all";
+pub const SAY_MOLD: &str = "say-mold";
+
+/// The cells of the list `bind` with `texts`, each from the start of a row, then empty rows up to `rows`
+/// (at least one): over a list of at most `rows` rows that was not cleared.
+pub fn say_rows<S: AsRef<str>>(bind: &str, texts: &[S], rows: usize) -> Vec<(String, Cell)> {
+    let lines = texts.iter().flat_map(|t| wrap(t.as_ref(), WIDTH));
+    let mut lines: Vec<String> = lines.collect();
+    lines.resize(lines.len().max(rows).max(1), String::new());
+    label_rows(bind, lines.iter().map(String::as_str))
+}
+
+/// The status `text` in all the rows it needs, then empty rows up to `rows`: it replaces every row of
+/// a status of at most `rows` rows before it. Nothing is cut.
+pub fn status_over(text: &str, rows: usize) -> Vec<(String, Cell)> {
+    let mut lines = wrap(text, WIDTH);
+    lines.resize(lines.len().max(rows), String::new());
     status_rows(&lines)
 }
 
-/// A status of `sentences`, each from the start of a row, and no empty row (CamCraftLabs#564):
-/// for a panel cleared first, so the status takes only the rows it needs.
+/// A status of `sentences`, each from the start of a row (CamCraftLabs#564), for a panel cleared
+/// first: no more rows than it needs, but for the least.
 pub fn status_sentences(sentences: &[&str]) -> Vec<(String, Cell)> {
     let lines: Vec<String> = sentences.iter().flat_map(|t| wrap(t, WIDTH)).collect();
     status_rows(&lines)
 }
 
-/// The rows of a status `text` that is drawn later, at most `rows`: `text` on one row when it
-/// fits, else each sentence from the start of a row; when that needs more than `rows`, the text
-/// broken at spaces only; when that is still too long, it ends with "..." (CamCraftLabs#564).
+/// The rows of a status `text`: `text` on one row when it fits, else each sentence from the start of a
+/// row; when that needs more than `rows`, the text broken at spaces only (CamCraftLabs#564). Nothing
+/// is cut.
 pub fn status_lines(text: &str, rows: usize) -> Vec<String> {
-    let mut lines = wrap(text, WIDTH);
+    let lines = wrap(text, WIDTH);
     if lines.len() > 1 {
         let by_sentence: Vec<String> = text
             .split_inclusive(". ")
             .flat_map(|s| wrap(s.trim(), WIDTH))
             .collect();
         if by_sentence.len() <= rows {
-            lines = by_sentence;
+            return by_sentence;
         }
-    }
-    if lines.len() > rows {
-        lines = rows_of(text, rows);
     }
     lines
 }
 
 /// A status drawn over the panel without clearing it: [`status_lines`], then empty rows up to
-/// `rows`, so it replaces every row of the status before it.
+/// `rows`, so it replaces every row of a status of at most `rows` rows before it.
 pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
-    let mut lines = status_lines(text, rows);
-    lines.resize(rows, String::new());
-    status_rows(&lines)
+    later_status_over(text, &[], rows)
 }
 
 /// A status drawn over the status rows that show one of `shown` (the texts the panel can show
-/// now): [`status_lines`], then empty rows up to the most rows any of `shown` needs, at most
-/// `rows`. It replaces every row of the status before it and adds no row that was empty before
+/// now): [`status_lines`], then empty rows up to the most rows any of `shown` needs. It replaces
+/// every row of the status before it and adds no row that was empty before
 /// (CamCraftLabs#564). With `shown` empty (the panel's status is not known) it fills `rows`.
 pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String, Cell)> {
     let mut lines = status_lines(text, rows);
-    let before = match shown {
-        [] => rows,
-        _ => shown
-            .iter()
-            .map(|t| status_lines(t, rows).len())
-            .max()
-            .unwrap_or(rows),
-    };
-    if lines.len() < before {
-        lines.resize(before, String::new());
-    }
+    let before = shown.iter().map(|t| status_lines(t, rows).len()).max();
+    lines.resize(lines.len().max(before.unwrap_or(rows)), String::new());
     status_rows(&lines)
 }
 
-/// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
-/// [`status_lines`] and no empty row. It replaces the check's one status row.
-pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {
-    status_rows(&status_lines(text, rows))
+/// `cells` for a panel that may still show `old` and cannot be cleared, as in a listener, which may only
+/// call `set-data` (CamCraftLabs#1498): each text of `old` that `cells` does not write is made empty.
+pub fn over(cells: Vec<(String, Cell)>, old: &[(String, Cell)]) -> Vec<(String, Cell)> {
+    let left = |(path, cell): &&(String, Cell)| {
+        let text = matches!(cell, Cell::Text(_)) && !path.ends_with("/id");
+        text && !cells.iter().any(|(p, _)| p == path)
+    };
+    let empty: Vec<(String, Cell)> = old
+        .iter()
+        .filter(left)
+        .map(|(path, _)| (path.clone(), Cell::Text(String::new())))
+        .collect();
+    let mut out = cells;
+    out.extend(empty);
+    out
 }
 
-/// The cells of the summary rows `lines`, one each, under the status rows ([`RATING_ROW`] on).
-pub fn rating_rows(lines: &[String]) -> Vec<(String, Cell)> {
-    lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &(RATING_ROW + i).to_string(), t))
-        .collect()
+/// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
+/// [`status_lines`].
+pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {
+    status_rows(&status_lines(text, rows))
 }
 
 /// The rows of a table of one text column, each sentence of `texts` broken into rows.
@@ -220,6 +202,40 @@ pub fn list_rows(bind: &str, rows: &[(String, String)]) -> Vec<(String, Cell)> {
         .enumerate()
         .flat_map(|(k, (id, text))| cell_row(bind, k, id, text))
         .collect()
+}
+
+/// A text of a list with levels: its row id, and how far it is indented.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Item {
+    pub id: String,
+    pub text: String,
+    pub indent: i64,
+}
+
+impl Item {
+    pub fn new(id: impl Into<String>, text: impl Into<String>, indent: i64) -> Item {
+        Item {
+            id: id.into(),
+            text: text.into(),
+            indent,
+        }
+    }
+}
+
+/// The cells of the list `items` in the table `bind`, three for each row. A text that is longer than
+/// its row goes on in the next one, which has the same id and indent: no text is cut, and a click on
+/// either row is a click on the same thing.
+pub fn item_rows(bind: &str, items: &[Item]) -> Vec<(String, Cell)> {
+    let rows = items.iter().flat_map(|i| {
+        let lines = wrap(&i.text, room(i.indent)).into_iter();
+        lines.map(move |line| (i, line))
+    });
+    let cells = |(k, (i, line)): (usize, (&Item, String))| {
+        let [id, text] = cell_row(bind, k, &i.id, &line);
+        let indent = (format!("/{bind}/{k}/indent"), Cell::Integer(i.indent));
+        [id, text, indent]
+    };
+    rows.enumerate().flat_map(cells).collect()
 }
 
 /// The machinability web page's words for a severity (`will_fail` is "Cannot be made as

@@ -1,0 +1,24 @@
+(Our own program: the spindle after M72)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+F100
+(the spindle turns again)
+M3
+M70
+M5
+M72
+G33 Z-1 K1
+G0 Z5
+(the spindle stops again)
+M5
+M70
+M3
+M72
+G33 Z-2 K1
+G0 Z5
+M5
+M30

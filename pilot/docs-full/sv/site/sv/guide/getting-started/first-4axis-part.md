@@ -52,12 +52,12 @@ CamCraft gör inte en uppställning för varje vinkel. En enda uppställning inn
 
 1. **Montera maskinen.** Klicka på raden **Machine** i trädvyn. Välj `Tormach 770MX + microARC 4` i listan **Library**. Maskinen monteras direkt. Maskinfilen anger en rotationsaxel med namnet A kring X utan gräns för rörelseområdet (PathPilot behandlar A som kontinuerlig, utan mjukvarugräns). Den anger också `nose_to_axis` 10.6 (tum, från spindelnosen till A-centrumlinjen i Z-axelns översta läge). [Kontrollen av svängrörelsen vid indexering](@/guide/multi-axis/checks.md) använder det talet.
 2. **Välj postprocessorn.** Klicka på raden **Post** i trädvyn och välj `Tormach PathPilot` i listan.
-3. **Ställ in enheten.** Klicka på {{ <icon name="tree-stock" /> }} **Stock** i menyfliksområdet. Välj **Inches** på raden **Units**. Dokumentets enhet är också enheten för det postade programmet, så det här programmet börjar med `G20`.
+3. **Ställ in enheten.** Välj **Inches** på raden **Program units** på samma sida. Dokumentets enhet är också enheten för det postade programmet, så det här programmet börjar med `G20`.
 
 ## Modell, detaljämne och nollpunktsförskjutning
 
-1. **Importera modellen.** Klicka på {{ <icon name="folder-open" /> }} **Model** och välj `examples/models/first-4axis-part.obj`. En OBJ-fil har ingen enhet, och CamCraft läser dess tal som millimeter. Sidan Stock visar modellens storlek: 1.5 x 0.75 x 0.75 in. Stångens axel är X-axeln. Den fria änden ligger vid X 0 och axeln går genom Y 0, Z 0.
-2. **Anpassa detaljämnet.** Välj **Box** på sidan Stock, sätt **Fit margin** till 0 och klicka på **Fit to Models**. Detaljämnet är nu den låda som den runda stången ryms i: **Length (X)** 1.5, **Width (Y)** 0.75 och **Height (Z)** 0.75, med **X center** -0.75, **Y center** 0 och **Z bottom** -0.375. Ett detaljämne av typen Cylinder står alltid längs Z, så det kan inte vara en stång längs X. Lådan ligger an mot stången på de fyra ytor som jobbet skär.
+1. **Importera modellen.** Välj **File** > **Import model…** och välj `examples/models/first-4axis-part.obj`. En OBJ-fil har ingen enhet, och CamCraft läser dess tal som millimeter. Sidan Stock visar modellens storlek: 1.5 x 0.75 x 0.75 in. Stångens axel är X-axeln. Den fria änden ligger vid X 0 och axeln går genom Y 0, Z 0.
+2. **Anpassa detaljämnet.** Öppna menyn för gruppen **Setup** (klicka på gruppens namn under knapparna) och välj {{ <icon name="tree-stock" /> }} **Stock**. Välj **Box** och **Around the model** och sätt **Add sides**, **Add top** och **Add bottom** till 0. Varje värde börjar gälla när du lämnar dess fält. Detaljämnet är nu den låda som den runda stången ryms i: **Length (X)** 1.5, **Width (Y)** 0.75 och **Height (Z)** 0.75, med (under **Position and rotation**) **X center** -0.75, **Y center** 0 och **Z bottom** -0.375. Ett detaljämne av typen Cylinder står alltid längs Z, så det kan inte vara en stång längs X. Lådan ligger an mot stången på de fyra ytor som jobbet skär.
 3. **Kontrollera nollpunktsförskjutningen.** Klicka på {{ <icon name="tree-wcs" /> }} **Origin**. Behåll **X origin**, **Y origin** och **Z origin** på 0. Nollpunktsförskjutningen G54 ligger då vid stångens fria ände, på A-centrumlinjen.
 
 Nollpunktsförskjutningen måste ligga på A-centrumlinjen. `tormach.cps` skriver varje indexerat skär i den vridna detaljens koordinatsystem, och det är korrekt bara när G54 Y0 och Z0 ligger på den linje som detaljen vrids kring. På maskinen:
@@ -69,7 +69,7 @@ Nollpunktsförskjutningen måste ligga på A-centrumlinjen. `tormach.cps` skrive
 
 ## Verktyg
 
-Klicka på {{ <icon name="tools" /> }} **Tools** och sedan på **New tool…**. Redigeraren börjar med en ändfräs. Skapa två verktyg:
+Klicka på {{ <icon name="tools" /> }} **Tools**, sedan på **New...** och **New tool…**. Redigeraren börjar med en pinnfräs. Skapa två verktyg:
 
 | Fält | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Välj **Add tool** för vart och ett av dem. Verktygen postas som T1 och T2, i l
 
 ## De fem operationerna
 
-Varje operation är en {{ <icon name="op-slot" /> }} **Slot** från arbetsflödesfliken **2D**: ett enda rakt stick mellan två inskrivna punkter. För varje rad i tabellerna nedan:
+Varje operation är en {{ <icon name="op-slot" /> }} **Slot** från gruppen **2D** i menyfliksområdet: ett enda rakt stick mellan två inskrivna punkter. För varje rad i tabellerna nedan:
 
 1. Lägg till en **Slot**. Ställ in dess **Tool** och behåll **Source** på Stock.
 2. Klicka på **Rename**, skriv in namnet och välj **Apply name**.
@@ -311,4 +311,4 @@ Headless-infångning av användargränssnittet är tillgänglig. Följande bilde
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

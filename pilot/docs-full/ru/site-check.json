@@ -1,13 +1,13 @@
 {
- "commit": "41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "ru": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 8514,
-    "ok": 7185,
-    "other_sense": 1308,
+    "uses": 8564,
+    "ok": 7227,
+    "other_sense": 1318,
     "violations": [
      {
       "page": "guide/check-and-post/machines.md",
@@ -18,11 +18,6 @@
       "page": "guide/check-and-post/order-of-operations.md",
       "hash": "6af3e681a9b8eb9f",
       "term": "datum"
-     },
-     {
-      "page": "guide/getting-started/first-run.md",
-      "hash": "3c90b77ed14cfb5a",
-      "term": "lead-in"
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
@@ -52,11 +47,6 @@
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "a0e9b38dc04a958b",
-      "term": "lead-in"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "95c3bd9d13d2e13c",
       "term": "lead-in"
      },
      {

@@ -10,3 +10,4 @@ Georgian, clearance height, plane and radius: *უსაფრთხო სი�
 Georgian, a tool holder: *საჭერი*. *სამაგრი* holds the part. A milling cutter: *ფრეზა*. *საჭრისი* is a lathe tool.
 Georgian, the work origin: *სამუშაო კოორდინატთა სათავე*. *ნამზადის სათავე* is the origin of the stock.
 Georgian, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *უსაფრთხო სიმაღლე მომჭერებისთვის*.
+Georgian, a ridge of leftover material is not an edge. "Nothing carries the part": nothing supports it from below.

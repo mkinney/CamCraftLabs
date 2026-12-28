@@ -189,3 +189,45 @@ the tool, not by one more reader. This is not a native review.
 | read 3, the changed segments again | 1 | 2 | 19579 | 2895 | 4795 | 0.25 | 1 |
 
 Wall time without read 3: 2026-12-23 13:59 PST to 2026-12-23 14:46 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7b82217c0d` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 181 segments that were
+new or changed (179 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 37 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 181 segments | 0 / 7 / 1 / 0 |
+| 3, 37 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class B:
+
+- `54bd2f2c`: "arranca o próprio fuso" said the cycle starts the spindle itself (object); the English says the cycle itself starts it.
+- `23b285a1`: "peça rodada em torno de Y" reads as a part re-oriented about Y; the meaning is a part that rotates about Y (same for X).
+- `5b4707d5`: Lead angle of the mill was the tool tilt term "ângulo de antecipação"; and "takes one row" was attached to the flat, not the face.
+- `79002156`: "face plana inferior" reads as the underside of the part; the English means a flat face at a lower level.
+- `de731ded`: Flatter wall was "menos inclinada", which can read as nearer to vertical; now "menos íngreme", the counterpart of "mais íngremes".
+- `5fe489ae`: Field engine was "motor de campo", which reads as an electric field motor; now the height-field simulation engine.
+- `48cae51c`: "mova-a para lá" told the reader to move the stock; the English moves the fixture.
+- `03dc75ef`: ", ou uma broca pontiaguda" could read as one more refused case; the English accepts a pointed drill.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 634 uses, 507 ok, 127 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8548 uses, 7278 ok, 1270 other sense, 0 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: *Grelha* is the mesh and the stock grid. *Viewport* and *loop* are in English in one segment.
+
+This is not a native review. Tokens and time were not recorded.

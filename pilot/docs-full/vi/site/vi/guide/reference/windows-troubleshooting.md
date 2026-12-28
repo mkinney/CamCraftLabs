@@ -15,13 +15,13 @@ weight = 6
 Hãy thử backend đồ họa khác: đó là con đường CamCraft dùng để vẽ cửa sổ của nó. Đóng CamCraft, nhấp chuột phải vào lối tắt Windows của nó, chọn **Properties**, rồi sửa **Target**. Giữ đường dẫn tệp thực thi trong dấu ngoặc kép và thêm tùy chọn vào sau dấu ngoặc kép đóng. Ví dụ, thay đường dẫn bằng đường dẫn cài đặt của bạn:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Nhấp **Apply** rồi khởi động lối tắt đó. Mỗi lần chỉ thử một backend:
 
-- `--gpu-backend dx12` dùng Direct3D 12, giao diện đồ họa gốc của Windows.
-- `--gpu-backend vulkan` dùng Vulkan, một giao diện đồ họa thay thế do trình điều khiển đồ họa tương thích cung cấp.
+- `--gpu-backend vulkan` dùng Vulkan. Trên card đồ họa AMD tích hợp, CamCraft vốn đã thử Vulkan trước Direct3D 12. Nếu màn hình bị đen khi chọn tự động, hãy khởi động với tùy chọn này.
+- `--gpu-backend dx12` dùng Direct3D 12, giao diện đồ họa gốc của Windows. Card đồ họa rời, và máy tính xách tay đồ họa lai, vẫn thử phần nền này trước.
 - `--gpu-backend gl` dùng OpenGL, một giao diện đồ họa khác có thể hữu ích khi trình điều khiển gặp trục trặc với các backend còn lại.
 
 Các tùy chọn này không sửa trình điều khiển và không bảo đảm một backend sẽ hoạt động trên máy tính của bạn. Hãy ghi lại những backend nào khởi động thành công. Gỡ tùy chọn đó để trở về chế độ chọn tự động. Với một thông báo lỗi cụ thể, hãy xem [Khắc phục sự cố](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft lưu một tệp nhật ký, `%APPDATA%\camcraft\camcraft.log`, và ghi
 Để thử một backend đồ họa khác, mở **Command Prompt** (`cmd.exe`) và chạy lệnh sau, dùng đường dẫn đến tệp thực thi của bạn:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Tái hiện sự cố rồi đóng CamCraft. Kiểm tra nhật ký xem có thông tin cá nhân không trước khi chia sẻ. Khi toàn bộ PC bị treo, các thông báo cuối cùng có thể không được ghi lại.
@@ -75,4 +75,4 @@ Có báo cáo về một máy ảo Parallels ARM đã chạy CamCraft bằng b�
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28vi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28vi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

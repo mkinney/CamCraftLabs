@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **“车铣”的两种含义。**
 >
-> - **车铣（动力刀具）**：车床或复合车削中心，同时还能用刀塔中的驱动刀具进行铣削，通常带 C 轴，有时还带 Y 轴。CamCraft 将这种机床类型称为 **Mill-turn**：即内置的 `millturn.mch`（Multitasking 5-axis）以及功能区上的**车铣**选项卡。
+> - **车铣（动力刀具）**：车床或复合车削中心，同时还能用刀塔中的驱动刀具进行铣削，通常带 C 轴，有时还带 Y 轴。CamCraft 将这种机床类型称为 **Mill-turn**：即内置的 `millturn.mch`（Multitasking 5-axis）以及机床类型**车铣**。
 > - **在铣床上车削**：把铣床当作车床使用。零件在铣床主轴中旋转，车刀刀具立在工作台上，每把刀具都有自己的工件坐标系。根据 #2580 中的研究，该装夹模式可通过 MCP 使用。它允许车削和位于主轴轴线上的钻孔（Drill），但拒绝铣削和交叉孔钻孔。完整的界面和后处理工作流程尚不可用。
 >
 > 在本指南中，“车铣”始终指带动力刀具的那一类。
@@ -339,4 +339,4 @@ V 形的角度来自刀具（其牙型角），而不是来自工序。右旋按
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=zh-CN&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

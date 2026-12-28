@@ -1,0 +1,16 @@
+[package]
+name = "site-hero-postcheck"
+description = "the real post checker output behind the picture at the top of its page (CamCraftLabs#1490)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# A Labs-only crate: it is run by scripts/site/heroes.py at each site build, and is not folded in.
+# No new dependency: the web crate exposes the code the browser page runs, as an rlib. Only this
+# one web rlib is linked: the two web modules export the same wasm symbol names, and one binary
+# cannot hold both (the formulas picture has its own crate, site-hero-formulas).
+[dependencies]
+postcheck-web = { path = "../postcheck-web" }
+serde_json = { workspace = true }

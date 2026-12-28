@@ -49,7 +49,7 @@ Fanerne er:
 - **Feeds:** spindelomdrejningstal og tilspændinger.
 - **Machine:** kun på de få typer, der styrer deres egen maskinfunktion.
 
-Ændringer på en side afventer, indtil du klikker på **Apply** eller {{ <icon name="act-generate" /> }} **Generate**. Begge kan fortrydes med Ctrl+Z (Cmd+Z på macOS).
+Ændringer på en side afventer, indtil du klikker på **Apply** eller {{ <icon name="act-generate" /> }} **Generate**. **Close** og et skift til en anden side anvender dem også; **Discard edits** i sidens menu med flere valg kasserer dem. Anvendte ændringer kan fortrydes med Ctrl+Z (Cmd+Z på macOS).
 
 Hver type drejning har sit eget afsnit med indstillinger, standardværdier og almindelige afvisninger i [Operationer til drejning](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ Denne opskrift er ikke det samme som snitdataene for et vandskærings- eller las
 
 {{ <icon name="act-generate" /> }} **Generate** beregner værktøjsbanen og kontrollerer den. En operation kan være i en af tre tilstande (vist med dens ikon i browseren):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** der er aldrig genereret en værktøjsbane for den.
-- {{ <icon name="badge-stale" /> }} **Stale:** noget, den afhænger af (modellen, råemnet, værktøjet, nulpunktforskydningen eller dens egne indstillinger), er ændret, siden den blev genereret. Generér den igen.
-- {{ <icon name="badge-ok" /> }} **Generated:** den cachede værktøjsbane svarer til sine inddata.
+- {{ <icon name="badge-never" /> }} **Never generated:** den er aldrig blevet genereret.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** noget, den afhænger af (modellen, råemnet, værktøjet, nulpunktforskydningen eller dens egne indstillinger), er ændret, siden den blev genereret. Generér den igen.
+- {{ <icon name="badge-ok" /> }} **Up to date:** den cachede værktøjsbane svarer til sine inddata.
 
 I desktopappen genereres en værktøjsbane i baggrunden. Mens det sker, viser et kort øverst midt i visningsvinduet **Generering** med operationens navn, "(2 of 5)", når flere operationer venter på tur, de sekunder, genereringen har kørt, en statusbjælke og knappen **Cancel generation**. Kortet forsvinder, når værktøjsbanen er færdig, når genereringen afvises (årsagen bliver stående i kortet **Issues**), eller når du annullerer. Cancel bevarer den gamle værktøjsbane og fjerner de operationer, der venter.
 
@@ -119,4 +119,4 @@ Typerne til fleraksebearbejdning, Probe, Plasma Profile, Waterjet Profile, Laser
 
 ---
 
-**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=da&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en ændring:** [ret oversættelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28da%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [ret den engelske tekst](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28da%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=da&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

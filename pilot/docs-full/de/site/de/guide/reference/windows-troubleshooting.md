@@ -15,13 +15,13 @@ weight = 6
 Probieren Sie ein anderes Grafik-Backend aus: den Weg, über den CamCraft sein Fenster zeichnet. Schließen Sie CamCraft, klicken Sie mit der rechten Maustaste auf die Windows-Verknüpfung, wählen Sie **Properties** und bearbeiten Sie **Target**. Lassen Sie den Pfad der ausführbaren Datei in Anführungszeichen und fügen Sie die Option nach dem schließenden Anführungszeichen an. Ein Beispiel, in dem Sie den Pfad durch den Ihrer Installation ersetzen:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Klicken Sie auf **Apply** und starten Sie diese Verknüpfung. Probieren Sie jeweils nur ein Backend aus:
 
-- `--gpu-backend dx12` verwendet Direct3D 12, die native Grafikschnittstelle von Windows.
-- `--gpu-backend vulkan` verwendet Vulkan, eine alternative Grafikschnittstelle, die von einem kompatiblen Grafiktreiber bereitgestellt wird.
+- `--gpu-backend vulkan` verwendet Vulkan. Auf einem integrierten AMD-Adapter versucht CamCraft bereits Vulkan vor Direct3D 12. Wenn der Bildschirm bei automatischer Auswahl schwarz wird, starten Sie mit dieser Option.
+- `--gpu-backend dx12` verwendet Direct3D 12, die native Grafikschnittstelle von Windows. Eine dedizierte Grafikkarte und ein Hybrid-Laptop versuchen dieses Backend weiterhin zuerst.
 - `--gpu-backend gl` verwendet OpenGL, eine weitere Grafikschnittstelle, die helfen kann, wenn ein Treiber Probleme mit den anderen Backends hat.
 
 Diese Optionen reparieren keinen Treiber und garantieren nicht, dass ein Backend auf Ihrem PC funktioniert. Notieren Sie, welche erfolgreich starten. Entfernen Sie die Option, um zur automatischen Auswahl zurückzukehren. Zu einer namentlich genannten Fehlermeldung siehe [Fehlerbehebung](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft führt eine Protokolldatei, `%APPDATA%\camcraft\camcraft.log`, und schr
 Um ein anderes Grafik-Backend auszuprobieren, öffnen Sie **Command Prompt** (`cmd.exe`) und führen Sie Folgendes mit dem Pfad Ihrer ausführbaren Datei aus:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Reproduzieren Sie das Problem und schließen Sie CamCraft. Prüfen Sie das Protokoll auf persönliche Angaben, bevor Sie es weitergeben. Friert der ganze PC ein, werden die letzten Meldungen möglicherweise nicht geschrieben.
@@ -75,4 +75,4 @@ Eine gemeldete virtuelle ARM-Maschine unter Parallels führte CamCraft mit einem
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

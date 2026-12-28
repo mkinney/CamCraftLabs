@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **Mill-turn.** В CamCraft това е струг (многозадачен стругов център), който също фрезова със задвижвани инструменти, обикновено по ос C, така че извършва и фрезоване, и струговане в една настройка. Mill-turning в групата Setup показва както групите операции за фрезоване, така и тези за струговане. Вградената машина е `millturn.mch` (Multitasking 5-axis). Същата дума понякога се използва за струговане на фреза, което е различна настройка: вижте съответната статия. Вижте [Настройки](@/guide/set-up/setups.md#machines).
 
-**Модел.** Импортирана 3D мрежа, STEP файл или проект на SolidCraft (STL, OBJ, STEP, `.sc` или `.solidcraft`), който описва детайла. Импортирайте го с **Model** в групата File. Вижте [Първо стартиране](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Модел.** Импортирана 3D мрежа, STEP файл или проект на SolidCraft (STL, OBJ, STEP, `.sc` или `.solidcraft`), който описва детайла. Импортирайте го с **File > Import model…**. Вижте [Първо стартиране](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Оригинален файл.** Собственият файл на дадена CAD програма (`.f3d`, `.sldprt`) с редактируемата история на конструктивните елементи на модела. CamCraft не го отваря: експортирайте STEP или го конвертирайте с Dutchman. Вижте [От модела до машината](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bg&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**Предложете промяна:** [поправете превода](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bg%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) или [поправете английския текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28bg%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=bg&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

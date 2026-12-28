@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-Tato stránka je referencí k **Probe** ve skupině **Drilling** na pásu karet [operací](@/guide/operations/_index.md). Samotné karty a to, co se vybere kliknutím, popisuje uvedená stránka; co obecně znamená odmítnutí, viz [Jak číst odmítnutí](@/guide/reference/refusals.md).
+Tato stránka je referencí k **Probe** ve skupině **Probe** na pásu karet [operací](@/guide/operations/_index.md). Samotné karty a to, co se vybere kliknutím, popisuje uvedená stránka; co obecně znamená odmítnutí, viz [Jak číst odmítnutí](@/guide/reference/refusals.md).
 
 Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min).
 
@@ -81,4 +81,4 @@ Postprocesory Fanuc, Haas, Sinumerik, Mazak, Doosan DNM a Tormach zapisují sní
 
 ---
 
-**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=cs&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Navrhněte změnu:** [opravit překlad](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28cs%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) nebo [opravit anglický text](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28cs%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=cs&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

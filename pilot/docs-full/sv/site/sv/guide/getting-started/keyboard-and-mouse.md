@@ -33,6 +33,8 @@ Den här sidan listar de tangenter och pekargester som CamCraft har kopplat i da
 
 Nytt, öppna, spara, posta, avsluta, kopiera, klistra in och ta bort gör ingenting medan ett textfält har tangentbordet, så en inskriven bokstav öppnar aldrig en dialogruta. Ångra och gör om fungerar överallt.
 
+Tangenterna som ändrar dokumentet bakom ett fönster (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P och I) gör inte heller något medan ett biblioteks-, redigerings-, inställnings- eller frågefönster är öppet, till exempel verktygsbiblioteket, och statusraden anger vilket fönster som håller tangenten; File-tangenterna (New, Open, Save, Post, Quit) fungerar fortfarande.
+
 ## Fönster och frågerutor
 
 Escape stänger det översta fönstret i en stapel: **Tips**, **Keyboard shortcuts**, **Panel setups**, inmatningsrutan **Set API key** och liknande fönster. Ett tryck stänger ett fönster, aldrig det som ligger under, och Escape väntar medan en frågeruta är öppen. Om inmatningsrutan **Set API key** stängs sparas ingenting.
@@ -152,7 +154,7 @@ I en smal Properties-panel, till exempel vid 1280 x 720, går knappen **Set** f�
 Följande har i dag ingen bindning till tangentbord eller mus i appen:
 
 - Ctrl med piltangenterna för att panorera.
-- Ett kortkommando för menyfliksområdets Paths och Deviate, eller för grupperna under Setup (Setups, Stock, Origin, Tools).
+- Ett kortkommando för Paths och Deviate, eller för kommandona i gruppen Setup (Setup, Stock, Origin, Tools).
 - Markera allt (Cmd+A eller Ctrl+A) utanför ett textfält.
 - I standardmusmappningen: panorering genom att dra med Ctrl, Shift eller Alt, eller med enbart mittknappen. Andra mappningar har detta.
 - Escape eller Enter i maskinredigeraren och redigeraren för verktygsform. Båda håller ett utkast som du skriver in, så ingen tangent tillämpar eller förkastar det: använd **Apply**, **Revert to mounted** eller stängningsknappen.
@@ -160,4 +162,4 @@ Följande har i dag ingen bindning till tangentbord eller mus i appen:
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

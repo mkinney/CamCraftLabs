@@ -17,7 +17,7 @@ Un fișier de mașină (`.mch`) declară un **tip**: `mill`, `router`, `lathe`, 
 |---|---|---|---|
 | Mașină de frezat | Frezare 2D, Frezare 3D, Găurire, Prelucrare pe mai multe axe | orice post-procesor de frezare | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Router | aceleași operații ca la mașina de frezat, cu opțiuni pentru router | orice post-procesor de frezare | Tormach 24R, xsTECH, Sienci AltMill |
-| Strung | Strunjire, plus găurirea axială cu burghiul | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (în stadiu de ciornă) | Centru de strunjire cu 2 axe, Tormach 8L, 15L, 15LX |
+| Strung | Strunjire, plus găurirea axială cu burghiul | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D și 801T, în stadiu de ciornă), Centroid CNC12 Lathe (în stadiu de ciornă), Doosan Puma Lathe (în stadiu de ciornă) | Centru de strunjire cu 2 axe, Tormach 8L, 15L, 15LX |
 | Frezare-strunjire (scule antrenate) | frezare și strunjire | orice post-procesor de frezare și de strung, cu excepția Heidenhain Klartext | Multitasking 5-axis |
 | Plasmă | Doar profil cu plasmă | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM cu sârmă / cu electrod masiv | Contur cu sârmă (EDM cu sârmă); Sinker Burn, Side Burn (EDM cu electrod masiv) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (completați datele lor EDM), AGIECUT Classic 2S (șablon, numai pentru post-procesorul Agie Wire EDM (AgieVision)), G-EDM Wire EDM (șablon, pentru post-procesorul G-EDM Wire EDM; introduceți cursele și regimurile de electroeroziune ale mașinii dumneavoastră), Brother HS-70A (introduceți cursele sale; înlocuiți regimurile de electroeroziune date ca exemplu); furnizați un fișier pentru mașina EDM cu electrod masiv |
@@ -30,7 +30,7 @@ Lista de selecție afișează post-procesoarele pentru tipul de mașină al ampl
 
 ## Mașină de frezat
 
-Tipul implicit. Panglica afișează secțiunile de frezare (2D, 3D, Găurire, Prelucrare pe mai multe axe). Axele rotative din fișier deblochează operațiile cu axă rotativă și de prelucrare pe mai multe axe; o axă care declară o direcție de înclinare (un cap înclinabil sau un trunnion) înclină freza, în timp ce o masă rotativă C doar rotește piesa. Un program care cere o înclinare pe care mașina nu o poate susține este refuzat cu un mesaj care o numește.
+Tipul implicit. Panglica afișează grupurile de frezare (2D, Drill, 3D, Probe). Axele rotative din fișier adaugă grupul Multi-axis, cu operațiile cu axă rotativă și de prelucrare pe mai multe axe; o axă care declară o direcție de înclinare (un cap înclinabil sau un trunnion) înclină freza, în timp ce o masă rotativă C doar rotește piesa. Un program care cere o înclinare pe care mașina nu o poate susține este refuzat cu un mesaj care o numește.
 
 Pentru pregătirea lucrărilor 3+2, continue pe 4 axe și pe 5 axe, mașinile și post-procesoarele care le permit și ce se verifică, consultați [Prelucrarea pe 4 și 5 axe](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Post-procesorul citește din fișierul de mașină aceste setări ale comenzii C
 
 - `controller.haas_control` selectează `classic` sau `ngc` pentru post-procesorul Haas atunci când **Control generation** este setat pe **From machine**. Șablonul Haas VF-7 Classic selectează `classic`. Dacă acest câmp lipsește, post-procesorul folosește NGC.
 - `controller.work_offset_max` este ultimul rând de presetări al comenzii CNC. Post-procesorul refuză un work offset mai mare și numește amplasarea.
+- `general.pallet_changer` este true sau false. True înseamnă că mașina are un schimbător cu două palete. Post-procesorul LinuxCNC scrie atunci M60 între două secțiuni care numesc palete diferite, după retragere, și numai pentru aceste două nume. O valoare care nu este true sau false este refuzată, iar mesajul o numește. Un program care numește o a treia paletă sau care numește o paletă numai pe unele secțiuni este refuzat, iar mesajul îl numește. Post-procesorul citește paleta din fluxul programului.
 - `tooling.marking_head` declară capul de marcare al unei mașini cu plasmă, cu jet de apă sau laser: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` și `dy` reprezintă poziția capului de marcare față de capul de tăiere, în unitatea de lungime a fișierului. `on_code` și `off_code` sunt numere de coduri M de la 1 la 999. Un cod pe care comanda CNC îl folosește deja (M0-M9, M30, M60, M200-M213) este refuzat, iar mesajul îl numește; la fel sunt refuzate două coduri egale, un offset zero și un cap de marcare pe alt tip de mașină. Un Center Punch care marchează cu capul de marcare are nevoie de acest bloc.
 - `tooling.max_tool_number` este cel mai mare număr al sculei din tabela de scule. Orice post-procesor refuză un număr al sculei mai mare și îl numește în mesaj, înainte de a scrie programul: "tool number ... is above the machine tool table maximum ..." (numărul sculei depășește maximul din tabela de scule a mașinii). Renumerotați scula sau declarați în fișierul mașinii limita reală a comenzii CNC. O mașină care nu declară nicio limită păstrează regula proprie a post-procesorului. Mașinile de frezat Tormach PathPilot livrate declară 1000, iar strungurile PathPilot 99.
 - `tooling.d_number: "tool-number"` face ca post-procesorul Siemens 840D să scrie un tăiș D egal cu numărul sculei T.
@@ -95,13 +96,13 @@ Biblioteca furnizează și mașinile **Sienci AltMill 2x4**, **4x4** și **4x8**
 
 ## Strung
 
-Arborele principal de lucru rotește piesa; X este un diametru. Panglica afișează Găurire (operația axială cu burghiu) și Strunjire. Operațiile de frezare sunt refuzate pe un strung, iar operația cu burghiu este admisă numai pentru că o gaură pe axa arborelui principal este cea mai simplă gaură pentru revolver: o gaură din afara axei este refuzată, iar mesajul o numește.
+Arborele principal de lucru rotește piesa; X este un diametru. Panglica afișează Turning și Drill (operația axială cu burghiu). Operațiile de frezare sunt refuzate pe un strung, iar operația cu burghiu este admisă numai pentru că o gaură pe axa arborelui principal este cea mai simplă gaură pentru revolver: o gaură din afara axei este refuzată, iar mesajul o numește.
 
 O amplasare pe strung poate declara o **limită de turație pentru sistemul de prindere a piesei**, adică maximul nominal al platoului cu bacuri sau al bucșei elastice. La viteză de așchiere constantă (G96), plafonul de turație post-procesat este cel mai mic dintre cel al mașinii, cel al sculei și cel al sistemului de prindere a piesei. La turație constantă (G97), o operație care depășește limita este refuzată la verificarea programului, niciodată plafonată fără avertisment. Cursele saniilor sunt evaluate pe traseul post-procesat.
 
 Fișierele Tormach 8L, 15L Slant-PRO și 15LX Slant-PRO declară tarodare rigidă (din manualele lor de operare), așa că fereastra Machines afișează **yes** pentru ele. În fereastra de vizualizare, axa arborelui principal al unui strung este orientată de la stânga la dreapta, iar spațiul său de lucru este un cilindru în jurul acelei axe.
 
-Post-procesoare: Fanuc Lathe (implicit pentru un strung) și Tormach PathPilot Lathe.
+Post-procesoare: Fanuc Lathe (implicit pentru un strung), Tormach PathPilot Lathe și Siemens Sinumerik Lathe (808D și 801T, în stadiu de ciornă — un utilizator care are mașina trebuie să execute o așchiere în gol și să trimită un **Machine support report** înainte ca rândul să spună **acceptat**).
 
 Refuzuri frecvente: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` și `<post> does not serve <machine>, a turning machine` (un post-procesor de frezare pe o amplasare de strung).
 
@@ -160,4 +161,4 @@ Operațiile sunt evaluate în raport cu mașina la post-procesare, așa că trec
 
 ---
 
-**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ro&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Sugerați o modificare:** [corectați traducerea](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ro%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) sau [corectați textul în engleză](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ro%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ro&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -5,28 +5,28 @@
 
 use super::Plugin;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::ui::{
-    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, Tab,
-    TableSpec, UiEvent, Widget,
+use super::craft::plugin::ui_v2::{
+    BindableBool, ButtonSpec, Column, Declarations, DesignKind, DockZone, Layout, ListSpec, Node,
+    PanelSpec, RibbonGroup, RibbonTab, SelectionMode, Tab, TableSpec, UiEvent, Widget,
+    WorkspaceSpec,
 };
 use crate::report;
 
 plugin_panel::wit_ui!();
 
-impl super::exports::craft::plugin::ui_provider::Guest for Plugin {
-    /// The same panel as `runtime.ui` in plugin.json, from the constants in report.rs, with the
-    /// labels in the language the Settings chose (CamCraftLabs#1504). The tag is on a key of its
-    /// own and no JSON, so this stays cheap on the listener's fixed fuel.
+impl super::exports::craft::plugin::ui_provider_v2::Guest for Plugin {
+    /// The same panel as `runtime.ui` in plugin.json, from the constants in report.rs.
+    /// Its labels are always the English ones of plugin.json, never in the language of the Settings:
+    /// SolidCraft refuses each call of a plugin whose `describe` differs from the approved manifest
+    /// (CamCraftLabs#1504).
     fn describe() -> Declarations {
-        let language = super::language::chosen();
-        machinability::text::with_language(&language, || {
-            declarations(
-                crate::options::PANEL,
-                report::PANEL_TITLE,
-                &report::LAYOUT,
-                crate::text::t,
-            )
-        })
+        declarations(
+            crate::options::PANEL,
+            report::PANEL_TITLE,
+            &report::LAYOUT,
+            &crate::layout::WORKSPACES,
+            crate::text::t,
+        )
     }
 
     fn on_event(_event: UiEvent) -> Result<(), PluginError> {

@@ -52,12 +52,12 @@ CamCraft neveido atsevišķu uzstādījumu katram leņķim. Vienā uzstādījum�
 
 1. **Uzstādiet darbgaldu.** Pārlūkā noklikšķiniet uz rindas **Machine**. Sarakstā **Library** izvēlieties `Tormach 770MX + microARC 4`. Darbgalds tiek uzstādīts uzreiz. Darbgalda failā ir norādīta griešanās ass ar nosaukumu A ap X, bez ass gājiena ierobežojuma (PathPilot uzskata A par nepārtrauktu asi bez programmatiskas robežas). Tajā norādīts arī `nose_to_axis` 10.6 (collās, no vārpstas gala līdz A viduslīnijai, kad Z ir augšējā stāvoklī). Šo skaitli izmanto [indeksēšanas pagrieziena telpas pārbaude](@/guide/multi-axis/checks.md).
 2. **Izvēlieties postprocesoru.** Pārlūkā noklikšķiniet uz rindas **Post** un sarakstā izvēlieties `Tormach PathPilot`.
-3. **Iestatiet mērvienību.** Lentē noklikšķiniet uz {{ <icon name="tree-stock" /> }} **Stock**. Rindā **Units** izvēlieties **Inches**. Dokumenta mērvienība ir arī postprocesora izveidotās programmas mērvienība, tāpēc šī programma sākas ar `G20`.
+3. **Iestatiet mērvienību.** Tajā pašā lapā rindā **Program units** izvēlieties **Inches**. Dokumenta mērvienība ir arī postprocesora izveidotās programmas mērvienība, tāpēc šī programma sākas ar `G20`.
 
 ## Modelis, sagatave un darba koordinātu sistēmas nulles punkts
 
-1. **Importējiet modeli.** Noklikšķiniet uz {{ <icon name="folder-open" /> }} **Model** un izvēlieties `examples/models/first-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Sagataves (Stock) lapā redzams modeļa izmērs: 1.5 x 0.75 x 0.75 in. Stieņa ass ir X ass. Brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
-2. **Pielāgojiet sagatavi.** Sagataves (Stock) lapā izvēlieties **Box**, iestatiet **Fit margin** uz 0 un noklikšķiniet uz **Fit to Models**. Tagad sagatave ir kaste, kurā ietilpst apaļstienis: **Length (X)** 1.5, **Width (Y)** 0.75 un **Height (Z)** 0.75, ar **X center** -0.75, **Y center** 0 un **Z bottom** -0.375. Cylinder sagatave vienmēr ir vērsta gar Z, tāpēc tā nevar būt stienis gar X. Kaste pieskaras stienim četrās skaldnēs, kuras šajā darbā apstrādā.
+1. **Importējiet modeli.** Izvēlieties **File** > **Import model…** un atlasiet `examples/models/first-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Sagataves (Stock) lapā redzams modeļa izmērs: 1.5 x 0.75 x 0.75 in. Stieņa ass ir X ass. Brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
+2. **Pielāgojiet sagatavi.** Atveriet grupas **Setup** izvēlni (noklikšķiniet uz tās nosaukuma zem pogām) un izvēlieties {{ <icon name="tree-stock" /> }} **Stock**. Izvēlieties **Box** un **Around the model** un iestatiet **Add sides**, **Add top** un **Add bottom** uz 0. Katra vērtība tiek piemērota, kad izejat no tās lauka. Tagad sagatave ir paralēlskaldnis, kurā ietilpst apaļstienis: **Length (X)** 1.5, **Width (Y)** 0.75 un **Height (Z)** 0.75, ar (sadaļā **Position and rotation**) **X center** -0.75, **Y center** 0 un **Z bottom** -0.375. Cylinder sagatave vienmēr ir vērsta gar Z, tāpēc tā nevar būt stienis gar X. Paralēlskaldnis pieskaras stienim četrās skaldnēs, kuras šajā darbā apstrādā.
 3. **Pārbaudiet darba koordinātu sistēmas nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0. Tad darba koordinātu sistēmas nulles punkts G54 ir stieņa brīvajā galā, uz A viduslīnijas.
 
 Darba koordinātu sistēmas nulles punktam jābūt uz A viduslīnijas. `tormach.cps` katru indeksēto griezumu ieraksta pagrieztās detaļas koordinātu sistēmā, un tas ir pareizi tikai tad, ja G54 Y0 un Z0 ir uz līnijas, ap kuru detaļa griežas. Uz darbgalda:
@@ -69,7 +69,7 @@ Darba koordinātu sistēmas nulles punktam jābūt uz A viduslīnijas. `tormach.
 
 ## Rīki
 
-Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New tool…**. Redaktors sākumā piedāvā gala frēzi. Izveidojiet divus instrumentus:
+Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New...** un **New tool…**. Redaktors sākumā piedāvā gala frēzi. Izveidojiet divus instrumentus:
 
 | Lauks | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ Katram instrumentam izvēlieties **Add tool**. Postprocesors instrumentus izvada
 
 ## Piecas operācijas
 
-Katra operācija ir {{ <icon name="op-slot" /> }} **Slot** no darba plūsmas cilnes **2D**: viens taisns gājiens starp diviem ievadītiem punktiem. Katrai tālāko tabulu rindai:
+Katra operācija ir {{ <icon name="op-slot" /> }} **Slot** no lentes grupas **2D**: viens taisns darba gājiens starp diviem ievadītiem punktiem. Katrai tālāko tabulu rindai:
 
 1. Pievienojiet **Slot**. Iestatiet tās **Tool** un atstājiet **Source** uz Stock (sagatave).
 2. Noklikšķiniet uz **Rename**, ierakstiet nosaukumu un izvēlieties **Apply name**.
@@ -311,4 +311,4 @@ Lietotāja saskarnes uzņemšana bez redzama loga (headless) ir pieejama. Šie r
 
 ---
 
-**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lv&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Ieteikt izmaiņu:** [labot tulkojumu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) vai [labot angļu tekstu](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28lv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=lv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -15,7 +15,7 @@ Unitate- eta koordenatu-akats gehienak bi zenbakik unitate bera edo zero bera du
 
 ## Dokumentuaren unitatea eta programaren unitatea
 
-CamCraft-en barruan luzera guztiak milimetrotan daude, beti. **Dokumentuaren unitatea** (milimetroak edo hazbeteak, Setup > Stock orriko **Units** ezarpenarekin aukeratua) lente bat besterik ez da: luzerak eta aitzinapenak nola erakusten eta idazten diren, eta mezuek nola aipatzen dituzten aldatzen du. Hazbetetan idatzitako balio bat milimetrotara bihurtzen da sartzen denean, eta gordetako geometria eta parametroak ez dira aldatzen lentea berriro aldatzen duzunean.
+CamCraft-en barruan luzera guztiak milimetrotan daude, beti. **Dokumentuaren unitatea** (milimetroak edo hazbeteak, Post orriko **Program units** ezarpenarekin aukeratua) lente bat besterik ez da: luzerak eta aitzinapenak nola erakusten eta idazten diren, eta mezuek nola aipatzen dituzten aldatzen du. Hazbetetan idatzitako balio bat milimetrotara bihurtzen da sartzen denean, eta gordetako geometria eta parametroak ez dira aldatzen lentea berriro aldatzen duzunean.
 
 **Programaren unitatea** postprozesatzaileak idazten duena da, eta dokumentuaren unitatea da: postprozesatzaile bakoitzari aukera hori ematen zaio, inoiz ez makinaren fitxategikoa.
 
@@ -77,4 +77,4 @@ Ikusi halaber [Loturak](@/guide/set-up/setups.md) eta [Postprozesatzea](@/guide/
 
 ---
 
-**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=eu&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Iradoki aldaketa bat:** [zuzendu itzulpena](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28eu%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) edo [zuzendu ingelesezko testua](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28eu%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=eu&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

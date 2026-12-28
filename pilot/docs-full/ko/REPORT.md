@@ -302,3 +302,37 @@ The corrected segments went through the tool's text checks, then `build` and `ch
 | retry | 1 | 4 | 7936 | 16263 | 513 | 0.04 | 0 |
 
 Wall time: 2026-12-25 07:56 PST to 2026-12-25 07:58 PST. List price is what the tokens would cost on the API; the run used a subscription.
+
+## Fourth run (2026-12-28)
+
+CamCraft's pages changed between `e2ef5d822b` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 47 segments that were
+new or changed (46 of `site/content`, 1 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 13 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 47 segments | 0 / 2 / 4 / 0 |
+| 3, 13 safety paragraphs | 0 / 1 / 0 / 0 |
+| 4, final pass | 0 / 0 / 0 / 0 |
+
+Class B:
+
+- `5110f30f`: "Still in solid" means uncut material; 솔리드 reads as a CAD solid body.
+- `beba03a2`: Speed was a bare 속도 beside feed rate, unclear that it is spindle speed; flute was 플루트, elsewhere 날.
+- `54bd2f2c`: "Z stop", "upper stop" and "stop of the Z slide" read as a physical stopper; now the travel limit of the Z axis.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 786 uses, 715 ok, 69 other sense, 2 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 10916 uses, 9889 ok, 950 other sense, 77 violations.
+- Violations in the segments of this run: 0.
+
+This is not a native review. Tokens and time were not recorded.

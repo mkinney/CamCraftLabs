@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | فريزة | تفريز 2D، تفريز 3D، الثقب، متعدد المحاور | كل معالجات التفريز اللاحقة | VMC 3-axis، Tilt-head 5-axis، Tormach، Carvera |
 | راوتر | العمليات نفسها المتاحة للفريزة، مع خيارات الراوتر | كل معالجات التفريز اللاحقة | Tormach 24R، xsTECH، Sienci AltMill |
-| مخرطة | الخراطة، إضافةً إلى عملية الثقب المحوري (Drill) | Fanuc Lathe، Haas Lathe، Tormach PathPilot Lathe، Centroid CNC12 Lathe (مسودة) | Turning center 2-axis، Tormach 8L، 15L، 15LX |
+| مخرطة | الخراطة، إضافةً إلى عملية الثقب المحوري (Drill) | Fanuc Lathe، Haas Lathe، Tormach PathPilot Lathe، Siemens Sinumerik Lathe (808D و801T، مسودة)، Centroid CNC12 Lathe (مسودة)، Doosan Puma Lathe (مسودة) | Turning center 2-axis، Tormach 8L، 15L، 15LX |
 | تفريز وخراطة (أدوات دوّارة) | التفريز والخراطة | كل معالجات التفريز والمخرطة اللاحقة، ما عدا Heidenhain Klartext | Multitasking 5-axis |
 | بلازما | Plasma Profile فقط | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM بالسلك / بالغاطس | Wire Contour (EDM بالسلك)؛ Sinker Burn، Side Burn (EDM بالغاطس) | Generic ISO Wire EDM، Sodick Wire EDM (Mark 21)، Sodick Wire EDM (LN2W)، Agie Wire EDM (AgieVision)، G-EDM Wire EDM، Brother HS Wire EDM؛ Sinker EDM (ISO) | Sodick ALC400G، Sodick AQ600L (أكمل بيانات EDM الخاصة بهما)، AGIECUT Classic 2S (قالب، لمعالج Agie Wire EDM (AgieVision) اللاحق فقط)، G-EDM Wire EDM (قالب، لمعالج G-EDM Wire EDM اللاحق؛ أدخل مشاوير المحاور والشروط الخاصة بك)، Brother HS-70A (أدخل مشاوير محاورها؛ واستبدل الشروط المعطاة كمثال)؛ أما الغاطس فزوّده بملف ماكينة من عندك |
@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## فريزة
 
-النوع الافتراضي. يعرض الشريط أقسام التفريز (2D، 3D، الثقب، متعدد المحاور). تفتح المحاور الدوّارة في الملف عمليات المحاور الدوّارة والعمليات متعددة المحاور؛ والمحور الذي يصرّح باتجاه ميل (رأس قابل للإمالة أو trunnion) يُميل أداة القطع، أما طاولة C فلا تفعل سوى تدوير القطعة. ويُرفض البرنامج الذي يطلب إمالة لا تستطيع الماكينة تحقيقها، مع ذكر اسمها.
+النوع الافتراضي. يعرض الشريط مجموعات التفريز (2D، Drill، 3D، Probe). تضيف المحاور الدوّارة في الملف مجموعة Multi-axis التي تضم عمليات المحاور الدوّارة والعمليات متعددة المحاور؛ والمحور الذي يصرّح باتجاه ميل (رأس قابل للإمالة أو trunnion) يُميل أداة القطع، أما طاولة C فلا تفعل سوى تدوير القطعة. ويُرفض البرنامج الذي يطلب إمالة لا تستطيع الماكينة تحقيقها، مع ذكر اسمها.
 
 لمعرفة كيفية إعداد أعمال 3+2 والأعمال المستمرة ذات 4 محاور و5 محاور، والماكينات والمعالجات اللاحقة التي تتيحها، وما الذي يُفحص، راجع [التشغيل ذو 4 محاور و5 محاور](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ aliases = ["guide/machines/"]
 
 - يختار `controller.haas_control` إما `classic` أو `ngc` لمعالج Haas اللاحق عندما يكون **Control generation** مضبوطًا على **From machine**. ويختار قالب Haas VF-7 Classic القيمة `classic`. وإذا كان الحقل غائبًا، يستخدم المعالج اللاحق NGC.
 - `controller.work_offset_max` هو آخر صف ضبط مسبق (preset) في وحدة التحكم. يرفض المعالج اللاحق صفر الشغلة الأعلى منه ويذكر اسم تثبيت الشغلة.
+- قيمة `general.pallet_changer` هي true أو false. تعني true أن للماكينة مكوكًا ذا منصتين. عندئذ يكتب معالج LinuxCNC اللاحق M60 بين قسمين يسمّيان منصتين مختلفتين، بعد التراجع، ولهذين الاسمين فقط. القيمة التي ليست true ولا false تُرفض برسالة تذكرها بالاسم. البرنامج الذي يسمّي منصة ثالثة، أو الذي يسمّي منصة في بعض الأقسام فقط، يُرفض برسالة تذكر اسمه. يقرأ المعالج اللاحق المنصة من تدفق البرنامج.
 - يحدد `tooling.marking_head` رأس التعليم في ماكينة البلازما أو القطع بنفث الماء أو الليزر: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. ويمثل `dx` و`dy` موضع رأس التعليم بالنسبة إلى رأس القطع، بوحدة الطول المستخدمة في الملف. أما `on_code` و`off_code` فهما رقما رمزَي M من 1 إلى 999. والرمز الذي تستخدمه وحدة التحكم من قبل (M0-M9 وM30 وM60 وM200-M213) يُرفض برسالة تذكره بالاسم، وكذلك يُرفض بالاسم الرمزان المتساويان، والإزاحة التي مقدارها صفر، ورأس التعليم على ماكينة من نوع آخر. ويحتاج Center Punch الذي يُعلِّم برأس التعليم إلى هذه الكتلة.
 - `tooling.max_tool_number` هو أعلى رقم أداة في جدول الأدوات. ويرفض كل معالج لاحق أي رقم أداة أعلى منه مع ذكر هذا الرقم، قبل أن يكتب البرنامج: "tool number ... is above the machine tool table maximum ..." (رقم الأداة أعلى من الحد الأقصى لجدول أدوات الماكينة). أعد ترقيم الأداة، أو اذكر الحد الحقيقي لوحدة التحكم في ملف الماكينة. والماكينة التي لا تذكر حدًا تبقى خاضعة لقاعدة المعالج اللاحق نفسه. تذكر ملفات فريزات Tormach PathPilot المرفقة بالبرنامج 1000، وملفات مخارط PathPilot تذكر 99.
 - يجعل `tooling.d_number: "tool-number"` المعالج اللاحق لـ Siemens 840D يكتب حد قطع D مساويًا لرقم الأداة T.
@@ -95,13 +96,13 @@ aliases = ["guide/machines/"]
 
 ## مخرطة
 
-يدير عمود دوران الشغلة القطعة؛ وX قطر. يعرض الشريط التثقيب Drilling (عملية الثقب المحوري Drill) والخراطة Turning. تُرفض عمليات التفريز على المخرطة، ولا تُقبل عملية الثقب (Drill) إلا لأن الثقب على امتداد محور عمود الدوران هو أبسط ثقب يصنعه البرج: أما الثقب الخارج عن المحور فيُرفض مع ذكره بالاسم.
+يدير عمود دوران الشغلة القطعة؛ وX قطر. يعرض الشريط Turning وDrill (عملية الثقب المحوري Drill). تُرفض عمليات التفريز على المخرطة، ولا تُقبل عملية الثقب (Drill) إلا لأن الثقب على امتداد محور عمود الدوران هو أبسط ثقب يصنعه البرج: أما الثقب الخارج عن المحور فيُرفض مع ذكره بالاسم.
 
 يمكن لإعداد المخرطة أن يحدد **حد دورات تثبيت الشغلة (rpm)**، وهو الحد الأقصى المقنن للظرف أو للظرف الحلقي (الكوليت). عند ثبات سرعة القطع (G96) يكون سقف rpm المُخرَج بعد المعالجة اللاحقة هو الأدنى بين حد الماكينة وحد الأداة وحد تثبيت الشغلة. وعند ثبات rpm ‏(G97) تُرفض العملية التي تتجاوز الحد عند بوابة البرنامج، ولا تُخفَّض قيمتها أبدًا دون إعلام. وتُقيَّم أشواط المنزلقات على المسار المُخرَج من المعالج اللاحق.
 
 تنص ملفات Tormach 8L و15L Slant-PRO و15LX Slant-PRO على القلوظة الصلبة (من أدلة المشغّل الخاصة بها)، ولذلك تعرض نافذة Machines القيمة **yes** لها. في منفذ العرض، يمتد محور عمود دوران المخرطة من اليسار إلى اليمين، وحيّز عملها أسطوانة حول ذلك المحور.
 
-المعالجات اللاحقة: Fanuc Lathe (الافتراضي للمخرطة) وTormach PathPilot Lathe.
+المعالجات اللاحقة: Fanuc Lathe (الافتراضي للمخرطة)، وTormach PathPilot Lathe، وSiemens Sinumerik Lathe (808D و801T، مسودة — يجب على مستخدم لديه الماكينة أن ينفّذ قطعًا في الهواء ويقدّم **Machine support report** قبل أن يذكر الصف **supported**).
 
 حالات الرفض الشائعة: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)` و`turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm` و`move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` و`<post> does not serve <machine>, a turning machine` (معالج تفريز لاحق على إعداد مخرطة).
 
@@ -160,4 +161,4 @@ aliases = ["guide/machines/"]
 
 ---
 
-**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ar&commit=2a9f5cb0f731be03da2670b3dbdc9f84cbf27062).
+**اقترح تغييرًا:** [صحّح الترجمة](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ar%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) أو [صحّح النص الإنجليزي](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ar%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ar&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -33,6 +33,8 @@ Denne siden viser tastene og pekerbevegelsene som CamCraft bruker i dag. Hver ra
 
 Ny, åpne, lagre, postprosesser, avslutt, kopier, lim inn og slett gjør ingenting mens et tekstfelt har tastaturfokus, så en inntastet bokstav åpner aldri en dialogboks. Angre og gjør om virker overalt.
 
+Tastene som endrer dokumentet bak et vindu (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P og I), gjør heller ingenting mens et vindu for bibliotek, redigering, innstillinger eller spørsmål er åpent, for eksempel verktøybiblioteket, og statuslinjen sier hvilket vindu som har tasten; File-tastene (New, Open, Save, Post, Quit) virker fortsatt.
+
 ## Vinduer og spørsmålsdialoger
 
 Escape lukker det øverste vinduet i en stabel: **Tips**, **Keyboard shortcuts**, **Panel setups**, inntastingsvinduet **Set API key** og lignende vinduer. Ett trykk lukker ett vindu, aldri det som ligger under, og Escape venter mens en spørsmålsdialog er åpen. Hvis du lukker inntastingsvinduet **Set API key**, lagres ingenting.
@@ -152,7 +154,7 @@ I en smal Properties-rute, for eksempel ved 1280 x 720, er **Set**-knappen for f
 Disse har ingen tilordning til tastatur eller mus i appen i dag:
 
 - Ctrl sammen med piltastene for å panorere.
-- En snarvei til Paths og Deviate på båndet, eller til Setup-gruppene (Setups, Stock, Origin, Tools).
+- En snarvei til Paths og Deviate, eller til kommandoene i Setup-gruppen (Setup, Stock, Origin, Tools).
 - Merke alt (Cmd+A eller Ctrl+A) utenfor et tekstfelt.
 - I standard museoppsett: panorere med Ctrl-, Shift- eller Alt-draing, eller med midtknappen alene. Andre oppsett har disse.
 - Escape eller Enter i maskinredigeringen og i redigeringen av verktøyform. Begge holder på et utkast som du skriver inn, så ingen tast tar det i bruk eller forkaster det: bruk **Apply**, **Revert to mounted** eller lukkeknappen.
@@ -160,4 +162,4 @@ Disse har ingen tilordning til tastatur eller mus i appen i dag:
 
 ---
 
-**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=no&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Foreslå en endring:** [rett oversettelsen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28no%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rett den engelske teksten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28no%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=no&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

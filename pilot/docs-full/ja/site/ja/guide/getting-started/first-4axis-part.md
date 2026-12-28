@@ -52,12 +52,12 @@ CamCraft では、角度ごとに段取りを作るわけではありません�
 
 1. **機械を取り付けます。** ブラウザで **Machine** の行をクリックします。**Library** の一覧で `Tormach 770MX + microARC 4` を選びます。機械はすぐに取り付けられます。機械ファイルには、X まわりの A という名前の回転軸が、ストローク制限なしで定義されています（PathPilot は A を連続回転軸として扱い、ソフトリミットはありません）。また、`nose_to_axis` 10.6（インチ、Z の上端での主軸端から A 中心線まで）も定義されています。[割り出し時の旋回チェック](@/guide/multi-axis/checks.md) はこの数値を使います。
 2. **ポストを選びます。** ブラウザで **Post** の行をクリックし、一覧で `Tormach PathPilot` を選びます。
-3. **単位を設定します。** リボンの {{ <icon name="tree-stock" /> }} **Stock** をクリックします。**Units** の行で **Inches** を選びます。ドキュメントの単位はポスト出力するプログラムの単位にもなるため、このプログラムは `G20` で始まります。
+3. **単位を設定します。** 同じページの **Program units** の行で **Inches** を選びます。ドキュメントの単位はポスト出力するプログラムの単位にもなるため、このプログラムは `G20` で始まります。
 
 ## モデル、素材、ワーク原点オフセット
 
-1. **モデルをインポートします。** {{ <icon name="folder-open" /> }} **Model** をクリックし、`examples/models/first-4axis-part.obj` を選びます。OBJ ファイルには単位がなく、CamCraft はその数値をミリメートルとして読み込みます。Stock（素材）ページにモデルの寸法 1.5 x 0.75 x 0.75 in が表示されます。棒の軸は X 軸です。自由端は X 0 にあり、軸は Y 0、Z 0 を通ります。
-2. **素材を合わせます。** Stock（素材）ページで **Box** を選び、**Fit margin** を 0 にして **Fit to Models** をクリックします。これで素材は、丸棒がちょうど収まる直方体になります。**Length (X)** 1.5、**Width (Y)** 0.75、**Height (Z)** 0.75 で、**X center** は -0.75、**Y center** は 0、**Z bottom** は -0.375 です。Cylinder の素材は常に Z 方向に立つため、X 方向の棒にはできません。この直方体は、このジョブで切削する四つの面で棒に接します。
+1. **モデルをインポートします。** **File** > **Import model…** を選び、`examples/models/first-4axis-part.obj` を選びます。OBJ ファイルには単位がなく、CamCraft はその数値をミリメートルとして読み込みます。Stock（素材）ページにモデルの寸法 1.5 x 0.75 x 0.75 in が表示されます。棒の軸は X 軸です。自由端は X 0 にあり、軸は Y 0、Z 0 を通ります。
+2. **素材を合わせます。** **Setup** グループのメニューを開き（ボタンの下のグループ名をクリックします）、{{ <icon name="tree-stock" /> }} **Stock** を選びます。**Box** と **Around the model** を選び、**Add sides**、**Add top**、**Add bottom** を 0 にします。各値は、その欄を離れると適用されます。これで素材は、丸棒がちょうど収まる直方体になります。**Length (X)** 1.5、**Width (Y)** 0.75、**Height (Z)** 0.75 で、（**Position and rotation** の下の）**X center** は -0.75、**Y center** は 0、**Z bottom** は -0.375 です。Cylinder の素材は常に Z 方向に立つため、X 方向の棒にはできません。この直方体は、このジョブで切削する四つの面で棒に接します。
 3. **ワーク原点オフセットを確認します。** {{ <icon name="tree-wcs" /> }} **Origin** をクリックします。**X origin**、**Y origin**、**Z origin** は 0 のままにします。これでワーク原点オフセット G54 は、棒の自由端の A 中心線上になります。
 
 ワーク原点オフセットは A 中心線上になければなりません。`tormach.cps` は、割り出した各切削を回転後の部品の座標系で出力します。これが正しくなるのは、G54 の Y0 と Z0 が部品の回転中心線上にある場合だけです。機械では次のようにします。
@@ -69,7 +69,7 @@ CamCraft では、角度ごとに段取りを作るわけではありません�
 
 ## ツール
 
-{{ <icon name="tools" /> }} **Tools** をクリックし、続いて **New tool…** をクリックします。エディタは、エンドミルが選ばれた状態で開きます。工具を二本作成します。
+{{ <icon name="tools" /> }} **Tools** をクリックし、次に **New...** と **New tool…** をクリックします。エディタは、エンドミルが選ばれた状態で開きます。工具を二本作成します。
 
 | 項目 | T1 | T2 |
 |---|---|---|
@@ -86,7 +86,7 @@ T1 は 1/4 in のフラットエンドミルです。その平らな底刃で、
 
 ## 五つの加工ステップ
 
-各加工ステップは、**2D** ワークフロータブの {{ <icon name="op-slot" /> }} **Slot** です。入力した二点の間を、直線で一回パスします。下の各テーブルの行ごとに、次の操作を行います。
+各加工ステップは、リボンの **2D** グループの {{ <icon name="op-slot" /> }} **Slot** です。入力した二点の間を、直線で一回パスします。下の各テーブルの行ごとに、次の操作を行います。
 
 1. **Slot** を追加します。その **Tool** を設定し、**Source** は Stock（素材）のままにします。
 2. **Rename** をクリックし、名前を入力して **Apply name** を選びます。
@@ -311,4 +311,4 @@ microARC 4向けの連続4軸出力に対応しています。PathPilotシミュ
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ja&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ja%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ja%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ja&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。

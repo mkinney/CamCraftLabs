@@ -1,0 +1,1 @@
+- Follow M70 to M73 on LinuxCNC and PathPilot: the modes after an M72 are those that the program saved. Refuse an M72 with no save at its call level (LinuxCNC). A later block of a G33 or G33.1 that moves only a rotary axis needs its K too.

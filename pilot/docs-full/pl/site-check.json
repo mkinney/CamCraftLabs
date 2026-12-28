@@ -1,13 +1,13 @@
 {
- "commit": "c39e07785e426121553c175251da5c02a643dd0c",
+ "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
  "languages": {
   "pl": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 7797,
-    "ok": 6520,
-    "other_sense": 1269,
+    "uses": 7833,
+    "ok": 6554,
+    "other_sense": 1271,
     "violations": [
      {
       "page": "guide/check-and-post/order-of-operations.md",

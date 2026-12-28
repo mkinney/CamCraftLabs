@@ -168,11 +168,11 @@ fn the_check_is_a_ribbon_button_and_the_panel_is_declared() {
     for e in &buttons {
         assert!(entries.contains(e), "{e}");
     }
-    // Make mold (#576) and Export report (#574) both stay in the panel, and every manifest
-    // entry has a name and text in ENTRIES.
-    for e in ["make-mold", "export-report"] {
-        assert!(buttons.contains(&e), "{e} is not in the panel");
-    }
+    // Make mold (#576) stays in the panel and Export report (#574) is in the workspace's ribbon;
+    // every manifest entry has a name and text in ENTRIES.
+    assert!(buttons.contains(&"make-mold"));
+    let ribbon = &m["runtime"]["ui"]["workspaces"][0]["ribbon"];
+    assert!(ribbon.to_string().contains("\"export-report\""));
     let names: Vec<&str> = m["runtime"]["entries"]
         .as_array()
         .unwrap()

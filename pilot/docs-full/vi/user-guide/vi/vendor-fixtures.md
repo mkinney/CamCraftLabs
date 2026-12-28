@@ -12,7 +12,7 @@ Các nhà cung cấp tấm gá có lưới lỗ, tấm đế lắp trên bàn m�
 
 1. Chọn **File > Model** (Ctrl+O) và chọn tệp `.step` (hoặc `.stp`).
 2. Tệp STEP khai báo đơn vị inch được đọc theo inch và hiển thị theo milimét. Kiểm tra một kích thước đã biết so với bản vẽ của nhà cung cấp (ví dụ chiều dài tổng của một tấm). Nếu nó sai lệch 25.4 lần thì đơn vị của tệp không đúng như bản vẽ ghi; hãy yêu cầu nhà cung cấp gửi mô hình hệ mét hoặc mô hình đã sửa trước khi làm tiếp.
-3. **Setup > Stock** có lựa chọn **Units**, gồm **Millimeters** hoặc **Inches**. Nó chỉ thay đổi cách hiển thị và nhập số. Bản thân mô hình luôn được lưu theo milimét.
+3. Trang **Post** của gá đặt có lựa chọn **Program units**, gồm **Millimeters** hoặc **Inches**. Nó thay đổi cách hiển thị và nhập số, cũng như đơn vị của chương trình được xuất. Bản thân mô hình luôn được lưu theo milimét.
 4. Cụm lắp ráp STEP di chuyển, xoay hoặc lặp lại một chi tiết thông qua các thể hiện (occurrence) của nó sẽ bị từ chối, và thông báo nêu tên thân khối. CamCraft chưa áp dụng vị trí đặt trong cụm lắp ráp (#6707). Trước #6707, chi tiết như vậy được nhập vào sai vị trí, hoặc chỉ có một bản sao. Hãy yêu cầu nhà cung cấp gửi mô hình dưới dạng một chi tiết, hoặc xuất nó từ phần mềm CAD thành một chi tiết không có cấu trúc lắp ráp.
 
 ## 2. Định hướng mô hình để nó nằm trên bàn máy
@@ -49,4 +49,4 @@ Mô hình phải nằm trên bàn máy với bề mặt lắp úp xuống.
 
 ---
 
-**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28vi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28vi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=vi&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**Đề xuất thay đổi:** [sửa bản dịch](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28vi%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) hoặc [sửa văn bản tiếng Anh](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28vi%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=vi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

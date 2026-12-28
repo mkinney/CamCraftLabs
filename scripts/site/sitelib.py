@@ -10,10 +10,13 @@ from html import escape
 BANNER = "Labs evaluation build - not a released tool"
 CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
 
-# Appended to the style sheet of every page, also to the copied nclint-web page.
+# Appended to the style sheet of every page, also to the copied browser pages. The colours are those of
+# topbar.css, which follow the theme on every page, also on one with a theme switch of its own
+# (CamCraftLabs#1513). The light ones stand in for a page without the bar.
 BANNER_CSS = """
-.labs-banner{border:2px solid #7a4b00;background:#fff4dc;color:#1b1b1b;padding:.5rem .8rem;margin:0 0 1rem;font:14px/1.4 system-ui,sans-serif}
-.labs-banner code{font-family:ui-monospace,monospace}
+.labs-banner{border:2px solid var(--labs-note-border,#7a4b00);background:var(--labs-note-bg,#fff4dc);color:var(--labs-text,#1b1b1b);padding:.5rem .8rem;margin:0 0 1rem;font:14px/1.4 system-ui,sans-serif}
+/* The commit is one word of 40 letters: it may break on a phone (CamCraftLabs#1490). */
+.labs-banner code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
 """
 
 SITE_CSS = (

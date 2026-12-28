@@ -4,3 +4,4 @@ Japanese, chord: *弦*, *弦公差*, *弦誤差*. *弦長* only where the Englis
 Japanese, ramp: *ランプ*. *揺動* is only the orbit of sinker EDM.
 Japanese, the side of a cone: *側面*. *歯面* is the tooth face of a gear.
 Japanese, bold: after a punctuation mark, a closing `**` needs a space before a Japanese letter.
+Japanese, air that is only empty space: 空中, never 空切り, which is a test cut. Degrees in a sentence: 度.

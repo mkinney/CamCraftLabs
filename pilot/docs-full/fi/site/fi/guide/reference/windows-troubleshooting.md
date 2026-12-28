@@ -15,13 +15,13 @@ weight = 6
 Kokeile toista grafiikkataustajärjestelmää: se on reitti, jolla CamCraft piirtää ikkunansa. Sulje CamCraft, napsauta sen Windows-pikakuvaketta hiiren kakkospainikkeella, valitse **Properties** ja muokkaa kenttää **Target**. Pidä suoritettavan tiedoston polku lainausmerkeissä ja lisää valitsin sulkevan lainausmerkin jälkeen. Esimerkiksi näin, kun polun tilalle vaihdetaan oma asennuksesi:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Napsauta **Apply** ja käynnistä kyseinen pikakuvake. Kokeile yhtä taustajärjestelmää kerrallaan:
 
-- `--gpu-backend dx12` käyttää Direct3D 12:ta, Windowsin omaa grafiikkarajapintaa.
-- `--gpu-backend vulkan` käyttää Vulkania, vaihtoehtoista grafiikkarajapintaa, jonka yhteensopiva näytönohjaimen ajuri tarjoaa.
+- `--gpu-backend vulkan` käyttää Vulkania. Integroidulla AMD-näytönohjaimella CamCraft kokeilee jo valmiiksi Vulkania ennen Direct3D 12:ta. Jos näyttö menee mustaksi automaattisella valinnalla, käynnistä tällä valinnalla.
+- `--gpu-backend dx12` käyttää Direct3D 12:ta, Windowsin omaa grafiikkarajapintaa. Erillinen näytönohjain ja hybridikannettava kokeilevat edelleen tätä taustajärjestelmää ensin.
 - `--gpu-backend gl` käyttää OpenGL:ää, toista grafiikkarajapintaa, josta voi olla apua, kun ajurilla on ongelmia muiden taustajärjestelmien kanssa.
 
 Nämä valitsimet eivät korjaa ajuria eivätkä takaa, että jokin taustajärjestelmä toimii PC:ssäsi. Kirjaa ylös, mitkä niistä käynnistyvät onnistuneesti. Poista valitsin, kun haluat palata automaattiseen valintaan. Jos saat nimetyn virheilmoituksen, katso [Vianmääritys](@/guide/reference/troubleshooting.md).
@@ -60,7 +60,7 @@ CamCraft ylläpitää lokitiedostoa `%APPDATA%\camcraft\camcraft.log` ja kirjoit
 Jos haluat kokeilla toista grafiikkataustajärjestelmää, avaa **Command Prompt** (`cmd.exe`) ja suorita seuraava komento käyttäen oman suoritettavan tiedostosi polkua:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Toista ongelma ja sulje CamCraft. Tarkista ennen lokin jakamista, ettei siinä ole henkilökohtaisia tietoja. Koko tietokoneen jumittuminen voi estää viimeisten viestien kirjoittamisen.
@@ -75,4 +75,4 @@ Eräässä raportoidussa Parallelsin ARM-virtuaalikoneessa CamCraft toimi ohjelm
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

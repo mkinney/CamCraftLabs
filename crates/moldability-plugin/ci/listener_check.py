@@ -5,7 +5,7 @@
 Checks the design draft.sc with the installed release zip, then runs `changed` with a copy of
 the zip that asks for half the listener's fuel and its memory: on the checked design under a new
 revision the check is current; on the design boss.sc under the checked design's id (the shape an
-edit leaves) it is out of date. The install steps and the fuel check are the machinability
+edit leaves) it is out of date. On a design that no check has seen it draws the first page. The install steps and the fuel check are the machinability
 plugin's (its ci/plugin_listener.py, which says why half). Original code.
 """
 import json
@@ -35,10 +35,12 @@ def listener(zip_path, designs, solidcraft, scratch):
     def design(name):
         return os.path.abspath(os.path.join(designs, f"{name}.sc"))
 
+    fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), os.path.join(scratch, "unchecked"),
+                          {"checked": False})
     _, err = pl.sc_run(sc + ["exec", "--in", design("draft"), "plugin.run", json.dumps(
         {"path": installed, "approval": approval, "entry": "check", "params": {}})], settings)
     if err:
-        return [f"check: {err}"]
+        return fails + [f"check: {err}"]
     data = pl.user_data(settings, pl.plugin_id(zip_path)) or {}
     record = data.get("listener") or {}
     if not record.get("document_id") or not record.get("fingerprint"):

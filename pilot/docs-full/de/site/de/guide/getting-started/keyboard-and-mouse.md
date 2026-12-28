@@ -33,6 +33,8 @@ Diese Seite listet die Tasten und Zeigergesten auf, die CamCraft heute belegt. J
 
 Neu, Öffnen, Speichern, Ausgabe über den Postprozessor, Beenden, Kopieren, Einfügen und Löschen bewirken nichts, solange ein Textfeld die Tastatureingabe hat. So öffnet ein getippter Buchstabe nie einen Dialog. Rückgängig und Wiederholen funktionieren überall.
 
+Die Tasten, die das Dokument hinter einem Fenster ändern (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P und I), bewirken auch nichts, solange ein Bibliotheks-, Editor-, Einstellungs- oder Eingabefenster geöffnet ist, etwa die Werkzeugbibliothek, und die Statuszeile nennt das Fenster, das die Taste belegt; die Dateitasten (New, Open, Save, Post, Quit) funktionieren weiterhin.
+
 ## Fenster und Abfragen
 
 Escape schließt das oberste Fenster eines Stapels: **Tips**, **Keyboard shortcuts**, **Panel setups**, die Eingabe **Set API key** und ähnliche Fenster. Ein Tastendruck schließt ein Fenster, nie das darunterliegende, und Escape wartet, solange eine Abfrage offen ist. Beim Schließen der Eingabe **Set API key** wird nichts gespeichert.
@@ -152,7 +154,7 @@ In einem schmalen Bereich Properties, zum Beispiel bei 1280 x 720, bleiben die S
 Für Folgendes gibt es in der App derzeit keine Tasten- oder Mausbelegung:
 
 - Ctrl mit den Pfeiltasten zum Verschieben der Ansicht.
-- Ein Tastenkürzel für Paths und Deviate im Menüband oder für die Gruppen unter Setup (Setups, Stock, Origin, Tools).
+- Ein Tastenkürzel für Paths und Deviate oder für die Befehle der Gruppe Setup (Setup (Aufspannung), Stock (Rohteil), Origin (Nullpunkt), Tools (Werkzeuge)).
 - Alles auswählen (Cmd+A oder Ctrl+A) außerhalb eines Textfelds.
 - In der Standard-Mausbelegung: Verschieben der Ansicht durch Ziehen mit Ctrl, Shift oder Alt oder mit der mittleren Taste allein. Andere Belegungen bieten dies.
 - Escape oder Enter im Maschineneditor und im Editor für die Werkzeugform. Beide enthalten einen Entwurf, den Sie eintippen, deshalb wird er durch keine Taste übernommen oder verworfen: Verwenden Sie **Apply**, **Revert to mounted** oder die Schaltfläche zum Schließen.
@@ -160,4 +162,4 @@ Für Folgendes gibt es in der App derzeit keine Tasten- oder Mausbelegung:
 
 ---
 
-**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=de&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28de%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28de%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=de&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

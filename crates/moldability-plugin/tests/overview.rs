@@ -5,11 +5,10 @@
 
 use moldability_plugin::kept::Kept;
 use moldability_plugin::overview::{chosen, title};
-use moldability_plugin::report::NONE_ROW;
+use moldability_plugin::report::{NONE_ROW, is_info_row};
 use moldability_plugin::{Checked, check, options, select_params};
-use plugin_panel::Cell;
-use plugin_panel::overview::{CELL, MORE_ROW};
 use plugin_panel::width::of;
+use plugin_panel::{Cell, WIDTH};
 use serde_json::json;
 use std::collections::BTreeSet;
 
@@ -40,7 +39,6 @@ fn listed(cells: &[(String, Cell)]) -> BTreeSet<usize> {
 fn choose(p: &Kept, line: usize) -> Kept {
     Kept {
         chosen: Some(line),
-        more: true,
         ..p.clone()
     }
 }
@@ -74,12 +72,13 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
         all.into_iter().collect::<BTreeSet<_>>(),
         (1..=whole).collect()
     );
-    // The names are plain, and no cell is longer than its column.
+    // The names are plain, and no row is longer than the panel.
     let names = mold::rules::rules().expect("rules");
     assert_eq!(title(&names, "MOLD-WALL"), steps[0].title);
     for (path, cell) in &p.cells() {
-        if let (true, Cell::Text(t)) = (path.starts_with("/overview/"), cell) {
-            assert!(path.ends_with("/id") || of(t) <= CELL, "{path}: {t}");
+        assert!(!path.starts_with("/overview/"), "one list: {path}");
+        if let (true, Cell::Text(t)) = (path.ends_with("/text"), cell) {
+            assert!(of(t) <= WIDTH, "{path}: {t}");
         }
     }
 }
@@ -87,28 +86,38 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
 #[test]
 fn the_details_follow_the_chosen_line() {
     let c = checked("wall");
-    let whole = Kept {
-        more: true,
-        ..c.panel.clone()
-    };
-    let p = &whole;
-    let first = details(&p.cells());
-    assert!(first.iter().all(|(id, _)| id == NONE_ROW), "none is chosen");
-    assert_eq!(first[0].1, "Click a row to see its places and its fix.");
+    let p = &c.panel;
+    let lines: BTreeSet<&String> = p.overview.iter().map(|e| &e.line.id).collect();
+    let shut = details(&p.cells());
+    let opened = |id: &String| !is_info_row(id) && !lines.contains(id);
+    assert!(
+        !shut.iter().any(|(id, _)| opened(id)),
+        "none is chosen: {shut:?}"
+    );
+    let findings: Vec<&String> = p
+        .findings
+        .iter()
+        .chain(&p.hints)
+        .map(|(id, _)| id)
+        .collect();
     let score = |cells: &[(String, Cell)]| {
-        details(cells)
-            .iter()
-            .any(|(_, t)| t.contains("material pp"))
+        let all: Vec<String> = details(cells).into_iter().map(|(_, t)| t).collect();
+        all.join(" ").contains("material pp")
     };
     assert!(score(&p.cells()));
     for (k, e) in p.overview.iter().enumerate() {
         // A click on the line, and on any row of its details, chooses the same line.
         assert_eq!(chosen(&p.overview, &e.line.id), Some(k), "{e:?}");
         let cells = choose(p, k).cells();
-        assert_eq!(listed(&cells), e.numbers.iter().copied().collect(), "{e:?}");
         assert!(score(&cells));
-        for (id, _) in details(&cells).iter().filter(|(id, _)| id != NONE_ROW) {
-            assert_eq!(chosen(&p.overview, id), Some(k), "{id}");
+        // Every place of the line stands under it, and none of another line.
+        let rows: Vec<String> = details(&cells).into_iter().map(|(id, _)| id).collect();
+        for id in &findings {
+            let own = chosen(&p.overview, id) == Some(k);
+            assert_eq!(own || lines.contains(id), rows.contains(id), "{e:?}: {id}");
+        }
+        for other in &p.overview {
+            assert!(rows.contains(&other.line.id), "the other lines stay");
         }
         // The line selects the faces of its findings.
         if !e.line.id.ends_with('|') {
@@ -142,32 +151,10 @@ fn a_part_with_nothing_to_fix_says_so() {
         findings: vec![(NONE_ROW.into(), "No problems found.".into())],
         ..Kept::default()
     };
-    let cells = p.cells();
-    let text = |key: &str| {
-        let path = format!("/overview/0/{key}");
-        let found = cells.iter().find(|(p, _)| *p == path);
-        found.map(|(_, c)| c.clone())
-    };
-    assert_eq!(text("problem"), Some(Cell::Text("Nothing to fix".into())));
-    assert_eq!(text("id"), Some(Cell::Text(NONE_ROW.into())));
-}
-
-#[test]
-fn long_details_are_folded_under_a_long_table() {
-    let p = checked("wall").panel;
-    for k in 0..p.overview.len() {
-        let whole = details(&choose(&p, k).cells());
-        let short = details(
-            &Kept {
-                more: false,
-                ..choose(&p, k)
-            }
-            .cells(),
-        );
-        assert!(whole.iter().all(|(id, _)| id != MORE_ROW));
-        assert_eq!(short.len(), 6);
-        assert_eq!(whole[..5], short[..5]);
-        let text = format!("Click here to see all {} rows.", whole.len());
-        assert_eq!(short[5], (MORE_ROW.to_string(), text));
-    }
+    let rows = details(&p.cells());
+    assert!(
+        rows.iter().any(|(_, t)| t == "No problems found."),
+        "{rows:?}"
+    );
+    assert!(rows.iter().all(|(id, _)| is_info_row(id)));
 }

@@ -61,6 +61,9 @@ guide (`docs/user-guide`) and for the SolidCraft book. "Behind `main`" in the re
 "Safety warning": a sentence that warns of harm (`DANGER`, `HARM` and `TOLD` in the script) is new, gone or has other words. These
 pages first.
 
+First name the release: a file `releases.d/vN.N.0.txt` with the 40-digit commit of its tag. The Labs site then says "translated
+from CamCraft vN.N.0" on the pages of that commit; without the file it shows the commit alone.
+
 Then for each language, one language in one pull request:
 
 1. Bring the checkouts up to date: `git -C ../Camcraft fetch --tags origin`. Take the release tag as `--ref` for
@@ -141,6 +144,8 @@ fails on the old page and a new `build` repairs it, with no new translation.
 
 A bold text that is the name of a heading of the page (`see **Select a die opening** below`) gets the translated
 heading when the page is built, and `check` looks for it.
+A heading that is also a name in the app, which CamCraft's catalogue does not have, goes into `APP_NAMES` of
+[build.py](build.py): **Recipes** is a column of the tool list, so it stays English in bold.
 
 The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 

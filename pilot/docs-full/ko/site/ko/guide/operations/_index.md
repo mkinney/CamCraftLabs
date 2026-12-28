@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** 주축 회전수와 이송 속도.
 - **Machine:** 자체 기계 기능을 구동하는 일부 종류에만 있습니다.
 
-페이지에서 편집한 내용은 **Apply** 또는 {{ <icon name="act-generate" /> }} **Generate**를 클릭할 때까지 보류 상태입니다. 둘 다 Ctrl+Z(macOS에서는 Cmd+Z)로 실행 취소할 수 있습니다.
+페이지에서 편집한 내용은 **Apply** 또는 {{ <icon name="act-generate" /> }} **Generate**를 클릭할 때까지 보류 상태입니다. **Close**를 클릭하거나 다른 페이지로 이동해도 편집 내용이 적용되며, 페이지의 더 보기 메뉴에 있는 **Discard edits**는 편집 내용을 버립니다. 적용한 편집은 Ctrl+Z(macOS에서는 Cmd+Z)로 실행 취소할 수 있습니다.
 
 각 선삭 종류는 [선삭 작업](@/guide/operations/operations-turning.md)에 설정, 기본값, 흔한 거부 사례를 담은 별도의 섹션이 있습니다.
 
@@ -89,9 +89,9 @@ Edge 모드에서는 커서 아래에 모서리가 없으면 모서리들 사이
 
 {{ <icon name="act-generate" /> }} **Generate**는 툴패스를 계산하고 검사합니다. 작업은 다음 세 가지 상태 중 하나일 수 있습니다(브라우저 아이콘으로 표시됨).
 
-- {{ <icon name="badge-never" /> }} **아직 툴패스 없음:** 한 번도 생성된 적이 없습니다.
-- {{ <icon name="badge-stale" /> }} **오래됨:** 작업이 의존하는 항목(모델, 소재, 공구, 공작물 좌표계 오프셋 또는 작업 자체의 설정)이 생성 이후에 변경되었습니다. 다시 생성하십시오.
-- {{ <icon name="badge-ok" /> }} **생성됨:** 캐시된 툴패스가 입력과 일치합니다.
+- {{ <icon name="badge-never" /> }} **Never generated:** 한 번도 생성된 적이 없습니다.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** 작업이 의존하는 항목(모델, 소재, 공구, 공작물 좌표계 오프셋 또는 작업 자체의 설정)이 생성 이후에 변경되었습니다. 다시 생성하십시오.
+- {{ <icon name="badge-ok" /> }} **Up to date:** 캐시된 툴패스가 입력과 일치합니다.
 
 데스크톱 앱에서는 툴패스가 백그라운드에서 생성됩니다. 생성 중에는 뷰포트 상단 중앙의 카드에 **생성**과 함께 작업 이름, 다른 작업이 차례를 기다릴 때는 "(2 of 5)", 실행된 시간(초), 진행 막대, **Cancel generation** 버튼이 표시됩니다. 툴패스가 완성되거나, 생성이 거부되거나(이유는 **Issues** 카드에 남음), 사용자가 취소하면 카드가 사라집니다. Cancel은 이전 툴패스를 유지하고 대기 중인 작업을 버립니다.
 
@@ -119,4 +119,4 @@ CamCraft가 작업 {{ <icon name="badge-warning" /> }}의 일부에 대해 안�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

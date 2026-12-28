@@ -12,6 +12,8 @@ textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monos
 .drop { border: 2px dashed #888; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; }
 .drop.over { background: #eef3ff; border-color: #2a5bd7; }
 .drop label { display: inline; margin: 0; }
+/* The browser gives the chooser a width of its own, wider than a small phone (CamCraftLabs#1490). */
+.drop input { max-width: 100%; }
 details { margin-top: 0.75rem; }
 summary { cursor: pointer; font-weight: 600; }
 .fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; align-items: center; }
