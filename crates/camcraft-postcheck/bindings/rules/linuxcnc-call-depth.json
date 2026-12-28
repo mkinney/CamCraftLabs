@@ -1,0 +1,7 @@
+{
+  "control": "linuxcnc",
+  "rules": [
+    {"check": "o-words", "form": {"fault": "too_deep", "keywords": ["call"], "depth": 10}, "severity": "error",
+     "fact": {"subject": "O-call", "qualifier": "", "predicate": "limit", "object": "maximum call nesting depth 10", "source": "LinuxCNC Documentation (PDF)", "page": 990}}
+  ]
+}

@@ -98,7 +98,11 @@ pub fn plain(f: &Failure) -> Plain {
 pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
     let mut out = crate::panel::status(t("status.not_rated"));
     out.extend(plugin_panel::steps::answer_rows(t("step.answer.none"), ""));
-    out.extend(crate::report::say_first());
+    // The say lists say what to do: the press that failed is not answered by pressing again
+    // (CamCraftLabs#1498).
+    for bind in [plugin_panel::SAY_FIX, plugin_panel::SAY_ALL] {
+        out.extend(plugin_panel::say_rows(bind, &[p.todo.as_str()], 0));
+    }
     for table in ["step", "findings", "make"] {
         let texts = [p.problem.clone(), p.todo.clone()];
         out.extend(plugin_panel::text_rows(table, &texts));

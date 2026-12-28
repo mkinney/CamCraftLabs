@@ -1,0 +1,1 @@
+- Refuse ten O-word calls inside each other (LinuxCNC; a warning on PathPilot) and a G10 L10 or L11 with nothing to set (LinuxCNC). Warn of a G10 L20 with no axis word (LinuxCNC), and on Haas of a G74, G76, G77 or G150 with no Z, a G150 with no Q, and a G174 or G184 with no axis word.

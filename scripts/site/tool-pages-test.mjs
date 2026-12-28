@@ -12,27 +12,11 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { close, connect, findChrome, launch, sleep } from "../../crates/machinability-web/web/chrome.mjs";
 import { drawingRoom } from "./drawing-room.mjs";
+import { headersFor } from "./headers-for.mjs";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
   ".wasm": "application/wasm", ".svg": "image/svg+xml", ".pdf": "application/pdf", ".json": "application/json" };
 const BAR = 88; // px: the folded menu, its button on a line of its own (CamCraftLabs#1457)
-
-// The rules of a _headers file, applied in file order as Pages does: "! Name" takes a header away again.
-export function headersFor(text, path) {
-  const out = {};
-  let on = false;
-  for (const line of text.split("\n")) {
-    if (!line.trim() || line.startsWith("#")) continue;
-    if (!/^\s/.test(line)) on = new RegExp(`^${line.trim().split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(path);
-    else if (on && line.trim().startsWith("!")) delete out[line.trim().slice(1).trim().toLowerCase()];
-    else if (on) {
-      const [name, ...value] = line.trim().split(":");
-      const key = name.toLowerCase();
-      out[key] = out[key] && key !== "content-type" ? `${out[key]}, ${value.join(":").trim()}` : value.join(":").trim();
-    }
-  }
-  return out;
-}
 
 async function serve(dir, log) {
   const root = resolve(dir);
