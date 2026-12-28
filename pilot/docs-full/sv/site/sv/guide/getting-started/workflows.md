@@ -15,13 +15,13 @@ Korta instruktionsrecept, ett per uppgift. De är ingen referens: varje recept l
 
 Recepten använder en exempeldetalj: `testdata/models/Milling-test.step` i kodförrådet, en liten STEP-modell. Vilken egen STEP-detalj som helst fungerar på samma sätt.
 
-Alla recept börjar på samma sätt: {{ <icon name="folder-open" /> }} **Model** för att importera detaljen, {{ <icon name="tree-stock" /> }} **Stock** för att beskriva blocket, {{ <icon name="tree-wcs" /> }} **Origin** för att placera nollpunktsförskjutningen och {{ <icon name="tools" /> }} **Tools** > **New tool…** för att skapa fräsarna ([Första körningen](@/guide/getting-started/first-run.md)).
+Alla recept börjar på samma sätt: **File > Import model…** för att importera detaljen, {{ <icon name="tree-stock" /> }} **Stock** för att beskriva blocket, {{ <icon name="tree-wcs" /> }} **Origin** för att placera arbetsoffseten och {{ <icon name="tools" /> }} **Tools** > **New...** > **New tool…** för att skapa fräsarna ([Första körningen](@/guide/getting-started/first-run.md)).
 
 ## Planfräsning av detaljämnets ovansida
 
-1. På sidan **Stock** väljer du Box och använder **Fit to Models** så att blocket täcker detaljen. Fit to Models tillämpar först detaljämnets axel, form, placering och vridning som du har angett som utkast på sidan, så du behöver inte klicka på Apply före. Varje sida på boxen har sin egen arbetsmån: ge ovansidan det extra material som du vill ta bort med planfräsning.
-2. Skapa en plan fräs eller en fräs för planfräsning under **Tools** > **New tool…**, större än den stickbredd du vill ha.
-3. Lägg till **Face** på fliken **2D**. Den skär från detaljämnets ovansida ned till detaljens ovansida, i steg om 0.5 mm. För att ändra detta använder du **Cut Z** och, under **Levels**, **Stepdown** på **Heights**. På **Passes** ställer du in **Stepover (Y spacing)**.
+1. Den första importen lägger ett block runt detaljen. Kontrollera det på sidan **Stock** och klicka på **Use this stock**, eller ändra det: med **Around the model** följer blocket detaljen, och **Add top** ger det extra material som du vill planfräsa bort. Ett värde börjar gälla när du lämnar dess fält.
+2. Skapa en plan pinnfräs eller en planfräs under **Tools** > **New...** > **New tool…**, större än den stickbredd du vill ha.
+3. Lägg till **Face** på fliken **2D**. Den skär från detaljämnets ovansida ned till detaljens ovansida, i steg. För att ändra detta använder du **Cut Z** och, under **Levels**, **Stepdown** på **Heights**. På **Passes** ställer du in **Stepover**.
 4. Klicka på **Generate** och sedan på **Simulate**: verktyget måste bearbeta bort allt på detaljämnets hela ovansida. **Deviate** visar eventuellt kvarvarande material.
 
 Mer: [Operationer](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Mer: [Uppställningar](@/guide/set-up/setups.md).
 ## Fickfräsning och konturfräsning av en 2D-detalj
 
 1. Importera STEP-modellen och ställ in detaljämnet enligt ovan.
-2. Lägg till **Pocket** på fliken **2D**. På **Geometry** väljer du fickans bottenyta eller dess slinga i vyporten (ett klick väljer hela ytan).
+2. Lägg till **Pocket** från gruppen 2D. På **Geometry** väljer du fickans bottenyta eller dess slinga i vyporten (ett klick väljer hela ytan).
 3. På **Heights** ställer du in **Bottom Z** vid fickans botten och ställer in **Stepdown** under **Levels**. På **Passes** ställer du in **Stepover** och **Stock to leave** så att grovbearbetningen lämnar material för ett färdigbearbetningsstick.
 4. Klicka på **Generate**. Lägg till en andra **Pocket** eller en **Contour** på samma geometri med **Stock to leave** satt till noll för färdigbearbetningssticket, och **Contour** runt utsidan på samma sätt. För färdigbearbetning av en vägg med ett enda verktyg kan du också slå på **Finish in this operation** i **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** och **Spring passes**) i stället för att lägga till en andra operation; behåll separata operationer för grovbearbetning och färdigbearbetning när du behöver ett annat verktyg, en annan inkörningsstrategi eller ett separat färdigbearbetningsstick med **Pocket**.
 5. **Simulate** och **Deviate**; knapparna **Frame gouge** och **Frame rest** tar vyn till de värsta ställena.
 
 ## Borra ett hålmönster och gänga det med gängtapp
 
-1. Lägg till **Drill** på fliken **Drill**. Klicka på **Detect holes** för att hitta hålen i modellen, eller välj hålen själv: klicka på **Pick holes** på fliken Geometry, klicka sedan på ett håls vägg eller runda kant i vyn för att lägga till det, och klicka på ett hål som redan finns med i listan för att ta bort det. Varje val är ett ångra-steg. Klicken fungerar i standardmarkeringsläget Models, och det andra klicket i en dubbelklickning tar inte bort hålet igen. Klicka på **Stop picking holes** när du är klar. Operationerna för urborrning (Bore) och gänga (Thread) har samma knapp; över MCP gör `add_picked_hole` och `remove_picked_hole` detsamma.
+1. Lägg till **Drill** från gruppen Drill. Klicka på **Detect holes** för att hitta hålen i modellen, eller välj hålen själv: klicka på **Pick holes** på fliken Geometry, klicka sedan på ett håls vägg eller runda kant i vyn för att lägga till det, och klicka på ett hål som redan finns med i listan för att ta bort det. Varje val är ett ångra-steg. Klicken fungerar i standardmarkeringsläget Models, och det andra klicket i en dubbelklickning tar inte bort hålet igen. Klicka på **Stop picking holes** när du är klar. Operationerna för urborrning (Bore) och gänga (Thread) har samma knapp; över MCP gör `add_picked_hole` och `remove_picked_hole` detsamma.
 2. Välj cykel (**Cycle**): centrumborrning, borrning, stickborrning, djuphålsborrning eller gängning med gängtapp. För stickborrning ställer du in **Peck depth**.
-3. Lägg till en operation per verktyg: först en punktborr, sedan borren och sedan en gängtapp (eller en **Thread**-operation på fliken **2D** för gängfräsning).
+3. Lägg till en operation per verktyg: först en punktborr, sedan borren och sedan en gängtapp (eller en **Thread**-operation, också i gruppen Drill, för gängfräsning).
 4. Kör **Generate** för var och en, sedan **Simulate** och **Post**. Styv gängning kräver en maskin som anger att den stöder det; en maskin utan det stödet avvisas, och meddelandet namnger maskinen.
 
 ## Fasa och avgrada kanter
 
-1. Lägg till **Chamfer** på fliken **2D** för kanter som du väljer, eller **Deburr** på fliken **3D** för att bryta alla kanter.
+1. Lägg till **Chamfer** från gruppen 2D för kanter som du väljer, eller **Deburr** från gruppen 3D för att bryta alla kanter.
 2. Använd ett fasverktyg eller en liten kulfräs; ställ in dess storlek under **Tools**.
 3. Kör **Generate** och sedan **Deviate** för att kontrollera kantbrytningen mot modellen.
 
 ## 3D-grovbearbetning och färdigbearbetning av en yta
 
-1. Lägg till **Adaptive** på fliken **2D** eller en strategi för 3D-grovbearbetning under **3D Pocket**, med **Stock to leave** under **Passes** för färdigbearbetningen.
+1. Lägg till **Adaptive** från gruppen 2D eller en strategi för 3D-grovbearbetning under **3D Pocket**, med **Stock to leave** under **Passes** för färdigbearbetningen.
 2. Lägg till **3D Finish** och välj en strategi (parallel, scallop, waterline, pencil och andra). Använd en kulfräs.
 3. För restbearbetning använder du inställningen **Rest roughing** i grovbearbetningen, så att den bearbetar det som den tidigare operationen lämnade kvar.
 4. Kör **Generate** för var och en, sedan **Simulate** och **Deviate**: leta först efter överskärning och därefter efter restmaterial.
 
 ## Svarva en enkel detalj i en svarv
 
-1. Klicka på knappen för maskinläge bredvid flikarna i menyfliksområdet och välj **Turning**. Menyfliksområdet innehåller nu fliken **Turn**.
+1. Välj en svarv i gruppen Machine på uppställningens sida. Menyfliksområdet visar nu gruppen Turning för svarvning.
 2. Ställ in detaljämnet som en cylinder och arbetsoffset vid chucken eller ändytan.
 3. Lägg till **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** och **Part**, i den ordningen, var och en med sitt eget verktyg.
 4. Kör **Generate** för var och en i ordning, sedan **Simulate** och därefter **Post** med postprocessorn Fanuc Lathe.
@@ -106,4 +106,4 @@ Import av ett verktygsbibliotek från ett annat system och ett maskinläge för 
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

@@ -12,7 +12,7 @@ Leverantörer av fixturplattor, grundplattor och modulära skruvstycken publicer
 
 1. Välj **File > Model** (Ctrl+O) och välj filen `.step` (eller `.stp`).
 2. En STEP-fil som deklarerar tum läses i tum och visas i millimeter. Kontrollera ett känt mått mot leverantörens ritning (till exempel den totala längden på en platta). Om det är fel med 25.4 gånger är filens enhet inte det som ritningen säger; be leverantören om en metrisk eller rättad modell innan du går vidare.
-3. **Setup > Stock** har ett val **Units**, **Millimeters** eller **Inches**. Det ändrar bara hur tal visas och skrivs. Själva modellen lagras alltid i millimeter.
+3. Uppställningens sida **Post** har valet **Program units**, **Millimeters** eller **Inches**. Det ändrar hur tal visas och skrivs, och enheten för det postade programmet. Själva modellen lagras alltid i millimeter.
 4. En STEP-sammanställning som flyttar, vrider eller upprepar en detalj via sina förekomster avvisas, och meddelandet namnger kroppen. CamCraft tillämpar ännu inte sammanställningsplaceringar (#6707). Före #6707 kom en sådan detalj in på fel plats, eller bara en kopia. Be leverantören om modellen som en detalj, eller exportera den från ett CAD-program som en detalj utan sammanställningsstrukturen.
 
 ## 2. Orientera den så att den sitter på bordet
@@ -49,4 +49,4 @@ Modellen måste sitta med monteringsytan nedåt, på maskinbordet.
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28sv%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28sv%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28sv%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28sv%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

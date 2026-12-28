@@ -43,7 +43,7 @@ Varje uppslagsord beskriver hur CamCraft använder termen och länkar till den s
 
 **Mill-turn.** I CamCraft en svarv (ett multitasking-svarvcentrum) som även fräser med drivna verktyg, vanligtvis på en C-axel, så att den fräser och svarvar i en och samma uppställning. Mill-turning i gruppen Setup visar operationsgrupperna för både fräsning och svarvning. Den inbyggda maskinen är `millturn.mch` (Multitasking 5-axis). Samma ord används ibland om svarvning i en fräs, vilket är en annan uppställning: se det uppslagsordet. Se [Uppställningar](@/guide/set-up/setups.md#machines).
 
-**Modell.** Ett importerat 3D-gallernät, en STEP-fil eller en SolidCraft-konstruktion (STL, OBJ, STEP, `.sc` eller `.solidcraft`) som beskriver detaljen. Importera den med **Model** i gruppen File. Se [Första körningen](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Modell.** Ett importerat 3D-gallernät, en STEP-fil eller en SolidCraft-konstruktion (STL, OBJ, STEP, `.sc` eller `.solidcraft`) som beskriver detaljen. Importera den med **File > Import model…**. Se [Första körningen](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Originalfil.** Ett CAD-programs egen fil (`.f3d`, `.sldprt`), med sin redigerbara funktionshistorik. CamCraft öppnar den inte: exportera STEP, eller konvertera den med Dutchman. Se [Från modell till maskin](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Varje uppslagsord beskriver hur CamCraft använder termen och länkar till den s
 
 ---
 
-**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sv&commit=322142d5cf2901be4c9e3dea06ccb520d668ee07).
+**Föreslå en ändring:** [rätta översättningen](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sv%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) eller [rätta den engelska texten](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28sv%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=sv&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
