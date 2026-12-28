@@ -529,3 +529,54 @@ the site names the CamCraft commit that it was translated from; the site has no 
 
 The table "Numbers" says that 29 segments of `site/content` are still refused. None is open: `check` at the source commit
 gives 0 segments missing in both parts.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `43d50b41e4` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 197 segments that were
+new or changed (195 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 42 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 197 segments | 2 / 10 / 10 / 2 |
+| 3, 42 safety paragraphs | 1 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class A:
+
+- `413ecf4c`: Said the tool plunges beneath the part; it plunges from the leaned pose down to the part. "C stamp" was a literal, meaningless word.
+- `2aa76d08`: Said that what is further off is kept with its distance; the post is blocked and the message gives the distance.
+- `49a91850`: Pitch and lead were the same word (nousu): a quarter of the lead read as a quarter pitch, so too little free space below.
+
+Class B:
+
+- `fa5dcdbb`: Pass lead was explained as the lead-in only, lead-out was lost; also a wrong case in "along the mirrored half circle".
+- `c1756c39`: Pass lead was explained as the lead-in only, lead-out was lost; unclear note about the bull-nose variant of the message.
+- `438c8717`: Pass lead was given as the lead-in only; lead-out was lost.
+- `23b285a1`: Part turned about Y read as a part flipped about Y; it is a part that rotates about Y.
+- `f9e704d4`: "Cut in shorter pieces" was translated as machining; the move is split into shorter pieces.
+- `aabcdda6`: First explanation called Rotary Guided a rotary-axis function and left out "pick them in the Geometry section"; levels now tasot as elsewhere.
+- `49a91850`: "That climb" used the same word as thread lead, so the limit read as a full lead, not the climb of the arc.
+- `bc1a2fdc`: Added explanation of Rotary Offset said "shift of the rotary axis", which is false; explanations of operation names removed.
+- `5fe489ae`: Field engine was an electric field motor; side-on setup read as machining from the side; trunnion was left in English.
+- `cf1c7fee`: "Its floor" read as the floor of the stock; it is the floor of the vise.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 547 uses, 464 ok, 70 other sense, 13 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8745 uses, 7156 ok, 1242 other sense, 347 violations.
+- Violations in the segments of this run: 25 ("shank" 5, "retract" 4, "component" 3, "dwell" 2, "bar" 2, "axial" 2, "peck" 1, "path" 1, "bore" 1, "clearance" 1, "rib" 1, "lead-in" 1, "flute" 1). Left after the reads, mostly
+  an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
+
+Open for a native reader: *Päästöpinta* for the flank of a V-bit is the clearance face of a tool.
+
+This is not a native review. Tokens and time were not recorded.

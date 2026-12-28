@@ -43,7 +43,7 @@ Jokainen hakusana kertoo, miten CamCraft käyttää termiä, ja sisältää link
 
 **Mill-turn.** CamCraftissa sorvi (monitoimisorvauskeskus), joka myös jyrsii pyörivillä työkaluilla, yleensä C-akselilla, joten se jyrsii ja sorvaa yhdessä asetuksessa. Setup-ryhmän Mill-turning näyttää sekä jyrsinnän että sorvauksen työvaiheryhmät. Sisäänrakennettu kone on `millturn.mch` (Multitasking 5-axis). Samaa sanaa käytetään joskus sorvauksesta jyrsinkoneella, joka on eri asetus: katso sitä koskeva hakusana. Katso [Asetukset](@/guide/set-up/setups.md#machines).
 
-**Malli.** Tuotu 3D-hilaverkko, STEP-tiedosto tai SolidCraft-malli (STL, OBJ, STEP, `.sc` tai `.solidcraft`), joka kuvaa kappaleen. Tuo se File-ryhmän toiminnolla **Model**. Katso [Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Malli.** Tuotu 3D-hilaverkko, STEP-tiedosto tai SolidCraft-malli (STL, OBJ, STEP, `.sc` tai `.solidcraft`), joka kuvaa kappaleen. Tuo se toiminnolla **File > Import model…**. Katso [Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Natiivitiedosto.** CAD-ohjelman oma tiedosto (`.f3d`, `.sldprt`), jossa on muokattava piirrehistoria. CamCraft ei avaa sitä: vie STEP-tiedosto tai muunna se Dutchmanilla. Katso [Mallista koneelle](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Jokainen hakusana kertoo, miten CamCraft käyttää termiä, ja sisältää link
 
 ---
 
-**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=fi&commit=43d50b41e467cb0c9847f048a2b3a0596c67e747).
+**Ehdota muutosta:** [korjaa käännöstä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28fi%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) tai [korjaa englanninkielistä tekstiä](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28fi%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=fi&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
