@@ -43,7 +43,7 @@ aliases = ["guide/glossary/"]
 
 **სახარატო-საფრეზავი ჩარხი (mill-turn).** CamCraft-ში ეს არის სახარატო ჩარხი (მრავალფუნქციური სახარატო ცენტრი), რომელიც ამძრავიანი ინსტრუმენტით ფრეზვასაც ასრულებს, ჩვეულებრივ C ღერძზე, ასე რომ ერთ მომართვაში ფრეზავს და ჩარხავს. Setup ჯგუფში Mill-turning აჩვენებს როგორც ფრეზვის, ისე გაჩარხვის ოპერაციების ჯგუფებს. ჩაშენებული ჩარხია `millturn.mch` (Multitasking 5-axis). იგივე სიტყვა ზოგჯერ გამოიყენება საფრეზავ ჩარხზე გაჩარხვის აღსანიშნავად, რაც სხვა კონფიგურაციაა: იხილეთ შესაბამისი ჩანაწერი. იხილეთ [მომართვები](@/guide/set-up/setups.md#machines).
 
-**მოდელი.** იმპორტირებული 3D პოლიგონური ბადე, STEP ფაილი ან SolidCraft-ის დიზაინი (STL, OBJ, STEP, `.sc` ან `.solidcraft`), რომელიც დეტალს აღწერს. მისი იმპორტი ხდება File ჯგუფში **Model** ღილაკით. იხილეთ [პირველი გაშვება](@/guide/getting-started/first-run.md#a-first-toolpath).
+**მოდელი.** იმპორტირებული 3D პოლიგონური ბადე, STEP ფაილი ან SolidCraft-ის დიზაინი (STL, OBJ, STEP, `.sc` ან `.solidcraft`), რომელიც დეტალს აღწერს. მისი იმპორტი ხდება **File > Import model…** ბრძანებით. იხილეთ [პირველი გაშვება](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **საკუთარი ფორმატის ფაილი.** CAD პროგრამის საკუთარი ფაილი (`.f3d`, `.sldprt`) მისი რედაქტირებადი ოპერაციების ისტორიით. CamCraft მას არ ხსნის: გააკეთეთ STEP-ში ექსპორტი ან გარდაქმენით Dutchman-ით. იხილეთ [მოდელიდან ჩარხამდე](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ aliases = ["guide/glossary/"]
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

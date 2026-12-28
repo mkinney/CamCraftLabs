@@ -513,3 +513,43 @@ the site names the CamCraft commit that it was translated from; the site has no 
 
 The table "Numbers" says that 29 segments of `site/content` are still refused. None is open: `check` at the source commit
 gives 0 segments missing in both parts.
+
+## Second run (2026-12-28)
+
+CamCraft's pages changed between `7610d3063e` and `bd18d80c22`, the commit of the release v0.34.0. The run translated the 150 segments that were
+new or changed (148 of `site/content`, 2 of `docs/user-guide`). Every other paragraph is as it was.
+
+1. Draft by Claude Sonnet, with the rules of the language and the old translation of each paragraph.
+2. Check of the meaning, numbers, code and links, then of the glossary and the terms that stay in English: all segments beside the English, by
+   another model (Claude Opus).
+3. One more full meaning read of the 26 paragraphs that warn, or say what a check does not prove, by a third fresh reader (Claude Opus).
+4. Final pass by the agent of the run: the paragraphs that were wrong in several languages, compared across all languages, and searches for
+   mechanical slips. It was not another full read.
+
+A: a reader could do something wrong or unsafe. B: another meaning. G: glossary, or a term that stays in English. L: language. All were corrected.
+
+| Step | A / B / G / L |
+|---|---|
+| 2, all 150 segments | 1 / 2 / 7 / 4 |
+| 3, 26 safety paragraphs | 0 / 0 / 0 / 0 |
+| 4, final pass | 0 / 1 / 0 / 0 |
+
+Class A:
+
+- `48cae51c`: "Nothing carries the part" said nothing rests on the part; now nothing supports it from below.
+
+Class B:
+
+- `5b4707d5`: "Reads incomplete" said the operation is read incompletely; now shown as incomplete. Ridge also used the word for edge.
+- `42780d53`: "Also" was on the cutter, not the hand; hand was a bare "direction", now cutting direction.
+- `54bd2f2c`: 'the reader' is the program parser, not the human reader.
+
+### Check
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 0 uses, 0 ok, 0 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 0 uses, 0 ok, 0 other sense, 0 violations.
+- Violations in the segments of this run: 0.
+
+Open for a native reader: Work offset is *ნამზადის ნულოვანი წერტილი* on the site; the rules suggest a word for the work datum. Vise jaws have two words.
+
+This is not a native review. Tokens and time were not recorded.

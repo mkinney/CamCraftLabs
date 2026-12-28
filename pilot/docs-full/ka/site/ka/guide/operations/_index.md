@@ -49,7 +49,7 @@ weight = 3
 - **Feeds:** შპინდელის ბრუნვის სიჩქარე და მიწოდების სიჩქარეები.
 - **Machine:** მხოლოდ იმ რამდენიმე სახეზე, რომლებიც ჩარხის მხოლოდ მათთვის განკუთვნილ ფუნქციას მართავს.
 
-გვერდზე შეტანილი ცვლილებები მოლოდინის რეჟიმშია, სანამ არ დააწკაპუნებთ **Apply** ან {{ <icon name="act-generate" /> }} **Generate** ღილაკზე. ორივეს გაუქმება შესაძლებელია Ctrl+Z-ით (macOS-ზე Cmd+Z).
+გვერდზე შეტანილი ცვლილებები მოლოდინის რეჟიმშია, სანამ არ დააწკაპუნებთ **Apply** ან {{ <icon name="act-generate" /> }} **Generate** ღილაკზე. **Close** და სხვა გვერდზე გადასვლა მათ ასევე იყენებს; გვერდის დამატებით მენიუში **Discard edits** მათ აუქმებს. გამოყენებული ცვლილებების გაუქმება შესაძლებელია Ctrl+Z-ით (macOS-ზე Cmd+Z).
 
 სახარატო დამუშავების თითოეულ სახეს აქვს საკუთარი განყოფილება თავისი პარამეტრებით, ნაგულისხმევი მნიშვნელობებითა და გავრცელებული უარყოფის შემთხვევებით გვერდზე [სახარატო ოპერაციები](@/guide/operations/operations-turning.md).
 
@@ -89,9 +89,9 @@ weight = 3
 
 {{ <icon name="act-generate" /> }} **Generate** ითვლის ინსტრუმენტის ტრაექტორიას და ამოწმებს მას. ოპერაცია შეიძლება იყოს სამიდან ერთ-ერთ მდგომარეობაში (ნაჩვენებია მისი ხატულით ბრაუზერში):
 
-- {{ <icon name="badge-never" /> }} **No toolpath yet:** ის არასდროს დაგენერირებულა.
-- {{ <icon name="badge-stale" /> }} **Stale:** რაღაც, რაზეც ის დამოკიდებულია (მოდელი, ნამზადი, ინსტრუმენტი, ნამზადის ნულოვანი წერტილი ან მისი საკუთარი პარამეტრები), შეიცვალა გენერირების შემდეგ. დააგენერირეთ ის ხელახლა.
-- {{ <icon name="badge-ok" /> }} **Generated:** ქეშში შენახული ინსტრუმენტის ტრაექტორია შეესაბამება მის საწყის მონაცემებს.
+- {{ <icon name="badge-never" /> }} **Never generated:** ის არასდროს დაგენერირებულა.
+- {{ <icon name="badge-stale" /> }} **Needs regenerate:** რაღაც, რაზეც ის დამოკიდებულია (მოდელი, ნამზადი, ინსტრუმენტი, ნამზადის ნულოვანი წერტილი ან მისი საკუთარი პარამეტრები), შეიცვალა გენერირების შემდეგ. დააგენერირეთ ის ხელახლა.
+- {{ <icon name="badge-ok" /> }} **Up to date:** ქეშში შენახული ინსტრუმენტის ტრაექტორია შეესაბამება მის საწყის მონაცემებს.
 
 დესკტოპის აპში ინსტრუმენტის ტრაექტორია ფონურად გენერირდება. სანამ ეს მიმდინარეობს, ხედვის არის ზედა ცენტრში ბარათი აჩვენებს **გენერირება** წარწერას ოპერაციის სახელით, "(2 of 5)", როცა რიგში სხვა ოპერაციებიც ელოდება, გასულ წამებს, პროგრესის ზოლს და **Cancel generation** ღილაკს. ბარათი ქრება, როცა ტრაექტორია მზადაა, როცა გენერირება უარყოფილია (მიზეზი რჩება **Issues** ბარათში) ან როცა თქვენ აუქმებთ. გაუქმება ინარჩუნებს ძველ ტრაექტორიას და აუქმებს მომლოდინე ოპერაციებს.
 
@@ -119,4 +119,4 @@ weight = 3
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2F_index.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2F_index.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).

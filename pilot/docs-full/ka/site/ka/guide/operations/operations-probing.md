@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > ეს გვერდი მანქანური თარგმანია. ის ჯერ არცერთ მშობლიურ ენაზე მოლაპარაკეს არ შეუმოწმებია. თუ ის განსხვავდება ინგლისური გვერდისგან, სწორია ინგლისური გვერდი. ამ ენის საამქრო ტერმინები ნაკლებად სანდოა, ვიდრე სხვა ენებისა.
 
-ეს გვერდი არის **Probe**-ის ცნობარი; ის [ოპერაციების](@/guide/operations/_index.md) ლენტის **Drilling** ჯგუფშია. თავად ჩანართებისა და იმის შესახებ, თუ რას ირჩევს დაწკაპუნება, იხილეთ ის გვერდი; იმის შესახებ, თუ რას ნიშნავს უარყოფა ზოგადად, იხილეთ [უარყოფის წაკითხვა](@/guide/reference/refusals.md).
+ეს გვერდი არის **Probe**-ის ცნობარი; ის [ოპერაციების](@/guide/operations/_index.md) ლენტის **Probe** ჯგუფშია. თავად ჩანართებისა და იმის შესახებ, თუ რას ირჩევს დაწკაპუნება, იხილეთ ის გვერდი; იმის შესახებ, თუ რას ნიშნავს უარყოფა ზოგადად, იხილეთ [უარყოფის წაკითხვა](@/guide/reference/refusals.md).
 
 სიგრძეები მოცემულია mm-ში (დუიმებში — დუიმურ დოკუმენტში), მიწოდებები — mm/min-ში (in/min).
 
@@ -81,4 +81,4 @@ Fanuc, Haas, Sinumerik, Mazak, Doosan DNM და Tormach პოსტპრო�
 
 ---
 
-**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ka&commit=7610d3063e03536d7ea8f03aa14d12302a5dab9f).
+**შემოგვთავაზეთ ცვლილება:** [გაასწორეთ თარგმანი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ka%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) ან [გაასწორეთ ინგლისური ტექსტი](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ka%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ka&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
