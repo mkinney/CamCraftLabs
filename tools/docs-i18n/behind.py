@@ -85,11 +85,12 @@ class Git:
     def __init__(self, folder: Path, url: str, tags: bool, deadline: float):
         self.folder, self.deadline, self.texts = folder, deadline, {}
         filters = ['--filter=tree:0', '--tags' if tags else '--no-tags']
-        if (folder / 'HEAD').is_file():
-            self.run('fetch', '-q', '--force', *filters, 'origin', '+refs/heads/main:refs/heads/main')
-        else:
+        fresh = not (folder / 'HEAD').is_file()
+        if fresh:
             folder.parent.mkdir(parents=True, exist_ok=True)
             self._call(['git', 'clone', '-q', '--bare', '--single-branch', '--branch', 'main', *filters, url, str(folder)])
+        if tags or not fresh:  # such a clone has only the tags on `main`; CamCraft tagged v0.34.0 on a branch of its own
+            self.run('fetch', '-q', '--force', *filters, 'origin', '+refs/heads/main:refs/heads/main')
 
     def run(self, *args: str) -> str:
         return self._call(['git', '-C', str(self.folder), '-c', 'gc.auto=0', *args])
