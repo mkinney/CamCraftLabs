@@ -65,6 +65,18 @@ fn a_fix_that_left_corners_is_a_sentence() {
     assert!(of(1).contains("X, оставлен как был."), "{}", of(1));
 }
 
+/// "within {distance} mm" is a limit, not a distance; the fix takes a floor at 3 mm too.
+#[test]
+fn a_text_keeps_its_limit() {
+    for (id, limit) in [
+        ("error.none_near", "в пределах {distance} mm"),
+        ("entry.fix-through.text", "не более 3 mm"),
+    ] {
+        let text = CATALOGS.own("ru", id).unwrap_or_default();
+        assert!(text.contains(limit), "{id}: {text}");
+    }
+}
+
 #[test]
 fn one_thing_has_one_name_in_the_panel() {
     for (id, text) in CATALOGS.english.iter().filter_map(|(id, _)| {

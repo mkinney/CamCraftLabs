@@ -101,6 +101,7 @@ mod rounds;
 mod roundstock;
 pub mod rules;
 mod saw_slot;
+mod scoring;
 pub mod settings;
 pub mod sheet;
 pub mod sheet_bend;
