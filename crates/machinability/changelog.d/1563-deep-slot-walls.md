@@ -1,0 +1,1 @@
+- The finding of a deep and narrow pocket or slot names the walls of the slot as well as its floor, in its place and in its mark, so a person sees the whole place without changing the Visual Style (CamCraftLabs#1563).
