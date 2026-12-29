@@ -232,6 +232,10 @@ fn a_language_tag_finds_its_catalog() {
         ("pt-BR", "Verificar peça"),
         ("pt-PT", "Verificar peça"),
         ("tr", "Parçayı kontrol et"),
+        ("no", "Kontroller del"),
+        // The tags of the system for Bokmål and Nynorsk.
+        ("nb-NO", "Kontroller del"),
+        ("nn", "Kontroller del"),
         // No catalog: English.
         ("da", "Check part"),
         ("zh-TW", "Check part"),
