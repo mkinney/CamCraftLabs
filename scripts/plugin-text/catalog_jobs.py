@@ -35,7 +35,7 @@ NOTE = ('Not reviewed by a native speaker. Shop terms follow data/glossary; corr
         'CamCraftLabs issue. An id in _reviewed was read by a native speaker.')
 # The languages whose catalogs hold `x.few` and `x.many` beside `x.one` and `x.other`: the same
 # set as `findings::plural::has_forms` (CamCraftLabs#1106).
-FORM_LANGS = ('cs', 'pl', 'ru')
+FORM_LANGS = ('cs', 'pl', 'ru', 'uk')
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
 STRING = r'"(?:[^"\\]|\\.)*"'
 ENTRY = re.compile(rf'^\s*\(({STRING}),\s*({STRING})\),\s*$')
