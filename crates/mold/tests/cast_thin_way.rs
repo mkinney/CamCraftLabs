@@ -102,3 +102,106 @@ fn a_flange_along_a_thick_bar_is_near_the_thick_metal() {
     assert!(f.is_empty(), "{f:?}");
     assert_eq!(notes(&part(70.0), up).len(), 1, "a wide flange has no feed");
 }
+
+/// A plate `long` x 60 x `thin` along X with a block at its end, and a rib `wide` thick and `high`
+/// high along its middle.
+fn ribbed(long: f64, thin: f64, wide: f64, high: f64) -> Vec<String> {
+    let (end, top) = (long + 30.0, (thin + high).max(30.0));
+    let (a, b) = (30.0 - wide / 2.0, 30.0 + wide / 2.0);
+    let part = cut_box(
+        [end, 60.0, top],
+        &[
+            ([0.0, 0.0, thin], [long, a, top]),
+            ([0.0, b, thin], [long, 60.0, top]),
+            ([0.0, a, thin + high], [long, b, top]),
+            ([long, 0.0, 30.0], [end, 60.0, top]),
+        ],
+    );
+    notes(&part, [0.0, 0.0, 1.0])
+}
+
+/// The metal is thicker all along the root of a rib, but that is no thicker section.
+#[test]
+fn a_rib_along_a_plate_of_one_thickness_changes_nothing() {
+    for long in [80.0, 160.0, 240.0] {
+        for (thin, wide) in [(4.0, 4.0), (5.0, 5.0), (6.0, 6.0), (6.0, 4.2)] {
+            for high in [12.0, 40.0] {
+                let f = ribbed(long, thin, wide, high);
+                assert_eq!(f.len(), 1, "{long} {thin} {wide} {high}: {f:?}");
+            }
+        }
+    }
+    let f = ribbed(160.0, 6.0, 6.0, 12.0);
+    assert!(f[0].contains("about 6.0 mm"), "{f:?}");
+}
+
+/// The same with a fillet as large as the wall at the root of the rib, in five stairs.
+#[test]
+fn a_fillet_along_the_root_of_the_rib_changes_nothing() {
+    for thin in [4.0, 6.0] {
+        let mut cuts = vec![([160.0, 0.0, 30.0], [190.0, 60.0, 40.0])];
+        for i in 0..5 {
+            let share = |k: f64| k / 5.0 * thin;
+            let x = thin - share(f64::from(i) + 0.5);
+            let up = thin + thin - (thin * thin - x * x).sqrt();
+            let (near, far) = (share(f64::from(i)), share(f64::from(i) + 1.0));
+            let (a, b) = (30.0 - thin / 2.0, 30.0 + thin / 2.0);
+            cuts.push(([0.0, a - far, up], [160.0, a - near, 40.0]));
+            cuts.push(([0.0, b + near, up], [160.0, b + far, 40.0]));
+        }
+        let half = 1.5 * thin;
+        cuts.push(([0.0, 0.0, thin], [160.0, 30.0 - half, 40.0]));
+        cuts.push(([0.0, 30.0 + half, thin], [160.0, 60.0, 40.0]));
+        let f = notes(&cut_box([190.0, 60.0, 40.0], &cuts), [0.0, 0.0, 1.0]);
+        assert_eq!(f.len(), 1, "{thin}: {f:?}");
+        assert!(f[0].contains(&format!("about {thin:.1} mm")), "{f:?}");
+    }
+}
+
+/// The thin run is far longer than the step and the reach of the block together.
+#[test]
+fn a_step_before_the_block_does_not_feed_a_long_plate() {
+    for long in [100.0, 200.0, 300.0] {
+        for step in [
+            (6.0, 5.2),
+            (10.0, 5.2),
+            (15.0, 5.2),
+            (6.0, 6.0),
+            (20.0, 6.0),
+        ] {
+            let f = steps(&[(long, 4.0), step, (30.0, 30.0)]);
+            assert_eq!(f.len(), 1, "{long} {step:?}: {f:?}");
+        }
+    }
+}
+
+/// The first block has no feeder, and only a thin web joins it to the block that has one.
+#[test]
+fn a_block_behind_a_thin_web_does_not_feed() {
+    for tab in [15.0, 25.0, 35.0] {
+        for web in [10.0, 30.0] {
+            let f = steps(&[(tab, 5.0), (80.0, 28.0), (web, 5.0), (80.0, 30.0)]);
+            assert_eq!(f.len(), 1, "{tab} {web}: {f:?}");
+        }
+    }
+}
+
+/// A plate padded evenly up to the block, in stairs of 0.25 mm, is what the fix of the note asks.
+#[test]
+fn an_even_taper_up_to_the_block_gets_no_note() {
+    for (long, thick) in [
+        (60.0, 18.0),
+        (120.0, 18.0),
+        (60.0, 12.0),
+        (120.0, 12.0),
+        (100.0, 8.0),
+    ] {
+        let n = ((thick - 4.0) * 4.0) as usize;
+        let mut plate: Vec<(f64, f64)> = (0..n)
+            .map(|i| (long / n as f64, 4.125 + 0.25 * i as f64))
+            .collect();
+        plate.push((20.0, 20.0));
+        let f = steps(&plate);
+        assert!(f.is_empty(), "{long} {thick}: {f:?}");
+    }
+}
