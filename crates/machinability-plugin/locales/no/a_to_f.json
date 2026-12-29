@@ -84,7 +84,7 @@
   "entry.report-save.text": "Vurderer designet på nytt og skriver en verkstedrapport, én nettside, til machinability-report.html i arbeidsmappen.",
   "entry.set-intent.text": "Lagrer materiale, maskin, finish, minste verktøy, råemne, herdet og skarpkantet pasning i designet; så bruker hver vurdering dem. Ett angretrinn.",
   "entry.set-intent.title": "Angi bearbeidingsforutsetningene",
-  "entry.settings.text": "Bare i panelet: åpner innstillingene for vurderingen (materiale, verktøyretninger, verktøy, råemne og maskinvandring).",
+  "entry.settings.text": "Åpner innstillingene for vurderingen (materiale, verktøyretninger, verktøy, råemne og maskinvandring).",
   "entry.settings.title": "Innstillinger",
   "entry.show-all.text": "Bare i panelet: viser funnene for alle regler igjen etter at det er klikket på en regelrad.",
   "entry.show-all.title": "Vis alle",
