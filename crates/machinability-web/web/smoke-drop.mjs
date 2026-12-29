@@ -22,6 +22,13 @@ export const DROP_IN_PAGE = `(selector, name, b64) => {
   return out;
 }`;
 
+// A drop, and what the page shows right after it: `read` is a page expression. Both are one call, so
+// the check of the dropped file cannot end in between and show its result (CamCraftLabs#1554).
+export const dropAndRead = (read) => `(selector, name, b64) => {
+  const drop = (${DROP_IN_PAGE})(selector, name, b64);
+  return { drop, after: ${read} };
+}`;
+
 // Drag over the page, then over a child of the drop box, then leave the page: the highlight must
 // stay on while the pointer is over a child and go off only when the drag leaves the page.
 export const LEAVE_IN_PAGE = `(() => {
