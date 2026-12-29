@@ -4,12 +4,13 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{files, ui_v2 as ui, user_storage};
+use super::lists::keep_for;
 use super::{fingerprint, invalid, language, stored, to_wit, token};
 use crate::kept::{self, Failed, Kept};
-use crate::mold_rows;
 use crate::options::PANEL;
 use crate::stale::{self, Last};
 use crate::text::t;
+use crate::{lists, mold_rows};
 use plugin_panel::Cell;
 use plugin_panel::lines::Tab;
 use serde_json::{Value, json};
@@ -21,7 +22,7 @@ use serde_json::{Value, json};
 const SHOWN_KEY: &str = "status_shown";
 
 /// The noted status; none when no edit entry ever drew the panel.
-fn noted() -> Result<Option<String>, PluginError> {
+pub(super) fn noted() -> Result<Option<String>, PluginError> {
     Ok(stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from)))
 }
 
@@ -44,11 +45,9 @@ pub(super) fn draw_kept(
     // The record and the language of the panel that this one takes the place of.
     let before = last_check()?.map(|last| (last, language::drawn()));
     let cells = panel.cells();
-    let mold = mold_rows::kept(&cells);
-    draw(cells, &panel.status)?;
+    draw(cells.clone(), &panel.status)?;
     write_kept(panel)?;
-    user_storage::set(mold_rows::KEY, &mold)?;
-    keep(Last::drawn(before, panel, token, shape))
+    keep_for(&cells, Last::drawn(before, panel, token, shape))
 }
 
 /// Writes `panel` to the work folder, from where [`current`] reads it, and draws nothing.
@@ -74,6 +73,11 @@ pub(super) fn keep_failed(why: Option<(&str, &str)>) -> Result<(), PluginError> 
     }
 }
 
+/// The kept reason. Read at once, not as a JSON tree first: the listener has little fuel.
+pub(super) fn failed() -> Result<Option<Failed>, PluginError> {
+    Ok(user_storage::get(FAILED)?.and_then(|text| serde_json::from_str(&text).ok()))
+}
+
 /// The tab Mold before the first check, with the line open that the user opened.
 pub(super) fn first_tab() -> Result<Tab, PluginError> {
     let mut tab = crate::mold_tab::first();
@@ -90,10 +94,7 @@ pub(super) fn keep_open(tab: &Tab) -> Result<(), PluginError> {
 /// write cells but not clear the panel, so only the user's own step into the workspace (`entered`)
 /// clears it; else the cells go over all that the panel can show. It keeps nothing.
 pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
-    // Read at once, not as a JSON tree first: the listener has little fuel.
-    let failed = user_storage::get(FAILED)?;
-    let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
-    let failed = failed.map(|f| f.as_of(now, fingerprint));
+    let failed = failed()?.map(|f| f.as_of(now, fingerprint));
     // The settings the user chose, so the lines name them and not the defaults (#1515).
     let values = stored("settings")?;
     let values = values.as_ref();
@@ -173,9 +174,13 @@ pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
 /// Keeps `last` as the check the panel shows; none forgets the one before.
 pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
     match last {
-        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
+        Some(l) => {
+            user_storage::set(stale::KEY, &l.to_json().to_string())?;
+            user_storage::set(lists::DESIGN, &json!(l.document_id).to_string())?;
+        }
         None => {
             user_storage::remove(stale::KEY)?;
+            user_storage::remove(lists::DESIGN)?;
         }
     }
     Ok(())

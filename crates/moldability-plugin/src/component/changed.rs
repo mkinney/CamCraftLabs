@@ -4,8 +4,8 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::drawn::{draw_over, first, last_check, mold_over, status_over};
-use super::{fingerprint, stored, token};
+use super::drawn::{draw_over, last_check, mold_over, status_over};
+use super::{fingerprint, lists, stored, token};
 use crate::options::PANEL;
 use crate::stale::{self, Page};
 use serde_json::{Value, json};
@@ -36,7 +36,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let values = || stored("settings");
     let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
     let Page::Over(shown) = page else {
-        return first(&now, entered).map(|()| reply);
+        return lists::page(last.as_ref(), &now, entered).map(|()| reply);
     };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
@@ -44,6 +44,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         cells.extend(shown.cells);
         cells.extend(mold_over(shown.mold)?);
         draw_over(cells)?;
+    }
+    // The other listener does it for an open workspace (component/lists.rs).
+    if entered {
+        lists::draw(&now)?;
     }
     Ok(reply)
 }

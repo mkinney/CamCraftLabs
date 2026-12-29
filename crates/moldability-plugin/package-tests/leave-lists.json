@@ -1,0 +1,6 @@
+{
+  "entry": "leave",
+  "description": "CamCraftLabs#1515: the second design.changed listener, before any check: the first one draws the whole page then.",
+  "params": {"design": null},
+  "expect": {"reply": {"result": {"lists_of_the_check": null}}}
+}

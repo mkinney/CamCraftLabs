@@ -1,0 +1,1 @@
+- On another design than the rated one the tabs All and Make it no longer show the rows of the rating, and back on the rated design its whole panel stands again, also after the workspace was entered on the other design. This holds for up to 200 rows in all tables together (CamCraftLabs#1515).

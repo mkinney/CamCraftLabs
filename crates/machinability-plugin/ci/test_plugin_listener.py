@@ -119,6 +119,43 @@ class Listener(unittest.TestCase):
         with open(src, encoding="utf-8") as f:
             self.assertIn(f"pub const KEEP_DESIGNS: usize = {lis.KEEP_DESIGNS};", f.read())
 
+    def test_the_longest_list_has_the_rows_that_the_plugin_keeps(self):
+        path = os.path.join(HERE, "..", "..", "plugin-panel", "src", "kept_rows.rs")
+        with open(path, encoding="utf-8") as f:
+            self.assertIn(f"pub const MOST: usize = {lis.MOST_ROWS};", f.read())
+        with tempfile.TemporaryDirectory() as d:
+            lis.speak(d, "p", "en")
+            data = {"list_rows": [["step", [], "a"], ["findings", [["1|", 0]], "b"]],
+                    "list_counts": [["step", 1], ["findings", 1]]}
+            with open(lis.user_data_path(d, "p"), "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            lis.longest_list(d, "p")
+            after = lis.user_data(d, "p")
+        rows = {name: (heads, texts.split(lis.NEXT)) for name, heads, texts in after["list_rows"]}
+        self.assertEqual(rows["step"], ([], ["a"]))
+        self.assertEqual((rows["findings"][0], len(rows["findings"][1])), ([["1|", 0]], lis.MOST_ROWS - 1))
+        self.assertEqual(after["list_counts"], [["step", 1], ["findings", lis.MOST_ROWS - 1]])
+
+    def test_both_listeners_run_there_and_back(self):
+        seen = []
+
+        def sc_run(argv, _settings):
+            call = json.loads(argv[-1])
+            seen.append((call["path"], call["entry"], call["params"]["design"]["document_id"]))
+            own = call["params"]["design"]["document_id"] == "own"
+            result = {"lists": True} if call["entry"] == "intent" else (lis.EXPECT if own else {"state": "other_design"})
+            limit = 500_000 if call["path"] == "capped" else 100_000_000_000
+            return {"result": result, "usage": {"fuel_consumed": spend, "fuel_limit": limit}}, None
+
+        now = {"design": {"document_id": "own", "revision": lis.REVISION}}
+        for spend, problems in ((400_000, 0), (600_000, 6), (1_100_000, 8)):
+            seen.clear()
+            with mock.patch.object(lis, "sc_run", sc_run), mock.patch.object(lis, "longest_list"):
+                fails = lis.there_and_back((["sc"], "full", "ok"), (["sc"], "capped", "ok"), 500_000, "d.sc", "s", now, "p")
+            self.assertEqual(len(fails), problems, fails)
+            self.assertEqual([(p, i) for p, _, i in seen], [("capped", "another-design")] * 2 + [("capped", "own")] * 2
+                             + [("full", "another-design"), ("full", "own")] * 2)
+
     def test_each_listener_part_has_its_script(self):
         self.assertTrue(lis.LISTENER_PARTS)
         for name in lis.LISTENER_PARTS:

@@ -96,7 +96,7 @@ pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
 
 /// The path of the cell `column` in row `k` of `bind`. No `format!`: a page has a path for each of its
 /// cells, and the `design.changed` listener draws it on a small fixed fuel (CamCraftLabs#1538).
-fn path(bind: &str, k: usize, column: &str) -> String {
+pub(crate) fn path(bind: &str, k: usize, column: &str) -> String {
     fn number(out: &mut String, k: usize) {
         if k > 9 {
             number(out, k / 10);
