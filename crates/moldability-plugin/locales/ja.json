@@ -1,6 +1,6 @@
 {
   "_language": "日本語",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "部品をチェック"},
   "button.export-report": {"from": "01213507", "text": "レポートを書き出す"},
   "button.fix-corners": {"from": "e493dd35", "text": "角を丸める"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "注記"},
   "severity.unsafe": {"from": "ee250557", "text": "危険"},
   "severity.will_fail": {"from": "240c66db", "text": "設計どおりには作れません"},
+  "status.check_back": {"from": "7985d0f9", "text": "部品の検査が戻りました：手順は以前のとおりで、何も選択されていません。"},
   "status.clicked": {"from": "769f18d2", "text": "指摘事項の面を選択しました。別の項目をクリックするか、Check partを押してください。"},
   "status.exported": {"from": "ef62a372", "text": "検査しました。工場向けレポート：{file}"},
   "status.not_checked": {"from": "95950953", "text": "未検査：検査が完了しませんでした。"},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "{n} 個の壁を {deg} deg 傾けます。"},
   "step.first": {"from": "84453c64", "text": "これが最初です：この修正で後の手順が変わることがあります。"},
   "step.fixed.consider": {"from": "4d62341e", "text": "修正しました。要検討の箇所：{before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}。修正で部品が変わり、検査は修正前の部品になかった箇所を数えています。"},
   "step.fixed.must": {"from": "82f0ded2", "text": "修正しました。要修正の箇所：{before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "手順 {k}／{n}"},
   "step.here": {"from": "c322c351", "text": "ここ：{measured}。"},

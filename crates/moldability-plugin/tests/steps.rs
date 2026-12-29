@@ -197,6 +197,26 @@ fn a_fix_keeps_the_step_and_counts_places() {
     assert!(!text(&new).contains("Undo to go back."));
 }
 
+/// When a fix raises the number of places, the line says why, as in Machinability (CamCraftLabs#1546).
+#[test]
+fn a_fix_that_raises_the_count_says_why() {
+    let why =
+        "The fix changed the part, and the check counts places the part before it did not have.";
+    let old = steps("draft");
+    let mut new = old.clone();
+    new.must = old.must + 4;
+    let line = format!("Fixed. Places to fix: {} → {}. {why}", old.must, new.must);
+    assert_eq!(new.follow(&old), line);
+    let mut new = old.clone();
+    new.must = 0;
+    new.consider = old.consider + 2;
+    let mut old = old;
+    old.must = 0;
+    let (before, after) = (old.consider, new.consider);
+    let line = format!("Fixed. Places to consider: {before} → {after}. {why}");
+    assert_eq!(new.follow(&old), line);
+}
+
 /// SolidCraft cuts a row at the panel's edge: every sentence goes on in the next row, and none is
 /// shortened with "...". No row names a face by its number.
 #[test]

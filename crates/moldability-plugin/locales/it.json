@@ -1,6 +1,6 @@
 {
   "_language": "Italiano",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "Controlla pezzo"},
   "button.export-report": {"from": "01213507", "text": "Esporta rapporto"},
   "button.fix-corners": {"from": "e493dd35", "text": "Raccorda angoli"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Nota"},
   "severity.unsafe": {"from": "ee250557", "text": "Pericoloso"},
   "severity.will_fail": {"from": "240c66db", "text": "Non si può produrre così com'è progettato"},
+  "status.check_back": {"from": "7985d0f9", "text": "Il controllo del pezzo è tornato: i suoi passi sono come prima e nulla è selezionato."},
   "status.clicked": {"from": "769f18d2", "text": "Selezionate le facce del rilievo. Fai clic su un altro o premi Check part."},
   "status.exported": {"from": "ef62a372", "text": "Controllato. Rapporto d'officina: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Non controllato: il controllo non è terminato."},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "inclina {n} pareti di {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Questo viene per primo: la sua correzione può cambiare un passo successivo."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Corretto. Posizioni da valutare: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. La correzione ha cambiato il pezzo, e il controllo conta posizioni che il pezzo prima non aveva."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Corretto. Posizioni da correggere: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Passo {k} di {n}"},
   "step.here": {"from": "c322c351", "text": "Qui: {measured}."},

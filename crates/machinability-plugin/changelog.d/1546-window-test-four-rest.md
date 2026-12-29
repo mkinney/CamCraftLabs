@@ -1,0 +1,6 @@
+- A fix that raises the number of places to fix, or to consider, says why: "The fix changed the part, and the check counts places the part before it did not have." (CamCraftLabs#1546).
+- The tab **All** starts with the findings of the check; the whole reason of the grey **Fix all corners** stands after them, and the short reason stays above the list (CamCraftLabs#1546).
+- **Show jaws** frames the part in the jaws it draws; it clears the selection first, because SolidCraft's Fit frames the selected faces (CamCraftLabs#1546).
+- The line that names the jaws stays after **Show jaws**, and what a click or a step said stays too: "Blue on the part: the place of this step" no longer takes its place (CamCraftLabs#1546).
+- The dialog of **Show jaws** says that an empty **Side** takes the suggested one (CamCraftLabs#1546).
+- The new texts in the other languages are not reviewed by native speakers.

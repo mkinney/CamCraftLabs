@@ -209,7 +209,7 @@
   "field.intent.tool": "A legkisebb szerszám átmérője (0 = nem változik)",
   "field.jaws.kind": "Pofák",
   "field.jaws.kind.help": "A pofa típusa; ha nincs megadva, az a típus, amelyet az első pofás befogási mód javasol. A puha pofák az utolsók.",
-  "field.jaws.setup": "Oldal",
+  "field.jaws.setup": "Oldal (üres: a javaslat szerint)",
   "field.jaws.setup.help": "Annak a felfogásnak az oldala, amelyben a pofák fognak (`top`, `right` ...); ha nincs megadva, az első olyan felfogásé, amelynek befogási módjai pofákkal fogják meg az alkatrészt.",
   "field.language": "Nyelv",
   "field.like": "Minden, ehhez a számúhoz hasonló észrevétel (0 = ki)",
