@@ -50,7 +50,7 @@ the verdicts. "After the run" says when #1515 can be closed.
 | # | Point | Steps | Expected | 1920 x 1080 | 1280 x 720 |
 |---|---|---|---|---|---|
 | 1 | Make it on an empty design (Machinability) | Open an empty design, enter the workspace Machinability, press **Make it**, answer the three questions | No box "The plugin did not run". The panel says that the design has no body to rate, and "Open a design with a solid body, then press Check part." Held by the package test `make-it-empty-design` | yes (run) | yes (run) |
-| 2 | The deep narrow slot, tab Fix (Machinability) | Open `deep_slot.step`, **Check part**. The tab Fix shows step 1 of 6, "Deep and narrow pocket or slot". Press **Why?** and scroll to the line under "Where:". Then do what that line says | The line is "Hidden behind others? Set SolidCraft's Visual Style to Wireframe.", and with Wireframe on, the slot's faces are in the picture in blue. The view **before** Wireframe is not part of this "yes" or "no": it is verdict 2 below. The line is held by `crates/machinability-plugin/tests/steps.rs` | | |
+| 2 | The deep narrow slot, tab Fix (Machinability) | Open `deep_slot.step`, **Check part**. The tab Fix shows step 1 of 6, "Deep and narrow pocket or slot". The line under "Where:" is the Wireframe line, without pressing **Why?**. Then do what that line says | The line is "Hidden behind others? Set SolidCraft's Visual Style to Wireframe.", and with Wireframe on, the slot's faces are in the picture in blue. The view **before** Wireframe is not part of this "yes" or "no": it is verdict 2 below. The line is held by `crates/machinability-plugin/tests/steps.rs` | | |
 | 3 | 1280 x 720, tab Fix, a reason of four lines (both plugins) | Only to look at before verdict 3: open `undercut.step`, the injection settings, Moldability's **Check part**. The line above step 1 of 3 ("By hand: Open the feature toward the pull ...") takes four rows | No "yes" or "no": verdict 3 below decides this point | - | the run: still there, two rows of the step are left |
 | 4 | Both panels after a restart | In Design press **Rate** and **Moldability** (at 1280 x 720 Moldability can be in the menu Plugins only), restart SolidCraft, open the workspace Moldability | The workspace shows only Moldability's own panel, not Machinability's | yes (run) | yes (run) |
 | 5a | The view after Make mold, injection mold (Moldability) | Open `clean.step`; the injection settings; **Check part**, then **Make mold** | The button is on, and after the run the whole mold is in the picture, not the grey corner of the block's inside. Held by `crates/moldability-plugin/tests/must_fix.rs` | yes (run) | yes (run) |
@@ -61,6 +61,8 @@ the verdicts. "After the run" says when #1515 can be closed.
 The run names its sizes once for all points, and says it where it looked at one size only (point 2).
 It did not always use the parts named here. The plugins changed after it (PRs #1550 and #1553), also
 in the view after **Make mold**: both molds now go through the same new lines, so 5b tries them too.
+The Wireframe line of row 2 now stands in the step itself, under the place, without **Why?**, so row 2
+tries the new lines too.
 
 ## The owner's verdicts on points 2 and 3
 
@@ -68,10 +70,12 @@ Tick one box for each. No tick, or two, is no verdict.
 
 - Verdict 2, the view of the step before Wireframe is on. The run saw that the view is still inside the
   block with only a thin outline, while the panel says "Blue on the part: the place of this step"; the
-  Wireframe line is in **Why?**, about five scroll steps down.
+  Wireframe line stood then in **Why?**, about five scroll steps down, and now stands in the step itself,
+  under the place, so row 2 asks for a new run.
   - [ ] Accept the answer: the view frames the slot's faces, other faces can still hide them, and the
-        line in **Why?** says how to see them. The line is not in the status, because there it pushed the
-        step out of sight at 1280 x 720 (1515-window-test-three.md, "Dropped").
+        line under the place says how to see them, without **Why?**. The line is not in the status,
+        because there it pushed the step out of sight at 1280 x 720 (1515-window-test-three.md,
+        "Dropped").
   - [ ] Not accepted: ask for a mend. Say which.
 - Verdict 3, the row squeeze at 1280 x 720.
   - [ ] Accept the answer: SolidCraft gives the rows (each table above the last gets at least four, the

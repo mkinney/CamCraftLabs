@@ -267,11 +267,14 @@ pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
     }
     after(steps).into_iter().for_each(&mut add);
     add(tf("step.where", &[("place", &s.place)]));
+    if has_faces(&s.row) {
+        // The advice for faces the block hides stands in the step itself, right under the place,
+        // in both views: the fourth window test found it in **Why?** about five scroll steps down.
+        // In the status its rows would push the step out of sight (CamCraftLabs#1515).
+        add(t("status.selected.hint").into());
+    }
     if !steps.why {
         add(tf("step.why", &[("why", &s.short)]));
-    } else if has_faces(&s.row) {
-        // Only here: in the status it would push the step out of sight (CamCraftLabs#1515).
-        add(t("status.selected.hint").into());
     }
     s.measured.iter().cloned().for_each(&mut add);
     // Why **Other way** is grey.
