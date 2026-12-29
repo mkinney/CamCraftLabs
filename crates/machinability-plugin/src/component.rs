@@ -241,9 +241,13 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     crate::intent::add(&mut rated, used, design.as_ref());
     let now = token()?;
     tapped::keep(&now, &rated.analysis)?; // what Confirm threads confirms (#616)
-    let resting = rated.model.steps.as_ref().map(|s| s.resting());
-    let resting = resting.unwrap_or(t("status.rated"));
-    let mut saved = Saved::new(rated.model.clone(), resting);
+    let resting = rated
+        .model
+        .steps
+        .as_ref()
+        .map(|s| s.resting())
+        .unwrap_or_else(|| t("status.rated").to_string());
+    let mut saved = Saved::new(rated.model.clone(), resting.as_str());
     step::select(&saved.model, false);
     keep(&now, &saved)?;
     let mut reply = rated.reply.take();
@@ -254,7 +258,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     }
     draw(&saved)?;
     shown(&now)?;
-    remember(&now, &saved, resting)?;
+    remember(&now, &saved, &resting)?;
     user_storage::remove("row")?;
     let used = usage();
     // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.

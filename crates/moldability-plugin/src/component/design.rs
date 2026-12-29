@@ -61,7 +61,7 @@ pub(super) fn export(bodies: &[String]) -> Result<String, PluginError> {
 pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
     let kept = stored(folder::KEY)?;
     let kept = kept.as_ref().and_then(Value::as_str);
-    Ok(folder::full(kept, file))
+    Ok(folder::named(kept, file))
 }
 
 /// Why nothing can be changed on the part `body`: the list does not say where it is. SolidCraft takes

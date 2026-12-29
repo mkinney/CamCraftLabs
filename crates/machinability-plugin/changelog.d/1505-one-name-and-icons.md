@@ -3,4 +3,4 @@
 - The dialog that **Settings** and the ribbon's **Check part** open is titled **Settings** (before: "Rate this design"). Its fields stand in the order of the work, each heading once.
 - The field "Hardened after machining (steels only)" no longer names the rule MACH-HARDEN in its label.
 - "Not checked: see …" names the address of the Limits page instead of a file in the repository; the help of **Show jaws** no longer shows raw backticks.
-- The tab **Log** keeps the saved log after a restart: the newest runs stand there when you open the workspace, instead of "No rows yet.", and **Check part** shows them all.
+- The tab **Log** keeps the saved log after a restart: the newest runs stand there when you open the workspace, instead of "No rows yet.", and **Check part** shows them all. After an update from an older version the tab stays empty until you press **Check part** once; the saved log is not lost.

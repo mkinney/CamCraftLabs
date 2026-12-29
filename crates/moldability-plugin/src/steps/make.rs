@@ -254,15 +254,20 @@ fn button(kind: Kind, p: &Plan) -> Way {
     let mut text = Vec::new();
     let entry = match kind {
         Kind::Draft => {
-            let faces = p.commands.iter().map(|(_, c)| items(c, "faces")).sum();
             // The offered step has its angle as "0.5 deg".
             let angles: Vec<f64> = p
                 .commands
                 .iter()
                 .filter_map(|(_, c)| c["angle"].as_str()?.split(' ').next()?.parse().ok())
                 .collect();
-            let forms = ("step.draft.one", "step.draft.other");
-            text.push(count(forms, faces, &[("deg", &places::range(&angles))]));
+            // The walls that the commands tilt, and the places of the step that they are in: one
+            // place can have more than one wall (CamCraftLabs#1512).
+            let walls = p.commands.iter().map(|(_, c)| items(c, "faces")).sum();
+            let forms = ("step.places.one", "step.places.other");
+            let places = tn(forms, p.targets.len(), &[]);
+            let args: [(&str, &dyn std::fmt::Display); 2] =
+                [("places", &places), ("deg", &places::range(&angles))];
+            text.push(count(("step.draft.one", "step.draft.other"), walls, &args));
             "fix-draft"
         }
         Kind::Corners => {

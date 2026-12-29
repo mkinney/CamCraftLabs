@@ -10,6 +10,8 @@ const UNITS: [&str; 34] = [
 const UNITS_MORE: [&str; 6] = ["kN", "N", "t", "MiB", "MB", "rpm"];
 /// Words that stay as they are in every language.
 const NAMES: [&str; 4] = ["SolidCraft", "CamCraftLabs", "Moldability", "Preferences"];
+/// The case endings that Finnish joins to a name: `SolidCraftin`, `SolidCraftissa`.
+const FINNISH: [&str; 5] = ["in", "issa", "ista", "iin", "illa"];
 /// Capitals that are plain words: `json` can be `JSON` and an id `ID` in another language.
 const WORDS: [&str; 2] = ["ID", "JSON"];
 /// The languages that have a word `in`; in the others it is always the inch.
@@ -132,6 +134,11 @@ fn codes(run: &str, out: &mut Vec<String>) {
     if let Some((_, ending)) = run.split_once("-.") {
         codes(&format!(".{ending}"), out);
     } else if WORDS.contains(&run) {
+    } else if let Some(name) = NAMES.iter().find(|n| {
+        run.strip_prefix(**n)
+            .is_some_and(|end| FINNISH.contains(&end))
+    }) {
+        out.push((*name).to_string());
     } else if is_code(run) {
         out.push(run.to_string());
     } else if let Some((head, tail)) = run.rsplit_once('-').filter(|(h, _)| !h.is_empty()) {
@@ -237,6 +244,7 @@ fn marks_are_the_numbers_units_placeholders_and_codes() {
         ),
         ("zh-CN", "PP is 0.25 mm", "PP为0.25 mm厚"),
         ("tr", "under 0.25 mm, {t} mm", "0.25 mm'den az, {t} mm'lik"),
+        ("fi", "a SolidCraft limit", "SolidCraftin raja"),
     ] {
         assert_eq!(marks("en", a), marks(tag, b), "{tag}: {a}");
     }

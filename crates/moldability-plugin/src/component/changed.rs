@@ -4,7 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::drawn::{draw_over, first, last_check, status_over};
+use super::drawn::{draw_over, first, last_check, mold_over, status_over};
 use super::{fingerprint, token};
 use crate::options::PANEL;
 use crate::stale;
@@ -41,6 +41,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;
         cells.extend(shown.cells);
+        cells.extend(mold_over(shown.mold)?);
         draw_over(cells)?;
     }
     Ok(reply)

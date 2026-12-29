@@ -201,3 +201,36 @@ fn a_failed_run_ends_with_the_full_stop_of_its_language() {
         assert!(problem(tag, &memory).ends_with('.'), "{tag}");
     }
 }
+
+/// The dialog's field titles fit the panel's width (CamCraftLabs#1512): SolidCraft gives no
+/// published width to a dialog's label column, so the plugin holds its titles to the width one
+/// panel row has, in every language.
+#[test]
+fn the_field_titles_fit_the_panel_width() {
+    let ids = [
+        "field.requirement",
+        "field.intent.finish",
+        "field.intent.hardened",
+        "field.intent.square_fit",
+        "field.intent.tool",
+    ];
+    let mut found = Vec::new();
+    let wide = |tag: String, id: &str, text: &str, found: &mut Vec<String>| {
+        let cols = plugin_panel::width::of(text);
+        if cols > WIDTH {
+            found.push(format!("{tag} {id}: {cols} columns: {text}"));
+        }
+    };
+    for id in ids {
+        wide("en".to_string(), id, t(id), &mut found);
+    }
+    for (tag, entries) in CATALOGS.languages() {
+        for id in ids {
+            match entries.iter().find(|(k, _)| *k == id) {
+                Some((_, text)) => wide(tag.to_string(), id, text, &mut found),
+                None => found.push(format!("{tag} {id}: no text")),
+            }
+        }
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}

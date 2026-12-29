@@ -191,7 +191,8 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     let mut out = panel::steps::answer_rows(t("step.answer.none"), "");
     out.extend(panel::line_rows(steps::BIND, steps::BIND, &said));
     out.extend(report::status(&[t("status.not_checked")]));
-    for bind in [panel::overview::BIND, mold_tab::BIND] {
+    // The tab Pour gives the reason and the doing as the other tabs do (CamCraftLabs#1512).
+    for bind in [panel::overview::BIND, mold_tab::BIND, crate::pour::BIND] {
         out.extend(panel::line_rows(bind, NONE_ROW, &said));
     }
     // The say lists say what to do: a check that failed does not stand corrected by pressing
@@ -200,7 +201,8 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     for bind in SAY {
         out.extend(panel::label_rows(bind, todo.iter().map(String::as_str)));
     }
-    out.extend(no_advice());
+    // No [`no_advice`] under the reason: the process list would write over the reason's rows,
+    // for both number from the first row of the table (CamCraftLabs#1512).
     out
 }
 
@@ -250,15 +252,19 @@ impl Failed {
             (all, "label", todo),
             (make, "label", todo),
             (panel::STATUS, "label", status),
+            // The tab Pour shows the reason's rows, not the process list (CamCraftLabs#1512).
             (crate::pour::BIND, "text", pour),
         ]
     }
 }
 
-/// The rows that [`failed_cells`] needs for each of its texts, in the language of the run.
+/// The rows that [`failed_cells`] needs for the problem, the doing, the status and the tab Pour, in
+/// the language of the run. The tab Pour shows the reason's rows, not the process list, so its
+/// count is the reason's and the doing's together (CamCraftLabs#1512).
 fn counted(problem: &str, todo: &str) -> [usize; 4] {
-    [problem, todo, t("status.not_checked"), t("pour.none")]
-        .map(|text| panel::row_count(text, panel::WIDTH))
+    let rows = |text: &str| panel::row_count(text, panel::WIDTH);
+    let (problem, todo) = (rows(problem), rows(todo));
+    [problem, todo, rows(t("status.not_checked")), problem + todo]
 }
 
 /// The panel of the design `now` names, which no check has filled: why its check failed, or what to do
