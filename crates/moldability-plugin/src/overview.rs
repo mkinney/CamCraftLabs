@@ -175,7 +175,10 @@ fn button(s: &Steps, kind: Kind) -> (bool, String) {
             }
         }
     };
-    let text = tf("fix.area.named", &[("button", &t(label)), ("what", &what)]);
+    let text = tf(
+        "fix.area.named",
+        &[("button", &crate::text::label(label)), ("what", &what)],
+    );
     (works, text)
 }
 

@@ -6,7 +6,7 @@
 //! Notes and hints are no steps: the tab All lists them.
 //! Provenance: our own wording and layout, after the machinability plugin's tab Fix.
 
-use crate::text::{t, tf, tn};
+use crate::text::{label, t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use plugin_panel::{Cell, room, wrap};
 use serde::{Deserialize, Serialize};
@@ -181,7 +181,7 @@ impl Steps {
         let blocked = s.blocked.iter().cloned();
         match self.way() {
             Some(way) if way.entry.is_some() => {
-                let button = t("button.step-fix");
+                let button = label("button.step-fix");
                 let named = [
                     ("button", &button as &dyn std::fmt::Display),
                     ("what", &way.text.join(" ")),
