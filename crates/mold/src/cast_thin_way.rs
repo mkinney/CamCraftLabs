@@ -181,15 +181,39 @@ impl Ways {
         Some((way, section))
     }
 
+    /// The voxel where the way from `middle`, in the middle of a wall of `wall` mm, starts: the
+    /// nearest one within two voxels whose metal is not clearly thinner than the wall. The voxel of
+    /// a place beside a step can have its centre in the thinner step, and that of a place at the
+    /// side of a plate can have it outside. When all of them are thinner, the nearest one.
+    fn start(&mut self, middle: V, wall: f64) -> Option<usize> {
+        let h = self.grid.h;
+        let mut near = Vec::new();
+        for k in 0..125_i32 {
+            let o = [k / 25 - 2, k / 5 % 5 - 2, k % 5 - 2].map(|x| f64::from(x) * h);
+            if let Some(id) = self.grid.at(add(middle, o)) {
+                let c = self.grid.centre(id);
+                let far = len(sub(c, middle));
+                if far <= 2.0 * h && !parted(&self.mesh, middle, c) {
+                    near.push((far, id));
+                }
+            }
+        }
+        near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let whole = near.iter().map(|(_, id)| *id).find(|&id| {
+            let to = self.steps[id].map(|s| s.to);
+            to.and_then(|to| self.thick(id, to))
+                .is_some_and(|t| t >= NARROW * wall)
+        });
+        whole.or(near.first().map(|(_, id)| *id))
+    }
+
     /// True when the feed metal reaches the wall of `wall` mm at `p` (outward normal `n`): the way
     /// from the thick metal under its feeder is no longer than `reach` times the feeder's section,
     /// or the metal gets thicker on it early enough and gets clearly thinner nowhere. False, too,
     /// when no way is found.
     pub fn feeds(&mut self, (p, n, wall): (V, V, f64), reach: f64) -> bool {
-        let inside = |share: f64| self.square.turn(sub(p, scale(n, share * wall)));
-        let start = [0.5, 0.25, 0.75]
-            .into_iter()
-            .find_map(|s| self.grid.at(inside(s)));
+        let middle = self.square.turn(sub(p, scale(n, wall / 2.0)));
+        let start = self.start(middle, wall);
         let Some((way, section)) = start.and_then(|id| self.way_to_thick(id, wall)) else {
             return false;
         };

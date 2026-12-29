@@ -27,6 +27,7 @@ Our own choices, with no source:
 - The thin run is no longer than the thicker metal after it and the reach of the feeder together. Without this limit a step 10 mm long silenced a plate of 300 mm.
 - Metal under twice the walls beside it is the place where they meet and no thicker section. The largest circle in a T of equal walls is 1.25 times the wall, and 1.75 times with fillets as large as the wall.
 - Thick metal counts as the feeder's only when no thinner place lies between it and the feeder.
+- The way starts within two voxels of the thin place, in metal that is at least 0.8 of its wall. Without this, a place right beside a step started in the thinner step, and one at the side of a plate found no start, so parts that get thicker towards the feeder still got the note.
 
 **Known limit.** Where no way is found the rule speaks.
 

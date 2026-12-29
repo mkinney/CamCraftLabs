@@ -29,16 +29,43 @@ fn notes(part: &Brep, pull: P) -> Vec<String> {
 
 /// A plate 40 wide along X, in steps of (length, thickness), pulled up.
 fn steps(steps: &[(f64, f64)]) -> Vec<String> {
+    steps_wide(40.0, steps)
+}
+
+/// The same, `wide` mm wide.
+fn steps_wide(wide: f64, steps: &[(f64, f64)]) -> Vec<String> {
     let high = steps.iter().map(|s| s.1).fold(0.0, f64::max);
     let mut x = 0.0;
     let mut cuts = Vec::new();
     for (long, thick) in steps {
         if *thick < high {
-            cuts.push(([x, 0.0, *thick], [x + long, 40.0, high]));
+            cuts.push(([x, 0.0, *thick], [x + long, wide, high]));
         }
         x += long;
     }
-    notes(&cut_box([x, 40.0, high], &cuts), [0.0, 0.0, 1.0])
+    notes(&cut_box([x, wide, high], &cuts), [0.0, 0.0, 1.0])
+}
+
+/// More than one step is under half the section of the block, so places right beside a step are
+/// asked for too.
+#[test]
+fn a_place_beside_a_step_starts_in_its_own_metal() {
+    for (wide, plate) in [
+        (40.0, [(30.0, 5.0), (30.0, 8.0), (30.0, 14.0), (30.0, 40.0)]),
+        (60.0, [(40.0, 4.0), (40.0, 6.0), (40.0, 9.2), (30.0, 30.0)]),
+    ] {
+        let f = steps_wide(wide, &plate);
+        assert!(f.is_empty(), "{plate:?}: {f:?}");
+    }
+}
+
+/// At some of these widths the places nearest to the side of the plate are in no voxel.
+#[test]
+fn a_place_at_the_side_of_a_plate_finds_its_way() {
+    for wide in 50..=66 {
+        let f = steps_wide(f64::from(wide), &[(25.0, 4.0), (25.0, 6.4), (30.0, 30.0)]);
+        assert!(f.is_empty(), "{wide}: {f:?}");
+    }
 }
 
 #[test]
