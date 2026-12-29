@@ -7,7 +7,7 @@ use machinability_plugin::list::{FIXABLE, Saved};
 use machinability_plugin::manifest::{WORKSPACES, manifest};
 use machinability_plugin::report::{Cell, LAYOUT, Widget, screen};
 use machinability_plugin::steps::{NEXT, OTHER, WHY};
-use machinability_plugin::text::{CATALOGS, t, tf};
+use machinability_plugin::text::{CATALOGS, label, t, tf};
 use machinability_plugin::ways;
 use serde_json::json;
 
@@ -166,7 +166,9 @@ fn a_click_on_another_way_says_what_is_still_to_do() {
     let body = body.split("\n}\n").next().expect("its end");
     assert!(body.contains("saved.status = t(\"status.way\")"), "{body}");
     for tag in CATALOGS.others.iter().map(|(tag, _)| *tag).chain(["en"]) {
-        let named = CATALOGS.text(tag, "button.fix-row");
+        // The button reads the label of `plugin.json`, the English one, in every language
+        // (CamCraftLabs#1533).
+        let named = label("button.fix-row");
         for id in ["status.way", "fix.area.other"] {
             let said = CATALOGS.text(tag, id);
             assert!(said.contains(named), "{tag} {id}: {said}");
