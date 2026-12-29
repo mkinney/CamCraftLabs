@@ -58,6 +58,7 @@
   "step.count.open": "Az ok a Fix fülön.",
   "step.each": "Kattintásonként egy hely.",
   "step.fixed.consider": "Kijavítva. {after} hely megfontolandó {steps} lépésben (korábban {before}).",
+  "step.fixed.more": "{line}. A javítás megváltoztatta az alkatrészt, és az ellenőrzés olyan helyeket számol, amelyek az alkatrészen korábban nem voltak.",
   "step.fixed.must": "Kijavítva. {after} hely javítandó {steps} lépésben (korábban {before}).",
   "step.head": "{k}. lépés, összesen {n}",
   "step.left.one": "{n} sarok úgy marad, ahogy van.",

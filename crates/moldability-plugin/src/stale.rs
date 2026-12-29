@@ -4,26 +4,20 @@
 //! compares them. The panel holds one check, so one record is kept.
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
-mod record;
-
-pub use record::kept_tab;
-
 use crate::kept::Kept;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
-use plugin_panel::lines::{self, Tab, TabLine};
-use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, say_rows, switch, wrap};
+use plugin_panel::{
+    Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, label_rows, row_count, say_rows, switch, wrap,
+};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::iter::repeat_n;
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
-
-/// The user storage key of the tab Mold the record keeps: the record names the count of its rows,
-/// and the tab itself stands apart, so that a listener run which only empties the rows never reads
-/// the tab (CamCraftLabs#1512).
-pub const MOLD_KEY: &str = "listener-mold";
 
 /// The lists of what the buttons of a tab do, in the order of [`Last::say`].
 pub const SAY: [&str; 3] = [SAY_FIX, SAY_ALL, SAY_MOLD];
@@ -53,13 +47,20 @@ pub struct Last {
     /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
     pub say: [Vec<String>; 3],
     pub made: Option<Made>,
-    /// The tab Mold of the checked design, which [`Last::take_away`] keeps out of sight until
-    /// the checked shape is back (CamCraftLabs#1512).
-    pub mold: Option<Tab>,
-    /// How many rows the tab Mold takes in the table. The record keeps this count, and the tab
-    /// stands under [`MOLD_KEY`]: a listener run that only empties the rows beyond the stale
-    /// heading never reads the tab (CamCraftLabs#1512).
-    pub mold_rows: usize,
+}
+
+/// [`Last`] as [`Last::to_json`] writes it, with every field of this version.
+#[derive(Deserialize)]
+struct Record {
+    document_id: String,
+    revision: Option<String>,
+    fingerprint: Option<String>,
+    status: String,
+    top: [String; 2],
+    step: Vec<(bool, String)>,
+    on: String,
+    say: [Vec<String>; 3],
+    made: Option<Made>,
 }
 
 /// What the design is to the check.
@@ -75,6 +76,8 @@ enum Now {
 pub struct Shown {
     pub status: String,
     pub cells: Vec<(String, Cell)>,
+    /// What the tab Mold says in place of its lines (mold_rows.rs); none on the checked design.
+    pub mold: Option<&'static str>,
 }
 
 impl Last {
@@ -90,8 +93,6 @@ impl Last {
             on: String::new(),
             say: Default::default(),
             made: None,
-            mold: None,
-            mold_rows: 0,
         })
     }
 
@@ -122,8 +123,11 @@ impl Last {
         self
     }
 
-    /// The record after **Make mold** said `status`; `shape` is that of the design now.
+    /// The record after **Make mold** said `status`; `shape` is that of the design now. The check's
+    /// own status becomes the line for the Undo, which leaves no face selected: "Blue on the part"
+    /// would be wrong then (CamCraftLabs#1546). A click or a step after the Undo replaces it.
     pub fn with_made(mut self, shape: Option<String>, status: &str) -> Last {
+        self.status = t("status.check_back").into();
         self.made = shape.map(|fingerprint| Made {
             fingerprint,
             status: status.into(),
@@ -147,13 +151,6 @@ impl Last {
     /// The record with the buttons `on`.
     pub fn with_buttons(mut self, on: &[&str]) -> Last {
         self.on = on.join(" ");
-        self
-    }
-
-    /// The record with the tab Mold `mold` of the checked design, and the count of its rows.
-    pub fn with_mold(mut self, mold: &Tab) -> Last {
-        self.mold_rows = lines::row_count(mold);
-        self.mold = Some(mold.clone());
         self
     }
 
@@ -201,20 +198,9 @@ impl Last {
     }
 
     /// The cells that take the answer and the steps of this check off the panel, and turn its
-    /// buttons off: they work on the checked shape only. The tab Mold keeps its steps out of
-    /// sight as well: a click on them would only open their text of another design
-    /// (CamCraftLabs#1512).
+    /// buttons off: they work on the checked shape only.
     pub fn take_away(&self) -> Vec<(String, Cell)> {
-        let mut out = self.replaced(&steps::unchecked(), &steps::old(), t("step.press"));
-        let stale = lines::rows(crate::mold_tab::BIND, &stale_mold());
-        let rows = drawn(&stale);
-        out.extend(stale);
-        // The listener cannot clear a row: the mold rows of the checked design that the stale
-        // heading does not cover become empty (CamCraftLabs#1512). The count stands in the
-        // record, so the rows are emptied without reading the tab at all.
-        let before = self.mold_rows;
-        out.extend(over(crate::mold_tab::BIND, rows, before));
-        out
+        self.replaced(&steps::unchecked(), &steps::old(), t("step.press"))
     }
 
     /// [`Last::take_away`], but on the mold that was made of the part the panel says that it is one.
@@ -233,33 +219,72 @@ impl Last {
         say: &str,
     ) -> Vec<(String, Cell)> {
         let mut out = steps::cells_over(top, step, &self.step);
-        let rows = |texts: &[String]| texts.iter().map(|x| wrap(x, WIDTH).len()).sum();
+        // Broken into rows once for the three tabs.
+        let lines = wrap(say, WIDTH);
         for (bind, before) in SAY.iter().zip(&self.say) {
-            out.extend(say_rows(bind, &[say], rows(before)));
+            let rows = before.iter().map(|x| row_count(x, WIDTH)).sum::<usize>();
+            let empty = rows.saturating_sub(lines.len());
+            let lines = lines.iter().map(String::as_str);
+            out.extend(label_rows(bind, lines.chain(repeat_n("", empty))));
         }
         out.extend(self.buttons(false));
         out
     }
 
-    /// The cells that give them back, over those of [`Last::away`]. `given` is the tab Mold the
-    /// listener read from [`MOLD_KEY`]; without one, the record's own stands (CamCraftLabs#1512).
-    fn give_back(&self, given: Option<&Tab>) -> Vec<(String, Cell)> {
-        let gone = [t("step.press"), t("mold.made.undo")].map(|x| wrap(x, WIDTH).len());
+    /// The cells that give them back, over those of [`Last::away`].
+    fn give_back(&self) -> Vec<(String, Cell)> {
+        let gone = [t("step.press"), t("mold.made.undo")].map(|x| row_count(x, WIDTH));
         let mut out = steps::cells_over(&self.top, &self.step, &mold_step());
         for (bind, texts) in SAY.iter().zip(&self.say) {
             out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
         }
-        let empty = Tab::default();
-        let mold = given.or(self.mold.as_ref()).unwrap_or(&empty);
-        let kept = lines::rows(crate::mold_tab::BIND, mold);
-        let rows = drawn(&kept);
-        out.extend(kept);
-        // The stale heading took those rows; the ones it had and the kept tab does not fill
-        // become empty, for the listener cannot clear a row (CamCraftLabs#1512).
-        let taken = lines::row_count(&stale_mold());
-        out.extend(over(crate::mold_tab::BIND, rows, taken));
         out.extend(self.buttons(true));
         out
+    }
+
+    /// The record as user storage keeps it.
+    pub fn to_json(&self) -> Value {
+        json!({"document_id": self.document_id, "revision": self.revision,
+            "fingerprint": self.fingerprint, "status": self.status,
+            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
+    }
+
+    /// The record from the text of [`Last::to_json`], as [`Last::from_json`] reads it. That of this
+    /// version is read at once, not as a JSON tree first: the listener has little fuel.
+    pub fn parse(text: &str) -> Option<Last> {
+        match serde_json::from_str::<Record>(text) {
+            Ok(r) => Some(Last {
+                document_id: r.document_id,
+                revision: r.revision,
+                fingerprint: r.fingerprint,
+                status: r.status,
+                top: r.top,
+                step: r.step,
+                on: r.on,
+                say: r.say,
+                made: r.made,
+            }),
+            Err(_) => Last::from_json(&serde_json::from_str(text).ok()?),
+        }
+    }
+
+    /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
+    pub fn from_json(v: &Value) -> Option<Last> {
+        let text = |key: &str| v.get(key).and_then(Value::as_str).map(String::from);
+        // The steps of a version before the grey buttons would stand without any button.
+        let on = text("on");
+        let kept = |key| v.get(key).filter(|_| on.is_some());
+        Some(Last {
+            document_id: text("document_id")?,
+            revision: text("revision"),
+            fingerprint: text("fingerprint"),
+            status: text("status").unwrap_or_default(),
+            top: kept("top").and_then(read).unwrap_or_else(steps::unchecked),
+            step: kept("step").and_then(read).unwrap_or_else(steps::old),
+            on: on.unwrap_or_default(),
+            say: v.get("say").and_then(read).unwrap_or_default(),
+            made: v.get("made").and_then(read),
+        })
     }
 
     /// Whether the panel's rows name the faces of a design with the shape `now`: what a click
@@ -292,34 +317,6 @@ impl Last {
     }
 }
 
-/// The tab Mold while the design is not the checked one: one line that says so
-/// (CamCraftLabs#1512).
-fn stale_mold() -> Tab {
-    Tab {
-        lines: vec![TabLine::heading(t("status.stale"))],
-        open: None,
-    }
-}
-
-/// The rows the cells `cells` draw: one for each row of their table.
-fn drawn(cells: &[(String, Cell)]) -> usize {
-    cells
-        .iter()
-        .filter(|(path, _)| path.ends_with("/id"))
-        .count()
-}
-
-/// Empty rows from `from` up to `to`, so that the rows a table had and the new cells do not
-/// cover are cleared: `set-data` cannot take a row away (as [`steps::cells_over`]).
-fn over(bind: &str, from: usize, to: usize) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    for k in from..to {
-        out.extend(plugin_panel::cell_row(bind, k, "", ""));
-        out.push((format!("/{bind}/{k}/indent"), Cell::Integer(0)));
-    }
-    out
-}
-
 /// The two rows on top, and the tab Fix, on the finished mold.
 fn mold_top() -> [String; 2] {
     [t("mold.made").into(), t("mold.made.undo").into()]
@@ -327,6 +324,10 @@ fn mold_top() -> [String; 2] {
 
 fn mold_step() -> Vec<(bool, String)> {
     vec![(false, t("mold.made.about").into())]
+}
+
+fn read<T: DeserializeOwned>(v: &Value) -> Option<T> {
+    T::deserialize(v).ok()
 }
 
 /// The listener's reply and what it writes on the panel (`None`: leave the panel as it is).
@@ -338,7 +339,6 @@ pub fn changed(
     last: Option<&Last>,
     token: &Value,
     fingerprint: impl FnOnce() -> Option<String>,
-    mold: impl FnOnce() -> Option<Tab>,
 ) -> (Value, Option<Shown>) {
     let Some(last) = last.filter(|_| rated::design_id(token).is_some()) else {
         return (json!({"checked": false}), None);
@@ -349,6 +349,7 @@ pub fn changed(
             Some(Shown {
                 status: last.why_old(token, None).into(),
                 cells: last.take_away(),
+                mold: Some(last.why_old(token, None)),
             }),
         ),
         Now::Mold => {
@@ -358,14 +359,18 @@ pub fn changed(
                 made.map(|m| Shown {
                     status: m.status.clone(),
                     cells: last.away(token, Some(&m.fingerprint)),
+                    mold: Some(t("mold.made.about")),
                 }),
             )
         }
+        // Also under the token of the check itself: the panel can come back from another design, where it
+        // said that it is not of that one (CamCraftLabs#1546).
         Now::Checked => (
             json!({"checked": true, "stale": false}),
-            (!last.is_checked_token(token)).then(|| Shown {
+            Some(Shown {
                 status: last.status.clone(),
-                cells: last.give_back(mold().as_ref()),
+                cells: last.give_back(),
+                mold: None,
             }),
         ),
     }

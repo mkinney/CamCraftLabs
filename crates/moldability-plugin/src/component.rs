@@ -233,7 +233,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     drop(text);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
-    checked.panel.complete(values_for(params)?, &s, all, None);
+    checked.complete(values_for(params)?, &s, &marks, &bodies, all);
     // Whether Make mold can work stands in the reply too, as the grey button shows it
     // (CamCraftLabs#1515).
     checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
@@ -263,7 +263,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let last = last_check()?;
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
-        draw_over(l.away(&now, shape.as_deref()))?;
+        drawn::take_off(l, &now, shape.as_deref())?;
         status(&l.pressed(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
@@ -306,6 +306,8 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
+/// **Settings**, and **Moldability** in the ribbon: the form of the check, filled with what is saved. The
+/// form that SolidCraft opens by itself has the defaults, and its Run would save those (CamCraftLabs#1546).
 fn settings() -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     forms::open("check", &values.to_string())?;
@@ -374,6 +376,6 @@ mod panel;
 mod part;
 mod step;
 use design::{components, export, no_place, parts, selection, to_check};
-use drawn::{draw, draw_kept, draw_over, keep, last_check, status};
+use drawn::{draw, draw_kept, keep, last_check, status};
 
 export!(Plugin);

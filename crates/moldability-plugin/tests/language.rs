@@ -125,7 +125,7 @@ fn only_what_is_missing_stands_above_the_list_of_the_tab_mold() {
     }
     let p = panel("draft", &json!({}), "en");
     let cells = with_language("de", || p.cells());
-    assert_eq!(rows(&cells, "say-mold").len(), 3);
+    assert_eq!(rows(&cells, "say-mold").len(), 4);
 }
 
 #[test]

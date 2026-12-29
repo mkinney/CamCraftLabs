@@ -71,9 +71,7 @@ impl Kept {
         with_language(&self.language, || {
             let last = Last::new(token, shape, &self.status)?;
             let last = last.with_steps(&self.steps).with_buttons(&self.on());
-            // The tab Mold of the checked design goes with the record, so that the listener can
-            // keep it out of sight while the design is not the checked one (CamCraftLabs#1512).
-            Some(last.with_say(self.say()).with_mold(&self.mold))
+            Some(last.with_say(self.say()))
         })
     }
 
@@ -132,6 +130,13 @@ impl Kept {
         self.mold_ready = missing.is_empty();
         self.mold = mold_tab::tab(&s.process, missing, plan);
         self.values = values;
+    }
+
+    /// The tab Make mold when the plan of the mold for the process of `s` says in `why` that the button would
+    /// make none (CamCraftLabs#1546): the button is grey.
+    pub fn no_mold(&mut self, s: &mold::Settings, why: lines::TabLine) {
+        self.mold_ready = false;
+        self.mold = mold_tab::tab(&s.process, vec![why], None);
     }
 
     /// How many steps of the part itself must be fixed. A mold that does not fit its machine is a step

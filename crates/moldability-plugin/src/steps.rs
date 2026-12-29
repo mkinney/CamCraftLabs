@@ -8,7 +8,7 @@
 
 use crate::text::{label, t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
-use plugin_panel::{Cell, room, wrap};
+use plugin_panel::{Cell, room, row_count};
 use serde::{Deserialize, Serialize};
 
 mod first;
@@ -148,7 +148,9 @@ impl Steps {
     /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
     pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]),
+            Some(s) if has_faces(&s.row) => {
+                tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))])
+            }
             _ => t("step.rest.shape").to_string(),
         }
     }
@@ -287,7 +289,14 @@ impl Steps {
         } else {
             ("step.fixed.consider", old.consider, self.consider)
         };
-        tf(id, &[("before", &before), ("after", &after)])
+        let line = tf(id, &[("before", &before), ("after", &after)]);
+        // The number went up: the check counts places that only the changed part has
+        // (CamCraftLabs#1546).
+        if after > before {
+            tf("step.fixed.more", &[("line", &line)])
+        } else {
+            line
+        }
     }
 }
 
@@ -326,7 +335,7 @@ pub fn cells_over(
     let new = new.count();
     let old = before
         .iter()
-        .map(|(i, text)| wrap(text, room(i64::from(*i))).len());
+        .map(|(i, text)| row_count(text, room(i64::from(*i))));
     for k in new..old.sum() {
         out.extend(plugin_panel::item_row(BIND, k, "", "", 0));
     }

@@ -35,7 +35,7 @@ fn the_file_name_stands_first_when_the_folder_is_named() {
             Some("/work/a/very/long/folder/"),
             "machinability-report.html"
         ),
-        "machinability-report.html in /work/a/very/long/folder/"
+        "machinability-report.html (/work/a/very/long/folder/)"
     );
     assert_eq!(
         named(None, "machinability-report.html"),

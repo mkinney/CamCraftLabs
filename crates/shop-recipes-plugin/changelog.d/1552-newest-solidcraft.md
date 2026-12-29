@@ -1,0 +1,1 @@
+- This release is tested with SolidCraft 0.76.0, the newest stable release (CamCraftLabs#1552).

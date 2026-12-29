@@ -55,6 +55,8 @@ pub struct Checked<'a> {
     /// The rows of the shown findings (report::rows).
     pub rows: &'a [Row],
     pub bodies: usize,
+    /// The shot of the planned mold is below the machine's range (`mold::make::Made::shot_under`).
+    pub shot_under: bool,
 }
 
 /// How many findings of the check have a severity that `of` takes.
@@ -195,7 +197,7 @@ fn step(
     if let Some((kind, Some(plan))) = plans.iter().find(|(k, _)| k.rules().contains(&rule)) {
         match plan {
             Ok(p) if p.targets.iter().any(|n| numbers.contains(&(n - 1))) => {
-                ways.push(button(*kind, p, found.len()));
+                ways.push(button(*kind, p));
             }
             Ok(_) => {}
             Err(why) => blocked = Some(why.clone()),
@@ -215,7 +217,7 @@ fn step(
         row: row(c.rows, &numbers),
         place: part.place(rule, &faces),
         measured,
-        short: whys::short(rule, &why),
+        short: whys::short(rule, &why, c.shot_under),
         why,
         source: worst.why.source.show(),
         blocked,
@@ -247,7 +249,7 @@ fn items(params: &Value, key: &str) -> usize {
 }
 
 /// What the button of `kind` does with the plan `p`.
-fn button(kind: Kind, p: &Plan, n_places: usize) -> Way {
+fn button(kind: Kind, p: &Plan) -> Way {
     let count = |forms, n: usize, args: &[(&str, &dyn std::fmt::Display)]| tn(forms, n, args);
     let mut text = Vec::new();
     let entry = match kind {
@@ -258,11 +260,14 @@ fn button(kind: Kind, p: &Plan, n_places: usize) -> Way {
                 .iter()
                 .filter_map(|(_, c)| c["angle"].as_str()?.split(' ').next()?.parse().ok())
                 .collect();
-            // The button counts the walls of the findings, not their faces: the step says
-            // "2 places" and the button tilts those 2 walls, so the two counts are one
-            // (CamCraftLabs#1512).
-            let forms = ("step.draft.one", "step.draft.other");
-            text.push(count(forms, n_places, &[("deg", &places::range(&angles))]));
+            // The walls that the commands tilt, and the places of the step that they are in: one
+            // place can have more than one wall (CamCraftLabs#1512).
+            let walls = p.commands.iter().map(|(_, c)| items(c, "faces")).sum();
+            let forms = ("step.places.one", "step.places.other");
+            let places = tn(forms, p.targets.len(), &[]);
+            let args: [(&str, &dyn std::fmt::Display); 2] =
+                [("places", &places), ("deg", &places::range(&angles))];
+            text.push(count(("step.draft.one", "step.draft.other"), walls, &args));
             "fix-draft"
         }
         Kind::Corners => {

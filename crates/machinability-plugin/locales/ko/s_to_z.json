@@ -58,6 +58,7 @@
   "step.count.open": "이유는 Fix 탭에 있습니다.",
   "step.each": "한 번 누를 때 한 곳.",
   "step.fixed.consider": "수정했습니다. {steps}단계에서 고려할 곳 {after}개 (이전 {before}).",
+  "step.fixed.more": "{line}. 수정으로 부품이 바뀌어, 검사는 수정 전 부품에 없던 곳을 셉니다.",
   "step.fixed.must": "수정했습니다. {steps}단계에서 고칠 곳 {after}개 (이전 {before}).",
   "step.head": "단계 {k}/{n}",
   "step.left.one": "코너 {n}개는 그대로 남습니다.",

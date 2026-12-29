@@ -17,7 +17,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { close, connect, findChrome, launch, sleep } from "../../machinability-web/web/chrome.mjs";
-import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "../../machinability-web/web/smoke-drop.mjs";
+import { LEAVE_IN_PAGE, dropAndRead } from "../../machinability-web/web/smoke-drop.mjs";
 import { MOLD_PART, checkLink } from "../../machinability-web/web/smoke-link.mjs";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { checkDesigns } from "./smoke-designs.mjs";
@@ -107,10 +107,12 @@ async function main() {
       assert.ok(r.file.includes(name), r.file);
       return r;
     };
+    // Gives what the page shows right after the drop, before a check can end.
     const drop = async (name, bytes) => {
       await evaluate(`document.getElementById("status").textContent = "waiting"`);
-      const r = await evaluate(`(${DROP_IN_PAGE})("body", ${JSON.stringify(name)}, ${JSON.stringify(Buffer.from(bytes).toString("base64"))})`);
-      assert.deepEqual(r, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `drop of ${name}`);
+      const r = await evaluate(`(${dropAndRead(SHOWN)})("body", ${JSON.stringify(name)}, ${JSON.stringify(Buffer.from(bytes).toString("base64"))})`);
+      assert.deepEqual(r.drop, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `drop of ${name}`);
+      return r.after;
     };
 
     await api.send("Page.navigate", { url });

@@ -5,7 +5,7 @@
 
 use machinability_plugin::rated::fingerprint;
 use moldability_plugin::kept::{self, Kept};
-use moldability_plugin::stale::{Last, Shown, changed, kept_tab};
+use moldability_plugin::stale::{Last, Shown, changed};
 use moldability_plugin::steps::{NEXT, make, open};
 use moldability_plugin::{check, make_mold, mold_tab, options, read_step};
 use plugin_panel::Cell;
@@ -77,6 +77,7 @@ fn a_part_of_the_check_that_did_not_run_is_not_ready() {
             brep: &brep,
             rows: &[],
             bodies: 1,
+            shot_under: false,
         });
         Kept {
             steps: steps.expect("steps"),
@@ -318,48 +319,30 @@ fn write(screen: &mut BTreeMap<String, String>, cells: Vec<(String, Cell)>) {
 }
 
 /// An edit takes the answer and every row of the step away, and an undo brings them back whole:
-/// from the record as user storage keeps it, on the panel as it stands. The tab Mold goes out of
-/// sight behind one stale line, and comes back with its lines from the tab's own key (CamCraftLabs#1512).
+/// from the record as user storage keeps it, on the panel as it stands.
 #[test]
 fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
     for name in ["clean", "wall", "boss"] {
         let mut p = panel(name, json!({}));
         for _ in 0..2 {
             let last = Last::new(&token("a", 1), shape(100.0), &p.status).unwrap();
-            let last =
-                Last::from_json(&last.with_steps(&p.steps).with_mold(&p.mold).to_json()).unwrap();
+            let last = Last::from_json(&last.with_steps(&p.steps).to_json()).unwrap();
             let cells = p.cells();
-            let of_panel = |(path, _): &(String, Cell)| {
-                path.starts_with("/step")
-                    || path.starts_with("/summary")
-                    || path.starts_with("/mold")
+            let of_step = |(path, _): &(String, Cell)| {
+                path.starts_with("/step") || path.starts_with("/summary")
             };
             let mut screen = BTreeMap::new();
-            write(&mut screen, cells.into_iter().filter(of_panel).collect());
+            write(&mut screen, cells.into_iter().filter(of_step).collect());
             let drawn = screen.clone();
-            let hear = |now: Value, volume| {
-                changed(
-                    Some(&last),
-                    &now,
-                    || shape(volume),
-                    || Some(kept_tab(&p.mold)),
-                )
-                .1
-            };
+            let hear = |now: Value, volume| changed(Some(&last), &now, || shape(volume)).1;
             for (now, volume) in [(token("a", 2), 90.0), (token("b", 1), 100.0)] {
-                let Shown { status, cells } = hear(now, volume).unwrap();
+                let Shown { status, cells, .. } = hear(now, volume).unwrap();
                 assert!(status.contains("press Check part"), "{status}");
                 write(&mut screen, cells);
                 let left: Vec<&str> = screen.values().map(String::as_str).collect();
-                // The tab Mold stands behind one stale line, not behind the steps of another
-                // design: a click on them would only open their text of another design.
-                assert_eq!(left.len(), 7, "{left:?}");
-                assert_eq!(
-                    left[..3].join(" "),
-                    "The design has changed since this check: press Check part."
-                );
-                assert_eq!(left[3..5].join(" "), "Press Check part to see the steps.");
-                assert_eq!(left[5..], [UNCHECKED, "Press Check part first"]);
+                assert_eq!(left.len(), 4, "{left:?}");
+                assert_eq!(left[..2].join(" "), "Press Check part to see the steps.");
+                assert_eq!(left[2..], [UNCHECKED, "Press Check part first"]);
             }
             let shown = hear(token("a", 3), 100.0).unwrap();
             assert_eq!(shown.status, p.status);

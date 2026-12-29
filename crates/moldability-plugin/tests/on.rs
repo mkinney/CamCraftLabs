@@ -122,7 +122,7 @@ fn the_tab_says_what_is_missing_and_opens_each_text() {
         text[..2],
         [
             "Missing before a mold can be made:",
-            "No injection machine is chosen."
+            "No injection machine is chosen. Press Settings and choose one."
         ]
     );
     assert!(text[2].starts_with("Make mold builds the mold around your part"));
@@ -204,7 +204,10 @@ fn before_the_first_check_the_steps_can_be_read_and_no_button_is_on() {
     let tab = mold_tab::first();
     let text = lines(&tab);
     assert_eq!(text[1], "This design is not checked yet: press Check part.");
-    assert_eq!(text[2], "No injection machine is chosen.");
+    assert_eq!(
+        text[2],
+        "No injection machine is chosen. Press Settings and choose one."
+    );
     assert!(text.contains(&"3. Build the block"));
     assert!(on(first_cells(&tab, None)).is_empty());
 }
@@ -222,7 +225,7 @@ fn a_changed_design_turns_the_buttons_off_and_an_undo_brings_them_back() {
     let last = last.with_steps(&p.steps).with_buttons(&p.on());
     let last = Last::from_json(&last.to_json()).expect("reads");
     let hear = |now: Value, shape: &str| {
-        let shown = changed(Some(&last), &now, || Some(shape.into()), || None).1;
+        let shown = changed(Some(&last), &now, || Some(shape.into())).1;
         flags(shown.expect("shown").cells)
     };
     let drawn = on(p.cells());

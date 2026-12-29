@@ -6,7 +6,7 @@
 
 use crate::list::{Model, Saved};
 use crate::report::Cell;
-use crate::text::{t, tf, tn};
+use crate::text::{label, t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use serde::{Deserialize, Serialize};
 
@@ -137,7 +137,9 @@ impl Steps {
     /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
     pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]),
+            Some(s) if has_faces(&s.row) => {
+                tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))])
+            }
             _ => t("step.rest.shape").to_string(),
         }
     }
@@ -172,20 +174,18 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     } else {
         ("step.fixed.consider", old.consider, new.consider)
     };
-    Some(tf(
+    let line = tf(
         id,
         &[("before", &before), ("after", &after), ("steps", &in_steps)],
-    ))
-}
-
-/// The status line after a fix: the count that `follow` gives, kept with what the fix said when
-/// the fix left corners or made a new finding; `text` stands when the panel had no steps before.
-/// The status is the one line every tab sees (CamCraftLabs#1512).
-pub fn status_after(line: Option<String>, text: &str, more: bool) -> String {
-    match line {
-        Some(line) if more => format!("{line} {text}"),
-        other => other.unwrap_or_else(|| text.to_string()),
-    }
+    );
+    // The number went up: the fix changed the part, and the check counts the changed part, whose
+    // places the part before it did not have (CamCraftLabs#1546). That text has the full stop itself.
+    Some(if after > before {
+        let line = line.trim_end_matches(['.', '。']);
+        tf("step.fixed.more", &[("line", &line)])
+    } else {
+        line
+    })
 }
 
 /// The two rows on top while the panel has no answer for the design as it is now: what to press.

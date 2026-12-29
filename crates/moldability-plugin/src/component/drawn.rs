@@ -6,6 +6,7 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{files, ui_v2 as ui, user_storage};
 use super::{fingerprint, invalid, language, stored, to_wit, token};
 use crate::kept::{self, Failed, Kept};
+use crate::mold_rows;
 use crate::options::PANEL;
 use crate::stale::{self, Last};
 use crate::text::t;
@@ -42,10 +43,18 @@ pub(super) fn draw_kept(
 ) -> Result<(), PluginError> {
     // The record and the language of the panel that this one takes the place of.
     let before = last_check()?.map(|last| (last, language::drawn()));
-    draw(panel.cells(), &panel.status)?;
-    let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
-    files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)?;
+    let cells = panel.cells();
+    let mold = mold_rows::kept(&cells);
+    draw(cells, &panel.status)?;
+    write_kept(panel)?;
+    user_storage::set(mold_rows::KEY, &mold)?;
     keep(Last::drawn(before, panel, token, shape))
+}
+
+/// Writes `panel` to the work folder, from where [`current`] reads it, and draws nothing.
+pub(super) fn write_kept(panel: &Kept) -> Result<(), PluginError> {
+    let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
+    files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)
 }
 
 /// The user-storage key of why the last check did not finish.
@@ -110,7 +119,23 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
 
 /// Draws `cells` over the panel's rows. It writes nothing, so the listener may call it.
 pub(super) fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(cells))
+    // Not given back one by one: SolidCraft drops the plugin's memory when the run ends, and the listener
+    // has little fuel (CamCraftLabs#1512).
+    let cells = std::mem::ManuallyDrop::new(to_wit(cells));
+    ui::set_data(PANEL, &cells)
+}
+
+/// The cells of the tab Mold over the panel's rows (mold_rows.rs). It writes nothing.
+pub(super) fn mold_over(says: Option<&str>) -> Result<Vec<(String, Cell)>, PluginError> {
+    let kept = user_storage::get(mold_rows::KEY)?;
+    Ok(mold_rows::over(kept.as_deref(), says))
+}
+
+/// Takes what the check `last` says off the panel: the design `now` names has another shape, `shape`.
+pub(super) fn take_off(last: &Last, now: &Value, shape: Option<&str>) -> Result<(), PluginError> {
+    let mut cells = last.away(now, shape);
+    cells.extend(mold_over(Some(last.why_old(now, shape)))?);
+    draw_over(cells)
 }
 
 /// The cells of the status `text` over the panel's rows, for the check `last` that the panel shows:
@@ -139,25 +164,15 @@ pub(super) fn status(text: &str) -> Result<(), PluginError> {
 }
 
 pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
-    // One pass from the stored text (CamCraftLabs#1512): the listener's fuel is small, and the
-    // record now carries the tab Mold.
-    Ok(user_storage::get(stale::KEY)?.and_then(|t| Last::from_text(&t)))
+    Ok(user_storage::get(stale::KEY)?.and_then(|text| Last::parse(&text)))
 }
 
-/// Keeps `last` as the check the panel shows; none forgets the one before. The tab Mold stands
-/// under its own key, compact, so that a listener run which only empties its rows never reads it
-/// (CamCraftLabs#1512); a record without the tab keeps the one that stands.
+/// Keeps `last` as the check the panel shows; none forgets the one before.
 pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
     match last {
-        Some(l) => {
-            user_storage::set(stale::KEY, &l.to_json().to_string())?;
-            if let Some(mold) = l.mold.as_ref() {
-                user_storage::set(stale::MOLD_KEY, &json!(stale::kept_tab(mold)).to_string())?;
-            }
-        }
+        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
         None => {
             user_storage::remove(stale::KEY)?;
-            user_storage::remove(stale::MOLD_KEY)?;
         }
     }
     Ok(())
@@ -172,7 +187,7 @@ pub(super) fn current() -> Result<Result<Kept, String>, PluginError> {
     let shape = fingerprint();
     if !last.is_of_shape(shape.as_deref()) {
         let now = token()?;
-        draw_over(last.away(&now, shape.as_deref()))?;
+        take_off(&last, &now, shape.as_deref())?;
         return Ok(Err(last.pressed(&now, shape.as_deref())));
     }
     let bytes = files::read_file(crate::WORK_GRANT, kept::FILE);

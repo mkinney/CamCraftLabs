@@ -36,7 +36,7 @@ machine. Each finding says how serious it is and what to change. A part with not
 
 ## Install
 
-You need SolidCraft 0.75.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
+You need SolidCraft 0.76.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
 SolidCraft open **Preferences > Plugins > Install from URL…** and paste
 `mkinney/solidcraft-machinability`. The install screen asks for one folder that you choose, where
 the plugin writes the STEP file it rates. It needs no account and sends nothing over the network.

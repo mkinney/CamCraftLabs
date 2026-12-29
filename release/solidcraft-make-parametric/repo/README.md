@@ -51,7 +51,7 @@ These three are taken in SolidCraft 0.68.0's window, on the sample plate.
 
 ## Install
 
-You need SolidCraft 0.75.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.76.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-make-parametric`.

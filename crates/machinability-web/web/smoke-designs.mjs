@@ -5,7 +5,8 @@
 // Original code on the DevTools protocol.
 // `evaluate(expression)` runs in the page; `dropInPage` is the page function that drops a file
 // (selector, name, base64); `until(test, what, ms)` waits for a status line; `shown()` reads the
-// result; `rulesOf(part)` gives the rule of each place in expected.json (the six sides).
+// result and `shownInPage` is its page expression; `rulesOf(part)` gives the rule of each place in
+// expected.json (the six sides).
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { sleep } from "./chrome.mjs";
 import { INTENT_SET, PLUGIN_TIP } from "./design-file.js";
 import { DATA_PATH } from "./intent.js";
+import { dropAndRead } from "./smoke-drop.mjs";
 import { expectFileName } from "./smoke-key.mjs";
 import { addEntries } from "./zip-make.mjs";
 
@@ -39,7 +41,7 @@ const restore = (s) => `(() => {
 const READER = `performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("design-reader"))`;
 
 // Returns one line for the smoke test's report.
-export async function checkDesigns({ evaluate, dropInPage, until, shown, rulesOf, partB64 }) {
+export async function checkDesigns({ evaluate, dropInPage, until, shown, shownInPage, rulesOf, partB64 }) {
   const dropB64 = (selector, name, b64) => evaluate(`(${dropInPage})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(b64)})`);
   const drop = (selector, name, bytes) => dropB64(selector, name, Buffer.from(bytes).toString("base64"));
   const ended = (name) => (x) => x.startsWith(`${name}: `) || x.startsWith("Cannot ");
@@ -52,9 +54,9 @@ export async function checkDesigns({ evaluate, dropInPage, until, shown, rulesOf
   await evaluate(restore({ ...before, directions: "6" }));
   for (const [selector, part, end] of [["body", "sharp_corner", "sc"], ["#drop", "three_setups", "solidcraft"]]) {
     const name = `${part}.${end}`;
-    const step = await drop(selector, name, await readDesign(part));
+    const b64 = (await readDesign(part)).toString("base64");
+    const { drop: step, after: during } = await evaluate(`(${dropAndRead(shownInPage)})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(b64)})`);
     assert.equal(step.dropTaken, true, `the drop of ${name} is taken, not opened by the browser`);
-    const during = await shown();
     assert.deepEqual([during.rules, during.scoreShown, during.again], [[], false, false], `${name}: the old result is cleared at once`);
     const s = await until(ended(name), `drop of ${name}`, 240_000);
     const want = rulesOf(part);

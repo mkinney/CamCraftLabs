@@ -118,6 +118,8 @@ fn a_status_replaces_every_row_of_the_one_before_it() {
     // The table under the status does not move from one short status to the next.
     assert_eq!(over(&["Checked."]), STATUS_LEAST);
     assert_eq!(over(&["Checked.", LONG]), before);
+    let sentences = lines(&status_after_draw(THREE, 5)).len();
+    assert_eq!(over(&["Checked.", THREE, THREE]), sentences);
     assert_eq!(over(&[]), 5, "the status before is not known");
     let rows = lines(&status_after_draw(THREE, 5));
     assert!(
@@ -144,7 +146,7 @@ fn no_row_of_a_list_is_wider_than_its_level_leaves() {
     assert_eq!(id(first - 1), Cell::Text("a".into()));
     assert_eq!(id(first), Cell::Text("b".into()));
     assert_eq!(cells[3 * first + 2].1, Cell::Integer(2));
-    let status = status_rows(&["s".into()]);
+    let status = status_rows(vec!["s".into()]);
     assert_eq!(
         status[0],
         ("/status/0/label".into(), Cell::Text("s".into()))
@@ -242,30 +244,5 @@ fn rows_are_counted_as_they_are_broken() {
             let rows = plugin_panel::row_count(text, width);
             assert_eq!(rows, wrap(text, width).len(), "{text:?} at {width}");
         }
-    }
-}
-
-/// The counted rows of a tab are the rows its cells build (CamCraftLabs#1512): the listeners
-/// count a tab's rows without building its cells.
-#[test]
-fn the_counted_rows_of_a_tab_are_the_rows_its_cells_build() {
-    use plugin_panel::lines::{Tab, TabLine, row_count, rows};
-    let tabs = [
-        Tab::default(),
-        Tab {
-            lines: vec![TabLine::heading("A heading"), TabLine::new(LONG, LONG)],
-            open: None,
-        },
-        Tab {
-            lines: vec![TabLine::heading("A heading"), TabLine::new(LONG, LONG)],
-            open: Some(1),
-        },
-    ];
-    for tab in tabs {
-        let built = rows("m", &tab)
-            .iter()
-            .filter(|(p, _)| p.ends_with("/id"))
-            .count();
-        assert_eq!(row_count(&tab), built, "{tab:?}");
     }
 }

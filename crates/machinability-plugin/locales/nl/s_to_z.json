@@ -58,6 +58,7 @@
   "step.count.open": "Reden: tabblad Fix.",
   "step.each": "Eén plaats per klik.",
   "step.fixed.consider": "Gecorrigeerd. {after} te overwegen plaatsen in {steps} stappen (was {before}).",
+  "step.fixed.more": "{line}. De correctie heeft het onderdeel veranderd, en de controle telt plaatsen die het onderdeel eerder niet had.",
   "step.fixed.must": "Gecorrigeerd. {after} te corrigeren plaatsen in {steps} stappen (was {before}).",
   "step.head": "Stap {k} van {n}",
   "step.left.one": "{n} hoek blijft zoals hij is.",

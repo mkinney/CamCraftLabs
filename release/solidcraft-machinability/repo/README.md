@@ -32,7 +32,7 @@ The pictures in this README are from SolidCraft 0.68.0 (macOS) with the plugin a
 
 ## Install in SolidCraft
 
-You need SolidCraft 0.75.0 or later on the desktop (macOS, Windows or Linux). The steps below
+You need SolidCraft 0.76.0 or later on the desktop (macOS, Windows or Linux). The steps below
 were walked through on SolidCraft 0.60.2 on macOS.
 
 1. Download `machinability-<version>.zip` from the
@@ -77,12 +77,12 @@ plugins from a file only.)
 
 1. Open a design.
 2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners**
-   and **Intent**. The Plugins menu has the same as **Rate this design**, **Fix sharp corners** and
+   and **Intent**. The Plugins menu has the same as **Settings**, **Fix sharp corners** and
    **Edit intent**, and also **Set the machining intent** and **Show the machining intent**. **Fix a
    hole or a small radius** is a call for agents and scripts only (see **Agents** below).
-3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
-   radius, stock, machine, and whether a steel part is hardened after machining); the defaults
-   are fine for a first try. Then the **Machinability** panel opens on the right with the score, the
+3. Click **Rate**. The dialog **Rate this design** opens (material, coolant, tool directions, smallest
+   tool radius, stock, machine, and whether a steel part is hardened after machining); the defaults
+   are fine for a first try, and the next time it shows what you chose. Then the **Machinability** panel opens on the right with the score, the
    verdict, the setups and the findings. If the list is cut off, make the panel taller,
    or close or fold a panel that stands beside it in the same column.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**

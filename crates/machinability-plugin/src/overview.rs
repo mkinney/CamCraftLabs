@@ -25,7 +25,12 @@ pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
         .enumerate()
         .map(|(k, step)| {
             let fix = match waits_for(&steps, k, &PAIRS) {
-                Some(first) => tf("overview.after", &[("k", &(first + 1))]),
+                // "or fix it now" only when a button can (CamCraftLabs#1512).
+                Some(first) => {
+                    let now = !step.ways.is_empty();
+                    let id = ["overview.after", "overview.after.fix"][usize::from(now)];
+                    tf(id, &[("k", &(first + 1))])
+                }
                 None if step.ways.is_empty() => t("overview.by_hand").into(),
                 None => t("overview.click").into(),
             };
@@ -152,11 +157,7 @@ pub fn items(saved: &Saved) -> Vec<Item> {
     } else {
         &m.overview
     };
-    // With no chosen row, the reason of a grey button stands in the list too, in whole: the short
-    // one is above it (CamCraftLabs#1498). With a chosen row the same lines stand under it.
-    if chosen.is_none() {
-        out.extend(fix.clone());
-    }
+    // With a chosen row the lines of the grey button stand under it (CamCraftLabs#1498).
     for line in lines {
         out.extend(line_items(line));
         let Some(rule) = m.rules.iter().find(|r| r.id == line.id) else {
@@ -169,6 +170,12 @@ pub fn items(saved: &Saved) -> Vec<Item> {
         if here.is_some() || view.all || view.only.as_ref() == Some(&rule.rule_id) {
             out.extend(opened(rule, view, (here.unwrap_or_default(), &fix)));
         }
+    }
+    // With no chosen row, the reason of a grey button stands in the list too, in whole — but after
+    // the findings, not before them: the list starts with what the check found, and the short
+    // reason above is not repeated at its head (CamCraftLabs#1546, the fourth window test).
+    if chosen.is_none() {
+        out.extend(fix.clone());
     }
     let open = m.steps.iter().flat_map(|s| s.open.iter().cloned());
     let rest = open.chain(crate::panel::score_lines(&m.rating));

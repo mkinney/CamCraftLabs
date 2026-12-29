@@ -249,6 +249,47 @@ fn a_fix_keeps_the_step_and_counts_places() {
     assert_eq!(follow(&old, &mut demo(), None), None);
 }
 
+/// When the number of places to fix goes up, the line says that the fix changed the part and the
+/// check counts the changed part, whose places the part before it did not have (CamCraftLabs#1546).
+#[test]
+fn a_fix_that_raises_the_count_says_why() {
+    let before = demo();
+    let mut after = demo();
+    after.steps.as_mut().unwrap().must = 21;
+    let line = follow(&before, &mut after, None).unwrap();
+    assert_eq!(
+        line,
+        "Fixed. 21 places to fix in 2 steps (was 17). The fix changed the part, and the check \
+         counts places the part before it did not have."
+    );
+    // The same for the places to consider, when the places to fix did not change.
+    let (mut old, mut new) = (demo(), demo());
+    let n = old.steps.as_ref().unwrap().consider;
+    old.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().consider = n + 2;
+    let line = follow(&old, &mut new, None).unwrap();
+    let count = |now, was| format!("Fixed. {now} places to consider in 6 steps (was {was}).");
+    let start = format!("{} The fix changed", count(n + 2, n));
+    assert!(line.starts_with(&start), "{line}");
+    // A count that falls needs no reason.
+    let line = follow(&new, &mut old, None).unwrap();
+    assert_eq!(line, count(n, n + 2));
+    // One full stop in each language, whichever mark it has.
+    for (tag, _) in machinability_plugin::text::CATALOGS.others {
+        let line = machinability::text::with_language(tag, || follow(&before, &mut after, None));
+        let line = line.unwrap();
+        assert!(
+            !line.contains("..") && !line.contains("。。"),
+            "{tag}: {line}"
+        );
+        assert!(
+            !line.contains(".。") && !line.contains("。."),
+            "{tag}: {line}"
+        );
+    }
+}
+
 /// A fix that left corners or made a new finding: the tab Fix keeps its words until the user goes
 /// on, also when nothing is left to fix. They end with Undo, so that line does not come twice.
 #[test]
@@ -310,26 +351,6 @@ fn every_short_reason_fits_two_rows() {
     assert_eq!(own, 36);
 }
 
-/// The status after a fix: the count of places, kept with what the fix said when the fix left
-/// corners or made a new finding; `text` stands when the panel had no steps before. The status is
-/// the one line every tab sees (CamCraftLabs#1512).
-#[test]
-fn the_status_after_a_fix_joins_the_count_with_what_the_fix_said() {
-    let before = demo();
-    let mut after = demo();
-    after.steps.as_mut().unwrap().must = 9;
-    let count = follow(&before, &mut after, None).unwrap();
-    let told = "Rounded 8 of 12 corners with R3.9. Undo to go back.";
-    assert_eq!(
-        steps::status_after(Some(count.clone()), told, true),
-        format!("{count} {told}")
-    );
-    assert_eq!(steps::status_after(Some(count.clone()), told, false), count);
-    // A panel of an older version has no steps: the fix's own words stand.
-    assert_eq!(steps::status_after(None, told, true), told);
-    assert_eq!(steps::status_after(None, told, false), told);
-}
-
 /// The status under the counts names the tab the blue faces belong to, so that it is no claim of
 /// the tabs without a step (CamCraftLabs#1512). A machinability step marks its faces by its rule,
 /// so the test gives a row the faces a click can select.
@@ -346,10 +367,10 @@ fn the_resting_line_names_the_tab_fix() {
     steps.list[at].row.push_str("|0");
     steps.at = at;
     let line = steps.resting();
-    assert!(
-        line.contains(machinability_plugin::text::t("panel.tab.fix")),
-        "{line}"
-    );
+    assert!(line.starts_with("Tab Fix: "), "{line}");
+    // The panel shows its labels in English in every language, so the line names the tab so.
+    let german = machinability::text::with_language("de", || steps.resting());
+    assert!(german.starts_with("Tab Fix: die blauen"), "{german}");
     // A step that marks no faces says only that the shape was checked.
     steps.list[at].row = steps.list[at].row.split('|').next().unwrap().to_string();
     assert_eq!(
@@ -363,10 +384,10 @@ fn the_resting_line_names_the_tab_fix() {
 /// rows would push the step out of sight.
 #[test]
 fn why_says_how_to_see_hidden_faces() {
-    use machinability_plugin::text::{t, tf};
+    use machinability_plugin::text::{label, t, tf};
     let hint = t("status.selected.hint");
     assert!(t("status.selected").ends_with(hint));
-    let blue = tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]);
+    let blue = tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))]);
     let mut steps = demo().steps.expect("steps");
     let at = steps.at;
     steps.list[at].row = "MACH-TEST|0|1".into();

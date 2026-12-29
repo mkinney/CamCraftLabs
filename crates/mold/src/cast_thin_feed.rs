@@ -6,47 +6,59 @@
 //! cites (docs/decisions/1406-thin-feed.md).
 
 use crate::cast::Feeder;
+use crate::cast_thin_way::Ways;
 use crate::catalog::{f1, faces_near, t, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::sample::Field;
-use machinability::geom::{V, len, sub};
+use machinability::geom::{Mesh, Sample, V, len, sub};
 
 pub const RULE: &str = "CAST-THIN-FEED";
 
-/// The thinnest place of the part that no feeder stands on or near, as (the point, the wall in
-/// mm, the face); None when every thin place has a feeder near it. A feeder stands near a place
-/// when it is within `reach` times its own section of it, or stands on its face.
+/// The thinnest place of the part that no feeder stands on or near and that the feed metal does not
+/// reach through the metal ([`Ways::feeds`]), as (the point, the wall in mm, the face); None when
+/// there is no such place. A feeder stands near a place when it is within `reach` times its own
+/// section of it, or stands on its face.
 pub fn place(
-    field: &Field,
+    (mesh, field): (&Mesh, &Field),
     feeders: &[Feeder],
     thin_below: f64,
     reach: f64,
+    pull: V,
 ) -> Option<(V, f64, usize)> {
-    let mut least: Option<(V, f64, usize)> = None;
-    for (i, sm) in field.samples.iter().enumerate() {
-        let Some(wall) = field.wall(i) else {
-            continue;
-        };
-        if wall >= thin_below - 1e-9 {
-            continue;
-        }
-        let fed = feeders
+    let fed = |sm: &Sample| {
+        feeders
             .iter()
-            .any(|f| f.faces.contains(&sm.face) || len(sub(f.at, sm.p)) <= reach * f.section);
-        if fed {
-            continue;
-        }
-        if least.as_ref().is_none_or(|(_, w, _)| wall < *w - 1e-9) {
-            least = Some((sm.p, wall, sm.face));
-        }
-    }
-    least
+            .any(|f| f.faces.contains(&sm.face) || len(sub(f.at, sm.p)) <= reach * f.section)
+    };
+    let mut thin: Vec<(&Sample, f64)> = field
+        .samples
+        .iter()
+        .enumerate()
+        .filter_map(|(i, sm)| Some((sm, field.wall(i)?)))
+        .filter(|(sm, wall)| *wall < thin_below - 1e-9 && !fed(sm))
+        .collect();
+    // The thinnest first; walls that differ by a rounding stay in the order of the samples.
+    thin.sort_by_key(|(_, wall)| (wall * 1e6).round() as i64);
+    let mut ways = Ways::new(mesh, feeders, thin.first()?.1, pull);
+    thin.into_iter()
+        .find(|(sm, wall)| {
+            !ways
+                .as_mut()
+                .is_some_and(|w| w.feeds((sm.p, sm.n, *wall), reach))
+        })
+        .map(|(sm, wall)| (sm.p, wall, sm.face))
 }
 
-/// The note of the part, or nothing when every thin place has a feeder near it. `feeders` are
-/// the places for a feeder on the part (the thickest place when no thick section has one).
-pub fn check(rules: &Rules, field: &Field, feeders: &[Feeder]) -> Result<Vec<Hit>, String> {
+/// The note of the part, or nothing when every thin place has a feeder near it or gets thicker
+/// towards one. `feeders` are the places for a feeder on the part (the thickest place when no thick section has one).
+pub fn check(
+    rules: &Rules,
+    mesh: &Mesh,
+    field: &Field,
+    feeders: &[Feeder],
+    pull: V,
+) -> Result<Vec<Hit>, String> {
     if feeders.is_empty() {
         return Ok(Vec::new());
     }
@@ -54,7 +66,7 @@ pub fn check(rules: &Rules, field: &Field, feeders: &[Feeder]) -> Result<Vec<Hit
     let reach = rules.limit(RULE, "fed_within_sections")?;
     let thickest = feeders.iter().map(|f| f.section).fold(0.0, f64::max);
     let thin_below = share * thickest;
-    let Some((at, wall, face)) = place(field, feeders, thin_below, reach) else {
+    let Some((at, wall, face)) = place((mesh, field), feeders, thin_below, reach, pull) else {
         return Ok(Vec::new());
     };
     let what = tr!(

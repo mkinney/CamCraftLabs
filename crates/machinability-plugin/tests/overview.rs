@@ -75,6 +75,23 @@ fn the_lines_are_the_steps_in_order_then_the_notes() {
     }
 }
 
+/// "or fix it now" stands only where a button can fix the step now (CamCraftLabs#1512).
+#[test]
+fn a_line_offers_the_fix_now_only_with_a_button() {
+    let m = rated("machinability_demo").model;
+    let steps = &m.steps.as_ref().expect("steps").list;
+    let (mut with, mut without) = (0, 0);
+    for (line, s) in m.overview.iter().zip(steps) {
+        let fix = &line.cells[3];
+        if fix.starts_with("After step") {
+            let now = fix.ends_with(", or fix it now");
+            assert_eq!(now, !s.ways.is_empty(), "{}: {fix}", s.rule_id);
+            *(if now { &mut with } else { &mut without }) += 1;
+        }
+    }
+    assert!(with > 0 && without > 0, "{with} with, {without} without");
+}
+
 #[test]
 fn the_details_follow_the_chosen_line() {
     let m = rated("slot_plate").model;

@@ -9,7 +9,10 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 
 ## What it does
 
-- **Moldability** on the **Inspect** tab of the ribbon (entry `check`, a job) opens a dialog: process,
+- **Moldability** on the **Inspect** tab of the ribbon (entry `settings`) opens the dialog of the check
+  (entry `check`, a job), filled with the settings that you saved. `check` has no button of its own:
+  SolidCraft would open its form with the defaults, and **Run** would save them over yours
+  (CamCraftLabs#1546). The dialog has: process,
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
   defaults are the CLI's (injection, PP, +Z, the lowest point of the part or the top of a rounded lower edge, no
@@ -71,14 +74,18 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
     finding's faces. **Show all** (entry `show-all`) opens every line.
   - **Mold** (CamCraftLabs#1498, `src/mold_tab.rs`): the button **Make mold**, and a table as in **Pour**.
     What is missing before a mold can be made stands above the table (the check, the machine, one
-    body, a process with a mold); while something is missing the button is grey. The table has the
+    body, a process with a mold); while something is missing the button is grey. The check also plans
+    the mold: when **Make mold** would refuse it, for example because the part needs more plastic than
+    the machine can push in one shot, or so little that the machine is too big for it, that stands
+    there before the press, each with its own reason (CamCraftLabs#1546). In the
+    list of machines, one whose nozzle seat is not known says that **Make mold** stays grey with it. The table has the
     steps of the mold: check that it fits, make the part a little larger, build the block, cut
     the channels and holes, split the mold. A click on a line opens its whole text, with the
     numbers of this part when the mold can be planned; a second click closes it.
   - **Pour** (CamCraftLabs#1406): the advice for a first pour, described below.
 
   After a change of the design the fixes and **Make mold** are grey until **Check part**; an undo
-  back to the checked design turns them on again (`src/stale.rs`). After **Make mold** the design is
+  back to the checked design, or going back to it from another open design, turns them on again (`src/stale.rs`). After **Make mold** the design is
   the finished mold, not the part: the panel says "Press Undo first, then press Check part", and
   **Check part** does not check the mold as if it were the part (CamCraftLabs#1498). The dialog of
   **Settings** and a script still check what is in the design.

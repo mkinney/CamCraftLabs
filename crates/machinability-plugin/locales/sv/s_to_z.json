@@ -58,6 +58,7 @@
   "step.count.open": "Orsak: fliken Fix.",
   "step.each": "Ett ställe per tryck.",
   "step.fixed.consider": "Åtgärdat. {after} ställen att överväga i {steps} steg (tidigare {before}).",
+  "step.fixed.more": "{line}. Åtgärden ändrade detaljen, och kontrollen räknar ställen som detaljen inte hade förut.",
   "step.fixed.must": "Åtgärdat. {after} ställen att åtgärda i {steps} steg (tidigare {before}).",
   "step.head": "Steg {k} av {n}",
   "step.left.one": "{n} hörn blir kvar som det är.",

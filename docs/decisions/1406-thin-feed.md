@@ -19,7 +19,17 @@ The places for a feeder are those of `CAST-RISER`. A part with no thick section 
 
 **Our own choices.** `thin_below_share` of 0.5: no source gives when a section counts as thin. To use the aluminium feeding distance for this rule, and for Zamak too, is also our own choice (CamCraftLabs#1539). One note per part, the thinnest place.
 
-**Known limit.** The distance is a straight line from the feeder, and thicker metal on the way does not count. A part that gets thicker in steps towards its feeder can therefore get the note. That is CamCraftLabs#1537.
+**The way through the metal (CamCraftLabs#1537).** At first the distance was only a straight line from the feeder, so a part that gets thicker in steps towards its feeder got the note. Now the rule also follows the widest way through the metal. It is silent when that way is no longer than the reach up to the thick metal under the feeder, or when the metal gets thicker on it early enough and gets clearly thinner nowhere. No limit in the data changed. A plate of one thickness up to the feeder still gets the note, also with a rib along it or a short step before the block.
+
+Our own choices, with no source:
+
+- Thicker is 1.25 times (the 0.8 of `cast_path`, turned round); less than that counts in part. It has to last for twice the thin section or up to the thick metal.
+- The thin run is no longer than the thicker metal after it and the reach of the feeder together. Without this limit a step 10 mm long silenced a plate of 300 mm.
+- Metal under twice the walls beside it is the place where they meet and no thicker section. The largest circle in a T of equal walls is 1.25 times the wall, and 1.75 times with fillets as large as the wall.
+- Thick metal counts as the feeder's only when no thinner place lies between it and the feeder.
+- The way starts within two voxels of the thin place, in metal that is at least 0.8 of its wall. Without this, a place right beside a step started in the thinner step, and one at the side of a plate found no start, so parts that get thicker towards the feeder still got the note.
+
+**Known limit.** Where no way is found the rule speaks.
 
 **Also here.** Tests that the core lift (`CAST-CORE-FLOAT`) and the thin sand (`CAST-THIN-SAND`) reach `check-part`, so another plugin such as MoldCraft can ask for them: `crates/mold/tests/mcp.rs` over the MCP tool and `crates/moldability-plugin/tests/check_part_casting.rs` over the plugin entry.
 
@@ -29,4 +39,4 @@ The places for a feeder are those of `CAST-RISER`. A part with no thick section 
 - **A second rule for the thin sand.** It is `CAST-THIN-SAND` (docs/decisions/1406-thin-sand.md).
 - **A finding with points**, and **a note for every thin place**.
 
-**Cost to change.** The shares are in `data/mold/rules/CAST-THIN-FEED.json`; a source for one changes a number and the text of `numbers`, in every language. The geometry is in `crates/mold/src/cast_thin_feed.rs`.
+**Cost to change.** The shares are in `data/mold/rules/CAST-THIN-FEED.json`; a source for one changes a number and the text of `numbers`, in every language. The geometry is in `crates/mold/src/cast_thin_feed.rs` and `cast_thin_way.rs`.

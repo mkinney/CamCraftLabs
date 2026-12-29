@@ -34,6 +34,7 @@ pub mod make_mold;
 pub mod manifest;
 pub mod memory;
 pub mod mesh_size;
+pub mod mold_rows;
 pub mod mold_tab;
 pub mod options;
 pub mod overview;
@@ -151,6 +152,7 @@ pub fn check_within(
         rows: &out.rows,
         // The fixes and Make mold count the copies too: they take a design with one body.
         bodies: bodies.len() + copies.len(),
+        shot_under: false,
     };
     out.panel.steps = steps::make::steps(&of)?;
     out.panel.status = out.panel.steps.resting();
@@ -164,6 +166,29 @@ impl Checked {
     /// The panel's cells, for a panel that was cleared.
     pub fn cells(&self) -> Vec<(String, Cell)> {
         self.panel.cells()
+    }
+
+    /// Completes the panel ([`Kept::complete`]) of the check with `s` and the hinge `marks` of the part
+    /// `bodies`; `all` counts the copies too. When nothing else is missing the mold is planned here, so that
+    /// a mold that **Make mold** would refuse is said before the press (CamCraftLabs#1546).
+    pub fn complete(
+        &mut self,
+        values: Value,
+        s: &mold::Settings,
+        marks: &[Value],
+        bodies: &[String],
+        all: usize,
+    ) {
+        self.panel.complete(values, s, all, None);
+        if !self.panel.mold_ready {
+            return;
+        }
+        if let ([body], Some(brep)) = (bodies, &self.brep) {
+            let part = (body.as_str(), brep, &self.check);
+            if let Some(why) = make_mold::refused_before(part, s, marks, &self.panel.values) {
+                self.panel.no_mold(s, why);
+            }
+        }
     }
 }
 

@@ -44,13 +44,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
     let checked = crate::listen::check(&state, &now, fingerprint);
-    let (mut reply, shown) = crate::listen::shown(&state, checked, data);
-    // The reply names the status the panel is drawn with, so a click-through test can read what
-    // the listener left on the panel: after **Show jaws** it is the line of the jaws, not the
-    // resting line (CamCraftLabs#1512).
-    if let Some(shown) = &shown {
-        reply["status"] = shown.status.clone().into();
-    }
+    let (reply, shown) = crate::listen::shown(&state, checked, data);
     // A design without a rating (CamCraftLabs#1498): the panel says what to do first in each tab. It
     // keeps the panel of another design until the user opens the workspace.
     let entered = params.get("workspace").is_some();
@@ -73,7 +67,9 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     }
     let record = user_storage::get(on::KEY)?;
     let said = user_storage::get(crate::listen::SAY)?;
-    let cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
+    let mut cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
+    let step = user_storage::get(crate::listen::STEP)?;
+    cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
     }

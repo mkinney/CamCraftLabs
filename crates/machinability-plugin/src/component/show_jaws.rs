@@ -8,9 +8,10 @@
 //! `machinability`), v0.60.2.
 
 use super::apply::FixFailed;
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, keep, load, read, remember, run, status, stored, token};
+use super::{bodies, invalid, keep, load, read, run, say, status, stored, token};
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -83,19 +84,33 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     let script = jaws_script::commands(&drawn, &sizes, &old);
     let mut names = Names::new();
     draw_script(&script, &mut names).map_err(drawing)?;
+    // The view frames the part in the jaws that were drawn (CamCraftLabs#1546, the fourth window
+    // test). SolidCraft's Fit frames what is selected, when something is, and a rating or a step
+    // leaves its faces selected: so the selection goes first. A refused command cannot take the
+    // jaws back, so the log says so.
+    let framed = run("select.set", &json!({"items": []})).and_then(|_| run("view.fit", &json!({})));
+    if let Err(e) = framed {
+        say(
+            log::Level::Warn,
+            &format!("machinability: the view is not framed on the jaws ({e:?})"),
+        );
+    }
     let line = jaws::status(&drawn);
+    keep_line(&line).map_err(drawing)?;
     status(&line).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;
-    // The panel keeps the line of the jaws until the next action: drawing them changes the
-    // design, and the `design.changed` listener draws the kept status over the panel; the
-    // resting line would take the jaws' away (CamCraftLabs#1512).
-    let now = token()?;
-    if let Ok(Some(mut saved)) = load(&now) {
-        saved.status = line.clone();
-        keep(&now, &saved)?;
-        remember(&now, &saved, &line)?;
-    }
     Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
+}
+
+/// Keeps `line` with the panel of the design, when it has one: **Show all** draws the kept panel again,
+/// and "Blue on the part" is not so with the selection gone (CamCraftLabs#1546).
+fn keep_line(line: &str) -> Result<(), PluginError> {
+    let now = token()?;
+    let Ok(Some(mut saved)) = load(&now) else {
+        return Ok(());
+    };
+    saved.status = line.into();
+    keep(&now, &saved)
 }
 
 /// Runs the script as one undo step, resolving each asked body name to the name SolidCraft gave

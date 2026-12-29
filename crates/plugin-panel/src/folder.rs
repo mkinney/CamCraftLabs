@@ -20,11 +20,11 @@ pub fn full(folder: Option<&str>, file: &str) -> String {
     format!("{}{file}", folder.unwrap_or_default())
 }
 
-/// `file` with its `folder` after it, the file name first so that it stays in sight when the
-/// folder is long (CamCraftLabs#1512); the bare name while the folder is not known.
+/// `file` with its `folder` after it in brackets, the file name first so that it stays in sight when the
+/// folder is long (CamCraftLabs#1512), and no word of one language between them; the bare name while the folder is not known.
 pub fn named(folder: Option<&str>, file: &str) -> String {
     match folder {
-        Some(folder) => format!("{file} in {folder}"),
+        Some(folder) => format!("{file} ({folder})"),
         None => file.to_string(),
     }
 }

@@ -58,6 +58,7 @@
   "step.count.open": "Motivo: scheda Fix.",
   "step.each": "Una posizione ogni volta che premi.",
   "step.fixed.consider": "Corretto. {after} posizioni da considerare in {steps} passaggi (prima {before}).",
+  "step.fixed.more": "{line}. La correzione ha cambiato il pezzo, e il controllo conta posizioni che il pezzo prima non aveva.",
   "step.fixed.must": "Corretto. {after} luoghi da correggere in {steps} passaggi (prima {before}).",
   "step.head": "Passo {k} di {n}",
   "step.left.one": "{n} angolo resta com'è.",

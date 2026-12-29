@@ -58,6 +58,7 @@
   "step.count.open": "Motivo: guia Fix.",
   "step.each": "Um local a cada clique.",
   "step.fixed.consider": "Corrigido. {after} locais a considerar em {steps} etapas (antes {before}).",
+  "step.fixed.more": "{line}. A correção mudou a peça, e a verificação conta locais que a peça não tinha antes.",
   "step.fixed.must": "Corrigido. {after} locais a corrigir em {steps} etapas (antes {before}).",
   "step.head": "Etapa {k} de {n}",
   "step.left.one": "{n} canto fica como está.",
