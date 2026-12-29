@@ -209,7 +209,7 @@
   "field.intent.tool": "Kleinster Werkzeugdurchmesser (0 = behalten)",
   "field.jaws.kind": "Spannbacken",
   "field.jaws.kind.help": "Die Art der Backen; die Art, die der erste Spannweg vorschlägt, der ein Backenpaar ist, wenn leer. Weiche Backen kommen zuletzt.",
-  "field.jaws.setup": "Seite",
+  "field.jaws.setup": "Seite (leer: wie vorgeschlagen)",
   "field.jaws.setup.help": "Die Seite der Aufspannung, auf der die Backen zuspannen (`top`, `right` ...); die erste Aufspannung, deren Haltemöglichkeiten das Teil mit Backen halten, wenn leer.",
   "field.language": "Sprache",
   "field.like": "Jeder Befund wie Nummer (0 = aus)",

@@ -57,6 +57,7 @@
   "step.count.open": "Nedeni: Fix sekmesi.",
   "step.each": "Her tıklamada bir yer.",
   "step.fixed.consider": "Düzeltildi. Düşünülecek yerler: {before} → {after}",
+  "step.fixed.more": "{line}. Düzeltme parçayı değiştirdi ve kontrol, parçada önceden olmayan yerleri sayıyor.",
   "step.fixed.must": "Düzeltildi. Düzeltilmesi gereken yerler: {before} → {after}",
   "step.head": "Adım {k} / {n}",
   "step.left.one": "{n} köşe olduğu gibi kalır.",

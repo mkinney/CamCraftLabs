@@ -73,10 +73,55 @@ fn the_molds_line_stays_until_the_design_changes_again() {
     let (reply, shown) = changed(Some(&last), &token("a", 3), || shape(80.0));
     assert_eq!(reply, json!({"checked": true, "stale": true}));
     assert_eq!(shown.map(|s| s.status).as_deref(), Some(STALE));
-    // An undo back to the checked shape gives the check back.
+    // An undo back to the checked shape gives the check back, and its status says that the
+    // check is back rather than repeating the line of the check (CamCraftLabs#1546).
     let (reply, shown) = changed(Some(&last), &token("a", 4), || shape(100.0));
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    assert_eq!(shown.map(|s| s.status).as_deref(), Some(DONE));
+    assert_eq!(
+        shown.map(|s| s.status).as_deref(),
+        Some(moldability_plugin::text::t("status.check_back"))
+    );
+}
+
+#[test]
+fn an_undo_of_the_mold_does_not_say_that_the_place_is_blue() {
+    // CamCraftLabs#1546: the check's status can say that the place of the step is blue on the
+    // part; after the Undo of Make mold nothing is selected, so the status does not say it.
+    let blue = moldability_plugin::text::t("step.rest.blue").to_string();
+    let last = Last::new(&token("a", 1), shape(100.0), &blue)
+        .unwrap()
+        .with_made(shape(90.0), MADE);
+    let (reply, shown) = changed(Some(&last), &token("a", 2), || shape(100.0));
+    assert_eq!(reply, json!({"checked": true, "stale": false}));
+    let back = moldability_plugin::text::t("status.check_back");
+    assert_eq!(
+        shown.as_ref().map(|s| s.status.as_str()),
+        Some(back),
+        "the undo of the mold"
+    );
+    assert_ne!(
+        shown.as_ref().map(|s| s.status.as_str()),
+        Some(blue.as_str()),
+        "nothing is blue after the undo"
+    );
+    // A click on a finding, or a step drawn again, after the undo selects faces: the listener
+    // keeps what that said, under its own token and under the new one that the click gives.
+    for said in ["status.clicked", "step.rest.blue"].map(moldability_plugin::text::t) {
+        let clicked = last.clone().moved(&token("a", 3), said).unwrap();
+        assert!(clicked.made.is_some(), "a redo is still the mold");
+        for revision in [3, 4] {
+            let (_, shown) = changed(Some(&clicked), &token("a", revision), || shape(100.0));
+            assert_eq!(
+                shown.map(|s| s.status).as_deref(),
+                Some(said),
+                "r{revision}"
+            );
+        }
+    }
+    // Without a mold the undo gives the check's own status back.
+    let plain = Last::new(&token("a", 1), shape(100.0), &blue).unwrap();
+    let (_, shown) = changed(Some(&plain), &token("a", 2), || shape(100.0));
+    assert_eq!(shown.map(|s| s.status).as_deref(), Some(blue.as_str()));
 }
 
 #[test]

@@ -57,6 +57,7 @@
   "step.count.open": "Powód: karta „Fix”.",
   "step.each": "Jedno miejsce na każde naciśnięcie.",
   "step.fixed.consider": "Poprawiono. Miejsca do rozważenia: {before} → {after}",
+  "step.fixed.more": "{line}. Poprawka zmieniła część, a kontrola liczy miejsca, których część wcześniej nie miała.",
   "step.fixed.must": "Poprawiono. Miejsca do poprawy: {before} → {after}",
   "step.head": "Krok {k} z {n}",
   "step.left.few": "Naroża, które pozostają bez zmian: {n}.",

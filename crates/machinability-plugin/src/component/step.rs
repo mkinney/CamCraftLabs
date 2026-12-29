@@ -4,7 +4,7 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui};
+use super::craft::plugin::{log, ui_v2 as ui, user_storage};
 use super::{bodies, data, draw, fingerprint, keep, load, run, say, shown, status, stored, token};
 use crate::list::{Model, Saved};
 use crate::options::{self, PANEL};
@@ -106,6 +106,7 @@ pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
 /// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
 pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
     if is_current(now)? {
+        note_status(now, &saved.status)?;
         return draw(saved);
     }
     let mut old = saved.clone();
@@ -113,6 +114,19 @@ pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
         steps.old = true;
     }
     draw(&old)
+}
+
+/// Notes `text` as the status of the rating of the design `now` names: the listener runs after each
+/// press and shows it again. Else it would say the rating's own "Blue on the part" after **Show jaws**,
+/// which selects nothing, or after a click on another finding (CamCraftLabs#1546). A panel that was kept
+/// while the design was another one has the line for that, which is not so on the rated shape.
+fn note_status(now: &Value, text: &str) -> Result<(), PluginError> {
+    let all = stored("ratings")?.filter(|_| text != t("status.stale"));
+    let noted = all.and_then(|all| crate::rated::with_status(&all, now, text));
+    let Some(noted) = noted else { return Ok(()) };
+    user_storage::set("ratings", &noted.to_string())?;
+    let shown = stored("shown")?;
+    super::keep_listener(Some(&noted), shown.as_ref().and_then(Value::as_str))
 }
 
 /// The button `entry` of the tab Fix.

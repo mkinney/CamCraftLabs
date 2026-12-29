@@ -328,3 +328,43 @@ fn a_part_wider_than_the_vise_is_refused_in_words() {
         Err(e) => assert!(e.contains("40 mm") && e.contains("30 mm"), "{e}"),
     }
 }
+
+/// The view frames the jaws after the draw (CamCraftLabs#1546, the fourth window test): the run
+/// is wasm glue, so its source is held, as `make_it_cancel.rs` holds Make it's.
+#[test]
+fn the_view_frames_the_jaws_after_the_draw() {
+    let source = include_str!("../src/component/show_jaws.rs");
+    let body = source.split("pub(super) fn show(").nth(1).expect("show");
+    let drawn = body
+        .find("draw_script(&script, &mut names)")
+        .expect("the draw");
+    // Fit frames the selection when there is one, so the faces of a step must not stay selected.
+    let clear = body
+        .find("run(\"select.set\", &json!({\"items\": []}))")
+        .expect("the selection is cleared");
+    let fit = body.find("run(\"view.fit\"").expect("the view is framed");
+    let status = body.find("jaws::status(&drawn)").expect("the status");
+    assert!(
+        drawn < clear && clear < fit && fit < status,
+        "the draw, the selection, the view, the status"
+    );
+    // A refused view command cannot take the jaws back: it only says so in the log.
+    assert!(body.contains("the view is not framed on the jaws"));
+}
+
+/// An empty field Side says what it does, as the field Jaws under it does (CamCraftLabs#1546): SolidCraft's
+/// dialogs have no text in an empty field, so its title says it.
+#[test]
+fn the_empty_side_says_that_it_is_suggested() {
+    let others = CATALOGS.languages().map(|(tag, _)| tag);
+    for language in ["en"].into_iter().chain(others) {
+        with_language(language, || {
+            let suggested = t("choice.jaws.suggested").to_lowercase();
+            let schema = machinability_plugin::jaws::schema().expect("schema");
+            let side = &schema["properties"]["setup"];
+            assert_eq!(side["default"], "");
+            let title = side["title"].as_str().expect("title").to_lowercase();
+            assert!(title.contains(&suggested), "{language}: {title}");
+        });
+    }
+}

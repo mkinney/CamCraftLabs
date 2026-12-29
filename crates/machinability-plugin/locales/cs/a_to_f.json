@@ -213,7 +213,7 @@
   "field.intent.tool": "Průměr nejmenšího nástroje (0 = ponechat)",
   "field.jaws.kind": "Čelisti",
   "field.jaws.kind.help": "Druh čelistí; když chybí, použije se druh, který navrhuje první způsob upnutí s čelistmi. Měkké čelisti jsou poslední.",
-  "field.jaws.setup": "Strana",
+  "field.jaws.setup": "Strana (prázdné: podle návrhu)",
   "field.jaws.setup.help": "Upnutí, ve kterém se čelisti zavírají, podle jeho strany (`top`, `right` ...); když chybí, první upnutí, jehož způsoby drží součást čelistmi.",
   "field.language": "Jazyk",
   "field.like": "Každý nález jako číslo (0 = vypnuto)",
