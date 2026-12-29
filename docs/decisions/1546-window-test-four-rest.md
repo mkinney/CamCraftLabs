@@ -17,11 +17,12 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
   (`stale.rs` `with_made`) and in the kept panel (`component/make.rs`), so that a click on a
   finding or a step after the Undo replaces it as any other status. The listener does not choose
   the line: it cannot tell an Undo from a click, since both come with the checked shape and a new
-  token. Tested in `tests/stale.rs` and `tests/made.rs`.
-- **"Places to fix: 9 -> 13" now says why** (box 6): when a fix raises the number of places that
-  must be fixed, the line after the fix is the new `step.fixed.must.more`: the fix changed the
-  part, and the check counts places the part before it did not have. `steps::follow`, tested in
-  `tests/steps.rs`.
+  token. Tested in `tests/stale.rs` and `tests/made.rs`. For the same reason one case is left: a click
+  after the Undo, then Redo and Undo, brings back what the click said, with nothing selected.
+- **"Places to fix: 9 -> 13" now says why** (box 6): when a fix raises a number of places, the line
+  after the fix goes on with the new `step.fixed.more`: the fix changed the part, and the check counts
+  places the part before it did not have. It stands after the places to fix and the places to consider,
+  in both plugins, which had the same fault. `steps::follow`, tested in `tests/steps.rs` of both.
 - **The tab All starts with the findings** (box 7): the whole reason of the grey **Fix all
   corners** stands in the list of the tab All after the findings and before the open requirements
   and the score, and not at the head of the list: the tab starts with what the check found, and at
@@ -33,8 +34,18 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
 - **Show jaws frames the view on the jaws** (NIT 3): after the draw, the run clears the selection
   and fits the view. SolidCraft 0.76.0's Fit frames the selection when there is one
   (`crates/ui-egui/src/lib.rs`, `frame_view_bounds`), and a rating or a step leaves its faces
-  selected. A refused view command cannot take the jaws back, so the log says so. `component/show_jaws.rs`, held by `tests/jaws.rs` as
-  `tests/make_it_cancel.rs` holds Make it's.
+  selected. A refused view command cannot take the jaws back, so the log says so. **Make mold** framed
+  the selection in the same way and clears it too. `component/show_jaws.rs` and `component/make.rs`, held
+  by `tests/jaws.rs` and `tests/must_fix.rs`.
+- **The status after Show jaws stays** (NIT 3): the jaws are not the rated shape, so the listener, which
+  runs after the press, wrote the rating's own status over the line that names the jaws: often "Blue on
+  the part", with nothing selected. A press on the rated shape now notes its status in the rating's
+  record (`rated::with_status`, `component/step.rs`), and the listener says that one; a click and a step
+  after the jaws replace it. Tested in `tests/said_last.rs`. After an Undo of Show jaws the line stays
+  until the next press: the listener cannot tell that Undo from a click.
+- **The empty field Side of Show jaws** (NIT 3) says "Side (empty: as suggested)", as the field Jaws under
+  it does with its first choice. SolidCraft's dialogs have no text in an empty field, so the title says it.
+  `field.jaws.setup`, tested in `tests/jaws.rs`.
 
 **Answered, with the reason why SolidCraft does not allow it.**
 
@@ -59,10 +70,6 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
   the empty rows between are the padding the listener writes so a new status replaces the old one
   without a clear (`set-data` cannot take a row away, and the listener is read-only within
   100 ms). CamCraftLabs#1550's box 4 changed this area; the next window test should re-check it.
-- **NIT 3's other two points**: the status after Show jaws names the jaws -- the side, the faces
-  covered and the grip (`status.jaws`); and no "Side" field is in the plugin's schemas (the entry
-  has no form of its own), so an empty Side field would be drawn by SolidCraft. Left to the owner
-  with the picture.
 - **NIT 4, the head after a fix**: the head counts the kinds of problems that still stand, not
   places, and after a fix the panel rates the design again and draws the head from the new rating.
   The fix of 8 places left its rule with places -- on the test part the fix raised the count,
@@ -96,6 +103,6 @@ while giving the findings the head of the tab, which is what the window test ask
   true when they differ.
 
 **Cost to change.** `status.check_back` is one key in the catalogs and one line in `with_made`;
-`step.fixed.must.more` is one key and one branch in `follow`; the grey reason is one `extend`
+`step.fixed.more` is one key and one branch in each `follow`; the grey reason is one `extend`
 whose place can move back; the `view.fit` of Show jaws is best effort and can be dropped. The
 answers rest on SolidCraft 0.75.0/0.76.0 behaviour and change with it.

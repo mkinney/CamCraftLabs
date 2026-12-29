@@ -199,6 +199,17 @@ pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Val
     json!({"order": order, "designs": designs})
 }
 
+/// The stored ratings with `status` as what the panel of the design `token` names said last, which the
+/// listener shows again (CamCraftLabs#1546); `None` when the design has no rating. The shape and the
+/// token stay those of the rating.
+pub fn with_status(ratings: &Value, token: &Value, status: &str) -> Option<Value> {
+    let id = design_id(token)?;
+    let mut all = ratings.clone();
+    let rated = all.get_mut("designs")?.get_mut(&id)?.as_object_mut()?;
+    rated.insert("status".into(), status.into());
+    Some(all)
+}
+
 /// The designs whose ratings `before` kept and `after` no longer keeps (beyond
 /// [`KEEP_DESIGNS`]): the plugin empties their panel files in the work folder, so that the folder
 /// holds at most one panel per kept rating.

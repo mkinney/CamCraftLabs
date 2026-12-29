@@ -209,7 +209,7 @@
   "field.intent.tool": "가장 작은 공구 직경(0 = 유지)",
   "field.jaws.kind": "조",
   "field.jaws.kind.help": "조의 종류. 비어 있으면: 조를 쓰는 첫 번째 고정 방법이 제안하는 종류. 소프트 조는 마지막입니다.",
-  "field.jaws.setup": "면",
+  "field.jaws.setup": "면 (비어 있으면: 제안대로)",
   "field.jaws.setup.help": "조가 물리는 셋업의 면(`top`, `right` ...). 비어 있으면: 조로 파트를 고정하는 방법이 있는 첫 번째 셋업.",
   "field.language": "언어",
   "field.like": "이 번호와 비슷한 모든 지적 사항(0 = 끔)",

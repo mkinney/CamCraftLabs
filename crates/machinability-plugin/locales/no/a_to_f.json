@@ -209,7 +209,7 @@
   "field.intent.tool": "Minste verktøydiameter (0 = behold)",
   "field.jaws.kind": "Bakker",
   "field.jaws.kind.help": "Bakketypen; når den mangler, brukes typen som foreslås av den første måten å holde delen på som er med bakker. Myke bakker kommer sist.",
-  "field.jaws.setup": "Side",
+  "field.jaws.setup": "Side (tomt: som foreslått)",
   "field.jaws.setup.help": "Siden av oppspenningen som bakkene lukker mot (`top`, `right` ...); når den mangler, brukes den første oppspenningen der måtene å holde på holder delen med bakker.",
   "field.language": "Språk",
   "field.like": "Alle funn som ligner nummer (0 = av)",

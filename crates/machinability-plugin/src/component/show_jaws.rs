@@ -11,7 +11,7 @@ use super::apply::FixFailed;
 use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, read, run, say, status, stored};
+use super::{bodies, invalid, keep, load, read, run, say, status, stored, token};
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -96,9 +96,21 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
         );
     }
     let line = jaws::status(&drawn);
+    keep_line(&line).map_err(drawing)?;
     status(&line).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;
     Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
+}
+
+/// Keeps `line` with the panel of the design, when it has one: **Show all** draws the kept panel again,
+/// and "Blue on the part" is not so with the selection gone (CamCraftLabs#1546).
+fn keep_line(line: &str) -> Result<(), PluginError> {
+    let now = token()?;
+    let Ok(Some(mut saved)) = load(&now) else {
+        return Ok(());
+    };
+    saved.status = line.into();
+    keep(&now, &saved)
 }
 
 /// Runs the script as one undo step, resolving each asked body name to the name SolidCraft gave

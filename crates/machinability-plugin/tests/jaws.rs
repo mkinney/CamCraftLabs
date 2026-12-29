@@ -351,3 +351,20 @@ fn the_view_frames_the_jaws_after_the_draw() {
     // A refused view command cannot take the jaws back: it only says so in the log.
     assert!(body.contains("the view is not framed on the jaws"));
 }
+
+/// An empty field Side says what it does, as the field Jaws under it does (CamCraftLabs#1546): SolidCraft's
+/// dialogs have no text in an empty field, so its title says it.
+#[test]
+fn the_empty_side_says_that_it_is_suggested() {
+    let others = CATALOGS.languages().map(|(tag, _)| tag);
+    for language in ["en"].into_iter().chain(others) {
+        with_language(language, || {
+            let suggested = t("choice.jaws.suggested").to_lowercase();
+            let schema = machinability_plugin::jaws::schema().expect("schema");
+            let side = &schema["properties"]["setup"];
+            assert_eq!(side["default"], "");
+            let title = side["title"].as_str().expect("title").to_lowercase();
+            assert!(title.contains(&suggested), "{language}: {title}");
+        });
+    }
+}

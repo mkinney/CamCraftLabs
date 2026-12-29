@@ -209,7 +209,7 @@
   "field.intent.tool": "Menor diâmetro de ferramenta (0 = manter)",
   "field.jaws.kind": "Mordentes",
   "field.jaws.kind.help": "O tipo de mordente; se faltar, o tipo sugerido pelo primeiro modo de prender que usa mordentes. Os mordentes moles vêm por último.",
-  "field.jaws.setup": "Lado",
+  "field.jaws.setup": "Lado (vazio: conforme sugerido)",
   "field.jaws.setup.help": "O lado da preparação em que os mordentes fecham (`top`, `right` ...); se faltar, a primeira preparação cujos modos de prender seguram a peça com mordentes.",
   "field.language": "Idioma",
   "field.like": "Todos os achados iguais ao número (0 = desligado)",

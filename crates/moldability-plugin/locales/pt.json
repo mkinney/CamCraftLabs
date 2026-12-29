@@ -1,6 +1,6 @@
 {
   "_language": "Português (Brasil)",
-  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1503-qwen4, 2026-12-28) of the English texts, with the shop terms of data/glossary; each new or changed text was read once more beside the English by the translating agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1503-qwen4, 2026-12-28) of the English texts, with the shop terms of data/glossary; each new or changed text was read once more beside the English by the translating agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "Verificar peça"},
   "button.export-report": {"from": "01213507", "text": "Exportar relatório"},
   "button.fix-corners": {"from": "e493dd35", "text": "Arredondar cantos"},
@@ -308,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "inclina {n} paredes em {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Esta vem primeiro: a correção dela pode mudar uma etapa posterior."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Corrigido. Locais para avaliar: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. A correção mudou a peça, e a verificação conta locais que a peça não tinha antes."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Corrigido. Locais para corrigir: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Etapa {k} de {n}"},
   "step.here": {"from": "c322c351", "text": "Aqui: {measured}."},

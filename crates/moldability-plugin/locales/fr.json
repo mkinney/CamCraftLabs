@@ -1,6 +1,6 @@
 {
   "_language": "Français",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "Vérifier la pièce"},
   "button.export-report": {"from": "01213507", "text": "Exporter le rapport"},
   "button.fix-corners": {"from": "e493dd35", "text": "Arrondir les angles"},
@@ -308,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "incline {n} parois de {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Ceci vient d'abord : la correction peut changer une étape suivante."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Corrigé. Endroits à considérer : {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. La correction a changé la pièce, et le contrôle compte des endroits que la pièce n'avait pas avant."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Corrigé. Endroits obligatoires : {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Étape {k} sur {n}"},
   "step.here": {"from": "c322c351", "text": "Ici : {measured}."},

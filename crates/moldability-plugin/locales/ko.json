@@ -1,6 +1,6 @@
 {
   "_language": "한국어",
-  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1107-qwen4, 2026-12-25; read again and corrected by Claude, 2026-12-26) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (labs-q1107-qwen4, 2026-12-25; read again and corrected by Claude, 2026-12-26) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "부품 검사"},
   "button.export-report": {"from": "01213507", "text": "보고서 내보내기"},
   "button.fix-corners": {"from": "e493dd35", "text": "모서리를 둥글게"},
@@ -308,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "벽 {n}개를 {deg} deg 기울입니다."},
   "step.first": {"from": "84453c64", "text": "이것이 먼저입니다: 이 수정이 뒤의 단계를 바꿀 수 있습니다."},
   "step.fixed.consider": {"from": "4d62341e", "text": "수정했습니다. 고려할 곳: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. 수정으로 부품이 바뀌어, 검사는 수정 전 부품에 없던 곳을 셉니다."},
   "step.fixed.must": {"from": "82f0ded2", "text": "수정했습니다. 반드시 수정할 곳: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "{n}단계 중 {k}단계"},
   "step.here": {"from": "c322c351", "text": "여기: {measured}."},

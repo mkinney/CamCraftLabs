@@ -250,6 +250,22 @@ fn a_fix_that_raises_the_count_says_why() {
         "Fixed. Places to fix: 17 → 21. The fix changed the part, and the check counts places \
          the part before it did not have."
     );
+    // The same for the places to consider, when the places to fix did not change.
+    let (mut old, mut new) = (demo(), demo());
+    let n = old.steps.as_ref().unwrap().consider;
+    old.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().consider = n + 2;
+    let line = follow(&old, &mut new, None).unwrap();
+    let start = format!(
+        "Fixed. Places to consider: {n} → {}. The fix changed",
+        n + 2
+    );
+    assert!(line.starts_with(&start), "{line}");
+    // A count that falls needs no reason.
+    let line = follow(&new, &mut old, None).unwrap();
+    let falls = format!("Fixed. Places to consider: {} → {n}", n + 2);
+    assert_eq!(line, falls);
 }
 
 /// A fix that left corners or made a new finding: the tab Fix keeps its words until the user goes

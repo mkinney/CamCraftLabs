@@ -1,6 +1,6 @@
 {
   "_language": "Magyar",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus 5.6, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus 5.6, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "Alkatrész ellenőrzése"},
   "button.export-report": {"from": "01213507", "text": "Jelentés exportálása"},
   "button.fix-corners": {"from": "e493dd35", "text": "Sarkok lekerekítése"},
@@ -308,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "{n} falat {deg} deg szöggel megdönt."},
   "step.first": {"from": "84453c64", "text": "Ez az első: a javítása megváltoztathat egy későbbi lépést."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Kijavítva. Megfontolandó helyek: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. A javítás megváltoztatta az alkatrészt, és az ellenőrzés olyan helyeket számol, amelyek az alkatrészen korábban nem voltak."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Kijavítva. Kötelezően javítandó helyek: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "{k}. lépés, összesen {n}"},
   "step.here": {"from": "c322c351", "text": "Itt: {measured}."},
