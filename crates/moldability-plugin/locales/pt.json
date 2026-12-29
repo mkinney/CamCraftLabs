@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "A peça"},
   "page.picture.below": {"from": "da2edf58", "text": "A peça vista de baixo. O local da etapa 1 está em azul."},
   "page.picture.step": {"from": "c0ecf54b", "text": "A peça. O local da etapa 1 está em azul."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Configurações"},
   "page.source": {"from": "59c4e225", "text": "Fonte: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "O que fazer a seguir"},

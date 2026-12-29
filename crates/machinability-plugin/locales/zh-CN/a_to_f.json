@@ -96,7 +96,7 @@
   "entry.step-back.title": "上一步",
   "entry.step-next.text": "仅面板：在“Fix”标签页显示下一步。",
   "entry.step-next.title": "下一步",
-  "entry.step-other.text": "仅面板：在“Fix”标签页显示此步骤的另一种Fix方法（如果有）。",
+  "entry.step-other.text": "仅面板：在“Fix”标签页显示此步骤的另一种修正方法（如果有）。",
   "entry.step-other.title": "其他方法",
   "entry.step-why.text": "仅面板：在“Fix”标签页显示或隐藏此步骤的完整原因及其来源。",
   "entry.step-why.title": "为什么？",

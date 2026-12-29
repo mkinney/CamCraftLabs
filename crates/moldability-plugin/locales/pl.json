@@ -245,7 +245,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Część"},
   "page.picture.below": {"from": "da2edf58", "text": "Część od dołu. Miejsce kroku 1 jest niebieskie."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Część. Miejsce kroku 1 jest niebieskie."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Ustawienia"},
   "page.source": {"from": "59c4e225", "text": "Źródło: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Co zrobić dalej"},

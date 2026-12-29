@@ -245,7 +245,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Součást"},
   "page.picture.below": {"from": "da2edf58", "text": "Součást zdola. Místo kroku 1 je modré."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Součást. Místo kroku 1 je modré."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Nastavení"},
   "page.source": {"from": "59c4e225", "text": "Zdroj: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Co udělat dál"},

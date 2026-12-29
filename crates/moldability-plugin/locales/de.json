@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Das Teil"},
   "page.picture.below": {"from": "da2edf58", "text": "Das Teil von unten. Die Stelle von Schritt 1 ist blau."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Das Teil. Die Stelle von Schritt 1 ist blau."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Einstellungen"},
   "page.source": {"from": "59c4e225", "text": "Quelle: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Was als Nächstes zu tun ist"},

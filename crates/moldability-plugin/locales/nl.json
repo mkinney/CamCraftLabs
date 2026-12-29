@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Het onderdeel"},
   "page.picture.below": {"from": "da2edf58", "text": "Het onderdeel van onderaf. De plaats van stap 1 is blauw."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Het onderdeel. De plaats van stap 1 is blauw."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Instellingen"},
   "page.source": {"from": "59c4e225", "text": "Bron: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Wat u nu moet doen"},

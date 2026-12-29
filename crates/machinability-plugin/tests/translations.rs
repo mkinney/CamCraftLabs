@@ -99,12 +99,12 @@ fn a_text_names_a_button_by_its_label() {
     for (tag, _) in CATALOGS.others {
         let mut seen = 0;
         // A `panel.tab.` id is a label of the panel itself, as a `button.` id is; its English is
-        // what the tab shows, so it is not a text that names another button.
-        for (id, en) in CATALOGS
-            .english
-            .iter()
-            .filter(|(id, _)| !is_label(id) && !id.starts_with("panel.tab."))
-        {
+        // what the tab shows, so it is not a text that names another button. `page.settings` is
+        // the heading over the settings table of the saved report: it has the word of the button
+        // Settings and names no button, so it is translated (tests/shown_labels.rs).
+        for (id, en) in CATALOGS.english.iter().filter(|(id, _)| {
+            !is_label(id) && !id.starts_with("panel.tab.") && *id != "page.settings"
+        }) {
             let text = CATALOGS.text(tag, id).to_lowercase();
             let mut rest = en.to_string();
             for (_, name) in &labels {

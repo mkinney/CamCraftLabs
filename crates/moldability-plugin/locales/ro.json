@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Piesa"},
   "page.picture.below": {"from": "da2edf58", "text": "Piesa văzută de jos. Locul pasului 1 este albastru."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Piesa. Locul pasului 1 este albastru."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Setări"},
   "page.source": {"from": "59c4e225", "text": "Sursa: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Ce urmează de făcut"},

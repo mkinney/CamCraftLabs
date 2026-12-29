@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "La pièce"},
   "page.picture.below": {"from": "da2edf58", "text": "La pièce vue de dessous. L'endroit de l'étape 1 est en bleu."},
   "page.picture.step": {"from": "c0ecf54b", "text": "La pièce. L'endroit de l'étape 1 est en bleu."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Paramètres"},
   "page.source": {"from": "59c4e225", "text": "Source : {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Que faire ensuite"},

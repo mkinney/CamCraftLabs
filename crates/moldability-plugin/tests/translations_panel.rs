@@ -185,8 +185,11 @@ fn a_message_names_a_button_by_its_label() {
     ];
     for (lang, _) in LANGUAGES {
         for (id, en, got) in pairs(lang) {
-            // A label of the panel itself is not a text that names another button.
-            if id.starts_with("button.")
+            // A label of the panel itself is not a text that names another button. `page.settings`
+            // is the heading over the settings table of the saved report: it has the word of the
+            // button Settings and names no button, so it is translated (tests/shown_labels.rs).
+            if id == "page.settings"
+                || id.starts_with("button.")
                 || id.starts_with("ribbon.")
                 || (id.starts_with("entry.") && id.ends_with(".title"))
             {

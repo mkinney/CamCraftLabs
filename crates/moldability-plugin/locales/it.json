@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Il pezzo"},
   "page.picture.below": {"from": "da2edf58", "text": "Il pezzo visto dal basso. La posizione del passo 1 è blu."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Il pezzo. La posizione del passo 1 è blu."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Impostazioni"},
   "page.source": {"from": "59c4e225", "text": "Fonte: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Cosa fare ora"},

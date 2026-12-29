@@ -237,7 +237,7 @@
   "page.picture": {"from": "fc0dadb1", "text": "Detaljen"},
   "page.picture.below": {"from": "da2edf58", "text": "Detaljen underifrån. Platsen för steg 1 är blå."},
   "page.picture.step": {"from": "c0ecf54b", "text": "Detaljen. Platsen för steg 1 är blå."},
-  "page.settings": {"from": "4b058728", "text": "Settings"},
+  "page.settings": {"from": "4b058728", "text": "Inställningar"},
   "page.source": {"from": "59c4e225", "text": "Källa: {source}."},
   "page.step": {"from": "44151632", "text": "{k}. {title} ({bad})"},
   "page.steps": {"from": "36b73046", "text": "Vad du gör nu"},
