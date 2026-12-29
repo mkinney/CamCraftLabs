@@ -5,7 +5,9 @@
 Checks the design draft.sc with the installed release zip, then runs `changed` with a copy of
 the zip that asks for half the listener's fuel and its memory: on the checked design under a new
 revision the check is current; on the design boss.sc under the checked design's id (the shape an
-edit leaves) it is out of date. On a design that no check has seen it draws the first page, and on one
+edit leaves) it is out of date. On another design, with the panel of the check still there, the tab Fix
+names the saved settings, and back on the checked design the check stands again (CamCraftLabs#1515).
+On a design that no check has seen it draws the first page, and on one
 whose check failed the page that says why (CamCraftLabs#1538), or the first page when the design changed
 since (CamCraftLabs#1546). All of it runs in every language of the
 dialog (CamCraftLabs#1512): a saved language makes the listener read other tables (CamCraftLabs#1504). The install steps and the fuel
@@ -182,19 +184,27 @@ def in_language(language, full, capped, designs, scratch, pid):
         keep_failed(why, pid, language, "never-checked", shape)
         print(f"after a failed check of the design, {what} since ({language}):")
         fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), why, {"checked": False})
-    event = {"design": {"document_id": record["document_id"], "revision": pl.REVISION}}
-    for name, stale in (("draft", False), ("boss", True)):
+    # Another design opens while the workspace stays open, with settings that are not the default; then the
+    # checked one is back. `changed` reads the whole record of the check in both.
+    with open(pl.user_data_path(settings, pid), "w", encoding="utf-8") as f:
+        json.dump(dict(data, settings={**REVIEW, **FREE, "language": language}), f)
+    own = record["document_id"]
+    for name, what, of, want in (("draft", "draft", own, {"checked": True, "stale": False}),
+                                 ("boss", "boss", own, {"checked": True, "stale": True}),
+                                 ("boss", "another design", "another-design", {"checked": False}),
+                                 ("draft", "back on draft", own, {"checked": True, "stale": False})):
+        event = {"design": {"document_id": of, "revision": pl.REVISION}}
         reply, err = pl.sc_run(sc2 + ["exec", "--in", design(name), "plugin.run", json.dumps(
             {"path": installed2, "approval": approval2, "entry": "changed", "params": event})], settings)
         if err:
-            fails.append(f"{name} ({language}): the listener with {HALF} fuel: {err}")
+            fails.append(f"{what} ({language}): the listener with {HALF} fuel: {err}")
             continue
         result = reply.get("result", reply) if isinstance(reply, dict) else reply
         used, why = pl.usage_problem(reply, HALF)
-        print(f"{name} ({language}): listener: {json.dumps(result)}" + (f", {used}" if used else ""))
-        fails += [f"{name} ({language}): {e}" for e in plugin_ci.contains(result, {"checked": True, "stale": stale})]
+        print(f"{what} ({language}): listener: {json.dumps(result)}" + (f", {used}" if used else ""))
+        fails += [f"{what} ({language}): {e}" for e in plugin_ci.contains(result, want)]
         if why:
-            fails.append(f"{name} ({language}): {why}")
+            fails.append(f"{what} ({language}): {why}")
     return fails
 
 

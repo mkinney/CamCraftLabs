@@ -1,0 +1,68 @@
+//! The panel while another design than the checked one is open, and the workspace stays open
+//! (CamCraftLabs#1515, the fourth window test's row 7): the check goes grey as on a changed design, and the
+//! tab Fix names the settings that **Check part** will take. The listener can only write over rows, so the
+//! tabs All and Pour keep the rows of the check, and the status says that they are not of this design.
+//! Provenance: our own code.
+
+use super::{Last, Shown, changed};
+use crate::steps;
+use crate::text::t;
+use machinability_plugin::rated;
+use serde_json::{Value, json};
+
+/// The most rows that the tab Fix has without a check. The settings can change while the other design is
+/// open, so each writer over the tab empties this many rows and does not count what stood there.
+pub const FIRST_ROWS: usize = 18;
+
+/// What the `design.changed` listener does to the panel.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Page {
+    /// The whole page of a design without a check (component/drawn.rs `first`). It writes over the tabs
+    /// All and Pour, which nothing gives back, so it is never drawn over the panel of a check.
+    First,
+    /// These rows over the panel; `None` leaves it as it is.
+    Over(Option<Shown>),
+}
+
+/// The listener's reply and page on the design `now`, which the user `entered` the workspace on or not.
+/// `values` reads the stored dialog values, and is called only when the page names them.
+pub fn heard<E>(
+    last: Option<&Last>,
+    now: &Value,
+    entered: bool,
+    values: impl FnOnce() -> Result<Option<Value>, E>,
+    fingerprint: impl FnOnce() -> Option<String>,
+) -> Result<(Value, Page), E> {
+    if !unchecked(last, now) {
+        let (reply, shown) = changed(last, now, fingerprint);
+        return Ok((reply, Page::Over(shown)));
+    }
+    let page = match last.filter(|_| !entered) {
+        Some(last) => Page::Over(other(last, now, values()?.as_ref())),
+        None => Page::First,
+    };
+    Ok((json!({"checked": false}), page))
+}
+
+/// Whether the open design has no check of its own: no record at all, or the record of another design.
+pub fn unchecked(last: Option<&Last>, now: &Value) -> bool {
+    last.is_none_or(|l| !l.is_of_design(now))
+}
+
+/// What the panel of the check `last` shows on another design, `now`, with the stored dialog `values`;
+/// `None` on the checked design, and when no design is named.
+pub fn other(last: &Last, now: &Value, values: Option<&Value>) -> Option<Shown> {
+    if last.is_of_design(now) {
+        return None;
+    }
+    rated::design_id(now)?;
+    let (top, lines) = steps::first(values);
+    let mut rows = steps::broken(&lines);
+    rows.truncate(FIRST_ROWS);
+    let why = t("status.other_design");
+    Some(Shown {
+        status: why.into(),
+        cells: last.replaced(&top, &rows, t("step.press")),
+        mold: Some(why),
+    })
+}
