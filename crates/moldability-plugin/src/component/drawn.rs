@@ -144,12 +144,20 @@ pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
     Ok(user_storage::get(stale::KEY)?.and_then(|t| Last::from_text(&t)))
 }
 
-/// Keeps `last` as the check the panel shows; none forgets the one before.
+/// Keeps `last` as the check the panel shows; none forgets the one before. The tab Mold stands
+/// under its own key, compact, so that a listener run which only empties its rows never reads it
+/// (CamCraftLabs#1512); a record without the tab keeps the one that stands.
 pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
     match last {
-        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
+        Some(l) => {
+            user_storage::set(stale::KEY, &l.to_json().to_string())?;
+            if let Some(mold) = l.mold.as_ref() {
+                user_storage::set(stale::MOLD_KEY, &json!(stale::kept_tab(mold)).to_string())?;
+            }
+        }
         None => {
             user_storage::remove(stale::KEY)?;
+            user_storage::remove(stale::MOLD_KEY)?;
         }
     }
     Ok(())

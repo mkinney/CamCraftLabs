@@ -5,7 +5,7 @@
 
 use machinability_plugin::rated::fingerprint;
 use moldability_plugin::kept::{self, Kept};
-use moldability_plugin::stale::{Last, Shown, changed};
+use moldability_plugin::stale::{Last, Shown, changed, kept_tab};
 use moldability_plugin::steps::{NEXT, make, open};
 use moldability_plugin::{check, make_mold, mold_tab, options, read_step};
 use plugin_panel::Cell;
@@ -319,7 +319,7 @@ fn write(screen: &mut BTreeMap<String, String>, cells: Vec<(String, Cell)>) {
 
 /// An edit takes the answer and every row of the step away, and an undo brings them back whole:
 /// from the record as user storage keeps it, on the panel as it stands. The tab Mold goes out of
-/// sight behind one stale line, and comes back with its lines (CamCraftLabs#1512).
+/// sight behind one stale line, and comes back with its lines from the tab's own key (CamCraftLabs#1512).
 #[test]
 fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
     for name in ["clean", "wall", "boss"] {
@@ -337,7 +337,9 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
             let mut screen = BTreeMap::new();
             write(&mut screen, cells.into_iter().filter(of_panel).collect());
             let drawn = screen.clone();
-            let hear = |now: Value, volume| changed(Some(&last), &now, || shape(volume)).1;
+            let hear = |now: Value, volume| {
+                changed(Some(&last), &now, || shape(volume), || Some(kept_tab(&p.mold))).1
+            };
             for (now, volume) in [(token("a", 2), 90.0), (token("b", 1), 100.0)] {
                 let Shown { status, cells } = hear(now, volume).unwrap();
                 assert!(status.contains("press Check part"), "{status}");

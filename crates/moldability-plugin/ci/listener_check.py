@@ -59,8 +59,12 @@ def failed(language, design):
         return max(len(textwrap.wrap(line, WIDTH)), -(-wide // WIDTH))
 
     why, todo = text("error.memory").format(need=2000, free=900, limit=1024), text("failure.limit.todo")
+    # The rows of the problem, of what to do, of the status and of the tab Pour, as `counted` in
+    # src/kept.rs counts them: the tab Pour shows the reason's and the doing's rows together
+    # (CamCraftLabs#1512), so its count is the two together.
+    rows_why, rows_todo = rows(why), rows(todo)
     return {"language": language, "design": design, "problem": why, "todo": todo,
-            "rows": [rows(x) for x in (why, todo, text("status.not_checked"), text("pour.none"))]}
+            "rows": [rows_why, rows_todo, rows(text("status.not_checked")), rows_why + rows_todo]}
 
 
 def listener(zip_path, designs, solidcraft, scratch):

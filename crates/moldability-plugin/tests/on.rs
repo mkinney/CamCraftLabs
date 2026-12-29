@@ -222,7 +222,7 @@ fn a_changed_design_turns_the_buttons_off_and_an_undo_brings_them_back() {
     let last = last.with_steps(&p.steps).with_buttons(&p.on());
     let last = Last::from_json(&last.to_json()).expect("reads");
     let hear = |now: Value, shape: &str| {
-        let shown = changed(Some(&last), &now, || Some(shape.into())).1;
+        let shown = changed(Some(&last), &now, || Some(shape.into()), || None).1;
         flags(shown.expect("shown").cells)
     };
     let drawn = on(p.cells());

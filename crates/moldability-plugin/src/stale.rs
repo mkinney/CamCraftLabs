@@ -17,6 +17,11 @@ use serde_json::{Value, json};
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
 
+/// The user storage key of the tab Mold the record keeps: the record names the count of its rows,
+/// and the tab itself stands apart, so that a listener run which only empties the rows never reads
+/// the tab (CamCraftLabs#1512).
+pub const MOLD_KEY: &str = "listener-mold";
+
 /// The lists of what the buttons of a tab do, in the order of [`Last::say`].
 pub const SAY: [&str; 3] = [SAY_FIX, SAY_ALL, SAY_MOLD];
 
@@ -48,6 +53,10 @@ pub struct Last {
     /// The tab Mold of the checked design, which [`Last::take_away`] keeps out of sight until
     /// the checked shape is back (CamCraftLabs#1512).
     pub mold: Option<Tab>,
+    /// How many rows the tab Mold takes in the table. The record keeps this count, and the tab
+    /// stands under [`MOLD_KEY`]: a listener run that only empties the rows beyond the stale
+    /// heading never reads the tab (CamCraftLabs#1512).
+    pub mold_rows: usize,
 }
 
 /// The record as user storage keeps it, for [`Last::from_text`]: the same fields as
@@ -73,7 +82,9 @@ struct Record {
     #[serde(default)]
     made: Option<Made>,
     #[serde(default)]
-    mold: Option<Tab>,
+    /// The count of the rows of the tab Mold, which stands under [`MOLD_KEY`]: the count alone,
+    /// for the listener empties the rows without reading the tab (CamCraftLabs#1512).
+    mold_rows: Option<usize>,
 }
 
 impl From<Record> for Last {
@@ -94,7 +105,8 @@ impl From<Record> for Last {
             on: r.on.unwrap_or_default(),
             say: r.say.unwrap_or_default(),
             made: r.made,
-            mold: r.mold,
+            mold: None,
+            mold_rows: r.mold_rows.unwrap_or(0),
         }
     }
 }
@@ -128,6 +140,7 @@ impl Last {
             say: Default::default(),
             made: None,
             mold: None,
+            mold_rows: 0,
         })
     }
 
@@ -186,8 +199,9 @@ impl Last {
         self
     }
 
-    /// The record with the tab Mold `mold` of the checked design.
+    /// The record with the tab Mold `mold` of the checked design, and the count of its rows.
     pub fn with_mold(mut self, mold: &Tab) -> Last {
+        self.mold_rows = lines::row_count(mold);
         self.mold = Some(mold.clone());
         self
     }
@@ -245,9 +259,9 @@ impl Last {
         let rows = drawn(&stale);
         out.extend(stale);
         // The listener cannot clear a row: the mold rows of the checked design that the stale
-        // heading does not cover become empty (CamCraftLabs#1512). The kept tab is counted, not
-        // built: the cells of a whole tab are a dear part of the listener's fixed fuel.
-        let before = self.mold.as_ref().map_or(0, lines::row_count);
+        // heading does not cover become empty (CamCraftLabs#1512). The count stands in the
+        // record, so the rows are emptied without reading the tab at all.
+        let before = self.mold_rows;
         out.extend(over(crate::mold_tab::BIND, rows, before));
         out
     }
@@ -276,15 +290,16 @@ impl Last {
         out
     }
 
-    /// The cells that give them back, over those of [`Last::away`].
-    fn give_back(&self) -> Vec<(String, Cell)> {
+    /// The cells that give them back, over those of [`Last::away`]. `given` is the tab Mold the
+    /// listener read from [`MOLD_KEY`]; without one, the record's own stands (CamCraftLabs#1512).
+    fn give_back(&self, given: Option<&Tab>) -> Vec<(String, Cell)> {
         let gone = [t("step.press"), t("mold.made.undo")].map(|x| wrap(x, WIDTH).len());
         let mut out = steps::cells_over(&self.top, &self.step, &mold_step());
         for (bind, texts) in SAY.iter().zip(&self.say) {
             out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
         }
         let empty = Tab::default();
-        let mold = self.mold.as_ref().unwrap_or(&empty);
+        let mold = given.or(self.mold.as_ref()).unwrap_or(&empty);
         let kept = lines::rows(crate::mold_tab::BIND, mold);
         let rows = drawn(&kept);
         out.extend(kept);
@@ -296,16 +311,14 @@ impl Last {
         out
     }
 
-    /// The record as user storage keeps it. The tab Mold is kept without the full text of its
-    /// closed lines (CamCraftLabs#1512): the listener draws the tab as the check left it, so a
-    /// closed line needs its text and the fact that it opens, not its full text — which the kept
-    /// panel of the work folder has. Reading the whole tab back would be the largest cost a
-    /// listener run pays under the mold tab. The open line keeps its text: the panel shows it open.
+    /// The record as user storage keeps it. The tab Mold stands under [`MOLD_KEY`], kept without
+    /// the full text of its closed lines; the record keeps the count of its rows, for the
+    /// listener empties them without reading the tab (CamCraftLabs#1512).
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
             "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made,
-            "mold": self.mold.as_ref().map(kept_mold)})
+            "mold_rows": self.mold_rows})
     }
 
     /// The record as user storage keeps it, parsed in one pass: the fields of [`Last::to_json`]
@@ -338,7 +351,12 @@ impl Last {
             on: on.unwrap_or_default(),
             say: v.get("say").and_then(read).unwrap_or_default(),
             made: v.get("made").and_then(read),
-            mold: v.get("mold").and_then(read),
+            mold: None,
+            mold_rows: v
+                .get("mold_rows")
+                .and_then(Value::as_u64)
+                .and_then(|n| usize::try_from(n).ok())
+                .unwrap_or(0),
         })
     }
 
@@ -389,9 +407,10 @@ fn drawn(cells: &[(String, Cell)]) -> usize {
         .count()
 }
 
-/// The tab Mold as the record keeps it: each closed line's text without its full text
-/// (CamCraftLabs#1512).
-fn kept_mold(mold: &Tab) -> Tab {
+/// The tab Mold as [`MOLD_KEY`] keeps it: each closed line's text without its full text, the open
+/// line with its text — the listener draws the tab as the check left it, and a click on a "+" line
+/// reads the full text from the kept panel of the work folder, never from the tab (CamCraftLabs#1512).
+pub fn kept_tab(mold: &Tab) -> Tab {
     Tab {
         lines: mold
             .lines
@@ -445,6 +464,7 @@ pub fn changed(
     last: Option<&Last>,
     token: &Value,
     fingerprint: impl FnOnce() -> Option<String>,
+    mold: impl FnOnce() -> Option<Tab>,
 ) -> (Value, Option<Shown>) {
     let Some(last) = last.filter(|_| rated::design_id(token).is_some()) else {
         return (json!({"checked": false}), None);
@@ -471,7 +491,7 @@ pub fn changed(
             json!({"checked": true, "stale": false}),
             (!last.is_checked_token(token)).then(|| Shown {
                 status: last.status.clone(),
-                cells: last.give_back(),
+                cells: last.give_back(mold().as_ref()),
             }),
         ),
     }

@@ -2,7 +2,7 @@
 //! the line of a successful Make mold, which stays until the design changes again (#1503).
 
 use machinability_plugin::rated::fingerprint;
-use moldability_plugin::stale::{Last, changed};
+use moldability_plugin::stale::{Last, changed, kept_tab};
 use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
@@ -23,16 +23,16 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     let first = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
 
     // The check's own commit: a new token, the same shape.
-    let (reply, status) = changed(Some(&first), &token("a", 2), || shape(100.0));
+    let (reply, status) = changed(Some(&first), &token("a", 2), || shape(100.0), || None);
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
 
-    let (reply, status) = changed(Some(&first), &token("a", 3), || shape(90.0));
+    let (reply, status) = changed(Some(&first), &token("a", 3), || shape(90.0), || None);
     assert_eq!(reply, json!({"checked": true, "stale": true}));
     assert_eq!(status.map(|s| s.status).as_deref(), Some(STALE));
 
     let again = Last::new(&token("a", 3), shape(90.0), DONE).unwrap();
-    let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"));
+    let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"), || None);
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(status, None);
 }
@@ -52,16 +52,16 @@ fn the_molds_line_stays_until_the_design_changes_again() {
         .unwrap()
         .with_made(shape(90.0), MADE);
     // The design.changed of the mold: its shape under a new token. The line stays, not "stale".
-    let (reply, shown) = changed(Some(&last), &token("a", 2), || shape(90.0));
+    let (reply, shown) = changed(Some(&last), &token("a", 2), || shape(90.0), || None);
     assert_eq!(reply, json!({"checked": true, "stale": true, "mold": true}));
     assert_eq!(shown.as_ref().map(|s| s.status.as_str()), Some(MADE));
     assert!(shown.as_ref().is_some_and(|s| !s.cells.is_empty()));
     // An edit after the mold marks the panel out of date again.
-    let (reply, shown) = changed(Some(&last), &token("a", 3), || shape(80.0));
+    let (reply, shown) = changed(Some(&last), &token("a", 3), || shape(80.0), || None);
     assert_eq!(reply, json!({"checked": true, "stale": true}));
     assert_eq!(shown.map(|s| s.status).as_deref(), Some(STALE));
     // An undo back to the checked shape gives the check back.
-    let (reply, shown) = changed(Some(&last), &token("a", 4), || shape(100.0));
+    let (reply, shown) = changed(Some(&last), &token("a", 4), || shape(100.0), || None);
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(shown.map(|s| s.status).as_deref(), Some(DONE));
 }
@@ -92,16 +92,16 @@ fn the_molds_line_and_the_check_survive_the_keep_and_the_undo() {
 #[test]
 fn an_undo_gives_the_status_back() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
-    let (_, status) = changed(Some(&last), &token("a", 4), || shape(100.0));
+    let (_, status) = changed(Some(&last), &token("a", 4), || shape(100.0), || None);
     assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
 }
 
 #[test]
 fn another_design_and_a_shape_that_cannot_be_read_are_not_current() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
-    let (_, status) = changed(Some(&last), &token("b", 1), || panic!("not measured"));
+    let (_, status) = changed(Some(&last), &token("b", 1), || panic!("not measured"), || None);
     assert_eq!(status.map(|s| s.status).as_deref(), Some(OTHER_DESIGN));
-    let (_, status) = changed(Some(&last), &token("a", 2), || None);
+    let (_, status) = changed(Some(&last), &token("a", 2), || None, || None);
     assert_eq!(status.map(|s| s.status).as_deref(), Some(STALE));
 }
 
@@ -115,50 +115,56 @@ fn a_click_needs_the_checked_shape_not_the_same_design_id() {
 
 #[test]
 fn with_no_check_the_panel_is_left_as_it_is() {
-    let (reply, status) = changed(None, &token("a", 1), || panic!("not measured"));
+    let (reply, status) = changed(None, &token("a", 1), || panic!("not measured"), || None);
     assert_eq!(reply, json!({"checked": false}));
     assert_eq!(status, None);
     assert_eq!(Last::new(&Value::Null, None, DONE), None);
 }
 
-/// The record keeps the tab Mold compact (CamCraftLabs#1512): each closed line's text without its
-/// full text, the open line with its text — the listener's fixed fuel leaves no room to read a
-/// whole tab back that it does not draw, and a click on a "+" line reads the full text from the
-/// kept panel, never from the record.
+/// The record keeps the count of the tab Mold's rows, and its own key keeps the tab compact
+/// (CamCraftLabs#1512): the listener's fixed fuel leaves no room to read a whole tab back that it
+/// does not draw — the count empties the rows without the tab, and a click on a "+" line reads the
+/// full text from the kept panel, never from the tab.
 #[test]
-fn the_record_keeps_the_mold_tab_without_the_text_it_does_not_draw() {
-    use plugin_panel::lines::{Tab, TabLine};
+fn the_record_keeps_the_count_and_its_key_keeps_the_tab_compact() {
+    use plugin_panel::lines::{Tab, TabLine, row_count};
     let long = "A full text that the panel opens only on the line that is open.";
-    let mut last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
-    last = last.with_mold(&Tab {
+    let tab = Tab {
         lines: vec![
             TabLine::heading("Missing before a mold can be made:"),
             TabLine::new("No injection machine is chosen.", long),
             TabLine::new("1. Check that the mold fits", long),
         ],
         open: Some(2),
-    });
-    let kept = Last::from_json(&last.to_json())
-        .expect("reads")
-        .mold
-        .expect("mold");
+    };
+    let last = Last::new(&token("a", 1), shape(100.0), DONE)
+        .unwrap()
+        .with_mold(&tab);
+    // The record names the count of the tab's rows, not the tab: the listener empties the rows
+    // beyond a stale heading without reading the tab at all.
+    let record = last.to_json();
+    assert_eq!(record["mold_rows"], row_count(&tab));
+    assert!(record.get("mold").is_none());
+    let read = Last::from_json(&record).expect("reads");
+    assert_eq!(read.mold_rows, row_count(&tab));
+    assert_eq!(read.mold, None);
+    // The tab under its own key keeps each closed line's text without its full text, and the open
+    // line with its text: the panel shows it open.
+    let kept = kept_tab(&tab);
     assert_eq!(kept.lines[0].why, None);
-    // The closed line keeps its text and the fact that it opens, not its full text.
     assert_eq!(kept.lines[1].text, "No injection machine is chosen.");
     assert_eq!(kept.lines[1].why.as_deref(), Some(""));
-    // The open line keeps its text: the panel shows it open.
     assert_eq!(kept.lines[2].why.as_deref(), Some(long));
     assert_eq!(kept.open, Some(2));
 }
 
-/// The restored tab keeps the "+" of its lines (CamCraftLabs#1512): the compact record says which
-/// lines open, so the listener draws the tab as the check left it.
+/// The restored tab keeps the "+" of its lines (CamCraftLabs#1512): the compact tab under its own
+/// key says which lines open, so the listener draws the tab as the check left it.
 #[test]
 fn the_restored_tab_keeps_its_plus_lines() {
     use plugin_panel::Cell;
     use plugin_panel::lines::{Tab, TabLine};
-    let mut last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
-    last = last.with_mold(&Tab {
+    let tab = Tab {
         lines: vec![
             TabLine::heading("Make mold builds the mold around your part:"),
             TabLine::new(
@@ -167,10 +173,13 @@ fn the_restored_tab_keeps_its_plus_lines() {
             ),
         ],
         open: None,
-    });
+    };
+    let last = Last::new(&token("a", 1), shape(100.0), DONE)
+        .unwrap()
+        .with_mold(&tab);
     let last = Last::from_json(&last.to_json()).expect("reads");
-    // The checked shape under a new token: the tab comes back as it was.
-    let shown = changed(Some(&last), &token("a", 2), || shape(100.0))
+    // The checked shape under a new token: the tab comes back from its own key, as it was.
+    let shown = changed(Some(&last), &token("a", 2), || shape(100.0), || Some(kept_tab(&tab)))
         .1
         .expect("shown");
     let texts: Vec<&str> = shown
@@ -206,7 +215,7 @@ fn the_stale_mark_empties_the_rows_the_kept_tab_had() {
     last = last.with_mold(&tab);
     let last = Last::from_json(&last.to_json()).expect("reads");
     // Another shape under a new token: the check is out of date, and the tab Mold goes with it.
-    let shown = changed(Some(&last), &token("a", 2), || shape(90.0))
+    let shown = changed(Some(&last), &token("a", 2), || shape(90.0), || None)
         .1
         .expect("shown");
     let heading = Tab {

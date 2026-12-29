@@ -64,7 +64,7 @@ fn text(panel: &BTreeMap<String, Cell>, bind: &str) -> String {
 }
 
 fn hear(last: &Last, n: u32, shape: &str) -> (Value, Shown) {
-    let (reply, shown) = changed(Some(last), &token("a", n), || Some(shape.into()));
+    let (reply, shown) = changed(Some(last), &token("a", n), || Some(shape.into()), || None);
     (reply, shown.expect("shown"))
 }
 
