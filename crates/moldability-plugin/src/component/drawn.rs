@@ -66,7 +66,8 @@ const FIRST_OPEN: &str = "mold_open";
 pub(super) fn keep_failed(why: Option<(&str, &str)>) -> Result<(), PluginError> {
     match why {
         Some((problem, todo)) => {
-            let failed = Failed::new(&token()?, problem, todo);
+            let page = kept::first_cells(&first_tab()?, stored("settings")?.as_ref());
+            let failed = Failed::new(&token()?, (problem, todo), fingerprint(), &page);
             user_storage::set(FAILED, &json!(failed).to_string())
         }
         None => user_storage::remove(FAILED).map(|_| ()),
@@ -92,6 +93,7 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     // Read at once, not as a JSON tree first: the listener has little fuel.
     let failed = user_storage::get(FAILED)?;
     let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
+    let failed = failed.map(|f| f.as_of(now, fingerprint));
     // The settings the user chose, so the lines name them and not the defaults (#1515).
     let values = stored("settings")?;
     let values = values.as_ref();

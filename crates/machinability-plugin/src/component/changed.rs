@@ -3,7 +3,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, fingerprint, say, stored, to_wit, token};
+use super::{data, say, shape, stored, to_wit, token};
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
@@ -43,7 +43,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
-    let checked = crate::listen::check(&state, &now, fingerprint);
+    let checked = crate::listen::check(&state, &now, shape);
     let (reply, shown) = crate::listen::shown(&state, checked, data);
     // A design without a rating (CamCraftLabs#1498): the panel says what to do first in each tab. It
     // keeps the panel of another design until the user opens the workspace.
@@ -54,9 +54,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     }
     match reply.get("state") {
         Some(state) if entered || state == "not_rated" => {
-            let said = stored(crate::listen::SAID)?;
+            let said = stored(crate::unrated::SAID)?;
             let none = t("status.not_rated_yet");
-            draw(entered, crate::listen::unrated(said.as_ref(), &now, none))?;
+            let cells = crate::unrated::unrated(said.as_ref(), &now, shape, none);
+            draw(entered, cells)?;
             return Ok(reply);
         }
         None if entered && reply["rated"] != true => {

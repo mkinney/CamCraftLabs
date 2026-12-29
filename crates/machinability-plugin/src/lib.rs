@@ -26,6 +26,7 @@ pub mod frame;
 pub mod growroom;
 pub mod intent;
 pub mod jaws;
+pub mod jaws_line;
 pub mod language;
 pub mod list;
 pub mod listen;
@@ -49,6 +50,7 @@ pub mod saved;
 pub mod steps;
 pub mod tapped;
 pub mod text;
+pub mod unrated;
 pub mod update;
 pub mod ways;
 

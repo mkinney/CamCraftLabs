@@ -8,7 +8,8 @@ revision the check is current; on the design boss.sc under the checked design's 
 edit leaves) it is out of date. On another design, with the panel of the check still there, the tab Fix
 names the saved settings, and back on the checked design the check stands again (CamCraftLabs#1515).
 On a design that no check has seen it draws the first page, and on one
-whose check failed the page that says why (CamCraftLabs#1538). All of it runs in every language of the
+whose check failed the page that says why (CamCraftLabs#1538), or the first page when the design changed
+since (CamCraftLabs#1546). All of it runs in every language of the
 dialog (CamCraftLabs#1512): a saved language makes the listener read other tables (CamCraftLabs#1504). The install steps and the fuel
 check are the machinability plugin's (its ci/plugin_listener.py, which says why half).
 
@@ -45,9 +46,15 @@ REVIEW = {"material": "aluminium-a356", "process": "gravity-permanent", "pull": 
 FREE = {"pull": "xyz", "pull_xyz": "-0.707107,-0.408248,-0.57735"}
 
 
-def failed(language, design):
+# The rows that the page without a reason has in each of the lists of src/kept.rs `LISTS`: the most that any
+# language needs with the default settings.
+FIRST = [10, 4, 25, 1, 1, 1, 3, 3]
+
+
+def failed(language, design, shape=None):
     """The record that a check of `design` leaves when the part is too large (src/kept.rs `Failed`), the
-    longest usual reason, in the words of `language`."""
+    longest usual reason, in the words of `language`. With `shape`, the fingerprint of the design that
+    failed, the listener measures the design and compares the two (CamCraftLabs#1546)."""
     with open(os.path.join(HERE, "..", "locales", f"{language}.json"), encoding="utf-8") as f:
         texts = json.load(f)
 
@@ -65,8 +72,9 @@ def failed(language, design):
     # src/kept.rs counts them: the tab Pour shows the reason's and the doing's rows together
     # (CamCraftLabs#1512), so its count is the two together.
     rows_why, rows_todo = rows(why), rows(todo)
-    return {"language": language, "design": design, "problem": why, "todo": todo,
-            "rows": [rows_why, rows_todo, rows(text("status.not_checked")), rows_why + rows_todo]}
+    record = {"language": language, "design": design, "problem": why, "todo": todo,
+              "rows": [rows_why, rows_todo, rows(text("status.not_checked")), rows_why + rows_todo]}
+    return record if shape is None else dict(record, shape=shape, first=FIRST)
 
 
 def listener(zip_path, designs, solidcraft, scratch):
@@ -134,11 +142,12 @@ def saved_settings(zip_path, capped, design, scratch):
     return fails
 
 
-def keep_failed(settings, pid, language, of):
-    """Adds the record of a failed check of the design `of` to the user settings in `settings`."""
+def keep_failed(settings, pid, language, of, shape=None):
+    """Adds the record of a failed check of the design `of`, whose shape is `shape`, to the user settings in
+    `settings`."""
     data = pl.user_data(settings, pid)
     with open(pl.user_data_path(settings, pid), "w", encoding="utf-8") as f:
-        json.dump(dict(data, failed=failed(language, of)), f)
+        json.dump(dict(data, failed=failed(language, of, shape)), f)
 
 
 def in_language(language, full, capped, designs, scratch, pid):
@@ -168,6 +177,13 @@ def in_language(language, full, capped, designs, scratch, pid):
     record = data.get("listener") or {}
     if not record.get("document_id") or not record.get("fingerprint"):
         return [f"the check stored no record of the design and its shape: {json.dumps(data)[:300]}"]
+    # A failed check of this very design, as it was then and changed since (CamCraftLabs#1546).
+    for what, shape in (("unchanged", record["fingerprint"]), ("changed", "another shape")):
+        why = os.path.join(scratch, f"failed-{what}")
+        pl.speak(why, pid, language)
+        keep_failed(why, pid, language, "never-checked", shape)
+        print(f"after a failed check of the design, {what} since ({language}):")
+        fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), why, {"checked": False})
     # Another design opens while the workspace stays open, with settings that are not the default; then the
     # checked one is back. `changed` reads the whole record of the check in both.
     with open(pl.user_data_path(settings, pid), "w", encoding="utf-8") as f:

@@ -381,3 +381,27 @@ fn the_step_says_how_to_see_hidden_faces() {
     steps.press(WHY).expect("shuts");
     assert!(!text(&steps).contains(hint));
 }
+
+/// After Show jaws cleared the selection, a step whose place was blue on the part says to look at
+/// the tab All instead, and another place stays (CamCraftLabs#1546).
+#[test]
+fn unblue_steps_say_to_look_at_the_all_tab() {
+    use machinability_plugin::steps::places;
+    use machinability_plugin::text::t;
+    let blue = t("step.place.blue");
+    let all = t("step.place.all");
+    let mut steps = demo().steps.expect("steps");
+    assert!(!steps.list.is_empty());
+    for (k, step) in steps.list.iter_mut().enumerate() {
+        step.place = if k == 0 {
+            blue.into()
+        } else {
+            "2 pockets".into()
+        };
+    }
+    places::unblue(&mut steps.list, blue, all);
+    assert_eq!(steps.list[0].place, all);
+    for step in steps.list.iter().skip(1) {
+        assert_eq!(step.place, "2 pockets");
+    }
+}

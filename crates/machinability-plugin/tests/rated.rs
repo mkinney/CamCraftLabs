@@ -28,6 +28,14 @@ fn shape(volume: f64) -> Option<String> {
     rated::fingerprint(&measure(volume))
 }
 
+/// The listener's shape closure over a fingerprint: no jaw is drawn (CamCraftLabs#1546).
+fn plain(text: Option<String>) -> Option<rated::Shape> {
+    text.map(|fingerprint| rated::Shape {
+        fingerprint,
+        ..Default::default()
+    })
+}
+
 fn token(n: u32) -> Value {
     json!({"document_id": "d", "revision": format!("r:{n}")})
 }
@@ -79,7 +87,7 @@ fn a_new_token_with_the_same_shape_is_not_stale() {
     assert_eq!(reply, json!({"rated": true, "stale": false}));
     assert_eq!(text.as_deref(), Some(RATED));
     // New token, same shape (row click, rate, undo and redo): fresh, its own status back.
-    let (reply, text) = listen::check(&state, &token(2), || shape(34944.0));
+    let (reply, text) = listen::check(&state, &token(2), || plain(shape(34944.0)));
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some(RATED));
 }
@@ -87,7 +95,7 @@ fn a_new_token_with_the_same_shape_is_not_stale() {
 #[test]
 fn a_change_of_geometry_is_stale() {
     let state = shown_d(rated::record(&token(1), shape(34944.0), RATED));
-    let (reply, text) = listen::check(&state, &token(2), || shape(34945.45));
+    let (reply, text) = listen::check(&state, &token(2), || plain(shape(34945.45)));
     assert_eq!(reply["stale"], true);
     assert_eq!(text.as_deref(), Some(STALE));
     // A design SolidCraft cannot measure is not taken for the rated one.
@@ -104,14 +112,14 @@ fn after_a_fix_the_rating_is_the_fixed_design() {
         "1 corner(s) rounded with R1.3: 1 finding(s) gone, 72 left, 0 new. Undo takes it back.";
     let fixed = rated::design_only(&token(2));
     let state = shown_d(rated::record(&fixed, shape(34945.45), status));
-    let (reply, text) = listen::check(&state, &token(3), || shape(34945.45));
+    let (reply, text) = listen::check(&state, &token(3), || plain(shape(34945.45)));
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some(status));
-    let (reply, text) = listen::check(&state, &token(4), || shape(34944.0));
+    let (reply, text) = listen::check(&state, &token(4), || plain(shape(34944.0)));
     assert_eq!(reply["stale"], true);
     assert_eq!(text.as_deref(), Some(STALE));
     // A null revision never matches a null stored revision.
-    let (_, text) = listen::check(&state, &fixed, || shape(34945.45));
+    let (_, text) = listen::check(&state, &fixed, || plain(shape(34945.45)));
     assert_eq!(text.as_deref(), Some(status));
 }
 
@@ -239,7 +247,7 @@ fn another_design_says_so_in_a_sentence() {
     assert_eq!(reply, json!({"rated": true, "stale": false}));
     // Back from another design, the panel says its own status again (CamCraftLabs#1546).
     assert_eq!(text.as_deref(), Some(RATED));
-    let (reply, _) = listen::check(&a, &of("a", 2), || shape(34944.0));
+    let (reply, _) = listen::check(&a, &of("a", 2), || plain(shape(34944.0)));
     assert_eq!(reply["stale"], false);
     // No design at all: nothing to say.
     let (reply, text) = listen::check(&a, &Value::Null, || None);
@@ -263,7 +271,7 @@ fn a_fix_rating_is_stored_by_design_only() {
     let fixed = shape(34945.45);
     let all = rated::with_rating(None, &t, rated::record(&t, fixed.clone(), "Rounded."));
     let state = listen::record(Some(&all), Some("a"));
-    let (reply, text) = listen::check(&state, &of("a", 4), || fixed.clone());
+    let (reply, text) = listen::check(&state, &of("a", 4), || plain(fixed.clone()));
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some("Rounded."));
     // A null revision never counts as the same token.
