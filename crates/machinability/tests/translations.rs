@@ -168,6 +168,21 @@ fn a_romanian_count_has_its_de_from_20() {
     assert!(machines("20").contains(" 20 de mașini"));
 }
 
+/// `machinability make` reads only `yes` and `no` (src/make_command.rs), so the text that asks for
+/// them says these two words in every language.
+#[test]
+fn the_answer_text_names_the_words_that_the_command_reads() {
+    let mut wrong = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        let text = CATALOGS.text(tag, "worksheet.answer");
+        let words: Vec<&str> = text.split(|c: char| !c.is_ascii_alphabetic()).collect();
+        if !words.contains(&"yes") || !words.contains(&"no") {
+            wrong.push(format!("{tag}: {text}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// The summary of a part with problems has no Latin full stop in Chinese and Japanese.
 #[test]
 fn a_summary_has_the_full_stop_of_its_language() {

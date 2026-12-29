@@ -16,7 +16,7 @@
   "machinability.worksheet.materials.steel-1018.finish": "Дайте го за почерняване (черно оксидиране или воронене) и го поддържайте омаслен, иначе пак ръждясва.",
   "machinability.worksheet.materials.steel-1018.finish_effect": "Слоят е толкова тънък, че резбите и сглобките остават, както са.",
   "machinability.worksheet.materials.steel-1018.reason": "Под един и същ товар деформацията на стоманата е около една трета от тази на алуминия; стоманата ръждясва, затова я пазете суха.",
-  "worksheet.answer": "{option}: отговорете с да или не",
+  "worksheet.answer": "{option}: отговорете с yes или no",
   "worksheet.answer_and_material": "задайте --material или отговорете на въпросите (--load, --wet, --slide), но не и двете",
   "worksheet.check.holes": "Отвори: {list} mm. Пробвайте винта или щифта, който влиза в тях.",
   "worksheet.check.holes.why": "Свредлото често пробива малко по-голям отвор от своя размер. Винт, който не влиза, се поправя лесно сега и трудно по-късно.",
