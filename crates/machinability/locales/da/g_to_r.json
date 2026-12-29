@@ -268,7 +268,7 @@
   "place.wall": "flade {face} (den anden side: flade {other}) nær {at}",
   "place.whole": "hele delen, centrum {at}",
   "plan.all": "Planen: {plan}.",
-  "plan.faces.more": "flade {list} og {n} mere",
+  "plan.faces.more": "flader {list} og {n} til",
   "plan.faces.none": "ingen flader",
   "plan.hold.none": "intet spændefladepar og ingen plan flade at ligge på",
   "plan.hold.seat": "intet fladepar til en maskinskruestik; ligger på flade {face}: på en opspændingsplade, eller for en tynd del med dobbeltklæbende tape eller lim, eller på et vakuumbord",
