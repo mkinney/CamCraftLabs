@@ -1,6 +1,6 @@
 {
   "_language": "Suomi",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. `step.fixed.more` and `status.check_back` are of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Tarkista osa"},
   "button.export-report": {"from": "01213507", "text": "Vie raportti"},
   "button.fix-corners": {"from": "e493dd35", "text": "Pyöristä nurkat"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Huomautus"},
   "severity.unsafe": {"from": "ee250557", "text": "Vaarallinen"},
   "severity.will_fail": {"from": "240c66db", "text": "Ei voida valmistaa suunnitellussa muodossa"},
+  "status.check_back": {"from": "7985d0f9", "text": "Osan tarkistus on palautettu: sen vaiheet ovat kuten ennen, eikä mitään ole valittu."},
   "status.clicked": {"from": "769f18d2", "text": "Havainnon pinnat valittu. Napsauta toista havaintoa tai painiketta Check part."},
   "status.exported": {"from": "ef62a372", "text": "Tarkistettu. Konepajaraportti: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Ei tarkistettu: tarkistus ei valmistunut."},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "kallistaa {n} seinämää, kulma {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Tee tämä ensin: korjaus voi muuttaa myöhempää vaihetta."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Korjattu. Harkittavia kohtia: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. Korjaus muutti osaa, ja tarkistus laskee kohtia, joita osassa ei ollut ennen sitä."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Korjattu. Korjattavia kohtia: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Vaihe {k}/{n}"},
   "step.here": {"from": "c322c351", "text": "Tässä: {measured}."},
