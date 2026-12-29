@@ -132,6 +132,7 @@ pub const ENTRIES: Entries = &[
     ("status.saved_report", "Rated. Shop report: {file}"),
     ("status.saved_unreadable", "The panel's saved list does not read ({reason}): press Check part."),
     ("status.selected", "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."),
+    ("status.selected.hint", "Hidden behind others? Set SolidCraft's Visual Style to Wireframe."),
     ("status.stale", "The design has changed since this rating: press Check part."),
     ("status.threads.checked", "Checked as threads now: {threads}. Undo to go back."),
     ("status.threads.none", "No tap drill hole to confirm: the rating shown proposes no thread."),

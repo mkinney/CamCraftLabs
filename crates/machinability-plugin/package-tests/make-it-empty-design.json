@@ -1,0 +1,8 @@
+{
+  "entry": "make-it",
+  "description": "Make it on an empty design (CamCraftLabs#1515): the rating fails before any change, the call ends without error, and the panel gets the same problem and what to do that Check part gives, instead of SolidCraft's did-not-run box.",
+  "params": {"panel": "machinability", "event": "press", "load": "", "wet": "", "slide": ""},
+  "expect": {
+    "reply": {"result": {"rated": false, "error": "The design has no body to rate.", "what_to_do": "Open a design with a solid body, then press Check part."}}
+  }
+}

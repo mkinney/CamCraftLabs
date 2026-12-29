@@ -357,3 +357,27 @@ fn the_resting_line_names_the_tab_fix() {
         machinability_plugin::text::t("step.rest.shape")
     );
 }
+
+/// The view can frame the faces of a deep narrow slot and still leave them hidden in the block. **Why?**
+/// says how to see them, right under the place (CamCraftLabs#1515); the status stays short, because its
+/// rows would push the step out of sight.
+#[test]
+fn why_says_how_to_see_hidden_faces() {
+    use machinability_plugin::text::{t, tf};
+    let hint = t("status.selected.hint");
+    assert!(t("status.selected").ends_with(hint));
+    let blue = tf("step.rest.blue", &[("tab", &t("panel.tab.fix"))]);
+    let mut steps = demo().steps.expect("steps");
+    let at = steps.at;
+    steps.list[at].row = "MACH-TEST|0|1".into();
+    assert_eq!(steps.resting(), blue);
+    assert!(!text(&steps).contains(hint));
+    steps.press(WHY).expect("opens");
+    assert_eq!(steps.resting(), blue);
+    let open = text(&steps);
+    let mut after = open.lines().skip_while(|l| !l.starts_with("Where: "));
+    assert_eq!(after.nth(1), Some(hint), "{open}");
+    // A step without faces has nothing to see.
+    steps.list[at].row = "MACH-TEST|".into();
+    assert!(!text(&steps).contains(hint));
+}

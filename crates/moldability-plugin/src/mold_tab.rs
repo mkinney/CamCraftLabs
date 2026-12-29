@@ -24,18 +24,24 @@ const STEPS: [(&str, &str); 5] = [
 /// about Undo ([`tab`]). What is missing, and why the last press made no mold, stands above them.
 const STEP_LINES: usize = STEPS.len() + 2;
 
-/// What the button needs of a design with `bodies` and does not have.
+/// What the button needs of a design with `bodies` and does not have: the part's own places
+/// that must be fixed (CamCraftLabs#1515), then what the mold itself needs.
 pub fn missing(
     check: &mold::Settings,
     machine: Option<&str>,
     gate: Option<&str>,
     bodies: usize,
+    must: usize,
 ) -> Vec<TabLine> {
     if no_mold(&check.process) {
         let why = t("mold.no_mold.more");
         return vec![TabLine::new(t("make.about.no_mold"), why)];
     }
     let mut out = Vec::new();
+    if must > 0 {
+        let what = tf("mold.must_fix", &[("n", &must)]);
+        out.push(TabLine::new(what, t("mold.must_fix.more")));
+    }
     if bodies != 1 {
         let what = tf("make.one_body", &[("n", &bodies)]);
         out.push(TabLine::new(what, t("mold.one_body.more")));
@@ -102,7 +108,7 @@ fn here(plan: &Plan, step: &str) -> Option<String> {
 pub fn first() -> Tab {
     let s = mold::Settings::default();
     let mut all = vec![TabLine::heading(t("status.not_checked_yet"))];
-    all.extend(missing(&s, None, None, 1));
+    all.extend(missing(&s, None, None, 1, 0));
     tab(&s.process, all, None)
 }
 

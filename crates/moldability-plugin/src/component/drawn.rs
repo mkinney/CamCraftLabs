@@ -83,10 +83,19 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     // Read at once, not as a JSON tree first: the listener has little fuel.
     let failed = user_storage::get(FAILED)?;
     let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
+    // The settings the user chose, so the lines name them and not the defaults (#1515).
+    let values = stored("settings")?;
+    let values = values.as_ref();
     if entered {
         ui::clear_data(PANEL)?;
         let tab = first_tab()?;
-        return draw_over(kept::unchecked_cells(failed.as_ref(), now, &tab, None));
+        return draw_over(kept::unchecked_cells(
+            failed.as_ref(),
+            now,
+            &tab,
+            None,
+            values,
+        ));
     }
     let noted = noted()?.unwrap_or_default();
     let tab = crate::mold_tab::top();
@@ -95,6 +104,7 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
         now,
         &tab,
         Some(&noted),
+        values,
     ))
 }
 

@@ -26,7 +26,7 @@ fn panel(name: &str, values: &Value) -> Kept {
     let mut p = moldability_plugin::check(&step(name), &s, &bodies, &[])
         .expect("check")
         .panel;
-    let missing = mold_tab::missing(&s, options::machine(values), None, 1);
+    let missing = mold_tab::missing(&s, options::machine(values), None, 1, 0);
     p.mold_ready = missing.is_empty();
     p.mold = mold_tab::tab(&s.process, missing, None);
     p
@@ -206,7 +206,7 @@ fn before_the_first_check_the_steps_can_be_read_and_no_button_is_on() {
     assert_eq!(text[1], "This design is not checked yet: press Check part.");
     assert_eq!(text[2], "No injection machine is chosen.");
     assert!(text.contains(&"3. Build the block"));
-    assert!(on(first_cells(&tab)).is_empty());
+    assert!(on(first_cells(&tab, None)).is_empty());
 }
 
 fn token(design: &str, n: u32) -> Value {

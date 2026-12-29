@@ -275,9 +275,9 @@ fn a_fix_of_the_part_does_not_fix_the_mold() {
 /// What the tab Make mold says is what the button would say.
 #[test]
 fn the_tab_make_mold_says_what_is_missing() {
-    let about = |v: Value, machine, bodies| {
+    let about = |v: Value, machine, bodies, must| {
         let s = options::settings(&v).expect("settings");
-        let missing = mold_tab::missing(&s, machine, None, bodies);
+        let missing = mold_tab::missing(&s, machine, None, bodies, must);
         let tab = mold_tab::tab(&s.process, missing, None);
         let text = |l: TabLine| [l.text, l.why.unwrap_or_default()].join(" ");
         tab.lines
@@ -287,11 +287,13 @@ fn the_tab_make_mold_says_what_is_missing() {
             .join(" ")
     };
     let machine = &options::machines().expect("machines")[0].0;
-    assert!(about(json!({}), None, 1).contains("Choose the injection machine in Settings"));
-    assert!(about(json!({}), Some(machine), 1).contains("One Undo takes the mold back."));
-    assert!(about(json!({}), Some(machine), 2).contains("this one has 2"));
+    assert!(about(json!({}), None, 1, 0).contains("Choose the injection machine in Settings"));
+    // The part's own must-fix places stand beside what the button needs (CamCraftLabs#1515).
+    assert!(about(json!({}), Some(machine), 1, 2).contains("The part has 2 to fix."));
+    assert!(about(json!({}), Some(machine), 1, 0).contains("One Undo takes the mold back."));
+    assert!(about(json!({}), Some(machine), 2, 0).contains("this one has 2"));
     let hollow = json!({"process": "rotational", "material": "hdpe"});
-    assert!(about(hollow.clone(), None, 1).contains("There is no mold to make here"));
+    assert!(about(hollow.clone(), None, 1, 0).contains("There is no mold to make here"));
     let p = panel("clean", hollow);
     assert!(!rows(&p.cells(), "step").join(" ").contains("Make mold"));
 }
@@ -362,7 +364,7 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
 
 #[test]
 fn a_panel_that_was_never_checked_and_one_that_failed_have_no_answer() {
-    let first = kept::first_cells(&mold_tab::first());
+    let first = kept::first_cells(&mold_tab::first(), None);
     let top = rows(&first, "summary");
     assert_eq!(top, [UNCHECKED, "Press Check part first"]);
     // The settings that it names are the ones that a check without a dialog takes.

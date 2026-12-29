@@ -135,7 +135,7 @@ fn only_a_row_of_the_advice_names_a_step() {
 #[test]
 fn without_a_check_the_tab_says_which_processes_it_is_for() {
     use moldability_plugin::kept::first_cells;
-    let rows = table(&first_cells(&Default::default()), "pour");
+    let rows = table(&first_cells(&Default::default(), None), "pour");
     assert!(rows[&0].1.starts_with("Only for casting"), "{rows:?}");
 }
 

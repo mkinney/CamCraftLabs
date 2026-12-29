@@ -30,6 +30,7 @@
   "status.saved_report": "Értékelve. Műhelyjelentés: {file}",
   "status.saved_unreadable": "A panel mentett listája nem olvasható ({reason}): kattintson az Alkatrész ellenőrzése gombra.",
   "status.selected": "A sor lapjai kijelölve és képre igazítva. Takarásban vannak? A SolidCraft Visual Style beállítása legyen Wireframe.",
+  "status.selected.hint": "Takarásban vannak? A SolidCraft Visual Style beállítása legyen Wireframe.",
   "status.stale": "A terv megváltozott ezen értékelés óta: kattintson az Alkatrész ellenőrzése gombra.",
   "status.threads.checked": "Mostantól menetként ellenőrizve: {threads}. A Visszavonás visszaállítja.",
   "status.threads.none": "Nincs megerősíthető menetmagfurat: a látható értékelés nem javasol menetet.",

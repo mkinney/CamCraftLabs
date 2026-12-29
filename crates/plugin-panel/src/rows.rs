@@ -7,7 +7,7 @@
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::Cell;
-use crate::width::cut;
+use crate::width::{cut, words};
 
 /// The most columns of one panel row (width.rs): what a table shows in a panel of 250 points, the
 /// width that SolidCraft v0.75.0 gives the panel of a plugin's workspace (CamCraftLabs#1498). A
@@ -39,8 +39,8 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut rows = Vec::new();
     // The row so far and its columns.
     let (mut row, mut used) = (String::new(), 0);
-    for word in text.split_whitespace() {
-        let (heads, tail, wide) = cut(word, width);
+    for (word, wide) in words(text) {
+        let (heads, tail, wide) = cut(word, wide, width);
         // A cut word starts on a row of its own.
         if !row.is_empty() && (!heads.is_empty() || used + 1 + wide > width) {
             rows.push(std::mem::take(&mut row));
@@ -70,8 +70,8 @@ pub fn row_count(text: &str, width: usize) -> usize {
     let width = width.max(1);
     // The rows, and the columns of the last one.
     let (mut rows, mut used) = (0, 0);
-    for word in text.split_whitespace() {
-        let (heads, _, wide) = cut(word, width);
+    for (word, wide) in words(text) {
+        let (heads, _, wide) = cut(word, wide, width);
         if rows > 0 && heads.is_empty() && used + 1 + wide <= width {
             used += 1 + wide;
         } else {
@@ -300,7 +300,7 @@ pub fn item_rows(bind: &str, items: &[Item]) -> Vec<(String, Cell)> {
 }
 
 /// The three cells of row `k` of a list with levels.
-fn item_row(
+pub fn item_row(
     bind: &str,
     k: usize,
     id: &str,

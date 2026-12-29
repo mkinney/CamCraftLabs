@@ -30,6 +30,7 @@
   "status.saved_report": "Beoordeeld. Werkplaatsrapport: {file}",
   "status.saved_unreadable": "De opgeslagen lijst van het paneel is niet leesbaar ({reason}): druk op Onderdeel controleren.",
   "status.selected": "Vlakken van de rij geselecteerd en in beeld. Achter andere verborgen? Zet Visual Style van SolidCraft op Wireframe.",
+  "status.selected.hint": "Achter andere verborgen? Zet Visual Style van SolidCraft op Wireframe.",
   "status.stale": "Het ontwerp is gewijzigd sinds deze beoordeling: druk op Onderdeel controleren.",
   "status.threads.checked": "Nu als schroefdraad gecontroleerd: {threads}. Ongedaan maken draait het terug.",
   "status.threads.none": "Geen tapboorgat te bevestigen: de getoonde beoordeling stelt geen schroefdraad voor.",

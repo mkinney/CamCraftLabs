@@ -30,6 +30,7 @@
   "status.saved_report": "Evaluat. Raportul pentru atelier: {file}",
   "status.saved_unreadable": "Lista salvată a panoului nu se poate citi ({reason}): apăsați Verifică piesa.",
   "status.selected": "Fețele din rând sunt selectate și încadrate. Ascunse de altele? Puneți Visual Style din SolidCraft pe Wireframe.",
+  "status.selected.hint": "Ascunse de altele? Puneți Visual Style din SolidCraft pe Wireframe.",
   "status.stale": "Proiectul s-a modificat de la această evaluare: apăsați Verifică piesa.",
   "status.threads.checked": "Verificate acum ca filete: {threads}. Anulare pentru a reveni.",
   "status.threads.none": "Nicio gaură de burghiu pentru filetare de confirmat: evaluarea afișată nu propune filet.",
