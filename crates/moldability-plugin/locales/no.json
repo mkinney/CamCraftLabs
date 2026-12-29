@@ -390,6 +390,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "den gir en grop eller fylles ikke."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "en svært tynn kant fylles ikke."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "maskinen kan ikke sprøyte inn denne mengden."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "maskinen er for stor for så lite plast."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "støpeformen trenger en sleide, som koster mer."},
   "step.why.mold-size": {"from": "421345d6", "text": "støpeformen passer ikke i maskinen."},
   "step.why.mold-snap": {"from": "8265333e", "text": "armen sprekker når den bøyes."},

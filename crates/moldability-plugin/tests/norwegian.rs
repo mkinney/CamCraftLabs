@@ -84,7 +84,7 @@ fn no_filled_value_has_a_genitive() {
 }
 
 /// Texts whose meaning a reading corrected, with the words that carry the meaning.
-const SAYS: [(&str, &str); 16] = [
+const SAYS: [(&str, &str); 17] = [
     // Within its melting range, and not above a temperature.
     ("cast_note.melting", "smelter i området {value}"),
     // The shell comes off: "går av" also means that it breaks.
@@ -125,6 +125,8 @@ const SAYS: [(&str, &str); 16] = [
     ("hinge.radius.none.what", "altså under {min} mm"),
     // For the hints only, and not for the check of the hinge.
     ("field.gate_at", "bare for tipsene"),
+    // The machine is too large for the shot, and not too small.
+    ("step.why.mold-shot-small", "for stor for så lite plast"),
 ];
 
 #[test]
