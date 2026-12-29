@@ -238,3 +238,33 @@ fn a_panel_with_lines_and_no_flag_is_not_an_older_one() {
         assert_eq!(kept.cells(), c.panel.cells(), "{name}");
     }
 }
+
+/// A step that waits for another offers the fix now only when it has one to make itself
+/// (CamCraftLabs#1512): a two-body design refuses an automatic plan, so no row of its tab All may
+/// say "or fix it now" while its button is unavailable.
+#[test]
+fn a_two_body_design_offers_no_fix_now() {
+    let path = format!(
+        "{}/../../data/mold/solidcraft/draft.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let s = options::settings(&json!({})).expect("settings");
+    let bodies = ["A".to_string(), "B".to_string()];
+    let c = check(&text, &s, &bodies, &[]).expect("check");
+    let mut dependent = 0;
+    for e in &c.panel.overview {
+        let fix = e.line.cells[3].as_str();
+        if fix.starts_with("After step") {
+            dependent += 1;
+            assert!(
+                !fix.contains("or fix it now"),
+                "a two-body design has no fix to make now: {fix}"
+            );
+        }
+    }
+    assert!(
+        dependent > 0,
+        "the draft fixture has no dependent step to test the fix-now suffix"
+    );
+}

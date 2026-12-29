@@ -76,7 +76,16 @@ pub fn entries(c: &Checked, s: &Steps, hint_rows: &[Row]) -> Result<Vec<Entry>, 
     for (k, step) in s.list.iter().enumerate() {
         let one_click = step.ways.first().is_some_and(|w| w.entry.is_some());
         let fix = match waits_for(&steps, k, &PAIRS) {
-            Some(first) => tf("overview.after", &[("k", &(first + 1))]),
+            // A step that waits for another offers the fix now only when it has one to make
+            // (CamCraftLabs#1512): two bodies refuse an automatic plan, so its ways hold no entry.
+            Some(first) => tf(
+                if one_click {
+                    "overview.after.fix"
+                } else {
+                    "overview.after"
+                },
+                &[("k", &(first + 1))],
+            ),
             None if one_click => t("overview.click").into(),
             None => t("overview.by_hand").into(),
         };
