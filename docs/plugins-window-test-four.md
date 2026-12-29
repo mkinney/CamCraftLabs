@@ -5,9 +5,8 @@ with a test (PR #1535 and its two review fixes), and two are answered as SolidCr
 ([decisions/1515-window-test-three.md](decisions/1515-window-test-three.md)). The issue's
 "Done means" asks for one more thing: a window test with both plugins installed, at both sizes,
 that no longer finds them. An agent job has no screen and may not start the SolidCraft desktop
-app, so this file is that test, for the owner to run. Fill the tables in and commit the file.
-A filled file is a record, not yet a pass: #1515 can be closed only when the conditions of
-["When #1515 is complete"](#when-1515-is-complete) are met.
+app, so this file is that test, for the owner to run. Fill the tables in and commit the file
+when done; "After the run" says when #1515 can be closed.
 
 ## Setup
 
@@ -57,27 +56,13 @@ The answers stand in [decisions/1515-window-test-three.md](decisions/1515-window
 
 ## After the run
 
-- Commit this file with what you saw, also when a point fails.
-- If a point is a "no" at either size, write what you saw in its column. The point stays open in
-  #1515; a new issue for it does not by itself complete #1515.
-- If an answer to point 3 or 4 is "Not accepted", the mend that you ask for is open work, and
-  #1515 stays open.
-
-## When #1515 is complete
-
-The "Done means" of #1515 is met, and #1515 can be closed, only when each of these is true:
-
-- Points 1, 2, 5, 6 and 7 each have a "yes" at both sizes, or the owner has waived the point.
-- Points 3 and 4 each have both columns filled and the box "Accept the answer" ticked, or the
-  owner has waived the point.
-
-Otherwise #1515 stays open. After a mend, run that point again at both sizes and fill its row in
-again; for point 3 or 4, give the verdict again too.
-
-A waiver is the owner's own word that #1515 may close without that point, for example because the
-work moves to another issue. List each one here with a link to the owner's comment that records
-it; without the link it does not count.
-
-| Point | Waived by the owner in (link) | Where the work goes on, if anywhere |
-|---|---|---|
-| | | |
+- If a point fails at either size, write what you saw in its column, and open an issue for it.
+  The new issue does not by itself close the point here.
+- Commit this file when it is filled in, whatever the results are.
+- #1515 can be closed only when nothing in it is left open. Each of points 1, 2, 5, 6 and 7 has
+  a "yes" at both sizes, and points 3 and 4 both have "Accept the answer". A point that failed or
+  has "Not accepted" counts as done only when its mend is on `main` and the point passes a new
+  run, or when you, the owner, waive it or move it to a named issue: write that here, with a link
+  to your comment that says so.
+- Otherwise #1515 stays open. A verdict of "Not accepted" is a request for work, not the end of
+  the point.

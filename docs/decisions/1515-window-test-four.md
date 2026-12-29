@@ -13,7 +13,8 @@ allocation; no workspace query or event in the plugin API) are restated on the i
 box for the owner to accept or drop each. The PR that carries the doc references #1515
 (`Refs #1515`) and does not close it. The check is complete only when points 1, 2, 5, 6 and 7
 pass at both sizes and the answers to points 3 and 4 are accepted, or the owner has waived what is
-left in a linked comment. A failed point, or an answer "ask for a mend", keeps #1515 open.
+left, or moved it to a named issue, in a linked comment. A failed point, or an answer "ask for a
+mend", keeps #1515 open.
 
 **Why.** An agent job has no screen: starting the SolidCraft desktop app from one crashes it and
 leaves the owner a crash dialog (the owner's rule of 2026-12-11), so the window test at both
