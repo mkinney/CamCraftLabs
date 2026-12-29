@@ -6,7 +6,7 @@ with a test (PR #1535 and its two review fixes), and two are answered as SolidCr
 "Done means" asks for one more thing: a window test with both plugins installed, at both sizes,
 that no longer finds them. An agent job has no screen and may not start the SolidCraft desktop
 app, so this file is that test, for the owner to run. Fill the tables in and commit the file
-when done; then #1515 can be closed or the findings put in new issues.
+when done; "After the run" says when #1515 can be closed.
 
 ## Setup
 
@@ -53,5 +53,10 @@ The answers stand in [decisions/1515-window-test-three.md](decisions/1515-window
 
 - If a point fails at either size, write what you saw in its column, and open an issue for it
   (or reopen #1515 while the rest of this file is still to be filled).
-- When every column is ticked and both verdicts are given, commit this file: the "Done means" of
-  #1515 is then met, and #1515 can be closed.
+- Commit this file when it is filled in, whatever the results are.
+- #1515 can be closed only when nothing in it is left open. Each of points 1, 2, 5, 6 and 7 has
+  a "yes" at both sizes, and points 3 and 4 both have "Accept the answer". A point that failed or
+  has "Not accepted" counts as done only when its mend is on `main` and the point passes a new
+  run, or when you write here that you waive it or which new issue takes it over.
+- Otherwise #1515 stays open. A verdict of "Not accepted" is a request for work, not the end of
+  the point.
