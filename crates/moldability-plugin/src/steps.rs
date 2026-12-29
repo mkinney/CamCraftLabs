@@ -286,7 +286,14 @@ impl Steps {
         } else {
             ("step.fixed.consider", old.consider, self.consider)
         };
-        tf(id, &[("before", &before), ("after", &after)])
+        let line = tf(id, &[("before", &before), ("after", &after)]);
+        // The number went up: the check counts places that only the changed part has
+        // (CamCraftLabs#1546).
+        if after > before {
+            tf("step.fixed.more", &[("line", &line)])
+        } else {
+            line
+        }
     }
 }
 

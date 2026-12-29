@@ -209,7 +209,7 @@
   "field.intent.tool": "Kleinste gereedschapsdiameter (0 = behouden)",
   "field.jaws.kind": "Bekken",
   "field.jaws.kind.help": "Het type bek; het type dat de eerste manier om vast te houden die een bekkenpaar is suggereert wanneer ontbreekt. Zachte bekken komen als laatste.",
-  "field.jaws.setup": "Zijde",
+  "field.jaws.setup": "Zijde (leeg: zoals voorgesteld)",
   "field.jaws.setup.help": "De zijde van de opspanning waarop de bekken sluiten (`top`, `right` ...); de eerste opspanning waarvan de manieren het onderdeel met bekken houden wanneer ontbreekt.",
   "field.language": "Taal",
   "field.like": "Elke bevinding zoals nummer (0 = uit)",

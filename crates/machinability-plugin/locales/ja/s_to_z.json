@@ -57,6 +57,7 @@
   "step.count.open": "理由はFixタブにあります",
   "step.each": "押すたびに一か所ずつ。",
   "step.fixed.consider": "修正しました。要検討の箇所：{before} → {after}",
+  "step.fixed.more": "{line}。修正で部品が変わり、検査は修正前の部品になかった箇所を数えています。",
   "step.fixed.must": "修正しました。要修正の箇所：{before} → {after}",
   "step.head": "手順 {k}／{n}",
   "step.left.one": "{n} か所のコーナーはそのまま残ります。",

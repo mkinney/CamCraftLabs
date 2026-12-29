@@ -57,6 +57,7 @@
   "step.count.open": "原因见“Fix”标签页。",
   "step.each": "每按一次修正一处。",
   "step.fixed.consider": "已修正。可考虑的位置：{before} → {after}",
+  "step.fixed.more": "{line}。修正改变了零件，检查统计的是修正前零件上没有的位置。",
   "step.fixed.must": "已修正。必须修正的位置：{before} → {after}",
   "step.head": "第 {k} 步，共 {n} 步",
   "step.left.one": "{n} 个拐角保持原样。",

@@ -1,6 +1,6 @@
 {
   "_language": "Română",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "Verifică piesa"},
   "button.export-report": {"from": "01213507", "text": "Exportă raportul"},
   "button.fix-corners": {"from": "e493dd35", "text": "Rotunjește colțurile"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Notă"},
   "severity.unsafe": {"from": "ee250557", "text": "Periculoasă"},
   "severity.will_fail": {"from": "240c66db", "text": "Nu poate fi fabricată conform proiectului"},
+  "status.check_back": {"from": "7985d0f9", "text": "Verificarea piesei s-a întors: pașii ei sunt ca înainte și nimic nu este selectat."},
   "status.clicked": {"from": "769f18d2", "text": "Fețele observației sunt selectate. Faceți clic pe alta sau apăsați Check part."},
   "status.exported": {"from": "ef62a372", "text": "Verificat. Raportul pentru atelier: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Neverificat: verificarea nu s-a încheiat."},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "înclină pereți ({n}) cu {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Acesta este primul: remedierea lui poate schimba un pas următor."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Remediat. Locuri de luat în seamă: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. Remedierea a schimbat piesa, iar verificarea numără locuri pe care piesa nu le avea înainte."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Remediat. Locuri obligatorii: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Pasul {k} din {n}"},
   "step.here": {"from": "c322c351", "text": "Aici: {measured}."},
