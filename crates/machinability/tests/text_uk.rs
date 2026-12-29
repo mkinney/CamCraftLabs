@@ -53,6 +53,8 @@ fn a_text_keeps_the_meaning_that_the_reads_corrected() {
         // a hole looks like a tap hole, not like a drill
         ("tapped.proposed", "отвір під різьбу", "свердло"),
         ("tapped.confirmed", "отвір під різьбу", "свердло"),
+        // the value is the name of a side ("верхня"), not a letter as in the other {axis} texts
+        ("corner.sharp.what", "напрямок: {axis}", "уздовж"),
         // right for each limit that a machine can have
         (
             "worksheet.too_far.why",
@@ -116,6 +118,8 @@ fn a_filled_value_has_its_case() {
         "під",
         "при",
         "через",
+        "уздовж",
+        "вздовж",
         "сторони",
         "стороні",
         "стороною",

@@ -121,7 +121,7 @@
   "corner.sharp.fit_intent": "Сюди входить щось із гострими кутами, як указано в налаштуваннях або в умовах обробки проєкту: у заокругленому куті воно стало б на заокруглення, тому розвантаження кута йде першим.",
   "corner.sharp.limit": "щонайменше {r} mm",
   "corner.sharp.measure": "внутрішній радіус 0 mm",
-  "corner.sharp.what": "внутрішній кут граней {a} і {b}, довжина {length} mm, уздовж {axis}",
+  "corner.sharp.what": "внутрішній кут граней {a} і {b}, довжина {length} mm, напрямок: {axis}",
   "corner.sharp.why": "Кут матиме радіус інструмента, щонайменше {r} mm.",
   "corner.small.limit": "R{r} mm або більше",
   "corner.small.measure": "R{r} mm",
