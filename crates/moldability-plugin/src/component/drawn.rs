@@ -135,7 +135,8 @@ pub(super) fn mold_over(says: Option<&str>) -> Result<Vec<(String, Cell)>, Plugi
 
 /// Takes what the check `last` says off the panel: the design `now` names has another shape, `shape`.
 pub(super) fn take_off(last: &Last, now: &Value, shape: Option<&str>) -> Result<(), PluginError> {
-    let mut cells = last.away(now, shape);
+    let shown = stale::other(last, now, stored("settings")?.as_ref());
+    let mut cells = shown.map_or_else(|| last.away(now, shape), |s| s.cells);
     cells.extend(mold_over(Some(last.why_old(now, shape)))?);
     draw_over(cells)
 }

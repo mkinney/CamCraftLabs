@@ -5,9 +5,9 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
 use super::drawn::{draw_over, first, last_check, mold_over, status_over};
-use super::{fingerprint, token};
+use super::{fingerprint, stored, token};
 use crate::options::PANEL;
-use crate::stale;
+use crate::stale::{self, Page};
 use serde_json::{Value, json};
 
 /// The user leaves the plugin's workspace: the panel goes with it, so that it does not take half of the
@@ -26,17 +26,18 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         None => token()?,
     };
     let last = last_check()?;
-    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
-    // No check yet, or the workspace opens on a design without one (CamCraftLabs#1498).
+    // Only here: the listener may not show a panel that the user closed (CamCraftLabs#1498).
     let entered = params.get("workspace").is_some();
-    let other = |l: &stale::Last| !l.is_of_design(&now);
     if entered {
-        // Only here: the listener may not show a panel that the user closed.
         ui::show_panel(PANEL, true)?;
     }
-    if last.as_ref().is_none_or(|l| entered && other(l)) {
+    // A design without a check of its own names the settings that the next check will take, also when it
+    // opens while the workspace stays open (CamCraftLabs#1515, the fourth window test's row 7).
+    let values = || stored("settings");
+    let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
+    let Page::Over(shown) = page else {
         return first(&now, entered).map(|()| reply);
-    }
+    };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;

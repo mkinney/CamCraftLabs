@@ -14,6 +14,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::iter::repeat_n;
 
+mod other;
+pub use other::{FIRST_ROWS, Page, heard, other, unchecked};
+
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
 
@@ -199,25 +202,28 @@ impl Last {
     /// The cells that take the answer and the steps of this check off the panel, and turn its
     /// buttons off: they work on the checked shape only.
     pub fn take_away(&self) -> Vec<(String, Cell)> {
-        self.replaced(&steps::unchecked(), &steps::old(), t("step.press"))
+        let step = steps::broken(&steps::old());
+        self.replaced(&steps::unchecked(), &step, t("step.press"))
     }
 
     /// [`Last::take_away`], but on the mold that was made of the part the panel says that it is one.
     pub fn away(&self, token: &Value, shape: Option<&str>) -> Vec<(String, Cell)> {
         if self.is_mold(token, shape) {
-            self.replaced(&mold_top(), &mold_step(), t("mold.made.undo"))
+            let step = steps::broken(&mold_step());
+            self.replaced(&mold_top(), &step, t("mold.made.undo"))
         } else {
             self.take_away()
         }
     }
 
+    /// The rows `step` over the tab Fix, whether it shows this check or the lines before a check.
     fn replaced(
         &self,
         top: &[String; 2],
         step: &[(bool, String)],
         say: &str,
     ) -> Vec<(String, Cell)> {
-        let mut out = steps::cells_over(top, &steps::broken(step), self.step.len());
+        let mut out = steps::cells_over(top, step, self.step.len().max(FIRST_ROWS));
         // Broken into rows once for the three tabs.
         let lines = wrap(say, WIDTH);
         for (bind, before) in SAY.iter().zip(&self.say) {
@@ -229,11 +235,10 @@ impl Last {
         out
     }
 
-    /// The cells that give them back, over those of [`Last::away`].
+    /// The cells that give them back, over those of [`Last::away`] and of [`other`].
     fn give_back(&self) -> Vec<(String, Cell)> {
         let gone = [t("step.press"), t("mold.made.undo")].map(|x| row_count(x, WIDTH));
-        let mold = row_count(t("mold.made.about"), WIDTH);
-        let mut out = steps::cells_over(&self.top, &self.step, mold);
+        let mut out = steps::cells_over(&self.top, &self.step, FIRST_ROWS);
         for (bind, rows) in SAY.iter().zip(&self.say) {
             let empty = gone[0].max(gone[1]).saturating_sub(rows.len());
             let rows = rows.iter().map(String::as_str);
