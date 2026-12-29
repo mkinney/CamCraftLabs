@@ -57,6 +57,7 @@
   "step.count.open": "Motivul: fila Fix.",
   "step.each": "Un loc la fiecare apăsare.",
   "step.fixed.consider": "Remediat. Locuri de luat în seamă: {before} → {after}",
+  "step.fixed.more": "{line}. Remedierea a schimbat piesa, iar verificarea numără locuri pe care piesa nu le avea înainte.",
   "step.fixed.must": "Remediat. Locuri obligatorii: {before} → {after}",
   "step.head": "Pasul {k} din {n}",
   "step.left.one": "{n} colț rămâne așa cum este.",

@@ -43,9 +43,14 @@ pub(super) fn draw_kept(
     // The record and the language of the panel that this one takes the place of.
     let before = last_check()?.map(|last| (last, language::drawn()));
     draw(panel.cells(), &panel.status)?;
-    let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
-    files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)?;
+    write_kept(panel)?;
     keep(Last::drawn(before, panel, token, shape))
+}
+
+/// Writes `panel` to the work folder, from where [`current`] reads it, and draws nothing.
+pub(super) fn write_kept(panel: &Kept) -> Result<(), PluginError> {
+    let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
+    files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)
 }
 
 /// The user-storage key of why the last check did not finish.

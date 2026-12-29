@@ -213,7 +213,7 @@
   "field.intent.tool": "Średnica najmniejszego narzędzia (0 = zachowaj)",
   "field.jaws.kind": "Szczęki",
   "field.jaws.kind.help": "Rodzaj szczęk; gdy go brak, rodzaj z pierwszego sposobu mocowania, który używa szczęk. Szczęki miękkie są ostatnie.",
-  "field.jaws.setup": "Strona",
+  "field.jaws.setup": "Strona (puste: zgodnie z propozycją)",
   "field.jaws.setup.help": "Strona zamocowania, w którym zaciskają się szczęki (top, right ...); gdy jej brak, pierwsze zamocowanie, którego sposoby trzymają część szczękami.",
   "field.language": "Język",
   "field.like": "Każda uwaga podobna do numeru (0 = wył.)",

@@ -209,7 +209,7 @@
   "field.intent.tool": "Diámetro mínimo de herramienta (0 = conservar)",
   "field.jaws.kind": "Mordazas",
   "field.jaws.kind.help": "El tipo de mordaza; cuando falta, el tipo que sugiere la primera forma de sujetar que es un par de mordazas. Las mordazas blandas van en último lugar.",
-  "field.jaws.setup": "Lado",
+  "field.jaws.setup": "Lado (vacío: según lo sugerido)",
   "field.jaws.setup.help": "El lado del amarre sobre el que cierran las mordazas (top, right ...); cuando falta, el primer amarre cuyas formas de sujetar sostienen la pieza con mordazas.",
   "field.language": "Idioma",
   "field.like": "Todos los hallazgos como el número (0 = desactivado)",

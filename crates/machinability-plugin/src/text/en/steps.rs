@@ -26,6 +26,7 @@ pub const ENTRIES: Entries = &[
     ("step.count.open", "The tab Fix says why."),
     ("step.each", "One place for each press."),
     ("step.fixed.consider", "Fixed. Places to consider: {before} → {after}"),
+    ("step.fixed.more", "{line}. The fix changed the part, and the check counts places the part before it did not have."),
     ("step.fixed.must", "Fixed. Places to fix: {before} → {after}"),
     ("step.head", "Step {k} of {n}"),
     ("step.left.one", "{n} corner stays as it is."),

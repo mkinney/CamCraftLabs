@@ -209,7 +209,7 @@
   "field.intent.tool": "最小刀具直径（0 = 保持不变）",
   "field.jaws.kind": "钳口",
   "field.jaws.kind.help": "钳口的类型；缺省时，由第一个用钳口的夹持方式建议的类型。软钳口排在最后。",
-  "field.jaws.setup": "侧面",
+  "field.jaws.setup": "侧面（留空：按建议）",
   "field.jaws.setup.help": "钳口闭合所在的装夹侧（top、right ...）；缺省时，由夹持方式用钳口夹持零件的第一个装夹。",
   "field.language": "语言",
   "field.like": "与此编号同类的所有检查发现（0 = 关闭）",

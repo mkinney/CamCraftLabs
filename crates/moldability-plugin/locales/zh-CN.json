@@ -1,6 +1,6 @@
 {
   "_language": "简体中文",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them. `step.fixed.more` is of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read it.",
   "button.check": {"from": "5ff57094", "text": "检查零件"},
   "button.export-report": {"from": "01213507", "text": "导出报告"},
   "button.fix-corners": {"from": "e493dd35", "text": "倒圆角"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "备注"},
   "severity.unsafe": {"from": "ee250557", "text": "不安全"},
   "severity.will_fail": {"from": "240c66db", "text": "按此设计无法制造"},
+  "status.check_back": {"from": "7985d0f9", "text": "零件的检查已恢复：其步骤与之前相同，且没有选择任何内容。"},
   "status.clicked": {"from": "769f18d2", "text": "已选中该检查发现的面。请点击另一条，或按“Check part”。"},
   "status.exported": {"from": "ef62a372", "text": "已检查。车间报告：{file}"},
   "status.not_checked": {"from": "95950953", "text": "未检查：检查未完成。"},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "将 {n} 个壁倾斜 {deg} deg。"},
   "step.first": {"from": "84453c64", "text": "先做这一步：它的修正可能改变后面的步骤。"},
   "step.fixed.consider": {"from": "4d62341e", "text": "已修正。可考虑的位置：{before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}。修正改变了零件，检查统计的是修正前零件上没有的位置。"},
   "step.fixed.must": {"from": "82f0ded2", "text": "已修正。必须修正的位置：{before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "第 {k} 步，共 {n} 步"},
   "step.here": {"from": "c322c351", "text": "此处：{measured}。"},

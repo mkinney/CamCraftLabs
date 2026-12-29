@@ -209,7 +209,7 @@
   "field.intent.tool": "Pienin työkalun halkaisija (0 = säilytä)",
   "field.jaws.kind": "Leuat",
   "field.jaws.kind.help": "Leukojen tyyppi. Jos se puuttuu, käytetään tyyppiä, jota ensimmäinen leukoja käyttävä kiinnitystapa ehdottaa. Pehmeät leuat ovat viimeisenä.",
-  "field.jaws.setup": "Puoli",
+  "field.jaws.setup": "Puoli (tyhjä: ehdotuksen mukaan)",
   "field.jaws.setup.help": "Sen kiinnityksen puoli, johon leuat puristuvat (top, right ...). Jos se puuttuu, käytetään ensimmäistä kiinnitystä, jonka kiinnitystavat pitävät osasta kiinni leuoilla.",
   "field.language": "Kieli",
   "field.like": "Kaikki havainnot, jotka ovat kuin numero (0 = ei käytössä)",

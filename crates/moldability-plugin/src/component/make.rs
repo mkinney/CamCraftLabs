@@ -8,7 +8,7 @@
 use super::apply::{Tab, refuse_in, take_back};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
-use super::drawn::{draw_kept, draw_over, keep, last_check, status};
+use super::drawn::{draw_kept, draw_over, keep, last_check, status, write_kept};
 use super::{
     export, fingerprint, hinge_marks, language, limits, model_faces, no_place, parts, run, say,
     settings_for, token, values_for, with_pick,
@@ -106,8 +106,11 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
         }
     }
     // The view frames the mold that was made, not the part inside the block where the view
-    // was before (CamCraftLabs#1515). A refused view command cannot unmake the mold.
-    if let Err(e) = run("view.fit", &json!({})) {
+    // was before (CamCraftLabs#1515). SolidCraft's Fit frames what is selected, when something is, and
+    // a finding or a step leaves its faces selected: so the selection goes first (CamCraftLabs#1546). A
+    // refused view command cannot unmake the mold.
+    let framed = run("select.set", &json!({"items": []})).and_then(|_| run("view.fit", &json!({})));
+    if let Err(e) = framed {
         say(
             log::Level::Warn,
             &format!("moldability: the view is not framed on the mold ({e:?})"),
@@ -118,6 +121,10 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     if let Some(last) = last_check()? {
         let last = last.with_made(fingerprint(), &text);
         draw_over(last.away(&token()?, fingerprint().as_deref()))?;
+        // The kept panel says the same after the Undo as the record, also when **Show all** or a
+        // line that opens draws it again (CamCraftLabs#1546).
+        planned.panel.status = last.status.clone();
+        write_kept(&planned.panel)?;
         keep(Some(last))?;
     }
     status(&text)?;

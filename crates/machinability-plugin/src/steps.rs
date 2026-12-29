@@ -168,7 +168,14 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     } else {
         ("step.fixed.consider", old.consider, new.consider)
     };
-    Some(tf(id, &[("before", &before), ("after", &after)]))
+    let line = tf(id, &[("before", &before), ("after", &after)]);
+    // The number went up: the fix changed the part, and the check counts the changed part, whose
+    // places the part before it did not have (CamCraftLabs#1546).
+    Some(if after > before {
+        tf("step.fixed.more", &[("line", &line)])
+    } else {
+        line
+    })
 }
 
 /// The two rows on top while the panel has no answer for the design as it is now: what to press.
