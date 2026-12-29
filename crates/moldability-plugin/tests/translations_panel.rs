@@ -238,6 +238,8 @@ fn a_language_tag_finds_its_catalog() {
         ("nn", "Kontroller del"),
         ("fi", "Tarkista osa"),
         ("fi-FI", "Tarkista osa"),
+        ("uk", "Перевірити деталь"),
+        ("uk-UA", "Перевірити деталь"),
         // No catalog: English.
         ("da", "Check part"),
         ("zh-TW", "Check part"),
