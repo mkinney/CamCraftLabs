@@ -40,7 +40,7 @@ with the dialog's defaults (injection, PP, pull +Z). The install dialog is from 
 
 ## Install
 
-You need SolidCraft 0.75.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.76.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.
