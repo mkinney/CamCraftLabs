@@ -36,7 +36,7 @@ fn the_listener_draws_over_all_that_stood_there() {
     let empty = json!({"document_id": "a", "revision": "r:1"});
     let later = json!({"document_id": "a", "revision": "r:9"});
     let other = json!({"document_id": "b", "revision": "r:1"});
-    let failed = Failed::new(&empty, &long, &long);
+    let failed = Failed::new(&empty, (&long, &long), None, &[]);
     let failure = failed_cells(&long, &long);
     let first = first_cells(&tab, None);
     let at_start = unchecked_cells(None, &empty, &tab, Some(""), None);
@@ -62,7 +62,7 @@ fn no_row_of_a_reason_in_another_language_is_left() {
     for made in tags() {
         for (problem, todo) in [("P.", "T."), ("A long reason. ", "What to do. ")] {
             let (problem, todo) = (problem.repeat(20), todo.repeat(20));
-            let failed = with_language(made, || Failed::new(&a, &problem, &todo));
+            let failed = with_language(made, || Failed::new(&a, (&problem, &todo), None, &[]));
             let failure = with_language(made, || failed_cells(&problem, &todo));
             let noted = with_language(made, || t("status.not_checked"));
             for now in tags() {
@@ -82,6 +82,51 @@ fn no_row_of_a_reason_in_another_language_is_left() {
             }
         }
     }
+}
+
+/// The reason of a failed check is about the design that failed (CamCraftLabs#1546): one that gets a body is
+/// no longer without a part. An Undo brings the reason back, and neither page leaves a row in the other.
+#[test]
+fn a_reason_goes_when_the_design_gets_a_body_and_comes_back_with_an_undo() {
+    let now = json!({"document_id": "a", "revision": "r:1"});
+    let (tab, whole) = (mold_tab::top(), mold_tab::first());
+    let first = first_cells(&whole, None);
+    let noted = Some(t("status.not_checked"));
+    for (problem, todo) in [("P.", "T."), ("A long reason. ", "What to do. ")] {
+        let (problem, todo) = (problem.repeat(20), todo.repeat(20));
+        let failed = Failed::new(&now, (&problem, &todo), Some(String::new()), &first);
+        // As the user storage keeps it.
+        let text = serde_json::to_string(&failed).expect("json");
+        let failed: Failed = serde_json::from_str(&text).expect("reads");
+        let draw = |shape: Option<&str>| {
+            let failed = failed.clone().as_of(&now, || shape.map(String::from));
+            unchecked_cells(Some(&failed), &now, &tab, noted, None)
+        };
+        let failure = failed_cells(&problem, &todo);
+        let (same, body) = (draw(Some("")), draw(Some("Body1")));
+        assert_eq!(shown(&[&failure, &same]), shown(&[&failure]));
+        let page = first_cells(&tab, None);
+        assert_eq!(shown(&[&failure, &body]), shown(&[&page]));
+        // The Undo, also over the whole first page, which the step into the workspace draws.
+        assert_eq!(shown(&[&failure, &body, &same]), shown(&[&failure]));
+        assert_eq!(shown(&[&first, &same]), shown(&[&failure]));
+        // A design that cannot be measured says nothing against the reason.
+        assert_eq!(draw(None), same);
+        // The shape is read only for the design that failed.
+        let other = json!({"document_id": "b"});
+        let kept = failed.clone().as_of(&other, || panic!("read"));
+        assert_eq!(kept, failed);
+    }
+}
+
+/// The glue keeps the reason with the shape, and compares the shape before it draws the reason again.
+#[test]
+fn the_glue_compares_the_shape_of_a_failed_check() {
+    let source = include_str!("../src/component/drawn.rs");
+    assert!(source.contains("Failed::new(&token()?, (problem, todo), fingerprint(), &page)"));
+    let first = source.split("pub(super) fn first(").nth(1).expect("first");
+    let asked = first.find("f.as_of(now, fingerprint)").expect("asked");
+    assert!(asked < first.find("unchecked_cells(").expect("drawn"));
 }
 
 /// SolidCraft v0.75.0 lets a listener write cells and refuses `clear-data`: the whole panel then says

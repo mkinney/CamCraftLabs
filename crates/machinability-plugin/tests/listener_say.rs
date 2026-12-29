@@ -90,7 +90,12 @@ impl Panel {
 
     /// The listener for the design that `now` names, as component/changed.rs runs it.
     fn hear(&mut self, now: &Value, shape: &str) -> Value {
-        let checked = listen::check(&self.state, now, || Some(shape.into()));
+        let checked = listen::check(&self.state, now, || {
+            Some(rated::Shape {
+                fingerprint: shape.into(),
+                ..Default::default()
+            })
+        });
         let (reply, shown) = listen::shown(&self.state, checked, || Some("data".into()));
         let (on, said) = (self.on.as_deref(), self.said.as_deref());
         let mut cells = listen::over(&reply, shown.as_ref(), on, said);

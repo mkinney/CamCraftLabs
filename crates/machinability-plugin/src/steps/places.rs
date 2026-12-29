@@ -3,6 +3,7 @@
 //! Provenance: our own code; plane geometry on the machinability crate's corner walls.
 
 use crate::panel::mm;
+use crate::steps::Step;
 use crate::text::{t, tn};
 use machinability::Analysis;
 use machinability::brep::Brep;
@@ -27,6 +28,16 @@ fn range(all: &[f64]) -> String {
         low
     } else {
         format!("{low}-{high}")
+    }
+}
+
+/// Steps whose place is `blue` say `all` instead: **Show jaws** cleared the selection, so nothing
+/// is blue on the part (CamCraftLabs#1546).
+pub fn unblue(steps: &mut [Step], blue: &str, all: &str) {
+    for step in steps {
+        if step.place == blue {
+            step.place = all.to_string();
+        }
     }
 }
 

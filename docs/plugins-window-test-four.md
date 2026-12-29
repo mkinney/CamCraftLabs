@@ -51,7 +51,7 @@ Only the owner gives the verdicts. "After the run" says when #1515 can be closed
 | # | Point | Steps | Expected | 1920 x 1080 | 1280 x 720 |
 |---|---|---|---|---|---|
 | 1 | Make it on an empty design (Machinability) | Open an empty design, enter the workspace Machinability, press **Make it**, answer the three questions | No box "The plugin did not run". The panel says that the design has no body to rate, and "Open a design with a solid body, then press Check part." Held by the package test `make-it-empty-design` | yes (run) | yes (run) |
-| 2 | The deep narrow slot, tab Fix (Machinability) | Open `deep_slot.step`, **Check part**. The tab Fix shows step 1 of 6, "Deep and narrow pocket or slot". Press **Why?** and scroll to the line under "Where:". Then do what that line says | The line is "Hidden behind others? Set SolidCraft's Visual Style to Wireframe.", and with Wireframe on, the slot's faces are in the picture in blue. The view **before** Wireframe is not part of this "yes" or "no": it is verdict 2 below. The line is held by `crates/machinability-plugin/tests/steps.rs` | no (run): the line is there, but with Wireframe only the slot's floor is blue, not its walls; the finding names only the floor | no (run): the same |
+| 2 | The deep narrow slot, tab Fix (Machinability) | Open `deep_slot.step`, **Check part**. The tab Fix shows step 1 of 6, "Deep and narrow pocket or slot". The line under "Where:" is the Wireframe line, without pressing **Why?**. Then do what that line says | The line is "Hidden behind others? Set SolidCraft's Visual Style to Wireframe.", and with Wireframe on, the slot's faces are in the picture in blue. The view **before** Wireframe is not part of this "yes" or "no": it is verdict 2 below. The line is held by `crates/machinability-plugin/tests/steps.rs` | no (run): the line was in **Why?** then, and with Wireframe only the slot's floor is blue, not its walls; the finding names only the floor | no (run): the same |
 | 3 | 1280 x 720, tab Fix, a reason of four lines (both plugins) | Only to look at before verdict 3: open `undercut.step`, the injection settings, Moldability's **Check part**. The line above step 1 of 3 ("By hand: Open the feature toward the pull ...") takes four rows | No "yes" or "no": verdict 3 below decides this point | - | the second run: still there, two rows of the step are left |
 | 4 | Both panels after a restart | In Design press **Check part** and **Moldability** (at 1280 x 720 Moldability can be in the menu Plugins only), restart SolidCraft, open the workspace Moldability | The workspace shows only Moldability's own panel, not Machinability's | yes (run) | yes (run) |
 | 5a | The view after Make mold, injection mold (Moldability) | Open `clean.step`; the injection settings; **Check part**, then **Make mold** | The button is on, and after the run the whole mold is in the picture, not the grey corner of the block's inside. Held by `crates/moldability-plugin/tests/must_fix.rs` | yes (run) | yes (run) |
@@ -62,6 +62,10 @@ Only the owner gives the verdicts. "After the run" says when #1515 can be closed
 The second run used the parts and settings named here. In point 7 the new design first says "This panel is
 not of this design: press Check part."; after leaving the workspace Moldability and opening it again, the
 lines are there and right. The button that the setup calls **Run** has the name **Apply** in the app.
+The Wireframe line of row 2 now stands in the step itself, under the place, without **Why?** (PR #1564),
+so a new run tries row 2's line again; the cells above are the second run's record of `41539d9a`. The
+row 7 mending is in the same PR, so a new run tries row 7 too: the status still says "This panel is not of
+this design: press Check part.", and the tab Fix now has the "It checks:" lines under it.
 
 ## The owner's verdicts on points 2 and 3
 
@@ -70,11 +74,13 @@ Tick one box for each. No tick, or two, is no verdict.
 - Verdict 2, the view of the step before Wireframe is on. The second run saw two views. Right after
   **Check part** the whole part is in the picture, with a thin blue outline of the slot's floor over it.
   After **Next** and **Back** the view is zoomed on that outline, and the outside faces still hide the
-  floor. The panel says "Blue on the part: the place of this step" both times; the Wireframe line is in
-  **Why?**, about five scroll steps down.
+  floor. The panel says "Blue on the part: the place of this step" both times. The Wireframe line stood
+  then in **Why?**, about five scroll steps down; it now stands in the step itself, under the place,
+  without **Why?** (PR #1564), so row 2 asks for a new run.
   - [ ] Accept the answer: the view frames the slot's faces, other faces can still hide them, and the
-        line in **Why?** says how to see them. The line is not in the status, because there it pushed the
-        step out of sight at 1280 x 720 (1515-window-test-three.md, "Dropped").
+        line under the place says how to see them, without **Why?**. The line is not in the status,
+        because there it pushed the step out of sight at 1280 x 720 (1515-window-test-three.md,
+        "Dropped").
   - [ ] Not accepted: ask for a mend. Say which.
 - Verdict 3, the row squeeze at 1280 x 720.
   - [ ] Accept the answer: SolidCraft gives the rows (each table above the last gets at least four, the

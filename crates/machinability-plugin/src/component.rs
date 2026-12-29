@@ -12,6 +12,7 @@
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
 use crate::failure;
+use crate::jaws_line::JawsLine;
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::runlog::logged;
@@ -51,14 +52,15 @@ fn token() -> Result<Value, PluginError> {
     Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
 }
 
-/// The fingerprint of the design's shape now (rated.rs), from the read-only `inspect.measure`;
-/// `None` when SolidCraft cannot measure it, which never counts as the rated shape. The reply
-/// is read as text, not as a JSON tree: the listener calls this on its small fuel budget
-/// (listen.rs).
+/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when SolidCraft
+/// cannot measure it, which never counts as the rated shape. The reply is read as text, not as a
+/// JSON tree: the listener calls this on its small fuel budget (listen.rs).
+fn shape() -> Option<crate::rated::Shape> {
+    crate::rated::shape(&commands::run("inspect.measure", "{}").ok()?)
+}
+
 fn fingerprint() -> Option<String> {
-    commands::run("inspect.measure", "{}")
-        .ok()
-        .and_then(|m| crate::rated::fingerprint(&m))
+    shape().map(|s| s.fingerprint)
 }
 
 /// The plugin's data in the design now (rated.rs `data`), as text for the listener's budget;
@@ -168,15 +170,19 @@ fn status(text: &str) -> Result<(), PluginError> {
     match load(&now) {
         Ok(Some(mut saved)) => {
             saved.status = text.into();
-            draw_kept(&now, &saved)
+            draw_kept(&now, &saved).map(|_| ())
         }
-        _ => {
-            first(text)?;
-            let said = crate::listen::said(&now, text);
-            user_storage::set(crate::listen::SAID, &said.to_string())?;
-            shown(&now)
-        }
+        _ => first_said(&now, text, None),
     }
+}
+
+/// Says `text` on the design `now` names, which has no rating, and keeps it with the shape that it is
+/// about (unrated.rs); `jaws` when it is their line.
+fn first_said(now: &Value, text: &str, jaws: Option<&JawsLine>) -> Result<(), PluginError> {
+    first(text)?;
+    let said = crate::unrated::said(now, text, shape().as_ref(), jaws);
+    user_storage::set(crate::unrated::SAID, &said.to_string())?;
+    shown(now)
 }
 
 /// Draws the panel of a design that has no rating. The saved log stands in the Log tab as after a

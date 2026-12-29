@@ -31,9 +31,9 @@ The plugin calls only these twenty-two SolidCraft commands. Only the Apply fix e
 | `appearance.assign` | Show jaws: colours the drawn jaws steel grey and half transparent, so the part stays visible (CamCraftLabs#1085) |
 | `inspect.measure` | Reads the body names, to name the faces of a finding, and each body's volume, area and size, to tell whether the rating is still the design's (CamCraftLabs#310) |
 | `model.faces` | Reads SolidCraft's face names, to match them to the STEP faces |
-| `select.set` | Selects the faces of the finding you click |
+| `select.set` | Selects the faces of the finding you click; Show jaws clears the selection with it, before it frames the view (CamCraftLabs#1546) |
 | `solid.fillet` | Fix: rounds sharp inside corners |
-| `view.fit` | Frames the selected faces after a click on a row, keeping the view direction |
+| `view.fit` | Frames the selected faces after a click on a row, keeping the view direction; Show jaws frames the jaws after the selection is cleared (CamCraftLabs#1546) |
 | `solid.cylinder` | Fix: cuts a hole's floor away (through hole) or fills its bottom (shorter hole), and cuts a corner relief (CamCraftLabs#1285); Show jaws: cuts the relief grooves at the corners of the V jaws' groove (CamCraftLabs#1085) |
 | `solid.offset_face` | Fix: moves a hole's wall to the nearest common drill size, or a deep narrow slot's walls back to a common cutter width |
 | `inspect.face_kernel_info` | Reads which feature made a small radius or a round outside edge, to change it there |

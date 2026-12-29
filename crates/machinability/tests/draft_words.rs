@@ -9,6 +9,7 @@ use machinability::text::CATALOGS;
 
 /// (language, its word for parallel to an axis, the words for square that it had or could get).
 const WORDS: &[(&str, &str, &[&str])] = &[
+    ("bg", "успоредни на", &["перпендикуляр", "прав ъгъл"]),
     ("cs", "rovnoběžné s", &["kolm"]),
     ("da", "parallelle med", &["vinkelret"]),
     ("de", "parallel zur", &["senkrecht", "rechtwinklig"]),
@@ -27,6 +28,7 @@ const WORDS: &[(&str, &str, &[&str])] = &[
     ("ru", "параллельными", &["перпендикуляр"]),
     ("sv", "parallella med", &["vinkelrät", "raka mot"]),
     ("tr", "paralel", &["dik"]),
+    ("uk", "паралельн", &["перпендикуляр", "прямим кутом"]),
     ("zh-cn", "平行", &["垂直", "直角"]),
 ];
 

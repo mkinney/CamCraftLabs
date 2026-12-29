@@ -1,0 +1,4 @@
+- Fixed: the panel says that the jaws of **Show jaws** are drawn only while they are in the design. After an Undo, or when you delete or change a jaw, it says that the design is as it was rated, also after **Show all** or another button; after a Redo the line is there again (CamCraftLabs#1546).
+- Fixed: the reason of a failed check goes from the panel when the design changes, for example when an empty design gets a body, and comes back with an Undo (CamCraftLabs#1546).
+- Fixed: **Next**, **Back**, **Why?** or **Other way** on a changed design no longer leaves "The design has changed" in the panel after the Undo (CamCraftLabs#1546).
+- Fixed: after **Show jaws** a step whose place was "blue on the part" says "see the tab All", because the run cleared the selection (CamCraftLabs#1546).

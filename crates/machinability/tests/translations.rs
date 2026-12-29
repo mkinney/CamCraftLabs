@@ -25,8 +25,8 @@ fn each_locale_file_says_that_it_is_not_reviewed() {
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
     for tag in [
-        "cs", "da", "de", "es", "fi", "fr", "hu", "it", "ja", "ko", "nl", "no", "pl", "pt", "ro",
-        "ru", "sv", "tr", "zh-cn",
+        "bg", "cs", "da", "de", "es", "fi", "fr", "hu", "it", "ja", "ko", "nl", "no", "pl", "pt",
+        "ro", "ru", "sv", "tr", "uk", "zh-cn",
     ] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }
@@ -166,6 +166,21 @@ fn a_romanian_count_has_its_de_from_20() {
     };
     assert!(machines("2").contains(" 2 mașini"), "{}", machines("2"));
     assert!(machines("20").contains(" 20 de mașini"));
+}
+
+/// `machinability make` reads only `yes` and `no` (src/make_command.rs), so the text that asks for
+/// them says these two words in every language.
+#[test]
+fn the_answer_text_names_the_words_that_the_command_reads() {
+    let mut wrong = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        let text = CATALOGS.text(tag, "worksheet.answer");
+        let words: Vec<&str> = text.split(|c: char| !c.is_ascii_alphabetic()).collect();
+        if !words.contains(&"yes") || !words.contains(&"no") {
+            wrong.push(format!("{tag}: {text}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// The summary of a part with problems has no Latin full stop in Chinese and Japanese.

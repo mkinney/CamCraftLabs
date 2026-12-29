@@ -1,0 +1,8 @@
+{
+  "description": "CamCraftLabs#1515 (the fourth window test's row 7): a design opened while the workspace Moldability stays open has no check of its own. The listener replies checked: false, as it does for a design no check has seen. What the panel shows then, and back on the checked design, is held by tests/other_design.rs: a sequence sees only the replies.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "check", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"rules": {"MOLD-CORNER": 1}}},
+    {"entry": "changed", "params": {"design": {"document_id": "another-design", "revision": "seq:1"}}, "expect": {"checked": false}}
+  ]
+}

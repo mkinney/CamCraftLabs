@@ -220,41 +220,76 @@ pub struct Failed {
     /// kept none.
     #[serde(default)]
     pub rows: Option<[usize; 4]>,
+    /// The fingerprint of the design that the reason is about; none when it could not be measured, and of
+    /// an older version.
+    #[serde(default)]
+    pub shape: Option<String>,
+    /// The rows of the page without the reason, in the order of [`LISTS`]: when an Undo brings back the
+    /// design that failed, the reason is drawn over that page. Counted as the check fails, as `rows` is.
+    #[serde(default)]
+    pub first: Option<[usize; 8]>,
 }
 
+/// The tables and lists that a failed check fills, each with the column of its texts; not the two rows on
+/// top, which every panel has.
+const LISTS: [(&str, &str); 8] = [
+    (steps::BIND, "text"),
+    (panel::overview::BIND, "text"),
+    (mold_tab::BIND, "text"),
+    (SAY[0], "label"),
+    (SAY[1], "label"),
+    (SAY[2], "label"),
+    (panel::STATUS, "label"),
+    (crate::pour::BIND, "text"),
+];
+
 impl Failed {
-    pub fn new(token: &Value, problem: &str, todo: &str) -> Failed {
+    /// The record of a check of the design `token` names, whose shape is `shape`; `first` are the cells
+    /// of its page without the reason ([`first_cells`]).
+    pub fn new(
+        token: &Value,
+        (problem, todo): (&str, &str),
+        shape: Option<String>,
+        first: &[(String, Cell)],
+    ) -> Failed {
         Failed {
             language: language().into(),
             design: machinability_plugin::rated::design_id(token),
             problem: problem.into(),
             todo: todo.into(),
             rows: Some(counted(problem, todo)),
+            shape,
+            first: Some(LISTS.map(|(bind, column)| panel::rows_of(first, bind, column))),
         }
+    }
+
+    /// The reason for the design `now` names as it is now: it stands only while the design has the shape
+    /// that failed, for one that gets a body is no longer without a part (CamCraftLabs#1546). Else it is a
+    /// reason of no design, whose rows [`unchecked_cells`] empties. `shape` gives the shape now and is
+    /// called only for the design that failed; one that cannot be measured says nothing against it.
+    pub fn as_of(mut self, now: &Value, shape: impl FnOnce() -> Option<String>) -> Failed {
+        let own =
+            self.design.is_some() && self.design == machinability_plugin::rated::design_id(now);
+        if own
+            && let Some(then) = &self.shape
+            && shape().is_some_and(|s| s != *then)
+        {
+            self.design = None;
+        }
+        self
     }
 
     fn cells(&self) -> Vec<(String, Cell)> {
         with_language(&self.language, || failed_cells(&self.problem, &self.todo))
     }
 
-    /// How many rows [`failed_cells`] fills in each table and list, as (name, column, rows), without the
-    /// two rows on top, which every panel has.
-    fn left(&self) -> [(&'static str, &'static str, usize); 8] {
+    /// How many rows [`failed_cells`] fills in each of [`LISTS`]. The tab Pour shows the reason's rows,
+    /// not the process list (CamCraftLabs#1512).
+    fn left(&self) -> [usize; 8] {
         let count = || with_language(&self.language, || counted(&self.problem, &self.todo));
         let [problem, todo, status, pour] = self.rows.unwrap_or_else(count);
         let both = problem + todo;
-        let [fix, all, make] = SAY;
-        [
-            (steps::BIND, "text", both),
-            (panel::overview::BIND, "text", both),
-            (mold_tab::BIND, "text", both),
-            (fix, "label", todo),
-            (all, "label", todo),
-            (make, "label", todo),
-            (panel::STATUS, "label", status),
-            // The tab Pour shows the reason's rows, not the process list (CamCraftLabs#1512).
-            (crate::pour::BIND, "text", pour),
-        ]
+        [both, both, both, todo, todo, todo, status, pour]
     }
 }
 
@@ -282,18 +317,21 @@ pub fn unchecked_cells(
     let cells = own.map_or_else(|| first_cells(mold, values), Failed::cells);
     let Some(noted) = noted else { return cells };
     let mut cells = cells;
-    // Its own rows go over themselves; those of another design's reason must go.
     let noted = panel::row_count(noted, panel::WIDTH);
-    let Some(mut left) = failed.filter(|_| own.is_none()).map(Failed::left) else {
+    // The reason can come back over the page without it; those of another design's reason must go.
+    let left = match own {
+        Some(own) => own.first,
+        None => failed.map(Failed::left),
+    };
+    let Some(left) = left else {
         panel::empty_after(&mut cells, &[(panel::STATUS, "label", noted)]);
         return cells;
     };
-    for (bind, _, rows) in &mut left {
-        if *bind == panel::STATUS {
-            *rows = noted.max(*rows);
-        }
-    }
-    panel::empty_after(&mut cells, &left);
+    let left = LISTS.iter().zip(left).map(|(&(bind, column), rows)| {
+        let least = if bind == panel::STATUS { noted } else { 0 };
+        (bind, column, rows.max(least))
+    });
+    panel::empty_after(&mut cells, &left.collect::<Vec<_>>());
     cells
 }
 
