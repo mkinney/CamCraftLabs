@@ -10,7 +10,7 @@
 use crate::kept::Kept;
 use crate::steps::make::{Checked, steps};
 use crate::steps::whys;
-use crate::text::{t, tf};
+use crate::text::{label, t, tf};
 use crate::{options, report};
 use findings::{Finding, Report, Severity};
 use machinability::brep::Brep;
@@ -93,13 +93,19 @@ pub fn refused_before(
     let made = crate::hinge::with_marks(s, brep, marks)
         .and_then(|s| settings(&s, machine, gate, body))
         .and_then(|s| make_of(body, brep, &s, &Runner::default(), Some(check.clone())));
-    let report = match made {
-        Ok(made) => made.report,
-        Err(why) => return Some(TabLine::heading(why)),
+    let made = match made {
+        Ok(made) => made,
+        Err(why) => {
+            let button = label("button.make-mold");
+            return Some(TabLine::heading(mold::catalog::without_command(
+                &why, button,
+            )));
+        }
     };
-    let short = whys::short(&misfit(&report)?.rule_id, "");
+    let report = &made.report;
+    let short = whys::short(&misfit(report)?.rule_id, "", made.shot_under);
     let line = tf("mold.misfit", &[("why", &short)]);
-    Some(TabLine::new(line, refusal(&report)?))
+    Some(TabLine::new(line, refusal(report)?))
 }
 
 /// The SolidCraft commands of the plan, in order: the CLI's script without the offered draft
@@ -265,6 +271,7 @@ pub fn plan_within(
         brep: &brep,
         rows: &rows,
         bodies: bodies.len(),
+        shot_under: made.shot_under,
     };
     panel.steps = steps(&of)?;
     panel.status = panel.steps.resting().into();

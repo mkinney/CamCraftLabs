@@ -76,7 +76,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
     What is missing before a mold can be made stands above the table (the check, the machine, one
     body, a process with a mold); while something is missing the button is grey. The check also plans
     the mold: when **Make mold** would refuse it, for example because the part needs more plastic than
-    the machine can push in one shot, that stands there before the press (CamCraftLabs#1546). In the
+    the machine can push in one shot, or so little that the machine is too big for it, that stands
+    there before the press, each with its own reason (CamCraftLabs#1546). In the
     list of machines, one whose nozzle seat is not known says that **Make mold** stays grey with it. The table has the
     steps of the mold: check that it fits, make the part a little larger, build the block, cut
     the channels and holes, split the mold. A click on a line opens its whole text, with the

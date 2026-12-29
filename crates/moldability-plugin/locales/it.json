@@ -390,6 +390,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "lascia un avvallamento o non si riempie."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "un bordo molto sottile non si riempie."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "la pressa non può iniettare questa quantità."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "la pressa è troppo grande per così poca plastica."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "lo stampo richiede un carrello, che costa di più."},
   "step.why.mold-size": {"from": "421345d6", "text": "lo stampo non sta nella pressa."},
   "step.why.mold-snap": {"from": "8265333e", "text": "il braccio si cricca quando si piega."},

@@ -422,6 +422,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "оно оставляет вмятину или не заполняется."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "очень тонкая кромка не заполняется."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "станок не может впрыснуть это количество."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "станок слишком велик для такого малого количества пластика."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "форме нужен ползун, а это дороже."},
   "step.why.mold-size": {"from": "421345d6", "text": "форма не помещается в станок."},
   "step.why.mold-snap": {"from": "8265333e", "text": "защёлка трескается, когда гнётся."},

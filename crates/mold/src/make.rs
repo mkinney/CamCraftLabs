@@ -23,7 +23,6 @@ use crate::make_feed::{self, Sprue};
 use crate::make_runner_shape::{self, Runner};
 use crate::rules::rules;
 use crate::shape::Shape;
-use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{V, add, scale, sub};
 
@@ -391,9 +390,5 @@ pub fn make_of(
         all.extend(found);
         plan.notes.extend(notes);
     }
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check,
-    })
+    Ok(Made::new(plan, all, check, fitted.shot_under))
 }

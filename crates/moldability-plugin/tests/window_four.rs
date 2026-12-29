@@ -102,6 +102,50 @@ fn the_morgan_press_is_refused_before_the_press() {
     assert_eq!(panel.steps.list.iter().filter(fit).count(), 0);
 }
 
+/// MOLD-SHOT refuses in both directions, and each has its own reason: a part that is too small for the
+/// machine must not send the reader to a larger one. Both tabs with the short reason, Mold and Fix, on
+/// one machine with a small and a large part.
+#[test]
+fn a_shot_that_is_too_small_does_not_say_that_it_is_too_much() {
+    let small = "the machine is too big for so little plastic.";
+    let large = "the machine can't push in this amount.";
+    let machine = "morgan-g100t";
+    let values = json!({"machine": machine});
+    let s = options::settings(&values).expect("settings");
+    for (part, direction, right, wrong) in [
+        ("clean", "below the", small, large),
+        ("fluted_cup", "above the", large, small),
+    ] {
+        let press = make_mold::plan(&step_file(part), &s, Some(machine), None, &bodies(), &[]);
+        let press = press.expect("a plan");
+        let refusal = press.refusal.expect("refused");
+        assert!(refusal.contains("(MOLD-SHOT)"), "{part}: {refusal}");
+        assert!(refusal.contains(direction), "{part}: {refusal}");
+        let steps = &press.panel.steps.list;
+        let shot = steps.iter().find(|x| x.rule_id == "MOLD-SHOT");
+        assert_eq!(shot.expect("a step").short, right, "{part}");
+        let mold = checked(part, &values).say()[2].join(" ");
+        assert!(mold.contains(right), "{part}: {mold}");
+        assert!(!mold.contains(wrong), "{part}: {mold}");
+    }
+}
+
+/// A refusal that is not about the machine comes from the planner, which the command line has too: the
+/// tab shows it without the words of that command.
+#[test]
+fn a_refusal_of_the_planner_has_no_command_line_words() {
+    let values = json!({"machine": "pim-150a", "material": "pp", "gate": "tunnel"});
+    let s = options::settings(&values).expect("settings");
+    let (machine, gate) = (options::machine(&values), options::gate(&values));
+    let press = make_mold::plan(&step_file("clean"), &s, machine, gate, &bodies(), &[]);
+    assert!(press.is_err(), "the part has no wall for the tunnel gate");
+    let panel = checked("clean", &values);
+    assert!(!panel.mold_ready);
+    let say = panel.say()[2].join(" ");
+    assert!(say.contains("use edge, fan or tab"), "{say}");
+    assert!(!say.contains("--") && !say.contains("mold make"), "{say}");
+}
+
 /// A casting takes no machine, and its mold is planned before the press too.
 #[test]
 fn a_casting_that_can_be_made_stays_ready() {
