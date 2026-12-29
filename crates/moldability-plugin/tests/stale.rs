@@ -50,6 +50,24 @@ fn back_from_another_design_the_check_stands_again() {
     assert!(!shown.cells.is_empty());
 }
 
+/// A record of the version before the rows keeps sentences: they are broken when it is read.
+#[test]
+fn the_sentences_of_an_older_record_become_rows() {
+    let said = "The mold is ready to be made when a machine is chosen.";
+    let old = json!({"document_id": "a", "revision": "r1", "fingerprint": "f", "status": DONE,
+        "top": ["Can be made", "2 to consider"], "on": "step-fix",
+        "step": [[false, "Step 1 of 2"], [true, said]], "say": [[said], [], []], "made": null});
+    let last = Last::parse(&old.to_string()).expect("reads");
+    assert_eq!(last.top[0], "Can be made");
+    let rows: Vec<&str> = last.step.iter().map(|(_, row)| row.as_str()).collect();
+    assert!(rows.len() > 3, "{rows:?}");
+    assert_eq!(rows.join(" "), format!("Step 1 of 2 {said}"));
+    assert_eq!(last.say[0].join(" "), said);
+    let whole = |row: &str| plugin_panel::width::of(row) <= plugin_panel::WIDTH;
+    assert!(rows.iter().all(|r| whole(r)) && last.say[0].iter().all(|r| whole(r)));
+    assert_eq!(Last::parse(&last.to_json().to_string()), Some(last));
+}
+
 #[test]
 fn the_record_reads_back_as_it_was_kept() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();

@@ -15,18 +15,18 @@ summary: "The second window test of #1499 left lines, counts and names in both p
 - 24 (both plugins): the file name stands first and its folder after it in brackets, which are the same in every language.
 - 27 (Moldability): the button counts the walls that its commands tilt, and names the places beside them: "tilts 8 walls (2 places)".
 
-**The listener.** It may only write over rows, and its fuel is fixed: SolidCraft gives 1,000,000 and our CI allows half. So the rows of the tab Mold are kept as one text on a key of their own (`mold_rows`), and the listener does less for all the others: it reads its record at once and not as a JSON tree first, it counts the rows of an old text without making them, and a row goes into its cell without a copy. The cap stays as it was. The most fuel of any of the 18 languages, on one machine with solidcraft-cli 0.76.0:
+**The listener.** It may only write over rows, and its fuel is fixed: SolidCraft gives 1,000,000 and our CI allows half. So the rows of the tab Mold are kept as one text on a key of their own (`mold_rows`), and the listener does less for all the others: it reads its record at once and not as a JSON tree first, the texts of the step and of the buttons are broken into rows once, when the panel is drawn, and not at each run, and a row goes into its cell without a copy. The cap stays as it was. The runner of our CI needs about 3 % more than the machine of the table below. The most fuel of any of the 18 languages, on one machine with solidcraft-cli 0.76.0:
 
 | run | main | with this change |
 |---|---|---|
-| back on the checked shape | 448,325 | 483,185 |
-| after an edit | 456,944 | 425,139 |
-| on the finished mold | 529,644 | 492,821 |
+| back on the checked shape | 448,325 | 422,487 |
+| after an edit | 456,944 | 383,494 |
+| on the finished mold | 529,644 | 453,806 |
 
-The CI step runs the first two in every language of the dialog, not in English and Hungarian only: Russian and Japanese cost the most.
+The CI step runs the first two in every language of the dialog, not in English and Hungarian only: Russian costs the most.
 
 **Why.** Each point is a line that told a novice something wrong or too little. A line stands only while it is true, and names what it is about.
 
 **Dropped.** A higher cap: the fuel of a real SolidCraft would not rise with it. The rows of the tab in the listener's own record: each run would read them. Only the texts of the rows, without their ids and indents: after a design without a check the rows under them are those of another page, and a click would open the wrong line. A third count in the line on top of Machinability: it does not fit in 28 columns.
 
-**Cost to change.** `mold_rows` is a text of our own in the user storage; a panel of an older version has none, and its tab stays as it is until the next check. A new field of the listener's record must be in `stale::Record` too, else the record is read the slower way. When SolidCraft tells of a click, the line about the blue faces can go away in time.
+**Cost to change.** `mold_rows` is a text of our own in the user storage; a panel of an older version has none, and its tab stays as it is until the next check. A record of an older version has sentences and not rows (`step`, `say`): they are broken when it is read. A new field of the record must be in `stale::Record` too, else the record is read the slower way. When SolidCraft tells of a click, the line about the blue faces can go away in time.

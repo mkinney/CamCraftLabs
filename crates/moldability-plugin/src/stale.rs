@@ -8,9 +8,7 @@ use crate::kept::Kept;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
-use plugin_panel::{
-    Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, label_rows, row_count, say_rows, switch, wrap,
-};
+use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, label_rows, row_count, switch, wrap};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -38,13 +36,14 @@ pub struct Last {
     pub revision: Option<String>,
     pub fingerprint: Option<String>,
     pub status: String,
-    /// The answer on top and the sentences of the tab Fix (CamCraftLabs#1386): the listener takes
-    /// them away when the design is not the checked one, and gives them back when it is again.
+    /// The answer on top and the rows of the tab Fix (CamCraftLabs#1386): the listener takes them away
+    /// when the design is not the checked one, and gives them back when it is again. They are broken
+    /// into rows once, when the panel is drawn, not at each run of the listener (CamCraftLabs#1512).
     pub top: [String; 2],
     pub step: Vec<(bool, String)>,
     /// The entries of the buttons that are on, with spaces between: they go grey with the steps.
     pub on: String,
-    /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
+    /// The rows of what the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
     pub say: [Vec<String>; 3],
     pub made: Option<Made>,
 }
@@ -57,9 +56,9 @@ struct Record {
     fingerprint: Option<String>,
     status: String,
     top: [String; 2],
-    step: Vec<(bool, String)>,
+    rows: Vec<(bool, String)>,
     on: String,
-    say: [Vec<String>; 3],
+    said: [Vec<String>; 3],
     made: Option<Made>,
 }
 
@@ -89,7 +88,7 @@ impl Last {
             fingerprint,
             status: status.into(),
             top: steps::unchecked(),
-            step: steps::old(),
+            step: steps::broken(&steps::old()),
             on: String::new(),
             say: Default::default(),
             made: None,
@@ -119,7 +118,7 @@ impl Last {
 
     /// The record with what the tabs say of their buttons.
     pub fn with_say(mut self, say: [Vec<String>; 3]) -> Last {
-        self.say = say;
+        self.say = broken(&say);
         self
     }
 
@@ -144,7 +143,7 @@ impl Last {
 
     /// The record with the answer and the tab Fix of `steps`.
     pub fn with_steps(mut self, steps: &Steps) -> Last {
-        (self.top, self.step) = (steps.top(), steps.lines());
+        (self.top, self.step) = (steps.top(), steps::broken(&steps.lines()));
         self
     }
 
@@ -218,12 +217,11 @@ impl Last {
         step: &[(bool, String)],
         say: &str,
     ) -> Vec<(String, Cell)> {
-        let mut out = steps::cells_over(top, step, &self.step);
+        let mut out = steps::cells_over(top, &steps::broken(step), self.step.len());
         // Broken into rows once for the three tabs.
         let lines = wrap(say, WIDTH);
         for (bind, before) in SAY.iter().zip(&self.say) {
-            let rows = before.iter().map(|x| row_count(x, WIDTH)).sum::<usize>();
-            let empty = rows.saturating_sub(lines.len());
+            let empty = before.len().saturating_sub(lines.len());
             let lines = lines.iter().map(String::as_str);
             out.extend(label_rows(bind, lines.chain(repeat_n("", empty))));
         }
@@ -234,9 +232,12 @@ impl Last {
     /// The cells that give them back, over those of [`Last::away`].
     fn give_back(&self) -> Vec<(String, Cell)> {
         let gone = [t("step.press"), t("mold.made.undo")].map(|x| row_count(x, WIDTH));
-        let mut out = steps::cells_over(&self.top, &self.step, &mold_step());
-        for (bind, texts) in SAY.iter().zip(&self.say) {
-            out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
+        let mold = row_count(t("mold.made.about"), WIDTH);
+        let mut out = steps::cells_over(&self.top, &self.step, mold);
+        for (bind, rows) in SAY.iter().zip(&self.say) {
+            let empty = gone[0].max(gone[1]).saturating_sub(rows.len());
+            let rows = rows.iter().map(String::as_str);
+            out.extend(label_rows(bind, rows.chain(repeat_n("", empty))));
         }
         out.extend(self.buttons(true));
         out
@@ -246,7 +247,7 @@ impl Last {
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
-            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
+            "top": self.top, "rows": self.step, "on": self.on, "said": self.say, "made": self.made})
     }
 
     /// The record from the text of [`Last::to_json`], as [`Last::from_json`] reads it. That of this
@@ -259,9 +260,9 @@ impl Last {
                 fingerprint: r.fingerprint,
                 status: r.status,
                 top: r.top,
-                step: r.step,
+                step: r.rows,
                 on: r.on,
-                say: r.say,
+                say: r.said,
                 made: r.made,
             }),
             Err(_) => Last::from_json(&serde_json::from_str(text).ok()?),
@@ -274,15 +275,24 @@ impl Last {
         // The steps of a version before the grey buttons would stand without any button.
         let on = text("on");
         let kept = |key| v.get(key).filter(|_| on.is_some());
+        // A version before the rows kept the sentences.
+        let lines = || kept("step").and_then(read).unwrap_or_else(steps::old);
+        let said = || v.get("say").and_then(read).map(|say| broken(&say));
         Some(Last {
             document_id: text("document_id")?,
             revision: text("revision"),
             fingerprint: text("fingerprint"),
             status: text("status").unwrap_or_default(),
             top: kept("top").and_then(read).unwrap_or_else(steps::unchecked),
-            step: kept("step").and_then(read).unwrap_or_else(steps::old),
+            step: kept("rows")
+                .and_then(read)
+                .unwrap_or_else(|| steps::broken(&lines())),
             on: on.unwrap_or_default(),
-            say: v.get("say").and_then(read).unwrap_or_default(),
+            say: v
+                .get("said")
+                .and_then(read)
+                .or_else(said)
+                .unwrap_or_default(),
             made: v.get("made").and_then(read),
         })
     }
@@ -324,6 +334,12 @@ fn mold_top() -> [String; 2] {
 
 fn mold_step() -> Vec<(bool, String)> {
     vec![(false, t("mold.made.about").into())]
+}
+
+/// The lines `say` of the tabs broken into rows.
+fn broken(say: &[Vec<String>; 3]) -> [Vec<String>; 3] {
+    let rows = |texts: &Vec<String>| texts.iter().flat_map(|x| wrap(x, WIDTH)).collect();
+    say.each_ref().map(rows)
 }
 
 fn read<T: DeserializeOwned>(v: &Value) -> Option<T> {
