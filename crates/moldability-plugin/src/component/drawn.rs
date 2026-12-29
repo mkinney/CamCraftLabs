@@ -129,7 +129,9 @@ pub(super) fn status(text: &str) -> Result<(), PluginError> {
 }
 
 pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
-    Ok(stored(stale::KEY)?.and_then(|v| Last::from_json(&v)))
+    // One pass from the stored text (CamCraftLabs#1512): the listener's fuel is small, and the
+    // record now carries the tab Mold.
+    Ok(user_storage::get(stale::KEY)?.and_then(|t| Last::from_text(&t)))
 }
 
 /// Keeps `last` as the check the panel shows; none forgets the one before.
