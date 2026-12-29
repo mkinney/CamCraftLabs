@@ -26,6 +26,7 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("ru", "Русский"),
     ("sv", "Svenska"),
     ("tr", "Türkçe"),
+    ("uk", "Українська"),
     ("zh-cn", "简体中文"),
 ];
 

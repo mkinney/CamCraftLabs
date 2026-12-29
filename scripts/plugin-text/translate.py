@@ -26,7 +26,7 @@ NAMES = {"cs": "Čeština", "de": "Deutsch", "es": "Español", "fr": "Français"
          "ro": "Română", "ru": "Русский", "sv": "Svenska", "tr": "Türkçe", "zh-CN": "简体中文"}
 # The languages whose catalogs hold `x.few` and `x.many` beside `x.one` and `x.other`: the same
 # set as `findings::plural::has_forms` (CamCraftLabs#1106, #1107).
-FORM_LANGS = ("cs", "pl", "ru")
+FORM_LANGS = ("cs", "pl", "ru", "uk")
 NOTE = ("Not reviewed by a native speaker. Agent translation ({by}) of the English texts, with the shop "
         "terms of data/glossary; each text was read once more beside the English by another agent. "
         "Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a "
