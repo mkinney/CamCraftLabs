@@ -31,6 +31,8 @@ pub(super) fn to_failure(e: &PluginError) -> Failure {
 /// panel says what went wrong and what to do, and the call ends without error, because
 /// SolidCraft drops the panel updates of a call that fails. A failed rating leaves no rows of
 /// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
+/// **Make it** rates first (CamCraftLabs#1295), so its failure before the page is a rating's
+/// (CamCraftLabs#1515): the panel says why, instead of SolidCraft's "did not run" box.
 pub(super) fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
     let plain = failure::plain(&to_failure(e));
     // Not a warning: SolidCraft would put it beside its own "finished" in one message.
@@ -41,7 +43,7 @@ pub(super) fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginEr
             plain.problem, plain.todo
         ),
     );
-    let key = if entry == "rate" {
+    let key = if entry == "rate" || entry == crate::make_it::ENTRY {
         redraw(failure::rate_cells(&plain))?;
         // The listener must not mark the empty panel as an out-of-date rating.
         let now = token()?;

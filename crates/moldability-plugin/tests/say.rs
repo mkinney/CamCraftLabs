@@ -18,7 +18,7 @@ fn panel(name: &str, values: &Value) -> Kept {
     let s = options::settings(values).expect("settings");
     let checked = moldability_plugin::check(&step, &s, &["Body1".to_string()], &[]);
     let mut p = checked.expect("check").panel;
-    let missing = mold_tab::missing(&s, options::machine(values), None, 1);
+    let missing = mold_tab::missing(&s, options::machine(values), None, 1, 0);
     p.mold_ready = missing.is_empty();
     p.mold = mold_tab::tab(&s.process, missing, None);
     p
@@ -127,7 +127,7 @@ fn the_tab_mold_says_what_is_missing_above_its_list() {
 #[test]
 fn without_a_check_each_list_says_what_to_press() {
     for bind in ["say-fix", "say-all", "say-mold"] {
-        let cells = first_cells(&mold_tab::first());
+        let cells = first_cells(&mold_tab::first(), None);
         assert_eq!(text(&cells, bind), "Press Check part first", "{bind}");
     }
     // After a check that failed, the lists say what to do instead: pressing Check part again

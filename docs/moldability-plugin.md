@@ -245,7 +245,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
-| Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
+| Listener check: fuel, current and out of date, and the first page with every saved material, process and language | `crates/moldability-plugin/ci/listener_check.py` |
 
 ## Texts and languages
 

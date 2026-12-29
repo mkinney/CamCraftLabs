@@ -1,20 +1,64 @@
 //! Turns the texts of `locales/` into static tables when the crate is compiled (CamCraftLabs#1107):
 //! the plugin runs on a counted budget, the `design.changed` listener on half of a fixed fuel
 //! (CamCraftLabs#566) and `describe` on a fixed fuel (CamCraftLabs#384), so it reads no JSON while
-//! it runs. Provenance: our own code.
+//! it runs. The names of the materials and processes too (CamCraftLabs#1515).
+//! Provenance: our own code.
 
 #[path = "../../build-support/keyed_locales.rs"]
 mod locales;
 #[path = "../../build-support/tables.rs"]
 mod tables;
 
-use std::path::PathBuf;
+use std::collections::BTreeMap;
+use std::error::Error;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
     let here = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);
     let out = PathBuf::from(std::env::var("OUT_DIR")?);
     let (names, languages) = locales::read(&here.join("locales"))?;
     let tables = tables::tables(&languages)?;
     std::fs::write(out.join("locales.rs"), names + &tables)?;
+    std::fs::write(out.join("row_names.rs"), row_names(&here)?)?;
     Ok(())
+}
+
+/// The names of the rows of the material and process tables as `ENGLISH` and `OTHERS`, by
+/// `<table>.<row id>`: the listener shows one of them, and the `mold` crate's own texts are packed.
+/// A name without a translation is only in the English table.
+fn row_names(here: &Path) -> Result<String, Box<dyn Error>> {
+    let mut english = BTreeMap::new();
+    for table in ["materials", "processes"] {
+        let path = here.join(format!("../../data/mold/{table}.json"));
+        println!("cargo:rerun-if-changed={}", path.display());
+        let data: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+        let rows = data.get("rows").and_then(|r| r.as_object());
+        for (id, row) in rows.ok_or_else(|| format!("{}: no rows", path.display()))? {
+            let name = row.get("name").and_then(|n| n.as_str());
+            let name = name.ok_or_else(|| format!("{}: {id} has no name", path.display()))?;
+            english.insert(format!("{table}.{id}"), name.to_string());
+        }
+    }
+    let (_, mut languages) = locales::read(&here.join("../mold/locales"))?;
+    for (_, texts) in &mut languages {
+        let own = english.keys().filter_map(|key| {
+            let (table, id) = key.split_once('.')?;
+            let text = texts.get(&format!("mold.table.{table}.rows.{id}.name"))?;
+            Some((key.clone(), text.clone()))
+        });
+        *texts = own.collect();
+    }
+    let mut out = String::new();
+    writeln!(
+        out,
+        "pub const ENGLISH: findings::catalog::Entries = &EN;\n\
+         static EN: [(&str, &str); {}] = [",
+        english.len()
+    )?;
+    for (id, name) in &english {
+        writeln!(out, "    ({id:?}, {name:?}),")?;
+    }
+    writeln!(out, "];")?;
+    Ok(out + &tables::tables(&languages)?)
 }

@@ -4,6 +4,14 @@
   "design": "clean.sc",
   "params": {},
   "expect": {
-    "reply": {"result": {"finding_count": 0, "process": "injection", "material": "pp", "pull": "+Z"}}
+    "reply": {
+      "result": {
+        "finding_count": 0,
+        "process": "injection",
+        "material": "pp",
+        "pull": "+Z",
+        "mold_ready": false
+      }
+    }
   }
 }

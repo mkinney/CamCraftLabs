@@ -1,7 +1,30 @@
 //! The machines and materials that the `check` dialog offers (options.rs).
 //! Provenance: our own lists, read from the tables of the `mold` crate (data/mold).
 
-use crate::text::{t, tf};
+use crate::text::{language, t, tf};
+use findings::catalog::Catalogs;
+
+/// The names of the materials and processes, which build.rs takes from data/mold and from the `mold`
+/// crate's translations: plain tables, so that one name costs one search.
+mod names {
+    include!(concat!(env!("OUT_DIR"), "/row_names.rs"));
+}
+
+const NAMES: Catalogs = Catalogs {
+    english: names::ENGLISH,
+    others: names::OTHERS,
+};
+
+/// The name of the row `id` of `table` (`materials` or `processes`) in the user's language, the same
+/// as `mold::data` gives. The `design.changed` listener calls it (CamCraftLabs#1515): reading a data
+/// file, or unpacking the `mold` crate's texts, takes more than its fixed fuel.
+pub fn row_name(table: &str, id: &str) -> Option<&'static str> {
+    let key = format!("{table}.{id}");
+    NAMES.own(language(), &key).or_else(|| {
+        let at = NAMES.english.binary_search_by(|(k, _)| (*k).cmp(&key));
+        at.ok().and_then(|at| NAMES.english.get(at)).map(|e| e.1)
+    })
+}
 
 /// The injection machines of data/mold/machines.json, as `(id, title)`. A machine whose data
 /// gives no nozzle seat says so in its title, before the press (CamCraftLabs#1503).
