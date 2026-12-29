@@ -53,24 +53,25 @@ fn the_fields_stand_in_the_order_of_the_work() {
     assert_eq!(keys(&schema), ORDER);
 }
 
-/// Each heading stands once, and its fields stand together (CamCraftLabs#1505: the heading "Mold"
-/// had stood three times, with its fields apart).
+/// Each heading stands once (CamCraftLabs#1505: "Mold" had stood three times). SolidCraft draws
+/// one above every field that has the key, also when the field before has the same, so one field
+/// of each section has it, and that field always shows.
 #[test]
 fn each_heading_stands_once() {
     let schema = check_schema().expect("schema");
     let mut seen: Vec<&str> = Vec::new();
-    let mut last = "";
     for (name, field) in schema["properties"].as_object().expect("properties") {
         if let Some(heading) = field["x-solidcraft-section"].as_str() {
             assert!(!heading.is_empty(), "{name}");
-            if heading != last {
-                assert!(
-                    !seen.contains(&heading),
-                    "the heading {heading} stands twice"
-                );
-                seen.push(heading);
-                last = heading;
-            }
+            assert!(
+                !seen.contains(&heading),
+                "{name}: the heading {heading} stands twice"
+            );
+            assert!(
+                field.get("x-solidcraft-visible-when").is_none(),
+                "{name}: the heading {heading} would go with its field"
+            );
+            seen.push(heading);
         }
     }
     assert_eq!(

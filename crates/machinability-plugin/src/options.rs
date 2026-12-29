@@ -281,9 +281,10 @@ pub fn rate_schema() -> Result<Value, String> {
     }));
     let mut props = Map::new();
     // The fields stand in the order of the work (CamCraftLabs#1505): what to make first, then one
-    // section after another, each heading once. The root's `x-solidcraft-field-order` keeps that
-    // order in SolidCraft's dialog, and the serde_json `preserve_order` feature keeps it in the
-    // manifest.
+    // section after another, each heading once. SolidCraft draws a heading above every field that
+    // has `x-solidcraft-section`, so only the first field of a section, which always shows, has it.
+    // The root's `x-solidcraft-field-order` keeps that order in SolidCraft's dialog, and the
+    // serde_json `preserve_order` feature keeps it in the manifest.
     props.insert(
         "material".into(),
         json!({"type": "string", "title": t("field.material"), "default": machinability::material::DEFAULT,
@@ -364,7 +365,6 @@ pub fn rate_schema() -> Result<Value, String> {
             0.0,
         );
         f["x-solidcraft-visible-when"] = json!({"field": "stock", "eq": "given"});
-        f["x-solidcraft-section"] = json!(t("section.stock"));
         props.insert(format!("stock_{axis}"), f);
     }
     props.insert(
@@ -380,7 +380,6 @@ pub fn rate_schema() -> Result<Value, String> {
             0.0,
         );
         f["x-solidcraft-visible-when"] = json!({"field": "travel", "eq": CUSTOM});
-        f["x-solidcraft-section"] = json!(t("section.travel"));
         props.insert(format!("travel_{axis}"), f);
     }
     props.insert(
