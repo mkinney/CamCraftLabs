@@ -36,7 +36,9 @@ summary: "the plugins are tested with SolidCraft 0.76.0: the five lines of tools
 plugin WIT files (`crates/craft-plugin/wit`, `wit-0.1`, `wit-host`) are byte-identical between
 v0.75.0 and v0.76.0. `crates/engine/src/plugin.rs` differs only in the importer's evaluation cache:
 a design checked after another one shares the cache, an internal speed-up with the same answers. The
-new app ID (`io.tangencylabs.solidcraft`) and the gone `solvecraft-cli` and `SOLVECRAFT_*` names are
+new app ID (`io.tangencylabs.solidcraft`) is referenced only where it is already right: the Flatpak
+log path in the release README (`release/solidcraft-machinability/repo/README.md`) and the
+getting-started guides in `pilot/scbook`. The gone `solvecraft-cli` and `SOLVECRAFT_*` names are
 referenced nowhere in this repository. So no code changes, and no test gets weaker: every version
 text update keeps its test's assertion, and the tests read the pin. What the release does change is
 modelling behaviour (a fillet refused where 0.75.0 came out too thin, Shell and Offset Face fixes,

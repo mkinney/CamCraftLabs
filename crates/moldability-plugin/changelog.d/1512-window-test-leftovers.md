@@ -1,0 +1,8 @@
+- The status under the counts names the tab Fix when the blue faces mark the step shown, and says until when they stay.
+- The lines of the tab All stand under their step's number, and say "or fix it now" when the tab Fix has a button for the finding.
+- The details name every body that the check took, when the design has more than one.
+- After a change of the design, and on the finished mold, the tab Mold has one line that says why its lines are gone. An Undo gives them back.
+- The tab Pour says why a check did not finish, and what to do.
+- The casting processes are called by their name, never by their id, in the Settings and in the details.
+- The draft button says how many walls it tilts and in how many places ("tilts 8 walls (2 places)").
+- The report is named with the file first and the folder after it in brackets, so a long folder does not push the file name out of sight.

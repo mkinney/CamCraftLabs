@@ -61,7 +61,7 @@
         "of": 2,
         "rule": "MACH-THIN-WALL",
         "fix": null,
-        "status": "Blue on the part: the place of this step"
+        "status": "Tab Fix: the blue faces are the place of the step shown. They stay blue until you click elsewhere or the other plugin checks."
       }
     },
     {

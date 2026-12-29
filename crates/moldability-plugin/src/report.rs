@@ -159,15 +159,26 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         Some(mm) => tf("summary.wall", &[("wall", &panel::mm(mm))]),
         None => t("summary.no_wall").to_string(),
     };
+    // Which bodies the check took, and that it took them all, by their names (CamCraftLabs#1512).
     let part = match bodies {
         [one] => one.clone(),
-        many => tf("summary.bodies", &[("n", &many.len())]),
+        many => tf(
+            "summary.bodies.many",
+            &[("names", &few(many)), ("n", &many.len())],
+        ),
     };
     let mut sentences = vec![
         c.rating.text.clone(),
         tf(
             "summary.process",
-            &[("process", &process_of(c)), ("material", &c.material)],
+            &[
+                ("process", &crate::choices::process_name(&c.process)),
+                (
+                    "material",
+                    &crate::choices::material_name(&c.material)
+                        .unwrap_or_else(|_| c.material.clone()),
+                ),
+            ],
         ),
         tf(
             "summary.pull",
