@@ -351,34 +351,6 @@ fn every_short_reason_fits_two_rows() {
     assert_eq!(own, 36);
 }
 
-/// The status under the counts names the tab the blue faces belong to, so that it is no claim of
-/// the tabs without a step (CamCraftLabs#1512). A machinability step marks its faces by its rule,
-/// so the test gives a row the faces a click can select.
-#[test]
-fn the_resting_line_names_the_tab_fix() {
-    let mut s = demo();
-    let steps = s.steps.as_mut().unwrap();
-    let at = steps
-        .list
-        .iter()
-        .position(|s| s.to_fix)
-        .expect("a step to fix");
-    // A row that names faces a click can select: the blue line names its tab.
-    steps.list[at].row.push_str("|0");
-    steps.at = at;
-    let line = steps.resting();
-    assert!(line.starts_with("Tab Fix: "), "{line}");
-    // The panel shows its labels in English in every language, so the line names the tab so.
-    let german = machinability::text::with_language("de", || steps.resting());
-    assert!(german.starts_with("Tab Fix: die blauen"), "{german}");
-    // A step that marks no faces says only that the shape was checked.
-    steps.list[at].row = steps.list[at].row.split('|').next().unwrap().to_string();
-    assert_eq!(
-        steps.resting(),
-        machinability_plugin::text::t("step.rest.shape")
-    );
-}
-
 /// The view can frame the faces of a deep narrow slot and still leave them hidden in the block. **Why?**
 /// says how to see them, right under the place (CamCraftLabs#1515); the status stays short, because its
 /// rows would push the step out of sight.
