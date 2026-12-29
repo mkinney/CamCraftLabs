@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 45] = [
+const WORDS: [(&str, &str, &str); 46] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -73,6 +73,8 @@ const WORDS: [(&str, &str, &str); 45] = [
     ("uk", "gate", "впускн"),
     ("uk", "sprue", "центральн"),
     ("uk", "ejector", "виштовхувач"),
+    // Danish: the boss is the word of the Machinability catalog, where the glossary has a screw boss.
+    ("da", "boss", "knast"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.
