@@ -125,12 +125,60 @@ fn a_step_says_what_the_button_does() {
     let mut s = steps("draft");
     assert_eq!(rules(&s), ["MOLD-DRAFT", "MOLD-CORNER"]);
     assert_eq!(s.button(), Ok("fix-draft"));
-    assert!(text(&s).contains("Fix this: tilts 8 walls by 0.5-1 deg."));
+    assert!(text(&s).contains("Fix this: tilts 8 walls (2 places) by 0.5-1 deg."));
     s.press(NEXT).unwrap();
     assert_eq!(s.button(), Ok("fix-corners"));
     let corners = text(&s);
     assert!(corners.contains("Fix this: rounds 8 inside edges with R1."));
     assert!(corners.contains("It also rounds 4 outside edges with R3."));
+}
+
+/// "tilts 8 walls (2 places)": the walls are those of the commands and the places those of the step, so
+/// the two counts say how they belong together (CamCraftLabs#1512).
+#[test]
+fn the_draft_button_counts_the_walls_that_its_commands_tilt() {
+    use moldability_plugin::fix::{Kind, plan};
+    let mut parts = 0;
+    for name in PARTS {
+        let c = checked(name, json!({}), &["Body1"]);
+        let steps = c.panel.steps.list.iter();
+        let ways = steps.flat_map(|s| s.ways.iter().map(move |w| (s, w)));
+        for (step, way) in ways.filter(|(_, w)| w.entry.as_deref() == Some("fix-draft")) {
+            let brep = c.brep.as_ref().expect("the part");
+            let plan = plan(&c.check, brep, Kind::Draft, None).expect("plan");
+            let faces = plan.commands.iter().map(|(_, p)| &p["faces"]);
+            let walls: usize = faces.map(|f| f.as_array().expect("faces").len()).sum();
+            let count = |n: usize, one: &str| format!("{n} {one}{}", if n == 1 { "" } else { "s" });
+            let places = plan.targets.len();
+            assert!(places <= step.count, "{name}");
+            let said = format!(
+                "tilts {} ({}) by ",
+                count(walls, "wall"),
+                count(places, "place")
+            );
+            assert!(
+                way.text[0].starts_with(&said),
+                "{name}: {said}: {:?}",
+                way.text
+            );
+            parts += 1;
+        }
+    }
+    assert!(parts > 1, "{parts}");
+}
+
+/// The status under the counts names the tab of the blue faces by the label that the panel shows
+/// (CamCraftLabs#1512): it stands above the tabs All, Mold and Pour too, which have no step.
+#[test]
+fn the_resting_line_names_the_tab_fix() {
+    let mut s = steps("draft");
+    // As SolidCraft names the faces of the place.
+    s.list[0].row = "f0|5".into();
+    let english = s.resting();
+    assert!(english.starts_with("Tab Fix: the blue faces"), "{english}");
+    let german = machinability::text::with_language("de", || s.resting());
+    assert!(german.starts_with("Tab Fix: die blauen"), "{german}");
+    assert_eq!(steps("clean").resting(), "Only the shape was checked.");
 }
 
 #[test]

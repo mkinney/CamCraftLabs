@@ -54,7 +54,7 @@ pub(super) fn part(
 pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
     let kept = stored(folder::KEY)?;
     let kept = kept.as_ref().and_then(Value::as_str);
-    Ok(folder::full(kept, file))
+    Ok(folder::named(kept, file))
 }
 
 /// [`part`] for a fix: it needs the place that SolidCraft's commands work on.

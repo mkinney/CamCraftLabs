@@ -50,8 +50,9 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
     let p = &c.panel;
     let steps = &p.steps.list;
     assert!(steps.len() > 1 && p.overview.len() > steps.len());
-    for (e, s) in p.overview.iter().zip(steps) {
-        assert_eq!(e.line.cells[0], s.title);
+    for (k, (e, s)) in p.overview.iter().zip(steps).enumerate() {
+        // The step's number stands before its title (CamCraftLabs#1512).
+        assert_eq!(e.line.cells[0], format!("{}. {}", k + 1, s.title));
         assert_eq!(e.numbers.len(), s.count);
         let bad = if s.to_fix { "Must fix" } else { "Costly" };
         assert_eq!(e.line.cells[2], bad);
@@ -61,7 +62,14 @@ fn the_lines_are_the_steps_in_order_then_notes_and_tips() {
         .iter()
         .map(|e| e.line.cells[3].as_str())
         .collect();
-    assert_eq!(fixes[..3], ["By hand", "After step 1", "After step 2"]);
+    assert_eq!(
+        fixes[..3],
+        [
+            "By hand",
+            "After step 1, or fix it now",
+            "After step 2, or fix it now"
+        ]
+    );
     for e in &p.overview[steps.len()..] {
         assert!(["Note", "Tip"].contains(&e.line.cells[2].as_str()), "{e:?}");
     }
@@ -101,9 +109,11 @@ fn the_details_follow_the_chosen_line() {
         .chain(&p.hints)
         .map(|(id, _)| id)
         .collect();
+    // The material by its name, never by its id (CamCraftLabs#1512).
+    let material = moldability_plugin::choices::material_name("pp").expect("material name");
     let score = |cells: &[(String, Cell)]| {
         let all: Vec<String> = details(cells).into_iter().map(|(_, t)| t).collect();
-        all.join(" ").contains("material pp")
+        all.join(" ").contains(&format!("material {material}"))
     };
     assert!(score(&p.cells()));
     for (k, e) in p.overview.iter().enumerate() {
@@ -227,4 +237,34 @@ fn a_panel_with_lines_and_no_flag_is_not_an_older_one() {
         assert_eq!(kept.say(), c.panel.say(), "{name}");
         assert_eq!(kept.cells(), c.panel.cells(), "{name}");
     }
+}
+
+/// A step that waits for another offers the fix now only when it has one to make itself
+/// (CamCraftLabs#1512): a two-body design refuses an automatic plan, so no row of its tab All may
+/// say "or fix it now" while its button is unavailable.
+#[test]
+fn a_two_body_design_offers_no_fix_now() {
+    let path = format!(
+        "{}/../../data/mold/solidcraft/draft.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let s = options::settings(&json!({})).expect("settings");
+    let bodies = ["A".to_string(), "B".to_string()];
+    let c = check(&text, &s, &bodies, &[]).expect("check");
+    let mut dependent = 0;
+    for e in &c.panel.overview {
+        let fix = e.line.cells[3].as_str();
+        if fix.starts_with("After step") {
+            dependent += 1;
+            assert!(
+                !fix.contains("or fix it now"),
+                "a two-body design has no fix to make now: {fix}"
+            );
+        }
+    }
+    assert!(
+        dependent > 0,
+        "the draft fixture has no dependent step to test the fix-now suffix"
+    );
 }

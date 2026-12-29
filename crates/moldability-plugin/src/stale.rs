@@ -8,10 +8,11 @@ use crate::kept::Kept;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use machinability_plugin::{listen, rated};
-use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, say_rows, switch, wrap};
+use plugin_panel::{Cell, SAY_ALL, SAY_FIX, SAY_MOLD, WIDTH, label_rows, row_count, switch, wrap};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::iter::repeat_n;
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
@@ -35,21 +36,34 @@ pub struct Last {
     pub revision: Option<String>,
     pub fingerprint: Option<String>,
     pub status: String,
-    /// The answer on top and the sentences of the tab Fix (CamCraftLabs#1386): the listener takes
-    /// them away when the design is not the checked one, and gives them back when it is again.
+    /// The answer on top and the rows of the tab Fix (CamCraftLabs#1386): the listener takes them away
+    /// when the design is not the checked one, and gives them back when it is again. They are broken
+    /// into rows once, when the panel is drawn, not at each run of the listener (CamCraftLabs#1512).
     pub top: [String; 2],
     pub step: Vec<(bool, String)>,
     /// The entries of the buttons that are on, with spaces between: they go grey with the steps.
     pub on: String,
-    /// What the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
+    /// The rows of what the tabs say of their buttons ([`SAY`]), which is no longer so with the steps gone.
     pub say: [Vec<String>; 3],
     pub made: Option<Made>,
 }
 
-/// Whether the open design has no check of its own: no record at all, or the one record is of
-/// another design. The panel then shows the first page, which names the settings the check will
-/// take (CamCraftLabs#1515, the fourth window test's row 7: a design opened while the workspace
-/// stays open). The panel holds one check, so one record serves one design at a time.
+/// [`Last`] as [`Last::to_json`] writes it, with every field of this version.
+#[derive(Deserialize)]
+struct Record {
+    document_id: String,
+    revision: Option<String>,
+    fingerprint: Option<String>,
+    status: String,
+    top: [String; 2],
+    rows: Vec<(bool, String)>,
+    on: String,
+    said: [Vec<String>; 3],
+    made: Option<Made>,
+}
+
+/// Whether the open design has no check of its own: no record at all, or the record of another
+/// design (CamCraftLabs#1515, the fourth window test's row 7); the panel then shows the first page.
 pub fn unchecked(last: Option<&Last>, now: &Value) -> bool {
     last.is_none_or(|l| !l.is_of_design(now))
 }
@@ -67,6 +81,8 @@ enum Now {
 pub struct Shown {
     pub status: String,
     pub cells: Vec<(String, Cell)>,
+    /// What the tab Mold says in place of its lines (mold_rows.rs); none on the checked design.
+    pub mold: Option<&'static str>,
 }
 
 impl Last {
@@ -78,7 +94,7 @@ impl Last {
             fingerprint,
             status: status.into(),
             top: steps::unchecked(),
-            step: steps::old(),
+            step: steps::broken(&steps::old()),
             on: String::new(),
             say: Default::default(),
             made: None,
@@ -108,7 +124,7 @@ impl Last {
 
     /// The record with what the tabs say of their buttons.
     pub fn with_say(mut self, say: [Vec<String>; 3]) -> Last {
-        self.say = say;
+        self.say = broken(&say);
         self
     }
 
@@ -133,7 +149,7 @@ impl Last {
 
     /// The record with the answer and the tab Fix of `steps`.
     pub fn with_steps(mut self, steps: &Steps) -> Last {
-        (self.top, self.step) = (steps.top(), steps.lines());
+        (self.top, self.step) = (steps.top(), steps::broken(&steps.lines()));
         self
     }
 
@@ -207,10 +223,13 @@ impl Last {
         step: &[(bool, String)],
         say: &str,
     ) -> Vec<(String, Cell)> {
-        let mut out = steps::cells_over(top, step, &self.step);
-        let rows = |texts: &[String]| texts.iter().map(|x| wrap(x, WIDTH).len()).sum();
+        let mut out = steps::cells_over(top, &steps::broken(step), self.step.len());
+        // Broken into rows once for the three tabs.
+        let lines = wrap(say, WIDTH);
         for (bind, before) in SAY.iter().zip(&self.say) {
-            out.extend(say_rows(bind, &[say], rows(before)));
+            let empty = before.len().saturating_sub(lines.len());
+            let lines = lines.iter().map(String::as_str);
+            out.extend(label_rows(bind, lines.chain(repeat_n("", empty))));
         }
         out.extend(self.buttons(false));
         out
@@ -218,10 +237,13 @@ impl Last {
 
     /// The cells that give them back, over those of [`Last::away`].
     fn give_back(&self) -> Vec<(String, Cell)> {
-        let gone = [t("step.press"), t("mold.made.undo")].map(|x| wrap(x, WIDTH).len());
-        let mut out = steps::cells_over(&self.top, &self.step, &mold_step());
-        for (bind, texts) in SAY.iter().zip(&self.say) {
-            out.extend(say_rows(bind, texts, gone[0].max(gone[1])));
+        let gone = [t("step.press"), t("mold.made.undo")].map(|x| row_count(x, WIDTH));
+        let mold = row_count(t("mold.made.about"), WIDTH);
+        let mut out = steps::cells_over(&self.top, &self.step, mold);
+        for (bind, rows) in SAY.iter().zip(&self.say) {
+            let empty = gone[0].max(gone[1]).saturating_sub(rows.len());
+            let rows = rows.iter().map(String::as_str);
+            out.extend(label_rows(bind, rows.chain(repeat_n("", empty))));
         }
         out.extend(self.buttons(true));
         out
@@ -231,7 +253,26 @@ impl Last {
     pub fn to_json(&self) -> Value {
         json!({"document_id": self.document_id, "revision": self.revision,
             "fingerprint": self.fingerprint, "status": self.status,
-            "top": self.top, "step": self.step, "on": self.on, "say": self.say, "made": self.made})
+            "top": self.top, "rows": self.step, "on": self.on, "said": self.say, "made": self.made})
+    }
+
+    /// The record from the text of [`Last::to_json`], as [`Last::from_json`] reads it. That of this
+    /// version is read at once, not as a JSON tree first: the listener has little fuel.
+    pub fn parse(text: &str) -> Option<Last> {
+        match serde_json::from_str::<Record>(text) {
+            Ok(r) => Some(Last {
+                document_id: r.document_id,
+                revision: r.revision,
+                fingerprint: r.fingerprint,
+                status: r.status,
+                top: r.top,
+                step: r.rows,
+                on: r.on,
+                say: r.said,
+                made: r.made,
+            }),
+            Err(_) => Last::from_json(&serde_json::from_str(text).ok()?),
+        }
     }
 
     /// The record from [`Last::to_json`]'s value; `None` for one that names no design.
@@ -240,15 +281,24 @@ impl Last {
         // The steps of a version before the grey buttons would stand without any button.
         let on = text("on");
         let kept = |key| v.get(key).filter(|_| on.is_some());
+        // A version before the rows kept the sentences.
+        let lines = || kept("step").and_then(read).unwrap_or_else(steps::old);
+        let said = || v.get("say").and_then(read).map(|say| broken(&say));
         Some(Last {
             document_id: text("document_id")?,
             revision: text("revision"),
             fingerprint: text("fingerprint"),
             status: text("status").unwrap_or_default(),
             top: kept("top").and_then(read).unwrap_or_else(steps::unchecked),
-            step: kept("step").and_then(read).unwrap_or_else(steps::old),
+            step: kept("rows")
+                .and_then(read)
+                .unwrap_or_else(|| steps::broken(&lines())),
             on: on.unwrap_or_default(),
-            say: v.get("say").and_then(read).unwrap_or_default(),
+            say: v
+                .get("said")
+                .and_then(read)
+                .or_else(said)
+                .unwrap_or_default(),
             made: v.get("made").and_then(read),
         })
     }
@@ -292,6 +342,12 @@ fn mold_step() -> Vec<(bool, String)> {
     vec![(false, t("mold.made.about").into())]
 }
 
+/// The lines `say` of the tabs broken into rows.
+fn broken(say: &[Vec<String>; 3]) -> [Vec<String>; 3] {
+    let rows = |texts: &Vec<String>| texts.iter().flat_map(|x| wrap(x, WIDTH)).collect();
+    say.each_ref().map(rows)
+}
+
 fn read<T: DeserializeOwned>(v: &Value) -> Option<T> {
     T::deserialize(v).ok()
 }
@@ -315,6 +371,7 @@ pub fn changed(
             Some(Shown {
                 status: last.why_old(token, None).into(),
                 cells: last.take_away(),
+                mold: Some(last.why_old(token, None)),
             }),
         ),
         Now::Mold => {
@@ -324,6 +381,7 @@ pub fn changed(
                 made.map(|m| Shown {
                     status: m.status.clone(),
                     cells: last.away(token, Some(&m.fingerprint)),
+                    mold: Some(t("mold.made.about")),
                 }),
             )
         }
@@ -334,6 +392,7 @@ pub fn changed(
             Some(Shown {
                 status: last.status.clone(),
                 cells: last.give_back(),
+                mold: None,
             }),
         ),
     }

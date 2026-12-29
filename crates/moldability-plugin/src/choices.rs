@@ -91,6 +91,14 @@ pub fn material_name(id: &str) -> Result<String, String> {
     Ok(name_of(&mold::data::materials()?, id))
 }
 
+/// The name of the process `id` in the table, for the lines a user reads; the id itself when
+/// the table does not name it (CamCraftLabs#1512).
+pub fn process_name(id: &str) -> String {
+    mold::data::processes()
+        .map(|table| name_of(&table, id))
+        .unwrap_or_else(|_| id.to_string())
+}
+
 fn name_of(table: &mold::data::Table, id: &str) -> String {
     table
         .rows

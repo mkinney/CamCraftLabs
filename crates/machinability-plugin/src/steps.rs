@@ -6,7 +6,7 @@
 
 use crate::list::{Model, Saved};
 use crate::report::Cell;
-use crate::text::{t, tf, tn};
+use crate::text::{label, t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use serde::{Deserialize, Serialize};
 
@@ -133,11 +133,14 @@ impl Steps {
         }
     }
 
-    /// The status under the counts when no action has more to say.
-    pub fn resting(&self) -> &'static str {
+    /// The status under the counts when no action has more to say. The blue line names the tab
+    /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
+    pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => t("step.rest.blue"),
-            _ => t("step.rest.shape"),
+            Some(s) if has_faces(&s.row) => {
+                tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))])
+            }
+            _ => t("step.rest.shape").to_string(),
         }
     }
 }
@@ -163,15 +166,22 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     new.fixed = true;
     new.told = told.map(String::from);
     let must = old.must != new.must || old.consider == new.consider && old.must > 0;
+    // The places stand in the steps they belong to, so that the count of the line and the
+    // count on top are one story (CamCraftLabs#1512).
+    let in_steps = new.list.iter().filter(|s| s.to_fix == must).count();
     let (id, before, after) = if must {
         ("step.fixed.must", old.must, new.must)
     } else {
         ("step.fixed.consider", old.consider, new.consider)
     };
-    let line = tf(id, &[("before", &before), ("after", &after)]);
+    let line = tf(
+        id,
+        &[("before", &before), ("after", &after), ("steps", &in_steps)],
+    );
     // The number went up: the fix changed the part, and the check counts the changed part, whose
-    // places the part before it did not have (CamCraftLabs#1546).
+    // places the part before it did not have (CamCraftLabs#1546). That text has the full stop itself.
     Some(if after > before {
+        let line = line.trim_end_matches(['.', '。']);
         tf("step.fixed.more", &[("line", &line)])
     } else {
         line

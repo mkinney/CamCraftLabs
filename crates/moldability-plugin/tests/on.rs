@@ -249,10 +249,8 @@ fn a_panel_of_an_older_version_asks_for_a_check() {
     let mut old = last.with_steps(&p.steps).to_json();
     old.as_object_mut().expect("record").remove("on");
     let old = Last::from_json(&old).expect("reads");
-    assert_eq!(
-        old.step,
-        [(false, "Press Check part to see the steps.".to_string())]
-    );
+    let rows: Vec<&str> = old.step.iter().map(|(_, row)| row.as_str()).collect();
+    assert_eq!(rows.join(" "), "Press Check part to see the steps.");
     let mut kept = serde_json::to_value(&p).expect("json");
     kept["mold"] = json!(["Make mold builds the mold around your part."]);
     assert_eq!(parse(kept.to_string().as_bytes()), None);
