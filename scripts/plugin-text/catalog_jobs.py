@@ -156,23 +156,25 @@ def limit(text_id: str) -> str:
             'plugin': '240 characters'}.get(kind, '')
 
 
-LABEL = re.compile(r'button\.|ribbon\.|entry\..*\.title$')
+LABEL = re.compile(r'button\.|ribbon\.|panel\.tab\.|entry\..*\.title$')
 
 
-def labels(texts: dict[str, str], have: dict[str, str]) -> dict[str, str]:
-    """The buttons and commands of a plugin that a text can name, {English: translation}, longest first."""
-    found = {en: have[i] for i, en in texts.items() if LABEL.match(i) and i in have and (' ' in en or en == 'Settings')}
-    return dict(sorted(found.items(), key=lambda row: -len(row[0])))
+def labels(texts: dict[str, str]) -> list[str]:
+    """The buttons and commands of a plugin that a text can name, longest first. The panel shows them in
+    English in every language, so a translated text names them in English too (CamCraftLabs#1533)."""
+    found = {en for i, en in texts.items() if LABEL.match(i) and (' ' in en or en == 'Settings')}
+    return sorted(found, key=lambda name: (-len(name), name))
 
 
-def label_errors(text_id: str, english: str, text: str, names: dict[str, str]) -> list[str]:
-    """A text that tells the user to press a button names it as the button does."""
+def label_errors(text_id: str, english: str, text: str, names: list[str]) -> list[str]:
+    """A text that tells the user to press a button names it as the panel shows it. `page.settings` is a
+    heading of the saved report and names no button."""
     out = []
-    for name, own in names.items():
-        if not LABEL.match(text_id) and name in english:
+    for name in names:
+        if not LABEL.match(text_id) and text_id != 'page.settings' and name in english:
             english = english.replace(name, ' ')
-            if own.casefold() not in text.casefold():
-                out.append('names "%s" and not by its label "%s"' % (name, own))
+            if name.casefold() not in text.casefold():
+                out.append('does not name "%s" by its English label' % name)
     return out
 
 
@@ -229,7 +231,8 @@ def write_jobs(folder: Path, lang: str, todo: list[str], texts: dict[str, str], 
                          'terms': glossary.enforced(en), **({'limit': limit(i)} if plugin and limit(i) else {}),
                          **({'before': old[i]} if i in old else {}), **({'wrong': why[i]} if i in why else {})})
         count += 1
-        named = {en: own for en, own in labels(texts, old).items() if any(en in texts[i] for i in batch)}
+        named = [en for en in labels(texts) if any(en in (english_of(i, lang, texts) or '') and not LABEL.match(i)
+                                                   for i in batch)]
         job = {'language': lang, 'rules': rules, 'words': words, 'labels': named, 'glossary': cards, 'texts': rows}
         (target / ('%02d.json' % count)).write_text(json.dumps(job, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return count
@@ -305,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue  # words/<lang>.json names the word for this thing
             print('GLOSSARY %s: "%s" needs one of %s' % (text_id, term, glossary.entries[term].words))
         have[text_id] = row['text']
-    names = labels(texts, have)
+    names = labels(texts)
     for text_id in [i for i in texts if i in have]:
         for w in label_errors(text_id, texts[text_id], have[text_id], names):
             print('REFUSED %s: %s' % (text_id, w))
