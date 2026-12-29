@@ -337,9 +337,7 @@ pub fn make(b: Base) -> Result<Made, String> {
             why = why
         ));
     }
-    let part = std::path::Path::new(b.file)
-        .file_name()
-        .map_or_else(|| b.file.to_string(), |f| f.to_string_lossy().into_owned());
+    let part = crate::make_checks::file_name(b.file);
     let mut plan = Plan {
         part,
         part_body: b.s.part_body.clone(),

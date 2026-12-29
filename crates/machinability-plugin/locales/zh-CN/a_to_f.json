@@ -84,7 +84,7 @@
   "entry.report-save.text": "重新评定设计，并将车间报告（一个网页）写入工作文件夹中的 machinability-report.html。",
   "entry.set-intent.text": "在设计中保存材料、机床、光洁度、最小刀具、毛坯、淬硬和方角配合；每次评级都使用。一步撤销。",
   "entry.set-intent.title": "设定加工意图",
-  "entry.settings.text": "仅限面板：打开评级设置（材料、刀具方向、刀具、毛坯和机床行程）。",
+  "entry.settings.text": "打开评级设置（材料、刀具方向、刀具、毛坯和机床行程）。",
   "entry.settings.title": "设置",
   "entry.show-all.text": "仅限面板：点击某个规则行后，重新列出所有规则的检查发现。",
   "entry.show-all.title": "全部显示",

@@ -88,7 +88,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// `fix-finding` has none: it needs a finding's number, which the panel never shows, so its press in the
 /// ribbon could only fail (CamCraftLabs#1498). It is for scripts and agents.
 pub const RIBBON_LABELS: [(&str, &str); 3] = [
-    ("rate", "ribbon.rate"),
+    ("settings", "ribbon.rate"),
     ("fix", "ribbon.fix"),
     (crate::intent::EDIT_ENTRY, "ribbon.intent-edit"),
 ];
@@ -139,15 +139,15 @@ fn ribbon(name: &str) -> Result<Value, String> {
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
     let mut entries = vec![
-        // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
-        // import or export entry. The ribbon slot's label names the button; the
-        // schema's `title` names the Plugins menu row and the dialog.
+        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Run
+        // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
+        // leaves it out of its menus too; **Rate** in the ribbon is the button of `settings`.
         json!({"name": "rate", "effect": "edit", "job": true,
-         "input_schema": named("rate", options::rate_schema()?)?,
-         "slots": ribbon("rate")?}),
+         "input_schema": named("rate", options::rate_schema()?)?}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
-         "input_schema": named("settings", event_schema())?}),
+         "input_schema": named("settings", event_schema())?,
+         "slots": ribbon("settings")?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
         // Apply fix (CamCraftLabs#264): edits the design, as one undo step.

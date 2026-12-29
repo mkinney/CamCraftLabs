@@ -50,6 +50,7 @@ struct Panel {
     state: listen::Listen,
     on: Option<String>,
     said: Option<String>,
+    step: Option<String>,
 }
 
 impl Panel {
@@ -63,6 +64,7 @@ impl Panel {
             state: listen::record(Some(&ratings), Some("d1")),
             on: None,
             said: None,
+            step: None,
         };
         panel.draw(s);
         panel
@@ -71,6 +73,7 @@ impl Panel {
     /// component.rs `redraw`.
     fn redraw(&mut self, cells: Vec<(String, Cell)>) {
         self.said = Some(listen::say_of(&cells));
+        self.step = Some(listen::step_of(&cells));
         self.cells = cells.into_iter().collect();
     }
 
@@ -82,22 +85,33 @@ impl Panel {
 
     /// The listener, for the revision `revision` of the design with the shape `shape`.
     fn listen(&mut self, revision: &str, shape: &str) -> Value {
-        let checked = listen::check(&self.state, &token(revision), || Some(shape.into()));
+        self.hear(&token(revision), shape)
+    }
+
+    /// The listener for the design that `now` names, as component/changed.rs runs it.
+    fn hear(&mut self, now: &Value, shape: &str) -> Value {
+        let checked = listen::check(&self.state, now, || Some(shape.into()));
         let (reply, shown) = listen::shown(&self.state, checked, || Some("data".into()));
         let (on, said) = (self.on.as_deref(), self.said.as_deref());
-        self.cells
-            .extend(listen::over(&reply, shown.as_ref(), on, said));
+        let mut cells = listen::over(&reply, shown.as_ref(), on, said);
+        cells.extend(listen::step_over(&reply, self.step.as_deref()));
+        self.cells.extend(cells);
         reply
     }
 
-    /// The rows of the list `bind` that have a text.
-    fn rows(&self, bind: &str) -> Vec<String> {
-        let row = |k: usize| match self.cells.get(&format!("/{bind}/{k}/label"))? {
+    /// The rows of the table or list `bind` that have a text in `column`.
+    fn texts(&self, bind: &str, column: &str) -> Vec<String> {
+        let row = |k: usize| match self.cells.get(&format!("/{bind}/{k}/{column}"))? {
             Cell::Text(text) => Some(text.clone()),
             _ => None,
         };
         let all = (0..).map_while(row);
         all.filter(|text| !text.is_empty()).collect()
+    }
+
+    /// The rows of the list `bind` that have a text.
+    fn rows(&self, bind: &str) -> Vec<String> {
+        self.texts(bind, "label")
     }
 
     fn text(&self, bind: &str) -> String {
@@ -207,16 +221,36 @@ fn a_click_on_a_row_keeps_its_lines_after_the_listener() {
     assert!(longer > 0, "a click with more rows than the rating");
 }
 
+/// Another design is open (CamCraftLabs#1546): no row of the old step stays, and **Fix this** is grey. Back
+/// on the rated design all of it stands as it was drawn, also when its token is still that of the rating.
 #[test]
 fn another_design_says_to_check_again() {
-    let mut panel = Panel::rated(&rate(CORNER));
     let other = json!({"document_id": "d2", "revision": "1"});
-    let checked = listen::check(&panel.state, &other, || None);
-    let (reply, shown) = listen::shown(&panel.state, checked, || None);
-    let (on, said) = (panel.on.as_deref(), panel.said.as_deref());
-    let cells = listen::over(&reply, shown.as_ref(), on, said);
-    panel.cells.extend(cells);
-    panel.asks_for_a_check("another design");
+    for name in [CORNER, GUSSET, GROOVE] {
+        let mut panel = Panel::rated(&rate(name));
+        let all = |p: &Panel| {
+            [
+                p.texts("step", "text"),
+                p.texts("summary", "label"),
+                p.rows("status"),
+            ]
+        };
+        let drawn = all(&panel);
+        assert!(drawn[0].len() > 3, "{name}: {drawn:?}");
+        for revision in ["1", "2"] {
+            panel.hear(&other, "z");
+            panel.asks_for_a_check("another design");
+            assert_eq!(
+                panel.texts("step", "text").join(" "),
+                t("step.old"),
+                "{name}"
+            );
+            assert_eq!(panel.text("status"), t("status.other_design"), "{name}");
+            assert_eq!(panel.cells.get("/on/fix"), Some(&Cell::Flag(false)));
+            panel.listen(revision, "a");
+            assert_eq!(all(&panel), drawn, "{name}, revision {revision}");
+        }
+    }
 }
 
 /// A version before the lines left none: the lists of the rated design stay as they are.
@@ -263,6 +297,7 @@ fn only_one_place_draws_the_whole_panel() {
         "ui::clear_data(PANEL)",
         "ui::set_data(PANEL, &to_wit(cells))",
         "user_storage::set(crate::listen::SAY, &said)",
+        "user_storage::set(crate::listen::STEP, &step)",
     ] {
         assert!(body.contains(part), "{part}: {body}");
     }

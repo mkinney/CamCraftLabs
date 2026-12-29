@@ -84,7 +84,7 @@
   "entry.report-save.text": "Bewertet neu und schreibt einen Werkstattbericht als Webseite in machinability-report.html im Arbeitsordner.",
   "entry.set-intent.text": "Speichert Werkstoff, Maschine, Oberfläche, kleinstes Werkzeug, Rohteil, Härtung und eckiges Gegenstück für jede Bewertung. Ein Rückgängig-Schritt.",
   "entry.set-intent.title": "Bearbeitungsabsicht festlegen",
-  "entry.settings.text": "Nur im Bereich: öffnet die Bewertungseinstellungen (Werkstoff, Werkzeugrichtungen, Werkzeug, Rohteil, Verfahrweg).",
+  "entry.settings.text": "Öffnet die Bewertungseinstellungen (Werkstoff, Werkzeugrichtungen, Werkzeug, Rohteil, Verfahrweg).",
   "entry.settings.title": "Einstellungen",
   "entry.show-all.text": "Nur im Bereich: listet nach dem Klick auf eine Regelzeile wieder die Befunde aller Regeln.",
   "entry.show-all.title": "Alle anzeigen",

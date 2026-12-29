@@ -5,9 +5,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui};
-use super::{
-    bodies, data, draw_kept, fingerprint, keep, load, run, say, shown, status, stored, token,
-};
+use super::{bodies, data, draw, fingerprint, keep, load, run, say, shown, status, stored, token};
 use crate::list::{Model, Saved};
 use crate::options::{self, PANEL};
 use crate::steps::{self, Steps};
@@ -102,6 +100,19 @@ pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
     let used = rated.get("data").and_then(Value::as_str);
     Ok(crate::rated::is_current(&rated, fingerprint().as_deref())
         && crate::rated::same_data(used, data))
+}
+
+/// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
+/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
+pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
+    if is_current(now)? {
+        return draw(saved);
+    }
+    let mut old = saved.clone();
+    if let Some(steps) = old.model.steps.as_mut() {
+        steps.old = true;
+    }
+    draw(&old)
 }
 
 /// The button `entry` of the tab Fix.

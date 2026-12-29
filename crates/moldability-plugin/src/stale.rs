@@ -316,9 +316,11 @@ pub fn changed(
                 }),
             )
         }
+        // Also under the token of the check itself: the panel can come back from another design, where it
+        // said that it is not of that one (CamCraftLabs#1546).
         Now::Checked => (
             json!({"checked": true, "stale": false}),
-            (!last.is_checked_token(token)).then(|| Shown {
+            Some(Shown {
                 status: last.status.clone(),
                 cells: last.give_back(),
             }),
