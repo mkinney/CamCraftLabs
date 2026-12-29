@@ -101,6 +101,10 @@ pub struct Saved {
     pub chosen: Option<String>,
     #[serde(default)]
     pub status: String,
+    /// The line of the jaws that **Show jaws** drew last: a `status` with that text is true only while they
+    /// are there (jaws_line.rs, CamCraftLabs#1546).
+    #[serde(default)]
+    pub jaws: Option<crate::jaws_line::JawsLine>,
     /// Which way to fix the chosen row **Fix chosen** takes (ways.rs).
     #[serde(default)]
     pub way: usize,
@@ -115,6 +119,7 @@ impl Saved {
             view: View::default(),
             chosen: None,
             status: status.into(),
+            jaws: None,
             way: 0,
         }
     }

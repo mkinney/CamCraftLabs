@@ -12,6 +12,7 @@
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
 use crate::failure;
+use crate::jaws_line::JawsLine;
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::runlog::logged;
@@ -51,14 +52,15 @@ fn token() -> Result<Value, PluginError> {
     Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
 }
 
-/// The fingerprint of the design's shape now (rated.rs), from the read-only `inspect.measure`;
-/// `None` when SolidCraft cannot measure it, which never counts as the rated shape. The reply
-/// is read as text, not as a JSON tree: the listener calls this on its small fuel budget
-/// (listen.rs).
+/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when SolidCraft
+/// cannot measure it, which never counts as the rated shape. The reply is read as text, not as a
+/// JSON tree: the listener calls this on its small fuel budget (listen.rs).
+fn shape() -> Option<crate::rated::Shape> {
+    crate::rated::shape(&commands::run("inspect.measure", "{}").ok()?)
+}
+
 fn fingerprint() -> Option<String> {
-    commands::run("inspect.measure", "{}")
-        .ok()
-        .and_then(|m| crate::rated::fingerprint(&m))
+    shape().map(|s| s.fingerprint)
 }
 
 /// The plugin's data in the design now (rated.rs `data`), as text for the listener's budget;
@@ -164,25 +166,23 @@ fn draw(saved: &Saved) -> Result<(), PluginError> {
 /// Says `text` in the status: the kept panel is drawn again with it, so no row of a longer status before
 /// it stays. A panel that no check has drawn says what to do first.
 fn status(text: &str) -> Result<(), PluginError> {
-    status_with(text, false)
-}
-
-/// [`status`] with the status marked as the line of the drawn jaws (CamCraftLabs#1546): the
-/// listener drops that line when no fixture body is there.
-fn status_with(text: &str, jaws: bool) -> Result<(), PluginError> {
     let now = token()?;
     match load(&now) {
         Ok(Some(mut saved)) => {
             saved.status = text.into();
-            draw_kept_with(&now, &saved, jaws)
+            draw_kept(&now, &saved).map(|_| ())
         }
-        _ => {
-            first(text)?;
-            let said = crate::listen::said(&now, text);
-            user_storage::set(crate::listen::SAID, &said.to_string())?;
-            shown(&now)
-        }
+        _ => first_said(&now, text, None),
     }
+}
+
+/// Says `text` on the design `now` names, which has no rating, and keeps it with the shape that it is
+/// about (unrated.rs); `jaws` when it is their line.
+fn first_said(now: &Value, text: &str, jaws: Option<&JawsLine>) -> Result<(), PluginError> {
+    first(text)?;
+    let said = crate::unrated::said(now, text, shape().as_ref(), jaws);
+    user_storage::set(crate::unrated::SAID, &said.to_string())?;
+    shown(now)
 }
 
 /// Draws the panel of a design that has no rating.
@@ -393,7 +393,7 @@ mod tell;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
-use step::{draw_kept, draw_kept_with};
+use step::draw_kept;
 use tell::{tell_panel, to_failure};
 
 export!(Plugin);

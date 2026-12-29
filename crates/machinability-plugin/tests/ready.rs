@@ -201,8 +201,8 @@ fn data(document: &Value) -> Option<String> {
 fn listened(state: &Listen, now: &Value, shape: &str, asks: &Value) -> (Value, Option<Shown>) {
     let checked = listen::check(state, now, || {
         Some(rated::Shape {
-            fingerprint: Some(shape.into()),
-            jaws: false,
+            fingerprint: shape.into(),
+            ..Default::default()
         })
     });
     listen::shown(state, checked, || data(asks))
@@ -255,8 +255,8 @@ fn the_listener_sees_a_changed_requirement_or_intent() {
     // Data that cannot be read never counts as the data of the rating.
     let checked = listen::check(&state, &token("d", 2), || {
         Some(rated::Shape {
-            fingerprint: Some("shape".into()),
-            jaws: false,
+            fingerprint: "shape".into(),
+            ..Default::default()
         })
     });
     assert_eq!(answer(listen::shown(&state, checked, || None).1), UNCHECKED);

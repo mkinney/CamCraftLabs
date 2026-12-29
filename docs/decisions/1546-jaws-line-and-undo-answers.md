@@ -11,21 +11,31 @@ allow it, as the issue's "Done means" asks.
 
 **Decided.**
 
-- **After Show jaws and Undo, the panel said that the jaws are drawn** (the audit's first point):
-  the rating's record marks the status as the jaws' own (`rated::with_status` takes `jaws`, and
-  `component/step.rs` `note_status` notes the mark), and the listener drops that line when the
-  `inspect.measure` reply it already reads has no fixture body (`listen::fresh`, `rated::shape`):
-  the rating's plain line `status.rated` stands instead. The mark is set only by **Show jaws**
-  (`status_with(&line, true)`); a press that notes another status clears it, and **Show all** notes
-  the same status again: it keeps the mark while a fixture body is there and replaces the line with
-  `status.rated` when the jaws are gone (`jaws_mark`). The listener reads the mark only when it is
-  set, so the fuel of an ordinary run does not change; the CI measures the listener again. Tested in
-  `tests/said_last.rs` and held by its source test.
+- **After Show jaws and Undo, the panel said that the jaws are drawn** (the audit's first point): the
+  line of the jaws is kept with the jaws that it tells of (`jaws_line.rs` `JawsLine`: the text, and each
+  jaw as the `inspect.measure` reply had it), in the panel file and in the rating's record. Whoever
+  shows it, a press (`component/step.rs` `draw_kept`) or the listener (`listen::fresh`), asks
+  `jaws_line::now`: it stands only while each of those jaws is in the design, unchanged; else the
+  rating's plain line `status.rated` stands. What is kept is never changed by what is shown, so a Redo
+  has the line again. A first version kept a mark "this is the jaws' line" that each press had to carry
+  on; two orders of presses lost it and the line came back (the review of PR #1565). Nothing is
+  remembered now. The listener reads the jaws only when the kept status is their line, so the ordinary
+  run has no more to do. Tested in `tests/said_last.rs` and `sequence-tests/show-jaws-undo.json`.
+- **Other lines that were remembered in the same way**, found by looking through both plugins:
+  - On a design without a rating, the line of **Show jaws** and the reason of a failed check
+    (`unrated.rs`), and in Moldability the reason of a failed check (`kept.rs` `Failed::as_of`), stood
+    for as long as the design was open, also after an Undo or when it got a body. They are now kept with
+    the shape that they are about, and stand only while the design has it; an Undo brings them back.
+    The listener cannot clear the panel, so the rows of both pages are counted when the reason is kept,
+    and the longer one's are emptied. A shape that cannot be measured says nothing against a reason, but
+    jaws that cannot be measured are not said to be drawn.
+  - **Back**, **Next**, **Why?** and **Other way** on a changed design kept "The design has changed" in
+    the panel file, and after the Undo the design is the checked one again. That line is now only drawn.
 - **After Show jaws, the tab Fix could still say "Where: blue on the part."** (the audit's fourth
   point): the run clears the selection before it fits the view, so nothing is blue. **Show jaws**
   now rewrites the kept panel's steps whose place is `step.place.blue` to `step.place.all` ("see the
   tab All"), in the panel's own language (`steps::places::unblue`, called from
-  `component/show_jaws.rs` `keep_line`). Both plugins' tabs read the kept step's place, so the tab
+  `component/show_jaws.rs` `say_line`). Both plugins' tabs read the kept step's place, so the tab
   All follows too. Tested in `tests/steps.rs`.
 - **The three translations of `status.check_back`** (the audit's fifth point): Hungarian "a lépői"
   is not a form of "lépés" and now says "a lépései"; German "seine Schritte" and Dutch "zijn
@@ -65,7 +75,8 @@ design as it is now.") is true after the Undo. Rewriting the step's place back t
 or **Back** selects the faces again was dropped for the same plainness: "see the tab All" is true
 while the faces are selected, and the next **Rate** names the place again.
 
-**Cost to change.** The mark is one field of the rating's record and of the listener's record, read
-with a default: an older record reads as no mark. If SolidCraft ever lets the listener persist, or
+**Cost to change.** The jaws are one field of the panel file, of the rating's record and of the
+listener's record, and the shape is one field of each kept reason; all are read with a default, so an
+older record reads as before: its text stands until the next check, or a press that says something else. If SolidCraft ever lets the listener persist, or
 tells an Undo from a click, the two answered points above become mends in `listen::fresh` and
 `stale::changed`, and the tests that hold the click's line can be relaxed.

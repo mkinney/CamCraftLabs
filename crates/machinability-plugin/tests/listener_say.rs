@@ -92,8 +92,8 @@ impl Panel {
     fn hear(&mut self, now: &Value, shape: &str) -> Value {
         let checked = listen::check(&self.state, now, || {
             Some(rated::Shape {
-                fingerprint: Some(shape.into()),
-                jaws: false,
+                fingerprint: shape.into(),
+                ..Default::default()
             })
         });
         let (reply, shown) = listen::shown(&self.state, checked, || Some("data".into()));

@@ -31,8 +31,8 @@ fn shape(volume: f64) -> Option<String> {
 /// The listener's shape closure over a fingerprint: no jaw is drawn (CamCraftLabs#1546).
 fn plain(text: Option<String>) -> Option<rated::Shape> {
     text.map(|fingerprint| rated::Shape {
-        fingerprint: Some(fingerprint),
-        jaws: false,
+        fingerprint,
+        ..Default::default()
     })
 }
 

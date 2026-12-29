@@ -23,11 +23,11 @@
 //! changed requirement or intent makes the answer old too (CamCraftLabs#1386).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
-use crate::failure::Plain;
+use crate::jaws_line::{self, JawsLine};
 use crate::on::Design;
 use crate::rated;
 use crate::report::Cell;
-use crate::text::{language, t};
+use crate::text::t;
 use plugin_panel::{SAY_ALL, SAY_FIX, WIDTH, say_rows, wrap};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -35,41 +35,9 @@ use serde_json::{Value, json};
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
 
-/// The user storage key of what the last press said on a design without a rating.
-pub const SAID: &str = "said";
-
 /// The user storage key of the say lines that the panel shows, [`say_of`]'s text: every drawing of the
 /// whole panel keeps them (component.rs `redraw`), so they are never those of an earlier step.
 pub const SAY: &str = "say";
-
-/// [`SAID`]'s value: `text` for the design `token` names.
-pub fn said(token: &Value, text: &str) -> Value {
-    json!({"design": rated::design_id(token), "text": text, "language": language()})
-}
-
-/// [`SAID`]'s value after a check of the design `token` names that failed: why, and what to do.
-pub fn failed(token: &Value, p: &Plain) -> Value {
-    json!({"design": rated::design_id(token), "problem": p.problem, "todo": p.todo,
-        "language": language()})
-}
-
-/// The panel of the design `token` names, which has no rating, with what the last press said on it, from
-/// [`SAID`]'s value: Show jaws changes the design itself, and its result must stay in sight; so must the
-/// reason of a failed check (CamCraftLabs#1498), in the language that it was said in (#1504). `none` is
-/// the status when no press said anything.
-pub fn unrated(stored: Option<&Value>, token: &Value, none: &str) -> Vec<(String, Cell)> {
-    let id = rated::design_id(token);
-    let kept = stored.filter(|v| id.is_some_and(|id| v["design"] == *id));
-    let word = |key: &str| kept.and_then(|v| v[key].as_str());
-    let spoken = word("language").unwrap_or_else(|| language());
-    machinability::text::with_language(spoken, || match (word("problem"), word("todo")) {
-        (Some(problem), Some(todo)) => crate::failure::rate_cells(&Plain {
-            problem: problem.into(),
-            todo: todo.into(),
-        }),
-        _ => crate::report::first(word("text").unwrap_or(none)),
-    })
-}
 
 /// What the listener needs, and nothing else: the design the panel shows, the designs that have
 /// a rating, and the rating of the shown design.
@@ -93,10 +61,10 @@ pub struct Current {
     pub fingerprint: Option<String>,
     #[serde(default)]
     pub status: String,
-    /// The status is the line of the drawn jaws: it stands only while a fixture body is there
+    /// The jaws, when the status is their line (jaws_line.rs): it stands only while they are drawn
     /// (CamCraftLabs#1546).
     #[serde(default)]
-    pub jaws: bool,
+    pub jaws: Option<JawsLine>,
     /// The two rows on top, the answer and the counts (CamCraftLabs#1386); none for a rating of an
     /// older version.
     #[serde(default)]
@@ -159,7 +127,7 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
             .and_then(Value::as_str)
             .unwrap_or(t("status.rated"))
             .to_string(),
-        jaws: r.get("jaws").and_then(Value::as_bool).unwrap_or(false),
+        jaws: r.get("jaws").and_then(|j| JawsLine::deserialize(j).ok()),
         top: r
             .get("top")
             .and_then(|t| serde_json::from_value(t.clone()).ok()),
@@ -176,9 +144,9 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
 /// the design `token` names. Another design than the panel shows, or a design with no rating,
 /// says so in a whole sentence (CamCraftLabs#309); the listener may not rate it itself, as
 /// SolidCraft runs it read-only, within 100 ms. `shape` gives the design's shape now and is
-/// called only when the token is not the rated one, or the status is the jaws' own: a row click,
-/// a rating or a fix is an edit call with a new token, and only a new shape makes the rating stale
-/// (CamCraftLabs#310).
+/// called only when the token is not the rated one, or the status is the line of the jaws: a row
+/// click, a rating or a fix is an edit call with a new token, and only a new shape makes the rating
+/// stale (CamCraftLabs#310).
 pub fn check(
     state: &Listen,
     token: &Value,
@@ -212,18 +180,16 @@ fn fresh(
 ) -> (Value, Option<String>) {
     let now = revision(token);
     if now.is_some() && now == c.revision {
-        if !c.jaws {
-            // The panel can come back from another design, where it said that it is not of that
-            // one (CamCraftLabs#1546): its own status stands again.
-            return stand(c, None);
-        }
-        // The jaws' own line: it stands only while a fixture body is there (CamCraftLabs#1546).
-        return stand(c, shape());
+        // The panel can come back from another design, where it said that it is not of that one
+        // (CamCraftLabs#1546): its own status stands again.
+        let shape = c.jaws.as_ref().and_then(|_| shape());
+        return stand(c, shape.as_ref());
     }
     let shape = shape();
+    let shape = shape.as_ref();
     match (
         c.fingerprint.as_deref(),
-        shape.as_ref().and_then(|s| s.fingerprint.as_deref()),
+        shape.map(|s| s.fingerprint.as_str()),
     ) {
         // The same shape under a new token (a row click, a rating, a fix, an undo and redo):
         // the panel shows its own status again, in case an edit in between marked it stale.
@@ -235,15 +201,10 @@ fn fresh(
     }
 }
 
-/// The rated design's own reply with its status: the jaws' line stands only while a fixture body
-/// is there, else the rating's plain line says that the design is as it was rated (CamCraftLabs#1546).
-/// `shape` is the design's shape now, read only for a jaws-marked status.
-fn stand(c: &Current, shape: Option<rated::Shape>) -> (Value, Option<String>) {
-    let status = if c.jaws && !shape.is_some_and(|s| s.jaws) {
-        t("status.rated")
-    } else {
-        &c.status
-    };
+/// The rated design's own reply with what its status says now; `shape` is the design's shape, which only
+/// the line of the jaws needs.
+fn stand(c: &Current, shape: Option<&rated::Shape>) -> (Value, Option<String>) {
+    let status = jaws_line::now(&c.status, c.jaws.as_ref(), shape);
     (
         json!({"rated": true, "stale": false}),
         Some(status.to_string()),

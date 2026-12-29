@@ -11,6 +11,7 @@
 //! must compare it within SolidCraft's fixed listener budget (CamCraftLabs#384, listen.rs).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
+use crate::jaws_line::{self, JawsLine};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -57,45 +58,55 @@ fn q(out: &mut String, x: Option<f64>) {
 /// the jaws or taking them away never makes a rating stale. `None` when the reply has no
 /// bodies list. Two designs have the same fingerprint exactly when they have the same shape.
 pub fn fingerprint(measure: &str) -> Option<String> {
-    shape(measure).and_then(|s| s.fingerprint)
+    shape(measure).map(|s| s.fingerprint)
 }
 
-/// The design's shape for the listener: its fingerprint, and whether a fixture body the plugin
-/// draws (the jaws, CamCraftLabs#1085) is among the bodies. One read of the `inspect.measure`
-/// reply answers both, within the listener's fixed budget (CamCraftLabs#1546).
+/// The design's shape: its fingerprint, and beside it the fixture bodies (the jaws, CamCraftLabs#1085),
+/// each written as a body in the fingerprint is. One read of the `inspect.measure` reply gives both,
+/// within the listener's fixed budget (CamCraftLabs#1546).
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Shape {
-    pub fingerprint: Option<String>,
-    pub jaws: bool,
+    pub fingerprint: String,
+    pub fixtures: Vec<String>,
 }
 
-/// [`fingerprint`]'s reply read once, with whether a drawn jaw is there.
+/// Whether `body`, one of [`Shape::fixtures`], has the name `name`.
+pub fn is_body(body: &str, name: &str) -> bool {
+    let head = json!(name).to_string();
+    body.strip_prefix(&head)
+        .is_some_and(|rest| rest.starts_with(':'))
+}
+
+/// The shape from [`fingerprint`]'s reply.
 pub fn shape(measure: &str) -> Option<Shape> {
     let m: Measure = serde_json::from_str(measure).ok()?;
-    let mut out = String::new();
-    let mut jaws = false;
+    let mut shape = Shape::default();
     for b in &m.bodies {
-        if b.name
+        let fixture = b
+            .name
             .as_deref()
-            .is_some_and(|n| n.starts_with(machinability::jaws::prefix()))
-        {
-            jaws = true;
-            continue;
-        }
+            .is_some_and(|n| n.starts_with(machinability::jaws::prefix()));
+        let mut own = String::new();
+        let out = if fixture {
+            &mut own
+        } else {
+            &mut shape.fingerprint
+        };
         out.push_str(&serde_json::to_string(&b.name).ok()?);
         out.push(':');
-        q(&mut out, b.volume_mm3);
-        q(&mut out, b.area_mm2);
+        q(out, b.volume_mm3);
+        q(out, b.area_mm2);
         if let Some(bbox) = &b.bbox {
             for x in bbox.min.iter().chain(&bbox.max) {
-                q(&mut out, *x);
+                q(out, *x);
             }
         }
         out.push(';');
+        if fixture {
+            shape.fixtures.push(own);
+        }
     }
-    Some(Shape {
-        fingerprint: Some(out),
-        jaws,
-    })
+    Some(shape)
 }
 
 /// What the plugin stores as a design's rating: the token and the shape's fingerprint of the
@@ -218,15 +229,19 @@ pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Val
 }
 
 /// The stored ratings with `status` as what the panel of the design `token` names said last, which the
-/// listener shows again (CamCraftLabs#1546); `None` when the design has no rating. `jaws` marks the
-/// status as the line of the drawn jaws: the listener drops that line when no fixture body is there.
-/// The shape and the token stay those of the rating.
-pub fn with_status(ratings: &Value, token: &Value, status: &str, jaws: bool) -> Option<Value> {
+/// listener shows again (CamCraftLabs#1546); `None` when the design has no rating. `jaws` goes with
+/// it when `status` is its line (jaws_line.rs). The shape and the token stay those of the rating.
+pub fn with_status(
+    ratings: &Value,
+    token: &Value,
+    status: &str,
+    jaws: Option<&JawsLine>,
+) -> Option<Value> {
     let id = design_id(token)?;
     let mut all = ratings.clone();
     let rated = all.get_mut("designs")?.get_mut(&id)?.as_object_mut()?;
     rated.insert("status".into(), status.into());
-    rated.insert("jaws".into(), Value::Bool(jaws));
+    rated.insert("jaws".into(), json!(jaws_line::of(status, jaws)));
     Some(all)
 }
 
