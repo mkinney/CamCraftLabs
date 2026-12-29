@@ -26,17 +26,19 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         None => token()?,
     };
     let last = last_check()?;
-    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
-    // No check yet, or the workspace opens on a design without one (CamCraftLabs#1498).
+    // Only here: the listener may not show a panel that the user closed (CamCraftLabs#1498).
     let entered = params.get("workspace").is_some();
-    let other = |l: &stale::Last| !l.is_of_design(&now);
     if entered {
-        // Only here: the listener may not show a panel that the user closed.
         ui::show_panel(PANEL, true)?;
     }
-    if last.as_ref().is_none_or(|l| entered && other(l)) {
-        return first(&now, entered).map(|()| reply);
+    // The design has no check of its own: the first page names the settings the check will take,
+    // whether the workspace was entered or a new design opened while it stays open
+    // (CamCraftLabs#1515, the fourth window test's row 7). The one record serves one design at a
+    // time, as Machinability's listener says for a design without a rating.
+    if stale::unchecked(last.as_ref(), &now) {
+        return first(&now, entered).map(|()| json!({"checked": false}));
     }
+    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;

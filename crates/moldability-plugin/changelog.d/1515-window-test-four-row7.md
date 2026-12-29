@@ -1,0 +1,1 @@
+- A design opened while the workspace Moldability stays open shows the first page, with the settings the check will take, instead of the checked design's "This panel is not of this design" line; the listener replies as it does for a design no check has seen (CamCraftLabs#1515).

@@ -2,7 +2,7 @@
 //! the line of a successful Make mold, which stays until the design changes again (#1503).
 
 use machinability_plugin::rated::fingerprint;
-use moldability_plugin::stale::{Last, changed};
+use moldability_plugin::stale::{self, Last, changed};
 use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
@@ -35,6 +35,23 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"));
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
+}
+
+/// A design opened while the workspace stays open has no check of its own: the first page stands,
+/// with the settings the check will take, and not the line of the other design's panel
+/// (CamCraftLabs#1515, the fourth window test's row 7).
+#[test]
+fn a_design_without_its_own_check_gets_the_first_page() {
+    let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    assert!(
+        stale::unchecked(Some(&last), &token("b", 1)),
+        "another design's record"
+    );
+    assert!(
+        !stale::unchecked(Some(&last), &token("a", 1)),
+        "its own record"
+    );
+    assert!(stale::unchecked(None, &token("b", 1)), "no record");
 }
 
 /// Back from another design the token can still be that of the check, and the panel says then that it is

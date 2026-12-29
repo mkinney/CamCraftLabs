@@ -46,6 +46,14 @@ pub struct Last {
     pub made: Option<Made>,
 }
 
+/// Whether the open design has no check of its own: no record at all, or the one record is of
+/// another design. The panel then shows the first page, which names the settings the check will
+/// take (CamCraftLabs#1515, the fourth window test's row 7: a design opened while the workspace
+/// stays open). The panel holds one check, so one record serves one design at a time.
+pub fn unchecked(last: Option<&Last>, now: &Value) -> bool {
+    last.is_none_or(|l| !l.is_of_design(now))
+}
+
 /// What the design is to the check.
 enum Now {
     Checked,
