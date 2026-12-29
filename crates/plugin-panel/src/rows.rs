@@ -252,6 +252,16 @@ pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]
     }
 }
 
+/// How many rows `cells` has in the table or list `bind` with the text column `column`, for
+/// [`empty_after`].
+pub fn rows_of(cells: &[(String, Cell)], bind: &str, column: &str) -> usize {
+    let own = |path: &str| {
+        let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(bind));
+        rest.is_some_and(|p| p.starts_with('/') && p.ends_with(column))
+    };
+    cells.iter().filter(|(path, _)| own(path)).count()
+}
+
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
 /// [`status_lines`].
 pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {

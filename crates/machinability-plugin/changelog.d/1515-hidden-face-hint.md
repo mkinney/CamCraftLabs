@@ -1,0 +1,1 @@
+- The Wireframe line ("Hidden behind others? Set SolidCraft's Visual Style to Wireframe.") stands in the tab Fix under "Where:", with **Why?** shut as well as open; before, it stood only inside **Why?**, about five scroll steps down (CamCraftLabs#1515).

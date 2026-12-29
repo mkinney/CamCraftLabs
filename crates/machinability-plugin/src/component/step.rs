@@ -5,7 +5,10 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{bodies, data, draw, fingerprint, keep, load, run, say, shown, status, stored, token};
+use super::{
+    bodies, data, draw, fingerprint, keep, load, run, say, shape, shown, status, stored, token,
+};
+use crate::jaws_line;
 use crate::list::{Model, Saved};
 use crate::options::{self, PANEL};
 use crate::steps::{self, Steps};
@@ -96,33 +99,48 @@ pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str, more: bool) 
 
 /// Whether the kept rating is of the design as it is now: its shape and the plugin's data in it.
 pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
+    is_rated(now, fingerprint().as_deref())
+}
+
+/// [`is_current`] for the shape whose fingerprint is `shape`.
+fn is_rated(now: &Value, shape: Option<&str>) -> Result<bool, PluginError> {
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), now).unwrap_or(Value::Null);
     let used = rated.get("data").and_then(Value::as_str);
-    Ok(crate::rated::is_current(&rated, fingerprint().as_deref())
-        && crate::rated::same_data(used, data))
+    Ok(crate::rated::is_current(&rated, shape) && crate::rated::same_data(used, data))
 }
 
 /// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
-/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
-pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
-    if is_current(now)? {
-        note_status(now, &saved.status)?;
-        return draw(saved);
+/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386). The line
+/// of the jaws is drawn only while they are in the design (jaws_line.rs, CamCraftLabs#1546); what is
+/// kept and noted does not change with them, so a Redo of **Show jaws** has its line again. Gives the
+/// status that it drew.
+pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<String, PluginError> {
+    let shape = shape();
+    let mut drawn = saved.clone();
+    drawn.status = jaws_line::now(&saved.status, saved.jaws.as_ref(), shape.as_ref()).into();
+    if is_rated(now, shape.as_ref().map(|s| s.fingerprint.as_str()))? {
+        note_status(now, saved)?;
+    } else {
+        // "Rated the design as it is now" is not so on a changed one.
+        if drawn.status == t("status.rated") {
+            drawn.status = t("status.stale").into();
+        }
+        if let Some(steps) = drawn.model.steps.as_mut() {
+            steps.old = true;
+        }
     }
-    let mut old = saved.clone();
-    if let Some(steps) = old.model.steps.as_mut() {
-        steps.old = true;
-    }
-    draw(&old)
+    draw(&drawn)?;
+    Ok(drawn.status)
 }
 
-/// Notes `text` as the status of the rating of the design `now` names: the listener runs after each
-/// press and shows it again. Else it would say the rating's own "Blue on the part" after **Show jaws**,
-/// which selects nothing, or after a click on another finding (CamCraftLabs#1546). A panel that was kept
-/// while the design was another one has the line for that, which is not so on the rated shape.
-fn note_status(now: &Value, text: &str) -> Result<(), PluginError> {
+/// Notes the status of `saved` as that of the rating of the design `now` names: the listener runs after
+/// each press and shows it again. Else it would say the rating's own "Blue on the part" after **Show
+/// jaws**, which selects nothing, or after a click on another finding (CamCraftLabs#1546). A panel that
+/// was kept while the design was another one has the line for that, which is not so on the rated shape.
+pub(super) fn note_status(now: &Value, saved: &Saved) -> Result<(), PluginError> {
+    let (text, jaws) = (saved.status.as_str(), saved.jaws.as_ref());
     let all = stored("ratings")?.filter(|_| text != t("status.stale"));
-    let noted = all.and_then(|all| crate::rated::with_status(&all, now, text));
+    let noted = all.and_then(|all| crate::rated::with_status(&all, now, text, jaws));
     let Some(noted) = noted else { return Ok(()) };
     user_storage::set("ratings", &noted.to_string())?;
     let shown = stored("shown")?;
@@ -156,11 +174,15 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
         return refuse(line);
     }
     let current = is_current(&now)?;
-    saved.status = if current {
-        steps.resting()
+    // On a changed design nothing is selected, and "The design has changed" is only drawn, never kept: an
+    // Undo brings the rated design back, and neither that line nor "Blue on the part" is so on it
+    // (CamCraftLabs#1546).
+    let (kept, says) = if current {
+        (steps.resting(), steps.resting())
     } else {
-        t("status.stale").to_string()
+        (t("status.rated").into(), t("status.stale").into())
     };
+    saved.status = kept;
     let step = steps.now().map(|s| s.rule_id.clone());
     let reply = json!({
         "moved": true,
@@ -169,12 +191,16 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
         "rule": step,
         "why": steps.why,
         "fix": steps.way().map(|w| w.entry.clone()),
-        "status": saved.status,
+        "status": says,
     });
     if current {
         select(&saved.model, matches!(entry, steps::BACK | steps::NEXT));
     }
     keep(&now, &saved)?;
+    if !current {
+        note_status(&now, &saved)?;
+    }
+    saved.status = says;
     draw_kept(&now, &saved)?;
     shown(&now)?;
     Ok(reply)

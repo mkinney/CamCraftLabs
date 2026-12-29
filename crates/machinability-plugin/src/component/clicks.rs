@@ -163,9 +163,9 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
         ..Default::default()
     };
     keep(&now, &saved)?;
-    draw_kept(&now, &saved)?;
+    let says = draw_kept(&now, &saved)?;
     shown(&now)?;
-    Ok(json!({"shown": "all", "rules": saved.model.rules.len()}))
+    Ok(json!({"shown": "all", "rules": saved.model.rules.len(), "status": says}))
 }
 
 /// **Save the log to a file**: the panel's last runs, oldest first, in the work folder, to

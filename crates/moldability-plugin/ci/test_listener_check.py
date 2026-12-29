@@ -75,6 +75,11 @@ class SavedSettings(unittest.TestCase):
         self.assertTrue(fails)
         self.assertTrue(all("out of fuel" in f and "de" in f and "rubber" in f for f in fails), fails)
 
+    def test_a_failed_check_has_a_shape_only_when_one_is_compared(self):
+        plain = lc.failed("en", "never-checked")
+        self.assertNotIn("shape", plain)
+        self.assertEqual(lc.failed("en", "never-checked", "s"), dict(plain, shape="s", first=lc.FIRST))
+
     def test_the_lists_are_those_of_the_check_dialog(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(lc.dialog(release(d)), LISTS)

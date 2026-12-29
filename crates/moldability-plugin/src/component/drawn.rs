@@ -66,7 +66,8 @@ const FIRST_OPEN: &str = "mold_open";
 pub(super) fn keep_failed(why: Option<(&str, &str)>) -> Result<(), PluginError> {
     match why {
         Some((problem, todo)) => {
-            let failed = Failed::new(&token()?, problem, todo);
+            let page = kept::first_cells(&first_tab()?, stored("settings")?.as_ref());
+            let failed = Failed::new(&token()?, (problem, todo), fingerprint(), &page);
             user_storage::set(FAILED, &json!(failed).to_string())
         }
         None => user_storage::remove(FAILED).map(|_| ()),
@@ -92,6 +93,7 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     // Read at once, not as a JSON tree first: the listener has little fuel.
     let failed = user_storage::get(FAILED)?;
     let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
+    let failed = failed.map(|f| f.as_of(now, fingerprint));
     // The settings the user chose, so the lines name them and not the defaults (#1515).
     let values = stored("settings")?;
     let values = values.as_ref();
@@ -133,7 +135,8 @@ pub(super) fn mold_over(says: Option<&str>) -> Result<Vec<(String, Cell)>, Plugi
 
 /// Takes what the check `last` says off the panel: the design `now` names has another shape, `shape`.
 pub(super) fn take_off(last: &Last, now: &Value, shape: Option<&str>) -> Result<(), PluginError> {
-    let mut cells = last.away(now, shape);
+    let shown = stale::other(last, now, stored("settings")?.as_ref());
+    let mut cells = shown.map_or_else(|| last.away(now, shape), |s| s.cells);
     cells.extend(mold_over(Some(last.why_old(now, shape)))?);
     draw_over(cells)
 }
