@@ -162,9 +162,11 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
     let field = p.field;
     let (pad, pairs) = (common.pad, &common.pairs);
     // The measures of `all` that are the height of a rim or a ledge, the width of a foot ring
-    // (CamCraftLabs#1284), and the others.
-    let (rims, kept): (Vec<usize>, Vec<usize>) =
-        (0..all.len()).partition(|&k| pairs.ledge[all[k].0] || common.rings.contains(&all[k].0));
+    // (CamCraftLabs#1284), and the others. The thick end of a step at the end of the part
+    // (CamCraftLabs#1099) is a wall of its own, so the ledge rule leaves it in.
+    let (rims, kept): (Vec<usize>, Vec<usize>) = (0..all.len()).partition(|&k| {
+        (pairs.ledge[all[k].0] && !pairs.step_end[all[k].0]) || common.rings.contains(&all[k].0)
+    });
     let walls = Walls::new(p, &all);
     let measures = drafted(p, &kept.iter().map(|&k| walls.at[k]).collect::<Vec<_>>());
     let groups = walls.groups(&kept);
@@ -198,9 +200,15 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
                 By::Earlier => {
                     let rims: BTreeSet<usize> =
                         g.iter().flat_map(|&k| &beside[k]).copied().collect();
-                    share(g.len(), kept.len())
-                        && share(g.len() + rims.len(), all.len())
-                        && solid::is_wall_earlier(p, &region, pairs)
+                    // The thick end of a step at the end of the part is a wall at any share: the
+                    // pair of its skins and the step are the evidence, not its area, as the land
+                    // behind a taper is (CamCraftLabs#1068, #1099). Few samples stand on a short
+                    // end, and no ball fills it.
+                    let stepped = region.iter().all(|&(i, _)| pairs.step_end[i]);
+                    stepped
+                        || (share(g.len(), kept.len())
+                            && share(g.len() + rims.len(), all.len())
+                            && solid::is_wall_earlier(p, &region, pairs))
                 }
                 By::Added => {
                     // The share is of the true area: a count of samples makes the narrow top of a

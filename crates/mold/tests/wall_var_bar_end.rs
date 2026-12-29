@@ -82,15 +82,47 @@ fn most_thick_ends_of_bars_are_found_at_wide_spacings() {
     assert!(missed[0] <= 50 && missed[1] <= 5, "{missed:?}");
 }
 
-/// The part of item 3: its end is 1.6 mm long, less than the wall of 1.9 mm is thick, so it is a rim
-/// and no wall (CamCraftLabs#1068), and its length is no wall either. A bar and a plate agree.
+/// The part of item 3: its end is 1.6 mm long, less than the wall of 1.9 mm is thick, and few
+/// samples stand on it, but it is the thick end of a step at the end of the part: the pair of its
+/// skins and the step are the evidence that it is the end of the wall it rises from, as the land
+/// behind a taper is (CamCraftLabs#1068, #1099). The bar is 3.6 mm wide, about as wide across as
+/// its end is long; at every spacing the finding names the two thicknesses of the part.
 #[test]
-fn an_end_shorter_than_the_wall_is_thick_is_a_rim() {
-    for wide in [3.6, 40.0] {
+fn a_short_thick_end_at_the_end_of_a_bar_is_a_wall() {
+    for m in ["pp", "abs"] {
         for spacing in [2.0, 1.0, 0.5, 0.25] {
-            let f = found(&stepped(1.9, 2.6, 1.6), wide, "pp", spacing);
-            assert!(f.is_empty(), "{wide} wide at {spacing}: {f:?}");
+            let f = found(&stepped(1.9, 2.6, 1.6), 3.6, m, spacing);
+            assert!(has_range(&f, "(1.90 to 2.60 mm"), "{m} at {spacing}: {f:?}");
         }
+    }
+}
+
+/// The same profile on a plate 40 mm wide: its end is a rim running across the end of a wide part,
+/// not the end of a bar (CamCraftLabs#1068, and the review of CamCraftLabs#1063 in
+/// `wall_var_join.rs`). The step's height is no wall there, at any spacing.
+#[test]
+fn the_same_step_on_a_wide_plate_is_a_rim() {
+    for spacing in [2.0, 1.0, 0.5, 0.25] {
+        let f = found(&stepped(1.9, 2.6, 1.6), 40.0, "pp", spacing);
+        assert!(f.is_empty(), "{spacing}: {f:?}");
+    }
+}
+
+/// A step up and back down in the middle of a plate is no end of the part: the part goes on past
+/// it on both sides, and its thick middle is no wall of the step's own (CamCraftLabs#1099).
+#[test]
+fn a_step_in_the_middle_of_a_plate_is_no_thick_end() {
+    let top = [
+        [0.0, 1.9],
+        [8.0, 1.9],
+        [8.0, 2.6],
+        [10.0, 2.6],
+        [10.0, 1.9],
+        [18.0, 1.9],
+    ];
+    for spacing in [2.0, 1.0, 0.5, 0.25] {
+        let f = found(&top, 3.6, "pp", spacing);
+        assert!(f.is_empty(), "{spacing}: {f:?}");
     }
 }
 

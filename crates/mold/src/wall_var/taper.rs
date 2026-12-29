@@ -18,10 +18,10 @@ pub(super) struct Pairs {
     pub(super) far: Vec<Option<usize>>,
     /// The thicknesses each skin carries back to the skin its rays meet, sorted: the two skins of a
     /// wall face each other across it (CamCraftLabs#1053).
-    rays: BTreeMap<(usize, usize), Vec<f64>>,
+    pub(super) rays: BTreeMap<(usize, usize), Vec<f64>>,
     /// The thinnest wall each skin carries to the skin across: a wall measure whose two skins face
     /// each other nearly parallel, and not the height of a narrow end of the part (`narrow`).
-    thinnest: BTreeMap<(usize, usize), f64>,
+    pub(super) thinnest: BTreeMap<(usize, usize), f64>,
     /// For each wall measure between nearly parallel skins, across the pull or beside a taper: one
     /// of the two is narrower than the nominal wall and stands out of the part
     /// (`super::rim::is_narrow`). False for the others: nothing asks for them.
@@ -29,6 +29,10 @@ pub(super) struct Pairs {
     /// The samples whose measure is the height of a rim or a ledge (`super::rim::is_ledge`): they
     /// are in no region.
     pub(super) ledge: Vec<bool>,
+    /// The samples whose measure is the thick end of a step at the end of the part
+    /// (`super::rim::step_end`, CamCraftLabs#1099): the measure is a wall of its own there, and the
+    /// ledge rule leaves it in.
+    pub(super) step_end: Vec<bool>,
     /// The skins on top and the thicknesses of the measures left out as the width of a low rim on one
     /// face of a plate (`plate_rim::plate_rim_top`, CamCraftLabs#1322): they tell
     /// `plate_rim::is_rim_height` which heights are the height of the rim with the plate.
@@ -46,6 +50,7 @@ pub(super) fn pairs(p: &Part) -> Pairs {
         thinnest: BTreeMap::new(),
         narrow: vec![false; field.samples.len()],
         ledge: Vec::new(),
+        step_end: Vec::new(),
         rim_widths: Vec::new(),
         skins,
     };
@@ -76,6 +81,13 @@ pub(super) fn pairs(p: &Part) -> Pairs {
     for list in all.rays.values_mut() {
         list.sort_by(f64::total_cmp);
     }
+    all.step_end = (0..field.samples.len())
+        .map(|i| {
+            (field.wall(i)).is_some_and(|t| {
+                t >= p.nominal - SAME_LENGTH && super::rim::step_end(p, i, t, &all)
+            })
+        })
+        .collect();
     all.ledge = (0..field.samples.len())
         .map(|i| (field.wall(i)).is_some_and(|t| super::rim::is_ledge(p, i, t, &all)))
         .collect();
