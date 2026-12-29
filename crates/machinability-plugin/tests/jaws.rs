@@ -338,11 +338,15 @@ fn the_view_frames_the_jaws_after_the_draw() {
     let drawn = body
         .find("draw_script(&script, &mut names)")
         .expect("the draw");
+    // Fit frames the selection when there is one, so the faces of a step must not stay selected.
+    let clear = body
+        .find("run(\"select.set\", &json!({\"items\": []}))")
+        .expect("the selection is cleared");
     let fit = body.find("run(\"view.fit\"").expect("the view is framed");
     let status = body.find("jaws::status(&drawn)").expect("the status");
     assert!(
-        drawn < fit && fit < status,
-        "the view stands between the draw and the status"
+        drawn < clear && clear < fit && fit < status,
+        "the draw, the selection, the view, the status"
     );
     // A refused view command cannot take the jaws back: it only says so in the log.
     assert!(body.contains("the view is not framed on the jaws"));

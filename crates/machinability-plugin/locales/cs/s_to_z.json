@@ -58,7 +58,7 @@
   "step.each": "Jedno stisknutí, jedno místo.",
   "step.fixed.consider": "Opraveno. Místa ke zvážení: {before} → {after}",
   "step.fixed.must": "Opraveno. Nutno opravit: {before} → {after}",
-  "step.fixed.must.more": "Opraveno. Nutno opravit: {before} → {after}. Úprava změnila díl, a kontrola počítá místa, které díl před ní neměl.",
+  "step.fixed.must.more": "Opraveno. Nutno opravit: {before} → {after}. Úprava změnila díl, a kontrola počítá místa, která díl před ní neměl.",
   "step.head": "Krok {k} z {n}",
   "step.left.few": "Rohy, které zůstávají, jak jsou: {n}.",
   "step.left.many": "Rohy, které zůstávají, jak jsou: {n}.",

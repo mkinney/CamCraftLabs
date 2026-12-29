@@ -190,8 +190,8 @@ fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
     assert_eq!(shown.status, MADE);
     let (reply, shown) = hear(&last, 5, "part");
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    // The undo says that the check is back (CamCraftLabs#1546).
-    assert_eq!(shown.status, t("status.check_back"));
+    // What the step said when it was drawn again, not the line of the first undo (CamCraftLabs#1546).
+    assert_eq!(shown.status, p.status);
     // The check of another shape, or of another design, is not of the part of that mold.
     let before = |spoken: &str| Some((last.clone(), spoken.to_string()));
     let other = Last::drawn(before("en"), &p, &token("a", 6), Some("x".into()));
@@ -203,6 +203,17 @@ fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
     assert_eq!(other.expect("record").made, None);
     let same = Last::drawn(before("en"), &p, &token("a", 6), part());
     assert!(same.expect("record").made.is_some());
+}
+
+/// The kept panel in the work folder says the same after the undo as the record: **Show all** draws it
+/// again without a selection (CamCraftLabs#1546). The run is wasm glue, so its source is held.
+#[test]
+fn the_kept_panel_does_not_say_blue_after_the_undo() {
+    let source = include_str!("../src/component/make.rs");
+    let at = |what: &str| source.find(what).unwrap_or_else(|| panic!("{what}"));
+    let made = at("last.with_made(");
+    let said = at("planned.panel.status = last.status.clone();");
+    assert!(made < said && said < at("write_kept(&planned.panel)?;"));
 }
 
 /// The sequence that CI clicks through in SolidCraft expects the line that the plan of its design gives.

@@ -104,6 +104,20 @@ fn an_undo_of_the_mold_does_not_say_that_the_place_is_blue() {
         Some(blue.as_str()),
         "nothing is blue after the undo"
     );
+    // A click on a finding, or a step drawn again, after the undo selects faces: the listener
+    // keeps what that said, under its own token and under the new one that the click gives.
+    for said in ["status.clicked", "step.rest.blue"].map(moldability_plugin::text::t) {
+        let clicked = last.clone().moved(&token("a", 3), said).unwrap();
+        assert!(clicked.made.is_some(), "a redo is still the mold");
+        for revision in [3, 4] {
+            let (_, shown) = changed(Some(&clicked), &token("a", revision), || shape(100.0));
+            assert_eq!(
+                shown.map(|s| s.status).as_deref(),
+                Some(said),
+                "r{revision}"
+            );
+        }
+    }
     // Without a mold the undo gives the check's own status back.
     let plain = Last::new(&token("a", 1), shape(100.0), &blue).unwrap();
     let (_, shown) = changed(Some(&plain), &token("a", 2), || shape(100.0));

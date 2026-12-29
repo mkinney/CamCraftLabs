@@ -261,14 +261,11 @@ fn the_grey_reason_stands_after_the_findings() {
         .iter()
         .position(|i| i.text == reason)
         .expect("the reason in the list");
-    assert_ne!(
-        list.first().map(|i| i.text.as_str()),
-        Some(reason.as_str()),
-        "the list starts with the reason"
-    );
-    assert!(
-        list[..at].iter().any(|i| !i.text.is_empty()),
-        "nothing stands before the reason: {:?}",
-        &list[..at]
-    );
+    // Every finding of the check, the last one too, stands before the reason.
+    let lines = &s.model.overview;
+    assert!(lines.len() > 1, "the part has findings");
+    for line in lines {
+        let last = list.iter().rposition(|i| i.id == line.id);
+        assert!(last.is_some_and(|p| p < at), "{line:?}: {last:?}, {at}");
+    }
 }

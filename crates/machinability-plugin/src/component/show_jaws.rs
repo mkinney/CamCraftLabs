@@ -84,10 +84,12 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     let script = jaws_script::commands(&drawn, &sizes, &old);
     let mut names = Names::new();
     draw_script(&script, &mut names).map_err(drawing)?;
-    // The view frames the jaws that were drawn, not the part alone where the view stood before
-    // (CamCraftLabs#1546, the fourth window test). A refused view command cannot take the jaws
-    // back, so the log says so.
-    if let Err(e) = run("view.fit", &json!({})) {
+    // The view frames the part in the jaws that were drawn (CamCraftLabs#1546, the fourth window
+    // test). SolidCraft's Fit frames what is selected, when something is, and a rating or a step
+    // leaves its faces selected: so the selection goes first. A refused command cannot take the
+    // jaws back, so the log says so.
+    let framed = run("select.set", &json!({"items": []})).and_then(|_| run("view.fit", &json!({})));
+    if let Err(e) = framed {
         say(
             log::Level::Warn,
             &format!("machinability: the view is not framed on the jaws ({e:?})"),

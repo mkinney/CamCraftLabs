@@ -104,8 +104,11 @@ impl Last {
         self
     }
 
-    /// The record after **Make mold** said `status`; `shape` is that of the design now.
+    /// The record after **Make mold** said `status`; `shape` is that of the design now. The check's
+    /// own status becomes the line for the Undo, which leaves no face selected: "Blue on the part"
+    /// would be wrong then (CamCraftLabs#1546). A click or a step after the Undo replaces it.
     pub fn with_made(mut self, shape: Option<String>, status: &str) -> Last {
+        self.status = t("status.check_back").into();
         self.made = shape.map(|fingerprint| Made {
             fingerprint,
             status: status.into(),
@@ -321,13 +324,7 @@ pub fn changed(
         Now::Checked => (
             json!({"checked": true, "stale": false}),
             Some(Shown {
-                // Back from the mold the faces are not selected any more (CamCraftLabs#1546):
-                // the status does not say that the place of the step is blue.
-                status: if last.made.is_some() {
-                    t("status.check_back").into()
-                } else {
-                    last.status.clone()
-                },
+                status: last.status.clone(),
                 cells: last.give_back(),
             }),
         ),

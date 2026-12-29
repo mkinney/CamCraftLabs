@@ -58,7 +58,7 @@
   "step.each": "한 번 누를 때 한 곳.",
   "step.fixed.consider": "수정했습니다. 고려할 곳: {before} → {after}",
   "step.fixed.must": "수정했습니다. 꼭 고칠 곳: {before} → {after}",
-  "step.fixed.must.more": "수정했습니다. 꼭 고칠 곳: {before} → {after}. 수정으로 부품이 바뀌어, 검사 전 부품에 없던 장소도 셉니다.",
+  "step.fixed.must.more": "수정했습니다. 꼭 고칠 곳: {before} → {after}. 수정으로 부품이 바뀌어, 검사는 수정 전 부품에 없던 곳도 셉니다.",
   "step.head": "단계 {k}/{n}",
   "step.left.one": "코너 {n}개는 그대로 남습니다.",
   "step.left.other": "코너 {n}개는 그대로 남습니다.",

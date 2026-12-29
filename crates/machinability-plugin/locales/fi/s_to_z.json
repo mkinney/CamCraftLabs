@@ -58,6 +58,7 @@
   "step.each": "Yksi kohta napsautusta kohden.",
   "step.fixed.consider": "Korjattu. Harkittavia kohtia: {before} → {after}",
   "step.fixed.must": "Korjattu. Korjattavia kohtia: {before} → {after}",
+  "step.fixed.must.more": "Korjattu. Korjattavia kohtia: {before} → {after}. Korjaus muutti osaa, ja tarkistus laskee kohtia, joita osassa ei ollut ennen sitä.",
   "step.head": "Vaihe {k}/{n}",
   "step.left.one": "{n} nurkka jää ennalleen.",
   "step.left.other": "{n} nurkkaa jää ennalleen.",

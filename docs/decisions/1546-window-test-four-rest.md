@@ -11,12 +11,13 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
 
 **Decided.**
 
-- **After Undo of Make mold** (box 5, and NIT 5 with it): the status of the check comes back with
-  the check. Back from the mold the faces of the step are not selected any more, so the status is
-  the new `status.check_back` ("The check of the part is back: its steps stand as before, and
-  nothing is selected."), and not the old "Blue on the part" line. The status is shared by the
-  tabs All and Mold, so neither keeps the line from Fix (NIT 5). `stale.rs` `changed`, tested in
-  `tests/stale.rs` and `tests/made.rs`.
+- **After Undo of Make mold** (box 5): SolidCraft's undo clears the selection, so the status is the
+  new `status.check_back` ("The check of the part is back: its steps stand as before, and nothing
+  is selected."), and not the old "Blue on the part" line. **Make mold** puts it in the record
+  (`stale.rs` `with_made`) and in the kept panel (`component/make.rs`), so that a click on a
+  finding or a step after the Undo replaces it as any other status. The listener does not choose
+  the line: it cannot tell an Undo from a click, since both come with the checked shape and a new
+  token. Tested in `tests/stale.rs` and `tests/made.rs`.
 - **"Places to fix: 9 -> 13" now says why** (box 6): when a fix raises the number of places that
   must be fixed, the line after the fix is the new `step.fixed.must.more`: the fix changed the
   part, and the check counts places the part before it did not have. `steps::follow`, tested in
@@ -29,9 +30,10 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
 - **A refused mold is said before the press** (box 8, its second case): PR #1550 already made the
   check plan the mold and say a refusal in a short line, with the whole reason on a click
   (`tests/window_four.rs`). Nothing further here.
-- **Show jaws frames the view on the jaws** (NIT 3): after the draw, the run fits the view (the
-  best-effort `view.fit` of CamCraftLabs#1515's Make mold); a refused view command cannot take the
-  jaws back, so the log says so. `component/show_jaws.rs`, held by `tests/jaws.rs` as
+- **Show jaws frames the view on the jaws** (NIT 3): after the draw, the run clears the selection
+  and fits the view. SolidCraft 0.76.0's Fit frames the selection when there is one
+  (`crates/ui-egui/src/lib.rs`, `frame_view_bounds`), and a rating or a step leaves its faces
+  selected. A refused view command cannot take the jaws back, so the log says so. `component/show_jaws.rs`, held by `tests/jaws.rs` as
   `tests/make_it_cancel.rs` holds Make it's.
 
 **Answered, with the reason why SolidCraft does not allow it.**
@@ -67,6 +69,10 @@ can mend, and answers the rest with the reason why SolidCraft does not allow it,
   9 -> 13, which box 6 now says why -- so the head standing is right. CamCraftLabs#1550's box 4
   made the listener give the stored top back with the answer and the status; the next window test
   should re-check it.
+- **NIT 5, "Blue on the part" in the tabs All and Mold**: the status is one line under the counts,
+  the same for all tabs, and it does not change with the tab. After a step or a fix the faces are
+  selected, so the line is true in each tab. Only the line after the Undo of **Make mold**
+  was wrong, and it is mended above. The wording of the line is #1534's.
 - **NIT 6, the cut panel title**: SolidCraft's header puts the plugin's name before the panel's
   title ("Plugin . Machinability . ...") and cuts what does not fit; the plugin cannot change the
   host's header (machinability `PANEL_TITLE`).
@@ -89,7 +95,7 @@ while giving the findings the head of the tab, which is what the window test ask
   steps, and the places of a step stand under it; two numbers for one thing would ask which is
   true when they differ.
 
-**Cost to change.** `status.check_back` is one key in the catalogs and one `if` in `stale.rs`;
+**Cost to change.** `status.check_back` is one key in the catalogs and one line in `with_made`;
 `step.fixed.must.more` is one key and one branch in `follow`; the grey reason is one `extend`
 whose place can move back; the `view.fit` of Show jaws is best effort and can be dropped. The
 answers rest on SolidCraft 0.75.0/0.76.0 behaviour and change with it.
