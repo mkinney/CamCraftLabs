@@ -99,10 +99,9 @@ fn unit(tag: &str, c: &[char], mark: &str) -> String {
         "um" => after_placeholder,
         _ => false,
     };
-    if known
-        && !plain
-        && !next.is_some_and(|x| x.is_alphabetic() && !is_wide(*x) || "'\u{2019}".contains(*x))
-    {
+    // Turkish joins a suffix to a unit with an apostrophe: `0.25 mm'den`.
+    let elided = |x: char| tag != "tr" && "'\u{2019}".contains(x);
+    if known && !plain && !next.is_some_and(|x| x.is_alphabetic() && !is_wide(*x) || elided(*x)) {
         format!(" {word}")
     } else {
         String::new()
@@ -237,6 +236,7 @@ fn marks_are_the_numbers_units_placeholders_and_codes() {
             "MOLD-WALL：F{face}で{t} mmの壁",
         ),
         ("zh-CN", "PP is 0.25 mm", "PP为0.25 mm厚"),
+        ("tr", "under 0.25 mm, {t} mm", "0.25 mm'den az, {t} mm'lik"),
     ] {
         assert_eq!(marks("en", a), marks(tag, b), "{tag}: {a}");
     }

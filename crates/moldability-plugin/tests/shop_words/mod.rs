@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 30] = [
+const WORDS: [(&str, &str, &str); 32] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -50,6 +50,11 @@ const WORDS: [(&str, &str, &str); 30] = [
     // the EU's termbase; both plugins say face and contrassaída.
     ("pt", "face", "face"),
     ("pt", "undercut", "contrassaíd"),
+    // Turkish: the draft of a wall is the short form of the Machinability catalog (kalıptan çıkma açısı,
+    // where the glossary's draft is the CAD command); its ejector is the whole system, and the plugin
+    // names the pin.
+    ("tr", "draft", "çıkma açı"),
+    ("tr", "ejector", "itici"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.

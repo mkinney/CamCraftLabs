@@ -10,11 +10,11 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{draw_kept, draw_over, keep, last_check, status};
 use super::{
-    complete, export, fingerprint, hinge_marks, language, limits, model_faces, no_place, parts,
-    run, say, settings_for, token, values_for, with_pick,
+    export, fingerprint, hinge_marks, language, limits, model_faces, no_place, parts, run, say,
+    settings_for, token, values_for, with_pick,
 };
 use crate::text::{t, tf};
-use crate::{make_mold, mold_tab, options};
+use crate::{make_mold, options};
 use serde_json::{Value, json};
 
 fn refuse(why: &str) -> Result<Value, PluginError> {
@@ -75,9 +75,10 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     drop(text);
     // The rows name the faces of the part as it is now: after the mold is made the listener
     // marks them out of date, and an undo gives them back.
-    complete(&mut planned.panel, values.clone(), &s, bodies.len());
     let plan = Some(&planned.made.plan);
-    planned.panel.mold = mold_tab::tab(&s.process, Vec::new(), plan);
+    planned
+        .panel
+        .complete(values.clone(), &s, bodies.len(), plan);
     draw_kept(&planned.panel, &token_before, shape_before)?;
     let mut reply = planned.reply;
     if let Some(why) = &planned.refusal {
@@ -104,7 +105,15 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
             Err(e) => return Err(e),
         }
     }
-    let text = make_mold::status(&planned.made.plan);
+    // The view frames the mold that was made, not the part inside the block where the view
+    // was before (CamCraftLabs#1515). A refused view command cannot unmake the mold.
+    if let Err(e) = run("view.fit", &json!({})) {
+        say(
+            log::Level::Warn,
+            &format!("moldability: the view is not framed on the mold ({e:?})"),
+        );
+    }
+    let text = make_mold::made(&planned.made.plan, planned.panel.must());
     // The design is the mold now: the panel says so, and does not send the user to check it.
     if let Some(last) = last_check()? {
         let last = last.with_made(fingerprint(), &text);

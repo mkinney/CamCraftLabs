@@ -29,6 +29,7 @@
   "status.saved_report": "Avaliado. Relatório para a oficina: {file}",
   "status.saved_unreadable": "Não é possível ler a lista salva do painel ({reason}): clique em Check part.",
   "status.selected": "Faces da linha selecionadas e enquadradas. Escondidas? Mude o Visual Style do SolidCraft para Wireframe.",
+  "status.selected.hint": "Escondidas? Mude o Visual Style do SolidCraft para Wireframe.",
   "status.stale": "O projeto mudou desde esta avaliação: clique em Check part.",
   "status.threads.checked": "Agora verificadas como roscas: {threads}. Desfazer para voltar.",
   "status.threads.none": "Nenhum pré-furo de rosca a confirmar: a avaliação não propõe rosca.",

@@ -29,6 +29,7 @@
   "status.saved_report": "Ohodnoceno. Zpráva pro dílnu: {file}",
   "status.saved_unreadable": "Uložený seznam panelu nelze přečíst ({reason}): stiskněte Check part.",
   "status.selected": "Plochy řádku vybrány a přiblíženy. Jsou skryté? Nastavte Visual Style v SolidCraft na Wireframe.",
+  "status.selected.hint": "Jsou skryté? Nastavte Visual Style v SolidCraft na Wireframe.",
   "status.stale": "Návrh se od tohoto hodnocení změnil: stiskněte Check part.",
   "status.threads.checked": "Jako závity se nyní kontroluje: {threads}. Zpět vrátí změnu.",
   "status.threads.none": "Žádná díra na závit k potvrzení: hodnocení nenavrhuje závit.",

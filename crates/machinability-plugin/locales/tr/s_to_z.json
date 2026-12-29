@@ -29,6 +29,7 @@
   "status.saved_report": "Değerlendirildi. Atölye raporu: {file}",
   "status.saved_unreadable": "Panelin kayıtlı listesi okunamıyor ({reason}): Check part düğmesine tıklayın.",
   "status.selected": "Satırın yüzleri seçildi, görünüme sığdırıldı. Başka yüzlerin arkasında mı? SolidCraft'ta Visual Style: Wireframe.",
+  "status.selected.hint": "Başka yüzlerin arkasında mı? SolidCraft'ta Visual Style: Wireframe.",
   "status.stale": "Tasarım bu değerlendirmeden sonra değişti: Check part düğmesine tıklayın.",
   "status.threads.checked": "Artık diş olarak kontrol ediliyor: {threads}. Geri alma eski haline döndürür.",
   "status.threads.none": "Onaylanacak kılavuz altı deliği yok: gösterilen değerlendirme diş önermiyor.",

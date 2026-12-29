@@ -29,6 +29,7 @@
   "status.saved_report": "평가했습니다. 작업장 보고서: {file}",
   "status.saved_unreadable": "패널에 저장된 목록이 읽히지 않습니다({reason}): Check part를 누르세요.",
   "status.selected": "행의 면을 선택하고 화면에 맞췄습니다. 다른 면에 가려져 있으면 SolidCraft의 Visual Style을 Wireframe으로 설정하세요.",
+  "status.selected.hint": "다른 면에 가려져 있으면 SolidCraft의 Visual Style을 Wireframe으로 설정하세요.",
   "status.stale": "이 평가 이후로 설계가 변경되었습니다: Check part를 누르세요.",
   "status.threads.checked": "이제 나사로 검사합니다: {threads}. 실행 취소로 되돌립니다.",
   "status.threads.none": "확인할 탭 드릴 홀이 없습니다: 표시된 평가가 나사를 제안하지 않습니다.",

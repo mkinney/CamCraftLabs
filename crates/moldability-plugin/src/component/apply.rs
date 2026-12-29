@@ -8,8 +8,8 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{current, draw_kept, status};
 use super::{
-    checked, complete, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run,
-    say, settings_for, step, token, values_for, with_pick,
+    checked, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run, say,
+    settings_for, step, token, values_for, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::mold_tab;
@@ -145,7 +145,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         None => text.clone(),
     };
     panel.steps.told = Some(text.clone());
-    complete(panel, values, &s, bodies.len());
+    panel.complete(values, &s, bodies.len(), None);
     // The panel now shows the check of the changed design: the listener must not call it stale.
     draw_kept(panel, &token()?, fingerprint())?;
     step::select(&panel.steps, false);

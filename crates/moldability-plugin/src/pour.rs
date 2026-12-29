@@ -4,7 +4,8 @@
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::report::NONE_ROW;
-use crate::text::{t, tf};
+use crate::text::{language, t, tf};
+use findings::letters::upper;
 use mold::pour::{Advice, Pour};
 use plugin_panel::{WIDTH, wrap};
 use serde::{Deserialize, Serialize};
@@ -63,7 +64,7 @@ impl Shown {
                 } else {
                     &pour.order
                 };
-                out.extend(plain(&head.to_uppercase()));
+                out.extend(plain(&upper(language(), head)));
             }
             let lines = lines(k, step, self.open == Some(k));
             let id = |(i, text)| (format!("{ROW}{k}|{i}"), text);

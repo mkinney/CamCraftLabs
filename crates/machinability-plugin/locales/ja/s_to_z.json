@@ -29,6 +29,7 @@
   "status.saved_report": "評価しました。加工現場向けレポート：{file}",
   "status.saved_unreadable": "パネルの保存リストを読み込めません（{reason}）：「Check part」を押してください。",
   "status.selected": "行の面を選択して表示しました。他に隠れている場合は、SolidCraft の Visual Style を Wireframe にしてください。",
+  "status.selected.hint": "他に隠れている場合は、SolidCraft の Visual Style を Wireframe にしてください。",
   "status.stale": "この評価の後に設計が変更されています：「Check part」を押してください。",
   "status.threads.checked": "ねじとして確認するようになりました: {threads}。元に戻すで取り消せます。",
   "status.threads.none": "確認するタップ下穴ドリルの穴がありません：表示中の評価はねじを提案していません。",

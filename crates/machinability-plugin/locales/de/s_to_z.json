@@ -29,6 +29,7 @@
   "status.saved_report": "Bewertet. Werkstattbericht: {file}",
   "status.saved_unreadable": "Die gespeicherte Liste des Bereichs ist nicht lesbar ({reason}): „Check part“ drücken.",
   "status.selected": "Flächen der Zeile gewählt und eingerahmt. Verdeckt? In SolidCraft Visual Style auf Wireframe stellen.",
+  "status.selected.hint": "Verdeckt? In SolidCraft Visual Style auf Wireframe stellen.",
   "status.stale": "Die Konstruktion hat sich seit dieser Bewertung geändert: „Check part“ drücken.",
   "status.threads.checked": "Jetzt als Gewinde geprüft: {threads}. Rückgängig nimmt es zurück.",
   "status.threads.none": "Keine Kernlochbohrung zu bestätigen: die gezeigte Bewertung schlägt kein Gewinde vor.",

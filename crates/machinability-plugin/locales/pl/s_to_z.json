@@ -29,6 +29,7 @@
   "status.saved_report": "Oceniono. Raport dla warsztatu: {file}",
   "status.saved_unreadable": "Nie można odczytać zapisanej listy panelu ({reason}): naciśnij „Check part”.",
   "status.selected": "Zaznaczono i wykadrowano powierzchnie wiersza. Zasłonięte? Ustaw w SolidCraft Visual Style na Wireframe.",
+  "status.selected.hint": "Zasłonięte? Ustaw w SolidCraft Visual Style na Wireframe.",
   "status.stale": "Projekt zmienił się od czasu tej oceny: naciśnij „Check part”.",
   "status.threads.checked": "Teraz sprawdzane jako gwinty: {threads}. Cofnij, aby wrócić.",
   "status.threads.none": "Brak otworu pod gwint do potwierdzenia: ta ocena nie proponuje gwintu.",

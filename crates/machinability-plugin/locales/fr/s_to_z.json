@@ -29,6 +29,7 @@
   "status.saved_report": "Évaluation faite. Rapport d'atelier : {file}",
   "status.saved_unreadable": "La liste enregistrée du panneau est illisible ({reason}) : appuyez sur Check part.",
   "status.selected": "Faces de la ligne sélectionnées et cadrées. Masquées par d'autres ? Réglez Visual Style de SolidCraft sur Wireframe.",
+  "status.selected.hint": "Masquées par d'autres ? Réglez Visual Style de SolidCraft sur Wireframe.",
   "status.stale": "La conception a changé depuis cette évaluation : appuyez sur Check part.",
   "status.threads.checked": "Vérifiés maintenant comme filetages : {threads}. Annuler pour revenir en arrière.",
   "status.threads.none": "Aucun avant-trou au foret pour taraud à confirmer : l'évaluation affichée ne propose aucun filetage.",

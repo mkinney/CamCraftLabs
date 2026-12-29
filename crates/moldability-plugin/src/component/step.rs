@@ -88,7 +88,7 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
         let tab = lines::clicked(&first_tab()?, n);
         keep_open(&tab)?;
         keep_failed(None)?;
-        draw(kept::first_cells(&tab), "")?;
+        draw(kept::first_cells(&tab, stored("settings")?.as_ref()), "")?;
         return Ok(json!({"selected": null, "mold": n, "open": tab.open.is_some()}));
     }
     let mut panel = match current()? {

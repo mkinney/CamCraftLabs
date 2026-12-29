@@ -4,6 +4,14 @@
   "design": "draft.sc",
   "params": {},
   "expect": {
-    "reply": {"result": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}}
+    "reply": {
+      "result": {
+        "finding_count": 3,
+        "rules": {
+          "MOLD-DRAFT": 2,
+          "MOLD-CORNER": 1
+        }
+      }
+    }
   }
 }

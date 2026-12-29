@@ -29,6 +29,7 @@
   "status.saved_report": "已评级。车间报告：{file}",
   "status.saved_unreadable": "无法读取面板保存的列表（{reason}）：请按“Check part”。",
   "status.selected": "已选中该行的面并缩放到视图。被其他面挡住？请将 SolidCraft 的 Visual Style 设为 Wireframe。",
+  "status.selected.hint": "被其他面挡住？请将 SolidCraft 的 Visual Style 设为 Wireframe。",
   "status.stale": "本次评级后设计已更改：请按“Check part”。",
   "status.threads.checked": "现在按螺纹检查：{threads}。撤销可恢复。",
   "status.threads.none": "没有可确认的螺纹底孔钻头孔：当前显示的评级未建议任何螺纹。",

@@ -103,9 +103,9 @@ function showResult(r, name) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
-  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : words("No findings", "en");
+  const problems = findings.length ? c.problems.charAt(0).toLocaleUpperCase($("language").value) + c.problems.slice(1) : words("No findings", "en");
   $("problems").replaceChildren(`${c.rating.text} `, problems);
-  $("facts").replaceChildren(...summaryParts(c, r.reader, isStl(name)).map((p) => (p.own ? words(p.text) : p.text)));
+  $("facts").replaceChildren(...summaryParts(c, r.reader, isStl(name), $("language").value).map((p) => (p.own ? words(p.text) : p.text)));
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({});
