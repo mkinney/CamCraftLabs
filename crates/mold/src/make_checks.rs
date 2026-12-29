@@ -199,3 +199,10 @@ pub fn dowels_clear(cuts: &[Cut], cavity: (V, V)) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// The name of the file `file`: a script or a stored plan carries no local folder.
+pub(crate) fn file_name(file: &str) -> String {
+    std::path::Path::new(file)
+        .file_name()
+        .map_or_else(|| file.to_string(), |n| n.to_string_lossy().into_owned())
+}

@@ -75,7 +75,7 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    the pull direction (the way the moving half leaves the part), the height of the parting plane (-1: the lowest point of the part along the pull, or for injection molding the top of a rounded or chamfered lower edge) and
    an optional texture depth, and the side actions: the ways slides leave the part, across the
    pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
-   PP, pull +Z, no side action.
+   PP, pull +Z, no side action. The next time the dialog shows what you chose.
    For another direction, set the pull to **From a picked face or edge** and click one flat face
    (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
    +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which

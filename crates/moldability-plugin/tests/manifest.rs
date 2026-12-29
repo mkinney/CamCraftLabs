@@ -145,14 +145,11 @@ fn only_the_commands_the_code_calls_are_asked_for() {
 }
 
 #[test]
-fn the_check_is_a_ribbon_button_and_the_panel_is_declared() {
+fn the_check_is_a_job_and_the_panel_is_declared() {
     let m = m();
     let check = &m["runtime"]["entries"][0];
     assert_eq!(check["name"], "check");
     assert_eq!(check["job"], true);
-    assert_eq!(check["slots"][0]["kind"], "ribbon");
-    assert_eq!(check["slots"][0]["name"], manifest::RIBBON_TAB);
-    assert_eq!(check["slots"][0]["label"], manifest::RIBBON_LABEL);
     assert_eq!(
         m["runtime"]["ui"],
         moldability_plugin::report::panel_declarations()

@@ -145,7 +145,8 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         None => text.clone(),
     };
     panel.steps.told = Some(text.clone());
-    panel.complete(values, &s, bodies.len(), None);
+    after.complete(values, &s, &marks, &bodies, bodies.len());
+    let panel = &after.panel;
     // The panel now shows the check of the changed design: the listener must not call it stale.
     draw_kept(panel, &token()?, fingerprint())?;
     step::select(&panel.steps, false);

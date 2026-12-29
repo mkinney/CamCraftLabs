@@ -84,7 +84,7 @@
   "entry.report-save.text": "Rivaluta il progetto e scrive un rapporto per l'officina, una pagina web, in machinability-report.html nella cartella di lavoro.",
   "entry.set-intent.text": "Salva nel progetto materiale, macchina, finitura, utensile minimo, grezzo, tempra e accoppiamento ad angoli vivi; ogni valutazione li usa. Un solo Annulla.",
   "entry.set-intent.title": "Imposta l'intento di lavorazione",
-  "entry.settings.text": "Solo dal pannello: apre le impostazioni della valutazione (materiale, direzioni utensile, utensile, grezzo e corsa della macchina).",
+  "entry.settings.text": "Apre le impostazioni della valutazione (materiale, direzioni utensile, utensile, grezzo e corsa della macchina).",
   "entry.settings.title": "Impostazioni",
   "entry.show-all.text": "Solo dal pannello: elenca di nuovo i rilievi di ogni regola dopo un clic sulla riga di una regola.",
   "entry.show-all.title": "Mostra tutto",

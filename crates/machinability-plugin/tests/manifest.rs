@@ -142,10 +142,6 @@ fn command_entries_carry_only_command_fields() {
     }
     let rate = &m["runtime"]["entries"][0];
     assert_eq!(rate["name"], "rate");
-    assert_eq!(
-        rate["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate"}])
-    );
     assert_eq!(rate["input_schema"]["title"], "Rate this design");
     let changed = m["runtime"]["entries"]
         .as_array()

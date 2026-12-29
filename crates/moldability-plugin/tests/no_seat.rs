@@ -25,12 +25,12 @@ fn the_machine_list_says_which_machines_have_no_seat() {
     // Galomb B-100 gives no seat in its data: the list says so before the press.
     assert_eq!(
         title(&list, "galomb-b100"),
-        "Galomb B-100 (no known nozzle seat)"
+        "Galomb B-100 (Make mold stays grey: no known nozzle seat)"
     );
     // The three machines whose data gives a seat are plain, and every other says so.
     let seated = ["morgan-g100t", "tormach", "pim-150a"];
     for (id, name) in &list {
-        let marked = name.contains("(no known nozzle seat)");
+        let marked = name.contains("no known nozzle seat");
         assert_eq!(marked, !seated.contains(&id.as_str()), "{id}: {name}");
     }
 }

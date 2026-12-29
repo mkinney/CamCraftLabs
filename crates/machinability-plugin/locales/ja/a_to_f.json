@@ -84,7 +84,7 @@
   "entry.report-save.text": "再評価し、作業フォルダーのmachinability-report.htmlに現場向けレポート（Webページ）を書き出します。",
   "entry.set-intent.text": "材質、機械、仕上げ、最小工具、素材、焼入れ、角形はめ合いを設計に保存し、評価に使う。元に戻すは一回分。",
   "entry.set-intent.title": "加工意図を設定",
-  "entry.settings.text": "パネル専用。評価の設定（材質、工具方向、工具、素材、機械のストローク）を開く。",
+  "entry.settings.text": "評価の設定（材質、工具方向、工具、素材、機械のストローク）を開く。",
   "entry.settings.title": "設定",
   "entry.show-all.text": "パネル専用。ルールの行をクリックした後、全ルールの指摘事項を再び一覧表示する。",
   "entry.show-all.title": "すべて表示",

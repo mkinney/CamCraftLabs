@@ -104,7 +104,7 @@ fn the_tab_mold_says_what_is_missing_above_its_list() {
     let none = panel("boss", &json!({}));
     assert_eq!(
         text(&none.cells(), "say-mold"),
-        "Missing before a mold can be made: No injection machine is chosen."
+        "Missing before a mold can be made: No injection machine is chosen. Press Settings and choose one."
     );
     let mut ready = panel("boss", &json!({"machine": "pim-150a", "material": "ps"}));
     assert_eq!(

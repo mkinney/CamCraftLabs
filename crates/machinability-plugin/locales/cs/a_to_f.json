@@ -88,7 +88,7 @@
   "entry.report-save.text": "Znovu ohodnotí návrh a zapíše zprávu pro dílnu do machinability-report.html v pracovní složce.",
   "entry.set-intent.text": "Uloží do návrhu materiál, stroj, povrch, nejmenší nástroj, polotovar, kalení a lícování pro každé hodnocení. Jeden krok zpět.",
   "entry.set-intent.title": "Nastavit záměr obrábění",
-  "entry.settings.text": "Jen panel: otevře nastavení hodnocení (materiál, směry nástroje, nástroj, polotovar a pojezd stroje).",
+  "entry.settings.text": "Otevře nastavení hodnocení (materiál, směry nástroje, nástroj, polotovar a pojezd stroje).",
   "entry.settings.title": "Nastavení",
   "entry.show-all.text": "Jen panel: po kliknutí na řádek pravidla znovu vypíše nálezy všech pravidel.",
   "entry.show-all.title": "Zobrazit vše",

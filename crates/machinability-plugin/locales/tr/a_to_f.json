@@ -84,7 +84,7 @@
   "entry.report-save.text": "Tasarımı yeniden değerlendirir ve atölye raporunu (tek web sayfası) çalışma klasörüne yazar: machinability-report.html.",
   "entry.set-intent.text": "Tasarıma yazar: malzeme, tezgah, yüzey kalitesi, en küçük takım, ham parça, sertleştirme, köşeli geçme. Her değerlendirme kullanır; tek geri alma.",
   "entry.set-intent.title": "İşleme koşullarını belirle",
-  "entry.settings.text": "Yalnızca panel: değerlendirme ayarlarını açar (malzeme, takım yönleri, takım, ham parça ve eksen hareket mesafesi).",
+  "entry.settings.text": "Değerlendirme ayarlarını açar (malzeme, takım yönleri, takım, ham parça ve eksen hareket mesafesi).",
   "entry.settings.title": "Ayarlar",
   "entry.show-all.text": "Yalnızca panel: bir kural satırına tıklandıktan sonra tüm kuralların bulgularını yeniden listeler.",
   "entry.show-all.title": "Tümünü göster",

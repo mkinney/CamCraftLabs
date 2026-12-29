@@ -84,7 +84,7 @@
   "entry.report-save.text": "Újra értékeli a tervet, és műhelyjelentést (egy weblapot) ír a munkamappa machinability-report.html fájljába.",
   "entry.set-intent.text": "A tervbe menti: anyag, gép, felületi minőség, min. szerszám, előgyártmány, edzés, szögletes illesztés; mindig ezzel értékel. Egy visszavonás.",
   "entry.set-intent.title": "Megmunkálási szándék megadása",
-  "entry.settings.text": "Csak a panelen: megnyitja az értékelés beállításait (anyag, szerszámirányok, szerszám, előgyártmány és a gép mozgástartománya).",
+  "entry.settings.text": "Megnyitja az értékelés beállításait (anyag, szerszámirányok, szerszám, előgyártmány és a gép mozgástartománya).",
   "entry.settings.title": "Beállítások",
   "entry.show-all.text": "Csak a panelen: egy szabálysorra kattintás után ismét minden szabály észrevételeit felsorolja.",
   "entry.show-all.title": "Mind megjelenítése",

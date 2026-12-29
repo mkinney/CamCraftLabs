@@ -39,7 +39,7 @@ In the SolidCraft app:
    (Install plugin… or Install from URL…), MoldCraft from `Cyber-Tec-3D/solidcraft-mold`. Moldability
    asks for the `file` group and its work folder and 512 MiB of memory; approve what the review
    shows. MoldCraft asks for nothing.
-2. Open a part. On the **Inspect** tab, **Moldability** → **check**: the dialog defaults are the
+2. Open a part. Click **Moldability** on the **Inspect** tab: the dialog's first values are the
    checks' defaults (injection, PP, pull +Z, the parting plane at the part's lowest point), and the
    panel lists the findings.
 3. Where a finding says draft is missing, **Fix draft** (tab **All**) tapers the faces the

@@ -84,7 +84,7 @@
   "entry.report-save.text": "Arvioi mallin uudelleen ja kirjoittaa konepajaraportin, yhden verkkosivun, työkansion tiedostoon machinability-report.html.",
   "entry.set-intent.text": "Tallentaa malliin: materiaali, kone, pinnanlaatu, pienin työkalu, aihio, karkaisu, teräväkulmainen sovite; joka arvio käyttää niitä. Yksi kumoamisvaihe.",
   "entry.set-intent.title": "Määritä koneistuksen lähtötiedot",
-  "entry.settings.text": "Vain paneelissa: avaa arvioinnin asetukset (materiaali, työkalun suunnat, työkalu, aihio ja koneen liikealue).",
+  "entry.settings.text": "Avaa arvioinnin asetukset (materiaali, työkalun suunnat, työkalu, aihio ja koneen liikealue).",
   "entry.settings.title": "Asetukset",
   "entry.show-all.text": "Vain paneelissa: näyttää taas kaikkien sääntöjen havainnot, kun sääntöriviä on napsautettu.",
   "entry.show-all.title": "Näytä kaikki",

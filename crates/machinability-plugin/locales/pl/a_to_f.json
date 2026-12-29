@@ -88,7 +88,7 @@
   "entry.report-save.text": "Ponownie ocenia projekt i zapisuje raport dla warsztatu, jedną stronę WWW, do machinability-report.html w folderze roboczym.",
   "entry.set-intent.text": "Zapisuje w projekcie do ocen: materiał, obrabiarkę, powierzchnię, min. narzędzie, półfabrykat, hartowanie, kanciastą część. Jeden krok cofania.",
   "entry.set-intent.title": "Ustaw założenia obróbki",
-  "entry.settings.text": "Tylko panel: otwiera ustawienia oceny (materiał, kierunki narzędzia, narzędzie, półfabrykat i przesuw obrabiarki).",
+  "entry.settings.text": "Otwiera ustawienia oceny (materiał, kierunki narzędzia, narzędzie, półfabrykat i przesuw obrabiarki).",
   "entry.settings.title": "Ustawienia",
   "entry.show-all.text": "Tylko panel: po kliknięciu wiersza reguły znów pokazuje uwagi wszystkich reguł.",
   "entry.show-all.title": "Pokaż wszystko",

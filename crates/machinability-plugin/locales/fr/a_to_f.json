@@ -84,7 +84,7 @@
   "entry.report-save.text": "Réévalue la conception et écrit un rapport d'atelier, une page web, dans machinability-report.html (dossier de travail).",
   "entry.set-intent.text": "Garde matière, machine, état de surface, outil mini, brut, trempe et ajustement carré dans la conception, pour toute évaluation. Une annulation.",
   "entry.set-intent.title": "Définir l'intention d'usinage",
-  "entry.settings.text": "Panneau seul : ouvre les paramètres d'évaluation (matière, directions d'outil, outil, brut et course de la machine).",
+  "entry.settings.text": "Ouvre les paramètres d'évaluation (matière, directions d'outil, outil, brut et course de la machine).",
   "entry.settings.title": "Paramètres",
   "entry.show-all.text": "Panneau seul : réaffiche les constats de toutes les règles après un clic sur la ligne d'une règle.",
   "entry.show-all.title": "Tout afficher",

@@ -84,7 +84,7 @@
   "entry.report-save.text": "Beoordeelt het ontwerp opnieuw en schrijft een werkplaatsrapport, een webpagina, naar machinability-report.html in de werkmap.",
   "entry.set-intent.text": "Bewaart materiaal, machine, oppervlaktekwaliteit, kleinste gereedschap, ruw materiaal, gehard en vierkante passing voor elke beoordeling. Eén undo-stap.",
   "entry.set-intent.title": "Bewerkingsintentie instellen",
-  "entry.settings.text": "Alleen paneel: opent de beoordelingsinstellingen (materiaal, gereedschapsrichtingen, gereedschap, ruw materiaal en slag van de machine).",
+  "entry.settings.text": "Opent de beoordelingsinstellingen (materiaal, gereedschapsrichtingen, gereedschap, ruw materiaal en slag van de machine).",
   "entry.settings.title": "Instellingen",
   "entry.show-all.text": "Alleen paneel: toont weer de bevindingen van elke regel nadat op een regelrij is geklikt.",
   "entry.show-all.title": "Alles tonen",
