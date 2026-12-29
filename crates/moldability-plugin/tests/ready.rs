@@ -338,7 +338,13 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
             write(&mut screen, cells.into_iter().filter(of_panel).collect());
             let drawn = screen.clone();
             let hear = |now: Value, volume| {
-                changed(Some(&last), &now, || shape(volume), || Some(kept_tab(&p.mold))).1
+                changed(
+                    Some(&last),
+                    &now,
+                    || shape(volume),
+                    || Some(kept_tab(&p.mold)),
+                )
+                .1
             };
             for (now, volume) in [(token("a", 2), 90.0), (token("b", 1), 100.0)] {
                 let Shown { status, cells } = hear(now, volume).unwrap();

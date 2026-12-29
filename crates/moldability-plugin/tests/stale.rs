@@ -32,7 +32,12 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     assert_eq!(status.map(|s| s.status).as_deref(), Some(STALE));
 
     let again = Last::new(&token("a", 3), shape(90.0), DONE).unwrap();
-    let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"), || None);
+    let (reply, status) = changed(
+        Some(&again),
+        &token("a", 3),
+        || panic!("same token"),
+        || None,
+    );
     assert_eq!(reply, json!({"checked": true, "stale": false}));
     assert_eq!(status, None);
 }
@@ -99,7 +104,12 @@ fn an_undo_gives_the_status_back() {
 #[test]
 fn another_design_and_a_shape_that_cannot_be_read_are_not_current() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
-    let (_, status) = changed(Some(&last), &token("b", 1), || panic!("not measured"), || None);
+    let (_, status) = changed(
+        Some(&last),
+        &token("b", 1),
+        || panic!("not measured"),
+        || None,
+    );
     assert_eq!(status.map(|s| s.status).as_deref(), Some(OTHER_DESIGN));
     let (_, status) = changed(Some(&last), &token("a", 2), || None, || None);
     assert_eq!(status.map(|s| s.status).as_deref(), Some(STALE));
@@ -179,9 +189,14 @@ fn the_restored_tab_keeps_its_plus_lines() {
         .with_mold(&tab);
     let last = Last::from_json(&last.to_json()).expect("reads");
     // The checked shape under a new token: the tab comes back from its own key, as it was.
-    let shown = changed(Some(&last), &token("a", 2), || shape(100.0), || Some(kept_tab(&tab)))
-        .1
-        .expect("shown");
+    let shown = changed(
+        Some(&last),
+        &token("a", 2),
+        || shape(100.0),
+        || Some(kept_tab(&tab)),
+    )
+    .1
+    .expect("shown");
     let texts: Vec<&str> = shown
         .cells
         .iter()
