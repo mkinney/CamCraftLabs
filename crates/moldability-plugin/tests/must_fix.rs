@@ -133,4 +133,9 @@ fn make_mold_frames_the_mold_after_it_makes_it() {
         fit > made.expect("the commands run"),
         "framed after the commands"
     );
+    // Fit frames the selection when there is one: the faces of a finding or a step go first
+    // (CamCraftLabs#1546).
+    let clear = source.find("run(\"select.set\", &json!({\"items\": []}))");
+    let clear = clear.expect("the selection is cleared");
+    assert!(made < Some(clear) && clear < fit, "cleared before the fit");
 }

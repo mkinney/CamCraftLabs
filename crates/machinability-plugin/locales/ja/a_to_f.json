@@ -209,7 +209,7 @@
   "field.intent.tool": "最小工具直径（0 = 変更なし）",
   "field.jaws.kind": "ジョー",
   "field.jaws.kind.help": "ジョーの種類。空のときは、ジョーのペアである最初の固定方法が提案する種類。生爪は最後です。",
-  "field.jaws.setup": "側",
+  "field.jaws.setup": "側（空欄：提案どおり）",
   "field.jaws.setup.help": "ジョーが閉じる段取りの側（`top`、`right` ...）。空のときは、その方法で部品をジョーで保持する最初の段取り。",
   "field.language": "言語",
   "field.like": "この番号と同様の指摘事項すべて（0 = オフ）",

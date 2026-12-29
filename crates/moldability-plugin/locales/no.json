@@ -1,6 +1,6 @@
 {
   "_language": "Norsk bokmål",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-28) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-28) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. `step.fixed.more` and `status.check_back` are of a later pass (Claude Opus 5.6, 2026-12-29), and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Kontroller del"},
   "button.export-report": {"from": "01213507", "text": "Eksporter rapport"},
   "button.fix-corners": {"from": "e493dd35", "text": "Rund av hjørner"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Merknad"},
   "severity.unsafe": {"from": "ee250557", "text": "Farlig"},
   "severity.will_fail": {"from": "240c66db", "text": "Kan ikke lages slik den er konstruert"},
+  "status.check_back": {"from": "7985d0f9", "text": "Kontrollen av delen er tilbake: trinnene står som før, og ingenting er valgt."},
   "status.clicked": {"from": "769f18d2", "text": "Flatene til funnet er valgt. Klikk på et annet, eller trykk på Check part."},
   "status.exported": {"from": "ef62a372", "text": "Kontrollert. Verkstedrapport: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Ikke kontrollert: kontrollen ble ikke fullført."},
@@ -307,6 +308,7 @@
   "step.draft.other": {"from": "fbc081bd", "text": "skråstiller {n} vegger {deg} deg."},
   "step.first": {"from": "84453c64", "text": "Dette kommer først: tiltaket kan endre et senere trinn."},
   "step.fixed.consider": {"from": "4d62341e", "text": "Utbedret. Steder å vurdere: {before} → {after}"},
+  "step.fixed.more": {"from": "7b7db7ff", "text": "{line}. Utbedringen endret delen, og kontrollen teller steder som delen ikke hadde før."},
   "step.fixed.must": {"from": "82f0ded2", "text": "Utbedret. Steder å utbedre: {before} → {after}"},
   "step.head": {"from": "9dae38f3", "text": "Trinn {k} av {n}"},
   "step.here": {"from": "c322c351", "text": "Her: {measured}."},

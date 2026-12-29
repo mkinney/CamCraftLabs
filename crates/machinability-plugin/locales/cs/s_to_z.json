@@ -57,6 +57,7 @@
   "step.count.open": "Důvod je na kartě Fix.",
   "step.each": "Jedno stisknutí, jedno místo.",
   "step.fixed.consider": "Opraveno. Místa ke zvážení: {before} → {after}",
+  "step.fixed.more": "{line}. Oprava změnila součást a kontrola počítá místa, která součást před ní neměla.",
   "step.fixed.must": "Opraveno. Nutno opravit: {before} → {after}",
   "step.head": "Krok {k} z {n}",
   "step.left.few": "Rohy, které zůstávají, jak jsou: {n}.",

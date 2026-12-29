@@ -57,6 +57,7 @@
   "step.count.open": "Motivo: pestaña Fix.",
   "step.each": "Un lugar por pulsación.",
   "step.fixed.consider": "Corregido. Lugares por considerar: {before} → {after}",
+  "step.fixed.more": "{line}. La corrección cambió la pieza, y la comprobación cuenta lugares que la pieza no tenía antes.",
   "step.fixed.must": "Corregido. Lugares obligatorios: {before} → {after}",
   "step.head": "Paso {k} de {n}",
   "step.left.one": "{n} esquina queda como está.",

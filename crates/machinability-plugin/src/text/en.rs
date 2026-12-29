@@ -235,7 +235,7 @@ const A_TO_O: Entries = &[
     ("field.intent.tool", "Smallest tool diameter (0 = keep)"),
     ("field.jaws.kind", "Jaws"),
     ("field.jaws.kind.help", "The kind of jaw; the kind the first way to hold that is a jaw suggests when absent. Soft jaws come last."),
-    ("field.jaws.setup", "Side"),
+    ("field.jaws.setup", "Side (empty: as suggested)"),
     ("field.jaws.setup.help", "The side of the setup the jaws close on (`top`, `right` ...); the first setup whose ways hold the part with jaws when absent."),
     ("field.language", "Language"),
     ("field.like", "Every finding like number (0 = off)"),

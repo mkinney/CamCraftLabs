@@ -237,6 +237,37 @@ fn a_fix_keeps_the_step_and_counts_places() {
     assert_eq!(follow(&old, &mut demo(), None), None);
 }
 
+/// When the number of places to fix goes up, the line says that the fix changed the part and the
+/// check counts the changed part, whose places the part before it did not have (CamCraftLabs#1546).
+#[test]
+fn a_fix_that_raises_the_count_says_why() {
+    let before = demo();
+    let mut after = demo();
+    after.steps.as_mut().unwrap().must = 21;
+    let line = follow(&before, &mut after, None).unwrap();
+    assert_eq!(
+        line,
+        "Fixed. Places to fix: 17 → 21. The fix changed the part, and the check counts places \
+         the part before it did not have."
+    );
+    // The same for the places to consider, when the places to fix did not change.
+    let (mut old, mut new) = (demo(), demo());
+    let n = old.steps.as_ref().unwrap().consider;
+    old.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().must = 0;
+    new.steps.as_mut().unwrap().consider = n + 2;
+    let line = follow(&old, &mut new, None).unwrap();
+    let start = format!(
+        "Fixed. Places to consider: {n} → {}. The fix changed",
+        n + 2
+    );
+    assert!(line.starts_with(&start), "{line}");
+    // A count that falls needs no reason.
+    let line = follow(&new, &mut old, None).unwrap();
+    let falls = format!("Fixed. Places to consider: {} → {n}", n + 2);
+    assert_eq!(line, falls);
+}
+
 /// A fix that left corners or made a new finding: the tab Fix keeps its words until the user goes
 /// on, also when nothing is left to fix. They end with Undo, so that line does not come twice.
 #[test]
