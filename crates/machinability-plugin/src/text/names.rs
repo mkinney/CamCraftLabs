@@ -18,6 +18,7 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("ja", "日本語"),
     ("ko", "한국어"),
     ("nl", "Nederlands"),
+    ("no", "Norsk bokmål"),
     ("pl", "Polski"),
     ("pt", "Português (Brasil)"),
     ("ro", "Română"),
