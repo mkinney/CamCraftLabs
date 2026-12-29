@@ -11,7 +11,7 @@ use super::apply::FixFailed;
 use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, keep, load, read, run, say, status, stored, token};
+use super::{bodies, invalid, keep, load, read, run, say, status_with, stored, token};
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -97,19 +97,32 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     }
     let line = jaws::status(&drawn);
     keep_line(&line).map_err(drawing)?;
-    status(&line).map_err(drawing)?;
+    // The status is marked as the jaws' own: the listener drops it when no fixture body is there,
+    // as after an Undo (CamCraftLabs#1546).
+    status_with(&line, true).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;
     Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
 }
 
 /// Keeps `line` with the panel of the design, when it has one: **Show all** draws the kept panel again,
-/// and "Blue on the part" is not so with the selection gone (CamCraftLabs#1546).
+/// and "Blue on the part" is not so with the selection gone (CamCraftLabs#1546). A step whose place
+/// was blue on the part says to look at the tab All instead, in the panel's own language.
 fn keep_line(line: &str) -> Result<(), PluginError> {
     let now = token()?;
     let Ok(Some(mut saved)) = load(&now) else {
         return Ok(());
     };
     saved.status = line.into();
+    let language = saved.language.clone();
+    machinability::text::with_language(&language, || {
+        if let Some(steps) = saved.model.steps.as_mut() {
+            crate::steps::places::unblue(
+                &mut steps.list,
+                t("step.place.blue"),
+                t("step.place.all"),
+            );
+        }
+    });
     keep(&now, &saved)
 }
 

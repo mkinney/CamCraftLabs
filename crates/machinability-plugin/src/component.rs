@@ -164,11 +164,17 @@ fn draw(saved: &Saved) -> Result<(), PluginError> {
 /// Says `text` in the status: the kept panel is drawn again with it, so no row of a longer status before
 /// it stays. A panel that no check has drawn says what to do first.
 fn status(text: &str) -> Result<(), PluginError> {
+    status_with(text, false)
+}
+
+/// [`status`] with the status marked as the line of the drawn jaws (CamCraftLabs#1546): the
+/// listener drops that line when no fixture body is there.
+fn status_with(text: &str, jaws: bool) -> Result<(), PluginError> {
     let now = token()?;
     match load(&now) {
         Ok(Some(mut saved)) => {
             saved.status = text.into();
-            draw_kept(&now, &saved)
+            draw_kept_with(&now, &saved, jaws)
         }
         _ => {
             first(text)?;
@@ -383,7 +389,7 @@ mod tell;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
-use step::draw_kept;
+use step::{draw_kept, draw_kept_with};
 use tell::{tell_panel, to_failure};
 
 export!(Plugin);

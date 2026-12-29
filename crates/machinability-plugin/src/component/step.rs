@@ -105,8 +105,14 @@ pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
 /// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
 /// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
 pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
+    draw_kept_with(now, saved, false)
+}
+
+/// [`draw_kept`] with the status marked as the line of the drawn jaws (CamCraftLabs#1546): the
+/// listener drops that line when no fixture body is there.
+pub(super) fn draw_kept_with(now: &Value, saved: &Saved, jaws: bool) -> Result<(), PluginError> {
     if is_current(now)? {
-        note_status(now, &saved.status)?;
+        note_status(now, &saved.status, jaws)?;
         return draw(saved);
     }
     let mut old = saved.clone();
@@ -119,14 +125,48 @@ pub(super) fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
 /// Notes `text` as the status of the rating of the design `now` names: the listener runs after each
 /// press and shows it again. Else it would say the rating's own "Blue on the part" after **Show jaws**,
 /// which selects nothing, or after a click on another finding (CamCraftLabs#1546). A panel that was kept
-/// while the design was another one has the line for that, which is not so on the rated shape.
-fn note_status(now: &Value, text: &str) -> Result<(), PluginError> {
+/// while the design was another one has the line for that, which is not so on the rated shape. With
+/// `jaws`, `text` is the line of the drawn jaws: it stands only while a fixture body is there, and
+/// the listener drops it then; a press that notes another status clears the mark (CamCraftLabs#1546).
+fn note_status(now: &Value, text: &str, jaws: bool) -> Result<(), PluginError> {
     let all = stored("ratings")?.filter(|_| text != t("status.stale"));
-    let noted = all.and_then(|all| crate::rated::with_status(&all, now, text));
+    let (text, jaws) = jaws_mark(all.as_ref(), now, text, jaws)?;
+    let noted = all.and_then(|all| crate::rated::with_status(&all, now, &text, jaws));
     let Some(noted) = noted else { return Ok(()) };
     user_storage::set("ratings", &noted.to_string())?;
     let shown = stored("shown")?;
     super::keep_listener(Some(&noted), shown.as_ref().and_then(Value::as_str))
+}
+
+/// The mark of the jaws' line: `jaws` when the press says so. Else the mark stands only when this
+/// very status is noted again and a fixture body is still there (**Show all** after **Show jaws**);
+/// when the jaws are gone, the rating's plain line stands instead (CamCraftLabs#1546). A design
+/// that cannot be measured keeps the mark, as before.
+fn jaws_mark(
+    all: Option<&Value>,
+    now: &Value,
+    text: &str,
+    jaws: bool,
+) -> Result<(String, bool), PluginError> {
+    if jaws {
+        return Ok((text.to_string(), true));
+    }
+    let rated = all.and_then(|all| crate::rated::of_design(Some(all), now));
+    let kept = rated.as_ref().is_some_and(|r| {
+        r.get("jaws") == Some(&Value::Bool(true))
+            && r.get("status").and_then(Value::as_str) == Some(text)
+    });
+    if !kept {
+        return Ok((text.to_string(), false));
+    }
+    let drawn = bodies()
+        .map(|all| all.iter().any(|b| machinability::jaws::is_drawn(b)))
+        .unwrap_or(true);
+    if drawn {
+        Ok((text.to_string(), true))
+    } else {
+        Ok((t("status.rated").to_string(), false))
+    }
 }
 
 /// The button `entry` of the tab Fix.

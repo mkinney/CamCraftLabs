@@ -2,13 +2,21 @@
 //! each file short. Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, fingerprint, say, stored, to_wit, token};
+use super::craft::plugin::{commands, log, ui_v2 as ui, user_storage};
+use super::{data, say, stored, to_wit, token};
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
 use crate::text::t;
 use serde_json::Value;
+
+/// The design's shape now for the listener: one `inspect.measure` read gives its fingerprint and
+/// whether the jaws are drawn (CamCraftLabs#1546, rated.rs `shape`).
+fn shape() -> Option<crate::rated::Shape> {
+    commands::run("inspect.measure", "{}")
+        .ok()
+        .and_then(|m| crate::rated::shape(&m))
+}
 
 /// Draws the panel of a design without a rating. SolidCraft lets the listener write cells but not clear
 /// the panel, so only the user's own step into the workspace (`entered`) clears it. The listener comes
@@ -43,7 +51,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
-    let checked = crate::listen::check(&state, &now, fingerprint);
+    let checked = crate::listen::check(&state, &now, shape);
     let (reply, shown) = crate::listen::shown(&state, checked, data);
     // A design without a rating (CamCraftLabs#1498): the panel says what to do first in each tab. It
     // keeps the panel of another design until the user opens the workspace.

@@ -1,0 +1,2 @@
+- Fixed: after **Show jaws** and Undo the panel no longer says that the jaws are drawn: the status is marked as the jaws' own, and the listener drops it when no fixture body is there, saying that the design is as it was rated; **Show all** does not bring the line back once the jaws are gone (CamCraftLabs#1546).
+- Fixed: after **Show jaws** a step whose place was "blue on the part" says "see the tab All", because the run cleared the selection (CamCraftLabs#1546).

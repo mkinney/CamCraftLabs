@@ -93,6 +93,10 @@ pub struct Current {
     pub fingerprint: Option<String>,
     #[serde(default)]
     pub status: String,
+    /// The status is the line of the drawn jaws: it stands only while a fixture body is there
+    /// (CamCraftLabs#1546).
+    #[serde(default)]
+    pub jaws: bool,
     /// The two rows on top, the answer and the counts (CamCraftLabs#1386); none for a rating of an
     /// older version.
     #[serde(default)]
@@ -155,6 +159,7 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
             .and_then(Value::as_str)
             .unwrap_or(t("status.rated"))
             .to_string(),
+        jaws: r.get("jaws").and_then(Value::as_bool).unwrap_or(false),
         top: r
             .get("top")
             .and_then(|t| serde_json::from_value(t.clone()).ok()),
@@ -170,13 +175,14 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
 /// The listener's reply and the panel's new status line (none: leave the panel as it is), for
 /// the design `token` names. Another design than the panel shows, or a design with no rating,
 /// says so in a whole sentence (CamCraftLabs#309); the listener may not rate it itself, as
-/// SolidCraft runs it read-only, within 100 ms. `fingerprint` gives the design's shape now
-/// and is called only when the token is not the rated one: a row click, a rating or a fix is an
-/// edit call with a new token, and only a new shape makes the rating stale (CamCraftLabs#310).
+/// SolidCraft runs it read-only, within 100 ms. `shape` gives the design's shape now and is
+/// called only when the token is not the rated one, or the status is the jaws' own: a row click,
+/// a rating or a fix is an edit call with a new token, and only a new shape makes the rating stale
+/// (CamCraftLabs#310).
 pub fn check(
     state: &Listen,
     token: &Value,
-    fingerprint: impl FnOnce() -> Option<String>,
+    shape: impl FnOnce() -> Option<rated::Shape>,
 ) -> (Value, Option<String>) {
     let id = rated::design_id(token);
     if let (Some(id), Some(shown)) = (id.as_deref(), state.shown.as_deref())
@@ -190,7 +196,7 @@ pub fn check(
     }
     let current = state.current.as_ref().filter(|_| id.is_some());
     match current {
-        Some(c) => fresh(c, token, fingerprint),
+        Some(c) => fresh(c, token, shape),
         None if id.is_some() => (
             json!({"rated": false, "state": "not_rated"}),
             Some(t("status.not_rated_yet").into()),
@@ -202,29 +208,46 @@ pub fn check(
 fn fresh(
     c: &Current,
     token: &Value,
-    fingerprint: impl FnOnce() -> Option<String>,
+    shape: impl FnOnce() -> Option<rated::Shape>,
 ) -> (Value, Option<String>) {
     let now = revision(token);
     if now.is_some() && now == c.revision {
-        // The panel can come back from another design, where it said that it is not of that one
-        // (CamCraftLabs#1546): its own status stands again.
-        return (
-            json!({"rated": true, "stale": false}),
-            Some(c.status.clone()),
-        );
+        if !c.jaws {
+            // The panel can come back from another design, where it said that it is not of that
+            // one (CamCraftLabs#1546): its own status stands again.
+            return stand(c, None);
+        }
+        // The jaws' own line: it stands only while a fixture body is there (CamCraftLabs#1546).
+        return stand(c, shape());
     }
-    match (c.fingerprint.as_deref(), fingerprint()) {
+    let shape = shape();
+    match (
+        c.fingerprint.as_deref(),
+        shape.as_ref().and_then(|s| s.fingerprint.as_deref()),
+    ) {
         // The same shape under a new token (a row click, a rating, a fix, an undo and redo):
         // the panel shows its own status again, in case an edit in between marked it stale.
-        (Some(a), Some(b)) if a == b => (
-            json!({"rated": true, "stale": false}),
-            Some(c.status.clone()),
-        ),
+        (Some(a), Some(b)) if a == b => stand(c, shape),
         _ => (
             json!({"rated": true, "stale": true}),
             Some(t("status.stale").into()),
         ),
     }
+}
+
+/// The rated design's own reply with its status: the jaws' line stands only while a fixture body
+/// is there, else the rating's plain line says that the design is as it was rated (CamCraftLabs#1546).
+/// `shape` is the design's shape now, read only for a jaws-marked status.
+fn stand(c: &Current, shape: Option<rated::Shape>) -> (Value, Option<String>) {
+    let status = if c.jaws && !shape.is_some_and(|s| s.jaws) {
+        t("status.rated")
+    } else {
+        &c.status
+    };
+    (
+        json!({"rated": true, "stale": false}),
+        Some(status.to_string()),
+    )
 }
 
 /// What the listener writes on the panel: the status line and the two rows on top.

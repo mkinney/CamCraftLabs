@@ -57,13 +57,28 @@ fn q(out: &mut String, x: Option<f64>) {
 /// the jaws or taking them away never makes a rating stale. `None` when the reply has no
 /// bodies list. Two designs have the same fingerprint exactly when they have the same shape.
 pub fn fingerprint(measure: &str) -> Option<String> {
+    shape(measure).and_then(|s| s.fingerprint)
+}
+
+/// The design's shape for the listener: its fingerprint, and whether a fixture body the plugin
+/// draws (the jaws, CamCraftLabs#1085) is among the bodies. One read of the `inspect.measure`
+/// reply answers both, within the listener's fixed budget (CamCraftLabs#1546).
+pub struct Shape {
+    pub fingerprint: Option<String>,
+    pub jaws: bool,
+}
+
+/// [`fingerprint`]'s reply read once, with whether a drawn jaw is there.
+pub fn shape(measure: &str) -> Option<Shape> {
     let m: Measure = serde_json::from_str(measure).ok()?;
     let mut out = String::new();
+    let mut jaws = false;
     for b in &m.bodies {
         if b.name
             .as_deref()
             .is_some_and(|n| n.starts_with(machinability::jaws::prefix()))
         {
+            jaws = true;
             continue;
         }
         out.push_str(&serde_json::to_string(&b.name).ok()?);
@@ -77,7 +92,10 @@ pub fn fingerprint(measure: &str) -> Option<String> {
         }
         out.push(';');
     }
-    Some(out)
+    Some(Shape {
+        fingerprint: Some(out),
+        jaws,
+    })
 }
 
 /// What the plugin stores as a design's rating: the token and the shape's fingerprint of the
@@ -200,13 +218,15 @@ pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Val
 }
 
 /// The stored ratings with `status` as what the panel of the design `token` names said last, which the
-/// listener shows again (CamCraftLabs#1546); `None` when the design has no rating. The shape and the
-/// token stay those of the rating.
-pub fn with_status(ratings: &Value, token: &Value, status: &str) -> Option<Value> {
+/// listener shows again (CamCraftLabs#1546); `None` when the design has no rating. `jaws` marks the
+/// status as the line of the drawn jaws: the listener drops that line when no fixture body is there.
+/// The shape and the token stay those of the rating.
+pub fn with_status(ratings: &Value, token: &Value, status: &str, jaws: bool) -> Option<Value> {
     let id = design_id(token)?;
     let mut all = ratings.clone();
     let rated = all.get_mut("designs")?.get_mut(&id)?.as_object_mut()?;
     rated.insert("status".into(), status.into());
+    rated.insert("jaws".into(), Value::Bool(jaws));
     Some(all)
 }
 

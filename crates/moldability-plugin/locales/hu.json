@@ -281,7 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Megjegyzés"},
   "severity.unsafe": {"from": "ee250557", "text": "Veszélyes"},
   "severity.will_fail": {"from": "240c66db", "text": "A terv szerint nem gyártható le"},
-  "status.check_back": {"from": "7985d0f9", "text": "Az alkatrész ellenőrzése visszajött: a lépői ugyanazok, és semmi nincs kiválasztva."},
+  "status.check_back": {"from": "7985d0f9", "text": "Az alkatrész ellenőrzése visszajött: a lépései ugyanazok, és semmi nincs kiválasztva."},
   "status.clicked": {"from": "769f18d2", "text": "Az észrevétel lapjai kijelölve. Kattintson egy másikra vagy a Check part gombra."},
   "status.exported": {"from": "ef62a372", "text": "Ellenőrizve. Műhelyjelentés: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Nincs ellenőrizve: az ellenőrzés nem fejeződött be."},
