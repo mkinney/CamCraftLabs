@@ -56,7 +56,7 @@ fn a_text_keeps_the_meaning_that_the_reads_corrected() {
         // right for each limit that a machine can have
         (
             "worksheet.too_far.why",
-            "понад {most} x товщина",
+            "Відношення глибини до товщини",
             "{most} раз",
         ),
     ];
