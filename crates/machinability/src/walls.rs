@@ -156,9 +156,16 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
             width,
             depth,
             at,
+            walls,
             ..
         } = fl;
         if ratio > s.max_depth_ratio {
+            // The place names the walls of the slot as well as its floor (CamCraftLabs#1563), and
+            // the mark carries the floor first: the fixes and the saw advice read the first face
+            // as the floor, and the reply's point is the first face's.
+            let detail = tr!("place.slot", face = face, walls = format!("{:?}", walls));
+            let mut faces = vec![face];
+            faces.extend(walls);
             out.push(hit(
                 rules,
                 HitSpec {
@@ -170,13 +177,13 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                         depth = f1(depth),
                         width = f1(width)
                     ),
-                    detail: face_near(face, &p3(at)),
+                    detail,
                     measure: Some((
                         tr!("pocket.measure", ratio = f1(ratio)),
                         format!("{} x", s.max_depth_ratio),
                     )),
                     extra: tr!("pocket.why", width = f1(width), depth = f1(depth)),
-                    faces: vec![face],
+                    faces,
                     at,
                 },
             ));

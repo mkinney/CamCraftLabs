@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 /// the machinability crate's catalogs, so no language is offered without its texts.
 pub const LANGUAGES: &[(&str, &str)] = &[
     ("cs", "Čeština"),
+    ("da", "Dansk"),
     ("de", "Deutsch"),
     ("es", "Español"),
     ("fi", "Suomi"),
@@ -26,6 +27,7 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("ru", "Русский"),
     ("sv", "Svenska"),
     ("tr", "Türkçe"),
+    ("uk", "Українська"),
     ("zh-cn", "简体中文"),
 ];
 

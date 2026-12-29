@@ -1,0 +1,1 @@
+- **Language** in **Settings**, and the machinability page, also have Ukrainian (machine translation, not reviewed by a native speaker) (CamCraftLabs#1106).

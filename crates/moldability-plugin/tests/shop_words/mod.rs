@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 32] = [
+const WORDS: [(&str, &str, &str); 45] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -55,6 +55,24 @@ const WORDS: [(&str, &str, &str); 32] = [
     // names the pin.
     ("tr", "draft", "çıkma açı"),
     ("tr", "ejector", "itici"),
+    // Finnish: the draft of a wall, the boss and the part are the words of the Machinability catalog,
+    // where the glossary's draft is hellitys, its boss a pin and its part SolidCraft's body; its ejector is the whole system, and the plugin
+    // names the pin. The others are second stems: pinta, pinnat; portti, portin; ripa, rivat; säde, säteet.
+    ("fi", "draft", "päästö"),
+    ("fi", "boss", "korok"),
+    ("fi", "part", "osa"),
+    ("fi", "part", "osi"),
+    ("fi", "ejector", "ulostyön"),
+    ("fi", "face", "pinn"),
+    ("fi", "gate", "porti"),
+    ("fi", "rib", "riv"),
+    ("fi", "radius", "säte"),
+    ("fi", "thread", "kiert"),
+    // Ukrainian: an inflection changes the first word of впускний ливник and центральний ливник, and the
+    // glossary's ejector is the whole system, where the plugin names the pin.
+    ("uk", "gate", "впускн"),
+    ("uk", "sprue", "центральн"),
+    ("uk", "ejector", "виштовхувач"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.
