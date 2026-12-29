@@ -10,6 +10,7 @@ use crate::catalog::{f2, t, tr};
 use crate::make_plan::{Cut, r4v};
 use crate::rules::Rules;
 use crate::shape::Shape;
+use findings::letters::lower;
 use machinability::geom::V;
 use serde::Serialize;
 
@@ -330,7 +331,7 @@ fn clear_of_part(cuts: &[Cut], x_gate: f64, in_part: &dyn Fn(V) -> bool) -> Resu
                     if q[0] < x_gate - 0.05 && c.shape.contains(q) && in_part(q) {
                         return Err(tr!(
                             "make.gate.meets_part",
-                            piece = c.piece.to_lowercase(),
+                            piece = lower(machinability::text::language(), &c.piece),
                             rule = c.rule,
                             x = f2(q[0]),
                             y = f2(q[1]),

@@ -5,6 +5,7 @@
 #[path = "../all_texts/mod.rs"]
 mod all_texts;
 
+use findings::letters::lower;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -75,7 +76,7 @@ pub fn one_word_for_one_thing(lang: &str, terms: &[(&str, &[&str])]) {
         if id.ends_with(".usage") {
             continue;
         }
-        let (en, own) = (plain(&en), text.to_lowercase());
+        let (en, own) = (plain(&en), lower(lang, &text));
         for (term, words) in terms {
             if names(&en, term) && !words.iter().any(|w| own.contains(w)) {
                 wrong.push(format!("{id}: {term} is {words:?}\n  {en}\n  {text}"));
@@ -90,7 +91,7 @@ pub fn never_says(lang: &str, never: &[(&str, &str)]) {
     let mut wrong = Vec::new();
     for (id, _, text) in texts(lang) {
         for (word, why) in never {
-            if text.to_lowercase().contains(word) {
+            if lower(lang, &text).contains(word) {
                 wrong.push(format!("{id}: {why}\n  {text}"));
             }
         }
@@ -104,7 +105,7 @@ pub fn says(lang: &str, wanted: &[(&str, &str)]) {
     let mut wrong = Vec::new();
     for (id, words) in wanted {
         match all.iter().find(|(own, _, _)| own == id) {
-            Some((_, _, text)) if text.to_lowercase().contains(&words.to_lowercase()) => {}
+            Some((_, _, text)) if lower(lang, text).contains(&lower(lang, words)) => {}
             Some((_, en, text)) => wrong.push(format!("{id}: no „{words}“\n  {en}\n  {text}")),
             None => wrong.push(format!("{id}: no such text")),
         }

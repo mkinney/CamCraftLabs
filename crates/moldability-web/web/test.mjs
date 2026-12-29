@@ -209,6 +209,8 @@ test("the line under the count marks the checker's own words (CamCraftLabs#1107)
   assert.equal(r.ok, true, r.error);
   const parts = settings.summaryParts(r.check, r.reader, false);
   assert.equal(parts.map((p) => p.text).join(""), settings.summaryText(r.check, r.reader, false));
+  const small = { ...r.check, press: { line: "iki plaka", notes: ["ısı"] } };
+  assert.match(settings.summaryText(small, r.reader, false, "tr"), /İki plaka\. Isı\./, "Turkish has two letters i");
   const own = parts.filter((p) => p.own).map((p) => p.text).join("|");
   assert.ok(own.includes(r.check.parting_note), own);
   assert.ok(own.includes(r.check.press.line), own);

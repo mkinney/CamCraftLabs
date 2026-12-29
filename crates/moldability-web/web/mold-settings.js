@@ -35,16 +35,17 @@ export function materialsOf(choices, process, before) {
 }
 
 // The line under the count of findings: what was checked, with which settings.
-export const summaryText = (check, reader, stl) => summaryParts(check, reader, stl).map((p) => p.text).join("");
+export const summaryText = (check, reader, stl, language) => summaryParts(check, reader, stl, language).map((p) => p.text).join("");
 
 // The same line in pieces, [{text, own}]: `own` is a text of the checker, in the chosen language; the
-// others are the page's English (CamCraftLabs#1107).
-export function summaryParts(check, reader, stl) {
+// others are the page's English (CamCraftLabs#1107). Turkish writes the capital of "i" with its dot, so
+// the language decides on a capital.
+export function summaryParts(check, reader, stl, language = "en") {
   const size = check.bbox_size.map((x) => x.toFixed(1)).join(" x ");
   const wall = check.nominal_wall === null ? "not measured" : `${check.nominal_wall.toFixed(2)} mm`;
   const kinds = Object.entries(reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ");
   const unit = { 1: "millimetres", 25.4: "inches", 1000: "metres" }[reader.mm_per_unit] ?? `units of ${reader.mm_per_unit} mm`;
-  const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const upper = (s) => s.charAt(0).toLocaleUpperCase(language) + s.slice(1);
   const press = check.press ? `${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
   const read = stl ? ` Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : ` The file is in ${unit}; shown in mm.`;
   const page = (text) => ({ text, own: false });
