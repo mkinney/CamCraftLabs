@@ -20,7 +20,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = Path(__file__).with_name("translate-rules.md")
-NAMES = {"cs": "Čeština", "de": "Deutsch", "es": "Español", "fi": "Suomi", "fr": "Français",
+NAMES = {"cs": "Čeština", "da": "Dansk", "de": "Deutsch", "es": "Español", "fi": "Suomi", "fr": "Français",
          "hu": "Magyar", "it": "Italiano", "ja": "日本語", "ko": "한국어",
          "nl": "Nederlands", "no": "Norsk bokmål", "pl": "Polski", "pt": "Português (Brasil)",
          "ro": "Română", "ru": "Русский", "sv": "Svenska", "tr": "Türkçe",
