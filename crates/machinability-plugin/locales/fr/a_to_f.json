@@ -194,7 +194,7 @@
   "field.coolant": "Liquide de coupe",
   "field.directions": "Directions d'outil",
   "field.finding": "Seulement le constat numéro (0 = tous)",
-  "field.finding.help": "Le numéro précède la ligne du constat dans l'onglet Tout : ouvrez la ligne de sa règle pour voir les numéros.",
+  "field.finding.help": "Le numéro précède la ligne du constat dans l'onglet All : ouvrez la ligne de sa règle pour voir les numéros.",
   "field.finding_near": "Numéro du constat (0 = le plus proche du point)",
   "field.hardened": "Trempé après usinage (aciers seulement : MACH-HARDEN)",
   "field.intent.finish": "Finition Ra (0 = conserver)",

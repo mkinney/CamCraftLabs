@@ -198,7 +198,7 @@
   "field.coolant": "Chlazení",
   "field.directions": "Směry nástroje",
   "field.finding": "Jen nález číslo (0 = všechny)",
-  "field.finding.help": "Číslo stojí před řádkem nálezu v kartě Vše: otevřete řádek jeho pravidla a uvidíte čísla.",
+  "field.finding.help": "Číslo stojí před řádkem nálezu v kartě All: otevřete řádek jeho pravidla a uvidíte čísla.",
   "field.finding_near": "Číslo nálezu (0 = nejbližší k bodu)",
   "field.hardened": "Kaleno po obrábění (jen oceli: MACH-HARDEN)",
   "field.intent.finish": "Povrch Ra (0 = ponechat)",

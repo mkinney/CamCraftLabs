@@ -194,7 +194,7 @@
   "field.coolant": "Refrigerante",
   "field.directions": "Direzioni utensile",
   "field.finding": "Solo il rilievo numero (0 = tutti)",
-  "field.finding.help": "Il numero sta prima della fila del rilievo nella scheda Tutto: apra la fila della sua regola per vedere i numeri.",
+  "field.finding.help": "Il numero sta prima della fila del rilievo nella scheda All: apra la fila della sua regola per vedere i numeri.",
   "field.finding_near": "Numero del rilievo (0 = il più vicino al punto)",
   "field.hardened": "Temprato dopo la lavorazione (solo acciai: MACH-HARDEN)",
   "field.intent.finish": "Finitura Ra (0 = mantieni)",

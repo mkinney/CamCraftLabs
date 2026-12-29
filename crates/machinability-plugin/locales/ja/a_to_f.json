@@ -194,7 +194,7 @@
   "field.coolant": "クーラント",
   "field.directions": "工具の方向",
   "field.finding": "この番号の指摘事項のみ（0 = すべて）",
-  "field.finding.help": "番号はタブ「すべて」の指摘事項の行の前に表示されます：その規則の行を開くと番号が見えます。",
+  "field.finding.help": "番号はタブ「All」の指摘事項の行の前に表示されます：その規則の行を開くと番号が見えます。",
   "field.finding_near": "指摘事項の番号（0 = 点に最も近いもの）",
   "field.hardened": "加工後に焼入れ（鋼のみ: MACH-HARDEN）",
   "field.intent.finish": "仕上げ Ra（0 = 変更なし）",

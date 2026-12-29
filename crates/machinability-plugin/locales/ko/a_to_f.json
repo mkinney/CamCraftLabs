@@ -194,7 +194,7 @@
   "field.coolant": "절삭유",
   "field.directions": "공구 방향",
   "field.finding": "이 번호의 지적 사항만(0 = 전부)",
-  "field.finding.help": "번호는 '전체' 탭에서 지적 사항 행 앞에 표시됩니다: 해당 규칙 행을 열면 번호를 볼 수 있습니다.",
+  "field.finding.help": "번호는 All 탭에서 지적 사항 행 앞에 표시됩니다: 해당 규칙 행을 열면 번호를 볼 수 있습니다.",
   "field.finding_near": "지적 사항 번호(0 = 점에 가장 가까운 것)",
   "field.hardened": "가공 후 경화(강만: MACH-HARDEN)",
   "field.intent.finish": "표면 거칠기 Ra (0 = 유지)",

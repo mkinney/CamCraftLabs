@@ -194,7 +194,7 @@
   "field.coolant": "Lichid de răcire",
   "field.directions": "Direcțiile sculei",
   "field.finding": "Doar observația numărul (0 = toate)",
-  "field.finding.help": "Numărul stă înainte de rândul observației în fila Toate: deschide rândul regulii sale pentru a vedea numerele.",
+  "field.finding.help": "Numărul stă înainte de rândul observației în fila All: deschide rândul regulii sale pentru a vedea numerele.",
   "field.finding_near": "Numărul observației (0 = cea mai apropiată de punct)",
   "field.hardened": "Călire după prelucrare (doar oțeluri: MACH-HARDEN)",
   "field.intent.finish": "Finisare Ra (0 = păstrare)",

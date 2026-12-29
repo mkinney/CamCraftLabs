@@ -198,7 +198,7 @@
   "field.coolant": "Chłodzenie",
   "field.directions": "Kierunki narzędzia",
   "field.finding": "Tylko uwaga numer (0 = wszystkie)",
-  "field.finding.help": "Numer stoi przed wierszem uwagi w karcie Wszystko: otwórz wiersz jej reguły, żeby zobaczyć numery.",
+  "field.finding.help": "Numer stoi przed wierszem uwagi w karcie „All”: otwórz wiersz jej reguły, żeby zobaczyć numery.",
   "field.finding_near": "Numer uwagi (0 = najbliższa punktu)",
   "field.hardened": "Hartowana po obróbce (tylko stal: MACH-HARDEN)",
   "field.intent.finish": "Powierzchnia Ra (0 = zostaw)",

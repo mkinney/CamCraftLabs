@@ -194,7 +194,7 @@
   "field.coolant": "Hűtés",
   "field.directions": "Szerszámirányok",
   "field.finding": "Csak az ilyen sorszámú észrevétel (0 = mindegyik)",
-  "field.finding.help": "A szám az észrevétel sora előtt áll az Összes lapon: nyissa meg a hozzá tartozó szabály sorát, és látja a számokat.",
+  "field.finding.help": "A szám az észrevétel sora előtt áll az All lapon: nyissa meg a hozzá tartozó szabály sorát, és látja a számokat.",
   "field.finding_near": "Az észrevétel sorszáma (0 = a ponthoz legközelebbi)",
   "field.hardened": "Megmunkálás után edzett (csak acéloknál: MACH-HARDEN)",
   "field.intent.finish": "Felület Ra (0 = marad)",

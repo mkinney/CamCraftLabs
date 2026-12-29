@@ -194,7 +194,7 @@
   "field.coolant": "Refrigerante",
   "field.directions": "Direcciones de la herramienta",
   "field.finding": "Solo el hallazgo número (0 = todos)",
-  "field.finding.help": "El número va antes de la fila del hallazgo en la pestaña Todo: abra la fila de su regla para ver los números.",
+  "field.finding.help": "El número va antes de la fila del hallazgo en la pestaña All: abra la fila de su regla para ver los números.",
   "field.finding_near": "Número de hallazgo (0 = el más cercano al punto)",
   "field.hardened": "Templado después del mecanizado (solo aceros: MACH-HARDEN)",
   "field.intent.finish": "Acabado Ra (0 = conservar)",

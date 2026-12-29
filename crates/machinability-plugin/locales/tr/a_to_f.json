@@ -194,7 +194,7 @@
   "field.coolant": "Soğutma sıvısı",
   "field.directions": "Takım yönleri",
   "field.finding": "Yalnızca bu numaralı bulgu (0 = tümü)",
-  "field.finding.help": "Numara, Tümü sekmesinde bulgunun satırının önünde durur: numaraları görmek için kuralının satırını açın.",
+  "field.finding.help": "Numara, All sekmesinde bulgunun satırının önünde durur: numaraları görmek için kuralının satırını açın.",
   "field.finding_near": "Bulgu numarası (0 = noktaya en yakın olan)",
   "field.hardened": "İşlendikten sonra sertleştirilir (yalnızca çelikler: MACH-HARDEN)",
   "field.intent.finish": "Yüzey Ra (0 = aynı kalır)",

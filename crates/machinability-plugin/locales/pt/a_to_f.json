@@ -194,7 +194,7 @@
   "field.coolant": "Fluido de corte",
   "field.directions": "Direções da ferramenta",
   "field.finding": "Só o achado número (0 = todos)",
-  "field.finding.help": "O número vem antes da linha do achado na aba Tudo: abra a linha da sua regra para ver os números.",
+  "field.finding.help": "O número vem antes da linha do achado na aba All: abra a linha da sua regra para ver os números.",
   "field.finding_near": "Número do achado (0 = o mais próximo do ponto)",
   "field.hardened": "Temperado após a usinagem (só aços: MACH-HARDEN)",
   "field.intent.finish": "Acabamento Ra (0 = manter)",

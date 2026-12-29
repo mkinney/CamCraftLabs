@@ -194,7 +194,7 @@
   "field.coolant": "切削液",
   "field.directions": "刀具方向",
   "field.finding": "仅此编号的检查发现（0 = 全部）",
-  "field.finding.help": "编号位于“全部”选项卡中检查发现行之前：打开其规则行即可看到编号。",
+  "field.finding.help": "编号位于“All”选项卡中检查发现行之前：打开其规则行即可看到编号。",
   "field.finding_near": "检查发现编号（0 = 离该点最近的一项）",
   "field.hardened": "加工后淬硬（仅限钢：MACH-HARDEN）",
   "field.intent.finish": "表面粗糙度 Ra（0 = 不变）",
