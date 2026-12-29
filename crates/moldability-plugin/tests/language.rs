@@ -261,7 +261,7 @@ fn the_page_of_a_failed_check_stays_in_the_language_of_its_reason() {
     let bare = |text: &str| text.replace(' ', "");
     let status = |cells: &[(String, Cell)]| bare(&rows(cells, "status").concat());
     for (made, now) in PAIRS {
-        let failed = with_language(made, || Failed::new(&token, "P.", "T."));
+        let failed = with_language(made, || Failed::new(&token, ("P.", "T."), None, &[]));
         let stored = serde_json::to_value(&failed).expect("json");
         let failed: Failed = serde_json::from_value(stored).expect("reads");
         for noted in [None, Some("")] {

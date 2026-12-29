@@ -3,10 +3,11 @@
 //! Provenance: our own tests.
 
 use machinability_plugin::failure::{Plain, rate_cells};
-use machinability_plugin::listen;
+
 use machinability_plugin::make_it::ASK_ENTRY;
 use machinability_plugin::report::{Cell, LAYOUT, Widget, first};
 use machinability_plugin::text::t;
+use machinability_plugin::unrated;
 use serde_json::json;
 
 fn text(cells: &[(String, Cell)], table: &str) -> String {
@@ -72,9 +73,9 @@ fn what_a_press_said_stays_on_its_own_design() {
     let empty = json!({"document_id": "a", "revision": "r:1"});
     let later = json!({"document_id": "a", "revision": "r:9"});
     let other = json!({"document_id": "b", "revision": "r:1"});
-    let kept = listen::said(&empty, why);
+    let kept = unrated::said(&empty, why, None, None);
     let none = json!({});
-    let panel = |kept, token| listen::unrated(kept, token, "none");
+    let panel = |kept, token| unrated::unrated(kept, token, || None, "none");
     assert_eq!(panel(Some(&kept), &later), first(why));
     for (kept, token) in [(Some(&kept), &other), (None, &empty), (Some(&kept), &none)] {
         assert_eq!(panel(kept, token), first("none"));
@@ -83,8 +84,12 @@ fn what_a_press_said_stays_on_its_own_design() {
         problem: why.into(),
         todo: "Open a part.".into(),
     };
-    let kept = listen::failed(&empty, &plain);
-    assert_eq!(panel(Some(&kept), &later), rate_cells(&plain));
+    let kept = unrated::failed(&empty, &plain, None);
+    // After the rows of the reason come only the empty ones: the page before it had one status row more.
+    let (cells, reason) = (panel(Some(&kept), &later), rate_cells(&plain));
+    let (same, left) = cells.split_at(reason.len());
+    assert_eq!(same, reason);
+    assert_eq!(left, [("/status/2/label".into(), Cell::Text("".into()))]);
     assert_eq!(panel(Some(&kept), &other), first("none"));
 }
 

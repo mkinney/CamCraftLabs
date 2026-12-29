@@ -282,7 +282,7 @@
   "severity.note": {"from": "1440c15d", "text": "Opmerking"},
   "severity.unsafe": {"from": "ee250557", "text": "Onveilig"},
   "severity.will_fail": {"from": "240c66db", "text": "Niet te maken zoals ontworpen"},
-  "status.check_back": {"from": "7985d0f9", "text": "De controle van het onderdeel is terug: zijn stappen zijn als eerder en er is niets geselecteerd."},
+  "status.check_back": {"from": "7985d0f9", "text": "De controle van het onderdeel is terug: de stappen zijn als eerder en er is niets geselecteerd."},
   "status.clicked": {"from": "769f18d2", "text": "Vlakken van de bevinding geselecteerd. Klik op een andere of druk op Check part."},
   "status.exported": {"from": "ef62a372", "text": "Gecontroleerd. Werkplaatsrapport: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Niet gecontroleerd: de controle is niet voltooid."},

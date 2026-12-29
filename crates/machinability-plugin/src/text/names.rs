@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 /// name). The tags are those of `locales/`; tests/narrow.rs holds the list to the folders and to
 /// the machinability crate's catalogs, so no language is offered without its texts.
 pub const LANGUAGES: &[(&str, &str)] = &[
+    ("bg", "Български"),
     ("cs", "Čeština"),
     ("da", "Dansk"),
     ("de", "Deutsch"),
