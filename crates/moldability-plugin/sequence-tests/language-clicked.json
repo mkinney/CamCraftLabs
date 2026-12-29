@@ -1,0 +1,19 @@
+{
+  "description": "CamCraftLabs#1504: change the language in Settings, then click, then check. It starts with German saved and an English panel on the screen. A click answers in the language of the panel; Check part is German, and so are the clicks after it. The check that saves English is in English itself, and so are the clicks after it; the same back to German; and a check with other settings and no language keeps German.",
+  "design": "draft.sc",
+  "user_data": {"settings": {"language": "de"}, "language": "de", "language_drawn": "en"},
+  "steps": [
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "This design is not checked yet: press Check part."}},
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"finding_count": 3, "rating": {"text": "Bewertung 82 von 100: kostspielig."}}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "step-why", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": true, "status": "Blau am Teil: die Stelle dieses Schritts"}},
+    {"entry": "check", "params": {"language": "en"}, "expect": {"finding_count": 3, "rating": {"text": "Score 82 of 100: costly."}}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "This is the first step."}},
+    {"entry": "step-why", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": true, "status": "Blue on the part: the place of this step"}},
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"finding_count": 3, "rating": {"text": "Score 82 of 100: costly."}}},
+    {"entry": "check", "params": {"language": "de"}, "expect": {"finding_count": 3, "rating": {"text": "Bewertung 82 von 100: kostspielig."}}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
+    {"entry": "check", "params": {"pull": "+z"}, "expect": {"finding_count": 3, "rating": {"text": "Bewertung 82 von 100: kostspielig."}}},
+    {"entry": "step-back", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}}
+  ]
+}

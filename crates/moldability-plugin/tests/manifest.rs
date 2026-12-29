@@ -67,7 +67,9 @@ fn every_entry_is_named_and_has_a_package_test_case() {
     for e in entries {
         let name = e["name"].as_str().unwrap();
         let (title, text) = manifest::entry_text(name).expect("named");
-        assert_eq!(e["input_schema"]["title"], title);
+        // The form of `check` is what **Settings** opens, and its title says so (CamCraftLabs#1505).
+        let form = if name == "check" { "Settings" } else { title };
+        assert_eq!(e["input_schema"]["title"], form);
         assert_eq!(e["input_schema"]["description"], text);
         assert!(
             e.get("label").is_none(),
@@ -145,14 +147,11 @@ fn only_the_commands_the_code_calls_are_asked_for() {
 }
 
 #[test]
-fn the_check_is_a_ribbon_button_and_the_panel_is_declared() {
+fn the_check_is_a_job_and_the_panel_is_declared() {
     let m = m();
     let check = &m["runtime"]["entries"][0];
     assert_eq!(check["name"], "check");
     assert_eq!(check["job"], true);
-    assert_eq!(check["slots"][0]["kind"], "ribbon");
-    assert_eq!(check["slots"][0]["name"], manifest::RIBBON_TAB);
-    assert_eq!(check["slots"][0]["label"], manifest::RIBBON_LABEL);
     assert_eq!(
         m["runtime"]["ui"],
         moldability_plugin::report::panel_declarations()

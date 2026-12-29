@@ -19,7 +19,7 @@ use crate::steps::{BACK, NEXT, OTHER, WHY};
 use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{
-    clock, commands, control, design_state, files, forms, log, ui_v2 as ui, user_storage,
+    clock, commands, control, design_state, files, log, ui_v2 as ui, user_storage,
 };
 use serde_json::{Value, json};
 
@@ -138,29 +138,27 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
     files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), &text)
 }
 
-/// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
-fn draw(saved: &Saved) -> Result<(), PluginError> {
+/// Clears the panel (`set-data` cannot take a row away), draws `cells` and keeps their say lines for
+/// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
+fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
+    let said = crate::listen::say_of(&cells);
+    let step = crate::listen::step_of(&cells);
     ui::clear_data(PANEL)?;
+    language::note_drawn()?;
+    ui::set_data(PANEL, &to_wit(cells))?;
+    user_storage::set(crate::listen::SAY, &said)?;
+    user_storage::set(crate::listen::STEP, &step)
+}
+
+/// Draws `saved` and the log.
+fn draw(saved: &Saved) -> Result<(), PluginError> {
     let mut cells = crate::report::screen(saved);
     cells.extend(crate::runlog::rows(&log_lines()?));
-    ui::set_data(PANEL, &to_wit(cells))?;
+    redraw(cells)?;
     // The buttons that are on, for the listener.
     let on = json!(crate::on::record(saved)).to_string();
     user_storage::set(crate::on::KEY, &on)?;
     ui::show_panel(PANEL, true)
-}
-
-/// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
-/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
-fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
-    if step::is_current(now)? {
-        return draw(saved);
-    }
-    let mut old = saved.clone();
-    if let Some(steps) = old.model.steps.as_mut() {
-        steps.old = true;
-    }
-    draw(&old)
 }
 
 /// Says `text` in the status: the kept panel is drawn again with it, so no row of a longer status before
@@ -184,9 +182,7 @@ fn status(text: &str) -> Result<(), PluginError> {
 /// Draws the panel of a design that has no rating. The saved log stands in the Log tab as after a
 /// run (CamCraftLabs#1505): a restart does not empty it.
 fn first(text: &str) -> Result<(), PluginError> {
-    ui::clear_data(PANEL)?;
-    let cells = crate::report::first_with_log(text, &log_lines()?);
-    ui::set_data(PANEL, &to_wit(cells))
+    redraw(crate::report::first_with_log(text, &log_lines()?))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {
@@ -211,7 +207,9 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     let (s, used, design) = intent::settings(&values)?; // the design's intent first (#395)
     let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
+        language::remember(&save)?;
     }
     control::progress(0.05, t("progress.reading"));
     // The jaws and other fixtures (CamCraftLabs#1085) are not the part.
@@ -275,27 +273,6 @@ fn say(level: log::Level, text: &str) {
     log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
-/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
-/// with the saved values. A press in the ribbon or the Plugins menu opens the entry's own dialog
-/// first, with the schema's defaults and no marker; its Run comes here without the marker, and the
-/// plugin opens the filled dialog instead of keeping those defaults. Apply in the filled dialog
-/// carries the marker: its fields are kept as the user's settings, and the design's requirement
-/// when its line changed.
-fn settings(params: &Value) -> Result<Value, PluginError> {
-    if params.get(options::REOPEN).and_then(Value::as_bool) == Some(true) {
-        requirement::for_rating(params)?;
-        let save = options::dialog_values(params);
-        user_storage::set("settings", &save.to_string())?;
-        return Ok(json!({"saved": true}));
-    }
-    let mut values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
-    if let Some(o) = values.as_object_mut() {
-        o.insert(options::REOPEN.into(), json!(true));
-    }
-    forms::open("settings", &values.to_string())?;
-    Ok(json!({"opened": "settings"}))
-}
-
 /// Notes which design the panel now shows, for the listener (listen.rs).
 fn shown(token: &Value) -> Result<(), PluginError> {
     let id = crate::rated::design_id(token);
@@ -309,7 +286,16 @@ fn shown(token: &Value) -> Result<(), PluginError> {
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
+    }
+}
+
+impl Plugin {
+    fn run_entry(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let (entry, p) = step::resolve(entry, p)?;
         let p = options::from_ribbon(&entry, p);
@@ -324,7 +310,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
-            "settings" => settings(&p).map_err(FixFailed::from),
+            "settings" => requirement::settings().map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
             BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
                 step::press(&entry).map_err(FixFailed::from)
@@ -384,6 +370,7 @@ mod apply_more;
 mod changed;
 mod clicks;
 mod intent;
+mod language;
 mod limits;
 mod make_it;
 mod panel;
@@ -397,6 +384,7 @@ mod tell;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
+use step::draw_kept;
 use tell::{tell_panel, to_failure};
 
 export!(Plugin);

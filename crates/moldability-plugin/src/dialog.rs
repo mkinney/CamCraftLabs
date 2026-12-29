@@ -3,8 +3,8 @@
 //! Provenance: our own form; the `x-solidcraft-` keys are SolidCraft's documented dialog schema
 //! (Apache-2.0), v0.60.2.
 
-use crate::options::{GATES, PARTING_LOWEST, PULLS, machines, materials};
-use crate::text::{t, tf};
+use crate::options::{GATES, PARTING_LOWEST, PULLS, machines, materials, process_title};
+use crate::text::{language_choices, t};
 use crate::{hinge, pick};
 use serde_json::{Map, Value, json};
 
@@ -41,16 +41,11 @@ fn add(
 /// The `check` entry's input schema: the dialog. `additionalProperties` lets the panel's
 /// **Check part** button send its click event to the same entry.
 pub fn check_schema() -> Result<Value, String> {
-    let mut processes = choices(&[("injection", "choice.process.injection")]);
-    processes.extend(
-        mold::cast::CASTING
-            .iter()
-            .map(|p| choice(p, &tf("choice.process.casting", &[("process", p)]))),
-    );
-    processes.extend(choices(&[
-        (mold::rotational::PROCESS, "choice.process.rotational"),
-        (mold::rubber::PROCESS, "choice.process.rubber"),
-    ]));
+    let mut ids = vec!["injection"];
+    ids.extend(mold::cast::CASTING);
+    ids.extend([mold::rotational::PROCESS, mold::rubber::PROCESS]);
+    let titled = |id: &str| Ok(choice(id, &process_title(id)?));
+    let processes: Vec<Value> = ids.into_iter().map(titled).collect::<Result<_, String>>()?;
     let materials: Vec<Value> = named(materials()?).collect();
     let mut pulls = choices(&PULLS);
     pulls.extend(choices(&[
@@ -105,6 +100,15 @@ pub fn check_schema() -> Result<Value, String> {
         None,
         json!({"type": "string", "default": "",
                "x-solidcraft-visible-when": when("pull", pick::XYZ)}),
+    );
+    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
+    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
+    // stay English: they are made when the package is built.
+    add(
+        p,
+        ("language", "field.language"),
+        None,
+        json!({"type": "string", "default": "en", "oneOf": language_choices()}),
     );
     let parting = Some("section.parting");
     add(

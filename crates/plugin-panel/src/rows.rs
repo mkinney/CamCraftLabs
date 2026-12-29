@@ -7,7 +7,7 @@
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::Cell;
-use crate::width::{cut, of};
+use crate::width::{cut, words};
 
 /// The most columns of one panel row (width.rs): what a table shows in a panel of 250 points, the
 /// width that SolidCraft v0.75.0 gives the panel of a plugin's workspace (CamCraftLabs#1498). A
@@ -32,31 +32,52 @@ pub const fn room(indent: i64) -> usize {
 }
 
 /// `text` broken into rows of at most `width` columns ([`crate::width::of`]), at spaces where it
-/// can; a word longer than a row is cut.
+/// can; a word longer than a row is cut. Each character is measured once: the `design.changed`
+/// listener breaks its texts here on a fixed fuel, in every language (CamCraftLabs#1504).
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
     let width = width.max(1);
     let mut rows = Vec::new();
-    let mut row = String::new();
-    for word in text.split_whitespace() {
-        let mut word = word;
-        while of(word) > width {
-            if !row.is_empty() {
-                rows.push(std::mem::take(&mut row));
-            }
-            let (head, tail) = cut(word, width);
-            rows.push(head.to_string());
-            word = tail;
-        }
-        if !row.is_empty() && of(&row) + 1 + of(word) > width {
+    // The row so far and its columns.
+    let (mut row, mut used) = (String::new(), 0);
+    for (word, wide) in words(text) {
+        let (heads, tail, wide) = cut(word, wide, width);
+        // A cut word starts on a row of its own.
+        if !row.is_empty() && (!heads.is_empty() || used + 1 + wide > width) {
             rows.push(std::mem::take(&mut row));
         }
-        if !row.is_empty() {
+        rows.extend(heads.into_iter().map(String::from));
+        if row.is_empty() {
+            used = 0;
+        } else {
             row.push(' ');
+            used += 1;
         }
-        row.push_str(word);
+        if row.capacity() == 0 {
+            // Room for the whole row at once, so that it does not grow word by word.
+            row.reserve(width.min(WIDTH) + tail.len());
+        }
+        row.push_str(tail);
+        used += wide;
     }
     if !row.is_empty() {
         rows.push(row);
+    }
+    rows
+}
+
+/// How many rows [`wrap`] breaks `text` into, without making them (CamCraftLabs#1538).
+pub fn row_count(text: &str, width: usize) -> usize {
+    let width = width.max(1);
+    // The rows, and the columns of the last one.
+    let (mut rows, mut used) = (0, 0);
+    for (word, wide) in words(text) {
+        let (heads, _, wide) = cut(word, wide, width);
+        if rows > 0 && heads.is_empty() && used + 1 + wide <= width {
+            used += 1 + wide;
+        } else {
+            rows += heads.len() + 1;
+            used = wide;
+        }
     }
     rows
 }
@@ -73,12 +94,31 @@ pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
     ]
 }
 
+/// The path of the cell `column` in row `k` of `bind`. No `format!`: a page has a path for each of its
+/// cells, and the `design.changed` listener draws it on a small fixed fuel (CamCraftLabs#1538).
+fn path(bind: &str, k: usize, column: &str) -> String {
+    fn number(out: &mut String, k: usize) {
+        if k > 9 {
+            number(out, k / 10);
+        }
+        out.push(char::from(b'0' + (k % 10) as u8));
+    }
+    let mut out = String::with_capacity(bind.len() + column.len() + 8);
+    out.push('/');
+    out.push_str(bind);
+    out.push('/');
+    number(&mut out, k);
+    out.push('/');
+    out.push_str(column);
+    out
+}
+
 /// The two cells of row `k` of table `bind` with the row id `id` (a finding's, which a click
 /// gives back).
-pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
+pub fn cell_row(bind: &str, k: usize, id: &str, text: impl Into<String>) -> [(String, Cell); 2] {
     [
-        (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
-        (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
+        (path(bind, k, "id"), Cell::Text(id.into())),
+        (path(bind, k, "text"), Cell::Text(text.into())),
     ]
 }
 
@@ -86,7 +126,7 @@ pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 
 pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> Vec<(String, Cell)> {
     let lines = lines.into_iter().enumerate();
     lines
-        .map(|(i, t)| (format!("/{bind}/{i}/label"), Cell::Text(t.into())))
+        .map(|(i, t)| (path(bind, i, "label"), Cell::Text(t.into())))
         .collect()
 }
 
@@ -157,26 +197,42 @@ pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
 /// (CamCraftLabs#564). With `shown` empty (the panel's status is not known) it fills `rows`.
 pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String, Cell)> {
     let mut lines = status_lines(text, rows);
-    let before = shown.iter().map(|t| status_lines(t, rows).len()).max();
+    // The text itself is often one of them: it is not broken into rows again.
+    let others = shown.iter().filter(|t| **t != text);
+    let before = others.map(|t| status_lines(t, rows).len()).max();
+    let before = before.or((!shown.is_empty()).then_some(0));
     lines.resize(lines.len().max(before.unwrap_or(rows)), String::new());
     status_rows(&lines)
 }
 
-/// `cells` for a panel that may still show `old` and cannot be cleared, as in a listener, which may only
-/// call `set-data` (CamCraftLabs#1498): each text of `old` that `cells` does not write is made empty.
-pub fn over(cells: Vec<(String, Cell)>, old: &[(String, Cell)]) -> Vec<(String, Cell)> {
-    let left = |(path, cell): &&(String, Cell)| {
-        let text = matches!(cell, Cell::Text(_)) && !path.ends_with("/id");
-        text && !cells.iter().any(|(p, _)| p == path)
-    };
-    let empty: Vec<(String, Cell)> = old
-        .iter()
-        .filter(left)
-        .map(|(path, _)| (path.clone(), Cell::Text(String::new())))
-        .collect();
-    let mut out = cells;
-    out.extend(empty);
-    out
+/// Adds empty rows to `cells` for a panel that may still show `left` and cannot be cleared, as in a
+/// listener, which may only call `set-data` (CamCraftLabs#1498). `left` has each table or list once, as
+/// (name, column, rows); the column is `text` for a table and `label` for a list. The listener has
+/// little fuel, so `cells` is read once for all of them (CamCraftLabs#1538).
+pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]) {
+    let mut have = vec![0; left.len()];
+    // The rows of a table stand together: the next cell is mostly of the same one.
+    let mut at = 0;
+    for (path, _) in cells.iter() {
+        let own = |(bind, ..): &(&str, &str, usize)| {
+            let rest = path.strip_prefix('/').and_then(|p| p.strip_prefix(*bind));
+            rest.is_some_and(|p| p.starts_with('/'))
+        };
+        if !left.get(at).is_some_and(own) {
+            let Some(other) = left.iter().position(own) else {
+                continue;
+            };
+            at = other;
+        }
+        if let (Some((_, column, _)), Some(row)) = (left.get(at), have.get_mut(at)) {
+            *row += usize::from(path.ends_with(*column));
+        }
+    }
+    for ((bind, column, rows), row) in left.iter().zip(have) {
+        for k in row..*rows {
+            cells.push((path(bind, k, column), Cell::Text(String::new())));
+        }
+    }
 }
 
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
@@ -200,7 +256,7 @@ pub fn text_rows(bind: &str, texts: &[String]) -> Vec<(String, Cell)> {
 pub fn list_rows(bind: &str, rows: &[(String, String)]) -> Vec<(String, Cell)> {
     rows.iter()
         .enumerate()
-        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text))
+        .flat_map(|(k, (id, text))| cell_row(bind, k, id, text.as_str()))
         .collect()
 }
 
@@ -230,12 +286,29 @@ pub fn item_rows(bind: &str, items: &[Item]) -> Vec<(String, Cell)> {
         let lines = wrap(&i.text, room(i.indent)).into_iter();
         lines.map(move |line| (i, line))
     });
-    let cells = |(k, (i, line)): (usize, (&Item, String))| {
-        let [id, text] = cell_row(bind, k, &i.id, &line);
-        let indent = (format!("/{bind}/{k}/indent"), Cell::Integer(i.indent));
-        [id, text, indent]
-    };
+    let cells = |(k, (i, line)): (usize, (&Item, String))| item_row(bind, k, &i.id, line, i.indent);
     rows.enumerate().flat_map(cells).collect()
+}
+
+/// The three cells of row `k` of a list with levels.
+pub fn item_row(
+    bind: &str,
+    k: usize,
+    id: &str,
+    line: impl Into<String>,
+    indent: i64,
+) -> [(String, Cell); 3] {
+    let [id, text] = cell_row(bind, k, id, line);
+    [id, text, (path(bind, k, "indent"), Cell::Integer(indent))]
+}
+
+/// [`item_rows`] of texts without an indent that are broken into `lines` already, all with the row id
+/// `id`: a listener that shows one text in more than one table breaks it once (CamCraftLabs#1538).
+pub fn line_rows(bind: &str, id: &str, lines: &[String]) -> Vec<(String, Cell)> {
+    let lines = lines.iter().map(String::as_str).enumerate();
+    lines
+        .flat_map(|(k, line)| item_row(bind, k, id, line, 0))
+        .collect()
 }
 
 /// The machinability web page's words for a severity (`will_fail` is "Cannot be made as

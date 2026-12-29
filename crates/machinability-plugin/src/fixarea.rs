@@ -8,7 +8,7 @@ use crate::clean::INFO_ROW;
 use crate::list::{FIXABLE, Model, Saved, find, kind};
 use crate::steps::Way;
 use crate::steps::make::sentence;
-use crate::text::{t, tf};
+use crate::text::{label, t, tf};
 use crate::ways::{self, ROUND};
 use plugin_panel::Item;
 
@@ -32,7 +32,10 @@ pub fn named(button: &'static str, way: &Way) -> String {
 
 /// What a button does, or why it is grey, after its name.
 fn said(button: &'static str, what: &str) -> String {
-    tf("fix.area.named", &[("button", &t(button)), ("what", &what)])
+    tf(
+        "fix.area.named",
+        &[("button", &label(button)), ("what", &what)],
+    )
 }
 
 /// The line of **Fix all corners**: whether it works, and what it does or why it is grey.
@@ -44,6 +47,19 @@ fn all_corners(m: &Model) -> Option<(bool, String)> {
         (_, Some(way)) => Some((true, named(ALL, way))),
         (Some(x), None) => Some((false, said(ALL, &ways::brief(on?.why(&x.id)?).0))),
         (None, None) => Some((false, said(ALL, t("fix.area.no_corners")))),
+    }
+}
+
+/// The whole reason why **Fix all corners** is grey, when it is grey (CamCraftLabs#1498): the short
+/// reason stands above the list of the tab All, this one in it. `None` when the button works or
+/// nothing knows what it would do.
+fn grey_all(m: &Model, on: &crate::on::On) -> Option<String> {
+    let corners = m.rules.iter().find(|x| x.rule_id == FIXABLE);
+    let round = corners.and_then(|x| on.round(&x.id));
+    match (corners, round) {
+        (_, Some(_)) => None,
+        (Some(x), None) => Some(said(ALL, on.why(&x.id)?)),
+        (None, None) => Some(said(ALL, t("fix.area.no_corners"))),
     }
 }
 
@@ -82,7 +98,14 @@ pub fn items(saved: &Saved) -> Vec<Item> {
         .as_deref()
         .and_then(|row| find(m, row).map(|(rule, _)| (rule, row)));
     let Some((rule, row)) = found else {
-        return Vec::new();
+        // With no chosen row the list says why **Fix all corners** is grey in whole: the short
+        // reason stands above the list (CamCraftLabs#1498).
+        let Some(on) = &m.on else {
+            return Vec::new();
+        };
+        return grey_all(m, on)
+            .map(|text| vec![info(text, 0)])
+            .unwrap_or_default();
     };
     // A list of a version before the ways: nothing here knows what a button would do.
     let Some(on) = &m.on else {
@@ -148,9 +171,17 @@ fn by_hand(m: &Model, row: &str, rule: &str) -> Vec<Item> {
     out
 }
 
-/// The texts of [`say`] and [`items`], for the reply of a click.
+/// The texts of [`say`] and [`items`], for the reply of a click, in the language of the panel: a line
+/// that [`say`] already says stands once (CamCraftLabs#1498).
 pub fn chosen(saved: &Saved) -> Vec<String> {
-    let mut out = say(saved);
-    out.extend(items(saved).into_iter().map(|i| i.text));
-    out
+    machinability::text::with_language(&saved.language, || {
+        let mut out = say(saved);
+        let lines: Vec<String> = items(saved)
+            .into_iter()
+            .map(|i| i.text)
+            .filter(|text| !out.contains(text))
+            .collect();
+        out.extend(lines);
+        out
+    })
 }

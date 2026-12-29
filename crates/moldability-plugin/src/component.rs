@@ -9,10 +9,10 @@
 wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin-v2", generate_all });
 
 use crate::failure::{self, Failure};
-use crate::kept::{self, Kept};
+use crate::kept;
 use crate::options;
 use crate::text::{t, tf};
-use crate::{hinge, mold_tab, pick, steps};
+use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, user_storage};
 use machinability_plugin::rated;
@@ -215,7 +215,9 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     hinge::not_on_a_copy(params, &bodies, &copies).map_err(|e| invalid("hinge_faces", e))?;
     let marks = hinge_marks(params)?;
     if let Some(save) = options::settings_to_save(params) {
+        let save = crate::language::with_tag(save);
         user_storage::set("settings", &save.to_string())?;
+        language::remember(&save)?;
         user_storage::set(hinge::KEY, &json!(marks).to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
@@ -231,20 +233,13 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     drop(text);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
-    complete(&mut checked.panel, values_for(params)?, &s, all);
+    checked.complete(values_for(params)?, &s, &marks, &bodies, all);
+    // Whether Make mold can work stands in the reply too, as the grey button shows it
+    // (CamCraftLabs#1515).
+    checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
     draw_kept(&checked.panel, &token, shape)?;
     step::select(&checked.panel.steps, false);
     Ok(checked)
-}
-
-/// Puts what a check does not know in its panel: the dialog `values` of the check, and what the
-/// tab Make mold says with them.
-fn complete(panel: &mut Kept, values: Value, s: &mold::Settings, bodies: usize) {
-    let (machine, gate) = (options::machine(&values), options::gate(&values));
-    let missing = mold_tab::missing(s, machine, gate, bodies);
-    panel.mold_ready = missing.is_empty();
-    panel.mold = mold_tab::tab(&s.process, missing, None);
-    panel.values = values;
 }
 
 fn show(params: &Value) -> Result<Value, PluginError> {
@@ -269,7 +264,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
         draw_over(l.away(&now, shape.as_deref()))?;
-        status(l.why_old(&now, shape.as_deref()))?;
+        status(&l.pressed(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
     let args = selection(row)?;
@@ -311,37 +306,39 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
-/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
-/// with the saved values. A press in the ribbon or the Plugins menu opens the entry's own dialog
-/// first, with the schema's defaults and no marker; its Run comes here without the marker, and the
-/// plugin opens the filled dialog instead of keeping those defaults. Apply in the filled dialog
-/// carries the marker: its fields are kept as the user's settings.
-fn settings(params: &Value) -> Result<Value, PluginError> {
-    if params.get(options::REOPEN).and_then(Value::as_bool) == Some(true) {
-        let save = options::dialog_values(params);
-        user_storage::set("settings", &save.to_string())?;
-        return Ok(json!({"saved": true}));
-    }
-    let mut values = stored("settings")?.unwrap_or_else(|| json!({}));
-    if let Some(o) = values.as_object_mut() {
-        o.insert(options::REOPEN.into(), json!(true));
-    }
-    forms::open("settings", &values.to_string())?;
-    Ok(json!({"opened": "settings"}))
+/// **Settings**, and **Moldability** in the ribbon: the form of the check, filled with what is saved. The
+/// form that SolidCraft opens by itself has the defaults, and its Run would save those (CamCraftLabs#1546).
+fn settings() -> Result<Value, PluginError> {
+    let values = stored("settings")?.unwrap_or_else(|| json!({}));
+    forms::open("check", &values.to_string())?;
+    Ok(json!({"opened": "check"}))
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
+    /// Every entry, the `design.changed` listener too, speaks one language (../language.rs).
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
+        machinability::text::with_language(&language::of_run(&entry, &params), || {
+            Self::run_entry(entry, params)
+        })
+    }
+}
+
+impl Plugin {
+    fn run_entry(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let p = options::from_ribbon(&entry, p);
         let result = match entry.as_str() {
-            "check" | "export-report" if make::stands(&p)? => make::undo_first(),
+            "check" | "export-report" | "make-mold" | "fix-draft" | "fix-corners"
+                if make::stands(&p)? =>
+            {
+                make::undo_first()
+            }
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),
             "show" => show(&p),
             "show-all" => step::show_all(),
-            "settings" => settings(&p),
+            "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
             "make-mold" => make::entry(&p),
@@ -372,6 +369,7 @@ mod apply;
 mod changed;
 mod design;
 mod drawn;
+mod language;
 mod limits;
 mod make;
 mod panel;

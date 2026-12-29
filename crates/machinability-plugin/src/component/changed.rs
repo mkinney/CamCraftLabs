@@ -4,18 +4,24 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
 use super::{data, fingerprint, say, stored, to_wit, token};
+use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
 use crate::text::t;
-use crate::{on, panel, steps};
 use serde_json::Value;
 
 /// Draws the panel of a design without a rating. SolidCraft lets the listener write cells but not clear
 /// the panel, so only the user's own step into the workspace (`entered`) clears it. The listener comes
-/// here only for a panel that is empty or shows these cells already.
-fn draw(entered: bool, cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+/// here only for a panel that is empty or shows these cells already. The step into the workspace draws
+/// the saved log too, so a restart does not empty the Log tab (CamCraftLabs#1505); the listener leaves
+/// that tab as it is, and does not pay for the log from its fuel.
+fn draw(entered: bool, mut cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     if entered {
         ui::clear_data(PANEL)?;
+    }
+    if entered {
+        let log = crate::runlog::lines(stored("log")?.as_ref());
+        cells.extend(crate::runlog::rows(&log));
     }
     ui::set_data(PANEL, &to_wit(cells))
 }
@@ -66,18 +72,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         _ => {}
     }
     let record = user_storage::get(on::KEY)?;
-    let record = record.as_deref().map(|r| r.trim_matches('"'));
-    let mut cells = Vec::new();
-    if let Some(shown) = shown {
-        cells = panel::status_over(&shown.status, on::status_rows(record));
-        if let Some(rows) = &shown.top {
-            cells.extend(steps::top_rows(rows));
-        }
-    }
-    // The buttons that cannot work on this design go grey, and come back with the rated one.
-    if let Some(design) = crate::listen::design(&reply) {
-        cells.extend(on::changed(record, design));
-    }
+    let said = user_storage::get(crate::listen::SAY)?;
+    let mut cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
+    let step = user_storage::get(crate::listen::STEP)?;
+    cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
     }

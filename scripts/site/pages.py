@@ -8,7 +8,8 @@ serving-pages: a missing file falls back to the root index.html unless the site 
     python3 -I scripts/site/pages.py stage SITE_DIR STAGE_DIR
         Copy the built site (scripts/site/build.sh) into an empty STAGE_DIR for `wrangler pages
         deploy`: every file but the DreamHost `.htaccess`, plus `_headers` (scripts/site/pages_headers)
-        and a plain `404.html`. Refuses a site whose links have no content version, a file over
+        and a plain `404.html`. The pages of nc2sc and pdf2sc get a folder for their version
+        (tool_versions.py, CamCraftLabs#1530). Refuses a site whose links have no content version, a file over
         25 MiB, more than 20,000 files, or a file name that Pages would read as its own config.
     python3 -I scripts/site/pages.py domain LIST_JSON PROJECT
         The project's pages.dev domain from `wrangler pages project list --json`; prints nothing
@@ -33,6 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import tool_versions  # noqa: E402
 import topbar  # noqa: E402
 import versions  # noqa: E402
 
@@ -79,12 +81,19 @@ def stage(site: Path, out: Path) -> list[str]:
         dest = out / f.relative_to(site)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, dest)
+    try:
+        tool_versions.split(out)
+    except tool_versions.ToolVersionError as e:
+        raise PagesError(str(e)) from e
     shutil.copyfile(HERE / "pages_headers", out / "_headers")
     # Pages answers a wrong address at any depth with this page, so its icon has an address from the root.
     icon = site / topbar.ICON
     link = f'<link rel="icon" href="/{topbar.ICON}?v={versions.file_token(icon)}" type="image/svg+xml">' if icon.is_file() else ""
     (out / "404.html").write_text(NOT_FOUND.replace("$icon", link), encoding="utf-8")
-    return sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    staged = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    if len(staged) > MAX_FILES:
+        raise PagesError(f"{len(staged)} files, over the {MAX_FILES} of a Pages site")
+    return staged
 
 
 def projects(text: str) -> list[dict]:

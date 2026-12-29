@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
-const NOT_SHOWN: [(&str, &str); 7] = [
+const NOT_SHOWN: [(&str, &str); 8] = [
     (
         "Moldability",
         "the plugin's name, the same in every language",
@@ -30,6 +30,10 @@ const NOT_SHOWN: [(&str, &str); 7] = [
     ("moldability: {text}", "SolidCraft's log"),
     (
         "moldability: the step's faces are not selected ({e:?})",
+        "SolidCraft's log",
+    ),
+    (
+        "moldability: the view is not framed on the mold ({e:?})",
         "SolidCraft's log",
     ),
 ];

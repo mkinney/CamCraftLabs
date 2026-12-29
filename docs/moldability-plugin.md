@@ -9,7 +9,10 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 
 ## What it does
 
-- **Moldability** on the **Inspect** tab of the ribbon (entry `check`, a job) opens a dialog: process,
+- **Moldability** on the **Inspect** tab of the ribbon (entry `settings`) opens the dialog of the check
+  (entry `check`, a job), filled with the settings that you saved. `check` has no button of its own:
+  SolidCraft would open its form with the defaults, and **Run** would save them over yours
+  (CamCraftLabs#1546). The dialog has: process,
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
   defaults are the CLI's (injection, PP, +Z, the lowest point of the part or the top of a rounded lower edge, no
@@ -41,8 +44,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   not say where the component is, for example after a move whose position is not captured, nothing is
   changed and the reason is shown.
 - **The panel** (CamCraftLabs#1386) has **Check part** (checks with the saved settings) and
-  **Settings** (entry `settings`, opens its own dialog, titled **Settings** and filled with the
-  saved values, CamCraftLabs#1505) at the top. Under them stand one answer
+  **Settings** (entry `settings`, opens the dialog of `check`, titled **Settings** and filled with
+  the saved values, CamCraftLabs#1505) at the top. Under them stand one answer
   ("Ready to make", "Can be made, but costly" or "Can't be made yet"), how many kinds of problems
   there are to fix and to consider. When a part of the check could not run
   (`src/steps/open.rs`: no wall was measured, no wall limit for the material, no strain limit for
@@ -72,14 +75,18 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
     finding's faces. **Show all** (entry `show-all`) opens every line.
   - **Mold** (CamCraftLabs#1498, `src/mold_tab.rs`): the button **Make mold**, and a table as in **Pour**.
     What is missing before a mold can be made stands above the table (the check, the machine, one
-    body, a process with a mold); while something is missing the button is grey. The table has the
+    body, a process with a mold); while something is missing the button is grey. The check also plans
+    the mold: when **Make mold** would refuse it, for example because the part needs more plastic than
+    the machine can push in one shot, or so little that the machine is too big for it, that stands
+    there before the press, each with its own reason (CamCraftLabs#1546). In the
+    list of machines, one whose nozzle seat is not known says that **Make mold** stays grey with it. The table has the
     steps of the mold: check that it fits, make the part a little larger, build the block, cut
     the channels and holes, split the mold. A click on a line opens its whole text, with the
     numbers of this part when the mold can be planned; a second click closes it.
   - **Pour** (CamCraftLabs#1406): the advice for a first pour, described below.
 
   After a change of the design the fixes and **Make mold** are grey until **Check part**; an undo
-  back to the checked design turns them on again (`src/stale.rs`). After **Make mold** the design is
+  back to the checked design, or going back to it from another open design, turns them on again (`src/stale.rs`). After **Make mold** the design is
   the finished mold, not the part: the panel says "Press Undo first, then press Check part", and
   **Check part** does not check the mold as if it were the part (CamCraftLabs#1498). The dialog of
   **Settings** and a script still check what is in the design.
@@ -246,7 +253,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
-| Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
+| Listener check: fuel, current and out of date, and the first page with every saved material, process and language | `crates/moldability-plugin/ci/listener_check.py` |
 
 ## Texts and languages
 
@@ -264,8 +271,22 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
-- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
-  `src/text.rs` is the one place to read it.
+- **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
+  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
+  report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
+  Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that
+  it works on, so a panel never mixes two. A panel of a version before the field is English. A call by
+  a script that gives settings and no `language` keeps the saved one, and a call that fails saves
+  nothing. SolidCraft's plugin API does not give the window's language, so the user chooses it;
+  `language()` in `src/text.rs` is the one place to read it.
+- **Still English:** the labels of `plugin.json` — the panel's buttons, tabs and list headers, the
+  ribbon buttons, the rows of the Plugins menu, the title and the fields of the dialogs, and the
+  install card — because `plugin.json` is made when the package is built, before SolidCraft knows any
+  setting (CamCraftLabs#1504). The panel's `ui-provider.describe` gives the same English labels:
+  SolidCraft 0.75.0 refuses every call of a plugin, **Settings** too, when they differ from the
+  `plugin.json` that the user approved. A translated text that names a button names it in its own
+  language. `sequence-tests/language-*.json` hold this on the installed plugin.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
   checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
   snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, the

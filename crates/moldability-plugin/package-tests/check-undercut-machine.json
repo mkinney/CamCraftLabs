@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The undercut part with the machine chosen (CamCraftLabs#1515): the part has a place that must be fixed, so Make mold is not ready and the reply says so.",
+  "design": "undercut.sc",
+  "params": {"machine": "pim-150a"},
+  "expect": {
+    "reply": {"result": {"finding_count": 5, "mold_ready": false}}
+  }
+}

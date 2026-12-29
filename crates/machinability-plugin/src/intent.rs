@@ -66,27 +66,38 @@ pub struct Intent {
 }
 
 fn material(m: &str) -> Result<String, String> {
+    // By its id, the name the rating dialog shows or a shop name of it (CamCraftLabs#1503).
     machinability::material::lookup(m.trim())
         .map(|(id, _)| id)
         .map_err(|e| field_error("material", &e))
 }
 
 fn machine(m: &str) -> Result<String, String> {
-    let t = m.trim().to_ascii_lowercase();
-    MACHINES
+    let low = m.trim().to_ascii_lowercase();
+    // The id (for an agent) or the name the Settings dialog shows (CamCraftLabs#1503).
+    let found = MACHINES
         .iter()
-        .find(|(id, _)| *id == t)
-        .map(|(id, _)| id.to_string())
-        .ok_or_else(|| {
-            let ids: Vec<&str> = MACHINES.iter().map(|(id, _)| *id).collect();
-            field_error(
-                "machine",
-                &tf(
-                    "error.not_one_of",
-                    &[("value", &m), ("ids", &ids.join(", "))],
-                ),
-            )
-        })
+        .find(|(id, _)| *id == low)
+        .or_else(|| MACHINES.iter().find(|(_, title)| titled(title) == low));
+    found.map(|(id, _)| id.to_string()).ok_or_else(|| {
+        // The refusal names the machines as Settings shows them, not their ids (#1503).
+        let names: Vec<String> = MACHINES
+            .iter()
+            .map(|(_, title)| t(title).to_string())
+            .collect();
+        field_error(
+            "machine",
+            &tf(
+                "error.not_one_of",
+                &[("value", &m), ("ids", &names.join("; "))],
+            ),
+        )
+    })
+}
+
+/// The title of a machine text id, in lower case without its spaces at the ends.
+fn titled(title: &'static str) -> String {
+    t(title).trim().to_ascii_lowercase()
 }
 
 fn finish(x: f64) -> Result<f64, String> {
@@ -339,9 +350,10 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
 /// agent's misspelt field is refused before the plugin runs (SolidCraft `docs/plugins.md`,
 /// "Plugins as tools for agents", "Strict arguments").
 pub fn schema() -> Value {
+    // The names the Settings dialog shows, not the ids; the field takes the ids for an agent.
     let machines: Vec<String> = MACHINES
         .iter()
-        .map(|(id, title)| format!("{id} ({})", t(title)))
+        .map(|(_, title)| t(title).to_string())
         .collect();
     let length = |title: &str| json!({"type": "number", "title": title, "default": 0, "minimum": 0, "unit": "mm"});
     let stock = |axis: &str| length(&tf("field.intent.stock", &[("axis", &axis)]));

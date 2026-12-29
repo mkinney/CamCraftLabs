@@ -1,6 +1,6 @@
-- **Check part** is one name now: the Model tab's button says **Check part**, as the panel's button and the Plugins menu do (before: "Rate" and "Rate this design").
+- **Check part** is one name now: the button on the **Inspect** tab says **Check part**, as the panel's button does (before: "Rate" and "Rate this design").
 - The workspace **Machinability** and every ribbon button have an icon of their own; before, all of them showed the generic plugin icon, and the workspace wore SolidCraft's Design workspace icon.
-- **Settings** opens its own dialog, titled **Settings** and filled with the saved values, instead of the dialog of **Check part**. Its fields stand in the order of the work, each heading once.
+- The dialog that **Settings** and the ribbon's **Check part** open is titled **Settings** (before: "Rate this design"). Its fields stand in the order of the work, each heading once.
 - The field "Hardened after machining (steels only)" no longer names the rule MACH-HARDEN in its label.
 - "Not checked: see …" names the address of the Limits page instead of a file in the repository; the help of **Show jaws** no longer shows raw backticks.
-- The tab **Log** keeps the saved log after a restart: the earlier runs stand there until the log is full, instead of "No rows yet.".
+- The tab **Log** keeps the saved log after a restart: the earlier runs stand there when you open the workspace, instead of "No rows yet.".

@@ -15,6 +15,8 @@ use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
 mod en;
+mod names;
+pub use names::{LANGUAGES, language_choices};
 mod locales {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
@@ -25,8 +27,10 @@ pub const CATALOGS: Catalogs = Catalogs {
 };
 
 /// The user's language, the same as that of the finding texts. SolidCraft's plugin API does not
-/// give it yet, so it is English. When the API has it, `machinability::text::with_language` around
-/// a call sets it for both.
+/// give the window's, so the user chooses it in the Settings (CamCraftLabs#1504): the component
+/// reads the chosen tag from the user storage and runs the call inside
+/// `machinability::text::with_language`, which sets this for the plugin's texts and the findings'
+/// at once.
 pub fn language() -> &'static str {
     machinability::text::language()
 }
@@ -34,6 +38,14 @@ pub fn language() -> &'static str {
 /// The text `id`.
 pub fn t(id: &'static str) -> &'static str {
     CATALOGS.text(language(), id)
+}
+
+/// The label of a button or an entry as the panel shows it. The labels of `plugin.json` are the
+/// English ones: SolidCraft 0.75.0 refuses every call of a plugin whose `ui-provider.describe`
+/// differs from them (CamCraftLabs#1514), so a text that names a button names it by this English
+/// label in every language (CamCraftLabs#1533).
+pub fn label(id: &'static str) -> &'static str {
+    CATALOGS.text("en", id)
 }
 
 /// The text `id` with its `{name}` placeholders filled from `args`.

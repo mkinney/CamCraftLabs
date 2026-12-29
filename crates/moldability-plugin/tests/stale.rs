@@ -1,4 +1,5 @@
-//! The out-of-date mark of CamCraftLabs#566: check, edit, out of date, check again, current.
+//! The out-of-date mark of CamCraftLabs#566: check, edit, out of date, check again, current; and
+//! the line of a successful Make mold, which stays until the design changes again (#1503).
 
 use machinability_plugin::rated::fingerprint;
 use moldability_plugin::stale::{Last, changed};
@@ -6,6 +7,7 @@ use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
 const STALE: &str = "The design has changed since this check: press Check part.";
+const MADE: &str = "Mold made: the block, its channels and the sprue.";
 const OTHER_DESIGN: &str = "This panel is not of this design: press Check part.";
 
 fn token(id: &str, revision: u32) -> Value {
@@ -32,7 +34,20 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     let again = Last::new(&token("a", 3), shape(90.0), DONE).unwrap();
     let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"));
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    assert_eq!(status, None);
+    assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
+}
+
+/// Back from another design the token can still be that of the check, and the panel says then that it is
+/// not of this design (CamCraftLabs#1546): the check stands again.
+#[test]
+fn back_from_another_design_the_check_stands_again() {
+    let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    let (_, shown) = changed(Some(&last), &token("b", 1), || panic!("not measured"));
+    assert_eq!(shown.map(|s| s.status).as_deref(), Some(OTHER_DESIGN));
+    let (_, shown) = changed(Some(&last), &token("a", 1), || panic!("same token"));
+    let shown = shown.expect("written again");
+    assert_eq!(shown.status, DONE);
+    assert!(!shown.cells.is_empty());
 }
 
 #[test]
@@ -40,6 +55,51 @@ fn the_record_reads_back_as_it_was_kept() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
     assert_eq!(Last::from_json(&last.to_json()), Some(last));
     assert_eq!(Last::from_json(&json!({})), None);
+}
+
+#[test]
+fn the_molds_line_stays_until_the_design_changes_again() {
+    // Make mold made the mold of shape(90) under the check of shape(100), and the record knows
+    // the mold's shape and the line the panel shows for it (CamCraftLabs#1503).
+    let last = Last::new(&token("a", 1), shape(100.0), DONE)
+        .unwrap()
+        .with_made(shape(90.0), MADE);
+    // The design.changed of the mold: its shape under a new token. The line stays, not "stale".
+    let (reply, shown) = changed(Some(&last), &token("a", 2), || shape(90.0));
+    assert_eq!(reply, json!({"checked": true, "stale": true, "mold": true}));
+    assert_eq!(shown.as_ref().map(|s| s.status.as_str()), Some(MADE));
+    assert!(shown.as_ref().is_some_and(|s| !s.cells.is_empty()));
+    // An edit after the mold marks the panel out of date again.
+    let (reply, shown) = changed(Some(&last), &token("a", 3), || shape(80.0));
+    assert_eq!(reply, json!({"checked": true, "stale": true}));
+    assert_eq!(shown.map(|s| s.status).as_deref(), Some(STALE));
+    // An undo back to the checked shape gives the check back.
+    let (reply, shown) = changed(Some(&last), &token("a", 4), || shape(100.0));
+    assert_eq!(reply, json!({"checked": true, "stale": false}));
+    assert_eq!(shown.map(|s| s.status).as_deref(), Some(DONE));
+}
+
+#[test]
+fn the_molds_line_and_the_check_survive_the_keep_and_the_undo() {
+    // A record of a version before Make mold had a success line has none, and reads back so.
+    let old = json!({"document_id": "a", "revision": "r1", "fingerprint": "f", "status": DONE});
+    let last = Last::from_json(&old).expect("reads");
+    assert_eq!(last.made, None);
+    assert!(!last.is_mold(&token("a", 2), Some("f")));
+    // The made record survives to_json/from_json, and only its own shape counts as made.
+    let made = Last::new(&token("a", 1), shape(100.0), DONE)
+        .unwrap()
+        .with_made(shape(90.0), MADE);
+    assert_eq!(Last::from_json(&made.to_json()), Some(made.clone()));
+    let now = token("a", 2);
+    assert!(made.is_mold(&now, shape(90.0).as_deref()));
+    assert!(!made.is_mold(&now, shape(100.0).as_deref()));
+    assert!(!made.is_mold(&now, None));
+    // A moved record keeps the made shape and line.
+    let moved = made.moved(&token("a", 2), "Ready to make").expect("moved");
+    let made = moved.made.expect("the mold");
+    assert_eq!(Some(made.fingerprint), shape(90.0));
+    assert_eq!(made.status, MADE);
 }
 
 #[test]

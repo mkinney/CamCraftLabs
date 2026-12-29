@@ -42,6 +42,15 @@ pub fn lower(language: &str, text: &str) -> String {
     }
 }
 
+/// `text` in capitals.
+pub fn upper(language: &str, text: &str) -> String {
+    if two_i(language) {
+        text.chars().map(|c| upper_letter(language, c)).collect()
+    } else {
+        text.to_uppercase()
+    }
+}
+
 fn first(text: &str, change: impl Fn(char) -> String) -> String {
     let mut rest = text.chars();
     match rest.next() {
@@ -68,6 +77,7 @@ mod tests {
         assert_eq!(lower_first("tr", "İnce duvar"), "ince duvar");
         assert_eq!(lower_first("tr", "Isıl işlem"), "ısıl işlem");
         assert_eq!(lower("tr", "SIĞ DELİK"), "sığ delik");
+        assert_eq!(upper("tr", "sığ delik, ışın"), "SIĞ DELİK, IŞIN");
         assert_eq!(upper_first("tr", "çok"), "Çok");
         assert_eq!(upper_first("tr", ""), "");
     }
@@ -78,6 +88,7 @@ mod tests {
             assert_eq!(upper_first(language, "in one setup"), "In one setup");
             assert_eq!(lower_first(language, "In one setup"), "in one setup");
             assert_eq!(lower(language, "Inside ÉCROU"), "inside écrou");
+            assert_eq!(upper(language, "Inside écrou"), "INSIDE ÉCROU");
         }
         assert_eq!(upper_first("de", "ßa"), "SSa");
     }

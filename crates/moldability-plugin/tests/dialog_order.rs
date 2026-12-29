@@ -9,12 +9,13 @@ use moldability_plugin::text::t;
 use serde_json::Value;
 
 /// The order of the work: the process first, the way to pull it, then one section after another.
-const ORDER: [&str; 21] = [
+const ORDER: [&str; 22] = [
     "process",
     "material",
     "pull",
     "pull_pick",
     "pull_xyz",
+    "language",
     "parting",
     "shutoff_faces",
     "machine",
@@ -95,8 +96,9 @@ fn each_heading_stands_once() {
 fn the_manifest_keeps_the_order() {
     let m = manifest("1.2.3").expect("manifest");
     let entries = m["runtime"]["entries"].as_array().expect("entries");
-    for name in ["check", "settings"] {
-        let e = entries.iter().find(|e| e["name"] == name).expect(name);
-        assert_eq!(keys(&e["input_schema"]), ORDER, "{name}");
-    }
+    let check = entries
+        .iter()
+        .find(|e| e["name"] == "check")
+        .expect("check");
+    assert_eq!(keys(&check["input_schema"]), ORDER);
 }

@@ -9,7 +9,7 @@ use machinability_plugin::text::t;
 use serde_json::Value;
 
 /// The order of the work: what to make first, then one section after another, the log last.
-const ORDER: [&str; 18] = [
+const ORDER: [&str; 19] = [
     "material",
     "coolant",
     "directions",
@@ -17,6 +17,7 @@ const ORDER: [&str; 18] = [
     "own",
     "prototype",
     "vise_width",
+    "language",
     "requirement",
     "tool_min_radius",
     "stock",
@@ -86,8 +87,6 @@ fn each_heading_stands_once() {
 fn the_manifest_keeps_the_order() {
     let m = manifest("1.2.3").expect("manifest");
     let entries = m["runtime"]["entries"].as_array().expect("entries");
-    for name in ["rate", "settings"] {
-        let e = entries.iter().find(|e| e["name"] == name).expect(name);
-        assert_eq!(keys(&e["input_schema"]), ORDER, "{name}");
-    }
+    let rate = entries.iter().find(|e| e["name"] == "rate").expect("rate");
+    assert_eq!(keys(&rate["input_schema"]), ORDER);
 }

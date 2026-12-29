@@ -262,6 +262,9 @@ pub fn lines(steps: &Steps, checks: usize) -> Vec<(bool, String)> {
     add(tf("step.where", &[("place", &s.place)]));
     if !steps.why {
         add(tf("step.why", &[("why", &s.short)]));
+    } else if has_faces(&s.row) {
+        // Only here: in the status it would push the step out of sight (CamCraftLabs#1515).
+        add(t("status.selected.hint").into());
     }
     s.measured.iter().cloned().for_each(&mut add);
     // Why **Other way** is grey.

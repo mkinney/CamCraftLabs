@@ -18,7 +18,6 @@ use crate::make_plan::{Cut, Made, Plan, r4, r4v};
 use crate::make_runner::{self, Seg};
 use crate::make_three_parts::{places, stack, vent, words};
 use crate::shape::Shape;
-use findings::Report;
 use machinability::geom::{V, add, scale, sub};
 
 pub use crate::make_three_parts::ThreePlate;
@@ -301,9 +300,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         gap_mm: w0,
     });
     let mut plan = Plan {
-        part: std::path::Path::new(b.file)
-            .file_name()
-            .map_or_else(|| b.file.to_string(), |f| f.to_string_lossy().into_owned()),
+        part: crate::make_checks::file_name(b.file),
         part_body: b.s.part_body.clone(),
         process: b.s.process.clone(),
         mold_material: b.epoxy.as_ref().map(|e| e.0.clone()),
@@ -340,9 +337,5 @@ pub fn make(b: Base) -> Result<Made, String> {
         all.extend(found);
         plan.notes.extend(notes);
     }
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check: b.check,
-    })
+    Ok(Made::new(plan, all, b.check, fitted.shot_under))
 }

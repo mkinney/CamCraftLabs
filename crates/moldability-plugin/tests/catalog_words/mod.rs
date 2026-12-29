@@ -5,6 +5,7 @@
 #[path = "../all_texts/mod.rs"]
 mod all_texts;
 
+use findings::letters::lower;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -67,15 +68,39 @@ fn names(en: &str, term: &str) -> bool {
     en.match_indices(term).any(|(at, _)| start(at) && end(at))
 }
 
+/// The labels the panel shows, in lower case, longest first: they are fixed English names, as
+/// code and options are, and name no shop term of the text of a language (CamCraftLabs#1533).
+fn labels() -> Vec<String> {
+    let mut out = Vec::new();
+    for (_, english) in all_texts::all() {
+        for (id, en) in english {
+            if id.starts_with("button.")
+                || id.starts_with("ribbon.")
+                || (id.starts_with("entry.") && id.ends_with(".title"))
+                || id.starts_with("panel.tab.")
+            {
+                out.push(en.to_lowercase());
+            }
+        }
+    }
+    out.sort_by_key(|label| std::cmp::Reverse(label.len()));
+    out
+}
+
 /// Each English term of `terms` is one of its words in every text of `lang`.
 pub fn one_word_for_one_thing(lang: &str, terms: &[(&str, &[&str])]) {
+    let labels = labels();
     let mut wrong = Vec::new();
     for (id, en, text) in texts(lang) {
         // A usage text names options and their values.
         if id.ends_with(".usage") {
             continue;
         }
-        let (en, own) = (plain(&en), text.to_lowercase());
+        let mut en = plain(&en);
+        for label in &labels {
+            en = en.replace(label, " ");
+        }
+        let own = lower(lang, &text);
         for (term, words) in terms {
             if names(&en, term) && !words.iter().any(|w| own.contains(w)) {
                 wrong.push(format!("{id}: {term} is {words:?}\n  {en}\n  {text}"));
@@ -90,7 +115,7 @@ pub fn never_says(lang: &str, never: &[(&str, &str)]) {
     let mut wrong = Vec::new();
     for (id, _, text) in texts(lang) {
         for (word, why) in never {
-            if text.to_lowercase().contains(word) {
+            if lower(lang, &text).contains(word) {
                 wrong.push(format!("{id}: {why}\n  {text}"));
             }
         }
@@ -104,7 +129,7 @@ pub fn says(lang: &str, wanted: &[(&str, &str)]) {
     let mut wrong = Vec::new();
     for (id, words) in wanted {
         match all.iter().find(|(own, _, _)| own == id) {
-            Some((_, _, text)) if text.to_lowercase().contains(&words.to_lowercase()) => {}
+            Some((_, _, text)) if lower(lang, text).contains(&lower(lang, words)) => {}
             Some((_, en, text)) => wrong.push(format!("{id}: no „{words}“\n  {en}\n  {text}")),
             None => wrong.push(format!("{id}: no such text")),
         }

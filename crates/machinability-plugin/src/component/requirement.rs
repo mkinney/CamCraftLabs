@@ -5,8 +5,9 @@
 //! Provenance: our own code against SolidCraft's design storage (`docs/plugins.md`, "Design
 //! storage (`storage@0.1`)", Apache-2.0), v0.60.2.
 
+use super::craft::plugin::forms;
 use super::craft::plugin::types::PluginError;
-use super::{invalid, run};
+use super::{invalid, run, stored};
 use crate::requirement;
 use serde_json::{Value, json};
 
@@ -35,11 +36,13 @@ pub(super) fn current() -> Result<Option<String>, PluginError> {
     Ok(requirement::stored(&document()?))
 }
 
-/// The dialog values of **Settings**: the saved settings, with the design's requirement in its
-/// field so the user sees and edits the line the design keeps.
-pub(super) fn dialog(mut values: Value) -> Result<Value, PluginError> {
+/// Opens **Settings** with the saved settings, and with the design's requirement in its field so the
+/// user sees and edits the line the design keeps.
+pub(super) fn settings() -> Result<Value, PluginError> {
+    let mut values = stored("settings")?.unwrap_or_else(|| json!({}));
     if let (Some(text), Some(o)) = (current()?, values.as_object_mut()) {
         o.insert(requirement::KEY.into(), json!(text));
     }
-    Ok(values)
+    forms::open("rate", &values.to_string())?;
+    Ok(json!({"opened": "rate"}))
 }

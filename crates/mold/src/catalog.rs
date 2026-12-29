@@ -93,6 +93,14 @@ pub fn without_step(fix: &str) -> &str {
         .map_or(fix, |(sentence, _)| sentence)
 }
 
+/// The refusal `why` of `mold make` without the words of the command line, for a panel whose `button`
+/// makes the mold and whose list has the gates (CamCraftLabs#1546).
+pub fn without_command(why: &str, button: &str) -> String {
+    let why = why.strip_prefix("mold make: ").unwrap_or(why);
+    let why = why.replace("mold make", button).replace("--gate ", "");
+    findings::letters::upper_first(machinability::text::language(), &why)
+}
+
 /// A fix that is sure to work, and what it costs.
 pub(crate) fn sure(fix: String, trade_off: String) -> Suggestion {
     Suggestion {

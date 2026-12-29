@@ -128,4 +128,8 @@ fn the_log_tab_keeps_the_saved_log_after_a_restart() {
         text(&cells, "summary"),
         "Not checked yet Press Check part first"
     );
+    // The step into the workspace, which clears the panel, draws the log again; the listener does not.
+    let source = include_str!("../src/component/changed.rs");
+    assert_eq!(source.matches("runlog::rows(").count(), 1);
+    assert!(source.contains("if entered {\n        let log = crate::runlog::lines("));
 }

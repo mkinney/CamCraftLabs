@@ -25,7 +25,9 @@ writes job files and checks answers; it calls no model (CamCraftLabs#1106).
 
 5. Let someone who did not translate read every text beside the English for changed meaning, and someone else the
    warnings and limits again. The checks cannot see a lost "not".
-6. Add the language to the list in `crates/machinability-web/web/index.html` and run the tests:
+6. Add the language to the lists in `crates/machinability-web/web/index.html` and
+   `crates/machinability-plugin/src/text/names.rs`, give it a row in `crates/machinability/tests/draft_words.rs`, and
+   run the tests:
 
    ```sh
    cargo test -p machinability -p machinability-plugin --test translations

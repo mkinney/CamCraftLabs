@@ -12,10 +12,12 @@ fn casting_errors_keep_the_supplied_values_and_choices() {
         cast::process_row("injection").unwrap_err(),
         "process 'injection' is not a casting process"
     );
-    let choices = cast::metals("gravity-permanent").unwrap().join(", ");
+    // The refusal names the material and the process as the dialog shows them, and the metals
+    // that do go with it by their names, not their ids (CamCraftLabs#1503).
     assert_eq!(
         cast::metal("gravity-permanent", "not-a-metal").unwrap_err(),
-        format!("material 'not-a-metal': process gravity-permanent takes {choices}")
+        "not-a-metal: Gravity, permanent metal mold (aluminium, copper alloys) \
+         does not take it; it takes Aluminium casting alloy (A356 and similar), Bronze."
     );
 }
 

@@ -72,6 +72,7 @@ pub mod material;
 pub mod material_list;
 pub mod mcp;
 pub mod mcp_fix;
+pub mod named;
 pub mod near;
 mod one_line;
 mod one_tool;

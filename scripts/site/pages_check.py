@@ -8,6 +8,8 @@ STAGE_DIR is the folder that was deployed (scripts/site/pages.py stage). Checked
 - each folder page (the index and every folder with an index.html): Cache-Control has no-cache;
 - each .css, .js, .mjs, .wasm and .bin file and each shared picture (labs-*.svg at the root), asked for with its content version (?v=, as the pages name
   it): Cache-Control has max-age=31536000 and immutable, and a .wasm is application/wasm;
+- each file in the version folder of nc2sc and pdf2sc (tool_versions.py, CamCraftLabs#1530), asked for with ?v=<version>
+  as their pages name it: byte for byte the file of the tool's release that was deployed, and Cache-Control has no-cache;
 - the _headers file itself is not served, and a missing file answers 404 (the site's 404.html), not
   the index page.
 Every bad answer is listed; exit 1 if there is one, exit 2 on bad arguments.
@@ -34,21 +36,26 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import quote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` drops the script folder from the path
+
+import tool_versions  # noqa: E402
+
 ASSETS = {".css", ".js", ".mjs", ".wasm", ".bin"}
 YEAR = "max-age=31536000"
 PAUSE = 5  # seconds between two rounds of --settle
 AT_ONCE = 8  # requests at a time
+BODY = ":sha256"  # beside the headers: the SHA-256 of the body (no header has a name like this)
 
 Judge = Callable[[int, dict[str, str]], str]  # (status, headers) -> the problem, "" when good
 
 
 def get(url: str) -> tuple[int, dict[str, str]]:
-    """(status, lower-case headers) of URL, redirects followed; (0, {}) when nothing answers."""
+    """(status, lower-case headers and BODY) of URL, redirects followed; (0, {}) when nothing answers."""
     req = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "labs-pages-check"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            r.read()
-            return r.status, {k.lower(): v for k, v in r.headers.items()}
+            body = hashlib.sha256(r.read()).hexdigest()
+            return r.status, {k.lower(): v for k, v in r.headers.items()} | {BODY: body}
     except urllib.error.HTTPError as e:
         headers = {k.lower(): v for k, v in (e.headers or {}).items()}
         e.close()
@@ -80,6 +87,13 @@ def judge_asset(path: str, status: int, headers: dict[str, str]) -> str:
     return ""
 
 
+def judge_tool_file(want: str, status: int, headers: dict[str, str]) -> str:
+    """WANT: the SHA-256 of the deployed file."""
+    if status == 200 and headers.get(BODY) != want:
+        return "not the file of the tool's release (an older build?)"
+    return judge_page(status, headers)
+
+
 def judge_missing(want: str) -> Judge:
     return lambda status, _headers: "" if status == 404 else f"HTTP {status}, want 404 ({want})"
 
@@ -90,8 +104,15 @@ def addresses(base: str, stage: Path) -> list[tuple[str, Judge]]:
     out: list[tuple[str, Judge]] = []
     for rel in sorted({p.parent.relative_to(stage).as_posix() for p in stage.rglob("index.html")}):
         out.append((base + ("" if rel == "." else quote(rel) + "/"), judge_page))
+    versioned = tool_versions.folders(stage)
+    for folder, v in versioned.items():
+        for f in sorted(p for p in (stage / folder).rglob("*") if p.is_file()):
+            sha256 = hashlib.sha256(f.read_bytes()).hexdigest()
+            out.append((f"{base}{quote(f.relative_to(stage).as_posix())}?v={v}", partial(judge_tool_file, sha256)))
     for f in sorted([*(p for p in stage.rglob("*") if p.is_file() and p.suffix in ASSETS), *stage.glob("labs-*.svg")]):
         rel = f.relative_to(stage).as_posix()
+        if any(rel.startswith(f"{folder}/") for folder in versioned):
+            continue
         out.append((f"{base}{quote(rel)}?v={version(f)}", partial(judge_asset, rel)))
     out.append((base + "_headers", judge_missing("Pages must not serve it")))
     out.append((base + "no-such-file-338.js", judge_missing("the site's 404.html")))

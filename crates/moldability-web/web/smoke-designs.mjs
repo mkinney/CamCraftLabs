@@ -2,7 +2,8 @@
 // smoke.mjs: the site's one design reader is fetched by the first design and not before; a dropped
 // design gives the findings of expected.json; a broken design gets a plain error; a newer file takes
 // the place of a design that is still read. Original code on the DevTools protocol.
-// `drop(name, bytes)` drops a file on the page; `until(test, what, ms)` waits for a status line;
+// `drop(name, bytes)` drops a file on the page and gives what the page shows right after it;
+// `until(test, what, ms)` waits for a status line;
 // `expectPart(name, rules, ms)` waits for a part's result and compares it; `shown()` reads the page;
 // `tip` is what the page adds after a design's result.
 
@@ -24,8 +25,7 @@ export async function checkDesigns({ evaluate, drop, until, expectPart, shown, e
   // The first design waits for the engine (fetched once).
   for (const [part, end] of [["boss", "sc"], ["undercut", "solidcraft"], ["clean", "sc"]]) {
     const name = `${part}.${end}`;
-    await drop(name, await design(part));
-    const during = await shown();
+    const during = await drop(name, await design(part));
     assert.deepEqual([during.cards, during.shown], [0, false], `${name}: the old result is cleared at once`);
     const r = await expectPart(name, expected[part].rules, 240_000);
     assert.ok(r.status.endsWith(tip), `the plugin is a tip after the result: ${r.status}`);

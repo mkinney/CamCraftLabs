@@ -49,7 +49,6 @@ fn every_button_has_an_icon_of_its_own() {
             "fix",
             "intent-edit",
             "log-save",
-            "rate",
             "report-save",
             "settings",
             "show-jaws",
@@ -92,7 +91,7 @@ fn the_icons_are_in_solidcrafts_svg_subset_and_palette() {
             }
         }
     }
-    assert_eq!(files, 8, "the icons of the eight buttons");
+    assert_eq!(files, 7, "the icons of the seven buttons");
     for e in entries() {
         if let Some(icon) = e["input_schema"]["x-solidcraft-icon"].as_str() {
             let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(icon);

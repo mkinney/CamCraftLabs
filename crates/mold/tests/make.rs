@@ -139,10 +139,15 @@ fn sprue_and_nozzle_seat_follow_the_machine() {
     assert_eq!(p.plan.sprue.seat, Seat::None);
     assert!(close(p.plan.sprue.entry_mm, 0.25 * IN));
     assert_eq!(cuts(&p, "MOLD-SPRUE").len(), 1);
-    // A machine with no seat in machines.json is refused, by name.
+    // A machine whose data gives no seat is refused by its name, and the refusal names the
+    // machines that have a known seat (CamCraftLabs#1503); no file, field or id is in it.
     let s = settings("clean", "galomb-b100", "pp", false);
     let e = make("clean.brep.json", &part("clean"), &s).expect_err("no seat");
-    assert!(e.contains("no nozzle seat for galomb-b100"), "{e}");
+    assert!(e.contains("Galomb B-100 has no known nozzle seat"), "{e}");
+    assert!(
+        !e.contains("galomb-b100") && !e.contains("machines.json"),
+        "{e}"
+    );
     let s = settings("clean", "no-such-machine", "pp", false);
     assert!(make("clean.brep.json", &part("clean"), &s).is_err());
 }

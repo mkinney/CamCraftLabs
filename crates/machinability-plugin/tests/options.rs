@@ -3,8 +3,8 @@
 use machinability::Settings;
 use machinability::settings::DEFAULT_TOOL_MIN_RADIUS;
 use machinability_plugin::options::{
-    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, REOPEN, dialog_values, event_design, is_panel_event,
-    rate_schema, settings, settings_to_save, verbose,
+    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, dialog_values, event_design, is_panel_event, rate_schema,
+    settings, settings_to_save, verbose,
 };
 use serde_json::json;
 
@@ -243,23 +243,4 @@ fn the_fields_are_the_dialog() {
     keys.sort_unstable();
     fields.sort_unstable();
     assert_eq!(keys, fields);
-}
-
-/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
-/// with the saved values. The plugin marks the values it opens the dialog with; the host keeps an
-/// extra property of the schema through Apply, and what is saved keeps only the dialog's fields.
-#[test]
-fn the_settings_dialog_marker_is_no_field_and_is_not_saved() {
-    // The marker is no field of the dialog: the schema has no such property.
-    let schema = rate_schema().expect("schema");
-    assert!(schema["properties"].get(REOPEN).is_none());
-    // A press in the ribbon or the Plugins menu comes without the marker; the plugin then opens
-    // the filled dialog instead of keeping the schema's defaults (component.rs `settings`).
-    let mut params = json!({"material": "steel-1018"});
-    params[REOPEN] = json!(true);
-    assert_eq!(dialog_values(&params), json!({"material": "steel-1018"}));
-    assert_eq!(
-        settings_to_save(&params),
-        Some(json!({"material": "steel-1018"}))
-    );
 }

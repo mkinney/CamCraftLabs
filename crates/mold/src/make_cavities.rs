@@ -15,7 +15,6 @@ use crate::make_feed::{self, Sprue};
 use crate::make_plan::{Cut, Made, MakeSettings, Plan, r4, r4v};
 use crate::make_runner::{self, P, Room, Seg};
 use crate::shape::Shape;
-use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{V, add, scale, sub};
 
@@ -337,9 +336,7 @@ pub fn make(b: Base) -> Result<Made, String> {
             why = why
         ));
     }
-    let part = std::path::Path::new(b.file)
-        .file_name()
-        .map_or_else(|| b.file.to_string(), |f| f.to_string_lossy().into_owned());
+    let part = crate::make_checks::file_name(b.file);
     let mut plan = Plan {
         part,
         part_body: b.s.part_body.clone(),
@@ -378,9 +375,5 @@ pub fn make(b: Base) -> Result<Made, String> {
         all.extend(found);
         plan.notes.extend(notes);
     }
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check: b.check,
-    })
+    Ok(Made::new(plan, all, b.check, fitted.shot_under))
 }

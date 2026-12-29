@@ -7,7 +7,7 @@ use machinability_plugin::list::{FIXABLE, Saved};
 use machinability_plugin::manifest::{WORKSPACES, manifest};
 use machinability_plugin::report::{Cell, LAYOUT, Widget, screen};
 use machinability_plugin::steps::{NEXT, OTHER, WHY};
-use machinability_plugin::text::{CATALOGS, t, tf};
+use machinability_plugin::text::{CATALOGS, label, t, tf};
 use machinability_plugin::ways;
 use serde_json::json;
 
@@ -85,7 +85,8 @@ fn other_way_changes_the_line_above_the_step() {
 }
 
 /// After the press of **Fix all corners** the reason of the grey button is in sight, not only on top of a
-/// list that is still scrolled.
+/// list that is still scrolled; the whole reason stands in the list too (CamCraftLabs#1498, review of
+/// #1499: before, the list said nothing until a corner row was clicked).
 #[test]
 fn each_grey_button_has_its_reason_above_the_list() {
     let mut s = demo();
@@ -98,7 +99,11 @@ fn each_grey_button_has_its_reason_above_the_list() {
     }
     let why = format!("{line}No button rounds a corner here: the wall is narrow.");
     assert_eq!(text(&s, "say-all"), why);
-    assert!(!text(&s, "findings").contains(line));
+    assert!(
+        text(&s, "findings").contains(&why),
+        "the whole reason stands in the list: {}",
+        text(&s, "findings")
+    );
     // With a chosen row both reasons stand there.
     s.chosen = Some(sharp(&s));
     let said = text(&s, "say-all");
@@ -161,7 +166,9 @@ fn a_click_on_another_way_says_what_is_still_to_do() {
     let body = body.split("\n}\n").next().expect("its end");
     assert!(body.contains("saved.status = t(\"status.way\")"), "{body}");
     for tag in CATALOGS.others.iter().map(|(tag, _)| *tag).chain(["en"]) {
-        let named = CATALOGS.text(tag, "button.fix-row");
+        // The button reads the label of `plugin.json`, the English one, in every language
+        // (CamCraftLabs#1533).
+        let named = label("button.fix-row");
         for id in ["status.way", "fix.area.other"] {
             let said = CATALOGS.text(tag, id);
             assert!(said.contains(named), "{tag} {id}: {said}");
@@ -191,4 +198,46 @@ fn the_panel_belongs_to_its_own_workspace() {
     assert!(body.contains("show_panel(PANEL, false)"), "{body}");
     // Shown again only as the user enters: the listener may not show a closed panel.
     assert!(source.contains("ui::show_panel(PANEL, true)?;\n    }\n"));
+}
+
+/// The whole reason of a grey **Fix all corners** stands in the list too, not only above it: the
+/// promise of #1499 is that a long reason is short above the list and whole in it (review of
+/// #1499). Without the fix the list says nothing until a corner row is clicked.
+#[test]
+fn the_grey_button_reason_stands_whole_in_the_list() {
+    let path = format!(
+        "{}/../../data/machinability/solidcraft/slot_plate.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let step = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let settings = Settings {
+        tool_min_radius: 3.0,
+        ..Settings::default()
+    };
+    let rated = machinability_plugin::rate(&step, &settings, &["Body1".into()], &[]);
+    let s = Saved::new(rated.expect("rate").model, "");
+    let on = s.model.on.as_ref().expect("the ways");
+    let corners = s
+        .model
+        .rules
+        .iter()
+        .find(|r| r.rule_id == FIXABLE)
+        .expect("the part has a corner rule");
+    assert!(
+        on.round(&corners.id).is_none(),
+        "no button rounds a corner with this radius"
+    );
+    let why = on.why(&corners.id).expect("a reason");
+    let above = text(&s, "say-all");
+    assert!(above.starts_with("Fix all corners: "), "{above}");
+    let list = machinability_plugin::overview::items(&s);
+    let joined = list
+        .iter()
+        .map(|i| i.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        joined.contains(&format!("Fix all corners: {why}")),
+        "the list says the whole reason: {joined}"
+    );
 }

@@ -51,14 +51,15 @@ pub(super) fn select(steps: &Steps, fit: bool) {
 pub(super) fn fix() -> Result<Value, PluginError> {
     let panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     let entry = match panel.steps.button() {
         Ok(entry) => entry,
         Err(line) => return refuse(line),
     };
     // The fix checks with the stored settings: a check that a script ran with others is not theirs.
-    if panel.values != stored("settings")?.unwrap_or_else(|| json!({})) {
+    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
+    if !crate::language::same_check(&panel.values, &saved) {
         return refuse(t("step.settings"));
     }
     let kind = if entry == "fix-draft" {
@@ -73,7 +74,7 @@ pub(super) fn fix() -> Result<Value, PluginError> {
 pub(super) fn pour(k: usize) -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     let open = panel.pour.press(k);
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -87,12 +88,12 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
         let tab = lines::clicked(&first_tab()?, n);
         keep_open(&tab)?;
         keep_failed(None)?;
-        draw(kept::first_cells(&tab), "")?;
+        draw(kept::first_cells(&tab, stored("settings")?.as_ref()), "")?;
         return Ok(json!({"selected": null, "mold": n, "open": tab.open.is_some()}));
     }
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     panel.mold = lines::clicked(&panel.mold, n);
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -103,7 +104,7 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
 pub(super) fn show_all() -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     panel.all = true;
     draw_kept(&panel, &token()?, fingerprint())?;
@@ -114,7 +115,7 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
 pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     let mut panel = match current()? {
         Ok(panel) => panel,
-        Err(line) => return refuse(line),
+        Err(line) => return refuse(&line),
     };
     if let Err(line) = panel.steps.press(entry) {
         return refuse(line);

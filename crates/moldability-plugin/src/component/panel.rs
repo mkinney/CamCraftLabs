@@ -16,6 +16,9 @@ plugin_panel::wit_ui!();
 
 impl super::exports::craft::plugin::ui_provider_v2::Guest for Plugin {
     /// The same panel as `runtime.ui` in plugin.json, from the constants in report.rs.
+    /// Its labels are always the English ones of plugin.json, never in the language of the Settings:
+    /// SolidCraft refuses each call of a plugin whose `describe` differs from the approved manifest
+    /// (CamCraftLabs#1504).
     fn describe() -> Declarations {
         declarations(
             crate::options::PANEL,

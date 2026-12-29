@@ -2,7 +2,7 @@
 //! refusals that name their field.
 
 use moldability_plugin::options::{
-    self, PANEL, PARTING_LOWEST, REOPEN, check_schema, dialog_values, is_panel_event, settings,
+    self, PANEL, PARTING_LOWEST, check_schema, dialog_values, is_panel_event, settings,
     settings_to_save,
 };
 use serde_json::json;
@@ -123,7 +123,7 @@ fn wrong_values_are_refused_with_their_field() {
         (json!({"material": "unobtainium"}), "material"),
         (
             json!({"process": "gravity-permanent", "material": "pp"}),
-            "material",
+            "Polypropylene (PP): Gravity, permanent metal mold",
         ),
         (json!({"process": "gravity-permanent"}), "material"),
         (json!({"process": "blow-molding"}), "process"),
@@ -200,7 +200,8 @@ fn every_choice_of_the_dialog_is_taken() {
         assert_eq!((s.process.as_str(), s.material.as_str()), ("rotational", m));
     }
     let e = settings(&json!({"process": "rotational", "material": "pp"})).expect_err("pp");
-    assert!(e.contains("takes hdpe, ldpe"), "{e}");
+    let takes = "takes High-density polyethylene (HDPE), Low-density polyethylene (LDPE).";
+    assert!(e.contains(takes), "{e}");
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
         match pull["const"].as_str().expect("id") {
             "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
@@ -361,26 +362,10 @@ fn the_dialog_offers_molded_rubber_with_a_hardness() {
         ),
         (
             json!({"process": "rubber", "material": "pp"}),
-            "takes rubber",
+            "takes Rubber (one generic elastomer",
         ),
     ] {
         let e = settings(&values).expect_err("refused");
         assert!(e.contains(word), "{values}: {e}");
     }
-}
-
-/// **Settings** (CamCraftLabs#1505): the dialog of the entry itself, titled "Settings" and filled
-/// with the saved values. The plugin marks the values it opens the dialog with; the host keeps an
-/// extra property of the schema through Apply, and what is saved keeps only the dialog's fields.
-#[test]
-fn the_settings_dialog_marker_is_no_field_and_is_not_saved() {
-    // The marker is no field of the dialog: the schema has no such property.
-    let schema = check_schema().expect("schema");
-    assert!(schema["properties"].get(REOPEN).is_none());
-    // A press in the ribbon or the Plugins menu comes without the marker; the plugin then opens
-    // the filled dialog instead of keeping the schema's defaults (component.rs `settings`).
-    let mut params = json!({"material": "abs"});
-    params[REOPEN] = json!(true);
-    assert_eq!(dialog_values(&params), json!({"material": "abs"}));
-    assert_eq!(settings_to_save(&params), Some(json!({"material": "abs"})));
 }

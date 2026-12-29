@@ -144,19 +144,22 @@ fn status_lines_take_no_more_rows_than_english() {
     }
 }
 
-/// A text that sends the person to a tab must name it as the tab does.
+/// A text that sends the person to a tab must name it as the tab does: the tabs of `plugin.json`
+/// are the English labels in every language (CamCraftLabs#1533).
 #[test]
 fn a_tab_is_named_as_its_label() {
     let tabs = [
         ("tab Fix", "panel.tab.fix"),
         ("tab All", "panel.tab.all"),
+        ("tab Mold", "panel.tab.mold"),
+        ("tab Pour", "panel.tab.pour"),
         ("tab Make mold", "button.make-mold"),
     ];
     let mut wrong = Vec::new();
     for (tag, _) in CATALOGS.others {
         for (id, english) in CATALOGS.english {
             for (name, label) in tabs {
-                let label = CATALOGS.text(tag, label);
+                let label = CATALOGS.text("en", label);
                 if english.contains(name) && !CATALOGS.text(tag, id).contains(label) {
                     wrong.push(format!("{tag}: {id} does not name the tab {label}"));
                 }
@@ -166,7 +169,9 @@ fn a_tab_is_named_as_its_label() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// A message that tells the person to press a button must name it as the button does.
+/// A message that tells the person to press a button must name it as the button does: the labels
+/// of `plugin.json` are the English ones in every language, because SolidCraft 0.75.0 refuses a
+/// `ui-provider.describe` that differs from them (CamCraftLabs#1514, #1533).
 #[test]
 fn a_message_names_a_button_by_its_label() {
     let buttons = [
@@ -180,17 +185,21 @@ fn a_message_names_a_button_by_its_label() {
     ];
     for (lang, _) in LANGUAGES {
         for (id, en, got) in pairs(lang) {
-            if !id.starts_with("status.")
-                && !id.starts_with("error.")
-                && !id.starts_with("failure.")
+            // A label of the panel itself is not a text that names another button. `page.settings`
+            // is the heading over the settings table of the saved report: it has the word of the
+            // button Settings and names no button, so it is translated (tests/shown_labels.rs).
+            if id == "page.settings"
+                || id.starts_with("button.")
+                || id.starts_with("ribbon.")
+                || (id.starts_with("entry.") && id.ends_with(".title"))
             {
                 continue;
             }
             for label in buttons {
-                let (en_label, own) = (CATALOGS.text("en", label), CATALOGS.text(lang, label));
+                let en_label = CATALOGS.text("en", label);
                 assert!(
-                    !en.contains(en_label) || got.contains(own),
-                    "{lang}.json: {id} does not say {own}"
+                    !en.contains(en_label) || got.contains(en_label),
+                    "{lang}.json: {id} does not say {en_label}"
                 );
             }
         }
@@ -222,6 +231,11 @@ fn a_language_tag_finds_its_catalog() {
         // Brazilian Portuguese serves both tags until Portugal has a catalog.
         ("pt-BR", "Verificar peça"),
         ("pt-PT", "Verificar peça"),
+        ("tr", "Parçayı kontrol et"),
+        ("no", "Kontroller del"),
+        // The tags of the system for Bokmål and Nynorsk.
+        ("nb-NO", "Kontroller del"),
+        ("nn", "Kontroller del"),
         // No catalog: English.
         ("da", "Check part"),
         ("zh-TW", "Check part"),

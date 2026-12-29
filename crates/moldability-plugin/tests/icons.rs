@@ -44,7 +44,7 @@ fn every_button_has_an_icon_of_its_own() {
         }
     }
     buttoned.sort();
-    assert_eq!(buttoned, ["check", "export-report", "settings"]);
+    assert_eq!(buttoned, ["export-report", "settings"]);
 }
 
 /// Each icon file is in SolidCraft's SVG subset and palette, as its icon lint asks
@@ -81,7 +81,7 @@ fn the_icons_are_in_solidcrafts_svg_subset_and_palette() {
             }
         }
     }
-    assert_eq!(files, 3, "the icons of the three buttons");
+    assert_eq!(files, 2, "the icons of the two buttons");
     for e in entries() {
         if let Some(icon) = e["input_schema"]["x-solidcraft-icon"].as_str() {
             let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(icon);

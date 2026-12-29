@@ -112,6 +112,18 @@ These follow the practice of an experienced founder, set beside other sources (C
 - `CAST-JUNCTION`, for a T: the finding also says that a lug or rib as thick as its wall can leave a dimple on the other side, and that this comes from the part.
 - `CAST-DRAFT`, for an inside face that needs 5 deg or less: the finding also says that the casting shrinks onto that face. The limits are the same for inside and outside faces.
 
+### Casting: a thin section far from a feeder
+
+This is the practice of one founder, with no second source beside it, so it is a note that takes no points and changes no verdict (CamCraftLabs#1406, [decisions/1406-thin-feed.md](decisions/1406-thin-feed.md)).
+
+- `CAST-THIN-FEED` (sand and metal molds): the thinnest section that is under half the section of the thickest feeder place and has no feeder on its face or within twice that feeder's section. The advice is to pad it thicker, all the way up to the feeder, so that the feed metal can reach it. The reach is the feeding distance in aluminium of `CAST-RISER`, used for Zamak too. The note gives the thickness under which a section counts as thin.
+  - A part with no thick section has no `CAST-RISER` note. The rule then measures from the heaviest place that a feeder can stand on, so it can speak on such a part too.
+  - The rule follows the way through the metal from the thin section to the feeder (CamCraftLabs#1537). It is silent when the metal gets thicker on that way early enough and gets clearly thinner nowhere, because such a part freezes in the right order. It is also silent when the way to the thick metal under the feeder is no longer than twice the section of that metal, such as in a flange along a thick bar. Thick metal with a thinner place between it and the feeder does not count as the metal under the feeder.
+  - "Early enough": the thin run may be no longer than the thicker metal after it and the reach of the feeder (twice its section) together. So a short step or a fillet at the foot of the block does not silence the note on a long plate of one thickness. Metal counts as thicker in full from 1.25 times the thin section and in part below that, so a plate that is padded evenly up to the feeder gets no note, unless it is very long and hardly gets thicker. "Clearly thinner" is under 0.8 of what came before. These are our own choices.
+  - The place where walls meet, such as the root of a rib along a plate, is no thicker section: metal under twice the walls beside it reads as these walls. This is our own choice too. With a rib thicker than the plate, the note can name the side of the rib and its thickness instead of the plate; the advice is the same.
+  - Not reported: a section that a feeder stands on or near; every section but the thinnest, so a part gets one note; and every process but sand and metal molds.
+  - Not seen: a thin run that is long, but not longer than the thicker metal after it and the reach together, such as 60 mm of 4 mm plate before a step and a 30 mm block. When the way cannot be followed, such as in a wall much thinner than the voxels of a large part, the note speaks as it would for a plate of one thickness. A thin section shorter than the spacing of the face samples can fall between them.
+
 ### Casting: advice for the first pour
 
 For `gravity-sand`, `gravity-permanent` and `zamak-gravity`, the page and the [plugin](moldability-plugin.md) end with "Before you pour" (CamCraftLabs#1406, [decisions/1406-pour-advice.md](decisions/1406-pour-advice.md)): six safety lines, then the steps in the order of work, from the feeder to opening the mold. A click on a line opens the reason and the sources. The steps are the same for every part of a process: they are no findings and change no score.

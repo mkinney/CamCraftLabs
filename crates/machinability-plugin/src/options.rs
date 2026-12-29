@@ -15,19 +15,17 @@ use serde_json::{Map, Value, json};
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "machinability";
 
-/// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
-/// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
-/// directions, hardened, material, stock (the choice, then its sizes), tool_min_radius, travel
-/// (the machine picker, then the sizes of a machine entered by hand), verbose, vise_width (the
-/// vise the ways to hold check the part against, CamCraftLabs#1084). `own` and `prototype` (after
-/// material) are for another way to make the part (CamCraftLabs#1296). The dialog's
-/// `requirement` field (after material) is not a setting: it is kept in the design
+/// The dialog fields; [`rate_schema`] has their order in the dialog. `language` is the user's language
+/// (CamCraftLabs#1504), `vise_width` the vise the ways to hold check the part against
+/// (CamCraftLabs#1084), and `own` and `prototype` are for another way to make the part
+/// (CamCraftLabs#1296). The dialog's `requirement` field is not a setting: it is kept in the design
 /// (requirement.rs), so it is not in this list.
-pub const FIELDS: [&str; 17] = [
+pub const FIELDS: [&str; 18] = [
     "material",
     "coolant",
     "directions",
     "hardened",
+    "language",
     "own",
     "prototype",
     "tool_min_radius",
@@ -79,13 +77,6 @@ pub fn from_ribbon(entry: &str, mut params: Value) -> Value {
     }
     params
 }
-
-/// The marker of the Settings dialog the plugin fills itself (CamCraftLabs#1505): the plugin adds
-/// it to the values of `forms.open`, and the host keeps an extra property of the schema through
-/// Apply, so the run knows the values come from the filled dialog and keeps them. A press in the
-/// ribbon or the Plugins menu opens the entry's dialog with the schema's defaults and no marker;
-/// its Run must not overwrite the saved settings, so the plugin opens the filled dialog instead.
-pub const REOPEN: &str = "settings_reopen";
 
 /// The dialog values in `params`, without anything else the host may add: what is kept as the
 /// user's settings and shown again by **Settings**.
@@ -335,6 +326,14 @@ pub fn rate_schema() -> Result<Value, String> {
     );
     vise["description"] = json!(t("field.vise_width.help"));
     props.insert("vise_width".into(), vise);
+    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
+    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
+    // stay English: they are made when the package is built.
+    props.insert(
+        "language".into(),
+        json!({"type": "string", "title": t("field.language"), "default": "en",
+               "oneOf": crate::text::language_choices()}),
+    );
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
     props.insert(

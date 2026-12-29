@@ -6,7 +6,7 @@
 use machinability::text::with_language;
 use moldability_plugin::kept::{Kept, failed_cells, first_cells};
 use moldability_plugin::layout::LAYOUT;
-use moldability_plugin::text::{CATALOGS, t, tf};
+use moldability_plugin::text::{CATALOGS, LANGUAGES, t, tf};
 use moldability_plugin::{mold_tab, options};
 use plugin_panel::{Cell, WIDTH, Widget, width};
 use serde_json::json;
@@ -44,7 +44,7 @@ fn panel(name: &str) -> Kept {
     let bodies = ["Body1".to_string()];
     let checked = moldability_plugin::check(&step, &s, &bodies, &[]);
     let mut p = checked.expect("check").panel;
-    let missing = mold_tab::missing(&s, options::machine(&json!({})), None, 1);
+    let missing = mold_tab::missing(&s, options::machine(&json!({})), None, 1, 0);
     p.mold = mold_tab::tab(&s.process, missing, None);
     p
 }
@@ -74,7 +74,7 @@ fn the_answers_take_one_row_in_every_language() {
     let others = CATALOGS.others.iter().map(|(tag, _)| *tag);
     for tag in std::iter::once("en").chain(others) {
         with_language(tag, || {
-            whole(&first_cells(&mold_tab::first()), tag);
+            whole(&first_cells(&mold_tab::first(), None), tag);
             whole(&failed_cells(t("panel.first"), t("panel.first")), tag);
             for id in [
                 "step.answer.costly",
@@ -130,7 +130,7 @@ fn the_buttons_the_tabs_and_the_headers_fit() {
 /// the table of each tab, and only buttons that work are on (tests/on.rs).
 #[test]
 fn before_the_first_check_each_tab_says_what_to_do() {
-    let cells = first_cells(&mold_tab::first());
+    let cells = first_cells(&mold_tab::first(), None);
     let text = |bind: &str| -> String {
         let rows = table(&cells, bind);
         let all: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
@@ -143,5 +143,26 @@ fn before_the_first_check_each_tab_says_what_to_do() {
             "{bind}: {}",
             text(bind)
         );
+    }
+}
+
+/// The names of the buttons and the tabs in every language that the Settings offer (CamCraftLabs#1504).
+/// SolidCraft shows the English ones, as plugin.json has them; the others wait until it takes them.
+#[test]
+fn the_names_of_the_buttons_and_tabs_fit_in_every_language() {
+    let mut ids = Vec::new();
+    for w in &LAYOUT {
+        match w {
+            Widget::Toolbar(b) | Widget::Switched(b) => ids.extend(b.iter().map(|(_, l)| *l)),
+            Widget::Tabs(tabs) => ids.extend(tabs.iter().map(|(l, _)| *l)),
+            Widget::Group(_) | Widget::Table { .. } | Widget::List { .. } => {}
+        }
+    }
+    assert!(ids.len() > 10, "only {} labels found", ids.len());
+    for tag in std::iter::once("en").chain(LANGUAGES.iter().map(|(tag, _)| *tag)) {
+        for id in &ids {
+            let label = CATALOGS.text(tag, id);
+            assert!(width::of(label) <= WIDTH, "{tag} {id}: {label}");
+        }
     }
 }

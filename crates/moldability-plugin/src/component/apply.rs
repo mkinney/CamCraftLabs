@@ -8,8 +8,8 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
 use super::drawn::{current, draw_kept, status};
 use super::{
-    checked, complete, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run,
-    say, settings_for, step, token, values_for, with_pick,
+    checked, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run, say,
+    settings_for, step, token, values_for, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::mold_tab;
@@ -91,7 +91,8 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         return refuse(&tf("fix.one_body", &[("n", &bodies.len())]));
     }
     // The steps to go on from: of this shape, checked with the same settings.
-    let old = current()?.ok().filter(|k| k.values == values);
+    let same = |k: &crate::kept::Kept| crate::language::same_check(&k.values, &values);
+    let old = current()?.ok().filter(same);
     control::progress(0.1, t("progress.checking"));
     let text = export(&bodies)?;
     // The second check uses the memory of the first again: WebAssembly memory never shrinks, so
@@ -144,7 +145,8 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         None => text.clone(),
     };
     panel.steps.told = Some(text.clone());
-    complete(panel, values, &s, bodies.len());
+    after.complete(values, &s, &marks, &bodies, bodies.len());
+    let panel = &after.panel;
     // The panel now shows the check of the changed design: the listener must not call it stale.
     draw_kept(panel, &token()?, fingerprint())?;
     step::select(&panel.steps, false);

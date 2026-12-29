@@ -76,3 +76,35 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
         assert!(!p.todo.contains("Rate"), "machinability's word: {}", p.todo);
     }
 }
+
+/// After a check that failed, the say lists say what to do: pressing Check part again is not the
+/// way out (CamCraftLabs#1498).
+#[test]
+fn a_failed_check_says_what_to_do_above_the_lists() {
+    let cells = moldability_plugin::kept::failed_cells(
+        "The design has no body to check.",
+        "Make the design one solid body.",
+    );
+    for bind in ["say-fix", "say-all", "say-mold"] {
+        let start = format!("/{bind}/");
+        let rows: Vec<String> = cells
+            .iter()
+            .filter_map(|(p, c)| match c {
+                plugin_panel::Cell::Text(t) if p.starts_with(&start) && !p.ends_with("/id") => {
+                    Some(t.as_str())
+                }
+                _ => None,
+            })
+            .map(String::from)
+            .collect();
+        let joined = rows.join(" ");
+        assert!(
+            joined.contains("Make the design one solid body"),
+            "{bind}: {joined}"
+        );
+        assert!(
+            !joined.contains("Press Check part first"),
+            "{bind}: {joined}"
+        );
+    }
+}
