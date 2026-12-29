@@ -8,7 +8,7 @@
 
 use crate::text::{label, t, tf, tn};
 use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
-use plugin_panel::{Cell, room, wrap};
+use plugin_panel::{Cell, item_row, room, wrap};
 use serde::{Deserialize, Serialize};
 
 mod first;
@@ -144,11 +144,14 @@ impl Steps {
         }
     }
 
-    /// The status under the counts when no action has more to say.
-    pub fn resting(&self) -> &'static str {
+    /// The status under the counts when no action has more to say. The blue line names the tab
+    /// Fix, so that it is no claim of the tabs without a step (CamCraftLabs#1512).
+    pub fn resting(&self) -> String {
         match self.now() {
-            Some(s) if has_faces(&s.row) => t("step.rest.blue"),
-            _ => t("step.rest.shape"),
+            Some(s) if has_faces(&s.row) => {
+                tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))])
+            }
+            _ => t("step.rest.shape").to_string(),
         }
     }
 
@@ -319,22 +322,29 @@ pub fn cells([answer, counts]: &[String; 2], lines: &[(bool, String)]) -> Vec<(S
     out
 }
 
-/// [`cells`] over the rows of a tab Fix that shows `before` or [`old`]: `set-data` cannot take a
-/// row away, so the rows that are left over become empty.
+/// The sentences `lines` of the tab Fix broken into the rows of the panel.
+pub fn broken(lines: &[(bool, String)]) -> Vec<(bool, String)> {
+    let rows = |(indented, text): &(bool, String)| {
+        let indented = *indented;
+        let rows = wrap(text, room(i64::from(indented))).into_iter();
+        rows.map(move |row| (indented, row))
+    };
+    lines.iter().flat_map(rows).collect()
+}
+
+/// [`cells`] of `rows` that are [`broken`] already, over a tab Fix that shows `before` rows: `set-data`
+/// cannot take a row away, so the rows that are left over become empty.
 pub fn cells_over(
-    top: &[String; 2],
-    lines: &[(bool, String)],
-    before: &[(bool, String)],
+    [answer, counts]: &[String; 2],
+    rows: &[(bool, String)],
+    before: usize,
 ) -> Vec<(String, Cell)> {
-    let mut out = cells(top, lines);
-    // Counted, not drawn: the listener runs this on a small fixed fuel.
-    let new = out.iter().filter(|(_, c)| matches!(c, Cell::Integer(_)));
-    let new = new.count();
-    let old = before
-        .iter()
-        .map(|(i, text)| wrap(text, room(i64::from(*i))).len());
-    for k in new..old.sum() {
-        out.extend(plugin_panel::item_row(BIND, k, "", "", 0));
+    let mut out = answer_rows(answer, counts);
+    for (k, (indented, row)) in rows.iter().enumerate() {
+        out.extend(item_row(BIND, k, BIND, row.as_str(), i64::from(*indented)));
+    }
+    for k in rows.len()..before {
+        out.extend(item_row(BIND, k, "", "", 0));
     }
     out
 }

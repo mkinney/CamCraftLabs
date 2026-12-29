@@ -4,7 +4,7 @@
 //! Provenance: our own rules of order and layout.
 
 use crate::Cell;
-use crate::rows::{Item, item_rows, label_rows, room};
+use crate::rows::{item_row, label_rows, room, wrap};
 
 /// The most characters of an indented row.
 pub const INDENTED: usize = room(1);
@@ -87,7 +87,14 @@ pub fn answer_rows(answer: &str, counts: &str) -> Vec<(String, Cell)> {
 /// The cells of the step table `bind`: `lines` are (indented, sentence); a sentence longer than
 /// the panel's width goes on in the next row, so none is cut.
 pub fn step_rows(bind: &str, lines: &[(bool, String)]) -> Vec<(String, Cell)> {
-    let item = |(indented, text): &(bool, String)| Item::new(bind, text, i64::from(*indented));
-    let items: Vec<Item> = lines.iter().map(item).collect();
-    item_rows(bind, &items)
+    let rows = lines.iter().flat_map(|(indented, text)| {
+        let indent = i64::from(*indented);
+        let rows = wrap(text, room(indent)).into_iter();
+        rows.map(move |row| (row, indent))
+    });
+    let mut out = Vec::new();
+    for (k, (row, indent)) in rows.enumerate() {
+        out.extend(item_row(bind, k, bind, row, indent));
+    }
+    out
 }

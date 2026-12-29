@@ -51,6 +51,7 @@ pub const ENTRIES: Entries = &[
     ("progress.rounding", "rounding the corners"),
     ("progress.testing", "testing which corners can be rounded"),
     // The rows of a rating. `{verdict}`, `{setups}` and `{holes}` come from the rating.
+    ("rating.bodies.many", "All {n} bodies of the design are checked as one part."),
     ("rating.part", "{part}: {x} x {y} x {z} mm, {n} faces."),
     ("rating.score", "Score {score} of 100: {verdict}."),
     ("rating.setups", "{setups}. {material} (score x {factor})."),
@@ -127,6 +128,7 @@ pub const ENTRIES: Entries = &[
     ("status.rated", "Rated the design as it is now."),
     ("status.saved_failed", "The panel's saved list cannot be read ({reason}): press Check part."),
     ("status.saved_log", "Log saved: {file}"),
+    ("status.saved_log_where", "Log saved: {file} in the plugin's work folder."),
     ("status.saved_report", "Rated. Shop report: {file}"),
     ("status.saved_unreadable", "The panel's saved list does not read ({reason}): press Check part."),
     ("status.selected", "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."),

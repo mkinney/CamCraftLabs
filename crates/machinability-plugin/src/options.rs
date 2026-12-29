@@ -230,6 +230,7 @@ pub fn fix_schema() -> Value {
     json!({"type": "object", "additionalProperties": true,
     "properties": {
         "finding": {"type": "integer", "title": t("field.finding"),
+                    "description": t("field.finding.help"),
                     "default": 0, "minimum": 0},
         "like": {"type": "integer", "title": t("field.like"),
                  "default": 0, "minimum": 0},

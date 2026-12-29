@@ -218,8 +218,20 @@ fn a_fix_keeps_the_step_and_counts_places() {
     let mut after = demo();
     after.steps.as_mut().unwrap().must = 9;
     let line = follow(&before, &mut after, None).unwrap();
-    assert_eq!(line, "Fixed. Places to fix: 17 → 9");
-    assert!(line.chars().count() <= WIDTH);
+    // The places stand in the steps they belong to (CamCraftLabs#1512).
+    let in_steps = after
+        .steps
+        .as_ref()
+        .unwrap()
+        .list
+        .iter()
+        .filter(|s| s.to_fix)
+        .count();
+    assert_eq!(
+        line,
+        format!("Fixed. 9 places to fix in {in_steps} steps (was 17).")
+    );
+    assert!(plugin_panel::wrap(&line, WIDTH).len() <= 3);
     let steps = after.steps.unwrap();
     assert_eq!((steps.at, steps.fixed), (0, true));
     assert!(text(&steps).contains("Undo takes the fix back."));
@@ -247,8 +259,8 @@ fn a_fix_that_raises_the_count_says_why() {
     let line = follow(&before, &mut after, None).unwrap();
     assert_eq!(
         line,
-        "Fixed. Places to fix: 17 → 21. The fix changed the part, and the check counts places \
-         the part before it did not have."
+        "Fixed. 21 places to fix in 2 steps (was 17). The fix changed the part, and the check \
+         counts places the part before it did not have."
     );
     // The same for the places to consider, when the places to fix did not change.
     let (mut old, mut new) = (demo(), demo());
@@ -257,15 +269,25 @@ fn a_fix_that_raises_the_count_says_why() {
     new.steps.as_mut().unwrap().must = 0;
     new.steps.as_mut().unwrap().consider = n + 2;
     let line = follow(&old, &mut new, None).unwrap();
-    let start = format!(
-        "Fixed. Places to consider: {n} → {}. The fix changed",
-        n + 2
-    );
+    let count = |now, was| format!("Fixed. {now} places to consider in 6 steps (was {was}).");
+    let start = format!("{} The fix changed", count(n + 2, n));
     assert!(line.starts_with(&start), "{line}");
     // A count that falls needs no reason.
     let line = follow(&new, &mut old, None).unwrap();
-    let falls = format!("Fixed. Places to consider: {} → {n}", n + 2);
-    assert_eq!(line, falls);
+    assert_eq!(line, count(n, n + 2));
+    // One full stop in each language, whichever mark it has.
+    for (tag, _) in machinability_plugin::text::CATALOGS.others {
+        let line = machinability::text::with_language(tag, || follow(&before, &mut after, None));
+        let line = line.unwrap();
+        assert!(
+            !line.contains("..") && !line.contains("。。"),
+            "{tag}: {line}"
+        );
+        assert!(
+            !line.contains(".。") && !line.contains("。."),
+            "{tag}: {line}"
+        );
+    }
 }
 
 /// A fix that left corners or made a new finding: the tab Fix keeps its words until the user goes
@@ -334,16 +356,17 @@ fn every_short_reason_fits_two_rows() {
 /// rows would push the step out of sight.
 #[test]
 fn why_says_how_to_see_hidden_faces() {
-    use machinability_plugin::text::t;
+    use machinability_plugin::text::{label, t, tf};
     let hint = t("status.selected.hint");
     assert!(t("status.selected").ends_with(hint));
+    let blue = tf("step.rest.blue", &[("tab", &label("panel.tab.fix"))]);
     let mut steps = demo().steps.expect("steps");
     let at = steps.at;
     steps.list[at].row = "MACH-TEST|0|1".into();
-    assert_eq!(steps.resting(), t("step.rest.blue"));
+    assert_eq!(steps.resting(), blue);
     assert!(!text(&steps).contains(hint));
     steps.press(WHY).expect("opens");
-    assert_eq!(steps.resting(), t("step.rest.blue"));
+    assert_eq!(steps.resting(), blue);
     let open = text(&steps);
     let mut after = open.lines().skip_while(|l| !l.starts_with("Where: "));
     assert_eq!(after.nth(1), Some(hint), "{open}");

@@ -6,8 +6,8 @@ Checks the design draft.sc with the installed release zip, then runs `changed` w
 the zip that asks for half the listener's fuel and its memory: on the checked design under a new
 revision the check is current; on the design boss.sc under the checked design's id (the shape an
 edit leaves) it is out of date. On a design that no check has seen it draws the first page, and on one
-whose check failed the page that says why (CamCraftLabs#1538). All of it runs in English and in Hungarian
-(CamCraftLabs#1504): a saved language makes the listener read other tables. The install steps and the fuel
+whose check failed the page that says why (CamCraftLabs#1538). All of it runs in every language of the
+dialog (CamCraftLabs#1512): a saved language makes the listener read other tables (CamCraftLabs#1504). The install steps and the fuel
 check are the machinability plugin's (its ci/plugin_listener.py, which says why half).
 
 The first page names the saved material, process and pull (CamCraftLabs#1515), so it runs with the
@@ -59,8 +59,12 @@ def failed(language, design):
         return max(len(textwrap.wrap(line, WIDTH)), -(-wide // WIDTH))
 
     why, todo = text("error.memory").format(need=2000, free=900, limit=1024), text("failure.limit.todo")
+    # The rows of the problem, of what to do, of the status and of the tab Pour, as `counted` in
+    # src/kept.rs counts them: the tab Pour shows the reason's and the doing's rows together
+    # (CamCraftLabs#1512), so its count is the two together.
+    rows_why, rows_todo = rows(why), rows(todo)
     return {"language": language, "design": design, "problem": why, "todo": todo,
-            "rows": [rows(x) for x in (why, todo, text("status.not_checked"), text("pour.none"))]}
+            "rows": [rows_why, rows_todo, rows(text("status.not_checked")), rows_why + rows_todo]}
 
 
 def listener(zip_path, designs, solidcraft, scratch):
@@ -70,7 +74,7 @@ def listener(zip_path, designs, solidcraft, scratch):
     fails += more
     if fails:
         return fails
-    for language in pl.LANGUAGES:
+    for language in dialog(zip_path)["language"]:
         fails += in_language(language, (sc, installed, approval), (sc2, installed2, approval2),
                              designs, os.path.join(scratch, language), pl.plugin_id(zip_path))
     return fails + saved_settings(zip_path, (sc2, installed2, approval2), os.path.join(designs, "draft.sc"),

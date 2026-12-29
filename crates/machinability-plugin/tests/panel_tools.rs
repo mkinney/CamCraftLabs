@@ -69,3 +69,24 @@ fn the_rating_rows_say_what_is_missing_for_a_setup_with_no_way() {
         assert!(all.contains(&line), "{all}");
     }
 }
+
+/// CamCraftLabs#1512: the rating says which bodies it checked when the design has more than one,
+/// and stays quiet about it when there is only one.
+#[test]
+fn the_rating_rows_say_when_all_bodies_are_checked_as_one_part() {
+    let path = format!(
+        "{}/../../data/machinability/parts/edge_chamfer.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let a = analyze_file(&path, &Settings::default()).expect("analyze");
+    let two = panel::rating_lines(&a, &["Body".to_string(), "Lid".to_string()], 8);
+    assert!(
+        two.contains(&"All 2 bodies of the design are checked as one part.".to_string()),
+        "{two:#?}"
+    );
+    let one = panel::rating_lines(&a, &["Body".to_string()], 8);
+    assert!(
+        !one.iter().any(|l| l.contains("bodies of the design")),
+        "{one:#?}"
+    );
+}
