@@ -43,6 +43,14 @@ const PLACES_IN_PAGE = `[...document.querySelectorAll("#findings > li")]
   .flatMap((li) => Array(Number(li.dataset.places) || 0).fill(li.querySelector(".rule")?.textContent))
   .sort()`;
 
+// The result that the page shows. Run in the page.
+const SHOWN = `({
+  status: document.getElementById("status").textContent,
+  rules: ${PLACES_IN_PAGE},
+  scoreShown: !document.getElementById("score").hidden,
+  again: !document.getElementById("again").disabled,
+})`;
+
 function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null, shot: null };
   for (let i = 0; i < argv.length; i += 1) {
@@ -146,13 +154,7 @@ async function main() {
     // the page body and on the drop box; each drop replaces the result of the one before.
     const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8"));
     const partB64 = async (p) => (await readFile(join(DATA, "parts", `${p}.step`))).toString("base64");
-    const shown = () =>
-      evaluate(`({
-        status: document.getElementById("status").textContent,
-        rules: ${PLACES_IN_PAGE},
-        scoreShown: !document.getElementById("score").hidden,
-        again: !document.getElementById("again").disabled,
-      })`);
+    const shown = () => evaluate(SHOWN);
     const drops = [];
     for (const [selector, part] of [
       ["body", "sharp_corner"],
@@ -182,7 +184,7 @@ async function main() {
 
     // Dropped SolidCraft designs (CamCraftLabs#430): smoke-designs.mjs. Only STEP files were checked so
     // far, so nothing of the design reader may have been fetched.
-    const designs = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (p) => expectedRules(expected, p), partB64 });
+    const designs = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, shownInPage: SHOWN, rulesOf: (p) => expectedRules(expected, p), partB64 });
     // The top of the page fits at 1366 x 768 and on a phone (CamCraftLabs#330): smoke-intro.mjs.
     const intro = await checkIntro({ api, evaluate, dropInPage: DROP_IN_PAGE, shown });
 

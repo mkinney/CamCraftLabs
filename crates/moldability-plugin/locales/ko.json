@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "움푹 들어간 자국이 남거나 채워지지 않습니다."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "아주 얇은 끝은 채워지지 않습니다."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "기계가 이 양을 밀어 넣을 수 없습니다."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "이렇게 적은 플라스틱에는 기계가 너무 큽니다."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "금형에 슬라이드가 필요하고, 비용이 더 듭니다."},
   "step.why.mold-size": {"from": "421345d6", "text": "금형이 기계에 맞지 않습니다."},
   "step.why.mold-snap": {"from": "8265333e", "text": "암이 휠 때 균열이 생깁니다."},

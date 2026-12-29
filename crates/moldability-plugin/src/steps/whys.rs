@@ -19,7 +19,8 @@ pub fn title(rule: &str) -> Option<&'static str> {
 }
 
 /// The short reason of `rule`; for a rule that has none here, the first sentence of its `why`.
-pub fn short(rule: &str, why: &str) -> String {
+/// MOLD-SHOT refuses in both directions: `shot_under` is a shot below the machine's range.
+pub fn short(rule: &str, why: &str, shot_under: bool) -> String {
     let id = match rule {
         "CAST-CORED-HOLE" => "step.why.cast-cored-hole",
         "CAST-DRAFT" => "step.why.cast-draft",
@@ -42,6 +43,7 @@ pub fn short(rule: &str, why: &str) -> String {
         "MOLD-HOLE-FLOOR" => "step.why.mold-hole-floor",
         "MOLD-RIB" => "step.why.mold-rib",
         "MOLD-RIB-TIP" => "step.why.mold-rib-tip",
+        "MOLD-SHOT" if shot_under => "step.why.mold-shot-small",
         "MOLD-SHOT" => "step.why.mold-shot",
         "MOLD-SIDE-ACTION" => "step.why.mold-side-action",
         "MOLD-SIZE" => "step.why.mold-size",

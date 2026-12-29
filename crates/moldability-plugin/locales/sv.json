@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "den ger en grop eller fylls inte."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "en mycket tunn kant fylls inte."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "maskinen kan inte spruta in denna mängd."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "maskinen är för stor för så lite plast."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "formen behöver en slid, vilket kostar mer."},
   "step.why.mold-size": {"from": "421345d6", "text": "formen får inte plats i maskinen."},
   "step.why.mold-snap": {"from": "8265333e", "text": "armen spricker när den böjs."},

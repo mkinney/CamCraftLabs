@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "sığ çukur bırakır veya dolmaz."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "çok ince kenar dolmaz."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "makine bu miktarı içeri basamaz."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "makine bu kadar az plastik için fazla büyük."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "kalıba sürgü gerekir, bu da daha pahalıdır."},
   "step.why.mold-size": {"from": "421345d6", "text": "kalıp makineye sığmaz."},
   "step.why.mold-snap": {"from": "8265333e", "text": "kol bükülünce çatlar."},

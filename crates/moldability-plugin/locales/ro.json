@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "lasă o adâncitură sau nu se umple."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "o muchie foarte subțire nu se umple."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "mașina nu poate injecta această cantitate."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "mașina este prea mare pentru atât de puțin plastic."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "matrița are nevoie de un bac, care costă mai mult."},
   "step.why.mold-size": {"from": "421345d6", "text": "matrița nu încape în mașină."},
   "step.why.mold-snap": {"from": "8265333e", "text": "brațul crapă când se îndoaie."},

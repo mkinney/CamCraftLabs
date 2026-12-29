@@ -15,7 +15,6 @@ use crate::make_feed::{self, Sprue};
 use crate::make_plan::{Cut, Made, MakeSettings, Plan, r4, r4v};
 use crate::make_runner::{self, P, Room, Seg};
 use crate::shape::Shape;
-use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{V, add, scale, sub};
 
@@ -376,9 +375,5 @@ pub fn make(b: Base) -> Result<Made, String> {
         all.extend(found);
         plan.notes.extend(notes);
     }
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check: b.check,
-    })
+    Ok(Made::new(plan, all, b.check, fitted.shot_under))
 }

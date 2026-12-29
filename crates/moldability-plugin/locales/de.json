@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "sie hinterlässt eine Delle oder füllt sich nicht."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "eine sehr dünne Kante füllt sich nicht."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "die Maschine kann diese Menge nicht einspritzen."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "die Maschine ist für so wenig Kunststoff zu groß."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "die Form braucht einen Schieber, das kostet mehr."},
   "step.why.mold-size": {"from": "421345d6", "text": "die Form passt nicht in die Maschine."},
   "step.why.mold-snap": {"from": "8265333e", "text": "der Arm reißt, wenn er sich biegt."},

@@ -423,6 +423,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "vznikne propadlina, nebo se nevyplní."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "velmi tenká hrana se nevyplní."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "stroj takové množství nevstříkne."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "stroj je na tak málo plastu příliš velký."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "forma potřebuje šíbr, a ten stojí více."},
   "step.why.mold-size": {"from": "421345d6", "text": "forma se do stroje nevejde."},
   "step.why.mold-snap": {"from": "8265333e", "text": "rameno při ohnutí praskne."},

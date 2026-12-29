@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "hij laat een deuk achter of vult niet."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "een heel dunne rand vult niet."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "de machine kan deze hoeveelheid niet inspuiten."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "de machine is te groot voor zo weinig kunststof."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "de matrijs heeft een schuif nodig, dat kost meer."},
   "step.why.mold-size": {"from": "421345d6", "text": "de matrijs past niet in de machine."},
   "step.why.mold-snap": {"from": "8265333e", "text": "de arm scheurt als hij buigt."},

@@ -389,6 +389,7 @@
   "step.why.mold-rib": "it leaves a dent or does not fill.",
   "step.why.mold-rib-tip": "a very thin edge does not fill.",
   "step.why.mold-shot": "the machine can't push in this amount.",
+  "step.why.mold-shot-small": "the machine is too big for so little plastic.",
   "step.why.mold-side-action": "the mold needs a slide, which costs more.",
   "step.why.mold-size": "the mold does not fit in the machine.",
   "step.why.mold-snap": "the arm cracks when it bends.",

@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "elle laisse un creux ou ne se remplit pas."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "un bord très mince ne se remplit pas."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "la machine ne peut pas injecter cette quantité."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "la machine est trop grande pour si peu de plastique."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "le moule a besoin d'un tiroir, ce qui coûte plus."},
   "step.why.mold-size": {"from": "421345d6", "text": "le moule n'entre pas dans la machine."},
   "step.why.mold-snap": {"from": "8265333e", "text": "le bras se fissure quand il plie."},

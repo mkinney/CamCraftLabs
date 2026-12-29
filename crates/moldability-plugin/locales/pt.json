@@ -391,6 +391,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "a nervura deixa uma depressão rasa ou não enche."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "uma borda muito fina não enche."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "a máquina não consegue injetar esta quantidade."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "a máquina é grande demais para tão pouco plástico."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "o molde precisa de uma gaveta, que custa mais."},
   "step.why.mold-size": {"from": "421345d6", "text": "o molde não cabe na máquina."},
   "step.why.mold-snap": {"from": "8265333e", "text": "o braço racha quando dobra."},
