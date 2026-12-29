@@ -110,6 +110,21 @@ fn a_text_keeps_the_meaning_that_the_review_corrected() {
             "мягкой обработки",
         ),
         ("corner.sharp.what", "направление: {axis}", "вдоль"),
+        // "a radius down to {r}": {r} is the smallest radius, not the largest
+        ("sheet.corner.what.few", "наименьший радиус {r}", "до {r}"),
+        ("sheet.corner.what.many", "наименьший радиус {r}", "до {r}"),
+        ("sheet.corner.what.one", "наименьший радиус {r}", "до {r}"),
+        ("sheet.corner.what.other", "наименьший радиус {r}", "до {r}"),
+        (
+            "bore.blind.why",
+            "просверленное или начерно обработанное",
+            "вырезан",
+        ),
+        (
+            "mcp.input.coolant",
+            "значение берётся из них",
+            "заполняется",
+        ),
         ("hole.through", "исправлений.", "материал под дном имеет {"),
     ];
     let all = texts();

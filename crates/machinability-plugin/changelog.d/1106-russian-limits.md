@@ -1,0 +1,1 @@
+- Two Russian texts of the panel keep their limit: no finding within a distance of the picked point, and a hole floor at most 3 mm from the other side (machine translation, not reviewed by a native speaker) (CamCraftLabs#1106).
