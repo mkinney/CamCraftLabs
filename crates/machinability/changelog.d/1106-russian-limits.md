@@ -1,0 +1,1 @@
+- Three Russian texts say again what the English says: the radius of the blank's corners is the smallest one, not the largest; a boring recess is drilled, not cut out; the coolant setting comes from the machine's data (machine translation, not reviewed by a native speaker) (CamCraftLabs#1106).
