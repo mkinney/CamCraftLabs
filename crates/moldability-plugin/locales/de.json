@@ -282,7 +282,7 @@
   "severity.note": {"from": "1440c15d", "text": "Hinweis"},
   "severity.unsafe": {"from": "ee250557", "text": "Gefährlich"},
   "severity.will_fail": {"from": "240c66db", "text": "Wie konstruiert nicht herstellbar"},
-  "status.check_back": {"from": "7985d0f9", "text": "Die Prüfung des Teils ist zurück: seine Schritte bestehen wie vorher, und nichts ist ausgewählt."},
+  "status.check_back": {"from": "7985d0f9", "text": "Die Prüfung des Teils ist zurück: ihre Schritte bestehen wie vorher, und nichts ist ausgewählt."},
   "status.clicked": {"from": "769f18d2", "text": "Die Flächen des Befunds sind gewählt. Einen anderen Befund anklicken oder Check part drücken."},
   "status.exported": {"from": "ef62a372", "text": "Geprüft. Werkstattbericht: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Nicht geprüft: Die Prüfung wurde nicht abgeschlossen."},

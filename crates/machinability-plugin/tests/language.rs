@@ -13,7 +13,7 @@ use machinability_plugin::options::PANEL;
 use machinability_plugin::report::{Cell, screen};
 use machinability_plugin::steps::{NEXT, OTHER, WHY};
 use machinability_plugin::text::{t, tf};
-use machinability_plugin::{failure::Plain, listen, rated, saved};
+use machinability_plugin::{failure::Plain, rated, saved, unrated};
 use serde_json::{Value, json};
 
 /// The language that the panel is made in, and the one of the Settings at the click.
@@ -182,10 +182,10 @@ fn the_first_page_stays_in_the_language_of_what_it_says() {
     };
     for (made, now) in PAIRS {
         for said in [
-            with_language(made, || listen::said(&token, "S.")),
-            with_language(made, || listen::failed(&token, &why)),
+            with_language(made, || unrated::said(&token, "S.", None, None)),
+            with_language(made, || unrated::failed(&token, &why, None)),
         ] {
-            let draw = || listen::unrated(Some(&said), &token, "none");
+            let draw = || unrated::unrated(Some(&said), &token, || None, "none");
             assert_eq!(with_language(now, draw), with_language(made, draw));
         }
     }

@@ -11,7 +11,9 @@ use super::apply::FixFailed;
 use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, keep, load, read, run, say, status, stored, token};
+use super::step::{draw_kept, note_status};
+use super::{bodies, first_said, invalid, keep, load, read, run, say, shape, stored, token};
+use crate::jaws_line::JawsLine;
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -96,21 +98,37 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
         );
     }
     let line = jaws::status(&drawn);
-    keep_line(&line).map_err(drawing)?;
-    status(&line).map_err(drawing)?;
+    let names = jaws::drawn(&drawn, &names);
+    say_line(JawsLine::new(&line, &names, shape().as_ref())).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;
-    Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
+    Ok(jaws::reply(&drawn, &names, &line))
 }
 
-/// Keeps `line` with the panel of the design, when it has one: **Show all** draws the kept panel again,
-/// and "Blue on the part" is not so with the selection gone (CamCraftLabs#1546).
-fn keep_line(line: &str) -> Result<(), PluginError> {
+/// Says the line of the jaws and keeps it with them, so that it is shown only while they are in the design
+/// (jaws_line.rs, CamCraftLabs#1546): in the panel of the design, when it has one, and in the record of
+/// its rating, also when the design is not as it was rated: "Blue on the part" is not so any more with
+/// the selection gone. A step whose place was blue on the part says to look at the tab All instead, in
+/// the panel's own language.
+fn say_line(jaws: JawsLine) -> Result<(), PluginError> {
     let now = token()?;
     let Ok(Some(mut saved)) = load(&now) else {
-        return Ok(());
+        return first_said(&now, &jaws.line, Some(&jaws));
     };
-    saved.status = line.into();
-    keep(&now, &saved)
+    saved.status = jaws.line.clone();
+    saved.jaws = Some(jaws);
+    let language = saved.language.clone();
+    machinability::text::with_language(&language, || {
+        if let Some(steps) = saved.model.steps.as_mut() {
+            crate::steps::places::unblue(
+                &mut steps.list,
+                t("step.place.blue"),
+                t("step.place.all"),
+            );
+        }
+    });
+    keep(&now, &saved)?;
+    note_status(&now, &saved)?;
+    draw_kept(&now, &saved).map(|_| ())
 }
 
 /// Runs the script as one undo step, resolving each asked body name to the name SolidCraft gave
