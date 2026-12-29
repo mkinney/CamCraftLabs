@@ -18,6 +18,7 @@ const WORDS: &[(&str, &str, &[&str])] = &[
     ("ja", "平行", &["直角", "垂直"]),
     ("ko", "나란하게", &["직각", "수직"]),
     ("nl", "evenwijdig aan", &["haaks", "loodrecht"]),
+    ("no", "parallelle med", &["vinkelrett", "loddrett"]),
     ("pl", "równoległe do", &["prostopad"]),
     ("pt", "paralelas ao", &["perpendicular", "esquadro"]),
     ("ro", "paraleli cu", &["perpendicular"]),

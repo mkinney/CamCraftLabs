@@ -29,6 +29,16 @@ class Checks(unittest.TestCase):
                 self.assertTrue(c.errors(en, en.replace(a, b, 1)))
         self.assertTrue(c.errors('a', ' '))
 
+    def test_a_text_names_a_button_by_its_english_label(self):
+        names = c.labels({'button.rate': 'Check part', 'entry.settings.title': 'Settings', 'ribbon.rate': 'Rate',
+                          'status.first': 'Press Check part first'})
+        self.assertEqual(names, ['Check part', 'Settings'])
+        en = 'Press Check part first'
+        self.assertEqual(c.label_errors('status.first', en, 'Trykk på Check part først', names), [])
+        self.assertTrue(c.label_errors('status.first', en, 'Trykk på Kontroller del først', names))
+        self.assertEqual(c.label_errors('button.rate', 'Check part', 'Kontroller del', names), [])
+        self.assertEqual(c.label_errors('page.settings', 'Settings', 'Innstillinger', names), [])
+
 
 class Rounds(unittest.TestCase):
     def setUp(self):
