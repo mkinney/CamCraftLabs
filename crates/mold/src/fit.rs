@@ -61,6 +61,8 @@ pub struct Fit {
     pub shot_fraction: Option<f64>,
     /// True when the shot is above the process's share of the barrel (MOLD-SHOT).
     pub shot_over: bool,
+    /// True when the shot is below that share: the machine is too large for it (CamCraftLabs#1546).
+    pub shot_under: bool,
     /// The clamp force the material needs on this area, low and high end of its range, in t.
     pub clamp_needed_t: Option<(f64, f64)>,
     /// Length over wall to the last place: along `melt`, or on the straight line without it.

@@ -390,6 +390,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "sekély bemélyedést hagy, vagy nem töltődik ki."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "a nagyon vékony él nem töltődik ki."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "a gép nem tud ennyi anyagot benyomni."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "a gép túl nagy ilyen kevés műanyaghoz."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "a szerszámhoz csúszka kell, ami drágább."},
   "step.why.mold-size": {"from": "421345d6", "text": "a szerszám nem fér be a gépbe."},
   "step.why.mold-snap": {"from": "8265333e", "text": "a kar megreped, amikor meghajlik."},

@@ -23,7 +23,6 @@ use crate::make::{Cut, Made, MakeSettings, Plan, r4, r4v};
 use crate::make_feed::{Seat, Sprue};
 use crate::rules::rules;
 use crate::shape::Shape;
-use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, scale, sub};
 
@@ -387,9 +386,5 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         }),
         layout: None,
     };
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check,
-    })
+    Ok(Made::new(plan, all, check, false))
 }

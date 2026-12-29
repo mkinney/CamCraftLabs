@@ -422,6 +422,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "zostawia wgłębienie albo się nie wypełnia."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "bardzo cienka krawędź się nie wypełnia."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "wtryskarka nie może wtrysnąć takiej ilości."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "wtryskarka jest za duża na tak małą ilość tworzywa."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "forma wymaga suwaka, a to kosztuje więcej."},
   "step.why.mold-size": {"from": "421345d6", "text": "forma nie mieści się we wtryskarce."},
   "step.why.mold-snap": {"from": "8265333e", "text": "ramię pęka, gdy się zgina."},

@@ -390,6 +390,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "deja un hundimiento o no se llena."},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "un borde muy fino no se llena."},
   "step.why.mold-shot": {"from": "11385c8b", "text": "la máquina no puede inyectar esta cantidad."},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "la máquina es demasiado grande para tan poco plástico."},
   "step.why.mold-side-action": {"from": "bae998df", "text": "el molde necesita una corredera, que cuesta más."},
   "step.why.mold-size": {"from": "421345d6", "text": "el molde no cabe en la máquina."},
   "step.why.mold-snap": {"from": "8265333e", "text": "el brazo se agrieta al doblarse."},

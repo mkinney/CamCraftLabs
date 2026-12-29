@@ -6,7 +6,7 @@ use crate::make_feed::{Pin, Sprue};
 use crate::make_gate::{GateKind, GateSizes};
 use crate::settings::Settings;
 use crate::shape::Shape;
-use findings::Report;
+use findings::{Finding, Report};
 use machinability::geom::V;
 use serde::Serialize;
 
@@ -129,6 +129,22 @@ pub struct Made {
     pub report: Report,
     #[serde(skip)]
     pub check: Check,
+    /// The shot is below the machine's range (`fit::Fit::shot_under`): MOLD-SHOT refuses in both
+    /// directions, and the way out is another one (CamCraftLabs#1546).
+    #[serde(skip)]
+    pub shot_under: bool,
+}
+
+impl Made {
+    pub(crate) fn new(plan: Plan, all: Vec<Finding>, check: Check, shot_under: bool) -> Made {
+        let report = Report::new(all);
+        Made {
+            plan,
+            report,
+            check,
+            shot_under,
+        }
+    }
 }
 
 /// A length rounded to 0.1 micrometre.

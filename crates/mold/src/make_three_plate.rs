@@ -18,7 +18,6 @@ use crate::make_plan::{Cut, Made, Plan, r4, r4v};
 use crate::make_runner::{self, Seg};
 use crate::make_three_parts::{places, stack, vent, words};
 use crate::shape::Shape;
-use findings::Report;
 use machinability::geom::{V, add, scale, sub};
 
 pub use crate::make_three_parts::ThreePlate;
@@ -338,9 +337,5 @@ pub fn make(b: Base) -> Result<Made, String> {
         all.extend(found);
         plan.notes.extend(notes);
     }
-    Ok(Made {
-        plan,
-        report: Report::new(all),
-        check: b.check,
-    })
+    Ok(Made::new(plan, all, b.check, fitted.shot_under))
 }

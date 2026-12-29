@@ -151,6 +151,7 @@ pub fn check_within(
         rows: &out.rows,
         // The fixes and Make mold count the copies too: they take a design with one body.
         bodies: bodies.len() + copies.len(),
+        shot_under: false,
     };
     out.panel.steps = steps::make::steps(&of)?;
     out.panel.status = out.panel.steps.resting().into();

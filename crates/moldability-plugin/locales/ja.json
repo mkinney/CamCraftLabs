@@ -390,6 +390,7 @@
   "step.why.mold-rib": {"from": "f4f5a27e", "text": "へこみが残るか、満ちません。"},
   "step.why.mold-rib-tip": {"from": "d09d71e5", "text": "とても薄い縁は満ちません。"},
   "step.why.mold-shot": {"from": "11385c8b", "text": "機械がこの量を射出できません。"},
+  "step.why.mold-shot-small": {"from": "53264ff0", "text": "これほど少ないプラスチックには、機械が大きすぎます。"},
   "step.why.mold-side-action": {"from": "bae998df", "text": "金型にスライドが必要で、費用が増えます。"},
   "step.why.mold-size": {"from": "421345d6", "text": "金型が機械に入りません。"},
   "step.why.mold-snap": {"from": "8265333e", "text": "アームが曲がると割れます。"},
