@@ -78,7 +78,10 @@ fn each_text_fits_where_it_is_shown() {
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
-/// A text that tells the user to press a button or run a command names it as it is shown.
+/// A text that tells the user to press a button or run a command names it as it is shown. The
+/// labels of `plugin.json` are the English ones: SolidCraft 0.75.0 refuses every call of a plugin
+/// whose `ui-provider.describe` differs from them, so a button reads the same in every language
+/// (CamCraftLabs#1514), and a translated text names it by that English label (CamCraftLabs#1533).
 #[test]
 fn a_text_names_a_button_by_its_label() {
     let is_label = |id: &str| {
@@ -95,23 +98,52 @@ fn a_text_names_a_button_by_its_label() {
     labels.sort_by_key(|(_, en)| std::cmp::Reverse(en.len()));
     for (tag, _) in CATALOGS.others {
         let mut seen = 0;
-        for (id, en) in CATALOGS.english.iter().filter(|(id, _)| !is_label(id)) {
+        // A `panel.tab.` id is a label of the panel itself, as a `button.` id is; its English is
+        // what the tab shows, so it is not a text that names another button. `page.settings` is
+        // the heading over the settings table of the saved report: it has the word of the button
+        // Settings and names no button, so it is translated (tests/shown_labels.rs).
+        for (id, en) in CATALOGS.english.iter().filter(|(id, _)| {
+            !is_label(id) && !id.starts_with("panel.tab.") && *id != "page.settings"
+        }) {
             let text = CATALOGS.text(tag, id).to_lowercase();
             let mut rest = en.to_string();
-            for (label, name) in &labels {
+            for (_, name) in &labels {
                 if rest.contains(name) {
                     rest = rest.replace(name, " ");
                     seen += 1;
-                    let own = CATALOGS.text(tag, label);
                     assert!(
-                        text.contains(&own.to_lowercase()),
-                        "{tag}: {id} does not say {own}: {text}"
+                        text.contains(&name.to_lowercase()),
+                        "{tag}: {id} does not say {name}: {text}"
                     );
                 }
             }
         }
         assert!(seen > 20, "{tag}: only {seen} names");
     }
+}
+
+/// A text that sends the person to a tab names it as the tab does: the tabs of `plugin.json` are
+/// the English labels too (CamCraftLabs#1533).
+#[test]
+fn a_tab_is_named_as_its_label() {
+    let tabs = [
+        ("tab Fix", "panel.tab.fix"),
+        ("tab All", "panel.tab.all"),
+        ("tab Make it", "panel.tab.make_it"),
+        ("tab Log", "panel.tab.log"),
+    ];
+    let mut wrong = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        for (id, english) in CATALOGS.english {
+            for (name, label) in tabs {
+                let label = CATALOGS.text("en", label);
+                if english.contains(name) && !CATALOGS.text(tag, id).contains(label) {
+                    wrong.push(format!("{tag}: {id} does not name the tab {label}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// An action has one name: that of its button here and that of the same action in the findings,

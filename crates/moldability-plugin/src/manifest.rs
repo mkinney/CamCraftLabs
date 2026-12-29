@@ -53,7 +53,7 @@ pub const COMMANDS: [&str; 18] = [
 pub fn description() -> &'static str {
     t("plugin.description")
 }
-/// The ribbon tab of the Check button: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
+/// The ribbon tab of the button that opens the form of the check: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
 /// lists ("Menu and ribbon entries"), the machinability plugin's.
 pub const RIBBON_TAB: &str = "Inspect";
 /// The ribbon button's short label: the plugin's name, the same in every language.
@@ -149,11 +149,11 @@ fn event_schema() -> Value {
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
     let entries = vec![
-        // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an import or
-        // export entry; the ribbon slot's label names the button.
+        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Run
+        // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
+        // leaves it out of its menus too; the button in the ribbon is that of `settings`.
         json!({"name": "check", "effect": "edit", "job": true,
-         "input_schema": named("check", options::check_schema()?)?,
-         "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
+         "input_schema": named("check", options::check_schema()?)?}),
         // For other plugins (check_part.rs): read-only, with no button on the Model tab.
         json!({"name": "check-part", "effect": "read", "job": true, "model_group": false,
          "input_schema": named("check-part", part_schema())?}),
@@ -164,8 +164,11 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "show-all", "effect": "edit",
          "input_schema": named("show-all", event_schema())?}),
+        // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an import or
+        // export entry; the ribbon slot's label names the button.
         json!({"name": "settings", "effect": "read",
-         "input_schema": named("settings", event_schema())?}),
+         "input_schema": named("settings", event_schema())?,
+         "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
         json!({"name": "fix-draft", "effect": "edit", "job": true,
          "input_schema": named("fix-draft", fix_schema())?}),
         json!({"name": "fix-corners", "effect": "edit", "job": true,

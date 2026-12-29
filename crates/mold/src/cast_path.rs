@@ -20,7 +20,7 @@ use std::f64::consts::PI;
 const LEAST: f64 = 4.0;
 /// The way is said to narrow when its narrowest place is under this share of the thick section,
 /// and never to get thinner from `SAME` on (our own choice). Between the two nothing is said.
-const NARROW: f64 = 0.8;
+pub(crate) const NARROW: f64 = 0.8;
 const SAME: f64 = 0.95;
 /// The metal is measured at least this often along a way, in mm, so that a neck of this height or
 /// more is not stepped over, wherever it is (review of CamCraftLabs#1427).
@@ -39,7 +39,7 @@ pub struct Way {
 }
 
 /// The voxel at `p`, or the nearest one within two voxels.
-fn voxel(g: &Grid, p: V) -> Option<usize> {
+pub(crate) fn voxel(g: &Grid, p: V) -> Option<usize> {
     g.at(p).or_else(|| {
         g.nearest(p)
             .filter(|(_, d)| *d <= 2.0 * g.h)
@@ -79,7 +79,7 @@ fn beside(mesh: &Mesh, p: V, pull: V) -> Option<f64> {
 }
 
 /// True when the surface lies between `a` and `b`, such as a slit thinner than the voxels.
-fn parted(mesh: &Mesh, a: V, b: V) -> bool {
+pub(crate) fn parted(mesh: &Mesh, a: V, b: V) -> bool {
     let d = sub(b, a);
     let l = len(d);
     l > 0.0 && mesh.hit(a, scale(d, 1.0 / l)).is_some_and(|(t, _)| t < l)
@@ -93,7 +93,7 @@ fn places(a: V, b: V) -> impl DoubleEndedIterator<Item = V> {
 }
 
 /// The narrowest place from `a` to `b` and its thickness.
-fn narrowest(mesh: &Mesh, a: V, b: V) -> Option<(V, f64)> {
+pub(crate) fn narrowest(mesh: &Mesh, a: V, b: V) -> Option<(V, f64)> {
     let mut least: Option<(V, f64)> = None;
     for p in places(a, b) {
         let thick = across(mesh, p)?;

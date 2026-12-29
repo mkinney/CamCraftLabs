@@ -77,6 +77,7 @@ fn a_part_of_the_check_that_did_not_run_is_not_ready() {
             brep: &brep,
             rows: &[],
             bodies: 1,
+            shot_under: false,
         });
         Kept {
             steps: steps.expect("steps"),

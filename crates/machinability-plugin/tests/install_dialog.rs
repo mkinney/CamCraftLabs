@@ -128,9 +128,11 @@ fn the_panel_only_entries_say_so() {
         let text = e["input_schema"]["description"].as_str().expect("text");
         // A fix that **Fix this** or **Fix chosen** calls has no button of its own: `host_ui` keeps it
         // out of the menus (CamCraftLabs#1498).
-        // `fix-finding` is hidden too, but scripts and agents call it.
+        // `fix-finding` is hidden too, but scripts and agents call it. They call `rate` too, and the
+        // form of `settings` runs it (CamCraftLabs#1546).
         let hidden = e["host_ui"] == false && name != "fix-finding";
-        let only = (hidden || named_by_panel.iter().any(|n| n == name)) && slots == 0;
+        let named = name != "rate" && named_by_panel.iter().any(|n| n == name);
+        let only = (hidden || named) && slots == 0;
         assert_eq!(text.starts_with("Panel only: "), only, "{name}: {text}");
         if only {
             panel_only.push(name.to_string());
@@ -140,7 +142,6 @@ fn the_panel_only_entries_say_so() {
         panel_only,
         [
             "show",
-            "settings",
             "fix-row",
             "fix-like",
             "fix-all",
@@ -235,7 +236,7 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
     assert_eq!(
         with_slots,
         [
-            ("rate".to_string(), "Rate".to_string()),
+            ("settings".to_string(), "Rate".to_string()),
             ("fix".to_string(), "Fix corners".to_string()),
             ("intent-edit".to_string(), "Intent".to_string())
         ]
@@ -350,7 +351,8 @@ fn the_guide_says_which_entries_are_in_the_plugins_menu() {
             "{name}: {text}"
         );
         // `fix-finding` is for agents and scripts: `host_ui: false` keeps it out (#1498).
-        let in_menu = !panel_only && e["host_ui"] != false;
+        // `rate` is for them too; the form of `settings` runs it, and the panel names it (#1546).
+        let in_menu = !panel_only && e["host_ui"] != false && name != "rate";
         assert_eq!(text.contains("Plugins menu"), in_menu, "{name}: {text}");
         assert!(!text.contains("no menu row"), "{name}: {text}");
     }

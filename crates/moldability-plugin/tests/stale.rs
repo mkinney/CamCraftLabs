@@ -34,7 +34,20 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     let again = Last::new(&token("a", 3), shape(90.0), DONE).unwrap();
     let (reply, status) = changed(Some(&again), &token("a", 3), || panic!("same token"));
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    assert_eq!(status, None);
+    assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
+}
+
+/// Back from another design the token can still be that of the check, and the panel says then that it is
+/// not of this design (CamCraftLabs#1546): the check stands again.
+#[test]
+fn back_from_another_design_the_check_stands_again() {
+    let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    let (_, shown) = changed(Some(&last), &token("b", 1), || panic!("not measured"));
+    assert_eq!(shown.map(|s| s.status).as_deref(), Some(OTHER_DESIGN));
+    let (_, shown) = changed(Some(&last), &token("a", 1), || panic!("same token"));
+    let shown = shown.expect("written again");
+    assert_eq!(shown.status, DONE);
+    assert!(!shown.cells.is_empty());
 }
 
 #[test]

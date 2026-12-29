@@ -6,16 +6,16 @@
 
 pub use machinability_plugin::failure::{Failure, Plain};
 
-use crate::text::{t, tf};
+use crate::text::{language, t, tf};
+use findings::letters::upper_first;
 use plugin_panel::text::is_filled;
 
 fn sentence(s: &str) -> String {
     let s = s.trim().trim_end_matches('.');
-    let mut c = s.chars();
-    match c.next() {
-        Some(first) => format!("{}{}.", first.to_uppercase(), c.as_str()),
-        None => String::new(),
+    if s.is_empty() {
+        return String::new();
     }
+    format!("{}.", upper_first(language(), s))
 }
 
 /// The failure of a run in plain words, with what to do.

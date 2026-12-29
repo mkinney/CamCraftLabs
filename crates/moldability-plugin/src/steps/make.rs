@@ -55,6 +55,8 @@ pub struct Checked<'a> {
     /// The rows of the shown findings (report::rows).
     pub rows: &'a [Row],
     pub bodies: usize,
+    /// The shot of the planned mold is below the machine's range (`mold::make::Made::shot_under`).
+    pub shot_under: bool,
 }
 
 /// How many findings of the check have a severity that `of` takes.
@@ -215,7 +217,7 @@ fn step(
         row: row(c.rows, &numbers),
         place: part.place(rule, &faces),
         measured,
-        short: whys::short(rule, &why),
+        short: whys::short(rule, &why, c.shot_under),
         why,
         source: worst.why.source.show(),
         blocked,

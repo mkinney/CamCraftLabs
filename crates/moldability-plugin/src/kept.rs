@@ -132,6 +132,13 @@ impl Kept {
         self.values = values;
     }
 
+    /// The tab Make mold when the plan of the mold for the process of `s` says in `why` that the button would
+    /// make none (CamCraftLabs#1546): the button is grey.
+    pub fn no_mold(&mut self, s: &mold::Settings, why: lines::TabLine) {
+        self.mold_ready = false;
+        self.mold = mold_tab::tab(&s.process, vec![why], None);
+    }
+
     /// How many steps of the part itself must be fixed. A mold that does not fit its machine is a step
     /// too, but not one of the part.
     pub fn must(&self) -> usize {
