@@ -263,7 +263,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let last = last_check()?;
     let (now, shape) = (token()?, fingerprint());
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
-        draw_over(l.away(&now, shape.as_deref()))?;
+        drawn::take_off(l, &now, shape.as_deref())?;
         status(&l.pressed(&now, shape.as_deref()))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
@@ -376,6 +376,6 @@ mod panel;
 mod part;
 mod step;
 use design::{components, export, no_place, parts, selection, to_check};
-use drawn::{draw, draw_kept, draw_over, keep, last_check, status};
+use drawn::{draw, draw_kept, keep, last_check, status};
 
 export!(Plugin);

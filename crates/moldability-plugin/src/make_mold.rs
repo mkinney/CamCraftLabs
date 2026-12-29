@@ -274,7 +274,7 @@ pub fn plan_within(
         shot_under: made.shot_under,
     };
     panel.steps = steps(&of)?;
-    panel.status = panel.steps.resting().into();
+    panel.status = panel.steps.resting();
     let hint_rows = crate::hints::rows(&shown, &sc, &matched, bodies);
     crate::overview::fill(&mut panel, &of, &hint_rows)?;
     Ok(Planned {

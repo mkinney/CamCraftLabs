@@ -42,7 +42,14 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     rows.retain(|_, (id, _)| of_finding(id));
     let sentences: Vec<&str> = summary.values().map(|(_, t)| t.as_str()).collect();
     let sentences = sentences.join(" ");
-    assert!(sentences.contains("Process injection, material pp."));
+    // The process and the material by their names, never by their ids (CamCraftLabs#1512).
+    let process = moldability_plugin::choices::process_name("injection");
+    let material = moldability_plugin::choices::material_name("pp").expect("material name");
+    assert!(
+        sentences.contains(&format!("Process {process}, material {material}.")),
+        "{sentences}"
+    );
+    assert!(!sentences.contains("Process injection"), "{sentences}");
     assert!(sentences.contains("Pull +Z"), "{sentences}");
     assert!(
         rows.values().all(|(_, t)| t.chars().count() <= WIDTH),
@@ -50,12 +57,33 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     );
     // The first row of each finding (its id has no `|<k>` after the faces) starts with its
     // number and severity, most serious first; its later rows say where and the first fix.
+    // The lines of the tab All stand in the same table, and a step's line stands under its
+    // step's number (CamCraftLabs#1512): it is not a row of a finding.
     let n = c.check.report.findings.len();
-    let heads = heads(&rows);
+    let lines: Vec<Vec<String>> = c
+        .panel
+        .overview
+        .iter()
+        .take(c.panel.steps.list.len())
+        .map(|e| plugin_panel::wrap(&e.line.cells[0], plugin_panel::room(0)))
+        .collect();
+    let heads: Vec<&String> = heads(&rows)
+        .into_iter()
+        .filter(|h| {
+            !lines
+                .iter()
+                .any(|want| want.first().is_some_and(|w| w == h.as_str()))
+        })
+        .collect();
     assert_eq!(heads.len(), n, "{heads:?}");
     assert!(heads[0].starts_with("1. Cannot be made as"), "{}", heads[0]);
     for (k, h) in heads.iter().enumerate() {
         assert!(h.starts_with(&format!("{}. ", k + 1)), "{h}");
+    }
+    // Each step of the tab Fix stands numbered on its line of the table (CamCraftLabs#1512).
+    for want in &lines {
+        let first = want.first().expect("a step line");
+        assert!(rows.values().any(|(_, t)| t == first), "{first}");
     }
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
     assert_eq!(text.iter().filter(|t| t.starts_with("Where: ")).count(), n);

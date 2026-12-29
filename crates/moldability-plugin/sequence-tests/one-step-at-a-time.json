@@ -37,7 +37,7 @@
         "rule": "MOLD-DRAFT",
         "why": true,
         "fix": "fix-draft",
-        "status": "Blue on the part: the place of this step"
+        "status": "Tab Fix: the blue faces are the place of the step shown. They stay blue until you click elsewhere or the other plugin checks."
       }
     },
     {
@@ -86,7 +86,7 @@
         "rule": "MOLD-CORNER",
         "way": 1,
         "fix": "fix-corners",
-        "status": "Blue on the part: the place of this step"
+        "status": "Tab Fix: the blue faces are the place of the step shown. They stay blue until you click elsewhere or the other plugin checks."
       }
     },
     {

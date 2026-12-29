@@ -123,7 +123,10 @@ pub fn cell_row(bind: &str, k: usize, id: &str, text: impl Into<String>) -> [(St
 }
 
 /// The cells of the list `bind`: a list row is one cell, its `label`.
-pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> Vec<(String, Cell)> {
+pub fn label_rows<T: Into<String>>(
+    bind: &str,
+    lines: impl IntoIterator<Item = T>,
+) -> Vec<(String, Cell)> {
     let lines = lines.into_iter().enumerate();
     lines
         .map(|(i, t)| (path(bind, i, "label"), Cell::Text(t.into())))
@@ -131,10 +134,9 @@ pub fn label_rows<'a>(bind: &str, lines: impl IntoIterator<Item = &'a str>) -> V
 }
 
 /// The cells of the status `lines`, one row each, and empty rows up to [`STATUS_LEAST`].
-pub fn status_rows(lines: &[String]) -> Vec<(String, Cell)> {
-    let empty = STATUS_LEAST.saturating_sub(lines.len());
-    let lines = lines.iter().map(String::as_str);
-    label_rows(STATUS, lines.chain(std::iter::repeat_n("", empty)))
+pub fn status_rows(mut lines: Vec<String>) -> Vec<(String, Cell)> {
+    lines.resize(lines.len().max(STATUS_LEAST), String::new());
+    label_rows(STATUS, lines)
 }
 
 /// The lists under the status that say what the buttons of a tab do now, or why one is grey
@@ -150,7 +152,7 @@ pub fn say_rows<S: AsRef<str>>(bind: &str, texts: &[S], rows: usize) -> Vec<(Str
     let lines = texts.iter().flat_map(|t| wrap(t.as_ref(), WIDTH));
     let mut lines: Vec<String> = lines.collect();
     lines.resize(lines.len().max(rows).max(1), String::new());
-    label_rows(bind, lines.iter().map(String::as_str))
+    label_rows(bind, lines)
 }
 
 /// The status `text` in all the rows it needs, then empty rows up to `rows`: it replaces every row of
@@ -158,14 +160,14 @@ pub fn say_rows<S: AsRef<str>>(bind: &str, texts: &[S], rows: usize) -> Vec<(Str
 pub fn status_over(text: &str, rows: usize) -> Vec<(String, Cell)> {
     let mut lines = wrap(text, WIDTH);
     lines.resize(lines.len().max(rows), String::new());
-    status_rows(&lines)
+    status_rows(lines)
 }
 
 /// A status of `sentences`, each from the start of a row (CamCraftLabs#564), for a panel cleared
 /// first: no more rows than it needs, but for the least.
 pub fn status_sentences(sentences: &[&str]) -> Vec<(String, Cell)> {
     let lines: Vec<String> = sentences.iter().flat_map(|t| wrap(t, WIDTH)).collect();
-    status_rows(&lines)
+    status_rows(lines)
 }
 
 /// The rows of a status `text`: `text` on one row when it fits, else each sentence from the start of a
@@ -173,12 +175,26 @@ pub fn status_sentences(sentences: &[&str]) -> Vec<(String, Cell)> {
 /// is cut.
 pub fn status_lines(text: &str, rows: usize) -> Vec<String> {
     let lines = wrap(text, WIDTH);
-    if lines.len() > 1 {
+    // One sentence is broken the same way.
+    if lines.len() > 1 && text.contains(". ") {
         let by_sentence: Vec<String> = text
             .split_inclusive(". ")
             .flat_map(|s| wrap(s.trim(), WIDTH))
             .collect();
         if by_sentence.len() <= rows {
+            return by_sentence;
+        }
+    }
+    lines
+}
+
+/// How many rows [`status_lines`] breaks `text` into, without making them (CamCraftLabs#1512).
+fn status_count(text: &str, rows: usize) -> usize {
+    let lines = row_count(text, WIDTH);
+    if lines > 1 && text.contains(". ") {
+        let sentences = text.split_inclusive(". ");
+        let by_sentence = sentences.map(|s| row_count(s.trim(), WIDTH)).sum();
+        if by_sentence <= rows {
             return by_sentence;
         }
     }
@@ -197,12 +213,13 @@ pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
 /// (CamCraftLabs#564). With `shown` empty (the panel's status is not known) it fills `rows`.
 pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String, Cell)> {
     let mut lines = status_lines(text, rows);
-    // The text itself is often one of them: it is not broken into rows again.
-    let others = shown.iter().filter(|t| **t != text);
-    let before = others.map(|t| status_lines(t, rows).len()).max();
+    // The text itself is often one of them, and one is often there twice: each is counted once.
+    let again = |k: usize, t: &str| t == text || shown.iter().take(k).any(|x| *x == t);
+    let others = shown.iter().enumerate().filter(|(k, t)| !again(*k, t));
+    let before = others.map(|(_, t)| status_count(t, rows)).max();
     let before = before.or((!shown.is_empty()).then_some(0));
     lines.resize(lines.len().max(before.unwrap_or(rows)), String::new());
-    status_rows(&lines)
+    status_rows(lines)
 }
 
 /// Adds empty rows to `cells` for a panel that may still show `left` and cannot be cleared, as in a
@@ -238,7 +255,7 @@ pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
 /// [`status_lines`].
 pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {
-    status_rows(&status_lines(text, rows))
+    status_rows(status_lines(text, rows))
 }
 
 /// The rows of a table of one text column, each sentence of `texts` broken into rows.

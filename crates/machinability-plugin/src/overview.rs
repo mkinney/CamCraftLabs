@@ -25,7 +25,12 @@ pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
         .enumerate()
         .map(|(k, step)| {
             let fix = match waits_for(&steps, k, &PAIRS) {
-                Some(first) => tf("overview.after", &[("k", &(first + 1))]),
+                // "or fix it now" only when a button can (CamCraftLabs#1512).
+                Some(first) => {
+                    let now = !step.ways.is_empty();
+                    let id = ["overview.after", "overview.after.fix"][usize::from(now)];
+                    tf(id, &[("k", &(first + 1))])
+                }
                 None if step.ways.is_empty() => t("overview.by_hand").into(),
                 None => t("overview.click").into(),
             };
@@ -37,7 +42,9 @@ pub fn lines(r: &Rating, m: &Model, s: &Steps) -> Vec<Line> {
             Line {
                 id: step.row.clone(),
                 cells: [
-                    step.title.clone(),
+                    // The step's number, so that "After step {k}" of another line names this
+                    // one (CamCraftLabs#1512).
+                    format!("{}. {}", k + 1, step.title),
                     place(&step.place, step.count),
                     bad.into(),
                     fix,
