@@ -8,9 +8,10 @@
 //! `machinability`), v0.60.2.
 
 use super::apply::FixFailed;
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::{bodies, invalid, read, run, status, stored};
+use super::{bodies, invalid, read, run, say, status, stored};
 use crate::options::PANEL;
 use crate::placed::Part;
 use crate::text::t;
@@ -83,6 +84,15 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     let script = jaws_script::commands(&drawn, &sizes, &old);
     let mut names = Names::new();
     draw_script(&script, &mut names).map_err(drawing)?;
+    // The view frames the jaws that were drawn, not the part alone where the view stood before
+    // (CamCraftLabs#1546, the fourth window test). A refused view command cannot take the jaws
+    // back, so the log says so.
+    if let Err(e) = run("view.fit", &json!({})) {
+        say(
+            log::Level::Warn,
+            &format!("machinability: the view is not framed on the jaws ({e:?})"),
+        );
+    }
     let line = jaws::status(&drawn);
     status(&line).map_err(drawing)?;
     ui::show_panel(PANEL, true).map_err(drawing)?;

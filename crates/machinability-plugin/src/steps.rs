@@ -164,7 +164,13 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     new.told = told.map(String::from);
     let must = old.must != new.must || old.consider == new.consider && old.must > 0;
     let (id, before, after) = if must {
-        ("step.fixed.must", old.must, new.must)
+        // The number went up: the fix changed the part, and the check counts the changed part,
+        // whose places the part before it did not have (CamCraftLabs#1546).
+        if new.must > old.must {
+            ("step.fixed.must.more", old.must, new.must)
+        } else {
+            ("step.fixed.must", old.must, new.must)
+        }
     } else {
         ("step.fixed.consider", old.consider, new.consider)
     };

@@ -95,10 +95,12 @@ fn the_panel_says_that_this_is_the_mold_and_undo_brings_the_check_back() {
     let on = |c: &Cell| *c == Cell::Flag(true);
     assert!(!panel.values().any(on));
 
-    // Undo: the check of the part stands again, whole; redo: the mold.
+    // Undo: the check of the part stands again, whole; redo: the mold. The status says that the
+    // check is back rather than repeating the check's own line, whose blue claim the undo took
+    // away (CamCraftLabs#1546).
     let (reply, shown) = hear(&last, 3, "part");
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    assert_eq!(shown.status, p.status);
+    assert_eq!(shown.status, t("status.check_back"));
     draw(&mut panel, shown.cells);
     let after: Vec<String> = ["summary", "step", "say-fix", "say-all", "say-mold"]
         .iter()
@@ -158,7 +160,8 @@ fn a_press_on_the_mold_keeps_what_was_made() {
     let line = last.pressed(&token("a", 2), Some("mold"));
     assert_eq!(line, format!("{MADE} {}", t("mold.made.about")));
     let (_, shown) = hear(&last, 3, "part");
-    assert_eq!(shown.status, p.status);
+    // The undo says that the check is back (CamCraftLabs#1546).
+    assert_eq!(shown.status, t("status.check_back"));
     // On another shape there is no mold to speak of.
     let stale = last.pressed(&token("a", 2), Some("other"));
     assert_eq!(stale, t("status.stale"));
@@ -187,7 +190,8 @@ fn a_panel_drawn_again_keeps_the_mold_that_was_made() {
     assert_eq!(shown.status, MADE);
     let (reply, shown) = hear(&last, 5, "part");
     assert_eq!(reply, json!({"checked": true, "stale": false}));
-    assert_eq!(shown.status, p.status);
+    // The undo says that the check is back (CamCraftLabs#1546).
+    assert_eq!(shown.status, t("status.check_back"));
     // The check of another shape, or of another design, is not of the part of that mold.
     let before = |spoken: &str| Some((last.clone(), spoken.to_string()));
     let other = Last::drawn(before("en"), &p, &token("a", 6), Some("x".into()));

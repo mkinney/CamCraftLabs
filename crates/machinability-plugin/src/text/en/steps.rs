@@ -27,6 +27,7 @@ pub const ENTRIES: Entries = &[
     ("step.each", "One place for each press."),
     ("step.fixed.consider", "Fixed. Places to consider: {before} → {after}"),
     ("step.fixed.must", "Fixed. Places to fix: {before} → {after}"),
+    ("step.fixed.must.more", "Fixed. Places to fix: {before} → {after}. The fix changed the part, and the check counts places the part before it did not have."),
     ("step.head", "Step {k} of {n}"),
     ("step.left.one", "{n} corner stays as it is."),
     ("step.left.other", "{n} corners stay as they are."),

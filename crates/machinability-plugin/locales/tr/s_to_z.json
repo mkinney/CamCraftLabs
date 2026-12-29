@@ -58,6 +58,7 @@
   "step.each": "Her tıklamada bir yer.",
   "step.fixed.consider": "Düzeltildi. Düşünülecek yerler: {before} → {after}",
   "step.fixed.must": "Düzeltildi. Düzeltilmesi gereken yerler: {before} → {after}",
+  "step.fixed.must.more": "Düzeltildi. Düzeltilmesi gereken yerler: {before} → {after}. Düzeltme parçayı değiştirdi, ve denetim parçanın önceden olmadığı yerleri de sayar.",
   "step.head": "Adım {k} / {n}",
   "step.left.one": "{n} köşe olduğu gibi kalır.",
   "step.left.other": "{n} köşe olduğu gibi kalır.",

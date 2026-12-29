@@ -321,7 +321,13 @@ pub fn changed(
         Now::Checked => (
             json!({"checked": true, "stale": false}),
             Some(Shown {
-                status: last.status.clone(),
+                // Back from the mold the faces are not selected any more (CamCraftLabs#1546):
+                // the status does not say that the place of the step is blue.
+                status: if last.made.is_some() {
+                    t("status.check_back").into()
+                } else {
+                    last.status.clone()
+                },
                 cells: last.give_back(),
             }),
         ),

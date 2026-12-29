@@ -58,6 +58,7 @@
   "step.each": "Kattintásonként egy hely.",
   "step.fixed.consider": "Kijavítva. Megfontolandó helyek: {before} → {after}",
   "step.fixed.must": "Kijavítva. Kötelezően javítandó helyek: {before} → {after}",
+  "step.fixed.must.more": "Kijavítva. Kötelezően javítandó helyek: {before} → {after}. A javítás megváltoztatta az alkatrészt, és az ellenőrzés olyan helyeket számol, amelyeket az alkatrész korábban nem tartalmazott.",
   "step.head": "{k}. lépés, összesen {n}",
   "step.left.one": "{n} sarok úgy marad, ahogy van.",
   "step.left.other": "{n} sarok úgy marad, ahogy van.",

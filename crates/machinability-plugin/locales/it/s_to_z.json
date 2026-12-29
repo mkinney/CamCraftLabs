@@ -58,6 +58,7 @@
   "step.each": "Una posizione ogni volta che premi.",
   "step.fixed.consider": "Corretto. Posizioni da considerare: {before} → {after}",
   "step.fixed.must": "Corretto. Posizioni da correggere: {before} → {after}",
+  "step.fixed.must.more": "Corretto. Posizioni da correggere: {before} → {after}. La correzione ha cambiato il pezzo, e il controllo conta punti che il pezzo prima non aveva.",
   "step.head": "Passo {k} di {n}",
   "step.left.one": "{n} angolo resta com'è.",
   "step.left.other": "{n} angoli restano come sono.",

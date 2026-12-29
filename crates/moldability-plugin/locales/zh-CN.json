@@ -1,6 +1,6 @@
 {
   "_language": "简体中文",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "检查零件"},
   "button.export-report": {"from": "01213507", "text": "导出报告"},
   "button.fix-corners": {"from": "e493dd35", "text": "倒圆角"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "备注"},
   "severity.unsafe": {"from": "ee250557", "text": "不安全"},
   "severity.will_fail": {"from": "240c66db", "text": "按此设计无法制造"},
+  "status.check_back": {"from": "7985d0f9", "text": "零件的检查已恢复：其步骤与之前相同，且没有选择任何内容。"},
   "status.clicked": {"from": "769f18d2", "text": "已选中该检查发现的面。请点击另一条，或按“Check part”。"},
   "status.exported": {"from": "ef62a372", "text": "已检查。车间报告：{file}"},
   "status.not_checked": {"from": "95950953", "text": "未检查：检查未完成。"},

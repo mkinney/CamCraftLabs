@@ -241,3 +241,34 @@ fn the_grey_button_reason_stands_whole_in_the_list() {
         "the list says the whole reason: {joined}"
     );
 }
+
+/// The whole reason of a grey button stands in the list after the findings, not at its head: the
+/// tab All starts with what the check found, and the short reason above is not repeated at the
+/// head of the list (CamCraftLabs#1546, the fourth window test).
+#[test]
+fn the_grey_reason_stands_after_the_findings() {
+    let long = "its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits";
+    let whole = tf("step.blocked", &[("why", &long)]);
+    let mut s = demo();
+    let on = s.model.on.as_mut().expect("on");
+    for r in &mut on.rows {
+        r.ways.clear();
+        r.why = Some(whole.clone());
+    }
+    let list = machinability_plugin::overview::items(&s);
+    let reason = format!("Fix all corners: {whole}");
+    let at = list
+        .iter()
+        .position(|i| i.text == reason)
+        .expect("the reason in the list");
+    assert_ne!(
+        list.first().map(|i| i.text.as_str()),
+        Some(reason.as_str()),
+        "the list starts with the reason"
+    );
+    assert!(
+        list[..at].iter().any(|i| !i.text.is_empty()),
+        "nothing stands before the reason: {:?}",
+        &list[..at]
+    );
+}

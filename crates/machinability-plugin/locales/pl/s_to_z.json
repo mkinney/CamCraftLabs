@@ -58,6 +58,7 @@
   "step.each": "Jedno miejsce na każde naciśnięcie.",
   "step.fixed.consider": "Poprawiono. Miejsca do rozważenia: {before} → {after}",
   "step.fixed.must": "Poprawiono. Miejsca do poprawy: {before} → {after}",
+  "step.fixed.must.more": "Poprawiono. Miejsca do poprawy: {before} → {after}. Naprawa zmieniła część, a kontrola liczy miejsca, których część wcześniej nie miała.",
   "step.head": "Krok {k} z {n}",
   "step.left.few": "Naroża, które pozostają bez zmian: {n}.",
   "step.left.many": "Naroża, które pozostają bez zmian: {n}.",

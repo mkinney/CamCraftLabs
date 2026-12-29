@@ -1,6 +1,6 @@
 {
   "_language": "Deutsch",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-23) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Teil prüfen"},
   "button.export-report": {"from": "01213507", "text": "Bericht exportieren"},
   "button.fix-corners": {"from": "e493dd35", "text": "Ecken abrunden"},
@@ -281,6 +281,7 @@
   "severity.note": {"from": "1440c15d", "text": "Hinweis"},
   "severity.unsafe": {"from": "ee250557", "text": "Gefährlich"},
   "severity.will_fail": {"from": "240c66db", "text": "Wie konstruiert nicht herstellbar"},
+  "status.check_back": {"from": "7985d0f9", "text": "Die Prüfung des Teils ist zurück: seine Schritte bestehen wie vorher, und nichts ist ausgewählt."},
   "status.clicked": {"from": "769f18d2", "text": "Die Flächen des Befunds sind gewählt. Einen anderen Befund anklicken oder Check part drücken."},
   "status.exported": {"from": "ef62a372", "text": "Geprüft. Werkstattbericht: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Nicht geprüft: Die Prüfung wurde nicht abgeschlossen."},

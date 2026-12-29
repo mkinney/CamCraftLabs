@@ -58,6 +58,7 @@
   "step.each": "Eine Stelle pro Klick.",
   "step.fixed.consider": "Behoben. Stellen zu bedenken: {before} → {after}",
   "step.fixed.must": "Behoben. Stellen, die weg müssen: {before} → {after}",
+  "step.fixed.must.more": "Behoben. Stellen, die weg müssen: {before} → {after}. Die Korrektur hat das Teil geändert, und die Prüfung zählt Stellen, die das Teil vorher nicht hatte.",
   "step.head": "Schritt {k} von {n}",
   "step.left.one": "{n} Ecke bleibt, wie sie ist.",
   "step.left.other": "{n} Ecken bleiben, wie sie sind.",

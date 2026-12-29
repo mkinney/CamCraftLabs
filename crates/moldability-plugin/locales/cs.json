@@ -1,6 +1,6 @@
 {
   "_language": "Čeština",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus 5.6, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus 5.6, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts of the mold page and of the ribbon are of Claude Opus, 2026-12-27, and no second agent has read them. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#1546 changed are of labs-q1546-qwen4, 2026-12-28, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Zkontrolovat součást"},
   "button.export-report": {"from": "01213507", "text": "Exportovat zprávu"},
   "button.fix-corners": {"from": "e493dd35", "text": "Zaoblit rohy"},
@@ -289,6 +289,7 @@
   "severity.note": {"from": "1440c15d", "text": "Poznámka"},
   "severity.unsafe": {"from": "ee250557", "text": "Nebezpečné"},
   "severity.will_fail": {"from": "240c66db", "text": "Nelze vyrobit podle návrhu"},
+  "status.check_back": {"from": "7985d0f9", "text": "Kontrola součásti je zpět: její kroky jsou jako předtím a nic není vybráno."},
   "status.clicked": {"from": "769f18d2", "text": "Plochy nálezu vybrány. Klikněte na jiný nález, nebo stiskněte Check part."},
   "status.exported": {"from": "ef62a372", "text": "Zkontrolováno. Zpráva pro dílnu: {file}"},
   "status.not_checked": {"from": "95950953", "text": "Nezkontrolováno: kontrola se nedokončila."},

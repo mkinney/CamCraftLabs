@@ -58,6 +58,7 @@
   "step.each": "Um local a cada clique.",
   "step.fixed.consider": "Corrigido. Locais a considerar: {before} → {after}",
   "step.fixed.must": "Corrigido. Correção obrigatória: {before} → {after}",
+  "step.fixed.must.more": "Corrigido. Correção obrigatória: {before} → {after}. A correção mudou a peça, e a verificação conta lugares que a peça antes não tinha.",
   "step.head": "Etapa {k} de {n}",
   "step.left.one": "{n} canto fica como está.",
   "step.left.other": "{n} cantos ficam como estão.",

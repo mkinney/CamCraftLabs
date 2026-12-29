@@ -1,0 +1,4 @@
+- A fix that raises the number of places to fix says why: "The fix changed the part, and the check counts places the part before it did not have." (CamCraftLabs#1546).
+- The tab **All** starts with the findings of the check; the whole reason of the grey **Fix all corners** stands after them, and the short reason stays above the list (CamCraftLabs#1546).
+- **Show jaws** frames the view on the jaws it draws (CamCraftLabs#1546).
+- The new texts in the other languages are not reviewed by native speakers.

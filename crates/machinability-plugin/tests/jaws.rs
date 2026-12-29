@@ -328,3 +328,22 @@ fn a_part_wider_than_the_vise_is_refused_in_words() {
         Err(e) => assert!(e.contains("40 mm") && e.contains("30 mm"), "{e}"),
     }
 }
+
+/// The view frames the jaws after the draw (CamCraftLabs#1546, the fourth window test): the run
+/// is wasm glue, so its source is held, as `make_it_cancel.rs` holds Make it's.
+#[test]
+fn the_view_frames_the_jaws_after_the_draw() {
+    let source = include_str!("../src/component/show_jaws.rs");
+    let body = source.split("pub(super) fn show(").nth(1).expect("show");
+    let drawn = body
+        .find("draw_script(&script, &mut names)")
+        .expect("the draw");
+    let fit = body.find("run(\"view.fit\"").expect("the view is framed");
+    let status = body.find("jaws::status(&drawn)").expect("the status");
+    assert!(
+        drawn < fit && fit < status,
+        "the view stands between the draw and the status"
+    );
+    // A refused view command cannot take the jaws back: it only says so in the log.
+    assert!(body.contains("the view is not framed on the jaws"));
+}

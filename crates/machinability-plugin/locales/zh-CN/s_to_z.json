@@ -58,6 +58,7 @@
   "step.each": "每按一次修正一处。",
   "step.fixed.consider": "已修正。可考虑的位置：{before} → {after}",
   "step.fixed.must": "已修正。必须修正的位置：{before} → {after}",
+  "step.fixed.must.more": "已修正。必须修正的位置：{before} → {after}。修复改变了零件，检查也计数零件以前没有的位置。",
   "step.head": "第 {k} 步，共 {n} 步",
   "step.left.one": "{n} 个拐角保持原样。",
   "step.left.other": "{n} 个拐角保持原样。",

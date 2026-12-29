@@ -279,6 +279,7 @@
   "severity.note": "Note",
   "severity.unsafe": "Unsafe",
   "severity.will_fail": "Cannot be made as designed",
+  "status.check_back": "The check of the part is back: its steps stand as before, and nothing is selected.",
   "status.clicked": "Selected the faces of the finding. Click another one, or press Check part.",
   "status.exported": "Checked. Shop report: {file}",
   "status.not_checked": "Not checked: the check did not finish.",

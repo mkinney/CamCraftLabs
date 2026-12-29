@@ -58,6 +58,7 @@
   "step.each": "Un loc la fiecare apăsare.",
   "step.fixed.consider": "Remediat. Locuri de luat în seamă: {before} → {after}",
   "step.fixed.must": "Remediat. Locuri obligatorii: {before} → {after}",
+  "step.fixed.must.more": "Remediat. Locuri obligatorii: {before} → {after}. Corecția a schimbat piesa, iar verificarea numără locuri pe care piesa nu le avea înainte.",
   "step.head": "Pasul {k} din {n}",
   "step.left.one": "{n} colț rămâne așa cum este.",
   "step.left.other": "{n} colțuri rămân așa cum sunt.",
