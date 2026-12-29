@@ -81,7 +81,7 @@
   "shop.radius": "Найменший радіус інструмента",
   "shop.setups": "Установи",
   "shop.taps": "Мітчики",
-  "shop.title": "Оброблюваність",
+  "shop.title": "Machinability",
   "shop.verdict": "Бал {score} зі 100 ({verdict}): {problems}.",
   "side.back": "задня",
   "side.between": "{a}-{b}",
