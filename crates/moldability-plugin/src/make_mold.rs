@@ -137,6 +137,16 @@ pub fn status(plan: &Plan) -> String {
     tf(id, &[("x", &x), ("y", &y), ("z", &z), ("cuts", &cuts)])
 }
 
+/// [`status`], and that the part has `must` steps to fix when it has some: a script can make the mold
+/// of such a part, and the grey button is not in its way (CamCraftLabs#1515).
+pub fn made(plan: &Plan, must: usize) -> String {
+    let made = status(plan);
+    if must == 0 {
+        return made;
+    }
+    format!("{made} {}", tf("mold.must_fix", &[("n", &must)]))
+}
+
 /// Plans the mold of the exported design (one body) with `s`, `machine` and `gate`, and names
 /// the faces of its findings from the `model.faces` reply.
 pub fn plan(

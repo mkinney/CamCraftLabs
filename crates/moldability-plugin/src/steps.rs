@@ -1,7 +1,8 @@
 //! The tab Fix (CamCraftLabs#1386): one step at a time, a step for each rule that stops the part
 //! or makes it costly. This file keeps the steps, moves through them and writes their rows;
-//! `steps/make.rs` makes them from a check, `steps/open.rs` says what could not be checked,
-//! `steps/places.rs` names the places in plain words and `steps/whys.rs` has the short reasons.
+//! `steps/first.rs` is the tab before the first check, `steps/make.rs` makes them from a check,
+//! `steps/open.rs` says what could not be checked, `steps/places.rs` names the places in plain words
+//! and `steps/whys.rs` has the short reasons.
 //! Notes and hints are no steps: the tab All lists them.
 //! Provenance: our own wording and layout, after the machinability plugin's tab Fix.
 
@@ -10,10 +11,13 @@ use plugin_panel::steps::{Answer, answer, answer_rows, step_rows};
 use plugin_panel::{Cell, room, wrap};
 use serde::{Deserialize, Serialize};
 
+mod first;
 pub mod make;
 pub mod open;
 pub mod places;
 pub mod whys;
+
+pub use first::first;
 
 /// The panel entries of the tab Fix.
 pub const FIX: &str = "step-fix";
@@ -323,24 +327,7 @@ pub fn cells_over(
         .iter()
         .map(|(i, text)| wrap(text, room(i64::from(*i))).len());
     for k in new..old.sum() {
-        out.extend(plugin_panel::cell_row(BIND, k, "", ""));
-        out.push((format!("/{BIND}/{k}/indent"), Cell::Integer(0)));
+        out.extend(plugin_panel::item_row(BIND, k, "", "", 0));
     }
     out
-}
-
-/// The answer and the tab Fix of a panel that never had a check: the settings that **Check part**
-/// takes then are the defaults (options.rs), so they are named.
-pub fn first() -> ([String; 2], Vec<(bool, String)>) {
-    let lines = [
-        (false, "step.start"),
-        (true, "step.start.material"),
-        (true, "step.start.process"),
-        (true, "step.start.pull"),
-        (false, "step.start.settings"),
-    ];
-    (
-        unchecked(),
-        lines.map(|(i, id)| (i, t(id).to_string())).to_vec(),
-    )
 }

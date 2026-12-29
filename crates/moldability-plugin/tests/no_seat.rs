@@ -105,7 +105,7 @@ fn the_dialog_names_the_casting_processes_as_the_data_shows_them() {
 #[test]
 fn a_machine_without_a_seat_is_missing_in_the_tab() {
     let s = options::settings(&json!({})).expect("settings");
-    let missing = |id| mold_tab::missing(&s, Some(id), None, 1);
+    let missing = |id| mold_tab::missing(&s, Some(id), None, 1, 0);
     let line = make_mold::no_seat(&s, Some("galomb-b100")).expect("a line");
     let texts: Vec<String> = missing("galomb-b100").into_iter().map(|l| l.text).collect();
     assert_eq!(texts, [line]);

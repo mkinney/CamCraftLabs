@@ -29,6 +29,7 @@
   "status.saved_report": "Valutato. Rapporto per l'officina: {file}",
   "status.saved_unreadable": "L'elenco salvato del pannello non è leggibile ({reason}): premi Controlla pezzo.",
   "status.selected": "Facce della riga selezionate e inquadrate. Nascoste dietro altre? Imposta Visual Style di SolidCraft su Wireframe.",
+  "status.selected.hint": "Nascoste dietro altre? Imposta Visual Style di SolidCraft su Wireframe.",
   "status.stale": "Il progetto è cambiato dopo questa valutazione: premi Controlla pezzo.",
   "status.threads.checked": "Ora controllati come filettature: {threads}. Annulla per tornare indietro.",
   "status.threads.none": "Nessun preforo per maschio da confermare: la valutazione mostrata non propone filettature.",

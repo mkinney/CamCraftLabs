@@ -29,7 +29,7 @@ fn panel(name: &str, values: &Value, language: &str) -> Kept {
         let s = options::settings(values).expect("settings");
         let checked = moldability_plugin::check(&step, &s, &["Body1".to_string()], &[]);
         let mut p = checked.expect("check").panel;
-        let missing = mold_tab::missing(&s, options::machine(values), None, 1);
+        let missing = mold_tab::missing(&s, options::machine(values), None, 1, 0);
         p.mold_ready = missing.is_empty();
         p.mold = mold_tab::tab(&s.process, missing, None);
         p
@@ -265,7 +265,7 @@ fn the_page_of_a_failed_check_stays_in_the_language_of_its_reason() {
         let stored = serde_json::to_value(&failed).expect("json");
         let failed: Failed = serde_json::from_value(stored).expect("reads");
         for noted in [None, Some("")] {
-            let draw = |on: &Value| unchecked_cells(Some(&failed), on, &tab, noted);
+            let draw = |on: &Value| unchecked_cells(Some(&failed), on, &tab, noted, None);
             let own = with_language(made, || draw(&token));
             let said = with_language(made, || bare(t("status.not_checked")));
             assert_eq!(status(&own), said, "{made}");

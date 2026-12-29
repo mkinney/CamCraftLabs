@@ -29,6 +29,7 @@
   "status.saved_report": "Оценено. Отчёт цеха: {file}",
   "status.saved_unreadable": "Сохранённый список панели не читается ({reason}): нажмите «Проверить деталь».",
   "status.selected": "Грани строки выделены и показаны. Скрыты за другими? Поставьте Visual Style SolidCraft в Wireframe.",
+  "status.selected.hint": "Скрыты за другими? Поставьте Visual Style SolidCraft в Wireframe.",
   "status.stale": "Проект изменился с этой оценки: нажмите «Проверить деталь».",
   "status.threads.checked": "Теперь проверяются как резьбы: {threads}. Отмена вернёт как было.",
   "status.threads.none": "Нет отверстия под метчик для подтверждения: показанная оценка не предлагает резьбы.",
