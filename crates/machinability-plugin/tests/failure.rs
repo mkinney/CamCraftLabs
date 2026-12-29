@@ -8,7 +8,7 @@ use machinability_plugin::failure::{
     memory_need, plain, rate_cells,
 };
 use machinability_plugin::report::Cell;
-use machinability_plugin::text::{CATALOGS, t, tf};
+use machinability_plugin::text::{CATALOGS, label, t, tf};
 use machinability_plugin::{Memory, rate_within};
 
 const USE_THE_CLI: &str = "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits.";
@@ -105,7 +105,7 @@ fn a_refusal_of_show_jaws_gives_advice_that_fits() {
     }
     for (code, _) in CATALOGS.others {
         with_language(code, || {
-            let button = t("entry.show-jaws.title");
+            let button = label("entry.show-jaws.title");
             for field in ["bodies", "jaws"] {
                 let todo = refused(field, "no").todo;
                 assert!(todo.contains(button), "{code} {field}: {todo}");

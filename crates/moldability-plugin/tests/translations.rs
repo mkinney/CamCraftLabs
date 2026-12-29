@@ -289,65 +289,28 @@ fn german_puts_no_article_before_the_name_of_a_machine() {
     assert_none(wrong);
 }
 
-/// A message that tells the user to press a button names it by the label of that button.
+/// A message that tells the user to press a button names it by the label that the button shows:
+/// the labels of `plugin.json` are the English ones in every language, because SolidCraft 0.75.0
+/// refuses a `ui-provider.describe` that differs from them (CamCraftLabs#1514, #1533).
 #[test]
 fn a_message_names_a_button_by_its_label() {
     let mut wrong = Vec::new();
     for (tag, _) in LANGUAGES {
         for button in ["button.check", "button.make-mold"] {
-            let (en, own) = (CATALOGS.text("en", button), CATALOGS.text(tag, button));
+            let en = CATALOGS.text("en", button);
             for (id, text) in CATALOGS.english {
+                if id.starts_with("button.") {
+                    continue;
+                }
                 let names_it =
                     text.contains(&format!("ress {en}")) || text.contains(&format!("({en}"));
-                if names_it && !CATALOGS.text(tag, id).contains(own) {
-                    wrong.push(format!("{tag}: {id} does not say {own}"));
+                if names_it && !CATALOGS.text(tag, id).contains(en) {
+                    wrong.push(format!("{tag}: {id} does not say {en}"));
                 }
             }
         }
     }
     assert_none(wrong);
-}
-
-/// The glossary's native words for `term` in `lang`, lower case, each without its ending (a plural
-/// or a case changes it) in the scripts with upper and lower case.
-fn glossary(lang: &str, term: &str) -> Vec<String> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/glossary");
-    let mut out = Vec::new();
-    for part in [
-        "",
-        "-books",
-        "-books-2",
-        "-solidcraft",
-        "-products-agent",
-        "-vendor-2",
-        "-gaps-agent",
-    ] {
-        let Ok(tsv) = std::fs::read_to_string(dir.join(format!("{lang}{part}.tsv"))) else {
-            continue;
-        };
-        for line in tsv.lines().filter(|l| !l.starts_with('#')) {
-            let cells: Vec<&str> = line.split('\t').collect();
-            // The draft of a mold has a row of its own: in Dutch the word of the CAD command for
-            // `draft` (aanzet) means feed, as the note of that row says.
-            let named = cells.get(1).copied().unwrap_or_default();
-            if named != term && (term, named) != ("draft", "draft angle") {
-                continue;
-            }
-            let word = cells.get(4).copied().unwrap_or_default().to_lowercase();
-            let letters = word.chars().count();
-            let cut = match letters {
-                _ if !word.chars().any(char::is_lowercase) => 0,
-                0..=3 => 0,
-                4 => 1,
-                _ => 2,
-            };
-            let stem: String = word.chars().take(letters - cut).collect();
-            if !stem.is_empty() {
-                out.push(stem);
-            }
-        }
-    }
-    out
 }
 
 /// The shop terms of the plugin whose sense is the same in every text that names them: a gate, a
@@ -361,10 +324,13 @@ const SHOP_TERMS: [&str; 16] = [
 
 #[test]
 fn the_shop_terms_are_the_glossarys() {
+    // The labels the panel shows are fixed English names (CamCraftLabs#1533): a term inside one
+    // is named by the label, and the text of a language need not repeat it in its own word.
+    let labels = shop_words::shown_labels(CATALOGS.english);
     let mut wrong = Vec::new();
     for (lang, _) in LANGUAGES {
         for term in SHOP_TERMS {
-            let mut words = glossary(lang, term);
+            let mut words = shop_words::glossary(lang, term);
             assert!(!words.is_empty(), "data/glossary has no {lang} for {term}");
             words.extend(shop_words::more(lang, term));
             for (id, en) in CATALOGS.english {
@@ -383,7 +349,8 @@ fn the_shop_terms_are_the_glossarys() {
                     out.push_str(rest);
                     out.to_lowercase()
                 };
-                let en = plain(&shop_words::without_programs(en));
+                let en =
+                    shop_words::without_labels(&plain(&shop_words::without_programs(en)), &labels);
                 // An underscore joins a parameter name (`hinge_faces`), which names no term.
                 let names_it = en
                     .split(|c: char| !c.is_alphabetic() && c != '_')

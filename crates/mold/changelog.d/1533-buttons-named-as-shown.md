@@ -1,0 +1,1 @@
+- The refusals of Make mold for a machine without a known nozzle seat, seat depth or orifice name the button by the label that the panel shows ("Make mold") in every language (CamCraftLabs#1533).
