@@ -64,7 +64,8 @@ not of this design: press Check part."; after leaving the workspace Moldability 
 lines are there and right. The button that the setup calls **Run** has the name **Apply** in the app.
 The Wireframe line of row 2 now stands in the step itself, under the place, without **Why?** (PR #1564),
 so a new run tries row 2's line again; the cells above are the second run's record of `41539d9a`. The
-row 7 mending is in the same PR, so a new run tries row 7 too.
+row 7 mending is in the same PR, so a new run tries row 7 too: the status still says "This panel is not of
+this design: press Check part.", and the tab Fix now has the "It checks:" lines under it.
 
 ## The owner's verdicts on points 2 and 3
 

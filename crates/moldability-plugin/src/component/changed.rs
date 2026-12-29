@@ -5,9 +5,9 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
 use super::drawn::{draw_over, first, last_check, mold_over, status_over};
-use super::{fingerprint, token};
+use super::{fingerprint, stored, token};
 use crate::options::PANEL;
-use crate::stale;
+use crate::stale::{self, Page};
 use serde_json::{Value, json};
 
 /// The user leaves the plugin's workspace: the panel goes with it, so that it does not take half of the
@@ -31,14 +31,13 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     if entered {
         ui::show_panel(PANEL, true)?;
     }
-    // The design has no check of its own: the first page names the settings the check will take,
-    // whether the workspace was entered or a new design opened while it stays open
-    // (CamCraftLabs#1515, the fourth window test's row 7). The one record serves one design at a
-    // time, as Machinability's listener says for a design without a rating.
-    if stale::unchecked(last.as_ref(), &now) {
-        return first(&now, entered).map(|()| json!({"checked": false}));
-    }
-    let (reply, shown) = stale::changed(last.as_ref(), &now, fingerprint);
+    // A design without a check of its own names the settings that the next check will take, also when it
+    // opens while the workspace stays open (CamCraftLabs#1515, the fourth window test's row 7).
+    let values = || stored("settings");
+    let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
+    let Page::Over(shown) = page else {
+        return first(&now, entered).map(|()| reply);
+    };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;

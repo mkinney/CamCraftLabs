@@ -37,11 +37,10 @@ fn an_edit_marks_the_check_out_of_date_until_it_is_run_again() {
     assert_eq!(status.map(|s| s.status).as_deref(), Some(DONE));
 }
 
-/// A design opened while the workspace stays open has no check of its own: the first page stands,
-/// with the settings the check will take, and not the line of the other design's panel
-/// (CamCraftLabs#1515, the fourth window test's row 7).
+/// Which designs have no check of their own (CamCraftLabs#1515, the fourth window test's row 7); what the
+/// panel shows on one is held by other_design.rs.
 #[test]
-fn a_design_without_its_own_check_gets_the_first_page() {
+fn a_record_is_the_check_of_its_own_design_only() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
     assert!(
         stale::unchecked(Some(&last), &token("b", 1)),
