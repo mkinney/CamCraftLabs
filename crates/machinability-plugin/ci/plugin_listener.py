@@ -25,7 +25,7 @@ them into one body fails the step rather than check a smaller design (review of 
 The first page and the eight-body design run in English and in Hungarian (CamCraftLabs#1504): a saved
 language makes the listener read other tables, and one unpacked table costs more than the budget. The
 first page runs with saved settings that are not the default too (CamCraftLabs#1515), and as the step
-into the workspace, which also draws the saved log, with a full log (CamCraftLabs#1505).
+into the workspace, which also draws the newest rows of the saved log (CamCraftLabs#1505).
 
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
 `plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
@@ -67,9 +67,10 @@ SAVED = {"material": "inconel-718", "coolant": "none", "directions": "6", "harde
          "tool_min_radius": 0.5, "stock": "given", "stock_x": 120.5, "stock_y": 80.25, "stock_z": 60.125,
          "travel": "custom", "travel_x": 400, "travel_y": 300, "travel_z": 250, "vise_width": 100}
 
-# A full log (src/runlog.rs KEEP lines of LINE_BYTES bytes), and the event of the step into the workspace,
-# which draws it (CamCraftLabs#1505). That step has the listener's fixed fuel.
-FULL_LOG = [f"{i:02} ".ljust(300, "x") for i in range(50)]
+# The most rows of the log that the plugin keeps ready (src/runlog.rs NEWEST_ROWS, each of the panel's
+# width), and the event of the step into the workspace, which draws them (CamCraftLabs#1505). That step
+# has the listener's fixed fuel.
+LOG_ROWS = "\n".join(f"{i:02} ".ljust(28, "x") for i in range(40))
 ENTERED = {"workspace": "machinability"}
 
 
@@ -227,12 +228,12 @@ def install_capped(zip_path, solidcraft, scratch):
 
 def speak(settings, pid, language, saved=None, log=None):
     """Makes `settings` the folder of a user who chose `language`, and the dialog values `saved`, in plugin `pid`'s
-    Settings (src/component/language.rs), with the run log `log`."""
+    Settings (src/component/language.rs), with the newest rows `log` of the run log."""
     path = user_data_path(settings, pid)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"language": language} | ({"settings": dict(saved, language=language)} if saved else {})
-                  | ({"log": log} if log else {}), f)
+                  | ({"log_rows": log} if log else {}), f)
 
 
 def first_page(sc, installed, approval, fuel, design, settings, want, event_of=None):
@@ -272,7 +273,7 @@ def listener(zip_path, designs, solidcraft, scratch):
     own = os.path.join(scratch, "parts")
     make_parts(solidcraft, own)
     parts = [(n, designs, "en") for n in MEMORY_PARTS] + [(n, own, lang) for n in LISTENER_PARTS for lang in LANGUAGES]
-    log = FULL_LOG if pid == "machinability" else None  # Moldability keeps no log.
+    log = LOG_ROWS if pid == "machinability" else None  # Moldability keeps no log.
     pages = [("defaults", None, None, None), ("saved", SAVED, None, None), ("entered", None, log, ENTERED)]
     for lang, what, saved, lines, event_of in [(lang, *x) for lang in LANGUAGES for x in pages]:
         settings = os.path.join(scratch, f"settings-unchecked-{lang}-{what}")

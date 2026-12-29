@@ -41,11 +41,13 @@ texts of the machinability plugin.
   **Show jaws** loses its raw backticks; `field.hardened` loses "MACH-HARDEN" (the rule keeps its
   name in the rule docs and the design's intent help); the Log tab shows the saved log after a
   restart. All in every language of the plugin.
-- **The log after a restart.** The step into the workspace clears the panel, so it draws the saved log
-  again (`component/changed.rs`), and so does a press on a design without a part
-  (`report::first_with_log`). The `design.changed` listener, which shares that code, does not read the
-  log: its fuel is small, and it does not clear the tab. The listener step of the CI runs the step
-  into the workspace with a full log (50 lines of 300 bytes) within half of its fixed fuel.
+- **The log after a restart.** The step into the workspace clears the panel, so it draws the
+  newest rows of the saved log again (`component/changed.rs`). A press on a design without a part draws
+  the whole log (`report::first_with_log`). The step has a fixed fuel of 1,000,000, and the whole log
+  (50 lines of 300 bytes) took more than half of it in the CI. So each logged run keeps the newest 40
+  rows ready, broken to the panel's width (`runlog::newest`); `…` stands last when the log has more, and
+  the next check shows them all. A log of an older version shows after the next run. The
+  `design.changed` listener, which shares that code, does not read the log and does not clear the tab.
 
 **Why.** The window test of CamCraftLabs#1499 at SolidCraft 0.75.0 found them (points 16, 18,
 19); the issue lists what each point costs the user: a dialog titled after another entry, fields
