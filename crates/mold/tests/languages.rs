@@ -153,6 +153,7 @@ fn a_language_changes_no_finding() {
     });
     for ((tag, _), [checks, findings]) in LANGUAGES.iter().zip(&counts) {
         println!("{tag}: {checks} checks, {findings} findings");
-        assert!(*findings > 50, "{tag}: only {findings} findings compared");
+        // The parts are shared among the languages, so each new language leaves fewer for the others.
+        assert!(*findings >= 25, "{tag}: only {findings} findings compared");
     }
 }

@@ -236,6 +236,8 @@ fn a_language_tag_finds_its_catalog() {
         // The tags of the system for Bokmål and Nynorsk.
         ("nb-NO", "Kontroller del"),
         ("nn", "Kontroller del"),
+        ("fi", "Tarkista osa"),
+        ("fi-FI", "Tarkista osa"),
         // No catalog: English.
         ("da", "Check part"),
         ("zh-TW", "Check part"),
