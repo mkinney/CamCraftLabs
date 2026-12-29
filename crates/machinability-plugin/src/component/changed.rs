@@ -82,7 +82,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     }
     if entered {
         // The other listener does it for an open workspace (component/lists.rs).
-        lists::draw(&state, &now)?;
+        lists::draw(&state, &now, true)?;
     }
     Ok(reply)
 }

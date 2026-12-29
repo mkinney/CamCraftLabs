@@ -6,7 +6,7 @@
 
 use machinability::text::with_language;
 use machinability_plugin::rated::fingerprint;
-use moldability_plugin::kept::{Failed, Kept, first_cells, first_lists, unchecked_cells};
+use moldability_plugin::kept::{Failed, Kept, first_cells, first_lists};
 use moldability_plugin::lists::{self, Keep};
 use moldability_plugin::stale::{Last, Page, heard};
 use moldability_plugin::text::LANGUAGES;
@@ -70,7 +70,6 @@ fn table(cells: &Seen, bind: &str) -> Seen {
 struct Panel {
     cells: Seen,
     values: Value,
-    failed: Option<Failed>,
     noted: String,
     kept: Keep,
 }
@@ -84,7 +83,6 @@ impl Panel {
             kept: lists::keep(&cells, last, &mold_tab::first(), failed.as_ref()),
             cells: cells.into_iter().collect(),
             values: values.clone(),
-            failed,
             noted: p.status.clone(),
         }
     }
@@ -108,26 +106,18 @@ impl Panel {
     /// The step into the workspace on the design `now`, or the two listeners.
     fn open(&mut self, now: &Value, volume: f64, entered: bool) {
         let values = || Ok::<_, Infallible>(Some(self.values.clone()));
-        let heard = heard(Some(self.last()), now, entered, values, || shape(volume));
-        let mut cells = Vec::new();
-        match heard.expect("no error").1 {
-            Page::First => {
-                let page = (self.failed.as_ref(), &mold_tab::first(), Some(&self.values));
-                let noted = (self.noted.as_str(), self.status("").len());
-                let counts = Some(self.rows()[1].as_str());
-                cells.extend(lists::entered(self.last(), page, now, noted, counts));
-            }
-            Page::Over(shown) => {
-                let shown = shown.expect("written");
-                cells.extend(self.status(&shown.status));
-                cells.extend(shown.cells);
-                cells.extend(mold_rows::over(Some(&self.kept.mold), shown.mold));
-                cells.extend(if self.last().is_of_design(now) {
-                    lists::back(Some(&self.rows()[0]))
-                } else {
-                    lists::page(Some(&self.rows()[1]))
-                });
-            }
+        let heard = heard(Some(self.last()), now, false, values, || shape(volume));
+        let Page::Over(Some(shown)) = heard.expect("no error").1 else {
+            panic!("the tables are kept");
+        };
+        let mut cells = self.status(&shown.status);
+        cells.extend(shown.cells);
+        cells.extend(mold_rows::over(Some(&self.kept.mold), shown.mold));
+        let [rows, counts] = self.rows();
+        if !self.last().is_of_design(now) {
+            cells.extend(lists::page(Some(counts)));
+        } else if !entered || kept_rows::few(counts) {
+            cells.extend(lists::back(Some(rows)));
         }
         self.cells.extend(cells);
     }
@@ -152,10 +142,6 @@ fn there_and_back(p: &Kept, values: &Value, failed: Option<Failed>, what: &str) 
         assert!(!table(&before, bind).is_empty(), "{what}: {bind}");
     }
     let first = page_of(first_lists());
-    let tab = mold_tab::first();
-    let page = unchecked_cells(panel.failed.as_ref(), &b, &tab, None, Some(values));
-    let page = page_of(page);
-    assert!(!page.values().any(|c| matches!(c, Cell::Flag(_))));
     for (revision, volume, made) in [(1, 100.0, false), (2, 90.0, false), (3, 500.0, true)] {
         let what = format!("{what}, r{revision}");
         if made {
@@ -186,7 +172,7 @@ fn there_and_back(p: &Kept, values: &Value, failed: Option<Failed>, what: &str) 
             &format!("{what}: heard, and back"),
         );
         panel.open(&b, 1.0, true);
-        same(&seen(&panel.cells), &page, &format!("{what}: entered"));
+        assert_eq!(heard(&panel), other, "{what}: entered");
         panel.open(&a, volume, false);
         same(
             &seen(&panel.cells),
@@ -197,12 +183,20 @@ fn there_and_back(p: &Kept, values: &Value, failed: Option<Failed>, what: &str) 
         panel.open(&b, 1.0, true);
         panel.open(&b, 2.0, false);
         assert_eq!(heard(&panel), other, "{what}: entered and edited");
+        // A long list stays away until a listener gives it back: the step in has no fuel for it.
         panel.open(&a, volume, true);
-        same(
-            &seen(&panel.cells),
-            &old,
-            &format!("{what}: back by a step in"),
-        );
+        let few = kept_rows::few(&panel.rows()[1]);
+        let back = format!("{what}: back by a step in");
+        for bind in ["findings", "pour"] {
+            let want = if few { &old } else { &first };
+            assert_eq!(
+                table(&seen(&panel.cells), bind),
+                table(want, bind),
+                "{back}: {bind}"
+            );
+        }
+        panel.open(&a, volume, false);
+        same(&seen(&panel.cells), &old, &back);
     }
 }
 

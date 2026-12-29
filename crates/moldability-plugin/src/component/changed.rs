@@ -4,7 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::drawn::{draw_over, last_check, mold_over, status_over};
+use super::drawn::{draw_over, first, last_check, mold_over, status_over};
 use super::{fingerprint, lists, stored, token};
 use crate::options::PANEL;
 use crate::stale::{self, Page};
@@ -34,9 +34,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     // A design without a check of its own names the settings that the next check will take, also when it
     // opens while the workspace stays open (CamCraftLabs#1515, the fourth window test's row 7).
     let values = || stored("settings");
-    let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
+    let clears = entered && !lists::kept()?;
+    let (reply, page) = stale::heard(last.as_ref(), &now, clears, values, fingerprint)?;
     let Page::Over(shown) = page else {
-        return lists::page(last.as_ref(), &now, entered).map(|()| reply);
+        return first(&now, entered).map(|()| reply);
     };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
@@ -47,7 +48,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     }
     // The other listener does it for an open workspace (component/lists.rs).
     if entered {
-        lists::draw(&now)?;
+        lists::draw(&now, true)?;
     }
     Ok(reply)
 }

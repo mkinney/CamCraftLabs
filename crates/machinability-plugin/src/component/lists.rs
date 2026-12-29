@@ -9,6 +9,7 @@ use crate::listen::{self, Listen};
 use crate::options::{self, PANEL};
 use crate::report::Cell;
 use crate::{lists, on, rated, unrated};
+use plugin_panel::kept_rows;
 use serde_json::{Value, json};
 
 /// Keeps the tables of the drawn `cells`; gives the cells with the rows that a page can add. Tables
@@ -47,15 +48,19 @@ pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
     Ok(true)
 }
 
-/// Draws the tables for the design `now` names, and gives whether there was something to draw. It writes no
-/// storage, so a listener may call it.
-pub(super) fn draw(state: &Listen, now: &Value) -> Result<bool, PluginError> {
+/// Draws the tables for the design `now` names, and gives whether there was something to draw. The
+/// step into the workspace (`entered`) has fuel for a short list of the rating alone. It writes no storage, so
+/// a listener may call it.
+pub(super) fn draw(state: &Listen, now: &Value, entered: bool) -> Result<bool, PluginError> {
     // A version before kept none: its tables stay as they are.
     let Some(counts) = user_storage::get(lists::COUNTS)? else {
         return Ok(false);
     };
     // The texts are long, so they are read for the way back alone.
     let own = state.shown.is_some() && state.shown == rated::design_id(now);
+    if own && entered && !kept_rows::few(&counts) {
+        return Ok(false);
+    }
     let rows = if own {
         user_storage::get(lists::KEY)?
     } else {
@@ -92,5 +97,5 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let text = user_storage::get(listen::KEY)?;
     let state = listen::read(text.as_deref()).unwrap_or_default();
-    Ok(json!({"lists": draw(&state, &now)?}))
+    Ok(json!({"lists": draw(&state, &now, false)?}))
 }

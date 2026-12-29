@@ -1,18 +1,16 @@
-//! The tabs All and Pour while another design than the checked one is open, and the page of a step into the
-//! workspace there (CamCraftLabs#1515). `changed` writes the rest of the panel (stale.rs) and has no fuel left
-//! for these long tables, so a second `design.changed` listener draws them: no row of the check on another
-//! design ([`page`]), and all of them again on the checked one ([`back`]). The step into the workspace writes
-//! its page over the panel ([`entered`]) and does not clear it: a cleared row loses its id and indent, which
-//! cost too much fuel to give back.
+//! The tabs All and Pour while another design than the checked one is open (CamCraftLabs#1515). `changed`
+//! writes the rest of the panel (stale.rs) and has no fuel left for these long tables, so a second
+//! `design.changed` listener draws them: no row of the check on another design ([`page`]), and all
+//! of them again on the checked one ([`back`]). The step into the workspace there writes the same page over the
+//! panel and does not clear it: a cleared row loses its id and indent, which cost too much fuel to give back.
 //! Provenance: our own code.
 
-use crate::kept::{Failed, first_cells, first_lists, unchecked_cells};
-use crate::stale::{FIRST_ROWS, Last, SAY};
+use crate::kept::{Failed, first_cells, first_lists};
+use crate::stale::{Last, SAY};
 use crate::{mold_rows, mold_tab, pour, steps};
 use plugin_panel::kept_rows;
 use plugin_panel::lines::Tab;
-use plugin_panel::{Cell, STATUS, empty_after, overview, rows_of, switch};
-use serde_json::Value;
+use plugin_panel::{Cell, overview, rows_of};
 
 /// The user storage key of the rows of the tabs All and Pour that the check drew.
 pub const KEY: &str = "list_rows";
@@ -79,25 +77,4 @@ pub fn page(counts: Option<&str>) -> Cells {
 /// The two tables of the check again; `kept` is [`KEY`]'s value.
 pub fn back(kept: Option<&str>) -> Cells {
     kept_rows::back(kept)
-}
-
-/// The whole page of the design `now` names over the panel of the check `last`: [`unchecked_cells`] with
-/// nothing of the check under it. `status` is how many rows the status can have, and `noted` its text.
-pub fn entered(
-    last: &Last,
-    (failed, tab, values): (Option<&Failed>, &Tab, Option<&Value>),
-    now: &Value,
-    (noted, status): (&str, usize),
-    counts: Option<&str>,
-) -> Cells {
-    let mut cells = unchecked_cells(failed, now, tab, Some(noted), values);
-    let [fix, all, mold] = [0, 1, 2].map(|k| (SAY[k], "label", last.say[k].len()));
-    let step = (steps::BIND, "text", last.step.len().max(FIRST_ROWS));
-    empty_after(
-        &mut cells,
-        &[step, (STATUS, "label", status), fix, all, mold],
-    );
-    kept_rows::under(&mut cells, counts, &[LISTS[0], LISTS[1], mold_tab::BIND]);
-    cells.extend(switch::cells(last.on.split_whitespace(), false));
-    cells
 }

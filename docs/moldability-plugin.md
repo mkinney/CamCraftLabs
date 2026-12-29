@@ -161,7 +161,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   `leave`, with fuel of its own) takes the rows of the check out of the tabs All and Pour, and gives
   them back on the checked one (`src/lists.rs`, CamCraftLabs#1515). It does so for at most 200 rows in
   all; longer tables, as after **Show all** on a casting check, stay as they are on the other
-  design, and a step into the workspace there clears them.
+  design, and a step into the workspace there clears them. A step into the workspace on the checked design
+  itself gives at most 80 rows back; longer tables come back with the next change of the design or press.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.

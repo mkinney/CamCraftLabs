@@ -29,7 +29,7 @@ first page runs with saved settings that are not the default too (CamCraftLabs#1
 The plugin has a second listener, `intent`, with a budget of its own (src/lists.rs). On each part both run on
 another design's id and on the rated one again (CamCraftLabs#1515), and so does the longest list that the
 plugin keeps, which no part here has: all within the same half. The step into the workspace does the work of
-both in one run, which must stay under the whole 1,000,000.
+both in one run, which must stay under `ENTERED_FUEL`.
 
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
 `plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
@@ -264,6 +264,9 @@ WAY = [("changed", False, {"state": "other_design"}), ("intent", False, {"lists"
 # The most rows that are kept, what stands between two (crates/plugin-panel/src/kept_rows.rs MOST and NEXT),
 # and the columns of one.
 MOST_ROWS, NEXT, WIDTH = 200, "\x7f", 28
+# What the step into the workspace may use of its 1,000,000 fuel here: a run on macOS arm64 costs some 325,000
+# more than on this runner (docs/decisions/384-listener-fuel-figures.md).
+ENTERED_FUEL = 600_000
 
 
 def longest_list(settings, pid):
@@ -280,9 +283,8 @@ def longest_list(settings, pid):
         json.dump(data, f, ensure_ascii=False)
 
 
-def whole_budget(full, design, settings, entry, params, want, name, limit=LISTENER_FUEL):
-    """A run with the release zip that must stay under `limit`, else the listener's whole 1,000,000 fuel: the
-    fuel, and its problems."""
+def whole_budget(full, design, settings, entry, params, want, name, limit=ENTERED_FUEL):
+    """A run with the release zip that must stay under `limit`: the fuel, and its problems."""
     sc, installed, approval = full
     reply, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
         {"path": installed, "approval": approval, "entry": entry, "params": params})], settings)
@@ -312,12 +314,12 @@ def there_and_back(full, capped, fuel, design, settings, params, name):
         fails += [f"{what}: {e}" for e in contains(reply.get("result", reply), want)]
         if why:
             fails.append(f"{what}: {why}")
-    # The step into the workspace does the work of both listeners in one run, on the whole budget.
+    # The step into the workspace does the work of both listeners in one run.
     for own, want in ((False, {"state": "other_design"}), (True, EXPECT)):
         what = f"{name}, {'the rated design' if own else 'another design'} entered"
         entered = dict(params if own else other, workspace="machinability")
         used, more = whole_budget(full, design, settings, "changed", entered, want, what)
-        print(f"{what}: used {used:,} of {LISTENER_FUEL:,} fuel")
+        print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
         fails += more
     longest_list(settings, "machinability")
     for own in (False, True):
@@ -325,7 +327,11 @@ def there_and_back(full, capped, fuel, design, settings, params, name):
         used, more = whole_budget(full, design, settings, "intent", params if own else other, {"lists": True}, what, fuel)
         print(f"{what}: used {used:,} of {fuel:,} fuel")
         fails += more
-    return fails
+    what = f"{name}, another design entered, a list of {MOST_ROWS} rows"
+    used, more = whole_budget(full, design, settings, "changed", dict(other, workspace="machinability"),
+                              {"state": "other_design"}, what)
+    print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
+    return fails + more
 
 
 def listener(zip_path, designs, solidcraft, scratch):

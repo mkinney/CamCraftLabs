@@ -126,12 +126,12 @@ class OtherDesign(unittest.TestCase):
             runs = [(path, entry, params) for x, path, entry, params in seen if x == language]
             self.assertEqual(runs[0][2], dict(lc.REVIEW, language=language))
             self.assertEqual([e for _, e, _ in runs],
-                             ["check", "changed", "leave", "changed", "leave", "changed", "changed", "leave"])
+                             ["check", "changed", "leave", "changed", "leave", "changed", "changed", "leave", "changed"])
             ids = [p["design"]["document_id"] for _, _, p in runs[1:]]
-            self.assertEqual(ids, ["another-design"] * 2 + ["checked"] * 2 + ["another-design", "checked", "checked"])
-            # Only the step into the workspace, and the longest list at the end, have the whole budget.
-            self.assertEqual(runs[-1][0], "full")
-            for path, _, params in runs[1:-1]:
+            self.assertEqual(ids, ["another-design"] * 2 + ["checked"] * 2 + ["another-design", "checked", "checked", "another-design"])
+            # Only the step into the workspace, and the longest list at the end, run on the release zip.
+            self.assertEqual([path for path, _, _ in runs[-2:]], ["full"] * 2)
+            for path, _, params in runs[1:-2]:
                 self.assertEqual(path, "full" if "workspace" in params else "capped")
         self.assertIn("and back, the lists: 3 runs, the most fuel 150,000 of 500,000: hu", log)
 
@@ -140,11 +140,11 @@ class OtherDesign(unittest.TestCase):
         self.assertEqual(len(fails), 5)
         self.assertTrue(all(f.startswith("hu, ") and "over 500000" in f for f in fails), fails)
         fails, _, _ = self.run_all(spend=960_000)
-        self.assertTrue(any("entered" in f and "over 1000000" in f for f in fails), fails)
+        self.assertTrue(any("entered" in f and "over 600000" in f for f in fails), fails)
         self.assertTrue(any(lc.LONGEST in f and "over 500000" in f for f in fails), fails)
         fails, _, _ = self.run_all(wrong={"checked": None})
-        # Each of the seven runs, in three languages; those of the checked design miss a second field.
-        self.assertTrue(all(sum(f.startswith(f"{x}, ") for f in fails) >= 7 for x in LISTS["language"]), fails)
+        # Each of the eight runs, in three languages; those of the checked design miss a second field.
+        self.assertTrue(all(sum(f.startswith(f"{x}, ") for f in fails) >= 8 for x in LISTS["language"]), fails)
 
 
 if __name__ == "__main__":

@@ -23,8 +23,8 @@ runs go side by side, each with a settings folder of its own.
 
 Then the way to another design and back (CamCraftLabs#1515): a check with the casting settings, and both
 listeners, `changed` and `leave`, on another design's id and on the checked one again. The step into the
-workspace does the work of both in one run, on SolidCraft's own 1,000,000, so it is measured with the release
-zip and must stay under that. The longest list that the plugin keeps, which no part here has, must stay under
+workspace does the work of both in one run, so it is measured with the release zip and must stay under
+pl.ENTERED_FUEL. The longest list that the plugin keeps, which no part here has, must stay under
 half as the others do. Original code.
 """
 import json
@@ -160,6 +160,7 @@ WAY = [("to another design", "changed", False, False, {"checked": False}),
        ("the checked design entered", "changed", True, True, {"checked": True, "stale": False})]
 
 LONGEST = "back to the longest list"
+OVER_LONGEST = "another design entered over the longest list"
 
 
 def other_design(zip_path, full, capped, design, scratch):
@@ -169,9 +170,9 @@ def other_design(zip_path, full, capped, design, scratch):
         done = list(pool.map(lambda x: there_and_back(full, capped, design, os.path.join(scratch, x), pid, x),
                              languages))
     fails = [f"{x}, {f}" for x, (_, found) in zip(languages, done) for f in found]
-    for name, entered in [(w[0], w[3]) for w in WAY] + [(LONGEST, False)]:
+    for name, entered in [(w[0], w[3]) for w in WAY] + [(LONGEST, False), (OVER_LONGEST, True)]:
         most = max(((used.get(name, 0), x) for x, (used, _) in zip(languages, done)), default=(0, None))
-        limit = pl.LISTENER_FUEL if entered else HALF
+        limit = pl.ENTERED_FUEL if entered else HALF
         print(f"{name}: {len(languages)} runs, the most fuel {most[0]:,} of {limit:,}: {most[1]}")
     return fails
 
@@ -195,7 +196,6 @@ def there_and_back(full, capped, design, settings, pid, language):
     for name, entry, own, entered, want in WAY:
         params = {"design": {"document_id": record["document_id"] if own else "another-design",
                              "revision": pl.REVISION}}
-        # The step into the workspace runs on a budget of its own, the listener's whole one.
         if entered:
             used[name], more = pl.whole_budget(full, design, settings, entry, dict(params, workspace=pid), want, name)
             fails += more
@@ -216,7 +216,9 @@ def there_and_back(full, capped, design, settings, pid, language):
     back = {"design": {"document_id": record["document_id"], "revision": pl.REVISION}}
     used[LONGEST], more = pl.whole_budget(full, design, settings, "leave", back, {"lists_of_the_check": True}, LONGEST,
                                           HALF)
-    return used, fails + more
+    other = {"design": {"document_id": "another-design", "revision": pl.REVISION}, "workspace": pid}
+    used[OVER_LONGEST], last = pl.whole_budget(full, design, settings, "changed", other, {"checked": False}, OVER_LONGEST)
+    return used, fails + more + last
 
 
 def keep_failed(settings, pid, language, of, shape=None):

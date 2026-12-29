@@ -10,8 +10,11 @@ summary: "On another design than the checked one a second design.changed listene
 - **A second `design.changed` listener** draws the long tables: All and Pour in Moldability (the entry
   `leave`), Fix, All and Make it in Machinability (the entry `intent`). On another design they have no row of the
   checked one, and back on that one they stand as they were drawn.
-- **The step into the workspace on another design** writes its page over the panel and does not clear it. Then
-  the way back is whole after it too.
+- **The step into the workspace on another design** writes over the panel and does not clear it. Then the way
+  back is whole after it too. In Moldability it writes the page that the listeners draw there, which does not
+  give the reason of an earlier failed check of that design.
+- **The step into the workspace on the checked design** gives tables of at most 80 rows back
+  (`kept_rows::MOST_ENTERED`); a listener gives longer ones back.
 - **New user storage keys** in each plugin: `list_rows` (the tables that a check drew) and `list_counts` (how
   many rows they have); in Moldability also `list_design` (the id of the checked design). A panel of a version
   before has none, and is handled as before.
@@ -24,7 +27,12 @@ checked design came back without them. SolidCraft gives each listener 1,000,000 
 half of that; the first listener already uses most of the half. The entries `leave` and `intent` only read, as a
 listener must, and Machinability already has 32 entries, the most that SolidCraft takes.
 
+That step runs both parts on the fuel of one, 1,000,000 as well (SolidCraft v0.76.0 `docs/plugins.md`). On macOS
+arm64 a run costs some 325,000 more than on Linux ([384](384-listener-fuel-figures.md)), so our CI allows it
+600,000 on Linux.
+
 **Dropped.**
+- The whole first page at that step over the panel of a check: 802,987 on Linux in Ukrainian, too much for macOS.
 - All of it in the one listener: it would go over the half that our CI allows.
 - Clearing the panel at the step into the workspace, as before: a cleared row has lost its id and indent, and
   giving them back for every row costs more fuel than writing the texts alone.

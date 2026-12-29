@@ -16,6 +16,11 @@ use std::collections::BTreeMap;
 /// (the CI measures it). Longer tables are not kept, and stay as they are on another design.
 pub const MOST: usize = 200;
 
+/// The most rows that the step into the workspace gives back. That run does the work of both listeners on the
+/// fuel of one, and on macOS arm64 a run costs some 325,000 more than on Linux, where the CI measures
+/// (docs/decisions/384-listener-fuel-figures.md). A listener gives longer tables back.
+pub const MOST_ENTERED: usize = 80;
+
 /// Between the texts of two rows. JSON writes this character as it is, and a line break as two: a text without
 /// such pairs is read in one piece.
 const NEXT: char = '\u{7f}';
@@ -104,6 +109,12 @@ pub fn counts(cells: &[(String, Cell)], tables: &[(&str, usize)]) -> String {
     let rows = rows.map(|(bind, page)| (bind, rows_of(cells, bind, "text").max(page)));
     let rows: Vec<(&str, usize)> = rows.collect();
     serde_json::to_string(&rows).unwrap_or_default()
+}
+
+/// Whether the tables have at most [`MOST_ENTERED`] rows together; `counts` is [`counts`]'s text.
+pub fn few(counts: &str) -> bool {
+    let rows: Vec<(String, usize)> = serde_json::from_str(counts).unwrap_or_default();
+    rows.iter().map(|(_, n)| n).sum::<usize>() <= MOST_ENTERED
 }
 
 /// Adds to `page` the empty texts of every row that `tables` have under it; `counts` is [`counts`]'s text.
