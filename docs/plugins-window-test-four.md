@@ -5,15 +5,21 @@ with a test (PR #1535 and its two review fixes), and two are answered as SolidCr
 ([decisions/1515-window-test-three.md](decisions/1515-window-test-three.md)). The issue's
 "Done means" asks for one more thing: a window test with both plugins installed, at both sizes,
 that no longer finds them. An agent job has no screen and may not start the SolidCraft desktop
-app, so this file is that test, for the owner to run. Fill the tables in and commit the file
-when done; then #1515 can be closed or the findings put in new issues.
+app, so this file is that test, for the owner to run. Fill the tables in and commit the file.
+A filled file is a record, not yet a pass: #1515 can be closed only when the conditions of
+["When #1515 is complete"](#when-1515-is-complete) are met.
 
 ## Setup
 
-- SolidCraft 0.75.0, with both plugins installed: the Machinability and Moldability release zips
-  built from the commit of `main` you test (the CI run of the PR or commit under test).
+- The SolidCraft version that `tools/solidcraft-cli/pin.env` names at the commit you test (0.76.0
+  since CamCraftLabs#1552; the plugins do not install in an older one), with both plugins
+  installed: the Machinability and Moldability release zips built from that commit of `main` (the
+  CI run of the PR or commit under test).
 - Run the whole test at **1920 x 1080**, then run it again at **1280 x 720**. Both columns below
-  must be ticked for every point.
+  must be filled for every point.
+- For points 1, 2, 5, 6 and 7, "yes" means: every step of the row was done at that size, and you
+  saw what the row expects. A step that was not tried, or a point that is only partly gone, is a
+  "no". For points 3 and 4, write what you saw; the verdict below decides them.
 - Parts: any solid part with findings for points 2 and 3; for point 6 a cast part whose wall is
   under the limit (the check finds "Cast wall too thin", as the undercut part of
   `data/mold/solidcraft/undercut.step` does); an empty design for point 1.
@@ -51,7 +57,27 @@ The answers stand in [decisions/1515-window-test-three.md](decisions/1515-window
 
 ## After the run
 
-- If a point fails at either size, write what you saw in its column, and open an issue for it
-  (or reopen #1515 while the rest of this file is still to be filled).
-- When every column is ticked and both verdicts are given, commit this file: the "Done means" of
-  #1515 is then met, and #1515 can be closed.
+- Commit this file with what you saw, also when a point fails.
+- If a point is a "no" at either size, write what you saw in its column. The point stays open in
+  #1515; a new issue for it does not by itself complete #1515.
+- If an answer to point 3 or 4 is "Not accepted", the mend that you ask for is open work, and
+  #1515 stays open.
+
+## When #1515 is complete
+
+The "Done means" of #1515 is met, and #1515 can be closed, only when each of these is true:
+
+- Points 1, 2, 5, 6 and 7 each have a "yes" at both sizes, or the owner has waived the point.
+- Points 3 and 4 each have both columns filled and the box "Accept the answer" ticked, or the
+  owner has waived the point.
+
+Otherwise #1515 stays open. After a mend, run that point again at both sizes and fill its row in
+again; for point 3 or 4, give the verdict again too.
+
+A waiver is the owner's own word that #1515 may close without that point, for example because the
+work moves to another issue. List each one here with a link to the owner's comment that records
+it; without the link it does not count.
+
+| Point | Waived by the owner in (link) | Where the work goes on, if anywhere |
+|---|---|---|
+| | | |

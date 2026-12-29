@@ -1,6 +1,6 @@
 ---
 issue: 1515
-summary: "The fourth window test ships as a fill-in owner-check doc; the answers of points 3 and 4 are restated on the issue for the owner; the PR references #1515 instead of closing it"
+summary: "The fourth window test ships as a fill-in owner-check doc; the answers of points 3 and 4 are restated on the issue for the owner; the PR references #1515 instead of closing it, and #1515 is complete only with passes and accepted answers, or the owner's waiver"
 ---
 
 ## CamCraftLabs#1515 - The fourth window test ships as an owner check; the answers of points 3 and 4 stand for the owner
@@ -11,7 +11,9 @@ summary: "The fourth window test ships as a fill-in owner-check doc; the answers
 `docs/machinability-426-owner-check.md`. The answers to points 3 and 4 (SolidCraft's row
 allocation; no workspace query or event in the plugin API) are restated on the issue with a tick
 box for the owner to accept or drop each. The PR that carries the doc references #1515
-(`Refs #1515`) and does not close it.
+(`Refs #1515`) and does not close it. The check is complete only when points 1, 2, 5, 6 and 7
+pass at both sizes and the answers to points 3 and 4 are accepted, or the owner has waived what is
+left in a linked comment. A failed point, or an answer "ask for a mend", keeps #1515 open.
 
 **Why.** An agent job has no screen: starting the SolidCraft desktop app from one crashes it and
 leaves the owner a crash dialog (the owner's rule of 2026-12-11), so the window test at both
@@ -29,11 +31,14 @@ until the owner has run the test or waived it, so the PR must not carry `Fixes #
   plugin's storage.
 - Writing the owner's verdict into the doc or the issue: the agent is not the owner, so the
   verdict boxes stay unticked for the owner to fill.
-- Closing #1515 from this PR: the "Done means" needs the owner's run and the owner's word on
-  points 3 and 4; a `Fixes #1515` would close it by keyword alone, which is how #1515 was
-  closed and reopened once already.
+- Calling the check complete when the table is filled and both verdicts are given: a "no" in the
+  table and an answer "ask for a mend" fill it too, while the work is still open (the review of
+  PR #1545).
+- Closing #1515 from this PR: the "Done means" needs the owner's run with each point passed, and
+  the owner's acceptance of the answers to points 3 and 4, or a waiver; a `Fixes #1515` would
+  close it by keyword alone, which is how #1515 was closed and reopened once already.
 
-**Cost to change.** The doc is fill-in and standalone: if the owner finds a fault, it becomes a
-new issue, or #1515 stays open until the table is filled. If SolidCraft gains a workspace event
-or binds a panel to its workspace, points 3 and 4 can be mended in the glue without a change to
-the panel's layout (1515-window-test-three.md, "Cost to change").
+**Cost to change.** The doc is fill-in and standalone: if the owner finds a fault, #1515 stays
+open until it is mended and the point passes, or the owner waives it. If SolidCraft gains a
+workspace event or binds a panel to its workspace, points 3 and 4 can be mended in the glue
+without a change to the panel's layout (1515-window-test-three.md, "Cost to change").
