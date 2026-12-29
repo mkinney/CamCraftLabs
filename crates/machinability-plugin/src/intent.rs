@@ -363,6 +363,7 @@ pub fn schema() -> Value {
         "machine": {"type": "string", "title": t("field.machine"), "default": "",
             "description": tf("field.intent.machine.help", &[("machines", &machines.join("; "))])},
         "finish_ra": {"type": "number", "title": t("field.intent.finish"),
+            "description": t("field.intent.finish.help"),
             "default": 0, "minimum": 0},
         "tool_min_diameter": length(t("field.intent.tool")),
         "stock_x": stock("X"),

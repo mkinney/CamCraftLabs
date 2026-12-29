@@ -34,6 +34,7 @@ pub mod make_mold;
 pub mod manifest;
 pub mod memory;
 pub mod mesh_size;
+pub mod mold_rows;
 pub mod mold_tab;
 pub mod options;
 pub mod overview;
@@ -154,7 +155,7 @@ pub fn check_within(
         shot_under: false,
     };
     out.panel.steps = steps::make::steps(&of)?;
-    out.panel.status = out.panel.steps.resting().into();
+    out.panel.status = out.panel.steps.resting();
     overview::fill(&mut out.panel, &of, &out.hint_rows)?;
     report::left_out(&mut out, copies);
     out.brep = Some(brep);

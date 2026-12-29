@@ -120,7 +120,7 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     if let Err(line) = panel.steps.press(entry) {
         return refuse(line);
     }
-    panel.status = panel.steps.resting().into();
+    panel.status = panel.steps.resting();
     draw_kept(&panel, &token()?, fingerprint())?;
     select(&panel.steps, matches!(entry, steps::BACK | steps::NEXT));
     let steps = &panel.steps;
