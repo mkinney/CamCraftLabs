@@ -223,8 +223,9 @@ fn the_listener_takes_the_answer_away_and_gives_it_back() {
     assert_eq!(answer(shown), UNCHECKED);
     let (_, shown) = listened(&Listen::default(), &token("d", 1), "shape", &none);
     assert_eq!(answer(shown), UNCHECKED);
-    // The same token: nothing is written.
-    assert_eq!(listened(&state, &token("d", 1), "shape", &none).1, None);
+    // Back from it, the token is the one of the rating: its answer stands again (CamCraftLabs#1546).
+    let (_, shown) = listened(&state, &token("d", 1), "shape", &none);
+    assert_eq!(answer(shown), READY);
 }
 
 /// The same shape, but the design asks for something else: a new intent, or an undo that brings an

@@ -67,7 +67,9 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     }
     let record = user_storage::get(on::KEY)?;
     let said = user_storage::get(crate::listen::SAY)?;
-    let cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
+    let mut cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
+    let step = user_storage::get(crate::listen::STEP)?;
+    cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
     }

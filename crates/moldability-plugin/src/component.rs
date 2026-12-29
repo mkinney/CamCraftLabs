@@ -233,7 +233,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     drop(text);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
-    checked.panel.complete(values_for(params)?, &s, all, None);
+    checked.complete(values_for(params)?, &s, &marks, &bodies, all);
     // Whether Make mold can work stands in the reply too, as the grey button shows it
     // (CamCraftLabs#1515).
     checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
@@ -306,6 +306,8 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
+/// **Settings**, and **Moldability** in the ribbon: the form of the check, filled with what is saved. The
+/// form that SolidCraft opens by itself has the defaults, and its Run would save those (CamCraftLabs#1546).
 fn settings() -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     forms::open("check", &values.to_string())?;

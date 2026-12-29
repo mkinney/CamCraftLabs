@@ -206,7 +206,12 @@ fn fresh(
 ) -> (Value, Option<String>) {
     let now = revision(token);
     if now.is_some() && now == c.revision {
-        return (json!({"rated": true, "stale": false}), None);
+        // The panel can come back from another design, where it said that it is not of that one
+        // (CamCraftLabs#1546): its own status stands again.
+        return (
+            json!({"rated": true, "stale": false}),
+            Some(c.status.clone()),
+        );
     }
     match (c.fingerprint.as_deref(), fingerprint()) {
         // The same shape under a new token (a row click, a rating, a fix, an undo and redo):
@@ -290,6 +295,44 @@ fn say_cells(design: Design, said: Option<&str>) -> Vec<(String, Cell)> {
         }
     }
     out
+}
+
+/// The user storage key of the step's rows that the panel shows, [`step_of`]'s text.
+pub const STEP: &str = "step_rows";
+
+/// [`STEP`]'s value: the texts of the step's rows among `cells`, one text with line breaks, which costs the
+/// listener little to read.
+pub fn step_of(cells: &[(String, Cell)]) -> String {
+    let own = |(path, _): &&(String, Cell)| path.starts_with("/step/") && path.ends_with("/text");
+    let texts = cells.iter().filter(own).map(|(_, cell)| match cell {
+        Cell::Text(text) => text.as_str(),
+        _ => "",
+    });
+    json!(texts.collect::<Vec<_>>().join("\n")).to_string()
+}
+
+/// The texts of the step's rows that the listener writes over the panel (CamCraftLabs#1546): on another
+/// design none of the old step stays, and the rated design has its own again. `kept` is [`STEP`]'s value;
+/// a panel of an older version has none and stays as it is. Only the texts: the row ids and the indents
+/// under them do not change.
+pub fn step_over(reply: &Value, kept: Option<&str>) -> Vec<(String, Cell)> {
+    let kept: Option<String> = kept.and_then(|s| serde_json::from_str(s).ok());
+    let (Some(kept), Some(design)) = (kept, design(reply)) else {
+        return Vec::new();
+    };
+    // Broken for an indented row, so that it fits in each one.
+    let old = || wrap(t("step.old"), plugin_panel::room(1));
+    let rows = kept.split('\n').count();
+    let mut texts: Vec<String> = match design {
+        Design::Changed => return Vec::new(),
+        Design::Rated => kept.split('\n').map(String::from).collect(),
+        Design::Other => old(),
+    };
+    texts.resize(rows.max(old().len()), String::new());
+    let texts = texts.into_iter().enumerate();
+    texts
+        .map(|(k, text)| (format!("/step/{k}/text"), Cell::Text(text)))
+        .collect()
 }
 
 /// Everything that the listener writes over the drawn panel, from [`shown`]'s result: the status and

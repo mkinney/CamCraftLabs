@@ -36,12 +36,23 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
 
 /// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
 pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
+    make_of(file, brep, s, run, None)
+}
+
+/// [`make_with`] of a part whose `check` with the same settings is made already (CamCraftLabs#1546).
+pub fn make_of(
+    file: &str,
+    brep: &Brep,
+    s: &MakeSettings,
+    run: &Runner,
+    check: Option<crate::Check>,
+) -> Result<Made, String> {
     let s = &crate::make_checks::by_id(s)?;
     let pull = s.check.pull;
     crate::rubber::refuse_make(&s.process)?;
     crate::rubber::refuse_make(&s.check.process)?;
     crate::make_checks::choices_fit(s, run)?;
-    let check = crate::check(file, brep, &s.check)?;
+    let check = check.map_or_else(|| crate::check(file, brep, &s.check), Ok)?;
     crate::thread::refuse_make(brep, &s.check.threads, check.pull, check.parting)?;
     if check.cast.is_some() {
         crate::make_gate::refuse_gravity(s.gate)?;
@@ -73,7 +84,6 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let sc_back = |q: V| add(origin, scale(sub(q, origin), 1.0 / k));
     let (clo, chi) = (sc(lo), sc(hi));
     let mut notes = Vec::new();
-
     // Steel round the cavity (MOLD-BLOCK): 1.5 x the depth, at least the machine's own.
     let steel = rules.limit("MOLD-BLOCK", "sprue_steel_mm")?;
     let metal = known(machine, "metal_round_cavity")
@@ -311,13 +321,9 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         .filter(|c| !make_feed::is_seat(c))
         .map(|c| c.shape.shadow_z())
         .sum();
-    // The file name only: a script or a stored plan carries no local folder.
-    let part = std::path::Path::new(file)
-        .file_name()
-        .map_or_else(|| file.to_string(), |n| n.to_string_lossy().into_owned());
     let (bmin, bmax) = fr.world_box(bmin, bmax);
     let mut plan = Plan {
-        part,
+        part: crate::make_checks::file_name(file),
         part_body: s.part_body.clone(),
         process: s.process.clone(),
         mold_material: epoxy.as_ref().map(|e| e.0.clone()),

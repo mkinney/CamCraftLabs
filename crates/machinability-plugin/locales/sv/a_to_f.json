@@ -84,7 +84,7 @@
   "entry.report-save.text": "Bedömer igen och skriver en verkstadsrapport, en webbsida, till machinability-report.html i arbetsmappen.",
   "entry.set-intent.text": "Sparar material, maskin, ytfinhet, minsta verktyg, råämne, härdat och fyrkantig passning i konstruktionen för alla bedömningar. Ett ångra-steg.",
   "entry.set-intent.title": "Ange bearbetningsavsikten",
-  "entry.settings.text": "Endast panelen: öppnar bedömningsinställningarna (material, verktygsriktningar, verktyg, råämne och maskinens rörelseområde).",
+  "entry.settings.text": "Öppnar bedömningsinställningarna (material, verktygsriktningar, verktyg, råämne och maskinens rörelseområde).",
   "entry.settings.title": "Inställningar",
   "entry.show-all.text": "Endast panelen: listar alla reglers anmärkningar igen efter ett klick på en regelrad.",
   "entry.show-all.title": "Visa alla",

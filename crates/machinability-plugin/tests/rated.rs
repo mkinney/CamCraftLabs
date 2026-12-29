@@ -77,7 +77,7 @@ fn a_new_token_with_the_same_shape_is_not_stale() {
     // Same token: fresh, and the shape is not even measured.
     let (reply, text) = listen::check(&state, &token(1), || panic!("measured"));
     assert_eq!(reply, json!({"rated": true, "stale": false}));
-    assert_eq!(text, None);
+    assert_eq!(text.as_deref(), Some(RATED));
     // New token, same shape (row click, rate, undo and redo): fresh, its own status back.
     let (reply, text) = listen::check(&state, &token(2), || shape(34944.0));
     assert_eq!(reply["stale"], false);
@@ -237,7 +237,8 @@ fn another_design_says_so_in_a_sentence() {
     assert_eq!(reply, json!({"rated": true, "state": "other_design"}));
     let (reply, text) = listen::check(&a, &of("a", 1), || None);
     assert_eq!(reply, json!({"rated": true, "stale": false}));
-    assert_eq!(text, None);
+    // Back from another design, the panel says its own status again (CamCraftLabs#1546).
+    assert_eq!(text.as_deref(), Some(RATED));
     let (reply, _) = listen::check(&a, &of("a", 2), || shape(34944.0));
     assert_eq!(reply["stale"], false);
     // No design at all: nothing to say.

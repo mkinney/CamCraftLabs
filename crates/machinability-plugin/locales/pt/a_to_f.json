@@ -84,7 +84,7 @@
   "entry.report-save.text": "Avalia o projeto de novo e grava um relatório, uma página web, em machinability-report.html na pasta de trabalho.",
   "entry.set-intent.text": "Guarda no projeto material, máquina, acabamento, menor ferramenta, bruto, têmpera e encaixe de cantos vivos; toda avaliação os usa. Um passo de desfazer.",
   "entry.set-intent.title": "Definir a intenção de usinagem",
-  "entry.settings.text": "Só no painel: abre as configurações da avaliação (material, direções da ferramenta, ferramenta, material bruto e curso da máquina).",
+  "entry.settings.text": "Abre as configurações da avaliação (material, direções da ferramenta, ferramenta, material bruto e curso da máquina).",
   "entry.settings.title": "Configurações",
   "entry.show-all.text": "Só no painel: volta a listar os achados de todas as regras depois do clique na linha de uma regra.",
   "entry.show-all.title": "Mostrar tudo",

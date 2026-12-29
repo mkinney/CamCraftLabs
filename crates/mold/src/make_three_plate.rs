@@ -301,9 +301,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         gap_mm: w0,
     });
     let mut plan = Plan {
-        part: std::path::Path::new(b.file)
-            .file_name()
-            .map_or_else(|| b.file.to_string(), |f| f.to_string_lossy().into_owned()),
+        part: crate::make_checks::file_name(b.file),
         part_body: b.s.part_body.clone(),
         process: b.s.process.clone(),
         mold_material: b.epoxy.as_ref().map(|e| e.0.clone()),

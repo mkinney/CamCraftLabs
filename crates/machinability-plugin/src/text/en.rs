@@ -106,7 +106,7 @@ const A_TO_O: Entries = &[
     ("entry.report-save.text", "Rates the design again and writes a shop report, one web page, to machinability-report.html in the work folder."),
     ("entry.set-intent.text", "Keeps the material, machine, finish, smallest tool, stock, hardened and square fit in the design; every rating of it then uses them. One undo step."),
     ("entry.set-intent.title", "Set the machining intent"),
-    ("entry.settings.text", "Panel only: opens the rating settings (material, tool directions, tool, stock and machine travel)."),
+    ("entry.settings.text", "Opens the rating settings (material, tool directions, tool, stock and machine travel)."),
     ("entry.settings.title", "Settings"),
     ("entry.show-all.text", "Panel only: lists the findings of every rule again after a rule row was clicked."),
     ("entry.show-all.title", "Show all"),

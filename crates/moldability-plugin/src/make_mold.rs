@@ -8,13 +8,17 @@
 //! docs/decisions/576-make-mold-action.md).
 
 use crate::kept::Kept;
-use crate::report;
 use crate::steps::make::{Checked, steps};
+use crate::steps::whys;
 use crate::text::{t, tf};
-use findings::{Report, Severity};
+use crate::{options, report};
+use findings::{Finding, Report, Severity};
+use machinability::brep::Brep;
 use machinability_plugin::Memory;
-use mold::make::{Made, MakeSettings, Plan};
+use mold::make::{Made, MakeSettings, Plan, make_of};
 use mold::make_gate::GateKind;
+use mold::make_runner_shape::Runner;
+use plugin_panel::lines::TabLine;
 use serde_json::{Value, json};
 
 /// The rules of the machine fit (`mold::fit`): a finding of these that will fail refuses the mold.
@@ -63,16 +67,39 @@ pub fn settings(
     })
 }
 
-/// Why the mold is refused: the first fit finding that will fail (or is unsafe), or none.
+/// The first fit finding that will fail (or is unsafe), or none.
+fn misfit(report: &Report) -> Option<&Finding> {
+    report.findings.iter().find(|f| {
+        FIT_RULES.contains(&f.rule_id.as_str())
+            && matches!(f.severity, Severity::Unsafe | Severity::WillFail)
+    })
+}
+
+/// Why the mold is refused: its [`misfit`], or none.
 pub fn refusal(report: &Report) -> Option<String> {
-    report
-        .findings
-        .iter()
-        .find(|f| {
-            FIT_RULES.contains(&f.rule_id.as_str())
-                && matches!(f.severity, Severity::Unsafe | Severity::WillFail)
-        })
-        .map(|f| tf("make.refused", &[("rule", &f.rule_id), ("what", &f.what)]))
+    misfit(report).map(|f| tf("make.refused", &[("rule", &f.rule_id), ("what", &f.what)]))
+}
+
+/// The line of the tab Make mold when a press would make no mold of the part `body` that `check` just
+/// checked with `s` (CamCraftLabs#1546): the plan is the one of the press. A mold that does not go with its
+/// machine has a short line, and the whole reason under it.
+pub fn refused_before(
+    (body, brep, check): (&str, &Brep, &mold::Check),
+    s: &mold::Settings,
+    marks: &[Value],
+    values: &Value,
+) -> Option<TabLine> {
+    let (machine, gate) = (options::machine(values), options::gate(values));
+    let made = crate::hinge::with_marks(s, brep, marks)
+        .and_then(|s| settings(&s, machine, gate, body))
+        .and_then(|s| make_of(body, brep, &s, &Runner::default(), Some(check.clone())));
+    let report = match made {
+        Ok(made) => made.report,
+        Err(why) => return Some(TabLine::heading(why)),
+    };
+    let short = whys::short(&misfit(&report)?.rule_id, "");
+    let line = tf("mold.misfit", &[("why", &short)]);
+    Some(TabLine::new(line, refusal(&report)?))
 }
 
 /// The SolidCraft commands of the plan, in order: the CLI's script without the offered draft

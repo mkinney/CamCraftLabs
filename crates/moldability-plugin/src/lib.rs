@@ -165,6 +165,29 @@ impl Checked {
     pub fn cells(&self) -> Vec<(String, Cell)> {
         self.panel.cells()
     }
+
+    /// Completes the panel ([`Kept::complete`]) of the check with `s` and the hinge `marks` of the part
+    /// `bodies`; `all` counts the copies too. When nothing else is missing the mold is planned here, so that
+    /// a mold that **Make mold** would refuse is said before the press (CamCraftLabs#1546).
+    pub fn complete(
+        &mut self,
+        values: Value,
+        s: &mold::Settings,
+        marks: &[Value],
+        bodies: &[String],
+        all: usize,
+    ) {
+        self.panel.complete(values, s, all, None);
+        if !self.panel.mold_ready {
+            return;
+        }
+        if let ([body], Some(brep)) = (bodies, &self.brep) {
+            let part = (body.as_str(), brep, &self.check);
+            if let Some(why) = make_mold::refused_before(part, s, marks, &self.panel.values) {
+                self.panel.no_mold(s, why);
+            }
+        }
+    }
 }
 
 /// [`check_within`] of a part that is read already, from STEP or from SolidCraft's lists (direct.rs).

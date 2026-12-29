@@ -84,7 +84,7 @@
   "entry.report-save.text": "Vuelve a valorar el diseño y escribe un informe de taller, una página web, en machinability-report.html en la carpeta de trabajo.",
   "entry.set-intent.text": "Guarda en el diseño material, máquina, acabado, herramienta mínima, bruto, templado y encaje cuadrado; toda valoración los usa. Un paso de deshacer.",
   "entry.set-intent.title": "Definir la intención de mecanizado",
-  "entry.settings.text": "Solo en el panel: abre los ajustes de valoración (material, direcciones de herramienta, herramienta, pieza en bruto y recorrido de la máquina).",
+  "entry.settings.text": "Abre los ajustes de valoración (material, direcciones de herramienta, herramienta, pieza en bruto y recorrido de la máquina).",
   "entry.settings.title": "Ajustes",
   "entry.show-all.text": "Solo en el panel: vuelve a listar los hallazgos de todas las reglas tras hacer clic en una fila de regla.",
   "entry.show-all.title": "Mostrar todo",

@@ -142,10 +142,12 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
 /// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
 fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
     let said = crate::listen::say_of(&cells);
+    let step = crate::listen::step_of(&cells);
     ui::clear_data(PANEL)?;
     language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(cells))?;
-    user_storage::set(crate::listen::SAY, &said)
+    user_storage::set(crate::listen::SAY, &said)?;
+    user_storage::set(crate::listen::STEP, &step)
 }
 
 /// Draws `saved` and the log.
@@ -157,19 +159,6 @@ fn draw(saved: &Saved) -> Result<(), PluginError> {
     let on = json!(crate::on::record(saved)).to_string();
     user_storage::set(crate::on::KEY, &on)?;
     ui::show_panel(PANEL, true)
-}
-
-/// [`draw`] for a click on the kept panel of the design `now` names: when the design is no longer
-/// the one that was checked, the top says so in place of the old answer (CamCraftLabs#1386).
-fn draw_kept(now: &Value, saved: &Saved) -> Result<(), PluginError> {
-    if step::is_current(now)? {
-        return draw(saved);
-    }
-    let mut old = saved.clone();
-    if let Some(steps) = old.model.steps.as_mut() {
-        steps.old = true;
-    }
-    draw(&old)
 }
 
 /// Says `text` in the status: the kept panel is drawn again with it, so no row of a longer status before
@@ -394,6 +383,7 @@ mod tell;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
+use step::draw_kept;
 use tell::{tell_panel, to_failure};
 
 export!(Plugin);
