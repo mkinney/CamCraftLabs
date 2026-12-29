@@ -6,8 +6,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
 use super::{
-    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
-    usage,
+    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
+    to_wit, token, usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
@@ -174,8 +174,20 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
     let lines = log_lines()?;
     let text = runlog::file_text(&lines, env!("CARGO_PKG_VERSION"));
     files::write_file(crate::WORK_GRANT, runlog::LOG_FILE, text.as_bytes())?;
-    let name = super::read::full_name(runlog::LOG_FILE)?;
-    status(&tf("status.saved_log", &[("file", &name)]))?;
+    // The folder is known only after an export named it; then the line says where the file
+    // is, and before that it says which folder takes it (CamCraftLabs#1512).
+    let kept = stored(plugin_panel::folder::KEY)?;
+    let line = match kept.as_ref().and_then(Value::as_str) {
+        Some(folder) => tf(
+            "status.saved_log",
+            &[(
+                "file",
+                &plugin_panel::folder::named(Some(folder), runlog::LOG_FILE),
+            )],
+        ),
+        None => tf("status.saved_log_where", &[("file", &runlog::LOG_FILE)]),
+    };
+    status(&line)?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
 }

@@ -319,8 +319,17 @@ fn the_panel_and_the_reply_name_the_process_that_was_checked() {
         let c = mold::check(&path, &brep, &s).expect("check");
         assert_eq!(c.process, s.process);
         let lines = moldability_plugin::report::summary_lines(&c, &["Body".into()], 0);
-        let want = format!("Process {}, material {}.", s.process, c.material);
+        // The process and the material by their names, never by their ids (CamCraftLabs#1512).
+        let want = format!(
+            "Process {}, material {}.",
+            moldability_plugin::choices::process_name(&s.process),
+            moldability_plugin::choices::material_name(&c.material).expect("material name")
+        );
         assert!(lines.contains(&want), "{want}: {lines:?}");
+        assert!(
+            !lines.contains(&format!("Process {}, material", s.process)),
+            "the raw id stands: {lines:?}"
+        );
         let reply = moldability_plugin::report::reply(&c, &[], 0, 0);
         assert_eq!(reply["process"], s.process.as_str());
     }

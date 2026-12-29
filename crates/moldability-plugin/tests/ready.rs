@@ -336,7 +336,7 @@ fn the_listener_takes_the_answer_and_the_steps_away_and_gives_them_back() {
             let drawn = screen.clone();
             let hear = |now: Value, volume| changed(Some(&last), &now, || shape(volume)).1;
             for (now, volume) in [(token("a", 2), 90.0), (token("b", 1), 100.0)] {
-                let Shown { status, cells } = hear(now, volume).unwrap();
+                let Shown { status, cells, .. } = hear(now, volume).unwrap();
                 assert!(status.contains("press Check part"), "{status}");
                 write(&mut screen, cells);
                 let left: Vec<&str> = screen.values().map(String::as_str).collect();
