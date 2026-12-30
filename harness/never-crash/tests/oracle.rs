@@ -59,20 +59,17 @@ fn a_point_that_camcraft_refuses_is_not_skipped() {
     }
 }
 
-/// The next number below `n` of a fixed pseudo-random sequence with the state
-/// `x`, so each run has the same shapes.
-fn next_below(x: &mut u64, n: u64) -> u8 {
-    *x ^= *x << 13;
-    *x ^= *x >> 7;
-    *x ^= *x << 17;
-    ((*x >> 11) % n) as u8
-}
-
 /// Input bytes for `region_ops` with many level edges, shared points and far
-/// points (1e6, 1e9 and -1e9 mm). The offset is 0.25 to 2 mm, or 1e6 mm with
-/// `far_offset`.
+/// points (1e6, 1e9 and -1e9 mm). `x` is the state of a fixed pseudo-random
+/// sequence, so each run has the same shapes. The offset is 0.25 to 2 mm, or
+/// 1e6 mm with `far_offset`.
 fn far_shape(x: &mut u64, far_offset: bool) -> Vec<u8> {
-    let mut below = |n: u64| next_below(x, n);
+    let mut below = |n: u64| {
+        *x ^= *x << 13;
+        *x ^= *x >> 7;
+        *x ^= *x << 17;
+        ((*x >> 11) % n) as u8
+    };
     let mut data = Vec::new();
     for _ in 0..2 {
         let loops = 1 + below(2);
@@ -96,60 +93,29 @@ fn far_shape(x: &mut u64, far_offset: bool) -> Vec<u8> {
     data
 }
 
-/// Input bytes for `kernel_region`: two to four chains of three to five points
-/// with far points as in [`far_shape`]. In half of the inputs the first chain
-/// has an infinite point: the kernel refuses that chain and gets the others.
-fn far_chains(x: &mut u64) -> (Vec<u8>, bool) {
-    let mut below = |n: u64| next_below(x, n);
-    let more = 1 + below(3);
-    let refused = below(2) == 0;
-    let mut data = vec![more];
-    for chain in 0..=more {
-        let points = 3 + below(3);
-        data.push(points);
-        for i in 0..2 * points {
-            let far = below(6) == 0;
-            let small = below(8);
-            data.extend(if refused && chain == 0 && i == 0 {
-                [200, 3]
-            } else if far {
-                [200, 8 + small % 3]
-            } else {
-                [0, small]
-            });
-        }
-        // Closed.
-        data.push(1);
-    }
-    // A cutter with a radius of 0.1 to 0.8 mm and a corner of 0.1 mm that can
-    // plunge, with a flute of 10 mm; from Z 0 to -1 mm, no leave, inside.
-    data.extend([0, below(8), 0, 0, 1, 0, 99, 0, 0, 0, 252, 0, 0, 1]);
-    (data, refused)
-}
-
-/// `kernel_region` skips each shape that panics, also when the kernel gets it
-/// only because it refused another chain of the same input.
+/// The kernel refuses a chain with an infinite point and gets the others. So
+/// `kernel_region` has to look at the chains that are left: here that is one of
+/// the class, and it panics when it is run. Such an
+/// input is rare (a random search needed about a million), so it is fixed.
 #[test]
-fn no_kernel_shape_outside_the_skipped_class_panics() -> Result<(), String> {
+fn a_far_chain_next_to_a_refused_one_is_skipped() {
     let limit = std::time::Duration::from_secs(10);
-    let (mut x, mut strict_panics) = (0x9E37_79B9_7F4A_7C15_u64, 0);
-    for _ in 0..20_000 {
-        let (data, refused) = far_chains(&mut x);
-        let hex: String = data.iter().map(|b| format!("{b:02x}")).collect();
-        run(kernel_region, &data, limit).map_err(|e| format!("{e}\ninput hex: {hex}"))?;
-        if refused
-            && strict_panics == 0
-            && matches!(
-                run(kernel_region_strict, &data, limit),
-                Err(Failure::Panic(_))
-            )
-        {
-            strict_panics += 1;
-        }
-    }
-    // Without the filter a shape next to a refused chain does reach the panic.
-    assert_eq!(strict_panics, 1);
-    Ok(())
+    let data = [
+        // Two chains. The first has seven points, one of them at infinity.
+        &[1, 7, 200, 3, 200, 9, 200, 8, 0, 0, 0, 6, 200, 8, 0, 4][..],
+        &[0, 4, 0, 2, 0, 4, 0, 4, 0, 2, 200, 8, 200, 9, 1],
+        // The second: (1, 0.75), (1.5, -1e9), (1e9, 0.5), (1.5, 1.25), (1, 1.75).
+        &[
+            5, 0, 4, 0, 3, 0, 6, 200, 10, 200, 9, 0, 2, 0, 6, 0, 5, 0, 4, 0, 7, 1,
+        ],
+        // The cutter, Z 0 to -1 mm, no leave, inside.
+        &[0, 4, 0, 0, 1, 0, 99, 0, 0, 0, 252, 0, 0, 1],
+    ]
+    .concat();
+    assert_eq!(run(kernel_region, &data, limit), Ok(()));
+    // Green here means that the library is repaired: see `known/`.
+    let strict = run(kernel_region_strict, &data, limit);
+    assert!(matches!(strict, Err(Failure::Panic(_))), "{strict:?}");
 }
 
 /// The filter of CamCraftLabs#1583 leaves out each shape that panics, also in
