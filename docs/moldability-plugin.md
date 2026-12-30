@@ -11,7 +11,7 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 
 - **Moldability** on the **Inspect** tab of the ribbon (entry `settings`) opens the dialog of the check
   (entry `check`, a job), filled with the settings that you saved. `check` has no button of its own:
-  SolidCraft would open its form with the defaults, and **Apply** would save them over yours
+  SolidCraft would open its form with the defaults, and **Run** would save them over yours
   (CamCraftLabs#1546). The dialog has: process,
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
@@ -277,7 +277,7 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
-  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
   report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
   Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that

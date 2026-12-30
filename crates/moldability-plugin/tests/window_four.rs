@@ -28,7 +28,7 @@ fn checked(part: &str, values: &Value) -> Kept {
     c.panel
 }
 
-/// SolidCraft opens an entry's own form with the defaults, and Apply then saves those. So no button or menu
+/// SolidCraft opens an entry's own form with the defaults, and Run then saves those. So no button or menu
 /// row outside the panel may open the form of the check: the one in the ribbon runs `settings`, which
 /// has no form of its own and opens that of the check with what is saved.
 #[test]

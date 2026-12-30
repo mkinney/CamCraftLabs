@@ -59,7 +59,7 @@ address the user does not have, raw backticks, and an empty Log tab after a rest
 **Dropped.**
 
 - A marker in the form's values (the first form of this PR): a press in the ribbon opened a dialog
-  with the defaults, and its **Apply** opened the filled one. The entry `settings` is read-only, and
+  with the defaults, and its **Run** opened the filled one. The entry `settings` is read-only, and
   wrote the design's requirement, which SolidCraft refuses to such an entry. The mechanism of
   CamCraftLabs#1546 has neither problem.
 - The `dialog@0.1` hook (prefill from saved data): it needs a new capability, the `dialog-provider` WIT

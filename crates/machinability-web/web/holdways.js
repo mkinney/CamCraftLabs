@@ -2,15 +2,17 @@
 // first, each with its reason from this part and the one thing to watch. The same words as the
 // static page (the `holdways.*` texts of crates/machinability/src/text/en). Original code.
 
-export const wayText = (w) => `${w.name} (${w.reason}; watch: ${w.watch})`;
+import { apart } from "./bidi.js";
 
-export const setupText = (side, ways) => `Setup ${side}. How to hold it: ${ways.map(wayText).join("; or ")}.`;
+export const wayText = (w) => `${apart(w.name)} (${apart(w.reason)}; watch: ${apart(w.watch)})`;
+
+export const setupText = (side, ways) => `Setup ${apart(side)}. How to hold it: ${ways.map(wayText).join("; or ")}.`;
 
 // The hints for the work in a setup (CamCraftLabs#1290; the `hints.*` texts): this many at once,
 // as `hints::SHOWN`, and the rest behind one line that opens.
 export const SHOWN = 3;
 
-export const hintsText = (side, hints) => `Setup ${side}. Good to know: ${hints.map((h) => h.text).join(" ")}`;
+export const hintsText = (side, hints) => `Setup ${apart(side)}. Good to know: ${apart(hints.map((h) => h.text).join(" "))}`;
 
 export const moreText = (n) => `More hints: ${n}`;
 
@@ -22,7 +24,7 @@ function hintsLine(doc, side, hints) {
     const more = doc.createElement("details");
     const summary = doc.createElement("summary");
     summary.textContent = moreText(rest.length);
-    more.append(summary, rest.map((h) => h.text).join(" "));
+    more.append(summary, apart(rest.map((h) => h.text).join(" ")));
     li.append(more);
   }
   return li;

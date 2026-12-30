@@ -21,7 +21,7 @@ use crate::summary;
 use crate::table;
 use crate::text::{f0, f1, language, one_or, t, tr};
 use findings::catalog::fill;
-use findings::{Finding, Severity};
+use findings::{Finding, Severity, bidi};
 use std::fmt::{Display, Write};
 
 /// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
@@ -32,15 +32,15 @@ const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--m
 body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}a{color:var(--link)}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
 .pics svg{max-width:100%;height:auto;border:1px solid var(--border)}.pics svg .mv-bg{fill:var(--pic-bg)}.pics svg .mv-ring{stroke:var(--pic-bg)}\
-.flist{padding:0}li.f{margin:0 0 1.6em 0;list-style:none;padding-left:.6em;border-left:6px solid var(--border)}\
-li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;border-radius:1em;font-weight:bold;margin-right:.4em}\
+svg{direction:ltr}.flist{padding:0}li.f{margin:0 0 1.6em 0;list-style:none;padding-inline-start:.6em;border-inline-start:6px solid var(--border)}\
+li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;border-radius:1em;font-weight:bold;margin-inline-end:.4em}\
 .cp{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}.cp svg{border:1px solid var(--border);max-width:100%;height:auto}\
 .fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:var(--muted);font-size:.9em}\
 .src{margin-top:.5em;font-size:.88em;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:.2em .6em}\
-.src ol{margin:.3em 0;padding-left:1.4em}.src a{word-break:break-all}\
-.dim{color:var(--muted);font-size:.9em;overflow-wrap:anywhere}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}\
+.src ol{margin:.3em 0;padding-inline-start:1.4em}.src a{word-break:break-all}\
+.dim{color:var(--muted);font-size:.9em;overflow-wrap:anywhere}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:start}\
 .num{text-align:right;font-variant-numeric:tabular-nums}.rid{color:var(--muted);font-size:.8em}\
-.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em}";
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.4em}";
 
 const SEVERITIES: [Severity; 4] = [
     Severity::Unsafe,
@@ -68,7 +68,7 @@ pub fn css() -> String {
         let (k, c, ink) = (class(sev), hex(colour(sev)), hex(number_colour(sev)));
         let _ = write!(
             s,
-            "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}.dot.{k}{{background:{c}}}"
+            "li.f.{k}{{border-inline-start-color:{c}}}.n.{k}{{background:{c};color:{ink}}}.dot.{k}{{background:{c}}}"
         );
     }
     // The card that a title of the score table links to (CamCraftLabs#282), in the chosen yellow.
@@ -124,11 +124,12 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
     let _ = write!(
         s,
-        "<!DOCTYPE html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\">\
+        "<!DOCTYPE html>\n<html lang=\"{}\"{}><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
 <meta name=\"color-scheme\" content=\"light dark\">\
 <title>{}</title><style>{}</style></head><body>\n",
         language(),
+        bidi::dir_attribute(language()),
         esc(&tr!("page.title", file = a.file)),
         css()
     );
@@ -202,7 +203,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     }
     let notes = notes(&te("page.notes"));
     let _ = writeln!(s, "<p class=\"dim\" id=\"notes\">{notes}</p></body></html>");
-    s
+    bidi::page(s, language())
 }
 
 /// The hints for the work in a setup (CamCraftLabs#1290): the first ones in one line, the rest in

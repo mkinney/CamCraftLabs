@@ -63,7 +63,7 @@ fn confirm_threads_runs_at_once() {
     }
 }
 
-/// SolidCraft opens an entry's own form with the defaults, and Apply then saves those (CamCraftLabs#1546). So
+/// SolidCraft opens an entry's own form with the defaults, and Run then saves those (CamCraftLabs#1546). So
 /// **Check part** in the ribbon runs `settings`, which has no form of its own: it opens that of the check with
 /// what is saved. The check itself is left out of the menus, because only the panel names it.
 #[test]
