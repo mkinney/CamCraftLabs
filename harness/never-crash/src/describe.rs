@@ -37,7 +37,7 @@ fn loops_text(region: &Region) -> String {
 /// stored finding can use all the memory.
 fn contour_text(data: &[u8]) -> String {
     let mut b = Bytes::new(data);
-    let region = region_of(&mut b);
+    let region = region_of(&mut b, 3);
     let p = contour_params(&mut b);
     let bounds = region.ok().flatten().and_then(|r| r.bounds());
     format!("box {bounds:?}\n{p:#?}")
@@ -48,9 +48,9 @@ fn contour_text(data: &[u8]) -> String {
 /// job is run with no time limit.
 fn pocket_text(data: &[u8]) -> String {
     let mut b = Bytes::new(data);
-    let region = match region_of(&mut b) {
+    let region = match region_of(&mut b, 3) {
         Ok(Some(r)) => r,
-        Ok(None) => return "no region".into(),
+        Ok(None) => return "no region, or loops that the search skips (src/far.rs)".into(),
         Err(e) => return format!("no region: {e}"),
     };
     let p = pocket_params(&mut b);

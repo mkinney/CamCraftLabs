@@ -42,7 +42,7 @@ Not covered yet: a STEP file that is a valid solid (the seeds are headers and fr
 ## Corpus and triage
 
 - `corpus/<target>/`: inputs that must pass. Each is a regression test (`tests/corpus.rs`), and the seed of the fuzz run for that target. A crash that CamCraft fixes moves here.
-- `known/<target>/`: inputs that fail today. The test requires that each still fails (2 s limit), so a fix upstream turns that test red and says to move the file to `corpus/`.
+- `known/<target>/`: inputs that fail today. The test requires that each still fails (2 s limit), so a fix upstream turns that test red and says to move the file to `corpus/`. When the search skips a class of input, the file is under the twin target `<target>_strict`, which skips nothing.
 
 ### Triage (against CamCraft main `0f58769`, 2026-12-06)
 
@@ -84,3 +84,15 @@ The first job with Offset rings asked for directly takes under 2 ms, so nearly a
 The time grows with the passes across the region. A scan of 36 jobs of 100 passes (tools of 0.1, 1 and 10 mm, loads of 0.03 to 0.46, three shapes, helix entry, 12 jobs at a time, release build) took 29 s at most. So the harness now skips an Adaptive job of more than 100 passes, and the fuzz limit of `pocket_gen` is 300 s.
 
 **Also seen in that scan, for the owner:** no job with a 0.1 or 1 mm tool kept its Adaptive plan. 19 of the 24 plans crossed themselves, also in a plain square; the others left stock or were refused as too long. Offset rings were cut instead. With a 10 mm tool the plan was kept in a square at loads of 0.07 and 0.2. CamCraft says the change in the notes of the path, so it is not silent. The cause is not analysed. Nothing is filed on CamCraft; NeoTech/Camcraft#5980 is about an earlier slow input of this target, with a different cause (the ring links).
+
+### Triage (against CamCraft main `4c1247ec`, 2026-12-30)
+
+The nightly run of 2026-12-30 failed on `region_ops` (CamCraftLabs#1583, CamCraft `a844d774`): a panic, `attempt to add with overflow`, in `clipper2-rust` 1.2.0 (`engine_fns.rs`, `top_x`), the library that does CamCraft's booleans and offsets.
+
+| Input | Overflow checks on (debug and fuzz builds) | Off |
+|---|---|---|
+| `known/region_ops_strict/far-point-1e9` (38 bytes): one loop of nine points that crosses itself, two of them 1 000 000 000 mm away | panic while the region is built | refused, "loop crosses itself" (measured with the checks of that one crate off, not in a release build) |
+
+**The cause.** Where a level edge ends on another edge, the library asks where that other edge would be at the height of the next point of the outline. It carries the edge on past its end, as far as that height is. The answer is an integer in units of 1e-6 mm, and a flat edge times a large height does not fit into 64 bits. So the size alone does not decide it: the run across, divided by the rise, times the height of the shape has to pass about 9.2e12 mm. On the 0.25 mm grid of the harness that takes about 1.5 km each way. CamCraft's own guard (`COORD_LIMIT`, 1e12 mm for each coordinate) does not look at slopes.
+
+**What the harness does.** `region_ops`, `kernel_region`, `pocket_gen`, `contour_gen` and `pocket_to_nc` skip shapes that can reach this (`src/far.rs`); long thin shapes such as `needle-1000km` and large squares are still run. `region_ops_strict` skips nothing and keeps the input above.

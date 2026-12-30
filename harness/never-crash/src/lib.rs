@@ -12,6 +12,7 @@
 
 pub mod bytes;
 pub mod describe;
+pub mod far;
 pub mod gen2d;
 pub mod guard;
 pub mod mesh;
@@ -27,6 +28,7 @@ pub const TARGETS: &[(&str, Target)] = &[
     ("obj_read", mesh::obj_read),
     ("step_read", mesh::step_read),
     ("region_ops", plane::region_ops),
+    ("region_ops_strict", plane::region_ops_strict),
     ("kernel_region", plane::kernel_region),
     ("pocket_gen", gen2d::pocket_gen),
     ("contour_gen", gen2d::contour_gen),
