@@ -27,6 +27,11 @@ language makes the listener read other tables, and one unpacked table costs more
 first page runs with saved settings that are not the default too (CamCraftLabs#1515), and as the step
 into the workspace, which also draws the newest rows of the saved log (CamCraftLabs#1505).
 
+The plugin has a second listener, `intent`, with a budget of its own (src/lists.rs). On each part both run on
+another design's id and on the rated one again (CamCraftLabs#1515), and so does the longest list that the
+plugin keeps, which no part here has: all within the same half. The step into the workspace does the work of
+both in one run, which must stay under `ENTERED_FUEL`.
+
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
 `plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
 v0.55.0 tag), so the log shows the headroom under half the limit. A reply without it, or with
@@ -261,6 +266,82 @@ def unchecked(sc, installed, approval, fuel, design, settings, want, name="unche
     return [f"{name}: listener: {why}"] if why else []
 
 
+# The way to another design and back: the entry, whether the open design is the rated one, and the reply.
+WAY = [("changed", False, {"state": "other_design"}), ("intent", False, {"lists": True}),
+       ("changed", True, EXPECT), ("intent", True, {"lists": True})]
+# The most rows that are kept, what stands between two (crates/plugin-panel/src/kept_rows.rs MOST and NEXT),
+# and the columns of one.
+MOST_ROWS, NEXT, WIDTH = 200, "\x7f", 28
+# What the step into the workspace may use of its 1,000,000 fuel here: a run on macOS arm64 costs some 325,000
+# more than on this runner (docs/decisions/384-listener-fuel-figures.md).
+ENTERED_FUEL = 650_000
+
+
+def longest_list(settings, pid):
+    """Fills the kept rows of the tab All up to the most that the plugin keeps of all tables, each as wide as
+    the panel, in letters of two bytes: the most that the second listener reads and draws."""
+    data = user_data(settings, pid)
+    tables = [t for t in data["list_rows"] if t[0] != "findings"]
+    heads = next(t[1] for t in data["list_rows"] if t[0] == "findings")
+    rows = MOST_ROWS - sum(len(t[2].split(NEXT)) for t in tables)
+    data["list_rows"] = tables + [["findings", heads, NEXT.join(["\u0416" * WIDTH] * rows)]]
+    data["list_counts"] = [[n, rows if n == "findings" else k] for n, k in data["list_counts"]]
+    with open(user_data_path(settings, pid), "w", encoding="utf-8") as f:
+        # In UTF-8, as the plugin writes it: SolidCraft counts the bytes of the user storage (64 KiB at most).
+        json.dump(data, f, ensure_ascii=False)
+
+
+def whole_budget(full, design, settings, entry, params, want, name, limit=ENTERED_FUEL):
+    """A run with the release zip that must stay under `limit`: the fuel, and its problems."""
+    sc, installed, approval = full
+    reply, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+        {"path": installed, "approval": approval, "entry": entry, "params": params})], settings)
+    if err:
+        return 0, [f"{name}: {err}"]
+    used = (reply.get("usage") or {}).get("fuel_consumed")
+    fails = [f"{name}: {e}" for e in contains(reply.get("result", reply), want)]
+    if not isinstance(used, int) or used > limit:
+        fails.append(f"{name}: the run used {used} fuel, over {limit}")
+    return used or 0, fails
+
+
+def there_and_back(full, capped, fuel, design, settings, params, name):
+    """The runs of [`WAY`], each a line in the log, then the step into the workspace and the second listener
+    with [`longest_list`]; gives the problems."""
+    (sc2, installed2, approval2), fails = capped, []
+    other = {"design": {"document_id": "another-design", "revision": REVISION}}
+    for entry, own, want in WAY:
+        what = f"{name}, {'back' if own else 'to another design'}, {entry}"
+        reply, err = sc_run(sc2 + ["exec", "--in", design, "plugin.run", json.dumps(
+            {"path": installed2, "approval": approval2, "entry": entry, "params": params if own else other})], settings)
+        if err:
+            fails.append(f"{what}: {err}")
+            continue
+        used, why = usage_problem(reply, fuel)
+        print(f"{what}: {used}")
+        fails += [f"{what}: {e}" for e in contains(reply.get("result", reply), want)]
+        if why:
+            fails.append(f"{what}: {why}")
+    # The step into the workspace does the work of both listeners in one run.
+    for own, want in ((False, {"state": "other_design"}), (True, EXPECT)):
+        what = f"{name}, {'the rated design' if own else 'another design'} entered"
+        entered = dict(params if own else other, workspace="machinability")
+        used, more = whole_budget(full, design, settings, "changed", entered, want, what)
+        print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
+        fails += more
+    longest_list(settings, "machinability")
+    for own in (False, True):
+        what = f"{name}, {'back' if own else 'to another design'}, a list of {MOST_ROWS} rows"
+        used, more = whole_budget(full, design, settings, "intent", params if own else other, {"lists": True}, what, fuel)
+        print(f"{what}: used {used:,} of {fuel:,} fuel")
+        fails += more
+    what = f"{name}, another design entered, a list of {MOST_ROWS} rows"
+    used, more = whole_budget(full, design, settings, "changed", dict(other, workspace="machinability"),
+                              {"state": "other_design"}, what)
+    print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
+    return fails + more
+
+
 def listener(zip_path, designs, solidcraft, scratch):
     sc, installed, approval, fails = install_zip(zip_path, solidcraft, os.path.join(scratch, "full"))
     half = LISTENER_FUEL // 2
@@ -315,4 +396,6 @@ def listener(zip_path, designs, solidcraft, scratch):
         fails += [f"{name}: listener: {e}" for e in contains(result, EXPECT)]
         if why:
             fails.append(f"{name}: listener: {why}")
+        fails += there_and_back((sc, installed, approval), (sc2, installed2, approval2), half, design, settings,
+                                params, name)
     return fails

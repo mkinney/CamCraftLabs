@@ -190,8 +190,10 @@ fn the_panel_belongs_to_its_own_workspace() {
     // SolidCraft takes only an entry that reads there.
     assert_eq!(leave.expect("entry")["effect"], json!("read"));
     let component = include_str!("../src/component.rs");
-    let arm = "\"intent\" if p.get(\"workspace\").is_some() => changed::leave()";
-    assert!(component.contains(arm));
+    assert!(component.contains("\"intent\" => lists::intent(&p)"));
+    let lists = include_str!("../src/component/lists.rs");
+    let arm = "if params.get(\"workspace\").is_some() {\n        first::leave()";
+    assert!(lists.contains(arm));
     let source = include_str!("../src/component/changed.rs");
     let body = source.split("fn leave(").nth(1).expect("leave");
     let body = body.split("\n}\n").next().expect("its end");

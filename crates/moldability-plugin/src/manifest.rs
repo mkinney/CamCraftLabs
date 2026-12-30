@@ -219,7 +219,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
             "entries": entries,
-            "listeners": [{"entry": "changed", "on": ["design.changed"]}],
+            // Each has its own fuel (src/lists.rs). `leave` only reads, as a listener must, and an event of
+            // the design names no workspace.
+            "listeners": [{"entry": "changed", "on": ["design.changed"]},
+                          {"entry": "leave", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
                 "files": [{"name": WORK_GRANT, "read": true, "write": true}]

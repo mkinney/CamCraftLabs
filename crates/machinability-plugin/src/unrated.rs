@@ -99,6 +99,15 @@ pub fn unrated(
     cells
 }
 
+/// The rows of the status of the page that `stored` ([`SAID`]'s value) makes.
+pub fn status_rows(stored: Option<&Value>) -> usize {
+    let Some(kept) = stored else { return 0 };
+    let reason = kept["rows"][0]
+        .as_u64()
+        .and_then(|n| usize::try_from(n).ok());
+    reason.unwrap_or_else(|| status_len(kept["text"].as_str().unwrap_or_default()))
+}
+
 /// How many rows `cells` has in each of [`LISTS`].
 fn rows(cells: &[(String, Cell)]) -> [usize; 6] {
     LISTS.map(|(bind, column)| plugin_panel::rows_of(cells, bind, column))

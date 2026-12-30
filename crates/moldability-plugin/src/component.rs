@@ -345,6 +345,8 @@ impl Plugin {
             steps::FIX => step::fix(),
             steps::BACK | steps::NEXT | steps::WHY | steps::OTHER => step::press(&entry),
             "changed" => changed::changed(&p),
+            // The second listener too (manifest.rs): only the way out of the workspace names one.
+            "leave" if p.get("workspace").is_none() => lists::changed(&p),
             "leave" => changed::leave(),
             _ => return Err(invalid("entry", tf("error.no_entry", &[("entry", &entry)]))),
         };
@@ -371,6 +373,7 @@ mod design;
 mod drawn;
 mod language;
 mod limits;
+mod lists;
 mod make;
 mod panel;
 mod part;

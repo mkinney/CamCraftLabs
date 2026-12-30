@@ -3,7 +3,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, say, shape, stored, to_wit, token};
+use super::{data, lists, say, shape, stored, to_wit, token};
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
@@ -59,6 +59,12 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         ui::show_panel(PANEL, true)?;
     }
     match reply.get("state") {
+        // Over the panel of the rated design, which must come back whole (CamCraftLabs#1515).
+        Some(s)
+            if entered && s == "other_design" && state.current.is_some() && lists::enter(&now)? =>
+        {
+            return Ok(reply);
+        }
         Some(state) if entered || state == "not_rated" => {
             let said = stored(crate::unrated::SAID)?;
             let none = t("status.not_rated_yet");
@@ -79,6 +85,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
+    }
+    if entered {
+        // The other listener does it for an open workspace (component/lists.rs).
+        lists::draw(&state, &now, true)?;
     }
     Ok(reply)
 }

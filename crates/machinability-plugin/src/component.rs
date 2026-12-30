@@ -143,8 +143,8 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
 /// Clears the panel (`set-data` cannot take a row away), draws `cells` and keeps their say lines for
 /// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
 fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
-    let said = crate::listen::say_of(&cells);
-    let step = crate::listen::step_of(&cells);
+    let kept = lists::keep(&cells)?;
+    let (said, step) = (crate::listen::say_of(&kept), crate::listen::step_of(&kept));
     ui::clear_data(PANEL)?;
     language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(cells))?;
@@ -326,9 +326,7 @@ impl Plugin {
                 step::press(&entry).map_err(FixFailed::from)
             }
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
-            // SolidCraft runs it as the user leaves the workspace too (manifest/entries.rs).
-            "intent" if p.get("workspace").is_some() => changed::leave().map_err(FixFailed::from),
-            "intent" => intent::get().map_err(FixFailed::from),
+            "intent" => lists::intent(&p).map_err(FixFailed::from),
             crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
             crate::tapped::ENTRY => tapped::confirm(&p).map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
@@ -382,6 +380,7 @@ mod clicks;
 mod intent;
 mod language;
 mod limits;
+mod lists;
 mod make_it;
 mod panel;
 mod read;

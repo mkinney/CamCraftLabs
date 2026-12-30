@@ -1,0 +1,6 @@
+{
+  "entry": "intent",
+  "description": "CamCraftLabs#1515: the second design.changed listener, on a design while the panel shows no rating: the first one draws the whole page then.",
+  "params": {"design": {"document_id": "another-design", "revision": "0123456789abcdef0123456789abcdef:1"}},
+  "expect": {"reply": {"result": {"lists": false}}}
+}

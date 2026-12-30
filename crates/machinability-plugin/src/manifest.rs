@@ -267,7 +267,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "data_format": DATA_FORMAT,
             "commands": COMMANDS,
             "entries": entries,
-            "listeners": [{"entry": "changed", "on": ["design.changed"]}],
+            // Each has its own fuel (src/lists.rs). An entry of its own would be the 33rd, one more than
+            // SolidCraft takes; `intent` only reads, as a listener must.
+            "listeners": [{"entry": "changed", "on": ["design.changed"]},
+                          {"entry": crate::intent::KEY, "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
                 "files": [{"name": WORK_GRANT, "read": true, "write": true}],

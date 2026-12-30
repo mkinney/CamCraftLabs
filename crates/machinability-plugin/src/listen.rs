@@ -270,7 +270,9 @@ fn say_cells(design: Design, said: Option<&str>) -> Vec<(String, Cell)> {
     for (k, bind) in [SAY_FIX, SAY_ALL].into_iter().enumerate() {
         match (design, said.as_ref().map(|s| &s[k])) {
             (Design::Rated, Some(rows)) => {
-                out.extend(say_rows(bind, rows, wrap(press, WIDTH).len()));
+                // With its empty rows: the page of another design had them (lists.rs).
+                let most = wrap(press, WIDTH).len().max(rows.len());
+                out.extend(say_rows(bind, rows, most));
             }
             (Design::Rated, None) => {}
             (Design::Changed | Design::Other, rows) => {
