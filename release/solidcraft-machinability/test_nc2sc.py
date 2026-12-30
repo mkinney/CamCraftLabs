@@ -245,7 +245,7 @@ class Template(unittest.TestCase):
     def test_the_readme_says_what_it_is_not_and_where_the_code_is(self):
         readme = " ".join(self.read("README.md").split())
         for words in ("**It is not a safety check.**", f"https://github.com/{SOURCE}", "asks for no permission",
-                      "You need SolidCraft 0.67.0 or later", "There is no default"):
+                      "You need SolidCraft 0.77.0 or later", "There is no default"):
             self.assertIn(words, readme)
 
     def test_the_issue_form_keeps_the_clean_room_rule(self):

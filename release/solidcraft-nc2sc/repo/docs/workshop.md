@@ -34,7 +34,7 @@ with no finding can still be wrong: check it with the control's own graphics and
 
 ## Install
 
-You need SolidCraft 0.67.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
+You need SolidCraft 0.77.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
 SolidCraft open **Preferences > Plugins > Install from URL…** and paste
 `mkinney/solidcraft-nc2sc`. It asks for no permission at all: no command group, no folder and no
 network, and it needs no account. It reads only the file that you open.
