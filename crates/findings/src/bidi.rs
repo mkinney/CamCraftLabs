@@ -122,12 +122,11 @@ fn is_value(s: &str) -> bool {
     number && words.next().is_none_or(|w| UNITS.contains(&w)) && words.next().is_none()
 }
 
-/// A number that the browser draws right without help: digits with points between them.
+/// A number that the browser draws right without help: digits with one point, comma or colon between
+/// them (rule W4 of Annex #9). Two in a row are no part of the number: `0..90` is drawn as `90..0`.
 fn is_plain_number(s: &str) -> bool {
-    s.starts_with(|c: char| c.is_ascii_digit())
-        && s.ends_with(|c: char| c.is_ascii_digit())
-        && s.chars()
-            .all(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | ':'))
+    s.split(['.', ',', ':'])
+        .all(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// Adds the runs of `text[a..b]`, which has no right-to-left letter.
