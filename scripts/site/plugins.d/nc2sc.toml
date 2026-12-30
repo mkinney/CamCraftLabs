@@ -7,5 +7,20 @@ who = "People who have an old program and no model, or who want to see what a pr
 web = "nc2sc"
 source = "https://github.com/mkinney/nc2sc/tree/main/plugin"
 after = "File > Open then takes .nc, .tap and .ngc files."
-caption = "Drawn from a design that the plugin made, not a picture of SolidCraft's window."
 none = "It reads only the file that you open, and hands SolidCraft one design."
+
+# The three pictures (strips.py). Where each comes from: strips/README.md.
+[[strip]]
+picture = "program.svg"
+text = "Your program"
+alt = "Eight lines of a G-code program, for example G1 X3.5 Y0 Z-0.015 F8.87."
+
+[[strip]]
+picture = "part.webp"
+text = "What it cuts"
+alt = "The part that the program cuts, in 3D: a plate with pockets, holes and two raised blocks. Blue lines show the path of the tool."
+
+[[strip]]
+picture = "design.webp"
+text = "A model for SolidCraft"
+alt = "The same part, drawn by SolidCraft from its design, without the toolpath."

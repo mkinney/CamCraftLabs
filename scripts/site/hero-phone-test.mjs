@@ -22,7 +22,7 @@ const SIZES = [
   { width: 1366, height: 650 },
 ];
 const LEAST_TYPE = 10.5; // px: the smallest type of a small picture, as the browser draws it
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp" };
 // The page and the control that starts it: the first thing a visitor presses to use the tool.
 const PAGES = {
   "nclint-web/": "#control",
@@ -55,6 +55,7 @@ function look(start, width) {
     commit: document.querySelector(".labs-banner code")?.textContent ?? "",
     banner: [".labs-banner code", ".labs-banner"].map((q) => document.querySelector(q)).filter(Boolean)
       .map((e) => box(e).right - parseFloat(css(e, "paddingRight")) - parseFloat(css(e, "borderRightWidth"))),
+    strip: [...document.querySelectorAll(".labs-hero .labs-strip img")].map((e) => ({ ...box(e), loaded: e.naturalWidth > 0 })),
     drawings: [...document.querySelectorAll(".labs-hero svg")].map(box),
     thumbs: [...document.querySelectorAll(".labs-thumb")].map(box),
     grounds: pictures.flatMap((p) => [...p.querySelectorAll(".mv-bg")].map((e) => [css(e, "fill"), css(p.closest(".labs-hero") ?? p, "backgroundColor")])),
@@ -86,6 +87,8 @@ function check(s, { path, width, height, dark }) {
   assert.ok(s.hero, "no picture at the top");
   assert.ok(s.hero.width > 0 && s.hero.left >= 0 && s.hero.right <= width, `the picture is not in view: ${JSON.stringify(s.hero)}`);
   for (const d of s.drawings) assert.ok(d.height >= 80 && d.width >= 120, `the drawing is too small to see: ${JSON.stringify(d)}`);
+  assert.equal(s.strip.length, path === "machinability/" ? 3 : 0, "the strip has three pictures");
+  for (const p of s.strip) assert.ok(p.loaded && p.width >= 90 && p.top === s.strip[0].top, `a picture of the strip: ${JSON.stringify(p)}`);
   assert.ok(s.start, "no start control");
   assert.ok(s.hero.bottom <= s.start.top, "the picture stands above the start control");
   assert.ok(s.start.height > 0 && s.start.bottom <= height, `the start control needs a scroll: ${JSON.stringify(s.start)}`);

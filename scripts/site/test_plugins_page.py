@@ -49,8 +49,8 @@ class PluginsPageTests(unittest.TestCase):
         for name in home.plugin_names():
             part, repo = section(html, name), f"https://github.com/mkinney/solidcraft-{name}"
             with self.subTest(plugin=name):
-                self.assertEqual(part.count("<img "), 1)
-                self.assertRegex(part, r'alt="[^"]{20,}"')
+                self.assertEqual(part.count("<img "), 3)
+                self.assertEqual(len(re.findall(r'alt="[^"]{20,}"', part)), 3)
                 self.assertRegex(part, r'Version \d+\.\d+\.\d+ · released <time datetime="2031-02-03">2031-02-03</time> · '
                                        r"needs SolidCraft 8\.7\.6 or later")
                 for want in ("<b>For:</b>", "<b>Asks for:</b>", "<b>Install:</b>", f"<code>mkinney/solidcraft-{name}</code>",
@@ -141,13 +141,13 @@ class PluginsPageTests(unittest.TestCase):
             start.write_text(start.read_text(encoding="utf-8").replace("</body>", home.PLUGINS_LINK + "</body>"), encoding="utf-8")
             self.assertEqual(pp.problems(out), [])
             # A picture that is gone fails both checks; a section or a link that is gone fails the page's own.
-            (out / "plugins" / "nc2sc.png").unlink()
-            self.assertTrue(any("nc2sc.png" in e for e in cs.check(out)))
+            (out / "plugins" / "strips" / "nc2sc" / "part.webp").unlink()
+            self.assertTrue(any("nc2sc/part.webp" in e for e in cs.check(out)))
             html = page.read_text(encoding="utf-8")
             html = html.replace(section(html, "moldability"), "").replace("solidcraft-machinability/issues/new/choose", "x")
             page.write_text(html, encoding="utf-8")
             bad = "\n".join(pp.problems(out))
-            for want in ("nc2sc has no picture", "no section for the plugin moldability", "machinability has no link"):
+            for want in ("nc2sc does not have its three pictures", "no section for the plugin moldability", "machinability has no link"):
                 self.assertIn(want, bad)
 
     def test_the_build_makes_and_checks_the_page(self):

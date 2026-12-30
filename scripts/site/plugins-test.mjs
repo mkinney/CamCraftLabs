@@ -11,7 +11,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { close, connect, findChrome, launch, sleep } from "../../crates/machinability-web/web/chrome.mjs";
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp" };
 const PHONE = { width: 390, height: 844 };
 
 function serve(dir) {
@@ -49,7 +49,7 @@ async function look() {
     return [255, 255, 255];
   };
   const seen = (e) => e.getBoundingClientRect().height > 0;
-  const faint = [...document.querySelectorAll(".plugins-page p, .plugins-page a, .plugins-page h2, .plugin figcaption, .labs-group-name")]
+  const faint = [...document.querySelectorAll(".plugins-page p, .plugins-page a, .plugins-page h2, .labs-strip span, .labs-group-name")]
     .filter(seen)
     .filter((e) => {
       const [a, b] = [light(rgb(getComputedStyle(e).color)), light(behind(e))].sort((x, y) => y - x);
@@ -128,7 +128,7 @@ async function main(argv) {
         const page = await run(`(${look})()`);
         await picture(`plugins-${width}-${scheme}`, width, page.tall);
         assert.ok(page.wide <= width, `${at}: the page scrolls sideways: ${page.wide} px wide`);
-        assert.ok(page.images.length >= 4 && page.images.every((w) => w > 0), `${at}: a picture did not load: ${page.images}`);
+        assert.ok(page.images.length >= 12 && page.images.every((w) => w > 0), `${at}: a picture did not load: ${page.images}`);
         assert.deepEqual(page.faint, [], `${at}: text with too little contrast`);
         let menu = page;
         if (width === PHONE.width) {

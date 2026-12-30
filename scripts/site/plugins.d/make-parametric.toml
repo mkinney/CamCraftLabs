@@ -7,3 +7,19 @@ who = "People who have a finished design with fixed numbers and now need to chan
 source = "https://github.com/mkinney/CamCraftLabs/tree/main/crates/make-parametric-plugin"
 after = "The Make Parametric button is then on the Model tab."
 none = "It reads the design, adds parameters and sets feature and sketch values, the same as you can by hand."
+
+# The three pictures (strips.py). Where each comes from: strips/README.md.
+[[strip]]
+picture = "plate.webp"
+text = "A plate with typed-in numbers"
+alt = "A plate with four holes, a pocket and two slightly rounded corners."
+
+[[strip]]
+picture = "names.svg"
+text = "The numbers get names"
+alt = "Four of the names that the plugin gives: plate_length 100 mm, fillet_radius 3 mm, m6_clearance 6.6 mm and pocket_depth 4 mm."
+
+[[strip]]
+picture = "changed.webp"
+text = "Change numbers: the plate follows"
+alt = "The same plate after two changes: it is longer, 140 mm, and its two round corners are larger, 10 mm."
