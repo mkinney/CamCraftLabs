@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-cl"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-geometry",
  "serde_json",
@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-gcode"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-cl",
  "camcraft-geometry",
@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-geometry"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-kernel",
  "clipper2-rust",
@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-kernel"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "flate2",
  "rayon",
@@ -303,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-motion"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-cl",
  "camcraft-geometry",
@@ -320,14 +320,14 @@ dependencies = [
 
 [[package]]
 name = "camcraft-pathkernel"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-geometry",
 ]
 
 [[package]]
 name = "camcraft-post"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "boa_engine",
  "camcraft-cl",
@@ -343,7 +343,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-sim"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-cl",
  "camcraft-geometry",
@@ -356,7 +356,7 @@ dependencies = [
 
 [[package]]
 name = "camcraft-tools"
-version = "0.34.0"
+version = "0.32.0"
 dependencies = [
  "camcraft-geometry",
  "serde",
