@@ -200,7 +200,7 @@
   "field.intent.finish": "Finisare Ra (0 = păstrare)",
   "field.intent.finish.help": "Finisarea suprafeței cerute, Ra în micrometri. 0: se păstrează cea a proiectului.",
   "field.intent.hardened": "Călit (oțeluri)",
-  "field.intent.hardened.help": "yes: piesă din oțel călită după prelucrare (MACH-HARDEN); no: necălită. Gol: se păstrează.",
+  "field.intent.hardened.help": "yes: piesă din oțel călită după prelucrare; no: necălită. Gol: se păstrează.",
   "field.intent.machine.help": "Una dintre: {machines}. Gol: se păstrează.",
   "field.intent.material.help": "Un material din lista dialogului de evaluare, după numele sau după id-ul lui. Gol: se păstrează.",
   "field.intent.remove": "Eliminare câmpuri",

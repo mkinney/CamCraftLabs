@@ -154,7 +154,7 @@ fn ribbon(name: &str) -> Result<Value, String> {
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
     let mut entries = vec![
-        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Run
+        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Apply
         // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
         // leaves it out of its menus too; **Check part** in the ribbon is the button of `settings`.
         json!({"name": "rate", "effect": "edit", "job": true,

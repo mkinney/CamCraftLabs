@@ -1,0 +1,1 @@
+- The notes of the page and of the text report name the address of the Limits page, on the page as a link, not a file in the repository; on a narrow screen the address goes on in the next line (CamCraftLabs#1505).

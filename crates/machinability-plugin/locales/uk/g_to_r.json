@@ -9,7 +9,7 @@
   "intent.square_fit": "у кишені вставляють щось із гострими кутами",
   "intent.stock": "заготовка {x} x {y} x {z} mm",
   "intent.tool": "найменший інструмент {diameter} mm",
-  "list.not_checked": "Не перевірено: див. https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Не перевірено: див. https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "готово",
   "log.faces": ", граней: {n}",
   "log.failed": "помилка: {reason}",

@@ -307,7 +307,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
 }
 
 /// **Settings**, and **Moldability** in the ribbon: the form of the check, filled with what is saved. The
-/// form that SolidCraft opens by itself has the defaults, and its Run would save those (CamCraftLabs#1546).
+/// form that SolidCraft opens by itself has the defaults, and its Apply would save those (CamCraftLabs#1546).
 fn settings() -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     forms::open("check", &values.to_string())?;

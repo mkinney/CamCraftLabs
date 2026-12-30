@@ -200,7 +200,7 @@
   "field.intent.finish": "仕上げ Ra（0 = 変更なし）",
   "field.intent.finish.help": "要求される表面仕上げ、Ra（マイクロメートル）。0：設計のものを維持。",
   "field.intent.hardened": "焼入れ済み（鋼）",
-  "field.intent.hardened.help": "yes: 加工後に焼入れする鋼の部品（MACH-HARDEN）。no: 焼入れしない。空欄: 変更なし。",
+  "field.intent.hardened.help": "yes: 加工後に焼入れする鋼の部品。no: 焼入れしない。空欄: 変更なし。",
   "field.intent.machine.help": "次のいずれか: {machines}。空欄: 変更なし。",
   "field.intent.material.help": "評価ダイアログの一覧にある材質を、名前または ID で指定。空欄: 変更なし。",
   "field.intent.remove": "削除する項目",

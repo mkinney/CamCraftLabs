@@ -9,7 +9,7 @@
   "intent.square_fit": "ceva pătrat intră în buzunarele ei",
   "intent.stock": "semifabricat {x} x {y} x {z} mm",
   "intent.tool": "cea mai mică sculă {diameter} mm",
-  "list.not_checked": "Neverificat: vedeți https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Neverificat: vedeți https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "gata",
   "log.faces": ", {n} de fețe",
   "log.failed": "eșuat: {reason}",

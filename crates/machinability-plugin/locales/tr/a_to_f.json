@@ -200,7 +200,7 @@
   "field.intent.finish": "Yüzey Ra (0 = aynı kalır)",
   "field.intent.finish.help": "Gereken yüzey kalitesi, mikrometre olarak Ra. 0: tasarımınki aynı kalır.",
   "field.intent.hardened": "Sertleştirilmiş (çelikler)",
-  "field.intent.hardened.help": "yes: işlendikten sonra su verilen çelik parça (MACH-HARDEN); no: sertleştirilmez. Boş: aynı kalır.",
+  "field.intent.hardened.help": "yes: işlendikten sonra su verilen çelik parça; no: sertleştirilmez. Boş: aynı kalır.",
   "field.intent.machine.help": "Şunlardan biri: {machines}. Boş: aynı kalır.",
   "field.intent.material.help": "Değerlendirme penceresindeki listeden bir malzeme, adına veya kimliğine göre. Boş: aynı kalır.",
   "field.intent.remove": "Alanları kaldır",

@@ -164,7 +164,7 @@ fn event_schema() -> Value {
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
     let entries = vec![
-        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Run
+        // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Apply
         // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
         // leaves it out of its menus too; the button in the ribbon is that of `settings`.
         json!({"name": "check", "effect": "edit", "job": true,

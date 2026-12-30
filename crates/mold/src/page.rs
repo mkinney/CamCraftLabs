@@ -16,7 +16,7 @@ use findings::catalog::fill;
 use machinability::brep::Brep;
 use machinability::geom::Mesh;
 use machinability::groups;
-use machinability::page::{css, finding};
+use machinability::page::{css, finding, notes};
 use machinability::render::{View, esc, hex};
 use std::fmt::{Display, Write};
 
@@ -162,7 +162,7 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
             finding(&mut s, g, f, &k, all);
         }
     }
-    let notes = with_markup("page.notes", &[("make", &MAKE)]);
+    let notes = notes(&with_markup("page.notes", &[("make", &MAKE)]));
     let _ = writeln!(
         s,
         "</ol>\n<p class=\"dim\" id=\"notes\">{notes}</p></body></html>"

@@ -9,7 +9,7 @@
   "intent.square_fit": "szögletes tárgy kerül a zsebeibe",
   "intent.stock": "előgyártmány {x} x {y} x {z} mm",
   "intent.tool": "legkisebb szerszám {diameter} mm",
-  "list.not_checked": "Nincs ellenőrizve: lásd https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Nincs ellenőrizve: lásd https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "kész",
   "log.faces": ", {n} lap",
   "log.failed": "sikertelen: {reason}",

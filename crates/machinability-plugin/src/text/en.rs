@@ -226,7 +226,7 @@ const A_TO_O: Entries = &[
     ("field.intent.finish", "Finish Ra (0 = keep)"),
     ("field.intent.finish.help", "The required surface finish, Ra in micrometres. 0: keep the design's."),
     ("field.intent.hardened", "Hardened (steels)"),
-    ("field.intent.hardened.help", "yes: a steel part quenched after machining (MACH-HARDEN); no: not hardened. Empty: keep."),
+    ("field.intent.hardened.help", "yes: a steel part quenched after machining; no: not hardened. Empty: keep."),
     ("field.intent.machine.help", "One of: {machines}. Empty: keep."),
     ("field.intent.material.help", "A material of the rating dialog's list, by its name or its id. Empty: keep."),
     ("field.intent.remove", "Remove fields"),
@@ -315,7 +315,7 @@ const A_TO_O: Entries = &[
     ("intent.stock", "stock {x} x {y} x {z} mm"),
     ("intent.tool", "smallest tool {diameter} mm"),
     // The last row of a list without findings.
-    ("list.not_checked", "Not checked: see https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits."),
+    ("list.not_checked", "Not checked: see https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits"),
     // The Log tab and the log file: one line for each run.
     ("log.done", "done"),
     ("log.faces", ", {n} faces"),

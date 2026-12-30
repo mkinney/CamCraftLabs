@@ -9,7 +9,7 @@
   "intent.square_fit": "taskuihin tulee jotain teräväkulmaista",
   "intent.stock": "aihio {x} x {y} x {z} mm",
   "intent.tool": "pienin työkalu {diameter} mm",
-  "list.not_checked": "Ei tarkistettu: katso https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Ei tarkistettu: katso https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "valmis",
   "log.faces": ", {n} pintaa",
   "log.failed": "epäonnistui: {reason}",

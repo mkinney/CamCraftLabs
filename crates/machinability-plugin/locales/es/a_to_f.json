@@ -200,7 +200,7 @@
   "field.intent.finish": "Acabado Ra (0 = conservar)",
   "field.intent.finish.help": "El acabado de superficie requerido, Ra en micrómetros. 0: conservar el del diseño.",
   "field.intent.hardened": "Templado (aceros)",
-  "field.intent.hardened.help": "yes: una pieza de acero templada después del mecanizado (MACH-HARDEN); no: sin temple. Vacío: conservar.",
+  "field.intent.hardened.help": "yes: una pieza de acero templada después del mecanizado; no: sin temple. Vacío: conservar.",
   "field.intent.machine.help": "Una de: {machines}. Vacío: conservar.",
   "field.intent.material.help": "Un material de la lista del cuadro de diálogo de valoración, por su nombre o su id. Vacío: conservar.",
   "field.intent.remove": "Quitar campos",

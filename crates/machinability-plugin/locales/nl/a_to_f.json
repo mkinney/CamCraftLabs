@@ -200,7 +200,7 @@
   "field.intent.finish": "Finish Ra (0 = behouden)",
   "field.intent.finish.help": "De vereiste oppervlaktekwaliteit, Ra in micrometer. 0: die van het ontwerp behouden.",
   "field.intent.hardened": "Gehard (staal)",
-  "field.intent.hardened.help": "yes: een stalen onderdeel dat na de bewerking wordt afgeschrikt (MACH-HARDEN); no: niet gehard. Leeg: behouden.",
+  "field.intent.hardened.help": "yes: een stalen onderdeel dat na de bewerking wordt afgeschrikt; no: niet gehard. Leeg: behouden.",
   "field.intent.machine.help": "Een van: {machines}. Leeg: behouden.",
   "field.intent.material.help": "Een materiaal uit de lijst van het beoordelingsvenster, op zijn naam of zijn id. Leeg: behouden.",
   "field.intent.remove": "Velden verwijderen",

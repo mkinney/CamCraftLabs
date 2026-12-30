@@ -1,4 +1,4 @@
-- **Moldability** on the **Inspect** tab opens its form with the settings that you saved. Before, the form had the defaults, and **Run** saved them over yours without a word (CamCraftLabs#1546).
+- **Moldability** on the **Inspect** tab opens its form with the settings that you saved. Before, the form had the defaults, and **Apply** saved them over yours without a word (CamCraftLabs#1546).
 - **Check part** now also plans the mold. When **Make mold** would refuse it, for example because the machine is too small or too big for the part, the tab **Mold** says so before you press, and the button is grey (CamCraftLabs#1546).
 - Without a machine, the tab **Mold** says to press **Settings** and choose one. In the list, a machine whose nozzle seat is not known says that **Make mold** stays grey with it (CamCraftLabs#1546).
 - With two designs open: when you go back to the checked one, its answer, its status and its buttons stand again (CamCraftLabs#1546).

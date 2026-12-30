@@ -200,7 +200,7 @@
   "field.intent.finish": "Finition Ra (0 = conserver)",
   "field.intent.finish.help": "L'état de surface requis, Ra en micromètres. 0 : conserver celui de la conception.",
   "field.intent.hardened": "Trempé (aciers)",
-  "field.intent.hardened.help": "yes : pièce en acier trempée après usinage (MACH-HARDEN) ; no : non trempée. Vide : conserver.",
+  "field.intent.hardened.help": "yes : pièce en acier trempée après usinage ; no : non trempée. Vide : conserver.",
   "field.intent.machine.help": "Au choix : {machines}. Vide : conserver.",
   "field.intent.material.help": "Une matière de la liste du dialogue d'évaluation, par son nom ou son identifiant. Vide : conserver.",
   "field.intent.remove": "Champs à retirer",

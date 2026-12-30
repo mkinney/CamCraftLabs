@@ -11,7 +11,7 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 
 - **Moldability** on the **Inspect** tab of the ribbon (entry `settings`) opens the dialog of the check
   (entry `check`, a job), filled with the settings that you saved. `check` has no button of its own:
-  SolidCraft would open its form with the defaults, and **Run** would save them over yours
+  SolidCraft would open its form with the defaults, and **Apply** would save them over yours
   (CamCraftLabs#1546). The dialog has: process,
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The

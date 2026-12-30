@@ -200,7 +200,7 @@
   "field.intent.finish": "Pinnanlaatu Ra (0 = säilytä)",
   "field.intent.finish.help": "Vaadittu pinnanlaatu, Ra mikrometreinä. 0: säilytä mallin arvo.",
   "field.intent.hardened": "Karkaistu (teräkset)",
-  "field.intent.hardened.help": "yes: teräsosa, joka sammutetaan koneistuksen jälkeen (MACH-HARDEN); no: ei karkaista. Tyhjä: säilytä.",
+  "field.intent.hardened.help": "yes: teräsosa, joka sammutetaan koneistuksen jälkeen; no: ei karkaista. Tyhjä: säilytä.",
   "field.intent.machine.help": "Jokin näistä: {machines}. Tyhjä: säilytä.",
   "field.intent.material.help": "Materiaali arviointi-ikkunan luettelosta, nimellä tai tunnuksella. Tyhjä: säilytä.",
   "field.intent.remove": "Poista kenttiä",
