@@ -7,8 +7,9 @@
 //! each snapped point moves the boundary.
 
 use crate::bytes::Bytes;
+use crate::far::leaves_the_range;
 use camcraft_geometry::geo2d::{Loop, Point2, Region, SCALE};
-use camcraft_pathkernel::{Bounds, MaterialSide, Selection, ToolShape, WorkPlane, region};
+use camcraft_pathkernel::{Bounds, Chain, MaterialSide, Selection, ToolShape, WorkPlane, region};
 
 /// Up to `n` loops of up to 12 points each; points that the loop law refuses
 /// are dropped, and the refusal text is checked.
@@ -75,11 +76,32 @@ pub fn offset_law(what: &str, input: &Region, d: f64, a1: f64) -> Result<(), Str
     Ok(())
 }
 
-/// Region construction, booleans, offsets, triangulation and point tests.
+/// Region construction, booleans, offsets, triangulation and point tests. A
+/// shape on which the polygon library leaves the integer range is a finding
+/// (see `docs/never-crash.md`); this target skips it, so that the search goes
+/// on.
 pub fn region_ops(data: &[u8]) -> Result<(), String> {
+    region_core(data, false)
+}
+
+/// [`region_ops`] with no shape skipped: the target of the stored finding.
+pub fn region_ops_strict(data: &[u8]) -> Result<(), String> {
+    region_core(data, true)
+}
+
+/// True when the loops, all together, are of the class of [`leaves_the_range`].
+pub fn far_loops<'a>(loops: impl IntoIterator<Item = &'a Loop>) -> bool {
+    let rings: Vec<&[Point2]> = loops.into_iter().map(Loop::points).collect();
+    leaves_the_range(&rings)
+}
+
+fn region_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
     let la = loops(&mut b, 4)?;
     let lb = loops(&mut b, 4)?;
+    if !strict && far_loops(la.iter().chain(&lb)) {
+        return Ok(());
+    }
     let d = b.coord();
     let probe = Point2::new(b.coord(), b.coord());
     let build = |l: Vec<Loop>, how: u8| match how % 3 {
@@ -155,8 +177,18 @@ fn named(text: &str, what: &str) -> Result<(), String> {
 }
 
 /// The region stage of the path kernel: a selection of chains, a tool and a
-/// bounds record in; a region or a named refusal out.
+/// bounds record in; a region or a named refusal out. It skips the same class
+/// of shapes as [`region_ops`].
 pub fn kernel_region(data: &[u8]) -> Result<(), String> {
+    kernel_core(data, false)
+}
+
+/// [`kernel_region`] with no shape skipped, for the test of the filter.
+pub fn kernel_region_strict(data: &[u8]) -> Result<(), String> {
+    kernel_core(data, true)
+}
+
+fn kernel_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
     let chains = (0..=b.count(3))
         .map(|_| {
@@ -176,9 +208,9 @@ pub fn kernel_region(data: &[u8]) -> Result<(), String> {
     let mut sel_chains = Vec::new();
     for (pts, closed) in chains {
         let c = if closed {
-            camcraft_pathkernel::Chain::closed(pts)
+            Chain::closed(pts)
         } else {
-            camcraft_pathkernel::Chain::open(pts)
+            Chain::open(pts)
         };
         match c {
             Ok(c) => sel_chains.push(c),
@@ -189,6 +221,12 @@ pub fn kernel_region(data: &[u8]) -> Result<(), String> {
         Ok(s) => s,
         Err(e) => return named(&e.to_string(), "Selection"),
     };
+    // Only here: a refused chain is dropped above, so the kernel gets the
+    // others without it. `Chain` and `Selection` have then seen every shape.
+    let rings: Vec<&[Point2]> = sel.chains().iter().map(Chain::points).collect();
+    if !strict && leaves_the_range(&rings) {
+        return Ok(());
+    }
     let tool = match ToolShape::disc(r, cr, plunge, flute) {
         Ok(t) => t,
         Err(e) => return named(&e.to_string(), "ToolShape"),

@@ -5,7 +5,7 @@
 //! leave, and between the clearance plane and the lowest cut level.
 
 use crate::bytes::Bytes;
-use crate::plane::loops;
+use crate::plane::{far_loops, loops};
 use camcraft_cl::cl::Toolpath;
 use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use camcraft_motion::entry::Entry3D;
@@ -172,16 +172,21 @@ fn absurd_leave(leave: f64) -> bool {
     leave.abs() > 1e5
 }
 
-/// A region from bytes: up to three loops, unioned.
-pub(crate) fn region_of(b: &mut Bytes) -> Result<Option<Region>, String> {
-    let l = loops(b, 3)?;
+/// A region from bytes: up to `n` loops, unioned. None also for loops on
+/// which the polygon library leaves the integer range (a finding class, see
+/// [`crate::far`]).
+pub(crate) fn region_of(b: &mut Bytes, n: usize) -> Result<Option<Region>, String> {
+    let l = loops(b, n)?;
+    if far_loops(&l) {
+        return Ok(None);
+    }
     Ok(Region::union_all(l).ok())
 }
 
 /// Pocket generation: a path, or a clean error that names the cause.
 pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
     let mut b = Bytes::new(data);
-    let Some(region) = region_of(&mut b)? else {
+    let Some(region) = region_of(&mut b, 3)? else {
         return Ok(());
     };
     let p = pocket_params(&mut b);
@@ -313,7 +318,7 @@ pub fn contour_valid_path(data: &[u8]) -> Result<bool, String> {
 
 fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
-    let Some(region) = region_of(&mut b)? else {
+    let Some(region) = region_of(&mut b, 3)? else {
         return Ok(());
     };
     let p = contour_params(&mut b);
