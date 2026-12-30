@@ -66,6 +66,28 @@ fn a_dash_that_joins_a_word_to_a_value_is_no_sign() {
     }
 }
 
+/// CamCraftLabs#1106: the quote after a name that ends in a digit is no inch mark.
+#[test]
+fn a_quote_that_closes_a_name_is_no_inch_mark() {
+    for (text, want) in [
+        ("מאפיין \"קדח 3\" צר", "מאפיין \"קדח 3\" צר"),
+        ("מאפיין \"קדח D3-2\" צר", "מאפיין \"קדח ⟦D3-2⟧\" צר"),
+        ("مادة \"6061\" هنا", "مادة \"6061\" هنا"),
+        ("مادة \"6061-T6\" هنا", "مادة \"⟦6061-T6⟧\" هنا"),
+        ("חומר \"6061\" D6 צר", "חומר \"6061\" ⟦D6⟧ צר"),
+        // Still an inch mark: in the quotes, after a closed name, and after a word with a quote in it.
+        ("قطر \"1/4\"\" هنا", "قطر \"⟦1/4\"⟧\" هنا"),
+        ("حفرة \"A 6061\" قطر 1/4\"", "حفرة \"⟦A 6061⟧\" قطر ⟦1/4\"⟧"),
+        (
+            "עומק 3 מ\"מ, קוטר 1/4\" כאן",
+            "עומק 3 מ\"מ, קוטר ⟦1/4\"⟧ כאן",
+        ),
+    ] {
+        assert_eq!(seen(text), want);
+        assert_eq!(isolate(&isolate(text)), isolate(text));
+    }
+}
+
 #[test]
 fn a_plain_number_and_a_text_without_values_do_not_change() {
     for text in [

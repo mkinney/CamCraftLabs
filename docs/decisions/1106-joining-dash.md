@@ -5,7 +5,7 @@ summary: "in a right-to-left text a dash that touches a word joins it and is no 
 
 ## CamCraftLabs#1106 - A dash between a word and a value
 
-**Decided.** `findings::bidi` leaves a dash outside the marked part when it touches a letter of the right-to-left script: `ב-3 mm` ("in 3 mm") marks `3 mm`, and `3-محاور` ("3-axis") marks nothing. One dash only: in `ב--3 mm` the second is the sign. After a space, a comma or a maqaf a dash is a sign, as before. The minus sign `−` (U+2212) and `+` are always signs. `bidi::unmarked` names the texts of a page that get no marks because of an entity that is not ours, and the tests of the four pages ask for it.
+**Decided.** `findings::bidi` leaves a dash outside the marked part when it touches a letter of the right-to-left script: `ב-3 mm` ("in 3 mm") marks `3 mm`, and `3-محاور` ("3-axis") marks nothing. One dash only: in `ב--3 mm` the second is the sign. After a space, a comma or a maqaf a dash is a sign, as before. The minus sign `−` (U+2212) and `+` are always signs. A quote that closes a name is no inch mark: `"קדח 3"` ("hole 3") does not mark `3"`; of two quotes in a row the first is the inch mark. `bidi::unmarked` names the texts of a page that get no marks because of an entity that is not ours, and the tests of the four pages ask for it.
 
 **Why.** Hebrew and Arabic write a preposition joined to the number. With the dash in the marked part, a browser drew `-3 mm`, which a shop reads as a negative value.
 

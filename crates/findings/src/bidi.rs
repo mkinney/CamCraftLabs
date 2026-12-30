@@ -116,6 +116,31 @@ fn lone_bracket(s: &str) -> Option<usize> {
     open.first().copied()
 }
 
+/// The place in `text[a..b]` of the quote that closes a name begun before it: in `"קדח 3"` ("hole 3")
+/// it is no inch mark. A quote between two letters of the language (`מ"מ`, "mm") is a part of the word.
+fn closing_quote(text: &str, a: usize, b: usize) -> Option<usize> {
+    let (mut open, mut before): (Option<usize>, Option<char>) = (None, None);
+    let mut chars = text.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        let next = chars.peek().map(|(_, n)| *n);
+        if c == '"' && !(before.is_some_and(is_word_end) && next.is_some_and(is_word_end)) {
+            match open {
+                // Of two in a row the first is an inch mark: `"1/4""`.
+                Some(from) if next != Some('"') => {
+                    if from < a && (a..b).contains(&i) {
+                        return Some(i - a);
+                    }
+                    open = None;
+                }
+                None if !before.is_some_and(|p: char| p.is_ascii_alphanumeric()) => open = Some(i),
+                _ => {}
+            }
+        }
+        before = Some(c);
+    }
+    None
+}
+
 /// The places in `s`, outside brackets, where `mark` and a space stand.
 fn cuts<'a>(s: &'a str, marks: &'a [char]) -> impl Iterator<Item = usize> + 'a {
     let mut depth = 0_usize;
@@ -166,9 +191,10 @@ fn span(text: &str, mut a: usize, mut b: usize, out: &mut Vec<Range<usize>>) {
         }
     }
     let s = part(text, a, b);
-    // A bracket of the sentence around it, or the end of a sentence after a value.
+    // A bracket or a quote of the sentence around it, or the end of a sentence after a value.
     let end = || cuts(s, &['.']).find(|i| ends_in_value(part(s, 0, *i)));
-    if let Some(at) = lone_bracket(s).or_else(end) {
+    let outer = lone_bracket(s).or_else(|| closing_quote(text, a, b));
+    if let Some(at) = outer.or_else(end) {
         span(text, a, a + at, out);
         span(text, a + at + 1, b, out);
         return;
