@@ -4,6 +4,7 @@
 //! text, from its catalog; page_list.rs makes the blocks of the full list.
 //! Provenance: our own markup, after the machinability crate's Make it page.
 
+use findings::bidi;
 use std::fmt::Write;
 
 /// Text pairs keep at least 4.5:1 in both colour sets; paper is black on white.
@@ -12,10 +13,10 @@ const CSS: &str = ":root{color-scheme:light dark;--bg:#fff;--text:#111;--muted:#
 *{box-sizing:border-box}\
 body{font:1.05rem/1.5 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem;color:var(--text);background:var(--bg);overflow-wrap:anywhere}\
 h1{font-size:1.7rem;line-height:1.2;margin:.4em 0}h2{font-size:1.3rem;margin:1.6em 0 .5em}h3{font-size:1.05rem;margin:0 0 .2em}\
-p{margin:.25em 0}ul{margin:.3em 0;padding-left:1.3em}\
+svg{direction:ltr}p{margin:.25em 0}ul{margin:.3em 0;padding-inline-start:1.3em}\
 .answer{border:4px solid var(--strong);padding:.7em 1em;margin:1em 0}.answer strong{display:block;font-size:1.5rem;line-height:1.25}\
 .pic{margin:1em 0;text-align:center}.pic svg{width:100%;height:auto;max-height:24rem}.pic svg .mv-bg{fill:none}figcaption{color:var(--muted)}\
-.b{border-left:4px solid var(--line);padding:.1em 0 .1em .9em;margin:.9em 0}.b.must{border-left:10px solid var(--strong)}\
+.b{border-inline-start:4px solid var(--line);padding:.1em 0;padding-inline-start:.9em;margin:.9em 0}.b.must{border-inline-start:10px solid var(--strong)}\
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.35em .6em;text-align:start;vertical-align:top}th{width:40%}\
 footer{margin-top:2em;border-top:1px solid var(--line);padding-top:.6em;color:var(--muted)}\
 @page{margin:14mm}\
@@ -119,12 +120,13 @@ pub fn html(page: &Page) -> String {
     let title = esc(&page.title);
     let [answer, counts] = page.answer.each_ref().map(|t| esc(t));
     let mut out = format!(
-        "<!DOCTYPE html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\">\
+        "<!DOCTYPE html>\n<html lang=\"{}\"{}><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
 <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
 <title>{title}</title><style>{CSS}</style></head><body>\n<h1>{title}</h1>\n\
 <div class=\"answer\"><strong>{answer}</strong>\n<p>{counts}</p>\n",
-        esc(&page.language)
+        esc(&page.language),
+        bidi::dir_attribute(&page.language)
     );
     paragraphs(&mut out, &page.open);
     let _ = writeln!(out, "</div>\n<p>{}</p>", esc(&page.verdict));
@@ -149,5 +151,5 @@ pub fn html(page: &Page) -> String {
     out.push_str("</table></section>\n<footer>\n");
     paragraphs(&mut out, &page.foot);
     out.push_str("</footer>\n</body></html>\n");
-    out
+    bidi::page(out, &page.language)
 }

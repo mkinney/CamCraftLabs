@@ -106,6 +106,29 @@ fn nothing_runs_and_nothing_is_loaded() {
     }
 }
 
+/// CamCraftLabs#1106: an Arabic page goes from right to left, and a value in it does not.
+#[test]
+fn a_right_to_left_page_keeps_its_values_in_order() {
+    let arabic = |language: &str| {
+        let mut p = page("العمق -0.375 mm");
+        p.language = language.into();
+        html(&p)
+    };
+    let out = arabic("ar");
+    assert!(out.contains("<html lang=\"ar\" dir=\"rtl\">"));
+    let marked = "العمق <bdi dir=\"ltr\">-0.375 mm</bdi>";
+    assert_eq!(
+        out.matches(marked).count(),
+        15,
+        "each text but the page title"
+    );
+    let plain = arabic("de");
+    assert!(plain.contains("<html lang=\"de\">") && !plain.contains("<bdi"));
+    // The style names no left and no right side, so it turns with the page.
+    let style = out.split("</style>").next().unwrap_or_default();
+    assert!(!style.contains("-left") && !style.contains("-right"));
+}
+
 #[test]
 fn the_page_is_read_from_the_answer_to_the_version() {
     let part = |title: &str| Part {

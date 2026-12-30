@@ -160,7 +160,7 @@ pub fn check(rules: &Rules, brep: &Brep, sh: &Sheet, m: &Material) -> Vec<Hit> {
                 ),
             }];
             for text in [&m.bend_source, &m.bend_note].into_iter().flatten() {
-                let stop = if text.ends_with(['.', '。']) {
+                let stop = if text.ends_with(['.', '。', '।']) {
                     ""
                 } else {
                     "."

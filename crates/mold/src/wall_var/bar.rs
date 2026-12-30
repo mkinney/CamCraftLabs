@@ -6,7 +6,7 @@
 use super::{LIKE_MOST, PARALLEL, Part, Region, SAME_LENGTH, Wall, drafted, on};
 use crate::sample::WALL_OPPOSITE;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The first look round the middle of a measure is along this many lines square to it, evenly
 /// spaced. Each skin they meet then gives the line square to itself, so the width of a flat bar
@@ -24,7 +24,13 @@ const LEAN_MOST: f64 = (1.0 + PARALLEL) / 2.0;
 /// bar is measured itself, its width goes. Where it is not -- it may be the height of a rim, which
 /// the main walls leave out -- the width was all that spoke for the bar there: the measure then
 /// counts with the thickness of the bar, so that a bar that really varies keeps its finding. A wall
-/// on one of the `skip` faces (leaders, bosses and ribs) is no main wall and does not count.
+/// on one of the `skip` faces (leaders, bosses and ribs) is no main wall and does not count. The
+/// height of a thick end at the end of the bar (`Region::steps`) is no width where the bar is wider, by
+/// more than LIKE_MOST, than the wall that the end rises from is thick, also where the end is higher
+/// than wide: the height is what steps up from that wall. A narrower bar has its width for a wall all
+/// along, and the step is only in its height (review of CamCraftLabs#1572). How long such an
+/// end is, from the step up to it (`Region::risers`), is no wall thinner than the one it rises from: such
+/// a measure goes, and no width counts with it for a thickness.
 pub(super) fn without_widths(
     regions: Vec<Region>,
     p: &Part,
@@ -33,9 +39,27 @@ pub(super) fn without_widths(
     let pair = |a: usize, b: usize| (a.min(b), a.max(b));
     let mut measured: BTreeSet<(usize, usize)> = BTreeSet::new();
     let mut seen: Vec<Vec<(Wall, Option<Across>)>> = Vec::new();
+    let risers: BTreeMap<usize, f64> = regions.iter().flat_map(|r| r.risers.clone()).collect();
+    let is_long = |t: f64, faces: [usize; 2]| {
+        let mut from = faces.iter().filter_map(|f| risers.get(f));
+        from.any(|from| t < from - SAME_LENGTH)
+    };
     for r in regions {
-        let of = |w: Wall| (w, across(p, w.sample, w.t));
-        let walls: Vec<_> = r.walls.into_iter().map(of).collect();
+        let height = |w: &Wall| {
+            r.steps.get(&w.sample).is_some_and(|&from| {
+                // Between the step and the end face is how long the end is, not how wide the bar is.
+                let wide = |b: &Across| !b.faces.iter().any(|f| risers.contains_key(f));
+                let narrow = |b: &Across| b.t <= (1.0 + LIKE_MOST) * from + SAME_LENGTH;
+                !(sections(p, w.sample, w.t).iter()).any(|b| wide(b) && narrow(b))
+            })
+        };
+        let bar = |w: &Wall| (!height(w)).then(|| across(p, w.sample, w.t))?;
+        let of = |w: Wall| (w, bar(&w));
+        let not_long = |w: &Wall| {
+            let far = p.field.ray[w.sample].map(|r| r.1);
+            !far.is_some_and(|far| is_long(w.t, [p.field.samples[w.sample].face, far]))
+        };
+        let walls: Vec<_> = r.walls.into_iter().filter(not_long).map(of).collect();
         for (w, _) in walls.iter().filter(|w| w.1.is_none()) {
             if let Some((_, far)) = p.field.ray[w.sample] {
                 measured.insert(pair(p.field.samples[w.sample].face, far));
@@ -46,7 +70,7 @@ pub(super) fn without_widths(
     let counts = |(w, bar): (Wall, Option<Across>)| {
         let Some(bar) = bar else { return Some(w) };
         let [a, b] = bar.faces;
-        let own = bar.parallel && !measured.contains(&pair(a, b));
+        let own = bar.parallel && !is_long(bar.t, bar.faces) && !measured.contains(&pair(a, b));
         (own && !skip.contains(&a) && !skip.contains(&b)).then(|| bar.wall(w))
     };
     seen.into_iter()
@@ -133,7 +157,16 @@ impl Across {
 /// sides that meet at a corner do not face each other, so the corner of a plate is no bar. None
 /// when the measure is no width.
 fn across(p: &Part, i: usize, t: f64) -> Option<Across> {
-    let s = p.field.samples.get(i)?;
+    let of = sections(p, i, t).into_iter();
+    of.min_by(|a, b| a.t.total_cmp(&b.t))
+}
+
+/// The walls thinner than `t` through the middle of the measure at sample `i`, square to it, each seen
+/// from one of its sides (`across`).
+fn sections(p: &Part, i: usize, t: f64) -> Vec<Across> {
+    let Some(s) = p.field.samples.get(i) else {
+        return Vec::new();
+    };
     let middle = sub(s.p, scale(s.n, t / 2.0));
     let axis = if s.n[0].abs() < 0.9 {
         [1.0, 0.0, 0.0]
@@ -165,7 +198,7 @@ fn across(p: &Part, i: usize, t: f64) -> Option<Across> {
             let flat = sub(n, scale(s.n, dot(n, s.n)));
             (len(flat) > 1e-6).then(|| thinner(unit(flat)))?
         })
-        .min_by(|a, b| a.t.total_cmp(&b.t))
+        .collect()
 }
 
 /// A skin that a line meets: how far along it, its outward normal and its face.

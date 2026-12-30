@@ -39,14 +39,161 @@ pub(super) fn nominal(field: &Field) -> Option<f64> {
 /// wall of the part (CamCraftLabs#1068): the ray runs along the pull, one of the two skins of the
 /// measure is narrower than the nominal wall and stands out of the part (`is_narrow`), and either
 /// the measure is thinner than the nominal wall or no taper leads the region up from the wall it
-/// belongs to. A rim at least as wide as the nominal wall is a wall of its own -- a shelf the part
-/// stands on -- and is not a ledge. The floor of a hole, a pocket or a groove is narrow too, but the
-/// part goes on past its edges under the walls round it: its measure is a wall (review of
-/// CamCraftLabs#1080).
+/// belongs to and no step does (`step_end`, CamCraftLabs#1099). A rim at least as wide as the
+/// nominal wall is a wall of its own -- a shelf the part stands on -- and is not a ledge. The floor
+/// of a hole, a pocket or a groove is narrow too, but the part goes on past its edges under the
+/// walls round it: its measure is a wall (review of CamCraftLabs#1080).
 pub(super) fn is_ledge(p: &Part, i: usize, t: f64, pairs: &Pairs) -> bool {
     dot(p.field.samples[i].n, p.settings.pull).abs() >= ACROSS
         && pairs.narrow[i]
-        && (t < p.nominal - SAME_LENGTH || !super::taper::behind_a_taper(p, i, t, pairs, true))
+        && (t < p.nominal - SAME_LENGTH
+            || (!super::taper::behind_a_taper(p, i, t, pairs, true) && pairs.step_end[i].is_none()))
+}
+
+/// A bar's end is about as wide across as it is long: the widest chord of the end's skin is at
+/// most this many times its least chord (our own choice). The bars of CamCraftLabs#1099 and
+/// #1115 are 1.0 to 1.8 times as wide as they are thick and their ends at least 0.6 of their
+/// thickness long, so their ends are within 3; the foot ring of CamCraftLabs#1365 is 4.3, and a
+/// rim or a lip runs across the end of a wide part, 10 times and more.
+const BAR_END: f64 = 3.0;
+
+/// A step rises at most this share of the end's thickness above the wall it rises from (our own
+/// choice): the wall round a thick end is a wall of the same part, never a pocket floor or the
+/// land under a hole. The stepped bars of this rule's tests (CamCraftLabs#1063, #1115) have ends
+/// 1.2 to 1.5 times as thick as the wall, and the part of CamCraftLabs#1099 is 1.37; the foot
+/// ring of CamCraftLabs#1365 is 1.8 times as thick as the floor it stands on, the top of a block
+/// with a deep hole 5 times as thick as the land under the hole, and a small step of
+/// CamCraftLabs#1099 item 2 (1.08 times) is no finding either, as `LIKE_MOST` keeps it out.
+const RISE_MOST: f64 = 0.4;
+
+/// The face of a thick end is at most this many times the face of the wall it rises from (our own
+/// choice): a thick end is a local thickening of the wall, its own face no wider than the wall's.
+/// A face much wider than the wall under it is the part's own face with a pocket or a hole in it
+/// -- the top of a block with a deep hole or a notch in its side (CamCraftLabs#1100) -- and no
+/// step end. The bars of CamCraftLabs#1099 and #1063 have ends far shorter than the wall they
+/// rise from.
+const END_AREA: f64 = 1.0;
+
+/// How far past a side of a thick end the part is looked for, as a share of the end's thickness (our
+/// own choice): an end face with 5 degrees of draft is 0.09 of its height out at its foot.
+const DRAFT: f64 = 0.1;
+
+/// The places along each side of a thick end where the part is looked for (our own choice): the end
+/// of the bar of CamCraftLabs#1099 is 3.6 mm wide, so they are 0.23 mm apart there.
+const PLACES: usize = 16;
+
+/// The step up to a thick end at the end of the part (`step_end`).
+#[derive(Clone, Copy)]
+pub(super) struct Step {
+    /// How thick the wall is that the end rises from: it tells the height of the end from the width of
+    /// a bar (`super::bar::without_widths`).
+    pub(super) from: f64,
+    /// The upright skin that joins the two and does not reach the skin across, as the sides of a bar
+    /// do: a measure from it, or to it, is how long the end is. None behind a taper, whose land has a
+    /// rule of its own (`super::bar::lands`).
+    pub(super) riser: Option<usize>,
+}
+
+/// The step when the measure at sample `i` (thickness `t`) is the thick end of a step at the end of
+/// the part (CamCraftLabs#1099): the pair of its two skins carries this one thickness across, the
+/// wall goes on past one side of the end's skin only (`one_side_goes_on`), that skin is about as wide
+/// across as it is long (`BAR_END`), and a skin beside that end joins it to a wall a little thinner
+/// -- a skin whose rays meet the same skin across at a thickness between `(1 - RISE_MOST) * t` and
+/// `(1 - LIKE_MOST) * t`, and the end's own face is no wider than that wall's face (`END_AREA`).
+/// The step says the region is the thick end of the wall it rises from, as
+/// a taper says the land behind it is (`taper::led`): the pair and the step are the evidence, not
+/// the number of samples on the end. A raised section in the middle of a bar joins a thinner wall
+/// across a step too, but the wall goes on past both sides of it, and it is no such end; a pocket
+/// floor or the land under a hole is far thinner than the face over it, and `RISE_MOST` leaves
+/// those out. Gives the wall that the end rises from, the thickest where there are more.
+pub(super) fn step_end(p: &Part, i: usize, t: f64, pairs: &Pairs) -> Option<Step> {
+    let f = p.field;
+    let s = &f.samples[i];
+    let g = pairs.far[i]?;
+    let o = pairs.own[i];
+    let across = sub(s.p, scale(s.n, t));
+    // The pair carries this one thickness across: every ray meets the skin across at about `t`.
+    let one = |a: usize, b: usize| {
+        let near = |t_o: f64| (t_o - t).abs() <= LIKE_MOST * t + SAME_LENGTH;
+        pairs.rays.get(&(a, b)).is_some_and(|list| {
+            list.first().is_some_and(|&t_o| near(t_o)) && list.last().is_some_and(|&t_o| near(t_o))
+        })
+    };
+    // The skin `end` is about as wide across as it is long: the end of a bar, not a rim running across
+    // the end of a wide part.
+    let square = |end: usize, at: V, n: V| {
+        let widths = pairs.skins.across_widths(p.mesh, end, (at, n));
+        widths.is_some_and(|[a, b]| a.0.max(b.0) <= BAR_END * a.0.min(b.0) + SAME_LENGTH)
+    };
+    // A skin beside `end` joins it to a wall a little thinner: a skin `k` beside that one meets the
+    // pair's other skin at a thickness between `(1 - RISE_MOST)` and `(1 - LIKE_MOST)` of the step's.
+    let rises_from = |end: usize, other: usize| {
+        let of_pair = |k: usize| k == o || k == g;
+        let reaches = |h: usize| pairs.skins.beside(other).any(|x| x == h);
+        (pairs.skins.beside(end).filter(|&h| !of_pair(h)))
+            .flat_map(|h| pairs.skins.beside(h).map(move |k| (h, k)))
+            .filter(|&(_, k)| !of_pair(k))
+            .flat_map(|(h, k)| {
+                let walls = [thinnest(pairs, k, other), thinnest(pairs, other, k)];
+                let riser = Some(h).filter(|&h| !reaches(h) && !pairs.skins.is_sloped(h));
+                (walls.into_iter().flatten()).map(move |from| (k, Step { from, riser }))
+            })
+            .filter(|(k, step)| {
+                step.from < (1.0 - LIKE_MOST) * t - SAME_LENGTH
+                    && step.from >= (1.0 - RISE_MOST) * t - SAME_LENGTH
+                    && skin_area(p, pairs, end) <= END_AREA * skin_area(p, pairs, *k) + SAME_LENGTH
+            })
+            .map(|(_, step)| step)
+            .max_by(|a, b| {
+                let riser = a.riser.is_some().cmp(&b.riser.is_some());
+                a.from.total_cmp(&b.from).then(riser)
+            })
+    };
+    let end = |end: usize, at: V, n: V, other: usize| {
+        if !one(end, other) || !square(end, at, n) {
+            return None;
+        }
+        rises_from(end, other).filter(|_| one_side_goes_on(p, &pairs.skins, end, (at, n), t))
+    };
+    end(o, s.p, s.n, g).or_else(|| end(g, across, f.back[i], o))
+}
+
+/// True when the part goes on past one of the four sides of `skin` only, over the thickness `t` under
+/// it: the wall that a thick end rises from (CamCraftLabs#1099). Past the three others nothing is
+/// level with the end, from its skin to the skin across. `stands_out` looks just under the skin, over
+/// the top of a wall that is a little thinner, and so finds an end at a raised section in the middle
+/// of a bar too. The sides are those of the whole skin, not of a chord, which may stop at a hole.
+fn one_side_goes_on(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), t: f64) -> bool {
+    let Some([(_, d, _), (_, e, _)]) = skins.across_widths(p.mesh, skin, (at, n)) else {
+        return false;
+    };
+    let ends = |way: V| {
+        let corners = skins.tris(p.mesh, skin).flat_map(|k| [k.a, k.b, k.c]);
+        corners.fold(0.0, |most: f64, q| most.max(dot(sub(q, at), way)))
+    };
+    let goes_on = |way: V, along: V| {
+        let (lo, hi) = (-ends(scale(along, -1.0)), ends(along));
+        // Just over the level of the skin.
+        let side = add(scale(way, ends(way) + DRAFT * t), scale(n, SAME_LENGTH));
+        (0..PLACES).any(|k| {
+            let x = lo + (hi - lo) * (k as f64 + 0.5) / PLACES as f64;
+            let q = add(at, add(side, scale(along, x)));
+            let under = p.mesh.hit(q, scale(n, -1.0));
+            inside(p.mesh, q, way) || under.is_some_and(|(fall, _)| fall <= t + 3.0 * SAME_LENGTH)
+        })
+    };
+    let sides = [(d, e), (scale(d, -1.0), e), (e, d), (scale(e, -1.0), d)];
+    sides.into_iter().filter(|&(w, a)| goes_on(w, a)).count() == 1
+}
+
+/// The area of the triangles of a skin, summed over the mesh, in mm^2.
+fn skin_area(p: &Part, pairs: &Pairs, skin: usize) -> f64 {
+    pairs.skins.tris(p.mesh, skin).map(|t| t.area).sum()
+}
+
+/// The thinnest wall a skin `k` carries to the skin `across`, from either side of the pair.
+fn thinnest(pairs: &Pairs, k: usize, across: usize) -> Option<f64> {
+    pairs.thinnest.get(&(k, across)).copied()
 }
 
 /// A skin of a measure that is narrower than the nominal wall.

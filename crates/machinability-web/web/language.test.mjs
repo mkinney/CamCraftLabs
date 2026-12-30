@@ -47,7 +47,16 @@ test("a choice is sent, kept, marked on the result and checked again", () => {
 
 test("the checker's words in the status line have their language", () => {
   const p = page("nl");
-  assert.deepEqual(p.language.words("2 problemen"), { tag: "span", lang: "nl", textContent: "2 problemen" });
+  assert.deepEqual(p.language.words("2 problemen"), { tag: "span", lang: "nl", dir: "ltr", textContent: "2 problemen" });
+});
+
+test("a right-to-left language turns the result, and English turns it back", () => {
+  const p = page();
+  p.choose("ar");
+  assert.deepEqual(p.results.map((r) => r.dir), ["rtl", "rtl"]);
+  assert.equal(p.language.words("مشكلتان").dir, "rtl");
+  p.choose("en");
+  assert.deepEqual(p.results.map((r) => r.dir), ["ltr", "ltr"]);
 });
 
 test("a kept language comes back, and one that the page does not have is English", () => {

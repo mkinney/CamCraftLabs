@@ -6,9 +6,9 @@ body.dragging::after { content: "Drop the STEP or STL file or the SolidCraft des
 .install code { overflow-wrap: anywhere; }
 /* The advice for a first pour, after the findings (CamCraftLabs#1406): a line for each step, more on a click. */
 .pour h3 { margin: 1rem 0 0.25rem; }
-.pour ol { margin: 0; padding-left: 2rem; }
+.pour ol { margin: 0; padding-inline-start: 2rem; }
 .pour li { margin: 0.25rem 0; overflow-wrap: anywhere; }
 .pour summary { cursor: pointer; }
 .pour details p { margin: 0.25rem 0; }
-.pour details ul { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.9em; color: var(--muted); }
-.pour .safety { border-left: 4px solid var(--sev-will-fail); padding-left: 0.5rem; }
+.pour details ul { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.1rem; font-size: 0.9em; color: var(--muted); }
+.pour .safety { border-inline-start: 4px solid var(--sev-will-fail); padding-inline-start: 0.5rem; }

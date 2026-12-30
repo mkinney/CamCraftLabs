@@ -20,7 +20,7 @@ use crate::settings::Settings;
 use crate::topo::middle;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod bar;
 mod drafted;
@@ -97,6 +97,12 @@ pub struct Region {
     pub hi: f64,
     /// Its measures are of the land behind a taper, by the added measure of CamCraftLabs#1053.
     pub land: bool,
+    /// Its samples on the thick end of an upright step at the end of the part, each with how thick the
+    /// wall is that the end rises from (CamCraftLabs#1099).
+    pub steps: BTreeMap<usize, f64>,
+    /// The faces of the steps up to those ends, each with that thickness: a measure from one of them is
+    /// how long the end is, no wall (`bar::without_widths`).
+    pub risers: BTreeMap<usize, f64>,
 }
 
 impl Region {
@@ -112,6 +118,8 @@ impl Region {
             hi: *least.get(walls.len().checked_sub(1 + stray)?)?,
             walls,
             land: false,
+            steps: BTreeMap::new(),
+            risers: BTreeMap::new(),
         })
     }
 }
