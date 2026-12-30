@@ -315,8 +315,9 @@ fn cut_into_a_solid(mesh: &Mesh, (at, n): (V, V), side: V, (t, nominal): (f64, f
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
 /// of the part: past one end of a chord through the point the part ends, as at the land of a
 /// tapered edge. The chords asked are the two of `Skins::across_widths` without one that has
-/// nothing of the part under either end, the shorter; one with nothing under either end cut a
-/// corner of a raised section on a narrow bar (CamCraftLabs#1578, #1589).
+/// nothing of the part under either end, the shorter: that one runs from side to side of a narrow bar
+/// and does not tell where the bar ends (CamCraftLabs#1578, #1589). Where neither is left, the least
+/// chord in any direction is asked.
 pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), t: f64) -> bool {
     let ask = |(w, d, (lo, hi)): Width| {
         let past = past_end((lo, hi));
@@ -332,14 +333,9 @@ pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), 
         let ends = [lo - past, hi + past];
         ends.iter().any(|&x| goes_on::beneath(p, (at, n, w.1), x))
     };
-    match skins.across_widths(p.mesh, skin, (at, n)) {
-        Some(ws) => ws
-            .into_iter()
-            .filter(under)
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .is_some_and(ask),
-        None => skins.width(p.mesh, skin, at, n).is_some_and(ask),
-    }
+    let two = skins.across_widths(p.mesh, skin, (at, n));
+    let shorter = (two.into_iter().flatten().filter(under)).min_by(|a, b| a.0.total_cmp(&b.0));
+    (shorter.or_else(|| skins.width(p.mesh, skin, at, n))).is_some_and(ask)
 }
 
 /// True when the measure at sample `i` (thickness `t`) is the height of an end of the part that is
