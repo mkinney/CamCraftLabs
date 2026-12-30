@@ -1,1 +1,2 @@
 - `MOLD-WALL-VAR` no longer takes the width of a bar for a main wall: a bar 2.5 to 2.7 mm thick and 2.88 mm wide gives no finding, and a bar whose thickness really varies gives its thickness at both ends, not its width.
+- `MOLD-WALL-VAR` finds a short thick end at the end of a bar: a bar 1.9 mm thick and 3.6 mm wide, with an end 1.6 mm long and 2.6 mm thick, now gives 1.90 to 2.60 mm. The finding names the height of such an end, not its width or its length (CamCraftLabs#1099).
