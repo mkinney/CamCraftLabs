@@ -200,7 +200,7 @@
   "field.intent.finish": "Felület Ra (0 = marad)",
   "field.intent.finish.help": "Az előírt felületi minőség, Ra mikrométerben. 0: nem változik, a tervé marad.",
   "field.intent.hardened": "Edzett (acéloknál)",
-  "field.intent.hardened.help": "yes: megmunkálás után edzett acél alkatrész (MACH-HARDEN); no: nem edzett. Üres: nem változik.",
+  "field.intent.hardened.help": "yes: megmunkálás után edzett acél alkatrész; no: nem edzett. Üres: nem változik.",
   "field.intent.machine.help": "Ezek egyike: {machines}. Üres: nem változik.",
   "field.intent.material.help": "Egy anyag az értékelés párbeszédablakának listájából, a neve vagy az azonosító szerint. Üres: nem változik.",
   "field.intent.remove": "Mezők eltávolítása",

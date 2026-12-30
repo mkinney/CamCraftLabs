@@ -44,13 +44,13 @@ fn a_part_with_no_findings_gets_a_plain_summary() {
 
     let text = cli(&["analyze", &data(CLEAN)]);
     assert!(text.contains(&a.summary), "{text}");
-    assert!(text.contains("section Limits"), "{text}");
+    assert!(text.contains("docs/machinability.md#limits\n"), "{text}");
     assert!(!text.contains("No findings"), "{text}");
     let md = cli(&["analyze", &data(CLEAN), "--format", "markdown"]);
     // After the head line of CamCraftLabs#282, as in the text.
     assert!(md.starts_with("## clean.brep.json  -  score "), "{md}");
     assert!(md.contains(&format!("\n{}\n", a.summary)), "{md}");
-    assert!(md.contains("section Limits"), "{md}");
+    assert!(md.contains("docs/machinability.md#limits\n"), "{md}");
     assert!(!md.contains("No findings"), "{md}");
     let page = cli(&["render", &data(CLEAN), "--page"]);
     // The page has the one-line headline of CamCraftLabs#337 (tests/clean_page.rs).

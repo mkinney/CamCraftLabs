@@ -200,7 +200,7 @@
   "field.intent.finish": "表面粗糙度 Ra（0 = 不变）",
   "field.intent.finish.help": "要求的表面粗糙度，Ra，单位为微米。0：保持设计中的。",
   "field.intent.hardened": "已淬硬（钢）",
-  "field.intent.hardened.help": "yes：钢零件在加工后淬火（MACH-HARDEN）；no：不淬硬。留空：保持不变。",
+  "field.intent.hardened.help": "yes：钢零件在加工后淬火；no：不淬硬。留空：保持不变。",
   "field.intent.machine.help": "可选其一：{machines}。留空：保持不变。",
   "field.intent.material.help": "评级对话框列表中的材料，按名称或 ID 指定。留空：保持不变。",
   "field.intent.remove": "移除字段",

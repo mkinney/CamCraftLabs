@@ -9,7 +9,7 @@
   "intent.square_fit": "в джобовете му влиза нещо с остри ъгли",
   "intent.stock": "заготовка {x} x {y} x {z} mm",
   "intent.tool": "най-малък инструмент {diameter} mm",
-  "list.not_checked": "Не е проверено: вижте https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Не е проверено: вижте https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "готово",
   "log.faces": ", повърхности: {n}",
   "log.failed": "неуспешно: {reason}",

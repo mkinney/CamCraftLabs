@@ -82,7 +82,7 @@ plugins from a file only.)
    hole or a small radius** is a call for agents and scripts only (see **Agents** below).
 3. Click **Check part**. The dialog **Settings** opens (material, coolant, tool directions, smallest
    tool radius, stock, machine, and whether a steel part is hardened after machining); the defaults
-   are fine for a first try, and the next time it shows what you chose. Click **Run**. Then the
+   are fine for a first try, and the next time it shows what you chose. Click **Apply**. Then the
    **Machinability** panel opens on the right with the score, the verdict, the setups and the
    findings. If the list is cut off, make the panel taller, or close or fold a panel that stands
    beside it in the same column.

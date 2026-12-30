@@ -9,7 +9,7 @@
   "intent.square_fit": "nelle sue tasche entra qualcosa ad angoli vivi",
   "intent.stock": "grezzo {x} x {y} x {z} mm",
   "intent.tool": "utensile più piccolo {diameter} mm",
-  "list.not_checked": "Non controllato: vedi https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Non controllato: vedi https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "completato",
   "log.faces": ", {n} facce",
   "log.failed": "non riuscito: {reason}",

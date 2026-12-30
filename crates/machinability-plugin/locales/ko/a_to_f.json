@@ -200,7 +200,7 @@
   "field.intent.finish": "표면 거칠기 Ra (0 = 유지)",
   "field.intent.finish.help": "요구 표면 거칠기, Ra는 µm 단위. 0: 설계의 값 유지.",
   "field.intent.hardened": "경화(강)",
-  "field.intent.hardened.help": "yes: 가공 후 담금질한 강 파트(MACH-HARDEN). no: 경화되지 않음. 비어 있으면: 유지.",
+  "field.intent.hardened.help": "yes: 가공 후 담금질한 강 파트. no: 경화되지 않음. 비어 있으면: 유지.",
   "field.intent.machine.help": "{machines} 중 하나. 비어 있으면: 유지.",
   "field.intent.material.help": "평가 대화상자 목록의 재질을 이름 또는 ID로 지정. 비어 있으면: 유지.",
   "field.intent.remove": "필드 삭제",

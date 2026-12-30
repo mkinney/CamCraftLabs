@@ -1612,7 +1612,7 @@
   "page.injection": {"from": "8d6654ce", "text": "射出成形"},
   "page.mold": {"from": "ab950389", "text": "{material} を {machine} で成形する二プレート金型です。部品を成形収縮 {percent} % で拡大し、{x} x {y} x {z} mm のブロックをパーティング面 (Z {height} mm) で固定側（下、スプルー付き）と可動側（上、エジェクタピン付き）に分割します。切り取りは {n} 回です。{make} で SolidCraft のコマンドスクリプトとして書き出します。"},
   "page.no_machine": {"from": "d849e8e2", "text": "成形機が指定されていないため、金型は描かれません。{ids} のいずれかを指定して {option} を追加してください。金型の寸法は成形機のノズル、ショット、型締めに合わせて決まり、既定の成形機はありません。"},
-  "page.notes": {"from": "92804cc7", "text": "注記：これはメッシュ上のサンプルによるふるい分けであり、証明ではありません。制限値は規則表の規則で、それぞれに出典があります。検査しない項目: docs/mold.md の Limits of the geometry の節。金型は計画案です。{make} で SolidCraft のコマンドスクリプトとして書き出します。"},
+  "page.notes": {"from": "b69e77ea", "text": "注記：これはメッシュ上のサンプルによるふるい分けであり、証明ではありません。制限値は規則表の規則で、それぞれに出典があります。金型は計画案です。{make} で SolidCraft のコマンドスクリプトとして書き出します。検査しない項目: https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md#limits-of-the-geometry"},
   "page.part": {"from": "fc0dadb1", "text": "部品"},
   "page.part.legend": {"from": "e15282c6", "text": "番号付きの点は、下の同じ番号の問題がある箇所です。印の付いた面は重大度で色分けされています。二つ目の図は反対側の角から見たもので、一つ目の図で隠れる面を確認できます。型抜き方向はどちらの図でも上向きです。"},
   "page.part_only": {"from": "8f489a9e", "text": "このページは部品だけを検査します。{make} は湯口、押湯、エアベントを含めて金型を計画します。"},

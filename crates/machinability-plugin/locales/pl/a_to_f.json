@@ -204,7 +204,7 @@
   "field.intent.finish": "Powierzchnia Ra (0 = zostaw)",
   "field.intent.finish.help": "Wymagana jakość powierzchni, Ra w mikrometrach. 0: zachowaj projektową.",
   "field.intent.hardened": "Hartowana (stal)",
-  "field.intent.hardened.help": "yes: część stalowa hartowana po obróbce (MACH-HARDEN); no: niehartowana. Puste: zachowaj.",
+  "field.intent.hardened.help": "yes: część stalowa hartowana po obróbce; no: niehartowana. Puste: zachowaj.",
   "field.intent.machine.help": "Jedna z: {machines}. Puste: zachowaj.",
   "field.intent.material.help": "Materiał z listy w oknie oceny, po nazwie lub po id. Puste: zachowaj.",
   "field.intent.remove": "Usuń pola",

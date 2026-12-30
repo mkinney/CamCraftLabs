@@ -1612,7 +1612,7 @@
   "page.injection": {"from": "8d6654ce", "text": "사출 성형"},
   "page.mold": {"from": "ab950389", "text": "{machine}용 {material} 두 장 플레이트 금형: 부품은 수축 {percent} %만큼 크게 조정되며, {x} x {y} x {z} mm 블록이 분형면 (Z {height} mm)에서 고정측 (아래, 스프루와 함께)과 가동측 (위, 이젝터 핀과 함께)의 절반으로 분할됨, {n}개의 절단. {make}가 SolidCraft 명령 스크립트로 씁니다."},
   "page.no_machine": {"from": "d849e8e2", "text": "기계가 주어지지 않아 금형이 그려지지 않았습니다. {ids} 중 하나로 {option}을 추가하세요: 금형은 기계의 노즐, 샷 및 클램프에 맞춰 크기가 정해지며, 기본 기계는 없습니다."},
-  "page.notes": {"from": "92804cc7", "text": "참고: 메시 위의 샘플로 하는 스크리닝이며, 증명이 아닙니다. 한계는 규칙 표의 규칙들로서, 각각 출처를 가집니다. 검사하지 않는 것: docs/mold.md, Limits of the geometry 절. 금형은 하나의 계획입니다: {make}가 SolidCraft 명령 스크립트로 씁니다."},
+  "page.notes": {"from": "b69e77ea", "text": "참고: 메시 위의 샘플로 하는 스크리닝이며, 증명이 아닙니다. 한계는 규칙 표의 규칙들로서, 각각 출처를 가집니다. 금형은 하나의 계획입니다: {make}가 SolidCraft 명령 스크립트로 씁니다. 검사하지 않는 것: https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md#limits-of-the-geometry"},
   "page.part": {"from": "fc0dadb1", "text": "부품"},
   "page.part.legend": {"from": "e15282c6", "text": "번호가 붙은 점은 아래에서 그 번호의 문제가 있는 장소입니다; 표시된 면은 심각성에 따라 색으로 표시됩니다. 두 번째 그림은 첫 번째 그림이 가리는 면을 보기 위한 다른 코너입니다. 빠지는 방향은 두 그림 모두 위를 가리킵니다."},
   "page.part_only": {"from": "8f489a9e", "text": "이 페이지는 부품만 검사합니다. {make}가 스프루, 압탕 및 벤트가 있는 금형을 계획합니다."},

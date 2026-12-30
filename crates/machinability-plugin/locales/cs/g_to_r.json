@@ -9,7 +9,7 @@
   "intent.square_fit": "do jejích kapes přijde něco hranatého",
   "intent.stock": "polotovar {x} x {y} x {z} mm",
   "intent.tool": "nejmenší nástroj {diameter} mm",
-  "list.not_checked": "Nekontroluje se: viz https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "Nekontroluje se: viz https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "hotovo",
   "log.faces": ", ploch: {n}",
   "log.failed": "selhalo: {reason}",

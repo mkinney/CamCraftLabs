@@ -200,7 +200,7 @@
   "field.intent.finish": "Finish Ra (0 = behold)",
   "field.intent.finish.help": "Den krævede overfladefinish, Ra i mikrometer. 0: behold designets.",
   "field.intent.hardened": "Hærdet (stål)",
-  "field.intent.hardened.help": "yes: en ståldel, der bratkøles efter bearbejdningen (MACH-HARDEN); no: ikke hærdet. Tomt: behold.",
+  "field.intent.hardened.help": "yes: en ståldel, der bratkøles efter bearbejdningen; no: ikke hærdet. Tomt: behold.",
   "field.intent.machine.help": "En af: {machines}. Tomt: behold.",
   "field.intent.material.help": "Et materiale fra listen i vurderingsdialogen, med dets navn eller dets id. Tomt: behold.",
   "field.intent.remove": "Fjern felter",

@@ -200,7 +200,7 @@
   "field.intent.finish": "Acabamento Ra (0 = manter)",
   "field.intent.finish.help": "O acabamento de superfície exigido, Ra em micrômetros. 0: manter o do projeto.",
   "field.intent.hardened": "Temperado (aços)",
-  "field.intent.hardened.help": "yes: uma peça de aço temperada após a usinagem (MACH-HARDEN); no: sem têmpera. Vazio: manter.",
+  "field.intent.hardened.help": "yes: uma peça de aço temperada após a usinagem; no: sem têmpera. Vazio: manter.",
   "field.intent.machine.help": "Um destes: {machines}. Vazio: manter.",
   "field.intent.material.help": "Um material da lista do diálogo de avaliação, pelo nome ou pelo id. Vazio: manter.",
   "field.intent.remove": "Remover campos",

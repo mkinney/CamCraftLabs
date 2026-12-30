@@ -200,7 +200,7 @@
   "field.intent.finish": "फिनिश Ra (0 = वही)",
   "field.intent.finish.help": "ज़रूरी सरफेस फिनिश, Ra माइक्रोमीटर में। 0: डिज़ाइन वाली ही रखें।",
   "field.intent.hardened": "कठोर किया हुआ (स्टील)",
-  "field.intent.hardened.help": "yes: स्टील पार्ट, जिसे मशीनिंग के बाद क्वेंच किया जाता है (MACH-HARDEN); no: कठोर नहीं किया जाता। खाली: पहले वाला रखें।",
+  "field.intent.hardened.help": "yes: स्टील पार्ट, जिसे मशीनिंग के बाद क्वेंच किया जाता है; no: कठोर नहीं किया जाता। खाली: पहले वाला रखें।",
   "field.intent.machine.help": "इनमें से एक: {machines}। खाली: पहले वाली रखें।",
   "field.intent.material.help": "रेटिंग डायलॉग की सूची का कोई मटीरियल, उसके नाम या id से। खाली: पहले वाला रखें।",
   "field.intent.remove": "फ़ील्ड हटाएँ",
