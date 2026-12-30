@@ -47,8 +47,12 @@ keep its edits when a step that only reads fails, which no plugin calls (the `ru
 `crates/make-parametric-plugin/ci/coverage_check.py` is our own helper of that name). The release's
 modelling changes (tangent sketches that move when a design opens, Fillet and Chamfer and Shell
 fixes, the known limitations it lists) can move what a sequence sees; the CI lanes run the plugins on
-0.77.0 and name any result a sequence expects differently. No test gets weaker: every version text
-update keeps its test's assertion, and the tests read the pin.
+0.77.0 and name any result a sequence expects differently. One result differs, and this pull request
+mends it: in the `refused-corner-pin` sequence (CamCraftLabs#461) SolidCraft's fillet now answers
+"the fillet is larger than the faces beside its edges allow: a rail leaves the face it rolls on (the
+blend is larger than the faces allow, and adds material)" where 0.76.0 said only up to "allow". The
+sequence names the new words verbatim; the assertion is as strong as it was. No test gets weaker:
+every version text update keeps its test's assertion, and the tests read the pin.
 
 **Dropped.** Updating the v0.76.0 provenance comments to v0.77.0: false provenance, the sources were
 read at 0.76.0; the WIT trees are byte-identical, so nothing the code rests on moved. Moving
