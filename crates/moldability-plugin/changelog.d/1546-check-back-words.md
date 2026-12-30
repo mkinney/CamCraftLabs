@@ -1,1 +1,0 @@
-- Fixed: the Hungarian, German and Dutch of "The check of the part is back" name its steps with the words that agree with the words the sentence names (CamCraftLabs#1546).

@@ -1,1 +1,0 @@
-- `MOLD-WALL-VAR` finds more of the short thick ends of narrow bars when the sample spacing is wide (CamCraftLabs#1099). A few can still be missed there; a finer spacing finds nearly all of them.
