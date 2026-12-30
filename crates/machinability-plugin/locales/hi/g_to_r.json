@@ -14,7 +14,7 @@
   "log.faces": ", {n} फ़ेस",
   "log.failed": "विफल: {reason}",
   "log.file": "machinability प्लगइन {version}: पिछले {n} रन",
-  "log.line": "{when} {entry}, {design}{faces} पर, {limit} में से {used} MiB, {seconds} s: {result}",
+  "log.line": "{when} {entry}, {design}{faces} पर, {used} / {limit} MiB, {seconds} s: {result}",
   "log.no_clock": "(घड़ी नहीं)",
   "log.none": "अभी कोई रन नहीं।",
   "log.score": "स्कोर {score}, {n} टिप्पणियाँ",
