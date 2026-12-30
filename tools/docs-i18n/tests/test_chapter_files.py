@@ -32,6 +32,12 @@ class ChapterFiles(unittest.TestCase):
             self.assertEqual(mdbook.not_there(menu, folder),
                              ['guide/directory.md', 'guide/missing.md'])
 
+    def test_a_generated_chapter_is_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            menu = '- [Chapter](chapter.md)\n- [Generated](reference/commands.md)\n'
+            self.assertEqual(mdbook.not_there(menu, folder, frozenset({'reference/commands.md'})), ['chapter.md'])
+            self.assertEqual(mdbook.not_there(menu, folder), ['chapter.md', 'reference/commands.md'])
+
     def test_symlink_must_resolve_to_a_file(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
