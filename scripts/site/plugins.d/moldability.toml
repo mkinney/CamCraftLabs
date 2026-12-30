@@ -21,3 +21,19 @@ text = "one folder that you choose, to write that STEP file and read it back, an
 [[asks]]
 permissions = []
 text = "512 MiB of memory, more than SolidCraft's usual limit of 128 MiB, so the install screen asks you to allow it"
+
+# The three pictures (strips.py). Where each comes from: strips/README.md.
+[[strip]]
+picture = "part.webp"
+text = "Your part"
+alt = "A cover for electronics, open side up, before the check: thin walls that lean by 1.5 degrees, round corners, four screw bosses, two ribs and three vent slots."
+
+[[strip]]
+picture = "problem.webp"
+text = "Rib too thick: a sink mark"
+alt = "The same cover. A ring is round one of its ribs, and the sides of that rib are blue: it is thicker than the wall allows, so the face behind it sinks in as the plastic cools."
+
+[[strip]]
+picture = "mold.webp"
+text = "A mold for the part"
+alt = "The mold for this cover, open, its two halves beside each other. The hollow that the plastic fills is green: the walls, the bosses, the ribs and the slots of the cover are in it."

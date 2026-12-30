@@ -9,6 +9,7 @@
 *.sc          binary
 *.solidcraft  binary
 *.wasm        binary
+*.webp        binary
 
 # Fuzz inputs: the bytes are the test.
 harness/never-crash/corpus/**    binary

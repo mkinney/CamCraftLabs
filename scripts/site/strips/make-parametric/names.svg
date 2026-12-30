@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><!-- Four of the eight names and values that Scan gives for the sample plate (test_strips.py checks the values against its design). -->
+<style>text { font: 21px system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; fill: #1b1f24; } .v { font-weight: 700; text-anchor: end; } line { stroke: #9aa3af; } @media (prefers-color-scheme: dark) { text { fill: #e6e9ed; } line { stroke: #6b7480; } }</style>
+<text x="20" y="38">plate_length</text><text class="v" x="300" y="38">100 mm</text>
+<line x1="20" y1="54.5" x2="300" y2="54.5"/>
+<text x="20" y="84">fillet_radius</text><text class="v" x="300" y="84">3 mm</text>
+<line x1="20" y1="100.5" x2="300" y2="100.5"/>
+<text x="20" y="130">m6_clearance</text><text class="v" x="300" y="130">6.6 mm</text>
+<line x1="20" y1="146.5" x2="300" y2="146.5"/>
+<text x="20" y="176">pocket_depth</text><text class="v" x="300" y="176">4 mm</text>
+</svg>

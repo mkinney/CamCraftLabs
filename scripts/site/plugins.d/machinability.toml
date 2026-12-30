@@ -30,3 +30,19 @@ text = "the clock, for its log"
 [[asks]]
 permissions = []
 text = "512 MiB of memory, more than SolidCraft's usual limit of 128 MiB, so the install screen asks you to allow it"
+
+# The three pictures (strips.py). Where each comes from: strips/README.md.
+[[strip]]
+picture = "part.webp"
+text = "Your part"
+alt = "A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot."
+
+[[strip]]
+picture = "problem.webp"
+text = "Hard to mill: square corners"
+alt = "The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them."
+
+[[strip]]
+picture = "fixed.webp"
+text = "Fixed with one click"
+alt = "The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket."

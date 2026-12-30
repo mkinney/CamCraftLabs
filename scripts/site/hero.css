@@ -88,6 +88,10 @@
   margin: 0;
   padding-left: 1.2em;
 }
+/* The strip of a plugin (strip.css) as the picture of its page. */
+.labs-hero .labs-strip {
+  margin: 0 auto;
+}
 /* The ground of a part picture is the card, in the dark too. */
 .labs-hero .mv-bg,
 .labs-thumb .mv-bg {
@@ -144,6 +148,9 @@
     flex: 0 0 210px;
     max-height: 105px;
   }
+  .labs-hero .labs-strip {
+    max-width: 38rem;
+  }
 }
 /* A phone: the first control of the tool stands on the first screen, below the picture. The way home
    is the name in the bar, so the link above the heading is left out; the picture speaks for itself,
@@ -174,6 +181,26 @@
   .labs-hero .mv-num,
   .labs-hero .mv-ring {
     display: none;
+  }
+  /* Beside each other here too, so that the control stays on the first screen. */
+  .labs-hero .labs-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .labs-hero .labs-strip li {
+    display: block;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .labs-hero .labs-strip img {
+    margin-bottom: 0.3rem;
+  }
+  .labs-hero .labs-strip li + li::before {
+    top: 1.5rem;
+    left: -0.75rem;
+    width: 0.5rem;
+    height: 0.9rem;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
   }
   .labs-hero-row {
     flex-wrap: nowrap;
