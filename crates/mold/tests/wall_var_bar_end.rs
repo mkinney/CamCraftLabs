@@ -127,24 +127,25 @@ fn a_step_in_the_middle_of_a_plate_is_no_thick_end() {
 }
 
 /// The profile of a raised section in the middle of a bar 1.9 mm thick: `long` mm long and `high`
-/// thick, `right` mm of the bar past it.
-fn raised(high: f64, long: f64, right: f64) -> [[f64; 2]; 6] {
-    let to = 8.0 + long;
+/// thick, with sides `slope` mm long on the left and on the right, `right` mm of the bar past it.
+fn raised(high: f64, long: f64, slope: (f64, f64), right: f64) -> [[f64; 2]; 6] {
+    let from = 8.0 + slope.0;
+    let to = from + long + slope.1;
     [
         [0.0, 1.9],
         [8.0, 1.9],
-        [8.0, high],
-        [to, high],
+        [from, high],
+        [from + long, high],
         [to, 1.9],
         [to + right, 1.9],
     ]
 }
 
-/// The part of the review of CamCraftLabs#1572 and the raised sections round it: the bar goes on past
-/// both sides, so the height of the section is no wall, however long, high and wide it is and however
-/// much of the bar is past it. Left out are the sections that hold a ball of 0.9 times their height:
-/// the ball makes those a wall (CamCraftLabs#1034), not the step. The width of a section named as a
-/// wall is not asked about.
+/// The part of the review of CamCraftLabs#1572 and the raised sections round it, stepped and with a
+/// slope on one side (CamCraftLabs#1578): the bar goes on past both sides, so the height of the
+/// section is no wall, however long, high and wide it is and however much of the bar is past it.
+/// Left out are the sections that hold a ball of 0.9 times their height: the ball makes those a wall
+/// (CamCraftLabs#1034), not the step. The width of a section named as a wall is not asked about.
 #[test]
 fn no_raised_section_in_the_middle_of_a_bar_is_a_thick_end() {
     // How long a section of this height is, where the bar goes on, when it holds that ball.
@@ -155,27 +156,29 @@ fn no_raised_section_in_the_middle_of_a_bar_is_a_thick_end() {
     let (mut wrong, mut asked) = (Vec::new(), 0);
     for high in [2.4, 2.6, 2.8, 3.1] {
         for long in [0.5, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8] {
-            if long >= holds(high) {
-                continue;
-            }
             for wide in [3.6, 5.0, 9.0] {
                 for right in [1.0, 8.4] {
-                    let top = raised(high, long, right);
-                    for spacing in [2.0, 1.0, 0.5] {
-                        let f = found(&top, wide, "pp", spacing);
-                        asked += 1;
-                        if f.iter().any(|x| x.contains(&format!("{high:.2} mm"))) {
-                            wrong.push(format!(
-                                "{high} x {long} x {wide}, {right} past it at {spacing}: {f:?}"
-                            ));
+                    for slope in [(0.0, 0.0), (0.7, 0.0), (0.0, 0.7)] {
+                        if long + slope.0 + slope.1 >= holds(high) {
+                            continue;
+                        }
+                        let top = raised(high, long, slope, right);
+                        for spacing in [2.0, 1.0, 0.5] {
+                            let f = found(&top, wide, "pp", spacing);
+                            asked += 1;
+                            if f.iter().any(|x| x.contains(&format!("{high:.2} mm"))) {
+                                wrong.push(format!(
+                                    "{high} x {long} x {wide}, {right} past it, {slope:?} at {spacing}: {f:?}"
+                                ));
+                            }
                         }
                     }
                 }
             }
         }
     }
-    assert!(asked > 300, "{asked}");
-    let top = raised(2.6, 1.6, 8.4);
+    assert!(asked > 1000, "{asked}");
+    let top = raised(2.6, 1.6, (0.0, 0.0), 8.4);
     for m in ["pp", "abs"] {
         let f = found(&top, 3.6, m, 0.25);
         assert!(f.is_empty(), "{m} at 0.25: {f:?}");
@@ -187,7 +190,7 @@ fn no_raised_section_in_the_middle_of_a_bar_is_a_thick_end() {
 #[test]
 fn a_bar_that_goes_on_at_another_thickness_does_not_end_at_the_step() {
     for past in [0.1, 0.6, 1.2, 2.1, 3.4] {
-        let mut top = raised(2.6, 1.6, 8.4);
+        let mut top = raised(2.6, 1.6, (0.0, 0.0), 8.4);
         top[4][1] = past;
         top[5][1] = past;
         for spacing in [2.0, 1.0, 0.5, 0.25] {
@@ -292,5 +295,53 @@ fn a_low_rib_in_the_middle_is_no_thick_end() {
     for spacing in [2.0, 1.0, 0.5] {
         let f = found(&top, 20.0, "pp", spacing);
         assert!(f.is_empty(), "{spacing}: {f:?}");
+    }
+}
+
+/// The step rule (CamCraftLabs#1099) and the taper rule (CamCraftLabs#1578) on one bar: a raised
+/// section in the middle is no wall, and the thick end of the same bar, behind a step or a taper, still
+/// is one. The section is the higher of the two, so a finding that took it for an end names 2.60 mm.
+/// The length of an upright section may be named as the thin wall, as before the two rules.
+#[test]
+fn a_bar_with_a_raised_section_and_a_thick_end_gives_the_end_only() {
+    for (slope, range) in [
+        ((0.0, 0.0), "to 2.30 mm"),
+        ((0.7, 0.0), "(1.90 to 2.30 mm"),
+        ((0.0, 0.7), "(1.90 to 2.30 mm"),
+    ] {
+        for rise in [0.0, 0.7] {
+            let mut top = raised(2.6, 1.1, slope, 8.4).to_vec();
+            let end = top[5][0] + rise;
+            top.extend([[end, 2.3], [end + 1.6, 2.3]]);
+            for spacing in [1.0, 0.5] {
+                let f = found(&top, 3.2, "pp", spacing);
+                assert!(
+                    has_range(&f, range),
+                    "{slope:?}, end behind {rise} at {spacing}: {f:?}"
+                );
+            }
+        }
+    }
+}
+
+/// The same thick section is an end where the bar stops at it, and none where the bar goes on: only
+/// what is past it tells (CamCraftLabs#1068, #1099, #1578). It is too short to hold a ball of 0.9 times
+/// its height, which would make it a wall in the middle too (CamCraftLabs#1034).
+#[test]
+fn the_same_section_is_a_wall_only_where_the_bar_stops() {
+    for left in [0.0, 0.7] {
+        let middle = raised(2.6, 1.1, (left, 0.0), 8.4);
+        for spacing in [1.0, 0.5] {
+            let f = found(&middle[..4], 3.2, "pp", spacing);
+            assert!(
+                has_range(&f, "(1.90 to 2.60 mm"),
+                "end, {left} at {spacing}: {f:?}"
+            );
+            let f = found(&middle, 3.2, "pp", spacing);
+            assert!(
+                f.iter().all(|x| !x.contains("2.60 mm")),
+                "middle, {left} at {spacing}: {f:?}"
+            );
+        }
     }
 }

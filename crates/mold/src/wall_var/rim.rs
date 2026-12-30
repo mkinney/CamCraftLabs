@@ -2,6 +2,7 @@
 //! height along the pull is not a wall of the part.
 //! Provenance: our own geometry; the shares are our own choices.
 
+use super::goes_on;
 use super::land::Land;
 use super::skin::{Skins, Width};
 use super::taper::Pairs;
@@ -314,11 +315,22 @@ fn cut_into_a_solid(mesh: &Mesh, (at, n): (V, V), side: V, (t, nominal): (f64, f
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
 /// of the part: past one end of its narrowest chord through the point the part ends, as at the land
 /// of a tapered edge. A pad or a ridge in the middle of a plate has the part on both sides (review
-/// of CamCraftLabs#1080).
+/// of CamCraftLabs#1080), and so has a raised section with the bar going on past it a little
+/// thinner: the part ends past the end of the chord only where no wall of that thickness lies under
+/// the end (CamCraftLabs#1578). The chord along the land is not asked: round a hole or a window it
+/// runs out over the taper, and between two side walls it ends in them (review of CamCraftLabs#1580).
 pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), t: f64) -> bool {
     skins
         .width(p.mesh, skin, at, n)
-        .is_some_and(|(w, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(w)))
+        .is_some_and(|(w, d, (lo, hi))| {
+            let past = past_end((lo, hi));
+            [(lo - past, -1.0), (hi + past, 1.0)]
+                .into_iter()
+                .any(|(x, way)| {
+                    ends_past(p.mesh, (at, n, d), x, way, t.min(w))
+                        && !goes_on::below(p, skins, skin, (at, n, d), x, t)
+                })
+        })
 }
 
 /// True when the measure at sample `i` (thickness `t`) is the height of an end of the part that is
@@ -345,9 +357,15 @@ pub(super) fn is_wide_end(p: &Part, i: usize, t: f64, least: f64, pairs: &Pairs)
 /// outside it. A rim's face ends at the rim's outer side; a floor's ends at the walls round it,
 /// and the part goes on under them.
 fn stands_out(mesh: &Mesh, (at, n, d): (V, V, V), (lo, hi): (f64, f64), depth: f64) -> bool {
-    let past = 0.05 * (hi - lo) + 1e-3;
+    let past = past_end((lo, hi));
     ends_past(mesh, (at, n, d), lo - past, -1.0, depth)
         || ends_past(mesh, (at, n, d), hi + past, 1.0, depth)
+}
+
+/// The point just past the end of the chord `lo..hi` (our own choice): 5 % of the chord, plus a
+/// rounding, so that a point on the chord's own end is not taken for past it.
+fn past_end((lo, hi): (f64, f64)) -> f64 {
+    0.05 * (hi - lo) + 1e-3
 }
 
 /// True when the point at `x` from `at` along `d`, a quarter of `depth` under the face (outward
