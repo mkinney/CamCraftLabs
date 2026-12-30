@@ -111,3 +111,84 @@ fn a_low_rib_in_the_middle_is_no_thick_end() {
         assert!(f.is_empty(), "{spacing}: {f:?}");
     }
 }
+
+/// The profile of a raised section in the middle of a bar 1.9 mm thick: `long` mm long and `high`
+/// thick, with sides `slope` mm long on the left and on the right, `right` mm of the bar past it.
+fn raised(high: f64, long: f64, slope: (f64, f64), right: f64) -> [[f64; 2]; 6] {
+    let from = 8.0 + slope.0;
+    let to = from + long + slope.1;
+    [
+        [0.0, 1.9],
+        [8.0, 1.9],
+        [from, high],
+        [from + long, high],
+        [to, 1.9],
+        [to + right, 1.9],
+    ]
+}
+
+/// The part of the review of CamCraftLabs#1572 and the raised sections round it, stepped and with a
+/// slope on one side (CamCraftLabs#1578): the bar goes on past both sides, so the height of the
+/// section is no wall, however long, high and wide it is and however much of the bar is past it.
+/// Left out are the sections that hold a ball of 0.9 times their height: the ball makes those a
+/// wall (CamCraftLabs#1034), not the step. The width of a section named as a wall is not asked
+/// about.
+#[test]
+fn no_raised_section_in_the_middle_of_a_bar_is_a_thick_end() {
+    // How long a section of this height is, where the bar goes on, when it holds that ball.
+    let holds = |high: f64| {
+        let r = 0.45 * high;
+        2.0 * (r * r - (1.9 - r) * (1.9 - r)).sqrt()
+    };
+    let (mut wrong, mut asked) = (Vec::new(), 0);
+    for high in [2.4, 2.6, 2.8, 3.1] {
+        for long in [0.5, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8] {
+            for wide in [3.6, 5.0, 9.0] {
+                for right in [1.0, 8.4] {
+                    for slope in [(0.0, 0.0), (0.7, 0.0), (0.0, 0.7)] {
+                        if long + slope.0 + slope.1 >= holds(high) {
+                            continue;
+                        }
+                        let top = raised(high, long, slope, right);
+                        for spacing in [2.0, 1.0, 0.5] {
+                            let f = found(&top, wide, "pp", spacing);
+                            asked += 1;
+                            if f.iter().any(|x| x.contains(&format!("{high:.2} mm"))) {
+                                wrong.push(format!(
+                                    "{high} x {long} x {wide}, {right} past it, {slope:?} at {spacing}: {f:?}"
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(asked > 1000, "{asked}");
+    let top = raised(2.6, 1.6, (0.0, 0.0), 8.4);
+    for m in ["pp", "abs"] {
+        let f = found(&top, 3.6, m, 0.25);
+        assert!(f.is_empty(), "{m} at 0.25: {f:?}");
+    }
+    assert!(wrong.is_empty(), "{}: {}", wrong.len(), wrong.join("\n"));
+}
+
+/// A thin lap lip at the foot of a tapered edge, common on a lid, or an end face that leans out:
+/// the wall still rises to the thick end before it (review of CamCraftLabs#1572 at cbd5f56b,
+/// kept by the ruling of CamCraftLabs#1578).
+#[test]
+fn a_tapered_edge_with_a_lap_lip_or_a_leaning_end_keeps_its_thick_end() {
+    let edge = |last: &[[f64; 2]]| [&[[0.0, 2.0], [12.0, 2.0], [14.1, 2.6]], last].concat();
+    for (last, thin) in [
+        (&[[14.5, 2.6], [14.5, 1.0], [15.5, 1.0]][..], "2.00"),
+        (&[[14.88, 2.6], [14.88, 0.5], [15.38, 0.5]][..], "2.00"),
+        (&[[14.88, 2.6], [14.88, 1.0], [17.88, 1.0]][..], "1.00"),
+        (&[[14.88, 2.6], [15.25, 0.0]][..], "2.00"),
+    ] {
+        for spacing in [1.0, 0.5] {
+            let f = found(&edge(last), 40.0, "pp", spacing);
+            let range = format!("({thin} to 2.60 mm");
+            assert!(has_range(&f, &range), "{last:?} at {spacing}: {f:?}");
+        }
+    }
+}
