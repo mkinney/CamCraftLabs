@@ -5,6 +5,7 @@
 // finding cards, the theme, the drop and the link code are the machinability page's own files, put
 // beside this one by build.sh. Text from the file and the rules is put in the page with textContent only.
 
+import { speak } from "./bidi.js";
 import { cleanItem } from "./clean.js";
 import { PLUGIN_TIP, designToStep } from "./design-file.js";
 import { createDropzone } from "./dropzone.js";
@@ -55,8 +56,7 @@ function option(id, name) {
 // `text` as a piece of a line that is in another language: the checker's words in an English line, or
 // the page's own words in a line of the checker (CamCraftLabs#1107).
 function words(text, language = $("language").value) {
-  const span = document.createElement("span");
-  span.lang = language;
+  const span = speak(document.createElement("span"), language);
   span.textContent = text;
   return span;
 }
@@ -75,13 +75,12 @@ function showChoices() {
   const process = $("process").value;
   $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
   $("process").value = process;
-  const none = option("", "None");
-  none.lang = "en";
+  const none = speak(option("", "None"), "en");
   $("machine").replaceChildren(none, ...choices.machines.map((m) => option(m.id, m.name)));
   $("machine").value = machine;
   showMaterials();
   // What a screen reader speaks in that language; findings.js marks its own English labels.
-  for (const id of ["process", "material", "machine", "findings", "problems"]) $(id).lang = $("language").value;
+  for (const id of ["process", "material", "machine", "findings", "problems"]) speak($(id), $("language").value);
 }
 
 async function changeLanguage() {
@@ -241,7 +240,7 @@ async function start() {
     if (!choices.ok) throw new Error(choices.error);
     module = started;
     $("language").replaceChildren(...choices.languages.map((l) => option(l.id, l.name)));
-    for (const o of $("language").options) o.lang = o.value; // each name is in its own language
+    for (const o of $("language").options) speak(o, o.value); // each name is in its own language
     showChoices();
     for (const id of ["language", "process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {

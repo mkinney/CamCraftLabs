@@ -184,7 +184,7 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
         if let Some(p) = press {
             check["press"] = json!({ "line": p.line(), "notes": p.notes, "fit": p });
         }
-        Ok(json!({
+        let mut out = json!({
             "ok": true,
             "check": check,
             "cards": cards,
@@ -192,7 +192,9 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
             "pour": mold::pour::advice(&s.process)?,
             "faces": faces(&brep),
             "reader": reader(&brep, unit),
-        }))
+        });
+        findings::bidi::answer(&mut out, machinability::text::language());
+        Ok(out)
     };
     match language_of(options).and_then(|tag| with_language(tag, run)) {
         Ok(v) => v.to_string(),

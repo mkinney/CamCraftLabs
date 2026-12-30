@@ -136,6 +136,7 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
         // What the hole and radius fixes would do on each finding (CamCraftLabs#312): the page
         // shows them as text, since it changes only sharp corners of a STEP file itself.
         out["fixes"] = json!(fixes);
+        findings::bidi::answer(&mut out, machinability::text::language());
         Ok(out)
     };
     match in_language(options, run) {

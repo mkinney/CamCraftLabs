@@ -1,0 +1,1 @@
+- The report page, the worksheet and the web page can show a language that is written from right to left: the texts and their marks go from right to left, and a value inside them keeps its sign, its range and its unit in order (`-0.375`, `1-5`, `0.5 mm`). No such language is in the list yet; Arabic comes next (CamCraftLabs#1106).

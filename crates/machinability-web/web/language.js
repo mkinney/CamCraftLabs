@@ -3,6 +3,8 @@
 // English. No native speaker has read the translations, so English is the start and the note says
 // so. Original code; `select` and `note` are the page's elements, so Node tests it without a page.
 
+import { speak } from "./bidi.js";
+
 const KEY = "machinability-language";
 
 const NOTE =
@@ -19,7 +21,7 @@ export function createLanguage({ select, note, results }, storage, changed) {
   const show = () => {
     note.hidden = select.value === "en";
     note.textContent = note.hidden ? "" : NOTE;
-    for (const el of results) el.lang = select.value;
+    for (const el of results) speak(el, select.value);
   };
   try {
     const kept = storage()?.getItem(KEY);
@@ -39,8 +41,7 @@ export function createLanguage({ select, note, results }, storage, changed) {
   });
   // The checker's words as a piece of an English line, marked with their language.
   const words = (text) => {
-    const span = select.ownerDocument.createElement("span");
-    span.lang = select.value;
+    const span = speak(select.ownerDocument.createElement("span"), select.value);
     span.textContent = text;
     return span;
   };
