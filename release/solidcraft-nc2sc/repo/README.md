@@ -48,7 +48,7 @@ You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugi
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-nc2sc`.
-   To pin a version, add its tag: `mkinney/solidcraft-nc2sc@v0.3.0`.
+   To pin a version, add its tag: `mkinney/solidcraft-nc2sc@v0.3.1`.
 3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for. This one asks for no
    command group and no folder: it reads only the file that you open, and hands SolidCraft one
