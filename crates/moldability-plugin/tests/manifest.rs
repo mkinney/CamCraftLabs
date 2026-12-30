@@ -67,7 +67,9 @@ fn every_entry_is_named_and_has_a_package_test_case() {
     for e in entries {
         let name = e["name"].as_str().unwrap();
         let (title, text) = manifest::entry_text(name).expect("named");
-        assert_eq!(e["input_schema"]["title"], title);
+        // The form of `check` is what **Settings** opens, and its title says so (CamCraftLabs#1505).
+        let form = if name == "check" { "Settings" } else { title };
+        assert_eq!(e["input_schema"]["title"], form);
         assert_eq!(e["input_schema"]["description"], text);
         assert!(
             e.get("label").is_none(),

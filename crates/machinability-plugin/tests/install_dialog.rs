@@ -71,17 +71,24 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
     for (e, (name, title, text)) in all.iter().zip(ENTRIES) {
         let (title, text) = (t(title), t(text));
         assert_eq!(e["name"], name);
-        assert_eq!(e["input_schema"]["title"], title, "{name}");
+        // The form of `rate` is what **Settings** opens, and its title says so (CamCraftLabs#1505).
+        let form = if name == "rate" {
+            t("entry.settings.title")
+        } else {
+            title
+        };
+        assert_eq!(e["input_schema"]["title"], form, "{name}");
         assert_eq!(e["input_schema"]["description"], text, "{name}");
         assert!(!title.is_empty() && title.len() <= 80, "{name}");
         assert!(text.ends_with('.') && !text.contains('\n'), "{name}");
         assert!(text.len() <= 160, "{name}: {}", text.len());
     }
-    // The names of CamCraftLabs#307, in its order of the entries. `fix` is the one that differs:
-    // the issue has "Fix this corner", but both finding numbers of its dialog default to 0, which
-    // is every sharp corner (CamCraftLabs#309, item (d)).
+    // The names of CamCraftLabs#307, in its order of the entries, with `rate` under the one name
+    // of the check (CamCraftLabs#1505). `fix` is the one that differs: the issue has "Fix this
+    // corner", but both finding numbers of its dialog default to 0, which is every sharp corner
+    // (CamCraftLabs#309, item (d)).
     for (entry, title) in [
-        ("rate", "Rate this design"),
+        ("rate", "Check part"),
         ("show", "Show a finding"),
         ("settings", "Settings"),
         ("fix", "Fix sharp corners"),
@@ -236,12 +243,12 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
     assert_eq!(
         with_slots,
         [
-            ("settings".to_string(), "Rate".to_string()),
+            ("settings".to_string(), "Check part".to_string()),
             ("fix".to_string(), "Fix corners".to_string()),
             ("intent-edit".to_string(), "Intent".to_string())
         ]
     );
-    assert_eq!(entry_text("rate").map(|(t, _)| t), Some("Rate this design"));
+    assert_eq!(entry_text("rate").map(|(t, _)| t), Some("Check part"));
     assert_eq!(entry_text("fix").map(|(t, _)| t), Some("Fix sharp corners"));
 }
 
@@ -273,7 +280,7 @@ fn no_button_shows_an_entry_id() {
     }
     // `set-intent` and `intent` have `model_group: false` (CamCraftLabs#395); **Intent** is
     // `intent-edit`, which opens `set-intent` filled with the design's intent (CamCraftLabs#396).
-    assert_eq!(buttons, ["Rate", "Fix corners", "Intent"]);
+    assert_eq!(buttons, ["Check part", "Fix corners", "Intent"]);
     let all = entries();
     let finding = all.iter().find(|e| e["name"] == "fix-finding");
     let finding = finding.expect("agents still call it");

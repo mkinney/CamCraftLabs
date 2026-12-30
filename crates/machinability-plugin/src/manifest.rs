@@ -79,7 +79,7 @@ pub fn description() -> &'static str {
 /// `docs/plugins.md` lists ("Menu and ribbon entries"), so the buttons are in a Machinability
 /// group of that tab and not in the Plugins tab.
 pub const RIBBON_TAB: &str = "Inspect";
-/// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
+/// The short labels of the ribbon buttons (CamCraftLabs#309, #1505: "Check part", "Fix corners"); the
 /// Plugins menu and the dialogs keep the entries' full names. Every entry SolidCraft gives a
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
 /// shows the entry's id (CamCraftLabs#384: "fix-finding"), and SolidCraft 0.60.2 refuses an
@@ -106,6 +106,21 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
     schema["title"] = json!(title);
     schema["description"] = json!(text);
     Ok(schema)
+}
+
+/// `schema` with the icon of entry `name` (CamCraftLabs#1505): a file of the package, in
+/// SolidCraft's icon SVG subset and palette (tests/icons.rs holds the rules). Every ribbon button
+/// of the plugin has one; without it, all of them show the generic plugin icon.
+fn iconed(name: &str, mut schema: Value) -> Value {
+    schema["x-solidcraft-icon"] = json!(format!("icons/{name}.svg"));
+    schema
+}
+
+/// `schema` as the form that **Settings** opens and fills with what is saved (CamCraftLabs#1505): its
+/// title is that of `settings`, because SolidCraft puts the title of the entry that a form runs over it.
+fn settings_form(mut schema: Value) -> Value {
+    schema["title"] = json!(t("entry.settings.title"));
+    schema
 }
 
 /// Budgets of one run. Fuel is at SolidCraft's default ceiling (100,000,000,000), so installing
@@ -141,26 +156,34 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     let mut entries = vec![
         // No slot: the form that SolidCraft opens for a button of its own has the defaults, and Run
         // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
-        // leaves it out of its menus too; **Rate** in the ribbon is the button of `settings`.
+        // leaves it out of its menus too; **Check part** in the ribbon is the button of `settings`.
         json!({"name": "rate", "effect": "edit", "job": true,
-         "input_schema": named("rate", options::rate_schema()?)?}),
+         "input_schema": settings_form(named("rate", options::rate_schema()?)?)}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
-         "input_schema": named("settings", event_schema())?,
+         "input_schema": iconed("settings", named("settings", event_schema())?),
          "slots": ribbon("settings")?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
         // Apply fix (CamCraftLabs#264): edits the design, as one undo step.
         json!({"name": "fix", "effect": "edit", "job": true,
-         "input_schema": named("fix", options::fix_schema())?,
+         "input_schema": iconed("fix", named("fix", options::fix_schema())?),
          "slots": ribbon("fix")?}),
     ];
     for name in PANEL_ENTRIES {
         // The fixes and the report are jobs (a fillet and a new rating may take long); the list
         // and the log are quick.
         let job = name.starts_with("fix-") || name == "report-save";
+        // The two save buttons are in the workspace ribbon (CamCraftLabs#1505), so each has an
+        // icon of its own.
+        let schema = named(name, event_schema())?;
+        let schema = if name == "report-save" || name == "log-save" {
+            iconed(name, schema)
+        } else {
+            schema
+        };
         entries.push(json!({"name": name, "effect": "edit", "job": job,
-         "input_schema": named(name, event_schema())?}));
+         "input_schema": schema}));
     }
     // The hole and radius fixes (CamCraftLabs#312): one tool entry for scripts and agents, and one
     // that **Fix this** and **Fix chosen** call for each.
@@ -185,18 +208,21 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     // **Intent** in the Inspect tab and **Edit intent** in the workspace (CamCraftLabs#396): open the
     // `set-intent` dialog filled with the design's intent, which that dialog alone cannot do.
     entries.push(json!({"name": crate::intent::EDIT_ENTRY, "effect": "read",
-     "input_schema": named(crate::intent::EDIT_ENTRY, event_schema())?,
+     "input_schema": iconed(crate::intent::EDIT_ENTRY,
+         named(crate::intent::EDIT_ENTRY, event_schema())?),
      "slots": ribbon(crate::intent::EDIT_ENTRY)?}));
     // **Confirm threads** (CamCraftLabs#616): writes the design's storage and rates again.
     entries.push(
         json!({"name": crate::tapped::ENTRY, "effect": "edit", "job": true,
-     "input_schema": named(crate::tapped::ENTRY, crate::tapped::schema())?}),
+     "input_schema": iconed(crate::tapped::ENTRY,
+         named(crate::tapped::ENTRY, crate::tapped::schema())?)}),
     );
     // **Show jaws** (CamCraftLabs#1085): draws the vise jaws of the ways to hold round the part
     // as fixture bodies, in one undo step; a ribbon button and an entry a script calls.
     entries.push(
         json!({"name": crate::jaws::ENTRY, "effect": "edit", "job": true,
-     "input_schema": named(crate::jaws::ENTRY, crate::jaws::schema()?)?}),
+     "input_schema": iconed(crate::jaws::ENTRY,
+         named(crate::jaws::ENTRY, crate::jaws::schema()?)?)}),
     );
     // **Make it** (CamCraftLabs#1295): rates the design and makes its page; `make-it-ask` opens the
     // dialog with the last answers. Neither has a button in the Model tab's Plugins group.

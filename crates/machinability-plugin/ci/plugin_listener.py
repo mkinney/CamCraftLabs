@@ -24,7 +24,8 @@ them into one body fails the step rather than check a smaller design (review of 
 
 The first page and the eight-body design run in English and in Hungarian (CamCraftLabs#1504): a saved
 language makes the listener read other tables, and one unpacked table costs more than the budget. The
-first page runs with saved settings that are not the default too (CamCraftLabs#1515).
+first page runs with saved settings that are not the default too (CamCraftLabs#1515), and as the step
+into the workspace, which also draws the newest rows of the saved log (CamCraftLabs#1505).
 
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
 `plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
@@ -65,6 +66,12 @@ LANGUAGES = ["en", "hu"]
 SAVED = {"material": "inconel-718", "coolant": "none", "directions": "6", "hardened": True,
          "tool_min_radius": 0.5, "stock": "given", "stock_x": 120.5, "stock_y": 80.25, "stock_z": 60.125,
          "travel": "custom", "travel_x": 400, "travel_y": 300, "travel_z": 250, "vise_width": 100}
+
+# The most rows of the log that the plugin keeps ready (src/runlog.rs NEWEST_ROWS, each of the panel's
+# width), and the event of the step into the workspace, which draws them (CamCraftLabs#1505). That step
+# has the listener's fixed fuel.
+LOG_ROWS = "\n".join(f"{i:02} ".ljust(28, "x") for i in range(40))
+ENTERED = {"workspace": "machinability"}
 
 
 def plugin_id(zip_path):
@@ -219,21 +226,22 @@ def install_capped(zip_path, solidcraft, scratch):
     return sc, os.path.join(plugins, plugin_id(zip_path)), review["approval"], []
 
 
-def speak(settings, pid, language, saved=None):
+def speak(settings, pid, language, saved=None, log=None):
     """Makes `settings` the folder of a user who chose `language`, and the dialog values `saved`, in plugin `pid`'s
-    Settings (src/component/language.rs)."""
+    Settings (src/component/language.rs), with the newest rows `log` of the run log."""
     path = user_data_path(settings, pid)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"language": language} | ({"settings": dict(saved, language=language)} if saved else {}), f)
+        json.dump({"language": language} | ({"settings": dict(saved, language=language)} if saved else {})
+                  | ({"log_rows": log} if log else {}), f)
 
 
-def first_page(sc, installed, approval, fuel, design, settings, want):
+def first_page(sc, installed, approval, fuel, design, settings, want, event_of=None):
     """The listener on a design that no check has seen, with the user settings that [`speak`] saved, if
-    any: it draws the whole first page of the panel (CamCraftLabs#1498). The fuel that it used, and why
+    any: it draws the whole first page of the panel (CamCraftLabs#1498). `event_of` adds to its event. The fuel that it used, and why
     the run is not a good one (None when it is)."""
     os.makedirs(settings, exist_ok=True)
-    params = {"design": {"document_id": "never-checked", "revision": REVISION}}
+    params = {"design": {"document_id": "never-checked", "revision": REVISION}} | (event_of or {})
     reply, err = sc_run(sc + ["exec", "--in", os.path.abspath(design), "plugin.run", json.dumps(
         {"path": installed, "approval": approval, "entry": "changed", "params": params})], settings)
     if err:
@@ -245,9 +253,9 @@ def first_page(sc, installed, approval, fuel, design, settings, want):
     return reply["usage"]["fuel_consumed"], "; ".join(wrong) or None
 
 
-def unchecked(sc, installed, approval, fuel, design, settings, want, name="unchecked"):
+def unchecked(sc, installed, approval, fuel, design, settings, want, name="unchecked", event_of=None):
     """[`first_page`] as a line in the log, and its problems."""
-    used, why = first_page(sc, installed, approval, fuel, design, settings, want)
+    used, why = first_page(sc, installed, approval, fuel, design, settings, want, event_of)
     if used is not None:
         print(f"{name}: listener used {used:,} of {fuel:,} fuel")
     return [f"{name}: listener: {why}"] if why else []
@@ -265,11 +273,13 @@ def listener(zip_path, designs, solidcraft, scratch):
     own = os.path.join(scratch, "parts")
     make_parts(solidcraft, own)
     parts = [(n, designs, "en") for n in MEMORY_PARTS] + [(n, own, lang) for n in LISTENER_PARTS for lang in LANGUAGES]
-    for lang, what, saved in [(lang, *x) for lang in LANGUAGES for x in (("defaults", None), ("saved", SAVED))]:
+    log = LOG_ROWS if pid == "machinability" else None  # Moldability keeps no log.
+    pages = [("defaults", None, None, None), ("saved", SAVED, None, None), ("entered", None, log, ENTERED)]
+    for lang, what, saved, lines, event_of in [(lang, *x) for lang in LANGUAGES for x in pages]:
         settings = os.path.join(scratch, f"settings-unchecked-{lang}-{what}")
-        speak(settings, pid, lang, saved)
+        speak(settings, pid, lang, saved, lines)
         fails += unchecked(sc2, installed2, approval2, half, os.path.join(own, f"part-{LISTENER_PARTS[0]}.sc"),
-                           settings, {"rated": False, "state": "not_rated"}, f"unchecked ({lang}, {what})")
+                           settings, {"rated": False, "state": "not_rated"}, f"unchecked ({lang}, {what})", event_of)
     for part, folder, lang in parts:
         name = f"{part} ({lang})"
         design = os.path.abspath(os.path.join(folder, f"part-{part}.sc"))

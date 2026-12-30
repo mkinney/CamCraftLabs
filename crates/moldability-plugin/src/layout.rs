@@ -36,7 +36,9 @@ pub const LIST_BUTTONS: [(&str, &str); 1] = [("show-all", "entry.show-all.title"
 pub const WORKSPACES: [Workspace; 1] = [Workspace {
     id: crate::manifest::ID,
     name: crate::manifest::NAME,
-    icon: "ws_design",
+    // Not the Design workspace's icon (CamCraftLabs#1505): the plugin's own workspace, looking a
+    // part over, from SolidCraft's icon set.
+    icon: "eye",
     groups: &[
         ("ribbon.group.setup", &["settings"]),
         ("ribbon.group.save", &["export-report"]),

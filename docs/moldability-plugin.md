@@ -44,7 +44,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   not say where the component is, for example after a move whose position is not captured, nothing is
   changed and the reason is shown.
 - **The panel** (CamCraftLabs#1386) has **Check part** (checks with the saved settings) and
-  **Settings** (entry `settings`, opens the dialog again) at the top. Under them stand one answer
+  **Settings** (entry `settings`, opens the dialog of `check`, titled **Settings** and filled with
+  the saved values, CamCraftLabs#1505) at the top. Under them stand one answer
   ("Ready to make", "Can be made, but costly" or "Can't be made yet"), how many kinds of problems
   there are to fix and to consider. When a part of the check could not run
   (`src/steps/open.rs`: no wall was measured, no wall limit for the material, no strain limit for

@@ -153,7 +153,9 @@ pub const PART_BUTTONS: [(&str, &str); 2] = [
 pub const WORKSPACES: [Workspace; 1] = [Workspace {
     id: super::ID,
     name: super::NAME,
-    icon: "ws_design",
+    // Not the Design workspace's icon (CamCraftLabs#1505): the plugin's own workspace, finding
+    // what is wrong with a part, from SolidCraft's icon set.
+    icon: "find_kinds",
     groups: &[
         (
             "ribbon.group.setup",

@@ -44,6 +44,8 @@ fn the_ribbon_opens_the_form_with_the_saved_settings() {
     );
     assert_eq!(settings["input_schema"]["x-solidcraft-dialog"], false);
     assert_eq!(settings["input_schema"]["properties"], json!({}));
+    // The title of the form says what it is (CamCraftLabs#1505).
+    assert_eq!(of("check")["input_schema"]["title"], "Settings");
     // SolidCraft leaves an entry without a slot that the panel names out of its menus.
     let ui = m["runtime"]["ui"].to_string();
     assert!(ui.contains("\"entry\":\"check\""), "{ui}");

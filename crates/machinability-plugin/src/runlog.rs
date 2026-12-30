@@ -16,6 +16,10 @@ use serde_json::Value;
 pub const KEEP: usize = 50;
 /// The longest line, in bytes.
 pub const LINE_BYTES: usize = 300;
+/// The user setting with the newest rows of the Log tab, broken to the panel's width ([`newest`]).
+pub const NEWEST: &str = "log_rows";
+/// The most rows in it.
+pub const NEWEST_ROWS: usize = 40;
 /// The work-folder file **Save log** writes.
 pub const LOG_FILE: &str = "machinability-log.txt";
 
@@ -120,6 +124,35 @@ pub fn rows(log: &[String]) -> Vec<(String, crate::report::Cell)> {
         return plugin_panel::text_rows("log", &[t("log.none").to_string()]);
     }
     plugin_panel::text_rows("log", &newest)
+}
+
+/// The newest rows of the Log tab for the step into the workspace (CamCraftLabs#1505), one per line.
+/// That step has a small fixed fuel, which a full log is over: reading and breaking 50 lines alone
+/// costs more. So the run that adds a line keeps these rows ready. `…` stands last when the log has
+/// more; the next check shows them all.
+pub fn newest(log: &[String]) -> String {
+    let lines = log.iter().rev();
+    let mut rows: Vec<String> = lines
+        .flat_map(|l| plugin_panel::wrap(l, plugin_panel::WIDTH))
+        .take(NEWEST_ROWS + 1)
+        .collect();
+    if rows.len() > NEWEST_ROWS {
+        rows.truncate(NEWEST_ROWS - 1);
+        rows.push("…".into());
+    }
+    rows.join("\n")
+}
+
+/// The panel rows of what [`newest`] kept, as the JSON text of the user setting. None before the first
+/// run of a version that keeps it.
+pub fn newest_rows(stored: Option<&str>) -> Vec<(String, crate::report::Cell)> {
+    let kept: String = stored
+        .and_then(|s| serde_json::from_str(s).ok())
+        .unwrap_or_default();
+    kept.lines()
+        .enumerate()
+        .flat_map(|(k, text)| plugin_panel::cell_row("log", k, &format!("log{k}"), text))
+        .collect()
 }
 
 /// SolidCraft's log line when a run could not be added to the run log. The run itself stands:

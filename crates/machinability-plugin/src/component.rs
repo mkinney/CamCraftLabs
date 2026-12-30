@@ -185,9 +185,10 @@ fn first_said(now: &Value, text: &str, jaws: Option<&JawsLine>) -> Result<(), Pl
     shown(now)
 }
 
-/// Draws the panel of a design that has no rating.
+/// Draws the panel of a design that has no rating. The saved log stands in the Log tab as after a
+/// run (CamCraftLabs#1505): a restart does not empty it.
 fn first(text: &str) -> Result<(), PluginError> {
-    redraw(crate::report::first(text))
+    redraw(crate::report::first_with_log(text, &log_lines()?))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {

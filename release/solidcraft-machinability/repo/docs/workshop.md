@@ -3,14 +3,14 @@
 Machinability rates how easy the open design is to mill on a 3-axis machine. It gives a score out
 of 100, a verdict, the setups the part needs and a list of findings, each marked on the part's own
 faces, and it fixes the common ones in one click. Once installed, it is the **Machinability** group
-on the ribbon's **Inspect** tab: click **Rate**.
+on the ribbon's **Inspect** tab: click **Check part**.
 
 ![The Machinability panel beside a block part, the faces of its sharp inside corners marked in blue](docs/cover.png)
 
 ## Score, verdict and setups
 
-**Rate** asks for the material, the tool directions, the smallest tool and the stock (the defaults
-are fine for a first try), then opens the panel. Its top gives the score, the verdict and each setup
+**Check part** asks for the material, the tool directions, the smallest tool and the stock (the
+defaults are fine for a first try), then opens the panel. Its top gives the score, the verdict and each setup
 with how it holds the part; the findings follow, the ones that cost the most points first.
 **Edit intent** keeps the material, machine and stock in the design, so every later rating uses them.
 

@@ -9,7 +9,7 @@
   "intent.square_fit": "포켓에 각진 것이 들어감",
   "intent.stock": "소재 {x} x {y} x {z} mm",
   "intent.tool": "가장 작은 공구 {diameter} mm",
-  "list.not_checked": "검사하지 않은 것: docs/machinability.md, Limits 절을 참조하세요.",
+  "list.not_checked": "검사하지 않은 것: https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits을(를) 참조하세요.",
   "log.done": "완료",
   "log.faces": ", 면 {n}개",
   "log.failed": "실패: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "저장",
   "ribbon.group.setup": "준비",
   "ribbon.intent-edit": "의도",
-  "ribbon.rate": "평가",
+  "ribbon.rate": "부품 검사",
   "row.places.one": "위치 {n}개",
   "row.places.other": "위치 {n}개",
   "row.points": ", -{points}점"
