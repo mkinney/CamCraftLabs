@@ -112,9 +112,13 @@ def cmd_check(a, src, pages) -> int:
         errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, _additions(a, src, lang, memory))
         lost, good, without = links.check(pages, a.out, lang, a.layout, src.path)
         errors += lost
+        errors += ['the page %s is on the generated list, but the book has it as a source page now: the list is '
+                   'stale, take the page out of it and translate it' % p
+                   for p in sorted(src.project.generated & set(pages))]
         if mdbook.SUMMARY in pages and src.project.mdbook:
             errors += ['the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % c
-                       for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang))]
+                       for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang),
+                                                 src.project.generated)]
         missing = len(jobs.pending(pages, memory, ui, _extra(a, src)))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang, src.project.skip_origins))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}

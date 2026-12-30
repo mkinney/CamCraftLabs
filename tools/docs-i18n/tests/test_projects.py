@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import checks  # noqa: E402
 import docs_i18n  # noqa: E402
 from glossary import Glossary  # noqa: E402
-from projects import SOLIDCRAFT, solidcraft_catalogue, solidcraft_labels  # noqa: E402
+from projects import CAMCRAFT, SOLIDCRAFT, solidcraft_catalogue, solidcraft_labels  # noqa: E402
 
 TERMS = ('rank\tterm\trisk\tdomain\tmeaning\tprojects\tcamcraft_strings\tsolidcraft_strings\ttotal_strings\tscore\texample\n'
          '1\tsketch\thigh\tcad\ta 2D drawing\ts\t0\t1\t1\t1\tx\n')
@@ -100,6 +100,12 @@ class Labels(unittest.TestCase):
     def test_notice_link_is_the_page_on_the_book_site(self):
         self.assertTrue(SOLIDCRAFT.official('docs/book/src', 'guide/parameters.md').endswith(
             'docs.solidcraft.io/guide/parameters.html'))
+
+    def test_the_generated_page_of_the_book_is_declared(self):
+        # CamCraftLabs#1585: SolidCraft generates reference/commands.md at build time and gitignores it;
+        # the translated book leaves it out, and no other project has a generated page.
+        self.assertEqual(SOLIDCRAFT.generated, frozenset({'reference/commands.md'}))
+        self.assertEqual(CAMCRAFT.generated, frozenset())
 
 
 class SolidCraftRun(unittest.TestCase):
