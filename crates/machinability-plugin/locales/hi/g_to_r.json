@@ -9,7 +9,7 @@
   "intent.square_fit": "इसकी पॉकेटों में कोई चौकोर चीज़ जाती है",
   "intent.stock": "स्टॉक {x} x {y} x {z} mm",
   "intent.tool": "सबसे छोटा टूल {diameter} mm",
-  "list.not_checked": "जाँचा नहीं गया: docs/machinability.md, सेक्शन Limits देखें।",
+  "list.not_checked": "जाँचा नहीं गया: https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits देखें।",
   "log.done": "पूरा हुआ",
   "log.faces": ", {n} फ़ेस",
   "log.failed": "विफल: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "सहेजें",
   "ribbon.group.setup": "तैयारी",
   "ribbon.intent-edit": "आवश्यकताएँ",
-  "ribbon.rate": "रेट करें",
+  "ribbon.rate": "पार्ट जाँचें",
   "row.places.one": "{n} जगह",
   "row.places.other": "{n} जगह",
   "row.points": ", -{points} अंक"
