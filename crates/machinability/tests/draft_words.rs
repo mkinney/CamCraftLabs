@@ -16,6 +16,7 @@ const WORDS: &[(&str, &str, &[&str])] = &[
     ("es", "paralelas al", &["escuadr", "perpendicular"]),
     ("fi", "suuntais", &["kohtisuor", "suorakulm"]),
     ("fr", "parallèles à", &["perpendiculaire", "équerre"]),
+    ("hi", "के समानांतर", &["समकोण", "लंबवत"]),
     ("hu", "párhuzamos", &["merőleges", "derékszög"]),
     ("it", "parallele all", &["perpendicolar"]),
     ("ja", "平行", &["直角", "垂直"]),

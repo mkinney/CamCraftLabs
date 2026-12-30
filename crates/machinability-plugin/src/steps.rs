@@ -181,7 +181,7 @@ pub fn follow(old: &Model, new: &mut Model, told: Option<&str>) -> Option<String
     // The number went up: the fix changed the part, and the check counts the changed part, whose
     // places the part before it did not have (CamCraftLabs#1546). That text has the full stop itself.
     Some(if after > before {
-        let line = line.trim_end_matches(['.', '。']);
+        let line = line.trim_end_matches(['.', '。', '।']);
         tf("step.fixed.more", &[("line", &line)])
     } else {
         line
