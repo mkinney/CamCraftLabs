@@ -4,6 +4,7 @@
 // design is made into STEP in the browser first (CamCraftLabs#430, design-file.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
+import { apart } from "./bidi.js";
 import { nearAxes } from "./boxes.js";
 import { cleanItem } from "./clean.js";
 import { INTENT_SET, PLUGIN_TIP, designToStep } from "./design-file.js";
@@ -100,8 +101,8 @@ function showResult(r, opts) {
   $("verdict").textContent = `(${a.verdict})`;
   showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
-    `${a.setups_text}. ` +
-    (a.setup_plan_text ? `Plan: ${a.setup_plan_text}. ` : "") +
+    `${apart(a.setups_text)}. ` +
+    (a.setup_plan_text ? `Plan: ${apart(a.setup_plan_text)}. ` : "") +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
@@ -225,11 +226,11 @@ async function applyFix(pick, from = null) {
   const grown = o.volume_after - o.volume_before;
   status.textContent = doneText(name, o, r.analysis.report.findings.length);
   $("fix-summary").textContent =
-    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
+    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${apart(o.verdict_after)}). ` +
     `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
   const lines = [];
   for (const [head, list] of [["Gone", o.gone], ["Still there", o.kept], ["New", o.new]]) {
-    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
+    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${apart(l.what)}`));
   }
   $("fix-lines").replaceChildren(...lines);
   showResult(r, request.options);

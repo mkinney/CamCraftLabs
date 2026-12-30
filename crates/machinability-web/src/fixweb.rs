@@ -66,6 +66,7 @@ fn fixed(name: &str, text: &str, r: &Request, options: &str) -> Result<Value, St
     out["fixes"] = json!(fixes);
     out["step"] = Value::String(done.step);
     out["outcome"] = json!(outcome);
+    findings::bidi::answer(&mut out, machinability::text::language());
     Ok(out)
 }
 

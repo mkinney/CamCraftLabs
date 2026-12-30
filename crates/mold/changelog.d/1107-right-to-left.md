@@ -1,0 +1,1 @@
+- The moldability page and the mold report can show a language that is written from right to left, with each value in its order (`-0.375`, `1-5`, `0.5 mm`). No such language is in the list yet; Arabic comes next (CamCraftLabs#1107).

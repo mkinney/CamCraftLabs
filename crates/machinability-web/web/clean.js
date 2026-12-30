@@ -3,6 +3,8 @@
 // as a link to the notes. The same words as the static page (crates/machinability/src/page.rs,
 // summary::no_problems and summary::checks_label). Original code.
 
+import { speak } from "./bidi.js";
+
 export const NO_PROBLEMS = "No problems found.";
 
 export const checksLabel = (n) => `What was checked (${n} check${n === 1 ? "" : "s"})`;
@@ -19,10 +21,7 @@ export function cleanItem(doc, checks, language = "en") {
     if (text) e.textContent = text;
     return e;
   };
-  const english = (e) => {
-    e.lang = "en";
-    return e;
-  };
+  const english = (e) => speak(e, "en");
   const li = make("li", "none");
   const head = english(make("p", "clean"));
   head.append(make("strong", "", NO_PROBLEMS));

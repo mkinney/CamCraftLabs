@@ -22,6 +22,9 @@ page = []
 # - spade (MIT OR Apache-2.0): constrained Delaunay triangulation, for our own face mesher.
 # No wasm-bindgen of our own; the page loads the module with plain imports (web/glue.js).
 [dependencies]
+# Our own workspace crate: the values in a right-to-left text; for the tests also the check of a
+# translation against its English (CamCraftLabs#1106).
+findings = { path = "../findings" }
 machinability = { path = "../machinability" }
 monstertruck-io = { version = "0.4.3", default-features = false, features = ["step"] }
 # The shell type that monstertruck-io returns (already in its tree; the same project and licence).
@@ -29,7 +32,3 @@ monstertruck-topology = "0.4.3"
 spade = "2.15"
 serde = { workspace = true }
 serde_json = { workspace = true }
-
-[dev-dependencies]
-# Our own workspace crate: the check of a translation against its English (CamCraftLabs#1106).
-findings = { path = "../findings" }

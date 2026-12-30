@@ -18,9 +18,13 @@ function el(tag, className, text) {
 // The page's own words are English while the checker's can be in another language (CamCraftLabs#1107).
 function english(e) {
   e.setAttribute("lang", "en");
+  e.setAttribute("dir", "ltr");
   return e;
 }
 const own = (text) => english(el("span", "", text));
+// A text of the checker beside a label: <bdi> takes its direction from the text, so "-3 mm" keeps its
+// order in a right-to-left list (CamCraftLabs#1106).
+const said = (text) => el("bdi", "", text);
 
 // A picture that the analysis drew (our own SVG, CamCraftLabs#269), put in the page as inline SVG
 // so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
@@ -47,7 +51,7 @@ export function inlineSvg(source, doc = document) {
 // "<strong>Label:</strong> text": the labels are bold, the text after them is not.
 function labelled(className, label, text) {
   const p = el("p", className);
-  p.append(english(el("strong", "", `${label}:`)), ` ${text}`);
+  p.append(english(el("strong", "", `${label}:`)), " ", said(text));
   return p;
 }
 
@@ -96,7 +100,7 @@ export function cardBody(li, card, look, select) {
   if (n > 1) head.append(english(el("span", "count", `${n} places`)));
   const what = el("p", "what title");
   // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
-  const rest = n > 1 ? own(`${n} places`) : look?.rest;
+  const rest = n > 1 ? own(`${n} places`) : look?.rest && said(look.rest);
   what.append(el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what)));
   if (look && rest) what.append(": ", rest);
   li.append(head, what);
@@ -121,7 +125,7 @@ export function cardBody(li, card, look, select) {
   if (n === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
   if (f.why.measured) {
     const measure = labelled("measure", "Measured", f.why.measured);
-    measure.append(own("; limit"), ` ${f.why.limit ?? "-"}`);
+    measure.append(own("; limit"), " ", said(f.why.limit ?? "-"));
     li.append(measure);
   }
   li.append(labelled("why", "Why it matters", f.why.text));
@@ -252,6 +256,7 @@ export function createFindings(ui, view, extra = () => null) {
         const text = f && placeText(f);
         const b = text ? el("button", "place", text) : english(el("button", "place", `Place ${place.index + 1}`));
         b.type = "button";
+        if (text) b.dir = "auto";
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           choosePlace(i, place, b);
