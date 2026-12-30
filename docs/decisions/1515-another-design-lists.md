@@ -29,7 +29,7 @@ listener must, and Machinability already has 32 entries, the most that SolidCraf
 
 That step runs both parts on the fuel of one, 1,000,000 as well (SolidCraft v0.76.0 `docs/plugins.md`). On macOS
 arm64 a run costs some 325,000 more than on Linux ([384](384-listener-fuel-figures.md)), so our CI allows it
-600,000 on Linux.
+650,000 on Linux. The longest kept list takes 613,761 there (Moldability in Ukrainian).
 
 **Dropped.**
 - The whole first page at that step over the panel of a check: 802,987 on Linux in Ukrainian, too much for macOS.

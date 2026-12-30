@@ -266,7 +266,7 @@ WAY = [("changed", False, {"state": "other_design"}), ("intent", False, {"lists"
 MOST_ROWS, NEXT, WIDTH = 200, "\x7f", 28
 # What the step into the workspace may use of its 1,000,000 fuel here: a run on macOS arm64 costs some 325,000
 # more than on this runner (docs/decisions/384-listener-fuel-figures.md).
-ENTERED_FUEL = 600_000
+ENTERED_FUEL = 650_000
 
 
 def longest_list(settings, pid):

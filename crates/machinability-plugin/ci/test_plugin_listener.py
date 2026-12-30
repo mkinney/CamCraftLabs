@@ -148,7 +148,7 @@ class Listener(unittest.TestCase):
             return {"result": result, "usage": {"fuel_consumed": spend, "fuel_limit": limit}}, None
 
         now = {"design": {"document_id": "own", "revision": lis.REVISION}}
-        for spend, problems in ((400_000, 0), (600_000, 6), (1_100_000, 9)):
+        for spend, problems in ((400_000, 0), (600_000, 6), (700_000, 9)):
             seen.clear()
             with mock.patch.object(lis, "sc_run", sc_run), mock.patch.object(lis, "longest_list"):
                 fails = lis.there_and_back((["sc"], "full", "ok"), (["sc"], "capped", "ok"), 500_000, "d.sc", "s", now, "p")

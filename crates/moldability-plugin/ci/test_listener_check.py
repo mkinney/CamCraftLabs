@@ -140,7 +140,7 @@ class OtherDesign(unittest.TestCase):
         self.assertEqual(len(fails), 5)
         self.assertTrue(all(f.startswith("hu, ") and "over 500000" in f for f in fails), fails)
         fails, _, _ = self.run_all(spend=960_000)
-        self.assertTrue(any("entered" in f and "over 600000" in f for f in fails), fails)
+        self.assertTrue(any("entered" in f and "over 650000" in f for f in fails), fails)
         self.assertTrue(any(lc.LONGEST in f and "over 500000" in f for f in fails), fails)
         fails, _, _ = self.run_all(wrong={"checked": None})
         # Each of the eight runs, in three languages; those of the checked design miss a second field.
