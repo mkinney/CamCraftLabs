@@ -16,6 +16,7 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("es", "Español"),
     ("fi", "Suomi"),
     ("fr", "Français"),
+    ("hi", "हिन्दी"),
     ("hu", "Magyar"),
     ("it", "Italiano"),
     ("ja", "日本語"),

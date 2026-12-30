@@ -187,14 +187,19 @@ fn a_failed_run_ends_with_the_full_stop_of_its_language() {
             &[("need", &700), ("free", &400), ("limit", &512)],
         ))
     };
-    let ended = || Failure::Unsupported("完成。".into());
-    for tag in ["zh-CN", "ja"] {
+    for (tag, stop, sentence) in [
+        ("zh-CN", "。", "完成。"),
+        ("ja", "。", "完成。"),
+        ("hi", "।", "पूरा हुआ।"),
+    ] {
+        let ended = || Failure::Unsupported(sentence.into());
         for text in [
             problem(tag, &|| Failure::Cancelled),
             problem(tag, &memory),
             problem(tag, &ended),
         ] {
-            assert!(text.ends_with('。') && !text.ends_with("。。"), "{text}");
+            assert!(text.ends_with(stop), "{text}");
+            assert!(!text.ends_with(&stop.repeat(2)), "{text}");
         }
     }
     for tag in ["en", "de", "ro"] {
