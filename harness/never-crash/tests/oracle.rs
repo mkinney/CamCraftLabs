@@ -6,7 +6,8 @@
 use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use never_crash::far::leaves_the_range;
 use never_crash::gen2d::adaptive_too_long;
-use never_crash::plane::offset_law;
+use never_crash::guard::{Failure, run};
+use never_crash::plane::{offset_law, region_ops, region_ops_strict};
 
 #[test]
 fn a_bad_offset_of_a_small_square_is_refused() -> Result<(), String> {
@@ -39,6 +40,58 @@ fn only_a_flat_edge_times_a_large_height_is_skipped() {
     let flat = ring(&[(0.0, 0.0), (1e9, 0.25), (0.0, 16.0)]);
     let high = ring(&[(0.0, 0.0), (5.0, 0.0), (5.0, 1e9)]);
     assert!(leaves_the_range(&[&flat, &high]));
+}
+
+/// Input bytes for `region_ops` with many level edges, shared points and far
+/// points (1e6, 1e9 and -1e9 mm). `x` is the state of a fixed pseudo-random
+/// sequence, so each run has the same shapes.
+fn far_shape(x: &mut u64) -> Vec<u8> {
+    let mut below = |n: u64| {
+        *x ^= *x << 13;
+        *x ^= *x >> 7;
+        *x ^= *x << 17;
+        ((*x >> 11) % n) as u8
+    };
+    let mut data = Vec::new();
+    for _ in 0..2 {
+        let loops = 1 + below(2);
+        data.push(loops);
+        for _ in 0..loops {
+            let points = 3 + below(7);
+            data.push(points);
+            for _ in 0..2 * points {
+                // The two bytes of `Bytes::coord`: a special value, or a
+                // small number on the grid.
+                let far = below(6) == 0;
+                data.push(if far { 200 } else { 0 });
+                data.push(if far { 8 + below(3) } else { below(8) });
+            }
+        }
+    }
+    // The offset, the probe point, and how the regions are built.
+    data.extend([0, 1 + below(8), 0, 0, 0, 0, below(3)]);
+    data
+}
+
+/// The filter of CamCraftLabs#1583 leaves out each shape that panics, also in
+/// the booleans and offsets after the build.
+#[test]
+fn no_shape_outside_the_skipped_class_panics() -> Result<(), String> {
+    let limit = std::time::Duration::from_secs(10);
+    let (mut x, mut strict_panics) = (0x9E37_79B9_7F4A_7C15_u64, 0);
+    for _ in 0..20_000 {
+        let data = far_shape(&mut x);
+        let hex: String = data.iter().map(|b| format!("{b:02x}")).collect();
+        run(region_ops, &data, limit).map_err(|e| format!("{e}\ninput hex: {hex}"))?;
+        if strict_panics < 3
+            && matches!(run(region_ops_strict, &data, limit), Err(Failure::Panic(_)))
+        {
+            strict_panics += 1;
+        }
+    }
+    // Without the filter the same shapes do reach the panic.
+    assert_eq!(strict_panics, 3);
+    Ok(())
 }
 
 #[test]

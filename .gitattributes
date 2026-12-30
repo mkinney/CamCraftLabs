@@ -13,3 +13,4 @@
 # Fuzz inputs: the bytes are the test.
 harness/never-crash/corpus/**    binary
 harness/never-crash/findings/**  binary
+harness/never-crash/known/**     binary
