@@ -200,7 +200,7 @@
   "field.intent.finish": "Finhet Ra (0 = behåll)",
   "field.intent.finish.help": "Den begärda ytfinheten, Ra i mikrometer. 0: behåll konstruktionens.",
   "field.intent.hardened": "Härdad (stål)",
-  "field.intent.hardened.help": "yes: en ståldetalj som härdas genom snabbkylning efter bearbetning (MACH-HARDEN); no: härdas inte. Tomt: behåll.",
+  "field.intent.hardened.help": "yes: en ståldetalj som härdas genom snabbkylning efter bearbetning; no: härdas inte. Tomt: behåll.",
   "field.intent.machine.help": "En av: {machines}. Tomt: behåll.",
   "field.intent.material.help": "Ett material från listan i bedömningsdialogen, efter sitt namn eller sin id. Tomt: behåll.",
   "field.intent.remove": "Ta bort fält",

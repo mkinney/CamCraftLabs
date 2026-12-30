@@ -204,7 +204,7 @@
   "field.intent.finish": "Чистота Ra (0 = оставить)",
   "field.intent.finish.help": "Требуемая чистота поверхности, Ra в микрометрах. 0: оставить проектируемую.",
   "field.intent.hardened": "Закалённая (стали)",
-  "field.intent.hardened.help": "yes: стальная деталь, закалённая после обработки (MACH-HARDEN); no: не закалённая. Пусто: оставить.",
+  "field.intent.hardened.help": "yes: стальная деталь, закалённая после обработки; no: не закалённая. Пусто: оставить.",
   "field.intent.machine.help": "Один из: {machines}. Пусто: оставить.",
   "field.intent.material.help": "Материал из списка диалога оценки по его имени или id. Пусто: оставить.",
   "field.intent.remove": "Убрать поля",

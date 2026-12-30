@@ -9,7 +9,7 @@
   "intent.square_fit": "algo cuadrado entra en sus cajeras",
   "intent.stock": "pieza en bruto {x} x {y} x {z} mm",
   "intent.tool": "herramienta más pequeña {diameter} mm",
-  "list.not_checked": "No comprobado: véase https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
+  "list.not_checked": "No comprobado: véase https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "terminado",
   "log.faces": ", {n} caras",
   "log.failed": "error: {reason}",

@@ -6,3 +6,4 @@ German, stock that is not cut yet: not *Restmaterial*. The reach of a tool: not 
 German, flute length: *Span-Nutlänge*, the glossary word.
 German, names of settings and options that the app shows in English: "English (German)".
 German, lead angle of a face mill: *Einstellwinkel*. *Anstellwinkel* is the tool tilt. A rotary axis in general: *Rundachse*, because it can be in a head. End of travel: *Endanschlag*. Thread pitch: *Teilung*; thread lead: *Steigung*.
+German, "its" at the start of a sentence: not *Ihre*, which reads as "your". Write *Die Bauteile darin* or name the thing.

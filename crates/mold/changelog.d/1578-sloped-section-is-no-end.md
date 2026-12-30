@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the height of a raised section in the middle of a bar as the end of a taper when the bar goes on past it a little thinner: the section with a slope on one side gives no finding with its height, and a tapered edge with a thin lap lip at its foot or an end face that leans out keeps its thick end (CamCraftLabs#1578).

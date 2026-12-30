@@ -200,7 +200,7 @@
   "field.intent.finish": "Finitura Ra (0 = mantieni)",
   "field.intent.finish.help": "La finitura di superficie richiesta, Ra in micrometri. 0: mantieni quella del progetto.",
   "field.intent.hardened": "Temprato (acciai)",
-  "field.intent.hardened.help": "yes: un pezzo in acciaio temprato dopo la lavorazione (MACH-HARDEN); no: non temprato. Vuoto: mantieni.",
+  "field.intent.hardened.help": "yes: un pezzo in acciaio temprato dopo la lavorazione; no: non temprato. Vuoto: mantieni.",
   "field.intent.machine.help": "Uno di questi: {machines}. Vuoto: mantieni.",
   "field.intent.material.help": "Un materiale dell'elenco nella finestra di valutazione, per il suo nome o il suo id. Vuoto: mantieni.",
   "field.intent.remove": "Rimuovi campi",

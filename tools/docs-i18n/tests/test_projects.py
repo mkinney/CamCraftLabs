@@ -44,6 +44,13 @@ class Labels(unittest.TestCase):
         de = {'cmd.fillet': 'Rundung', 'ui.fillet': 'Verrundung', 'ui.weld.fillet': 'Kehlnaht'}
         self.assertEqual(solidcraft_labels(en, de)['Fillet'], 'Verrundung')
 
+    def test_the_id_that_the_book_means_wins(self):
+        en = {'prefs.wheel_on_hover': 'On hover', 'window_options.on_hover': 'On hover'}
+        de = {'prefs.wheel_on_hover': 'Bei Mauszeiger darüber', 'window_options.on_hover': 'Bei Mauszeigerkontakt'}
+        self.assertEqual(solidcraft_labels(en, de)['On hover'], 'Bei Mauszeiger darüber')
+        del de['prefs.wheel_on_hover']  # not translated: the app borrows the other one
+        self.assertEqual(solidcraft_labels(en, de)['On hover'], 'Bei Mauszeigerkontakt')
+
     def test_pending_and_shared_messages_are_part_of_the_catalogue(self):
         pending = [json.dumps({'en': {'p.group': 'New Group'}, 'de': {'p.group': 'Neue Gruppe', 'Sketch': 'x'}}),
                    json.dumps({'fr': {'p.group': 'Nouveau groupe'}})]
@@ -55,8 +62,10 @@ class Labels(unittest.TestCase):
                 solidcraft_catalogue('de', None, [bad], None)
 
     def test_key_names_and_pieces_of_a_sentence_are_not_labels(self):
-        en = {'ui.number_pad_enter': 'Enter', 'prefs.shift': 'Shift', 'dialog.fallback': 'joints', 'a': 'Joints'}
+        en = {'ui.number_pad_enter': 'Enter', 'prefs.shift': 'Shift', 'cmd.sheet_tab': 'Tab', 'dialog.fallback': 'joints',
+              'a': 'Joints'}
         self.assertEqual(solidcraft_labels(en, {'ui.number_pad_enter': '确定', 'prefs.shift': 'Umschalt',
+                                                'cmd.sheet_tab': '凸片',  # the sheet metal command, not the key
                                                 'dialog.fallback': '关节', 'a': '关节'}), {'Joints': '关节'})
 
     def test_duplicate_catalogue_keys_are_refused(self):

@@ -104,6 +104,7 @@ by the ball (CamCraftLabs#1034), as on `main`, and the width of a section may st
 one, as on `main`. A raised section in the middle with a slope on one side may still pass for the
 land behind a taper at the end of the part (CamCraftLabs#1068), as on `main`: `rim::at_the_end` looks
 at most a quarter of the thickness down, over the top of a wall that goes on a little thinner.
+CamCraftLabs#1578 has since changed that last one (`1578-sloped-section-is-no-end.md`).
 
 **Dropped.**
 

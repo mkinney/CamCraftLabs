@@ -47,7 +47,7 @@ parting surfaces.
 
 ## Install
 
-You need SolidCraft 0.76.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
+You need SolidCraft 0.77.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
 SolidCraft open **Preferences > Plugins > Install from URL…** and paste
 `mkinney/solidcraft-moldability`. The install screen asks for one folder that you choose, where the
 plugin writes the STEP file it checks. It needs no account and sends nothing over the network.

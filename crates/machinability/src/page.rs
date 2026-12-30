@@ -38,7 +38,7 @@ li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;b
 .fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:var(--muted);font-size:.9em}\
 .src{margin-top:.5em;font-size:.88em;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:.2em .6em}\
 .src ol{margin:.3em 0;padding-inline-start:1.4em}.src a{word-break:break-all}\
-.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:start}\
+.dim{color:var(--muted);font-size:.9em;overflow-wrap:anywhere}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:start}\
 .num{text-align:right;font-variant-numeric:tabular-nums}.rid{color:var(--muted);font-size:.8em}\
 .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.4em}";
 
@@ -93,6 +93,23 @@ fn te(id: &'static str) -> String {
 /// The text `id` with its placeholders filled by markup, which the caller has made safe.
 fn with_markup(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(&te(id), args)
+}
+
+/// `u`, made safe by the caller, as a link that opens in a new tab.
+fn link(u: &str) -> String {
+    format!("<a href=\"{u}\" target=\"_blank\" rel=\"noopener\">{u}</a>")
+}
+
+/// The notes of a page, made safe by the caller, with the address at their end as a link
+/// (CamCraftLabs#1505).
+pub fn notes(text: &str) -> String {
+    match text.rfind("https://") {
+        Some(at) => {
+            let (before, address) = text.split_at(at);
+            format!("{before}{}", link(address))
+        }
+        None => text.to_string(),
+    }
 }
 
 /// `3 places`.
@@ -184,7 +201,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         }
         s.push_str("</ol>\n");
     }
-    let notes = te("page.notes");
+    let notes = notes(&te("page.notes"));
     let _ = writeln!(s, "<p class=\"dim\" id=\"notes\">{notes}</p></body></html>");
     bidi::page(s, language())
 }
@@ -316,11 +333,7 @@ pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]
         s.push_str("<li>");
         s.push_str(&esc(&x.before));
         if let Some(u) = &x.url {
-            let u = esc(u);
-            let _ = write!(
-                s,
-                "<a href=\"{u}\" target=\"_blank\" rel=\"noopener\">{u}</a>"
-            );
+            s.push_str(&link(&esc(u)));
         }
         s.push_str(&esc(&x.after));
         s.push_str("</li>");

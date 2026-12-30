@@ -204,7 +204,7 @@
   "field.intent.finish": "Якість Ra (0 = не змінювати)",
   "field.intent.finish.help": "Потрібна якість поверхні, Ra в мікрометрах. 0: лишити ту, що в проєкті.",
   "field.intent.hardened": "Загартовано (сталі)",
-  "field.intent.hardened.help": "yes: сталева деталь, яку гартують після обробки (MACH-HARDEN); no: не загартована. Порожнє: не змінювати.",
+  "field.intent.hardened.help": "yes: сталева деталь, яку гартують після обробки; no: не загартована. Порожнє: не змінювати.",
   "field.intent.machine.help": "Одне з: {machines}. Порожнє: не змінювати.",
   "field.intent.material.help": "Матеріал зі списку діалогу оцінювання, за назвою або ідентифікатором. Порожнє: не змінювати.",
   "field.intent.remove": "Прибрати поля",

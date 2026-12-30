@@ -5,11 +5,9 @@
 //! the read-only clone at run time.
 
 use crate::bytes::Bytes;
-use crate::gen2d::{check_path, too_big};
-use crate::plane::loops;
+use crate::gen2d::{check_path, region_of, too_big};
 use camcraft_cl::cl::text;
 use camcraft_gcode::{MAX_ABS_MM, ParseOptions, ReferencePositions, parse_with};
-use camcraft_geometry::geo2d::Region;
 use camcraft_motion::entry::Entry3D;
 use camcraft_motion::links::Links;
 use camcraft_motion::machining2d::{PocketParams, PocketStrategy, pocket};
@@ -85,7 +83,7 @@ pub fn post_stream(data: &[u8]) -> Result<(), String> {
 pub fn pocket_to_nc(data: &[u8]) -> Result<(), String> {
     let (cps, mch) = assets()?;
     let mut b = Bytes::new(data);
-    let Ok(region) = Region::union_all(loops(&mut b, 2)?) else {
+    let Some(region) = region_of(&mut b, 2)? else {
         return Ok(());
     };
     let d = (f64::from(b.u8() % 40) + 1.0) / 4.0;

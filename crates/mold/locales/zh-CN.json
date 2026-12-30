@@ -1612,7 +1612,7 @@
   "page.injection": {"from": "8d6654ce", "text": "注塑成型"},
   "page.mold": {"from": "ab950389", "text": "用于 {machine}、材料为 {material} 的两板模：零件按 {percent} % 收缩率放大，{x} x {y} x {z} mm 的模块在分型面 (Z {height} mm) 处分割为定模（下方，带主流道）和动模（上方，带顶杆），共 {n} 处切除。{make} 将其写为 SolidCraft 命令脚本。"},
   "page.no_machine": {"from": "d849e8e2", "text": "未指定注塑机，因此未绘制模具。请添加 {option} 并取 {ids} 之一：模具尺寸按注塑机的喷嘴、注射量和锁模力确定，且没有默认注塑机。"},
-  "page.notes": {"from": "92804cc7", "text": "说明：这是基于网格采样的筛查，不是证明。限值是规则表中的规则，每条都注明来源。未检查的内容见：docs/mold.md 的 Limits of the geometry 一节。模具只是方案：{make} 将其写为 SolidCraft 命令脚本。"},
+  "page.notes": {"from": "b69e77ea", "text": "说明：这是基于网格采样的筛查，不是证明。限值是规则表中的规则，每条都注明来源。模具只是方案：{make} 将其写为 SolidCraft 命令脚本。未检查的内容见：https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md#limits-of-the-geometry"},
   "page.part": {"from": "fc0dadb1", "text": "零件"},
   "page.part.legend": {"from": "e15282c6", "text": "带编号的圆点是下方同编号问题的位置；做了标记的面按严重程度着色。第二张图是从另一个角观察，用于显示第一张图遮住的面。两图中脱模方向均朝上。"},
   "page.part_only": {"from": "8f489a9e", "text": "本页仅检查零件。{make} 会规划带直浇道、冒口和排气槽的模具。"},

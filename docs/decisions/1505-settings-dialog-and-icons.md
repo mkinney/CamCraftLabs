@@ -37,10 +37,12 @@ texts of the machinability plugin.
 - **One name.** The check is **Check part** everywhere in the machinability plugin: the ribbon
   label, the panel button and the name of the entry `rate` in the documentation. Moldability keeps its own name, **Check moldability**.
 - **Texts.** `list.not_checked` names the address of the Limits page
-  (`https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits`); the help of
-  **Show jaws** loses its raw backticks; `field.hardened` loses "MACH-HARDEN" (the rule keeps its
-  name in the rule docs and the design's intent help); the Log tab shows the saved log after a
-  restart. All in every language of the plugin.
+  (`https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits`), and
+  so do the notes of the machinability page and report and of the mold page (`docs/mold.md#limits-of-the-geometry`).
+  Nothing stands directly behind an address, so that it can be copied. The help of **Show jaws** loses its
+  raw backticks; `field.hardened` and `field.intent.hardened.help` lose "MACH-HARDEN" (the rule keeps its
+  name in the rule docs, in the command line and in a requirement, where a user types it); the Log tab
+  shows the saved log after a restart. All in every language.
 - **The log after a restart.** The step into the workspace clears the panel, so it draws the
   newest rows of the saved log again (`component/changed.rs`). A press on a design without a part draws
   the whole log (`report::first_with_log`). The step has a fixed fuel of 1,000,000, and the whole log

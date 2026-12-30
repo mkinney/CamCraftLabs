@@ -277,7 +277,7 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
-  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
   report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
   Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that

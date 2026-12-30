@@ -15,7 +15,7 @@ pub const ENTRIES: Entries = &[
     ("page.injection", "Injection molding"),
     ("page.mold", "A two-plate mold for the {machine} in {material}: the part scaled by {percent} % shrinkage, a block {x} x {y} x {z} mm split at the parting plane (Z {height} mm) into the fixed half (below, with the sprue) and the moving half (above, with the ejector pins), {n} cuts. {make} writes it as a SolidCraft command script."),
     ("page.no_machine", "No machine was given, so no mold is drawn. Add {option} with one of {ids}: the mold is sized for the machine's nozzle, shot and clamp, and there is no default machine."),
-    ("page.notes", "Notes: a screen by samples on a mesh, not a proof. Limits are rules of the rule table, each with its source. What is not checked: docs/mold.md, section Limits of the geometry. The mold is a plan: {make} writes it as a SolidCraft command script."),
+    ("page.notes", "Notes: a screen by samples on a mesh, not a proof. Limits are rules of the rule table, each with its source. The mold is a plan: {make} writes it as a SolidCraft command script. What is not checked: https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md#limits-of-the-geometry"),
     ("page.part", "The part"),
     ("page.part.legend", "A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides. The pull points up in both."),
     ("page.part_only", "This page checks the part only. {make} plans the mold with its sprue, feeders and vents."),
