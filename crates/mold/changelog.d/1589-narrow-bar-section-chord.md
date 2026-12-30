@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer names a short raised section in the middle of a narrow bar as a wall, by its height or by the width of the bar at it: a section 2.13 mm high and 1.36 mm long on a bar 1.54 mm thick and 1.95 mm wide gives no finding. A section with at least 5 % of the wall measures, and a thick end of a bar, keep their finding (CamCraftLabs#1589).
