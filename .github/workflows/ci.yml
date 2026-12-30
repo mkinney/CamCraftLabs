@@ -1208,7 +1208,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CAMCRAFT: 1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98
-      SOLIDCRAFT: f04d12018cb3fda02edeb7afb546b40ea0396e3f
+      SOLIDCRAFT: 6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
