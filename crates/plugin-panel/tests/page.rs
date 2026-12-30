@@ -81,6 +81,8 @@ fn every_text_is_escaped() {
         !out.contains("<script") && !out.contains("alert('1')"),
         "{out}"
     );
+    // CamCraftLabs#1106: each text can get the marks of a right-to-left page.
+    assert!(findings::bidi::unmarked(&out).is_empty(), "{out}");
     let plain = html(&page("mark"));
     let count = plain.matches("mark").count();
     assert_eq!(out.matches(&esc(BAD)).count(), count);

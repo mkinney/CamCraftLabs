@@ -51,6 +51,29 @@ fn is_dash(c: char) -> bool {
     matches!(c, '-' | '+' | '−' | '–' | '—')
 }
 
+/// A dash that can join two words. The minus sign `−` and `+` are always signs of a value.
+fn is_joint(c: char) -> bool {
+    matches!(c, '-' | '\u{2010}'..='\u{2015}')
+}
+
+/// A letter that a dash can join to a value. A comma, a digit or a maqaf of the script is none.
+fn is_word_end(c: char) -> bool {
+    is_rtl_letter(c) && c.is_alphabetic()
+}
+
+/// `a..b` without the dash that joins it to a word of the language: `ב-3 mm` says "in 3 mm" and
+/// `3-محاور` says "3-axis", so the dash is no sign. One dash only: in `ב--3 mm` the second is a sign.
+fn unjoined(text: &str, mut a: usize, mut b: usize) -> (usize, usize) {
+    let joint = |c: Option<char>| c.filter(|c| is_joint(*c)).map_or(0, char::len_utf8);
+    if part(text, 0, a).ends_with(is_word_end) {
+        a += joint(part(text, a, b).chars().next());
+    }
+    if part(text, b, text.len()).starts_with(is_word_end) {
+        b -= joint(part(text, a, b).chars().next_back());
+    }
+    (a, b)
+}
+
 /// How many bytes at the start of `s` belong to the sentence and not to the run.
 fn lead(s: &str) -> usize {
     let mut chars = s.chars();
@@ -91,6 +114,31 @@ fn lone_bracket(s: &str) -> Option<usize> {
         }
     }
     open.first().copied()
+}
+
+/// The place in `text[a..b]` of the quote that closes a name begun before it: in `"קדח 3"` ("hole 3")
+/// it is no inch mark. A quote between two letters of the language (`מ"מ`, "mm") is a part of the word.
+fn closing_quote(text: &str, a: usize, b: usize) -> Option<usize> {
+    let (mut open, mut before): (Option<usize>, Option<char>) = (None, None);
+    let mut chars = text.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        let next = chars.peek().map(|(_, n)| *n);
+        if c == '"' && !(before.is_some_and(is_word_end) && next.is_some_and(is_word_end)) {
+            match open {
+                // Of two in a row the first is an inch mark: `"1/4""`.
+                Some(from) if next != Some('"') => {
+                    if from < a && (a..b).contains(&i) {
+                        return Some(i - a);
+                    }
+                    open = None;
+                }
+                None if !before.is_some_and(|p: char| p.is_ascii_alphanumeric()) => open = Some(i),
+                _ => {}
+            }
+        }
+        before = Some(c);
+    }
+    None
 }
 
 /// The places in `s`, outside brackets, where `mark` and a space stand.
@@ -143,9 +191,10 @@ fn span(text: &str, mut a: usize, mut b: usize, out: &mut Vec<Range<usize>>) {
         }
     }
     let s = part(text, a, b);
-    // A bracket of the sentence around it, or the end of a sentence after a value.
+    // A bracket or a quote of the sentence around it, or the end of a sentence after a value.
     let end = || cuts(s, &['.']).find(|i| ends_in_value(part(s, 0, *i)));
-    if let Some(at) = lone_bracket(s).or_else(end) {
+    let outer = lone_bracket(s).or_else(|| closing_quote(text, a, b));
+    if let Some(at) = outer.or_else(end) {
         span(text, a, a + at, out);
         span(text, a + at + 1, b, out);
         return;
@@ -198,7 +247,8 @@ pub fn runs(text: &str) -> Vec<Range<usize>> {
             }
         } else if opens || c == '\n' || is_rtl_letter(c) {
             if let Some(a) = start.take() {
-                span(text, a, i, &mut out);
+                let (a, b) = unjoined(text, a, i);
+                span(text, a, b, &mut out);
             }
             depth = usize::from(opens);
         } else if start.is_none() {
@@ -206,7 +256,8 @@ pub fn runs(text: &str) -> Vec<Range<usize>> {
         }
     }
     if let Some(a) = start {
-        span(text, a, text.len(), &mut out);
+        let (a, b) = unjoined(text, a, text.len());
+        span(text, a, b, &mut out);
     }
     out
 }
@@ -296,6 +347,28 @@ fn node(text: &str) -> String {
     }
 }
 
+/// A page as its texts, each with the tag after it. The style, the title and a picture are one tag.
+fn pieces(html: &str) -> Vec<(&str, &str)> {
+    let mut out = Vec::new();
+    let mut rest = html;
+    while let Some(at) = rest.find('<') {
+        let (text, tail) = rest.split_at(at);
+        let end = ["<style", "<title", "<svg"].iter().find_map(|name| {
+            tail.strip_prefix(name)?
+                .starts_with([' ', '>'])
+                .then_some(())?;
+            let close = format!("{}>", name.replace('<', "</"));
+            Some(tail.find(&close)? + close.len())
+        });
+        let end = end.or_else(|| tail.find('>').map(|i| i + 1));
+        let (tag, after) = tail.split_at(end.unwrap_or(tail.len()));
+        out.push((text, tag));
+        rest = after;
+    }
+    out.push((rest, ""));
+    out
+}
+
 /// A finished page of ours in `language`, with a `<bdi>` round each run of its texts. The style, the
 /// title (which takes no markup) and the pictures stay as they are.
 pub fn page(html: String, language: &str) -> String {
@@ -303,24 +376,18 @@ pub fn page(html: String, language: &str) -> String {
         return html;
     }
     let mut out = String::with_capacity(html.len() + html.len() / 8);
-    let mut rest = html.as_str();
-    while let Some((text, tail)) = rest.split_once('<') {
+    for (text, tag) in pieces(&html) {
         out.push_str(&node(text));
-        out.push('<');
-        let end = ["style", "title", "svg"].iter().find_map(|name| {
-            tail.strip_prefix(name)?
-                .starts_with([' ', '>'])
-                .then_some(())?;
-            let close = format!("</{name}>");
-            Some(tail.find(&close)? + close.len())
-        });
-        let end = end.or_else(|| tail.find('>').map(|i| i + 1));
-        let (tag, after) = tail.split_at(end.unwrap_or(tail.len()));
         out.push_str(tag);
-        rest = after;
     }
-    out.push_str(&node(rest));
     out
+}
+
+/// The texts of a page that [`page`] leaves without marks, because an `&` in them is none of our five
+/// entities. The tests of each page ask for it: a value in such a text would lose its order silently.
+pub fn unmarked(html: &str) -> Vec<&str> {
+    let texts = pieces(html).into_iter().map(|(text, _)| text);
+    texts.filter(|text| plain(text).is_none()).collect()
 }
 
 #[cfg(test)]

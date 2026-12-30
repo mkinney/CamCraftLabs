@@ -295,6 +295,8 @@ fn the_html_page_is_one_file_with_closed_whys_and_drawn_jaws() {
         let html = page::html(&s);
         assert!(!html.contains("<script") && !html.contains(" src="));
         assert!(!html.contains("<details open"));
+        // CamCraftLabs#1106: each text can get the marks of a right-to-left page.
+        assert!(findings::bidi::unmarked(&html).is_empty(), "{part}");
         let lines: usize = s.sections.iter().map(|x| x.lines.len()).sum();
         assert_eq!(html.matches("<details>").count(), lines, "{part}");
         assert!(html.contains("@media print"));

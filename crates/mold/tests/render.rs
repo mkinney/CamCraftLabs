@@ -43,6 +43,8 @@ fn card_pictures(groups: &[machinability::groups::Group], part: usize) -> usize 
 
 /// No script, and no address outside a source link but the SVG namespace name (not a request).
 fn assert_static(name: &str, p: &str) {
+    // CamCraftLabs#1106: each text can get the marks of a right-to-left page.
+    assert!(findings::bidi::unmarked(p).is_empty(), "{name}: an entity");
     assert!(
         p.contains(
             "Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\""
