@@ -9,7 +9,7 @@
   "intent.square_fit": "ceva pătrat intră în buzunarele ei",
   "intent.stock": "semifabricat {x} x {y} x {z} mm",
   "intent.tool": "cea mai mică sculă {diameter} mm",
-  "list.not_checked": "Neverificat: vedeți docs/machinability.md, secțiunea Limits.",
+  "list.not_checked": "Neverificat: vedeți https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
   "log.done": "gata",
   "log.faces": ", {n} de fețe",
   "log.failed": "eșuat: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Salvare",
   "ribbon.group.setup": "Pregătire",
   "ribbon.intent-edit": "Intenție",
-  "ribbon.rate": "Evaluează",
+  "ribbon.rate": "Verifică piesa",
   "row.places.one": "{n} loc",
   "row.places.other": "{n} de locuri",
   "row.points": ", -{points} puncte"

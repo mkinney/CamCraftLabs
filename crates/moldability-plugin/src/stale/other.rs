@@ -1,7 +1,7 @@
 //! The panel while another design than the checked one is open, and the workspace stays open
 //! (CamCraftLabs#1515, the fourth window test's row 7): the check goes grey as on a changed design, and the
-//! tab Fix names the settings that **Check part** will take. The listener can only write over rows, so the
-//! tabs All and Pour keep the rows of the check, and the status says that they are not of this design.
+//! tab Fix names the settings that **Check part** will take. A second listener has the tabs All and Pour
+//! (lists.rs).
 //! Provenance: our own code.
 
 use super::{Last, Shown, changed};
@@ -24,12 +24,13 @@ pub enum Page {
     Over(Option<Shown>),
 }
 
-/// The listener's reply and page on the design `now`, which the user `entered` the workspace on or not.
+/// The listener's reply and page on the design `now`, which the user entered the workspace on or not; the
+/// step in `clears` the panel when the tables of its check are not kept (component/lists.rs).
 /// `values` reads the stored dialog values, and is called only when the page names them.
 pub fn heard<E>(
     last: Option<&Last>,
     now: &Value,
-    entered: bool,
+    clears: bool,
     values: impl FnOnce() -> Result<Option<Value>, E>,
     fingerprint: impl FnOnce() -> Option<String>,
 ) -> Result<(Value, Page), E> {
@@ -37,7 +38,7 @@ pub fn heard<E>(
         let (reply, shown) = changed(last, now, fingerprint);
         return Ok((reply, Page::Over(shown)));
     }
-    let page = match last.filter(|_| !entered) {
+    let page = match last.filter(|_| !clears) {
         Some(last) => Page::Over(other(last, now, values()?.as_ref())),
         None => Page::First,
     };

@@ -142,7 +142,7 @@ fn command_entries_carry_only_command_fields() {
     }
     let rate = &m["runtime"]["entries"][0];
     assert_eq!(rate["name"], "rate");
-    assert_eq!(rate["input_schema"]["title"], "Rate this design");
+    assert_eq!(rate["input_schema"]["title"], "Settings");
     let changed = m["runtime"]["entries"]
         .as_array()
         .expect("entries")

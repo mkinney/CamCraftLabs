@@ -14,6 +14,12 @@ pub const KEY: &str = "mold_rows";
 /// A line has the row's id, its indent and its text. It has at least the rows of the tab before a first
 /// check, which stand under the panel when the user comes back from a design without one.
 pub fn kept(cells: &[(String, Cell)]) -> String {
+    let first = plugin_panel::lines::rows(BIND, &mold_tab::first());
+    kept_over(cells, first.len() / 3)
+}
+
+/// [`kept`] with at least `least` rows.
+pub fn kept_over(cells: &[(String, Cell)], least: usize) -> String {
     let list = format!("/{BIND}/");
     let own = cells.iter().filter(|(path, _)| path.starts_with(&list));
     let own: Vec<&Cell> = own.map(|(_, cell)| cell).collect();
@@ -24,8 +30,7 @@ pub fn kept(cells: &[(String, Cell)]) -> String {
         _ => None,
     };
     let mut rows: Vec<String> = own.chunks(3).filter_map(row).collect();
-    let first = plugin_panel::lines::rows(BIND, &mold_tab::first());
-    rows.resize(rows.len().max(first.len() / 3), "m0 0 ".into());
+    rows.resize(rows.len().max(least), "m0 0 ".into());
     json!(rows.join("\n")).to_string()
 }
 

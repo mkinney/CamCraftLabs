@@ -3,6 +3,7 @@
 #   <out>/plugin.json        the manifest (made by the crate's machinability-plugin-manifest)
 #   <out>/machinability.wasm the WebAssembly component
 #   <out>/tests/*.json       the plugin's own test cases (left out of the release zip)
+#   <out>/icons/*.svg         the icon of the ribbon buttons (CamCraftLabs#1505)
 # The folder is what `solidcraft-cli plugin check|test` take; `ci/plugin_ci.py zip` makes the release zip.
 # Needs the Rust target wasm32-unknown-unknown and python3; wasm-tools is used from PATH, or
 # built at 1.243.0 when missing.
@@ -28,7 +29,7 @@ RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$root=." \
 core="$root/target/wasm32-unknown-unknown/release/machinability_plugin.wasm"
 
 rm -rf "$out"
-mkdir -p "$out/tests"
+mkdir -p "$out/tests" "$out/icons"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -45,6 +46,7 @@ wasm-tools validate "$out/machinability.wasm"
 
 cargo run -q -p machinability-plugin --bin machinability-plugin-manifest --locked > "$out/plugin.json"
 cp "$here"/package-tests/*.json "$out/tests/"
+cp "$here"/icons/*.svg "$out/icons/"
 # The designs the cases open, saved by SolidCraft (tools/solidcraft-parts): the clean test part,
 # the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264), and the
 # deep hole and the slot with sketched radii for the hole and radius fixes (CamCraftLabs#312), and

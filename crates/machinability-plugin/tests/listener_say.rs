@@ -298,7 +298,9 @@ fn only_one_place_draws_the_whole_panel() {
     let body = component.split("\nfn redraw(").nth(1).expect("redraw");
     let body = body.split("\n}\n").next().expect("its end");
     for part in [
-        "crate::listen::say_of(&cells)",
+        // The drawn cells, with the rows that a page of another design can add (CamCraftLabs#1515).
+        "let kept = lists::keep(&cells)?;",
+        "crate::listen::say_of(&kept)",
         "ui::clear_data(PANEL)",
         "ui::set_data(PANEL, &to_wit(cells))",
         "user_storage::set(crate::listen::SAY, &said)",

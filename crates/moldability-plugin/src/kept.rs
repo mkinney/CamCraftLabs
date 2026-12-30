@@ -279,7 +279,8 @@ impl Failed {
         self
     }
 
-    fn cells(&self) -> Vec<(String, Cell)> {
+    /// The page that says why.
+    pub fn cells(&self) -> Vec<(String, Cell)> {
         with_language(&self.language, || failed_cells(&self.problem, &self.todo))
     }
 
@@ -335,6 +336,19 @@ pub fn unchecked_cells(
     cells
 }
 
+/// The tab All before the first check.
+fn first_all() -> Vec<(String, Cell)> {
+    let list = panel::Item::new(NONE_ROW, t("panel.first"), 0);
+    panel::item_rows(plugin_panel::overview::BIND, &[list])
+}
+
+/// The tabs All and Pour of [`first_cells`], for the second listener (lists.rs).
+pub fn first_lists() -> Vec<(String, Cell)> {
+    let mut out = first_all();
+    out.extend(no_advice());
+    out
+}
+
 /// The panel before the first check: what to press, and what is checked then, with the settings
 /// the user chose (CamCraftLabs#1515). `mold` is the tab Mold. No button but the two at the top
 /// is on.
@@ -342,8 +356,7 @@ pub fn first_cells(mold: &Tab, values: Option<&Value>) -> Vec<(String, Cell)> {
     let (top, lines) = steps::first(values);
     let mut out = steps::cells(&top, &lines);
     out.extend(report::status(&[t("status.not_checked_yet")]));
-    let list = panel::Item::new(NONE_ROW, t("panel.first"), 0);
-    out.extend(panel::item_rows(plugin_panel::overview::BIND, &[list]));
+    out.extend(first_all());
     out.extend(lines::rows(mold_tab::BIND, mold));
     out.extend(say_first());
     out.extend(no_advice());

@@ -9,7 +9,7 @@
   "intent.square_fit": "etwas Eckiges kommt in die Taschen",
   "intent.stock": "Rohteil {x} x {y} x {z} mm",
   "intent.tool": "kleinstes Werkzeug {diameter} mm",
-  "list.not_checked": "Nicht geprüft: siehe docs/machinability.md, Abschnitt Limits.",
+  "list.not_checked": "Nicht geprüft: siehe https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
   "log.done": "fertig",
   "log.faces": ", {n} Flächen",
   "log.failed": "fehlgeschlagen: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Speichern",
   "ribbon.group.setup": "Einrichten",
   "ribbon.intent-edit": "Absicht",
-  "ribbon.rate": "Bewerten",
+  "ribbon.rate": "Teil prüfen",
   "row.places.one": "{n} Stelle",
   "row.places.other": "{n} Stellen",
   "row.points": ", -{points} Punkte"

@@ -93,7 +93,7 @@ pub const ENTRIES: Entries = &[
     ("ribbon.group.save", "Save"),
     ("ribbon.group.setup", "Set up"),
     ("ribbon.intent-edit", "Intent"),
-    ("ribbon.rate", "Rate"),
+    ("ribbon.rate", "Check part"),
     // The rows of the findings list.
     ("row.places.one", "{n} place"),
     ("row.places.other", "{n} places"),

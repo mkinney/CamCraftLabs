@@ -8,6 +8,7 @@
 
 pub mod folder;
 pub mod host;
+pub mod kept_rows;
 pub mod layout;
 pub mod lines;
 pub mod overview;

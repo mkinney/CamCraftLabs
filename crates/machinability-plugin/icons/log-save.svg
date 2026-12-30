@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Save log</title>
+<path d="M 10 16 L 40 16 M 10 28 L 40 28 M 10 40 L 26 40" fill="none" stroke="#34465b" stroke-width="4.25" stroke-linecap="round"/>
+<path d="M 48 20 L 48 46 M 40 38 L 48 46 L 56 38" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

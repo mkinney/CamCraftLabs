@@ -119,6 +119,21 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
     Ok(schema)
 }
 
+/// `schema` with the icon of entry `name` (CamCraftLabs#1505): a file of the package, in
+/// SolidCraft's icon SVG subset and palette (tests/icons.rs holds the rules). Every ribbon button
+/// of the plugin has one; without it, all of them show the generic plugin icon.
+fn iconed(name: &str, mut schema: Value) -> Value {
+    schema["x-solidcraft-icon"] = json!(format!("icons/{name}.svg"));
+    schema
+}
+
+/// `schema` as the form that **Settings** opens and fills with what is saved (CamCraftLabs#1505): its
+/// title is that of `settings`, because SolidCraft puts the title of the entry that a form runs over it.
+fn settings_form(mut schema: Value) -> Value {
+    schema["title"] = json!(t("entry.settings.title"));
+    schema
+}
+
 fn fix_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {
         "finding": {"type": "integer", "title": t("field.finding"),
@@ -153,21 +168,21 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         // saves them over what the user chose (CamCraftLabs#1546). The panel names the entry, so SolidCraft
         // leaves it out of its menus too; the button in the ribbon is that of `settings`.
         json!({"name": "check", "effect": "edit", "job": true,
-         "input_schema": named("check", options::check_schema()?)?}),
+         "input_schema": settings_form(named("check", options::check_schema()?)?)}),
         // For other plugins (check_part.rs): read-only, with no button on the Model tab.
         json!({"name": "check-part", "effect": "read", "job": true, "model_group": false,
          "input_schema": named("check-part", part_schema())?}),
         // Checks again and writes the shop report to the approved folder (CamCraftLabs#574). It is in
         // the ribbon of the workspace, so it needs no second button in the Model tab.
         json!({"name": "export-report", "effect": "edit", "job": true, "model_group": false,
-         "input_schema": named("export-report", event_schema())?}),
+         "input_schema": iconed("export-report", named("export-report", event_schema())?)}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "show-all", "effect": "edit",
          "input_schema": named("show-all", event_schema())?}),
         // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an import or
         // export entry; the ribbon slot's label names the button.
         json!({"name": "settings", "effect": "read",
-         "input_schema": named("settings", event_schema())?,
+         "input_schema": iconed("settings", named("settings", event_schema())?),
          "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
         json!({"name": "fix-draft", "effect": "edit", "job": true,
          "input_schema": named("fix-draft", fix_schema())?}),
@@ -204,7 +219,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
             "entries": entries,
-            "listeners": [{"entry": "changed", "on": ["design.changed"]}],
+            // Each has its own fuel (src/lists.rs). `leave` only reads, as a listener must, and an event of
+            // the design names no workspace.
+            "listeners": [{"entry": "changed", "on": ["design.changed"]},
+                          {"entry": "leave", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
                 "files": [{"name": WORK_GRANT, "read": true, "write": true}]

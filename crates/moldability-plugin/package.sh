@@ -3,6 +3,7 @@
 #   <out>/plugin.json        the manifest (made by the crate's moldability-plugin-manifest)
 #   <out>/moldability.wasm   the WebAssembly component
 #   <out>/tests/*.json       the plugin's own test cases (left out of the release zip)
+#   <out>/icons/*.svg         the icon of the ribbon buttons (CamCraftLabs#1505)
 #   <out>/tests/*.sc         the designs the cases open, made from the mold test-part scripts
 # The folder is what `solidcraft-cli plugin check|test` take; `plugin-release package` makes the
 # release zip. Needs the Rust target wasm32-unknown-unknown, python3 and the solidcraft-cli of
@@ -34,7 +35,7 @@ RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$root=." \
 core="$root/target/wasm32-unknown-unknown/release/moldability_plugin.wasm"
 
 rm -rf "$out"
-mkdir -p "$out/tests"
+mkdir -p "$out/tests" "$out/icons"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -56,6 +57,7 @@ echo "moldability.wasm: $(wc -c < "$out/moldability.wasm") bytes, at most 167772
 
 cargo run -q -p moldability-plugin --bin moldability-plugin-manifest --locked > "$out/plugin.json"
 cp "$here"/package-tests/*.json "$out/tests/"
+cp "$here"/icons/*.svg "$out/icons/"
 # The designs the cases open: the mold test parts of data/mold/expected.json, made by SolidCraft
 # headless from their command scripts (the same scripts as data/mold/solidcraft/).
 for part in clean draft undercut boss; do

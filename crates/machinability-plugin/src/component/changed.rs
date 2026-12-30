@@ -3,7 +3,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, say, shape, stored, to_wit, token};
+use super::{data, lists, say, shape, stored, to_wit, token};
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
@@ -12,10 +12,16 @@ use serde_json::Value;
 
 /// Draws the panel of a design without a rating. SolidCraft lets the listener write cells but not clear
 /// the panel, so only the user's own step into the workspace (`entered`) clears it. The listener comes
-/// here only for a panel that is empty or shows these cells already.
-fn draw(entered: bool, cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+/// here only for a panel that is empty or shows these cells already. The step into the workspace draws
+/// the newest rows of the saved log too, so a restart does not empty the Log tab (CamCraftLabs#1505);
+/// the listener leaves that tab as it is, and does not pay for the log from its fuel.
+fn draw(entered: bool, mut cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     if entered {
         ui::clear_data(PANEL)?;
+    }
+    if entered {
+        let log = user_storage::get(crate::runlog::NEWEST)?;
+        cells.extend(crate::runlog::newest_rows(log.as_deref()));
     }
     ui::set_data(PANEL, &to_wit(cells))
 }
@@ -53,6 +59,12 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         ui::show_panel(PANEL, true)?;
     }
     match reply.get("state") {
+        // Over the panel of the rated design, which must come back whole (CamCraftLabs#1515).
+        Some(s)
+            if entered && s == "other_design" && state.current.is_some() && lists::enter(&now)? =>
+        {
+            return Ok(reply);
+        }
         Some(state) if entered || state == "not_rated" => {
             let said = stored(crate::unrated::SAID)?;
             let none = t("status.not_rated_yet");
@@ -73,6 +85,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
+    }
+    if entered {
+        // The other listener does it for an open workspace (component/lists.rs).
+        lists::draw(&state, &now, true)?;
     }
     Ok(reply)
 }

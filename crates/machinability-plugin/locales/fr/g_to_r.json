@@ -9,7 +9,7 @@
   "intent.square_fit": "une pièce carrée entre dans ses poches",
   "intent.stock": "brut {x} x {y} x {z} mm",
   "intent.tool": "plus petit outil {diameter} mm",
-  "list.not_checked": "Non vérifié : voir docs/machinability.md, section Limits.",
+  "list.not_checked": "Non vérifié : voir https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
   "log.done": "terminé",
   "log.faces": ", {n} faces",
   "log.failed": "échec : {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Enregistrer",
   "ribbon.group.setup": "Préparer",
   "ribbon.intent-edit": "Intention",
-  "ribbon.rate": "Évaluer",
+  "ribbon.rate": "Vérifier la pièce",
   "row.places.one": "{n} endroit",
   "row.places.other": "{n} endroits",
   "row.points": ", -{points} points"
