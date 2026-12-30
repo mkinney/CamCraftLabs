@@ -197,8 +197,8 @@ jobs:
     timeout-minutes: 45
     env:
       # The nc2sc commit and version to rehearse. The next release raises both with its notes file.
-      NC2SC_COMMIT: "005c7869b4167cad366ef349cba81b8e73b9486e"
-      NC2SC_VERSION: 0.3.0
+      NC2SC_COMMIT: "9abe4f2b81c4928c52c934dc9dcbf021a7e878b7"
+      NC2SC_VERSION: 0.3.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
