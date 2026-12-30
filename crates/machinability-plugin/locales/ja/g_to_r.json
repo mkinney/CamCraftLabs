@@ -9,7 +9,7 @@
   "intent.square_fit": "ポケットに角形のものが入る",
   "intent.stock": "素材 {x} x {y} x {z} mm",
   "intent.tool": "最小工具 {diameter} mm",
-  "list.not_checked": "チェック対象外: docs/machinability.md の「Limits」の項を参照。",
+  "list.not_checked": "チェック対象外: https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits を参照。",
   "log.done": "完了",
   "log.faces": "、{n}面",
   "log.failed": "失敗: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "保存",
   "ribbon.group.setup": "準備",
   "ribbon.intent-edit": "加工意図",
-  "ribbon.rate": "評価",
+  "ribbon.rate": "部品をチェック",
   "row.places.one": "{n} か所",
   "row.places.other": "{n} か所",
   "row.points": "、-{points}点"

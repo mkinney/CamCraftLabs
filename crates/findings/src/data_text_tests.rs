@@ -66,27 +66,36 @@ fn leak(pairs: Vec<(String, &'static str)>) -> crate::catalog::Entries {
 #[test]
 fn ids_are_where_the_text_is_in_the_file() {
     let en = TEXTS.english("R1", FILE).expect("json");
-    let ids: Vec<&str> = en.iter().map(|(id, _)| id.as_str()).collect();
+    // The order of the keys of the file under serde_json's `preserve_order` feature (the plugin
+    // crates ask for it, CamCraftLabs#1505) and the alphabetical order without it: the test reads
+    // the ids as a set, and each id still names its place in the file.
+    let mut ids: Vec<&str> = en.iter().map(|(id, _)| id.as_str()).collect();
+    ids.sort();
     let (first, second) = (
         key(FILE, "suggestions", 0, "suggestions"),
         key(FILE, "suggestions", 1, "suggestions"),
     );
     let honing = key(FILE, "processes", 0, "processes");
+    let mut want = [
+        format!("t.R1.processes.{honing}.name"),
+        "t.R1.processes.lap.name".to_string(),
+        format!("t.R1.suggestions.{first}.fix"),
+        format!("t.R1.suggestions.{first}.trade_off"),
+        format!("t.R1.suggestions.{second}.fix"),
+        "t.R1.title".to_string(),
+        "t.R1.values.clamp.text".to_string(),
+        "t.R1.values.pour.note".to_string(),
+        "t.R1.values.pour.text".to_string(),
+    ];
+    want.sort();
+    assert_eq!(ids, want);
+    let honing_id = format!("t.R1.processes.{honing}.name");
     assert_eq!(
-        ids,
-        [
-            format!("t.R1.processes.{honing}.name"),
-            "t.R1.processes.lap.name".to_string(),
-            format!("t.R1.suggestions.{first}.fix"),
-            format!("t.R1.suggestions.{first}.trade_off"),
-            format!("t.R1.suggestions.{second}.fix"),
-            "t.R1.title".to_string(),
-            "t.R1.values.clamp.text".to_string(),
-            "t.R1.values.pour.note".to_string(),
-            "t.R1.values.pour.text".to_string(),
-        ]
+        en.iter()
+            .find(|(id, _)| id == &honing_id)
+            .map(|(_, t)| t.as_str()),
+        Some("honing")
     );
-    assert_eq!(en[0].1, "honing");
     assert_eq!(first.len(), 8);
     assert_ne!(first, second);
 }
@@ -159,10 +168,13 @@ fn a_text_field_that_nobody_classified_is_found() {
     );
     let more = r#"{"title": "T", "why": "Chips weld", "why2": ["ab cd", "ef gh"],
         "how": "honing", "id": "x-y", "group": "P"}"#;
-    assert_eq!(
-        TEXTS.unclassified(more).expect("json"),
-        ["how: \"honing\"", "why: \"Chips weld\"", "why2: \"ab cd\""]
-    );
+    // The order of the keys of the file under serde_json's `preserve_order` feature (the plugin
+    // crates ask for it, CamCraftLabs#1505) and the alphabetical order without it.
+    let mut found = TEXTS.unclassified(more).expect("json");
+    found.sort();
+    let mut want = ["how: \"honing\"", "why: \"Chips weld\"", "why2: \"ab cd\""];
+    want.sort();
+    assert_eq!(found, want);
 }
 
 #[test]

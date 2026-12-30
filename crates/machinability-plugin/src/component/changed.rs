@@ -12,10 +12,16 @@ use serde_json::Value;
 
 /// Draws the panel of a design without a rating. SolidCraft lets the listener write cells but not clear
 /// the panel, so only the user's own step into the workspace (`entered`) clears it. The listener comes
-/// here only for a panel that is empty or shows these cells already.
-fn draw(entered: bool, cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+/// here only for a panel that is empty or shows these cells already. The step into the workspace draws
+/// the newest rows of the saved log too, so a restart does not empty the Log tab (CamCraftLabs#1505);
+/// the listener leaves that tab as it is, and does not pay for the log from its fuel.
+fn draw(entered: bool, mut cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     if entered {
         ui::clear_data(PANEL)?;
+    }
+    if entered {
+        let log = user_storage::get(crate::runlog::NEWEST)?;
+        cells.extend(crate::runlog::newest_rows(log.as_deref()));
     }
     ui::set_data(PANEL, &to_wit(cells))
 }

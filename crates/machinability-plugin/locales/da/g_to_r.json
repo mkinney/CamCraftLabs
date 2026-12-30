@@ -9,7 +9,7 @@
   "intent.square_fit": "noget skarpkantet skal ned i dens lommer",
   "intent.stock": "råemne {x} x {y} x {z} mm",
   "intent.tool": "mindste værktøj {diameter} mm",
-  "list.not_checked": "Ikke kontrolleret: se docs/machinability.md, afsnittet Limits.",
+  "list.not_checked": "Ikke kontrolleret: se https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
   "log.done": "færdig",
   "log.faces": ", {n} flader",
   "log.failed": "mislykkedes: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Gem",
   "ribbon.group.setup": "Indstil",
   "ribbon.intent-edit": "Forudsætninger",
-  "ribbon.rate": "Vurdér",
+  "ribbon.rate": "Kontrollér delen",
   "row.places.one": "{n} sted",
   "row.places.other": "{n} steder",
   "row.points": ", -{points} point"

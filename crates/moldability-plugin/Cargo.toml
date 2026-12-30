@@ -27,7 +27,9 @@ mold = { path = "../mold" }
 plugin-panel = { path = "../plugin-panel" }
 # The panel that the work folder keeps (kept.rs, CamCraftLabs#1386), as the machinability plugin's.
 serde = { workspace = true }
-serde_json = { workspace = true }
+# preserve_order (CamCraftLabs#1505): the dialog fields stand in the order the schema
+# declares them, so the manifest keeps that order instead of sorting the keys.
+serde_json = { workspace = true, features = ["preserve_order"] }
 
 [build-dependencies]
 serde_json = { workspace = true }

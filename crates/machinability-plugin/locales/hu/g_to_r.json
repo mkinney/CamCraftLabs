@@ -9,7 +9,7 @@
   "intent.square_fit": "szögletes tárgy kerül a zsebeibe",
   "intent.stock": "előgyártmány {x} x {y} x {z} mm",
   "intent.tool": "legkisebb szerszám {diameter} mm",
-  "list.not_checked": "Nincs ellenőrizve: lásd a docs/machinability.md fájl Limits szakaszát.",
+  "list.not_checked": "Nincs ellenőrizve: lásd https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits.",
   "log.done": "kész",
   "log.faces": ", {n} lap",
   "log.failed": "sikertelen: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Mentés",
   "ribbon.group.setup": "Előkészítés",
   "ribbon.intent-edit": "Szándék",
-  "ribbon.rate": "Értékelés",
+  "ribbon.rate": "Alkatrész ellenőrzése",
   "row.places.one": "{n} hely",
   "row.places.other": "{n} hely",
   "row.points": ", -{points} pont"

@@ -76,15 +76,16 @@ plugins from a file only.)
 ## Use it
 
 1. Open a design.
-2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners**
+2. On the ribbon's **Inspect** tab, the **Machinability** group has **Check part**, **Fix corners**
    and **Intent**. The Plugins menu has the same as **Settings**, **Fix sharp corners** and
    **Edit intent**, and also **Set the machining intent** and **Show the machining intent**. **Fix a
    hole or a small radius** is a call for agents and scripts only (see **Agents** below).
-3. Click **Rate**. The dialog **Rate this design** opens (material, coolant, tool directions, smallest
+3. Click **Check part**. The dialog **Settings** opens (material, coolant, tool directions, smallest
    tool radius, stock, machine, and whether a steel part is hardened after machining); the defaults
-   are fine for a first try, and the next time it shows what you chose. Then the **Machinability** panel opens on the right with the score, the
-   verdict, the setups and the findings. If the list is cut off, make the panel taller,
-   or close or fold a panel that stands beside it in the same column.
+   are fine for a first try, and the next time it shows what you chose. Click **Run**. Then the
+   **Machinability** panel opens on the right with the score, the verdict, the setups and the
+   findings. If the list is cut off, make the panel taller, or close or fold a panel that stands
+   beside it in the same column.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
    rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
    has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
@@ -104,7 +105,7 @@ plugins from a file only.)
    first speed and feed, and what to measure. It also saves a page to print,
    `machinability-make-it.html`. It is advice: run the program in the air first.
 
-After you change the design, the panel says the rating is out of date: click **Rate again**. The
+After you change the design, the panel says the rating is out of date: click **Check part**. The
 full guide, with every button and setting, is
 [docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
 in CamCraftLabs.
