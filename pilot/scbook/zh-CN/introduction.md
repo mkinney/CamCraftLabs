@@ -21,12 +21,10 @@ SolidCraft 是用纯 Rust 编写的开源参数化 3D CAD 应用程序。在平�
 
 SolidCraft 尚处早期。草图绘制、实体建模、参数、带接头的组件、钣金和塑料外壳子集已可使用；曲面、工程图、CAM 和仿真推迟实现。[路线图](https://github.com/bherbruck/solidcraft/blob/main/ROADMAP.md) 有详细说明，[功能列表](dev/features.md) 按领域列出每条命令，[参考测试](dev/oracle.md) 用解析值和 FreeCAD 的值检验建模结果。
 
-新设计保存为 `.sc`。现有的 `.solidcraft` 设计仍可打开，保存时保持其名称；`solidcraft-cli` 命令保持其名称和行为。
-
 本手册分为两部分：面向使用 SolidCraft 建模的用户的**用户指南**，以及面向参与 SolidCraft 开发的人员的**开发者指南**。[命令参考](reference/commands.md) 在每次构建时由代码生成。
 
 SolidCraft 采用 MIT OR Apache-2.0 许可。它是独立的：其行为依据公开文档、通用 CAD 惯例和用户反馈设计，参考测试使用解析值和开源工具。SolidCraft 与 Autodesk、Dassault Systèmes、PTC 或任何其他 CAD 厂商均无关联；Fusion、SolidWorks 和 Onshape 等产品名称是其各自所有者的商标，在此仅用于说明兼容性。
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20introduction.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20introduction.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20introduction.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=zh-CN&commit=6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20introduction.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=zh-CN&commit=6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5)。

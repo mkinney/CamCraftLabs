@@ -4,3 +4,4 @@ French, a low feed and rapid override: both override controls stand at a low per
 French, step budget: the limit of STEP facets, not of steps or pitch. A gouge is a fault, not the normal engagement.
 French, a whole message that the program prints: the French after it in parentheses.
 French, lead angle of the tool tilt: *angle d'attaque*. *Incidence* is the relief angle. Thread pitch: *pas*; thread lead: the axial advance in one full turn, not *hauteur du pas* alone. A straight plunge: *verticale*.
+French, an extrude, the feature: *une fonction Extruder*.
