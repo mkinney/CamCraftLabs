@@ -297,3 +297,51 @@ fn a_low_rib_in_the_middle_is_no_thick_end() {
         assert!(f.is_empty(), "{spacing}: {f:?}");
     }
 }
+
+/// The step rule (CamCraftLabs#1099) and the taper rule (CamCraftLabs#1578) on one bar: a raised
+/// section in the middle is no wall, and the thick end of the same bar, behind a step or a taper, still
+/// is one. The section is the higher of the two, so a finding that took it for an end names 2.60 mm.
+/// The length of an upright section may be named as the thin wall, as before the two rules.
+#[test]
+fn a_bar_with_a_raised_section_and_a_thick_end_gives_the_end_only() {
+    for (slope, range) in [
+        ((0.0, 0.0), "to 2.30 mm"),
+        ((0.7, 0.0), "(1.90 to 2.30 mm"),
+        ((0.0, 0.7), "(1.90 to 2.30 mm"),
+    ] {
+        for rise in [0.0, 0.7] {
+            let mut top = raised(2.6, 1.1, slope, 8.4).to_vec();
+            let end = top[5][0] + rise;
+            top.extend([[end, 2.3], [end + 1.6, 2.3]]);
+            for spacing in [1.0, 0.5] {
+                let f = found(&top, 3.2, "pp", spacing);
+                assert!(
+                    has_range(&f, range),
+                    "{slope:?}, end behind {rise} at {spacing}: {f:?}"
+                );
+            }
+        }
+    }
+}
+
+/// The same thick section is an end where the bar stops at it, and none where the bar goes on: only
+/// what is past it tells (CamCraftLabs#1068, #1099, #1578). It is too short to hold a ball of 0.9 times
+/// its height, which would make it a wall in the middle too (CamCraftLabs#1034).
+#[test]
+fn the_same_section_is_a_wall_only_where_the_bar_stops() {
+    for left in [0.0, 0.7] {
+        let middle = raised(2.6, 1.1, (left, 0.0), 8.4);
+        for spacing in [1.0, 0.5] {
+            let f = found(&middle[..4], 3.2, "pp", spacing);
+            assert!(
+                has_range(&f, "(1.90 to 2.60 mm"),
+                "end, {left} at {spacing}: {f:?}"
+            );
+            let f = found(&middle, 3.2, "pp", spacing);
+            assert!(
+                f.iter().all(|x| !x.contains("2.60 mm")),
+                "middle, {left} at {spacing}: {f:?}"
+            );
+        }
+    }
+}
