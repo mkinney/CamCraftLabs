@@ -7,7 +7,9 @@ use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use never_crash::far::leaves_the_range;
 use never_crash::gen2d::adaptive_too_long;
 use never_crash::guard::{Failure, run};
-use never_crash::plane::{offset_law, region_ops, region_ops_strict};
+use never_crash::plane::{
+    kernel_region, kernel_region_strict, offset_law, region_ops, region_ops_strict,
+};
 
 #[test]
 fn a_bad_offset_of_a_small_square_is_refused() -> Result<(), String> {
@@ -42,16 +44,35 @@ fn only_a_flat_edge_times_a_large_height_is_skipped() {
     assert!(leaves_the_range(&[&flat, &high]));
 }
 
+/// A point that CamCraft refuses by itself does not make a shape one of the
+/// class: the refusal, and what runs before it, is what the search is for.
+#[test]
+fn a_point_that_camcraft_refuses_is_not_skipped() {
+    let ring = |far: f64| [(0.0, 0.0), (far, 0.25), (0.0, 1e9)].map(|(x, y)| Point2::new(x, y));
+    // The last number below the limit of 1e12 mm, and the limit itself.
+    assert!(leaves_the_range(&[&ring(1e12_f64.next_down())]));
+    for far in [1e12, 1e13, 1e300, f64::MAX, f64::INFINITY, f64::NAN] {
+        assert!(!leaves_the_range(&[&ring(far)]), "{far}");
+        assert!(!leaves_the_range(&[&ring(-far)]), "-{far}");
+        // Also next to a shape of the class: the refusal comes first.
+        assert!(!leaves_the_range(&[&ring(1e9), &ring(far)]), "{far}");
+    }
+}
+
+/// The next number below `n` of a fixed pseudo-random sequence with the state
+/// `x`, so each run has the same shapes.
+fn next_below(x: &mut u64, n: u64) -> u8 {
+    *x ^= *x << 13;
+    *x ^= *x >> 7;
+    *x ^= *x << 17;
+    ((*x >> 11) % n) as u8
+}
+
 /// Input bytes for `region_ops` with many level edges, shared points and far
-/// points (1e6, 1e9 and -1e9 mm). `x` is the state of a fixed pseudo-random
-/// sequence, so each run has the same shapes.
-fn far_shape(x: &mut u64) -> Vec<u8> {
-    let mut below = |n: u64| {
-        *x ^= *x << 13;
-        *x ^= *x >> 7;
-        *x ^= *x << 17;
-        ((*x >> 11) % n) as u8
-    };
+/// points (1e6, 1e9 and -1e9 mm). The offset is 0.25 to 2 mm, or 1e6 mm with
+/// `far_offset`.
+fn far_shape(x: &mut u64, far_offset: bool) -> Vec<u8> {
+    let mut below = |n: u64| next_below(x, n);
     let mut data = Vec::new();
     for _ in 0..2 {
         let loops = 1 + below(2);
@@ -69,18 +90,78 @@ fn far_shape(x: &mut u64) -> Vec<u8> {
         }
     }
     // The offset, the probe point, and how the regions are built.
-    data.extend([0, 1 + below(8), 0, 0, 0, 0, below(3)]);
+    let near = [0, 1 + below(8)];
+    data.extend(if far_offset { [200, 8] } else { near });
+    data.extend([0, 0, 0, 0, below(3)]);
     data
 }
 
+/// Input bytes for `kernel_region`: two to four chains of three to five points
+/// with far points as in [`far_shape`]. In half of the inputs the first chain
+/// has an infinite point: the kernel refuses that chain and gets the others.
+fn far_chains(x: &mut u64) -> (Vec<u8>, bool) {
+    let mut below = |n: u64| next_below(x, n);
+    let more = 1 + below(3);
+    let refused = below(2) == 0;
+    let mut data = vec![more];
+    for chain in 0..=more {
+        let points = 3 + below(3);
+        data.push(points);
+        for i in 0..2 * points {
+            let far = below(6) == 0;
+            let small = below(8);
+            data.extend(if refused && chain == 0 && i == 0 {
+                [200, 3]
+            } else if far {
+                [200, 8 + small % 3]
+            } else {
+                [0, small]
+            });
+        }
+        // Closed.
+        data.push(1);
+    }
+    // A cutter with a radius of 0.1 to 0.8 mm and a corner of 0.1 mm that can
+    // plunge, with a flute of 10 mm; from Z 0 to -1 mm, no leave, inside.
+    data.extend([0, below(8), 0, 0, 1, 0, 99, 0, 0, 0, 252, 0, 0, 1]);
+    (data, refused)
+}
+
+/// `kernel_region` skips each shape that panics, also when the kernel gets it
+/// only because it refused another chain of the same input.
+#[test]
+fn no_kernel_shape_outside_the_skipped_class_panics() -> Result<(), String> {
+    let limit = std::time::Duration::from_secs(10);
+    let (mut x, mut strict_panics) = (0x9E37_79B9_7F4A_7C15_u64, 0);
+    for _ in 0..20_000 {
+        let (data, refused) = far_chains(&mut x);
+        let hex: String = data.iter().map(|b| format!("{b:02x}")).collect();
+        run(kernel_region, &data, limit).map_err(|e| format!("{e}\ninput hex: {hex}"))?;
+        if refused
+            && strict_panics == 0
+            && matches!(
+                run(kernel_region_strict, &data, limit),
+                Err(Failure::Panic(_))
+            )
+        {
+            strict_panics += 1;
+        }
+    }
+    // Without the filter a shape next to a refused chain does reach the panic.
+    assert_eq!(strict_panics, 1);
+    Ok(())
+}
+
 /// The filter of CamCraftLabs#1583 leaves out each shape that panics, also in
-/// the booleans and offsets after the build.
+/// the booleans and offsets after the build. One shape in 200 has an offset of
+/// 1e6 mm. An offset of 1e9 mm can take seconds for one shape, so it is not
+/// here; the fuzz run has it.
 #[test]
 fn no_shape_outside_the_skipped_class_panics() -> Result<(), String> {
     let limit = std::time::Duration::from_secs(10);
     let (mut x, mut strict_panics) = (0x9E37_79B9_7F4A_7C15_u64, 0);
-    for _ in 0..20_000 {
-        let data = far_shape(&mut x);
+    for i in 0..20_000 {
+        let data = far_shape(&mut x, i % 200 == 0);
         let hex: String = data.iter().map(|b| format!("{b:02x}")).collect();
         run(region_ops, &data, limit).map_err(|e| format!("{e}\ninput hex: {hex}"))?;
         if strict_panics < 3

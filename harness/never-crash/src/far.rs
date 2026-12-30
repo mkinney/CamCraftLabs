@@ -12,12 +12,22 @@ use camcraft_geometry::geo2d::{Point2, SCALE};
 /// The end of the integer range, in lattice units.
 const RANGE: f64 = i64::MAX as f64;
 
+/// CamCraft's own limit for a coordinate, in mm (`COORD_LIMIT` in its `geo2d`,
+/// which is private). `Loop::new` refuses a point at or past it.
+const REFUSED_FROM: f64 = 1e12;
+
 /// True when an edge of these rings, carried over the height of all of them,
-/// leaves the integer range. Only then can the library overflow there.
+/// leaves the integer range. Only then can the library overflow there. False
+/// when CamCraft itself refuses one of the points: such rings never get to the
+/// library, and the refusal is what the search has to see.
 pub fn leaves_the_range(rings: &[&[Point2]]) -> bool {
+    let refused = |mm: f64| !mm.is_finite() || mm.abs() >= REFUSED_FROM;
     let units = |mm: f64| (mm * SCALE).round();
     let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
     for p in rings.iter().copied().flatten() {
+        if refused(p.x) || refused(p.y) {
+            return false;
+        }
         lo = lo.min(units(p.y));
         hi = hi.max(units(p.y));
     }

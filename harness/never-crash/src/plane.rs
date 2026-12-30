@@ -9,7 +9,7 @@
 use crate::bytes::Bytes;
 use crate::far::leaves_the_range;
 use camcraft_geometry::geo2d::{Loop, Point2, Region, SCALE};
-use camcraft_pathkernel::{Bounds, MaterialSide, Selection, ToolShape, WorkPlane, region};
+use camcraft_pathkernel::{Bounds, Chain, MaterialSide, Selection, ToolShape, WorkPlane, region};
 
 /// Up to `n` loops of up to 12 points each; points that the loop law refuses
 /// are dropped, and the refusal text is checked.
@@ -177,8 +177,18 @@ fn named(text: &str, what: &str) -> Result<(), String> {
 }
 
 /// The region stage of the path kernel: a selection of chains, a tool and a
-/// bounds record in; a region or a named refusal out.
+/// bounds record in; a region or a named refusal out. It skips the same class
+/// of shapes as [`region_ops`].
 pub fn kernel_region(data: &[u8]) -> Result<(), String> {
+    kernel_core(data, false)
+}
+
+/// [`kernel_region`] with no shape skipped, for the test of the filter.
+pub fn kernel_region_strict(data: &[u8]) -> Result<(), String> {
+    kernel_core(data, true)
+}
+
+fn kernel_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
     let chains = (0..=b.count(3))
         .map(|_| {
@@ -188,10 +198,6 @@ pub fn kernel_region(data: &[u8]) -> Result<(), String> {
             (pts, b.flag())
         })
         .collect::<Vec<_>>();
-    let rings: Vec<&[Point2]> = chains.iter().map(|(p, _)| p.as_slice()).collect();
-    if leaves_the_range(&rings) {
-        return Ok(());
-    }
     let (r, cr, plunge, flute) = (b.dim(), b.dim(), b.flag(), b.dim());
     let (top, bottom, leave) = (b.coord(), b.coord(), b.coord());
     let material = if b.flag() {
@@ -202,9 +208,9 @@ pub fn kernel_region(data: &[u8]) -> Result<(), String> {
     let mut sel_chains = Vec::new();
     for (pts, closed) in chains {
         let c = if closed {
-            camcraft_pathkernel::Chain::closed(pts)
+            Chain::closed(pts)
         } else {
-            camcraft_pathkernel::Chain::open(pts)
+            Chain::open(pts)
         };
         match c {
             Ok(c) => sel_chains.push(c),
@@ -215,6 +221,12 @@ pub fn kernel_region(data: &[u8]) -> Result<(), String> {
         Ok(s) => s,
         Err(e) => return named(&e.to_string(), "Selection"),
     };
+    // Only here: a refused chain is dropped above, so the kernel gets the
+    // others without it. `Chain` and `Selection` have then seen every shape.
+    let rings: Vec<&[Point2]> = sel.chains().iter().map(Chain::points).collect();
+    if !strict && leaves_the_range(&rings) {
+        return Ok(());
+    }
     let tool = match ToolShape::disc(r, cr, plunge, flute) {
         Ok(t) => t,
         Err(e) => return named(&e.to_string(), "ToolShape"),
