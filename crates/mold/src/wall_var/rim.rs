@@ -313,24 +313,33 @@ fn cut_into_a_solid(mesh: &Mesh, (at, n): (V, V), side: V, (t, nominal): (f64, f
 }
 
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
-/// of the part: past one end of its narrowest chord through the point the part ends, as at the land
-/// of a tapered edge. A pad or a ridge in the middle of a plate has the part on both sides (review
-/// of CamCraftLabs#1080), and so has a raised section with the bar going on past it a little
-/// thinner: the part ends past the end of the chord only where no wall of that thickness lies under
-/// the end (CamCraftLabs#1578). The chord along the land is not asked: round a hole or a window it
-/// runs out over the taper, and between two side walls it ends in them (review of CamCraftLabs#1580).
+/// of the part: past one end of a chord through the point the part ends, as at the land of a
+/// tapered edge. The chords asked are the two of `Skins::across_widths` without one that has
+/// nothing of the part under either end, the shorter; one with nothing under either end cut a
+/// corner of a raised section on a narrow bar (CamCraftLabs#1578, #1589).
 pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), t: f64) -> bool {
-    skins
-        .width(p.mesh, skin, at, n)
-        .is_some_and(|(w, d, (lo, hi))| {
-            let past = past_end((lo, hi));
-            [(lo - past, -1.0), (hi + past, 1.0)]
-                .into_iter()
-                .any(|(x, way)| {
-                    ends_past(p.mesh, (at, n, d), x, way, t.min(w))
-                        && !goes_on::below(p, skins, skin, (at, n, d), x, t)
-                })
+    let ask = |(w, d, (lo, hi)): Width| {
+        let past = past_end((lo, hi));
+        let ends = [(lo - past, -1.0), (hi + past, 1.0)];
+        ends.into_iter().any(|(x, way)| {
+            ends_past(p.mesh, (at, n, d), x, way, t.min(w))
+                && !goes_on::below(p, skins, skin, (at, n, d), x, t)
         })
+    };
+    let under = |w: &Width| {
+        let (lo, hi) = w.2;
+        let past = past_end((lo, hi));
+        let ends = [lo - past, hi + past];
+        ends.iter().any(|&x| goes_on::beneath(p, (at, n, w.1), x))
+    };
+    match skins.across_widths(p.mesh, skin, (at, n)) {
+        Some(ws) => ws
+            .into_iter()
+            .filter(under)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .is_some_and(ask),
+        None => skins.width(p.mesh, skin, at, n).is_some_and(ask),
+    }
 }
 
 /// True when the measure at sample `i` (thickness `t`) is the height of an end of the part that is
