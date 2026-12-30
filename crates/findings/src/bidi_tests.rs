@@ -42,6 +42,30 @@ fn a_value_keeps_its_sign_its_range_and_its_unit() {
     }
 }
 
+/// CamCraftLabs#1106: a dash that touches a word of the language joins it and is no minus.
+#[test]
+fn a_dash_that_joins_a_word_to_a_value_is_no_sign() {
+    for (text, want) in [
+        ("עומק של כ-3 mm בלבד", "עומק של כ-⟦3 mm⟧ בלבד"),
+        ("ب-3 mm", "ب-⟦3 mm⟧"),
+        ("ב–3 mm", "ב–⟦3 mm⟧"),
+        ("ב-MACH-DEEP", "ב-⟦MACH-DEEP⟧"),
+        ("1-5-محاور", "⟦1-5⟧-محاور"),
+        ("3-محاور", "3-محاور"),
+        ("כ-3 בלבד", "כ-3 בלבד"),
+        ("רב-צירי", "רב-צירי"),
+        // Still a sign: after a space, a second dash, a comma or a maqaf, and the minus sign itself.
+        ("ב -3 mm", "ב ⟦-3 mm⟧"),
+        ("ב--3 mm", "ב-⟦-3 mm⟧"),
+        ("هنا،-3 mm", "هنا،⟦-3 mm⟧"),
+        ("ב־-3 mm", "ב־⟦-3 mm⟧"),
+        ("ב−3 mm", "ב⟦−3 mm⟧"),
+    ] {
+        assert_eq!(seen(text), want);
+        assert_eq!(isolate(&isolate(text)), isolate(text));
+    }
+}
+
 #[test]
 fn a_plain_number_and_a_text_without_values_do_not_change() {
     for text in [
@@ -131,4 +155,8 @@ fn a_page_marks_its_texts_and_nothing_else() {
         .replace("<td>-12</td>", "<td><bdi dir=\"ltr\">-12</bdi></td>");
     assert_eq!(page(html.into(), "ar"), want);
     assert_eq!(page(html.into(), "de"), html);
+    // The tests of our pages see a text that got no marks.
+    assert_eq!(unmarked(html), ["5&nbsp;mm"]);
+    assert_eq!(unmarked("<p>R&D</p> &#x27;"), ["R&D", " &#x27;"]);
+    assert!(unmarked("<title>&nbsp;</title>&lt;&gt;&quot;&#39;&amp;").is_empty());
 }
