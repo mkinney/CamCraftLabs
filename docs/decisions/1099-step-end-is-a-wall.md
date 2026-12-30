@@ -11,19 +11,27 @@ CamCraftLabs#1447). The rule is MOLD-WALL-VAR (`crates/mold/src/wall_var.rs`,
 `wall_var/rim.rs`, `wall_var/taper.rs`, `wall_var/regions.rs`).
 
 **Decided.** A measure that is the thick end of a step at the end of the part is a wall of the
-part, at any share, with no ball in it. Three changes:
+part, at any share, with no ball in it. Four changes:
 
 - **`rim::step_end`**: the pair of the measure's two skins carries this one thickness across
   (every ray meets the skin across within `LIKE_MOST` of it, the window of `taper::led`); the
-  end's skin stands out of the part (`rim::at_the_end`, as in the rim rule) and is about as wide
+  wall goes on past one side of the end's skin only (`rim::one_side_goes_on`): past the three
+  others, at 16 places along each and 0.1 of the thickness out (`DRAFT`), nothing of the part is
+  level with the end, from its skin to the skin across; that skin is about as wide
   across as it is long -- its two chords over `Skins::across_widths` are within `BAR_END` (3) of
   each other, so the end is the end of a bar and not a rim or a lip running across the end of a
   wide part; and a skin beside that end joins it to a wall a little thinner -- another skin beside
   the joining one, of the pair's other skin, whose thinnest wall across the pair is between
-  `(1 - RISE_MOST)` (0.4) and `(1 - LIKE_MOST)` (0.1) of the measure, and the end's own face is
+  `(1 - RISE_MOST)` (0.6) and `(1 - LIKE_MOST)` (0.9) of the measure, and the end's own face is
   no wider than that wall's face (`END_AREA`, 1). The step says the region is the thick end of the
   wall it rises from, as a taper says the land behind it is; the pair and the step are the
   evidence, not the number of samples on the end.
+- **`rim::at_the_end`** (the taper rule of CamCraftLabs#1068 asks it) also looks for the end of the
+  part just over the skin across, 0.95 of the thickness down, `DRAFT` further out. It looked only
+  at most a quarter of the thickness down, over the top of a wall that goes on a little thinner, and so
+  took a raised section with a slope on one side, in the middle of a bar, for the end of the part.
+  Both looks must find the end, so this gives no finding that `main` did not give: the deep look alone
+  found one at the rounded tip of a foot ring (CamCraftLabs#1365).
 - **`rim::is_ledge`**: its second clause -- no taper leads the region up from the wall it belongs
   to -- no longer leaves out a step end. The first clause (a measure thinner than the nominal
   wall) is unchanged, so the rims and ledges of CamCraftLabs#1068 stay out.
@@ -39,9 +47,12 @@ nothing at all (CamCraftLabs#1447 pinned that and left the decision here): the e
 narrower than the nominal wall and stands out, so its measure is the height of a rim, and no taper
 leads it up. But the end is not a rim: it is the end of the part, and the step from the 1.9 wall
 to the 2.6 end is the same evidence a taper is for the land behind it -- the pair of skins says
-the thickness, the step says the region belongs to the wall it rises from. A low rib or a rim in
-the middle of a plate has the part on both sides of it and joins no thinner wall across a step,
-so `at_the_end` and the joining skin leave those out (the tests of #1068, #1322, #1436 pass).
+the thickness, the step says the region belongs to the wall it rises from. A raised section in
+the middle of a bar joins a thinner wall across a step as well, so the step alone does not say
+that the part ends there: the wall goes on past two sides of such a section, and
+`one_side_goes_on` leaves it out (review of CamCraftLabs#1572 at ad0a5c5e; a loop over lengths,
+heights, widths and the rest of the bar in `wall_var_bar_end.rs`). The sides are those of the whole
+skin, since a chord may stop at a hole.
 
 No ball can certify this end: it is 1.6 mm long and 2.6 mm thick, and a ball that fills 2.6 needs
 2.34 mm across (`solid::FILLS`), which does not fit in 1.6 mm -- so `fills`, `fills_the_end` and
@@ -74,10 +85,21 @@ rim and no wall; the issue's bar is 3.6 mm wide, 2.25 across its end. The same p
 40 mm wide gives nothing, as before (`the_same_step_on_a_wide_plate_is_a_rim`).
 
 Measured (this branch, pp and abs, the issue's part at Y 0 to 3.6 and the same profile on a plate
-40 mm wide): 1.90 to 2.60 mm (36.8 %) at 2, 1, 0.5 and 0.25 mm, every run. A step up and back
-down in the middle of a plate gives nothing at those spacings. The two strips of item 1 keep
+40 mm wide): 1.90 to 2.60 mm (36.8 %) at 2, 1, 0.5 and 0.25 mm, every run on the bar, and nothing
+on the plate. A step up and back down in the middle of a bar gives nothing at those spacings. The two strips of item 1 keep
 1.00 to 1.30 and 2.00 to 2.60 mm, and the bar of item 2 keeps no finding, at every spacing
 (`wall_var_bar_end.rs`).
+
+**Missed on purpose.** A false finding on a right part is worse than a missed one. The end of a bar
+gives no finding by this rule when its end face or a side leans out by more than 0.1 of its
+thickness, or has a round that large at its top; when another part of the design is right beside it,
+level with it; and when it is a pad narrower than the wall it stands on. The end behind a taper
+that leans out by more than `DRAFT` and a twentieth of its length is no longer found by its taper
+alone either; the ball may still find it.
+
+**Not changed.** A raised section in the middle that holds a ball of 0.9 times its height is a wall
+by the ball (CamCraftLabs#1034), as on `main`, and the width of a section may still be named as
+one, as on `main`.
 
 **Dropped.**
 
@@ -99,9 +121,9 @@ down in the middle of a plate gives nothing at those spacings. The two strips of
   instead, so `skin.rs` stays under 400 lines and the fan of directions is the rule's own.
 
 **Cost to change.** The shares -- `LIKE_MOST` for the one thickness and the upper bound of the
-joining wall, `RISE_MOST` for its lower bound, `END_AREA` for the end's face, `at_the_end` for the
-end, `BAR_END` for the squareness -- are the constants and tests of `wall_var/rim.rs`; changing one
-re-runs the sweeps of `wall_var_rim.rs` and `wall_var_bar_end.rs` and the tests of
+joining wall, `RISE_MOST` for its lower bound, `END_AREA` for the end's face, `DRAFT` and `PLACES`
+for where the part ends, `BAR_END` for the squareness -- are constants of `wall_var/rim.rs`
+(`LIKE_MOST`: of `wall_var.rs`); changing one re-runs the sweeps of `wall_var_rim.rs` and `wall_var_bar_end.rs` and the tests of
 `wall_var_round.rs` and `foot_ring1365.rs`. The any-share escape is one disjunction of
 `regions_by`: taking it out returns the end to the rim rule and loses the finding of item 3 again.
 The `step_end` flag is computed once per sample in `taper::pairs`, before the ledge flags that
