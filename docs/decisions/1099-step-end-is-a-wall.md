@@ -26,12 +26,12 @@ part, at any share, with no ball in it. Four changes:
   no wider than that wall's face (`END_AREA`, 1). The step says the region is the thick end of the
   wall it rises from, as a taper says the land behind it is; the pair and the step are the
   evidence, not the number of samples on the end.
-- **`rim::at_the_end`** (the taper rule of CamCraftLabs#1068 asks it) also looks for the end of the
-  part just over the skin across, 0.95 of the thickness down, `DRAFT` further out. It looked only
-  at most a quarter of the thickness down, over the top of a wall that goes on a little thinner, and so
-  took a raised section with a slope on one side, in the middle of a bar, for the end of the part.
-  Both looks must find the end, so this gives no finding that `main` did not give: the deep look alone
-  found one at the rounded tip of a foot ring (CamCraftLabs#1365).
+- **`bar::without_widths`**: the height of an end behind an upright step is no width of a bar, also
+  where the end is higher than the bar is wide, as long as the bar is wider, by more than `LIKE_MOST`,
+  than the wall that the end rises from is thick (`Region::steps`). A narrower bar keeps its width for
+  a wall, so a step in its height gives nothing, as a taper gives nothing there (`wall_var_join.rs`,
+  review of CamCraftLabs#1063); the land behind a taper keeps its own rule (`bar::lands`). How long
+  the end is, from the step up to it (`Region::risers`), is no wall thinner than the one it rises from.
 - **`rim::is_ledge`**: its second clause -- no taper leads the region up from the wall it belongs
   to -- no longer leaves out a step end. The first clause (a measure thinner than the nominal
   wall) is unchanged, so the rims and ledges of CamCraftLabs#1068 stay out.
@@ -88,20 +88,30 @@ Measured (this branch, pp and abs, the issue's part at Y 0 to 3.6 and the same p
 40 mm wide): 1.90 to 2.60 mm (36.8 %) at 2, 1, 0.5 and 0.25 mm, every run on the bar, and nothing
 on the plate. A step up and back down in the middle of a bar gives nothing at those spacings. The two strips of item 1 keep
 1.00 to 1.30 and 2.00 to 2.60 mm, and the bar of item 2 keeps no finding, at every spacing
-(`wall_var_bar_end.rs`).
+(`wall_var_bar_end.rs`). Of 600 runs on random true ends of bars (1.5 to 3 mm thick, ends 1.25 to
+1.55 times as thick and 0.5 to 1 times as long as high, at 1 and 0.5 mm) 491 give the two
+thicknesses, 82 on `main`; the 109 others give the answer of `main`: none (102), or a finding with a
+width or a length in it (7). Of the 102, 36 are bars at most 1.1 times as wide as thick, left out on
+purpose, and 60 are ends within a tenth of as wide as high: the two measures are one region there.
 
 **Missed on purpose.** A false finding on a right part is worse than a missed one. The end of a bar
 gives no finding by this rule when its end face or a side leans out by more than 0.1 of its
 thickness, or has a round that large at its top; when another part of the design is right beside it,
-level with it; and when it is a pad narrower than the wall it stands on. The end behind a taper
-that leans out by more than `DRAFT` and a twentieth of its length is no longer found by its taper
-alone either; the ball may still find it.
+level with it; and when it is a pad narrower than the wall it stands on.
 
 **Not changed.** A raised section in the middle that holds a ball of 0.9 times its height is a wall
 by the ball (CamCraftLabs#1034), as on `main`, and the width of a section may still be named as
-one, as on `main`.
+one, as on `main`. A raised section in the middle with a slope on one side may still pass for the
+land behind a taper at the end of the part (CamCraftLabs#1068), as on `main`: `rim::at_the_end` looks
+at most a quarter of the thickness down, over the top of a wall that goes on a little thinner.
 
 **Dropped.**
+
+- A second look in `rim::at_the_end`, just over the skin across: it kept those raised sections out,
+  but took a thin lap lip at the foot of a tapered edge, or an end face that leans out, for a part
+  that goes on, and lost right findings of `main` (review of CamCraftLabs#1572 at cbd5f56b). A lip
+  and a bar that goes on thinner differ by degree only, so a limit on how thin it is moves the fault
+  and does not end it.
 
 - Asking `bar::thickness` for every part (dropping the early return of `wall_var::check`): the
   widths of a bar must give none to a part that had none (the reviewed decision of

@@ -29,10 +29,10 @@ pub(super) struct Pairs {
     /// The samples whose measure is the height of a rim or a ledge (`super::rim::is_ledge`): they
     /// are in no region.
     pub(super) ledge: Vec<bool>,
-    /// The samples whose measure is the thick end of a step at the end of the part
-    /// (`super::rim::step_end`, CamCraftLabs#1099): the measure is a wall of its own there, and the
-    /// ledge rule leaves it in.
-    pub(super) step_end: Vec<bool>,
+    /// For each sample whose measure is the thick end of a step at the end of the part
+    /// (`super::rim::step_end`, CamCraftLabs#1099), the step: the measure is a wall of its own there,
+    /// and the ledge rule leaves it in.
+    pub(super) step_end: Vec<Option<super::rim::Step>>,
     /// The skins on top and the thicknesses of the measures left out as the width of a low rim on one
     /// face of a plate (`plate_rim::plate_rim_top`, CamCraftLabs#1322): they tell
     /// `plate_rim::is_rim_height` which heights are the height of the rim with the plate.
@@ -83,9 +83,8 @@ pub(super) fn pairs(p: &Part) -> Pairs {
     }
     all.step_end = (0..field.samples.len())
         .map(|i| {
-            (field.wall(i)).is_some_and(|t| {
-                t >= p.nominal - SAME_LENGTH && super::rim::step_end(p, i, t, &all)
-            })
+            let t = field.wall(i).filter(|t| *t >= p.nominal - SAME_LENGTH)?;
+            super::rim::step_end(p, i, t, &all)
         })
         .collect();
     all.ledge = (0..field.samples.len())

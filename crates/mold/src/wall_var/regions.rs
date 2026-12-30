@@ -3,8 +3,8 @@
 //! Provenance: our own geometry.
 
 use super::{
-    LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, drafted, foot_ring,
-    near, on, pair, plate_rim, solid, taper, wheel, with_nominal,
+    LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, Wall, drafted,
+    foot_ring, near, on, pair, plate_rim, solid, taper, wheel, with_nominal,
 };
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -165,7 +165,8 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
     // (CamCraftLabs#1284), and the others. The thick end of a step at the end of the part
     // (CamCraftLabs#1099) is a wall of its own, so the ledge rule leaves it in.
     let (rims, kept): (Vec<usize>, Vec<usize>) = (0..all.len()).partition(|&k| {
-        (pairs.ledge[all[k].0] && !pairs.step_end[all[k].0]) || common.rings.contains(&all[k].0)
+        let i = all[k].0;
+        (pairs.ledge[i] && pairs.step_end[i].is_none()) || common.rings.contains(&i)
     });
     let walls = Walls::new(p, &all);
     let measures = drafted(p, &kept.iter().map(|&k| walls.at[k]).collect::<Vec<_>>());
@@ -204,7 +205,7 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
                     // pair of its skins and the step are the evidence, not its area, as the land
                     // behind a taper is (CamCraftLabs#1068, #1099). Few samples stand on a short
                     // end, and no ball fills it.
-                    let stepped = region.iter().all(|&(i, _)| pairs.step_end[i]);
+                    let stepped = region.iter().all(|&(i, _)| pairs.step_end[i].is_some());
                     stepped
                         || (share(g.len(), kept.len())
                             && share(g.len() + rims.len(), all.len())
@@ -233,9 +234,23 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
             (main || led).then_some(of_it)
         })
         .filter_map(|g| Region::of(g.iter().map(|&k| measures[k]).collect()))
-        .map(|r| Region {
-            land: by == By::Added,
-            ..r
+        .map(|r| {
+            let step = |w: &Wall| {
+                let s = pairs.step_end[w.sample]?;
+                Some((w.sample, s.riser?, s.from))
+            };
+            let steps: Vec<_> = r.walls.iter().filter_map(step).collect();
+            let risers: BTreeMap<usize, f64> = steps.iter().map(|s| (s.1, s.2)).collect();
+            let faces = |(&skin, &from): (&usize, &f64)| {
+                let tris = pairs.skins.tris(p.mesh, skin);
+                tris.map(move |t| (t.face, from))
+            };
+            Region {
+                land: by == By::Added,
+                steps: steps.iter().map(|s| (s.0, s.2)).collect(),
+                risers: risers.iter().flat_map(faces).collect(),
+                ..r
+            }
         })
         .collect()
 }
