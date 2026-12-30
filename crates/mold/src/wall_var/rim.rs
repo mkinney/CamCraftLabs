@@ -313,25 +313,21 @@ fn cut_into_a_solid(mesh: &Mesh, (at, n): (V, V), side: V, (t, nominal): (f64, f
 }
 
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
-/// of the part: past one end of the chords of the skin through the point the part ends, as at the
-/// land of a tapered edge. A pad or a ridge in the middle of a plate has the part on both sides
-/// (review of CamCraftLabs#1080), and so has a raised section with the bar going on past it a little
-/// thinner: the part ends past the end of a chord only where no wall of that thickness lies under
-/// the end (CamCraftLabs#1578). Both chords of the skin must end past the part: a chord that runs
-/// out at the side of the part names the side of the part, not the end the taper leads to.
+/// of the part: past one end of its narrowest chord through the point the part ends, as at the land
+/// of a tapered edge. A pad or a ridge in the middle of a plate has the part on both sides (review
+/// of CamCraftLabs#1080), and so has a raised section with the bar going on past it a little
+/// thinner: the part ends past the end of the chord only where no wall of that thickness lies under
+/// the end (CamCraftLabs#1578). The chord along the land is not asked: round a hole or a window it
+/// runs out over the taper, and between two side walls it ends in them (review of CamCraftLabs#1580).
 pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), t: f64) -> bool {
-    let widths: Vec<Width> = match skins.across_widths(p.mesh, skin, (at, n)) {
-        Some(ws) => ws.to_vec(),
-        None => skins.width(p.mesh, skin, at, n).into_iter().collect(),
-    };
-    !widths.is_empty()
-        && widths.iter().all(|&(w, d, (lo, hi))| {
+    skins
+        .width(p.mesh, skin, at, n)
+        .is_some_and(|(w, d, (lo, hi))| {
             let past = past_end((lo, hi));
-            let depth = t.min(w);
             [(lo - past, -1.0), (hi + past, 1.0)]
                 .into_iter()
                 .any(|(x, way)| {
-                    ends_past(p.mesh, (at, n, d), x, way, depth)
+                    ends_past(p.mesh, (at, n, d), x, way, t.min(w))
                         && !goes_on::below(p, skins, skin, (at, n, d), x, t)
                 })
         })
