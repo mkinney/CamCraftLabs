@@ -1,0 +1,163 @@
+//! Rates the parts of `holepart` for the tests of MACH-HOLE-EDGE and reads the walls that it names.
+//! Provenance: our own tests.
+
+use crate::holepart::{Cut, Outside, part};
+use crate::stepgen::Z;
+use findings::Severity;
+use machinability::brep::{Brep, Edge, Face};
+use machinability::{Analysis, Settings, analyze};
+use machinability_web::step;
+use std::collections::BTreeSet;
+
+pub const RULE: &str = "MACH-HOLE-EDGE";
+
+/// The findings of the part as it is.
+pub fn plainly(outside: Outside, cuts: &[Cut]) -> Analysis {
+    let brep = step::read(&part(outside, cuts)).expect("the part reads");
+    assert!(brep.volume > 0.0);
+    analyze("part", &brep, &Settings::default()).expect("the part is analysed")
+}
+
+/// The findings of the part, the same ones when it lies at an odd angle far from the origin and its
+/// round walls are in two halves, as many CAD programs write them.
+pub fn rated(outside: Outside, cuts: &[Cut]) -> Analysis {
+    let [here, there] = both(outside, cuts);
+    let (a, b) = (thin(&here), thin(&there));
+    assert_eq!(a.len(), b.len(), "at an angle: {a:?} {b:?}");
+    let same = a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 0.011);
+    assert!(same, "at an angle: {a:?} {b:?}");
+    assert_eq!(here.not_measured.len(), there.not_measured.len());
+    here
+}
+
+/// The part as it is, and turned and in halves.
+pub fn both(outside: Outside, cuts: &[Cut]) -> [Analysis; 2] {
+    let mut brep = step::read(&part(outside, cuts)).expect("the part reads");
+    assert!(brep.volume > 0.0);
+    let rate = |b: &Brep| analyze("part", b, &Settings::default()).expect("the part is analysed");
+    let here = rate(&brep);
+    lay_askew(&mut brep);
+    halve(&mut brep);
+    [here, rate(&brep)]
+}
+
+/// Cuts each cone and each inside cylinder in two faces along its axis.
+fn halve(b: &mut Brep) {
+    let mean = |f: &Face, of: &[usize]| -> [f64; 3] {
+        let sum = |k: usize| of.iter().map(|i| f.vertices[*i][k]).sum::<f64>();
+        [0, 1, 2].map(|k| sum(k) / of.len() as f64)
+    };
+    for i in 0..b.faces.len() {
+        let f = &b.faces[i];
+        let bore = f.kind == "cylinder" && f.concave == Some(true);
+        if f.kind != "cone" && !bore {
+            continue;
+        }
+        // Across the axis: from the middle of the face to its first point, less the part along.
+        let all: Vec<usize> = (0..f.vertices.len()).collect();
+        let (middle, up) = (mean(f, &all), f.axis.unwrap_or(turn(Z)));
+        let to = [0, 1, 2].map(|k| f.vertices[0][k] - middle[k]);
+        let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|k| a[k] * b[k]).sum::<f64>();
+        let to = [0, 1, 2].map(|k| to[k] - dot(to, up) * up[k]);
+        let side = |t: &[usize; 3]| {
+            let at = mean(f, t);
+            dot([0, 1, 2].map(|k| at[k] - middle[k]), to) > 0.0
+        };
+        let (one, other): (Vec<[usize; 3]>, Vec<[usize; 3]>) =
+            f.triangles.iter().copied().partition(|t| side(t));
+        let new = b.faces.len();
+        let mut second = f.clone();
+        for (g, triangles) in [(&mut second, other), (&mut b.faces[i], one)] {
+            let used: BTreeSet<usize> = triangles.iter().flatten().copied().collect();
+            let place = |v: usize| used.iter().position(|u| *u == v).unwrap();
+            g.triangles = triangles.iter().map(|t| t.map(place)).collect();
+            g.vertices = used.iter().map(|v| g.vertices[*v]).collect();
+            g.area /= 2.0;
+        }
+        second.id = new;
+        b.faces.push(second);
+        let both = b.edges.iter().filter(|e| e.faces.contains(&i));
+        let both = both.map(|e| Edge {
+            faces: e
+                .faces
+                .iter()
+                .map(|x| if *x == i { new } else { *x })
+                .collect(),
+            ..e.clone()
+        });
+        let mut more: Vec<Edge> = both.collect();
+        if let Some(seam) = more.first().cloned() {
+            let faces = vec![i, new];
+            more.push(Edge {
+                faces,
+                normals: None,
+                ..seam
+            });
+        }
+        b.edges.extend(more);
+    }
+}
+
+/// Turned by 40 degrees about (1, 2, 2).
+fn turn(v: [f64; 3]) -> [f64; 3] {
+    let k = [1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0];
+    let (sin, cos) = 40.0_f64.to_radians().sin_cos();
+    let along: f64 = (0..3).map(|i| k[i] * v[i]).sum();
+    [0, 1, 2].map(|i| {
+        let (j, l) = ((i + 1) % 3, (i + 2) % 3);
+        v[i] * cos + (k[j] * v[l] - k[l] * v[j]) * sin + k[i] * along * (1.0 - cos)
+    })
+}
+
+/// Turns the part by 40 degrees about (1, 2, 2) and moves it.
+fn lay_askew(b: &mut Brep) {
+    let place = |v: [f64; 3]| {
+        let v = turn(v);
+        [v[0] + 300.0, v[1] - 200.0, v[2] + 50.0]
+    };
+    for f in &mut b.faces {
+        f.normal = turn(f.normal);
+        f.axis = f.axis.map(turn);
+        f.origin = f.origin.map(place);
+        f.vertices.iter_mut().for_each(|v| *v = place(*v));
+    }
+    for e in &mut b.edges {
+        [e.a, e.b, e.mid] = [e.a, e.b, e.mid].map(place);
+        e.normals = e.normals.map(|n| n.map(turn));
+    }
+}
+
+/// The walls that the findings of the rule name, the costly ones only.
+pub fn thin(a: &Analysis) -> Vec<f64> {
+    let all = a.report.findings.iter();
+    all.filter(|f| f.rule_id == RULE && f.severity == Severity::Costly)
+        .map(|f| {
+            let text = f.why.measured.as_deref().expect("measured");
+            let number = text.trim_start_matches("web ").trim_end_matches(" mm");
+            number.parse().expect("a number")
+        })
+        .collect()
+}
+
+/// One thin wall of `want` mm, and no other finding of the rule.
+pub fn one(at: &str, a: &Analysis, want: f64) {
+    let walls = thin(a);
+    assert_eq!(walls.len(), 1, "{at}: {:?}", a.report.findings);
+    assert!((walls[0] - want).abs() < 0.02, "{at}: {walls:?} for {want}");
+    let all = a.report.findings.iter().filter(|f| f.rule_id == RULE);
+    assert_eq!(all.count(), 1, "{at}");
+    assert!(a.score < 100.0, "{at}");
+}
+
+pub fn none(at: &str, a: &Analysis) {
+    assert_eq!(thin(a), Vec::<f64>::new(), "{at}: {:?}", a.report.findings);
+}
+
+pub fn block(l: f64, w: f64, h: f64) -> Outside {
+    let size = [l, w, h];
+    Outside::Block { size, lean: 0.0 }
+}
+
+pub fn bar(r: f64, high: f64) -> Outside {
+    Outside::Round { r: [r, r], high }
+}

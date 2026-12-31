@@ -104,10 +104,14 @@ fn notch(id: usize, x: f64, y: f64) -> Face {
     wall(id, x, y, open - PI, PI - open)
 }
 
-fn run(holes: &[(f64, f64)], skip: &[usize]) -> Vec<Hit> {
-    let mut faces = block();
+fn run(holes: &[(f64, f64)], tubes: &[Vec<usize>]) -> Vec<Hit> {
+    run_tubes(block(), holes, tubes)
+}
+
+fn run_tubes(mut faces: Vec<Face>, holes: &[(f64, f64)], tubes: &[Vec<usize>]) -> Vec<Hit> {
+    let first = faces.len();
     for (i, &(x, y)) in holes.iter().enumerate() {
-        faces.push(hole(6 + i, x, y));
+        faces.push(hole(first + i, x, y));
     }
     let brep = Brep {
         volume: 1.0,
@@ -116,7 +120,7 @@ fn run(holes: &[(f64, f64)], skip: &[usize]) -> Vec<Hit> {
     };
     let mesh = Mesh::from_brep(&brep);
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    check(&r, (&brep, &mesh), &Settings::default(), skip, &[]).hits
+    check(&r, (&brep, &mesh), &Settings::default(), tubes, &[]).hits
 }
 
 #[test]
@@ -323,8 +327,18 @@ fn a_notch_gives_no_finding_and_no_pair_with_its_neighbour() {
 }
 
 #[test]
-fn a_tube_of_mach_thin_cyl_wall_is_left_out() {
-    assert!(run(&[(3.5, 20.0)], &[6]).is_empty());
+fn a_wall_that_mach_thin_cyl_wall_tells_is_not_told_twice() {
+    // A round outside of R3.5 about the hole D6: that finding tells 0.50, as far as the flat side is.
+    let round = |at: f64| {
+        let mut f = wall(6, at, 20.0, 0.0, TAU);
+        (f.radius, f.concave) = (Some(3.5), Some(false));
+        let mut faces = block();
+        faces.push(f);
+        run_tubes(faces, &[(3.5, 20.0)], &[vec![7, 6]])
+    };
+    assert!(round(3.5).is_empty());
+    // A round outside off the middle tells a middle value: the thin wall is still told.
+    assert_eq!(round(4.5).len(), 1);
 }
 
 #[test]

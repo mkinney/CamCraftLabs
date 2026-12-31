@@ -3,7 +3,10 @@
 //! outline, a slot with two round ends, and one level hole along X. Provenance: our own code on
 //! `stepgen`; the entities are those of ISO 10303-42.
 
+mod more;
+
 use crate::stepgen::{P, Step, X, Y, Z};
+pub use more::Rim;
 
 const DOWN: P = [0.0, 0.0, -1.0];
 
@@ -17,6 +20,10 @@ pub enum Outside {
     Block { size: P, lean: f64 },
     /// The same block; its side x = 0 is written as a B-spline surface.
     FreeSide { size: P },
+    /// The block with a chamfer or a round between its top and its side x = 0.
+    Rimmed { size: P, rim: Rim },
+    /// The block whose side x = 0 is cut open by an upright hole at `at` with the radius `r`.
+    Open { size: P, at: [f64; 2], r: f64 },
     /// Round about Z: the radius at the bottom and at the top, and the height.
     Round { r: [f64; 2], high: f64 },
 }
@@ -33,6 +40,25 @@ pub enum Cut {
     Slot { x: [f64; 2], y: f64, r: f64 },
     /// A level hole right through the block along X at (y, z).
     Level { y: f64, z: f64, r: f64 },
+    /// A through hole of the radius `r` that leans by `lean` (radians) towards +x, at (x, y) at the
+    /// bottom.
+    Leaning { at: [f64; 2], r: f64, lean: f64 },
+    /// A hole along Y right through a round bar, its axis at x = `off` and `z`.
+    Cross { off: f64, z: f64, r: f64 },
+    /// A blind hole with a flat end at `z`, from the top of the part or from its bottom.
+    Blind {
+        at: [f64; 2],
+        r: f64,
+        z: f64,
+        from_top: bool,
+    },
+    /// The same with a drill point of 90 degrees, its tip at `z`.
+    Drilled {
+        at: [f64; 2],
+        r: f64,
+        z: f64,
+        from_top: bool,
+    },
 }
 
 /// A plain hole of diameter `d` through a part `high` mm high.
@@ -54,6 +80,18 @@ fn band(
     high: (P, f64),
     rings: [(usize, Vertex); 2],
     inside: bool,
+) -> usize {
+    holed_band(s, low, high, rings, inside, &[])
+}
+
+/// The same with the loops of cuts in it.
+fn holed_band(
+    s: &mut Step,
+    low: (P, f64),
+    high: (P, f64),
+    rings: [(usize, Vertex); 2],
+    inside: bool,
+    cuts: &[Loop],
 ) -> usize {
     let axis = if rings[0].1.1[2] == rings[1].1.1[2] {
         X
@@ -87,7 +125,11 @@ fn band(
         round.reverse();
         round.iter_mut().for_each(|e| e.1 = !e.1);
     }
-    s.face(surface, !inside, &round)
+    let loops: Vec<&[(usize, bool)]> = std::iter::once(&round)
+        .chain(cuts)
+        .map(Vec::as_slice)
+        .collect();
+    s.face_with_holes(surface, !inside, &loops)
 }
 
 struct Work {
@@ -98,6 +140,9 @@ struct Work {
     bottom: Vec<Loop>,
     left: Vec<Loop>,
     right: Vec<Loop>,
+    /// Those in the round outside, and its radius at the bottom.
+    skin: Vec<Loop>,
+    bar: f64,
 }
 
 impl Work {
@@ -105,6 +150,14 @@ impl Work {
         match c {
             Cut::Hole { at, outline } => self.hole(*at, outline),
             Cut::Slot { x, y, r } => self.slot(*x, *y, *r, size[2]),
+            Cut::Leaning { at, r, lean } => self.leaning(*at, *r, *lean, size[2]),
+            Cut::Cross { off, z, r } => self.cross(*off, *z, *r, self.bar),
+            Cut::Blind { at, r, z, from_top } => {
+                self.blind(*at, *r, *z, from_top.then_some(size[2]));
+            }
+            Cut::Drilled { at, r, z, from_top } => {
+                self.drilled(*at, *r, *z, from_top.then_some(size[2]));
+            }
             Cut::Level { y, z, r } => {
                 let ends = [[0.0, *y, *z], [size[0], *y, *z]];
                 let rings = ends.map(|o| ring(&mut self.s, o, X, Y, *r));
@@ -245,7 +298,9 @@ impl Work {
     fn round(&mut self, r: [f64; 2], high: f64) {
         let ends = [[0.0; 3], [0.0, 0.0, high]];
         let rings = [0, 1].map(|k| ring(&mut self.s, ends[k], Z, X, r[k]));
-        let wall = band(&mut self.s, (ends[0], r[0]), (ends[1], r[1]), rings, false);
+        let cuts = std::mem::take(&mut self.skin);
+        let (low, up) = ((ends[0], r[0]), (ends[1], r[1]));
+        let wall = holed_band(&mut self.s, low, up, rings, false, &cuts);
         self.faces.push(wall);
         self.ends(ends, [vec![(rings[0].0, false)], vec![(rings[1].0, true)]]);
     }
@@ -272,9 +327,17 @@ pub fn part(outside: Outside, cuts: &[Cut]) -> String {
         bottom: Vec::new(),
         left: Vec::new(),
         right: Vec::new(),
+        skin: Vec::new(),
+        bar: match outside {
+            Outside::Round { r, .. } => r[0],
+            _ => 0.0,
+        },
     };
     let size = match outside {
-        Outside::Block { size, .. } | Outside::FreeSide { size } => size,
+        Outside::Block { size, .. }
+        | Outside::FreeSide { size }
+        | Outside::Rimmed { size, .. }
+        | Outside::Open { size, .. } => size,
         Outside::Round { high, .. } => [0.0, 0.0, high],
     };
     for c in cuts {
@@ -283,6 +346,8 @@ pub fn part(outside: Outside, cuts: &[Cut]) -> String {
     match outside {
         Outside::Block { size, lean } => w.block(size, lean, false),
         Outside::FreeSide { size } => w.block(size, 0.0, true),
+        Outside::Rimmed { size, rim } => w.rimmed_block(size, rim),
+        Outside::Open { size, at, r } => w.open_block(size, at, r),
         Outside::Round { r, high } => w.round(r, high),
     }
     let Work { s, faces, .. } = w;

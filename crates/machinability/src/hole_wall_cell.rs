@@ -1,74 +1,40 @@
 //! A piece of a face beside a hole, and the thinnest wall to it (MACH-HOLE-EDGE, CamCraftLabs#1618).
-//! The wall at a point of the face is its distance from the axis less the radius of the hole at that
-//! depth. The mesh says where the face is; the point itself is on the exact surface.
+//! The wall at a point of the face is its distance from the wall of the hole ([`Way`]). The mesh says
+//! where the face is; the point itself is on the exact surface (`hole_surface.rs`).
 //! Provenance: our own geometry; golden section search (textbook method), clipping of a convex
 //! polygon by a line (Sutherland and Hodgman, 1974).
 
-use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{V, add, dot, len, scale, sub, unit};
 use crate::hole_stack::{Section, Stack};
-use std::f64::consts::TAU;
+use crate::hole_surface::{Map, Surface};
 
 /// Steps of a golden section search: the range is then 4e-6 of what it was.
 const STEPS: usize = 26;
 const GOLDEN: f64 = 0.618_033_988_749_894_9;
 /// A piece that is less deep than this along the hole (mm) is model noise, no wall.
 const MIN_DEPTH: f64 = 1e-3;
+/// A wall across the hole is this many times the wall square to the side at most: a side leans up to
+/// 75 degrees (`hole_wall.rs`), and 1 / cos 75 is 3.86.
+pub(crate) const WIDEST: f64 = 3.9;
 
-/// The exact surface of a face.
-#[derive(Debug, Clone, Copy)]
-pub(crate) enum Surface {
-    Flat,
-    /// A cylinder or a cone: a point of the axis, the axis, the radius there and its change along it.
-    Round {
-        o: V,
-        axis: V,
-        r: f64,
-        slope: f64,
-    },
+/// How a wall is measured.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Way {
+    /// From a point of the face to the nearest point of the hole.
+    Near,
+    /// At one depth, square to the face. Where the hole and a leaning side end at one flat face,
+    /// this is less than the way across.
+    Square,
 }
 
-/// The two numbers of a point on a face, and the way back to the point.
-#[derive(Debug, Clone, Copy)]
-enum Map {
-    /// Along two sides of a triangle.
-    Flat { a: V, b: V, c: V },
-    /// The angle and the depth on a round surface.
-    Round {
-        o: V,
-        axis: V,
-        u: V,
-        v: V,
-        r: f64,
-        slope: f64,
-    },
-}
-
-impl Map {
-    fn point(&self, q: [f64; 2]) -> V {
-        match *self {
-            Map::Flat { a, b, c } => add(a, add(scale(b, q[0]), scale(c, q[1]))),
-            Map::Round {
-                o,
-                axis,
-                u,
-                v,
-                r,
-                slope,
-            } => {
-                let out = add(scale(u, q[0].cos()), scale(v, q[0].sin()));
-                add(o, add(scale(axis, q[1]), scale(out, r + slope * q[1])))
-            }
-        }
-    }
-}
-
-/// A convex piece of a face, within the depth of one section of the hole.
+/// A convex piece of a face beside one section of the hole.
 #[derive(Debug, Clone)]
 pub(crate) struct Cell {
     pub face: usize,
     map: Map,
     edge: Vec<[f64; 2]>,
-    pub section: Section,
+    section: Section,
+    way: Way,
     /// The thinnest wall to the piece, and where.
     pub web: f64,
     at: [f64; 2],
@@ -79,12 +45,15 @@ pub(crate) struct Cell {
 /// What a search needs of the hole and the face.
 pub(crate) struct Look<'a> {
     pub hole: &'a Stack,
-    pub surface: Surface,
+    /// The parts of its wall to measure from.
+    pub parts: Vec<(Section, Way)>,
+    /// The exact surface of the face; else the mesh stands for it.
+    pub surface: Option<Surface>,
     pub face: usize,
-    /// The surface is known; else the mesh stands for it.
-    pub exact: bool,
     /// Walls above this do not count.
     pub limit: f64,
+    /// A face that leans more than this from the hole (sine) is an end of it and no side.
+    pub steep: f64,
 }
 
 impl Look<'_> {
@@ -95,27 +64,35 @@ impl Look<'_> {
         let longest = longest.into_iter().fold(0.0, f64::max);
         // Between its corners a face may bulge from the triangle by no more than this.
         let bulge = match self.surface {
-            Surface::Flat => 0.0,
-            Surface::Round { r, .. } => (longest * longest / (8.0 * r.max(1e-6))).min(longest),
+            Some(Surface::Round { r, .. }) => {
+                (longest * longest / (8.0 * r.max(1e-6))).min(longest)
+            }
+            _ => 0.0,
         };
         let near = corners.map(|p| len(self.hole.across(p)));
         let near = near.into_iter().fold(f64::MAX, f64::min) - longest - bulge;
         let mut found: Option<(Map, [[f64; 2]; 3])> = None;
-        for section in &self.hole.sections {
-            let [lo, hi] = section.t;
+        for (section, way) in &self.parts {
+            // How far the piece may reach past the wall of the hole, along it and beside it.
+            let (past, far) = match way {
+                Way::Near => (self.limit, self.limit),
+                Way::Square => (0.0, WIDEST * self.limit),
+            };
+            let [lo, hi] = [section.t[0] - past, section.t[1] + past];
             let apart =
                 t.iter().all(|x| *x < lo + MIN_DEPTH) || t.iter().all(|x| *x > hi - MIN_DEPTH);
-            if apart || near > section.r[0].max(section.r[1]) + self.limit {
+            if apart || near > section.r[0].max(section.r[1]) + far {
                 continue;
             }
-            let Some((map, q)) = found.or_else(|| self.map(corners)) else {
+            let Some((map, q)) = found.or_else(|| Map::new(self.surface, corners)) else {
                 return;
             };
             found = Some((map, q));
             let mut edge: Vec<Corner> = (0..3)
                 .map(|i| {
-                    let side = |w: V| dot(self.hole.across(corners[i]), w);
-                    let [a, b] = self.hole.wedge.map_or([1.0; 2], |w| w.map(side));
+                    let side = |w: V| dot(self.hole.across(corners[i]), w) + past;
+                    let wedge = self.hole.wedge;
+                    let [a, b] = wedge.map_or([1.0; 2], |w| w.bounds.map(side));
                     (q[i], [t[i] - lo, hi - t[i], a, b])
                 })
                 .collect();
@@ -127,60 +104,50 @@ impl Look<'_> {
                 - edge.iter().map(depth).fold(f64::MAX, f64::min);
             if edge.len() > 2 && deep >= MIN_DEPTH {
                 let edge = edge.into_iter().map(|c| c.0).collect();
-                out.extend(self.cell(map, edge, *section, 0));
+                out.extend(self.cell(map, edge, (*section, *way), 0));
             }
         }
     }
 
-    fn map(&self, [a, b, c]: [V; 3]) -> Option<(Map, [[f64; 2]; 3])> {
-        let Surface::Round { o, axis, r, slope } = self.surface else {
-            let map = Map::Flat {
-                a,
-                b: sub(b, a),
-                c: sub(c, a),
-            };
-            return Some((map, [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]));
-        };
-        let middle = scale(add(a, add(b, c)), 1.0 / 3.0);
-        let out = |p: V| {
-            let d = sub(p, o);
-            sub(d, scale(axis, dot(d, axis)))
-        };
-        // Angles are measured from the middle of the triangle, so that none is near half a turn.
-        let u = unit(out(middle));
-        if len(u) < 0.5 {
-            return None;
-        }
-        let v = cross(axis, u);
-        let q = [a, b, c].map(|p| {
-            let w = out(p);
-            let angle = if len(w) < 1e-6 {
-                0.0
-            } else {
-                dot(w, v).atan2(dot(w, u))
-            };
-            [angle, dot(sub(p, o), axis)]
+    /// The point of the hole that belongs to a point beside it.
+    fn from(&self, (section, way): (Section, Way), p: V) -> V {
+        let across = self.hole.across(p);
+        let wedge = self.hole.wedge.filter(|_| way == Way::Near);
+        // Beside the end of the wall of a cut that end is the nearest.
+        let tip = wedge.and_then(|w| {
+            (0..2)
+                .find(|i| dot(across, w.bounds[*i]) < 0.0)
+                .map(|i| w.tips[i])
         });
-        let wide = q.iter().any(|x| x[0].abs() > TAU / 4.0);
-        (!wide).then_some((
-            Map::Round {
-                o,
-                axis,
-                u,
-                v,
-                r,
-                slope,
-            },
-            q,
-        ))
+        let out = tip.unwrap_or_else(|| unit(across));
+        let t = self.hole.depth(p);
+        let [t, r] = match way {
+            Way::Near => section.nearest(t, dot(across, out)),
+            Way::Square => [t, section.radius(t)],
+        };
+        self.hole.point(t, r, out)
+    }
+
+    /// The wall at a point of the face; 0 or less inside the hole.
+    fn web(&self, map: &Map, part: (Section, Way), q: [f64; 2]) -> f64 {
+        let (section, way) = part;
+        let p = map.point(q);
+        let t = self.hole.depth(p);
+        let over = len(self.hole.across(p)) - section.radius(t);
+        if section.t[1] > section.t[0] && over <= 0.0 && t >= section.t[0] && t <= section.t[1] {
+            return over;
+        }
+        let from = self.from(part, p);
+        if way == Way::Near {
+            return len(sub(p, from));
+        }
+        let lean = dot(map.normal(q), self.hole.axis);
+        (over * (1.0 - lean * lean).max(0.0).sqrt()).max(map.off(q, from))
     }
 
     /// The piece with its thinnest wall, when that is within the limit.
-    fn cell(&self, map: Map, edge: Vec<[f64; 2]>, section: Section, cuts: u8) -> Option<Cell> {
-        let web = |q: [f64; 2]| {
-            let p = map.point(q);
-            len(self.hole.across(p)) - section.radius(self.hole.depth(p))
-        };
+    fn cell(&self, map: Map, edge: Vec<[f64; 2]>, part: (Section, Way), cuts: u8) -> Option<Cell> {
+        let web = |q: [f64; 2]| self.web(&map, part, q);
         let (lo, hi) = range(edge.iter().map(|q| q[0]));
         let across = |x: f64| {
             let (a, b) = range(crossings(&edge, x));
@@ -195,7 +162,8 @@ impl Look<'_> {
             face: self.face,
             map,
             edge,
-            section,
+            section: part.0,
+            way: part.1,
             web,
             at,
             cuts,
@@ -220,14 +188,33 @@ impl Look<'_> {
                 .filter(|part| part.len() > 2)
                 .collect();
         }
-        let cell = |edge| self.cell(c.map, edge, c.section, c.cuts + 1);
+        let cell = |edge| self.cell(c.map, edge, (c.section, c.way), c.cuts + 1);
         parts.into_iter().filter_map(cell).collect()
+    }
+
+    /// The way from the hole to the thinnest place, both ends moved `by` mm into their faces: a ray
+    /// to an edge of a face can pass beside it.
+    pub fn line(&self, c: &Cell, by: f64) -> [V; 2] {
+        let p = c.place(by);
+        let section = match c.way {
+            Way::Near => c.section.less(by),
+            Way::Square => c.section,
+        };
+        let mut from = self.from((section, c.way), p);
+        if let Some(w) = self.hole.wedge {
+            let middle = unit(add(w.tips[0], w.tips[1]));
+            let (over, out) = (self.hole.across(from), self.hole.across(p));
+            if w.bounds.iter().any(|n| dot(out, *n) < by) {
+                let moved = unit(add(over, scale(middle, by)));
+                from = self.hole.point(self.hole.depth(from), len(over), moved);
+            }
+        }
+        [from, p]
     }
 }
 
 impl Cell {
-    /// The place of the thinnest wall, moved `by` mm into the piece: a ray to an edge of a face can
-    /// pass beside it.
+    /// The place of the thinnest wall, moved `by` mm into the piece.
     pub fn place(&self, by: f64) -> V {
         let n = self.edge.len().max(1) as f64;
         let sum = self
@@ -248,16 +235,9 @@ impl Cell {
         }
     }
 
-    /// The normal of the surface at the place, without its sense.
+    /// The normal of the face at the place, out of the material.
     pub fn normal(&self) -> V {
-        let point = |q: [f64; 2]| self.map.point(q);
-        let step = 1e-4;
-        let [x, y] = self.at;
-        let along = |a: [f64; 2], b: [f64; 2]| sub(point(b), point(a));
-        unit(cross(
-            along([x - step, y], [x + step, y]),
-            along([x, y - step], [x, y + step]),
-        ))
+        self.map.normal(self.at)
     }
 }
 
@@ -305,7 +285,7 @@ fn range(all: impl Iterator<Item = f64>) -> (f64, f64) {
 }
 
 /// The least value of `f` between `a` and `b`, for one that falls and then rises.
-fn golden(mut a: f64, mut b: f64, f: impl Fn(f64) -> f64) -> (f64, f64) {
+pub(crate) fn golden(mut a: f64, mut b: f64, f: impl Fn(f64) -> f64) -> (f64, f64) {
     let (mut x, mut y) = (b - GOLDEN * (b - a), a + GOLDEN * (b - a));
     let (mut fx, mut fy) = (f(x), f(y));
     for _ in 0..STEPS {
