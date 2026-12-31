@@ -1,1 +1,0 @@
-- Documentation: the guide says what to do when two checks from the dialog save their settings at the same moment and SolidCraft answers one of them "permission denied: user-storage: ... the settings were not saved": no permission is missing, no setting of the other one is lost and nothing of your design was changed; run it again (CamCraftLabs#1631).

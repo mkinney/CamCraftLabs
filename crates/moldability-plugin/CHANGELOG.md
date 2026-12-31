@@ -7,6 +7,15 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-31
+
+- You need SolidCraft 0.78.0 or newer for this version; 0.4.0 needed 0.77.0. With an older SolidCraft the version that you have goes on working (CamCraftLabs#1605).
+- Fixed: checks that scripts or agents run at the same time no longer stop each other. A check can also no longer read the part that another run has just written, and so give the result of another design (CamCraftLabs#1631).
+- Changed: a check, a fix, **Make mold** or an **Export report** with settings that a script or an agent runs no longer changes your saved settings or writes its result into your panel. The script gets the result in the reply. In 0.4.0 such a check took the place of yours in the panel. The check, the fix and the report also leave what you have selected as it is; **Make mold** still clears the selection when it has made the mold (CamCraftLabs#1678). A check that sends every field that the form **Settings** always sends, and an **Export report** without settings, still count as yours (CamCraftLabs#1631).
+- When very many runs write to the work folder at the same time, one of them can stop with "another run keeps writing its part to the work folder". Nothing was changed: run it again, with fewer runs at the same time (CamCraftLabs#1631).
+- Known limit: when two checks from the form save their settings at the same moment, SolidCraft keeps the first and refuses the second, sometimes with "permission denied: user-storage: ... the settings were not saved". No permission is missing, the settings of the first check are kept, and nothing of your design was changed. Run the second one again (CamCraftLabs#1631).
+- The update needs no new permission.
+
 ## [0.4.0] - 2026-12-31
 
 - You need SolidCraft 0.77.0 or newer for this version. With an older SolidCraft the version that you have goes on working (CamCraftLabs#1338, CamCraftLabs#1581).
