@@ -50,6 +50,25 @@ impl Surface {
         }
     }
 
+    /// Between its corners a triangle lies off the surface by no more than this.
+    pub fn bulge(&self, corners: [V; 3]) -> f64 {
+        let Surface::Round {
+            o, axis, r, slope, ..
+        } = *self
+        else {
+            return 0.0;
+        };
+        let around = [(0, 1), (1, 2), (2, 0)].map(|(i, j)| {
+            let d = sub(corners[i], corners[j]);
+            let across = sub(d, scale(axis, dot(d, axis)));
+            let least = corners.map(|p| r + slope * dot(sub(p, o), axis));
+            let least = least.into_iter().fold(f64::MAX, f64::min).max(1e-6);
+            let chord = dot(across, across);
+            (chord / (4.0 * least)).min(chord.sqrt())
+        });
+        around.into_iter().fold(0.0, f64::max)
+    }
+
     /// The way from a point in the material square to a round surface; below 0 outside.
     pub fn off(&self, p: V) -> Option<f64> {
         let Surface::Round {

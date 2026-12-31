@@ -7,7 +7,7 @@ use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cone::{cone, outline};
-use crate::hole_stack::{Next, Stack, Wedge, facets};
+use crate::hole_stack::{Next, Stack, Wedge, facets, goes_round};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -143,6 +143,9 @@ pub(crate) fn cuts(brep: &Brep, next: &Next, arcs: &[CylGroup], open: &[CylGroup
         }
         s.add_group(brep, g);
         s.grow(brep, next, &[], &BTreeMap::new());
+        let round = s.faces.iter().filter_map(|f| brep.faces.get(*f));
+        let round = round.flat_map(|f| f.vertices.iter());
+        s.whole = goes_round(s.axis, round.map(|p| s.across(*p)));
         let along = sides(brep, &s);
         s.flats = along.iter().filter(|x| x.1).map(|x| x.0).collect();
         // The round corner of a pocket goes over into a flat wall at both of its ends.

@@ -4,7 +4,7 @@
 //! Provenance: our own geometry; golden section search (textbook method), clipping of a convex
 //! polygon by a line (Sutherland and Hodgman, 1974).
 
-use crate::geom::{V, add, dot, len, scale, sub, unit};
+use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::{Map, Surface};
 
@@ -60,17 +60,9 @@ impl Look<'_> {
     /// The pieces of a triangle of the face that have a wall within the limit.
     pub fn cells(&self, corners: [V; 3], out: &mut Vec<Cell>) {
         let t = corners.map(|p| self.hole.depth(p));
-        let longest = [(0, 1), (1, 2), (2, 0)].map(|(i, j)| len(sub(corners[i], corners[j])));
-        let longest = longest.into_iter().fold(0.0, f64::max);
-        // Between its corners a face may bulge from the triangle by no more than this.
-        let bulge = match self.surface {
-            Some(Surface::Round { r, .. }) => {
-                (longest * longest / (8.0 * r.max(1e-6))).min(longest)
-            }
-            _ => 0.0,
-        };
-        let near = corners.map(|p| len(self.hole.across(p)));
-        let near = near.into_iter().fold(f64::MAX, f64::min) - longest - bulge;
+        let seen = corners.map(|p| self.hole.across(p));
+        let bulge = self.surface.map_or(0.0, |s| s.bulge(corners));
+        let near = from_middle(seen, self.hole.axis) - bulge;
         let mut found: Option<(Map, [[f64; 2]; 3])> = None;
         for (section, way) in &self.parts {
             // How far the piece may reach past the wall of the hole, along it and beside it.
@@ -239,6 +231,21 @@ impl Cell {
     pub fn normal(&self) -> V {
         self.map.normal(self.at)
     }
+}
+
+/// How far a triangle, seen along the axis, is from the axis: 0 when the axis goes through it.
+fn from_middle(p: [V; 3], axis: V) -> f64 {
+    let sides = [(0, 1), (1, 2), (2, 0)];
+    let turns = sides.map(|(i, j)| dot(cross(p[i], p[j]), axis));
+    if turns.iter().all(|x| *x > 0.0) || turns.iter().all(|x| *x < 0.0) {
+        return 0.0;
+    }
+    let far = sides.map(|(i, j)| {
+        let d = sub(p[j], p[i]);
+        let k = (-dot(p[i], d) / dot(d, d).max(1e-18)).clamp(0.0, 1.0);
+        len(add(p[i], scale(d, k)))
+    });
+    far.into_iter().fold(f64::MAX, f64::min)
 }
 
 /// A corner of a piece with four numbers that change evenly over it, each 0 or more inside.

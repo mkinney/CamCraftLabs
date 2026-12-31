@@ -86,7 +86,10 @@ fn a_cross_hole_near_the_skin_of_a_bar() {
         };
         rated(bar(15.0, 20.0), &[cut])
     };
-    one("0.50", &at(11.5), 0.5);
+    let a = at(11.5);
+    one("0.50", &a, 0.5);
+    let mut what = a.report.findings.iter().map(|f| f.what.as_str());
+    assert!(what.any(|w| w.contains(": hole D6.0") && w.contains("web of 0.50 mm")));
     one("0.20", &at(11.8), 0.2);
     one("0.95", &at(11.05), 0.95);
     // Through the middle, or not that far off it, the mouth alone is thin: no finding.

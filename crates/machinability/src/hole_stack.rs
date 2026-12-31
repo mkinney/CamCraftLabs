@@ -129,6 +129,8 @@ pub(crate) struct Stack {
     pub beside: BTreeSet<usize>,
     /// No whole hole: the end of a slot, a hole that is open at one side, or another round cut.
     pub cut: bool,
+    /// Such a cut goes all the way round: a hole through a round bar, whose mouths are not level.
+    pub whole: bool,
     /// A cone with no bore. Its group has the wide radius, which it does not have at each depth.
     pub taper: bool,
     pub wedge: Option<Wedge>,
@@ -150,6 +152,7 @@ impl Stack {
             ends: Vec::new(),
             beside: BTreeSet::new(),
             cut,
+            whole: false,
             taper: false,
             wedge: None,
             flats: Vec::new(),
@@ -361,7 +364,7 @@ pub(crate) fn facets(f: &Face) -> impl Iterator<Item = (V, V)> + '_ {
 }
 
 /// The points, seen along the axis, leave no gap wider than [`GAP`].
-fn goes_round(axis: V, points: impl Iterator<Item = V>) -> bool {
+pub(crate) fn goes_round(axis: V, points: impl Iterator<Item = V>) -> bool {
     let (u, v) = crate::sizes::square_to(axis);
     let mut at: Vec<f64> = points.map(|p| dot(p, v).atan2(dot(p, u))).collect();
     at.sort_by(f64::total_cmp);

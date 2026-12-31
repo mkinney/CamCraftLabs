@@ -119,7 +119,8 @@ impl Edges {
                 centre: w.web + g.radius,
                 face: w.face,
             };
-            self.hits.push(side_hit(rules, g, side, s, h.cut));
+            self.hits
+                .push(side_hit(rules, g, side, s, h.cut && !h.whole));
         } else if let Some((g, side)) = thin {
             self.hits.push(side_hit(rules, g, *side, s, false));
         } else {
