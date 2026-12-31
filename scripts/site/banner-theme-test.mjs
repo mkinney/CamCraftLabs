@@ -1,4 +1,4 @@
-// The evaluation banner in headless Chrome on the two pages with a theme switch of their own, machinability and
+// The line at the top (sitelib.LINES) in headless Chrome on the two pages with a theme switch of their own, machinability and
 // moldability (CamCraftLabs#1513), at phone width: it is light or dark as the page is, with the system setting and with
 // each choice of the page's Auto / Light / Dark switch, and its text keeps 4.5:1 (WCAG AA).
 // Original code over headless Chrome's DevTools protocol; no npm packages: Node 22+.

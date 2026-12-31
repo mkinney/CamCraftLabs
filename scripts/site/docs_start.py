@@ -63,7 +63,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
     html = "\n".join([
         dl.banner_html([dl.BANNER_EN.format(url=fl.REPO)], [], here), f"<h1>{title}</h1>",
         f'<p class="docs-review">Unofficial and machine translated. {fp.review(pages)}</p>',
-        picks(pages, langs, total, "", behind), behind.about(*fl.PARTS), fp.unofficial(commit), fp.crumbs(here, fp.top()[:1], " docs-big"),
+        picks(pages, langs, total, "", behind), behind.about(*fl.PARTS), fp.unofficial(), fp.crumbs(here, fp.top()[:1], " docs-big"),
         "<h2>About this guide</h2>",
         f"<p>CamCraft's documentation (its website and its user guide), translated by a model for CamCraft Labs. "
         f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>. '
@@ -75,7 +75,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
         f"gives it. Each page of a language with fewer than {dt.FEW} such terms says that they are not checked yet.</p>",
         amounts(pages, langs, total), dl.others_html(native_lines(pages, langs), here),
         f'<footer class="docs-suggest"><p>{fp.dl_footer("guide start", commit)}</p></footer>'])
-    return dl.with_lang_script(fp.shell("en", title, fl.REPO, here, html), here)
+    return dl.with_lang_script(fp.shell("en", title, fl.REPO, here, html, commit), here)
 
 
 def front(out: Path, pages: list[fl.FullPage], langs: list[str], total: int, moved: set[str],
