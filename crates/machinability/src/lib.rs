@@ -97,6 +97,7 @@ pub mod relief;
 pub mod relief_apply;
 pub mod render;
 mod room_below;
+pub mod rotate;
 mod rounds;
 mod roundstock;
 pub mod rules;
@@ -150,6 +151,18 @@ pub fn analyze_file(path: &str, s: &Settings) -> Result<Analysis, String> {
 pub fn analyze_upload(name: &str, bytes: &[u8], s: &Settings) -> Result<Analysis, String> {
     let b = reader::load_upload(name, bytes)?;
     analyze(name, &b, s)
+}
+
+/// Like `analyze_file`, and says how to rotate a part that cannot be made from the top.
+pub fn rate_file(path: &str, s: &Settings) -> Result<Analysis, String> {
+    rate_with_brep(path, s).map(|(_, a)| a)
+}
+
+/// Like `rate_file`, and also gives the part, for a picture.
+pub fn rate_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analysis), String> {
+    let b = reader::load(path)?;
+    let a = rotate::rate(path, &b, s)?;
+    Ok((b, a))
 }
 
 /// Like `analyze_file`, and also gives the part, for a picture.

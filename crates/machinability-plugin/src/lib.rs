@@ -36,6 +36,7 @@ pub mod manifest;
 pub mod on;
 pub mod onbody;
 pub mod options;
+pub mod other_sides;
 pub mod overview;
 pub mod page;
 pub mod panel;
@@ -234,6 +235,8 @@ pub fn rate_part(
     todo.open = steps::open::open(&analysis, s, &sc, unread)?;
     model.overview = overview::lines(&rating, &model, &todo);
     model.steps = Some(todo);
+    model.sides = other_sides::lines(&analysis, s);
+    model.directions = other_sides::directions(s);
     reply["groups"] = report::groups(&model);
     let saved = list::Saved::new(model, t("status.rated"));
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).

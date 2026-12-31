@@ -73,6 +73,12 @@ pub struct Model {
     /// Which fixes can work (on.rs); a panel of an older version has none.
     #[serde(default)]
     pub on: Option<crate::on::On>,
+    /// The other sides of a part that cannot be made from the top (other_sides.rs, CamCraftLabs#1642).
+    #[serde(default)]
+    pub sides: Vec<crate::other_sides::Line>,
+    /// The tool directions of the check, which a fix looks from too.
+    #[serde(default)]
+    pub directions: Option<String>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -227,6 +233,8 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         steps: None,
         overview: Vec::new(),
         on: None,
+        sides: Vec::new(),
+        directions: None,
     }
 }
 

@@ -1,0 +1,32 @@
+---
+issue: 1642
+summary: "Machinability tries the other sides when a part cannot be made from the top and says how to rotate it; the default, the verdict and the score stay those from the top; \"can be made\" only after the whole check from there; a new JSON field `rotate`"
+---
+
+## CamCraftLabs#1642 - Say how to rotate the part
+
+**Decided by the owner**, as [the issue](https://github.com/mkinney/CamCraftLabs/issues/1642) records it: Machinability tries the
+other sides by itself and says how to rotate the part, and the default stays the top. The word is "rotate the part", not "turn the
+part" ([comment](https://github.com/mkinney/CamCraftLabs/issues/1642#issuecomment-8252714439)), so that nobody thinks of a lathe. Each
+translation keeps clear of its own word for work on a lathe.
+
+**When "can be made" stands.** Each side is tried with the check itself, with that side as its tool direction, so there is one way to
+count what a tool reaches. The words stand only when that check finds no face out of reach, in whole or in part, and nothing that stops
+the part. Else the text names the faces or the rules that stay. A side on which nothing was found to hold the part is named with that
+warning, and a side with a hold comes before it.
+
+**Only opposite sides make a pair.** One side, then flipped over, is what a person would do. Two sides that are not opposite, or three,
+are "No single way up helps", with the sides that need a setup.
+
+**The result from the top stays.** Its score, its verdict and its findings in the JSON are the same as before; only `rotate` is new,
+and it is absent for a part that can be made from the top. The text, the pages and the report leave out the findings that go away when
+the part is rotated and say how many they are. The words of the verdict are CamCraftLabs#1644.
+
+**In the plugin it is a click.** SolidCraft limits the work of one run, and the other sides are up to nine checks more, so the panel
+has a row that starts them in a run of its own. A fix names a finding by its number, so it checks the part from the sides that the
+panel shows, not from those of the settings; else a press after a check with another side up could change another corner.
+
+**Dropped.** A quick count of the reach alone for each side: it would be a second way to count, and it knows nothing of the hold, the
+corners and the walls. Rotating the design: only the check is rotated.
+
+**Cost to change.** Low: `crates/machinability/src/rotate.rs` and its texts. Readers of the JSON may use `rotate`.

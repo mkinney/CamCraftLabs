@@ -144,7 +144,7 @@ fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
 /// The rows of the list of the panel `saved`.
 pub fn items(saved: &Saved) -> Vec<Item> {
     let (m, view) = (&saved.model, &saved.view);
-    let mut out = Vec::new();
+    let mut out = crate::other_sides::items(&m.sides);
     if m.rules.is_empty() {
         out.extend(crate::clean::items(&m.checks, view));
     }

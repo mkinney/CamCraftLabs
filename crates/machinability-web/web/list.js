@@ -32,6 +32,10 @@ export function buildCards(findings, marks) {
   return cards;
 }
 
+// The cards without those whose places are all in `gone`, finding numbers from 0: the findings that a
+// rotated part does not have (CamCraftLabs#1642). The numbers of the places stay.
+export const listed = (cards, gone) => cards.filter((c) => !c.places.every((p) => gone.includes(p.index)));
+
 // The `what` line of a card: a group (CamCraftLabs#263) gives its title (the text of `what` before
 // ": ") and its count, not the place of its first finding.
 export function cardWhat(card) {

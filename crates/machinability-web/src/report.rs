@@ -145,6 +145,24 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
     }
 }
 
+/// How to rotate a part that cannot be made from the top (CamCraftLabs#1642): `{ok, rotate, check}`, with
+/// `rotate` null when there is no hint, and `check` the words of the button that goes there. It takes
+/// several checks, so the page asks for it after the first result. Never panics on bad input.
+pub fn rotate_json(name: &str, step_text: &str, options: &str) -> String {
+    let run = || -> Result<Value, String> {
+        let s = settings(options)?;
+        let a = machinability::rotate::rate(name, &step::read(step_text)?, &s)?;
+        let check = machinability::text::t("sideup.check");
+        let mut out = json!({ "ok": true, "rotate": a.rotate, "check": check });
+        findings::bidi::answer(&mut out, machinability::text::language());
+        Ok(out)
+    };
+    match in_language(options, run) {
+        Ok(v) => v.to_string(),
+        Err(e) => error(&e),
+    }
+}
+
 /// The answer for an analyzed part: the analysis, the mesh of each face and what the reader saw.
 pub(crate) fn answer(
     brep: &machinability::brep::Brep,
@@ -161,6 +179,7 @@ pub(crate) fn answer(
         .collect();
     json!({
         "ok": true,
+        "rotated": machinability::rotate::words(&a),
         "other_ways": { "heading": machinability::text::t("way.heading"), "ways": ways },
         "analysis": a,
         "cards": cards,

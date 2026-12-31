@@ -206,7 +206,7 @@ fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
 /// Rates the design, draws the panel and keeps the rating; gives the reply and the rating.
 fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), PluginError> {
     let values = if options::is_panel_event(params) {
-        stored("settings")?.unwrap_or_else(|| json!({}))
+        crate::other_sides::settings(params, stored("settings")?)
     } else {
         options::dialog_values(params)
     };

@@ -12,7 +12,7 @@ use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
 use super::step::{draw_kept, note_status};
-use super::{bodies, first_said, invalid, keep, load, read, run, say, shape, stored, token};
+use super::{bodies, first_said, invalid, keep, load, read, run, say, shape, token};
 use crate::jaws_line::JawsLine;
 use crate::options::PANEL;
 use crate::placed::Part;
@@ -54,9 +54,7 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     // The settings of the rating (CamCraftLabs#1273): the plugin's stored settings — which a
     // tool rating saves, and a panel press uses — with the design's intent on top, the merge
     // `rate` makes (#395), so the button and the rating agree.
-    let values = stored("settings")
-        .map_err(undrawn)?
-        .unwrap_or_else(|| json!({}));
+    let values = super::clicks::settings_shown().map_err(undrawn)?;
     let (s, _, _) = super::intent::settings(&values).map_err(undrawn)?;
     let sizes = Sizes::load().map_err(|e| undrawn(invalid("jaws", e)))?;
     let mut part = read::part(STEP_FILE, &all, &parts)

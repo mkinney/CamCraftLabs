@@ -50,6 +50,10 @@ pub struct Analysis {
     /// The hints for the work in each setup, the most useful first (CamCraftLabs#1290); parallel to
     /// `setup_plan`. A report shows `hints::SHOWN` of them at once.
     pub setup_hints: Vec<Vec<hints::Hint>>,
+    /// How to rotate a part that cannot be made from the top (CamCraftLabs#1642); `rotate::rate`
+    /// fills it. Absent when the part can be made from there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rotate: Option<crate::rotate::Rotation>,
     /// Other ways to make the part, the best first (CamCraftLabs#1296): advice above the findings,
     /// no finding. Absent when milling is right.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -304,6 +308,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         setup_plan_text: plan::text(&setup_plan),
         hold_ways,
         setup_hints,
+        rotate: None,
         other_ways,
         setup_plan,
         setup_directions,

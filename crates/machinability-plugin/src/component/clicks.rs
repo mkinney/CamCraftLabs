@@ -4,16 +4,18 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
+use super::craft::plugin::{clock, control, files, ui_v2 as ui, user_storage};
 use super::{
     bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
     to_wit, token, usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
+use crate::other_sides::{self, Click};
 use crate::panel::STATUS_ROWS;
 use crate::runlog;
 use crate::text::{t, tf};
+use machinability::rotate;
 use serde_json::{Value, json};
 
 /// A click on a row of the findings list: selects the row's faces and frames them (`view.fit`,
@@ -32,6 +34,9 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     }
     if let Some(k) = crate::ways::picked(row) {
         return way(k);
+    }
+    if let Some(click) = crate::other_sides::picked(row) {
+        return sides(params, click);
     }
     if list::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
@@ -118,6 +123,38 @@ fn way(k: usize) -> Result<Value, PluginError> {
     }))
 }
 
+/// A click on a line of the other sides (CamCraftLabs#1642): tries them, or checks the part with one of
+/// them up. Each is a run of its own that rates the design as it is open now.
+fn sides(params: &Value, click: Click) -> Result<Value, PluginError> {
+    let (mut reply, rated) = rate_run(params, false)?;
+    let (a, s) = (&rated.analysis, &rated.settings);
+    let now = token()?;
+    let Ok(Some(mut saved)) = load(&now) else {
+        return Ok(reply);
+    };
+    // The design may have changed since the row was drawn: then its own check says what is so.
+    if click == Click::Ask && rotate::wanted(a, s) {
+        control::progress(0.6, t("progress.checking"));
+        let hint = rotate::advise(&a.file, &rated.brep, a, s);
+        let hint = hint.map_err(PluginError::Unsupported)?;
+        saved.model.sides = other_sides::answer(hint.as_ref());
+        reply["rotate"] = json!(hint);
+        keep(&now, &saved)?;
+        draw_kept(&now, &saved)?;
+        shown(&now)?;
+    }
+    reply["sides"] = json!(saved.model.sides);
+    Ok(reply)
+}
+
+/// The saved settings, with the sides of the check that the panel shows: its rows have the numbers of
+/// that check's findings.
+pub(super) fn settings_shown() -> Result<Value, PluginError> {
+    let kept = load(&token()?).ok().flatten();
+    let kept = kept.as_ref().map(|s| &s.model);
+    Ok(other_sides::shown(stored("settings")?, kept))
+}
+
 /// A click on the checks row of a clean rating, which opens the checks (one row each) or closes
 /// them: draws the panel again. The reply says whether the list is open.
 fn checks(row: &str) -> Result<Value, PluginError> {
@@ -199,15 +236,21 @@ pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
     // The rating below draws a new panel; the Make it page of the same shape stays in its tab, but not
     // one in another language (#1504).
     let ours = |s: &list::Saved| s.language == crate::text::language();
-    let page = match super::step::is_current(&now)? {
-        true => load(&now)
-            .ok()
-            .flatten()
-            .filter(ours)
-            .and_then(|s| s.model.make_it),
+    let kept = match super::step::is_current(&now)? {
+        true => load(&now).ok().flatten().filter(ours),
         false => None,
     };
-    let (mut reply, rated) = rate_run(params, false)?;
+    // From the sides that the panel shows; what it says of the other sides stands in the report and
+    // stays in the panel (#1642).
+    let again = kept.as_ref().map(|s| other_sides::again(params, &s.model));
+    let (mut reply, mut rated) = rate_run(again.as_ref().unwrap_or(params), false)?;
+    if let (Some(kept), Ok(Some(mut saved))) = (&kept, load(&now)) {
+        let verdict = &mut rated.report.verdict;
+        *verdict = other_sides::verdict(&kept.model.sides, verdict);
+        saved.model.sides = kept.model.sides.clone();
+        keep(&now, &saved)?;
+    }
+    let page = kept.and_then(|s| s.model.make_it);
     if let (Some(page), Ok(Some(mut saved))) = (page, load(&now)) {
         saved.model.make_it = Some(page);
         keep(&now, &saved)?;

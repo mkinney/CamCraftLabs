@@ -137,9 +137,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             fixmore::which(params).map_err(|e| unchanged(invalid("finding", e)))?,
         ),
     };
-    let saved = stored("settings")
-        .map_err(unchanged)?
-        .unwrap_or_else(|| json!({}));
+    let saved = super::clicks::settings_shown().map_err(unchanged)?;
     // The design's machining intent over the saved settings (CamCraftLabs#395).
     let (s, used, design) =
         super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;

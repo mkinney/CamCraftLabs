@@ -1,0 +1,97 @@
+// How to rotate a part that cannot be made from the top (CamCraftLabs#1642). The first result stands
+// at once; then a worker (rotate-worker.js) asks the checker for the other sides, so the page stays
+// alive. The hint is the first line of the result, with a button that checks the part with that side
+// up and, after it, one that goes back. Only the check is rotated: the part, the 3D view and the setting
+// stay as they are. Original code; the words are the checker's (rotate.rs), none are made here.
+
+const STOPS = ["will_fail", "unsafe"];
+const isTop = (opts) => (opts?.directions ?? "top") === "top";
+
+// The other sides are asked for only when the check was from the top and the part cannot be made so.
+export const wanted = (r, opts) => isTop(opts) && r.analysis.report.findings.some((f) => STOPS.includes(f.severity));
+
+// Asks the checker in a worker of its own: ask(name, bytes, options) gives {ok, rotate, check} or {ok: false,
+// error}. A newer question, and stop(), end the one that still runs; that one never answers.
+export function createAsker(makeWorker = () => new Worker(new URL("./rotate-worker.js", import.meta.url), { type: "module" })) {
+  let worker = null;
+  const stop = () => {
+    worker?.terminate();
+    worker = null;
+  };
+  const ask = (name, bytes, options) =>
+    new Promise((done) => {
+      stop();
+      const w = makeWorker();
+      worker = w;
+      const finish = (answer) => {
+        if (w !== worker) return;
+        stop();
+        done(answer);
+      };
+      w.onmessage = ({ data }) => finish(data);
+      w.onerror = (e) => finish({ ok: false, error: e?.message || "the worker did not start" });
+      w.postMessage({ name, bytes, options });
+    });
+  return { ask, stop };
+}
+
+// box: the element above the score; asker: createAsker(); again(): runs the check again.
+export function createRotate(doc, box, asker, again) {
+  let to = null; // the directions of the side that the check is rotated to, or null
+  const make = (tag, text) => {
+    const e = doc.createElement(tag);
+    e.textContent = text;
+    return e;
+  };
+  // The button goes to the side `directions`; null: back to the top.
+  const button = (text, directions) => {
+    const b = make("button", text);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      to = directions;
+      again();
+    });
+    return b;
+  };
+  const fill = (...parts) => {
+    box.replaceChildren(...parts);
+    box.hidden = parts.length === 0;
+  };
+  const clear = () => {
+    asker.stop();
+    fill();
+  };
+  return {
+    clear,
+    // Another part starts from the top.
+    reset() {
+      to = null;
+      clear();
+    },
+    // The options of a run: the setting's own, or the side that the button chose. A setting other
+    // than "from the top only" wins.
+    options(opts) {
+      if (!isTop(opts)) to = null;
+      return to ? { ...opts, directions: to } : opts;
+    },
+    // After a result: the way back, or the hint when it comes. gone(list) lists the findings without
+    // those in `list`: at once all of them, and with a hint without those that the
+    // rotated part does not have, by their number in the report.
+    async show(file, r, opts, gone) {
+      clear();
+      gone([]);
+      if (to) {
+        fill(make("strong", r.rotated.now), " ", button(r.rotated.back, null));
+        return;
+      }
+      if (!wanted(r, opts)) return;
+      const { ok, rotate, check } = await asker.ask(file.name, file.bytes, opts);
+      if (!ok || !rotate) return; // the first result stands without a hint
+      const parts = [make("strong", rotate.text)];
+      if (rotate.directions) parts.push(" ", button(check, rotate.directions));
+      if (rotate.gone_text) parts.push(make("p", rotate.gone_text));
+      fill(...parts);
+      if (rotate.gone.length) gone(rotate.gone);
+    },
+  };
+}

@@ -8,7 +8,7 @@
 use super::apply::{FixFailed, FixFrom, model_faces, refuse, row_pick, show_fixed};
 use super::craft::plugin::control;
 use super::craft::plugin::types::PluginError;
-use super::{bodies, invalid, memory, read, run, stored};
+use super::{bodies, invalid, memory, read, run};
 use crate::fixmore::{self, Which};
 use crate::relieve as rules;
 use crate::text::{t, tf};
@@ -39,9 +39,7 @@ fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFailed> {
-    let saved = stored("settings")
-        .map_err(unchanged)?
-        .unwrap_or_else(|| json!({}));
+    let saved = super::clicks::settings_shown().map_err(unchanged)?;
     let (s, used, design) =
         super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
     let pick = match &of {

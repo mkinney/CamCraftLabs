@@ -122,7 +122,7 @@ enum Ready {
 }
 
 fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
+    let saved = super::clicks::settings_shown()?;
     let (s, used, design) = super::intent::settings(&options::merged(&saved, params))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
