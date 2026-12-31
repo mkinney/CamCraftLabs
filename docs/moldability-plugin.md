@@ -279,6 +279,11 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
+- **The machine-translation notice** (CamCraftLabs#1633): the **Language** field of the settings and
+  the saved report say that the languages beside English are machine translation and no native
+  speaker has reviewed them. The one English sentence is in `crates/plugin-panel/src/notice.rs`; the
+  build reads the review mark from each catalog's `_note` into `REVIEWED` (`src/text.rs`), and the
+  sentence goes away for a language whose catalogs say it was reviewed.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
   its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export

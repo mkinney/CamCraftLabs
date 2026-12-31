@@ -18,7 +18,7 @@ fn each_language_has_every_text_with_its_numbers_and_codes() {
 }
 
 #[test]
-fn each_locale_file_says_that_it_is_not_reviewed() {
+fn each_locale_file_says_whether_a_native_speaker_reviewed_it() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
     let (tags, found) = file_errors(&dir);
     assert!(found.is_empty(), "{}", found.join("\n"));

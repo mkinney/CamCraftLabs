@@ -6,6 +6,8 @@
 
 #[path = "../../build-support/keyed_locales.rs"]
 mod locales;
+#[path = "../../build-support/review.rs"]
+mod review;
 #[path = "../../build-support/tables.rs"]
 mod tables;
 
@@ -21,7 +23,31 @@ fn main() -> Result<(), Box<dyn Error>> {
     let tables = tables::tables(&languages)?;
     std::fs::write(out.join("locales.rs"), names + &tables)?;
     std::fs::write(out.join("row_names.rs"), row_names(&here)?)?;
+    std::fs::write(out.join("reviewed.rs"), reviewed(&here)?)?;
     Ok(())
+}
+
+/// The `REVIEWED` table of the plugin (CamCraftLabs#1633): the languages that both this crate's
+/// catalogs and the mold crate's say that a native speaker reviewed them. The build refuses a
+/// catalog whose `_note` holds no word on the review.
+fn reviewed(here: &Path) -> Result<String, Box<dyn Error>> {
+    let own = review::files(&here.join("locales"))?;
+    let mold = review::files(&here.join("../mold/locales"))?;
+    let both: Vec<&str> = own
+        .iter()
+        .map(String::as_str)
+        .filter(|tag| mold.iter().any(|m| m == tag))
+        .collect();
+    let mut out = String::from(
+        "/// The languages whose catalogs say that a native speaker reviewed them \
+         (CamCraftLabs#1633): empty while no catalog says it. The Settings and the saved report \
+         drop the machine-translation notice for these.\npub const REVIEWED: &[&str] = &[\n",
+    );
+    for tag in both {
+        let _ = writeln!(out, "    {tag:?},");
+    }
+    out.push_str("];\n");
+    Ok(out)
 }
 
 /// The names of the rows of the material and process tables as `ENGLISH` and `OTHERS`, by

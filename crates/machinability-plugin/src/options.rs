@@ -330,12 +330,16 @@ pub fn rate_schema() -> Result<Value, String> {
     props.insert("vise_width".into(), vise);
     // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
     // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
-    // stay English: they are made when the package is built.
-    props.insert(
-        "language".into(),
-        json!({"type": "string", "title": t("field.language"), "default": "en",
-               "oneOf": crate::text::language_choices()}),
-    );
+    // stay English: they are made when the package is built. The Settings say that the languages
+    // beside English are machine translated and no native speaker has reviewed them, and drop the
+    // sentence when every language was reviewed (CamCraftLabs#1633).
+    let offered: Vec<&str> = crate::text::LANGUAGES.iter().map(|(tag, _)| *tag).collect();
+    let mut language = json!({"type": "string", "title": t("field.language"), "default": "en",
+                             "oneOf": crate::text::language_choices()});
+    if let Some(notice) = plugin_panel::notice::field_notice(&offered, crate::text::REVIEWED) {
+        language["description"] = json!(notice);
+    }
+    props.insert("language".into(), language);
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
     props.insert(

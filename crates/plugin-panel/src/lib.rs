@@ -11,6 +11,7 @@ pub mod host;
 pub mod kept_rows;
 pub mod layout;
 pub mod lines;
+pub mod notice;
 pub mod overview;
 pub mod page;
 pub mod page_list;

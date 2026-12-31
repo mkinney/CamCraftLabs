@@ -8,6 +8,9 @@ mod all_texts;
 mod marks;
 mod shop_words;
 
+#[path = "../../../build-support/review.rs"]
+mod review;
+
 use marks::marks;
 use moldability_plugin::text::{CATALOGS, LANGUAGES};
 use serde_json::Value;
@@ -206,15 +209,16 @@ fn no_placeholder_number_unit_or_code_is_changed() {
 }
 
 #[test]
-fn each_catalog_says_that_no_native_speaker_reviewed_it() {
+fn each_catalog_says_whether_a_native_speaker_reviewed_it() {
     for (name, _) in all_texts::all() {
         for (tag, own_name) in LANGUAGES {
             let own = file(name, tag);
             let note = own["_note"].as_str().unwrap_or_default();
-            assert!(
-                note.contains("Not reviewed by a native speaker"),
-                "{name}/{tag}: {note}"
-            );
+            // CamCraftLabs#1633: a catalog has a word on the review, one of the two words of
+            // build-support/review.rs; the build reads the mark from it.
+            if let Err(why) = review::reviewed(note) {
+                panic!("{name}/{tag}: {why}");
+            }
             assert_eq!(own["_language"], *own_name);
         }
     }

@@ -19,6 +19,7 @@ svg{direction:ltr}p{margin:.25em 0}ul{margin:.3em 0;padding-inline-start:1.3em}\
 .b{border-inline-start:4px solid var(--line);padding:.1em 0;padding-inline-start:.9em;margin:.9em 0}.b.must{border-inline-start:10px solid var(--strong)}\
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.35em .6em;text-align:start;vertical-align:top}th{width:40%}\
 footer{margin-top:2em;border-top:1px solid var(--line);padding-top:.6em;color:var(--muted)}\
+.notice{color:var(--muted);font-size:.95rem}\
 @page{margin:14mm}\
 @media print{table{width:99.8%}:root{color-scheme:light;--bg:#fff;--text:#000;--muted:#333;--line:#777;--strong:#000}\
 body{font-size:10.5pt;line-height:1.35;max-width:none;padding:0}.b,.answer,.pic,tr{break-inside:avoid}h2,h3{break-after:avoid}.pic svg{max-height:75mm}}";
@@ -62,6 +63,9 @@ pub struct Page {
     pub open: Vec<String>,
     /// The score and the verdict.
     pub verdict: String,
+    /// The notice of a machine translation when the report is not in English and its language was
+    /// not reviewed by a native speaker (CamCraftLabs#1633); English, like the web pages' notice.
+    pub notice: Option<String>,
     pub picture: Option<Picture>,
     /// The steps, the full list, and what else the check says.
     pub parts: Vec<Part>,
@@ -130,6 +134,10 @@ pub fn html(page: &Page) -> String {
     );
     paragraphs(&mut out, &page.open);
     let _ = writeln!(out, "</div>\n<p>{}</p>", esc(&page.verdict));
+    if let Some(notice) = &page.notice {
+        // The notice is the English one whatever the page's language is, as the web pages keep it.
+        let _ = writeln!(out, "<p class=\"notice\" dir=\"ltr\">{}</p>", esc(notice));
+    }
     if let Some(p) = &page.picture {
         let caption = esc(&p.caption);
         let _ = writeln!(
