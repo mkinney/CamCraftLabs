@@ -35,7 +35,7 @@ pub struct Plain {
 }
 
 fn sentence(s: &str) -> String {
-    let s = s.trim().trim_end_matches(['.', '。']);
+    let s = s.trim().trim_end_matches(['.', '。', '।']);
     if s.is_empty() {
         return String::new();
     }

@@ -78,8 +78,14 @@ Then for each language, one language in one pull request:
 3. A page that the English docs no longer have: delete its translation. A new page is in the jobs by itself.
 4. Do the two steps of "After a run" above, and run `scripts/site` and `tools/docs-i18n` tests.
 
-The SolidCraft book is the same with `--project solidcraft --ref origin/main --path docs/book/src`, its four `--page`
-options and `pilot/scbook`.
+The SolidCraft book is the same with `--project solidcraft --ref origin/main --path docs/book/src` and
+`pilot/scbook`: the pilot (CamCraftLabs#768) took four pages with four `--page` options, and the whole book
+(CamCraftLabs#1585) takes none, one language in one pull request, from the one commit of SolidCraft's main that
+the run names (docs/decisions/1585-solidcraft-book-full-run.md). Each language gets the passes of the CamCraft
+guide run (`pilot/docs-full/<lang>/REPORT.md`), and a page whose English text holds a safety warning gets one
+more full reading. The page SolidCraft generates, `reference/commands.md`, is left out of the translated book:
+the project's `generated` list names it, the menu check skips it, and `check` fails when the book has it as a
+source page any more.
 
 After the last language, make the last known count again, in its own pull request:
 

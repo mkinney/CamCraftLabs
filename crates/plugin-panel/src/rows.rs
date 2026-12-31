@@ -8,6 +8,7 @@
 
 use crate::Cell;
 use crate::width::{cut, words};
+use std::ops::Range;
 
 /// The most columns of one panel row (width.rs): what a table shows in a panel of 250 points, the
 /// width that SolidCraft v0.75.0 gives the panel of a plugin's workspace (CamCraftLabs#1498). A
@@ -94,15 +95,38 @@ pub fn row(bind: &str, id: &str, text: &str) -> [(String, Cell); 2] {
     ]
 }
 
+/// Adds the digits of `k` to `out`.
+fn number(out: &mut String, k: usize) {
+    if k > 9 {
+        number(out, k / 10);
+    }
+    out.push(char::from(b'0' + (k % 10) as u8));
+}
+
+/// [`path`] of each of the `rows`, for the listener that empties hundreds of them on its fuel
+/// (CamCraftLabs#1600): ten rows in turn share all but one digit, which is copied in one go.
+pub(crate) fn paths(bind: &str, rows: Range<usize>, column: &str) -> impl Iterator<Item = String> {
+    let start = ["/", bind, "/"].concat();
+    let end = ["/", column].concat();
+    let mut head = String::new();
+    rows.map(move |k| {
+        if head.is_empty() || k % 10 == 0 {
+            head.clone_from(&start);
+            if k > 9 {
+                number(&mut head, k / 10);
+            }
+        }
+        let mut out = String::with_capacity(head.len() + 1 + end.len());
+        out.push_str(&head);
+        out.push(char::from(b'0' + (k % 10) as u8));
+        out.push_str(&end);
+        out
+    })
+}
+
 /// The path of the cell `column` in row `k` of `bind`. No `format!`: a page has a path for each of its
 /// cells, and the `design.changed` listener draws it on a small fixed fuel (CamCraftLabs#1538).
-fn path(bind: &str, k: usize, column: &str) -> String {
-    fn number(out: &mut String, k: usize) {
-        if k > 9 {
-            number(out, k / 10);
-        }
-        out.push(char::from(b'0' + (k % 10) as u8));
-    }
+pub(crate) fn path(bind: &str, k: usize, column: &str) -> String {
     let mut out = String::with_capacity(bind.len() + column.len() + 8);
     out.push('/');
     out.push_str(bind);

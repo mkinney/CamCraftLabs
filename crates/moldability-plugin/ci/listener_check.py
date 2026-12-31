@@ -19,7 +19,14 @@ process in every language with the slowest of those materials, and last with a f
 after a failed check of another design, whose rows it must empty. The log names the slowest of each.
 Each line of the page costs its own fuel whatever the others say, so the slowest material and the slowest
 process, found one after the other, are the slowest page. Fuel counts instructions, not time, so these
-runs go side by side, each with a settings folder of its own. Original code.
+runs go side by side, each with a settings folder of its own.
+
+Then the way to another design and back (CamCraftLabs#1515): a check with the casting settings, and both
+listeners, `changed` and `leave`, on another design's id and on the checked one again. The step into the
+workspace does the work of both in one run, so it is measured with the release zip and must stay under
+pl.ENTERED_FUEL. The longest list that the plugin keeps, which no part here has, must stay under
+half as the others do. Last, the other design's own check left a list of long_lists.ROWS rows, more than any
+part here has (CamCraftLabs#1600). Original code.
 """
 import json
 import os
@@ -33,6 +40,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "machinability-plugin", "ci"))
 import install_check  # noqa: E402
+import drawn_rows  # noqa: E402
+import long_lists  # noqa: E402
 import plugin_ci  # noqa: E402
 import plugin_listener as pl  # noqa: E402
 
@@ -87,8 +96,10 @@ def listener(zip_path, designs, solidcraft, scratch):
     for language in dialog(zip_path)["language"]:
         fails += in_language(language, (sc, installed, approval), (sc2, installed2, approval2),
                              designs, os.path.join(scratch, language), pl.plugin_id(zip_path))
-    return fails + saved_settings(zip_path, (sc2, installed2, approval2), os.path.join(designs, "draft.sc"),
-                                  os.path.join(scratch, "saved"))
+    fails += saved_settings(zip_path, (sc2, installed2, approval2), os.path.join(designs, "draft.sc"),
+                            os.path.join(scratch, "saved"))
+    return fails + other_design(zip_path, (sc, installed, approval), (sc2, installed2, approval2),
+                                os.path.join(designs, "boss.sc"), os.path.join(scratch, "other"))
 
 
 def dialog(zip_path):
@@ -140,6 +151,90 @@ def saved_settings(zip_path, capped, design, scratch):
     slowest("a free direction", free)
     slowest("a free direction after a failed check", free, after=True)
     return fails
+
+
+# Each run of [`there_and_back`]: its name, the entry, whether the open design is the checked one, whether the
+# user enters the workspace, and the reply.
+WAY = [("to another design", "changed", False, False, {"checked": False}),
+       ("to another design, the lists", "leave", False, False, {"lists_of_the_check": False}),
+       ("and back", "changed", True, False, {"checked": True, "stale": False}),
+       ("and back, the lists", "leave", True, False, {"lists_of_the_check": True}),
+       ("another design entered", "changed", False, True, {"checked": False}),
+       ("the checked design entered", "changed", True, True, {"checked": True, "stale": False})]
+
+LONGEST = "back to the longest list"
+OVER_LONGEST = "another design entered over the longest list"
+# The runs of long_lists.py beside a check of another design, and with no check kept.
+LONG = [("to a long list", "changed", False, {"checked": False}),
+        ("to a long list, the lists", "leave", False, {"lists_of_the_check": False}),
+        ("a long list entered", "changed", True, {"checked": False})]
+LONG_ALONE = [("a long list without a check", "changed", False, {"checked": False}),
+              ("a long list without a check, the lists", "leave", False, {"lists_of_the_check": None})]
+
+
+def other_design(zip_path, full, capped, design, scratch):
+    """[`there_and_back`] in every language, side by side; prints the most fuel of each run."""
+    pid, languages = pl.plugin_id(zip_path), dialog(zip_path)["language"]
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        done = list(pool.map(lambda x: there_and_back(full, capped, design, os.path.join(scratch, x), pid, x),
+                             languages))
+    fails = [f"{x}, {f}" for x, (_, found) in zip(languages, done) for f in found]
+    for name, entered in [(w[0], w[3]) for w in WAY] + [(LONGEST, False), (OVER_LONGEST, True)] + [
+            (r[0], r[2]) for r in LONG + LONG_ALONE]:
+        most = max(((used.get(name, 0), x) for x, (used, _) in zip(languages, done)), default=(0, None))
+        limit = pl.ENTERED_FUEL if entered else HALF
+        print(f"{name}: {len(languages)} runs, the most fuel {most[0]:,} of {limit:,}: {most[1]}")
+    return fails
+
+
+def there_and_back(full, capped, design, settings, pid, language):
+    """The runs of [`WAY`] after a check of `design` with the casting settings: the fuel of each by its
+    name, and the problems."""
+    sc, installed, approval = full
+    pl.speak(settings, pid, language)
+    _, err = pl.sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+        {"path": installed, "approval": approval, "entry": "check", "params": dict(REVIEW, language=language)})], settings)
+    if err:
+        return {}, [f"check: {err}"]
+    data = pl.user_data(settings, pid) or {}
+    record = data.get("listener") or {}
+    if not record.get("document_id"):
+        return {}, ["the check stored no record of the design"]
+    if not data.get("list_rows"):
+        return {}, ["the check kept no tables: they are longer than kept_rows.rs MOST"]
+    # The other design had a check of its own before (CamCraftLabs#1597).
+    used, fails = {}, drawn_rows.checked_before(settings, pid)
+    for name, entry, own, entered, want in WAY:
+        params = {"design": {"document_id": record["document_id"] if own else "another-design",
+                             "revision": pl.REVISION}}
+        if entered:
+            used[name], more = pl.whole_budget(full, design, settings, entry, dict(params, workspace=pid), want, name)
+            fails += more
+            continue
+        run, folder, ok = capped
+        reply, err = pl.sc_run(run + ["exec", "--in", design, "plugin.run", json.dumps(
+            {"path": folder, "approval": ok, "entry": entry, "params": params})], settings)
+        if err:
+            fails.append(f"{name}: {err}")
+            continue
+        _, why = pl.usage_problem(reply, HALF)
+        fails += [f"{name}: {e}" for e in plugin_ci.contains(reply.get("result", reply), want)]
+        if why:
+            fails.append(f"{name}: {why}")
+            continue
+        used[name] = reply["usage"]["fuel_consumed"]
+    pl.longest_list(settings, pid)
+    back = {"design": {"document_id": record["document_id"], "revision": pl.REVISION}}
+    used[LONGEST], more = pl.whole_budget(full, design, settings, "leave", back, {"lists_of_the_check": True}, LONGEST,
+                                          HALF)
+    other = {"design": {"document_id": "another-design", "revision": pl.REVISION}, "workspace": pid}
+    used[OVER_LONGEST], last = pl.whole_budget(full, design, settings, "changed", other, {"checked": False}, OVER_LONGEST)
+
+    def call(name, entry, params, entered, want):
+        return pl.whole_budget(full, design, settings, entry, params, want, name, pl.ENTERED_FUEL if entered else HALF)
+
+    long, bad = long_lists.runs(call, settings, pid, LONG, LONG_ALONE)
+    return used | long, fails + more + last + bad
 
 
 def keep_failed(settings, pid, language, of, shape=None):

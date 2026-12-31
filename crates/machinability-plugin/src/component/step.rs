@@ -6,17 +6,61 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
 use super::{
-    bodies, data, draw, fingerprint, keep, load, run, say, shape, shown, status, stored, token,
+    bodies, data, draw, fingerprint, keep, lists, load, run, say, shape, shown, status, stored,
+    token,
 };
 use crate::jaws_line;
 use crate::list::{Model, Saved};
+use crate::listen::{self, Listen};
 use crate::options::{self, PANEL};
 use crate::steps::{self, Steps};
 use crate::text::t;
 use serde_json::{Value, json};
 
-/// The entry that a press of **Fix this** on a step without a button runs: it only says so.
+/// The entry that a press of **Fix this** on a step without a button runs, and each press that needs a rating
+/// on a design without a current one: it only says so.
 pub(super) const NO_BUTTON: &str = "step-no-button";
+
+/// The rating that the panel shows, as the listener reads it.
+pub(super) fn listened() -> Result<Listen, PluginError> {
+    let text = user_storage::get(listen::KEY)?;
+    Ok(listen::read(text.as_deref()).unwrap_or_default())
+}
+
+/// The id of the design `token` names, when the rating that the panel shows is of it: the kept panel of any
+/// other design is not used (CamCraftLabs#1597).
+pub(super) fn rated_id(token: &Value) -> Option<String> {
+    let own = listened().is_ok_and(|l| l.is_of(token));
+    crate::rated::design_id(token).filter(|_| own)
+}
+
+/// Drops the earlier rating of the design `now` names when it is not the current one: the panel is drawn
+/// without it, and the listener must not take it for the rating that shows.
+pub(super) fn forget(now: &Value) -> Result<(), PluginError> {
+    let kept = crate::rated::of_design(stored("ratings")?.as_ref(), now);
+    if kept.is_some() && rated_id(now).is_none() {
+        super::store_rating(now, Value::Null)?;
+    }
+    Ok(())
+}
+
+/// Whether the panel event `params` of `entry` needs a rating that the open design does not have. A click on a
+/// sentence, or a fix without a chosen row, says itself what to do.
+fn no_check(entry: &str, params: &Value) -> Result<bool, PluginError> {
+    let row = params.get("row").and_then(Value::as_str);
+    let needs = match entry {
+        "show" => row.is_some_and(|r| {
+            crate::ways::picked(r).is_some() || crate::report::parse_row(r).is_ok()
+        }),
+        steps::FIX | "fix-all" => true,
+        fix if fix.starts_with(steps::FIX) => {
+            let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
+            crate::rated::row(params, last).is_some()
+        }
+        other => crate::on::needs_check(other),
+    };
+    Ok(needs && rated_id(&token()?).is_none())
+}
 
 /// The entry and parameters to run: a press of **Fix this** (a panel event of the entry `fix`)
 /// runs the fix of the step that the panel shows, and one of **Fix chosen** the way that the list
@@ -24,6 +68,9 @@ pub(super) const NO_BUTTON: &str = "step-no-button";
 pub(super) fn resolve(entry: String, params: Value) -> Result<(String, Value), PluginError> {
     if !options::is_panel_event(&params) {
         return Ok((entry, params));
+    }
+    if no_check(&entry, &params)? {
+        return Ok((NO_BUTTON.into(), params));
     }
     if entry == crate::ways::ROUND {
         return chosen(entry, params);
@@ -97,8 +144,12 @@ pub(super) fn after_fix(now: &Value, model: &mut Model, text: &str, more: bool) 
         .unwrap_or_else(|| text.to_string())
 }
 
-/// Whether the kept rating is of the design as it is now: its shape and the plugin's data in it.
+/// Whether the rating that the panel shows is of the design as it is now: its shape and the plugin's data in
+/// it.
 pub(super) fn is_current(now: &Value) -> Result<bool, PluginError> {
+    if rated_id(now).is_none() {
+        return Ok(false);
+    }
     is_rated(now, fingerprint().as_deref())
 }
 
@@ -157,6 +208,13 @@ pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
     };
     let mut saved: Saved = match load(&now) {
         Ok(Some(saved)) => saved,
+        // The rating of another design stays the current one: its panel is whole when the user goes back.
+        Ok(None) if listened()?.current.is_some() => {
+            let line = t("step.press");
+            lists::refuse(&now, line)?;
+            ui::show_panel(PANEL, true)?;
+            return Ok(json!({"moved": false, "applied": false, "status": line}));
+        }
         Ok(None) => return refuse(t("status.not_rated_yet")),
         Err(why) => return refuse(&why),
     };

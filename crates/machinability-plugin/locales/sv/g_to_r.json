@@ -9,7 +9,7 @@
   "intent.square_fit": "något fyrkantigt ska ned i fickorna",
   "intent.stock": "råämne {x} x {y} x {z} mm",
   "intent.tool": "minsta verktyg {diameter} mm",
-  "list.not_checked": "Inte kontrollerat: se docs/machinability.md, avsnittet Limits.",
+  "list.not_checked": "Inte kontrollerat: se https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "klart",
   "log.faces": ", {n} ytor",
   "log.failed": "misslyckades: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Spara",
   "ribbon.group.setup": "Förbered",
   "ribbon.intent-edit": "Avsikt",
-  "ribbon.rate": "Bedöm",
+  "ribbon.rate": "Kontrollera del",
   "row.places.one": "{n} ställe",
   "row.places.other": "{n} ställen",
   "row.points": ", -{points} poäng"

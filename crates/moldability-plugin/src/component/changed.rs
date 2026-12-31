@@ -4,8 +4,8 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::drawn::{draw_over, first, last_check, mold_over, status_over};
-use super::{fingerprint, stored, token};
+use super::drawn::{draw_over, first, last_check, mold_over, own_rows, status_over};
+use super::{fingerprint, lists, stored, token};
 use crate::options::PANEL;
 use crate::stale::{self, Page};
 use serde_json::{Value, json};
@@ -34,6 +34,8 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     // A design without a check of its own names the settings that the next check will take, also when it
     // opens while the workspace stays open (CamCraftLabs#1515, the fourth window test's row 7).
     let values = || stored("settings");
+    // SolidCraft keeps a panel for each open design, so the step into the workspace clears this design's
+    // alone, and that of the check stays whole (CamCraftLabs#1597).
     let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
     let Page::Over(shown) = page else {
         return first(&now, entered).map(|()| reply);
@@ -41,9 +43,21 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;
-        cells.extend(shown.cells);
-        cells.extend(mold_over(shown.mold)?);
+        if stale::unchecked(last.as_ref(), &now) {
+            // The other listener draws the tab Mold then, and turns every button off: this one has little fuel
+            // left for the rows of an earlier check of this design (CamCraftLabs#1597).
+            let own = |(path, _): &(String, _)| !path.starts_with("/on/");
+            cells.extend(shown.cells.into_iter().filter(own));
+            plugin_panel::unchecked::under(&mut cells, own_rows(&now)?);
+        } else {
+            cells.extend(shown.cells);
+            cells.extend(mold_over(shown.mold)?);
+        }
         draw_over(cells)?;
+    }
+    // The other listener does it for an open workspace (component/lists.rs).
+    if entered {
+        lists::draw(&now, true)?;
     }
     Ok(reply)
 }

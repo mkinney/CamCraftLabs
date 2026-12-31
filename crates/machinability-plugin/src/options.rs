@@ -15,14 +15,11 @@ use serde_json::{Map, Value, json};
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "machinability";
 
-/// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
-/// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
-/// directions, hardened, language (the user's language, CamCraftLabs#1504), material, stock (the
-/// choice, then its sizes), tool_min_radius, travel (the machine picker, then the sizes of a
-/// machine entered by hand), verbose, vise_width (the vise the ways to hold check the part
-/// against, CamCraftLabs#1084). `own` and `prototype` (after material) are for another way to make
-/// the part (CamCraftLabs#1296). The dialog's `requirement` field (after material) is not a
-/// setting: it is kept in the design (requirement.rs), so it is not in this list.
+/// The dialog fields; [`rate_schema`] has their order in the dialog. `language` is the user's language
+/// (CamCraftLabs#1504), `vise_width` the vise the ways to hold check the part against
+/// (CamCraftLabs#1084), and `own` and `prototype` are for another way to make the part
+/// (CamCraftLabs#1296). The dialog's `requirement` field is not a setting: it is kept in the design
+/// (requirement.rs), so it is not in this list.
 pub const FIELDS: [&str; 18] = [
     "material",
     "coolant",
@@ -284,6 +281,11 @@ pub fn rate_schema() -> Result<Value, String> {
         json!({"const": m.id, "title": title})
     }));
     let mut props = Map::new();
+    // The fields stand in the order of the work (CamCraftLabs#1505): what to make first, then one
+    // section after another, each heading once. SolidCraft draws a heading above every field that
+    // has `x-solidcraft-section`, so only the first field of a section, which always shows, has it.
+    // The root's `x-solidcraft-field-order` keeps that order in SolidCraft's dialog, and the
+    // serde_json `preserve_order` feature keeps it in the manifest.
     props.insert(
         "material".into(),
         json!({"type": "string", "title": t("field.material"), "default": machinability::material::DEFAULT,
@@ -301,6 +303,38 @@ pub fn rate_schema() -> Result<Value, String> {
             {"const": "6", "title": t("choice.directions.six")},
             {"const": "3+2", "title": t("choice.directions.six_tilted")}
         ]}),
+    );
+    // The part's own ways (CamCraftLabs#1296) and the vise of the ways to hold (CamCraftLabs#1084):
+    // they have no heading of their own, so they stand before the first section.
+    props.insert(
+        "hardened".into(),
+        json!({"type": "boolean", "title": t("field.hardened"),
+               "default": false}),
+    );
+    props.insert(
+        "own".into(),
+        json!({"type": "string", "title": t("field.own"), "default": "",
+               "description": tf("field.own.help", &[
+                   ("words", &machinability::other_ways::OWN.join(", "))])}),
+    );
+    props.insert(
+        "prototype".into(),
+        json!({"type": "boolean", "title": t("field.prototype"), "default": false}),
+    );
+    let mut vise = length(
+        t("field.vise_width"),
+        machinability::settings::DEFAULT_VISE_WIDTH,
+        1.0,
+    );
+    vise["description"] = json!(t("field.vise_width.help"));
+    props.insert("vise_width".into(), vise);
+    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
+    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
+    // stay English: they are made when the package is built.
+    props.insert(
+        "language".into(),
+        json!({"type": "string", "title": t("field.language"), "default": "en",
+               "oneOf": crate::text::language_choices()}),
     );
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
@@ -325,69 +359,38 @@ pub fn rate_schema() -> Result<Value, String> {
             {"const": "given", "title": t("choice.stock.given")}
         ], "x-solidcraft-section": t("section.stock")}),
     );
+    for axis in ["x", "y", "z"] {
+        let mut f = length(
+            &tf("field.stock.axis", &[("axis", &axis.to_uppercase())]),
+            0.0,
+            0.0,
+        );
+        f["x-solidcraft-visible-when"] = json!({"field": "stock", "eq": "given"});
+        props.insert(format!("stock_{axis}"), f);
+    }
     props.insert(
         "travel".into(),
         json!({"type": "string", "title": t("field.machine"), "default": NO_LIMIT,
                "description": t("field.machine.help"),
                "oneOf": machines, "x-solidcraft-section": t("section.travel")}),
     );
-    for (what, title, when) in [
-        (
-            "stock",
-            "field.stock.axis",
-            json!({"field": "stock", "eq": "given"}),
-        ),
-        (
-            "travel",
-            "field.travel.axis",
-            json!({"field": "travel", "eq": CUSTOM}),
-        ),
-    ] {
-        for axis in ["x", "y", "z"] {
-            let mut f = length(&tf(title, &[("axis", &axis.to_uppercase())]), 0.0, 0.0);
-            f["x-solidcraft-visible-when"] = when.clone();
-            props.insert(format!("{what}_{axis}"), f);
-        }
+    for axis in ["x", "y", "z"] {
+        let mut f = length(
+            &tf("field.travel.axis", &[("axis", &axis.to_uppercase())]),
+            0.0,
+            0.0,
+        );
+        f["x-solidcraft-visible-when"] = json!({"field": "travel", "eq": CUSTOM});
+        props.insert(format!("travel_{axis}"), f);
     }
-    props.insert(
-        "hardened".into(),
-        json!({"type": "boolean", "title": t("field.hardened"),
-               "default": false}),
-    );
-    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
-    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
-    // stay English: they are made when the package is built.
-    props.insert(
-        "language".into(),
-        json!({"type": "string", "title": t("field.language"), "default": "en",
-               "oneOf": crate::text::language_choices()}),
-    );
-    // Another way to make the part (CamCraftLabs#1296): what is there, and a first try.
-    props.insert(
-        "own".into(),
-        json!({"type": "string", "title": t("field.own"), "default": "",
-               "description": tf("field.own.help", &[
-                   ("words", &machinability::other_ways::OWN.join(", "))])}),
-    );
-    props.insert(
-        "prototype".into(),
-        json!({"type": "boolean", "title": t("field.prototype"), "default": false}),
-    );
     props.insert(
         "verbose".into(),
         json!({"type": "boolean", "title": t("field.verbose"),
                "default": false, "x-solidcraft-section": t("section.log")}),
     );
-    // The vise the ways to hold check the part against (CamCraftLabs#1084).
-    let mut vise = length(
-        t("field.vise_width"),
-        machinability::settings::DEFAULT_VISE_WIDTH,
-        1.0,
-    );
-    vise["description"] = json!(t("field.vise_width.help"));
-    props.insert("vise_width".into(), vise);
     Ok(
         // The title and description are the entry's (manifest::ENTRIES).
-        json!({"type": "object", "additionalProperties": true, "properties": props}),
+        json!({"type": "object", "additionalProperties": true,
+               "x-solidcraft-field-order": "declared", "properties": props}),
     )
 }

@@ -32,14 +32,17 @@ ANALYSIS = {
 
 
 class Zip(unittest.TestCase):
-    def test_the_release_zip_holds_the_manifest_first_and_no_tests(self):
+    def test_the_release_zip_holds_the_manifest_first_the_icons_and_no_tests(self):
         with tempfile.TemporaryDirectory() as d:
             pkg = os.path.join(d, "pkg")
             os.makedirs(os.path.join(pkg, "tests"))
+            os.makedirs(os.path.join(pkg, "icons"))
             with open(os.path.join(pkg, "plugin.json"), "w") as f:
                 json.dump({"id": "machinability", "version": "1.0.0", "runtime": {"module": "m.wasm"}}, f)
             with open(os.path.join(pkg, "m.wasm"), "wb") as f:
                 f.write(b"\0asm")
+            with open(os.path.join(pkg, "icons", "rate.svg"), "w") as f:
+                f.write("<svg></svg>")
             with open(os.path.join(pkg, "tests", "a.json"), "w") as f:
                 f.write("{}")
             a = ci.make_zip(pkg, os.path.join(d, "a"))
@@ -48,7 +51,8 @@ class Zip(unittest.TestCase):
             with open(a, "rb") as fa, open(b, "rb") as fb:
                 self.assertEqual(fa.read(), fb.read())
             with zipfile.ZipFile(a) as z:
-                self.assertEqual(z.namelist(), ["plugin.json", "m.wasm"])
+                # The icons of the buttons (CamCraftLabs#1505), in name order, and no tests.
+                self.assertEqual(z.namelist(), ["plugin.json", "m.wasm", "icons/rate.svg"])
                 self.assertEqual(z.testzip(), None)
 
 

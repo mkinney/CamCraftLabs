@@ -167,7 +167,7 @@ fn another_design_and_back() {
                 for say in ["say-fix", "say-all", "say-mold"] {
                     assert_eq!(now.words(say), plain(t("step.press")), "{tag}");
                 }
-                // The listener cannot give these two back, so it does not write over them.
+                // This listener cannot give these two back: the second one draws them (lists.rs).
                 for bind in ["findings", "pour"] {
                     assert_eq!(now.rows(bind), before.rows(bind), "{tag}, {part}: {bind}");
                 }

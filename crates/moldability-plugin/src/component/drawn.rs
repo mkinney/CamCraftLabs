@@ -4,14 +4,16 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{files, ui_v2 as ui, user_storage};
+use super::lists::keep_for;
 use super::{fingerprint, invalid, language, stored, to_wit, token};
 use crate::kept::{self, Failed, Kept};
-use crate::mold_rows;
+use crate::layout::LAYOUT;
 use crate::options::PANEL;
 use crate::stale::{self, Last};
 use crate::text::t;
-use plugin_panel::Cell;
+use crate::{lists, mold_rows};
 use plugin_panel::lines::Tab;
+use plugin_panel::{Cell, unchecked};
 use serde_json::{Value, json};
 
 /// The user-storage key of the status text that the last edit entry drew (a check, a click, a
@@ -21,8 +23,25 @@ use serde_json::{Value, json};
 const SHOWN_KEY: &str = "status_shown";
 
 /// The noted status; none when no edit entry ever drew the panel.
-fn noted() -> Result<Option<String>, PluginError> {
+pub(super) fn noted() -> Result<Option<String>, PluginError> {
     Ok(stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from)))
+}
+
+/// The rows that can stand in the panel of the design `now` names (plugin_panel::unchecked).
+pub(super) fn own_rows(now: &Value) -> Result<unchecked::Rows, PluginError> {
+    let kept = user_storage::get(unchecked::KEY)?;
+    let id = machinability_plugin::rated::design_id(now).unwrap_or_default();
+    Ok(unchecked::rows(kept.as_deref(), &id, &LAYOUT))
+}
+
+/// Notes the rows of `cells`, drawn in the panel of the open design; `over` when it was not cleared.
+fn note_rows(cells: &[(String, Cell)], over: bool) -> Result<(), PluginError> {
+    let Some(id) = machinability_plugin::rated::design_id(&token()?) else {
+        return Ok(());
+    };
+    let kept = user_storage::get(unchecked::KEY)?;
+    let note = unchecked::note(kept.as_deref(), &id, &LAYOUT, cells, over);
+    user_storage::set(unchecked::KEY, &note)
 }
 
 /// Clears the panel and draws `cells` whose status is `status` (`set-data` cannot take a row
@@ -30,6 +49,7 @@ fn noted() -> Result<Option<String>, PluginError> {
 pub(super) fn draw(cells: Vec<(String, Cell)>, status: &str) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
     language::note_drawn()?;
+    note_rows(&cells, false)?;
     ui::set_data(PANEL, &to_wit(cells))?;
     user_storage::set(SHOWN_KEY, &json!(status).to_string())?;
     ui::show_panel(PANEL, true)
@@ -44,11 +64,9 @@ pub(super) fn draw_kept(
     // The record and the language of the panel that this one takes the place of.
     let before = last_check()?.map(|last| (last, language::drawn()));
     let cells = panel.cells();
-    let mold = mold_rows::kept(&cells);
-    draw(cells, &panel.status)?;
+    draw(cells.clone(), &panel.status)?;
     write_kept(panel)?;
-    user_storage::set(mold_rows::KEY, &mold)?;
-    keep(Last::drawn(before, panel, token, shape))
+    keep_for(&cells, Last::drawn(before, panel, token, shape))
 }
 
 /// Writes `panel` to the work folder, from where [`current`] reads it, and draws nothing.
@@ -74,6 +92,11 @@ pub(super) fn keep_failed(why: Option<(&str, &str)>) -> Result<(), PluginError> 
     }
 }
 
+/// The kept reason. Read at once, not as a JSON tree first: the listener has little fuel.
+pub(super) fn failed() -> Result<Option<Failed>, PluginError> {
+    Ok(user_storage::get(FAILED)?.and_then(|text| serde_json::from_str(&text).ok()))
+}
+
 /// The tab Mold before the first check, with the line open that the user opened.
 pub(super) fn first_tab() -> Result<Tab, PluginError> {
     let mut tab = crate::mold_tab::first();
@@ -88,12 +111,10 @@ pub(super) fn keep_open(tab: &Tab) -> Result<(), PluginError> {
 
 /// Draws the panel of the design `now` names, which no check has filled. SolidCraft lets the listener
 /// write cells but not clear the panel, so only the user's own step into the workspace (`entered`)
-/// clears it; else the cells go over all that the panel can show. It keeps nothing.
+/// clears it; else the cells go over all that the panel can show. The other listener empties what is left of a
+/// check in the long tables, and turns its buttons off (lists.rs). It keeps nothing.
 pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
-    // Read at once, not as a JSON tree first: the listener has little fuel.
-    let failed = user_storage::get(FAILED)?;
-    let failed: Option<Failed> = failed.and_then(|text| serde_json::from_str(&text).ok());
-    let failed = failed.map(|f| f.as_of(now, fingerprint));
+    let failed = failed()?.map(|f| f.as_of(now, fingerprint));
     // The settings the user chose, so the lines name them and not the defaults (#1515).
     let values = stored("settings")?;
     let values = values.as_ref();
@@ -110,13 +131,11 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     }
     let noted = noted()?.unwrap_or_default();
     let tab = crate::mold_tab::top();
-    draw_over(kept::unchecked_cells(
-        failed.as_ref(),
-        now,
-        &tab,
-        Some(&noted),
-        values,
-    ))
+    let mut cells = kept::unchecked_cells(failed.as_ref(), now, &tab, Some(&noted), values);
+    let mut rows = own_rows(now)?;
+    rows.retain(|(bind, ..)| !lists::LISTS.contains(bind));
+    unchecked::under(&mut cells, rows);
+    draw_over(cells)
 }
 
 /// Draws `cells` over the panel's rows. It writes nothing, so the listener may call it.
@@ -138,6 +157,7 @@ pub(super) fn take_off(last: &Last, now: &Value, shape: Option<&str>) -> Result<
     let shown = stale::other(last, now, stored("settings")?.as_ref());
     let mut cells = shown.map_or_else(|| last.away(now, shape), |s| s.cells);
     cells.extend(mold_over(Some(last.why_old(now, shape)))?);
+    unchecked::only(&mut cells, &LAYOUT, own_rows(now)?);
     draw_over(cells)
 }
 
@@ -162,7 +182,10 @@ pub(super) fn status_over(
 /// report): [`status_over`], then it notes `text`. Only an edit entry may call it: a read entry
 /// cannot write user storage.
 pub(super) fn status(text: &str) -> Result<(), PluginError> {
-    draw_over(status_over(text, last_check()?.as_ref())?)?;
+    let mut cells = status_over(text, last_check()?.as_ref())?;
+    unchecked::under(&mut cells, own_rows(&token()?)?);
+    note_rows(&cells, true)?;
+    draw_over(cells)?;
     user_storage::set(SHOWN_KEY, &json!(text).to_string())
 }
 
@@ -173,25 +196,27 @@ pub(super) fn last_check() -> Result<Option<Last>, PluginError> {
 /// Keeps `last` as the check the panel shows; none forgets the one before.
 pub(super) fn keep(last: Option<Last>) -> Result<(), PluginError> {
     match last {
-        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
+        Some(l) => {
+            user_storage::set(stale::KEY, &l.to_json().to_string())?;
+            user_storage::set(lists::DESIGN, &json!(l.document_id).to_string())?;
+        }
         None => {
             user_storage::remove(stale::KEY)?;
+            user_storage::remove(lists::DESIGN)?;
         }
     }
     Ok(())
 }
 
-/// The kept panel when it is of the design as it is now. `Err` is the plain line that says why
-/// there is none; the answer and the steps of another shape are then taken off the panel.
+/// The kept panel when it is of the open design as it is now. `Err` is the plain line that says why
+/// there is none; what another design or another shape has of the check is then taken off the panel.
 pub(super) fn current() -> Result<Result<Kept, String>, PluginError> {
-    let Some(last) = last_check()? else {
-        return Ok(Err(t("status.not_checked_yet").into()));
-    };
-    let shape = fingerprint();
-    if !last.is_of_shape(shape.as_deref()) {
-        let now = token()?;
-        take_off(&last, &now, shape.as_deref())?;
-        return Ok(Err(last.pressed(&now, shape.as_deref())));
+    let (last, now, shape) = (last_check()?, token()?, fingerprint());
+    if let Some(line) = stale::refused(last.as_ref(), &now, shape.as_deref()) {
+        if let Some(last) = &last {
+            take_off(last, &now, shape.as_deref())?;
+        }
+        return Ok(Err(line));
     }
     let bytes = files::read_file(crate::WORK_GRANT, kept::FILE);
     let panel = bytes.ok().and_then(|b| kept::parse(&b));

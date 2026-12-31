@@ -1,0 +1,19 @@
+/* The strip of three pictures (strips.py), with an arrow before the second and the third. The form is that of nc2sc's web
+   page. The colours are those of the shared bar. */
+.labs-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; max-width: 60rem; margin: 0.8rem 0 1rem; padding: 0; list-style: none; }
+.labs-strip li { position: relative; margin: 0; text-align: center; font-weight: 600; line-height: 1.3; }
+/* `color-scheme` tells an SVG picture which colours to take, also when the visitor chose light or dark on the page. */
+.labs-strip img { display: block; box-sizing: border-box; width: 100%; height: auto; margin: 0 0 0.35rem; background: var(--labs-panel, #f4f4f4); border: 1px solid var(--labs-border, #bbb); border-radius: 8px; color-scheme: light dark; }
+:root[data-theme="light"] .labs-strip img { color-scheme: light; }
+:root[data-theme="dark"] .labs-strip img { color-scheme: dark; }
+/* The parts are mid grey with dark edges: in the dark they need a ground that is not near black. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .labs-strip img { background: #30343b; } }
+:root[data-theme="dark"] .labs-strip img { background: #30343b; }
+.labs-strip li + li::before { content: ""; position: absolute; top: calc(50% - 1.5rem); left: -1.75rem; width: 1rem; height: 1.5rem; background: var(--labs-accent, #2a5bd7); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+/* A phone: one below the other, each with its words beside it, and the arrows point down. */
+@media (max-width: 40rem) {
+  .labs-strip { grid-template-columns: 1fr; gap: 1rem; }
+  .labs-strip li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.9rem; align-items: center; text-align: left; }
+  .labs-strip img { margin: 0; }
+  .labs-strip li + li::before { top: -0.8rem; left: 4.95rem; width: 1.1rem; height: 0.6rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+}

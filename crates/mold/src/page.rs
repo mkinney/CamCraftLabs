@@ -11,13 +11,14 @@ use crate::catalog::{f1, f2, t, tr};
 use crate::check::Check;
 use crate::make::Made;
 use crate::picture::{self, CAVITY_GREY, KINDS};
-use findings::Finding;
 use findings::catalog::fill;
+use findings::{Finding, bidi};
 use machinability::brep::Brep;
 use machinability::geom::Mesh;
 use machinability::groups;
-use machinability::page::{css, finding};
+use machinability::page::{css, finding, notes};
 use machinability::render::{View, esc, hex};
+use machinability::text::language;
 use std::fmt::{Display, Write};
 
 /// The command that plans the mold, as the page shows it.
@@ -42,7 +43,7 @@ fn extra_css() -> String {
     let mut s = String::from(
         ".pics svg .mv-line{stroke:var(--text)}.legend{list-style:none;padding:0}\
 .legend li{margin:.2em 0}.sw{display:inline-block;width:1em;height:1em;vertical-align:middle;\
-margin-right:.5em;border:1px solid var(--border)}",
+margin-inline-end:.5em;border:1px solid var(--border)}",
     );
     for k in KINDS {
         let c = hex(k.colour.unwrap_or(CAVITY_GREY));
@@ -89,11 +90,12 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
     let mut s = String::new();
     let _ = write!(
         s,
-        "<!DOCTYPE html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\">\
+        "<!DOCTYPE html>\n<html lang=\"{}\"{}><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
 <meta name=\"color-scheme\" content=\"light dark\">\
 <title>{}</title><style>{}{}</style></head><body>\n",
-        machinability::text::language(),
+        language(),
+        bidi::dir_attribute(language()),
         esc(&tr!("page.title", file = name)),
         css(),
         extra_css()
@@ -162,12 +164,12 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
             finding(&mut s, g, f, &k, all);
         }
     }
-    let notes = with_markup("page.notes", &[("make", &MAKE)]);
+    let notes = notes(&with_markup("page.notes", &[("make", &MAKE)]));
     let _ = writeln!(
         s,
         "</ol>\n<p class=\"dim\" id=\"notes\">{notes}</p></body></html>"
     );
-    s
+    bidi::page(s, language())
 }
 
 /// The mold section: what the mold is, the open mold and the view from the top, the legend, the

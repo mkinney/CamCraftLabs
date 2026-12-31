@@ -9,7 +9,7 @@
   "intent.square_fit": "algo de cantos vivos entra nos bolsões",
   "intent.stock": "material bruto {x} x {y} x {z} mm",
   "intent.tool": "menor ferramenta {diameter} mm",
-  "list.not_checked": "Não verificado: veja docs/machinability.md, seção Limits.",
+  "list.not_checked": "Não verificado: veja https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "concluído",
   "log.faces": ", {n} faces",
   "log.failed": "falhou: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Salvar",
   "ribbon.group.setup": "Preparar",
   "ribbon.intent-edit": "Intenção",
-  "ribbon.rate": "Avaliar",
+  "ribbon.rate": "Verificar peça",
   "row.places.one": "{n} local",
   "row.places.other": "{n} locais",
   "row.points": ", -{points} pontos"

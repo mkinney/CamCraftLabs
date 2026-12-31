@@ -164,6 +164,33 @@ class Book(test_projects.SolidCraftRun):
         code, out = self.book('check')
         self.assertEqual(code, 0, out)
 
+    def test_a_generated_chapter_is_left_out_of_the_menu_check(self):
+        # CamCraftLabs#1585: SolidCraft generates reference/commands.md at build time and gitignores it. The menu
+        # names it and the translated book leaves it out, so check does not ask for the page.
+        self.write('book/src/SUMMARY.md',
+                   '# Summary\n\n- [Draw a sketch](guide/a.md)\n'
+                   '- [Command reference](reference/commands.md)\n- [Made](made.md)\n')
+        self.commit()
+        self.answer()
+        self.assertEqual(self.book('build')[0], 0)
+        code, out = self.book('check')
+        self.assertEqual(code, 1, out)
+        self.assertIn('the menu names made.md, which is not in the folder', out)
+        self.assertNotIn('reference/commands', out)
+
+    def test_a_generated_page_that_becomes_a_source_page_is_refused(self):
+        # CamCraftLabs#1585: if the book ships the generated page as a source page any more, the list is stale.
+        self.write('book/src/SUMMARY.md',
+                   '# Summary\n\n- [Draw a sketch](guide/a.md)\n'
+                   '- [Command reference](reference/commands.md)\n')
+        self.write('book/src/reference/commands.md', '# Command reference\n\nEvery command.\n')
+        self.commit()
+        self.answer()
+        self.assertEqual(self.book('build')[0], 0)
+        code, out = self.run_tool('check', '--page', 'reference/commands.md')
+        self.assertEqual(code, 1, out)
+        self.assertIn('the list is stale', out)
+
     def test_a_change_in_the_included_file_opens_its_segment(self):
         self.answer()
         self.assertEqual(self.book('build')[0], 0)

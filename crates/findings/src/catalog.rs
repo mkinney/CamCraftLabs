@@ -269,6 +269,7 @@ pub fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
 pub fn full_stop(language: &str) -> char {
     match language.split('-').next() {
         Some("zh" | "ja") => '。',
+        Some("hi") => '।',
         _ => '.',
     }
 }

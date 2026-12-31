@@ -7,7 +7,7 @@ use machinability::Settings;
 use machinability::text::with_language;
 use machinability_plugin::list::Saved;
 use machinability_plugin::report::{Cell, LAYOUT, Widget, first, screen};
-use machinability_plugin::text::{CATALOGS, LANGUAGES, t, tf};
+use machinability_plugin::text::{CATALOGS, LANGUAGES, NOT_IN_PANEL, language_choices, t, tf};
 use plugin_panel::{WIDTH, width};
 
 /// Tenths of a point: the room of a row of buttons, the edges of one, the gap after it, a letter.
@@ -154,8 +154,8 @@ fn the_names_of_the_buttons_and_tabs_fit_in_every_language() {
     }
 }
 
-/// [`LANGUAGES`] is the languages of `locales/` and of the machinability crate's catalogs, so no
-/// language is offered without its texts (CamCraftLabs#1106, #1504).
+/// [`LANGUAGES`] and [`NOT_IN_PANEL`] are the languages of `locales/` and of the machinability crate's
+/// catalogs, so no language is offered without its texts (CamCraftLabs#1106, #1504).
 #[test]
 fn the_languages_are_the_catalogs() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
@@ -165,9 +165,29 @@ fn the_languages_are_the_catalogs() {
         .map(|e| e.file_name().to_string_lossy().to_ascii_lowercase())
         .collect();
     folders.sort();
-    let own: Vec<&str> = LANGUAGES.iter().map(|(tag, _)| *tag).collect();
+    let offered = LANGUAGES.iter().map(|(tag, _)| *tag);
+    let mut own: Vec<&str> = offered.chain(NOT_IN_PANEL.iter().copied()).collect();
+    own.sort_unstable();
     assert_eq!(own, folders);
     let others = machinability::text::CATALOGS.others.iter();
     let of_findings: Vec<&str> = others.map(|(tag, _)| *tag).collect();
     assert_eq!(own, of_findings);
+}
+
+/// SolidCraft draws the words of a plugin's text from left to right, so the Settings offer no language
+/// that is written from right to left, and a saved one gives an English panel (CamCraftLabs#1106).
+#[test]
+fn the_settings_offer_no_right_to_left_language() {
+    let choices = language_choices();
+    assert_eq!(choices.len(), LANGUAGES.len() + 1);
+    for choice in &choices {
+        let tag = choice["const"].as_str().expect("a tag");
+        assert!(!findings::bidi::is_rtl(tag), "{tag}");
+    }
+    for tag in NOT_IN_PANEL {
+        assert!(findings::bidi::is_rtl(tag), "{tag}");
+        let saved = serde_json::json!({ "language": tag });
+        let shown = machinability_plugin::language::language_of(&saved);
+        assert_eq!(shown, Some("en"), "{tag}");
+    }
 }

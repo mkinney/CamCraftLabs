@@ -1,0 +1,15 @@
+{
+  "description": "CamCraftLabs#1597: the slot plate is rated, saved and opened from the file, which is another design to SolidCraft. Its own check is missing, so a press of Fix all corners that arrives all the same changes nothing and says so; Next too. After Check part the same press rounds the corners.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"command": "file.save_as", "params": {"path": "$SCRATCH/unchecked.sc"}},
+    {"command": "doc.open", "params": {"path": "$SCRATCH/unchecked.sc"}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": false, "status": "Press Check part first"}},
+    {"entry": "step-next", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Press Check part first"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34944}}},
+    {"command": "document.inspect", "fillets": 0},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true, "corners": 72}}
+  ]
+}

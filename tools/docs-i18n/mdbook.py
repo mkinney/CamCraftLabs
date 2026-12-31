@@ -119,6 +119,10 @@ def summary_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
             for e in checks.text_errors(show_labels(s.text, ui), t.text, s.kind)]
 
 
-def not_there(text: str, folder: str) -> list[str]:
-    """Chapters of the menu with no regular file in `folder`: mdBook stops at one, or writes an empty page for it."""
-    return [c for c in chapters(text) if not os.path.isfile(os.path.join(folder, checks.unquote(c)))]
+def not_there(text: str, folder: str, skip: frozenset[str] = frozenset()) -> list[str]:
+    """Chapters of the menu with no regular file in `folder`: mdBook stops at one, or writes an empty page for it.
+
+    `skip`: chapters the project generates at build time and gitignores; the translated book leaves them out
+    (CamCraftLabs#1585)."""
+    return [c for c in chapters(text)
+            if checks.unquote(c) not in skip and not os.path.isfile(os.path.join(folder, checks.unquote(c)))]

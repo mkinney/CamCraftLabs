@@ -1,9 +1,10 @@
 """CI helpers of the machinability SolidCraft plugin (CamCraftLabs#220). Original code.
 
   zip <package dir> <out dir>
-      The release zip `<id>-<version>.zip`: plugin.json first, then the component, no tests/
-      (SolidCraft installs a zip with plugin.json at its top). Stored entries, fixed dates, so
-      the same package gives the same bytes.
+      The release zip `<id>-<version>.zip`: plugin.json first, then the component, then the icons
+      of the buttons (`icons/`, CamCraftLabs#1505), no tests/ (SolidCraft installs a zip with
+      plugin.json at its top and reads the icons from the installed package, `docs/plugins.md`,
+      "Icons and pictures"). Stored entries, fixed dates, so the same package gives the same bytes.
   cases --scripts DIR --expected FILE --cli PROGRAM --solidcraft PROGRAM --tests DIR
       For every test part of expected.json: SolidCraft headless makes the design from the
       part's command script (tests/part-<name>.sc), the machinability CLI rates that design
@@ -55,10 +56,19 @@ def make_zip(package, out_dir):
     with open(os.path.join(package, "plugin.json"), encoding="utf-8") as f:
         manifest = json.load(f)
     module = manifest["runtime"]["module"]
+    # The icons the manifest names ship in the zip too: SolidCraft reads them from the installed
+    # package, and a zip without them draws the generic plugin icon (CamCraftLabs#1505).
+    icons = []
+    icons_dir = os.path.join(package, "icons")
+    if os.path.isdir(icons_dir):
+        for root, _, files in os.walk(icons_dir):
+            for name in files:
+                icons.append(os.path.relpath(os.path.join(root, name), package))
+    icons.sort()
     path = os.path.join(out_dir, f"{manifest['id']}-{manifest['version']}.zip")
     os.makedirs(out_dir, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
-        for name in ["plugin.json", module]:
+        for name in ["plugin.json", module] + icons:
             info = zipfile.ZipInfo(name, FIXED_DATE)
             info.external_attr = 0o644 << 16
             with open(os.path.join(package, name), "rb") as f:

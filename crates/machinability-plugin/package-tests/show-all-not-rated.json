@@ -3,5 +3,5 @@
   "description": "Show all on a design that was never rated: nothing to list, and the panel says to rate it.",
   "design": "clean.sc",
   "params": {"panel": "machinability", "event": "press", "path": "show-all", "row": null, "value": null},
-  "expect": {"reply": {"result": {"shown": false}}}
+  "expect": {"reply": {"result": {"applied": false, "status": "This design is not rated yet: press Check part at the top of this panel."}}}
 }

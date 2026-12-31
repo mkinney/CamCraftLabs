@@ -64,7 +64,7 @@ fn confirm_threads_runs_at_once() {
 }
 
 /// SolidCraft opens an entry's own form with the defaults, and Run then saves those (CamCraftLabs#1546). So
-/// **Rate** in the ribbon runs `settings`, which has no form of its own: it opens that of the check with
+/// **Check part** in the ribbon runs `settings`, which has no form of its own: it opens that of the check with
 /// what is saved. The check itself is left out of the menus, because only the panel names it.
 #[test]
 fn the_ribbon_opens_the_form_with_the_saved_settings() {
@@ -72,10 +72,14 @@ fn the_ribbon_opens_the_form_with_the_saved_settings() {
     let settings = entry("settings");
     assert_eq!(
         settings["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Check part"}])
     );
     assert_eq!(settings["input_schema"]["x-solidcraft-dialog"], false);
     assert_eq!(settings["input_schema"]["properties"], json!({}));
+    // The form writes the design's requirement (CamCraftLabs#398), which SolidCraft refuses to an entry
+    // that only reads; so it runs `rate`, and its title says what it is (CamCraftLabs#1505).
+    assert_eq!(entry("rate")["effect"], "edit");
+    assert_eq!(entry("rate")["input_schema"]["title"], "Settings");
     let ui = manifest("1.2.3").expect("manifest")["runtime"]["ui"].to_string();
     assert!(ui.contains("\"entry\":\"rate\""), "{ui}");
     let glue = include_str!("../src/component/requirement.rs");

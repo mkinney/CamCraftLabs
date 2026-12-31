@@ -183,18 +183,18 @@ button:disabled { cursor: default; opacity: 0.6; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
 .score p { margin: 0.25rem 0; }
 /* Another way to make the part (CamCraftLabs#1296): above the findings, marked but no warning. */
-.other-ways { background: var(--panel); border-left: 4px solid var(--accent); padding: 0.4rem 0.8rem; margin: 0.6rem 0; }
+.other-ways { background: var(--panel); border-inline-start: 4px solid var(--accent); padding: 0.4rem 0.8rem; margin: 0.6rem 0; }
 .other-ways h3 { font-size: 1rem; margin: 0.2rem 0; }
 .other-ways p { margin: 0.4rem 0; }
 .own { border: 1px solid var(--border); border-radius: 4px; margin: 0.6rem 0 0; padding: 0.3rem 0.6rem; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
-th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
+th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: start; }
 /* The score table (CamCraftLabs#282): numbers right-aligned in figures of one width, the rule id
    small and muted after its title, a severity dot in the legend colours, a Total row. */
-#deductions .num { text-align: right; font-variant-numeric: tabular-nums; }
+#deductions .num { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 #deductions .rid { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, monospace; }
 #deductions tfoot th, #deductions tfoot td { font-weight: 700; border-top: 2px solid var(--field-border); }
-.dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: -0.05rem; }
+.dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-inline-end: 0.4rem; vertical-align: -0.05rem; }
 .dot.unsafe { background: var(--sev-unsafe); }
 .dot.will_fail { background: var(--sev-will-fail); }
 .dot.costly { background: var(--sev-costly); }
@@ -221,16 +221,19 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 /* The envelope drawing under the score (CamCraftLabs#278). */
 .envelope-box { margin: 0.75rem 0; max-width: 40rem; }
 .envelope { width: 100%; height: auto; }
-#findings { padding-left: 0; list-style: none; }
-.finding { background: var(--card); border: 1px solid var(--border); border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
-.finding.unsafe { border-left-color: var(--sev-unsafe); }
-.finding.will_fail { border-left-color: var(--sev-will-fail); }
-.finding.costly { border-left-color: var(--sev-costly); }
-.finding.note { border-left-color: var(--sev-note); }
+/* The checker's words can go from right to left (CamCraftLabs#1106): their parts name "start" and
+   "end", not left and right. A drawing keeps its places. */
+svg { direction: ltr; }
+#findings { padding-inline-start: 0; list-style: none; }
+.finding { background: var(--card); border: 1px solid var(--border); border-inline-start-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
+.finding.unsafe { border-inline-start-color: var(--sev-unsafe); }
+.finding.will_fail { border-inline-start-color: var(--sev-will-fail); }
+.finding.costly { border-inline-start-color: var(--sev-costly); }
+.finding.note { border-inline-start-color: var(--sev-note); }
 .finding.chosen { outline: 3px solid var(--chosen-ring); }
 .head .count { font-weight: 600; }
-.places ol { margin: 0.25rem 0; padding-left: 1.5rem; }
-.place { font-size: 0.9rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0; text-align: left; }
+.places ol { margin: 0.25rem 0; padding-inline-start: 1.5rem; }
+.place { font-size: 0.9rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0; text-align: start; }
 .place.chosen { outline: 2px solid var(--chosen-ring); }
 
 /* The 3D view and the findings list (CamCraftLabs#268). Narrow screen (phone): the view sticks to
@@ -242,7 +245,7 @@ main > :not(.workspace), footer { max-width: 56rem; }
 /* A part with no findings (CamCraftLabs#337): the headline, then the checks that ran, closed. */
 #findings li.none .clean { margin: 0.3rem 0; }
 #findings li.none details.checks summary { cursor: pointer; }
-#findings li.none details.checks ul { margin: 0.3rem 0; padding-left: 1.4rem; }
+#findings li.none details.checks ul { margin: 0.3rem 0; padding-inline-start: 1.4rem; }
 /* The view buttons over the 3D view (CamCraftLabs#272). The bar lets a drag through between its
    buttons. The part's edges are --view-edge on the dark view, and --view-edge-solid on Solid grey
    faces and on coloured faces (view.js). */
@@ -283,9 +286,9 @@ main > :not(.workspace), footer { max-width: 56rem; }
   /* The list column is one screen high; the list takes what the heading and hint leave. */
   .list { height: 100vh; display: flex; flex-direction: column; }
   .list h2 { margin: 0.5rem 0 0; }
-  #findings { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 0 0.5rem; padding-right: 0.25rem; overscroll-behavior: contain; }
+  #findings { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 0 0.5rem; padding-inline-end: 0.25rem; overscroll-behavior: contain; }
 }
-.head span { margin-right: 0.6rem; }
+.head span { margin-inline-end: 0.6rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
@@ -316,22 +319,22 @@ main > :not(.workspace), footer { max-width: 56rem; }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
 /* The outcome of Apply fix beside its button (CamCraftLabs#334): running, refused, or done. */
-.fix-outcome { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--border); background: var(--panel); font-size: 0.92rem; }
-.fix-outcome.refused { border-left-color: var(--sev-will-fail); }
-.fix-outcome.done { border-left-color: var(--gone); }
+.fix-outcome { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-inline-start: 4px solid var(--border); background: var(--panel); font-size: 0.92rem; }
+.fix-outcome.refused { border-inline-start-color: var(--sev-will-fail); }
+.fix-outcome.done { border-inline-start-color: var(--gone); }
 .fix-outcome .gone { color: var(--gone); }
-.fix-outcome ul { margin: 0.2rem 0; padding-left: 1.3rem; }
-.finding.fixed { border-left-color: var(--gone); cursor: default; }
+.fix-outcome ul { margin: 0.2rem 0; padding-inline-start: 1.3rem; }
+.finding.fixed { border-inline-start-color: var(--gone); cursor: default; }
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }
 .finding .pics svg.closeup { cursor: zoom-in; }
-.finding ul.fix { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
+.finding ul.fix { margin: 0.2rem 0 0.4rem; padding-inline-start: 1.3rem; }
 .finding ul.fix li { margin-bottom: 0.3rem; }
 .finding .trade { display: block; color: var(--muted); font-size: 0.85rem; }
 .finding details.sources { margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 0.2rem 0.6rem; }
 .finding details.sources summary { cursor: pointer; }
-.finding details.sources ol { margin: 0.3rem 0; padding-left: 1.4rem; }
+.finding details.sources ol { margin: 0.3rem 0; padding-inline-start: 1.4rem; }
 .finding details.sources a { word-break: break-all; }
 footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 /* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276); the

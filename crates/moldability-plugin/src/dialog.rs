@@ -63,6 +63,11 @@ pub fn check_schema() -> Result<Value, String> {
     let text = || json!({"type": "string", "default": ""});
 
     let mut props = Map::new();
+    // The fields stand in the order of the work (CamCraftLabs#1505): the process first, the way to
+    // pull it, then one section after another, each heading once. SolidCraft draws a heading above
+    // every field that has `x-solidcraft-section`, so only the first field of a section, which
+    // always shows, has it. The root's `x-solidcraft-field-order` keeps that order in SolidCraft's
+    // dialog, and the serde_json `preserve_order` feature keeps it in the manifest.
     let p = &mut props;
     add(
         p,
@@ -82,15 +87,6 @@ pub fn check_schema() -> Result<Value, String> {
         None,
         json!({"type": "string", "default": "+z", "oneOf": pulls}),
     );
-    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
-    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
-    // stay English: they are made when the package is built.
-    add(
-        p,
-        ("language", "field.language"),
-        None,
-        json!({"type": "string", "default": "en", "oneOf": language_choices()}),
-    );
     add(
         p,
         ("pull_pick", "field.pull_pick"),
@@ -106,45 +102,56 @@ pub fn check_schema() -> Result<Value, String> {
         json!({"type": "string", "default": "",
                "x-solidcraft-visible-when": when("pull", pick::XYZ)}),
     );
-    let parting = Some("section.parting");
+    // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
+    // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
+    // stay English: they are made when the package is built.
+    add(
+        p,
+        ("language", "field.language"),
+        None,
+        json!({"type": "string", "default": "en", "oneOf": language_choices()}),
+    );
     add(
         p,
         ("parting", "field.parting"),
-        parting,
+        Some("section.parting"),
         json!({"type": "number", "default": PARTING_LOWEST, "unit": "mm"}),
     );
-    add(p, ("shutoff_faces", "field.shutoff_faces"), parting, text());
-    let mold = Some("section.mold");
+    add(p, ("shutoff_faces", "field.shutoff_faces"), None, text());
     add(
         p,
         ("machine", "field.machine"),
-        mold,
+        Some("section.mold"),
         json!({"type": "string", "default": "", "oneOf": machine_list}),
     );
     add(
         p,
         ("gate", "field.gate"),
-        mold,
+        None,
         json!({"type": "string", "default": "edge", "oneOf": choices(&GATES)}),
     );
     add(
         p,
         ("measured_ratio", "field.measured_ratio"),
-        mold,
+        None,
         json!({"type": "number", "default": 0, "minimum": 0}),
     );
-    let hinge = Some("section.hinge");
-    add(p, ("gate_at", "field.gate_at"), hinge, text());
+    add(
+        p,
+        ("gate_at", "field.gate_at"),
+        Some("section.hinge"),
+        text(),
+    );
     add(
         p,
         ("hinge", "field.hinge"),
-        hinge,
+        None,
         json!({"type": "string", "default": hinge::NONE, "oneOf": hinges}),
     );
     add(
         p,
         ("hinge_faces", "field.hinge_faces"),
-        hinge,
+        None,
         json!({"type": "array", "x-solidcraft-selection": faces(&["face"]),
                "x-solidcraft-visible-when": when("hinge", hinge::PICK)}),
     );
@@ -154,21 +161,48 @@ pub fn check_schema() -> Result<Value, String> {
         Some("section.rubber"),
         json!({"type": "number", "default": 0, "minimum": 0, "maximum": 100}),
     );
-    for (key, title, section) in [
-        ("side_actions", "field.side_actions", "section.side_actions"),
-        ("snap_arms", "field.snap_arms", "section.snap_arms"),
-        ("flow_leaders", "field.flow_leaders", "section.walls"),
-        ("texture_faces", "field.texture_faces", "section.texture"),
-        ("cosmetic_faces", "field.cosmetic_faces", "section.finish"),
-        ("threads", "field.threads", "section.threads"),
-    ] {
-        add(p, (key, title), Some(section), text());
-    }
+    add(
+        p,
+        ("side_actions", "field.side_actions"),
+        Some("section.side_actions"),
+        text(),
+    );
+    add(
+        p,
+        ("snap_arms", "field.snap_arms"),
+        Some("section.snap_arms"),
+        text(),
+    );
+    add(
+        p,
+        ("flow_leaders", "field.flow_leaders"),
+        Some("section.walls"),
+        text(),
+    );
+    add(
+        p,
+        ("texture_faces", "field.texture_faces"),
+        Some("section.texture"),
+        text(),
+    );
     add(
         p,
         ("texture_depth", "field.texture_depth"),
-        Some("section.texture"),
+        None,
         json!({"type": "number", "default": 0, "minimum": 0, "unit": "mm"}),
     );
-    Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
+    add(
+        p,
+        ("cosmetic_faces", "field.cosmetic_faces"),
+        Some("section.finish"),
+        text(),
+    );
+    add(
+        p,
+        ("threads", "field.threads"),
+        Some("section.threads"),
+        text(),
+    );
+    Ok(json!({"type": "object", "additionalProperties": true,
+             "x-solidcraft-field-order": "declared", "properties": props}))
 }

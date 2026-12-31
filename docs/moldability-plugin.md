@@ -44,7 +44,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   not say where the component is, for example after a move whose position is not captured, nothing is
   changed and the reason is shown.
 - **The panel** (CamCraftLabs#1386) has **Check part** (checks with the saved settings) and
-  **Settings** (entry `settings`, opens the dialog again) at the top. Under them stand one answer
+  **Settings** (entry `settings`, opens the dialog of `check`, titled **Settings** and filled with
+  the saved values, CamCraftLabs#1505) at the top. Under them stand one answer
   ("Ready to make", "Can be made, but costly" or "Can't be made yet"), how many kinds of problems
   there are to fix and to consider. When a part of the check could not run
   (`src/steps/open.rs`: no wall was measured, no wall limit for the material, no strain limit for
@@ -157,7 +158,15 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
   CamCraftLabs#566). The answer and the steps then go away, and an undo to the checked shape brings
-  them back. A click on a finding then selects nothing.
+  them back. A click on a finding then selects nothing. On another design a second listener (the entry
+  `leave`, with fuel of its own) takes the rows of the check out of the tabs All and Pour, and gives
+  them back on the checked one (`src/lists.rs`, CamCraftLabs#1515). It gives back at most 200 rows in
+  all. A design without a current check shows only that, in every tab: what an earlier check of its own left goes
+  too, a step into the workspace clears its panel, and a press that needs a check is refused
+  ([decisions/1597-unchecked-design.md](decisions/1597-unchecked-design.md)). One run of a
+  listener empties a fixed number of rows, the short tables first, so the end of a list of several hundred rows can
+  stay below the empty ones until the next check or step into the workspace (`LISTENER_CELLS`, CamCraftLabs#1600). A step into the workspace on the checked design
+  itself gives at most 80 rows back; longer tables come back with the next change of the design or press.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.
@@ -252,7 +261,7 @@ with the same reader and refuses both. What that comparison ran on is not record
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
-| Listener check: fuel, current and out of date, and the first page with every saved material, process and language | `crates/moldability-plugin/ci/listener_check.py` |
+| Listener check: fuel, current and out of date, the first page with every saved material, process and language, and both listeners on another design and back | `crates/moldability-plugin/ci/listener_check.py` |
 
 ## Texts and languages
 
@@ -271,7 +280,7 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
-  its own name, kept with the other settings. **Check part** in the dialog saves it and answers in it
+  its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export
   report** in the panel use the saved one. Every other run (a click on a row, the buttons of the tab
   Fix, a fix, **Make mold**, the `design.changed` listener) goes on in the language of the panel that

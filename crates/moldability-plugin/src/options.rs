@@ -18,11 +18,8 @@ use serde_json::{Map, Value, json};
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "moldability";
 
-/// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): cosmetic_faces, flow_leaders, gate,
-/// gate_at, hardness, hinge, hinge_faces, language (the user's language, CamCraftLabs#1504),
-/// machine, material, measured_ratio, parting, process, pull, pull_pick, pull_xyz, shutoff_faces,
-/// side_actions, snap_arms, texture_depth, texture_faces, threads.
+/// The ids of the dialog fields. The order in which SolidCraft draws them is the order of
+/// `check_schema` (dialog.rs), not of this list.
 pub const FIELDS: [&str; 22] = [
     "language",
     "process",

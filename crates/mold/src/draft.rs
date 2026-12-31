@@ -98,6 +98,8 @@ fn least(mat: &Material) -> f64 {
 }
 
 /// The SolidCraft step that drafts `faces` to `angle` degrees about the parting plane.
+/// The keys are inserted in sorted order: the step's JSON goes into the fix text, and the
+/// text must be the same whether serde_json keeps the file's key order or sorts its keys.
 pub fn draft_step(brep: &Brep, faces: &[usize], angle: f64, pull: V, parting: f64) -> Value {
     let points: Vec<V> = faces
         .iter()
@@ -108,9 +110,9 @@ pub fn draft_step(brep: &Brep, faces: &[usize], angle: f64, pull: V, parting: f6
     json!({
         "command": "solid.draft",
         "params": {
-            "faces": points,
             "angle": format!("{} deg", round3(angle)),
-            "neutral": { "origin": plane_origin(pull, parting).map(round3), "normal": pull.map(round3) },
+            "faces": points,
+            "neutral": { "normal": pull.map(round3), "origin": plane_origin(pull, parting).map(round3) },
             "pull": pull.map(round3)
         }
     })

@@ -1,13 +1,15 @@
 //! The panel while another design than the checked one is open, and the workspace stays open
 //! (CamCraftLabs#1515, the fourth window test's row 7): the check goes grey as on a changed design, and the
-//! tab Fix names the settings that **Check part** will take. The listener can only write over rows, so the
-//! tabs All and Pour keep the rows of the check, and the status says that they are not of this design.
+//! tab Fix names the settings that **Check part** will take. A second listener has the tabs All and Pour
+//! (lists.rs).
 //! Provenance: our own code.
 
 use super::{Last, Shown, changed};
+use crate::layout::LAYOUT;
 use crate::steps;
 use crate::text::t;
 use machinability_plugin::rated;
+use plugin_panel::switch;
 use serde_json::{Value, json};
 
 /// The most rows that the tab Fix has without a check. The settings can change while the other design is
@@ -24,12 +26,13 @@ pub enum Page {
     Over(Option<Shown>),
 }
 
-/// The listener's reply and page on the design `now`, which the user `entered` the workspace on or not.
+/// The listener's reply and page on the design `now`. The step into the workspace `clears` the panel of a
+/// design without a check of its own first, and draws the whole page.
 /// `values` reads the stored dialog values, and is called only when the page names them.
 pub fn heard<E>(
     last: Option<&Last>,
     now: &Value,
-    entered: bool,
+    clears: bool,
     values: impl FnOnce() -> Result<Option<Value>, E>,
     fingerprint: impl FnOnce() -> Option<String>,
 ) -> Result<(Value, Page), E> {
@@ -37,7 +40,7 @@ pub fn heard<E>(
         let (reply, shown) = changed(last, now, fingerprint);
         return Ok((reply, Page::Over(shown)));
     }
-    let page = match last.filter(|_| !entered) {
+    let page = match last.filter(|_| !clears) {
         Some(last) => Page::Over(other(last, now, values()?.as_ref())),
         None => Page::First,
     };
@@ -47,6 +50,23 @@ pub fn heard<E>(
 /// Whether the open design has no check of its own: no record at all, or the record of another design.
 pub fn unchecked(last: Option<&Last>, now: &Value) -> bool {
     last.is_none_or(|l| !l.is_of_design(now))
+}
+
+/// Whether a press of the button `entry` needs a check: each one that can be grey does.
+pub fn needs_check(entry: &str) -> bool {
+    switch::switched(&LAYOUT).any(|e| e == entry)
+}
+
+/// The line of a press that needs a check on the design `now` names, which has the shape `shape`; `None` when
+/// `last` is the check of just that design as it is now (CamCraftLabs#1597). A design of the same shape is
+/// not enough: its panel says that it was not checked.
+pub fn refused(last: Option<&Last>, now: &Value, shape: Option<&str>) -> Option<String> {
+    match last {
+        None => Some(t("status.not_checked_yet").into()),
+        Some(l) if !l.is_of_design(now) => Some(t("step.press").into()),
+        Some(l) if !l.is_of_shape(shape) => Some(l.pressed(now, shape)),
+        Some(_) => None,
+    }
 }
 
 /// What the panel of the check `last` shows on another design, `now`, with the stored dialog `values`;

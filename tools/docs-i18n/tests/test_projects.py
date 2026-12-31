@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import checks  # noqa: E402
 import docs_i18n  # noqa: E402
 from glossary import Glossary  # noqa: E402
-from projects import SOLIDCRAFT, solidcraft_catalogue, solidcraft_labels  # noqa: E402
+from projects import CAMCRAFT, SOLIDCRAFT, solidcraft_catalogue, solidcraft_labels  # noqa: E402
 
 TERMS = ('rank\tterm\trisk\tdomain\tmeaning\tprojects\tcamcraft_strings\tsolidcraft_strings\ttotal_strings\tscore\texample\n'
          '1\tsketch\thigh\tcad\ta 2D drawing\ts\t0\t1\t1\t1\tx\n')
@@ -44,6 +44,13 @@ class Labels(unittest.TestCase):
         de = {'cmd.fillet': 'Rundung', 'ui.fillet': 'Verrundung', 'ui.weld.fillet': 'Kehlnaht'}
         self.assertEqual(solidcraft_labels(en, de)['Fillet'], 'Verrundung')
 
+    def test_the_id_that_the_book_means_wins(self):
+        en = {'prefs.wheel_on_hover': 'On hover', 'window_options.on_hover': 'On hover'}
+        de = {'prefs.wheel_on_hover': 'Bei Mauszeiger darüber', 'window_options.on_hover': 'Bei Mauszeigerkontakt'}
+        self.assertEqual(solidcraft_labels(en, de)['On hover'], 'Bei Mauszeiger darüber')
+        del de['prefs.wheel_on_hover']  # not translated: the app borrows the other one
+        self.assertEqual(solidcraft_labels(en, de)['On hover'], 'Bei Mauszeigerkontakt')
+
     def test_pending_and_shared_messages_are_part_of_the_catalogue(self):
         pending = [json.dumps({'en': {'p.group': 'New Group'}, 'de': {'p.group': 'Neue Gruppe', 'Sketch': 'x'}}),
                    json.dumps({'fr': {'p.group': 'Nouveau groupe'}})]
@@ -55,8 +62,10 @@ class Labels(unittest.TestCase):
                 solidcraft_catalogue('de', None, [bad], None)
 
     def test_key_names_and_pieces_of_a_sentence_are_not_labels(self):
-        en = {'ui.number_pad_enter': 'Enter', 'prefs.shift': 'Shift', 'dialog.fallback': 'joints', 'a': 'Joints'}
+        en = {'ui.number_pad_enter': 'Enter', 'prefs.shift': 'Shift', 'cmd.sheet_tab': 'Tab', 'dialog.fallback': 'joints',
+              'a': 'Joints'}
         self.assertEqual(solidcraft_labels(en, {'ui.number_pad_enter': '确定', 'prefs.shift': 'Umschalt',
+                                                'cmd.sheet_tab': '凸片',  # the sheet metal command, not the key
                                                 'dialog.fallback': '关节', 'a': '关节'}), {'Joints': '关节'})
 
     def test_duplicate_catalogue_keys_are_refused(self):
@@ -100,6 +109,12 @@ class Labels(unittest.TestCase):
     def test_notice_link_is_the_page_on_the_book_site(self):
         self.assertTrue(SOLIDCRAFT.official('docs/book/src', 'guide/parameters.md').endswith(
             'docs.solidcraft.io/guide/parameters.html'))
+
+    def test_the_generated_page_of_the_book_is_declared(self):
+        # CamCraftLabs#1585: SolidCraft generates reference/commands.md at build time and gitignores it;
+        # the translated book leaves it out, and no other project has a generated page.
+        self.assertEqual(SOLIDCRAFT.generated, frozenset({'reference/commands.md'}))
+        self.assertEqual(CAMCRAFT.generated, frozenset())
 
 
 class SolidCraftRun(unittest.TestCase):

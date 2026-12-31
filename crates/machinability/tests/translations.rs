@@ -25,8 +25,8 @@ fn each_locale_file_says_that_it_is_not_reviewed() {
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
     for tag in [
-        "bg", "cs", "da", "de", "es", "fi", "fr", "hu", "it", "ja", "ko", "nl", "no", "pl", "pt",
-        "ro", "ru", "sv", "tr", "uk", "zh-cn",
+        "ar", "bg", "cs", "da", "de", "es", "fi", "fr", "hi", "hu", "it", "ja", "ko", "nl", "no",
+        "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh-cn",
     ] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }
@@ -183,7 +183,7 @@ fn the_answer_text_names_the_words_that_the_command_reads() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// The summary of a part with problems has no Latin full stop in Chinese and Japanese.
+/// The summary of a part with problems has no Latin full stop in Chinese, Japanese and Hindi.
 #[test]
 fn a_summary_has_the_full_stop_of_its_language() {
     let of = |tag: &str| {
@@ -191,8 +191,8 @@ fn a_summary_has_the_full_stop_of_its_language() {
             machinability::summary::summary(1, "x", &["top".to_string()], &["y".to_string()])
         })
     };
-    for tag in ["zh-CN", "ja"] {
-        assert!(of(tag).starts_with("X。 "), "{}", of(tag));
+    for (tag, start) in [("zh-CN", "X。 "), ("ja", "X。 "), ("hi", "X। ")] {
+        assert!(of(tag).starts_with(start), "{}", of(tag));
         assert!(!of(tag).contains('.'), "{}", of(tag));
     }
     assert!(of("en").starts_with("X. "), "{}", of("en"));

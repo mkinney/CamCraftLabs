@@ -7,8 +7,9 @@ is authoritative. Each page starts with a work-in-progress banner in its languag
 with a link to its English page; each segment is `reviewed: no`. Each page ends with two "Suggest a change" links, which
 open an issue form in Labs. [index.md](index.md) lists the pages.
 
-- Source: the SolidCraft book (`docs/book/src` of tangency-labs/solidcraft) at `f04d12018c`, read with git only.
-- Translator: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md) with `--project solidcraft`. Same languages and set-up as the CamCraft pilot ([pilot/docs-i18n](../docs-i18n/README.md)).
+- Source: the SolidCraft book (`docs/book/src` of tangency-labs/solidcraft), read with git only: now at `6bd4f8ebfa`
+  ([second run](#second-run-2026-12-30)). The numbers above that section are of the first run, at `f04d12018c`.
+- Translator of the first run: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md) with `--project solidcraft`. Same languages and set-up as the CamCraft pilot ([pilot/docs-i18n](../docs-i18n/README.md)).
 - Glossary: `data/glossary`: the SolidCraft rows (`*-solidcraft.tsv`) and the shop glossary (termbase, books, native review); CamCraft's catalogue rows are left out.
 - [zh-CN/](zh-CN), [de/](de), [fr/](fr): the pages. [memory/](memory): the segments. [check.json](check.json): the check. [usage.json](usage.json): tokens and time.
 - Relative links and pictures point to SolidCraft's files, so they do not open here.
@@ -116,3 +117,45 @@ A native reader for each language. Publishing a preview needs the owner.
   zh-CN keep that sense; fr drops the second half (its previous sentence still says that the choice is kept). The
   de translator took it for a fault of the tool. Clearer English would help a translator; we report nothing to
   SolidCraft.
+
+## Second run (2026-12-30)
+
+The English pages changed between `f04d12018c` and `6bd4f8ebfa`. Three of the four pages have other text;
+`guide/design-approach.md` is the same. Much of `guide/getting-started.md` moved to pages that are not in this pilot
+(`install-reference.md`, `cli-reference.md`), so the four pages now have 6,020 words. The licence files are the same at
+both commits.
+
+1. 17 segments (913 English words) in each language were new or changed: 11 in `guide/getting-started.md`, 6 in
+   `guide/parameters.md`. From `introduction.md` one paragraph is gone. Every other paragraph is as it was.
+2. Draft by Claude Opus 5.6, with the old translation of each paragraph where the tool found one.
+3. Second read of the 51 paragraphs beside the English, by the same model: meaning, numbers, units, commands, words left
+   in English, glossary. It was not a fresh reader, and it is not a native review: each segment is `reviewed: no`.
+
+Corrected, 7 places:
+
+- de: "Its parts keep their size" began with *Ihre Bauteile*, which reads as "your parts"; now *Die Bauteile darin*.
+- de: "If it doesn't start, see ..." was no complete sentence; now *lesen Sie die ...*.
+- fr: the heading "Building it yourself" had no object; now *Compiler SolidCraft vous-même*.
+- de and zh-CN: **On hover**, the setting of the mouse wheel, had the label of a window option (zh-CN: "show on hover"). The
+  tool now takes the id that the app reads there. The French app has no text for that id and borrows the other one.
+- fr: "an extrude" is now *une fonction Extruder*, with the glossary word.
+- zh-CN, de and fr: the key **Tab** would have been shown as the sheet metal command Tab (de *Lasche*). It was found before
+  the draft and is counted once; the tool now has it in its list of keys.
+
+| | zh-CN | de | fr |
+|---|---:|---:|---:|
+| Page errors | 0 | 0 | 0 |
+| Segments left in English | 0 | 0 | 0 |
+| Glossary terms to check | 248 | 258 | 242 |
+| with a glossary word | 199 | 205 | 210 |
+| declared another sense | 49 | 51 | 27 |
+| **violations** | **0** | **2** | **5** |
+| violations in the segments of this run | 0 | 0 | 0 |
+
+The seven violations are in paragraphs of the first run whose English did not change; the glossary did. de `link` is the
+`solidcraft://` link, twice. fr `through` (twice) and `rest` are ordinary words there, `finishing` is *finissage*, and
+`groove` is the one of the first run. A reader decides; nothing was changed.
+
+Open for a reader: SolidCraft's French app shows two labels of these paragraphs in English (**Focused only**, **Open STEP
+and other files in the units of new designs**), and so does the French page. The path **Preferences › Design › Step values
+with arrows and wheel** is English in all three. Tokens and time were not recorded.

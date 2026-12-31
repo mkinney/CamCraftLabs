@@ -1,7 +1,7 @@
 """The picture at the top of each tool page, and the small picture beside each tool of the home
 page (CamCraftLabs#1490). Provenance: our own design; every picture is the real output of the
 tool itself, made by a script at each build of the site, never a drawing of a result the tool
-did not give.
+did not give. One page shows stored pictures instead (below).
 
     python3 -I scripts/site/heroes.py OUT --machinability BIN --mold BIN --nc-lint BIN \
         --postcheck-hero BIN --formulas-hero BIN
@@ -11,7 +11,9 @@ The nc-lint picture is the output of the `nc-lint` command on the seeded example
 the post checker and formulas pictures are the JSON that those pages read, from the same crates
 (the site-hero-postcheck and site-hero-formulas commands run their rlibs); the two part pictures
 are the SVG that `machinability render --page` and `mold render --page` make, with the findings
-marked. build.sh runs this after topbar.py and before versions.py.
+marked. The page of machinability has the strip of its plugin instead (strips.py): the part, its finding and the part
+after the fix. Those pictures are stored (strips/README.md); its SVG is the small picture of the home page.
+build.sh runs this after topbar.py and before versions.py.
 
 The picture stands between the lead and the form that starts the tool. What the page says between them (the
 examples, the privacy box) goes below the first control, so that a phone shows that control on its first
@@ -29,6 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
+import strips  # noqa: E402
 from hero_draw import HeroError, headings, part_svg, sketch_svg, text_thumb  # noqa: E402
 
 CSS_NAME = "labs-hero.css"
@@ -44,6 +47,9 @@ MACH_PART = "data/machinability/solidcraft/sharp_corner.brep.json"
 MACH_NAME = "sharp_corner"
 MOLD_PART = "data/mold/parts/undercut.brep.json"
 MOLD_NAME = "undercut"
+# The tool pages with the strip of their plugin. Moldability keeps its picture: the strip ends with a mold, and only the
+# plugin makes molds, the page does not.
+STRIPS = ("machinability",)
 # The formulas picture: one formula, its sizes and the sketch drawn from them.
 FORMULA_ID = "scallop-height"
 FORMULA_VALUES = {"R": 5, "s": 6}
@@ -167,6 +173,12 @@ def moldability_hero(cli: str) -> str:
         "no draft and the undercut are in colour. Made by the mold command on every build of the site.")
 
 
+def strip_hero(name: str) -> str:
+    """The strip of the plugin NAME. No role="img" here: each picture says its own words."""
+    return (f'<figure class="labs-hero">\n{strips.html(name, "../plugins/strips/")}\n<figcaption>An example part of ours, '
+            "with the real finding of this check and its real fix.</figcaption>\n</figure>")
+
+
 # --- the small pictures of the home page ----------------------------------------------------------
 
 def nclint_thumb(report: dict) -> str:
@@ -253,10 +265,12 @@ def build(out: Path, bins: dict) -> None:
         "machinability": machinability_hero(bins["machinability"]),
         "moldability": moldability_hero(bins["mold"]),
     }
+    strips.copy(out, list(STRIPS))
+    tops = heroes | {name: strip_hero(name) for name in STRIPS}
     for tool in TOOLES:
         page_file = out / tool / "index.html"
         page = page_file.read_text(encoding="utf-8")
-        page_file.write_text(link_css(inject(start_first(page, tool), heroes[tool], tool), "../"), encoding="utf-8")
+        page_file.write_text(link_css(inject(start_first(page, tool), tops[tool], tool), "../"), encoding="utf-8")
     # The home page: the small picture beside each of these tools.
     thumbs = {
         "nclint-web": nclint_thumb(nc),
@@ -270,7 +284,7 @@ def build(out: Path, bins: dict) -> None:
     for tool in TOOLES:
         html = home_thumb(html, f"{tool}/", thumbs[tool])
     home.write_text(html, encoding="utf-8")
-    (out / CSS_NAME).write_text((HERE / "hero.css").read_text(encoding="utf-8"), encoding="utf-8")
+    (out / CSS_NAME).write_text(strips.css() + (HERE / "hero.css").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def part_thumb(hero: str) -> str:
@@ -325,7 +339,7 @@ def main(argv: list[str]) -> int:
                                 "--postcheck-hero and --formulas-hero")
             build(a.out, bins)
             bad = check(a.out)
-    except (HeroError, OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+    except (HeroError, strips.StripError, OSError, ValueError, KeyError, json.JSONDecodeError) as e:
         print(f"heroes: {e}", file=sys.stderr)
         return 1
     for b in bad:

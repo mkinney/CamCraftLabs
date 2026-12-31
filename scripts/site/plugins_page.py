@@ -4,8 +4,8 @@
     python3 -I scripts/site/plugins_page.py --check OUT                      exit 1 when a plugin or a link is missing
 
 Each plugin with a release folder (release/solidcraft-<name>/) has one file plugins.d/<name>.toml: what it does, who it
-is for, why it asks for each permission, and what the install steps of its README say beyond the shared ones. The
-picture and its text are the cover of docs/workshop.md in the release folder.
+is for, why it asks for each permission, what the install steps of its README say beyond the shared ones, and the words
+of its strip of three pictures (strips.py).
 
 Version, date, permissions and the oldest SolidCraft version are never written by hand. fetch_gh.py reads them from the
 plugin's repository: its latest release, and the solidcraft-workshop.json at that release's tag, which the release makes
@@ -14,7 +14,6 @@ from the package's own plugin.json. What cannot be read, or does not fit the rel
 
 import json
 import re
-import shutil
 import sys
 import tomllib
 from html import escape
@@ -25,12 +24,12 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 
 import home  # noqa: E402
 import sitelib as sl  # noqa: E402
+import strips  # noqa: E402
 import tool_registry  # noqa: E402
 
 ROOT = HERE.parent.parent
 SITE = "plugins"
 CSS = "plugins.css"
-COVER = re.compile(r"!\[([^\]]+)\]\(docs/cover\.png\)")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 DAY = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})T[0-9:.]+Z")
 PERMISSION = re.compile(r"[A-Za-z0-9_.:-]{1,80}")
@@ -145,31 +144,16 @@ def links(e: dict, repo: str, f: dict, tools: dict) -> list[tuple[str, str]]:
                   (f"{base}/issues/new/choose", "Report a problem")]
 
 
-def docs_of(name: str, root: Path) -> Path:
-    return root / "release" / f"solidcraft-{name}" / "repo" / "docs"
-
-
-def cover_text(name: str, root: Path = ROOT) -> str:
-    """The text of the cover picture, from the plugin's own docs/workshop.md."""
-    path = docs_of(name, root) / "workshop.md"
-    m = COVER.search(path.read_text(encoding="utf-8"))
-    if not m:
-        raise PluginsError(f"{path.relative_to(root)}: no cover picture")
-    return m.group(1)
-
-
 def section(e: dict, raw: object, tools: dict, root: Path = ROOT) -> str:
     repo, f, key = home.plugin_repo(e["id"], root), facts(raw), escape(e["id"], quote=True)
     items = "".join(f'<li><a href="{escape(href, quote=True)}">{escape(text)}</a></li>'
                     for href, text in links(e, repo, f, tools))
-    caption = f"<figcaption>{escape(e['caption'])}</figcaption>" if e.get("caption") else ""
     who = e["who"][0].lower() + e["who"][1:]
     return (f'<section class="plugin" id="{key}">\n'
-            f'<figure><img src="{key}.png" width="1200" height="900" loading="lazy" '
-            f'alt="{escape(cover_text(e["id"], root), quote=True)}">{caption}</figure>\n'
-            f'<div><h2>{escape(e["name"])}</h2>\n{facts_html(f)}<p>{escape(e["what"])}</p>\n'
+            f'<h2>{escape(e["name"])}</h2>\n{facts_html(f)}{strips.html(e["id"], "strips/", lazy=True)}\n'
+            f'<p>{escape(e["what"])}</p>\n'
             f'<p><b>For:</b> {escape(who)}</p>\n{asks_html(e, f)}{install_html(e, repo, f)}'
-            f'<ul class="plugin-links">{items}</ul></div>\n</section>')
+            f'<ul class="plugin-links">{items}</ul>\n</section>')
 
 
 def render(plugins: dict, commit: str, root: Path = ROOT) -> str:
@@ -191,9 +175,8 @@ def write(out: Path, plugins: dict, commit: str, root: Path = ROOT) -> int:
     folder = out / SITE
     folder.mkdir(parents=True, exist_ok=True)
     names = home.plugin_names(root)
-    for name in names:
-        shutil.copyfile(docs_of(name, root) / "cover.png", folder / f"{name}.png")
-    shutil.copyfile(HERE / CSS, folder / CSS)
+    strips.copy(out, names)
+    (folder / CSS).write_text((HERE / CSS).read_text(encoding="utf-8") + strips.css(), encoding="utf-8")
     (folder / "index.html").write_text(html, encoding="utf-8")
     return len(names)
 
@@ -213,8 +196,9 @@ def problems(out: Path, root: Path = ROOT) -> list[str]:
         for want in (f"{base}/releases/", f"{base}/blob/main/CHANGELOG.md", f"{base}/issues/new/choose"):
             if f'href="{want}' not in m.group(0):
                 bad.append(f"{SITE}/index.html: {name} has no link to {want}")
-        if f'src="{name}.png"' not in m.group(0) or not (out / SITE / f"{name}.png").is_file():
-            bad.append(f"{SITE}/index.html: {name} has no picture")
+        pictures = re.findall(rf'src="(strips/{re.escape(name)}/[^"]+)"', m.group(0))
+        if len(pictures) != 3 or not all((out / SITE / p).is_file() for p in pictures):
+            bad.append(f"{SITE}/index.html: {name} does not have its three pictures")
     # The part after the shared top bar, which links the page everywhere.
     if f'href="{SITE}/"' not in (out / "index.html").read_text(encoding="utf-8").split("</nav>")[-1]:
         bad.append(f"index.html: the home page does not link {SITE}/")
@@ -233,7 +217,7 @@ def main(argv: list[str]) -> int:
             data = json.loads(Path(argv[4]).read_text(encoding="utf-8"))
             print(f"plugins: {write(Path(argv[0]), data.get('plugins', {}), argv[2])} plugins")
             return 0
-    except (PluginsError, home.HomeError, ValueError, KeyError, OSError) as e:
+    except (PluginsError, strips.StripError, home.HomeError, ValueError, KeyError, OSError) as e:
         print(f"plugins: {e}", file=sys.stderr)
         return 1
     print(__doc__, file=sys.stderr)

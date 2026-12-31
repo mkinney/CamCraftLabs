@@ -20,14 +20,16 @@ use crate::settings::Settings;
 use crate::topo::middle;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod bar;
 mod drafted;
 mod foot_ring;
+mod goes_on;
 mod land;
 mod leader;
 mod near;
+mod pad;
 mod pair;
 mod plate_rim;
 mod regions;
@@ -97,6 +99,12 @@ pub struct Region {
     pub hi: f64,
     /// Its measures are of the land behind a taper, by the added measure of CamCraftLabs#1053.
     pub land: bool,
+    /// Its samples on the thick end of an upright step at the end of the part, each with how thick the
+    /// wall is that the end rises from (CamCraftLabs#1099).
+    pub steps: BTreeMap<usize, f64>,
+    /// The faces of the steps up to those ends, each with that thickness: a measure from one of them is
+    /// how long the end is, no wall (`bar::without_widths`).
+    pub risers: BTreeMap<usize, f64>,
 }
 
 impl Region {
@@ -112,6 +120,8 @@ impl Region {
             hi: *least.get(walls.len().checked_sub(1 + stray)?)?,
             walls,
             land: false,
+            steps: BTreeMap::new(),
+            risers: BTreeMap::new(),
         })
     }
 }
@@ -198,7 +208,9 @@ pub fn check(
     // must pass the limit, or a bar with a wall that hardly varies got a finding.
     let (lands, others) = regions.into_iter().partition(|r| r.land);
     let [high, wide] = bar::lands(lands, p);
-    regions = bar::without_widths(others, p, &skip);
+    let top = crate::walls::thick_limit(rules, p.field, p.nominal)?;
+    let pad = rules.limit(RULE, "pad_area_share")?;
+    regions = bar::without_widths(others, p, &skip, (top, pad));
     let walls = regions.len();
     regions.extend(wide);
     if over(&regions).is_some() {
@@ -208,8 +220,6 @@ pub fn check(
     if over(&regions).is_none() {
         // The widths were all that told of a step: ask every bar how thick it is before the finding
         // goes (review of CamCraftLabs#1115).
-        let top = crate::walls::thick_limit(rules, p.field, p.nominal)?;
-        let pad = rules.limit(RULE, "pad_area_share")?;
         regions.extend(bar::thickness(p, &skip, top, pad));
     }
     let Some((lo, hi)) = over(&regions) else {

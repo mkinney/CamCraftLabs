@@ -80,11 +80,11 @@ fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginErro
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
-/// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
+/// the design has none (no file, an emptied one, or no current rating), `Err` with a sentence for the status line
 /// when the file is there but does not read (saved.rs; other read errors fail the whole run).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
     use crate::saved::{self, Read};
-    let Some(id) = crate::rated::design_id(token) else {
+    let Some(id) = step::rated_id(token) else {
         return Ok(None);
     };
     let read = match files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)) {
@@ -143,8 +143,8 @@ fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
 /// Clears the panel (`set-data` cannot take a row away), draws `cells` and keeps their say lines for
 /// the listener: every press draws here, so the kept lines are those that show (CamCraftLabs#1498).
 fn redraw(cells: Vec<(String, crate::report::Cell)>) -> Result<(), PluginError> {
-    let said = crate::listen::say_of(&cells);
-    let step = crate::listen::step_of(&cells);
+    let kept = lists::keep(&cells)?;
+    let (said, step) = (crate::listen::say_of(&kept), crate::listen::step_of(&kept));
     ui::clear_data(PANEL)?;
     language::note_drawn()?;
     ui::set_data(PANEL, &to_wit(cells))?;
@@ -179,15 +179,16 @@ fn status(text: &str) -> Result<(), PluginError> {
 /// Says `text` on the design `now` names, which has no rating, and keeps it with the shape that it is
 /// about (unrated.rs); `jaws` when it is their line.
 fn first_said(now: &Value, text: &str, jaws: Option<&JawsLine>) -> Result<(), PluginError> {
-    first(text)?;
+    first(text).and_then(|()| step::forget(now))?;
     let said = crate::unrated::said(now, text, shape().as_ref(), jaws);
     user_storage::set(crate::unrated::SAID, &said.to_string())?;
     shown(now)
 }
 
-/// Draws the panel of a design that has no rating.
+/// Draws the panel of a design that has no rating. The saved log stands in the Log tab as after a
+/// run (CamCraftLabs#1505): a restart does not empty it.
 fn first(text: &str) -> Result<(), PluginError> {
-    redraw(crate::report::first(text))
+    redraw(crate::report::first_with_log(text, &log_lines()?))
 }
 
 fn log_lines() -> Result<Vec<String>, PluginError> {
@@ -325,9 +326,7 @@ impl Plugin {
                 step::press(&entry).map_err(FixFailed::from)
             }
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
-            // SolidCraft runs it as the user leaves the workspace too (manifest/entries.rs).
-            "intent" if p.get("workspace").is_some() => changed::leave().map_err(FixFailed::from),
-            "intent" => intent::get().map_err(FixFailed::from),
+            "intent" => lists::intent(&p).map_err(FixFailed::from),
             crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
             crate::tapped::ENTRY => tapped::confirm(&p).map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
@@ -381,6 +380,7 @@ mod clicks;
 mod intent;
 mod language;
 mod limits;
+mod lists;
 mod make_it;
 mod panel;
 mod read;

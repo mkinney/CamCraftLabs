@@ -9,7 +9,7 @@
   "intent.square_fit": "nelle sue tasche entra qualcosa ad angoli vivi",
   "intent.stock": "grezzo {x} x {y} x {z} mm",
   "intent.tool": "utensile più piccolo {diameter} mm",
-  "list.not_checked": "Non controllato: vedi docs/machinability.md, sezione Limits.",
+  "list.not_checked": "Non controllato: vedi https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#limits",
   "log.done": "completato",
   "log.faces": ", {n} facce",
   "log.failed": "non riuscito: {reason}",
@@ -110,7 +110,7 @@
   "ribbon.group.save": "Salva",
   "ribbon.group.setup": "Prepara",
   "ribbon.intent-edit": "Intento",
-  "ribbon.rate": "Valuta",
+  "ribbon.rate": "Controlla pezzo",
   "row.places.one": "{n} posizione",
   "row.places.other": "{n} posizioni",
   "row.points": ", -{points} punti"

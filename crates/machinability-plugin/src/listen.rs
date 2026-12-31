@@ -51,6 +51,20 @@ pub struct Listen {
     pub current: Option<Current>,
 }
 
+impl Listen {
+    /// Whether the rating that the panel shows is of the design `token` names. Each design keeps its rating,
+    /// but only the one that was rated or clicked last is current (CamCraftLabs#1597): the panel of every
+    /// other design says that it was not checked.
+    pub fn is_of(&self, token: &Value) -> bool {
+        self.current.is_some() && self.shown.is_some() && self.shown == rated::design_id(token)
+    }
+
+    /// Whether the rating that the panel shows is of another design than `token` names.
+    pub fn is_of_other(&self, token: &Value) -> bool {
+        self.current.is_some() && !self.is_of(token)
+    }
+}
+
 /// The rating of the shown design: its token's revision (none after a fix, whose commit token
 /// is not known yet), its shape's fingerprint and its status line.
 #[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
@@ -270,7 +284,9 @@ fn say_cells(design: Design, said: Option<&str>) -> Vec<(String, Cell)> {
     for (k, bind) in [SAY_FIX, SAY_ALL].into_iter().enumerate() {
         match (design, said.as_ref().map(|s| &s[k])) {
             (Design::Rated, Some(rows)) => {
-                out.extend(say_rows(bind, rows, wrap(press, WIDTH).len()));
+                // With its empty rows: the page of another design had them (lists.rs).
+                let most = wrap(press, WIDTH).len().max(rows.len());
+                out.extend(say_rows(bind, rows, most));
             }
             (Design::Rated, None) => {}
             (Design::Changed | Design::Other, rows) => {

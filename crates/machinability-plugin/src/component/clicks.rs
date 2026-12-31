@@ -187,7 +187,7 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
         ),
         None => tf("status.saved_log_where", &[("file", &runlog::LOG_FILE)]),
     };
-    status(&line)?;
+    super::lists::say(&token()?, &line, &lines)?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
 }
@@ -278,5 +278,6 @@ pub(super) fn log_run(entry: &str, started: u64, reply: &Value) -> Result<(), Pl
     };
     let lines = runlog::push(log_lines()?, runlog::line(&run));
     user_storage::set("log", &json!(lines).to_string())?;
+    user_storage::set(runlog::NEWEST, &json!(runlog::newest(&lines)).to_string())?;
     ui::set_data(PANEL, &to_wit(runlog::rows(&lines)))
 }

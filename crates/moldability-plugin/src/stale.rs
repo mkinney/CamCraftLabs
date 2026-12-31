@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use std::iter::repeat_n;
 
 mod other;
-pub use other::{FIRST_ROWS, Page, heard, other, unchecked};
+pub use other::{FIRST_ROWS, Page, heard, needs_check, other, refused, unchecked};
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";

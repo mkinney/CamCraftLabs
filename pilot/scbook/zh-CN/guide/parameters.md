@@ -6,7 +6,7 @@
 
 # 参数与表达式
 
-每个尺寸和特征输入都是一个**模型参数**（`d1`、`d2`……）。**用户参数**是您自己添加的参数，带有单位、表达式和可选的备注。在 **更改参数**（`parameters.change`）中更改它们。时间线会从第一个用到它们的特征开始重建。把指针停在参数名称上即可读取其备注，即使表格太窄而无法显示备注也一样。
+每个尺寸和特征输入都是一个**模型参数**（`d1`、`d2`……）。**用户参数**是您自己添加的参数，带有单位、表达式和可选的备注。在 **更改参数**（`parameters.change`）中更改它们。时间线会从第一个用到它们的特征开始重建。从脚本或智能体调用时，该命令的回复会列出现在失败的特征（`errors`），以及因此次更改而出现警告、警告改变或警告消失的特征（`warnings`，每个特征附其当前警告；警告已消失时为 `null`），例如草图轮廓变得自相交的拉伸。把指针停在参数名称上即可读取其备注，即使表格太窄而无法显示备注也一样。
 
 创建或编辑草图尺寸时，其数值编辑框会显示它的模型参数名（`d1`、`d2`……）。双击另一个尺寸即可编辑它：当前值会被应用，就像按 **Enter** 一样（如果无效，编辑框保持打开并显示错误），被点击的尺寸会打开并选中其值。单击另一个驱动尺寸可插入它的名称：当数值只是一个数字（如 `10` 或 `10 mm`）时，名称会替换它；否则名称会插入光标处，替换选中的文本并保留您输入的内容，因此输入 `10 + ` 再点击 `d1` 得到 `10 + d1`。名称会在点击后稍等片刻才插入，待确认这次点击不是双击的第一下。添加 `/ 2` 之类的算术运算可构建从属尺寸。按 **Enter** 应用表达式，按 **Escape** 取消编辑。请通过现有的 **更改参数** 命令添加和编辑用户参数。
 
@@ -43,11 +43,13 @@
 
 在 MANAGE 选项卡的 PARAMETERS 部分，点击 **参数** 打开用户和模型参数编辑器。CONFIGURATIONS 中的 **配置** 按钮打开配置表；**配置** 仍保留在下拉列表中，用于配置列。
 
-**筛选** 框列出名称、表达式、备注或分组中含有您所输入内容的参数，不区分大小写。它也可以按词首依次查找名称：`toodia`、`toofla` 和 `outdia` 都能找到 `tooth_outward_flange_diameter`。下划线、连字符和驼峰式（`boltHoleDepth`）把词分开。自动补全也以同样的方式提供参数。
+**筛选** 框列出名称、表达式、备注或分组中含有您所输入内容的参数，不区分大小写。它也可以按词首依次查找名称：`toodia`、`toofla` 和 `outdia` 都能找到 `tooth_outward_flange_diameter`。下划线、连字符和驼峰式（`boltHoleDepth`）把词分开。自动补全也以同样的方式提供参数。列表在下方滚动时，带有筛选、导入和导出的栏始终保持在顶部。
 
 在新参数的名称、表达式或备注字段中按 **Enter** 即可添加它。当表格太窄而放不下“单位”和“备注”列时，这两个字段位于新行下方。有效的输入会让焦点回到名称字段以便输入下一个参数；无效的输入仍可编辑。在表达式字段中，输入参数或尺寸名称可自动补全，或按 **Ctrl+Space** 打开建议，空字段中也可以。**Up/Down** 选择自动补全建议，**Enter/Tab** 接受它，**Escape** 关闭建议。接受建议并不会同时提交该参数。当您输入的内容已经是完整名称（`width`）时，较长的名称（如 `width_extra`）仍列出但不选中：**Enter** 应用您输入的内容，而 **Up/Down** 会先选中其中一个。紧跟在数字后面的单位（`10 mm`）保持不变；在其他任何位置，单位与其他任何前缀一样，因此输入 `rad` 再按 **Enter** 得到 `radius`。
 
-在 **Preferences › Design › Step values with the arrow keys and the wheel** 打开（默认关闭）且没有打开任何建议时，**Up/Down** 会在任何数值字段（对话框的各行、几何体旁的数值框、草图尺寸、参数的表达式）中，按其书写所用的单位，把普通数字步进 1：`20 mm` 变为 `21 mm`，`2,5 mm` 变为 `3,5 mm`。按住 **Shift** 步进 10，或按住 **Alt/Option** 步进 0.1。焦点字段上的鼠标滚轮作用相同，每格一步，预览随每一步更新。`width / 2` 这样的表达式保持原样。
+打开 **Preferences › Design › Step values with arrows and wheel** 即可调整普通数字。在正在编辑的字段中使用 **Up/Down**。对于鼠标滚轮，选择 **悬停时** 可步进指针下的数字；选择 **仅在聚焦时** 则要求先点击该字段或按 **Tab** 进入该字段。使用 **仅在聚焦时** 时，在其他字段上滚动不会改变其数值。
+
+在表达式字段中，每一步按书写所用的单位把数字改变 1。例如，`20 mm` 变为 `21 mm`。按住 **Shift** 步进 10，或按住 **Alt/Option** 步进 0.1。步进选项下方的 **精细步进键** 可为 0.1 选择另一个键：选择 **Shift** 时，由 **Alt/Option** 步进 10。预览随每一步更新。`width / 2` 这样的表达式保持输入时的原样。建议打开时，方向键用于在列表中移动。
 
 表达式支持单位：`2 * width + 5 mm`、`angle / 2`、`sqrt(area)`、`1 in + 3 mm`，使用 `+ - * / ^ %`、括号、`sin cos tan asin acos atan atan2 sinh cosh tanh asinh acosh atanh sqrt abs sign min max floor ceil round trunc mod exp ln log log10 pow hypot if lt le gt ge eq ne`（`log` 以 10 为底；`if(condition, then, else)` 在条件不为 0 时取 `then`，并且两个分支都会求值；`lt`、`le`、`gt`、`ge`、`eq` 和 `ne` 比较两个单位相同的值，结果为 1 或 0，因此当 `width` 大于 30 mm 时，`if(gt(width, 30 mm), 2 mm, 1 mm)` 为 2 mm）以及单位换算。数字及其后的单位是一个值：`10 mm / 2 mm` 为 5，`90 deg / 1 rad` 为 π/2；单位前的数字分数也是一个值（`1/2 in` 是半英寸；在 `/` 之后只有不带空格书写时才如此：`1 in / 1/2 in` 为 2，而 `width / 10 / 2 mm` 先除以 10，再除以 2 mm）。小数逗号也可以：`2,5 mm` 就是 `2.5 mm`，`-(width-0,5)/2` 就是 `-(width-0.5)/2`（直接位于函数括号内时，逗号用来分隔参数，因此在那里请写 `max(2.5, 3)`）。带分数是一个值，与英制尺寸的写法相同：`2 1/8"` 和 `3 7/16 in` 分别为 2.125 in 和 3.4375 in（整数、一个空格，然后是整数构成的真分数）。全角数字、`．`、`，`、运算符和括号，即日文、中文和韩文输入法输入的那些，都按其 ASCII 形式计算：`１２．５ mm` 就是 `12.5 mm`（单位和参数名保持其拼写，因此 `mm` 这样的单位要用 ASCII 字母输入）。期望角度的地方出现长度，或期望长度的地方出现质量（任何其他种类的值），是错误，而不是静默换算。循环引用会连同其路径一起报告（`a → b → a`），重命名参数会更新用到它的每个表达式、尺寸和特征输入，正在使用的参数不能删除（错误会列出使用它的对象）。
 
@@ -64,11 +66,11 @@
 
 任何参数都不能以单位命名。打开在添加这些单位之前保存的设计时，名为 `g`、`kg`、`lb`、`ml`、`mm³`、`cm³`、`m³`、`in³`、`ft³`、`mm²`、`cm²`、`m²`、`in²` 或 `ft²` 的参数或特征输入会被重命名（`g` 变为 `g_param`），所有用到它的内容随之更新，其备注会说明原因。其值不变。
 
-设计的单位（浏览器中的 Document Settings：mm、cm、m、in 或 ft）决定在长度字段中输入的裸数字或无单位算术表达式如何读取。在英制设计中，`0.25` 和 `1 / 4` 都表示 0.25 in。没有指定单位的新用户参数（不带 `unit` 的 `parameters.add` 或 `parameters.import`）是以设计单位表示的长度，与“参数”对话框创建的一样：`40/2` 为 20 in。操作对话框起始时以设计的单位显示长度，包括次要距离、壁厚、间隙、偏移和半径。有一个例外：新的实体圆角的半径打开时是软件自带的 2 mm，以设计的单位显示（英制设计中为 "0.07874 in"），因为半径受其边旁边的面所约束。画布手柄和草图中的实时数值使用与该操作相同的单位。角度、个数和比例系数保持各自的单位。Preferences 为新设计选择默认单位；已有的设计使用各自的 Document Settings。
+设计的单位（浏览器中的 Document Settings：mm、cm、m、in 或 ft）决定在长度字段中输入的裸数字或无单位算术表达式如何读取。在英制设计中，`0.25` 和 `1 / 4` 都表示 0.25 in。没有指定单位的新用户参数（不带 `unit` 的 `parameters.add` 或 `parameters.import`）是以设计单位表示的长度，与“参数”对话框创建的一样：`40/2` 为 20 in。操作对话框起始时以设计的单位显示长度，包括次要距离、壁厚、间隙、偏移和半径。有一个例外：新的实体圆角的半径打开时是软件自带的 2 mm，以设计的单位显示（英制设计中为 "0.07874 in"），因为半径受其边旁边的面所约束。画布手柄和草图中的实时数值使用与该操作相同的单位。角度、个数和比例系数保持各自的单位。Preferences 为新设计选择默认单位；已有的设计使用各自的 Document Settings。您打开的 STEP、网格、DXF 或其他文件会成为以 mm 为单位的设计；如果在 Preferences 中勾选了 **以新设计的单位打开 STEP 和其他文件**，则使用新设计的单位（脚本把 `design_units` 传给 `doc.open`）。其中的零件保持原有大小。这不适用于由导入器插件打开的文件，也不适用于使用 **保存为单独文件** 打开的 STEP 文件。
 
 明确写出的单位会覆盖这一选择：在英制设计中 `2 mm` 仍然是两毫米。像 `width / 2` 这样的参数表达式仍是驱动表达式。编辑已保存的特征会保持其实际尺寸；已有的毫米表达式仍可显示 `mm`，因此接受未改动的字段不会重新解释它。计算得到的尺寸和公差写回可编辑字段时保持完整精度，与显示精度无关。
 
-默认情况下，`parameters.export` 把用户参数写成 CSV 或 JSON，供 `parameters.import` 使用。若要包含草图尺寸、已命名的从动尺寸和特征输入的报告，请用 `{"include_model": true}` 调用 `parameters.export`。若要 JSON，请添加 `"format": "json"`。这样每一行都包含其 `source`（`user`、`sketch`、`driven` 或 `feature`）、其 `owner`（草图或特征名称），以及适用时的 `input` 标签。值使用该行的单位。从动尺寸的表达式显示为 `(driven)`，并给出其测得的值。
+默认情况下，`parameters.export` 把用户参数写成 CSV 或 JSON，供 `parameters.import` 使用。导入时也会读取 `favorite` 列或字段：`true` 标记该参数，`false` 清除标记，没有该列或字段的表格则保持标记不变。若要包含草图尺寸、已命名的从动尺寸和特征输入的报告，请用 `{"include_model": true}` 调用 `parameters.export`。若要 JSON，请添加 `"format": "json"`。这样每一行都包含其 `source`（`user`、`sketch`、`driven` 或 `feature`）、其 `owner`（草图或特征名称），以及适用时的 `input` 标签。值使用该行的单位。从动尺寸的表达式显示为 `(driven)`，并给出其测得的值。
 
 请把此报告用于检查。要导入，请使用默认导出，或只保留 `source` 为 `user` 的行。`parameters.import` 会忽略 `source` 列并处理每一行。名称匹配的特征参数可能改变已有的输入，而只读的从动尺寸会导致整个导入失败。
 
@@ -107,4 +109,4 @@
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5)。

@@ -48,6 +48,8 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
             assert!(p.contains(&esc(&f.rule_id)), "{name}: {}", f.rule_id);
         }
         assert!(p.contains("Content-Security-Policy") && !p.contains("<script"));
+        // CamCraftLabs#1106: each text can get the marks of a right-to-left page.
+        assert!(findings::bidi::unmarked(&p).is_empty(), "{name}: an entity");
         // Outside the source links (anchors, which a reader follows by choice), the only address
         // in the page is the SVG namespace name, which is not a request.
         let mut rest = p.as_str();

@@ -111,7 +111,19 @@ impl DataTexts {
 
     fn texts_of<'a>(&self, value: &'a Value, field: &str, out: &mut Vec<&'a str>) {
         match value {
-            Value::Object(map) => map.iter().for_each(|(k, v)| self.texts_of(v, k, out)),
+            Value::Object(map) => {
+                // The order of the keys does not name the item: a workspace build unifies
+                // serde_json's `preserve_order` feature into every crate (CamCraftLabs#1505), and
+                // the catalogs' ids were made with the keys in their alphabetical order. Read them
+                // in that order always, so an item's hash is the same in every build.
+                let mut keys: Vec<&String> = map.keys().collect();
+                keys.sort();
+                for k in keys {
+                    if let Some(v) = map.get(k) {
+                        self.texts_of(v, k, out);
+                    }
+                }
+            }
             Value::Array(items) => items.iter().for_each(|v| self.texts_of(v, field, out)),
             Value::String(s) if self.is_shown(field, s) => out.push(s),
             _ => {}
