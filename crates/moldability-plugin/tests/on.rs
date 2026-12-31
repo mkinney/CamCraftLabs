@@ -216,8 +216,9 @@ fn token(design: &str, n: u32) -> Value {
     json!({"document_id": design, "revision": format!("r{n}")})
 }
 
-/// Another shape or design turns every button off that the check turned on; the checked shape turns
-/// them on again. The record is read back as user storage keeps it.
+/// Another shape or design turns every button that can be grey off, as the layout names them (one
+/// shared rule, CamCraftLabs#1597), not only the ones the check turned on; the checked shape turns
+/// the drawn ones on again. The record is read back as user storage keeps it.
 #[test]
 fn a_changed_design_turns_the_buttons_off_and_an_undo_brings_them_back() {
     let p = panel("draft", &machine());
@@ -230,9 +231,11 @@ fn a_changed_design_turns_the_buttons_off_and_an_undo_brings_them_back() {
     };
     let drawn = on(p.cells());
     assert!(drawn.contains(&"step-fix".to_string()) && drawn.contains(&"make-mold".to_string()));
+    let mut all: Vec<String> = switch::switched(&LAYOUT).map(String::from).collect();
+    all.sort();
     for (now, shape) in [(token("a", 2), "two"), (token("b", 1), "one")] {
         let got = hear(now, shape);
-        assert_eq!(got.keys().cloned().collect::<Vec<_>>(), drawn);
+        assert_eq!(got.keys().cloned().collect::<Vec<_>>(), all);
         assert!(got.values().all(|on| !on), "{got:?}");
     }
     let back = hear(token("a", 3), "one");

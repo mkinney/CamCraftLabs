@@ -6,15 +6,16 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui_v2 as ui};
-use super::drawn::{current, draw_kept, status};
+use super::drawn::{current, draw_kept, last_check, status};
 use super::{
     checked, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run, say,
     settings_for, step, token, values_for, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::mold_tab;
-use crate::options::PANEL;
+use crate::options::{self, PANEL};
 use crate::report::LONG_STATUS_ROWS;
+use crate::stale;
 use crate::text::{t, tf};
 use plugin_panel::{WIDTH, wrap};
 use serde_json::{Value, json};
@@ -29,6 +30,50 @@ pub(super) enum Tab {
 /// A fix that changes nothing: the panel says why.
 fn refuse(why: &str) -> Result<Value, PluginError> {
     refuse_in(Tab::Fix, why)
+}
+
+/// The refusal of a press that arrives while the design has no current check
+/// (CamCraftLabs#1597): one plain line, "Press Check part first", and nothing is changed. The
+/// button is grey then, but a press can still arrive (a race with the listener, a script).
+pub(super) fn unchecked() -> Result<Value, PluginError> {
+    let text = t("step.press");
+    status(text)?;
+    ui::show_panel(PANEL, true)?;
+    say(log::Level::Info, &format!("moldability: {text}"));
+    Ok(crate::reply::refused(text))
+}
+
+/// Whether a press in the panel arrives while the design has no current check
+/// (CamCraftLabs#1597): the one rule of [`stale::current`], not a list of buttons. The mold that
+/// was made of the checked part is not such a press: it says to press Undo first
+/// (CamCraftLabs#1503), not "Press Check part first".
+pub(super) fn unchecked_press(params: &Value) -> Result<bool, PluginError> {
+    if !options::is_panel_event(params) {
+        return Ok(false);
+    }
+    let last = last_check()?;
+    let (now, shape) = (token()?, fingerprint());
+    if last
+        .as_ref()
+        .is_some_and(|l| l.is_mold(&now, shape.as_deref()))
+    {
+        return Ok(false);
+    }
+    Ok(!stale::current(last.as_ref(), &now, shape.as_deref()))
+}
+
+/// Whether a press in the panel arrives while the record is of another design
+/// (CamCraftLabs#1597): the presses that only draw the check say "Press Check part first" then,
+/// as the presses that act on it do. A design with no record at all keeps its own line ("not
+/// checked yet"), and the mold keeps its own (CamCraftLabs#1503): both name their own design.
+pub(super) fn press_on_another_design(params: &Value) -> Result<bool, PluginError> {
+    if !options::is_panel_event(params) {
+        return Ok(false);
+    }
+    let Some(last) = last_check()? else {
+        return Ok(false);
+    };
+    Ok(!last.is_of_design(&token()?))
 }
 
 /// [`refuse`] for the buttons of `tab`.
@@ -82,6 +127,9 @@ pub(super) fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
+    if unchecked_press(params)? {
+        return unchecked();
+    }
     let params = &with_pick(params)?;
     let (s, values) = (settings_for(params)?, values_for(params)?);
     let marks = hinge_marks(params)?;

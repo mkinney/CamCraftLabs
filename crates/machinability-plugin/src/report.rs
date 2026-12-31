@@ -188,10 +188,9 @@ pub fn first(status: &str) -> Vec<(String, Cell)> {
     }
     out.extend(say_first());
     out.extend(crate::make_it::rows(None));
-    out.extend(plugin_panel::switch::cells(
-        [crate::make_it::ASK_ENTRY],
-        true,
-    ));
+    // One rule (CamCraftLabs#1597): every button that can be grey goes off, as the layout names
+    // them, so a page drawn over a panel without a clear shows only the "not checked" state.
+    out.extend(crate::on::changed(None, crate::on::Design::Other));
     out
 }
 

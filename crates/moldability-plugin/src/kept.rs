@@ -315,9 +315,11 @@ pub fn unchecked_cells(
 ) -> Vec<(String, Cell)> {
     let id = machinability_plugin::rated::design_id(now);
     let own = failed.filter(|f| id.is_some() && f.design == id);
-    let cells = own.map_or_else(|| first_cells(mold, values), Failed::cells);
+    let mut cells = own.map_or_else(|| first_cells(mold, values), Failed::cells);
+    // One rule (CamCraftLabs#1597): a design without a current check shows only the "not
+    // checked" state, so every button that can be grey goes off here, as the layout names them.
+    cells.extend(switch::cells(switch::switched(&LAYOUT), false));
     let Some(noted) = noted else { return cells };
-    let mut cells = cells;
     let noted = panel::row_count(noted, panel::WIDTH);
     // The reason can come back over the page without it; those of another design's reason must go.
     let left = match own {

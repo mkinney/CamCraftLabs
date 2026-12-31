@@ -147,14 +147,19 @@ pub(super) fn note_status(now: &Value, saved: &Saved) -> Result<(), PluginError>
     super::keep_listener(Some(&noted), shown.as_ref().and_then(Value::as_str))
 }
 
-/// The button `entry` of the tab Fix.
-pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
+/// The button `entry` of the tab Fix, as the press of `params` names it.
+pub(super) fn press(entry: &str, params: &Value) -> Result<Value, PluginError> {
     let now = token()?;
     let refuse = |line: &str| -> Result<Value, PluginError> {
         status(line)?;
         ui::show_panel(PANEL, true)?;
         Ok(json!({"moved": false, "applied": false, "status": line}))
     };
+    // One rule (CamCraftLabs#1597): a press that arrives while the panel's record is of another
+    // design changes nothing and says "Press Check part first"; it does not draw the old check.
+    if super::press_on_another_design(params)? {
+        return refuse(t("step.press"));
+    }
     let mut saved: Saved = match load(&now) {
         Ok(Some(saved)) => saved,
         Ok(None) => return refuse(t("status.not_rated_yet")),

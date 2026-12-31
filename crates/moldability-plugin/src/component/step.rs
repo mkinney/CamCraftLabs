@@ -48,7 +48,12 @@ pub(super) fn select(steps: &Steps, fit: bool) {
 }
 
 /// **Fix this**: the fix of the step shown, as its button in the tab All makes it.
-pub(super) fn fix() -> Result<Value, PluginError> {
+pub(super) fn fix(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the record is of another design
+    // changes nothing and says "Press Check part first".
+    if super::apply::press_on_another_design(params)? {
+        return refuse(t("step.press"));
+    }
     let panel = match current()? {
         Ok(panel) => panel,
         Err(line) => return refuse(&line),
@@ -101,7 +106,12 @@ pub(super) fn mold(n: usize) -> Result<Value, PluginError> {
 }
 
 /// **Show all** (CamCraftLabs#1415): the tab All lists the findings of every line.
-pub(super) fn show_all() -> Result<Value, PluginError> {
+pub(super) fn show_all(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the record is of another design
+    // changes nothing and says "Press Check part first"; it does not draw the old check.
+    if super::apply::press_on_another_design(params)? {
+        return refuse(t("step.press"));
+    }
     let mut panel = match current()? {
         Ok(panel) => panel,
         Err(line) => return refuse(&line),
@@ -112,7 +122,12 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
 }
 
 /// The button `entry` that moves through the steps.
-pub(super) fn press(entry: &str) -> Result<Value, PluginError> {
+pub(super) fn press(entry: &str, params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the record is of another design
+    // changes nothing and says "Press Check part first"; it does not draw the old check.
+    if super::apply::press_on_another_design(params)? {
+        return refuse(t("step.press"));
+    }
     let mut panel = match current()? {
         Ok(panel) => panel,
         Err(line) => return refuse(&line),

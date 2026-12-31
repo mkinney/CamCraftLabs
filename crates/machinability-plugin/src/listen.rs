@@ -245,6 +245,17 @@ pub fn shown(
     (reply, Some(Shown { status, top }))
 }
 
+/// Whether the design `now` names has a current check in the panel's record (CamCraftLabs#1597):
+/// the record's own design, rated, and not stale. One rule for the panel's pages and for every
+/// press that acts on the check, not a list of buttons: a design without a current check shows
+/// only the "not checked" state, and a press that still arrives in that state changes nothing.
+pub fn current(state: &Listen, now: &Value, shape: impl FnOnce() -> Option<rated::Shape>) -> bool {
+    let (reply, _) = check(state, now, shape);
+    reply.get("rated").and_then(Value::as_bool) == Some(true)
+        && reply.get("state").is_none()
+        && reply.get("stale").and_then(Value::as_bool) == Some(false)
+}
+
 /// [`SAY`]'s value: the rows of the two say lists among `cells`, which the panel shows from now on.
 pub fn say_of(cells: &[(String, Cell)]) -> String {
     let rows = |bind: &str| -> Vec<&str> {

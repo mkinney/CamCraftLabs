@@ -86,6 +86,16 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
     }
+    // One rule (CamCraftLabs#1597): the design without a current check shows only the "not
+    // checked" state, also in the tabs the second listener draws; it does not wait for it when
+    // the page is short enough for this run's fuel, as the step into the workspace is.
+    let other = state
+        .shown
+        .as_deref()
+        .is_some_and(|shown| Some(shown) != crate::rated::design_id(&now).as_deref());
+    if !entered && other && lists::short_counts()? {
+        lists::draw(&state, &now, false)?;
+    }
     if entered {
         // The other listener does it for an open workspace (component/lists.rs).
         lists::draw(&state, &now, true)?;

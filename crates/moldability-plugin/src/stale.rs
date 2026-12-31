@@ -23,6 +23,14 @@ pub const KEY: &str = "listener";
 /// The lists of what the buttons of a tab do, in the order of [`Last::say`].
 pub const SAY: [&str; 3] = [SAY_FIX, SAY_ALL, SAY_MOLD];
 
+/// Whether the design `now` names has a current check: the record is of this design, and of its
+/// shape now (CamCraftLabs#1597). One rule for the panel's pages and for every press that acts on
+/// the check, not a list of buttons: a design without a current check shows only the "not
+/// checked" state, and a press that still arrives in that state changes nothing.
+pub fn current(last: Option<&Last>, now: &Value, shape: Option<&str>) -> bool {
+    last.is_some_and(|l| l.is_of_design(now) && l.is_of_shape(shape))
+}
+
 /// The mold that **Make mold** made of the checked part (CamCraftLabs#1498).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Made {
@@ -231,7 +239,12 @@ impl Last {
             let lines = lines.iter().map(String::as_str);
             out.extend(label_rows(bind, lines.chain(repeat_n("", empty))));
         }
-        out.extend(self.buttons(false));
+        // One rule (CamCraftLabs#1597): every button that can be grey goes off, as the layout
+        // names them, not only the ones this record turned on.
+        out.extend(switch::cells(
+            switch::switched(&crate::layout::LAYOUT),
+            false,
+        ));
         out
     }
 

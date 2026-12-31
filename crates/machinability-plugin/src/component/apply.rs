@@ -235,6 +235,20 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         err,
         changed: false,
     };
+    if super::press_on_another_design(params)? {
+        // One rule (CamCraftLabs#1597): a press that arrives while the panel's record is of
+        // another design changes nothing and says "Press Check part first".
+        let line = t("step.press");
+        let reply = json!({"applied": false, "corners": 0, "status": line});
+        return refuse(reply, line).map_err(FixFailed::from);
+    }
+    if matches!(from, FixFrom::All) && super::press_without_check(params)? {
+        // **Fix all corners** acts on the check's findings and does not check the design again:
+        // without a current check it changes nothing (CamCraftLabs#1597).
+        let line = t("step.press");
+        let reply = json!({"applied": false, "corners": 0, "status": line});
+        return refuse(reply, line).map_err(FixFailed::from);
+    }
     // A shape other than the round is a corner relief (CamCraftLabs#1285).
     let shape = match from {
         FixFrom::Params => crate::relieve::options(params, None),

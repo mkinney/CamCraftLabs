@@ -48,6 +48,13 @@ pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
     Ok(true)
 }
 
+/// Whether the kept tables are short enough for a run that is not the second listener's
+/// (CamCraftLabs#1597), as the step into the workspace is: then the page of another design does not
+/// wait for the second listener.
+pub(super) fn short_counts() -> Result<bool, PluginError> {
+    Ok(user_storage::get(lists::COUNTS)?.is_some_and(|c| kept_rows::few(&c)))
+}
+
 /// Draws the tables for the design `now` names, and gives whether there was something to draw. The
 /// step into the workspace (`entered`) has fuel for a short list of the rating alone. It writes no storage, so
 /// a listener may call it.

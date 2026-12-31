@@ -11,6 +11,7 @@ use super::requirement::document;
 use super::{invalid, rate_run, run, status, stored, token};
 use crate::options::PANEL;
 use crate::tapped::{self, KEY, PROPOSED};
+use crate::text::t;
 use machinability::Analysis;
 use serde_json::{Value, json};
 
@@ -34,6 +35,14 @@ pub(super) fn keep_after_fix(now: &Value, a: &Analysis) {
 /// [`tapped::ENTRY`]: confirms the proposals of the rating shown (or the threads a call names),
 /// or takes confirmations out, and rates the design again when the design's list changed.
 pub(super) fn confirm(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the panel's record is of another
+    // design changes nothing and says "Press Check part first".
+    if super::press_on_another_design(params)? {
+        let line = t("step.press");
+        status(line)?;
+        ui::show_panel(PANEL, true)?;
+        return Ok(json!({"changed": false, "status": line}));
+    }
     let change = tapped::change(params).map_err(|e| invalid(KEY, e))?;
     let design = token()?;
     let id = crate::rated::design_id(&design);

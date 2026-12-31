@@ -1,0 +1,1 @@
+- After a check of a second design, the first design now shows only the "not checked" state in every tab: no button of the old check is on, and no old text or count stays (CamCraftLabs#1597). A press that still arrives then changes nothing and says "Press Check part first"; Fix all corners and the other fixes no longer round or change a part the panel has not checked.

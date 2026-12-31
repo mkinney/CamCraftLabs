@@ -20,6 +20,14 @@ use serde_json::{Value, json};
 /// which SolidCraft applies after the run), and opens the row in the list: a rule shows only its
 /// own findings, a group its places; the details then say what **Fix chosen** does to it.
 pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the panel's record is of another
+    // design changes nothing and says "Press Check part first"; it does not draw the old check.
+    if super::press_on_another_design(params)? {
+        let line = t("step.press");
+        status(line)?;
+        ui::show_panel(PANEL, true)?;
+        return Ok(json!({"selected": null, "status": line}));
+    }
     let row = params
         .get("row")
         .and_then(Value::as_str)
@@ -145,7 +153,14 @@ fn checks(row: &str) -> Result<Value, PluginError> {
 }
 
 /// **Show all**: every rule's findings again, after a rule row was clicked.
-pub(super) fn show_all() -> Result<Value, PluginError> {
+pub(super) fn show_all(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): as in `show`, a press of another design changes nothing.
+    if super::press_on_another_design(params)? {
+        let line = t("step.press");
+        status(line)?;
+        ui::show_panel(PANEL, true)?;
+        return Ok(json!({"shown": false, "status": line}));
+    }
     let now = token()?;
     let mut saved = match load(&now) {
         Ok(Some(saved)) => saved,

@@ -47,6 +47,11 @@ fn say_undo_first() -> Result<Value, PluginError> {
 }
 
 pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the design has no current check
+    // changes nothing and says "Press Check part first".
+    if super::apply::unchecked_press(params)? {
+        return super::apply::unchecked();
+    }
     let params = &with_pick(params)?;
     let s = settings_for(params)?;
     let marks = hinge_marks(params)?;

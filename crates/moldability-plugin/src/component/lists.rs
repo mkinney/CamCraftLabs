@@ -34,6 +34,12 @@ pub(super) fn keep_for(cells: &[(String, Cell)], last: Option<Last>) -> Result<(
 pub(super) fn kept() -> Result<bool, PluginError> {
     Ok(user_storage::get(lists::COUNTS)?.is_some())
 }
+/// Whether the kept tables are short enough for a run that is not the second listener's
+/// (CamCraftLabs#1597), as the step into the workspace is: then the page of another design does not
+/// wait for the second listener.
+pub(super) fn short_counts() -> Result<bool, PluginError> {
+    Ok(user_storage::get(lists::COUNTS)?.is_some_and(|c| kept_rows::few(&c)))
+}
 
 /// Draws the tabs All and Pour for the design `now` names: those of the check on its own design, else none of
 /// their rows. Gives whether they are the check's, and nothing when it leaves them as they are. The

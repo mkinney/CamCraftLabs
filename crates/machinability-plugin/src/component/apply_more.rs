@@ -106,6 +106,13 @@ fn chamfer_edit(b: &Bevel, part: &Part, body: &str) -> Result<Result<Edit, Strin
 /// A hole or radius fix: `from` is the action of a panel button (on the row clicked last), or
 /// `None` for the tool entry (`action` with `finding` or `near`).
 pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, FixFailed> {
+    // One rule (CamCraftLabs#1597): a press that arrives while the panel's record is of another
+    // design changes nothing and says "Press Check part first".
+    if super::press_on_another_design(params)? {
+        let line = t("step.press");
+        let reply = json!({"applied": false, "corners": 0, "status": line});
+        return refuse(reply, line).map_err(FixFailed::from);
+    }
     // The two corner reliefs take every corner of the row (CamCraftLabs#1285).
     let act = match from {
         Some(a) => a,

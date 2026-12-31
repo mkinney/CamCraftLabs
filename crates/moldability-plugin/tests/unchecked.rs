@@ -4,9 +4,10 @@
 
 use machinability::text::with_language;
 use moldability_plugin::kept::{Failed, failed_cells, first_cells, unchecked_cells};
+use moldability_plugin::layout::LAYOUT;
 use moldability_plugin::mold_tab;
 use moldability_plugin::text::{LANGUAGES, t};
-use plugin_panel::Cell;
+use plugin_panel::{Cell, switch};
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -49,7 +50,11 @@ fn the_listener_draws_over_all_that_stood_there() {
     // Without the empty rows some would be left.
     assert_ne!(shown(&[&failure, &first]), shown(&[&first]));
     let cleared = unchecked_cells(Some(&failed), &other, &tab, None, None);
-    assert_eq!(cleared, first);
+    // One rule (CamCraftLabs#1597): the page also turns every button that can be grey off, as the
+    // layout names them; the whole first page alone carries no flags.
+    let mut want = first.clone();
+    want.extend(switch::cells(switch::switched(&LAYOUT), false));
+    assert_eq!(cleared, want);
 }
 
 /// The rows of a reason are counted, not drawn, to empty them (CamCraftLabs#1538): none is left, in

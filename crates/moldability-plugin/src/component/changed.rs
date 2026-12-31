@@ -46,6 +46,12 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         cells.extend(mold_over(shown.mold)?);
         draw_over(cells)?;
     }
+    // One rule (CamCraftLabs#1597): the design without a current check shows only the "not
+    // checked" state, also in the tabs the second listener draws; it does not wait for it when
+    // the page is short enough for this run's fuel, as the step into the workspace is.
+    if !entered && stale::unchecked(last.as_ref(), &now) && lists::short_counts()? {
+        lists::draw(&now, false)?;
+    }
     // The other listener does it for an open workspace (component/lists.rs).
     if entered {
         lists::draw(&now, true)?;

@@ -63,6 +63,36 @@ fn fingerprint() -> Option<String> {
     shape().map(|s| s.fingerprint)
 }
 
+/// Whether a press arrives on a design the panel's record does not show (CamCraftLabs#1597): the
+/// record names a design, and the press is on another one. The panel then shows the "not checked"
+/// state of the press's design, and the press changes nothing and says "Press Check part first".
+/// One rule for every press that acts on the check, not a list of buttons. **Check part**,
+/// **Make it**, **Show jaws** and the reads are not such presses: they check the design first or
+/// change no finding.
+pub(super) fn press_on_another_design(params: &Value) -> Result<bool, PluginError> {
+    if !options::is_panel_event(params) {
+        return Ok(false);
+    }
+    let text = user_storage::get(crate::listen::KEY)?;
+    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
+    let Some(shown) = state.shown.as_deref() else {
+        return Ok(false);
+    };
+    Ok(Some(shown) != crate::rated::design_id(&token()?).as_deref())
+}
+
+/// Whether a press in the panel arrives while the design has no current check at all
+/// (CamCraftLabs#1597): the one rule of [`crate::listen::current`], for the entries that act on
+/// the check's findings without checking the design again themselves.
+pub(super) fn press_without_check(params: &Value) -> Result<bool, PluginError> {
+    if !options::is_panel_event(params) {
+        return Ok(false);
+    }
+    let text = user_storage::get(crate::listen::KEY)?;
+    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
+    Ok(!crate::listen::current(&state, &token()?, shape))
+}
+
 /// The plugin's data in the design now (rated.rs `data`), as text for the listener's budget;
 /// `None` when SolidCraft cannot give it, which never counts as the data of the rating.
 fn data() -> Option<String> {
@@ -317,13 +347,13 @@ impl Plugin {
             crate::jaws::ENTRY => show_jaws::show(&p),
             crate::make_it::ENTRY => make_it::make(&p).map_err(FixFailed::from),
             crate::make_it::ASK_ENTRY => make_it::ask().map_err(FixFailed::from),
-            "show-all" => clicks::show_all().map_err(FixFailed::from),
+            "show-all" => clicks::show_all(&p).map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
             "settings" => requirement::settings().map_err(FixFailed::from),
             "changed" => changed::changed(&p).map_err(FixFailed::from),
             BACK | NEXT | WHY | OTHER | step::NO_BUTTON => {
-                step::press(&entry).map_err(FixFailed::from)
+                step::press(&entry, &p).map_err(FixFailed::from)
             }
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
             "intent" => lists::intent(&p).map_err(FixFailed::from),
