@@ -3,7 +3,8 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, lists, say, shape, stored, to_wit, token};
+use super::{data, lists, say, shape, stored, token};
+use crate::lists::LISTENER_CELLS;
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
@@ -24,9 +25,9 @@ fn draw(now: &Value, entered: bool, mut cells: Vec<(String, Cell)>) -> Result<()
         let log = user_storage::get(crate::runlog::NEWEST)?;
         cells.extend(crate::runlog::newest_rows(log.as_deref()));
     } else {
-        lists::only(now, &mut cells)?;
+        lists::only(now, &mut cells, LISTENER_CELLS)?;
     }
-    ui::set_data(PANEL, &to_wit(cells))
+    lists::draw_over(cells)
 }
 
 /// The user leaves the plugin's workspace: the panel goes with it, so that it does not take half of the
@@ -53,7 +54,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
     let checked = crate::listen::check(&state, &now, shape);
-    let (reply, shown) = crate::listen::shown(&state, checked, data);
+    let (reply, mut shown) = crate::listen::shown(&state, checked, data);
     // A design without a rating (CamCraftLabs#1498): the panel says what to do first in each tab. It
     // keeps the panel of another design until the user opens the workspace.
     let entered = params.get("workspace").is_some();
@@ -64,7 +65,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     match reply.get("state") {
         // Over the panel of the rated design, which must come back whole (CamCraftLabs#1515).
         Some(s)
-            if entered && s == "other_design" && state.current.is_some() && lists::enter(&now)? =>
+            if entered
+                && s == "other_design"
+                && state.current.is_some()
+                && lists::enter(&now, LISTENER_CELLS)? =>
         {
             return Ok(reply);
         }
@@ -81,16 +85,23 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         }
         _ => {}
     }
+    // What a press said here, as that the log is saved (CamCraftLabs#1602).
+    if reply["state"] == "other_design"
+        && let Some(shown) = shown.as_mut()
+        && let Some(line) = crate::unrated::line_of(stored(crate::unrated::SAID)?.as_ref(), &now)
+    {
+        shown.status = line.into();
+    }
     let record = user_storage::get(on::KEY)?;
     let said = user_storage::get(crate::listen::SAY)?;
     let mut cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
     let step = user_storage::get(crate::listen::STEP)?;
     cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if crate::listen::design(&reply) == Some(on::Design::Other) {
-        lists::only(&now, &mut cells)?;
+        lists::only(&now, &mut cells, LISTENER_CELLS)?;
     }
     if !cells.is_empty() {
-        ui::set_data(PANEL, &to_wit(cells))?;
+        lists::draw_over(cells)?;
     }
     if entered {
         // The other listener does it for an open workspace (component/lists.rs).

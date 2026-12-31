@@ -20,7 +20,7 @@ test("an older page (the cached build of before the deploy) fails", () => {
   const bad = problems({ ...good, commit: "2ae69cb2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, SHA);
   assert.equal(bad.length, 1);
   assert.match(bad[0], /an older page was shown/);
-  assert.match(problems({ ...good, commit: null }, SHA)[0], /no banner/);
+  assert.match(problems({ ...good, commit: null }, SHA)[0], /no build commit/);
 });
 
 test("a link without its content version fails, and so does a page with no link", () => {

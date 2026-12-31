@@ -47,7 +47,7 @@ class StageTests(unittest.TestCase):
         self.site = self.tmp / "site"
         self.site.mkdir()
         write_site(self.site)
-        (self.site / "r1" / "app.wasm").write_bytes(b"\0asm")
+        (self.site / "status" / "app.wasm").write_bytes(b"\0asm")
         self.out = self.tmp / "pages"
 
     def test_every_file_but_the_htaccess_plus_headers_and_404(self):
@@ -56,12 +56,12 @@ class StageTests(unittest.TestCase):
         self.assertIn(".htaccess", built)
         self.assertEqual(sorted(got), sorted([b for b in built if b != ".htaccess"] + ["_headers", "404.html"]))
         self.assertEqual((self.out / "_headers").read_text(), (HERE / "pages_headers").read_text())
-        self.assertEqual((self.out / "r1" / "index.html").read_bytes(), (self.site / "r1" / "index.html").read_bytes())
+        self.assertEqual((self.out / "status" / "index.html").read_bytes(), (self.site / "status" / "index.html").read_bytes())
         self.assertIn('href="/"', (self.out / "404.html").read_text())
         self.assertEqual(versions.Versions(self.out).problems(), [], "the staged links still carry their versions")
 
     def test_refusals(self):
-        page = self.site / "r1" / "index.html"
+        page = self.site / "status" / "index.html"
         with self.subTest("an unversioned link"):
             text = page.read_text()
             page.write_text(re.sub(r"\?v=[0-9a-f]+", "", text))
@@ -75,7 +75,7 @@ class StageTests(unittest.TestCase):
                     pages.stage(self.site, self.tmp / f"b-{name}")
                 (self.site / name).unlink()
         with self.subTest("a file over 25 MiB"):
-            big = self.site / "r1" / "big.bin"
+            big = self.site / "status" / "big.bin"
             with big.open("wb") as f:
                 f.truncate(pages.MAX_FILE + 1)
             with self.assertRaisesRegex(pages.PagesError, "25 MiB"):

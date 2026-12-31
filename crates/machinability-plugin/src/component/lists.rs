@@ -4,8 +4,9 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{ui_v2 as ui, user_storage};
-use super::{changed as first, intent, shape, stored, to_wit, token};
+use super::{changed as first, intent, shape, status, step, stored, to_wit, token};
 use crate::listen::{self, Listen};
+use crate::lists::LISTENER_CELLS;
 use crate::options::{self, PANEL};
 use crate::report::{Cell, LAYOUT};
 use crate::{lists, on, rated, unrated};
@@ -19,9 +20,14 @@ fn own_rows(now: &Value) -> Result<unchecked::Rows, PluginError> {
     Ok(unchecked::rows(kept.as_deref(), &id, &LAYOUT))
 }
 
-/// Makes `page` all that the panel of the design `now` names shows, which has no current rating.
-pub(super) fn only(now: &Value, page: &mut Vec<(String, Cell)>) -> Result<(), PluginError> {
-    unchecked::only(page, &LAYOUT, own_rows(now)?);
+/// Makes `page` all that the panel of the design `now` names shows, which has no current rating, with at most
+/// `most` cells.
+pub(super) fn only(
+    now: &Value,
+    page: &mut Vec<(String, Cell)>,
+    most: usize,
+) -> Result<(), PluginError> {
+    unchecked::only_within(page, &LAYOUT, own_rows(now)?, most);
     Ok(())
 }
 
@@ -38,12 +44,33 @@ fn note(cells: &[(String, Cell)]) -> Result<(), PluginError> {
 /// Says `line` on the design `now` names while the rating of another one is current: the page of a design
 /// that was not checked, and nothing is kept.
 pub(super) fn refuse(now: &Value, line: &str) -> Result<(), PluginError> {
-    enter(now)?;
+    // A press has the fuel of its entry, not a listener's.
+    enter(now, usize::MAX)?;
     let on = user_storage::get(on::KEY)?;
     let rows = on::status_rows(on.as_deref().map(|r| r.trim_matches('"')));
     let mut cells = crate::panel::status_over(line, rows);
     unchecked::under(&mut cells, own_rows(now)?);
     draw_over(cells)
+}
+
+/// Says `line`, which is not about the shape of the design, on the design `now` names, with the run log `log`.
+/// While the rating of another design is current it stays so (CamCraftLabs#1602): the line is only kept for the
+/// listener, which runs after the press.
+pub(super) fn say(now: &Value, line: &str, log: &[String]) -> Result<(), PluginError> {
+    if !step::listened()?.is_of_other(now) {
+        return status(line);
+    }
+    let said = unrated::said(now, line, None, None);
+    user_storage::set(unrated::SAID, &said.to_string())?;
+    refuse(now, line)?;
+    // The panel was not cleared, so the rows of an earlier drawing count too.
+    if let Some(id) = rated::design_id(now) {
+        let kept = user_storage::get(unchecked::KEY)?;
+        let cells = crate::panel::status(line);
+        let note = unchecked::note(kept.as_deref(), &id, &LAYOUT, &cells, true);
+        user_storage::set(unchecked::KEY, &note)?;
+    }
+    draw_over(crate::runlog::rows(log))
 }
 
 /// Keeps the tables of the drawn `cells`; gives the cells with the rows that a page can add. Tables
@@ -64,22 +91,24 @@ pub(super) fn keep(cells: &[(String, Cell)]) -> Result<Vec<(String, Cell)>, Plug
 
 /// Draws `cells` over the panel's rows. They are not given back one by one: SolidCraft drops the plugin's
 /// memory when the run ends, and a listener has little fuel (CamCraftLabs#1512).
-fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+pub(super) fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     let cells = std::mem::ManuallyDrop::new(to_wit(cells));
     ui::set_data(PANEL, &cells)
 }
 
 /// Draws the page of the design `now` names over the panel of the rated one, which is not cleared: its rows
-/// keep their ids for the way back. `false` when no tables are kept, as by a version before.
-pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
+/// keep their ids for the way back. It writes at most `most` cells. `false` when no tables are kept, as by a
+/// version before.
+pub(super) fn enter(now: &Value, most: usize) -> Result<bool, PluginError> {
     let Some(counts) = user_storage::get(lists::COUNTS)? else {
         return Ok(false);
     };
     let said = stored(unrated::SAID)?;
     let (on, say) = (user_storage::get(on::KEY)?, user_storage::get(listen::SAY)?);
-    let drawn = (on.as_deref(), say.as_deref(), Some(counts.as_str()));
+    let drawn = (on.as_deref(), say.as_deref(), None);
     let mut cells = lists::entered(now, said.as_ref(), shape, drawn);
-    only(now, &mut cells)?;
+    let rows = kept_rows::at_least(own_rows(now)?, Some(&counts), &lists::TABLES);
+    unchecked::only_within(&mut cells, &LAYOUT, rows, most);
     draw_over(cells)?;
     Ok(true)
 }
@@ -105,10 +134,11 @@ pub(super) fn draw(state: &Listen, now: &Value, entered: bool) -> Result<bool, P
         None
     };
     let (said, on) = (stored(unrated::SAID)?, user_storage::get(on::KEY)?);
-    let drawn = (on.as_deref(), rows.as_deref(), counts.as_deref());
+    let drawn = (on.as_deref(), rows.as_deref(), None);
     let mut cells = lists::heard(state, now, said.as_ref(), drawn);
     if !own {
-        unchecked::under(&mut cells, own_rows(now)?);
+        let rows = kept_rows::at_least(own_rows(now)?, counts.as_deref(), &lists::TABLES[1..]);
+        unchecked::under_within(&mut cells, rows, LISTENER_CELLS);
     }
     let any = !cells.is_empty();
     if any {

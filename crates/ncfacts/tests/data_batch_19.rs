@@ -1,6 +1,7 @@
 //! Batch 19 of the ncfacts export, CamCraftLabs#1611 (docs/ncfacts-audit/batch-19.md):
 //! `okuma-osp-p300m`, the Okuma OSP-P300 for machining centres, in full.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use ncfacts::{Fact, FactSet};
@@ -26,6 +27,45 @@ fn text(f: &Fact) -> String {
 #[test]
 fn batch_19_count_matches_the_audit() {
     assert_eq!(facts().len(), WANT.1);
+}
+
+/// A group has one spelling (`01`, not `1`), so a rule for the group finds all its codes.
+#[test]
+fn batch_19_group_numbers_have_two_digits() {
+    for f in facts().iter().filter(|f| f.predicate == "in_modal_group") {
+        assert!(f.object.len() >= 2, "{}: group {}", f.subject, f.object);
+    }
+}
+
+/// The subjects to which the facts of one predicate give more than one value.
+fn two_values(facts: &[Fact], predicate: &str) -> Vec<String> {
+    let mut values: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for f in facts.iter().filter(|f| f.predicate == predicate) {
+        values.entry(&f.subject).or_default().insert(&f.object);
+    }
+    values.retain(|_, v| v.len() > 1);
+    values.into_keys().map(String::from).collect()
+}
+
+/// No claim is in the file twice, and no two facts say different things of one code, except
+/// where the manual does so itself: the audit lists those points ("Contradictions").
+#[test]
+fn batch_19_says_one_thing_of_each_code() {
+    let facts = facts();
+    let mut seen = BTreeSet::new();
+    for f in &facts {
+        let key = (
+            &f.subject,
+            &f.qualifier,
+            &f.predicate,
+            &f.object,
+            f.pdf_page,
+        );
+        assert!(seen.insert(key), "twice: {key:?}");
+    }
+    assert_eq!(two_values(&facts, "in_modal_group"), Vec::<String>::new());
+    assert_eq!(two_values(&facts, "modal"), ["G62", "G71"]);
+    assert_eq!(two_values(&facts, "power_on_default"), ["G17"]);
 }
 
 /// Only the programming manual is exported; the two alarm lists are held, and no exported

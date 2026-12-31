@@ -1,6 +1,6 @@
 # ncfacts export of knowledge-graph batch 36, batch 19: audit
 
-Audit of batch 19 (CamCraftLabs#1611), one new control: `okuma-osp-p300m`, the Okuma OSP-P300 for machining centers. This completes the control: the first part (187 facts the nc-lint rules rest on) stays byte-identical, and the rest of the programming manual is exported here. The rules follow the pilot and the earlier batches ([`docs/ncfacts-audit.md`](../ncfacts-audit.md), [`docs/decisions/2-ncfacts-schema.md`](../decisions/2-ncfacts-schema.md)). Page texts were read locally for the audit only; no page text, PDF or document-library file is in this repository. Held-out facts are listed by key and page only in [`batch-19-held.md`](batch-19-held.md).
+Audit of batch 19 (CamCraftLabs#1611), one new control: `okuma-osp-p300m`, the Okuma OSP-P300 for machining centers. This completes the control: the first part (189 facts, the ones that the nc-lint rules rest on and those around them) stays byte-identical, and the rest of the programming manual is exported here. The rules follow the pilot and the earlier batches ([`docs/ncfacts-audit.md`](../ncfacts-audit.md), [`docs/decisions/2-ncfacts-schema.md`](../decisions/2-ncfacts-schema.md)). Page texts were read locally for the audit only; no page text, PDF or document-library file is in this repository. Held-out facts are listed by key and page only in [`batch-19-held.md`](batch-19-held.md).
 
 ## Summary
 
@@ -11,7 +11,7 @@ Audit of batch 19 (CamCraftLabs#1611), one new control: `okuma-osp-p300m`, the O
 | Alarm and error list No. 2, ME37-009-R10 | 3454 | 2979 | 0 | whole source (incl. 475 unverified) | — | — |
 | **total** | **11887** | **9996** | **3078** | **8184** | **605** | **20** |
 
-The 3078 exported lines are the 187 of the first part plus 2891 new ones. The first part is unchanged and the rule set stays at 22 rules; the generator, which derives the groups of rule `OKUMA-OSP-P300M-01` from the data, now adds G33 to group 01 (a verified group 1 motion command, p. 288). The lathe set `okuma-osp-p300` is unchanged.
+The 3078 exported lines are the 189 of the first part plus 2889 new ones. Two facts were in both parts with the same key, object and page (G44 in a fixed cycle, p. 124; how long a modal G code stays valid, p. 61); the line of the first part is kept. No claim is in the file twice. The rule set stays at 23 rules; the decision file says what the new facts change in them. The lathe set `okuma-osp-p300` is unchanged.
 
 ## a. Wording (no copied text)
 
@@ -21,7 +21,18 @@ Same method as the earlier batches: `subject`, `qualifier`, `object` and `note` 
 |---|---|---|---|---|---|---|---|
 | 94 | 38 | 54 | 3 | 38 | 54 | 3 | 0 |
 
-Re-check after the rewords: 0 fields with an 8-word run. The three subject rewords are two facts of the NC optional parameter "Z-axis return feedrate" of the fixed cycles and one fact of the error-data parameter of the cutter R compensation calculation; each subject had run long, so it is now the plain parameter name.
+Re-check after the rewords: 0 fields with an 8-word run. (If a decimal such as 0.001 counts as two words, three notes have such a run: the unit lists of COPY P, p. 68, and of parameter bits 3 and 4, p. 246. They are values, not sentences.) The three subject rewords are two facts of the NC optional parameter "Z-axis return feedrate" of the fixed cycles and one fact of the error-data parameter of the cutter R compensation calculation; each subject had run long, so it is now the plain parameter name.
+
+### The first part
+
+In the first part each `object` and `note` has fewer than 8 words. The page check of the batch saw the longer wording. These fields are shorter than what it saw; each was read against its page again afterwards, and none had to change:
+
+- **Objects (10):** M, S and T one per block (p. 72); S before or with M03/M04 (p. 72); M52, M53 and M54 `is_a` (p. 129); fixed cycle and plane (p. 131); schedule program and `$` (p. 270); tool length offset on one axis (p. 76).
+- **Notes (all 36 of the first part):** G02 and G03 `takes_word` (4, p. 57); G15 and G16 `limit` and `takes_word` (4, p. 64); G30 P (p. 37); G41 and G42 `conflicts_with` (2 on p. 77, 2 on p. 124) and D (2, p. 77); G54 H (p. 76); G62 `conflicts_with` (p. 63); G71 Z (p. 139); G74 F, P and Q (p. 141); G81 `is_a` (p. 144); G84 F, P and Q (p. 147); G90 with G91 (p. 38); G97 with an axis move (p. 39); H `limit` and tool length offset (2, p. 76); M02 `is_a` (p. 297); M52 `is_a` and M54 `power_on_default` (2, p. 129); S `limit` (p. 72); fixed cycle `modal` (p. 131); the two program types (2, p. 14).
+
+### The numbers of the modal groups
+
+The code tables print one digit for groups 1 to 9. The facts write two (`01`), so that a rule for a group finds all its codes: G60 (p. 289) in the first part, and G172, G173, G178, G179 (p. 290) and NURBS (p. 293) in the second. A test holds all of them to two digits.
 
 ## b. Clean room
 
@@ -70,3 +81,20 @@ The facts of both sides are kept, and no rule takes a side:
 - **Range of G codes:** up to 599 in the address table (p. 19), but the G code table goes on to G618.
 - **T:** from 1 (p. 19) or from 0 (p. 72).
 - **G71:** the level stays set (p. 139), but the code table marks G71 as valid for one block (p. 289).
+- **G43:** p. 137 names it as the three-dimensional offset that a fixed cycle does not allow, but G43 cancels that offset and G44 turns it on (pp. 120, 123 and 288). P. 124 bans the offset in a fixed cycle without this mix-up, and the rule rests on p. 124.
+- **G62:** the mirror image stays on (p. 62), but the code table marks G62 as valid for one block (p. 289).
+- **G17 at power-on:** a parameter sets the plane (p. 56, and the mark in the table on p. 288), but the text on cutter radius compensation takes G17 as set (p. 77).
+- **M238 and M239:** M238 turns the software override on and M239 turns it off (p. 74); the M code table has the two the other way round (p. 302).
+- **M326 and M327:** M326 turns the torque monitor of synchronized tapping on and M327 turns it off (p. 75); the M code table has the two the other way round (p. 303).
+- **VTPNO:** the pot number of a tool (pp. 256 and 315), but also the panel output data (p. 317).
+
+`crates/ncfacts/tests/data_batch_19.rs` checks the groups, the modal marks and the power-on states: no other code has two values there. All subjects with more than one `is_a` fact (163) were read for this list.
+
+## Check against the pages
+
+A second reading, after the export, of the 2891 facts that the second part added:
+
+- **Sample:** 80 facts, drawn with Python's `random.Random(1625).sample` from the added lines in file order, each compared with its cited page. They are on 58 pages: 27 `is_a`, 19 `note`, 14 `modal`, 8 `limit`, 4 `takes_word`, 4 `word_meaning`, 4 `in_modal_group`. **0 of 80 are wrong.**
+- **Code tables, by script:** the timing and the modal mark of the M codes (pp. 297 to 308) and the modal and power-on marks of the G codes (pp. 288 to 292). 714 M code facts and 88 G code facts compared, 0 differ. M294, M295 and M296 have no modal mark in the table and were not compared.
+
+The page numbers in this file and in the facts are those of the PDF. The printed number is 13 lower (PDF page 137 is P-124).

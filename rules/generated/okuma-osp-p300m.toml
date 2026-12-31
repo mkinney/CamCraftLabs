@@ -5,25 +5,26 @@
 control = "okuma-osp-p300m"
 title = "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
 continuation = "$"
+cycles = ["G79", "G272", "G273", "G274", "G281", "G282", "G283", "G284"]
 
 [[rule]]
 id = "OKUMA-OSP-P300M-01"
 kind = "same_group"
 groups = [
-  ["G00", "G01", "G02", "G03", "G33"],
-  ["G15", "G16"],
+  ["G00", "G01", "G02", "G03", "G33", "G60", "G172", "G173", "G178", "G179"],
   ["G17", "G18", "G19"],
   ["G22", "G23"],
   ["G40", "G41", "G42", "G45", "G46", "G47"],
   ["G43", "G44"],
   ["G50", "G51"],
+  ["G73", "G74", "G76", "G79", "G80", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G89", "G281"],
   ["G93", "G94", "G95"],
   ["G61", "G64"],
   ["G20", "G21"],
   ["G68", "G69"],
 ]
 severity = "warning"
-fact = "G codes of one modal group (groups 01, 04, 05, 06, 07, 08, 09, 13, 14, 15, 24) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288)."
+fact = "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 24) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288)."
 source = { doc = "ME33-022-R7", page = 288 }
 from_facts = [
   { subject = "G00", predicate = "in_modal_group", object = "01", page = 288 },
@@ -31,8 +32,11 @@ from_facts = [
   { subject = "G02", predicate = "in_modal_group", object = "01", page = 288 },
   { subject = "G03", predicate = "in_modal_group", object = "01", page = 288 },
   { subject = "G33", predicate = "in_modal_group", object = "01", page = 288 },
-  { subject = "G15", predicate = "in_modal_group", object = "04", page = 288 },
-  { subject = "G16", predicate = "in_modal_group", object = "04", page = 288 },
+  { subject = "G60", predicate = "in_modal_group", object = "01", page = 289 },
+  { subject = "G172", predicate = "in_modal_group", object = "01", page = 290 },
+  { subject = "G173", predicate = "in_modal_group", object = "01", page = 290 },
+  { subject = "G178", predicate = "in_modal_group", object = "01", page = 290 },
+  { subject = "G179", predicate = "in_modal_group", object = "01", page = 290 },
   { subject = "G17", predicate = "in_modal_group", object = "05", page = 288 },
   { subject = "G18", predicate = "in_modal_group", object = "05", page = 288 },
   { subject = "G19", predicate = "in_modal_group", object = "05", page = 288 },
@@ -48,6 +52,20 @@ from_facts = [
   { subject = "G44", predicate = "in_modal_group", object = "08", page = 288 },
   { subject = "G50", predicate = "in_modal_group", object = "09", page = 288 },
   { subject = "G51", predicate = "in_modal_group", object = "09", page = 288 },
+  { subject = "G73", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G74", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G76", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G79", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G80", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G81", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G82", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G83", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G84", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G85", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G86", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G87", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G89", predicate = "in_modal_group", object = "11", page = 289 },
+  { subject = "G281", predicate = "in_modal_group", object = "11", page = 291 },
   { subject = "G93", predicate = "in_modal_group", object = "13", page = 289 },
   { subject = "G94", predicate = "in_modal_group", object = "13", page = 289 },
   { subject = "G95", predicate = "in_modal_group", object = "13", page = 289 },
@@ -58,7 +76,7 @@ from_facts = [
   { subject = "G68", predicate = "in_modal_group", object = "24", page = 289 },
   { subject = "G69", predicate = "in_modal_group", object = "24", page = 289 },
 ]
-why = "Two G codes of one group contradict each other: only one of them can act in a block. Only a warning: no claim says what the control does."
+why = "Two G codes of one group in a block contradict each other: a modal code is valid only until another code of its group comes, so one of the two is lost. Only a warning: no claim says which one the control keeps."
 
 [[rule]]
 id = "OKUMA-OSP-P300M-02"
@@ -193,18 +211,18 @@ why = "Cutter radius compensation starts only in G00 or G01 mode; in an arc mode
 [[rule]]
 id = "OKUMA-OSP-P300M-11"
 kind = "forbidden_while"
-codes = ["G30", "G41", "G42", "G43", "M06"]
+codes = ["G30", "G41", "G42", "G44", "M06"]
 state = "canned_cycle"
 severity = "warning"
-fact = "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.137): fixed cycle conflicts_with: G30 home position command; fixed cycle conflicts_with: G41, G42 cutter radius compensation; fixed cycle conflicts_with: G43 three-dimensional tool offset; fixed cycle conflicts_with: M06 tool change."
+fact = "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.137): fixed cycle conflicts_with: G30 home position command; fixed cycle conflicts_with: G41, G42 cutter radius compensation; fixed cycle conflicts_with: G44 (3D tool offset); fixed cycle conflicts_with: M06 tool change."
 source = { doc = "ME33-022-R7", page = 137 }
 from_facts = [
   { subject = "fixed cycle", predicate = "conflicts_with", object = "G30 home position command", page = 137 },
   { subject = "fixed cycle", predicate = "conflicts_with", object = "G41, G42 cutter radius compensation", page = 137 },
-  { subject = "fixed cycle", predicate = "conflicts_with", object = "G43 three-dimensional tool offset", page = 137 },
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "G44 (3D tool offset)", page = 124 },
   { subject = "fixed cycle", predicate = "conflicts_with", object = "M06 tool change", page = 137 },
 ]
-why = "A home position return G30, cutter radius compensation G41 or G42, the three-dimensional offset G43 and a tool change M06 are not allowed while a fixed cycle is active. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+why = "A home position return G30, cutter radius compensation G41 or G42, the three-dimensional tool offset G44 and a tool change M06 are not allowed while a fixed cycle is active. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
 
 [[rule]]
 id = "OKUMA-OSP-P300M-12"
@@ -369,3 +387,24 @@ from_facts = [
   { subject = "M02", predicate = "is_a", object = "End of program", page = 297 },
 ]
 why = "A main program ends with M02 or M30. Only a warning: a subprogram ends with RTS, which this check does not read."
+
+[[rule]]
+id = "OKUMA-OSP-P300M-23"
+kind = "same_group"
+groups = [["G53", "G54"], ["G53", "G55"], ["G53", "G56"], ["G53", "G57"], ["G53", "G58"], ["G53", "G59"]]
+severity = "warning"
+fact = "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.289): G53 in_modal_group: 10; G54 in_modal_group: 10; G55 in_modal_group: 10; G56 in_modal_group: 10; G57 in_modal_group: 10; G58 in_modal_group: 10; G59 in_modal_group: 10; modal G code note: valid until same-group code; tool length offset number note: can be changed without G53."
+source = { doc = "ME33-022-R7", page = 289 }
+from_facts = [
+  { subject = "G53", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G54", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G55", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G56", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G57", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G58", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "G59", predicate = "in_modal_group", object = "10", page = 289 },
+  { subject = "modal G code", predicate = "note", object = "valid until same-group code", page = 61 },
+  { subject = "tool length offset number", predicate = "note", object = "can be changed without G53", page = 76 },
+]
+why = "G53 cancels the tool length offset and G54 to G59 set it: in one block only one of the two can stay valid, so the tool may move without its length offset. Only a warning: no claim says which one the control keeps."
+suggest = [{ fix = "To set or change the offset, leave G53 out: the number can change without it. To cancel the offset, write G53 without G54 to G59.", trade_off = "None." }]

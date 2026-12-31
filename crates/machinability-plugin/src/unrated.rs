@@ -44,6 +44,16 @@ pub fn failed(token: &Value, p: &Plain, shape: Option<&Shape>) -> Value {
         "rows": rows(&rate_cells(p)), "first": rows(&first(t("status.not_rated_yet")))})
 }
 
+/// The line that a press said on the design `token` names and that is not about its shape, as of a saved log
+/// (CamCraftLabs#1602), from [`SAID`]'s value. The listener runs after the press and says it again, with
+/// nothing to measure, while the rating of another design is the current one.
+pub fn line_of<'a>(stored: Option<&'a Value>, token: &Value) -> Option<&'a str> {
+    let kept = stored?;
+    let own = rated::design_id(token).is_some_and(|id| kept["design"] == *id);
+    let plain = kept["shape"].is_null() && kept["jaws"].is_null();
+    kept["text"].as_str().filter(|_| own && plain)
+}
+
 /// Whether what `kept` says is still so on its design. A shape that could not be measured says nothing
 /// against it, but jaws must be seen to be there. `shape` is called only when `kept` has a shape.
 fn stands(kept: &Value, shape: impl FnOnce() -> Option<Shape>) -> bool {
