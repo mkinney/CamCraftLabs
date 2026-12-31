@@ -1,0 +1,1 @@
+- A sharp inside corner beside a round wall is now found (CamCraftLabs#1635): where a flat wall closes a round window, where two round walls meet, or at the root of a gear tooth. No end mill makes such a corner, and the part looked fine. A round wall that runs on smoothly, as at the end of a slot, still has no finding.

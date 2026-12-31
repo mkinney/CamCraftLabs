@@ -223,9 +223,10 @@ pub fn finding(rules: &Rules, g: Group, s: &Settings) -> Hit {
     hit(rules, spec)
 }
 
-/// The drafted walls of `brep` as findings, one for each angle and tool direction.
-pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
-    group(&faces(brep, s), s)
+/// The drafted walls of `brep` that `keep` takes as findings, one for each angle and tool direction.
+pub fn check(rules: &Rules, brep: &Brep, s: &Settings, keep: &dyn Fn(&Face) -> bool) -> Vec<Hit> {
+    let kept: Vec<Face> = faces(brep, s).into_iter().filter(|f| keep(f)).collect();
+    group(&kept, s)
         .into_iter()
         .map(|g| finding(rules, g, s))
         .collect()

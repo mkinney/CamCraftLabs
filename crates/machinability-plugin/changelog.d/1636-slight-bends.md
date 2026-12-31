@@ -1,0 +1,1 @@
+- A slight bend in the wall of a closed pocket is no longer called a sharp corner that cannot be made (CamCraftLabs#1636). A bend of less than 50 degrees counts only when the smallest tool leaves at least 0.1 mm in it, so a round pocket drawn with many short flats has no such findings. The corners of a square or a hexagon always count.

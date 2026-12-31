@@ -195,6 +195,7 @@ fn corners(n: usize) -> Vec<Target> {
             faces: vec![],
             length: 1.0,
             angle: std::f64::consts::FRAC_PI_2,
+            round: None,
         })
         .collect()
 }

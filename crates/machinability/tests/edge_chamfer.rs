@@ -156,27 +156,21 @@ fn a_chamfer_at_no_stock_angle_is_costly_and_not_also_an_odd_angle() {
         chamfer.what
     );
     assert!(chamfer.why.text.contains("sine vise or a tilting table"));
-    let face = a
-        .marks
-        .iter()
-        .zip(&a.report.findings)
-        .find(|(_, f)| f.what.contains("chamfer on an edge"))
-        .map(|(m, _)| m.faces.clone())
-        .expect("chamfer mark");
-    for (m, f) in a.marks.iter().zip(&a.report.findings) {
-        if f.rule_id == "MACH-ODD-ANGLE" {
-            assert!(
-                !m.faces.iter().all(|x| face.contains(x)),
-                "the chamfer is also an odd angle: {}",
-                f.what
-            );
-        }
+    // The one setup of the plan is from the back: the side of the tool cuts every tilted wall there
+    // (CamCraftLabs#1639).
+    assert_eq!(a.setup_directions, ["back"]);
+    let odd = |a: &machinability::Analysis| -> Vec<Vec<usize>> {
+        let marks = a.marks.iter().filter(|m| m.rule_id == "MACH-ODD-ANGLE");
+        marks.map(|m| m.faces.clone()).collect()
+    };
+    assert!(odd(&a).is_empty(), "{:?}", odd(&a));
+    // From the top the other tilted faces are odd angles, and the chamfer is not also one.
+    let a = analyze("turned", &turned, &Settings::default()).expect("analyze");
+    let chamfer = a.marks.iter().find(|m| m.rule_id == RULE);
+    let face = &chamfer.expect("chamfer mark").faces;
+    assert!(!odd(&a).is_empty());
+    for faces in odd(&a) {
+        let same = faces.iter().all(|x| face.contains(x));
+        assert!(!same, "the chamfer is also an odd angle: {faces:?}");
     }
-    // The other tilted faces are still odd angles.
-    assert!(
-        a.report
-            .findings
-            .iter()
-            .any(|f| f.rule_id == "MACH-ODD-ANGLE")
-    );
 }
