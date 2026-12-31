@@ -6,7 +6,7 @@
 //! turns every button off that it does not turn on itself ([`only`]).
 //! Provenance: our own code.
 
-use crate::rows::{path, rows_of};
+use crate::rows::{paths, rows_of};
 use crate::{Cell, Widget, kept_rows, switch};
 
 /// The user storage key of [`note`]'s text.
@@ -126,16 +126,14 @@ fn empty(
     mut left: Vec<(&str, &str, std::ops::Range<usize>)>,
     most: usize,
 ) {
+    left.retain(|(.., rows)| !rows.is_empty());
     left.sort_by_key(|(.., rows)| rows.len());
     let all: usize = left.iter().map(|(.., rows)| rows.len()).sum();
     page.reserve(all.min(most.saturating_sub(page.len())));
     for (bind, column, rows) in left {
-        for k in rows {
-            if page.len() >= most {
-                return;
-            }
-            page.push((path(bind, k, column), Cell::Text(String::new())));
-        }
+        let room = most.saturating_sub(page.len());
+        let paths = paths(bind, rows, column).take(room);
+        page.extend(paths.map(|p| (p, Cell::Text(String::new()))));
     }
 }
 

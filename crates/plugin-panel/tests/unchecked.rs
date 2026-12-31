@@ -156,4 +156,11 @@ fn only_the_page_is_left() {
         assert_eq!(left.len(), cells);
         assert_eq!(left[0].0, "/findings/1/text");
     }
+    for (from, to) in [(0, 1234), (7, 12), (99, 101), (995, 1003)] {
+        let mut left = vec![];
+        let long = vec![("findings", "text", to)];
+        tails(&mut left, &[("findings", from)], &long, usize::MAX);
+        let want = (from..to).map(|k| format!("/findings/{k}/text"));
+        assert!(left.into_iter().map(|(p, _)| p).eq(want), "{from} to {to}");
+    }
 }
