@@ -107,6 +107,9 @@ plugins from a file only.)
    first speed and feed, and what to measure. It also saves a page to print,
    `machinability-make-it.html`. It is advice: run the program in the air first.
 
+The plugin's texts in every language but English are machine translations that no native speaker has
+reviewed, the safety lines included.
+
 After you change the design, the panel says the rating is out of date: click **Check part**. The
 full guide, with every button and setting, is
 [docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
