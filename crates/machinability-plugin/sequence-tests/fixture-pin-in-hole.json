@@ -3,7 +3,7 @@
   "design": "deep_hole.sc",
   "steps": [
     {"command": "solid.cylinder", "params": {"radius": 1, "height": 40, "base": [0, 0, 6], "body_name": "Fixture: pin"}},
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-HOLE-DEEP": 1}}},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-HOLE-DEEP": 1}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 2, "rule": "MACH-HOLE-DEEP"}}}},
     {"entry": "fix-shorten", "params": {"panel": "machinability", "event": "press"},
      "expect": {"applied": true, "action": "shorten", "rule": "MACH-HOLE-DEEP"}},

@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#310, the owner's second bulk button: Rate, Fix this corner, Check part, click a sharp corner, Fix all sharp corners. The other 71 corners are rounded in one step.",
   "design": "slot_plate.sc",
   "steps": [
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1},
      "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
     {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},
      "expect": {"applied": true, "corners": 1, "sharp_corners_left": 71}},

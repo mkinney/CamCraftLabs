@@ -109,6 +109,7 @@
   "error.design_changed": "konstruktionen har ändrats sedan den bedömdes; bedöm den igen",
   "error.field": "{field}: {reason}",
   "error.finding_number": "ange ett anmärkningsnummer (1, 2, ...)",
+  "error.folder_busy": "en annan körning skriver hela tiden sin del till arbetskatalogen, så den här kunde inte läsa sin egen; inget ändrades: kör igen med färre körningar samtidigt",
   "error.intent.both": "både angivet och borttaget i samma anrop",
   "error.intent.field": "`{field}` är inte ett fält i bearbetningsavsikten; fälten är {fields}",
   "error.intent.object": "bearbetningsavsikten är inte ett objekt",

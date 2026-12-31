@@ -5,8 +5,9 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, ui_v2 as ui};
+use super::craft::plugin::{control, log};
 use super::drawn::{current, draw_kept, status};
+use super::quiet::ui;
 use super::{
     checked, export, fingerprint, hinge_marks, invalid, limits, no_place, parts, run, say,
     settings_for, step, token, values_for, with_pick,

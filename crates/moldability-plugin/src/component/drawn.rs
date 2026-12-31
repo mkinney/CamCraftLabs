@@ -2,9 +2,10 @@
 //! the listener reads (stale.rs) and the panel in the work folder (kept.rs, CamCraftLabs#1386).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
+use super::craft::plugin::files;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{files, ui_v2 as ui, user_storage};
 use super::lists::keep_for;
+use super::quiet::{self, ui, user_storage};
 use super::{fingerprint, invalid, language, stored, to_wit, token};
 use crate::kept::{self, Failed, Kept};
 use crate::layout::LAYOUT;
@@ -71,6 +72,9 @@ pub(super) fn draw_kept(
 
 /// Writes `panel` to the work folder, from where [`current`] reads it, and draws nothing.
 pub(super) fn write_kept(panel: &Kept) -> Result<(), PluginError> {
+    if quiet::on() {
+        return Ok(());
+    }
     let bytes = serde_json::to_vec(panel).map_err(|e| invalid("panel", e))?;
     files::write_file(crate::WORK_GRANT, kept::FILE, &bytes)
 }

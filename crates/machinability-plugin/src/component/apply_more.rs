@@ -8,14 +8,15 @@
 
 use super::apply::{FixFailed, FixFrom, refuse, take_back};
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, user_storage};
+use super::craft::plugin::{control, log};
+use super::quiet::user_storage;
 use super::read;
 use super::relieve::{Of, relieve};
 use super::{
-    bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, shown, stored, token,
+    bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, settings_of, shown,
+    stored, token,
 };
 use crate::fixmore::{self, Planned, Which};
-use crate::options;
 use crate::placed::Part;
 use crate::text::{t, tf};
 use machinability::chamferfix::{self, Bevel};
@@ -137,12 +138,9 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             fixmore::which(params).map_err(|e| unchanged(invalid("finding", e)))?,
         ),
     };
-    let saved = stored("settings")
-        .map_err(unchanged)?
-        .unwrap_or_else(|| json!({}));
     // The design's machining intent over the saved settings (CamCraftLabs#395).
-    let (s, used, design) =
-        super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
+    let values = settings_of(params).map_err(unchanged)?;
+    let (s, used, design) = super::intent::settings(&values).map_err(unchanged)?;
     // The part's bodies only: a design with the jaws of Show jaws drawn is one body still
     // (CamCraftLabs#1250), and the export leaves the fixture bodies out too.
     let all = bodies().map_err(unchanged)?;

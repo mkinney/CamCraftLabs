@@ -109,6 +109,7 @@
   "error.design_changed": "el diseño ha cambiado desde que se valoró; valórelo de nuevo",
   "error.field": "{field}: {reason}",
   "error.finding_number": "indique un número de hallazgo (1, 2, ...)",
+  "error.folder_busy": "otra ejecución sigue escribiendo su pieza en la carpeta de trabajo, así que esta no pudo leer la suya; no se cambió nada: ejecútela otra vez, con menos ejecuciones al mismo tiempo",
   "error.intent.both": "indicado y quitado en la misma llamada",
   "error.intent.field": "`{field}` no es un campo de la intención; los campos son {fields}",
   "error.intent.object": "la intención no es un objeto",

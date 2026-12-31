@@ -5,12 +5,13 @@
 //! Provenance: our own code against SolidCraft's design storage (`docs/plugins.md`, "Design
 //! storage (`storage@0.1`)", Apache-2.0), v0.60.2.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui, user_storage};
+use super::quiet::{self, ui, user_storage};
 use super::requirement::document;
 use super::{invalid, rate_run, run, status, stored, token};
-use crate::options::PANEL;
-use crate::tapped::{self, KEY, PROPOSED};
+use crate::options::{PANEL, is_panel_event};
+use crate::tapped::{self, Change, KEY, PROPOSED};
 use machinability::Analysis;
 use serde_json::{Value, json};
 
@@ -37,7 +38,16 @@ pub(super) fn confirm(params: &Value) -> Result<Value, PluginError> {
     let change = tapped::change(params).map_err(|e| invalid(KEY, e))?;
     let design = token()?;
     let id = crate::rated::design_id(&design);
-    let proposed = tapped::proposed_for(stored(PROPOSED)?.as_ref(), id.as_deref());
+    let kept = stored(PROPOSED)?;
+    let proposed = match &change {
+        // The rating of a program is not kept (CamCraftLabs#1631), so its proposals are found again.
+        Change::Proposed
+            if !tapped::is_of(kept.as_ref(), id.as_deref()) && !is_panel_event(params) =>
+        {
+            tapped::proposed(&rate_run(&json!({ "panel": PANEL }), false)?.1.analysis)
+        }
+        _ => tapped::proposed_for(kept.as_ref(), id.as_deref()),
+    };
     let (now, write) =
         tapped::apply(&document()?, &change, &proposed).map_err(|e| invalid(KEY, e))?;
     let Some(doc) = write else {
@@ -48,7 +58,8 @@ pub(super) fn confirm(params: &Value) -> Result<Value, PluginError> {
     };
     run("storage.set", &json!({ "document": doc }))?;
     // The panel's rating used the old list: rate again with the saved settings.
-    let (mut reply, _) = rate_run(&json!({ "panel": PANEL }), false)?;
+    let press = json!({ "panel": PANEL });
+    let (mut reply, _) = rate_run(if quiet::on() { params } else { &press }, false)?;
     // Without its own words the press looks as if it did nothing (CamCraftLabs#1498).
     if let Some(text) = tapped::checked(&now) {
         status(&text)?;

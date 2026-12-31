@@ -109,6 +109,7 @@
   "error.design_changed": "designet er ændret, siden det blev vurderet; vurdér det igen",
   "error.field": "{field}: {reason}",
   "error.finding_number": "angiv et anmærkningsnummer (1, 2, ...)",
+  "error.folder_busy": "en anden kørsel bliver ved med at skrive sin del til arbejdsmappen, så denne kunne ikke læse sin egen; intet blev ændret: kør igen med færre kørsler på samme tid",
   "error.intent.both": "angivet og fjernet i samme kald",
   "error.intent.field": "`{field}` er ikke et felt i forudsætningerne; felterne er {fields}",
   "error.intent.object": "forudsætningerne er ikke et objekt",

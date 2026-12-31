@@ -3,7 +3,7 @@
   "design": "draft.sc",
   "steps": [
     {
-      "entry": "check",
+      "entry": "check", "dialog": true,
       "params": {},
       "expect": {
         "finding_count": 3,

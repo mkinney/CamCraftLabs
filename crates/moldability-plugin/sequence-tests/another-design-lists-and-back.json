@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#1515: another design is opened while the panel shows a check. The second design.changed listener takes the check out of the tabs All and Pour, the step into the workspace draws the page there, and both listeners give the panel back on the checked design.",
   "design": "draft.sc",
   "steps": [
-    {"entry": "check", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"rules": {"MOLD-CORNER": 1}}},
+    {"entry": "check", "dialog": true, "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"rules": {"MOLD-CORNER": 1}}},
     {"entry": "leave", "params": {"design": {"document_id": "another-design", "revision": "seq:1"}}, "expect": {"lists_of_the_check": false}},
     {"entry": "changed", "params": {"workspace": "moldability", "design": {"document_id": "another-design", "revision": "seq:2"}}, "expect": {"checked": false}},
     {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}},

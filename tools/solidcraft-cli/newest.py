@@ -29,6 +29,7 @@ FILES = (
     ("SOLIDCRAFT_SHA256_LINUX_AARCH64", "linux-aarch64.tar.gz"),
     ("SOLIDCRAFT_SHA256_MACOS_X86_64", "macos-x86_64.zip"),
     ("SOLIDCRAFT_SHA256_MACOS_AARCH64", "macos-aarch64.zip"),
+    ("SOLIDCRAFT_SHA256_WINDOWS_X64", "windows-x64.zip"),
 )
 
 
@@ -75,7 +76,7 @@ def issue(release, now):
         MARKER,
         f"The newest stable SolidCraft is [{version}]({page}). We test with {now}.",
         "",
-        "Put these lines at the top of `tools/solidcraft-cli/pin.env`, in place of the same five:",
+        "Put these lines at the top of `tools/solidcraft-cli/pin.env`, in place of the same six:",
         "",
         "```",
         *lines(release),

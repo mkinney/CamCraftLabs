@@ -3,7 +3,7 @@
   "design": "clean.sc",
   "user_data": {"settings": {"material": "aluminum-6061"}},
   "steps": [
-    {"entry": "rate", "params": {},
+    {"entry": "rate", "dialog": true, "params": {},
      "expect": {"reply_format": 1, "update_note": "Plugin updated: restart SolidCraft to finish the update if \"could not refresh\" still shows above."}},
     {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
      "expect": {"reply_format": 1, "update_note": "Plugin updated: restart SolidCraft to finish the update if \"could not refresh\" still shows above."}},
