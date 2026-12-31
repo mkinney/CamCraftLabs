@@ -33,12 +33,14 @@ def read(path):
 
 
 def children(parent, proc="/proc"):
-    """The processes that `parent` started, as (KiB in memory, id), the largest first."""
+    """The processes that `parent` started, as (KiB in RAM and swap, id), the largest first."""
     found = []
     for pid in filter(str.isdigit, os.listdir(proc)):
         status = read(os.path.join(proc, pid, "status"))
         if field(status, "PPid") == parent:
-            found.append((field(status, "VmRSS") or 0, int(pid)))
+            # A line that is not there counts as nothing: a process that has ended has neither.
+            size = (field(status, "VmRSS") or 0) + (field(status, "VmSwap") or 0)
+            found.append((size, int(pid)))
     return sorted(found, reverse=True)
 
 
@@ -61,7 +63,7 @@ def look(parent, proc="/proc", kill=os.kill):
 
 def guard():
     """Watches this process's SolidCrafts until the process ends. Returns a function that says the most
-    memory that they had together so far."""
+    memory, RAM and swap, that they had together so far."""
     if not os.path.isfile("/proc/meminfo"):
         return lambda: "not measured: no /proc here"
     most = [0]
@@ -75,4 +77,4 @@ def guard():
 
     stop = threading.Event()
     threading.Thread(target=watch, daemon=True).start()
-    return lambda: f"at most {most[0] // 1024} MiB in all SolidCrafts together, seen each {SECONDS} s"
+    return lambda: f"at most {most[0] // 1024} MiB of RAM and swap in all SolidCrafts together, seen each {SECONDS} s"

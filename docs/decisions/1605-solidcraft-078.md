@@ -23,10 +23,13 @@ summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and
 `apps/solidcraft-cli/src/plugin.rs` are byte-identical. `docs/plugins.md` gains one paragraph: a
 run that an agent starts uses the plugin's approved folder only where that agent may go too. The
 engine also leaves out an approved folder that a link has since taken to a network share. Both can
-only refuse more than before.
+only refuse more than before. The plugin host, `crates/craft-plugin-wasm`, did change: it keeps the reply of
+`ui-provider.describe` per component and no longer charges its fuel to the entry, with no effect seen on our
+plugins.
 
 One script rule changed: a `solid.move` with `copy: true` and no name can no longer be called `Move1`.
-Our scripts give each move a name and never copy.
+The scripts that our plugins write give each move a name. Some moves in `tools/solidcraft-parts/relief/` and in
+`sequence-tests/relief-square-key.json` of Machinability have none. No script of ours copies, so the rule touches none.
 
 **What differs in the corpus** (the 62 other designs give the report of 0.77.0: bodies, counts, returns, limits).
 
