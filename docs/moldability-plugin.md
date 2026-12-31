@@ -172,8 +172,9 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   error.
 - The call of a script or an agent keeps nothing (CamCraftLabs#1631): a `check` that leaves out a field which
   the dialog always sends, and a fix, **Make mold** or `export-report` with settings that no press in the
-  panel sent (`src/call.rs`). The saved settings, the panel and the selection stay as they are, so calls at
-  the same time do not stop each other. Each run reads only its own STEP export, as in the
+  panel sent (`src/call.rs`). The saved settings and the panel's check stay as they are, so calls at
+  the same time do not stop each other. The selection stays too, but **Make mold** clears it when it has made
+  the mold (CamCraftLabs#1678). Each run reads only its own STEP export, as in the
   [machinability plugin](machinability-plugin.md) ("A call keeps nothing"), and the CI checks 40 times, 8 at
   a time (`ci/at_once_check.py`). Two runs from the dialog that save at the same moment: SolidCraft keeps the first
   and refuses the second, sometimes with "permission denied: user-storage: ... the settings were not saved ...". No

@@ -15,7 +15,9 @@ no new permission and no new command.
 
 **A changed behaviour is named as one.** In 0.4.0 the check of a script was drawn in the user's panel and its settings
 were saved. Now it keeps nothing ([1631-a-call-keeps-nothing.md](1631-a-call-keeps-nothing.md)). Who used a script to
-fill the panel notices that, so the notes do not hide it under "Fixed".
+fill the panel notices that, so the notes do not hide it under "Fixed". The notes promise the selection only for a
+check, a fix and a report with settings: a script's **Make mold** still clears it when it has made the mold
+(CamCraftLabs#1678), and this release does not change that.
 
 **Dropped.** From the notes: the entry on the short reason in two other languages, and the new translation
 (CamCraftLabs#1107), for the reason in [1593-moldability-040.md](1593-moldability-040.md): the notes say nothing about
