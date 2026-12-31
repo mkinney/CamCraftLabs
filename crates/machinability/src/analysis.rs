@@ -151,8 +151,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     // One look for a sheet serves both: its rays are a good part of the work on a large part.
     let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
-    let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
-    let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
+    let skin = strip.as_ref().map(|sh| other_ways::skin(brep, sh));
+    let strip = strip.zip(skin.transpose()?);
+    let seen = strip.as_ref().map(|(sh, skin)| (sh, *skin));
+    let other_ways = other_ways::find(brep, &mesh, seen, s, (&mat_id, &mat))?;
+    // Bent sheet is only what one flat piece bends to (CamCraftLabs#1629).
+    let sheet = strip.filter(|(_, skin)| skin.is_one_piece());
+    let sheet = sheet.map(|(sh, _)| sh);
+    let sheet = sheet.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
     if let Some(sh) = &sheet {
         hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }

@@ -108,6 +108,7 @@ pub mod sheet_bend;
 pub mod sheet_corners;
 pub mod sheet_flat;
 pub mod sheet_holes;
+mod sheet_skins;
 pub mod shop;
 pub mod sizes;
 mod slanted_end;

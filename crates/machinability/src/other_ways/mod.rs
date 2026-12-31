@@ -8,11 +8,14 @@
 //! data/machinability/other-ways.json with the page that each is from.
 
 pub mod bend;
+mod creases;
+mod flat_piece;
+mod laid;
 mod pieces;
 mod plate;
 mod rings;
 mod turn;
-mod unroll;
+pub mod unroll;
 
 pub(crate) use turn::revolved;
 
@@ -254,21 +257,25 @@ fn saves(w: &OtherWay, volume: f64) -> bool {
     }
 }
 
+/// What the skin of the sheet `sh` is, with the neutral axis of the table.
+pub fn skin(brep: &Brep, sh: &Sheet) -> Result<unroll::Skin, String> {
+    Ok(unroll::skin(brep, sh, table()?.neutral_axis.k))
+}
+
 /// The other ways for this part, the one that fits best first. With the owner's machines in the
 /// settings, the ways that can be done there come first. `strip` is the part as a sheet of at most
-/// [`bend::THIN`].
+/// [`bend::THIN`], with what its skin is ([`skin`]).
 pub fn find(
     brep: &Brep,
     mesh: &Mesh,
-    strip: Option<&Sheet>,
+    strip: Option<(&Sheet, unroll::Skin)>,
     s: &Settings,
     (id, m): (&str, &Material),
 ) -> Result<Vec<OtherWay>, String> {
     let table = table()?;
     let metal = is_metal(m);
     let weld = table.weld.materials.iter().any(|x| x == id);
-    let strip = strip.filter(|sh| !sh.bends.is_empty());
-    let strip = strip.map(|sh| (sh, unroll::skin(brep, sh, table.neutral_axis.k)));
+    let strip = strip.filter(|(sh, _)| !sh.bends.is_empty());
     let mut out: Vec<OtherWay> = Vec::new();
     // The shape is one of these: the first that fits has it.
     if metal && !table.not_bent.iter().any(|x| x == id) {

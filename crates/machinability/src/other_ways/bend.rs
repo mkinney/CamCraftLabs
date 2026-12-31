@@ -18,15 +18,15 @@ pub const THIN: f64 = 0.25;
 /// Slack in mm on a thickness step and on a radius, for the rounding of a STEP file.
 const SLACK: f64 = 0.01;
 
-/// The bent strip, when the part is one and each of its bends is round. A frame or a tube is none:
-/// bending alone does not close a ring.
+/// The bent strip, when the part is one and each of its bends is round. A frame, a tube or a closed
+/// box is none: bending alone does not close a ring or a corner (CamCraftLabs#1629).
 pub fn find(
     brep: &Brep,
     (sh, skin): (&Sheet, Skin),
     material: (&str, &Material),
     table: &Table,
 ) -> Option<OtherWay> {
-    if !sh.sharp.is_empty() || skin == Skin::Closed {
+    if !sh.sharp.is_empty() || !skin.is_one_piece() {
         return None;
     }
     let inner = sh.bends.iter().filter_map(|b| brep.faces.get(b.0)?.radius);
@@ -36,10 +36,6 @@ pub fn find(
     let (mut detail, mut sources, mut size) = (Vec::new(), Vec::new(), None);
     let mut tools: &[&str] = &["press", "vise"];
     let what = match skin {
-        Skin::Curved => {
-            tools = &[];
-            tr!("way.roll.what", t = thick, r = f2(r))
-        }
         Skin::Flat([_, w, l]) => {
             size = Some([sh.thickness, w, l].map(r3));
             detail.push(tr!("way.bend.flat", k = table.neutral_axis.k));
@@ -50,8 +46,10 @@ pub fn find(
                 tr!("way.bend.what_maybe", t = thick, w = f1(w), l = f1(l))
             }
         }
-        _ if radius.known => tr!("way.bend.what_sheet", t = thick),
-        _ => tr!("way.bend.what_sheet_maybe", t = thick),
+        _ => {
+            tools = &[];
+            tr!("way.roll.what", t = thick, r = f2(r))
+        }
     };
     // A plate that is rolled has no bend line, and its radius is named only when it is too small.
     if skin != Skin::Curved || radius.small {

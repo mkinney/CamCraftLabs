@@ -30,16 +30,18 @@ pub struct Sheet {
     pub bends: Vec<(usize, usize)>,
     /// The bends with no inside radius (sheet_bend.rs).
     pub sharp: Vec<SharpBend>,
+    /// The faces with the thickness of the sheet behind them.
+    pub skins: Vec<usize>,
 }
 
 /// Thickness behind a face point: the distance into the part to the next face.
-fn depth_behind(mesh: &Mesh, p: V, n: V) -> Option<f64> {
+pub(crate) fn depth_behind(mesh: &Mesh, p: V, n: V) -> Option<f64> {
     let o = add(p, scale(n, -1e-3));
     mesh.hit(o, scale(n, -1.0)).map(|(t, _)| t + 1e-3)
 }
 
 /// The thickness tolerance of one sheet: 5 % of it, at least 0.02 mm.
-fn tol(t: f64) -> f64 {
+pub(crate) fn tol(t: f64) -> f64 {
     (0.05 * t).max(0.02)
 }
 
@@ -89,6 +91,7 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet
         share,
         bends,
         sharp,
+        skins: crate::sheet_skins::skins(brep, mesh, acc, t),
     })
 }
 
