@@ -20,6 +20,7 @@ import fetch_gh  # noqa: E402
 import home  # noqa: E402
 import plugins_page as pp  # noqa: E402
 import test_topbar  # noqa: E402
+import tool_registry  # noqa: E402
 import topbar  # noqa: E402
 
 COMMIT = test_topbar.COMMIT
@@ -34,7 +35,8 @@ def data() -> dict:
     files = ["commands:file", "files:read", "files:write"]
     return {"mkinney/solidcraft-machinability": release(permissions=[*files, "clock"]),
             "mkinney/solidcraft-moldability": release(permissions=files),
-            "mkinney/solidcraft-make-parametric": release(), "mkinney/solidcraft-nc2sc": release("1.0.0")}
+            "mkinney/solidcraft-make-parametric": release(), "mkinney/solidcraft-nc2sc": release("1.0.0"),
+            "mkinney/pdf2sc": {"tag": "v0.0.9", "published": "2031-02-03T04:05:06Z"}}
 
 
 def section(html: str, name: str) -> str:
@@ -45,8 +47,8 @@ class PluginsPageTests(unittest.TestCase):
     def test_each_plugin_has_what_the_issue_asks_for(self):
         html = pp.render(data(), COMMIT)
         self.assertEqual(re.findall(r'<section class="plugin" id="([^"]+)"', html),
-                         ["machinability", "moldability", "nc2sc", "make-parametric"])
-        for name in home.plugin_names():
+                         ["machinability", "moldability", "nc2sc", "make-parametric", "pdf2sc"])
+        for name in sorted({*home.plugin_names()} - {*home.own_plugins()}):
             part, repo = section(html, name), f"https://github.com/mkinney/solidcraft-{name}"
             with self.subTest(plugin=name):
                 self.assertEqual(part.count("<img "), 3)
@@ -60,6 +62,49 @@ class PluginsPageTests(unittest.TestCase):
         self.assertIn('href="../machinability/">Try it in your browser', section(html, "machinability"))
         self.assertIn('href="../nc2sc/">Try it in your browser', section(html, "nc2sc"))
         self.assertNotIn("Try it in your browser", section(html, "make-parametric"))
+
+    def test_a_plugin_of_another_repository_says_that_it_is_early(self):
+        """pdf2sc releases its plugin itself (CamCraftLabs#1615): no pictures, but a notice first."""
+        self.assertEqual(home.own_plugins(), {"pdf2sc": "mkinney/pdf2sc"})
+        part, repo = section(pp.render(data(), COMMIT), "pdf2sc"), "https://github.com/mkinney/pdf2sc"
+        self.assertIn("Version 0.0.9 · released", part)
+        self.assertRegex(part, r'<p class="plugin-early">An alpha, not ready for real work: a wrong part is possible')
+        for want in ("<code>mkinney/pdf2sc</code>", f'href="{repo}/releases/tag/v0.0.9"', f'href="{repo}/issues/new/choose"',
+                     f'href="{repo}/blob/main/plugin/CHANGELOG.md"', 'href="../pdf2sc/">Try it in your browser'):
+            self.assertIn(want, part)
+        self.assertNotIn("<img", part)
+        guide = f'<a href="{repo}/blob/main/docs/plugin.md#install-update-remove">Its guide</a> says which SolidCraft version'
+        self.assertIn(guide, part)
+        listed = section(pp.render(data() | {"mkinney/pdf2sc": release()}, COMMIT), "pdf2sc")
+        self.assertIn("needs SolidCraft 8.7.6 or later", listed)
+        self.assertNotIn("Its guide</a>", listed)  # the release says it itself
+
+    def test_the_plugin_of_each_tool_repository_is_on_the_page(self):
+        """A tool that lives in a repository of its own and has a plugin there: its plugin has an entry."""
+        sources = [e["source"] for e in pp.entries()]
+        for tool, repo in tool_registry.taken().items():
+            with self.subTest(tool=tool):
+                self.assertTrue(any(s.startswith(f"https://github.com/{repo}/") for s in sources))
+
+    def test_a_plugin_that_renames_steps_says_so(self):
+        """What Make Parametric does to a design is the list of commands in its manifest (CamCraftLabs#1615)."""
+        root = HERE.parent.parent
+        code = (root / "crates/make-parametric-plugin/src/manifest.rs").read_text(encoding="utf-8")
+        self.assertIn('"timeline.rename"', code)
+        self.assertIn('"timeline.group"', code)
+        repo = root / "release/solidcraft-make-parametric/repo"
+        for text in (section(pp.render(data(), COMMIT), "make-parametric"), (repo / "README.md").read_text(encoding="utf-8"),
+                     (repo / "docs/workshop.md").read_text(encoding="utf-8")):
+            self.assertIn("Tidy history", text)
+            self.assertRegex(text, r"renames\s+steps\s+and\s+puts\s+them\s+into\s+folders")
+            self.assertNotRegex(text, r"only\s+reads\s+the\s+design")
+
+    def test_a_problem_is_reported_in_the_repository_of_the_plugin(self):
+        for name in ("moldability", "make-parametric"):
+            with self.subTest(plugin=name):
+                text = (HERE.parent.parent / "release" / f"solidcraft-{name}" / "repo" / "README.md").read_text(encoding="utf-8")
+                self.assertIn(f"https://github.com/mkinney/solidcraft-{name}/issues/new/choose", text)
+                self.assertNotRegex(text, r"its\s+issues|issue\s+in\s+CamCraftLabs")
 
     def test_the_top_says_once_what_holds_for_all_and_nothing_says_translated(self):
         html = pp.render(data(), COMMIT)
@@ -179,6 +224,20 @@ class ReleaseDataTests(unittest.TestCase):
         self.assertIn("repos/o/good/contents/solidcraft-workshop.json?ref=v1.2.3", asked[1])
         self.assertEqual(sum(a[0] == "api" for a in asked), 2)  # an odd tag never goes into an address
         self.assertEqual(err.getvalue().count("warning"), 3)
+
+    def test_the_facts_of_a_tool_repository_and_a_failure_that_leaves_them_out(self):
+        def ask(*args):
+            if args[0] == "release":
+                return {"tagName": "v1.2.3", "publishedAt": "2031-02-03T04:05:06Z"}
+            if "n=bad" in args:
+                raise subprocess.CalledProcessError(1, "gh", stderr="HTTP 502")
+            return {"data": {"repository": {"pullRequests": {"totalCount": 41}}}}
+
+        with redirect_stderr(io.StringIO()) as err:
+            got = fetch_gh.tool_facts(["o/good", "o/bad"], ask)
+        self.assertEqual(got["o/good"], {"tag": "v1.2.3", "published": "2031-02-03T04:05:06Z", "merged": 41})
+        self.assertEqual(got["o/bad"], {"tag": "v1.2.3", "published": "2031-02-03T04:05:06Z"})
+        self.assertEqual(err.getvalue().count("warning"), 1)
 
 
 if __name__ == "__main__":
