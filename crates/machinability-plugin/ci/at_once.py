@@ -113,7 +113,7 @@ def main(argv, plugin=MACHINABILITY, install=install_zip):
 
     def saved_value():
         with open(record, encoding="utf-8") as r:
-            return json.load(r)["settings"][field]
+            return json.load(r)["settings"].get(field)
 
     todo = jobs(plugin)
     alone = {}

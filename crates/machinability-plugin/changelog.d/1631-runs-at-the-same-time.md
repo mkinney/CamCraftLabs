@@ -1,0 +1,3 @@
+- Fixed: ratings by scripts and agents at the same time no longer stop each other. A script's or an agent's call keeps nothing: your saved settings, the panel and its log stay as they are (CamCraftLabs#1631).
+- Fixed: a rating beside others could read the part that another run had just written. Each run now takes only its own export (CamCraftLabs#1631).
+- Changed: a fix, **Show jaws** and **Make it** called by a script or an agent use the settings that the call gives and the defaults, as its rating did already, not the ones saved in the dialog. The fix calls in the reply carry the settings of the rating (CamCraftLabs#1631).

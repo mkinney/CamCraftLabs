@@ -177,6 +177,9 @@ machinability.fix {"finding": 3}
 machinability.rate {}
 ```
 
+A call keeps nothing of its own: your saved settings and the panel stay as they are, and many calls can
+run at the same time. It uses the settings that it is given and the defaults, not the ones you saved.
+
 The guide's "Agents and scripts" section in CamCraftLabs has every field.
 
 ## Troubleshooting
