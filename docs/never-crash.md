@@ -27,7 +27,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `obj_read` | `mesh_read::obj::parse` | the same |
 | `step_read` | `step::parse_open` (kernel) | the same |
 | `region_ops` | `Loop::new`, `Region::new`, `from_slices`, `union_all`, union, intersect, difference, `offset`, `offset_sharp`, `triangles`, `contains` | an error has text; points and areas finite; union is not smaller than a part; intersection not larger; a grow does not shrink, a shrink does not grow |
-| `kernel_region` | path kernel: `Chain`, `Selection`, `ToolShape`, `WorkPlane`, `Bounds`, `region` | a refusal has text |
+| `kernel_region` | path kernel: `Chain`, `Selection`, `ToolShape`, `WorkPlane`, `Bounds`, `region` | a refusal has text. `region` always refuses here since 2026-12-30: CamCraft closed it to other programs (triage of 2026-12-31) |
 | `pocket_gen` | `machining2d::pocket` (zigzag, waterline, adaptive, rings, auto) | error has text; every move finite; every move inside the region box widened by the tool, and inside the Z range |
 | `contour_valid` | `machining2d::contour` with valid parameters (a rectangle or two, top at or above bottom, clearance above top, retract between, positive feeds) | the same, with the box widened by tool, leads and stock to leave; most inputs reach a path (pinned by `contour_valid_reaches_paths`) |
 | `contour_gen` | `machining2d::contour` on raw bytes (sides, leads, tabs) | the same oracle as `contour_valid`; the raw bytes almost always end in a refusal (about 2 of 20 000 reached a path), so this property mainly checks that a refusal has text and that nothing panics; the fuzzer is the lane that gets through |
@@ -37,7 +37,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 
 Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels, or more than 20 000 passes across all levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. An Adaptive job of more than 100 passes across is skipped too, because CamCraft plans it for up to minutes (triage of 2026-12-24). A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`), 30 s in the long lane and in the fuzz run, and 300 s for the `pocket_gen` fuzz target. A failing input is shrunk for at most 5 minutes (`PROPTEST_MAX_SHRINK_TIME`, in ms), so a slow one is reported the same night; make it smaller afterwards with `replay --min`.
 
-Not covered yet: a STEP file that is a valid solid (the seeds are headers and fragments, so the kernel's deep paths need a real seed in `corpus/step_read/`), 3D generators, the MCP server (its crate needs the ECS), and the stock simulation.
+Not covered: the region stage of the path kernel, which CamCraft closed to other programs. Not covered yet: a STEP file that is a valid solid (the seeds are headers and fragments, so the kernel's deep paths need a real seed in `corpus/step_read/`), 3D generators, the MCP server (its crate needs the ECS), and the stock simulation.
 
 ## Corpus and triage
 
