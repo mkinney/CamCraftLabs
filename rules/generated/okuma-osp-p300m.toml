@@ -10,7 +10,7 @@ continuation = "$"
 id = "OKUMA-OSP-P300M-01"
 kind = "same_group"
 groups = [
-  ["G00", "G01", "G02", "G03"],
+  ["G00", "G01", "G02", "G03", "G33"],
   ["G15", "G16"],
   ["G17", "G18", "G19"],
   ["G22", "G23"],
@@ -30,6 +30,7 @@ from_facts = [
   { subject = "G01", predicate = "in_modal_group", object = "01", page = 288 },
   { subject = "G02", predicate = "in_modal_group", object = "01", page = 288 },
   { subject = "G03", predicate = "in_modal_group", object = "01", page = 288 },
+  { subject = "G33", predicate = "in_modal_group", object = "01", page = 288 },
   { subject = "G15", predicate = "in_modal_group", object = "04", page = 288 },
   { subject = "G16", predicate = "in_modal_group", object = "04", page = 288 },
   { subject = "G17", predicate = "in_modal_group", object = "05", page = 288 },
