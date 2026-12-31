@@ -6,6 +6,7 @@
 
 pub mod abi;
 pub mod chart;
+mod clock;
 pub mod fillet;
 pub mod fixweb;
 pub mod mesh;

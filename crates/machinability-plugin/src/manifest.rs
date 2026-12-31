@@ -171,9 +171,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "slots": ribbon("fix")?}),
     ];
     for name in PANEL_ENTRIES {
-        // The fixes and the report are jobs (a fillet and a new rating may take long); the list
-        // and the log are quick.
-        let job = name.starts_with("fix-") || name == "report-save";
+        // The fixes, the report and the other sides are jobs (a fillet and a new rating may take long,
+        // and a job can be cancelled); the list and the log are quick.
+        let long = ["report-save", crate::other_sides::ENTRY];
+        let job = name.starts_with("fix-") || long.contains(&name);
         // The two save buttons are in the workspace ribbon (CamCraftLabs#1505), so each has an
         // icon of its own.
         let schema = named(name, event_schema())?;
@@ -238,7 +239,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     // The fixes that **Fix this** and **Fix chosen** call have no button of their own, so SolidCraft would
     // list them in its menus, where a press has no row to fix (CamCraftLabs#1498). Nor has `fix-finding`.
     let called = HOLE_BUTTONS.iter().map(|(e, _)| *e);
-    let inner = [crate::fixmore::TOOL_ENTRY, ways::DIAGONAL, ways::SIDE];
+    let inner = [crate::fixmore::TOOL_ENTRY, ways::DIAGONAL];
     let called: Vec<&str> = called.chain(inner).collect();
     // What the workspace's ribbon has needs no second button in the Model tab, where it would show
     // its id; one with a label of its own keeps it.

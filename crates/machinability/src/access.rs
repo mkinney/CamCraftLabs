@@ -3,12 +3,13 @@
 //! Provenance: ray casting on the tessellation (our own method); geometry, not a published rule.
 
 use crate::brep::Brep;
-use crate::geom::{Mesh, Sample, add, dot, scale};
+use crate::geom::{Mesh, Sample, V, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
 use crate::text::{f0, face_near, tr};
 use findings::Severity;
+use std::sync::Arc;
 
 /// Smallest normal component along the tool axis that counts as facing the tool; a facet that
 /// is within about 1 degree of the axis counts as a wall (tessellated curved walls tilt a little).
@@ -17,8 +18,60 @@ const FACING: f64 = 0.02;
 /// within it, also when the rounding of a turn puts it a rounding error below (CamCraftLabs#1212).
 const REACHED: f64 = 0.98;
 
+/// The sample points of a part, and which of them lie on each face.
+pub struct Samples {
+    all: Vec<Sample>,
+    /// The indexes of the samples, face by face and in their order; the ones of face `f` start at
+    /// `starts[f]`. A check asks for the samples of each face many times, so they are not searched for.
+    order: Vec<u32>,
+    starts: Vec<usize>,
+}
+
+impl Samples {
+    pub fn new(all: Vec<Sample>) -> Samples {
+        let faces = all.iter().map(|s| s.face + 1).max().unwrap_or(0);
+        let mut starts = vec![0usize; faces + 1];
+        for s in &all {
+            starts[s.face + 1] += 1;
+        }
+        for f in 0..faces {
+            starts[f + 1] += starts[f];
+        }
+        let mut next = starts.clone();
+        let mut order = vec![0u32; all.len()];
+        for (i, s) in all.iter().enumerate() {
+            order[next[s.face]] = i as u32;
+            next[s.face] += 1;
+        }
+        Samples { all, order, starts }
+    }
+
+    /// The indexes of the samples of a face, in their order.
+    pub fn of_face(&self, face: usize) -> &[u32] {
+        match (self.starts.get(face), self.starts.get(face + 1)) {
+            (Some(&a), Some(&b)) => self.order.get(a..b).unwrap_or(&[]),
+            _ => &[],
+        }
+    }
+}
+
+impl std::ops::Deref for Samples {
+    type Target = [Sample];
+    fn deref(&self) -> &[Sample] {
+        &self.all
+    }
+}
+
+/// What a tool from each of `directions` touches of a part. A check from some of them takes it from here
+/// (CamCraftLabs#1642), so that the sides of a part are looked along once.
+pub struct Touch {
+    samples: Arc<Samples>,
+    touch: Vec<u32>,
+    directions: Vec<V>,
+}
+
 pub struct Access {
-    pub samples: Vec<Sample>,
+    pub samples: Arc<Samples>,
     /// One bit for each direction: this sample can be cut from it (not only touched edge-on,
     /// CamCraftLabs#336). The setups and the undercuts use it.
     pub mask: Vec<u32>,
@@ -28,7 +81,13 @@ pub struct Access {
 }
 
 pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
-    let samples = crate::geom::sample_surface(mesh, s.spacing);
+    let Touch { samples, touch, .. } = touches(mesh, s);
+    Access::new(samples, touch, &s.directions)
+}
+
+/// What the directions of `s` touch.
+pub fn touches(mesh: &Mesh, s: &Settings) -> Touch {
+    let samples = Samples::new(crate::geom::sample_surface(mesh, s.spacing));
     let mut mask = vec![0u32; samples.len()];
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
@@ -46,27 +105,49 @@ pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
             }
         }
     }
-    // Not edge-on: floors from their own side, rounded faces not where the tool grazes them
-    // (CamCraftLabs#336).
-    let touch = mask.clone();
-    crate::approach::apply(&samples, &mut mask, &s.directions);
-    Access {
-        samples,
-        mask,
-        touch,
+    Touch {
+        samples: Arc::new(samples),
+        touch: mask,
+        directions: s.directions.clone(),
+    }
+}
+
+impl Touch {
+    /// The access from `directions`, the same as [`compute`] gives; none when one of them was not
+    /// looked along.
+    pub fn from(&self, directions: &[V]) -> Option<Access> {
+        let at = |d: &V| self.directions.iter().position(|x| x == d);
+        let bits: Vec<usize> = directions.iter().map(at).collect::<Option<_>>()?;
+        let own = |m: &u32| {
+            let bit = |(k, from): (usize, &usize)| (m >> from & 1) << k;
+            bits.iter().enumerate().map(bit).sum()
+        };
+        let touch = self.touch.iter().map(own).collect();
+        Some(Access::new(self.samples.clone(), touch, directions))
     }
 }
 
 impl Access {
+    fn new(samples: Arc<Samples>, touch: Vec<u32>, directions: &[V]) -> Access {
+        // Not edge-on: floors from their own side, rounded faces not where the tool grazes them
+        // (CamCraftLabs#336).
+        let mut mask = touch.clone();
+        crate::approach::apply(&samples, &mut mask, directions);
+        Access {
+            samples,
+            mask,
+            touch,
+        }
+    }
+
     /// Share of a face's area (0 to 1) that direction `k` reaches.
     pub fn face_reach(&self, face: usize, k: usize) -> f64 {
         let (mut total, mut got) = (0.0, 0.0);
-        for (sm, m) in self.samples.iter().zip(&self.mask) {
-            if sm.face == face {
-                total += sm.w;
-                if m >> k & 1 == 1 {
-                    got += sm.w;
-                }
+        for &i in self.samples.of_face(face) {
+            let i = i as usize;
+            total += self.samples[i].w;
+            if self.mask[i] >> k & 1 == 1 {
+                got += self.samples[i].w;
             }
         }
         if total > 0.0 { got / total } else { 0.0 }

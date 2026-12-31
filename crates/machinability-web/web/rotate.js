@@ -1,6 +1,7 @@
 // How to rotate a part that cannot be made from the top (CamCraftLabs#1642). The first result stands
-// at once; then a worker (rotate-worker.js) asks the checker for the other sides, so the page stays
-// alive. The hint is the first line of the result, with a button that checks the part with that side
+// at once, with a line that the other sides are tried; a worker (rotate-worker.js) asks the checker for
+// them, so the page stays alive. That line then becomes the hint, or says that no way up helps or that
+// the search failed. The hint is the first line of the result, with a button that checks the part with that side
 // up and, after it, one that goes back. Only the check is rotated: the part, the 3D view and the setting
 // stay as they are. Original code; the words are the checker's (rotate.rs), none are made here.
 
@@ -85,8 +86,12 @@ export function createRotate(doc, box, asker, again) {
         return;
       }
       if (!wanted(r, opts)) return;
+      fill(make("p", r.rotated.trying));
       const { ok, rotate, check } = await asker.ask(file.name, file.bytes, opts);
-      if (!ok || !rotate) return; // the first result stands without a hint
+      if (!ok || !rotate) {
+        fill(make("p", ok ? r.rotated.none : r.rotated.failed));
+        return;
+      }
       const parts = [make("strong", rotate.text)];
       if (rotate.directions) parts.push(" ", button(check, rotate.directions));
       if (rotate.gone_text) parts.push(make("p", rotate.gone_text));

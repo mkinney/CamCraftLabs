@@ -9,6 +9,8 @@
   "severity.note": "Hinweis",
   "severity.unsafe": "Gefährlich",
   "severity.will_fail": "Nicht wie konstruiert herstellbar",
+  "sides.ask": "Das Teil lässt sich von oben nicht fertigen. {button} drücken.",
+  "sides.not_now": "Jetzt gibt es nichts zu probieren: Diese Schaltfläche ist für ein Teil, das sich von oben nicht fertigen lässt.",
   "size.stock": "Rohteil",
   "size.travel": "Verfahrweg der Maschine",
   "status.intent_changed": "Die Bearbeitungsabsicht der Konstruktion ist neu: „Check part“ bewertet mit ihr.",

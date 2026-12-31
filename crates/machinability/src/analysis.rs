@@ -1,9 +1,11 @@
 //! Runs all checks on a part and scores it. Provenance: our own scoring (data/machinability/rules.json weights).
 
-use crate::access::{self, Access};
+use crate::access::{self, Access, Touch};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::groups::{self, Group};
+use crate::look;
+use crate::material::Material;
 use crate::near::{self, Envelope};
 use crate::other_ways::{self, OtherWay};
 use crate::rules::{Hit, rules};
@@ -14,7 +16,7 @@ use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
     hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
-    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    sheet, sheet_bend, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -103,74 +105,87 @@ pub struct Analysis {
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
     crate::bore::validate(brep, s)?;
-    let rules = rules()?;
+    analyze_on(file, brep, &mesh_of(file, brep)?, None, s)
+}
+
+/// The mesh of the part; an error when it has no triangle.
+pub(crate) fn mesh_of(file: &str, brep: &Brep) -> Result<Mesh, String> {
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
         return Err(tr!("part.no_mesh", file = file));
     }
-    let (mat_id, mat) = material::lookup(&s.material)?;
+    Ok(mesh)
+}
+
+/// The settings as the checks use them, with the machine of the settings and the material.
+pub(crate) fn applied(
+    s: &Settings,
+) -> Result<(Settings, Option<specs::Spec>, String, Material), String> {
+    let (id, mat) = material::lookup(&s.material)?;
     let (s, spec) = specs::settle(s)?;
-    let s = &material::apply(&s, &mat);
+    Ok((material::apply(&s, &mat), spec, id, mat))
+}
+
+/// [`analyze`] on the part's mesh; `touch` is what a tool touches from the sides of `s` and others, when
+/// it is known already (look.rs).
+pub(crate) fn analyze_on(
+    file: &str,
+    brep: &Brep,
+    mesh: &Mesh,
+    touch: Option<&Touch>,
+    s: &Settings,
+) -> Result<Analysis, String> {
+    let rules = rules()?;
+    let (s, spec, mat_id, mat) = applied(s)?;
+    let s = &s;
     let (lo, hi) = brep.bbox();
     let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [0, 1, 2].map(|i| (lo[i] + hi[i]) / 2.0);
-    let acc: Access = access::compute(&mesh, s);
+    let known = touch.and_then(|t| t.from(&s.directions));
+    let acc: Access = known.unwrap_or_else(|| access::compute(mesh, s));
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
-    hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
-    let round = radii::check(&rules, brep, &mesh, &acc, &set, s);
+    hits.extend(corners::sharp(&rules, brep, mesh, &acc, s));
+    let round = radii::check(&rules, brep, mesh, &acc, &set, s);
     hits.extend(round.hits);
-    hits.extend(access::undercuts(&rules, brep, &acc, s));
+    let open = look::open(&rules, (brep, mesh), &acc, s);
+    hits.extend(open.undercuts);
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
-    let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
+    let setup_plan = plan::plan(brep, mesh, &acc, &set, s);
     // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
-    let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
-    let mut setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
+    let hold_ways = holdways::advices(brep, mesh, &setup_plan, s)?;
+    let mut setup_hints = hints::hints(brep, mesh, &setup_plan, &hold_ways, s);
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
-    hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
-    hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
-    hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
-    let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
+    hits.extend(crate::slot_depth::check(&rules, brep, mesh, &acc, s, &mat));
+    hits.extend(walls::deep(&rules, brep, mesh, &acc, s));
+    hits.extend(walls::thin(&rules, brep, mesh, &acc, s));
+    let tube_hits = tubes::thin(&rules, brep, mesh, &acc, s);
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
     let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
     hits.extend(tube_hits);
-    hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
-    let small_hits = small::check(&rules, brep, &mesh, &acc, s);
-    // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
-    // feature finding says it, so the same faces are not also reported as an undercut.
-    let small_faces: Vec<usize> = small_hits.iter().flat_map(|h| h.faces.clone()).collect();
-    hits.retain(|h| {
-        h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| small_faces.contains(f))
-    });
-    hits.extend(small_hits);
-    // The walls and the fold of a closed fold (the inside of a hem) are MACH-CLOSED-FOLD's: no
-    // tool enters the gap, so they are not also reported as an undercut (CamCraftLabs#314).
-    let folds = sheet::folds(brep, s);
-    let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
-    hits.retain(|h| {
-        h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
-    });
-    hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
+    hits.extend(hole_edge::check(&rules, brep, mesh, s, &tube_faces));
+    hits.extend(open.small);
+    hits.extend(sheet::fold_hits(&rules, brep, &open.folds, s));
     // One look for a sheet serves both: its rays are a good part of the work on a large part.
-    let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
-    let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
+    let strip = sheet::detect(brep, mesh, &acc, other_ways::bend::THIN);
+    let other_ways = other_ways::find(brep, mesh, strip.as_ref(), s, (&mat_id, &mat))?;
     let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
     if let Some(sh) = &sheet {
-        hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
+        hits.extend(sheet_bend::sheet_hits(&rules, brep, mesh, sh, &mat));
     }
     hits.extend(checks::run(&checks::Part {
         rules: &rules,
         brep,
-        mesh: &mesh,
+        mesh,
         access: &acc,
         setups: &set,
         settings: s,
         material: (&mat_id, &mat),
     })?);
-    hits.extend(holes::check(&rules, brep, &mesh, s)?);
-    hits.extend(hole_cross::check(&rules, brep, &mesh));
+    hits.extend(holes::check(&rules, brep, mesh, s)?);
+    hits.extend(hole_cross::check(&rules, brep, mesh));
     hits.extend(hole_small::check(&rules, brep, s, &mat));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
@@ -204,7 +219,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
-    hits.extend(tapped::check(&rules, (brep, &mesh), s, &tapped, &mat)?);
+    hits.extend(tapped::check(&rules, (brep, mesh), s, &tapped, &mat)?);
     hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
@@ -213,11 +228,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         (&mat_id, &mat),
         middle,
     )?);
-    hits.extend(harden::check(&rules, brep, &mesh, &acc, s, &mat));
+    hits.extend(harden::check(&rules, brep, mesh, &acc, s, &mat));
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {
-        let deep = coolant::deep_features(brep, &mesh, &acc, s);
+        let deep = coolant::deep_features(brep, mesh, &acc, s);
         hits.extend(coolant::check(
             &rules, &mat_id, &mat, s.coolant, &deep, middle,
         ));
@@ -227,9 +242,9 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
     let seen = (&round.floor[..], &setup_plan[..]);
-    crate::advice::add(&rules, (brep, &mesh), s, seen, &mut hits);
+    crate::advice::add(&rules, (brep, mesh), s, seen, &mut hits);
     // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
-    let part = (brep, &mesh, &acc);
+    let part = (brep, mesh, &acc);
     hints::add_after_findings(&mut setup_hints, part, &setup_plan, &hits, s)?;
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());

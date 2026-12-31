@@ -7,7 +7,7 @@
 
 use crate::clean::INFO_ROW;
 use crate::fixarea;
-use crate::list::{Model, Rule, Saved, View, cost_text, find, problem_text};
+use crate::list::{Model, Problem, Rule, Saved, View, cost_text, find, problem_text};
 use crate::report::Cell;
 use crate::steps::make::{PAIRS, Rating};
 use crate::steps::{Steps, has_faces, places};
@@ -116,9 +116,9 @@ fn from_list(m: &Model) -> Vec<Line> {
     m.rules.iter().map(line).collect()
 }
 
-/// The rows that the rule `rule` has under its line when it is open, with what the buttons do under
+/// The rows that the rule `rule`, with its problems `stays`, has under its line when it is open, with what the buttons do under
 /// the chosen row.
-fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
+fn opened(rule: &Rule, stays: &[&Problem], view: &View, fix: (&str, &[Item])) -> Vec<Item> {
     let mut out = Vec::new();
     let mut row = |id: &str, text: &str, indent: i64| {
         out.push(Item::new(id, text, indent));
@@ -130,7 +130,7 @@ fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
         row("", &cost, 1);
     }
     let whole = view.only.as_ref() == Some(&rule.rule_id);
-    for p in &rule.problems {
+    for p in stays {
         row(&p.id, &problem_text(p), 1);
         if whole || view.open.as_deref() == Some(p.id.as_str()) || p.count == 1 {
             for place in &p.places {
@@ -144,7 +144,7 @@ fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
 /// The rows of the list of the panel `saved`.
 pub fn items(saved: &Saved) -> Vec<Item> {
     let (m, view) = (&saved.model, &saved.view);
-    let mut out = crate::other_sides::items(&m.sides);
+    let mut out = crate::other_sides::items(&m.sides.lines);
     if m.rules.is_empty() {
         out.extend(crate::clean::items(&m.checks, view));
     }
@@ -159,8 +159,13 @@ pub fn items(saved: &Saved) -> Vec<Item> {
     };
     // With a chosen row the lines of the grey button stand under it (CamCraftLabs#1498).
     for line in lines {
+        let rule = m.rules.iter().find(|r| r.id == line.id);
+        // What goes away when the part is rotated is one line at the top (CamCraftLabs#1642).
+        if rule.is_some_and(|r| r.problems.iter().all(|p| m.sides.is_gone(p))) {
+            continue;
+        }
         out.extend(line_items(line));
-        let Some(rule) = m.rules.iter().find(|r| r.id == line.id) else {
+        let Some(rule) = rule else {
             continue;
         };
         let here = chosen.filter(|(r, _)| r.id == rule.id).map(|(_, row)| row);
@@ -168,7 +173,10 @@ pub fn items(saved: &Saved) -> Vec<Item> {
             out.extend(fix.iter().cloned());
         }
         if here.is_some() || view.all || view.only.as_ref() == Some(&rule.rule_id) {
-            out.extend(opened(rule, view, (here.unwrap_or_default(), &fix)));
+            let stays = rule.problems.iter().filter(|p| !m.sides.is_gone(p));
+            let stays: Vec<&Problem> = stays.collect();
+            let fix = (here.unwrap_or_default(), &fix[..]);
+            out.extend(opened(rule, &stays, view, fix));
         }
     }
     // With no chosen row, the reason of a grey button stands in the list too, in whole — but after

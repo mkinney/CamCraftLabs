@@ -9,6 +9,8 @@
   "severity.note": "Merknad",
   "severity.unsafe": "Farlig",
   "severity.will_fail": "Kan ikke lages slik den er konstruert",
+  "sides.ask": "Delen kan ikke lages fra oversiden. Trykk på {button}.",
+  "sides.not_now": "Det er ingenting å prøve nå: den knappen er for en del som ikke kan lages fra oversiden.",
   "size.stock": "råemne",
   "size.travel": "maskinvandring",
   "status.intent_changed": "Bearbeidingsforutsetningene i designet er endret: trykk på Check part for å bruke dem.",

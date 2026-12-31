@@ -235,7 +235,7 @@ pub fn rate_part(
     todo.open = steps::open::open(&analysis, s, &sc, unread)?;
     model.overview = overview::lines(&rating, &model, &todo);
     model.steps = Some(todo);
-    model.sides = other_sides::lines(&analysis, s);
+    model.sides = other_sides::sides(&analysis, s);
     model.directions = other_sides::directions(s);
     reply["groups"] = report::groups(&model);
     let saved = list::Saved::new(model, t("status.rated"));

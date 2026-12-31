@@ -7,8 +7,8 @@ use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::text::{t, tf};
 use machinability::{
-    Settings, apply, finish, machines, material_list, mcp, page, rate_file, rate_with_brep, relief,
-    relief_apply, render, shop, textout,
+    Settings, apply, finish, machines, material_list, mcp, page, rate_file, relief, relief_apply,
+    render, shop, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
@@ -298,6 +298,11 @@ fn run_fix(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Says at once that the other sides are tried (CamCraftLabs#1642), beside the result and not in it.
+fn say_trying() {
+    eprintln!("{}", machinability::rotate::trying());
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
@@ -341,7 +346,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     return Err(t("cli.view_and_page").into());
                 }
                 let view = render::View::parse(view.as_deref().unwrap_or("iso"))?;
-                let (b, a) = rate_with_brep(&file, &s)?;
+                let (b, a) = rate_file(&file, &s, say_trying)?;
                 if as_page {
                     print!("{}", page::html(&b, &a));
                 } else {
@@ -349,8 +354,11 @@ fn run(args: &[String]) -> Result<(), String> {
                 }
                 return Ok(());
             }
-            let a = rate_file(&file, &s)?;
-            match format.as_deref().unwrap_or("text") {
+            let format = format.as_deref().unwrap_or("text");
+            // JSON is for a program, which may read both outputs as one.
+            let say = if format == "json" { || {} } else { say_trying };
+            let (_, a) = rate_file(&file, &s, say)?;
+            match format {
                 "json" => println!(
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?

@@ -1,6 +1,6 @@
 ---
 issue: 1642
-summary: "Machinability tries the other sides when a part cannot be made from the top and says how to rotate it; the default, the verdict and the score stay those from the top; \"can be made\" only after the whole check from there; a new JSON field `rotate`"
+summary: "Machinability tries the other sides when a part cannot be made from the top and says how to rotate it; the default, the verdict and the score stay those from the top; \"can be made\" only after the whole check from there; a new JSON field `rotate`; the sides that are named were checked together"
 ---
 
 ## CamCraftLabs#1642 - Say how to rotate the part
@@ -18,12 +18,23 @@ warning, and a side with a hold comes before it.
 **Only opposite sides make a pair.** One side, then flipped over, is what a person would do. Two sides that are not opposite, or three,
 are "No single way up helps", with the sides that need a setup.
 
+**Those sides are checked too.** They are named only after the whole check with exactly these sides, one setup each, and only as a
+smallest set: each smaller set is ruled out by what a tool reaches or by a check. When that takes more than a few checks, no sides are
+named and nothing is promised. When all six sides do not make the part, the text says so and names the rules that stop it.
+
+**A limit on the work.** 60 seconds for all the sides together, 30 in the plugin (a run there has a fixed amount of fuel). What was found
+by then stands, with the sentence that not every way was tried. A side is skipped without the whole check only when the check's own
+functions already find something from there that stops the part.
+
 **The result from the top stays.** Its score, its verdict and its findings in the JSON are the same as before; only `rotate` is new,
-and it is absent for a part that can be made from the top. The text, the pages and the report leave out the findings that go away when
+and it is absent for a part that can be made from the top. In it `needs` has the sides of "No single way up helps" (`sides`,
+`directions`, `made`, `verdict`), and `complete` is false when the time was over or the sides could not be tried. The text, the pages and the report leave out the findings that go away when
 the part is rotated and say how many they are. The words of the verdict are CamCraftLabs#1644.
 
-**In the plugin it is a click.** SolidCraft limits the work of one run, and the other sides are up to nine checks more, so the panel
-has a row that starts them in a run of its own. A fix names a finding by its number, so it checks the part from the sides that the
+**In the plugin it is a button.** SolidCraft limits the work of one run, so the panel has an entry of its own, `other-sides`, that runs
+as a job and can be cancelled; it draws nothing before its answer, so the first result stays. SolidCraft takes 32 entries, and all were
+in use: the entry `fix-relieve-side` made room. **Fix this** and **Fix chosen** still relieve to one side, and scripts call
+`fix-finding` with the action `relieve-side`. A fix names a finding by its number, so it checks the part from the sides that the
 panel shows, not from those of the settings; else a press after a check with another side up could change another corner.
 
 **Dropped.** A quick count of the reach alone for each side: it would be a second way to count, and it knows nothing of the hold, the

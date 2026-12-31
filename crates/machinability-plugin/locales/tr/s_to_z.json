@@ -9,6 +9,8 @@
   "severity.note": "Not",
   "severity.unsafe": "Tehlikeli",
   "severity.will_fail": "Tasarlandığı gibi üretilemez",
+  "sides.ask": "Parça üstten yapılamıyor. {button} düğmesine tıklayın.",
+  "sides.not_now": "Şimdi denenecek bir şey yok: bu düğme üstten yapılamayan bir parça içindir.",
   "size.stock": "ham parça",
   "size.travel": "tezgahın eksen hareket mesafesi",
   "status.intent_changed": "Tasarımın işleme koşulları değişti: kullanmak için Check part düğmesine tıklayın.",

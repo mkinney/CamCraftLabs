@@ -50,7 +50,7 @@ fn two_groups() -> list::Model {
         rating: Vec::new(),
         fixes: Vec::new(),
         on: None,
-        sides: Vec::new(),
+        sides: Default::default(),
         directions: None,
         checks: Vec::new(),
         make_it: None,

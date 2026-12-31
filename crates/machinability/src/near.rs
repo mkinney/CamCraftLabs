@@ -21,8 +21,8 @@ pub const THRESHOLD: f64 = 0.7;
 pub struct Envelope {
     /// Machine travel X, Y, Z in mm.
     pub travel: V,
-    /// Part size along the machine X, Y, Z in mm (the part as modelled, Z up; X and Y are
-    /// swapped when the part is turned a quarter turn on the table).
+    /// Part size along the machine X, Y, Z in mm (the part as modelled, Z up, or with the side up that
+    /// the tool comes from; X and Y are swapped when it lies a quarter round on the table).
     pub part: V,
     /// True when the part is turned a quarter turn about Z to use less of X and Y.
     pub turned: bool,
@@ -47,12 +47,26 @@ pub fn points(share: f64, weight: f64) -> f64 {
     ((share - THRESHOLD) / (1.0 - THRESHOLD)).clamp(0.0, 1.0) * weight
 }
 
+/// The size of the part as it stands in the machine: the side that the tool comes from is up
+/// (CamCraftLabs#1642). With sides that are not opposite, each setup has its own height, and the part
+/// counts as it lies in the file.
+fn standing(size: V, directions: &[V]) -> V {
+    let along = |k: usize| directions.iter().all(|d| d[k].abs() > 1.0 - 1e-9);
+    match directions {
+        [] => size,
+        _ if along(0) => [size[2], size[1], size[0]],
+        _ if along(1) => [size[0], size[2], size[1]],
+        _ => size,
+    }
+}
+
 /// The part in the machine, or None when no travel is given, or when a travel is not a length
 /// above 0 (the shares would divide by it; the CLI, MCP and page refuse such a travel).
 pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
     let travel = s
         .travel
         .filter(|t| t.iter().all(|x| x.is_finite() && *x > 0.0))?;
+    let size = standing(size, &s.directions);
     let share_of = |p: V| [p[0] / travel[0], p[1] / travel[1]];
     let straight = share_of(size);
     let quarter = share_of([size[1], size[0], size[2]]);

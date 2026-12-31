@@ -17,10 +17,11 @@ mod bores;
 
 use machinability::brep::Brep;
 use machinability::geom::V;
-use machinability::rotate::{Rotation, advise, rate};
+use machinability::rotate::{Rotation, advise, hint, rate};
 use machinability::settings::{parse_directions, six_axes};
 use machinability::{Analysis, Settings, analyze, page, shop, textout};
-use pocket::{Pocket, about_x, about_z, part, turned};
+use pocket::{Pocket, about_x, about_z, part, turned as laid};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// A pocket of 40 x 60 x 8 mm in the top of a block of 60 x 80 x 28 mm: R4 corners, R2 at the floor.
 /// With R3 the round along the floor would end in steps that an R3 tool does not reach from any side.
@@ -45,7 +46,7 @@ fn opens_to(to: V) -> Brep {
         [_, _, -1.0] => [v[0], -v[1], -v[2]],
         _ => v,
     };
-    turned(b, swap)
+    laid(b, swap)
 }
 
 fn rated(b: &Brep, s: &Settings) -> Analysis {
@@ -110,7 +111,7 @@ fn holes_in_two_opposite_sides_need_two_setups() {
     );
     assert_eq!(t.text, want);
     // The same part on its side: front and back.
-    let t = rotate(&turned(b, about_x(90.0)));
+    let t = rotate(&laid(b, about_x(90.0)));
     assert_eq!(t.sides, ["back", "front"]);
 }
 
@@ -154,8 +155,13 @@ fn three_sides_are_no_single_way_up_and_each_side_is_named() {
     let b = machinability::reader::load(&common::data("parts/three_setups.brep.json"));
     let t = rotate(&b.expect("load"));
     assert!(!t.made && t.sides.is_empty() && t.faces.is_empty());
-    let want =
-        "No single way up helps. It takes a setup from each of these sides: top, right, front.";
+    let needs = t.needs.as_ref().expect("needs");
+    assert_eq!((&needs.directions[..], needs.made), ("+z,+x,-y", true));
+    let want = format!(
+        "No single way up helps. It can be made with a setup from each of these sides: \
+         top, right, front ({}).",
+        needs.verdict
+    );
     assert_eq!(t.text, want);
 }
 
@@ -164,7 +170,7 @@ fn three_sides_are_no_single_way_up_and_each_side_is_named() {
 #[test]
 fn a_part_that_is_right_from_the_top_is_as_before() {
     let json = |a: &Analysis| serde_json::to_string(a).expect("json");
-    for b in [pocketed(), turned(pocketed(), about_z(90.0))] {
+    for b in [pocketed(), laid(pocketed(), about_z(90.0))] {
         let s = Settings::default();
         let before = analyze("part", &b, &s).expect("analyze");
         assert_eq!(json(&rated(&b, &s)), json(&before));
@@ -194,7 +200,61 @@ fn the_check_from_the_top_stays_as_it_is() {
     let before = analyze("part", &b, &s).expect("analyze");
     let json = |a: &Analysis| serde_json::to_string(a).expect("json");
     assert_eq!(json(&a), json(&before));
-    assert_eq!(advise("part", &b, &before, &s).expect("advise"), hint);
+    let again = advise("part", &b, &before, &s, &|_| true);
+    assert_eq!(again.expect("advise"), hint);
+}
+
+/// The quick look rules out the sides that cannot help: a part with its pocket at the left gets one whole
+/// check more, not five, and a hollow that no side reaches gets the one that gives the reason.
+#[test]
+fn a_side_that_cannot_help_is_not_checked() {
+    let s = Settings::default();
+    for (b, most) in [(opens_to([-1.0, 0.0, 0.0]), 1), (hollow(), 1)] {
+        let a = analyze("part", &b, &s).expect("analyze");
+        let asked = AtomicUsize::new(0);
+        let count = |share: f64| {
+            assert!((0.0..1.0).contains(&share));
+            asked.fetch_add(1, Ordering::Relaxed);
+            true
+        };
+        let t = advise("part", &b, &a, &s, &count).expect("advise");
+        assert!(t.expect("hint").complete);
+        assert_eq!(asked.load(Ordering::Relaxed), most);
+    }
+}
+
+/// When the time is over the hint says that not all was tried, and says nothing that was not checked.
+#[test]
+fn a_search_that_is_ended_says_so() {
+    let s = Settings::default();
+    let ended = "Not every way was tried: that takes too long for this part.";
+    let after = |b: &Brep, checks: usize| {
+        let a = analyze("part", b, &s).expect("analyze");
+        let asked = AtomicUsize::new(0);
+        let go_on = |_| asked.fetch_add(1, Ordering::Relaxed) < checks;
+        let t = advise("part", b, &a, &s, &go_on).expect("advise");
+        t.expect("hint")
+    };
+    let t = after(&opens_to([-1.0, 0.0, 0.0]), 0);
+    assert_eq!((&t.text[..], t.complete, t.made), (ended, false, false));
+    // The hollow is out of reach from every side: a quick look knows that, the reason needs a check.
+    let t = after(&hollow(), 0);
+    assert!(t.text.starts_with("No single way up helps. Out of reach"));
+    assert!(t.text.ends_with(ended) && !t.complete, "{}", t.text);
+}
+
+/// A search that fails leaves the first result and says so in plain words.
+#[test]
+fn a_search_that_fails_says_so() {
+    let s = Settings::default();
+    let a = analyze("part", &hollow(), &s).expect("analyze");
+    let mut broken = hollow();
+    broken.faces.iter_mut().for_each(|f| f.triangles.clear());
+    let t = hint("part", &broken, &a, &s, &|_| true).expect("hint");
+    let start = "The other sides could not be tried (";
+    assert!(t.text.starts_with(start), "{}", t.text);
+    assert!(t.text.ends_with("The result from the top stands."));
+    assert!(!t.complete && !t.made && t.gone.is_empty());
 }
 
 #[test]

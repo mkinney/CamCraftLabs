@@ -293,7 +293,7 @@ pub fn read_reply(document: &Value) -> Value {
 
 /// The settings of a rating: the plugin's settings (`values`, the dialog's fields), with every
 /// field the design's intent sets on top; and the reply's `intent`, which gives the design's
-/// intent, the values used and where each came from (`design` or `settings`).
+/// intent, the values used and where each came from (`design`, `settings` or `panel`).
 pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Value), String> {
     let mut s = crate::options::settings(values)?;
     let i = intent.cloned().unwrap_or_default();
@@ -311,6 +311,8 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
         s.directions = machinability::settings::parse_directions(m)?;
         machine = m.clone();
     }
+    // The side that the panel shows, or that a click asks for, goes over both (CamCraftLabs#1642).
+    let side = crate::other_sides::over(values, &mut s)?;
     if let Some(f) = i.finish_ra {
         s.finish_ra = f;
     }
@@ -330,6 +332,10 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
     for f in FIELDS {
         let source = if i.has(f) { "design" } else { "settings" };
         from.insert(f.into(), json!(source));
+    }
+    if let Some(side) = side {
+        machine = side;
+        from.insert("machine".into(), json!("panel"));
     }
     let used = json!({
         "design": intent.map(Intent::to_json),

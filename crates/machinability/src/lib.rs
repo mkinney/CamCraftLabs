@@ -65,6 +65,7 @@ mod jaws_fit;
 mod jaws_geo;
 pub mod jaws_script;
 mod jaws_soft;
+pub mod look;
 mod loose;
 pub mod machines;
 mod mark_corner;
@@ -153,15 +154,15 @@ pub fn analyze_upload(name: &str, bytes: &[u8], s: &Settings) -> Result<Analysis
     analyze(name, &b, s)
 }
 
-/// Like `analyze_file`, and says how to rotate a part that cannot be made from the top.
-pub fn rate_file(path: &str, s: &Settings) -> Result<Analysis, String> {
-    rate_with_brep(path, s).map(|(_, a)| a)
-}
-
-/// Like `rate_file`, and also gives the part, for a picture.
-pub fn rate_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analysis), String> {
+/// Like `analyze_with_brep`, and says how to rotate a part that cannot be made from the top; `trying` is
+/// called before the other sides are tried.
+pub fn rate_file(
+    path: &str,
+    s: &Settings,
+    trying: impl FnOnce(),
+) -> Result<(brep::Brep, Analysis), String> {
     let b = reader::load(path)?;
-    let a = rotate::rate(path, &b, s)?;
+    let a = rotate::rate_and_say(path, &b, s, trying)?;
     Ok((b, a))
 }
 

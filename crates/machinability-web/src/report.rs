@@ -150,10 +150,14 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
 /// several checks, so the page asks for it after the first result. Never panics on bad input.
 pub fn rotate_json(name: &str, step_text: &str, options: &str) -> String {
     let run = || -> Result<Value, String> {
-        let s = settings(options)?;
-        let a = machinability::rotate::rate(name, &step::read(step_text)?, &s)?;
+        let (s, brep) = (settings(options)?, step::read(step_text)?);
+        let a = machinability::analyze(name, &brep, &s)?;
+        let start = crate::clock::now_ms();
+        let limit = machinability::rotate::LIMIT.as_secs_f64() * 1000.0;
+        let go_on = |_: f64| crate::clock::now_ms() - start < limit;
+        let rotate = machinability::rotate::hint(name, &brep, &a, &s, &go_on);
         let check = machinability::rotate::check();
-        let mut out = json!({ "ok": true, "rotate": a.rotate, "check": check });
+        let mut out = json!({ "ok": true, "rotate": rotate, "check": check });
         findings::bidi::answer(&mut out, machinability::text::language());
         Ok(out)
     };

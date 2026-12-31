@@ -75,7 +75,7 @@ pub struct Model {
     pub on: Option<crate::on::On>,
     /// The other sides of a part that cannot be made from the top (other_sides.rs, CamCraftLabs#1642).
     #[serde(default)]
-    pub sides: Vec<crate::other_sides::Line>,
+    pub sides: crate::other_sides::Sides,
     /// The tool directions of the check, which a fix looks from too.
     #[serde(default)]
     pub directions: Option<String>,
@@ -233,7 +233,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         steps: None,
         overview: Vec::new(),
         on: None,
-        sides: Vec::new(),
+        sides: crate::other_sides::Sides::default(),
         directions: None,
     }
 }

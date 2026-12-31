@@ -6,6 +6,7 @@
 
 use crate::list::{FIXABLE, Kind, Model, Saved, find, kind};
 use crate::make_it::ASK_ENTRY;
+use crate::other_sides;
 use crate::report::{Cell, LAYOUT};
 use crate::steps::make::Rating;
 use crate::steps::{BACK, FIX, NEXT, OTHER, WHY, Way};
@@ -76,6 +77,7 @@ fn works(saved: &Saved, entry: &str) -> bool {
             .and_then(|s| s.now())
             .is_some_and(|s| s.ways.len() > 1),
         "show-all" => !m.rules.is_empty(),
+        other_sides::ENTRY => m.sides.ask,
         _ => match &m.on {
             Some(on) => fix_works(saved, on, entry),
             // A list of a version before the grey buttons: Check part finds out what works.
@@ -103,9 +105,10 @@ fn fix_works(saved: &Saved, on: &On, entry: &str) -> bool {
     }
 }
 
-/// Whether the button `entry` changes the shape: it needs the design as it was rated.
+/// Whether the button `entry` needs the design as it was rated: it changes the shape, or tries the other
+/// sides of it.
 fn is_fix(entry: &str) -> bool {
-    entry.starts_with(FIX)
+    entry.starts_with(FIX) || entry == other_sides::ENTRY
 }
 
 /// Whether a press of the button `entry` needs a rating (CamCraftLabs#1597): each one that can be grey, but

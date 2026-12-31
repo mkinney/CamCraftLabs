@@ -3,7 +3,8 @@
 //
 // The STEP reader's dependencies link a few host imports (random numbers and clock helpers of
 // other crates). The analysis never calls them; each one is given here as a function that throws,
-// so a call would show as a clear error and never as a silent wrong answer. A module that traps
+// so a call would show as a clear error and never as a silent wrong answer. One is real: the clock that
+// ends a long search for another side (src/clock.rs). A module that traps
 // is replaced by a fresh instance before the next file.
 
 import { MAX_FILE_MB } from "./files.js";
@@ -11,14 +12,16 @@ import { MAX_FILE_MB } from "./files.js";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+const HOST = { "machinability.now_ms": () => performance.now() };
+
 function stubImports(module) {
   const imports = {};
   for (const i of WebAssembly.Module.imports(module)) {
     if (i.kind !== "function") throw new Error(`the module needs a ${i.kind} import ${i.module}.${i.name}`);
     imports[i.module] ??= {};
-    imports[i.module][i.name] = () => {
+    imports[i.module][i.name] = HOST[`${i.module}.${i.name}`] ?? (() => {
       throw new Error(`the module called the host function ${i.name}, which this page does not give`);
-    };
+    });
   }
   return imports;
 }

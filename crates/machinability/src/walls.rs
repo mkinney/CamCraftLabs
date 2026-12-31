@@ -23,11 +23,9 @@ const PROBES: usize = 150;
 const SIDE_DEG: f64 = 10.0;
 
 pub(crate) fn samples_of(acc: &Access, face: usize) -> Vec<usize> {
-    let all: Vec<usize> = (0..acc.samples.len())
-        .filter(|&i| acc.samples[i].face == face)
-        .collect();
+    let all = acc.samples.of_face(face);
     let step = all.len().div_ceil(PROBES).max(1);
-    all.into_iter().step_by(step).collect()
+    all.iter().step_by(step).map(|&i| i as usize).collect()
 }
 
 /// Thickness behind each planar face (median of probes) against the limits.

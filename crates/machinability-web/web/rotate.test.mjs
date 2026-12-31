@@ -15,7 +15,7 @@ const doc = { createElement: (tag) => ({ tag, textContent: "", addEventListener(
 const holder = () => ({ hidden: true, inside: [], replaceChildren(...xs) { this.inside = xs; } });
 const result = (...severities) => ({
   analysis: { report: { findings: severities.map((severity) => ({ severity })) } },
-  rotated: { now: "Checked with another side up: left.", back: "Back" },
+  rotated: { now: "Checked with another side up: left.", back: "Back", trying: "Trying", none: "No way", failed: "Failed" },
 });
 const TOP = { directions: "top", material: "x" };
 const LEFT = { ok: true, check: "Check it", rotate: { text: "Rotate the part: left side up.", directions: "-x", gone: [0, 2], gone_text: "Gone: 2." } };
@@ -76,15 +76,31 @@ test("another choice of tool directions wins over the button", async () => {
   assert.equal(p.rotate.options(TOP), TOP);
 });
 
-test("no way up helps: the text without a button; no answer: nothing", async () => {
+test("a line stands at once while the other sides are tried, and the hint takes its place", async () => {
+  let answer = null;
+  const box = holder();
+  const asker = { stop() {}, ask: () => new Promise((done) => (answer = done)) };
+  const rotate = createRotate(doc, box, asker, () => {});
+  const shown = rotate.show(FILE, result("will_fail"), TOP, () => {});
+  assert.deepEqual([box.hidden, box.inside.map((x) => x.textContent)], [false, ["Trying"]]);
+  answer(LEFT);
+  await shown;
+  assert.equal(box.inside[0].textContent, LEFT.rotate.text);
+  // Not for a part that is right from the top.
+  await rotate.show(FILE, result("costly"), TOP, () => {});
+  assert.equal(box.hidden, true);
+});
+
+test("no way up helps: the text without a button; no hint and no answer: a plain word", async () => {
   const none = page({ ok: true, check: "Check it", rotate: { text: "No single way up helps.", directions: "", gone: [] } });
   await none.show(result("will_fail"), TOP);
   assert.deepEqual(none.box.inside.map((x) => x.textContent), ["No single way up helps."]);
   assert.deepEqual(none.calls.gone, [[]]);
-  for (const answer of [{ ok: true, rotate: null }, { ok: false, error: "x" }]) {
+  for (const [answer, words] of [[{ ok: true, rotate: null }, "No way"], [{ ok: false, error: "x" }, "Failed"]]) {
     const p = page(answer);
     await p.show(result("will_fail"), TOP);
-    assert.equal(p.box.hidden, true);
+    assert.deepEqual([p.box.hidden, p.box.inside.map((x) => x.textContent)], [false, [words]]);
+    assert.deepEqual(p.calls.gone, [[]]);
   }
 });
 

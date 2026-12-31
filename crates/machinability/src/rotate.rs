@@ -1,28 +1,35 @@
 //! How to rotate a part that cannot be made from the top (CamCraftLabs#1642): the other sides are
-//! tried, each alone and then each with the side opposite to it, and the answer is one line in plain
-//! words. It is a hint: the check from the top stays as it is.
+//! tried (search.rs), and the answer is one line in plain words. It is a hint: the check from the top
+//! stays as it is.
 //!
-//! Each side is tried with the check itself (`analyze`) with that side as its tool direction, so there
-//! is one way to count what a tool reaches and how the part is held.
+//! Each side that is named is tried with the check itself (`analyze`) with that side as its tool direction,
+//! so there is one way to count what a tool reaches and how the part is held.
 //! Provenance: our own rules of order.
 
 use crate::analysis::{Analysis, Mark, analyze};
 use crate::brep::Brep;
 use crate::geom::V;
 use crate::groups::Group;
+pub use crate::look::GoOn;
+use crate::look::{UNDERCUT, stops};
 use crate::plan::{Hold, faces_text};
 use crate::rules::p3;
-use crate::settings::{Settings, six_axes, top_only};
-use crate::text::{face_near, language, sentences, t, tr, with_language};
-use findings::Severity;
+use crate::settings::{Settings, top_only};
+use crate::text::{face_near, t, tr};
 use serde::Serialize;
+use std::time::{Duration, Instant};
 
-const UNDERCUT: &str = "MACH-UNDERCUT";
+mod search;
+pub use search::advise;
+
 /// So many faces are named with their places; more are only numbered.
 const NEAR: usize = 3;
+/// The other sides take no longer than this and the check that then runs; the hint says so when it is
+/// reached.
+pub const LIMIT: Duration = Duration::from_secs(60);
 
 /// What the other sides give for a part that cannot be made from the top.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Rotation {
     /// The sides that go up, one setup each, in their order; empty when no way up helps.
     pub sides: Vec<String>,
@@ -42,104 +49,64 @@ pub struct Rotation {
     /// The line that stands in place of the findings `gone`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gone_text: Option<String>,
+    /// The sides that make the part, or all of it but `faces`, when no single way up helps.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub needs: Option<Needs>,
+    /// Every way was tried or ruled out: false when the time was over or the sides could not be tried.
+    pub complete: bool,
 }
 
-/// [`analyze`], and the hint how to rotate the part when it cannot be made from the top.
+/// The sides that need a setup each. They were checked with exactly these sides, and no smaller set of
+/// sides does as well.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Needs {
+    pub sides: Vec<String>,
+    /// The same as a choice of tool directions, for a check from there.
+    pub directions: String,
+    /// Nothing stops the part from there; else no set of sides makes it, and the text says why.
+    pub made: bool,
+    pub verdict: String,
+}
+
+/// [`analyze`], and the hint how to rotate the part when it cannot be made from the top. Not for a page
+/// or a plugin: it reads the clock of the computer.
 pub fn rate(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    rate_and_say(file, brep, s, || {})
+}
+
+/// [`rate`]; `trying` is called before the other sides are tried, to say so.
+pub fn rate_and_say(
+    file: &str,
+    brep: &Brep,
+    s: &Settings,
+    trying: impl FnOnce(),
+) -> Result<Analysis, String> {
     let mut a = analyze(file, brep, s)?;
-    a.rotate = advise(file, brep, &a, s)?;
+    if wanted(&a, s) {
+        trying();
+        let start = Instant::now();
+        a.rotate = hint(file, brep, &a, s, &|_| start.elapsed() < LIMIT);
+    }
     Ok(a)
+}
+
+/// [`advise`]; when it fails, the hint says so in plain words, and the first result stands.
+pub fn hint(file: &str, brep: &Brep, a: &Analysis, s: &Settings, go_on: &GoOn) -> Option<Rotation> {
+    advise(file, brep, a, s, go_on).unwrap_or_else(|e| Some(failed(&e)))
+}
+
+/// The hint when the other sides could not be tried.
+pub fn failed(why: &str) -> Rotation {
+    Rotation {
+        text: tr!("sideup.failed", reason = why),
+        ..Rotation::default()
+    }
 }
 
 /// Whether the other sides are worth a try: the check `a` was from the top only, and it says that
 /// the part cannot be made.
 pub fn wanted(a: &Analysis, s: &Settings) -> bool {
     s.directions == top_only() && is_stopped(a)
-}
-
-/// The hint for the part that `a` rated with the settings `s`; none for a part that can be made from
-/// there, for a check that had other sides already, and when the sides have nothing to say.
-pub fn advise(
-    file: &str,
-    brep: &Brep,
-    a: &Analysis,
-    s: &Settings,
-) -> Result<Option<Rotation>, String> {
-    if !wanted(a, s) {
-        return Ok(None);
-    }
-    let from = |directions: &[V]| {
-        let mut own = s.clone();
-        own.directions = directions.to_vec();
-        analyze(file, brep, &own)
-    };
-    let six = six_axes();
-    let one = each(six.chunks(1).skip(1), from)?;
-    if let Some(best) = best(&one, is_made) {
-        return Ok(Some(rotated(brep, a, best)));
-    }
-    // One side, then flipped over: a side and the one opposite to it.
-    let two = each(six.chunks(2), from)?;
-    if let Some(best) = best(&two, is_made) {
-        return Ok(Some(rotated(brep, a, best)));
-    }
-    let out = unreached(a);
-    // Then a way that leaves something, which the text names: some places, or another reason.
-    let goes_on = |x: &Analysis| !is_stopped(x);
-    let reached = |x: &Analysis| !out.is_empty() && unreached(x).is_empty();
-    let left = best(&one, goes_on)
-        .or_else(|| best(&two, goes_on))
-        .or_else(|| best(&one, reached))
-        .or_else(|| best(&two, reached));
-    if let Some(best) = left {
-        return Ok(Some(rotated(brep, a, best)));
-    }
-    if out.is_empty() {
-        return Ok(None);
-    }
-    none(brep, &from(&six)?).map(Some)
-}
-
-/// The checks `from` the ways `ways`, in their order: side by side where there are threads.
-fn each<'a>(
-    ways: impl Iterator<Item = &'a [V]>,
-    from: impl Fn(&[V]) -> Result<Analysis, String> + Sync,
-) -> Result<Vec<Analysis>, String> {
-    if cfg!(target_arch = "wasm32") {
-        return ways.map(from).collect();
-    }
-    let (language, from) = (language(), &from);
-    std::thread::scope(|threads| {
-        let run = |way| threads.spawn(move || with_language(language, || from(way)));
-        let all: Vec<_> = ways.map(run).collect();
-        let done = all.into_iter().map(|t| t.join());
-        done.map(|a| a.unwrap_or_else(|e| std::panic::resume_unwind(e)))
-            .collect()
-    })
-}
-
-/// No side and no two opposite sides help; `all` is the check with all six.
-fn none(brep: &Brep, all: &Analysis) -> Result<Rotation, String> {
-    let faces = unreached(all);
-    let rest = if faces.is_empty() {
-        tr!("sideup.none.sides", sides = all.setup_directions.join(", "))
-    } else {
-        tr!("sideup.none.faces", faces = places(brep, &faces))
-    };
-    Ok(Rotation {
-        sides: Vec::new(),
-        directions: String::new(),
-        made: false,
-        verdict: String::new(),
-        faces,
-        gone: Vec::new(),
-        text: sentences(&[t("sideup.none").into(), rest]),
-        gone_text: None,
-    })
-}
-
-fn stops(s: Severity) -> bool {
-    matches!(s, Severity::WillFail | Severity::Unsafe)
 }
 
 /// A finding says that the part cannot be made as designed.
@@ -164,58 +131,6 @@ fn is_made(a: &Analysis) -> bool {
 fn not_held(a: &Analysis) -> Vec<&str> {
     let free = a.setup_plan.iter().filter(|p| p.hold == Hold::None);
     free.map(|p| p.side.as_str()).collect()
-}
-
-/// The best of the checks that `fits` takes: the part is held in each setup, then the highest score,
-/// then the first.
-fn best(all: &[Analysis], fits: impl Fn(&Analysis) -> bool) -> Option<&Analysis> {
-    let mut fitting = all.iter().filter(|a| !a.setup_plan.is_empty() && fits(a));
-    let first = fitting.next()?;
-    Some(fitting.fold(first, |b, a| {
-        let (free, least) = (not_held(a).len(), not_held(b).len());
-        let better = free < least || free == least && a.score > b.score + 1e-9;
-        if better { a } else { b }
-    }))
-}
-
-/// The hint to rotate the part as the check `to` has it; `a` is the check from the top.
-fn rotated(brep: &Brep, a: &Analysis, to: &Analysis) -> Rotation {
-    let sides = to.setup_directions.clone();
-    let faces = unreached(to);
-    let ups: Vec<V> = to.setup_plan.iter().map(|p| p.direction).collect();
-    let verdict = &to.verdict;
-    let head = match (&sides[..], &ups[..]) {
-        ([first, second], _) => tr!("sideup.two", first = first, second = second),
-        (_, [up, ..]) => t(side_up(*up)).into(),
-        _ => String::new(),
-    };
-    let then = if is_stopped(to) {
-        tr!("sideup.stopped", rules = stopping(to).join(", "))
-    } else if !faces.is_empty() {
-        let faces = places(brep, &faces);
-        tr!("sideup.rest", verdict = verdict, faces = faces)
-    } else if sides.len() > 1 {
-        tr!("sideup.made.two", verdict = verdict)
-    } else {
-        tr!("sideup.made", verdict = verdict)
-    };
-    let free = not_held(to);
-    let hold = if free.is_empty() {
-        String::new()
-    } else {
-        tr!("sideup.not_held", sides = free.join(", "))
-    };
-    let gone = gone(a, to);
-    Rotation {
-        made: is_made(to),
-        verdict: verdict.clone(),
-        directions: names(&ups),
-        gone_text: (!gone.is_empty()).then(|| tr!("sideup.gone", n = gone.len())),
-        text: sentences(&[head, then, hold]),
-        sides,
-        faces,
-        gone,
-    }
 }
 
 /// The text that says which side goes up.
@@ -284,11 +199,16 @@ fn gone(a: &Analysis, to: &Analysis) -> Vec<usize> {
     out
 }
 
-/// The words for a check that a button took to another side: where it stands, and the way back.
+/// The words of a page: for a check that a button took to another side where it stands and the way back,
+/// and for the search what it does now and how it ended.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Words {
     pub now: String,
     pub back: String,
+    /// While the other sides are tried, when no way up helps, and when they could not be tried.
+    pub trying: String,
+    pub none: String,
+    pub failed: String,
 }
 
 pub fn words(a: &Analysis) -> Words {
@@ -296,12 +216,15 @@ pub fn words(a: &Analysis) -> Words {
     Words {
         now: tr!("sideup.now", sides = sides),
         back: t("sideup.top").into(),
+        trying: trying(),
+        none: t("sideup.none").into(),
+        failed: failed(t("sideup.broke")).text,
     }
 }
 
-/// The words of the row that tries the other sides.
-pub fn ask() -> String {
-    t("sideup.ask").into()
+/// The line that stands while the other sides are tried.
+pub fn trying() -> String {
+    t("sideup.trying").into()
 }
 
 /// The words of the button that checks the part with the side of the hint up.

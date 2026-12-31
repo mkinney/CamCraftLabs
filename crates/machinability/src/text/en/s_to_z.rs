@@ -96,11 +96,14 @@ pub const ENTRIES: Entries = &[
     ("side.top", "top"),
     // How to rotate a part that cannot be made from the top (CamCraftLabs#1642), the first line of the
     // result: `sideup.<side>` or `two`, then `made`, `rest` or `stopped`, then `not_held`. `{rules}` are titles.
-    // Say "rotate", never "turn": in a shop, turning is work on a lathe.
-    ("sideup.ask", "Click here to try the other sides."),
+    // Say "rotate", never "turn": in a shop, turning is work on a lathe. With no such side: `none`, then `none.<what>`.
+    // `trying`, `failed` and `ended` say how the search goes; `{reason}` is a sentence part such as `broke`.
     ("sideup.back", "Rotate the part: back side up."),
     ("sideup.bottom", "Rotate the part: bottom side up."),
+    ("sideup.broke", "the check stopped"),
     ("sideup.check", "Check it with this side up"),
+    ("sideup.ended", "Not every way was tried: that takes too long for this part."),
+    ("sideup.failed", "The other sides could not be tried ({reason}). The result from the top stands."),
     ("sideup.front", "Rotate the part: front side up."),
     ("sideup.gone", "Findings that go away when it is rotated: {n}."),
     ("sideup.heading", "Rotate the part"),
@@ -109,7 +112,11 @@ pub const ENTRIES: Entries = &[
     ("sideup.made.two", "Then it can be made ({verdict})."),
     ("sideup.none", "No single way up helps."),
     ("sideup.none.faces", "Out of reach from every side: {faces}."),
-    ("sideup.none.sides", "It takes a setup from each of these sides: {sides}."),
+    ("sideup.none.never", "With all six sides, too, the part cannot be made as designed: {rules}."),
+    ("sideup.none.rest", "The rest can be made with a setup from each of these sides: {sides} ({verdict})."),
+    ("sideup.none.rest_stopped", "With a setup from each of these sides a tool reaches the rest: {sides}. But the part still cannot be made as designed: {rules}."),
+    ("sideup.none.sides", "It can be made with a setup from each of these sides: {sides} ({verdict})."),
+    ("sideup.none.stopped", "With a setup from each of these sides a tool reaches every place: {sides}. But the part still cannot be made as designed: {rules}."),
     ("sideup.not_held", "Nothing was found to hold the part by with this side up: {sides}."),
     ("sideup.now", "Checked with this side up: {sides}."),
     ("sideup.option", "To check it that way: --directions={directions}"),
@@ -117,6 +124,7 @@ pub const ENTRIES: Entries = &[
     ("sideup.right", "Rotate the part: right side up."),
     ("sideup.stopped", "Then a tool reaches every place, but the part still cannot be made as designed: {rules}."),
     ("sideup.top", "Check from the top again"),
+    ("sideup.trying", "The part cannot be made from the top. Trying the other sides..."),
     ("sideup.two", "It needs two setups: {first}, then {second}."),
     // Slots cut at full width.
     ("slot.limit", "{limit} x width or less"),
