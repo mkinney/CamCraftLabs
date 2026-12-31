@@ -21,7 +21,8 @@ summary: "MACH-SHARP-CORNER also judges an upright inside corner beside a round 
    98 % of its area, the share that also counts as reached. The tool is one that comes from the top or
    the bottom, when the settings allow it, or from a side that the plan already uses. A side that is
    only allowed does not count: the plan cuts a wall that leans from the top without it, and from
-   there the wall does lean.
+   there the wall does lean. The flat floor of a hole follows its hole: it is no odd angle when the
+   hole is square to the part ([1255-frame-axis-and-square-holes.md](1255-frame-axis-and-square-holes.md)).
 
 The 50 degrees and the 0.1 mm are our own numbers, not values from a source.
 

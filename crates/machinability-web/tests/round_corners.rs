@@ -80,14 +80,14 @@ fn two_round_walls_meet_in_a_sharp_corner() {
 /// (two flats: 0.129) and 0.112 mm at 36.
 #[test]
 fn the_limit_counts_what_the_tool_leaves_beside_the_round_wall() {
-    for (deg, found) in [(5.0, false), (26.0, false), (28.0, true), (90.0, true)] {
-        let (s, c) = (deg as f64).to_radians().sin_cos();
+    for (deg, found) in [(5.0_f64, false), (26.0, false), (28.0, true), (90.0, true)] {
+        let (s, c) = deg.to_radians().sin_cos();
         let ends = [[12.0 * c, 12.0 * s], [12.0 * c, -12.0 * s]];
         let want = if found { &ends[..] } else { &[] };
         check(&format!("hollow {deg}"), &d_shape(12.0, deg), 3.0, want);
     }
-    for (deg, found) in [(33.0, false), (36.0, true), (90.0, true)] {
-        let x = 4.0 * (deg as f64).to_radians().sin();
+    for (deg, found) in [(33.0_f64, false), (36.0, true), (90.0, true)] {
+        let x = 4.0 * deg.to_radians().sin();
         let mut want = vec![[30.0, 20.0], [30.0, -20.0], [-30.0, -20.0], [-30.0, 20.0]];
         if found {
             want.extend([[x, -20.0], [-x, -20.0]]);

@@ -5,11 +5,11 @@
 //! (45 and 60 degrees) and the sine bar are in Machinery's Handbook, named in rules.json.
 
 use crate::access::Access;
-use crate::brep::Brep;
+use crate::brep::{Brep, Edge, Face};
 use crate::cyl;
 use crate::drafts;
 use crate::frame::seen;
-use crate::geom::{Mesh, V, add, dot, scale};
+use crate::geom::{Mesh, V, add, dot, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, faces, tr};
@@ -127,18 +127,42 @@ pub fn check(
             at,
         }),
     };
+    let square_walls = brep.square_walls();
+    let square_cos = ALIGN_DEG.to_radians().cos();
+    // Square to the part along a second block direction, as a hole in the leg of a gusset that is
+    // held on its long side (CamCraftLabs#1255). Not square to a corner cut.
+    let square = |dir: V| {
+        square_walls
+            .iter()
+            .any(|n| dot(*n, dir).abs() >= square_cos)
+    };
+    let holes: Vec<cyl::CylGroup> = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    // The flat floor of a hole is square to the part when the hole is. The middle of the hole lies in
+    // front of its floor, and behind the wall that it opens in.
+    let is_floor = |f: &Face| {
+        let beside = |g: &&cyl::CylGroup| {
+            let both =
+                |e: &Edge| e.faces.contains(&f.id) && e.faces.iter().any(|k| g.faces.contains(k));
+            dot(g.axis, f.normal).abs() >= square_cos
+                && dot(sub(g.centre, brep.centre(f)), f.normal) > 0.0
+                && square(g.axis)
+                && brep.edges.iter().any(both)
+        };
+        holes.iter().any(|g| beside(&g))
+    };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
         let n = seen(frame, f.normal);
         if drafts::draft_of(n, &dirs).is_some() || is_cut(f.id) {
             continue;
         }
-        if let Some(t) = tilt(n).filter(|t| !is_cutter_angle(t)) {
+        if let Some(t) = tilt(n).filter(|t| !is_cutter_angle(t) && !is_floor(f)) {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
-    let square_walls = brep.square_walls();
-    let square_cos = ALIGN_DEG.to_radians().cos();
-    for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
+    for g in &holes {
         // a hole axis has no sign: use the one whose largest part is positive
         let k = (0..3)
             .max_by(|a, b| g.axis[*a].abs().total_cmp(&g.axis[*b].abs()))
@@ -149,12 +173,7 @@ pub fn check(
             g.axis
         };
         if let Some(t) = tilt(seen(frame, dir)) {
-            // Square to the part along a second block direction, as a hole in the leg of a gusset
-            // that is held on its long side (CamCraftLabs#1255). Not square to a corner cut.
-            let square = square_walls
-                .iter()
-                .any(|n| dot(*n, dir).abs() >= square_cos);
-            if !square {
+            if !square(dir) {
                 for f in &g.faces {
                     add_to(dir, t, *f, true, g.centre);
                 }
