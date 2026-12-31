@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 pub(super) const NO_BUTTON: &str = "step-no-button";
 
 /// The rating that the panel shows, as the listener reads it.
-fn listened() -> Result<Listen, PluginError> {
+pub(super) fn listened() -> Result<Listen, PluginError> {
     let text = user_storage::get(listen::KEY)?;
     Ok(listen::read(text.as_deref()).unwrap_or_default())
 }

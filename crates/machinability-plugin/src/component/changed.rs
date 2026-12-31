@@ -53,7 +53,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let text = user_storage::get(crate::listen::KEY)?;
     let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
     let checked = crate::listen::check(&state, &now, shape);
-    let (reply, shown) = crate::listen::shown(&state, checked, data);
+    let (reply, mut shown) = crate::listen::shown(&state, checked, data);
     // A design without a rating (CamCraftLabs#1498): the panel says what to do first in each tab. It
     // keeps the panel of another design until the user opens the workspace.
     let entered = params.get("workspace").is_some();
@@ -80,6 +80,13 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
             return Ok(reply);
         }
         _ => {}
+    }
+    // What a press said here, as that the log is saved (CamCraftLabs#1602).
+    if reply["state"] == "other_design"
+        && let Some(shown) = shown.as_mut()
+        && let Some(line) = crate::unrated::line_of(stored(crate::unrated::SAID)?.as_ref(), &now)
+    {
+        shown.status = line.into();
     }
     let record = user_storage::get(on::KEY)?;
     let said = user_storage::get(crate::listen::SAY)?;

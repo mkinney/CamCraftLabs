@@ -11,7 +11,7 @@ use crate::on::{self, Design};
 use crate::rated::{Shape, design_id};
 use crate::report::{Cell, first};
 use crate::text::t;
-use crate::unrated::{status_rows, unrated};
+use crate::unrated::{line_of, status_rows, unrated};
 use plugin_panel::kept_rows::{self, is_of};
 use plugin_panel::{SAY_ALL, SAY_FIX, STATUS, empty_after, overview, rows_of};
 use serde_json::{Value, json};
@@ -100,6 +100,8 @@ pub fn heard(
     };
     // What a press said on another design (Show jaws, a reason) can have more rows than `changed` empties.
     let from = on::status_rows(on.map(|r| r.trim_matches('"')));
+    // A line that `changed` says again keeps all of its rows.
+    let said = said.filter(|said| line_of(Some(said), now).is_none());
     let row = |k| (format!("/{STATUS}/{k}/label"), Cell::Text(String::new()));
     out.extend((from..status_rows(said)).map(row));
     out

@@ -4,7 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{ui_v2 as ui, user_storage};
-use super::{changed as first, intent, shape, stored, to_wit, token};
+use super::{changed as first, intent, shape, status, step, stored, to_wit, token};
 use crate::listen::{self, Listen};
 use crate::options::{self, PANEL};
 use crate::report::{Cell, LAYOUT};
@@ -44,6 +44,26 @@ pub(super) fn refuse(now: &Value, line: &str) -> Result<(), PluginError> {
     let mut cells = crate::panel::status_over(line, rows);
     unchecked::under(&mut cells, own_rows(now)?);
     draw_over(cells)
+}
+
+/// Says `line`, which is not about the shape of the design, on the design `now` names, with the run log `log`.
+/// While the rating of another design is current it stays so (CamCraftLabs#1602): the line is only kept for the
+/// listener, which runs after the press.
+pub(super) fn say(now: &Value, line: &str, log: &[String]) -> Result<(), PluginError> {
+    if !step::listened()?.is_of_other(now) {
+        return status(line);
+    }
+    let said = unrated::said(now, line, None, None);
+    user_storage::set(unrated::SAID, &said.to_string())?;
+    refuse(now, line)?;
+    // The panel was not cleared, so the rows of an earlier drawing count too.
+    if let Some(id) = rated::design_id(now) {
+        let kept = user_storage::get(unchecked::KEY)?;
+        let cells = crate::panel::status(line);
+        let note = unchecked::note(kept.as_deref(), &id, &LAYOUT, &cells, true);
+        user_storage::set(unchecked::KEY, &note)?;
+    }
+    draw_over(crate::runlog::rows(log))
 }
 
 /// Keeps the tables of the drawn `cells`; gives the cells with the rows that a page can add. Tables
