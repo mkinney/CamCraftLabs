@@ -108,17 +108,27 @@ pub fn skin(brep: &Brep, sh: &Sheet, k: f64) -> Skin {
         return Skin::Closed;
     }
     let total: f64 = brep.faces.iter().map(|f| f.area).sum();
+    // The size is that of the skin that reaches more of the sheet: only one of them runs on into a hem.
+    let area = |l: &Laying| -> f64 {
+        let faces = l.pieces.iter().flat_map(|(_, p)| p);
+        faces
+            .filter_map(|&i| brep.faces.get(i))
+            .map(|f| f.area)
+            .sum()
+    };
+    let more = both.iter().max_by(|a, b| area(a).total_cmp(&area(b)));
+    let Some(more) = more else {
+        return Skin::Unclear;
+    };
     let mut points: Vec<(f64, f64)> = Vec::new();
-    let mut area = 0.0;
-    for (from, faces) in both.iter().take(1).flat_map(|l| &l.pieces) {
+    for (from, faces) in &more.pieces {
         for f in faces.iter().filter_map(|&i| brep.faces.get(i)) {
-            area += f.area;
             let flat = f.vertices.iter().map(|q| from.flat(*q));
             points.extend(flat.map(|q| (q[0], q[1])));
         }
     }
     match rect_sides(&hull(&points)) {
-        Some([w, l]) if area >= SKIN * total && !left_over(part, &both, total) => {
+        Some([w, l]) if area(more) >= SKIN * total && !left_over(part, &both, total) => {
             Skin::Flat([sh.thickness, w, l])
         }
         _ => Skin::Unclear,

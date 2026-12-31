@@ -75,12 +75,13 @@ impl Laid {
 }
 
 /// The inside of a hem that is square outside: a hollow half round between two legs of the sheet that
-/// look at each other.
+/// look at each other. A kernel may split the round into several faces.
 fn is_hem(brep: &Brep, sh: &Sheet, f: &Face) -> bool {
     let Some((_, a, r, true)) = cylinder(f) else {
         return false;
     };
-    let legs = neighbours(brep, &[f.id]).into_iter();
+    let pieces = round_pieces(brep, f);
+    let legs = neighbours(brep, &pieces).into_iter();
     let legs = legs.filter(|i| sh.skins.contains(i));
     let legs = legs.filter_map(|i| brep.faces.get(i));
     let legs: Vec<V> = legs
@@ -90,7 +91,9 @@ fn is_hem(brep: &Brep, sh: &Sheet, f: &Face) -> bool {
     let faced = legs
         .iter()
         .any(|n| legs.iter().any(|m| dot(*n, *m) < -0.999));
-    faced && sweep(brep, f, a, r) > 0.9 * PI
+    let pieces = pieces.iter().filter_map(|&i| brep.faces.get(i));
+    let turn: f64 = pieces.map(|p| sweep(brep, p, a, r)).sum();
+    faced && turn > 0.9 * PI
 }
 
 /// The inside radius of the bend whose round face is `f`: 0 for the outside of a sharp bend.

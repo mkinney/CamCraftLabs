@@ -22,13 +22,14 @@ fn top(text: &str) -> (String, String) {
     let r = rate(text, &Settings::default(), &["Body1".to_string()], &[]).expect("rated");
     let cells = screen(&Saved::new(r.model, ""));
     let texts = cells.iter().filter_map(|(p, c)| match c {
-        Cell::Text(t) => Some((p.as_str(), t.as_str())),
+        // A long text stands on several rows.
+        Cell::Text(t) if !p.ends_with("/id") => Some((p.as_str(), t.as_str())),
         _ => None,
     });
     let texts: Vec<_> = texts.collect();
     let first = texts.iter().find(|(p, _)| *p == "/summary/0/label");
     let all: Vec<&str> = texts.iter().map(|(_, t)| *t).collect();
-    (first.expect("top").1.to_string(), all.join("\n"))
+    (first.expect("top").1.to_string(), all.join(" "))
 }
 
 #[test]
