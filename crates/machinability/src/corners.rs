@@ -6,7 +6,8 @@ use crate::access::{self, Access};
 use crate::bodies;
 use crate::brep::{Brep, Edge, Face, edge_dir, edge_len};
 use crate::cornergeo::{self, Wall};
-use crate::cornerrun::Runs;
+use crate::cornerjudge::{LEFT, REAL_CORNER, judge};
+use crate::cornerroom::Rooms;
 use crate::geom::{Mesh, Tri, V, add, cross, dot, len, ray_tri, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
@@ -37,23 +38,6 @@ struct Along {
     little: bool,
 }
 
-/// A corner counts when the smallest tool leaves at least this much material in it, in mm: a wall
-/// that bends by a few degrees is milled within any usual tolerance. Our own number
-/// (docs/decisions/1356-open-corner.md, docs/decisions/1635-corners.md).
-const LEFT: f64 = 0.1;
-/// A closed corner that turns by more than this counts however little the tool leaves, in degrees:
-/// 60 is the corner of a hexagon, which something has to fit into; 45, that of an octagon, can be a
-/// round wall drawn with flats. Our own number (docs/decisions/1635-corners.md).
-const REAL_CORNER: f64 = 50.0;
-/// A corner of that turn that is drawn in small flats counts in the same way when the tool leaves at
-/// least this share of what it leaves without the flats. In a round of radius r the tool leaves the
-/// share 1 - r/R, so one of more than half the radius of the tool is none. Our own number
-/// (docs/decisions/1635-corners.md).
-const SHARE: f64 = 0.5;
-/// The walls after a short flat make the corner another one when the tool leaves more than this many
-/// times what the two walls beside it make it leave.
-const MORE: f64 = 1.1;
-
 /// The walls of the edge at its middle when it is a straight inside corner, between flat or round
 /// walls (CamCraftLabs#1635).
 fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
@@ -82,12 +66,11 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
 
 /// The sharp inside corners: a concave edge that runs along a tool axis, with the void closed on at
 /// least three sides across that axis, or with no tool from a side that can cut it
-/// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has. Bends with only
-/// small flats between them count together (cornerrun.rs).
+/// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has (cornerjudge.rs).
 fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
     let frame = brep.frame();
-    let mut runs = None;
+    let mut rooms = None;
     for (i, e) in brep.edges.iter().enumerate() {
         let Some(walls) = sharp_edge(brep, e) else {
             continue;
@@ -99,44 +82,34 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
             continue;
         }
         let [na, nb] = walls.map(|w| w.normal);
-        let alone = cornergeo::left(&walls, s.tool_min_radius);
-        let run = runs
-            .get_or_insert_with(|| Runs::new(brep))
-            .left(i, &walls, s.tool_min_radius)
-            .unwrap_or_default();
-        let left = alone.max(run.most) >= LEFT;
-        let real = cornergeo::turn(&walls).to_degrees() >= REAL_CORNER
-            || run.turn >= REAL_CORNER && run.share >= SHARE;
+        let rooms = rooms.get_or_insert_with(|| Rooms::new(brep));
         // A slight bend is none, open or closed (CamCraftLabs#1636).
-        if !left && !real {
+        let Some(bend) = judge(rooms, e, &walls, s.tool_min_radius) else {
             continue;
-        }
+        };
         // The corner counts for a direction that runs along the edge and that reaches both walls, or
         // the two that the tool touches: it has no room in front of a tiny flat in a narrow corner.
-        let short = run.most > MORE * alone;
         let reached =
             |k: usize, faces: [usize; 2]| faces.iter().all(|f| acc.face_reach(*f, k) >= 0.5);
-        let Some((_, axis)) =
-            s.directions.iter().enumerate().find(|(k, t)| {
-                along(t) && (reached(*k, [fa, fb]) || short && reached(*k, run.faces))
-            })
-        else {
+        let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
+            along(t) && (reached(*k, [fa, fb]) || bend.short.is_some_and(|f| reached(*k, f)))
+        }) else {
             continue;
         };
         if enclosed(frame, mesh, e.mid, na, nb, *axis)
-            || left && !cut_from_a_side(mesh, e, na, nb, s)
+            || !bend.little && !cut_from_a_side(mesh, e, na, nb, s)
         {
             let flat = |f: &usize| brep.faces.get(*f).is_some_and(|f| f.kind == "plane");
             let along = Along {
                 axis: *axis,
                 kind: if !e.faces.iter().all(flat) {
                     Kind::Round
-                } else if short {
+                } else if bend.short.is_some() {
                     Kind::Short
                 } else {
                     Kind::Flat
                 },
-                little: !left,
+                little: bend.little,
             };
             out.push((i, along));
         }

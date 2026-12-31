@@ -188,6 +188,14 @@ pub fn left_at(all: &[Pt], k: usize, r: f64, far: f64) -> f64 {
     };
     let (mut best, mut at) = (r + far, 0.0);
     let mut step = std::f64::consts::TAU / 720.0;
+    // A rough look first: a near place found early makes the rest of the look short.
+    for i in 0..24 {
+        let angle = f64::from(i * 30) * step;
+        let t = along(angle, best);
+        if t < best {
+            (best, at) = (t, angle);
+        }
+    }
     for i in 0..720 {
         let angle = f64::from(i) * step;
         let t = along(angle, best);
