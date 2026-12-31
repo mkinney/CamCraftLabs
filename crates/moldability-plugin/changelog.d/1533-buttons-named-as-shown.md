@@ -1,1 +1,0 @@
-- A text of the panel names a button or a tab by the label the panel shows: the English one ("Check part", "Make mold", the tab Fix), in every language, because SolidCraft 0.75.0 shows the labels of `plugin.json` in English and refuses a plugin whose `describe` differs (CamCraftLabs#1533).

@@ -1,1 +1,0 @@
-- **Make mold** measures MOLD-FLOW along the way of the melt inside the part and names the places that fill last. New field `measured_ratio` (section Mold): the flow length over wall that your own test shot reached, used in place of the production limit (CamCraftLabs#1471).
