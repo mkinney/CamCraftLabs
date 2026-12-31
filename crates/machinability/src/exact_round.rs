@@ -6,6 +6,7 @@
 
 use crate::brep::{Brep, Face};
 use crate::geom::{Sample, Tri, V, add, cross, dot, len, scale, sub, unit};
+use std::iter;
 
 /// How far a point of an edge may lie off the surface that was found, mm.
 const ON: f64 = 1e-3;
@@ -14,6 +15,11 @@ const NEAR: f64 = 0.3;
 
 /// A normal this near to square to a ray is square to it.
 const LEVEL: f64 = 1e-6;
+/// Two faces run on into each other when the cosine between their normals is above this (about 1
+/// degree).
+const SMOOTH: f64 = 0.9998;
+/// Between going in and coming out, the depth of a ray is looked at in this many steps.
+const STEPS: usize = 8;
 
 /// A torus or a sphere: the middle of its tube runs `far` from `centre` round `axis` (0: a sphere).
 /// Or a cylinder round `axis` through `centre`.
@@ -47,9 +53,15 @@ impl Shape {
         (len(d) > 1e-9).then(|| scale(unit(d), self.radius.signum()))
     }
 
+    /// How far `p` lies under the surface, in the material; below 0 outside of it.
+    fn depth(&self, p: V) -> f64 {
+        self.middle(p).map_or(f64::MAX, |m| {
+            (self.radius.abs() - len(sub(p, m))) * self.radius.signum()
+        })
+    }
+
     fn off(&self, p: V) -> f64 {
-        self.middle(p)
-            .map_or(f64::MAX, |m| (len(sub(p, m)) - self.radius.abs()).abs())
+        self.depth(p).abs()
     }
 }
 
@@ -195,22 +207,97 @@ fn shape(brep: &Brep, f: &Face) -> Option<Shape> {
     f.vertices.iter().all(|p| s.off(*p) < NEAR).then_some(s)
 }
 
+/// How far the chords of a mesh leave the surface `s` of their face, mm: at the middle of a facet or
+/// of a side of it, whichever is furthest.
+fn slack(f: &Face, s: &Shape) -> f64 {
+    let corner = |i: usize| f.vertices.get(i).copied();
+    let middles = |t: &[usize; 3]| {
+        let [a, b, c] = [corner(t[0])?, corner(t[1])?, corner(t[2])?];
+        let half = |p: V, q: V| scale(add(p, q), 0.5);
+        let mid = scale(add(add(a, b), c), 1.0 / 3.0);
+        Some([half(a, b), half(b, c), half(c, a), mid])
+    };
+    let all = f.triangles.iter().filter_map(middles).flatten();
+    all.map(|p| s.off(p)).fold(0.0, f64::max)
+}
+
+/// The chain of each face: known faces that run on into each other without a corner have the same
+/// one, the lowest face number of them.
+fn chains(brep: &Brep, shapes: &[Option<Shape>]) -> Vec<usize> {
+    let known = |f: &usize| shapes.get(*f).is_some_and(Option::is_some);
+    let smooth = |e: &&crate::brep::Edge| {
+        let level = e.normals.is_some_and(|[a, b]| dot(a, b) > SMOOTH);
+        level && e.faces.iter().all(known)
+    };
+    let joins: Vec<_> = brep.edges.iter().filter(smooth).collect();
+    let mut chain: Vec<usize> = (0..shapes.len()).collect();
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for e in &joins {
+            let least = e.faces.iter().map(|f| chain[*f]).min().unwrap_or(0);
+            for f in &e.faces {
+                changed |= chain[*f] != least;
+                chain[*f] = least;
+            }
+        }
+    }
+    chain
+}
+
+/// The known faces at which each face ends with an outside corner, as the top of a plate ends at the
+/// wall of a bore: the face lies under them, in the material. (A ledge on a wall lies outside of it.)
+fn ends(brep: &Brep, shapes: &[Option<Shape>]) -> Vec<Vec<usize>> {
+    let mut out = vec![Vec::new(); shapes.len()];
+    for e in &brep.edges {
+        let [a, b] = e.faces[..] else { continue };
+        for (f, wall) in [(a, b), (b, a)] {
+            let Some(shape) = shapes.get(wall).copied().flatten() else {
+                continue;
+            };
+            let deep = brep.faces.get(f).into_iter().flat_map(|f| &f.vertices);
+            let furthest = deep
+                .map(|p| shape.depth(*p))
+                .max_by(|p, q| p.abs().total_cmp(&q.abs()));
+            if furthest.is_some_and(|d| d > 0.0)
+                && let Some(list) = out.get_mut(f)
+            {
+                list.push(wall);
+            }
+        }
+    }
+    out
+}
+
 /// The exact surface of each torus, sphere and cylinder face of a part, by the face's number.
-pub struct Rounds(Vec<Option<Shape>>);
+pub struct Rounds {
+    shapes: Vec<Option<Shape>>,
+    slack: Vec<f64>,
+    chain: Vec<usize>,
+    ends: Vec<Vec<usize>>,
+}
 
 impl Rounds {
     pub fn new(brep: &Brep) -> Self {
-        Rounds(brep.faces.iter().map(|f| shape(brep, f)).collect())
+        let shapes: Vec<_> = brep.faces.iter().map(|f| shape(brep, f)).collect();
+        let each = brep.faces.iter().zip(&shapes);
+        let slack = each.map(|(f, s)| s.as_ref().map_or(0.0, |s| slack(f, s)));
+        Rounds {
+            slack: slack.collect(),
+            chain: chains(brep, &shapes),
+            ends: ends(brep, &shapes),
+            shapes,
+        }
     }
 
     fn normal(&self, face: usize, p: V) -> Option<V> {
-        self.0.get(face)?.as_ref()?.normal(p)
+        self.shapes.get(face)?.as_ref()?.normal(p)
     }
 
     /// Whether `face` is a torus or a sphere whose exact surface is known. The facets of a cylinder
     /// run along it, so their normals are its own.
     pub fn knows(&self, face: usize) -> bool {
-        let shape = self.0.get(face).copied().flatten();
+        let shape = self.shapes.get(face).copied().flatten();
         shape.is_some_and(|s| !s.straight)
     }
 
@@ -226,10 +313,62 @@ impl Rounds {
         samples
     }
 
-    /// Whether a ray along `d` that meets the triangle `t` at `p` goes into the material there. It
-    /// does not where only the facet leans over the ray and its surface does not.
-    pub fn stops(&self, t: &Tri, p: V, d: V) -> bool {
-        dot(t.n, d) < 0.0 && self.normal(t.face, p).is_none_or(|n| dot(n, d) < -LEVEL)
+    /// Whether a ray along `d` runs free from the sample `sm`, `near` mm off the surface; `hits` gives
+    /// the triangles in front of a point, the nearest first. A ray that meets only chords needs some
+    /// room beside it as well, twice as wide as the chords are deep: where two solids touch, their
+    /// meshes leave slits between them that are no gaps.
+    pub fn free<'a>(
+        &self,
+        sm: &Sample,
+        d: V,
+        near: f64,
+        hits: impl Fn(V) -> Vec<(f64, &'a Tri)>,
+    ) -> bool {
+        let slack = self.slack.get(sm.face).copied().unwrap_or(0.0);
+        let off = |far: f64| add(sm.p, scale(sm.n, far));
+        let stopped = |from: V, hits: &[(f64, &Tri)]| self.stop(sm.face, from, d, hits);
+        let (from, beside) = (off(near), off(near + 2.0 * slack));
+        let first = hits(from);
+        first.is_empty() || !stopped(from, &first) && !stopped(beside, &hits(beside))
+    }
+
+    /// Whether something stops a ray along `d` that starts at `from`, just outside of the mesh of the
+    /// face `face`; `hits` are all the triangles in front of it, the nearest first. Each one stops
+    /// it, going in or coming out, but for those that only the chords of a round put in its way:
+    /// - it goes into a facet that leans over it, where the round itself does not;
+    /// - after that it comes out of the same round, of one that this round runs on into, or of a face
+    ///   that ends at one of these, and in between it was no deeper under it than the chords are.
+    fn stop(&self, face: usize, from: V, d: V, hits: &[(f64, &Tri)]) -> bool {
+        let (mut by, mut since) = (face, 0.0);
+        for (far, t) in hits {
+            if dot(t.n, d) < 0.0 {
+                let at = add(from, scale(d, *far));
+                if self.normal(t.face, at).is_none_or(|n| dot(n, d) < -LEVEL) {
+                    return true;
+                }
+                (by, since) = (t.face, *far);
+            } else {
+                let way = |k: f64| add(from, scale(d, since + (far - since) * k));
+                let mut along =
+                    iter::once(&t.face).chain(self.ends.get(t.face).into_iter().flatten());
+                if !along.any(|f| self.slides(by, *f, way)) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Whether a ray that came into the material through a chord of the face `by` ran along the face
+    /// `face`, no deeper under it than its own chords: `way` is the ray in between, from 0 to 1.
+    fn slides(&self, by: usize, face: usize, way: impl Fn(f64) -> V) -> bool {
+        let Some(shape) = self.shapes.get(face).copied().flatten() else {
+            return false;
+        };
+        let deep = |i: usize| shape.depth(way(i as f64 / STEPS as f64));
+        let deepest = (0..=STEPS).map(deep).fold(f64::MIN, f64::max);
+        self.chain.get(by) == self.chain.get(face)
+            && self.slack.get(face).is_some_and(|s| deepest <= s + ON)
     }
 }
 

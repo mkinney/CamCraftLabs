@@ -1,3 +1,3 @@
 - Fixed: the rounded edge of a round post, a bore or a rounded corner is told with the radius that the design has: R3.18 mm (1/8 in) on a post of any width, with the round in one face or in two. Before, it could be told up to 44 % too small, and a stock corner-rounding cutter was then not named (CamCraftLabs#1638).
-- Fixed: such a round is no longer said to be out of reach of the tool (MACH-UNDERCUT) when it is not. A round that something really hangs over is still found (CamCraftLabs#1638).
+- Fixed: such a round is no longer said to be out of reach of the tool (MACH-UNDERCUT) when it is not. A round that something really hangs over is still found, also under a thin lip, under a lip with a rounded edge and in a second solid (CamCraftLabs#1638).
 - Fixed: where one face of a rounded edge is out of reach, the rest of that edge still gets its finding (CamCraftLabs#1638).

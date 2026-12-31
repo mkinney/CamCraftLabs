@@ -167,12 +167,52 @@ fn a_leaning_facet_does_not_stop_the_tool_and_a_real_overhang_does() {
         area: 1.0,
     };
     let at = |v: f64| on_torus(11.825, 3.175, 0.0, v).0;
-    assert!(!rounds.stops(&leaning, at(0.05), Z));
-    assert!(rounds.stops(&leaning, at(-0.05), Z));
-    // A face that is not known stops the ray as its facet does.
+    let stops = |t: &Tri, v: f64| rounds.stop(0, sub(at(v), Z), Z, &[(1.0, t)]);
+    assert!(!stops(&leaning, 0.05));
+    assert!(stops(&leaning, -0.05));
+    // A face that is not known stops the ray, whether it goes in or comes out there.
     let plane = Tri { face: 9, ..leaning };
-    assert!(rounds.stops(&plane, at(0.05), Z));
-    // A facet that the ray leaves the material through stops nothing: it came in elsewhere.
-    let top = Tri { n: Z, ..plane };
-    assert!(!rounds.stops(&top, at(0.05), Z));
+    assert!(stops(&plane, 0.05));
+    assert!(stops(&Tri { n: Z, ..plane }, 0.05));
+}
+
+#[test]
+fn a_ray_comes_out_only_along_the_wall_that_its_round_runs_on_into() {
+    // A bore of R10 (face 1) with a foot round of R1 (face 0), and the bore of R9 of a lip (face 2).
+    // The top of the plate (face 3) ends at the first, the top of the lip (face 4) at the second.
+    let shape = |far: f64, radius: f64| Shape {
+        centre: Z,
+        axis: Z,
+        far,
+        radius,
+        straight: far == 0.0,
+    };
+    let rounds = Rounds {
+        shapes: vec![
+            Some(shape(9.0, -1.0)),
+            Some(shape(0.0, -10.0)),
+            Some(shape(0.0, -9.0)),
+            None,
+            None,
+        ],
+        slack: vec![0.05, 0.05, 0.05, 0.0, 0.0],
+        chain: vec![0, 0, 2, 3, 4],
+        ends: vec![vec![], vec![], vec![], vec![1], vec![2]],
+    };
+    let out = |face: usize| Tri {
+        a: [0.0; 3],
+        b: [0.0; 3],
+        c: [0.0; 3],
+        n: Z,
+        face,
+        area: 1.0,
+    };
+    // The ray runs up `x` from the axis, from a point of the foot round.
+    let stops = |x: f64, face: usize| rounds.stop(0, [x, 0.0, 1.0], Z, &[(8.0, &out(face))]);
+    assert!(!stops(10.03, 3), "in the chords of the open bore");
+    assert!(!stops(10.03, 1), "out through the wall itself");
+    assert!(stops(10.2, 3), "deeper than the chords");
+    assert!(stops(10.03, 4), "through the lip");
+    assert!(stops(9.03, 4), "at the edge of the lip");
+    assert!(stops(9.03, 2), "out through the bore of the lip");
 }
