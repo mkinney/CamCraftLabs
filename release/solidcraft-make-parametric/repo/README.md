@@ -156,6 +156,11 @@ set it to the size of another screw, rename it, and check the hole size yourself
   or a new name that would take that record over 64 KiB is refused with a message, and nothing
   changes. Only the rows whose tick or name you changed count, so this needs many changed rows
   with long names. The rows that an **Apply** makes into parameters no longer count.
+- Two runs of the plugin at the same moment (two windows, or a script beside you) can meet while
+  SolidCraft saves that record. SolidCraft keeps the first and refuses the other one with "its user
+  settings changed or are being written by another run" or "permission denied: user-storage: ... the
+  settings were not saved". No permission is missing. Look whether the design has the change
+  already, and if not, run it again.
 - The panel is in English only in this release. Its texts are translated into 23 languages
   (Arabic, Bulgarian, Czech, Danish, Dutch, Finnish, French, German, Hindi, Hungarian, Italian,
   Japanese, Korean, Norwegian (Bokmål), Polish, Portuguese, Romanian, Russian, Simplified Chinese,

@@ -38,12 +38,44 @@ class AtOnce(unittest.TestCase):
             self.assertEqual(at_once.left(d), ["left in the work folder: machinability-panel-00.json"])
 
     def test_a_dialog_saves_or_says_that_it_did_not(self):
-        lost = f"its {at_once.NOT_SAVED} or are being written by another run"
-        self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, None, lost)], 5), [])
+        after = "error: Machinability: permission denied: " + at_once.AFTER_FILES.format(id="machinability")
+        for said in [f"error: Machinability: {at_once.BEFORE_FILES}.", after]:
+            self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 5), [])
+            self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 2)), 1)
+            self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 6)), 1)
+            self.assertEqual(len(at_once.saved_or_said([(5, None, said), (6, None, said)], 2)), 1)
         self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, RATING, None)], 6), [])
-        self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, "crash")], 5)), 1)
-        self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, lost)], 2)), 1)
-        self.assertEqual(len(at_once.saved_or_said([(5, None, lost), (6, None, lost)], 2)), 1)
+
+    def test_another_message_is_unclear(self):
+        other = at_once.AFTER_FILES.format(id="moldability")
+        for said in ["crash", "permission denied: files:work", "user settings changed", other]:
+            self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 5)), 1, said)
+        self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, None, other)], 5, "moldability"), [])
+
+    def pairs(self, run):
+        """pairs() with a stand-in for SolidCraft: `run(store, values)` gives the replies."""
+        store = {}
+        return at_once.pairs(3, lambda values: run(store, values), lambda: store.get("v"),
+                             lambda: store.update(v=2), [5, 6], "machinability")
+
+    def test_a_refused_dialog_saves_when_it_is_run_again(self):
+        def run(store, values):
+            store["v"] = values[0]
+            return [(RATING, None), (None, at_once.AFTER_FILES.format(id="machinability"))][:len(values)]
+        n, fails = self.pairs(run)
+        self.assertEqual((fails, n["refused after the files"], n["both saved"]), ([], 3, 0))
+
+    def test_a_lost_setting_and_a_second_refusal_are_problems(self):
+        n, fails = self.pairs(lambda store, values: [(RATING, None)] * len(values))
+        self.assertEqual((len(fails), n["lost settings"], n["both saved"]), (3, 3, 3))
+
+        def refuses(store, values):
+            if len(values) == 1:
+                return [(None, at_once.BEFORE_FILES)]
+            store["v"] = 5
+            return [(RATING, None), (None, at_once.BEFORE_FILES)]
+        n, fails = self.pairs(refuses)
+        self.assertEqual((len(fails), n["lost settings"], n["not saved on the second try"]), (3, 0, 3))
 
 
 class Dialog(unittest.TestCase):

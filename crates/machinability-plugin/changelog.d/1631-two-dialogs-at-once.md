@@ -1,0 +1,1 @@
+- Documentation: the guide says what to do when two ratings from the dialog save their settings at the same moment and SolidCraft answers one of them "permission denied: user-storage: ... the settings were not saved": no permission is missing and no setting of the other one is lost; run it again (CamCraftLabs#1631).
