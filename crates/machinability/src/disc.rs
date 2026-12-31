@@ -41,6 +41,16 @@ fn holds(c: &[Solid; 3], p: P2) -> bool {
     s.iter().all(|x| *x > 0.0) || s.iter().all(|x| *x < 0.0)
 }
 
+/// True when a part of the triangle lies inside the circle of radius `r`; quick for one that lies
+/// wholly to one side of the circle.
+pub fn touches(c: &[Solid; 3], r: f64) -> bool {
+    let beside = |k: usize| c.iter().all(|p| p.at[k] >= r) || c.iter().all(|p| p.at[k] <= -r);
+    if beside(0) || beside(1) {
+        return false;
+    }
+    edges(c).iter().any(|(a, b)| gap(a.at, b.at) < r) || holds(c, [0.0, 0.0])
+}
+
 /// The edges of a triangle.
 fn edges(c: &[Solid; 3]) -> [(Solid, Solid); 3] {
     [(c[0], c[1]), (c[1], c[2]), (c[2], c[0])]

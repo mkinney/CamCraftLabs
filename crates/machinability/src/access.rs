@@ -26,8 +26,9 @@ pub struct Access {
     /// One bit for each direction: a tool from it touches this sample, edge-on included. Wall
     /// heights use it: the tool's flank along a wall measures the wall.
     pub touch: Vec<u32>,
-    /// The walls of holes whose rim is too coarse in the mesh to tell whether a drill comes down
-    /// (CamCraftLabs#1617): no undercuts, but holes that were not judged.
+    /// The walls of holes where the mesh does not tell whether a drill comes down: a rim that is too
+    /// coarse, or a round edge over it within the error of the mesh (CamCraftLabs#1617). They are no
+    /// undercuts, but holes that were not judged.
     pub unjudged: Vec<usize>,
 }
 

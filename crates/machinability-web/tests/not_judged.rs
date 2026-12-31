@@ -10,29 +10,12 @@ use findings::Severity;
 use machinability::brep::Brep;
 use machinability::{Analysis, Settings, analyze};
 use machinability_web::step;
-use stepgen::plate::{Bar, plate};
+use stepgen::coarse;
+use stepgen::plate::Bar;
 
-/// A plate 24 x 24 x 10 with a D5 hole in its middle whose mesh has corners at the angles `at`
-/// (degrees) only.
+/// The plate with corners of its hole at the angles `at` only.
 fn coarse(at: &[f64], bars: &[Bar]) -> Brep {
-    let text = plate([24.0, 24.0, 10.0], &[(12.0, 12.0, 2.5)], bars);
-    let mut b = step::read(&text).expect("the plate");
-    for f in &mut b.faces {
-        for v in &mut f.vertices {
-            let (x, y) = (v[0] - 12.0, v[1] - 12.0);
-            if (x.hypot(y) - 2.5).abs() > 1e-6 {
-                continue;
-            }
-            let turn = y.atan2(x).to_degrees().rem_euclid(360.0);
-            let near = at.iter().rev().find(|a| **a <= turn + 1e-6);
-            let (sin, cos) = near.expect("a corner at 0").to_radians().sin_cos();
-            (v[0], v[1]) = (12.0 + 2.5 * cos, 12.0 + 2.5 * sin);
-        }
-        let v = f.vertices.clone();
-        f.triangles
-            .retain(|t| v[t[0]] != v[t[1]] && v[t[1]] != v[t[2]] && v[t[2]] != v[t[0]]);
-    }
-    b
+    coarse::coarse(step::read(&coarse::text(bars)).expect("the plate"), at)
 }
 
 fn rate(b: &Brep) -> Analysis {
@@ -90,4 +73,24 @@ fn the_rim_of_a_cone_on_a_bore_is_no_ring() {
     let a = rate(&step::read(text).expect("pin-clean.halves"));
     let said = of(&a, "MACH-NOT-JUDGED");
     assert!(said.is_empty(), "{said:?}");
+}
+
+/// Two D8 holes that cross at one level: the sides of the lower bore just touch the circle of the
+/// upright one, and the mesh draws them a little inside it. The upright hole is judged, and free.
+#[test]
+fn a_hole_through_a_bore_of_its_own_size_is_judged() {
+    let text = include_str!("../../../data/machinability/parts/cross_holes.step");
+    let wide = Settings {
+        tool_min_radius: 8.0,
+        ..Settings::default()
+    };
+    let part = step::read(text).expect("cross_holes");
+    let a = analyze("part", &part, &wide).expect("an analysis");
+    let said = of(&a, "MACH-NOT-JUDGED");
+    assert!(said.is_empty(), "{said:?}");
+    let walls = of(&a, "MACH-UNDERCUT");
+    for upright in ["cylinder face 0", "cylinder face 1"] {
+        let wall = walls.iter().find(|f| f.what.contains(upright));
+        assert!(wall.is_none(), "{wall:?}");
+    }
 }

@@ -4,62 +4,16 @@
 //! Provenance: our own geometry on the mesh; no published rule.
 
 use crate::disc::{self, Solid};
-use crate::geom::{Tri, V, dot, len, scale, sub};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::outlines::{Outline, Seen3, on_line, place};
+use std::collections::{BTreeMap, HashSet};
+use std::f64::consts::TAU;
 
-/// A triangle of the mesh and its corners as seen along the direction.
-pub type Seen3<'a> = (&'a Tri, [Solid; 3]);
-
-/// An edge of the mesh where the shadow of a surface may end.
-pub struct Outline {
-    pub face: usize,
-    pub ends: [Solid; 2],
-}
-
-/// The edges of `near` where the shadow of the surface may end: the edge of a face, or a fold where
-/// both triangles lie on one side of it.
-pub fn outlines(near: &[Seen3]) -> Vec<Outline> {
-    let key = |p: V| p.map(f64::to_bits);
-    let mut edges: HashMap<_, (Vec<f64>, [Solid; 2])> = HashMap::new();
-    for (t, c) in near {
-        let p = [key(t.a), key(t.b), key(t.c)];
-        for i in 0..3 {
-            let (j, k) = ((i + 1) % 3, (i + 2) % 3);
-            // One order for the two triangles of an edge, so that the sides compare.
-            let (i, j) = if p[i] <= p[j] { (i, j) } else { (j, i) };
-            let side = disc::side(c[i].at, c[j].at, c[k].at);
-            let edge = edges
-                .entry((t.face, p[i], p[j]))
-                .or_insert_with(|| (Vec::new(), [c[i], c[j]]));
-            edge.0.push(side);
-        }
-    }
-    let inner = |sides: &[f64]| matches!(sides, [a, b] if a * b < 0.0);
-    let all = edges.into_iter().filter(|(_, (sides, _))| !inner(sides));
-    all.map(|((face, ..), (_, ends))| Outline { face, ends })
-        .collect()
-}
-
-/// The point in space of a corner, in the axes of the look.
-fn place(p: Solid) -> V {
-    [p.at[0], p.at[1], p.level]
-}
-
-/// True when the point `p` lies within `same` of the line from `a` to `b`, in space.
-fn on_line(p: Solid, [a, b]: [Solid; 2], same: f64) -> bool {
-    let (p, a, b) = (place(p), place(a), place(b));
-    let (ab, ap) = (sub(b, a), sub(p, a));
-    let long = dot(ab, ab);
-    let t = if long > 0.0 {
-        (dot(ap, ab) / long).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    len(sub(ap, scale(ab, t))) < same
-}
+/// A line of a ring that turns more than this many times the middle one of its lines is no step of
+/// the ring but a straight side, such as that of a piece of a disc (our own bound).
+const FAR: f64 = 2.0;
 
 /// The flats of the level round edges about the axis (the origin of the look) of the faces in
-/// `near` that are not flat, such as the wide end of a countersink: three corners or more of one
+/// `near` that are not flat, such as the round of a mouth: three corners or more of one
 /// face at one level lie on one circle about the axis, no smaller than `circle`, and outlines in
 /// `ends` run on the lines between neighbours of them, one line after the other. A line that meets
 /// no other is no part of a ring: the rim of a cone that a round bore cuts has four corners at one
@@ -112,7 +66,7 @@ pub fn rings(
 }
 
 /// The lines between neighbours on the widest circle about the axis through three or more of the
-/// corners `here`, when it is no smaller than `circle`.
+/// corners `here`, when it is no smaller than `circle`. A line far longer than the others is none.
 fn ring(here: Vec<Solid>, (circle, same): (f64, f64)) -> Vec<[Solid; 2]> {
     let far = |p: &Solid| p.at[0].hypot(p.at[1]);
     let turn = |p: &Solid| p.at[1].atan2(p.at[0]);
@@ -124,7 +78,13 @@ fn ring(here: Vec<Solid>, (circle, same): (f64, f64)) -> Vec<[Solid; 2]> {
     }
     on.sort_by(|a, b| turn(a).total_cmp(&turn(b)));
     let next = on.iter().cycle().skip(1);
-    on.iter().zip(next).map(|(a, b)| [*a, *b]).collect()
+    let lines: Vec<[Solid; 2]> = on.iter().zip(next).map(|(a, b)| [*a, *b]).collect();
+    let step = |l: &[Solid; 2]| (turn(&l[1]) - turn(&l[0])).rem_euclid(TAU);
+    let mut steps: Vec<f64> = lines.iter().map(step).collect();
+    steps.sort_by(f64::total_cmp);
+    let middle = steps.get((steps.len() - 1) / 2).copied().unwrap_or(0.0);
+    let near = |l: &[Solid; 2]| step(l) <= FAR * middle;
+    lines.into_iter().filter(near).collect()
 }
 
 /// The flats that a drill sees round its hole.
@@ -135,7 +95,7 @@ pub struct Flats {
 }
 
 impl Flats {
-    /// The flats of the walls and those of the rings, each with its face.
+    /// The flats of the walls and cones, and those of the rings, each with its face.
     pub fn new(walls: Vec<[Solid; 2]>, rings: Vec<(usize, [Solid; 2])>) -> Flats {
         let round = rings.iter().map(|(f, _)| *f).collect();
         let mut lines = walls;
@@ -150,7 +110,7 @@ impl Flats {
     }
 
     /// True when the outline runs on the flats: along one of them in space, or, for a fold of a
-    /// face with such a ring, from one to another as seen by the drill.
+    /// face with such a ring, from one to another as seen by the drill and no further in.
     pub fn hold(&self, o: &Outline, same: f64) -> bool {
         let [a, b] = o.ends;
         let along = |l: &[Solid; 2]| on_line(a, *l, same) && on_line(b, *l, same);
@@ -158,6 +118,8 @@ impl Flats {
             let on = |l: &[Solid; 2]| disc::apart(p.at, l[0].at, l[1].at) < same;
             self.lines.iter().any(on)
         };
-        self.lines.iter().any(along) || (self.round.contains(&o.face) && seen(a) && seen(b))
+        let fold = || o.fold && disc::gap(a.at, b.at) > self.deepest() - same;
+        self.lines.iter().any(along)
+            || (self.round.contains(&o.face) && fold() && seen(a) && seen(b))
     }
 }

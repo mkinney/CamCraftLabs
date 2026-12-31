@@ -1,11 +1,15 @@
-//! MACH-NOT-JUDGED: a hole whose rim is so coarse in the mesh that nothing can be said about the way
-//! of its drill (CamCraftLabs#1617, drill_room.rs). It is named, not passed over, and costs nothing.
+//! MACH-NOT-JUDGED: a hole where the mesh of its rim, or of a round edge over it, is too coarse to
+//! say anything about the way of its drill (CamCraftLabs#1617, drill_room.rs). It is named, not
+//! passed over, and costs nothing.
 //! Provenance: our own rule.
 
 use super::Part;
 use crate::cyl;
 use crate::rules::{Hit, HitSpec, hit};
 use crate::text::{f2, tr};
+
+/// The id of the rule: a caller that says "ready" looks for it.
+pub const RULE: &str = "MACH-NOT-JUDGED";
 
 /// One finding for each such hole.
 pub fn run(p: &Part) -> Result<Vec<Hit>, String> {
@@ -17,7 +21,7 @@ pub fn run(p: &Part) -> Result<Vec<Hit>, String> {
         }
         let d = 2.0 * g.radius;
         let spec = HitSpec {
-            rule: "MACH-NOT-JUDGED",
+            rule: RULE,
             severity: None,
             what: tr!("unjudged.what", d = f2(d)),
             detail: crate::holes::place(d, g.centre),

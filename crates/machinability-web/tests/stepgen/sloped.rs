@@ -21,7 +21,7 @@ const SPANS: usize = 256;
 impl Step {
     /// A closed cubic spline of Bezier spans with equal steps of its parameter, from the points and
     /// their derivatives by the number of the span.
-    fn smooth_ring(&mut self, start: (usize, P), points: &[(P, P)]) -> usize {
+    pub(super) fn smooth_ring(&mut self, start: (usize, P), points: &[(P, P)]) -> usize {
         let n = points.len();
         let mut poles = vec![points[0].0];
         for i in 0..n {
@@ -44,14 +44,13 @@ impl Step {
     }
 }
 
-/// The angles round the hole at equal steps of `along`, for a rim of radius `r` on a slope of
-/// `steep` (rise over run), each with its derivative by the number of the step.
-fn angles(r: f64, steep: f64, along: Along) -> Vec<(f64, f64)> {
+/// The angles round the hole at equal steps of `along`, for a rim whose length grows by `speed` for
+/// each radian, each with its derivative by the number of the step.
+pub(super) fn angles(speed: impl Fn(f64) -> f64, along: Along) -> Vec<(f64, f64)> {
     let step = TAU / SPANS as f64;
     if along == Along::Angle {
         return (0..SPANS).map(|i| (i as f64 * step, step)).collect();
     }
-    let speed = |t: f64| r * (1.0 + (steep * t.sin()).powi(2)).sqrt();
     // The length up to each of many small steps.
     let fine = 20_000;
     let h = TAU / f64::from(fine);
@@ -84,7 +83,8 @@ pub fn sloped(r: f64, slope: f64, along: Along, bar: Option<super::plate::Bar>) 
     let around_low = [0, 1, 2, 3].map(|i| s.line(low[i], low[next(i)]));
     let around_high = [0, 1, 2, 3].map(|i| s.line(high[i], high[next(i)]));
     let up = [0, 1, 2, 3].map(|i| s.line(low[i], high[i]));
-    let rim: Vec<(P, P)> = angles(r, steep, along)
+    let speed = |t: f64| r * (1.0 + (steep * t.sin()).powi(2)).sqrt();
+    let rim: Vec<(P, P)> = angles(speed, along)
         .into_iter()
         .map(|(t, dt)| {
             let (x, dx) = (15.0 + r * t.cos(), -r * t.sin() * dt);

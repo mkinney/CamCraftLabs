@@ -7,9 +7,14 @@ use std::f64::consts::FRAC_1_SQRT_2;
 
 pub type P = [f64; 3];
 
+pub mod coarse;
 pub mod freeform;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod halves;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod lids;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod mouths;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod plate;
 #[allow(dead_code)] // each test file compiles this module for itself
