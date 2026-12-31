@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#310, the owner's steps on the slot plate: Rate, click a sharp corner, Fix this corner, Check part, click a sharp corner, Fix all like this. Both fixes apply, each is one Undo, and no sharp corner is left.",
   "design": "slot_plate.sc",
   "steps": [
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1},
      "expect": {"rules": {"MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}}},
     {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},

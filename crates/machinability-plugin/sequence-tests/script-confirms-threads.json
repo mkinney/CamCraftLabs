@@ -1,0 +1,10 @@
+{
+  "description": "CamCraftLabs#1631: the rating of a script keeps no list of threads to confirm, so tap-confirm finds them again: the call of the guide, a rating and then tap-confirm, keeps the thread in the design as before. A thread that the call names is taken out the same way.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"tapped_proposed": ["M14 x 2"]}},
+    {"entry": "tap-confirm", "params": {}, "expect": {"changed": true, "confirmed": ["M14 x 2"]}},
+    {"entry": "tap-confirm", "params": {"remove": "all"}, "expect": {"changed": true, "confirmed": []}},
+    {"entry": "rate", "params": {}, "expect": {"tapped_proposed": ["M14 x 2"]}}
+  ]
+}

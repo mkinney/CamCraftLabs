@@ -4,6 +4,7 @@
   "steps": [
     {
       "entry": "rate",
+      "dialog": true,
       "params": {},
       "expect": {
         "rules": {
@@ -60,6 +61,7 @@
     },
     {
       "entry": "rate",
+      "dialog": true,
       "params": {},
       "expect": {
         "rules": {

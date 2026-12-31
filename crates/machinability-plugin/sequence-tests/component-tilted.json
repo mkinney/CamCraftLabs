@@ -5,8 +5,8 @@
     {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
     {"command": "component.move_bodies", "params": {"bodies": ["Body1"], "component": "Part"}},
     {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [1, 0, 0], "angle": "30 deg", "move_grounded": true}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11}},
-    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain"}}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11}},
+    {"entry": "show-jaws", "dialog": true, "params": {}, "expect": {"jaws": {"kind": "plain"}}},
     {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true, "corners": 4, "sharp_corners_left": 0}}
   ]
 }

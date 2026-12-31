@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dialog  # noqa: E402
 from plugin_ci import contains, first_json, install_zip  # noqa: E402
 
 
@@ -23,7 +24,9 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # step's text is the run's own folder, where a step may save the design and open it again
 # (`file.save_as`, `doc.open`; CamCraftLabs#396). A step's "absent": [keys] are keys its result must
 # not have. A sequence's "user_data" is what the plugin's user storage holds before the first step,
-# {key: value}, for example what an older version left there (CamCraftLabs#462).
+# {key: value}, for example what an older version left there (CamCraftLabs#462). A step with
+# "dialog": true is the user's run from the entry's dialog, which sends its other fields too; without
+# it, a step with an entry and no "panel" is the call of a script, which keeps nothing (CamCraftLabs#1631).
 
 SCRATCH = "$SCRATCH"
 
@@ -99,8 +102,11 @@ def script(steps, installed, approval):
     commands = []
     for s in steps:
         if "entry" in s:
+            params = s.get("params", {})
+            if s.get("dialog"):
+                params = dialog.of_entry(installed, s["entry"], params)
             commands.append({"command": "plugin.run", "params": {
-                "path": installed, "approval": approval, "entry": s["entry"], "params": s.get("params", {})}})
+                "path": installed, "approval": approval, "entry": s["entry"], "params": params}})
         else:
             commands.append({"command": s["command"], "params": s.get("params", {})})
     return {"commands": commands}

@@ -96,7 +96,11 @@ class LongLists(unittest.TestCase):
             path = os.path.join(d, "p.zip")
             with zipfile.ZipFile(path, "w") as z:
                 z.writestr("plugin.json", json.dumps(manifest))
-            fails = long_lists.every_language(path, (["sc"], "in", "ok"), d, d)
+            package = os.path.join(d, "in")
+            os.makedirs(package)
+            with open(os.path.join(package, "plugin.json"), "w", encoding="utf-8") as f:
+                json.dump(manifest, f)
+            fails = long_lists.every_language(path, (["sc"], package, "ok"), d, d)
         return fails, log.getvalue()
 
     def test_every_language_has_its_runs(self):
