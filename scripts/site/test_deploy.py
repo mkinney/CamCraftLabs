@@ -128,26 +128,26 @@ class DeployTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_assets_go_before_the_pages_that_name_them(self):
         # CamCraftLabs#329: the assets pass copies every file but the pages, the pages pass the rest.
-        (self.site / "status" / "sub").mkdir()
-        (self.site / "status" / "sub" / "a.html").write_text(sl.page("a", "<p>a</p>", "abc1234", depth=2))
-        (self.site / "status" / "app.js").write_text("let a = 1;")
+        (self.site / "nclint-web" / "sub").mkdir()
+        (self.site / "nclint-web" / "sub" / "a.html").write_text(sl.page("a", "<p>a</p>", "abc1234", depth=2, here="nclint-web"))
+        (self.site / "nclint-web" / "app.js").write_text("let a = 1;")
         versions.Versions(self.site).apply()
         labs = self.tmp / "www" / "camcraft" / "labs"
         labs.mkdir(parents=True)
-        r = deploy(str(labs), "status", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        r = deploy(str(labs), "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual((labs / "status" / "app.js").read_text(), "let a = 1;")
-        self.assertEqual(sorted(p.name for p in (labs / "status").rglob("*.html")), [])
+        self.assertEqual((labs / "nclint-web" / "app.js").read_text(), "let a = 1;")
+        self.assertEqual(sorted(p.name for p in (labs / "nclint-web").rglob("*.html")), [])
         r = deploy(str(labs), "index", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "site.css", "status"])
+        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "nclint-web", "site.css"])
         # A file that the assets pass did not send is not sent by the pages pass either.
-        (self.site / "status" / "late.txt").write_text("late")
-        r = deploy(str(labs), "status", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
+        (self.site / "nclint-web" / "late.txt").write_text("late")
+        r = deploy(str(labs), "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(sorted(p.name for p in (labs / "status").rglob("*.html")), ["a.html", "index.html"])
-        self.assertFalse((labs / "status" / "late.txt").exists(), "the pages pass sends only pages")
-        self.assertEqual((labs / "status" / "index.html").read_text(), (self.site / "status" / "index.html").read_text())
+        self.assertEqual(sorted(p.name for p in (labs / "nclint-web").rglob("*.html")), ["a.html", "index.html"])
+        self.assertFalse((labs / "nclint-web" / "late.txt").exists(), "the pages pass sends only pages")
+        self.assertEqual((labs / "nclint-web" / "index.html").read_text(), (self.site / "nclint-web" / "index.html").read_text())
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_the_redirect_item_replaces_only_the_htaccess(self):
