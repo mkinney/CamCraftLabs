@@ -596,7 +596,7 @@ jobs:
       - name: 40 ratings, 8 at a time, with one settings folder and one work folder
         shell: bash
         run: |
-          python -I crates/machinability-plugin/ci/at_once.py \
+          python -I -X utf8 crates/machinability-plugin/ci/at_once.py \
             --zip "$(ls target/machinability-plugin/dist/machinability-*.zip)" \
             --designs tools/solidcraft-parts/designs \
             --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
