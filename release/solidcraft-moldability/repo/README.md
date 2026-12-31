@@ -191,6 +191,8 @@ walls, a note), `CAST-THIN-FEED` (a thin section with no feeder near it, a note)
   very large design is refused with a message and can be checked with the command-line tool.
 - Only draft and sharp inside corners have a fix button; the other fixes are advice. A radius that
   is too small is changed in its own feature.
+- The texts in every language but English are machine translations that no native speaker has
+  reviewed, the safety lines included.
 
 ## Updates
 
