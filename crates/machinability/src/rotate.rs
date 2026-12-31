@@ -299,6 +299,16 @@ pub fn words(a: &Analysis) -> Words {
     }
 }
 
+/// The words of the row that tries the other sides.
+pub fn ask() -> String {
+    t("sideup.ask").into()
+}
+
+/// The words of the button that checks the part with the side of the hint up.
+pub fn check() -> String {
+    t("sideup.check").into()
+}
+
 impl Rotation {
     /// How the command line checks the part from there.
     pub fn option(&self) -> Option<String> {

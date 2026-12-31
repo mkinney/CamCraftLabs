@@ -152,7 +152,7 @@ pub fn rotate_json(name: &str, step_text: &str, options: &str) -> String {
     let run = || -> Result<Value, String> {
         let s = settings(options)?;
         let a = machinability::rotate::rate(name, &step::read(step_text)?, &s)?;
-        let check = machinability::text::t("sideup.check");
+        let check = machinability::rotate::check();
         let mut out = json!({ "ok": true, "rotate": a.rotate, "check": check });
         findings::bidi::answer(&mut out, machinability::text::language());
         Ok(out)

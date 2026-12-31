@@ -60,7 +60,7 @@ pub fn picked(row: &str) -> Option<Click> {
 /// from another side stands and the way back; none for a part that can be made from the top.
 pub fn lines(a: &Analysis, s: &Settings) -> Vec<Line> {
     if rotate::wanted(a, s) {
-        return vec![press(ASK.into(), t("sideup.ask"))];
+        return vec![press(ASK.into(), &rotate::ask())];
     }
     let is_rotated = match s.directions[..] {
         [_] => s.directions != top_only(),
@@ -72,7 +72,7 @@ pub fn lines(a: &Analysis, s: &Settings) -> Vec<Line> {
     }
     let words = rotate::words(a);
     let back = format!("{FROM}{TOP}");
-    vec![say(words.now), press(back, t("sideup.top"))]
+    vec![say(words.now), press(back, &words.back)]
 }
 
 /// The tool directions of the settings `s` for the next run; none for tilted ones, which only the
@@ -91,7 +91,7 @@ pub fn answer(hint: Option<&Rotation>) -> Vec<Line> {
     let mut out = vec![say(r.text.clone())];
     if !r.directions.is_empty() {
         let row = format!("{FROM}{}", r.directions);
-        out.push(press(row, t("sideup.check")));
+        out.push(press(row, &rotate::check()));
     }
     out.extend(r.gone_text.clone().map(say));
     out
