@@ -189,6 +189,7 @@
   "undercut.none": "कोई भी अनुमत दिशा इस तक नहीं पहुँचती।",
   "undercut.part": "केवल {directions} से इसके कुछ हिस्से तक पहुँचा जा सकता है।",
   "undercut.what": "{kind} फ़ेस {face} ({area} mm2) का {percent}% पहुँच से बाहर है",
+  "unjudged.what": "D{d} छेद जाँचा नहीं गया: इसका एक किनारा मेश में बहुत मोटा है",
   "verdict.easy": "आसान",
   "verdict.hard": "कठिन",
   "verdict.impossible": "डिज़ाइन के अनुसार 3-अक्ष पर असंभव",

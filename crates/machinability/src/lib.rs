@@ -99,6 +99,7 @@ pub mod reader;
 pub mod relief;
 pub mod relief_apply;
 pub mod render;
+mod rim;
 mod room_below;
 mod rounds;
 mod roundstock;

@@ -189,6 +189,7 @@
   "undercut.none": "Никоя разрешена посока не я достига.",
   "undercut.part": "Само посоките {directions} достигат част от нея.",
   "undercut.what": "повърхност {face} ({kind}, {area} mm2): {percent} % са недостижими",
+  "unjudged.what": "отворът D{d} не е оценен: един негов ръб е твърде груб в мрежата",
   "verdict.easy": "лесно",
   "verdict.hard": "трудно",
   "verdict.impossible": "невъзможно на 3-осна машина, както е проектиран",

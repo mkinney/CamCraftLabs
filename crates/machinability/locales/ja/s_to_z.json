@@ -189,6 +189,7 @@
   "undercut.none": "許可されたどの方向からも届きません。",
   "undercut.part": "一部に届くのは {directions} だけです。",
   "undercut.what": "{kind} 面 {face}({area} mm2)の {percent}% に工具が届きません",
+  "unjudged.what": "穴 D{d} は判定していません: 縁の一つのメッシュが粗すぎます",
   "verdict.easy": "容易",
   "verdict.hard": "困難",
   "verdict.impossible": "設計どおりでは 3-axis で加工不可",

@@ -7,7 +7,7 @@ use super::{P, Step, X, Y, Z};
 pub type Bar = (P, P);
 
 /// The six faces of the box `bar`, with holes (x, y, radius) from its top to its bottom.
-fn faces(s: &mut Step, (lo, hi): Bar, holes: &[(f64, f64, f64)]) -> Vec<usize> {
+pub(super) fn faces(s: &mut Step, (lo, hi): Bar, holes: &[(f64, f64, f64)]) -> Vec<usize> {
     let xy = [
         [lo[0], lo[1]],
         [hi[0], lo[1]],

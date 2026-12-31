@@ -205,6 +205,7 @@
   "undercut.none": "Жоден дозволений напрямок до неї не дістає.",
   "undercut.part": "До її частини дістають лише такі напрямки: {directions}.",
   "undercut.what": "грань {face} ({kind}, {area} mm2) недосяжна на {percent}%",
+  "unjudged.what": "отвір D{d} не оцінено: одна з його кромок надто груба в сітці",
   "verdict.easy": "легко",
   "verdict.hard": "складно",
   "verdict.impossible": "неможливо на 3-осьовому верстаті так, як спроєктовано",

@@ -189,6 +189,7 @@
   "undercut.none": "任何允许的方向都无法到达。",
   "undercut.part": "只有 {directions} 能到达其中一部分。",
   "undercut.what": "{kind} 面 {face}（{area} mm2）有 {percent}% 无法到达",
+  "unjudged.what": "孔 D{d} 未作判断：它的一条边在网格中过于粗糙",
   "verdict.easy": "容易",
   "verdict.hard": "困难",
   "verdict.impossible": "按现有设计无法用 3-axis 加工",

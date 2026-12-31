@@ -205,6 +205,7 @@
   "undercut.none": "Ни одно разрешённое направление не достаёт до него.",
   "undercut.part": "Только {directions} достают до части его.",
   "undercut.what": "{kind} грань {face} ({area} mm2) на {percent}% недостижима",
+  "unjudged.what": "отверстие D{d} не оценено: одна из его кромок слишком грубая в сетке",
   "verdict.easy": "легко",
   "verdict.hard": "трудно",
   "verdict.impossible": "невозможно на 3 осях как задумано",

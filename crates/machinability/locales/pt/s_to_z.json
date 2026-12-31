@@ -189,6 +189,7 @@
   "undercut.none": "Nenhuma direção permitida a alcança.",
   "undercut.part": "Só estas direções alcançam parte dela: {directions}.",
   "undercut.what": "face {face} ({kind}, {area} mm2): {percent}% fora de alcance",
+  "unjudged.what": "o furo D{d} não foi avaliado: uma de suas arestas é grosseira demais na malha",
   "verdict.easy": "fácil",
   "verdict.hard": "difícil",
   "verdict.impossible": "impossível em 3 eixos como foi projetada",

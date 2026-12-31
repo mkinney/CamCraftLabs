@@ -189,6 +189,7 @@
   "undercut.none": "Ingen tilladt retning når den.",
   "undercut.part": "Kun {directions} når en del af den.",
   "undercut.what": "{percent} % af flade {face} ({kind}, {area} mm2) kan ikke nås",
+  "unjudged.what": "hullet D{d} blev ikke bedømt: en af dets kanter er for grov i meshet",
   "verdict.easy": "let",
   "verdict.hard": "vanskelig",
   "verdict.impossible": "umulig på en 3-akset maskine, som den er konstrueret",

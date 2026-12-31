@@ -189,6 +189,7 @@
   "undercut.none": "Egyik megengedett irányból sem érhető el.",
   "undercut.part": "Csak egy része érhető el, és csak ezekből az irányokból: {directions}.",
   "undercut.what": "{face}. lap ({kind}, {area} mm2): {percent}%-a nem érhető el",
+  "unjudged.what": "a D{d} furat nem lett értékelve: az egyik éle túl durva a hálóban",
   "verdict.easy": "könnyű",
   "verdict.hard": "nehéz",
   "verdict.impossible": "3 tengelyes gépen a terv szerint nem gyártható le",

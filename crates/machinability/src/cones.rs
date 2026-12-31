@@ -72,27 +72,55 @@ pub fn is_drill_point(included: f64) -> bool {
     (POINTS.0 - ANGLE_TOL..=POINTS.1 + ANGLE_TOL).contains(&included)
 }
 
-/// The end of a blind hole: the cone, its hole and its included angle in degrees.
+/// The end of a blind hole: the faces of its cone, its hole and its included angle in degrees.
 pub struct End<'a> {
-    pub face: usize,
+    /// More than one when the file writes the cone in halves.
+    pub faces: Vec<usize>,
     pub hole: &'a CylGroup,
     pub included: f64,
 }
 
-/// The cones that close one of `holes` in a point.
+/// The ends of `holes` that a cone closes in a point, each once.
 pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
-    let cones = brep.faces.iter().filter(|f| f.kind == "cone");
-    let end = |f: &Face| {
-        let hole = holes.iter().find(|g| touches(brep, g, f.id))?;
-        let point = in_hole(brep, holes, f.id, hole.axis) == Some(InHole::Point);
-        let cos = tilt_cos(brep, f.id, hole.axis).filter(|_| point)?;
-        Some(End {
-            face: f.id,
+    let mut out: Vec<(V, End)> = Vec::new();
+    for f in brep.faces.iter().filter(|f| f.kind == "cone") {
+        let Some(hole) = holes.iter().find(|g| touches(brep, g, f.id)) else {
+            continue;
+        };
+        let (Some(tip), Some(cos)) = (tip(f, hole), tilt_cos(brep, f.id, hole.axis)) else {
+            continue;
+        };
+        if in_hole(brep, holes, f.id, hole.axis) != Some(InHole::Point) {
+            continue;
+        }
+        // The halves of one cone meet in its tip.
+        let known = out
+            .iter_mut()
+            .find(|(t, _)| len(sub(*t, tip)) < 2.0 * POINT);
+        if let Some((_, end)) = known {
+            end.faces.push(f.id);
+            continue;
+        }
+        let end = End {
+            faces: vec![f.id],
             hole,
             included: 2.0 * cos.abs().clamp(0.0, 1.0).asin().to_degrees(),
-        })
-    };
-    cones.filter_map(end).collect()
+        };
+        out.push((tip, end));
+    }
+    out.into_iter().map(|(_, end)| end).collect()
+}
+
+/// The corner of the cone `f` on the axis of the hole `g`: its tip.
+fn tip(f: &Face, g: &CylGroup) -> Option<V> {
+    let on_axis = |v: &&V| len(from_axis(g, **v)) < POINT;
+    f.vertices.iter().find(on_axis).copied()
+}
+
+/// The way from the axis of the hole `g` to the point `v`, square to the axis.
+fn from_axis(g: &CylGroup, v: V) -> V {
+    let w = sub(v, g.centre);
+    sub(w, scale(g.axis, dot(w, g.axis)))
 }
 
 /// True when the face `face` has an edge on the wall of the hole `g`.
@@ -110,20 +138,15 @@ pub fn in_hole(brep: &Brep, holes: &[CylGroup], face: usize, d: V) -> Option<InH
         .filter(|g| dot(g.axis, d).abs() > 0.9999 && touches(brep, g, face));
     let g = own.next()?;
     let step = own.next().is_some();
-    let out = |v: V| {
-        let w = sub(v, g.centre);
-        sub(w, scale(g.axis, dot(w, g.axis)))
-    };
     // The largest facet tells on which side of the cone the material lies.
     let facet = |[a, b, c]: [V; 3]| (cross(sub(b, a), sub(c, a)), add(a, add(b, c)));
     let (n, sum) = corners(f)
         .map(facet)
         .max_by(|x, y| len(x.0).total_cmp(&len(y.0)))?;
-    if dot(n, out(scale(sum, 1.0 / 3.0))) >= 0.0 {
+    if dot(n, from_axis(g, scale(sum, 1.0 / 3.0))) >= 0.0 {
         return None;
     }
-    let pointed = f.vertices.iter().any(|v| len(out(*v)) < POINT);
-    Some(match (pointed, step) {
+    Some(match (tip(f, g).is_some(), step) {
         (true, _) => InHole::Point,
         (false, true) => InHole::Step,
         (false, false) => InHole::Sink,

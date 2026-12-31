@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a round hole seen from above, and the same hole with a mesh of three flats that cut deep into its circle">
+<title>A round hole seen from above, and the same hole with a mesh of three flats that cut deep into its circle</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M10 30 H110 V140 H10 Z" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="60" cy="85" r="36" fill="#ffffff" stroke="#555555"/>
+<path d="M130 30 H230 V140 H130 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M216 85 L174 50 L146 97 Z" fill="#ffffff" stroke="#d55e00" stroke-width="2"/>
+<circle cx="180" cy="85" r="36" fill="none" stroke="#555555" stroke-dasharray="4 3"/>
+<text x="14" y="18" font-family="sans-serif" font-size="11" fill="#222222">the hole</text>
+<text x="134" y="18" font-family="sans-serif" font-size="11" fill="#d55e00">its mesh: too coarse</text>
+</svg>

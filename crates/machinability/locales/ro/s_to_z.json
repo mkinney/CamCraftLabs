@@ -189,6 +189,7 @@
   "undercut.none": "Din nicio direcție permisă nu se poate ajunge la ea.",
   "undercut.part": "Doar {directions} ajung la o porțiune din ea.",
   "undercut.what": "fața {face} de tip {kind} ({area} mm2) este inaccesibilă în proporție de {percent}%",
+  "unjudged.what": "gaura D{d} nu a fost evaluată: una dintre muchiile ei este prea grosieră în caroiaj",
   "verdict.easy": "ușoară",
   "verdict.hard": "dificilă",
   "verdict.impossible": "imposibilă în 3 axe așa cum a fost proiectată",

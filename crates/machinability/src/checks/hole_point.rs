@@ -25,7 +25,8 @@ pub fn run(p: &Part) -> Result<Vec<Hit>, String> {
             low = f0(cones::POINTS.0),
             high = f0(cones::POINTS.1)
         );
-        let face = p.brep.faces.get(e.face);
+        let face = e.faces.first().and_then(|f| p.brep.faces.get(*f));
+        let at = face.map_or(e.hole.centre, |f| p.brep.centre(f));
         out.push(hit(
             p.rules,
             HitSpec {
@@ -35,8 +36,8 @@ pub fn run(p: &Part) -> Result<Vec<Hit>, String> {
                 detail: crate::holes::place(d, e.hole.centre),
                 measure: Some((tr!("tip.odd.measure", included = included), limit)),
                 extra: String::new(),
-                faces: vec![e.face],
-                at: face.map_or(e.hole.centre, |f| p.brep.centre(f)),
+                faces: e.faces,
+                at,
             },
         ));
     }

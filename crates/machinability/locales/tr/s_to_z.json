@@ -189,6 +189,7 @@
   "undercut.none": "İzin verilen hiçbir yön buna ulaşmıyor.",
   "undercut.part": "Bunun bir kısmına yalnızca şu yönler ulaşıyor: {directions}.",
   "undercut.what": "{face} numaralı yüzün ({kind}, {area} mm2) {percent}% kısmına ulaşılamıyor",
+  "unjudged.what": "D{d} deliği değerlendirilmedi: kenarlarından biri ağda çok kaba",
   "verdict.easy": "kolay",
   "verdict.hard": "zor",
   "verdict.impossible": "tasarlandığı gibi 3 eksende imkansız",

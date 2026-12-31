@@ -3,7 +3,7 @@
 //! Provenance: ray casting on the tessellation (our own method); geometry, not a published rule.
 
 use crate::brep::Brep;
-use crate::drill_room::{Drilled, Seen};
+use crate::drill_room::{Drilled, Seen, Way};
 use crate::geom::{Mesh, Sample, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
@@ -26,6 +26,9 @@ pub struct Access {
     /// One bit for each direction: a tool from it touches this sample, edge-on included. Wall
     /// heights use it: the tool's flank along a wall measures the wall.
     pub touch: Vec<u32>,
+    /// The walls of holes whose rim is too coarse in the mesh to tell whether a drill comes down
+    /// (CamCraftLabs#1617): no undercuts, but holes that were not judged.
+    pub unjudged: Vec<usize>,
 }
 
 /// The reach of each direction over the surface `mesh` of the part `brep`.
@@ -33,6 +36,7 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
     let drilled = Drilled::new(brep, mesh, s.tool_min_radius);
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
+    let mut unjudged = Vec::new();
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
     for (k, d) in s.directions.iter().enumerate() {
@@ -42,8 +46,11 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
             // The wall of a hole that is smaller than the smallest tool is a drill's: the point
             // beside it would lie in the opposite wall (CamCraftLabs#1617). Its axis says that it
             // is upright, so the lean of a facet does not count.
-            if let Some(reaches) = drilled.reaches(sm, *d, (mesh, &grid), &mut seen) {
-                *m |= u32::from(reaches) << k;
+            if let Some(way) = drilled.reaches(sm, *d, (mesh, &grid), &mut seen) {
+                *m |= u32::from(way == Way::Free) << k;
+                if way == Way::Unknown && !unjudged.contains(&sm.face) {
+                    unjudged.push(sm.face);
+                }
                 continue;
             }
             let nd = dot(sm.n, *d);
@@ -65,6 +72,7 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
         samples,
         mask,
         touch,
+        unjudged,
     }
 }
 
@@ -142,7 +150,7 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
     }
     let mut out = Vec::new();
     for f in &brep.faces {
-        if total[f.id] < 1.0 {
+        if total[f.id] < 1.0 || acc.unjudged.contains(&f.id) {
             continue;
         }
         let frac = reached[f.id] / total[f.id];

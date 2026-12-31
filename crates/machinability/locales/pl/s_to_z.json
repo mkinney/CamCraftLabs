@@ -205,6 +205,7 @@
   "undercut.none": "Nie sięga do niej żaden dozwolony kierunek.",
   "undercut.part": "Do jej części sięgają tylko kierunki: {directions}.",
   "undercut.what": "powierzchnia {face} ({kind}, {area} mm2) jest w {percent}% niedostępna",
+  "unjudged.what": "otwór D{d} nie został oceniony: jedna z jego krawędzi jest w siatce zbyt zgrubna",
   "verdict.easy": "łatwa",
   "verdict.hard": "trudna",
   "verdict.impossible": "niewykonalna w 3 osiach według projektu",

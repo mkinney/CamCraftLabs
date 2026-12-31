@@ -189,6 +189,7 @@
   "undercut.none": "Keine zulässige Richtung erreicht sie.",
   "undercut.part": "Nur {directions} erreichen einen Teil davon.",
   "undercut.what": "Fläche {face} ({kind}, {area} mm2) ist zu {percent}% nicht erreichbar",
+  "unjudged.what": "die Bohrung D{d} wurde nicht beurteilt: eine ihrer Kanten ist im Netz zu grob",
   "verdict.easy": "einfach",
   "verdict.hard": "schwierig",
   "verdict.impossible": "3-achsig wie konstruiert unmöglich",

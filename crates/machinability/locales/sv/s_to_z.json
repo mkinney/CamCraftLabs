@@ -189,6 +189,7 @@
   "undercut.none": "Ingen tillåten riktning når den.",
   "undercut.part": "Endast {directions} når en del av den.",
   "undercut.what": "ytan {face} ({kind}, {area} mm2) är till {percent}% oåtkomlig",
+  "unjudged.what": "hålet D{d} bedömdes inte: en av dess kanter är för grov i gallernätet",
   "verdict.easy": "lätt",
   "verdict.hard": "svår",
   "verdict.impossible": "omöjlig med 3-axlig bearbetning som konstruerad",

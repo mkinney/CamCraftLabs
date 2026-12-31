@@ -189,6 +189,7 @@
   "undercut.none": "Aucune direction autorisée ne l'atteint.",
   "undercut.part": "Seules les directions {directions} en atteignent une partie.",
   "undercut.what": "la face {face} ({kind}, {area} mm2) est inaccessible à {percent}%",
+  "unjudged.what": "le trou D{d} n'a pas été évalué : un de ses bords est trop grossier dans le maillage",
   "verdict.easy": "facile",
   "verdict.hard": "difficile",
   "verdict.impossible": "impossible en 3 axes tel que conçu",

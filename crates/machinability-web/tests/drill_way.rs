@@ -155,6 +155,42 @@ fn the_flats_of_the_mesh_do_not_stop_the_drill() {
     }
 }
 
+/// A short bar whose corners both lie just outside the circle, `into` mm of it inside: in the band
+/// where the flats of a coarse rim lie, but it is no flat.
+fn short_bar(d: f64, wide: f64, into: f64, mesh: Option<f64>, tool: f64) -> bool {
+    let from = 15.0 + d / 2.0 - into;
+    let bar: Bar = (
+        [from, 15.0 - wide / 2.0, 12.0],
+        [from + 0.4, 15.0 + wide / 2.0, 14.0],
+    );
+    let text = plate([30.0, 30.0, 10.0], &[(15.0, 15.0, d / 2.0)], &[bar]);
+    let a = rate(&text, mesh, tool);
+    hidden(&a).iter().any(|w| w.contains("100%"))
+}
+
+/// The bars of the reviews of #1624, up to the widest that got past, and the least that is found:
+/// one that reaches in by 2 thousandths of the radius, or 2 um on a hole under D2.
+#[test]
+fn a_short_bar_at_the_rim_stops_the_drill() {
+    let mut wrong = Vec::new();
+    for (d, tool, bars) in [
+        (1.0, 3.0, vec![(0.1, 0.002), (0.2, 0.005)]),
+        (3.0, 3.0, vec![(0.4, 0.003), (0.4, 0.01), (0.6, 0.018)]),
+        (5.9, 3.0, vec![(0.4, 0.006), (1.18, 0.035)]),
+        (15.0, 8.0, vec![(1.0, 0.015), (3.0, 0.09)]),
+        (15.0, 16.0, vec![(2.0, 0.05)]),
+    ] {
+        for mesh in MESHES {
+            for (wide, into) in &bars {
+                if !short_bar(d, *wide, *into, mesh, tool) {
+                    wrong.push(format!("D{d}, {mesh:?}: {wide} wide, {into} in"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
 /// The time of a plate with 100 holes of D2, best of 5: run it in a release build with
 /// `--ignored --nocapture`.
 #[test]

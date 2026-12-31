@@ -205,6 +205,7 @@
   "undercut.none": "Nedosáhne na ni žádný povolený směr.",
   "undercut.part": "Na její část dosáhnou jen směry: {directions}.",
   "undercut.what": "plocha {face} ({kind}, {area} mm2) je z {percent}% nedosažitelná",
+  "unjudged.what": "díra D{d} nebyla posouzena: jedna její hrana je v síti příliš hrubá",
   "verdict.easy": "snadné",
   "verdict.hard": "obtížné",
   "verdict.impossible": "na 3 osách v tomto návrhu nemožné",

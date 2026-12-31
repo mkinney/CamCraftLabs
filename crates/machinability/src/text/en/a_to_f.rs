@@ -106,7 +106,7 @@ pub const ENTRIES: Entries = &[
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
-                        [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
+                        [--min-drill MM] (smallest practical drill, default 2.5; 0: no small hole check)
                         [--vise-width MM] (vise jaw width, default 101.6 (4 in); a 6 in vise is 152.4)
                         [--bored-hole FACE_ID[,FACE_ID]..] [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)

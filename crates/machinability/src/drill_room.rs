@@ -3,40 +3,51 @@
 //! the side of that tool. The drill needs its whole circle free, not only some points of it.
 //! Provenance: our own geometry (the shadow of the mesh on the circle of the drill); no published rule.
 
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
-use crate::disc::{self, P2, Solid};
-use crate::geom::{Mesh, Sample, Tri, V, add, cross, dot, len, scale, sub, unit};
+use crate::disc::{self, Solid};
+use crate::geom::{Mesh, Sample, V, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::has_full_ring;
 use crate::raygrid::RayGrid;
+use crate::rim::{self, Flats, Outline, Seen3};
 use std::collections::HashMap;
 
 /// A direction runs along a hole when it lies within about 1 degree of the axis: the same angle at
 /// which `access` takes a facet for a wall.
 const ALONG: f64 = 0.9998;
-/// Two lengths closer than this are equal: in mm, or as a share of a radius above 1 mm. A corner of
-/// the mesh on the rim of a hole lies this near the true circle.
+/// Two lengths closer than this are equal: in mm, or as a share of a radius above 1 mm.
 const SAME: f64 = 1e-3;
-/// The flats of a mesh lie at most this share of the radius deep in the hole (a step of 0.3 radians
-/// gives 1.1 %, tools/step-reader and machinability-web's mesh.rs); a wall whose mesh is coarser
-/// than this gets no more margin.
-const LEAST_FLAT: f64 = 0.97;
+/// Flats that come nearer to the axis than this share of the radius (one step of the mesh spans
+/// more than a third of the turn) say nothing about the way of a drill: our own bound.
+const COARSE: f64 = 0.5;
 
-/// A hole and how near its axis the flats of its own wall come, in mm.
+/// A hole and the round walls that its drill goes down in: its own, and those of wider steps.
 struct Hole {
     group: CylGroup,
-    flat: f64,
+    walls: Vec<usize>,
 }
 
 /// The round holes that are smaller than the smallest tool, by the faces of their walls.
 pub struct Drilled {
     holes: Vec<Hole>,
     of: HashMap<usize, usize>,
+    /// By the number of a face: it is not flat.
+    curved: Vec<bool>,
+}
+
+/// The way of a drill to a sample of the wall of its hole.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Way {
+    Free,
+    Blocked,
+    /// The mesh of a rim is too coarse to tell.
+    Unknown,
 }
 
 /// What is known already for one direction: for each hole, the level of the highest thing in the
-/// way of its drill, along that direction from the middle of the hole.
-pub type Seen = HashMap<usize, f64>;
+/// way of its drill, along that direction from the middle of the hole; None when the mesh of a rim
+/// is too coarse to tell.
+pub type Seen = HashMap<usize, Option<f64>>;
 
 impl Drilled {
     /// The holes of `brep` with a radius under `tool` (mm), also those that are open on one side
@@ -48,10 +59,11 @@ impl Drilled {
                 continue;
             }
             of.extend(g.faces.iter().map(|f| (*f, holes.len())));
-            let flat = flat(brep, &g);
-            holes.push(Hole { group: g, flat });
+            let walls = walls(brep, &g);
+            holes.push(Hole { group: g, walls });
         }
-        Drilled { holes, of }
+        let curved = brep.faces.iter().map(|f| f.kind != "plane").collect();
+        Drilled { holes, of, curved }
     }
 
     /// Whether a drill as wide as the hole comes from `d` down to the sample `sm` of its wall:
@@ -64,20 +76,46 @@ impl Drilled {
         d: V,
         (mesh, grid): (&Mesh, &RayGrid),
         seen: &mut Seen,
-    ) -> Option<bool> {
+    ) -> Option<Way> {
         let k = *self.of.get(&sm.face)?;
         let hole = self.holes.get(k)?;
         if dot(hole.group.axis, d).abs() < ALONG {
             return None;
         }
-        let top = *seen.entry(k).or_insert_with(|| hole.top(d, mesh, grid));
-        Some(top <= dot(sub(sm.p, hole.group.centre), d) + SAME)
+        let top = *seen
+            .entry(k)
+            .or_insert_with(|| hole.top(d, (mesh, grid), &self.curved));
+        Some(match top {
+            None => Way::Unknown,
+            Some(top) if top <= dot(sub(sm.p, hole.group.centre), d) + SAME => Way::Free,
+            Some(_) => Way::Blocked,
+        })
     }
 }
 
+/// The hollow round walls of `brep` along the hole `g` whose circle holds that of its drill.
+fn walls(brep: &Brep, g: &CylGroup) -> Vec<usize> {
+    let same = SAME * g.radius.max(1.0);
+    let holds = |f: &Face| {
+        let (Some(o), Some(a), Some(r), Some(true)) = (f.origin, f.axis, f.radius, f.concave)
+        else {
+            return false;
+        };
+        let w = sub(o, g.centre);
+        let off = len(sub(w, scale(g.axis, dot(w, g.axis))));
+        dot(unit(a), g.axis).abs() > 1.0 - 1e-8 && off + g.radius <= r + same
+    };
+    let wider = brep.faces.iter().filter(|f| holds(f)).map(|f| f.id);
+    let mut all: Vec<usize> = g.faces.iter().copied().chain(wider).collect();
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
 impl Hole {
-    /// The level along `d` of the highest thing in the circle of the drill.
-    fn top(&self, d: V, mesh: &Mesh, grid: &RayGrid) -> f64 {
+    /// The level along `d` of the highest thing in the circle of the drill; None when the flats of
+    /// a rim are too coarse to tell.
+    fn top(&self, d: V, (mesh, grid): (&Mesh, &RayGrid), curved: &[bool]) -> Option<f64> {
         let g = &self.group;
         let same = SAME * g.radius.max(1.0);
         let circle = g.radius - same;
@@ -101,81 +139,30 @@ impl Hole {
             .into_iter()
             .filter_map(|i| mesh.tris.get(i))
             .map(|t| (t, [seen(t.a), seen(t.b), seen(t.c)]))
-            .partition(|(t, _)| g.faces.contains(&t.face));
-        // Inside the flats there is no doubt.
+            .partition(|(t, _)| self.walls.contains(&t.face));
+        let inside = |e: &[Solid; 2]| disc::gap(e[0].at, e[1].at) < circle;
+        let mut ends = rim::outlines(&near);
+        // The flats: lines of the mesh inside the circle where the true edge is on it or outside.
+        let walls = own
+            .iter()
+            .flat_map(|(_, c)| [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]])
+            .filter(inside);
+        let rings = rim::rings(&near, &ends, curved, (circle, same));
+        ends.retain(|o| inside(&o.ends));
+        let flats = Flats::new(walls.collect(), rings);
+        let deepest = flats.deepest().min(g.radius);
+        if deepest < COARSE * g.radius {
+            return None;
+        }
+        // Inside all flats there is no doubt. Between them and the circle a surface is in the way
+        // only when it has an outline there that is no flat: one that covers all of it is found by
+        // the first look.
         let sure = near
             .iter()
-            .filter_map(|(_, c)| disc::level_in(c, self.flat - same));
-        let sure = sure.fold(f64::MIN, f64::max);
-        // Between the flats and the true circle: only what has an outline there, for a face that
-        // covers all of it is found above. No metal are the flats of a rim: they join corners on
-        // the circle, or on that of the next step of the hole when it is a little wider. A cone
-        // has more points along the same flats.
-        let wide = g.radius * g.radius / self.flat + same;
-        let on = |p: P2| (circle..=wide).contains(&p[0].hypot(p[1]));
-        let deep = |a: P2, b: P2| disc::gap(a, b) >= self.flat - same;
-        let flats: Vec<[P2; 2]> = own
-            .iter()
-            .chain(&near)
-            .flat_map(|(_, c)| [(0, 1), (1, 2), (2, 0)].map(|(i, j)| [c[i].at, c[j].at]))
-            .filter(|[a, b]| on(*a) && on(*b) && deep(*a, *b))
-            .collect();
-        let of_rim = |p: P2| on(p) || flats.iter().any(|[a, b]| disc::apart(p, *a, *b) < same);
-        outlines(&near)
-            .into_iter()
-            .filter(|[a, b]| disc::gap(a.at, b.at) < circle)
-            .filter(|[a, b]| !(deep(a.at, b.at) && of_rim(a.at) && of_rim(b.at)))
-            .filter_map(|[a, b]| disc::level_on(a, b, circle))
-            .fold(sure, f64::max)
+            .filter_map(|(_, c)| disc::level_in(c, deepest - same))
+            .fold(f64::MIN, f64::max);
+        let level = |o: &Outline| disc::level_on(o.ends[0], o.ends[1], circle);
+        let rest = ends.iter().filter(|o| !flats.hold(o, same));
+        Some(rest.filter_map(level).fold(sure, f64::max))
     }
-}
-
-/// A triangle of the mesh and its corners as seen along the direction.
-type Seen3<'a> = (&'a Tri, [Solid; 3]);
-
-/// The edges of `near` where the shadow of the surface may end: the edge of a face, or a fold where
-/// both triangles lie on one side of it.
-fn outlines(near: &[Seen3]) -> Vec<[Solid; 2]> {
-    let key = |p: V| p.map(f64::to_bits);
-    let mut edges: HashMap<_, (Vec<f64>, [Solid; 2])> = HashMap::new();
-    for (t, c) in near {
-        let p = [key(t.a), key(t.b), key(t.c)];
-        for i in 0..3 {
-            let (j, k) = ((i + 1) % 3, (i + 2) % 3);
-            // One order for the two triangles of an edge, so that the sides compare.
-            let (i, j) = if p[i] <= p[j] { (i, j) } else { (j, i) };
-            let side = disc::side(c[i].at, c[j].at, c[k].at);
-            let edge = edges
-                .entry((t.face, p[i], p[j]))
-                .or_insert_with(|| (Vec::new(), [c[i], c[j]]));
-            edge.0.push(side);
-        }
-    }
-    let inner = |sides: &[f64]| matches!(sides, [a, b] if a * b < 0.0);
-    let all = edges.into_values();
-    all.filter(|(sides, _)| !inner(sides))
-        .map(|(_, e)| e)
-        .collect()
-}
-
-/// How near the axis the flats of the wall of `g` come, in mm.
-fn flat(brep: &Brep, g: &CylGroup) -> f64 {
-    let along = g.axis;
-    let across = |v: V| {
-        let w = sub(v, g.centre);
-        sub(w, scale(along, dot(w, along)))
-    };
-    let faces = g.faces.iter().filter_map(|f| brep.faces.get(*f));
-    let edges = faces.flat_map(|f| {
-        let sides = f.triangles.iter().flat_map(|t| {
-            let [a, b, c] = *t;
-            [(a, b), (b, c), (c, a)]
-        });
-        sides.filter_map(|(a, b)| Some((*f.vertices.get(a)?, *f.vertices.get(b)?)))
-    });
-    // The two ends lie on the circle, so the middle is the nearest point.
-    edges
-        .map(|(a, b)| len(scale(add(across(a), across(b)), 0.5)))
-        .fold(g.radius, f64::min)
-        .max(LEAST_FLAT * g.radius)
 }

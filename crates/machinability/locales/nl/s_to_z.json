@@ -189,6 +189,7 @@
   "undercut.none": "Geen enkele toegestane richting bereikt het.",
   "undercut.part": "Alleen {directions} bereiken er een deel van.",
   "undercut.what": "vlak {face} ({kind}, {area} mm2) is voor {percent}% onbereikbaar",
+  "unjudged.what": "het gat D{d} is niet beoordeeld: een van zijn randen is te grof in het raster",
   "verdict.easy": "eenvoudig",
   "verdict.hard": "moeilijk",
   "verdict.impossible": "onmogelijk op 3-assig zoals ontworpen",

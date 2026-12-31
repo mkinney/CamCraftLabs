@@ -189,6 +189,7 @@
   "undercut.none": "허용된 어느 방향에서도 닿지 않습니다.",
   "undercut.part": "일부에만 닿는 방향: {directions}.",
   "undercut.what": "{kind} 면 {face} ({area} mm2)의 {percent}%에 닿을 수 없음",
+  "unjudged.what": "홀 D{d}은(는) 판정하지 않음: 가장자리 하나의 메시가 너무 거침",
   "verdict.easy": "쉬움",
   "verdict.hard": "어려움",
   "verdict.impossible": "설계된 그대로는 3축에서 불가능",

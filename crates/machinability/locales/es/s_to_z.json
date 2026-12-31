@@ -189,6 +189,7 @@
   "undercut.none": "Ninguna dirección permitida llega a ella.",
   "undercut.part": "Solo {directions} llegan a una parte de ella.",
   "undercut.what": "la cara {face} ({kind}, {area} mm2) es inaccesible en un {percent}%",
+  "unjudged.what": "el agujero D{d} no se evaluó: uno de sus bordes es demasiado basto en la malla",
   "verdict.easy": "fácil",
   "verdict.hard": "difícil",
   "verdict.impossible": "imposible en 3 ejes con este diseño",

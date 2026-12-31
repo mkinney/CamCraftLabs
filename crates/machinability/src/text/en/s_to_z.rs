@@ -223,6 +223,7 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    ("unjudged.what", "the hole D{d} was not judged: an edge of it is too coarse in the mesh"),
     // The verdict of a score. It stands in brackets after the score, or before a full stop.
     ("verdict.easy", "easy"),
     ("verdict.hard", "hard"),

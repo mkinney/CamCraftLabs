@@ -189,6 +189,7 @@
   "undercut.none": "Nessuna direzione ammessa la raggiunge.",
   "undercut.part": "Solo queste direzioni ne raggiungono una parte: {directions}.",
   "undercut.what": "faccia {face} ({kind}, {area} mm2): {percent}% non raggiungibile",
+  "unjudged.what": "il foro D{d} non è stato valutato: un suo bordo è troppo grossolano nella mesh",
   "verdict.easy": "facile",
   "verdict.hard": "difficile",
   "verdict.impossible": "impossibile su 3 assi così com'è progettato",

@@ -135,6 +135,7 @@ fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
         samples: (1..=4).map(sample).collect(),
         mask: vec![1; 4],
         touch: vec![1; 4],
+        unjudged: Vec::new(),
     };
     let rules = crate::rules::rules().unwrap();
     for rounds in [

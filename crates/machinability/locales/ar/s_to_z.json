@@ -189,6 +189,7 @@
   "undercut.none": "لا يمكن الوصول إليه من أي اتجاه مسموح به.",
   "undercut.part": "لا يمكن الوصول إلا إلى جزء منه، ومن {directions} فقط.",
   "undercut.what": "الوجه {face} (النوع: {kind}، المساحة: {area} mm2) لا يمكن الوصول إلى {percent}% منه",
+  "unjudged.what": "الثقب D{d} لم يُقيَّم: إحدى حوافه خشنة أكثر من اللازم في الشبكة",
   "verdict.easy": "سهل",
   "verdict.hard": "صعب",
   "verdict.impossible": "غير ممكن على ماكينة ذات 3 محاور كما صُمم",
