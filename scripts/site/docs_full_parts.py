@@ -18,7 +18,6 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
-import sitelib as sl  # noqa: E402
 
 SITE = fl.SITE
 RELEASES = HERE.parents[1] / "tools" / "docs-i18n" / "releases.d"
@@ -27,16 +26,15 @@ UNOFFICIAL = ("This is CamCraft Labs' translation of CamCraft's documentation, n
               "and CamCraft does not endorse it. A model translated it; the English page is right where they differ.")
 
 
-def shell(lang: str, title: str, canonical: str, here: str, body: str) -> str:
+def shell(lang: str, title: str, canonical: str, here: str, body: str, commit: str) -> str:
     up = "../" * len(here.split("/"))
-    html = dl.shell(lang, title, canonical, here, body)
+    html = dl.shell(lang, title, canonical, here, body, commit)
     return html.replace("</head>", f'\n<link rel="stylesheet" href="{up}{SITE}/guide.css"></head>', 1)
 
 
-def unofficial(commit: str) -> str:
+def unofficial() -> str:
     return (f'<div class="docs-unofficial" lang="en"><p><strong>Unofficial.</strong> {escape(UNOFFICIAL)} '
-            f'The CamCraft project: <a href="{fl.REPO}">{fl.REPO.removeprefix("https://")}</a>.</p>'
-            f"{sl.banner(commit)}</div>")
+            f'The CamCraft project: <a href="{fl.REPO}">{fl.REPO.removeprefix("https://")}</a>.</p></div>')
 
 
 @lru_cache(maxsize=None)

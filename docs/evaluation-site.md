@@ -47,4 +47,18 @@ CI's `site` job also takes a full-page picture of the built index in headless Ch
 
 Build one page alone: `sh crates/formulas-web/build.sh` (then `node crates/formulas-web/web/test.mjs target/formulas-web`), and the same for `nclint-web`, `postcheck-web`, `machinability-web` and `moldability-web` (the last two tests also take the path of the command-line tool).
 
-Every page says "Labs evaluation build - not a released tool" and names the build commit. `scripts/site/check_site.py` fails the build when a link breaks, a page lacks the banner or the commit, a script loads from outside, or a text file holds a home path, an e-mail address, a `user@host:` target or a host name other than `github.com`. A bare dotted name is a host name in prose unless it ends in a file extension (`.nc`, ...) or is exactly the name of a CamCraft post or machine file listed in `data/support/` (any other `x.cps` or `x.mch` is a host), or the one SolidCraft command that the mold reports print (`solid.draft`). A whole page is checked this way, inline `<script>` and `<style>` included. Only in `.js`, `.mjs` and `.css` files is a bare name a host when it ends in a real top-level domain, because `object.member` is code there. The translated docs previews under `docs/` (CamCraftLabs#768) have their own lists of hosts and no bare-name rule, and `scripts/site/docs_check.py` checks them: [docs-previews.md](docs-previews.md).
+Each page says in one short line at its top what is true for it (CamCraftLabs#1614). The lines are in one place, `LINES` in `scripts/site/sitelib.py`, by folder:
+
+| Page | What it says |
+|---|---|
+| index | free tools that still grow; results can be wrong, so check them |
+| `machinability/`, `moldability/` | the plugin is released (with a link to its latest release); this page runs the newest code, which can be ahead of the release; results can be wrong, so check them |
+| `machinability/examples/`, `moldability/examples/` | made with the newest code, which can be ahead of the released plugin; results can be wrong, so check them |
+| `nclint-web/`, `postcheck-web/`, `formulas-web/` | an early version; results can be wrong, so check them |
+| `support/` | no line: its title says prototype, and its own notice says that a tier is not a safety certificate |
+| `plugins/`, `status/` | no line: they are no tools |
+| `docs/` with the glossary | no line: their own notices say that the texts are unofficial and what nobody has reviewed |
+
+A line has no version number, because it would get old. A new page needs an entry there. Each page ends with the build commit in small type: 8 letters that link the whole commit. The pages of nc2sc and pdf2sc have the notice of their own repositories.
+
+`scripts/site/check_site.py` fails the build when a link breaks, a page lacks its line or the commit, has a line that is not its own or still says "not a released tool" or "evaluation build", a script loads from outside, or a text file holds a home path, an e-mail address, a `user@host:` target or a host name other than `github.com`. A bare dotted name is a host name in prose unless it ends in a file extension (`.nc`, ...) or is exactly the name of a CamCraft post or machine file listed in `data/support/` (any other `x.cps` or `x.mch` is a host), or the one SolidCraft command that the mold reports print (`solid.draft`). A whole page is checked this way, inline `<script>` and `<style>` included. Only in `.js`, `.mjs` and `.css` files is a bare name a host when it ends in a real top-level domain, because `object.member` is code there. The translated docs previews under `docs/` (CamCraftLabs#768) have their own lists of hosts and no bare-name rule, and `scripts/site/docs_check.py` checks them: [docs-previews.md](docs-previews.md).

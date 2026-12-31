@@ -20,6 +20,7 @@ import check_site as cs  # noqa: E402
 import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import home  # noqa: E402
+import sitelib as sl  # noqa: E402
 import tool_registry  # noqa: E402
 from test_site import write_site  # noqa: E402
 
@@ -107,8 +108,8 @@ class HomeTests(unittest.TestCase):
     def test_short_notice_short_commit_at_the_bottom_and_no_evidence(self):
         html = build({}, statuses={"nclint-web": "partial"})
         self.assertEqual(html.count('class="labs-banner"'), 1)
-        self.assertNotIn(COMMIT, html)
-        self.assertGreater(html.index("Build commit: <code>0123456789ab</code>"), html.index("<footer"))
+        self.assertIn(sl.banner(""), html)
+        self.assertGreater(html.index(sl.build_line(COMMIT)), html.index("<footer"))
         self.assertIn('<a class="st st-pilot" href="status/#nclint-web">pilot</a>', html)
         nc2sc = next(li for li in items(html) if "nc2sc" in li)
         self.assertNotIn('class="st', nc2sc)  # tracks no issue in this repository: no status to show
@@ -132,16 +133,18 @@ class HomeTests(unittest.TestCase):
             for tool in registry["tool"]:
                 if tool.get("web") and "url" not in tool:
                     (out / tool["id"]).mkdir(exist_ok=True)
-                    (out / tool["id"] / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
+                    (out / tool["id"] / "index.html").write_text(
+                        (sl.banner(tool["id"]) if tool["id"] in sl.LINES else "") + sl.OWN_WORDS.get(tool["id"], "")
+                        + sl.build_line(COMMIT))
             (out / "docs").mkdir(exist_ok=True)
-            (out / "docs" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
+            (out / "docs" / "index.html").write_text(sl.build_line(COMMIT))
             (out / "docs" / "glossary").mkdir()
             (out / "docs" / "guide").mkdir()
-            (out / "docs" / "guide" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
+            (out / "docs" / "guide" / "index.html").write_text(sl.build_line(COMMIT))
             (out / "plugins").mkdir()
-            (out / "plugins" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
-            (out / "docs" / "glossary" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
-            (out / "status").mkdir()
+            (out / "plugins" / "index.html").write_text(sl.build_line(COMMIT))
+            (out / "docs" / "glossary" / "index.html").write_text(sl.build_line(COMMIT))
+            (out / "status").mkdir(exist_ok=True)
             (out / "status" / "index.html").write_text(bs.status_html([], REPO, COMMIT))
             (out / "index.html").write_text(build(docs=home.docs(ROOT)))
             (out / home.PICTURE).write_bytes(home.DRAWING.read_bytes())
@@ -159,20 +162,6 @@ class HomeTests(unittest.TestCase):
             for what in ("web tool nclint-web", "web tool nc2sc", "web tool pdf2sc", "plugin moldability", "name fr", "the CamCraft guide in",
                          "the glossary"):
                 self.assertTrue(any(what in b for b in bad), (what, bad))
-
-    def test_a_different_short_commit_fails_the_output_check(self):
-        with tempfile.TemporaryDirectory() as t:
-            out = Path(t)
-            write_site(out)
-            page = (out / "index.html").read_text()
-            m = cs.COMMIT.search(page)
-            self.assertIsNotNone(m)
-            full = m.group(1)
-            for short, ok in ((full[:7], True), (full[:6], False), ("f" * 7 if full[0] != "f" else "e" * 7, False)):
-                with self.subTest(short=short):
-                    (out / "extra.html").write_text(f"{cs.BANNER} Build commit: <code>{short}</code>")
-                    errs = [e for e in cs.check(out) if "different build commits" in e]
-                    self.assertEqual(errs == [], ok, errs)
 
     def test_a_bad_entry_is_refused(self):
         with tempfile.TemporaryDirectory() as t:

@@ -71,8 +71,8 @@ class PagesCheckTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         (tmp / "site").mkdir()
         write_site(tmp / "site")
-        (tmp / "site" / "r1" / "app.wasm").write_bytes(b"\0asm")
-        (tmp / "site" / "r1" / "engine.0.bin").write_bytes(b"\x1f\x8b")
+        (tmp / "site" / "status" / "app.wasm").write_bytes(b"\0asm")
+        (tmp / "site" / "status" / "engine.0.bin").write_bytes(b"\x1f\x8b")
         self.stage = tmp / "pages"
         pages.stage(tmp / "site", self.stage)
         _Pages.stage = self.stage
@@ -113,20 +113,20 @@ class PagesCheckTests(unittest.TestCase):
 
     def test_a_late_answer_passes_with_settle_and_only_it_is_asked_again(self):
         # CamCraftLabs#1197: one 404 among 1,700 addresses, good a moment later, made main red.
-        _Pages.late = {"/r1/": 2, "/site.css": 1}
+        _Pages.late = {"/status/": 2, "/site.css": 1}
         bad, slept = self.settled(300)
         self.assertEqual((bad, slept), ([], 2 * pages_check.PAUSE))
         count = {path: _Pages.asked.count(path) for path in set(_Pages.asked)}
-        self.assertEqual((count.pop("/r1/"), count.pop("/site.css")), (3, 2))
+        self.assertEqual((count.pop("/status/"), count.pop("/site.css")), (3, 2))
         self.assertEqual(set(count.values()), {1}, count)
 
     def test_without_settle_a_late_answer_fails(self):
-        _Pages.late = {"/r1/": 1}
-        self.assertEqual(self.settled(0), ([f"{self.base}r1/: HTTP 404, want 200"], 0))
+        _Pages.late = {"/status/": 1}
+        self.assertEqual(self.settled(0), ([f"{self.base}status/: HTTP 404, want 200"], 0))
 
     def test_an_answer_that_stays_bad_fails_when_the_time_is_over(self):
-        _Pages.late = {"/r1/": 10**6}
-        self.assertEqual(self.settled(20), ([f"{self.base}r1/: HTTP 404, want 200"], 20))
+        _Pages.late = {"/status/": 10**6}
+        self.assertEqual(self.settled(20), ([f"{self.base}status/: HTTP 404, want 200"], 20))
         for broken in ("page-cached", "asset-no-year", "wasm-type", "headers-served", "spa"):
             with self.subTest(broken=broken):
                 _Pages.late, _Pages.broken = {}, broken

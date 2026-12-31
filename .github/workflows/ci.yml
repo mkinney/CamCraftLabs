@@ -336,7 +336,7 @@ jobs:
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site --path machinability/
       # CamCraftLabs#1513: the two pages with a theme switch of their own.
-      - name: The evaluation banner of the machinability and moldability pages, light and dark, in headless Chrome
+      - name: The line at the top of the machinability and moldability pages, light and dark, in headless Chrome
         run: node scripts/site/banner-theme-test.mjs target/site
       # CamCraftLabs#428: the deployed form of the moldability page checks its example parts, with the
       # shared top bar of the whole site.

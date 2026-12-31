@@ -2,12 +2,45 @@
 
 Provenance: our own design. Static HTML: no external request, no font, no cookie; the one script
 is the shared top bar's (topbar.py adds it, and 'self' to the CSP, at the end of the build;
-CamCraftLabs#427). Every page carries the evaluation banner and the build commit.
+CamCraftLabs#427). LINES has the one line that each page says about itself, and every page ends with its
+build commit (CamCraftLabs#1614). check_site.py checks both.
 """
 
+import re
 from html import escape
+from pathlib import PurePosixPath
 
-BANNER = "Labs evaluation build - not a released tool"
+LABS = "https://github.com/mkinney/CamCraftLabs"
+CHECK = "Results can be wrong, so check them."
+EARLY = f"An early version. {CHECK}"
+
+
+def _released(name: str, repo: str) -> str:
+    """The line of a page whose tool is also a released plugin. No version: it would get old."""
+    return (f'The <a href="https://github.com/mkinney/{repo}/releases/latest">{name} plugin</a> for SolidCraft is released. '
+            f"This page runs the newest code, which can be ahead of the release. {CHECK}")
+
+
+_EXAMPLES = f"Made with the newest code, which can be ahead of the released plugin. {CHECK}"
+# What each page says about itself: folder -> its line (HTML), or "" for a page that is no tool or has a notice in its
+# own words. A folder below takes the line of the nearest folder above it, but never that of the home page or
+# an empty one (only docs/ has pages of its own below it): a new page needs an entry here, else check_site.py fails.
+LINES = {
+    "": f"Free tools that still grow. {CHECK}",
+    "nclint-web": EARLY,
+    "postcheck-web": EARLY,
+    "formulas-web": EARLY,
+    "machinability": _released("Machinability", "solidcraft-machinability"),
+    "machinability/examples": _EXAMPLES,
+    "moldability": _released("Moldability", "solidcraft-moldability"),
+    "moldability/examples": _EXAMPLES,
+    "support": "",
+    "plugins": "",
+    "status": "",
+    "docs": "",
+}
+# The notice that a page without a line must have in its own words (docs_check.py and glossary_page.py check docs/).
+OWN_WORDS = {"support": "A tier is not a safety certificate."}
 CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
 
 # Appended to the style sheet of every page, also to the copied browser pages. The colours are those of
@@ -15,8 +48,8 @@ CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none';
 # (CamCraftLabs#1513). The light ones stand in for a page without the bar.
 BANNER_CSS = """
 .labs-banner{border:2px solid var(--labs-note-border,#7a4b00);background:var(--labs-note-bg,#fff4dc);color:var(--labs-text,#1b1b1b);padding:.5rem .8rem;margin:0 0 1rem;font:14px/1.4 system-ui,sans-serif}
-/* The commit is one word of 40 letters: it may break on a phone (CamCraftLabs#1490). */
-.labs-banner code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.labs-build{color:var(--labs-muted,#555);margin:1.5rem 0 .5rem;font:12px/1.4 system-ui,sans-serif}
+.labs-build code{font-family:ui-monospace,monospace}
 """
 
 SITE_CSS = (
@@ -42,15 +75,31 @@ a.tool{font-weight:700;font-size:1.05rem;display:inline-block;padding:.3rem 0}.w
 )
 
 
-def banner(commit: str) -> str:
-    return (
-        f'<p class="labs-banner"><strong>{escape(BANNER)}.</strong> '
-        f"Build commit: <code>{escape(commit)}</code>.</p>"
-    )
+def folder_of(here: str) -> str | None:
+    """The entry of LINES for the folder HERE ("" is the site root), or None when no entry covers it."""
+    if here in LINES:
+        return here
+    above = (str(p) for p in PurePosixPath(here).parents)
+    return next((p for p in above if LINES.get(p) or p == "docs"), None)  # docs/: docs_check.py reads its pages
 
 
-def page(title: str, body: str, commit: str, depth: int = 1) -> str:
-    """One page. `depth` is the number of folders below the site root (for the style link)."""
+def banner(here: str) -> str:
+    """The line of the page in the folder HERE as HTML; nothing for a page without one."""
+    line = LINES[here]
+    return f'<p class="labs-banner">{line}</p>\n' if line else ""
+
+
+def build_line(commit: str) -> str:
+    """The end of every page: the build commit, short, with a link that holds it whole (the deploy reads that)."""
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):  # "unknown": check_site.py refuses the page
+        return f'<p class="labs-build" lang="en" dir="ltr">Build commit: {escape(commit)}</p>'
+    return (f'<p class="labs-build" lang="en" dir="ltr">Build commit: <a href="{LABS}/commit/{commit}">'
+            f"<code>{commit[:8]}</code></a></p>")
+
+
+def page(title: str, body: str, commit: str, depth: int = 1, here: str | None = None) -> str:
+    """One page. `depth`: the number of folders below the site root (for the style link); `here`: its entry in
+    LINES, or None for a page without a line."""
     css = "../" * depth + "site.css"
     home = "../" * depth or "./"
     nav = f'<p><a href="{home}">All tools</a></p>' if depth else ""
@@ -61,5 +110,5 @@ def page(title: str, body: str, commit: str, depth: int = 1) -> str:
         f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
         f"<title>{escape(title)} - CamCraft Labs</title>\n"
         f'<link rel="stylesheet" href="{css}"></head>\n<body>\n'
-        f"{banner(commit)}\n{nav}<h1>{escape(title)}</h1>\n{body}\n</body></html>\n"
+        f"{'' if here is None else banner(here)}{nav}<h1>{escape(title)}</h1>\n{body}\n{build_line(commit)}\n</body></html>\n"
     )

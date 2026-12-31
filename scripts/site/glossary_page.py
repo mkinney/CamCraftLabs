@@ -116,9 +116,10 @@ them yourself, as text or as a public GitHub issue.</p>
 {SOURCES}
 <div class="docs-unofficial"><p><strong>Unofficial.</strong> A word list made by CamCraft Labs. It is not part of
 CamCraft or SolidCraft, and neither project endorses it. Most words have had no check by a native reader: ask one
-before you use a word for real work.</p>{sl.banner(commit)}</div>
+before you use a word for real work.</p></div>
 <footer class="docs-suggest"><p>{foot}</p></footer>
 </main>
+{sl.build_line(commit)}
 </body></html>
 """
 
@@ -176,7 +177,7 @@ def problems(out: Path) -> list[str]:
         return [f"{SITE}: no page"]
     html = index.read_text(encoding="utf-8")
     bad = [f"{SITE}: the page lacks {what}" for what in (
-        '<meta name="robots" content="noindex">', "<strong>Unofficial.</strong>", sl.BANNER, 'id="sources"',
+        '<meta name="robots" content="noindex">', "<strong>Unofficial.</strong>", "Most words have had no check by a native reader", 'id="sources"',
         'class="gl-legend"', 'id="gl-ideas"', suggest.SAYS, FOOT) if what not in html]
     for m in re.findall(r"<script\b([^>]*)>", html):
         if not re.search(r'src="(?:glossary(?:-data)?|(?:\.\./)+labs-bar)\.js', m):

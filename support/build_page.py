@@ -9,7 +9,7 @@ site publishes the page (docs/decisions/88-publishing-ok.md).
     python3 -I support/build_page.py --site <site>/support --commit SHA
 
 --site writes the evaluation-site form (CamCraftLabs#88) into a folder: index.html with the
-evaluation banner and the build commit, its own style.css and filter.js (no inline style or
+build commit (its own notice stands in the text), its own style.css and filter.js (no inline style or
 script, so the CSP allows only files of the same folder). scripts/site/build.sh runs it.
 """
 
@@ -28,7 +28,7 @@ import supportlib as sl
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "site"))
-import sitelib  # noqa: E402  (the banner of the evaluation site)
+import sitelib  # noqa: E402  (the line and the build commit of a page of the evaluation site)
 
 # The evaluation-site form: the site's CSP plus scripts of the same folder (filter.js), as the
 # nclint-web page does. No inline script or style.
@@ -119,7 +119,7 @@ def post_row(post, rows, entry):
 
 
 def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None, list_date=""):
-    """The page. With `site_commit` it is the evaluation-site form: banner, build commit, a link to the
+    """The page. With `site_commit` it is the evaluation-site form: its line of sitelib.LINES, build commit, a link to the
     index, and style.css and filter.js as files beside it (see `site_files`). With `report` (the data of
     `report_data`) it carries the four-number report form (CamCraftLabs#105)."""
     counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
@@ -138,8 +138,8 @@ def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None
     else:
         csp = SITE_CSP
         head = '<link rel="stylesheet" href="style.css">'
-        top = f'{sitelib.banner(site_commit)}\n<p><a href="../">All tools</a></p>\n'
-        tail = '<script src="filter.js"></script>'
+        top = f'{sitelib.banner("support")}<p><a href="../">All tools</a></p>\n'
+        tail = f'{sitelib.build_line(site_commit)}\n<script src="filter.js"></script>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -213,7 +213,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "site-out" / "support" / "index.html"))
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--site", help="write the evaluation-site form into this folder (needs --commit)")
-    ap.add_argument("--commit", help="the Labs build commit that the site banner names")
+    ap.add_argument("--commit", help="the Labs build commit that the page names at its end")
     args = ap.parse_args()
     if args.site and not (args.commit or "").strip():
         ap.error("--site needs --commit")

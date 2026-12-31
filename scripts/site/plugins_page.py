@@ -48,8 +48,6 @@ INSTALL = """<h2 id="install">Good to know when you install</h2>
 <p>SolidCraft shows what a plugin asks for, also its memory, before it installs it: read that screen. You can also
 download the release's .zip (do not unzip it) and use <b>Install plugin…</b> on the same page; the Mac App Store build
 of SolidCraft installs only this way.</p>"""
-BANNER_END = "</strong> Build commit"
-BANNER_NOTE = "</strong> This is about the website; the plugins below have releases of their own. Build commit"
 
 
 class PluginsError(Exception):
@@ -173,9 +171,7 @@ def render(plugins: dict, commit: str, root: Path = ROOT) -> str:
     jump = " ".join(f'<a href="#{escape(e["id"])}">{escape(e["name"])}</a>' for e in items)
     body = "\n".join([TOP, f'<p class="plugins-jump">{jump}</p>',
                       *(section(e, plugins.get(home.plugin_repo(e["id"], root)), tools, root) for e in items), INSTALL])
-    html = sl.page("SolidCraft plugins", body, commit)
-    # The site's banner stays (check_site.py wants it) and says that it is about this website.
-    html = html.replace(BANNER_END, BANNER_NOTE, 1)
+    html = sl.page("SolidCraft plugins", body, commit, here=SITE)
     html = html.replace("</head>", f'\n<link rel="stylesheet" href="{CSS}"></head>', 1)
     return html.replace("<body>", '<body class="plugins-page">', 1)
 
