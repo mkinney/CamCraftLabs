@@ -148,7 +148,7 @@ fn switched_twice(a: &Saved, b: &Saved, what: &str) {
     }
 }
 
-const SHARP: &str = "fixed/sharp_corner";
+const SHARP: &str = "solidcraft/sharp_corner";
 const SLOT: &str = "solidcraft/deep_slot";
 const CLEAN: &str = "solidcraft/clean";
 
