@@ -25,12 +25,12 @@ enum Kind {
     Short,
 }
 
-/// A sharp inside corner.
+/// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
+type Corner = (usize, Along);
+
+/// The tool axis that a corner runs along, and what the corner is for a tool on it.
 #[derive(Debug, Clone, Copy)]
-struct Corner {
-    /// Its edge, an index in `brep.edges`.
-    edge: usize,
-    /// The tool axis that it runs along.
+struct Along {
     axis: V,
     kind: Kind,
     /// The tool leaves less than [`LEFT`] in it.
@@ -127,8 +127,7 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
             || left && !cut_from_a_side(mesh, e, na, nb, s)
         {
             let flat = |f: &usize| brep.faces.get(*f).is_some_and(|f| f.kind == "plane");
-            out.push(Corner {
-                edge: i,
+            let along = Along {
                 axis: *axis,
                 kind: if !e.faces.iter().all(flat) {
                     Kind::Round
@@ -138,7 +137,8 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
                     Kind::Flat
                 },
                 little: !left,
-            });
+            };
+            out.push((i, along));
         }
     }
     out
@@ -164,9 +164,9 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                 .collect();
             let hidden = edges.iter().any(|i| {
                 let e = &brep.edges[*i];
-                along(e) && sharp_edge(brep, e).is_some() && !found.iter().any(|c| c.edge == *i)
+                along(e) && sharp_edge(brep, e).is_some() && !found.iter().any(|(j, _)| j == i)
             });
-            if !hidden && !found.iter().any(|c| edges.contains(&c.edge)) {
+            if !hidden && !found.iter().any(|(i, _)| edges.contains(i)) {
                 continue;
             }
             // `part` keeps the edges of the body in their order.
@@ -174,16 +174,15 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
             let mesh = Mesh::from_brep(&part);
             if hidden {
                 let acc = access::compute(&mesh, s);
-                for c in sharp_corners(&part, &mesh, &acc, s) {
-                    let edge = edges.get(c.edge).copied();
-                    if let Some(edge) = edge.filter(|i| !found.iter().any(|c| c.edge == *i)) {
-                        found.push(Corner { edge, ..c });
+                for (i, axis) in sharp_corners(&part, &mesh, &acc, s) {
+                    if let Some(i) = edges.get(i).filter(|i| !found.iter().any(|(j, _)| j == *i)) {
+                        found.push((*i, axis));
                     }
                 }
             }
             *slot = Some(mesh);
         }
-        found.sort_by_key(|c| c.edge);
+        found.sort_by_key(|(i, _)| *i);
     }
     let ends = if found.is_empty() {
         Vec::new()
@@ -191,8 +190,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         squarefit::square_ends(brep)
     };
     let mut out = Vec::new();
-    for c in found {
-        let (i, axis) = (c.edge, c.axis);
+    for (i, c) in found {
         let e = &brep.edges[i];
         let (fa, fb) = (e.faces[0], e.faces[1]);
         let own = all.of.get(fa).and_then(|k| alone.get(*k)?.as_ref());
@@ -213,7 +211,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                     a = fa,
                     b = fb,
                     length = f1(edge_len(e)),
-                    axis = label(axis)
+                    axis = label(c.axis)
                 ),
                 detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
                 measure: Some((
