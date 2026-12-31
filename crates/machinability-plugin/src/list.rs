@@ -76,7 +76,8 @@ pub struct Model {
     /// The other sides of a part that cannot be made from the top (other_sides.rs, CamCraftLabs#1642).
     #[serde(default)]
     pub sides: crate::other_sides::Sides,
-    /// The tool directions of the check, which a fix looks from too.
+    /// The side that a click chose for the check, which a fix looks from too; none when the check was from
+    /// those of the settings and the design's intent.
     #[serde(default)]
     pub directions: Option<String>,
 }

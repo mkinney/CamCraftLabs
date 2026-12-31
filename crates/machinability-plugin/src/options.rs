@@ -209,11 +209,14 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
 }
 
 /// The settings of a fix: the saved rating settings, with any rating field `params` gives on
-/// top (a tool call may pass `tool_min_radius`, say).
+/// top (a tool call may pass `tool_min_radius`, say), and the side that the panel shows.
 pub fn merged(saved: &Value, params: &Value) -> Value {
     let mut out = dialog_values(saved);
     if let (Some(o), Value::Object(p)) = (out.as_object_mut(), dialog_values(params)) {
         o.extend(p);
+    }
+    if let Some(side) = saved.get(crate::other_sides::SIDE) {
+        out[crate::other_sides::SIDE] = side.clone();
     }
     out
 }

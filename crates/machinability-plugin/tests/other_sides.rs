@@ -5,11 +5,12 @@
 use machinability::Settings;
 use machinability::brep::Brep;
 use machinability::geom::V;
-use machinability::rotate::advise;
+use machinability::rotate::{advise, names};
 use machinability::settings::{parse_directions, six_axes};
 use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::list::{Model, Saved};
 use machinability_plugin::on;
+use machinability_plugin::options;
 use machinability_plugin::other_sides::{self, ENTRY, Sides, picked};
 use machinability_plugin::placed::Part;
 use machinability_plugin::{Rated, overview, rate_part, rated};
@@ -40,8 +41,11 @@ fn on_its_side() -> Brep {
 
 fn check(params: &Value) -> Rated {
     let values = other_sides::settings(params, Some(json!({"tool_min_radius": 3})));
-    let (s, _) = intent::settings(&values, None).expect("settings");
-    rate_part(Part::still(on_its_side()), &s, &["Body1".into()], &[], None).expect("rate")
+    let (s, used) = intent::settings(&values, None).expect("settings");
+    let part = Part::still(on_its_side());
+    let mut rated = rate_part(part, &s, &["Body1".into()], &[], None).expect("rate");
+    intent::add(&mut rated, used, None);
+    rated
 }
 
 /// Whether the button is on.
@@ -124,19 +128,33 @@ fn a_fix_looks_from_the_sides_that_the_panel_shows() {
     let used = other_sides::shown(Some(saved.clone()), Some(&there));
     let from = |values: &Value, design: Option<&Intent>| {
         let (s, used) = intent::settings(values, design).expect("settings");
-        (other_sides::directions(&s), used)
+        (names(&s.directions), used)
     };
-    assert_eq!(from(&used, None).0.as_deref(), Some("-y"));
+    assert_eq!(from(&used, None).0, "-y");
+    // A fix puts its own fields on top, and keeps the side.
+    let fix = options::merged(&used, &json!({"radius": 2, "tool_min_radius": 4}));
+    assert_eq!(from(&fix, None).0, "-y");
     // The machine of the design's intent does not take the side back.
     let design = Intent::from_json(&json!({"machine": "6", "material": "steel-1018"}));
     let (sides, said) = from(&used, design.as_ref().ok());
-    assert_eq!(sides.as_deref(), Some("-y"));
+    assert_eq!(sides, "-y");
     assert_eq!(
         (&said["machine"], &said["from"]["machine"]),
         (&json!("-y"), &json!("panel"))
     );
     assert_eq!(said["material"], "steel-1018");
     assert_eq!(other_sides::shown(Some(saved.clone()), None), saved);
+    // A check from the settings chooses no side: a design intent that changed after it counts at once.
+    let top = check(&json!({"panel": "machinability", "event": "press"})).model;
+    assert_eq!(top.directions, None);
+    assert_eq!(other_sides::shown(Some(saved.clone()), Some(&top)), saved);
+    // Back to the top is a choice too, when the settings say six sides.
+    let six = json!({"directions": "6", "side": "3axis"});
+    let (sides, said) = from(&six, None);
+    assert_eq!(
+        (sides.as_str(), other_sides::chosen(&said)),
+        ("+z", Some("3axis".into()))
+    );
     // Export report does the same.
     let again = other_sides::again(&json!({"panel": "machinability"}), &there);
     assert_eq!(
@@ -172,9 +190,6 @@ fn the_rows_name_no_finding_and_only_a_stopped_part_from_the_top_has_them() {
     let there = lines(&s("-y,+y"));
     assert_eq!((there.lines.len(), there.ask), (2, false));
     assert_eq!(lines(&s("+x,+y")), Sides::default());
-    // Tilted directions come from the saved settings alone.
-    assert_eq!(other_sides::directions(&s("3+2")), None);
-    assert_eq!(other_sides::directions(&s("top")).as_deref(), Some("+z"));
 }
 
 /// The button works again after a search that failed or ran out of time, and the reason stands there; the

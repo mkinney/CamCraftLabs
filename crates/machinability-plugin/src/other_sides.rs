@@ -117,12 +117,11 @@ pub fn sides(a: &Analysis, s: &Settings) -> Sides {
     }
 }
 
-/// The tool directions of the settings `s` for the next run; none for tilted ones, which only the
-/// saved settings have.
-pub fn directions(s: &Settings) -> Option<String> {
-    let along = |d: &[f64; 3]| d.iter().filter(|x| x.abs() > 1e-9).count() == 1;
-    let all = &s.directions;
-    all.iter().all(along).then(|| rotate::names(all))
+/// The side that a click chose, from what a check `used` (intent.rs `settings`): the next run looks from
+/// there too. Without one it asks the settings and the design's intent again, which may have changed.
+pub fn chosen(used: &Value) -> Option<String> {
+    let machine = (used["from"]["machine"] == "panel").then(|| used["machine"].as_str());
+    machine.flatten().map(String::from)
 }
 
 /// What the panel says once they were tried.
@@ -147,7 +146,7 @@ pub fn answer(hint: Option<&Rotation>) -> Sides {
     }
 }
 
-/// The saved settings with the sides of the check that the panel `shown` has.
+/// The saved settings with the side that was chosen for the check that the panel `shown` has.
 pub fn shown(saved: Option<Value>, shown: Option<&Model>) -> Value {
     with_side(saved, shown.and_then(|m| m.directions.as_deref()))
 }
