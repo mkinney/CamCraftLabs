@@ -36,9 +36,9 @@ const table = readme.split(/<!-- \/?presses[^\n]*-->\n/)[1].trim().split("\n").m
 const inReadme = new Map(table.slice(2).map(([name, ...cells]) => [name, { name, cells: Object.fromEntries(cells.map((c, i) => [COLUMNS[i], c])) }]));
 
 const given = (v) => v && v.checked && !v.open;
-const SIGN = { in: "in", mm: "mm", in3: "in³", cm3: "cm³", oz: "oz", g: "g", t: "t" };
-const OTHER = { in: ["mm", 25.4], mm: ["in", 1 / 25.4], in3: ["cm³", 16.387064], cm3: ["in³", 1 / 16.387064], oz: ["g", 28.349523125], g: ["oz", 1 / 28.349523125] };
-const numbersIn = (s) => [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+const SIGN = { in: "in", mm: "mm", in2: "in²", in3: "in³", cm3: "cm³", oz: "oz", g: "g", t: "t", psi: "psi", bar: "bar" };
+const OTHER = { in: ["mm", 25.4], mm: ["in", 1 / 25.4], in2: ["cm²", 6.4516], in3: ["cm³", 16.387064], cm3: ["in³", 1 / 16.387064], oz: ["g", 28.349523125], g: ["oz", 1 / 28.349523125] };
+const numbersIn = (s) => [...s.replace(/(\d),(?=\d{3})/g, "$1").matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
 
 // The cell gives `values` in the unit of the record and, in brackets after it, in the other unit.
 function hasSizes(cell, values, unit, at) {
@@ -49,6 +49,24 @@ function hasSizes(cell, values, unit, at) {
   const both = numbersIn(rest.match(new RegExp(`^ ${SIGN[unit]} \\(([^)]*) ${sign}\\)`))?.[1] ?? "");
   assert.equal(both.length, values.length, `${at}: both units in ${cell}`);
   values.forEach((v, i) => assert.ok(Math.abs(both[i] - v * factor) <= 0.0501, `${at}: ${v} ${unit} is not ${both[i]} ${sign}`));
+}
+
+// `text` gives the value `v` of a record: its numbers in both units, and then its words, all of them. The
+// words name each length in inches also in mm; words that have the number itself, as a fraction, stand alone.
+function checkValue(text, v, at) {
+  for (const [, top, bottom, mm] of text.matchAll(/(\d+(?:\.\d+)?)(?:\/(\d+))? in \(([\d.]+) mm\)/g)) {
+    assert.ok(Math.abs((top / (bottom ?? 1)) * 25.4 - mm) <= 0.0501, `${at}: ${text}`);
+  }
+  const said = (s) => s.replace(/(\d in) \([\d.]+ mm\)/g, "$1").replace(/ \([a-z]+_[a-z_]+\)/g, "").replace(/ deg\b/g, "°").replaceAll("in3", "in³");
+  const ends = [v.min, v.max].filter(Boolean);
+  const start = text.match(/(\d+)\/(\d+) in\b/);
+  if (start && v.text && said(text) === said(v.text)) return assert.deepEqual([start[1] / start[2]], ends, `${at}: ${text}`);
+  if (!ends.length) return assert.equal(said(text), said(v.text), at);
+  const number = v.text ? text.slice(0, text.indexOf("; ")) : text;
+  assert.ok(SIGN[v.unit], `${at}: the unit ${v.unit}`);
+  hasSizes(number, ends, v.unit, at);
+  assert.equal(number.includes("at least "), !v.max, `${at}: ${text}`);
+  if (v.text) assert.equal(said(text.slice(number.length + 2)), said(v.text), at);
 }
 
 function checkCells(cells, v, at) {
@@ -96,19 +114,76 @@ test("the README's list is the one that presses.py makes now", () => {
   execFileSync("python3", ["-I", join(root, "crates/moldability-web/presses.py"), "readme", "--check"]);
 });
 
-test("a source with an address is a link, and a value under More keeps its condition", () => {
+// Where each field of a record stands. A field that is in none of these lists fails the test, so that a new
+// one is put on the page or named here as left out.
+const IN_TABLE = ["shot", "clamp", "mold_box_a", "mold_box_b", "mold_box_c", "mold_plan_a", "mold_plan_b", "mold_stack"];
+const NOZZLE = { nozzle: "Nozzle", nozzle_radius: "Nozzle radius", sprue_seat: "Sprue seat", barrel_thread: "Barrel", orifice: "Nozzle opening", sprue: "Sprue" };
+const UNDER_MORE = {
+  shot_web: "Shot in another source", clamp_nozzle: "Clamp", air: "Air", projected_area: "Largest part area", parting_area: "Largest part area",
+  mold_height: "Mold height", seat_depth: "Seat depth", mold_thread: "Mold thread", injection_pressure: "Injection pressure",
+  injection_pressure_g55t: "Injection pressure", injection_pressure_g125t: "Injection pressure", ...NOZZLE,
+};
+const LEFT_OUT = new Set([
+  "mold_envelope", "mold_envelope_small", // the words of the sizes in the table
+  "seat_angle", "seat_none", // in the words of the seat and the sprue
+  "air_protohaven", "injection_typical", "injection_typical_mhub", "heat", "drive", "piston", "frame", "table", "mounting", "alignment", "dowels", "blanks",
+  "nozzle_gap", "seat_wear", "mold_taper", "mold_material", "metal_round_cavity", "epoxy_life", // not a limit that the list gives
+]);
+
+test("each field of a record is in the table, under More with its numbers, words and page, or named as left out", () => {
+  let lines = 0;
+  for (const [id, { values }] of Object.entries(machines)) {
+    const { cells, more } = onPage.get(id);
+    const left = more.filter((l) => !/^(Checked on this press|Not checked|Source): /.test(l));
+    const cited = more.filter((l) => l.startsWith("Source: "));
+    const inCell = Object.keys(NOZZLE).find((k) => given(values[k]));
+    const sized = ["mold_box_a", "mold_plan_a"].some((k) => given(values[k]));
+    for (const [key, v] of Object.entries(values)) {
+      const at = `${id} ${key}`;
+      assert.ok(IN_TABLE.includes(key) || key in UNDER_MORE || LEFT_OUT.has(key), `${at}: a new field; show it, or name it in LEFT_OUT`);
+      if (!given(v) || LEFT_OUT.has(key)) continue;
+      let label = { shot: "shot", clamp: "clamp" }[key] ?? "mold";
+      if (key === inCell) {
+        label = "nozzle";
+        checkValue(cells["Nozzle or sprue seat"].replace(/^(radius|seat|opening|sprue) (?=at least|\d)/, ""), v, at);
+      } else if (key === "shot" || key === "clamp") {
+        checkValue(cells[key === "shot" ? "Shot" : "Clamp"], v, at);
+      } else if (key in UNDER_MORE && (key !== "mold_height" || sized)) {
+        if (key === "sprue_seat" && !v.unit) {
+          assert.ok(given(values.seat_depth), `${at}: words only, so the seat's depth stands for it`);
+          continue;
+        }
+        const name = UNDER_MORE[key];
+        const i = left.findIndex((l) => l.startsWith(`${name}: `));
+        assert.ok(i >= 0, `${at}: not under More`);
+        checkValue(left.splice(i, 1)[0].slice(name.length + 2), v, at);
+        lines += 1;
+        label = name.toLowerCase();
+      }
+      const book = sources[v.src].cite.split(/, (?:https|no printed)/)[0];
+      const ofPage = (part) => part.split(": ")[0].split(", ").includes(label) && part.endsWith(` ${v.page}`);
+      assert.ok(cited.some((l) => l.includes(book) && l.slice(l.indexOf(book) + book.length).replace(/^[^]*? \((?=[a-z, ]+: )|\)$/g, "").split("; ").some(ofPage)), `${at}: page ${v.page} in ${cited.join(" | ")}`);
+    }
+    assert.deepEqual(left, [], `${id}: a line under More that no field gives`);
+  }
+  assert.ok(lines > 0);
+});
+
+test("a source with an address is a link", () => {
   for (const [id, m] of Object.entries(machines)) {
-    const { html: body, more } = onPage.get(id);
+    const { html: body } = onPage.get(id);
     for (const key of ["shot", "clamp", "mold_box_a", "mold_plan_a"]) {
       const v = m.values[key];
       if (!given(v)) continue;
       for (const [url] of sources[v.src].cite.matchAll(/https:\/\/[^\s,;)]+/g)) assert.ok(body.includes(`href="${url}" rel="noopener noreferrer"`), `${id}: ${url}`);
-      assert.ok(more.some((l) => l.startsWith("Source: ") && l.includes(v.page)), `${id}: page ${v.page}`);
     }
-    for (const [key, v] of Object.entries(m.values)) {
-      if (!/^(clamp_nozzle|injection_pressure.*)$/.test(key) || !given(v)) continue;
-      assert.ok(more.some((l) => l.includes(v.max.toLocaleString("en-US")) && (!v.text || l.endsWith(v.text))), `${id}: ${key}`);
-    }
+  }
+});
+
+test("each link that chooses a press has the name of the press for a screen reader, after its visible words", () => {
+  for (const [id, { name, html: body }] of onPage) {
+    const [, label, text] = body.match(/<a class="press-use"[^>]* aria-label="([^"]*)">([^<]*)</);
+    assert.equal(plain(label), `${text}: ${name}`, id);
   }
 });
 

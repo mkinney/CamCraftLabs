@@ -1,1 +1,1 @@
-- Documentation: the README lists the injection presses that the plugin knows, each with its shot, clamp, largest mold, nozzle or sprue seat and source. What no source gives is "not known" (CamCraftLabs#1672).
+- Documentation: the README lists the injection presses that the plugin knows, each with its shot, clamp, largest mold, nozzle or sprue seat and source. What no source gives is "not known". It also names the presses with a nozzle seat, which **Make mold** needs (CamCraftLabs#1672).

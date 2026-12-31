@@ -238,7 +238,7 @@ def html_press(r):
         f'<tbody id="press-{ident}" role="rowgroup">',
         '<tr role="row">',
         f'<th scope="row" role="rowheader"><span class="press-name">{name}</span>',
-        f'<a class="press-use" data-press="{ident}" href="?press={ident}#presses">Use this press</a>',
+        f'<a class="press-use" data-press="{ident}" href="?press={ident}#presses" aria-label="Use this press: {name}">Use this press</a>',
         '<a class="press-go" href="#machine" hidden>Go to the settings</a></th>',
     ]
     # One source in the table; every source, with its pages, stands under "More".

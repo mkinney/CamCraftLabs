@@ -22,6 +22,7 @@ import { MOLD_PART, checkLink } from "../../machinability-web/web/smoke-link.mjs
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { checkDesigns } from "./smoke-designs.mjs";
 import { checkPour } from "./smoke-pour.mjs";
+import { checkPressLoad } from "./smoke-press-load.mjs";
 import { checkPresses } from "./smoke-presses.mjs";
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/mold");
@@ -225,6 +226,7 @@ async function main() {
     assert.deepEqual(await evaluate(LEAVE_IN_PAGE), { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
     const presses = await checkPresses({ api, evaluate, until, url });
+    const pressLoad = await checkPressLoad({ api, evaluate, until, url, errors });
 
     // A part from a link (CamCraftLabs#429): rib.step of this repository from raw GitHub, by ?url= and
     // by the box, its design, and a site that refuses. Last, as it loads the page anew.
@@ -246,6 +248,7 @@ async function main() {
     console.log(poured);
     console.log(designs);
     console.log(presses);
+    console.log(pressLoad);
     console.log(linked);
     console.log("smoke test passed");
   } finally {

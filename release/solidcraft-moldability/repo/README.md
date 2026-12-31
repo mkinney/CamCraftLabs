@@ -112,7 +112,14 @@ what went wrong and what to do.
 
 Choose the press in **Settings**, section **Mold**, list **Injection machine**. The numbers are from the source
 beside them; we did not test any of these presses. What no source gives is *not known*; it is not
-guessed. With a press whose nozzle seat is not known, **Make mold** stays grey, and the list in **Settings** says so.
+guessed. Our records of the sources give a clamp force in t and do not say if that is the US ton or the metric
+tonne, so it is not converted.
+
+**Make mold** needs the nozzle seat from the maker's data. These presses have one:
+Morgan-Press G-100T, PIM-Shooter 150A (LNS Technologies), Tormach injection molder (on a PCNC mill).
+With every other press **Make mold** stays grey, also when the table has a nozzle size or words about a seat, and
+the list in **Settings** says so.
+
 [The list on the web page](https://labs.craftydevs.org/moldability/#presses) also says where in its source each
 number stands.
 

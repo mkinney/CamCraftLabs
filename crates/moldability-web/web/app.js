@@ -14,7 +14,7 @@ import { isDesign } from "./files.js";
 import { createFindings } from "./findings.js";
 import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
-import { createLinkFlow } from "./link.js";
+import { createLinkFlow, pageAddress } from "./link.js";
 import { isStl, notChecked } from "./mold-files.js";
 import { materialsOf, options, summaryParts } from "./mold-settings.js";
 import { showPour } from "./pour.js";
@@ -128,6 +128,7 @@ async function run(note = "") {
   const mine = ++runs;
   const file = current;
   const status = $("status");
+  const unused = presses.unused();
   let opts;
   try {
     opts = options(values());
@@ -149,7 +150,7 @@ async function run(note = "") {
     return;
   }
   showResult(r, file.name);
-  status.replaceChildren(`${file.name}: `, words(r.check.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
+  status.replaceChildren(`${file.name}: `, words(r.check.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${unused && ` ${unused}`}${note}`);
 }
 
 const say = (text) => {
@@ -169,7 +170,7 @@ function drop(message) {
 // came from, for the page's address. A newer file wins.
 async function useBytes(name, read, link = null) {
   const mine = ++picks;
-  showAddress(link);
+  flow.showAddress(link);
   const design = isDesign(name);
   // The first design waits for the reader's download: the old result goes first.
   if (design) drop(`Reading the design ${name}...`);
@@ -187,7 +188,7 @@ async function useBytes(name, read, link = null) {
     });
     if (mine !== picks) return;
     if (!r.ok) {
-      showAddress(null); // the address must not open a part the page is not showing
+      flow.showAddress(null); // the address must not open a part the page is not showing
       drop(`Cannot read the design ${name}: ${r.error.replace(/\.$/, "")}.`);
       return;
     }
@@ -205,9 +206,13 @@ async function useFile(file, how, link = null) {
   if (!message) return useBytes(file.name, () => file.arrayBuffer(), link);
   if (!file) return say(message.text);
   picks += 1; // a file or design still being read must not cover this message
-  showAddress(null);
+  flow.showAddress(null);
   drop(message.text);
 }
+
+// The list of presses (CamCraftLabs#1672). The link flow writes the address anew for each file and link,
+// so it asks here for the press in it.
+const presses = createPresses({ table: $("press-list"), said: $("press-said"), select: $("machine"), process: $("process") });
 
 // The link wiring (CamCraftLabs#429, link.js): the address that names the linked part, the box, and
 // a part from a link checked as if dropped. A newer file or link wins.
@@ -218,15 +223,8 @@ const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
   clear: drop,
   say,
   check: notChecked,
+  address: (path, link) => presses.address(pageAddress(path, link)),
 });
-
-// The list of presses (CamCraftLabs#1672). The link's address is written anew for each file, so the
-// press is put back in it.
-const presses = createPresses({ table: $("press-list"), said: $("press-said"), select: $("machine"), process: $("process") });
-function showAddress(link) {
-  flow.showAddress(link);
-  presses.keepAddress();
-}
 
 async function start() {
   try {
