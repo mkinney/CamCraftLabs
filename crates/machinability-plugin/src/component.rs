@@ -201,9 +201,6 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
     step::select(&saved.model, false);
     keep(&now, &saved)?;
     let mut reply = rated.reply.take();
-    if quiet::on() {
-        crate::call::with_settings(&mut reply, params);
-    }
     if updated {
         // Only drawn: the kept panel and the listener have the plain status.
         saved.status = t("status.updated").into();
@@ -304,11 +301,14 @@ impl Plugin {
                     ..
                 })
             );
-        let reply = match result {
+        let mut reply = match result {
             Ok(reply) => reply,
             Err(f) if shown && (rating == "rate" || !f.changed) => tell_panel(rating, &f.err)?,
             Err(f) => return Err(f.err),
         };
+        if quiet::on() {
+            crate::call::with_settings(&mut reply, &p); // of a rating and of a fix alike
+        }
         // The run log is best effort: by now a fix has changed the design, and a failed call
         // would drop the panel and may take the fix back (review of PR #352).
         if logged(&entry)

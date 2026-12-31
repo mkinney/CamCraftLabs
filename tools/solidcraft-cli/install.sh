@@ -48,6 +48,8 @@ fetch() {
   curl -fsSL --retry 3 -o "$dest/$1/$asset" "$2"
   check "$3" "$dest/$1/$asset"
   case "$asset" in
+    # The shell of Git on the runners has no unzip; the tar of Windows itself reads a zip.
+    *windows*.zip) "$SYSTEMROOT/System32/tar.exe" -xf "$dest/$1/$asset" -C "$dest/$1" ;;
     *.zip) unzip -q "$dest/$1/$asset" -d "$dest/$1" ;;
     *) tar -xzf "$dest/$1/$asset" -C "$dest/$1" ;;
   esac

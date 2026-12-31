@@ -63,15 +63,24 @@ pub fn of_a_program(entry: &str, params: &Value) -> bool {
     }
 }
 
-/// Puts the settings that a program's `rate` gave in the fix calls of its `reply`: the call that fixes a
-/// finding must find the same findings, and nothing keeps the settings for it.
+/// Puts the settings that a program's call gave in the fix calls of its `reply`, and in those of the
+/// `rating` that a fix replies with: the call that fixes a finding must find the same findings, and
+/// nothing keeps the settings for it, however many fixes follow each other.
 pub fn with_settings(reply: &mut Value, params: &Value) {
     let mut given = dialog_values(params);
     if let Some(o) = given.as_object_mut() {
         // They change no finding.
         o.retain(|k, _| k != "verbose" && k != "language");
     }
-    let calls = reply
+    add_to(reply, &given);
+    if let Some(rating) = reply.get_mut("rating") {
+        add_to(rating, &given);
+    }
+}
+
+/// Puts the settings `given` in the fix calls of the findings of `rating`.
+fn add_to(rating: &mut Value, given: &Value) {
+    let calls = rating
         .get_mut("findings")
         .and_then(Value::as_array_mut)
         .into_iter()

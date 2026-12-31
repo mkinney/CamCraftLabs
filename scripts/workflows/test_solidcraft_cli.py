@@ -219,10 +219,15 @@ class Scripts(unittest.TestCase):
         self.program("uname", 'case "$1" in -s) echo MINGW64_NT-10.0-26100 ;; *) echo x86_64 ;; esac')
         self.program("curl", 'echo "$6" >> "$(dirname "$0")/asked"; echo other > "$5"')
         self.program("sha256sum", "read -r sum file; exit 0")
-        self.program("unzip", ': > "$4/solidcraft-cli.exe"')
+        # The runners have no unzip in the shell of Git.
+        self.program("unzip", "exit 127")
+        self.program("tar.exe", ': > "$4/solidcraft-cli.exe"')
+        windows = os.path.join(self.tmp.name, "windows")
+        os.makedirs(windows)
+        os.symlink(self.bin, os.path.join(windows, "System32"))
         self.program("cygpath", 'echo "windows:$2"')
         out, added = os.path.join(self.tmp.name, "out"), os.path.join(self.tmp.name, "path")
-        env = dict(self.isolated_env(), GITHUB_PATH=added)
+        env = dict(self.isolated_env(), GITHUB_PATH=added, SYSTEMROOT=windows)
         for programs, ok in ((["solidcraft-cli"], True), ([], False)):
             done = subprocess.run(["/bin/sh", os.path.join(TOOLS, "install.sh"), out, *programs],
                                   capture_output=True, text=True, env=env, check=False)

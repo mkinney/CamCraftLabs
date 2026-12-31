@@ -27,6 +27,8 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # {key: value}, for example what an older version left there (CamCraftLabs#462). A step with
 # "dialog": true is the user's run from the entry's dialog, which sends its other fields too; without
 # it, a step with an entry and no "panel" is the call of a script, which keeps nothing (CamCraftLabs#1631).
+# A step {"$call": {"step": k}} is the first fix call in the reply of step k, unchanged, as an agent sends
+# it; with "in": "rating", of the rating a fix replied with; with "entry", the first call of that entry.
 
 SCRATCH = "$SCRATCH"
 
@@ -73,6 +75,20 @@ def row_of(ref, results):
     raise ValueError(f"step {k} has no finding of {rule} at {near}")
 
 
+def call_of(ref, results):
+    """The entry and the parameters of the fix call that a {"$call": ...} step names, or None while step k
+    has not run."""
+    k = ref["step"]
+    if len(results) < k:
+        return None
+    reply = step_result(results[k - 1])
+    for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", []):
+        for call in f.get("fix_calls", []):
+            if ref.get("entry") in (None, call["entry"]):
+                return call
+    raise ValueError(f"step {k} has no fix call for {ref}")
+
+
 def fillets(result):
     """The fillet features in the timeline of a `document.inspect` result."""
     rows = result.get("timeline", []) if isinstance(result, dict) else []
@@ -84,6 +100,9 @@ def resolve(value, results):
     if isinstance(value, dict):
         if set(value) == {"$row"}:
             return row_of(value["$row"], results)
+        if "$call" in value:
+            call = call_of(value["$call"], results)
+            return call and {**{k: v for k, v in value.items() if k != "$call"}, **call}
         out = {}
         for k, v in value.items():
             r = resolve(v, results)
@@ -148,7 +167,7 @@ def check_steps(steps, results, error):
     """Each step's expectations against its result; the last step may expect an error."""
     fails = []
     for i, s in enumerate(steps):
-        label = f"step {i + 1} ({s.get('entry') or s.get('command')})"
+        label = f"step {i + 1} ({s.get('entry') or s.get('command') or 'a returned call'})"
         if "expect_error" in s:
             if i != len(steps) - 1:
                 fails.append(f"{label}: only the last step may expect an error")

@@ -123,4 +123,13 @@ fn the_fix_calls_have_the_settings_of_the_rating() {
     let before = reply.clone();
     with_settings(&mut reply, &json!({}));
     assert_eq!(reply, before);
+    // The rating that a fix replies with: its next fix has them too, and not the fix's own fields.
+    let call = json!({"entry": "fix", "params": {"finding": 1}});
+    let mut fixed = json!({"applied": true, "rating": {"findings": [{"fix_calls": [call]}]}});
+    let params = json!({"finding": 4, "radius": 1.3, "like": true, "material": "brass-c360"});
+    with_settings(&mut fixed, &params);
+    assert_eq!(
+        fixed["rating"]["findings"][0]["fix_calls"][0]["params"],
+        json!({"finding": 1, "material": "brass-c360"})
+    );
 }
