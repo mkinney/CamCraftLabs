@@ -21,10 +21,24 @@ groups = [
   ["G93", "G94", "G95"],
   ["G61", "G64"],
   ["G20", "G21"],
+  ["G37", "G38"],
   ["G68", "G69"],
+  ["G176", "G177"],
+  ["G174", "G175"],
+  ["G169", "G170", "G171"],
+  ["G130", "G131"],
+  ["G468", "G469"],
+  ["G444", "G445"],
+  ["G452", "G453"],
+  ["G454", "G455"],
+  ["G462", "G463"],
+  ["G460", "G461"],
+  ["G473", "G474"],
+  ["G604", "G605"],
+  ["G616", "G617"],
 ]
 severity = "warning"
-fact = "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 24) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288)."
+fact = "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 22, 24, 72, 78, 90, 92, 105, 108, 109, 110, 115, 122, 123, 138, 140) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288)."
 source = { doc = "ME33-022-R7", page = 288 }
 from_facts = [
   { subject = "G00", predicate = "in_modal_group", object = "01", page = 288 },
@@ -73,8 +87,37 @@ from_facts = [
   { subject = "G64", predicate = "in_modal_group", object = "14", page = 289 },
   { subject = "G20", predicate = "in_modal_group", object = "15", page = 288 },
   { subject = "G21", predicate = "in_modal_group", object = "15", page = 288 },
+  { subject = "G37", predicate = "in_modal_group", object = "22", page = 288 },
+  { subject = "G38", predicate = "in_modal_group", object = "22", page = 288 },
   { subject = "G68", predicate = "in_modal_group", object = "24", page = 289 },
   { subject = "G69", predicate = "in_modal_group", object = "24", page = 289 },
+  { subject = "G176", predicate = "in_modal_group", object = "72", page = 290 },
+  { subject = "G177", predicate = "in_modal_group", object = "72", page = 290 },
+  { subject = "G174", predicate = "in_modal_group", object = "78", page = 290 },
+  { subject = "G175", predicate = "in_modal_group", object = "78", page = 290 },
+  { subject = "G169", predicate = "in_modal_group", object = "90", page = 290 },
+  { subject = "G170", predicate = "in_modal_group", object = "90", page = 290 },
+  { subject = "G171", predicate = "in_modal_group", object = "90", page = 290 },
+  { subject = "G130", predicate = "in_modal_group", object = "92", page = 290 },
+  { subject = "G131", predicate = "in_modal_group", object = "92", page = 290 },
+  { subject = "G468", predicate = "in_modal_group", object = "105", page = 292 },
+  { subject = "G469", predicate = "in_modal_group", object = "105", page = 292 },
+  { subject = "G444", predicate = "in_modal_group", object = "108", page = 292 },
+  { subject = "G445", predicate = "in_modal_group", object = "108", page = 292 },
+  { subject = "G452", predicate = "in_modal_group", object = "109", page = 292 },
+  { subject = "G453", predicate = "in_modal_group", object = "109", page = 292 },
+  { subject = "G454", predicate = "in_modal_group", object = "110", page = 292 },
+  { subject = "G455", predicate = "in_modal_group", object = "110", page = 292 },
+  { subject = "G462", predicate = "in_modal_group", object = "115", page = 292 },
+  { subject = "G463", predicate = "in_modal_group", object = "115", page = 292 },
+  { subject = "G460", predicate = "in_modal_group", object = "122", page = 292 },
+  { subject = "G461", predicate = "in_modal_group", object = "122", page = 292 },
+  { subject = "G473", predicate = "in_modal_group", object = "123", page = 292 },
+  { subject = "G474", predicate = "in_modal_group", object = "123", page = 292 },
+  { subject = "G604", predicate = "in_modal_group", object = "138", page = 292 },
+  { subject = "G605", predicate = "in_modal_group", object = "138", page = 292 },
+  { subject = "G616", predicate = "in_modal_group", object = "140", page = 292 },
+  { subject = "G617", predicate = "in_modal_group", object = "140", page = 292 },
 ]
 why = "Two G codes of one group in a block contradict each other: a modal code is valid only until another code of its group comes, so one of the two is lost. Only a warning: no claim says which one the control keeps."
 
@@ -408,3 +451,21 @@ from_facts = [
 ]
 why = "G53 cancels the tool length offset and G54 to G59 set it: in one block only one of the two can stay valid, so the tool may move without its length offset. Only a warning: no claim says which one the control keeps."
 suggest = [{ fix = "To set or change the offset, leave G53 out: the number can change without it. To cancel the offset, write G53 without G54 to G59.", trade_off = "None." }]
+
+[[rule]]
+id = "OKUMA-OSP-P300M-24"
+kind = "same_group"
+groups = [["G141", "G142"], ["G148", "G149"], ["G154", "G155"]]
+severity = "warning"
+fact = "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.290): G141 is_a: Tool grooving OFF; G142 is_a: Tool grooving ON; G148 is_a: Turning cut function OFF; G149 is_a: Turning cut function ON; G154 is_a: Spindle path control OFF; G155 is_a: Spindle path control ON."
+source = { doc = "ME33-022-R7", page = 290 }
+from_facts = [
+  { subject = "G141", predicate = "is_a", object = "Tool grooving OFF", page = 290 },
+  { subject = "G142", predicate = "is_a", object = "Tool grooving ON", page = 290 },
+  { subject = "G148", predicate = "is_a", object = "Turning cut function OFF", page = 290 },
+  { subject = "G149", predicate = "is_a", object = "Turning cut function ON", page = 290 },
+  { subject = "G154", predicate = "is_a", object = "Spindle path control OFF", page = 290 },
+  { subject = "G155", predicate = "is_a", object = "Spindle path control ON", page = 290 },
+]
+why = "The block turns one function off and on: tool grooving (G141, G142), the turning cut (G148, G149) or spindle path control (G154, G155). Only one of the two can stay valid. Only a warning: no claim says which one the control keeps."
+no_safe_suggestion = "Only the programmer knows whether the function must be on or off, so no fix can be suggested safely."

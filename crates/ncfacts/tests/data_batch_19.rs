@@ -68,6 +68,28 @@ fn batch_19_says_one_thing_of_each_code() {
     assert_eq!(two_values(&facts, "power_on_default"), ["G17"]);
 }
 
+/// A modal code is valid until another code of its group comes (p. 61), so a group has one code
+/// that is active at power-on. Group 91 has three, one for each of its functions: the audit
+/// lists it ("Contradictions").
+#[test]
+fn batch_19_has_one_power_on_code_in_a_group() {
+    let facts = facts();
+    let on: BTreeSet<&str> = facts
+        .iter()
+        .filter(|f| f.predicate == "power_on_default" && f.object == "yes")
+        .map(|f| f.subject.as_str())
+        .collect();
+    let mut groups: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for f in facts.iter().filter(|f| f.predicate == "in_modal_group") {
+        if on.contains(f.subject.as_str()) {
+            groups.entry(&f.object).or_default().insert(&f.subject);
+        }
+    }
+    groups.retain(|_, codes| codes.len() > 1);
+    let want = BTreeSet::from(["G141", "G148", "G154"]);
+    assert_eq!(groups, BTreeMap::from([("91", want)]));
+}
+
 /// Only the programming manual is exported; the two alarm lists are held, and no exported
 /// fact names an alarm number (the five VDOUT user-alarm facts keep the class letter only).
 #[test]

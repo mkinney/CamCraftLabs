@@ -59,7 +59,7 @@ fn the_committed_file_is_what_the_generator_writes_without_drift() {
 fn rule_counts_match_the_decision_file() {
     let rules = set(MILL).rules;
     let errors = rules.iter().filter(|r| r.severity == Severity::Error);
-    assert_eq!((rules.len(), errors.count()), (23, 6));
+    assert_eq!((rules.len(), errors.count()), (24, 6));
 }
 
 #[test]

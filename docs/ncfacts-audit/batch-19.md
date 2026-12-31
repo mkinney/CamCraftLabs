@@ -11,7 +11,7 @@ Audit of batch 19 (CamCraftLabs#1611), one new control: `okuma-osp-p300m`, the O
 | Alarm and error list No. 2, ME37-009-R10 | 3454 | 2979 | 0 | whole source (incl. 475 unverified) | — | — |
 | **total** | **11887** | **9996** | **3078** | **8184** | **605** | **20** |
 
-The 3078 exported lines are the 189 of the first part plus 2889 new ones. Two facts were in both parts with the same key, object and page (G44 in a fixed cycle, p. 124; how long a modal G code stays valid, p. 61); the line of the first part is kept. No claim is in the file twice. The rule set stays at 23 rules; the decision file says what the new facts change in them. The lathe set `okuma-osp-p300` is unchanged.
+The 3078 exported lines are the 189 of the first part plus 2889 new ones. Two facts were in both parts with the same key, object and page (G44 in a fixed cycle, p. 124; how long a modal G code stays valid, p. 61); the line of the first part is kept. No claim is in the file twice. The rule set has 24 rules; the decision file says what the new facts change in them. The lathe set `okuma-osp-p300` is unchanged.
 
 ## a. Wording (no copied text)
 
@@ -86,9 +86,10 @@ The facts of both sides are kept, and no rule takes a side:
 - **G17 at power-on:** a parameter sets the plane (p. 56, and the mark in the table on p. 288), but the text on cutter radius compensation takes G17 as set (p. 77).
 - **M238 and M239:** M238 turns the software override on and M239 turns it off (p. 74); the M code table has the two the other way round (p. 302).
 - **M326 and M327:** M326 turns the torque monitor of synchronized tapping on and M327 turns it off (p. 75); the M code table has the two the other way round (p. 303).
+- **Group 91:** G141, G148 and G154 are all active at power-on (p. 290), but a modal code is valid only until another code of its group comes (p. 61). The group has three functions, each with an off and an on code, and the rule compares only the two codes of one function.
 - **VTPNO:** the pot number of a tool (pp. 256 and 315), but also the panel output data (p. 317).
 
-`crates/ncfacts/tests/data_batch_19.rs` checks the groups, the modal marks and the power-on states: no other code has two values there. All subjects with more than one `is_a` fact (163) were read for this list.
+`crates/ncfacts/tests/data_batch_19.rs` checks the groups, the modal marks and the power-on states: no other code has two values there, and no other group has two codes that are active at power-on. 191 subjects have more than one `is_a` fact. In 163 of them the texts differ in more than capital letters; those were read for this list.
 
 ## Check against the pages
 

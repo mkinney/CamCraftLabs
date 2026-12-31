@@ -13,7 +13,7 @@
   ],
   "rule": [
     {
-      "fact": "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 24) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288).",
+      "fact": "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 22, 24, 72, 78, 90, 92, 105, 108, 109, 110, 115, 122, 123, 138, 140) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288).",
       "groups": [
         [
           "G00",
@@ -82,8 +82,65 @@
           "G21"
         ],
         [
+          "G37",
+          "G38"
+        ],
+        [
           "G68",
           "G69"
+        ],
+        [
+          "G176",
+          "G177"
+        ],
+        [
+          "G174",
+          "G175"
+        ],
+        [
+          "G169",
+          "G170",
+          "G171"
+        ],
+        [
+          "G130",
+          "G131"
+        ],
+        [
+          "G468",
+          "G469"
+        ],
+        [
+          "G444",
+          "G445"
+        ],
+        [
+          "G452",
+          "G453"
+        ],
+        [
+          "G454",
+          "G455"
+        ],
+        [
+          "G462",
+          "G463"
+        ],
+        [
+          "G460",
+          "G461"
+        ],
+        [
+          "G473",
+          "G474"
+        ],
+        [
+          "G604",
+          "G605"
+        ],
+        [
+          "G616",
+          "G617"
         ]
       ],
       "id": "OKUMA-OSP-P300M-01",
@@ -509,6 +566,32 @@
         }
       ],
       "why": "G53 cancels the tool length offset and G54 to G59 set it: in one block only one of the two can stay valid, so the tool may move without its length offset. Only a warning: no claim says which one the control keeps."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.290): G141 is_a: Tool grooving OFF; G142 is_a: Tool grooving ON; G148 is_a: Turning cut function OFF; G149 is_a: Turning cut function ON; G154 is_a: Spindle path control OFF; G155 is_a: Spindle path control ON.",
+      "groups": [
+        [
+          "G141",
+          "G142"
+        ],
+        [
+          "G148",
+          "G149"
+        ],
+        [
+          "G154",
+          "G155"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-24",
+      "kind": "same_group",
+      "no_safe_suggestion": "Only the programmer knows whether the function must be on or off, so no fix can be suggested safely.",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 290
+      },
+      "why": "The block turns one function off and on: tool grooving (G141, G142), the turning cut (G148, G149) or spindle path control (G154, G155). Only one of the two can stay valid. Only a warning: no claim says which one the control keeps."
     }
   ],
   "title": "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
