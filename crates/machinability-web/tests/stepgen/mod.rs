@@ -7,6 +7,9 @@ use std::f64::consts::FRAC_1_SQRT_2;
 
 pub type P = [f64; 3];
 
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod post;
+
 pub mod freeform;
 
 pub const X: P = [1.0, 0.0, 0.0];

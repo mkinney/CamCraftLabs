@@ -4,7 +4,7 @@
 //! fillets and its access check went from seconds to minutes). Provenance: a uniform grid over
 //! the projected triangles, a textbook ray-casting speed-up; our own code.
 
-use crate::geom::{Mesh, V, cross, dot, ray_tri, unit};
+use crate::geom::{Mesh, Tri, V, add, cross, dot, ray_tri, scale, unit};
 
 /// Cells on the longer side at most; the grid stays small for any part.
 const MAX_CELLS: usize = 512;
@@ -97,6 +97,12 @@ impl<'a> RayGrid<'a> {
 
     /// True when anything lies in front of `o` along the grid's direction.
     pub fn blocked(&self, o: V) -> bool {
+        self.stopped(o, |_, _| true)
+    }
+
+    /// True when a triangle in front of `o` along the grid's direction stops the ray: `stops` tells
+    /// it for the triangle and the point where the ray meets it.
+    pub fn stopped(&self, o: V, stops: impl Fn(&Tri, V) -> bool) -> bool {
         let (x, y) = (dot(o, self.u), dot(o, self.v));
         let (gx, gy) = ((x - self.lo.0) / self.cell, (y - self.lo.1) / self.cell);
         if !(gx >= 0.0 && gy >= 0.0) || gx >= self.n.0 as f64 || gy >= self.n.1 as f64 {
@@ -106,10 +112,10 @@ impl<'a> RayGrid<'a> {
             return false;
         };
         list.iter().any(|&i| {
-            self.mesh
-                .tris
-                .get(i as usize)
-                .is_some_and(|t| ray_tri(o, self.d, t).is_some())
+            self.mesh.tris.get(i as usize).is_some_and(|t| {
+                let met = ray_tri(o, self.d, t);
+                met.is_some_and(|far| stops(t, add(o, scale(self.d, far))))
+            })
         })
     }
 }

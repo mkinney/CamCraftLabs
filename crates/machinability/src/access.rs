@@ -27,9 +27,12 @@ pub struct Access {
     pub touch: Vec<u32>,
 }
 
-pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
+/// The reach of each direction over the surface `mesh` of the part `brep`.
+pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
+    let rounds = crate::exact_round::Rounds::new(brep);
+    let samples = rounds.straighten(samples);
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
     for (k, d) in s.directions.iter().enumerate() {
@@ -41,7 +44,15 @@ pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
             }
             // A wall (the direction runs along it) needs room for the smallest tool beside it.
             let off = if nd > FACING { 1e-3 } else { s.tool_min_radius };
-            if !grid.blocked(add(sm.p, scale(sm.n, off))) {
+            let from = add(sm.p, scale(sm.n, off));
+            // On a round that faces the tool, a facet that only leans over it does not stop the tool
+            // (CamCraftLabs#1638).
+            let blocked = if nd > FACING && rounds.knows(sm.face) {
+                grid.stopped(from, |t, p| rounds.stops(t, p, *d))
+            } else {
+                grid.blocked(from)
+            };
+            if !blocked {
                 *m |= 1 << k;
             }
         }

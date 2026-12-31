@@ -23,7 +23,7 @@ const NARROW: [&str; 3] = ["MACH-DEEP-NARROW", "MACH-SMALL-FEATURE", "MACH-SLOT-
 fn width(b: &Brep) -> f64 {
     let s = Settings::default();
     let mesh = Mesh::from_brep(b);
-    let acc = access::compute(&mesh, &s);
+    let acc = access::compute(b, &mesh, &s);
     let floors = walls::pocket_floors(b, &mesh, &acc, &s);
     assert_eq!(floors.len(), 1, "one pocket floor");
     floors[0].width

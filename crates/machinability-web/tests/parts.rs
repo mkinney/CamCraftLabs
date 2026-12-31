@@ -125,7 +125,7 @@ fn loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7()
     let s = Settings::default();
     let cli = Brep::from_json(&read("parts/loft_overhang.brep.json")).expect("brep json");
     let web = machinability_web::step::read(&read("parts/loft_overhang.step")).expect("read");
-    let top_reach = |b: &Brep| access::compute(&Mesh::from_brep(b), &s).face_reach(7, 0);
+    let top_reach = |b: &Brep| access::compute(b, &Mesh::from_brep(b), &s).face_reach(7, 0);
     assert_eq!(top_reach(&web), 1.0);
     assert!(top_reach(&cli) < 0.9, "{}", top_reach(&cli));
     let marks = |b: &Brep| {
