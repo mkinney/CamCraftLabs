@@ -95,7 +95,7 @@ class BuiltPagesTests(unittest.TestCase):
         cls.site.mkdir()
         write_site(cls.site)
         (cls.site / "moldability").mkdir()
-        (cls.site / "moldability" / "index.html").write_text(sl.page("m", "<p>m</p>", "abc1234"))
+        (cls.site / "moldability" / "index.html").write_text(sl.page("m", "<p>m</p>", "abc1234", here="moldability"))
         cls.out = cls.site / "moldability" / "examples"
         cls.rows = mx.build(cls.out, cls.cli, "abc1234")
 
@@ -116,7 +116,7 @@ class BuiltPagesTests(unittest.TestCase):
             page = (self.out / f"{n}.html").read_text(encoding="utf-8")
             rules = CASES[n]["rules"]
             with self.subTest(case=n):
-                self.assertIn(sl.BANNER, page)
+                self.assertIn(sl.banner("moldability/examples"), page)
                 self.assertIn(f"<h1>Mold check of the example {n}</h1>", page)
                 self.assertNotIn(".brep.json", page)
                 for rule in rules:
