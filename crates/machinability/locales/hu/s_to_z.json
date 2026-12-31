@@ -250,6 +250,8 @@
   "web.edge.measure": "középpont {centre} mm-re az oldaltól ({ratio} x D)",
   "web.edge.why": "Ha itt csavar vagy illesztőszeg visel terhelést, a szél kiszakadhat: az 1.5 x D széltávolság a kötések szilárdsági szabálya, nem forgácsolási szabály. Csapágyfurat vagy a csavar szabadfurata megfelelő lehet.",
   "web.measure": "anyaghíd {web} mm",
+  "web.not_measured": "A fal nincs megmérve: D{d} itt: {at}, és a(z) {face}. lap között, körülbelül {web} mm. Az ellenőrzés csak sík lapokig, hengerekig és egyszerű kúpokig mér.",
   "web.pair.what": "két furat, D{a} itt: {at} és D{b} itt: {other}, között {web} mm-es anyaghíd marad",
-  "web.side.what": "D{d} furat itt: {at}: {web} mm-es anyaghíd marad az oldalsó lapig ({face}. lap)"
+  "web.side.what": "D{d} furat itt: {at}: {web} mm-es anyaghíd marad az oldalsó lapig ({face}. lap)",
+  "web.slot.what": "D{d} lekerekített horony vagy kivágás itt: {at}: {web} mm-es anyaghíd marad az oldalsó lapig ({face}. lap)"
 }

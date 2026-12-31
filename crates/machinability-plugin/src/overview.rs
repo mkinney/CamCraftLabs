@@ -145,8 +145,11 @@ fn opened(rule: &Rule, view: &View, fix: (&str, &[Item])) -> Vec<Item> {
 pub fn items(saved: &Saved) -> Vec<Item> {
     let (m, view) = (&saved.model, &saved.view);
     let mut out = Vec::new();
+    let open = m.steps.iter().flat_map(|s| s.open.iter());
+    let mut open: Vec<Item> = open.map(|text| fixarea::info(text, 0)).collect();
     if m.rules.is_empty() {
-        out.extend(crate::clean::items(&m.checks, view));
+        out.extend(crate::clean::items(&m.checks, &open, view));
+        open.clear();
     }
     let fix = fixarea::items(saved);
     let chosen = saved.chosen.as_deref();
@@ -177,9 +180,9 @@ pub fn items(saved: &Saved) -> Vec<Item> {
     if chosen.is_none() {
         out.extend(fix.clone());
     }
-    let open = m.steps.iter().flat_map(|s| s.open.iter().cloned());
-    let rest = open.chain(crate::panel::score_lines(&m.rating));
-    out.extend(rest.map(|text| fixarea::info(text, 0)));
+    out.append(&mut open);
+    let score = crate::panel::score_lines(&m.rating).into_iter();
+    out.extend(score.map(|text| fixarea::info(text, 0)));
     // Each sentence has its own row id: SolidCraft marks every row of the picked one.
     let sentence = fixarea::info("", 0).id;
     for (k, i) in out.iter_mut().enumerate() {

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { NO_PROBLEMS, checksLabel, cleanItem } from "./clean.js";
+import { NO_PROBLEMS, checksLabel, cleanItem, showNotMeasured } from "./clean.js";
 import { cardBody } from "./findings.js";
 
 // A small stand-in for the DOM: elements with a tag, class, text, attributes and children.
@@ -115,6 +115,26 @@ test("Not checked links to the notes", () => {
   const not = cleanItem(doc, CHECKS).children[2];
   assert.equal(not.textContent, "Not checked: see the notes below.");
   assert.equal(not.find("a").href, "#notes");
+});
+
+// CamCraftLabs#1618: "No problems found." does not stand alone when a wall was not measured.
+test("what was not measured stands above the list, and nothing when all was measured", () => {
+  const list = new Node("ul");
+  list.replaceChildren = (...xs) => {
+    list.children = xs;
+  };
+  showNotMeasured(doc, list, ["Wall not measured: one.", "Wall not measured: two."], "de");
+  assert.deepEqual(list.all("li").map((x) => x.textContent), ["Wall not measured: one.", "Wall not measured: two."]);
+  assert.equal(list.hidden, false);
+  assert.equal(list.lang, "de");
+  showNotMeasured(doc, list, [], "de");
+  assert.equal(list.children.length, 0);
+  assert.equal(list.hidden, true);
+  const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  assert.match(app, /showNotMeasured\(document, \$\("not-measured"\), a\.not_measured \?\? \[\]/);
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.ok(html.indexOf('<ul id="not-measured"') < html.indexOf('<ol id="findings"'));
+  assert.match(html, /<ul id="not-measured"[^>]* hidden>/);
 });
 
 // The static page takes its words from the English catalog (CamCraftLabs#711).

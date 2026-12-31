@@ -1,0 +1,290 @@
+//! Writes test parts with holes as STEP text, for tests/hole_walls.rs: a block (its side x = 0 may
+//! lean) or a round bar or cone, 10 to 30 mm high, with upright holes of any stepped or conical
+//! outline, a slot with two round ends, and one level hole along X. Provenance: our own code on
+//! `stepgen`; the entities are those of ISO 10303-42.
+
+use crate::stepgen::{P, Step, X, Y, Z};
+
+const DOWN: P = [0.0, 0.0, -1.0];
+
+type Vertex = (usize, P);
+type Loop = Vec<(usize, bool)>;
+
+/// The outside of a part.
+#[derive(Clone, Copy)]
+pub enum Outside {
+    /// x from 0 (`lean` more at the top) to `size[0]`, y from 0, z from 0.
+    Block { size: P, lean: f64 },
+    /// The same block; its side x = 0 is written as a B-spline surface.
+    FreeSide { size: P },
+    /// Round about Z: the radius at the bottom and at the top, and the height.
+    Round { r: [f64; 2], high: f64 },
+}
+
+/// What is cut out of it.
+#[derive(Clone)]
+pub enum Cut {
+    /// An upright hole at (x, y): its outline (z, radius) from the bottom of the part to its top.
+    Hole {
+        at: [f64; 2],
+        outline: Vec<[f64; 2]>,
+    },
+    /// An upright slot right through: the middles of its ends (the same y), and their radius.
+    Slot { x: [f64; 2], y: f64, r: f64 },
+    /// A level hole right through the block along X at (y, z).
+    Level { y: f64, z: f64, r: f64 },
+}
+
+/// A plain hole of diameter `d` through a part `high` mm high.
+pub fn plain(at: [f64; 2], d: f64, high: f64) -> Cut {
+    let outline = vec![[0.0, d / 2.0], [high, d / 2.0]];
+    Cut::Hole { at, outline }
+}
+
+/// A circle about `axis` as one edge from its vertex to itself.
+fn ring(s: &mut Step, o: P, axis: P, x: P, r: f64) -> (usize, Vertex) {
+    let v = s.vertex([0, 1, 2].map(|i| o[i] + r * x[i]));
+    (s.arc(v, v, o, axis, x, r), v)
+}
+
+/// The wall between two rings about `axis`, the first one lower on it. `inside`: of a hole.
+fn band(
+    s: &mut Step,
+    low: (P, f64),
+    high: (P, f64),
+    rings: [(usize, Vertex); 2],
+    inside: bool,
+) -> usize {
+    let axis = if rings[0].1.1[2] == rings[1].1.1[2] {
+        X
+    } else {
+        Z
+    };
+    let x = if axis == X { Y } else { X };
+    let tall: f64 = (0..3).map(|i| high.0[i] - low.0[i]).sum();
+    let seam = s.line(rings[0].1, rings[1].1);
+    let grows = (high.1 - low.1) / tall;
+    let surface = if grows == 0.0 {
+        s.cylinder(low.0, axis, x, low.1)
+    } else if grows > 0.0 {
+        s.cone(low.0, axis, x, low.1, grows.atan())
+    } else {
+        s.cone(
+            high.0,
+            [0, 1, 2].map(|i| -axis[i]),
+            x,
+            high.1,
+            (-grows).atan(),
+        )
+    };
+    let mut round = vec![
+        (rings[0].0, true),
+        (seam, true),
+        (rings[1].0, false),
+        (seam, false),
+    ];
+    if inside {
+        round.reverse();
+        round.iter_mut().for_each(|e| e.1 = !e.1);
+    }
+    s.face(surface, !inside, &round)
+}
+
+struct Work {
+    s: Step,
+    faces: Vec<usize>,
+    /// The loops of the cuts in the top, the bottom, the left and the right side.
+    top: Vec<Loop>,
+    bottom: Vec<Loop>,
+    left: Vec<Loop>,
+    right: Vec<Loop>,
+}
+
+impl Work {
+    fn cut(&mut self, c: &Cut, size: P) {
+        match c {
+            Cut::Hole { at, outline } => self.hole(*at, outline),
+            Cut::Slot { x, y, r } => self.slot(*x, *y, *r, size[2]),
+            Cut::Level { y, z, r } => {
+                let ends = [[0.0, *y, *z], [size[0], *y, *z]];
+                let rings = ends.map(|o| ring(&mut self.s, o, X, Y, *r));
+                let wall = band(&mut self.s, (ends[0], *r), (ends[1], *r), rings, true);
+                self.faces.push(wall);
+                self.left.push(vec![(rings[0].0, true)]);
+                self.right.push(vec![(rings[1].0, false)]);
+            }
+        }
+    }
+
+    fn hole(&mut self, at: [f64; 2], outline: &[[f64; 2]]) {
+        let o = |z: f64| [at[0], at[1], z];
+        let rings: Vec<(usize, Vertex)> = outline
+            .iter()
+            .map(|p| ring(&mut self.s, o(p[0]), Z, X, p[1]))
+            .collect();
+        for (p, r) in outline.windows(2).zip(rings.windows(2)) {
+            let face = if p[0][0] == p[1][0] {
+                // The step of a counterbore looks up when the hole is wider above it.
+                let up = p[1][1] > p[0][1];
+                let plane = self.s.plane(o(p[0][0]), if up { Z } else { DOWN }, X);
+                let (wide, narrow) = if up {
+                    (r[1].0, r[0].0)
+                } else {
+                    (r[0].0, r[1].0)
+                };
+                self.s
+                    .face_with_holes(plane, true, &[&[(wide, up)], &[(narrow, !up)]])
+            } else {
+                let ends = [(o(p[0][0]), p[0][1]), (o(p[1][0]), p[1][1])];
+                band(&mut self.s, ends[0], ends[1], [r[0], r[1]], true)
+            };
+            self.faces.push(face);
+        }
+        if let (Some(low), Some(high)) = (rings.first(), rings.last()) {
+            self.bottom.push(vec![(low.0, true)]);
+            self.top.push(vec![(high.0, false)]);
+        }
+    }
+
+    fn slot(&mut self, x: [f64; 2], y: f64, r: f64, high: f64) {
+        let s = &mut self.s;
+        // Counter-clockwise seen from above: right end up, left end down.
+        let corner = [[x[0], y - r], [x[1], y - r], [x[1], y + r], [x[0], y + r]];
+        let at = |z: f64| corner.map(|c| [c[0], c[1], z]);
+        let v = [0.0, high].map(|z| at(z).map(|p| s.vertex(p)));
+        let level = [0, 1].map(|k| {
+            let z = [0.0, high][k];
+            let end = |x: f64| [x, y, z];
+            [
+                s.line(v[k][0], v[k][1]),
+                s.arc(v[k][1], v[k][2], end(x[1]), Z, X, r),
+                s.line(v[k][2], v[k][3]),
+                s.arc(v[k][3], v[k][0], end(x[0]), Z, X, r),
+            ]
+        });
+        let up = [0, 1, 2, 3].map(|i| s.line(v[0][i], v[1][i]));
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            let (surface, same) = match i {
+                0 => (s.plane(v[0][0].1, Y, X), true),
+                2 => (s.plane(v[0][2].1, [0.0, -1.0, 0.0], X), true),
+                1 => (s.cylinder([x[1], y, 0.0], Z, X, r), false),
+                _ => (s.cylinder([x[0], y, 0.0], Z, X, r), false),
+            };
+            let round = [
+                (up[i], true),
+                (level[1][i], true),
+                (up[j], false),
+                (level[0][i], false),
+            ];
+            self.faces.push(s.face(surface, same, &round));
+        }
+        self.bottom
+            .push(level[0].iter().map(|e| (*e, true)).collect());
+        self.top
+            .push(level[1].iter().rev().map(|e| (*e, false)).collect());
+    }
+
+    fn side(&mut self, surface: usize, outer: Loop, inner: &[Loop]) {
+        let loops: Vec<&[(usize, bool)]> = std::iter::once(&outer)
+            .chain(inner)
+            .map(Vec::as_slice)
+            .collect();
+        let face = self.s.face_with_holes(surface, true, &loops);
+        self.faces.push(face);
+    }
+
+    fn block(&mut self, size: P, lean: f64, free: bool) {
+        let [l, w, h] = size;
+        let corner = |z: f64, x: f64| [[x, 0.0, z], [l, 0.0, z], [l, w, z], [x, w, z]];
+        let s = &mut self.s;
+        let b = corner(0.0, 0.0).map(|p| s.vertex(p));
+        let t = corner(h, lean).map(|p| s.vertex(p));
+        let round =
+            |s: &mut Step, v: &[Vertex; 4]| [0, 1, 2, 3].map(|i| s.line(v[i], v[(i + 1) % 4]));
+        let (eb, et) = (round(s, &b), round(s, &t));
+        let ev = [0, 1, 2, 3].map(|i| s.line(b[i], t[i]));
+        let long = lean.hypot(h);
+        let out = [-h / long, 0.0, lean / long];
+        let up = [lean / long, 0.0, h / long];
+        let left = if free {
+            let rows = vec![vec![b[3].1, t[3].1], vec![b[0].1, t[0].1]];
+            s.bspline((1, 1), &rows, None)
+        } else {
+            s.plane(b[0].1, out, up)
+        };
+        let planes = [
+            s.plane(b[0].1, [0.0, -1.0, 0.0], X),
+            s.plane(b[1].1, X, Y),
+            s.plane(b[2].1, Y, X),
+            left,
+        ];
+        let (in_left, in_right) = (
+            std::mem::take(&mut self.left),
+            std::mem::take(&mut self.right),
+        );
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            let outer = vec![(eb[i], true), (ev[j], true), (et[i], false), (ev[i], false)];
+            let inner: &[Loop] = match i {
+                1 => &in_right,
+                3 => &in_left,
+                _ => &[],
+            };
+            self.side(planes[i], outer, inner);
+        }
+        self.ends(
+            [[0.0; 3], [0.0, 0.0, h]],
+            [
+                eb.iter().rev().map(|e| (*e, false)).collect(),
+                et.iter().map(|e| (*e, true)).collect(),
+            ],
+        );
+    }
+
+    fn round(&mut self, r: [f64; 2], high: f64) {
+        let ends = [[0.0; 3], [0.0, 0.0, high]];
+        let rings = [0, 1].map(|k| ring(&mut self.s, ends[k], Z, X, r[k]));
+        let wall = band(&mut self.s, (ends[0], r[0]), (ends[1], r[1]), rings, false);
+        self.faces.push(wall);
+        self.ends(ends, [vec![(rings[0].0, false)], vec![(rings[1].0, true)]]);
+    }
+
+    /// The bottom and the top with the loops of the cuts.
+    fn ends(&mut self, at: [P; 2], outer: [Loop; 2]) {
+        let [low, high] = outer;
+        let planes = [self.s.plane(at[0], DOWN, X), self.s.plane(at[1], Z, X)];
+        let (bottom, top) = (
+            std::mem::take(&mut self.bottom),
+            std::mem::take(&mut self.top),
+        );
+        self.side(planes[0], low, &bottom);
+        self.side(planes[1], high, &top);
+    }
+}
+
+/// The STEP text of the part.
+pub fn part(outside: Outside, cuts: &[Cut]) -> String {
+    let mut w = Work {
+        s: Step::new(),
+        faces: Vec::new(),
+        top: Vec::new(),
+        bottom: Vec::new(),
+        left: Vec::new(),
+        right: Vec::new(),
+    };
+    let size = match outside {
+        Outside::Block { size, .. } | Outside::FreeSide { size } => size,
+        Outside::Round { high, .. } => [0.0, 0.0, high],
+    };
+    for c in cuts {
+        w.cut(c, size);
+    }
+    match outside {
+        Outside::Block { size, lean } => w.block(size, lean, false),
+        Outside::FreeSide { size } => w.block(size, 0.0, true),
+        Outside::Round { r, high } => w.round(r, high),
+    }
+    let Work { s, faces, .. } = w;
+    s.text(&faces)
+}

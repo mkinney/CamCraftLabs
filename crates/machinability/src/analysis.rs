@@ -60,6 +60,10 @@ pub struct Analysis {
     /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
     /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
     pub summary: String,
+    /// What a check could not measure, each a whole sentence with the reason (CamCraftLabs#1618):
+    /// no finding and no points, but the part is not fully checked. Absent when there is nothing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub not_measured: Vec<String>,
     pub bbox_size: V,
     pub volume: f64,
     /// The number of B-rep faces read, and the smallest tool radius the checks used (mm).
@@ -132,7 +136,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
     let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
     hits.extend(tube_hits);
-    hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
+    let folds = sheet::folds(brep, s);
+    let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
+    let edges = hole_edge::check(&rules, (brep, &mesh), s, &tube_faces, &fold_faces);
+    hits.extend(edges.hits);
     let small_hits = small::check(&rules, brep, &mesh, &acc, s);
     // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
     // feature finding says it, so the same faces are not also reported as an undercut.
@@ -143,8 +150,6 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(small_hits);
     // The walls and the fold of a closed fold (the inside of a hem) are MACH-CLOSED-FOLD's: no
     // tool enters the gap, so they are not also reported as an undercut (CamCraftLabs#314).
-    let folds = sheet::folds(brep, s);
-    let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
     hits.retain(|h| {
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
     });
@@ -294,7 +299,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let problems = groups::summary(&groups);
     let questions = questions::ask(brep, s, &tapped, (&mat_id, &mat))?;
     Ok(Analysis {
-        summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
+        summary: summary::summary_with(
+            hits.len(),
+            &problems,
+            &setup_directions,
+            &checks,
+            &edges.not_measured,
+        ),
+        not_measured: edges.not_measured,
         checks,
         file: file.into(),
         score,

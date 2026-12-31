@@ -43,6 +43,7 @@
         }
       }
     },
+    "not_measured": {"type": "array", "items": {"type": "string"}, "description": "What a check met on the part and could not measure, each a whole sentence with the reason (CamCraftLabs#1618). Empty when everything was measured. It is no finding and takes no points, but no finding does not mean no problem there."},
     "deductions": {"type": "array", "description": "The points each rule took off."},
     "other_ways": {
       "type": "array",

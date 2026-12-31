@@ -266,6 +266,8 @@
   "web.edge.measure": "střed {centre} mm od boku ({ratio} x D)",
   "web.edge.why": "Pokud zde šroub nebo kolík přenáší zatížení, hrana se může vytrhnout: vzdálenost 1.5 x D od hrany je pevnostní pravidlo pro spoje, ne pravidlo pro obrábění. Díra pro ložisko nebo průchozí díra může být v pořádku.",
   "web.measure": "přepážka {web} mm",
+  "web.not_measured": "Stěna není změřena: od D{d} v {at} k ploše {face}, asi {web} mm. Kontrola měří jen k rovinným plochám, válcům a jednoduchým kuželům.",
   "web.pair.what": "díry D{a} v {at} a D{b} v {other} nechávají mezi sebou přepážku {web} mm",
-  "web.side.what": "díra D{d} v {at} nechává přepážku {web} mm k boční ploše {face}"
+  "web.side.what": "díra D{d} v {at} nechává přepážku {web} mm k boční ploše {face}",
+  "web.slot.what": "zaoblená drážka nebo výřez D{d} v {at} nechává přepážku {web} mm k boční ploše {face}"
 }

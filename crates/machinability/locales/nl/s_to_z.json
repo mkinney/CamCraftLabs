@@ -250,6 +250,8 @@
   "web.edge.measure": "hart {centre} mm vanaf de zijkant ({ratio} x D)",
   "web.edge.why": "Als een schroef of pen hier belasting draagt, kan de rand uitscheuren: de randafstand van 1.5 x D is een sterkteregel voor verbindingen, geen snijregel. Een lagerboring of doorgangsboring kan in orde zijn.",
   "web.measure": "tussenwand {web} mm",
+  "web.not_measured": "Wand niet gemeten: van D{d} bij {at} tot vlak {face}, ongeveer {web} mm. De controle meet alleen tot platte vlakken, cilinders en eenvoudige kegels.",
   "web.pair.what": "gaten D{a} bij {at} en D{b} bij {other} laten een tussenwand van {web} mm ertussen over",
-  "web.side.what": "gat D{d} bij {at} laat een tussenwand van {web} mm over tot zijvlak {face}"
+  "web.side.what": "gat D{d} bij {at} laat een tussenwand van {web} mm over tot zijvlak {face}",
+  "web.slot.what": "afgeronde sleuf of uitsparing D{d} bij {at} laat een tussenwand van {web} mm over tot zijvlak {face}"
 }

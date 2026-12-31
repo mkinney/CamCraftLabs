@@ -59,6 +59,8 @@ pub fn reply(a: &Analysis, face_names: &[Vec<String>], bodies: &[String]) -> Val
         "rules": rule_counts(a),
         "finding_count": a.report.findings.len(),
         "findings": findings,
+        // Always there, so that no finding is not read as nothing to say (CamCraftLabs#1618).
+        "not_measured": a.not_measured,
         "deductions": a.deductions,
         "other_ways": other_ways,
     })

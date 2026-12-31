@@ -1,0 +1,3 @@
+- Fixed: a thin wall between a hole and a round, conical or leaning side, at the round end of a slot, and between two holes that are not parallel is found now (CamCraftLabs#1618).
+- Fixed: the thinnest place beside a hole counts wherever it is, also at the rim of a countersink or a counterbore, and between the rims of two holes. One hole gives one finding for its thinnest wall (CamCraftLabs#1620).
+- New: when a wall beside a hole cannot be measured, because the side is a free surface for example, the tabs **Fix** and **All**, the report and the reply to an agent (`not_measured`) say so and why, and the part is not "Ready to make" (CamCraftLabs#1618).

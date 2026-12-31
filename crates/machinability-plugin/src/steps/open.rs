@@ -1,6 +1,6 @@
 //! What keeps a part from "Ready to make" though the rating found nothing (CamCraftLabs#1386): each
-//! part of the check that the user asked for and that could not run, as a whole sentence. The
-//! requirement of the design is in requirement.rs.
+//! part of the check that the user asked for and that could not run, and each place that a check could
+//! not measure, as a whole sentence. The requirement of the design is in requirement.rs.
 //! Provenance: our own code; the checks are the machinability crate's.
 
 use crate::faces::ScFace;
@@ -25,7 +25,8 @@ pub fn open(
     sc: &[ScFace],
     unread: bool,
 ) -> Result<Vec<String>, String> {
-    let mut out = Vec::new();
+    // What a check met and could not measure (CamCraftLabs#1618).
+    let mut out = a.not_measured.clone();
     let (id, material) = material::lookup(&s.material)?;
     if s.hardened && !harden::applies(s, &material) {
         out.push(t("step.open.harden").to_string());

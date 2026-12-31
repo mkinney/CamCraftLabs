@@ -188,6 +188,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         // The problems and their places (CamCraftLabs#263).
         let count = tr!("page.findings.count", problems = a.problems);
         let _ = writeln!(s, "<h2>{}</h2>", esc(&count));
+        s.push_str(&not_measured(a));
         s.push_str("<ol class=\"flist\">\n");
         let cards = card::cards(brep, a);
         for g in &a.groups {
@@ -224,6 +225,12 @@ pub(crate) fn setup_hints(all: &[Hint]) -> String {
     out
 }
 
+/// What a check could not measure (CamCraftLabs#1618), one line each.
+fn not_measured(a: &Analysis) -> String {
+    let line = |x: &String| format!("<p class=\"not-measured\">{}</p>\n", esc(x));
+    a.not_measured.iter().map(line).collect()
+}
+
 /// A report with no findings (CamCraftLabs#337, docs/decisions/337-clean-report.md): one plain
 /// picture of the part labelled "The part" (no dots, so no dot legend and no second corner), the
 /// one-line headline, the checks that ran in a closed list, one per line, and "Not checked" as a
@@ -233,9 +240,10 @@ fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
     s.push_str(&svg(brep, a, View::Iso));
     let _ = write!(
         s,
-        "</div>\n<h2>{}</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
+        "</div>\n<h2>{}</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n{}<details class=\"checks\"><summary>{}</summary><ul>",
         te("page.findings"),
         summary::no_problems(),
+        not_measured(a),
         esc(&summary::checks_label(a.checks.len()))
     );
     for c in &a.checks {

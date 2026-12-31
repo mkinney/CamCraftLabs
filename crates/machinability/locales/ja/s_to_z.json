@@ -250,6 +250,8 @@
   "web.edge.measure": "中心は側面から {centre} mm({ratio} x D)",
   "web.edge.why": "ここでねじやピンが荷重を受ける場合、エッジが裂けるおそれがあります。1.5 x D の縁端距離は継手の強度上のルールであり、切削上のルールではありません。軸受用の穴やバカ穴の中ぐり穴なら、問題ない場合があります。",
   "web.measure": "残り肉 {web} mm",
+  "web.not_measured": "壁は未測定です: {at} の D{d} から面 {face} まで、約 {web} mm。このチェックが測るのは、平面、円筒、単純な円すいまでの距離だけです。",
   "web.pair.what": "{at} の D{a} の穴と {other} の D{b} の穴の間の残り肉は {web} mm です",
-  "web.side.what": "{at} の D{d} の穴は、側面 {face} との間の残り肉が {web} mm です"
+  "web.side.what": "{at} の D{d} の穴は、側面 {face} との間の残り肉が {web} mm です",
+  "web.slot.what": "{at} の D{d} の丸い溝または切り欠きは、側面 {face} との間の残り肉が {web} mm です"
 }

@@ -250,6 +250,8 @@
   "web.edge.measure": "중심이 측면에서 {centre} mm ({ratio} x D)",
   "web.edge.why": "나사나 핀이 여기서 하중을 받으면 모서리가 찢어질 수 있습니다. 1.5 x D 모서리 거리는 절삭 규칙이 아니라 이음부의 강도 규칙입니다. 베어링 홀이나 여유 구멍이라면 괜찮을 수 있습니다.",
   "web.measure": "살 {web} mm",
+  "web.not_measured": "벽을 측정하지 않았습니다: {at}의 D{d}에서 면 {face}까지, 약 {web} mm. 이 검사는 평탄한 면, 원통, 단순한 원뿔까지만 잽니다.",
   "web.pair.what": "{at}의 홀 D{a}과(와) {other}의 홀 D{b} 사이에 살 {web} mm가 남습니다",
-  "web.side.what": "{at}의 홀 D{d}에서 측면 {face}까지 살 {web} mm"
+  "web.side.what": "{at}의 홀 D{d}에서 측면 {face}까지 살 {web} mm",
+  "web.slot.what": "{at}의 둥근 슬롯 또는 절삭부 D{d}에서 측면 {face}까지 살 {web} mm"
 }

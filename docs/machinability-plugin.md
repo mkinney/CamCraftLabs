@@ -112,6 +112,10 @@ SolidCraft keeps the panel-only entries out of the Plugins menu: the ones that t
 
 - **After an update of the plugin with SolidCraft left open**, the first ratings say in the status "Plugin updated: restart SolidCraft to finish the update if "could not refresh" still shows above." (CamCraftLabs#462). The banner above the panel, "The plugin could not refresh after the design changed", is SolidCraft's, from the old version's last failed check. Installing an update does not clear it, and neither does **Check part**, which changes no design; a restart does, and so does the next change of the design, which runs the new version's check. A plugin cannot clear it itself. The line shows on each **Check part** until the design changes, also when there is no banner, because a plugin cannot see whether SolidCraft shows one. After an update and a restart it shows until the first design change too.
 
+### What could not be measured
+
+When a hole is near a side that the check cannot measure to (a free surface, for example), the tabs **Fix** and **All** and the report say "Wall not measured: …" with the place and the reason, and the answer on top is "Not ready: check incomplete" (CamCraftLabs#1618). It is no finding and takes no points. The reply of `rate` has these sentences in `not_measured`, which is empty when everything was measured.
+
 ### Another way to make it
 
 Some parts should not be milled at all (CamCraftLabs#1296). When the plugin sees one, the rows under the score in the tab **All** say "Another way to make it: …", above the setups: a bent strip with the size of the flat piece to cut and bend, a round part for the lathe, a flat outline to cut from plate, simple pieces to make apart and join, a part to print first, or how much of the block becomes chips. Each says what that way costs. It is advice, takes no points, and is not there when milling is right. **Settings** has **Machines you have**, which puts a way that you can do first, and **First try with little load**. The reply of `rate` has it in `other_ways`. What it looks for and where its numbers are from: [machinability.md](machinability.md#another-way-to-make-it-camcraftlabs1296).
