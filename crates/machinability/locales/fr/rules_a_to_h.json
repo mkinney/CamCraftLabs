@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "L'arête change un peu ; vérifiez le plan et les pièces conjuguées.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Acceptez une finition 3D avec une fraise hémisphérique, en de nombreuses passes à travers le chanfrein, espacées par la prise de passe latérale.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Un cycle plus long et une surface à crêtes ; des crêtes plus fines demandent plus de passes.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chanfrein extérieur à angle inhabituel",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chanfrein ou fraisure à angle inhabituel",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Un chanfrein sur une arête extérieure est coupé en une passe le long de l'arête par une fraise à chanfreiner, une fraise à noyer ou un foret à pointer dont l'angle correspond, et il ne pose alors aucun problème. Les outils à chanfreiner standard n'existent qu'en quelques angles ; un chanfrein à tout autre angle est coupé à plat, la pièce inclinée à cet angle (un posage de plus), ou fini en 3D, une fraise hémisphérique le balayant en de nombreuses petites passes ; cela prend bien plus de temps.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Remplacez l'arrondi par un chanfrein à un angle d'outil à chanfreiner standard (un chanfrein à 45 degrés correspond à une fraise à chanfreiner à 90 degrés), coupé en une passe.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Deux petites arêtes au lieu d'un raccord lisse ; un aspect et un toucher différents.",

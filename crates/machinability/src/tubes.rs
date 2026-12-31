@@ -1,10 +1,10 @@
 //! Thin cylindrical walls: the wall of a tube or a boss, between a bore and the round outside around it.
-//! Provenance: our own geometry (rays from the bore wall into the material); the limits are rules of thumb (rules.json, settings).
+//! Provenance: our own geometry (the radii of two faces with one axis, else rays from the bore wall into the material); the limits are rules of thumb (rules.json, settings).
 
 use crate::access::Access;
 use crate::brep::Brep;
 use crate::cyl;
-use crate::geom::{Mesh, add, dot, scale};
+use crate::geom::{Mesh, add, cross, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, f2, faces_near, tr};
@@ -12,6 +12,10 @@ use crate::walls::samples_of;
 
 /// A probe must find the round outside on at least this share of the bore wall probes.
 const SHARE: f64 = 0.25;
+/// Two round faces have one axis when their axes lie no farther apart than this (mm). Their wall is
+/// then the difference of their radii: the rays run between the flats of the mesh, which makes a
+/// wall of 1.00 mm read 0.99 (CamCraftLabs#1621).
+const ONE_AXIS: f64 = 1e-4;
 
 /// For each round bore: the thickness to a convex cylinder with a parallel axis (the outside of
 /// the tube or boss), against `min_wall`, and the free height of that outside against `max_wall_ratio`.
@@ -36,7 +40,11 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                     && other.radius.is_some_and(|r| r > g.radius)
                     && other.axis.is_some_and(|a| dot(a, g.axis).abs() > 0.9999);
                 if round {
-                    ts.push((t + 1e-3, other.id));
+                    let one_axis = other
+                        .origin
+                        .is_some_and(|o| len(cross(sub(o, g.centre), g.axis)) < ONE_AXIS);
+                    let exact = other.radius.filter(|_| one_axis).map(|r| r - g.radius);
+                    ts.push((exact.unwrap_or(t + 1e-3), other.id));
                 }
             }
         }

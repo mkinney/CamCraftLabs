@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Kanten ændres lidt; kontrollér tegningen og modparterne.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Acceptér 3D-færdigbearbejdning med en kuglefræser i mange gennemløb med sideværts fremrykning hen over affasningen.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "En længere bearbejdningstid og en overflade med kamme; en finere kam kræver flere gennemløb.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Udvendig affasning med en skæv vinkel",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Affasning eller undersænkning med en skæv vinkel",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "En affasning på en udvendig kant fræses i ét gennemløb langs kanten med en affasningsfræser, en konisk forsænker eller et NC-forbor, hvis vinkel passer til den, og er så intet problem. Standardværktøjer til affasning fås kun i nogle få vinkler; en affasning med enhver anden vinkel fræses plan, mens delen er vippet til den vinkel (én opspænding mere), eller færdigbearbejdes i 3D, hvor en kuglefræser rykker hen over den i mange små gennemløb; det tager langt længere tid.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Ændr afrundingen til en affasning med en standardvinkel for affasningsværktøj (en affasning på 45 grader svarer til en affasningsfræser på 90 grader), fræset i ét gennemløb.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "To små kanter i stedet for en blød overgang; den ser anderledes ud og føles anderledes.",

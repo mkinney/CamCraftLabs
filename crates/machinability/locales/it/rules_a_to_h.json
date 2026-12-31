@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Lo spigolo cambia un poco; controlla il disegno e i pezzi da accoppiare.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Accetta la finitura in 3D con una fresa sferica in molte passate con passo laterale attraverso lo smusso.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Un ciclo più lungo e una superficie con creste; una cresta più fine richiede più passate.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Smusso esterno ad angolo fuori standard",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Smusso o svasatura ad angolo fuori standard",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Uno smusso su uno spigolo esterno si taglia in una sola passata lungo lo spigolo con una fresa per smussi, uno svasatore o una punta per centrinare di angolo uguale, e in tal caso non è un problema. Gli utensili per smussi standard esistono solo in pochi angoli; uno smusso a qualsiasi altro angolo si taglia in piano con il pezzo inclinato a quell'angolo (un piazzamento in più), oppure si finisce in 3D, con una fresa sferica che lo attraversa in molte piccole passate; questo richiede molto più tempo.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Trasforma l'arrotondamento in uno smusso all'angolo di una fresa per smussi standard (uno smusso a 45 gradi è una fresa per smussi da 90 gradi), tagliato in una sola passata.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Due piccoli spigoli invece di un raccordo continuo; aspetto e tatto diversi.",

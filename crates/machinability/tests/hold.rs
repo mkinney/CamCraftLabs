@@ -69,7 +69,7 @@ fn the_side_directions_no_longer_reach_the_block_top_edge_on() {
     use machinability::{access, geom::Mesh};
     let b = reader::load(&data("parts/loft_overhang.brep.json")).expect("load");
     let s = six_sides();
-    let acc = access::compute(&Mesh::from_brep(&b), &s);
+    let acc = access::compute(&b, &Mesh::from_brep(&b), &s);
     // six_axes: top, bottom, right, left, back, front
     assert!(acc.face_reach(0, 0) > 0.8, "{}", acc.face_reach(0, 0));
     for k in 2..6 {

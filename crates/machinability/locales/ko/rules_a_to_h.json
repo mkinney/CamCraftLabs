@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "모서리가 조금 바뀝니다. 도면과 맞닿는 파트를 확인하십시오.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "볼 엔드밀이 경로 간격을 두고 모따기를 가로질러 여러 번 지나가는 3D 정삭을 받아들이십시오.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "사이클이 길어지고 표면에 스캘럽이 남습니다. 스캘럽을 더 작게 하려면 패스가 더 필요합니다.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "특이한 각도의 외부 모따기",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "특이한 각도의 모따기 또는 카운터싱크",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "외부 모서리의 모따기는 각도가 맞는 모따기 엔드밀, 카운터 싱크 또는 스폿 드릴로 모서리를 따라 한 패스에 절삭하며, 그러면 문제가 없습니다. 표준 모따기 공구는 몇 가지 각도만 있습니다. 다른 각도의 모따기는 파트를 그 각도로 기울여 평평하게 절삭하거나(셋업이 하나 늘어남), 볼 엔드밀이 여러 번의 작은 패스로 가로질러 가는 3D 정삭으로 가공합니다. 이 방법은 훨씬 오래 걸립니다.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "둥글기를 표준 모따기 공구 각도의 모따기로 바꾸십시오(45도 모따기는 90도 모따기 엔드밀). 한 패스로 절삭합니다.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "부드러운 곡면 대신 작은 모서리 두 개가 생기고, 모양과 촉감이 달라집니다.",

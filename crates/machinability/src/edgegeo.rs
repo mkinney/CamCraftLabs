@@ -6,6 +6,7 @@
 //! formula `scallop-ball-flat` of data/formulas/formulas.jsonl, which a test checks.
 
 use crate::brep::{Brep, Face, edge_dir};
+use crate::cones::{self, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::HashMap;
@@ -177,13 +178,18 @@ pub struct Chamfer {
 
 /// The chamfer faces of a part: a narrow plane between two convex edges along it, or a cone
 /// whose slant is at most the widest chamfer tool. `dirs` are the tool directions (a cone counts
-/// only around one of them).
+/// only around one of them). The point that a drill leaves at the end of a hole is not one.
 pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
     let mut out = Vec::new();
+    let holes = cones::holes(brep);
+    let point = |c: &Chamfer| {
+        let of = c.axis.and_then(|a| cones::in_hole(brep, &holes, c.face, a));
+        of == Some(InHole::Point)
+    };
     for f in &brep.faces {
         match f.kind.as_str() {
             "plane" => out.extend(plane_chamfer(brep, f)),
-            "cone" => out.extend(cone_chamfer(brep, f, dirs)),
+            "cone" => out.extend(cone_chamfer(brep, f, dirs).filter(|c| !point(c))),
             _ => {}
         }
     }
@@ -254,7 +260,7 @@ fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
         let hi = m.iter().copied().fold(f64::MIN, f64::max);
         hi - lo < 0.04 && lo.abs() < 0.996 && lo.abs() > 0.087
     })?;
-    let cos = normals.iter().map(|n| dot(*n, *axis)).sum::<f64>() / normals.len() as f64;
+    let cos = cones::tilt_cos(brep, f.id, *axis)?;
     let sin = (1.0 - cos * cos).max(0.0).sqrt();
     let width = brep.extent(f, *axis) / sin.max(1e-9);
     if width > MAX_CHAMFER_WIDTH || width <= 1e-6 {

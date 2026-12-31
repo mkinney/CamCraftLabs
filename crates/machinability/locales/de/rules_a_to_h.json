@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Die Kante ändert sich ein wenig; die Zeichnung und die Gegenteile prüfen.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "3D-Schlichten mit einem Kugelfräser in vielen Durchgängen mit seitlicher Zustellung über die Fase akzeptieren.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Eine längere Bearbeitungszeit und eine Oberfläche mit Rillen; eine geringere Rautiefe erfordert mehr Durchgänge.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Außenfase mit ungewöhnlichem Winkel",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Fase oder Kegelsenkung mit ungewöhnlichem Winkel",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Eine Fase an einer Außenkante wird in einem Durchgang entlang der Kante mit einem Fasenfräser, Kegelsenker oder NC-Anbohrer mit passendem Winkel geschnitten und ist dann kein Problem. Standard-Fasenwerkzeuge gibt es nur mit wenigen Winkeln. Eine Fase mit einem anderen Winkel wird flach geschnitten, wobei das Teil auf diesen Winkel geschwenkt ist (eine Aufspannung mehr), oder in 3D geschlichtet, wobei ein Kugelfräser in vielen kleinen Durchgängen quer darüber zustellt; das dauert weitaus länger.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Die Rundung in eine Fase mit dem Standardwinkel eines Fasenwerkzeugs ändern (eine Fase von 45 Grad entspricht einem 90-Grad-Fasenfräser), in einem Durchgang geschnitten.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Zwei kleine Kanten statt eines glatten Übergangs; ein anderes Aussehen und Gefühl.",

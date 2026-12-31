@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "De rand verandert een beetje; de tekening en de aansluitende onderdelen controleren.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "3D-afwerking accepteren met een kogelfrees in vele gangen met zijdelingse verplaatsing over de afschuining.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Een langere cyclus en een oppervlakte met restribbels; een fijnere restribbel vraagt meer gangen.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Buitenafschuining onder een afwijkende hoek",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Afschuining of verzinking onder een afwijkende hoek",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Een afschuining op een buitenrand wordt in één gang langs de rand gesneden met een afschuinfrees, verzinkfrees of NC-aanboor met de passende hoek, en is dan geen probleem. Standaard afschuingereedschap is er maar in enkele hoeken; een afschuining onder een andere hoek wordt vlak gesneden met het onderdeel onder die hoek gekanteld (één opspanning meer), of in 3D afgewerkt, waarbij een kogelfrees in vele kleine gangen dwars eroverheen stapt; dat duurt veel langer.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "De afronding wijzigen in een afschuining onder een standaardhoek van afschuingereedschap (een afschuining van 45 graden is een afschuinfrees van 90 graden), in één gang snijden.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Twee kleine randen in plaats van een vloeiende overgang; een ander uiterlijk en gevoel.",

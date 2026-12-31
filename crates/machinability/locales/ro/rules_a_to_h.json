@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Muchia se schimbă puțin; verificați desenul de execuție și piesele conjugate.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Acceptați finisarea 3D cu o freză-deget sferică, în multe treceri cu pas lateral de-a latul teșiturii.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Un ciclu mai lung și o suprafață cu creste; creste mai fine cer mai multe treceri.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Teșitură exterioară la un unghi neobișnuit",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Teșitură sau adâncire conică la un unghi neobișnuit",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "O teșitură pe o muchie exterioară se așchiază într-o singură trecere de-a lungul muchiei cu o freză de teșit, un zencuitor sau un burghiu de punctare cu unghiul corespunzător, și atunci nu este o problemă. Sculele de teșit standard există doar în câteva unghiuri; o teșitură la orice alt unghi se așchiază plan, cu piesa înclinată la acel unghi (încă o așezare), sau se finisează 3D, cu o freză-deget sferică ce o parcurge lateral în multe treceri mici; aceasta durează mult mai mult.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Înlocuiți racordarea cu o teșitură la un unghi de sculă de teșit standard (o teșitură de 45 de grade înseamnă o freză de teșit de 90 de grade), cu așchiere într-o singură trecere.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Două muchii mici în locul unei treceri line; alt aspect și altă senzație la atingere.",

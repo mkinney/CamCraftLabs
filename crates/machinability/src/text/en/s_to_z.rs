@@ -94,6 +94,11 @@ pub const ENTRIES: Entries = &[
     ("side.left", "left"),
     ("side.right", "right"),
     ("side.top", "top"),
+    // The countersink of a hole (CamCraftLabs#1619).
+    ("sink.odd.measure", "countersink {deg} deg to the face square to the tool: a {included} deg included tool"),
+    ("sink.odd.what", "countersink in a hole, {size}, {deg} deg to the face square to the tool, from the {side}: no stock countersink"),
+    ("sink.odd.why", "No stock countersink or chamfer tool has a {included} deg included angle, so the cone needs a special tool, or many 3D passes with a ball end mill."),
+    ("sink.tool", "{angle} deg countersink from the {side}: the countersink on face {face}, {size}."),
     // Slots cut at full width.
     ("slot.limit", "{limit} x width or less"),
     ("slot.what", "slot is {width} mm wide and {depth} mm deep in {material}"),

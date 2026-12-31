@@ -3,6 +3,7 @@
 //! Provenance: ray casting on the tessellation (our own method); geometry, not a published rule.
 
 use crate::brep::Brep;
+use crate::drill_room::{Drilled, Seen};
 use crate::geom::{Mesh, Sample, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
@@ -27,14 +28,24 @@ pub struct Access {
     pub touch: Vec<u32>,
 }
 
-pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
+/// The reach of each direction over the surface `mesh` of the part `brep`.
+pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
+    let drilled = Drilled::new(brep, mesh, s.tool_min_radius);
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
     for (k, d) in s.directions.iter().enumerate() {
         let grid = RayGrid::new(mesh, *d);
+        let mut seen = Seen::new();
         for (sm, m) in samples.iter().zip(mask.iter_mut()) {
+            // The wall of a hole that is smaller than the smallest tool is a drill's: the point
+            // beside it would lie in the opposite wall (CamCraftLabs#1617). Its axis says that it
+            // is upright, so the lean of a facet does not count.
+            if let Some(reaches) = drilled.reaches(sm, *d, &grid, &mut seen) {
+                *m |= u32::from(reaches) << k;
+                continue;
+            }
             let nd = dot(sm.n, *d);
             if nd < -FACING {
                 continue;

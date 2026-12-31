@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Kenar biraz değişir; teknik resmi ve eş parçaları kontrol edin.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Küresel parmak frezenin pahı enine, yanal adımlı birçok pasoda taradığı 3D finiş işlemeyi kabul edin.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Daha uzun işleme süresi ve tepecikli bir yüzey; daha ince tepecik daha fazla paso ister.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Standart dışı açıda dış pah",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Standart dışı açıda pah veya havşa",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Dış kenardaki bir pah, açısı ona uyan pah frezesi, havşa matkabı veya punta matkabıyla kenar boyunca tek pasoda kesilir ve o zaman sorun değildir. Standart pah frezeleri yalnızca birkaç açıda bulunur; başka herhangi bir açıdaki pah, parça o açıya eğilerek düz kesilir (bir bağlama daha) veya 3D finiş işlenir: küresel parmak freze pahın üzerinden birçok küçük pasoyla adım adım geçer; bu çok daha uzun sürer.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Kenar yuvarlatma yerine standart pah frezesi açısında bir pah kullanın (45 derecelik pah, 90 derecelik pah frezesi demektir); tek pasoda kesilir.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Yumuşak bir geçiş yerine iki küçük kenar; farklı bir görünüm ve his.",

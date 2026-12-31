@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Az él kissé megváltozik; ellenőrizze a műszaki rajzot és az illeszkedő alkatrészeket.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Fogadja el a 3D simítást gömbvégű maróval, a letörésen keresztben sok oldallépéses fogással.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Hosszabb ciklus és barázdált felület; a finomabb barázdacsúcshoz több fogás kell.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Külső letörés szokatlan szögben",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Letörés vagy kúpos süllyesztés szokatlan szögben",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "A külső élen lévő letörést egy fogásban, az él mentén marja ki az az élletörő maró, kúpos süllyesztő vagy központfúró, amelynek szöge egyezik vele, és ekkor nem probléma. Szabványos élletörő szerszám csak néhány szögben kapható; a bármilyen más szögű letörést vagy síkra marják az adott szögbe billentett alkatrészen (egy további felfogás), vagy 3D-ben simítják, úgy, hogy egy gömbvégű maró sok kis fogásban halad rajta keresztben; ez sokkal tovább tart.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Módosítsa az élkerekítést egy szabványos élletörő maró szögének megfelelő letörésre (a 45 fokos letöréshez 90 fokos élletörő maró való), egy fogásban kimarva.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Két kis él a sima átmenet helyett; más megjelenés és tapintás.",

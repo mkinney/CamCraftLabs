@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Hrana se trochu změní; zkontrolujte výkres a protikusy.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Přijměte 3D dokončení kulovou frézou mnoha průchody s bočním krokem napříč zkosením.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Delší cyklus a povrch s hřebínky; menší hřebínek potřebuje více průchodů.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Vnější zkosení v neobvyklém úhlu",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Zkosení nebo kuželové zahloubení v neobvyklém úhlu",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Zkosení na vnější hraně se vyrobí jedním průchodem podél hrany frézou na srážení hran, kuželovým záhlubníkem nebo navrtávákem s odpovídajícím úhlem a pak není problém. Běžné nástroje na srážení hran mají jen několik úhlů; zkosení v jakémkoli jiném úhlu se obrábí naplocho se součástí naklopenou na tento úhel (o jedno upnutí více), nebo se dokončuje ve 3D, kdy kulová fréza postupuje napříč mnoha malými průchody; to trvá mnohem déle.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Změňte zaoblení na zkosení v úhlu běžné frézy na srážení hran (zkosení 45° je fréza na srážení hran 90°), obrobené jedním průchodem.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Dvě malé hrany místo plynulého přechodu; jiný vzhled a jiný pocit na dotek.",

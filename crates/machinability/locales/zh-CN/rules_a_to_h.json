@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "边会略有变化；请核对图纸和配合零件。",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "接受用球头立铣刀在倒角上以多次行距走刀进行 3D 精加工。",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "循环时间更长，表面带有残脊；残脊要更细，就需要更多走刀。",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "非常规角度的外倒角",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "非常规角度的倒角或锥形沉孔",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "外边上的倒角，可用角度相符的倒角铣刀、埋头孔刀或定心钻沿边一次走刀切削完成，这样就没有问题。标准倒角刀具只有少数几种角度；其他角度的倒角，要么将零件倾斜到该角度后切削成平面（多一次装夹），要么进行 3D 精加工，即用球头立铣刀分多次小走刀横向步进，耗时长得多。",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "将圆角改为标准倒角刀具角度的倒角（45 度倒角对应 90 度倒角铣刀），一次走刀切削完成。",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "原来的平滑过渡变成两条小边；外观和手感不同。",

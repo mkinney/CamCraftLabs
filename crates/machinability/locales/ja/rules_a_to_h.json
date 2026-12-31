@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "エッジが少し変わります。図面と相手部品を確認してください。",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "面取りを横切るピックフィードの多数のパスによる、ボールエンドミルでの3D仕上げを受け入れる。",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "サイクルが長くなり、表面にカスプが残ります。カスプを細かくするには、より多くのパスが必要です。",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "特殊な角度の外側面取り",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "特殊な角度の面取りまたは皿穴",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "外側エッジの面取りは、角度の合う面取りカッター、皿穴カッターまたはスポットドリルでエッジに沿って一回のパスで切削でき、その場合は問題ありません。標準の面取り工具の角度は数種類しかありません。それ以外の角度の面取りは、部品をその角度に傾斜させて平らに切削する（段取りがもう一回増える）か、ボールエンドミルを多数の小さなパスで横切らせて3Dで仕上げます。後者ははるかに時間がかかります。",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "丸みを標準の面取り工具の角度の面取りに変更し（45 度の面取りには 90 度の面取りカッター）、一回のパスで切削する。",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "滑らかなつながりの代わりに小さなエッジが二つでき、見た目と手触りが変わります。",

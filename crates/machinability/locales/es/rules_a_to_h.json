@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "La arista cambia un poco; compruebe el plano de taller y las piezas acopladas.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Acepte un acabado 3D con una fresa de vástago de punta esférica en muchas pasadas a lo ancho del chaflán, separadas lateralmente.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Un ciclo más largo y una superficie con crestas; una cresta más fina necesita más pasadas.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chaflán exterior con un ángulo no estándar",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chaflán o avellanado con un ángulo no estándar",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Un chaflán en una arista exterior se corta en una pasada a lo largo de la arista con una fresa de chaflanar, una herramienta de avellanado o una broca de puntear cuyo ángulo coincida, y entonces no hay problema. Las herramientas de chaflanar estándar solo existen en unos pocos ángulos; un chaflán con cualquier otro ángulo se corta plano con la pieza inclinada a ese ángulo (un amarre más), o se acaba en 3D, con una fresa de vástago de punta esférica que lo recorre a lo ancho en muchas pasadas pequeñas; eso tarda mucho más.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Cambie el redondeo por un chaflán con un ángulo de herramienta de chaflanar estándar (un chaflán de 45 grados es una fresa de chaflanar de 90 grados), cortado en una pasada.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Dos aristas pequeñas en lugar de una transición suave; un aspecto y un tacto diferentes.",

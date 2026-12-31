@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Kanten endres litt; kontroller tegningen og motpartene.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Godta finbearbeiding i 3D med en kulefres i mange passeringer med sideveis steg over fasen.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Lengre bearbeidingstid og en overflate med kammer; en finere kam krever flere passeringer.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Utvendig fas med uvanlig vinkel",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Fas eller konisk forsenkning med uvanlig vinkel",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "En fas på en utvendig kant freses i én passering langs kanten med en fasfres, en konisk forsenker eller et NC-senterbor med samme vinkel, og er da ikke noe problem. Standard fasfreser finnes bare i noen få vinkler; en fas med en hvilken som helst annen vinkel freses plan med delen tiltet til den vinkelen (én oppspenning til), eller finbearbeides i 3D, der en kulefres flytter seg over den i mange små passeringer; det tar mye lengre tid.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Endre avrundingen til en fas med en standardvinkel for fasfreser (en fas på 45 grader er en fasfres på 90 grader), frest i én passering.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "To små kanter i stedet for en myk overgang; et annet utseende og en annen følelse.",

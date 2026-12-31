@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Krawędź nieco się zmienia; sprawdź rysunek i części współpracujące.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Zaakceptuj obróbkę wykańczającą 3D frezem kulistym w wielu przejściach z krokiem bocznym w poprzek fazy.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Dłuższy cykl i powierzchnia z grzbietami; mniejsze grzbiety wymagają większej liczby przejść.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Faza zewnętrzna o nietypowym kącie",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Faza lub pogłębienie stożkowe o nietypowym kącie",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Fazę na krawędzi zewnętrznej wykonuje w jednym przejściu wzdłuż krawędzi frez do fazowania, pogłębiacz stożkowy lub nawiertak o pasującym kącie i wtedy nie stanowi ona problemu. Standardowe narzędzia do fazowania mają tylko kilka kątów; fazę o każdym innym kącie frezuje się na płasko z częścią pochyloną do tego kąta (jedno zamocowanie więcej) albo wykańcza w 3D frezem kulistym, który przesuwa się w poprzek niej w wielu małych przejściach; trwa to znacznie dłużej.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Zmień zaokrąglenie na fazę o kącie typowego frezu do fazowania (faza 45° to frez do fazowania 90°), wykonywaną w jednym przejściu.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Dwie małe krawędzie zamiast gładkiego przejścia; inny wygląd i inne wrażenie w dotyku.",

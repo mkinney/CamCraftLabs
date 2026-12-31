@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Kanten ändras lite; kontrollera ritningen och motdetaljerna.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Godta 3D-finbearbetning med en kulfräs i många stick i sidled tvärs över fasen.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "En längre cykel och en yta med kammar; en finare kam kräver fler stick.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Utvändig fas med udda vinkel",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Fas eller försänkning med udda vinkel",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "En fas på en ytterkant skärs i ett stick längs kanten med en fasfräs, ett verktyg för kägelsänkning eller en NC-startborr med motsvarande vinkel, och är då inget problem. Fasverktyg i standardutförande finns bara i några få vinklar; en fas med någon annan vinkel skärs plant med detaljen lutad till den vinkeln (en uppspänning till), eller finbearbetas i 3D, där en kulfräs stegar tvärs över den i många små stick; det tar mycket längre tid.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Ändra rundningen till en fas med en standardvinkel för fasverktyg (en 45 graders fas motsvarar en 90 graders fasfräs), skuren i ett stick.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Två små kanter i stället för en mjuk övergång; ett annat utseende och en annan känsla.",

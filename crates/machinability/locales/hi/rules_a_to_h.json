@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "किनारा थोड़ा बदलता है; ड्राइंग और साथ जुड़ने वाले पार्ट जाँचें।",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "बॉल एंड मिल से चैम्फर के आर-पार कई स्टेपओवर पास में 3D फिनिशिंग स्वीकार करें।",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "प्रति पार्ट समय लंबा और स्कैलप वाली सतह; बारीक स्कैलप के लिए ज़्यादा पास चाहिए।",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "गैर-मानक कोण वाला बाहरी चैम्फर",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "गैर-मानक कोण वाला चैम्फर या काउंटरसिंक",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "बाहरी किनारे का चैम्फर मेल खाते कोण वाली चैम्फर मिल, काउंटरसिंक या स्पॉट ड्रिल से किनारे के साथ एक पास में कटता है, और तब कोई समस्या नहीं। मानक चैम्फर टूल केवल कुछ कोणों में आते हैं; किसी और कोण का चैम्फर पार्ट को उस कोण पर टिल्ट करके समतल काटा जाता है (एक और सेटअप), या 3D में फिनिश किया जाता है, जहाँ बॉल एंड मिल कई छोटे पास में उसके आर-पार कदम बढ़ाती है; इसमें कहीं ज़्यादा समय लगता है।",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "राउंड को मानक चैम्फर टूल के कोण वाले चैम्फर में बदलें (45 डिग्री के चैम्फर के लिए 90 डिग्री की चैम्फर मिल), एक पास में कटता है।",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "एक चिकने ब्लेंड के बदले दो छोटे किनारे; दिखने और छूने में अलग।",

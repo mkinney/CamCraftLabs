@@ -46,7 +46,7 @@ fn signature(a: &Analysis) -> Signature {
 fn floors(b: &Brep) -> Vec<Floor> {
     let s = Settings::default();
     let mesh = Mesh::from_brep(b);
-    let acc = access::compute(&mesh, &s);
+    let acc = access::compute(b, &mesh, &s);
     walls::pocket_floors(b, &mesh, &acc, &s)
 }
 

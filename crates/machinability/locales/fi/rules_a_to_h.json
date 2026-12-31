@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "Särmä muuttuu hiukan; tarkista piirustus ja vastakappaleet.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Hyväksy 3D-viimeistely pallojyrsimellä: monta työstökertaa viisteen poikki pienin sivuttaissiirroin.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Koneistusaika pitenee, ja pintaan jää harjanteita; matalampi harjanne vaatii enemmän työstökertoja.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Ulkosärmän viiste epätavallisessa kulmassa",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Viiste tai kartioupotus epätavallisessa kulmassa",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Ulkosärmän viiste jyrsitään yhdellä työstökerralla särmää pitkin viistejyrsimellä, kartioupottimella tai NC-poralla, jonka kulma vastaa viistettä, eikä se silloin ole ongelma. Viisteiden vakiotyökaluja on vain muutamassa kulmassa. Muun kulman viiste jyrsitään tasaisena osa kallistettuna tähän kulmaan (yksi kiinnitys lisää) tai viimeistellään 3D-jyrsinnällä, jossa pallojyrsin siirtyy sen poikki monella pienellä työstökerralla; se kestää paljon kauemmin.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Vaihda pyöristys viisteeksi, jonka kulma sopii vakioviistejyrsimelle (45 asteen viiste syntyy 90 asteen viistejyrsimellä). Viiste jyrsitään yhdellä työstökerralla.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Kaksi pientä särmää tasaisen pyöristyksen sijaan; osa näyttää ja tuntuu erilaiselta.",

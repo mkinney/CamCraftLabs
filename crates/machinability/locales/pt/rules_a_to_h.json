@@ -64,7 +64,7 @@
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.418e9b09.trade_off": "A aresta muda um pouco; verifique o desenho e as peças que se encaixam.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.fix": "Aceite o acabamento em 3D com fresa esférica, em muitos passes laterais sobre o chanfro.",
   "machinability.rule.MACH-EDGE-CHAMFER.suggestions.a4144fad.trade_off": "Um ciclo mais longo e uma superfície com cristas; uma crista mais fina precisa de mais passes.",
-  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chanfro externo em ângulo incomum",
+  "machinability.rule.MACH-EDGE-CHAMFER.title": "Chanfro ou escareado em ângulo incomum",
   "machinability.rule.MACH-EDGE-CHAMFER.why": "Um chanfro em uma aresta externa é cortado em um passe ao longo da aresta por uma fresa de chanfrar, um escareador ou uma broca de marcação com o mesmo ângulo, e então não é problema. As fresas de chanfrar comerciais existem somente em alguns ângulos; um chanfro em qualquer outro ângulo é cortado plano com a peça inclinada nesse ângulo (uma preparação a mais), ou acabado em 3D, com uma fresa esférica que o percorre em muitos passes pequenos; isso demora muito mais.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.fix": "Troque o arredondamento por um chanfro em um ângulo comercial de fresa de chanfrar (um chanfro de 45 graus é uma fresa de chanfrar de 90 graus), cortado em um passe.",
   "machinability.rule.MACH-EDGE-ROUND.suggestions.1c381e1f.trade_off": "Duas arestas pequenas em vez de uma transição suave; aparência e toque diferentes.",
