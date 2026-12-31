@@ -28,7 +28,7 @@ newest rows of the saved log (CamCraftLabs#1505).
 The plugin has a second listener, `intent`, with a budget of its own (src/lists.rs). On each part both run on
 another design's id and on the rated one again (CamCraftLabs#1515), and so does the longest list that the
 plugin keeps, which no part here has: all within the same half. The step into the workspace does the work of
-both in one run, which must stay under `ENTERED_FUEL`. So does a very long list (long_lists.py).
+both in one run, which must stay under `ENTERED_FUEL`. So does a very long list, in every language (long_lists.py).
 
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished `plugin.run` reports
 (SolidCraft docs/plugin-runtime.md; the field is documented since the v0.55.0 tag), so the log shows the headroom
@@ -396,4 +396,4 @@ def listener(zip_path, designs, solidcraft, scratch):
             fails.append(f"{name}: listener: {why}")
         fails += there_and_back((sc, installed, approval), (sc2, installed2, approval2), half, design, settings,
                                 params, name)
-    return fails
+    return fails + long_lists.every_language(zip_path, (sc, installed, approval), own, scratch)

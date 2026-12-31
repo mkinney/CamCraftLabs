@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+import zipfile
 from contextlib import redirect_stdout
 from unittest import mock
 
@@ -12,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import drawn_rows  # noqa: E402
 import long_lists  # noqa: E402
+import plugin_listener as pl  # noqa: E402
 
 
 class LongLists(unittest.TestCase):
@@ -65,6 +67,50 @@ class LongLists(unittest.TestCase):
     def test_a_check_that_noted_no_rows_is_a_problem(self):
         used, fails, seen = self.run_all("")
         self.assertEqual((used, len(fails), seen), ({}, 1, []))
+
+    def every_language(self, costs, broken=None):
+        """The problems and the log of `every_language`: a run costs `costs` in its language, and the rating
+        in the language `broken` fails."""
+        def sc_run(argv, settings):
+            call = json.loads(argv[-1])
+            data = pl.user_data(settings, "machinability")
+            language = data["language"]
+            if call["entry"] == "rate":
+                self.assertEqual(call["params"]["language"], language)
+                record = {"shown": "own", "rated": ["own"], "current": {"fingerprint": "f"}}
+                with open(pl.user_data_path(settings, "machinability"), "w", encoding="utf-8") as f:
+                    json.dump(dict(data, listener=record, **{drawn_rows.KEY: "0123456789abcdef 2 0 14 9"}), f)
+                return (None, "exit 1") if language == broken else ({}, None)
+            self.assertIn(str(long_lists.ROWS), data[drawn_rows.KEY])
+            if "listener" in data:
+                self.assertEqual(len(data["listener"]["rated"]), pl.KEEP_DESIGNS)
+                want = {"lists": True} if call["entry"] == "intent" else {"state": "other_design"}
+            else:
+                want = {"rated": False, "state": "not_rated"}
+            return {"result": want, "usage": {"fuel_consumed": costs[language]}}, None
+
+        schema = {"properties": {"language": {"oneOf": [{"const": x} for x in costs]}}}
+        manifest = {"runtime": {"entries": [{"name": "changed"}, {"name": "rate", "input_schema": schema}]}}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(pl, "sc_run", sc_run), \
+                redirect_stdout(io.StringIO()) as log:
+            path = os.path.join(d, "p.zip")
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("plugin.json", json.dumps(manifest))
+            fails = long_lists.every_language(path, (["sc"], "in", "ok"), d, d)
+        return fails, log.getvalue()
+
+    def test_every_language_has_its_runs(self):
+        fails, log = self.every_language({"en": 1, "ja": 400_000, "uk": 3})
+        self.assertEqual(fails, [])
+        self.assertIn("to a long list, intent, 1500 rows: 3 languages, the most fuel 400,000 of 500,000: ja", log)
+        self.assertIn("a long list entered, 1500 rows: 3 languages, the most fuel 400,000 of 650,000: ja", log)
+
+    def test_one_language_over_its_fuel_or_without_a_rating_is_a_problem(self):
+        fails, _ = self.every_language({"en": 1, "ja": 600_000})
+        self.assertEqual(len(fails), 3)
+        self.assertTrue(all(f.startswith("ja, ") and "over 500000" in f for f in fails), fails)
+        fails, _ = self.every_language({"en": 1, "ja": 2}, broken="ja")
+        self.assertEqual(fails, ["ja, rate: exit 1"])
 
 
 if __name__ == "__main__":

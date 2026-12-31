@@ -6,6 +6,8 @@ that is over its limit. Original code.
 """
 import json
 import os
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 import drawn_rows
 
@@ -58,3 +60,47 @@ def machinability(whole_budget, full, design, settings, part, fuel, entered_fuel
         return used, bad
 
     return runs(call, settings, "machinability", RATED, NONE_RATED)[1]
+
+
+def languages(zip_path):
+    """The languages that the Settings of the plugin in `zip_path` offer."""
+    with zipfile.ZipFile(zip_path) as z:
+        entries = json.loads(z.read("plugin.json"))["runtime"]["entries"]
+    rate = next(e for e in entries if e["name"] == "rate")
+    return [c["const"] for c in rate["input_schema"]["properties"]["language"]["oneOf"]]
+
+
+def every_language(zip_path, full, parts, scratch):
+    """The runs of [`machinability`] in every language, side by side, on the part of eight bodies in `parts`, which
+    costs the second listener the most; prints the most fuel of each run. Gives the problems."""
+    import plugin_listener as pl  # Not at the top: it imports this module.
+    (sc, installed, approval), pid = full, "machinability"
+    design = os.path.abspath(os.path.join(parts, f"part-{pl.LISTENER_PARTS[0]}.sc"))
+    half, known = pl.LISTENER_FUEL // 2, languages(zip_path)
+
+    def limit(entered):
+        return pl.ENTERED_FUEL if entered else half
+
+    def one(language):
+        settings = os.path.join(scratch, f"settings-long-{language}")
+        pl.speak(settings, pid, language)
+        _, err = pl.sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+            {"path": installed, "approval": approval, "entry": "rate",
+             "params": {"directions": pl.DIRECTIONS, "language": language}})], settings)
+        if err:
+            return {}, [f"rate: {err}"]
+        data = pl.user_data(settings, pid)
+        _, why = pl.event(data)
+        if why:
+            return {}, [why]
+        with open(pl.user_data_path(settings, pid), "w", encoding="utf-8") as f:
+            json.dump(pl.most_designs(data), f, ensure_ascii=False)
+        return runs(lambda name, entry, params, entered, want: pl.whole_budget(
+            full, design, settings, entry, params, want, name, limit(entered)), settings, pid, RATED, NONE_RATED)
+
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        done = list(pool.map(one, known))
+    for name, _, entered, _ in RATED + NONE_RATED:
+        most, language = max((used.get(name, 0), x) for x, (used, _) in zip(known, done))
+        print(f"{name}, {ROWS} rows: {len(known)} languages, the most fuel {most:,} of {limit(entered):,}: {language}")
+    return [f"{x}, {f}" for x, (_, found) in zip(known, done) for f in found]
