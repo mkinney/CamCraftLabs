@@ -83,7 +83,7 @@ class DeployTests(unittest.TestCase):
         self.refused("host:/srv/camcraft/labs/Nclint", "Nclint", str(self.site), env=env)
 
     def test_tool_target_needs_the_same_item(self):
-        self.refused("host:/srv/camcraft/labs/nclint-web", "r1", str(self.site))
+        self.refused("host:/srv/camcraft/labs/nclint-web", "status", str(self.site))
         self.refused("host:/srv/camcraft/labs/index", "index", str(self.site))
 
     def test_script_never_deletes(self):
@@ -108,7 +108,7 @@ class DeployTests(unittest.TestCase):
         self.assertTrue((labs / "nclint-web" / "index.html").is_file())
         self.assertEqual((labs / "nclint-web" / "stale.js").read_text(), "stale")
         self.assertFalse((labs / "index.html").exists(), "one item at a time: no index yet")
-        self.assertFalse((labs / "r1").exists())
+        self.assertFalse((labs / "status").exists())
         self.assertEqual((labs / "old-tool" / "keep.txt").read_text(), "keep")
         self.assertEqual((labs / "stale.txt").read_text(), "stale")
         self.assertEqual((status / "index.html").read_text(), "status")
@@ -116,38 +116,38 @@ class DeployTests(unittest.TestCase):
         r = deploy(str(labs) + "/", "index", str(self.site))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((labs / "index.html").is_file() and (labs / "site.css").is_file())
-        self.assertFalse((labs / "r1").exists(), "the index item must not copy the whole site")
+        self.assertFalse((labs / "status").exists(), "the index item must not copy the whole site")
         self.assertTrue((labs / "nclint-web" / "index.html").is_file())
         self.assertEqual((labs / "stale.txt").read_text(), "stale")
         self.assertEqual((labs / "nclint-web" / "stale.js").read_text(), "stale")
         # a tool target works with the matching item
-        r = deploy(str(labs / "r1"), "r1", str(self.site))
+        r = deploy(str(labs / "status"), "status", str(self.site))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((labs / "r1" / "index.html").is_file())
+        self.assertTrue((labs / "status" / "index.html").is_file())
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_assets_go_before_the_pages_that_name_them(self):
         # CamCraftLabs#329: the assets pass copies every file but the pages, the pages pass the rest.
-        (self.site / "r1" / "sub").mkdir()
-        (self.site / "r1" / "sub" / "a.html").write_text(sl.page("a", "<p>a</p>", "abc1234", depth=2))
-        (self.site / "r1" / "app.js").write_text("let a = 1;")
+        (self.site / "status" / "sub").mkdir()
+        (self.site / "status" / "sub" / "a.html").write_text(sl.page("a", "<p>a</p>", "abc1234", depth=2))
+        (self.site / "status" / "app.js").write_text("let a = 1;")
         versions.Versions(self.site).apply()
         labs = self.tmp / "www" / "camcraft" / "labs"
         labs.mkdir(parents=True)
-        r = deploy(str(labs), "r1", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        r = deploy(str(labs), "status", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual((labs / "r1" / "app.js").read_text(), "let a = 1;")
-        self.assertEqual(sorted(p.name for p in (labs / "r1").rglob("*.html")), [])
+        self.assertEqual((labs / "status" / "app.js").read_text(), "let a = 1;")
+        self.assertEqual(sorted(p.name for p in (labs / "status").rglob("*.html")), [])
         r = deploy(str(labs), "index", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "r1", "site.css"])
+        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "site.css", "status"])
         # A file that the assets pass did not send is not sent by the pages pass either.
-        (self.site / "r1" / "late.txt").write_text("late")
-        r = deploy(str(labs), "r1", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
+        (self.site / "status" / "late.txt").write_text("late")
+        r = deploy(str(labs), "status", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(sorted(p.name for p in (labs / "r1").rglob("*.html")), ["a.html", "index.html"])
-        self.assertFalse((labs / "r1" / "late.txt").exists(), "the pages pass sends only pages")
-        self.assertEqual((labs / "r1" / "index.html").read_text(), (self.site / "r1" / "index.html").read_text())
+        self.assertEqual(sorted(p.name for p in (labs / "status").rglob("*.html")), ["a.html", "index.html"])
+        self.assertFalse((labs / "status" / "late.txt").exists(), "the pages pass sends only pages")
+        self.assertEqual((labs / "status" / "index.html").read_text(), (self.site / "status" / "index.html").read_text())
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_the_redirect_item_replaces_only_the_htaccess(self):
@@ -184,10 +184,10 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(list(labs.iterdir()), [])
 
     def test_a_site_that_fails_the_check_is_not_copied(self):
-        (self.site / "r1" / "index.html").write_text(sl.page("r1", "<pre>/Users/x/y</pre>", "abc1234"))
+        (self.site / "status" / "index.html").write_text(sl.page("status", "<pre>/Users/x/y</pre>", "abc1234"))
         labs = self.tmp / "www" / "camcraft" / "labs"
         labs.mkdir(parents=True)
-        r = deploy(str(labs), "r1", str(self.site))
+        r = deploy(str(labs), "status", str(self.site))
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(list(labs.iterdir()), [])
 
@@ -304,9 +304,9 @@ class RrsyncModeTests(unittest.TestCase):
 
     def test_an_unversioned_link_is_not_deployed(self):
         # CamCraftLabs#329: a page that names style.css without its hash would keep the old file.
-        page = self.site / "r1" / "index.html"
+        page = self.site / "status" / "index.html"
         page.write_text(re.sub(r"\?v=[0-9a-f]+", "", page.read_text()))
-        r = self.run_deploy("h:", "r1", str(self.site))
+        r = self.run_deploy("h:", "status", str(self.site))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("no version", r.stderr)
         self.assertFalse(self.log.exists())
@@ -346,9 +346,9 @@ class RrsyncModeTests(unittest.TestCase):
         self.assertEqual(self.stage_copy.read_text(), (HERE / "htaccess").read_text())
 
     def test_alias_and_environment_target(self):
-        r = self.run_deploy("-", "r1", str(self.site), env={"SITE_DEPLOY_TARGET": "labs-alias:"})
+        r = self.run_deploy("-", "status", str(self.site), env={"SITE_DEPLOY_TARGET": "labs-alias:"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(self.args_of_rsync()[-1], "labs-alias:r1/")
+        self.assertEqual(self.args_of_rsync()[-1], "labs-alias:status/")
 
     def test_dry_run_passes_the_flag_and_no_delete_is_passed(self):
         self.run_deploy("h:", "index", str(self.site), env={"SITE_DRY_RUN": "1"})
@@ -391,8 +391,8 @@ class RrsyncModeTests(unittest.TestCase):
                 self.refused("host:", item, str(self.site))
 
     def test_a_site_that_fails_the_check_is_not_copied(self):
-        (self.site / "r1" / "index.html").write_text(sl.page("r1", "<pre>/Users/x/y</pre>", "abc1234"))
-        r = self.run_deploy("host:", "r1", str(self.site))
+        (self.site / "status" / "index.html").write_text(sl.page("status", "<pre>/Users/x/y</pre>", "abc1234"))
+        r = self.run_deploy("host:", "status", str(self.site))
         self.assertNotEqual(r.returncode, 0)
         self.assertFalse(self.log.exists())
 

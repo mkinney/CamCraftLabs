@@ -31,11 +31,11 @@ LIVE = {"nclint-web": "nclint-web", "postcheck-web": "postcheck-web", "formulas-
         "machinability": "machinability-web", "moldability": "moldability-web"}
 LOCAL = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"'#?:]+)["']""")
 # The shell of an example report page (`machinability render --page`, crates/machinability/src/page.rs).
-EXAMPLE = (
+EXAMPLE = (  # its line and its build commit go in the two places
     '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">"
     '<meta name="color-scheme" content="light dark"><title>x</title><style>body{}</style></head><body>\n'
-    f'{sl.banner(COMMIT)}\n<h1>Machinability of the example part p1</h1></body></html>\n'
+    '%s<h1>Machinability of the example part p1</h1>%s</body></html>\n'
 )
 
 
@@ -61,19 +61,19 @@ def build(out: Path, tools=None, take=stand_ins) -> None:
     """The site as build.sh makes it: every page, then the bar, then the content hashes."""
     (out / "site.css").write_text(sl.SITE_CSS)
     shutil.copyfile(HERE / "htaccess", out / ".htaccess")
-    (out / "index.html").write_text(sl.page("Index", "<p>tools</p>", COMMIT, depth=0))
+    (out / "index.html").write_text(sl.page("Index", "<p>tools</p>", COMMIT, depth=0, here=""))
     with tempfile.TemporaryDirectory() as t:
         for page_id, crate in LIVE.items():
             live = Path(t) / page_id
             live_copy(ROOT / "crates" / crate / "web", live)
             bs.add_live_page(live, out / page_id, COMMIT)
     (out / "support").mkdir()
-    (out / "support" / "index.html").write_text(sl.page("support", "<p>tiers</p>", COMMIT))
+    (out / "support" / "index.html").write_text(sl.page("support", f"<p>{sl.OWN_WORDS['support']}</p>", COMMIT))
     for tool in ("machinability", "moldability"):
         ex = out / tool / "examples"
         ex.mkdir()
-        (ex / "index.html").write_text(sl.page("examples", '<a href="p1.html">p1</a>', COMMIT, depth=2))
-        (ex / "p1.html").write_text(EXAMPLE)
+        (ex / "index.html").write_text(sl.page("examples", '<a href="p1.html">p1</a>', COMMIT, depth=2, here=f"{tool}/examples"))
+        (ex / "p1.html").write_text(EXAMPLE % (sl.banner(f"{tool}/examples"), sl.build_line(COMMIT)))
     (out / "docs").mkdir()
     (out / "docs/index.html").write_text(sl.page("docs", "<p>translations</p>", COMMIT))
     (out / "docs/glossary").mkdir()
@@ -116,8 +116,9 @@ class TopBarSiteTests(unittest.TestCase):
                     self.assertIn(f">{label}</a>", bar)
                 self.assertIn(f'href="{up or "./"}"', bar)
                 self.assertIn('href="https://github.com/mkinney/CamCraftLabs"', bar)
-                # The bar comes first in the body, before the evaluation banner.
-                self.assertLess(html.index('id="labs-bar"'), html.index(sl.BANNER))
+                # The bar comes first in the body, before the line of the page, if it has one.
+                if 'class="labs-banner"' in html:
+                    self.assertLess(html.index('id="labs-bar"'), html.index('class="labs-banner"'))
         self.assertEqual(tb.problems(self.out), [])
 
     def test_the_built_site_passes_the_output_and_version_checks(self):
