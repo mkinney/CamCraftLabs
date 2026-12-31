@@ -71,6 +71,27 @@ Each pilot rule was checked against the cited `ncfacts` records, read-only. For 
 | HAAS-NGC-MILL-09 | G81 `requires_word` Z (other cycles above) | 96-8210-RevV-2025-12 p.409 |
 | HAAS-NGC-MILL-10 | M06 `same_block`: T in this or an earlier block | Mill-ProgrammingWorkbook-2015 p.125 |
 
+## Result on CamCraft v0.34.0 (`bd18d80c2221`, 2026-12-30)
+
+The support page shows these results ([`data/support/software-checks.toml`](../data/support/software-checks.toml), CamCraftLabs#1615). 427 programs were found and 233 linted: 0 errors, 0 warnings. The lane ends with exit status 3, because 30 of the linted programs have blocks that no rule reads.
+
+| Post | Rule set | Programs | Findings | Programs with blocks that are not read |
+|---|---|---|---|---|
+| Fanuc | `fanuc-0if-mc` | 44 | 0 | 5 |
+| Haas | `haas-ngc-mill` | 23 | 0 | 1 |
+| Siemens 840D | `sinumerik-840d` | 20 | 0 | 1 |
+| Siemens 810M | `sinumerik-810m` | 14 | 0 | 14 |
+| Heidenhain | `heidenhain-tnc640` | 15 | 0 | 0 |
+| Tormach PathPilot | `tormach-pathpilot` | 47 | 0 | 9 |
+| grblHAL | `grblhal` | 15 | 0 | 0 |
+| TinyG | `tinyg` | 13 | 0 | 0 |
+| LinuxCNC | `linuxcnc` | 13 | 0 | 0 |
+| Grbl 1.1 | `grbl` | 14 | 0 | 0 |
+| Mach4 | `mach4` | 14 | 0 | 0 |
+| Grbl 1.1 Laser | `grbl` | 1 | 0 | 0 |
+
+In the 810M programs these are the R-parameter lines, in the others the macro statements of the probing programs. The other 194 programs are of posts that have no rule set (177) or are in no family of `lane/families.toml` (17: Centroid CNC12 Mill and Brother HS Wire EDM). No seeded faults were used in this run.
+
 ## Historical pilot lane result on CamCraft `main` (`2c189627b`, 2026-12-06)
 
 | Item | Value |

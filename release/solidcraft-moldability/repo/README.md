@@ -23,8 +23,9 @@ mold there.
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
-CamCraftLabs.
+code (`crates/moldability-plugin`, with the checks in `crates/mold`) and its guide are in
+CamCraftLabs. Report a problem
+[here](https://github.com/mkinney/solidcraft-moldability/issues/new/choose), in this repository.
 
 ![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
@@ -234,6 +235,5 @@ same way and publishes nothing.
 Apache-2.0, the same as CamCraftLabs. See `LICENSE`.
 
 Other plugins may call `moldability.check` and `moldability.fix-draft`.
-The next build introduces [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
+Since 0.3.4 their replies carry [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
 with field types, compatibility rules and a discovery/approval-aware caller example.
-Released 0.3.3 replies do not yet carry that schema.

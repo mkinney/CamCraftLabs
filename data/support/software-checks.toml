@@ -9,7 +9,7 @@
 # state = "findings"  the check ran and the detail names what it found
 # detail              the numbers and the source of the result
 #
-# Sources: docs/nclint-lane.md (nc-lint lane, CamCraftLabs#7, CamCraft 2c189627b)
+# Sources: docs/nclint-lane.md (nc-lint lane, CamCraftLabs#7, CamCraft 0.34.0, bd18d80c2221: each post with a rule set)
 # and docs/pilot-report.md with pilot/results/readback.txt (rs274 read-back,
 # CamCraftLabs#1). The GRBL read-back (CamCraftLabs#26) has no result yet.
 
@@ -17,7 +17,7 @@
 name = "Fanuc"
 [post.nc_lint]
 state = "pass"
-detail = "rule set fanuc-0if-mc: 0 findings on 42 programs (goldens and catalog of the default Fanuc post), docs/nclint-lane.md, CamCraft 2c189627b"
+detail = "rule set fanuc-0if-mc: 0 findings on 44 programs; not read in 5 of them: the blocks with macro statements, such as probing. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
 [post.readback]
 state = "pass"
 detail = "rs274: 28556 of 28556 commanded moves matched on 38 programs; 1 open item (a marker line before % in the arc_planes golden), pilot/results/readback.txt"
@@ -26,19 +26,73 @@ detail = "rs274: 28556 of 28556 commanded moves matched on 38 programs; 1 open i
 name = "Haas"
 [post.nc_lint]
 state = "pass"
-detail = "rule set haas-ngc-mill: 0 findings on 22 programs, docs/nclint-lane.md, CamCraft 2c189627b"
+detail = "rule set haas-ngc-mill: 0 findings on 23 programs; not read in 1 of them: the blocks with macro statements, such as probing. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
 [post.readback]
 state = "findings"
 detail = "rs274: 732 of 733 commanded moves matched on 20 programs; the one unmatched move follows a G83 P dwell that rs274 rejects (known dialect difference), plus the arc_planes marker line; pilot/results/readback.txt"
 
 [[post]]
+name = "Siemens 840D"
+[post.nc_lint]
+state = "pass"
+detail = "rule set sinumerik-840d: 0 findings on 20 programs; not read in 1 of them: the blocks with macro statements, such as probing. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
+name = "Siemens 810M"
+[post.nc_lint]
+state = "pass"
+detail = "rule set sinumerik-810m: 0 findings on 14 programs; not read in 14 of them: the R-parameter lines. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
+name = "Heidenhain"
+[post.nc_lint]
+state = "pass"
+detail = "rule set heidenhain-tnc640: 0 findings on 15 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
 name = "Tormach PathPilot"
+[post.nc_lint]
+state = "pass"
+detail = "rule set tormach-pathpilot: 0 findings on 47 programs; not read in 9 of them: the blocks with macro statements, such as probing. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
 [post.readback]
 state = "pass"
 detail = "rs274: 10599 of 10599 commanded moves matched on 2 programs (catalog wrapped, synth_tormach), pilot/results/readback.txt"
 
 [[post]]
+name = "grblHAL"
+[post.nc_lint]
+state = "pass"
+detail = "rule set grblhal: 0 findings on 15 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
+name = "TinyG"
+[post.nc_lint]
+state = "pass"
+detail = "rule set tinyg: 0 findings on 13 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
 name = "LinuxCNC"
+[post.nc_lint]
+state = "pass"
+detail = "rule set linuxcnc: 0 findings on 13 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
 [post.readback]
 state = "pass"
 detail = "rs274: 21 of 21 commanded moves matched on 1 program (synth_linuxcnc), pilot/results/readback.txt"
+
+[[post]]
+name = "Grbl 1.1"
+[post.nc_lint]
+state = "pass"
+detail = "rule set grbl: 0 findings on 14 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
+name = "Mach4"
+[post.nc_lint]
+state = "pass"
+detail = "rule set mach4: 0 findings on 14 programs. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+
+[[post]]
+name = "Grbl 1.1 Laser"
+[post.nc_lint]
+state = "pass"
+detail = "rule set grbl: 0 findings on 1 program. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"

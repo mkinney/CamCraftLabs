@@ -67,7 +67,7 @@ class HomeTests(unittest.TestCase):
         self.assertNotIn("<b>", odd)
 
     def test_plugin_repository_comes_from_the_readme(self):
-        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability", "nc2sc"])
+        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability", "nc2sc", "pdf2sc"])
         self.assertEqual(home.plugin_repo("moldability"), "mkinney/solidcraft-moldability")
         with tempfile.TemporaryDirectory() as t:
             readme = Path(t) / "release" / "solidcraft-x" / "repo" / "README.md"
@@ -112,6 +112,10 @@ class HomeTests(unittest.TestCase):
         self.assertIn('<a class="st st-pilot" href="status/#nclint-web">pilot</a>', html)
         nc2sc = next(li for li in items(html) if "nc2sc" in li)
         self.assertNotIn('class="st', nc2sc)  # tracks no issue in this repository: no status to show
+        support = next(li for li in items(html) if 'href="support/"' in li)
+        self.assertIn('<a class="st st-prototype" href="status/#support">prototype</a>', support)
+        plugin = next(li for li in items(html) if "pdf2sc for SolidCraft" in li)
+        self.assertIn("An alpha, not ready for real work", plugin)
         pdf2sc = next(li for li in items(html) if "pdf2sc" in li)
         self.assertNotIn('class="st', pdf2sc)
         for words in ("early version", "reads its sizes", "can misread", "stays in your browser"):

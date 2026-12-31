@@ -20,7 +20,8 @@ They show the part; the pictures of the panel are under [Three steps](#three-ste
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code (`crates/make-parametric-plugin`), its issues and its guide are in CamCraftLabs.
+code (`crates/make-parametric-plugin`) and its guide are in CamCraftLabs. Report a problem
+[here](https://github.com/mkinney/solidcraft-make-parametric/issues/new/choose), in this repository.
 
 ## Three steps
 
@@ -49,6 +50,15 @@ After **Apply**, with `plate_length` set to 140 mm in SolidCraft's parameter tab
 
 These three are taken in SolidCraft 0.68.0's window, on the sample plate.
 
+## Tidy history
+
+**Tidy history** is for a long row of steps with default names. It shows a preview first: a step with
+a default name is named after its body ("Table, cut 3"), and each run of two or more steps of one body
+goes into a folder. **Apply tidy** makes the change. Names and folders that you made stay, nothing is
+reordered, and one **Undo** takes it all back. Every body is measured before and after; if one
+changed, the whole change is taken back. The preview also lists the steps that have a warning; the
+plugin does not repair them. One run takes at most 230 steps.
+
 ## Install
 
 You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugin.json`).
@@ -58,8 +68,9 @@ You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugi
    To pin a version, add its tag: `mkinney/solidcraft-make-parametric@v0.1.0`.
 3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for. This one asks for no
-   command group and no folder: it only reads the design, adds parameters and sets feature and
-   sketch values, the same as you can by hand.
+   command group and no folder: it reads the design, adds parameters, sets feature and sketch
+   values, and with **Tidy history** renames steps and puts them into folders, the same as you can
+   by hand.
 4. Choose **Install**. The **Make Parametric** button appears on the **Model** tab of the ribbon.
 
 Or download `make-parametric-<version>.zip` from the
@@ -149,7 +160,7 @@ set it to the size of another screw, rename it, and check the hole size yourself
   Spanish, Swedish, Turkish and Ukrainian), but SolidCraft does not yet tell a plugin which
   language you use. They show only in a later release of the plugin, made once SolidCraft's
   plugin API names your language. No native speaker has reviewed any of the translations;
-  corrections are welcome as an issue in CamCraftLabs.
+  corrections are welcome as an issue in this repository.
 
 ## Updates
 

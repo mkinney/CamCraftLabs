@@ -1,0 +1,12 @@
+# An entry of the page /plugins/ (CamCraftLabs#1615). Its words come from the README and docs/plugin.md of mkinney/pdf2sc,
+# which releases the plugin itself, so there is no release folder here. Version and date are never written here.
+order = 50
+name = "pdf2sc"
+repo = "mkinney/pdf2sc"
+changes = "plugin/CHANGELOG.md"
+early = "An alpha, not ready for real work: a wrong part is possible, and most real drawings do not become a part yet. Check each size and the finished part against the drawing before anybody cuts metal."
+what = "Takes the sizes that you confirmed on the pdf2sc web page, makes them named parameters of the open design, and builds simple plates, brackets and turned parts from them. It says before what it will build, and one Undo takes all of it back."
+who = "People who have a shop drawing and no model, and want to try an early version and say what fails."
+web = "pdf2sc"
+source = "https://github.com/mkinney/pdf2sc/tree/main/plugin"
+after = "The Sizes from a drawing button is then on the Model tab."

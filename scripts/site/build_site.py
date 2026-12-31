@@ -123,8 +123,24 @@ def open_issues_url(repo: str, terms: str | list[str]) -> str:
     return f"https://github.com/{escape(repo)}/issues?q={q}"
 
 
+def own_repository(repo: str, own: dict) -> str:
+    """The evidence of a tool that lives in a repository of its own: its latest release and the number of its
+    merged pull requests, as fetch_gh.py read them. What was not read is not said."""
+    base = f"https://github.com/{escape(repo)}"
+    rows = [f'Repository: <a href="{base}">{escape(repo)}</a>']
+    tag, day = str(own.get("tag", "")), str(own.get("published", ""))[:10]
+    if home.TAG.fullmatch(tag):
+        when = f" ({day})" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else ""
+        rows.append(f'Latest release: <a href="{base}/releases/tag/{tag}">{tag}</a>{when}')
+    if isinstance(own.get("merged"), int):
+        rows.append(f'Merged pull requests: <a href="{base}/pulls?q=is%3Apr+is%3Amerged">{own["merged"]}</a>')
+    return f'<details class="ev"><summary>Evidence</summary><p>{"<br>".join(rows)}</p></details>'
+
+
 def evidence(e: dict, repo: str) -> str:
     """The issue and PR numbers behind one computed status, in one collapsed block."""
+    if "repo" in e:
+        return own_repository(e["repo"], e.get("own") or {})
     issues = ", ".join(f"{issue_link(repo, i['number'])} ({i['state']})" for i in e["issues"]) or "none"
     prs = " ".join(pr_link(repo, n) for n in e["prs"]) or "none"
     rem = "".join(f"<li>{escape(r)}</li>" for r in e["remaining"])
@@ -151,7 +167,7 @@ def status_html(entries: list[dict], repo: str, commit: str) -> str:
     """status/: the computed status of each web tool and the issue and PR numbers behind it
     (CamCraftLabs#997 moved them off the home page). The rules are unchanged (status.py)."""
     head = (
-        "<p>The status of each CamCraft Labs web tool, computed from its issues and merged pull requests. "
+        "<p>The status of each CamCraft Labs web tool, and what it is computed from. "
         'For what each tool does, see <a href="../">the home page</a>.</p>'
     )
     sections = []
@@ -169,9 +185,11 @@ def status_html(entries: list[dict], repo: str, commit: str) -> str:
                 "</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody></table>"
             )
     foot = (
-        '<footer class="muted"><p>Status is computed from the issues and merged pull requests, not written by '
-        "hand: <strong>works</strong> when every tracked issue is done, <strong>pilot</strong> when work is "
-        "merged and some remains, <strong>planned</strong> when nothing is merged yet. The rules are in "
+        '<footer class="muted"><p>Status is computed from the issues and merged pull requests: '
+        "<strong>works</strong> when every tracked issue is done, <strong>pilot</strong> when work is "
+        "merged and some remains, <strong>planned</strong> when nothing is merged yet. A person sets the word for "
+        "the support page, a <strong>prototype</strong>, and for a tool that has a repository of its own: "
+        "<strong>alpha</strong> is an early version to try out, not for real work. The rules are in "
         f'<a href="https://github.com/{escape(repo)}/blob/main/docs/decisions/88-evaluation-site.md">'
         "the decision file</a>; the issue and pull-request numbers behind each status are under "
         "<em>Evidence</em>. The command-line tools are not on this site; they are in "
@@ -179,6 +197,16 @@ def status_html(entries: list[dict], repo: str, commit: str) -> str:
     )
     body = head + "\n".join(sections) + "\n" + foot
     return sl.page("Tool status and evidence", body, commit, depth=1)
+
+
+def set_state(tool: dict, data: dict) -> dict:
+    """The computed status of one tool, with the word that a person set for it (tools.toml, `state`)."""
+    out = stt.tool_status(tool["issues"], data)
+    if "state" in tool:
+        out["status"] = tool["state"]
+    if "repo" in tool:
+        out |= {"repo": tool["repo"], "own": data.get("tools", {}).get(tool["repo"])}
+    return out
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
@@ -192,13 +220,13 @@ def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
             print(f"build_site: warning: README row {name!r} has no entry in tools.toml", file=sys.stderr)
         elif t.get("web"):
             entry = {"id": t["id"], "group": t["group"], "name": name, "desc": desc, "search": t.get("search", name), **({"url": tool_registry.external_url(t["url"])} if "url" in t else {})}
-            entries.append(entry | stt.tool_status(t["issues"], data))
+            entries.append(entry | set_state(t, data))
     for t in registry.get("tool", []):
         if ("url" in t or "repo" in t) and t.get("web") and t["row"] not in {n for n, _ in rows}:
             entries.append({"id": t["id"], "group": t["group"], "name": t["row"],
                             "desc": t["description"], "search": t.get("search", t["row"]),
                             **({"url": tool_registry.external_url(t["url"])} if "url" in t else {})}
-                           | stt.tool_status(t["issues"], data))
+                           | set_state(t, data))
     for m in sorted(set(by_row) - {n for n, _ in rows} - {t["row"] for t in registry.get("tool", []) if "url" in t or "repo" in t}):
         print(f"build_site: warning: tools.toml entry {m!r} matches no README row", file=sys.stderr)
     return entries

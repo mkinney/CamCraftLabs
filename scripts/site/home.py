@@ -70,15 +70,29 @@ def entries(folder: Path = HERE / "home.d") -> list[dict]:
     return sorted(out, key=lambda e: (e.get("order", 0), e["name"]))
 
 
+def own_plugins(root: Path = ROOT) -> dict[str, str]:
+    """name -> owner/repo of each plugin that is released from the repository of its own tool and has no release
+    folder here: the `repo` of its file in plugins.d/ (CamCraftLabs#1615)."""
+    found = {p.stem: tomllib.loads(p.read_text(encoding="utf-8")).get("repo")
+             for p in sorted((root / "scripts" / "site" / "plugins.d").glob("*.toml"))}
+    for name, repo in found.items():
+        if repo is not None and not tool_registry.REPO.fullmatch(str(repo)):
+            raise HomeError(f"plugins.d/{name}.toml: repo is not a repository of the project: {repo}")
+    return {name: repo for name, repo in found.items() if repo}
+
+
 def plugin_names(root: Path = ROOT) -> list[str]:
-    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md.
+    """The plugins that have a release folder, release/solidcraft-<name>/repo/README.md, and those of own_plugins().
     A folder with a NOT-PUBLISHED.md has no public repository yet, so there is nothing to link (CamCraftLabs#1297)."""
-    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md")
-                  if not (p.parent.parent / "NOT-PUBLISHED.md").is_file())
+    here = [p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md")
+            if not (p.parent.parent / "NOT-PUBLISHED.md").is_file()]
+    return sorted([*here, *own_plugins(root)])
 
 
 def plugin_repo(name: str, root: Path = ROOT) -> str:
     """owner/repo of a plugin, from the download link of its README."""
+    if name in (own := own_plugins(root)):
+        return own[name]
     readme = root / "release" / f"solidcraft-{name}" / "repo" / "README.md"
     m = RELEASE_LINK.search(readme.read_text(encoding="utf-8")) if readme.is_file() else None
     if not m:
@@ -114,7 +128,7 @@ def item(e: dict, tools: dict, statuses: dict, releases: dict, root: Path) -> st
             raise HomeError(f"home.d/{e['file']}: no web tool {e['tool']!r} in the site registry")
         href = tool_href(t)
         if t.get("issues"):  # a tool that tracks no issue here (nc2sc lives in its own repository) has no status
-            label = LABELS.get(statuses.get(e["tool"], "unknown"), "unknown")
+            label = t.get("state") or LABELS.get(statuses.get(e["tool"], "unknown"), "unknown")
             extra = f' <a class="st st-{label}" href="status/#{escape(e["tool"])}">{label}</a>'
     else:
         repo = plugin_repo(e["plugin"], root)

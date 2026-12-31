@@ -5,7 +5,8 @@
 
 Each plugin with a release folder (release/solidcraft-<name>/) has one file plugins.d/<name>.toml: what it does, who it
 is for, why it asks for each permission, what the install steps of its README say beyond the shared ones, and the words
-of its strip of three pictures (strips.py).
+of its strip of three pictures (strips.py). A plugin that is released from the repository of its own tool has no release
+folder here: its file has `repo`, `changes` (the path of its changelog) and `early`, the notice in place of the pictures.
 
 Version, date, permissions and the oldest SolidCraft version are never written by hand. fetch_gh.py reads them from the
 plugin's repository: its latest release, and the solidcraft-workshop.json at that release's tag, which the release makes
@@ -63,6 +64,8 @@ def entries(folder: Path = HERE / "plugins.d", root: Path = ROOT) -> list[dict]:
             raise PluginsError(f"plugins.d/{path.name}: needs name, what, who, source and after")
         if not SOURCE.fullmatch(e["source"]):
             raise PluginsError(f"plugins.d/{path.name}: source is not a repository of the project: {e['source']}")
+        if ("repo" in e) != all(isinstance(e.get(k), str) and e[k].strip() for k in ("early", "changes")):
+            raise PluginsError(f"plugins.d/{path.name}: repo, early and changes go together")
         out.append(e | {"id": path.stem})
     have, want = sorted(e["id"] for e in out), home.plugin_names(root)
     if have != want:
@@ -140,7 +143,7 @@ def links(e: dict, repo: str, f: dict, tools: dict) -> list[tuple[str, str]]:
         href = home.tool_href(tools[e["web"]])
         out.append((href if href.startswith("https://") else f"../{href}", "Try it in your browser"))
     out.append((f"{base}/releases/tag/{f['tag']}" if "tag" in f else f"{base}/releases/latest", "Release and download"))
-    return out + [(e["source"], "Source"), (f"{base}/blob/main/CHANGELOG.md", "Changes"),
+    return out + [(e["source"], "Source"), (f"{base}/blob/main/{e.get('changes', 'CHANGELOG.md')}", "Changes"),
                   (f"{base}/issues/new/choose", "Report a problem")]
 
 
@@ -149,8 +152,9 @@ def section(e: dict, raw: object, tools: dict, root: Path = ROOT) -> str:
     items = "".join(f'<li><a href="{escape(href, quote=True)}">{escape(text)}</a></li>'
                     for href, text in links(e, repo, f, tools))
     who = e["who"][0].lower() + e["who"][1:]
+    top = f'<p class="plugin-early">{escape(e["early"])}</p>' if "early" in e else strips.html(e["id"], "strips/", lazy=True)
     return (f'<section class="plugin" id="{key}">\n'
-            f'<h2>{escape(e["name"])}</h2>\n{facts_html(f)}{strips.html(e["id"], "strips/", lazy=True)}\n'
+            f'<h2>{escape(e["name"])}</h2>\n{facts_html(f)}{top}\n'
             f'<p>{escape(e["what"])}</p>\n'
             f'<p><b>For:</b> {escape(who)}</p>\n{asks_html(e, f)}{install_html(e, repo, f)}'
             f'<ul class="plugin-links">{items}</ul>\n</section>')
@@ -175,7 +179,8 @@ def write(out: Path, plugins: dict, commit: str, root: Path = ROOT) -> int:
     folder = out / SITE
     folder.mkdir(parents=True, exist_ok=True)
     names = home.plugin_names(root)
-    strips.copy(out, names)
+    own = home.own_plugins(root)
+    strips.copy(out, [n for n in names if n not in own])
     (folder / CSS).write_text((HERE / CSS).read_text(encoding="utf-8") + strips.css(), encoding="utf-8")
     (folder / "index.html").write_text(html, encoding="utf-8")
     return len(names)
@@ -187,15 +192,21 @@ def problems(out: Path, root: Path = ROOT) -> list[str]:
     if not page.is_file():
         return [f"{SITE}/index.html: missing"]
     html, bad = page.read_text(encoding="utf-8"), []
+    changes = {e["id"]: e.get("changes", "CHANGELOG.md") for e in entries(root=root)}
+    own = home.own_plugins(root)
     for name in home.plugin_names(root):
         m = re.search(rf'<section class="plugin" id="{re.escape(name)}">.*?</section>', html, re.S)
         if not m:
             bad.append(f"{SITE}/index.html: no section for the plugin {name}")
             continue
         base = f"https://github.com/{home.plugin_repo(name, root)}"
-        for want in (f"{base}/releases/", f"{base}/blob/main/CHANGELOG.md", f"{base}/issues/new/choose"):
+        for want in (f"{base}/releases/", f"{base}/blob/main/{changes[name]}", f"{base}/issues/new/choose"):
             if f'href="{want}' not in m.group(0):
                 bad.append(f"{SITE}/index.html: {name} has no link to {want}")
+        if name in own:  # an early version has a notice and no pictures
+            if 'class="plugin-early"' not in m.group(0):
+                bad.append(f"{SITE}/index.html: {name} does not say that it is an early version")
+            continue
         pictures = re.findall(rf'src="(strips/{re.escape(name)}/[^"]+)"', m.group(0))
         if len(pictures) != 3 or not all((out / SITE / p).is_file() for p in pictures):
             bad.append(f"{SITE}/index.html: {name} does not have its three pictures")
