@@ -1,0 +1,1 @@
+- A countersunk hole, and a blind hole whose drill point is written as two half cones, keeps no MACH-HOLE-CROSS: the two halves of one cone are no ends of the hole (CamCraftLabs#1637). A hole with a countersink on a round shaft keeps its finding.

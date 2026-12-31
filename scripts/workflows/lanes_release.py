@@ -46,6 +46,8 @@ LANES: dict[str, Lane] = {
             "release/solidcraft-nc2sc/**",
             "crates/make-parametric-plugin/locales/en.json",
             "tools/solidcraft-cli/**",
+            "tools/solidcraft-parts/plugin-examples/**",
+            "crates/machinability-web/tests/plugin_example_designs.rs",
         ],
         push=[
             ".github/workflows/plugin-release.yml",
@@ -56,6 +58,8 @@ LANES: dict[str, Lane] = {
             "release/solidcraft-nc2sc/**",
             "crates/make-parametric-plugin/locales/en.json",
             "tools/solidcraft-cli/**",
+            "tools/solidcraft-parts/plugin-examples/**",
+            "crates/machinability-web/tests/plugin_example_designs.rs",
         ],
     ),
 }

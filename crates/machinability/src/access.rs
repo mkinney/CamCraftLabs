@@ -14,6 +14,8 @@ use findings::Severity;
 /// Smallest normal component along the tool axis that counts as facing the tool; a facet that
 /// is within about 1 degree of the axis counts as a wall (tessellated curved walls tilt a little).
 const FACING: f64 = 0.02;
+/// How far off the surface a ray starts, mm.
+const NEAR: f64 = 1e-3;
 /// A face with this share of its area reached is no undercut. A share exactly at the bound is
 /// within it, also when the rounding of a turn puts it a rounding error below (CamCraftLabs#1212).
 const REACHED: f64 = 0.98;
@@ -37,6 +39,8 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
     let drilled = Drilled::new(brep, mesh, s.tool_min_radius);
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
+    let rounds = crate::exact_round::Rounds::new(brep);
+    let samples = rounds.straighten(samples);
     let mut unjudged = Vec::new();
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
@@ -59,8 +63,18 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
                 continue;
             }
             // A wall (the direction runs along it) needs room for the smallest tool beside it.
-            let off = if nd > FACING { 1e-3 } else { s.tool_min_radius };
-            if !grid.blocked(add(sm.p, scale(sm.n, off))) {
+            let wall = nd <= FACING;
+            let off = |far: f64| add(sm.p, scale(sm.n, far));
+            let room = !wall || !grid.blocked(off(s.tool_min_radius));
+            // On a round, what only the chords of a round put in the way does not stop the tool. Its
+            // steep end needs the free way too, not only the room beside it: that room can lie past
+            // a lip or a thin cap (CamCraftLabs#1638).
+            let free = if rounds.knows(sm.face) {
+                room && rounds.free(sm, *d, NEAR, |from| grid.hits(from))
+            } else {
+                room && (wall || !grid.blocked(off(NEAR)))
+            };
+            if free {
                 *m |= 1 << k;
             }
         }

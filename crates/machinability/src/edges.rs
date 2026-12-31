@@ -54,6 +54,12 @@ pub fn stock_radius(r: f64, exact: bool) -> Option<(u32, u32)> {
         .find(|s| (radius_mm(*s) - r).abs() <= tol)
 }
 
+/// A radius in the words of a finding: 1/8 in is 3.175 mm, and that is R3.18, also when the file's
+/// number lies a rounding error below it (CamCraftLabs#1638).
+pub fn radius_words(r: f64) -> String {
+    f2(r + 1e-6)
+}
+
 /// The stock radii in words, for the limit of a finding.
 fn stock_words() -> String {
     let list: Vec<String> = STOCK_RADII_IN
@@ -169,7 +175,11 @@ fn round_hit(
     s: &Settings,
     chain: &[Round],
 ) -> Option<Hit> {
-    let first = chain.first()?;
+    // A face that no direction reaches is MACH-UNDERCUT's: it does not hide the rest of its chain
+    // (CamCraftLabs#1638).
+    let open = |r: &&Round| !reaching(acc, r.face, set, s).is_empty();
+    let chain: Vec<&Round> = chain.iter().filter(open).collect();
+    let first = *chain.first()?;
     let mut faces: Vec<usize> = chain.iter().map(|r| r.face).collect();
     faces.sort_unstable();
     let k = *reaching(acc, first.face, set, s).first()?;
@@ -178,9 +188,9 @@ fn round_hit(
     let angle = chain.iter().map(|r| r.angle).fold(0.0, f64::max);
     let r = first.radius;
     let radius = if first.exact {
-        format!("R{r:.2}")
+        format!("R{}", radius_words(r))
     } else {
-        tr!("round.about", r = f2(r))
+        tr!("round.about", r = radius_words(r))
     };
     // A sphere corner alone has no length along an edge.
     let place = if length > 0.05 {

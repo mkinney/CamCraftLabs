@@ -30,7 +30,7 @@ pub const MAX_CHAMFER_WIDTH: f64 = 12.7;
 pub struct Round {
     pub face: usize,
     pub radius: f64,
-    /// The radius is the surface's own (a cylinder); else estimated from the mesh.
+    /// The radius is the surface's own, as the file has it; else estimated from the mesh.
     pub exact: bool,
     /// Angle across the round, in radians.
     pub angle: f64,
@@ -67,11 +67,12 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                 }
             }
             "torus" => {
-                if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0) {
+                let (r, exact) = radius(brep, f);
+                if let Some(r) = r.filter(|r| *r > 0.0) {
                     out.push(Round {
                         face: f.id,
                         radius: r,
-                        exact: false,
+                        exact,
                         angle: ASSUMED_ANGLE,
                         length: f.area / (r * ASSUMED_ANGLE),
                         axis: None,
@@ -82,13 +83,14 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                 // A sphere round is the corner where rounded edges meet (an eighth of a sphere at
                 // a square corner): no length of its own. A larger piece of a sphere (a dome, a
                 // ball end) is not an edge round.
-                if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0)
+                let (r, exact) = radius(brep, f);
+                if let Some(r) = r.filter(|r| *r > 0.0)
                     && f.area <= MAX_CORNER_SPHERE * std::f64::consts::PI * r * r
                 {
                     out.push(Round {
                         face: f.id,
                         radius: r,
-                        exact: false,
+                        exact,
                         angle: ASSUMED_ANGLE,
                         length: 0.0,
                         axis: None,
@@ -99,6 +101,15 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
         }
     }
     out
+}
+
+/// The radius of a torus or sphere face, below 0 for an inside round, and whether it is that of the
+/// file (CamCraftLabs#1638) or only [`mesh_radius`].
+pub fn radius(brep: &Brep, f: &Face) -> (Option<f64>, bool) {
+    match crate::exact_round::radius(brep, f) {
+        Some(r) => (Some(r), true),
+        None => (mesh_radius(f), false),
+    }
 }
 
 /// The smallest radius of curvature of a face, from its mesh: positive when the face is convex

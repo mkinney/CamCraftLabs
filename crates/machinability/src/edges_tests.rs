@@ -152,9 +152,38 @@ fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
             got,
             vec![(
                 vec![2, 3, 4],
-                "Outside edge round: R3.17 mm (1/8 in) round on an edge, 20.0 mm long, from the top"
+                "Outside edge round: R3.18 mm (1/8 in) round on an edge, 20.0 mm long, from the top"
             )]
         );
+    }
+}
+
+#[test]
+fn a_face_that_no_direction_reaches_does_not_hide_the_rest_of_its_chain() {
+    // Two rounds that touch, and the first lies under something: it is MACH-UNDERCUT's, and the
+    // second one is still an edge round, in either order. With both under it, there is nothing.
+    let brep = touching(&[(1, 2)]);
+    let (a, b) = (round(1, 3.175, true), round(2, 3.175, true));
+    let s = Settings::default();
+    let sample = |face| crate::geom::Sample {
+        p: [0.0; 3],
+        n: [0.0, 0.0, 1.0],
+        face,
+        w: 1.0,
+    };
+    let rules = crate::rules::rules().unwrap();
+    for (second, want) in [(1, vec![vec![2]]), (0, vec![])] {
+        let acc = Access {
+            samples: (1..=2).map(sample).collect(),
+            mask: vec![0, second],
+            touch: vec![0, second],
+            unjudged: Vec::new(),
+        };
+        for rounds in [vec![a.clone(), b.clone()], vec![b.clone(), a.clone()]] {
+            let hits = round_hits(&rules, &brep, &acc, &[0], &s, rounds);
+            let got: Vec<Vec<usize>> = hits.iter().map(|h| h.faces.clone()).collect();
+            assert_eq!(got, want);
+        }
     }
 }
 

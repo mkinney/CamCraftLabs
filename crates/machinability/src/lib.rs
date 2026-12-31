@@ -43,6 +43,7 @@ mod drill_room;
 pub mod edgegeo;
 pub mod edges;
 pub mod engage;
+pub mod exact_round;
 mod find_again;
 pub mod finish;
 pub mod fix;
