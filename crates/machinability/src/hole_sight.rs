@@ -4,7 +4,7 @@
 
 use crate::brep::Face;
 use crate::geom::{V, add, dot, len, scale, sub, unit};
-use crate::hole_stack::Stack;
+use crate::hole_stack::{Section, Stack};
 use crate::hole_wall::{MEET, MESH, OPENS, Part};
 use crate::hole_wall_cell::{Cell, Look};
 use crate::sizes::square_to;
@@ -142,24 +142,23 @@ impl Part<'_> {
 }
 
 impl Stack {
-    /// The flat end or step that this part of the wall stands on is nearer to `p` than the place `on`
-    /// the wall is. The two are one convex body, with no thinnest place at the wall: from there the
-    /// material gets thinner along the flat, up to where that is measured itself or `p`'s hole opens.
+    /// `p` lies straight over the flat end or step that this part of the wall stands on, and that flat
+    /// is nearer to it than the place `on` the wall is. The two are one convex body, with no thinnest
+    /// place at the wall: the material gets thinner along the flat, up to where that is measured
+    /// itself or the hole of `p` opens on it.
     fn is_flat_nearer(&self, wall: Option<usize>, on: V, p: V) -> bool {
         let (t, r) = (self.depth(p), len(self.across(p)));
+        let rims = |s: &Section| [0, 1].map(|k| (s.t[k], s.r[k]));
         let mine = self.sections.iter().filter(|s| Some(s.wall) == wall);
-        let mut edges = mine.flat_map(|s| [0, 1].map(|k| (s.t[k], s.r[k])));
-        edges.any(|(at, wide)| {
+        mine.flat_map(rims).any(|(at, wide)| {
             // The flat goes in to the axis, or to the next part of the wall.
             let level = |x: f64| (x - at).abs() < MEET;
             let end = self.ends.iter().filter(|e| level(e.t[0])).map(|_| 0.0);
-            let next = self
-                .sections
-                .iter()
-                .flat_map(|q| [0, 1].map(|k| (q.t[k], q.r[k])));
+            let next = self.sections.iter().flat_map(rims);
             let next = next.filter(|q| level(q.0)).map(|q| q.1);
             let inner = end.chain(next).fold(wide, f64::min);
-            (t - at).hypot(r - r.clamp(inner, wide)) < len(sub(p, on)) - MEET
+            let over = inner < wide - MEET && r < wide - MEET;
+            over && (t - at).hypot(r - r.max(inner)) < len(sub(p, on)) - MEET
         })
     }
 }

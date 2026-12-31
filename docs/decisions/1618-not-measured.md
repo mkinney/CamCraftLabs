@@ -30,8 +30,11 @@ face and the web as numbers, a second field can stand beside this one.
 ## CamCraftLabs#1618 - What is left out beside a hole
 
 **Decided.** A face or a place beside a hole is left out of the least wall only when it is proven to be a small edge
-break, when it is the hole's own mouth or end, or when another check tells the same wall. In every other case the wall
-is measured, or the report says "Wall not measured" with the place. When a step of a proof fails, the face is measured.
+break, when it is the hole's own mouth or end, when the way to it is no wall (it does not go through material from the
+one hole into the other), or when another check tells the same wall. When a step of a proof fails, the face is measured.
+Every other wall is meant to be measured, or to be said as "Wall not measured" with the place. That does not hold yet
+for a leaning drilling that rises to the step of a counterbore: there the number can be too large, and near the limit
+nothing is said (CamCraftLabs#1664). The other known gaps are under "What can still be missed".
 
 *For one part of the hole only* (`hole_mouth.rs`). What is left out is left out for the part of the hole that it belongs
 to: the part that comes out at that mouth, or that ends at that floor. A wider part of the same hole behind it is
@@ -91,14 +94,19 @@ and the step of a counterbore over it was silent.
 | `between_ends` | the floor between two flat ends in line | only when MACH-THIN-WALL has a finding with both |
 | `square_parts` | the way square to the side, for a round across the hole and the rim of a countersink. A face that is measured on its mesh is round when its lean changes by more than 15 degrees | the shortest way is measured there |
 | `between` | two plain parallel bores | the distance of the axes gives the wall exactly |
-| `between`, `meets` | where two holes meet, the part of the wall in which the other one comes out; all other parts, a step or a cone over the drilling, are measured | there the material runs out to nothing |
+| `between`, `meets` | where two holes meet, the part of the wall in which the other one comes out; all other parts, a step or a cone over the drilling, are measured, but for a drilling that rises to the step see below | there the material runs out to nothing |
+| `is_within` | a way between two holes that does not come out of the one, through material on all its sides, and go on into the other. A way that lies in a surface, with the open on one side, counts when 0.05 mm beside it, in the material, there still is such a way | it is no wall: the way along the floor or the step of a wide hole, from a small hole in it to the wall that stands on it, has the open over it, and under the floor the wide hole is not there. The land between two countersinks is a wall: under it both go on |
+| `is_flat_nearer` | a way to the wall of a hole that stands on a flat end or step, when that flat is nearer to the other hole than the way is long | the flat and the wall on it, with a round between them or not, are one convex body, with no thinnest place at the wall. The flat is measured itself, or the other hole opens on it |
 | `ends_past` | the drill point, ball or round with which that part narrows down to its end | the two are one convex body, as each bore of the other hole is: from the place where they meet the material between them only gets thicker |
 | `is_open_before` | a place on a hole that is met, when the straight way to it comes out in the shared wall first or runs along the face | there is the open of the hole before it, no material: the step under a drilling into the wide part |
 | `hole_kinds.rs` `cuts` | an arc under 20 degrees; a pocket corner that goes over into flat walls at both ends | it is no hole, and this check is about holes. MACH-THIN-WALL looks at the flat walls of a pocket; a thin place at the round corner alone is told by no rule |
 | `hole_edge.rs` `news` | a wall of a tube that is not thinner than told | MACH-THIN-CYL-WALL has that finding |
 | folds | faces of MACH-CLOSED-FOLD | that finding names them |
 
-*What can still be missed*, so that nobody takes the list for more than it is: a hole whose own wall is a free surface
+*What can still be missed*, so that nobody takes the list for more than it is: the wall between a leaning drilling that
+rises to the step of a counterbore and that step, where the number can be too large, and near the limit nothing is said
+(CamCraftLabs#1664; a level one and one that falls to the bore are measured). A thin place at the round corner of a
+pocket, and a place smaller than 1/16 of a triangle of the mesh, see the table. A hole whose own wall is a free surface
 or a cone with no axis to be found is not seen as a hole; the wall between two parts of one hole, for example a flat step
 just under a countersink, is not looked for. At a mouth the sharp lip between the face and a cone from the far side
 counts where it is as far from the mouth as from the cone: for a land of 0.40 mm that is 0.97 mm at a cone of 90

@@ -258,9 +258,9 @@ pub fn in_a_floor(n: &mut Random) -> Option<Sample> {
         "lands {lands:.3?}, side {inner:.3} to {at:.2}, h {h:.2}, {:?}, {:?}, {bores}",
         part.wide, part.small
     );
-    walls.retain(|w| *w < LIMIT);
     walls.sort_by(f64::total_cmp);
-    let wall = walls.first().copied().unwrap_or(2.0 * LIMIT);
+    let wall = walls.first().copied()?;
+    walls.retain(|w| *w < LIMIT);
     Some(Sample {
         name,
         text,

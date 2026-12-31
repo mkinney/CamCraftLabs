@@ -12,7 +12,7 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
-use holepart::{Bore, Cut, End, Floored, Piece, Small, floored, slotted};
+use holepart::{Bore, Crossed, Cut, End, Floored, Piece, Small, crossed, floored, slotted};
 use holerate::{four_ways, plain_text, thin};
 
 const HIGH: f64 = 30.0;
@@ -288,6 +288,29 @@ fn a_small_hole_beside_a_bore_hardly_deeper_than_the_floor() {
             };
             told(&format!("{w}, {deep} deeper"), &part, &[w - gap, w]);
         }
+    }
+}
+
+#[test]
+fn the_round_end_of_a_hole_beside_a_drilling_is_still_named() {
+    // A D8 hole from the bottom with a ball end about z = 16, and a D4 drilling 6.38 over that middle
+    // and 3 beside it: sqrt(6.38 * 6.38 + 3 * 3) - 4 - 2 = 1.05. On its mesh, which can be 0.1 off, a
+    // ball is not judged: no finding, and a sentence that it is not measured.
+    let part = Crossed {
+        size: [60.0, 40.0, HIGH],
+        bar: None,
+        at: [30.0, 20.0],
+        bore: bore(&[[-16.0, 4.0], [0.0, 4.0]], End::Ball),
+        from_top: false,
+        r: 2.0,
+        z: 22.38,
+        off: 3.0,
+        piece: None,
+        through: false,
+    };
+    for a in four_ways(&crossed(&part)) {
+        assert_eq!(thin(&a), Vec::<f64>::new());
+        assert_eq!(a.not_measured.len(), 1);
     }
 }
 
