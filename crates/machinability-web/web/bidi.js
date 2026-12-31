@@ -16,4 +16,9 @@ export function speak(e, tag) {
 
 // A piece of the checker for the middle of an English line: with right-to-left letters it is set
 // apart, so that a bracket or a second piece beside it does not change places. Else it is as it is.
-export const apart = (text) => (/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(text) ? `\u2068${text}\u2069` : text);
+const LETTERS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+export const apart = (text) => (LETTERS.test(text) ? `\u2068${text}\u2069` : text);
+
+// The direction of an element with one text of the checker: "auto" looks at the first letter only, and
+// "3 mm or more" in Arabic starts with the "mm".
+export const textDir = (text) => (LETTERS.test(text) ? "rtl" : "auto");
