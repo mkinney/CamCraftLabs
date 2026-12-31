@@ -63,7 +63,7 @@ most 230 changes (new names, also those of sketches, and folders). A larger desi
 
 ## Install
 
-You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.78.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-make-parametric`.

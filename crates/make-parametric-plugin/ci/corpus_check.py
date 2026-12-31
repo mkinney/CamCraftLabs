@@ -300,12 +300,13 @@ def check(run, source, row):
         hand.update(moves(run, design, base, some, cmp.by_hand, size))
     tally = {"ok": 0, "no effect": 0, "limit": 0, "moves": 0, "fail": 0}
     row["returns"] = row["refused"] = 0
+    names = cmp.names_of(a["good"])
     for g in todo:
         if g["id"] not in mine or g["id"] not in hand:
             row["not_run"] += 1
             continue
         sketch = any(m["sketch"] for m in g["members"])
-        result, why = cmp.verdict(base, mine[g["id"]], hand[g["id"]], sketch)
+        result, why = cmp.verdict(base, mine[g["id"]], hand[g["id"]], sketch, names)
         tally[result] += 1
         row["refused"] += "up" not in mine[g["id"]]
         row["returns"] += not cmp.back_problems(base, mine[g["id"]])

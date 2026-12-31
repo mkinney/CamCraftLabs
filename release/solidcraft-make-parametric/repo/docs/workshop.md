@@ -43,7 +43,7 @@ yours to write in the parameter table. An imported STEP part or a mesh has no ty
 
 ## Install
 
-You need SolidCraft 0.77.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
+You need SolidCraft 0.78.0 or later on the desktop. Use **Open in SolidCraft** on this page, or in
 SolidCraft open **Preferences > Plugins > Install from URL…** and paste
 `mkinney/solidcraft-make-parametric`. It asks for no permission at all: no command group, no
 folder, no files and no network, and it needs no account. It reads the design, adds
