@@ -58,6 +58,11 @@ impl Listen {
     pub fn is_of(&self, token: &Value) -> bool {
         self.current.is_some() && self.shown.is_some() && self.shown == rated::design_id(token)
     }
+
+    /// Whether the rating that the panel shows is of another design than `token` names.
+    pub fn is_of_other(&self, token: &Value) -> bool {
+        self.current.is_some() && !self.is_of(token)
+    }
 }
 
 /// The rating of the shown design: its token's revision (none after a fix, whose commit token
