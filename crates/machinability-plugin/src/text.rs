@@ -16,7 +16,7 @@ use std::fmt::Display;
 
 mod en;
 mod names;
-pub use names::{LANGUAGES, language_choices};
+pub use names::{LANGUAGES, NOT_IN_PANEL, language_choices};
 mod locales {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
