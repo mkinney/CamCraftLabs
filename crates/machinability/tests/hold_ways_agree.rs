@@ -57,7 +57,7 @@ fn each_setup(check: impl Fn(&Case)) {
             directions: six_axes(),
             ..Settings::default()
         };
-        let acc = access::compute(&mesh, &six);
+        let acc = access::compute(brep, &mesh, &six);
         for set in &sets {
             for machine_stock_faces in [false, true] {
                 for vise_width in VISES {
@@ -285,7 +285,7 @@ fn the_advice_does_not_depend_on_how_a_part_lies_in_the_file() {
     };
     for (name, b) in &stored() {
         let mesh = Mesh::from_brep(b);
-        let acc = access::compute(&mesh, &six);
+        let acc = access::compute(b, &mesh, &six);
         for machine_stock_faces in [false, true] {
             for vise_width in [60.0, 101.6] {
                 let s = Settings {
