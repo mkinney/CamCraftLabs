@@ -51,7 +51,7 @@ fn cross(a: P, b: P) -> P {
     })
 }
 
-fn back(l: &[(usize, bool)]) -> Loop {
+pub(super) fn back(l: &[(usize, bool)]) -> Loop {
     l.iter().rev().map(|e| (e.0, !e.1)).collect()
 }
 
@@ -69,7 +69,7 @@ impl Bore {
 }
 
 impl Work {
-    fn round_edge(&mut self, f: Frame, t: f64, r: f64) -> (Loop, Vertex) {
+    pub(super) fn round_edge(&mut self, f: Frame, t: f64, r: f64) -> (Loop, Vertex) {
         let v = self.s.vertex(f.at(t, r));
         let e = self.s.arc(v, v, f.at(t, 0.0), f.out, f.x, r);
         (vec![(e, true)], v)
@@ -102,7 +102,12 @@ impl Work {
             rings.push(self.round_edge(f, p[0], p[1]));
         }
         rings.push(mouth);
-        let through = self.close(f, bore, &rings[0]);
+        let opens = std::mem::take(&mut self.in_floors);
+        let on = |piece: Option<usize>| -> Vec<&Loop> {
+            let here = opens.iter().filter(|x| x.0 == piece);
+            here.map(|x| &x.1).collect()
+        };
+        let through = self.close(f, bore, &rings[0], &on(None));
         let (piece, drilled) = std::mem::take(&mut self.drilled_into);
         for (i, (p, r)) in bore.wall.windows(2).zip(rings.windows(2)).enumerate() {
             let ([t, a], [u, b]) = (p[0], p[1]);
@@ -115,7 +120,9 @@ impl Work {
                 } else {
                     (back(&r[0].0), r[1].0.clone())
                 };
-                let face = self.s.face_with_holes(plane, true, &[&outer, &inner]);
+                let mut loops: Vec<&[(usize, bool)]> = vec![&outer, &inner];
+                loops.extend(on(Some(i)).into_iter().map(Vec::as_slice));
+                let face = self.s.face_with_holes(plane, true, &loops);
                 self.faces.push(face);
                 continue;
             }
@@ -134,12 +141,18 @@ impl Work {
         through
     }
 
-    fn close(&mut self, f: Frame, bore: &Bore, ring: &(Loop, Vertex)) -> Option<Loop> {
+    fn close(
+        &mut self,
+        f: Frame,
+        bore: &Bore,
+        ring: &(Loop, Vertex),
+        opens: &[&Loop],
+    ) -> Option<Loop> {
         let ([t, r], tip) = (bore.wall[0], bore.tip());
         let turn = cross(f.x, f.out);
         match bore.end {
             End::Through => return Some(ring.0.clone()),
-            End::Flat => self.disc(f, t, &ring.0),
+            End::Flat => self.disc(f, t, &ring.0, opens),
             End::Point(whole) => {
                 let v = self.s.vertex(f.at(tip, 0.0));
                 let half = whole.to_radians() / 2.0;
@@ -159,15 +172,18 @@ impl Work {
                 let middle = f.at(t, r - q);
                 let seam = self.s.arc(low.1, ring.1, middle, turn, less(f.out), q);
                 self.wall_of(torus, seam, &low.0, &ring.0);
-                self.disc(f, tip, &low.0);
+                self.disc(f, tip, &low.0, opens);
             }
         }
         None
     }
 
-    fn disc(&mut self, f: Frame, t: f64, ring: &Loop) {
+    /// A flat end with the loops of the holes that open on it.
+    fn disc(&mut self, f: Frame, t: f64, ring: &Loop, opens: &[&Loop]) {
         let plane = self.s.plane(f.at(t, 0.0), f.out, f.x);
-        let face = self.s.face(plane, true, ring);
+        let mut loops: Vec<&[(usize, bool)]> = vec![ring];
+        loops.extend(opens.iter().map(|l| l.as_slice()));
+        let face = self.s.face_with_holes(plane, true, &loops);
         self.faces.push(face);
     }
 

@@ -113,7 +113,7 @@ impl Work {
 /// side goes up to x = `near`; from there on it stands 10 mm farther out.
 pub fn slot_by_a_step(near: f64, wall: f64) -> String {
     let (mut w, high) = (Work::new(0.0), 20.0);
-    w.slot([20.0, 50.0], 5.0 + wall, 5.0, high);
+    w.slot_from([20.0, 50.0], 5.0 + wall, 5.0, [0.0, high]);
     // Counter-clockwise from above.
     let line = [
         [0.0, 0.0],

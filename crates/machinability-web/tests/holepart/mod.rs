@@ -6,6 +6,7 @@
 mod bore;
 mod crossing;
 mod drafted;
+mod floor;
 mod more;
 mod side;
 mod sloped;
@@ -17,6 +18,7 @@ pub use {
     bore::{Bore, End},
     crossing::{Crossed, crossed, slot_by_a_step},
     drafted::{Drafted, drafted},
+    floor::{Floored, Small, floored, slotted},
     more::Rim,
     side::{Piece, sided},
     sloped::{Slope, on_a_cone, round_edged, sloped},
@@ -169,6 +171,8 @@ struct Work {
     bar: f64,
     /// The drillings that come out in the next bore: the piece of its wall, and their loops.
     drilled_into: (usize, Vec<Loop>),
+    /// The holes that open on a step of the next bore (the piece of its wall) or on its floor.
+    in_floors: Vec<(Option<usize>, Loop)>,
 }
 
 impl Work {
@@ -183,13 +187,14 @@ impl Work {
             skin: Vec::new(),
             bar,
             drilled_into: (0, Vec::new()),
+            in_floors: Vec::new(),
         }
     }
 
     fn cut(&mut self, c: &Cut, size: P) {
         match c {
             Cut::Hole { at, outline } => self.hole(*at, outline),
-            Cut::Slot { x, y, r } => self.slot(*x, *y, *r, size[2]),
+            Cut::Slot { x, y, r } => self.slot_from(*x, *y, *r, [0.0, size[2]]),
             Cut::Leaning { at, r, lean } => self.leaning(*at, *r, *lean, size[2]),
             Cut::Cross { off, z, r } => self.cross(*off, *z, *r, self.bar),
             Cut::Blind { at, r, z, from_top } => {
@@ -241,15 +246,14 @@ impl Work {
         }
     }
 
-    fn slot(&mut self, x: [f64; 2], y: f64, r: f64, high: f64) {
+    fn slot_from(&mut self, x: [f64; 2], y: f64, r: f64, ends: [f64; 2]) {
         let s = &mut self.s;
         // Counter-clockwise seen from above: right end up, left end down.
         let corner = [[x[0], y - r], [x[1], y - r], [x[1], y + r], [x[0], y + r]];
         let at = |z: f64| corner.map(|c| [c[0], c[1], z]);
-        let v = [0.0, high].map(|z| at(z).map(|p| s.vertex(p)));
+        let v = ends.map(|z| at(z).map(|p| s.vertex(p)));
         let level = [0, 1].map(|k| {
-            let z = [0.0, high][k];
-            let end = |x: f64| [x, y, z];
+            let end = |x: f64| [x, y, ends[k]];
             [
                 s.line(v[k][0], v[k][1]),
                 s.arc(v[k][1], v[k][2], end(x[1]), Z, X, r),

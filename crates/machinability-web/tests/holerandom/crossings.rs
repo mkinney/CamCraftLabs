@@ -135,5 +135,5 @@ pub fn drilled_across(n: &mut Random) -> Option<Sample> {
     };
     let (name, text) = (format!("{part:?}"), crossed(&part));
     let wall = walls[0];
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }

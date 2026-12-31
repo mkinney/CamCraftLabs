@@ -53,6 +53,32 @@ pub fn both(text: &str) -> [Analysis; 2] {
     [here, rate(&brep)]
 }
 
+/// The part as it is, turned and in halves, and both once more as seen in a mirror.
+pub fn four_ways(text: &str) -> [Analysis; 4] {
+    let mut brep = step::read(text).expect("the part reads");
+    mirror(&mut brep);
+    let there = rate(&brep);
+    lay_askew(&mut brep);
+    halve(&mut brep);
+    let [a, b] = both(text);
+    [a, b, there, rate(&brep)]
+}
+
+/// The part as seen in a mirror at x = 0.
+fn mirror(b: &mut Brep) {
+    let turned = |v: &mut [f64; 3]| v[0] = -v[0];
+    for f in &mut b.faces {
+        f.vertices.iter_mut().for_each(turned);
+        f.triangles.iter_mut().for_each(|t| t.swap(1, 2));
+        turned(&mut f.normal);
+        f.axis.iter_mut().chain(&mut f.origin).for_each(turned);
+    }
+    for e in &mut b.edges {
+        let ends = [&mut e.a, &mut e.b, &mut e.mid].into_iter();
+        ends.chain(e.normals.iter_mut().flatten()).for_each(turned);
+    }
+}
+
 /// The part turned and in halves only.
 pub fn askew_text(text: &str) -> Analysis {
     let mut brep = step::read(text).expect("the part reads");

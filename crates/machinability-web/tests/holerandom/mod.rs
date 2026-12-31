@@ -7,6 +7,7 @@
 pub mod bars;
 pub mod blocks;
 pub mod crossings;
+pub mod floors;
 pub mod mouths;
 
 use crate::holepart::{Bore, Cut, End};
@@ -58,6 +59,20 @@ pub struct Sample {
     pub text: String,
     /// Its least wall.
     pub wall: f64,
+    /// Every thin wall that a finding has to tell, the thinnest first, when they are all known.
+    pub all: Option<Vec<f64>>,
+}
+
+impl Sample {
+    fn of(name: String, text: String, wall: f64) -> Sample {
+        let all = None;
+        Sample {
+            name,
+            text,
+            wall,
+            all,
+        }
+    }
 }
 
 /// A straight piece of an outline between two points (height, distance from the axis of the hole).

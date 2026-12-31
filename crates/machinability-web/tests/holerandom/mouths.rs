@@ -123,7 +123,7 @@ pub fn under_a_slope(n: &mut Random) -> Option<Sample> {
     }
     let name = format!("{block:?}, {hole:?}");
     let text = sloped(block, [x, 30.0], &hole);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }
 
 /// A bore from the top that ends near the bottom of a part `h` high, or goes on through it with a
@@ -203,7 +203,7 @@ pub fn near_a_round_edge(n: &mut Random) -> Option<Sample> {
     let wall = wall.min(ahead(&hole, h, from_top));
     let name = format!("bar R{r}, {h:.2} high, edge R{edge}, x {x:.4}, top {from_top}, {hole:?}");
     let text = round_edged(r, h, edge, &[upright([r - x, 0.0], hole, from_top)]);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }
 
 /// Puts the bore from the top beside the outline so that its wall is a random one.
@@ -232,5 +232,5 @@ fn near_the_edge(
     let wall = wall.min(ahead(&hole, h, true));
     let name = format!("{name}, {h:.2} high, x {x:.4}, {hole:?}");
     let text = write(x, hole);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }

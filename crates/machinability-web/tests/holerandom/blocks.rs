@@ -132,7 +132,7 @@ pub fn beside_a_side(n: &mut Random) -> Option<Sample> {
     let size = [x + 30.0, 40.0, h];
     let cut = upright([x, 20.0], hole, from_top);
     let text = sided(size, start, &pieces, &[cut]);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }
 
 pub fn drafted_shape(n: &mut Random) -> Option<Sample> {
@@ -225,7 +225,7 @@ pub fn drafted_shape(n: &mut Random) -> Option<Sample> {
     let name = format!("{shape:?}, round {round}, at {at:.4?}, {hole:?}");
     let size = [150.0, 130.0, if boss { from } else { h }];
     let text = drafted(size, &shape, &[upright(at, hole, true)]);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }
 
 /// Both sides of a hole in the plane of two axes, `x` along it.
@@ -274,5 +274,5 @@ pub fn two_holes(n: &mut Random) -> Option<Sample> {
         upright([25.0 + e, 25.0], b, tops[1]),
     ];
     let text = part(Outside::Block { size, lean: 0.0 }, &cuts);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }

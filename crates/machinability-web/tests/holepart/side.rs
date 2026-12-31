@@ -34,7 +34,7 @@ pub fn sided(size: P, start: f64, outline: &[Piece], cuts: &[Cut]) -> String {
 }
 
 impl Work {
-    fn outlined(&mut self, size: P, start: f64, outline: &[Piece]) {
+    pub(super) fn outlined(&mut self, size: P, start: f64, outline: &[Piece]) {
         let [l, wide, h] = size;
         let mut line = vec![[start, 0.0]];
         line.extend(outline.iter().map(Piece::to));

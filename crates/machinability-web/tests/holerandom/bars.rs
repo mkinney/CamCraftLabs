@@ -121,5 +121,5 @@ pub fn cross_bore(n: &mut Random) -> Option<Sample> {
     let name = format!("bar R{r}, off {off:.4}, {bore:?}");
     let cut = Cut::CrossBore { off, z: 40.0, bore };
     let text = part(bar(r, 80.0), &[cut]);
-    Some(Sample { name, text, wall })
+    Some(Sample::of(name, text, wall))
 }
