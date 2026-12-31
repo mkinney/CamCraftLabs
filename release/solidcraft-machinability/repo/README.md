@@ -27,7 +27,8 @@ SolidCraft design and a STEP file. Here are three of them.
 
 ![A tray with a square pocket. The walls of the pocket are blue. The panel says: can't be made yet, sharp inside corner, 4 places.](examples/2-sharp-pocket.png)
 
-A round end mill cannot cut the four sharp corners, and **Fix this** rounds them all in one step.
+A round end mill cannot cut the four sharp corners, and **Fix this** in the panel's tab **Fix** rounds
+them all in one step.
 
 ### A deep, narrow slot
 
@@ -105,8 +106,9 @@ The two pictures of the install are older than the plugin: the install screen is
    **Machinability** panel opens on the right with the score, the verdict, the setups and the
    findings. If the list is cut off, make the panel taller, or close or fold a panel that stands
    beside it in the same column.
-4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
-   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
+4. The tab **Fix** shows one problem at a time, and **Fix this** does what its text says. The tab **All**
+   has the whole list: click a finding to select its faces in the model. For a sharp inside corner,
+   **Fix chosen** rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
    has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
    past the corner instead. For a hole or a
    small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,

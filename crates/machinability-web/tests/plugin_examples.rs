@@ -10,8 +10,9 @@ mod script_shape;
 #[allow(dead_code)]
 mod stepgen;
 
+use machinability::holefix::{self, Action};
 use machinability::settings::{six_axes, top_only};
-use machinability::{Analysis, Settings, analyze};
+use machinability::{Analysis, Settings, analyze, slotfix};
 use script_shape::Shape;
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
@@ -139,6 +140,37 @@ fn the_page_tells_the_rating_of_each_part() {
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The sizes that **Fix this** gives are the ones that the texts name: the radius of the corners and the
+/// width of the slot.
+#[test]
+fn the_fixes_give_the_sizes_that_the_page_says() {
+    let page = page();
+    let s = Settings::default();
+    let radius = format!("with R{:.1},", machinability::fix::default_radius(&s));
+    assert!(page.contains(&radius), "the page does not say {radius:?}");
+
+    let name = "3-deep-slot";
+    let a = rate(name, false);
+    let brep = machinability_web::step::read(&step(name)).expect("read above");
+    let row = a
+        .report
+        .findings
+        .iter()
+        .position(|f| f.rule_id == "MACH-DEEP-NARROW")
+        .expect("the finding of the slot");
+    let mesh = machinability::geom::Mesh::from_brep(&brep);
+    let edit = holefix::plan(&brep, &a, &mesh, row + 1, Action::Widen, &s).expect("a wider slot");
+    let back = edit.commands[0]["params"]["distance"].as_f64().expect("mm");
+    let width = 6.0 - 2.0 * back;
+    let cutter = slotfix::cutters()
+        .into_iter()
+        .find(|c| (c.d - width).abs() < 0.001)
+        .expect("a common end mill");
+    let inch = cutter.name.trim_end_matches(" in");
+    let says = format!("makes it {width:.2} wide, for a {inch} inch end mill");
+    assert!(page.contains(&says), "the page does not say {says:?}");
 }
 
 /// The sizes that the texts name are the ones that the rating measures.

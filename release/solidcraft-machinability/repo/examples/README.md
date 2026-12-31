@@ -10,6 +10,9 @@ as the smallest tool), except where the text says otherwise. The `.step` file is
 other CAD program, or for the
 [web page](https://labs.craftydevs.org/machinability/).
 
+The answer above the tabs and the word of the score can differ. With nothing to fix and only one thing to
+consider, the answer is already "Can be made, but costly", also when the score is high and its word is "easy".
+
 ## A bracket that is good as it is
 
 ![A flat bracket with rounded corners, a window and four holes. The panel says: ready to make, nothing to fix.](1-good-bracket.png)
@@ -70,7 +73,7 @@ its size. Machinability says why that is a problem: "chips do not leave, coolant
 drill wanders. Beyond about 3 diameters the drill must be pecked", that is, drilled in short steps with
 the drill pulled out between them. Here the hole becomes 8, which is 2.5 times.
 The last one, 6.8 mm, is no problem: Machinability says that it looks like the drill for an M8 thread.
-**Confirm threads** keeps that in the design.
+**Confirm threads**, in the ribbon of the workspace **Machinability**, keeps that in the design.
 
 - As drawn: score 90, easy, 1 setup: top. Found: 1 x MACH-HOLE-DEEP, 1 x MACH-HOLE-SIZE.
 - After the change: score 100, easy, 1 setup: top. Found: nothing.

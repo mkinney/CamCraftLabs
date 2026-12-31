@@ -28,6 +28,8 @@ on:
       - "release/solidcraft-make-parametric/**"
       - "release/solidcraft-nc2sc/**"
       - "tools/solidcraft-cli/**"
+      - "tools/solidcraft-parts/plugin-examples/**"
+      - "crates/machinability-web/tests/plugin_example_designs.rs"
       - "crates/make-parametric-plugin/locales/en.json"
     tags:
       - "nc-lint-v*"
@@ -47,6 +49,8 @@ on:
       - "release/solidcraft-make-parametric/**"
       - "release/solidcraft-nc2sc/**"
       - "tools/solidcraft-cli/**"
+      - "tools/solidcraft-parts/plugin-examples/**"
+      - "crates/machinability-web/tests/plugin_example_designs.rs"
       - "crates/make-parametric-plugin/locales/en.json"
   workflow_dispatch:
 permissions:
@@ -142,6 +146,8 @@ jobs:
         run: |
           solidcraft-cli --version
           wasm-tools --version | grep -q '^wasm-tools 1\.243\.0'
+      - name: Each design of the examples, and its script, is the part of its STEP file (CamCraftLabs#1643)
+        run: sh tools/solidcraft-parts/plugin-examples/check.sh
       - name: build-package.sh builds the plugin package (CamCraftLabs#220)
         run: sh release/solidcraft-machinability/build-package.sh "$RUNNER_TEMP/pkg"
       - name: SolidCraft's own check reads the zip and its manifest
