@@ -117,6 +117,11 @@ test("a card goes only when all its places go, and the places keep their numbers
   assert.equal(listed(buildCards(f, marks), []).length, 2);
 });
 
+test("the words for a part without problems do not stand when all findings go away", () => {
+  const js = read("./findings.js");
+  assert.match(js, /if \(list\.length === 0 && empty\) ui\.list\.append\(empty\)/);
+});
+
 test("the page has the box at the top of the result and ships both modules", () => {
   const html = read("./index.html");
   const at = (id) => html.indexOf(`id="${id}"`);

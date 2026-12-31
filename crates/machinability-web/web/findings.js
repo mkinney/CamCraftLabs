@@ -329,7 +329,7 @@ export function createFindings(ui, view, extra = () => null) {
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0 && empty) ui.list.append(empty);
+    if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
     choose(-1);
     refresh();
   }
