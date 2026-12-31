@@ -1,0 +1,1 @@
+- The machinability page also has Arabic (machine translation, not reviewed by a native speaker). The plugin's **Settings** do not offer it yet, because SolidCraft does not put the words of a plugin's panel in right-to-left order (CamCraftLabs#1106).
