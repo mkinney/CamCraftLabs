@@ -54,10 +54,10 @@ These three are taken in SolidCraft 0.68.0's window, on the sample plate.
 
 **Tidy history** is for a long row of steps with default names. It shows a preview first: a step with
 a default name is named after its body ("Table, cut 3"), and each run of two or more steps of one body
-goes into a folder. **Apply tidy** makes the change. Names and folders that you made stay, nothing is
-reordered, and one **Undo** takes it all back. Every body is measured before and after; if one
-changed, the whole change is taken back. The preview also lists the steps that have a warning; the
-plugin does not repair them. One run takes at most 230 steps.
+goes into a folder (a design with only one body gets no folder). **Apply tidy** makes the change.
+Names and folders that you made stay, nothing is reordered, and one **Undo** takes it all back. Every
+body is measured before and after; if one changed, the whole change is taken back. The preview also
+lists the steps that have a warning; the plugin does not repair them. One run takes at most 230 steps.
 
 ## Install
 
