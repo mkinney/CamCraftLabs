@@ -5,7 +5,7 @@
 
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, V, add, dot, scale, sub};
+use crate::geom::{Mesh, V, add, dot, scale, sub, unit};
 use crate::hole_open::{depths, frame, neighbours, off_axis, parallel, rim, side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::text::{f2, faces, tr};
@@ -85,7 +85,7 @@ fn curved_ends(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Vec<usize> {
             out.push(f.id);
         } else if f.kind == "cone" {
             for k in neighbours(brep, &[f.id]) {
-                if g.faces.contains(&k) || out.contains(&k) {
+                if g.faces.contains(&k) || out.contains(&k) || same_cone(brep, f.id, k) {
                     continue;
                 }
                 if let Some(o) = brep.faces.get(k)
@@ -97,6 +97,26 @@ fn curved_ends(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Vec<usize> {
         }
     }
     out
+}
+
+/// True when `a` and `b` are two faces of one cone, split along a seam: the surface runs smooth
+/// over the edge between them, so that edge is a seam of the cone and not a step between two
+/// cones (CamCraftLabs#1637). The reader's exact normals of the two faces agree along a seam; a
+/// file that gives none: the seam of a cone is its generatrix, a straight line.
+fn same_cone(brep: &Brep, a: usize, b: usize) -> bool {
+    let cone = |id: usize| brep.faces.get(id).is_some_and(|f| f.kind == "cone");
+    if !(cone(a) && cone(b)) {
+        return false;
+    }
+    brep.edges.iter().any(|e| {
+        e.faces.len() == 2
+            && e.faces.contains(&a)
+            && e.faces.contains(&b)
+            && match &e.normals {
+                Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,
+                None => e.line,
+            }
+    })
 }
 
 /// True for a face, not flat, whose rim round the hole rises and falls at one end, or that falls
