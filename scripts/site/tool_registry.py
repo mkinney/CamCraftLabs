@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 LABS_REPO = "mkinney/CamCraftLabs"
 SOURCE = "labs-source.json"  # in the folder of a taken page: where it is from (tool_pages.py)
 REPO = re.compile(r"mkinney/[A-Za-z0-9._-]+")
+STATES = ("prototype", "alpha", "pilot")  # the words that a person may set (tools.toml, `state`)
 
 
 def external_url(value: str) -> str:
@@ -40,6 +41,8 @@ def load() -> dict:
     for tool in tools:
         if "url" in tool:
             external_url(tool["url"])
+        if tool.get("state", STATES[0]) not in STATES or ("repo" in tool and "state" not in tool):
+            raise ValueError(f"{tool['id']}: state must be one of {', '.join(STATES)}")
     taken(registry)
     return registry
 
