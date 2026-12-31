@@ -182,6 +182,8 @@
   "undercut.none": "Geen enkele toegestane richting bereikt het.",
   "undercut.part": "Alleen {directions} bereiken er een deel van.",
   "undercut.what": "vlak {face} ({kind}, {area} mm2) is voor {percent}% onbereikbaar",
+  "unread.numbers": "Er is geen score, maat, aantal opspanningen of andere manier om het onderdeel te maken, omdat het bestand vlakken heeft die niet konden worden gelezen: {faces}",
+  "unread.verdict": "niet volledig gecontroleerd",
   "unread.what": "vlak {face} kon niet worden gelezen en is dus niet gecontroleerd",
   "verdict.easy": "eenvoudig",
   "verdict.hard": "moeilijk",

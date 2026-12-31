@@ -182,6 +182,8 @@
   "undercut.none": "Egyik megengedett irányból sem érhető el.",
   "undercut.part": "Csak egy része érhető el, és csak ezekből az irányokból: {directions}.",
   "undercut.what": "{face}. lap ({kind}, {area} mm2): {percent}%-a nem érhető el",
+  "unread.numbers": "Nincs megadva pontszám, méret, felfogásszám vagy más gyártási mód, mert a fájlban vannak nem beolvasható lapok: {faces}",
+  "unread.verdict": "nincs teljesen ellenőrizve",
   "unread.what": "{face}. lap: nem olvasható be, ezért nincs ellenőrizve",
   "verdict.easy": "könnyű",
   "verdict.hard": "nehéz",

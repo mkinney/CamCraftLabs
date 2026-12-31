@@ -182,6 +182,8 @@
   "undercut.none": "Ninguna dirección permitida llega a ella.",
   "undercut.part": "Solo {directions} llegan a una parte de ella.",
   "undercut.what": "la cara {face} ({kind}, {area} mm2) es inaccesible en un {percent}%",
+  "unread.numbers": "No se da puntuación, tamaño, número de amarres ni otra forma de fabricar la pieza, porque el archivo tiene caras que no se pudieron leer: {faces}",
+  "unread.verdict": "no revisada por completo",
   "unread.what": "la cara {face} no se pudo leer, así que no está revisada",
   "verdict.easy": "fácil",
   "verdict.hard": "difícil",

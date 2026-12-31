@@ -182,6 +182,8 @@
   "undercut.none": "Ingen tillåten riktning når den.",
   "undercut.part": "Endast {directions} når en del av den.",
   "undercut.what": "ytan {face} ({kind}, {area} mm2) är till {percent}% oåtkomlig",
+  "unread.numbers": "Ingen poäng, storlek, antal uppspänningar eller annat sätt att tillverka detaljen anges, eftersom filen har ytor som inte kunde läsas: {faces}",
+  "unread.verdict": "inte helt kontrollerad",
   "unread.what": "ytan {face} kunde inte läsas, så den är inte kontrollerad",
   "verdict.easy": "lätt",
   "verdict.hard": "svår",

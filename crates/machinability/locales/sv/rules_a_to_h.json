@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Titta på den här ytan själv: når en fräs den, och finns det skarpa innerhörn eller tunna väggar?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Programmet kan inte tala om det för dig.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Ytan är inte kontrollerad",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunde inte läsa den här ytan i filen, så ingen kontroll har tittat på den. Resten av detaljen är kontrollerad. Ett problem vid den här ytan finns inte i listan.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunde inte läsa den här ytan i filen, så ingen kontroll har tittat på den. Resten av detaljen är kontrollerad. Ett problem vid den här ytan finns inte i listan. En kontroll bredvid den här ytan kan vara ofullständig, och detaljens poäng och storlek anges inte.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Planera en andra process där fräsning inte når ytfinheten: hening eller rullpolering för urborrningar, slipning eller läppning för plana ytor, vald efter materialet.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "En annan maskin eller en verkstad för finbearbetning, mer hantering och högre kostnad; rullpolering kräver en duktil metall.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Planera ett finbearbetningsstick: ett extra skär med ett vasst verktyg och lägre matning, och ett wiper-vändskär på plana ytor från planfräsning.",

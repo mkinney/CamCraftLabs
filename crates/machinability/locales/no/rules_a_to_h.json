@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Se på denne flaten selv: kan en fres nå den, og er det skarpe innvendige hjørner eller tynne vegger?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Programmet kan ikke fortelle deg det.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Flate ikke kontrollert",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunne ikke lese denne flaten i filen, så ingen kontroll har sett på den. Resten av delen er kontrollert. Et problem ved denne flaten står ikke i listen.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunne ikke lese denne flaten i filen, så ingen kontroll har sett på den. Resten av delen er kontrollert. Et problem ved denne flaten står ikke i listen. En kontroll ved siden av denne flaten kan være ufullstendig, og det gis ingen poengsum eller størrelse for delen.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Planlegg en tilleggsprosess der fresing ikke når finishen: honing eller glattvalsing for boringer, sliping eller lapping for plane flater, valgt etter materialet.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "En annen maskin eller et verksted for overflatebearbeiding, mer håndtering og høyere kostnad; glattvalsing krever et duktilt metall.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Planlegg et finkutt: ett ekstra snitt med skarpt verktøy og lavere matehastighet, og et wiper-vendeskjær på planfreste flater.",

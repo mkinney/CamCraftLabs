@@ -239,7 +239,11 @@ pub fn mesh_face(
             uv_loops.push(out);
         }
     }
-    let whole = uv_loops.is_empty();
+    // A boundary whose loops came to nothing is no boundary, and not that of the whole surface.
+    let whole = loops.is_empty();
+    if uv_loops.is_empty() && !whole {
+        return Err("the face has no boundary".into());
+    }
     if whole {
         let (lp, uvs) = range_loop(chart, tol).ok_or("the face has no boundary")?;
         kept.push(lp);

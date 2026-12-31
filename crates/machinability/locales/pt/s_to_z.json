@@ -182,6 +182,8 @@
   "undercut.none": "Nenhuma direção permitida a alcança.",
   "undercut.part": "Só estas direções alcançam parte dela: {directions}.",
   "undercut.what": "face {face} ({kind}, {area} mm2): {percent}% fora de alcance",
+  "unread.numbers": "Não são indicados pontuação, tamanho, número de fixações nem outra forma de fabricar a peça, porque o arquivo tem faces que não foi possível ler: {faces}",
+  "unread.verdict": "não totalmente verificada",
   "unread.what": "não foi possível ler a face {face}, por isso ela não está verificada",
   "verdict.easy": "fácil",
   "verdict.hard": "difícil",

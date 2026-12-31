@@ -15,23 +15,30 @@ use monstertruck_topology::compress::{CompressedEdgeIndex, CompressedFace};
 /// open along them and ends nowhere (a full sphere or a full ring).
 fn is_seams(boundaries: &[Vec<CompressedEdgeIndex>]) -> bool {
     let all = || boundaries.iter().flatten();
-    all().all(|e| {
-        let again = |o: &&CompressedEdgeIndex| o.index == e.index;
-        all().filter(again).count() == 2
-            && all().any(|o| o.index == e.index && o.orientation != e.orientation)
-    })
+    // A loop without an edge is a damaged one.
+    boundaries.iter().all(|b| !b.is_empty())
+        && all().all(|e| {
+            let again = |o: &&CompressedEdgeIndex| o.index == e.index;
+            all().filter(again).count() == 2
+                && all().any(|o| o.index == e.index && o.orientation != e.orientation)
+        })
 }
 
 /// The face `f`, number `id` of the part, from the points of the edges for the mesh and the finer
 /// ones for the area; `k` is the millimetres of a model unit and `tol` the deflection in model units.
+/// Only a face that is `alone` in its shell can be a whole closed surface: next to another face it
+/// ends somewhere, and has a boundary there.
 pub fn read(
     id: usize,
-    f: &CompressedFace<Surface>,
+    (f, alone): (&CompressedFace<Surface>, bool),
     (polylines, fine): (&[Vec<V>], &[Vec<V>]),
     k: f64,
     tol: f64,
 ) -> Result<Face, String> {
     let closed = is_seams(&f.boundaries);
+    if closed && !alone {
+        return Err("the face has no boundary".into());
+    }
     let bounds = |lines: &[Vec<V>]| {
         if closed {
             Vec::new()
@@ -101,6 +108,26 @@ pub fn read(
         face.concave = Some(away != f.orientation);
     }
     Ok(face)
+}
+
+/// Whether the points of an edge lie on the plane or the cylinder of the face, within `tol`. The chart of
+/// another surface refuses a point that does not lie on it when the face is read.
+pub fn lies_on(f: &CompressedFace<Surface>, line: &[V], tol: f64) -> bool {
+    match &f.surface {
+        Surface::ElementarySurface(ElementarySurface::Plane(pl)) => {
+            let chart = plane_chart(pl);
+            let n = unit(cross(chart.x, chart.y));
+            line.iter().all(|q| dot(sub(*q, chart.o), n).abs() <= tol)
+        }
+        Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
+            let off = |ch: &mesh::CylinderChart, q: V| {
+                let d = sub(q, ch.o);
+                (len(sub(d, scale(ch.axis, dot(d, ch.axis)))) - ch.r).abs()
+            };
+            cylinder_chart(c, &f.surface).is_ok_and(|ch| line.iter().all(|q| off(&ch, *q) <= tol))
+        }
+        _ => true,
+    }
 }
 
 /// The boundary loops of a face as 3D points (not closed), from the edge polylines.

@@ -55,7 +55,10 @@ fn summary(a: &Analysis) -> String {
     }
     format!(
         "{by:?} setups {} {:?} score {:.1} {}",
-        a.setups, a.setup_directions, a.score, a.verdict
+        a.setups.unwrap_or_default(),
+        a.setup_directions,
+        a.score,
+        a.verdict
     )
 }
 

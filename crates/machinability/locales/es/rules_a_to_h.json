@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Mire usted mismo esta cara: ¿puede llegar una fresa a ella, y hay esquinas interiores vivas o paredes delgadas?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "El programa no puede decírselo.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Cara no revisada",
-  "machinability.rule.MACH-FACE-UNREAD.why": "El programa no pudo leer esta cara del archivo, así que ninguna comprobación la ha mirado. El resto de la pieza está revisado. Un problema en esta cara no aparece en la lista.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "El programa no pudo leer esta cara del archivo, así que ninguna comprobación la ha mirado. El resto de la pieza está revisado. Un problema en esta cara no aparece en la lista. Una comprobación junto a esta cara puede estar incompleta, y no se dan la puntuación ni el tamaño de la pieza.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Prevea un segundo proceso donde el fresado no alcance el acabado: bruñido con piedras o con rodillos para los agujeros mandrinados, rectificado o lapeado para las caras planas, elegido según el material.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Otra máquina o un taller de acabado, más manipulación y un coste mayor; el bruñido con rodillos necesita un metal dúctil.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Prevea una pasada de acabado: un corte adicional con una herramienta afilada y un avance más lento, y una plaquita rascadora (wiper) en las superficies planas obtenidas por planeado.",

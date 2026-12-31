@@ -182,6 +182,8 @@
   "undercut.none": "Keine zulässige Richtung erreicht sie.",
   "undercut.part": "Nur {directions} erreichen einen Teil davon.",
   "undercut.what": "Fläche {face} ({kind}, {area} mm2) ist zu {percent}% nicht erreichbar",
+  "unread.numbers": "Es gibt keine Punktzahl, keine Größe, keine Anzahl der Aufspannungen und keinen anderen Weg zur Herstellung des Teils, weil die Datei Flächen hat, die nicht gelesen werden konnten: {faces}",
+  "unread.verdict": "nicht vollständig geprüft",
   "unread.what": "Fläche {face} konnte nicht gelesen werden und ist deshalb nicht geprüft",
   "verdict.easy": "einfach",
   "verdict.hard": "schwierig",

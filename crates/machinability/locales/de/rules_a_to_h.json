@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Diese Fläche selbst ansehen: Erreicht ein Fräser sie, und gibt es scharfe Innenecken oder dünne Wände?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Das Programm kann es Ihnen nicht sagen.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Fläche nicht geprüft",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Das Programm konnte diese Fläche der Datei nicht lesen, deshalb hat keine Prüfung sie angesehen. Der Rest des Teils ist geprüft. Ein Problem an dieser Fläche steht nicht in der Liste.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Das Programm konnte diese Fläche der Datei nicht lesen, deshalb hat keine Prüfung sie angesehen. Der Rest des Teils ist geprüft. Ein Problem an dieser Fläche steht nicht in der Liste. Eine Prüfung neben dieser Fläche kann unvollständig sein, und Punktzahl und Größe des Teils werden nicht angegeben.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Ein zweites Verfahren einplanen, wo das Fräsen die Oberflächengüte nicht erreicht: Honen oder Rollieren für Bohrungen, Schleifen oder Läppen für ebene Flächen, passend zum Werkstoff gewählt.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Eine weitere Maschine oder ein Betrieb für die Fertigbearbeitung, mehr Handhabung und höhere Kosten; Rollieren erfordert ein duktiles Metall.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Einen Schlichtgang einplanen: einen zusätzlichen Schnitt mit scharfem Werkzeug und langsamerem Vorschub sowie eine Wiper-Wendeschneidplatte auf plangefrästen ebenen Flächen.",

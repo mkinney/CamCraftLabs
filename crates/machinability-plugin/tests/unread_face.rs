@@ -6,10 +6,14 @@
 #[path = "../../machinability-web/tests/stepgen/mod.rs"]
 mod stepgen;
 
+#[allow(dead_code)] // the other test files use the rest
+mod schema_check;
+
 use machinability::Settings;
 use machinability::brep::UNREAD;
 use machinability_plugin::list::Saved;
 use machinability_plugin::report::{Cell, screen};
+use machinability_plugin::requirement::{Verdict, judge};
 use machinability_plugin::{rate, whole};
 use machinability_web::step::read_to_rate;
 
@@ -65,4 +69,43 @@ fn what_changes_or_plans_a_part_refuses_it_and_names_the_face() {
         machinability_plugin::make_it::sheet(&block(3.0), "b", &Settings::default(), &answers);
     assert_eq!(page.err().as_deref(), Some(why));
     assert_eq!(whole(&read_to_rate(&block(0.0)).expect("read")), Ok(()));
+}
+
+/// No number of the whole part goes to the panel or to an agent, and no requirement passes on what
+/// nobody looked at.
+#[test]
+fn no_score_and_no_passed_requirement_for_a_part_that_is_not_wholly_known() {
+    let bodies = ["Body1".to_string()];
+    let r = rate(&block(3.0), &Settings::default(), &bodies, &[]).expect("rated");
+    schema_check::check("rate.schema.json", &r.reply);
+    assert_eq!(r.reply["reply_format"], 2);
+    assert_eq!(r.reply["unread"], serde_json::json!([0]));
+    assert!(r.reply["score"].is_null() && r.reply["setups"].is_null());
+    let calls = r.reply["findings"].as_array().expect("findings").iter();
+    let calls: Vec<_> = calls.map(|f| f["fix_calls"].clone()).collect();
+    assert!(
+        calls.iter().all(|c| c == &serde_json::json!([])),
+        "{calls:?}"
+    );
+    let (_, all) = top(&block(3.0));
+    for word in ["easy", "Score", "setup:"] {
+        assert!(!all.contains(word), "{word}: {all}");
+    }
+    assert!(all.contains("Not fully checked."), "{all}");
+
+    let verdict = |line: &str| judge(line, &r.analysis).verdict;
+    for line in [
+        "score>=70 setups<=2 no \"cannot be made\"",
+        "score>=70",
+        "setups<=2",
+        "no \"cannot be made\"",
+        "no MACH-UNDERCUT",
+    ] {
+        assert_eq!(verdict(line), Verdict::NeedsReview, "{line}");
+    }
+    assert_eq!(verdict("no MACH-FACE-UNREAD"), Verdict::Failed);
+    // The same block with a good top passes, in the first format.
+    let r = rate(&block(0.0), &Settings::default(), &bodies, &[]).expect("rated");
+    assert_eq!(r.reply["reply_format"], 1);
+    assert_eq!(judge("setups<=2", &r.analysis).verdict, Verdict::Passed);
 }

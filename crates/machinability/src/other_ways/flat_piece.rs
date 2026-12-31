@@ -113,15 +113,83 @@ fn holds(t: &[Flat; 3], q: Flat) -> bool {
     s.iter().all(|x| *x > 0.0) || s.iter().all(|x| *x < 0.0)
 }
 
+/// The corners of the box round the points.
+fn frame(points: impl Iterator<Item = Flat>) -> (Flat, Flat) {
+    points.fold(([f64::MAX; 2], [f64::MIN; 2]), |(lo, hi), q| {
+        (
+            [0, 1].map(|k| lo[k].min(q[k])),
+            [0, 1].map(|k| hi[k].max(q[k])),
+        )
+    })
+}
+
+fn apart((lo, hi): (Flat, Flat), (low, high): (Flat, Flat)) -> bool {
+    (0..2).any(|k| hi[k] < low[k] || high[k] < lo[k])
+}
+
+/// The most cells of a [`Leg`] along each of its sides.
+const CELLS: usize = 128;
+
+/// A leg in the flat, with its triangles sorted into the cells of a grid: a sheet with many holes has
+/// thousands of them, and a point is looked for in one cell only.
+struct Leg {
+    triangles: Vec<[Flat; 3]>,
+    frame: (Flat, Flat),
+    n: usize,
+    /// The triangles that touch each cell.
+    cells: Vec<Vec<usize>>,
+}
+
+impl Leg {
+    fn new(triangles: Vec<[Flat; 3]>) -> Self {
+        let n = (triangles.len() as f64).sqrt().ceil() as usize;
+        let n = n.clamp(1, CELLS);
+        let mut leg = Leg {
+            frame: frame(triangles.iter().flatten().copied()),
+            triangles,
+            n,
+            cells: vec![Vec::new(); n * n],
+        };
+        for (i, t) in leg.triangles.iter().enumerate() {
+            let (lo, hi) = frame(t.iter().copied());
+            let (lo, hi) = (leg.cell(lo), leg.cell(hi));
+            for x in lo[0]..=hi[0] {
+                for y in lo[1]..=hi[1] {
+                    if let Some(c) = leg.cells.get_mut(x * n + y) {
+                        c.push(i);
+                    }
+                }
+            }
+        }
+        leg
+    }
+
+    /// The cell of a point; one outside the leg has the nearest cell.
+    fn cell(&self, q: Flat) -> [usize; 2] {
+        let (lo, hi) = self.frame;
+        [0, 1].map(|k| {
+            let at = (q[k] - lo[k]) / (hi[k] - lo[k]).max(f64::MIN_POSITIVE);
+            ((at * self.n as f64).max(0.0) as usize).min(self.n - 1)
+        })
+    }
+
+    fn holds(&self, q: Flat) -> bool {
+        let [x, y] = self.cell(q);
+        let near = self.cells.get(x * self.n + y);
+        let mut near = near.into_iter().flatten();
+        near.any(|&i| self.triangles.get(i).is_some_and(|t| holds(t, q)))
+    }
+}
+
 /// Whether two legs lie on each other in the flat by more than the thickness `t`.
 pub(super) fn laps(brep: &Brep, l: &Laying, t: f64) -> bool {
     let legs = l.pieces.iter().filter(|(x, _)| x.round.is_none());
-    let legs: Vec<Vec<[Flat; 3]>> = legs.map(|p| triangles(brep, p)).collect();
-    let on = |leg: &Vec<[Flat; 3]>, q: Flat| leg.iter().any(|x| holds(x, q));
+    let legs: Vec<Leg> = legs.map(|p| Leg::new(triangles(brep, p))).collect();
     // Well inside the leg: the point and four points round it.
-    let within = |leg: &Vec<[Flat; 3]>, q: Flat| {
+    let within = |leg: &Leg, q: Flat| {
         let round = [[0.0, 0.0], [t, 0.0], [-t, 0.0], [0.0, t], [0.0, -t]];
-        round.iter().all(|r| on(leg, [q[0] + r[0], q[1] + r[1]]))
+        let mut round = round.iter().map(|r| [q[0] + r[0], q[1] + r[1]]);
+        round.all(|q| leg.holds(q))
     };
     let points = |x: &[Flat; 3]| -> Vec<Flat> {
         let n = STEPS as f64;
@@ -135,10 +203,18 @@ pub(super) fn laps(brep: &Brep, l: &Laying, t: f64) -> bool {
     };
     legs.iter().enumerate().any(|(i, a)| {
         let others = legs.iter().skip(i + 1);
-        others.into_iter().any(|b| {
-            let (small, large) = if a.len() < b.len() { (a, b) } else { (b, a) };
-            let mut all = small.iter().flat_map(points);
-            all.any(|q| within(small, q) && within(large, q))
-        })
+        others
+            .into_iter()
+            .filter(|b| !apart(a.frame, b.frame))
+            .any(|b| {
+                let (small, large) = if a.triangles.len() < b.triangles.len() {
+                    (a, b)
+                } else {
+                    (b, a)
+                };
+                let near = |x: &&[Flat; 3]| !apart(frame(x.iter().copied()), large.frame);
+                let mut all = small.triangles.iter().filter(near).flat_map(points);
+                all.any(|q| within(large, q) && within(small, q))
+            })
     })
 }

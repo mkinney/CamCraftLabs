@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Nézze meg ezt a lapot saját maga: eléri-e a maró, és vannak-e éles belső sarkok vagy vékony falak?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "A program ezt nem tudja megmondani.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Nem ellenőrzött lap",
-  "machinability.rule.MACH-FACE-UNREAD.why": "A program nem tudta beolvasni a fájlnak ezt a lapját, ezért egyik ellenőrzés sem nézte meg. Az alkatrész többi része ellenőrizve van. Az ezen a lapon lévő hiba nincs a listában.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "A program nem tudta beolvasni a fájlnak ezt a lapját, ezért egyik ellenőrzés sem nézte meg. Az alkatrész többi része ellenőrizve van. Az ezen a lapon lévő hiba nincs a listában. A lap melletti ellenőrzés hiányos lehet, és az alkatrész pontszáma és mérete nincs megadva.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Tervezzen utólagos eljárást ott, ahol a marás nem éri el a felületi minőséget: furatokhoz hónolást vagy görgőzést, sík lapokhoz köszörülést vagy leppelést, az anyaghoz választva.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Egy másik gép vagy finommegmunkáló műhely, több mozgatás és magasabb költség; a görgőzéshez képlékeny fém kell.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Tervezzen simító fogást: egy további fogást éles szerszámmal és kisebb előtolással, síkmaróval mart sík lapokon pedig simítóélű (wiper) váltólapkával.",

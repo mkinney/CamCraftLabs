@@ -198,6 +198,8 @@
   "undercut.none": "Nedosáhne na ni žádný povolený směr.",
   "undercut.part": "Na její část dosáhnou jen směry: {directions}.",
   "undercut.what": "plocha {face} ({kind}, {area} mm2) je z {percent}% nedosažitelná",
+  "unread.numbers": "Skóre, rozměry, počet upnutí ani jiný způsob výroby součásti se neuvádějí, protože soubor obsahuje plochy, které nelze načíst: {faces}",
+  "unread.verdict": "není zcela zkontrolováno",
   "unread.what": "plochu {face} nelze načíst, proto není zkontrolovaná",
   "verdict.easy": "snadné",
   "verdict.hard": "obtížné",

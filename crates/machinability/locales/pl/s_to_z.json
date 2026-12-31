@@ -198,6 +198,8 @@
   "undercut.none": "Nie sięga do niej żaden dozwolony kierunek.",
   "undercut.part": "Do jej części sięgają tylko kierunki: {directions}.",
   "undercut.what": "powierzchnia {face} ({kind}, {area} mm2) jest w {percent}% niedostępna",
+  "unread.numbers": "Nie podano wyniku, wymiarów, liczby zamocowań ani innego sposobu wykonania części, ponieważ plik zawiera powierzchnie, których nie można odczytać: {faces}",
+  "unread.verdict": "nie w pełni sprawdzona",
   "unread.what": "nie można odczytać powierzchni {face}, więc nie jest sprawdzona",
   "verdict.easy": "łatwa",
   "verdict.hard": "trudna",

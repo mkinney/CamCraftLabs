@@ -7,7 +7,8 @@ use crate::chart::normal_at;
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh;
 pub use crate::read_error::ReadError;
-use crate::surfaces::{surface_name, unread_surfaces};
+use crate::shell_audit::{self, Kept, Outcome};
+use crate::surfaces::{Entities, bare, shell_faces, surface_name, unread_surfaces};
 use crate::{shell_face, stand_in, voids};
 use machinability::brep::{Brep, Edge, UNREAD};
 use machinability::geom::{V, cross, dot, scale};
@@ -113,7 +114,8 @@ pub fn read_capped(text: &str, deflection: f64, most: usize) -> Result<Brep, Rea
 
 /// The part for a rating (CamCraftLabs#1630): as [`read`], but a face that cannot be read does not
 /// refuse the part. Its place is closed by a stand-in of the kind [`UNREAD`], about which the
-/// analysis says only that it is not checked. For nothing that measures or changes the part.
+/// analysis says only that it is not checked. For nothing that measures or changes the part. When the
+/// edges round such a face are in doubt too, or a face is missing beside it, the part is refused.
 pub fn read_to_rate(text: &str) -> Result<Brep, ReadError> {
     let limits = Limits {
         most: MAX_TRIANGLES,
@@ -163,12 +165,13 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
     }
     // A face on a surface kind that the reader does not take is named with its kind, before
     // the conversion fails on it with a bare lookup error.
-    let refused = unread_surfaces(text);
+    let plain = bare(text);
+    let entities = Entities::new(&plain);
+    let refused = unread_surfaces(&entities);
     if let Some((_, e)) = refused.first().filter(|_| !limits.stand_ins) {
         return Err(e.clone().into());
     }
-    let refused: Vec<usize> = refused.into_iter().map(|(id, _)| id).collect();
-    let planes = (!refused.is_empty()).then(|| stand_in::planes(text));
+    let planes = (!refused.is_empty()).then(|| stand_in::planes(text, &plain, &entities));
     let table = Table::from_step(planes.as_deref().unwrap_or(text))
         .map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
@@ -183,35 +186,45 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
         edges: Vec::new(),
     };
     let mut shells = Vec::new();
+    // The faces that the file lists, and those of them that were not read.
+    let (mut listed, mut unread) = (0, refused.clone());
     for id in ids {
         let Some(shell) = table.shell.get(&id) else {
             continue;
         };
-        let cs = table
-            .to_compressed_shell(shell)
-            .map_err(|e| format!("shell #{id} cannot be converted: {e}"))?;
+        let kept = shell_audit::convert(&table, id, shell, listed)?;
+        listed += kept.listed;
         let base = b.faces.len();
-        add_shell(&mut b, &cs, k, deflection, limits, &refused)?;
+        unread.extend(add_shell(&mut b, &kept, k, deflection, limits, &refused)?);
         shells.push((id, base..b.faces.len()));
+    }
+    // With a face missing (CamCraftLabs#1656) the numbers of the page are not those of the file, and
+    // a face that was not read would be marked as another one.
+    let all_there = listed == b.faces.len() && listed == shell_faces(&entities).len();
+    if let Some((_, e)) = unread.first().filter(|_| !all_there) {
+        return Err(e.clone().into());
     }
     if b.faces.iter().all(|f| f.kind == UNREAD) {
         return Err("no face of the part can be read".into());
     }
-    voids::turn(&mut b, &shells, text);
+    voids::turn(&mut b, &shells, &entities);
     finish(&mut b);
     Ok(b)
 }
 
-type Shell = CompressedShell<Point3, Curve3D, Surface>;
+pub(crate) type Shell = CompressedShell<Point3, Curve3D, Surface>;
 
+/// Adds the faces and edges of a shell. Gives the faces whose surface does not fit their boundary, each
+/// with its number and the error; `refused` are those of a kind that is not read.
 fn add_shell(
     b: &mut Brep,
-    cs: &Shell,
+    kept: &Kept,
     k: f64,
     deflection: f64,
     limits: Limits,
-    refused: &[usize],
-) -> Result<(), ReadError> {
+    refused: &[(usize, String)],
+) -> Result<Vec<(usize, String)>, ReadError> {
+    let cs = &kept.shell;
     let most = limits.most;
     let tol = deflection / k;
     // In a closed shell each step of an edge is a side of two triangles, so more than 3/2 steps
@@ -235,26 +248,44 @@ fn add_shell(
         .map(|e| edge_points(&e.curve, tol * 0.01))
         .collect();
     let base = b.faces.len();
-    for (i, f) in cs.faces.iter().enumerate() {
+    let mut outcomes = Vec::with_capacity(cs.faces.len());
+    let (mut unfit, mut first) = (Vec::new(), None);
+    for (i, (f, number)) in cs.faces.iter().zip(&kept.numbers).enumerate() {
         let id = base + i;
-        let read = if refused.contains(&id) {
-            Err("this kind of surface is not read".to_string())
-        } else {
-            shell_face::read(id, f, (&polylines, &fine), k, tol)
-        };
-        let face = match read {
-            Ok(face) => face,
-            Err(e) if !limits.stand_ins => {
-                let name = surface_name(&f.surface);
-                return Err(format!("face {id} ({name}): {e}").into());
+        let kind = refused.iter().find(|(n, _)| n == number);
+        let read = match kind {
+            Some((_, e)) => Err((Outcome::Kind, e.clone())),
+            None => {
+                let alone = kept.listed == 1;
+                shell_face::read(id, (f, alone), (&polylines, &fine), k, tol).map_err(|e| {
+                    let name = surface_name(&f.surface);
+                    (Outcome::Unfit, format!("face {number} ({name}): {e}"))
+                })
             }
-            Err(_) => stand_in::face(id, &shell_face::loops(&f.boundaries, &polylines), k),
         };
+        let (face, outcome) = match read {
+            Ok(face) => (face, Outcome::Read),
+            Err((_, e)) if !limits.stand_ins => return Err(e.into()),
+            Err((outcome, e)) => {
+                first.get_or_insert_with(|| e.clone());
+                if outcome == Outcome::Unfit {
+                    unfit.push((*number, e));
+                }
+                let loops = shell_face::loops(&f.boundaries, &polylines);
+                (stand_in::face(id, &loops, k), outcome)
+            }
+        };
+        outcomes.push(outcome);
         triangles += face.triangles.len();
         if triangles > most {
             return Err(ReadError::TooLarge { most });
         }
         b.faces.push(face);
+    }
+    if let Some(e) = first
+        && !shell_audit::is_sound(cs, &outcomes, &polylines, DEFLECTION / k)
+    {
+        return Err(e.into());
     }
     stand_in::turn(&mut b.faces[base..]);
     // Edges with exactly two faces (a seam edge has one face twice and is left out).
@@ -293,7 +324,7 @@ fn add_shell(
             normals,
         });
     }
-    Ok(())
+    Ok(unfit)
 }
 
 /// Points of an edge curve from its start to its end, by the mesh tolerance and angle.

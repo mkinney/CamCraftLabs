@@ -182,6 +182,8 @@
   "undercut.none": "Mikään sallittu suunta ei ulotu pintaan.",
   "undercut.part": "Vain nämä suunnat ulottuvat osaan pinnasta: {directions}.",
   "undercut.what": "pinnasta {face} ({kind}, {area} mm2) on {percent} % ulottumattomissa",
+  "unread.numbers": "Pisteitä, kokoa, kiinnitysten määrää tai muuta valmistustapaa ei anneta, koska tiedostossa on pintoja, joita ei voitu lukea: {faces}",
+  "unread.verdict": "ei täysin tarkistettu",
   "unread.what": "pintaa {face} ei voitu lukea, joten sitä ei ole tarkistettu",
   "verdict.easy": "helppo",
   "verdict.hard": "vaikea",

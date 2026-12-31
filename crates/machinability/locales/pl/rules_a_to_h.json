@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Proszę samodzielnie obejrzeć tę powierzchnię: czy frez może do niej dotrzeć i czy są tam ostre naroża wewnętrzne lub cienkie ścianki?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Program nie może tego powiedzieć.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Powierzchnia niesprawdzona",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Program nie mógł odczytać tej powierzchni z pliku, więc żadna kontrola jej nie objęła. Reszta części jest sprawdzona. Problemu przy tej powierzchni nie ma na liście.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Program nie mógł odczytać tej powierzchni z pliku, więc żadna kontrola jej nie objęła. Reszta części jest sprawdzona. Problemu przy tej powierzchni nie ma na liście. Kontrola obok tej powierzchni może być niepełna, a wynik i wymiary części nie są podawane.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Zaplanuj drugi proces tam, gdzie frezowanie nie daje wymaganej jakości powierzchni: honowanie lub nagniatanie rolkowe otworów, szlifowanie lub docieranie płaskich powierzchni, dobrane do materiału.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Inna obrabiarka lub zakład obróbki wykańczającej, więcej przekładania części i wyższy koszt; nagniatanie rolkowe wymaga metalu plastycznego.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Zaplanuj przejście wykańczające: jedno dodatkowe przejście ostrym narzędziem z mniejszym posuwem, a na powierzchniach frezowanych głowicą płytkę dogładzającą.",

@@ -148,7 +148,33 @@ fn not_run(id: &str) -> String {
     )
 }
 
+/// A term against a part with a face that could not be read (CamCraftLabs#1630). A finding on the other
+/// faces fails it; else nobody knows, because no check looked at that face. None: the term is decided as
+/// for any other part.
+fn unread(c: &Clause, a: &Analysis) -> Option<Check> {
+    let own = machinability::unread::RULE;
+    let face = a.unread.first()?;
+    let found = a.report.findings.iter().filter(|f| f.rule_id != own);
+    let failed = match c {
+        Clause::Score(..) | Clause::Setups(..) => false,
+        Clause::No(What::Any) => found.count() > 0,
+        Clause::No(What::Severity(s)) => {
+            found.filter(|f| severity_id(&f.severity) == *s).count() > 0
+        }
+        Clause::No(What::Rule(id)) if id == own => return None,
+        Clause::No(What::Rule(id)) => found.filter(|f| f.rule_id == *id).count() > 0,
+    };
+    (!failed).then(|| Check {
+        clause: c.text(),
+        verdict: Verdict::NeedsReview,
+        why: machinability::unread::what(*face),
+    })
+}
+
 fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
+    if let Some(open) = unread(c, a) {
+        return Ok(open);
+    }
     let found = &a.report.findings;
     let (holds, why) = match c {
         Clause::Score(op, limit) => {
@@ -158,14 +184,11 @@ fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
                 tf("requirement.score", &[("score", &format!("{shown:.0}"))]),
             )
         }
-        Clause::Setups(op, limit) => (
-            op.holds(a.setups as f64, *limit),
-            tn(
-                ("requirement.setups.one", "requirement.setups.other"),
-                a.setups,
-                &[],
-            ),
-        ),
+        Clause::Setups(op, limit) => {
+            let n = a.setups.unwrap_or_default();
+            let forms = ("requirement.setups.one", "requirement.setups.other");
+            (op.holds(n as f64, *limit), tn(forms, n, &[]))
+        }
         Clause::No(What::Any) => (
             found.is_empty(),
             tn(

@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Se selv på denne flade: kan en fræser nå den, og er der skarpe indvendige hjørner eller tynde vægge?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Programmet kan ikke fortælle dig det.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Flade ikke kontrolleret",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunne ikke læse denne flade i filen, så ingen kontrol har set på den. Resten af delen er kontrolleret. Et problem ved denne flade står ikke på listen.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Programmet kunne ikke læse denne flade i filen, så ingen kontrol har set på den. Resten af delen er kontrolleret. Et problem ved denne flade står ikke på listen. En kontrol ved siden af denne flade kan være ufuldstændig, og der gives ingen score eller størrelse for delen.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Planlæg en ekstra proces, hvor fræsning ikke kan give den krævede overfladefinish: honing eller rulleglatning til boringer, slibning eller lapning til plane flader, valgt efter materialet.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "En maskine mere eller et værksted for overfladebearbejdning, mere håndtering og en højere pris; rulleglatning kræver et duktilt metal.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Planlæg en sletspån: et ekstra snit med et skarpt værktøj og en lavere tilspænding, og en wiper-skæreplatte til planfræsede flader.",

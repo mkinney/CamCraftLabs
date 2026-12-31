@@ -11,6 +11,7 @@ pub mod fixweb;
 pub mod mesh;
 pub mod read_error;
 pub mod report;
+mod shell_audit;
 mod shell_face;
 mod stand_in;
 pub mod step;

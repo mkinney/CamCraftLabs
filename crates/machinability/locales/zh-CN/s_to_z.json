@@ -182,6 +182,8 @@
   "undercut.none": "任何允许的方向都无法到达。",
   "undercut.part": "只有 {directions} 能到达其中一部分。",
   "undercut.what": "{kind} 面 {face}（{area} mm2）有 {percent}% 无法到达",
+  "unread.numbers": "不给出评分、尺寸、装夹次数或其他制造方法，因为文件中有无法读取的面：{faces}",
+  "unread.verdict": "未完全检查",
   "unread.what": "面 {face} 无法读取，因此未检查",
   "verdict.easy": "容易",
   "verdict.hard": "困难",

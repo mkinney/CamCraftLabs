@@ -32,10 +32,16 @@ pub struct Mark {
 #[derive(Debug, Clone, Serialize)]
 pub struct Analysis {
     pub file: String,
-    /// 0 to 100. Capped when the part cannot be made as designed.
+    /// 0 to 100. Capped when the part cannot be made as designed. Not a number (`null` in JSON) when a
+    /// face could not be read: see `unread`.
     pub score: f64,
     pub verdict: String,
-    pub setups: usize,
+    /// None when a face could not be read, as `bbox_size`.
+    pub setups: Option<usize>,
+    /// The faces that could not be read (CamCraftLabs#1630). With one, nothing that needs the whole part
+    /// is given, and `setups_text` says so.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unread: Vec<usize>,
     /// The sides the setups come from, in plain words (`top`, `bottom`, `top-front` ...).
     pub setup_directions: Vec<String>,
     /// The setups for the score line, for example `2 setups: top, bottom`.
@@ -60,7 +66,8 @@ pub struct Analysis {
     /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
     /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
     pub summary: String,
-    pub bbox_size: V,
+    pub bbox_size: Option<V>,
+    /// Not a number when a face could not be read, as `score`.
     pub volume: f64,
     /// The number of B-rep faces read, and the smallest tool radius the checks used (mm).
     pub faces: usize,
@@ -98,6 +105,15 @@ pub struct Analysis {
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    if crate::unread::faces(brep).is_empty() {
+        whole(file, brep, s)
+    } else {
+        crate::unread::analyze(file, brep, s)
+    }
+}
+
+/// The analysis of a part whose faces are all known.
+pub(crate) fn whole(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
     crate::bore::validate(brep, s)?;
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
@@ -228,7 +244,6 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         specs::cite(&mut hits, m);
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
-    crate::unread::settle(&rules, brep, &mut hits);
     let seen = (&round.floor[..], &setup_plan[..]);
     crate::advice::add(&rules, (brep, &mesh), s, seen, &mut hits);
     // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
@@ -306,7 +321,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         file: file.into(),
         score,
         verdict: crate::verdict::verdict(impossible, sheet.is_some(), score),
-        setups: set.len(),
+        setups: Some(set.len()),
+        unread: Vec::new(),
         setups_text: setups_text(&setup_directions),
         setup_plan_text: plan::text(&setup_plan),
         hold_ways,
@@ -314,7 +330,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         other_ways,
         setup_plan,
         setup_directions,
-        bbox_size: size,
+        bbox_size: Some(size),
         volume: brep.volume,
         faces: brep.faces.len(),
         tool_min_radius: s.tool_min_radius,

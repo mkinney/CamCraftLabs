@@ -4,7 +4,7 @@
 //! Provenance: our own code; the plane of a loop is Newell's method (textbook geometry).
 
 use crate::mesh::{PlaneChart, mesh_face};
-use crate::surfaces::{UNREAD_SURFACES, entity_table};
+use crate::surfaces::{DATA, Entities, Entity, UNREAD_SURFACES, refs};
 use machinability::brep::{Face, UNREAD};
 use machinability::geom::{V, add, cross, len, scale, sub, unit};
 use std::collections::BTreeSet;
@@ -110,39 +110,33 @@ pub fn turn(faces: &mut [Face]) {
 }
 
 /// The STEP text with a plane in place of each surface that the reader does not take, so that the
-/// other faces of the shell are still read. The faces on such a plane get stand-ins.
-pub fn planes(text: &str) -> String {
-    let all = entity_table(text);
-    let numbers = all.iter().filter_map(|(id, _, _)| id.parse::<u64>().ok());
-    // A complex entity is not in the table; its number is only known to be another one.
-    let refs = text.split('#').skip(1).filter_map(|s| {
-        let end = s.find(|c: char| !c.is_ascii_digit()).unwrap_or(s.len());
-        s[..end].parse::<u64>().ok()
-    });
-    let free = numbers.chain(refs).max().unwrap_or(0) + 1;
-    let mut out = text.to_string();
-    for (id, kind, args) in &all {
-        if UNREAD_SURFACES.iter().any(|(k, _)| k == kind) {
-            let old = format!("{kind}{args}");
-            let at = out.match_indices(&old).map(|(i, _)| i).find(|i| {
-                let before = out[..*i].trim_end().trim_end_matches('=').trim_end();
-                before.ends_with(&format!("#{id}"))
-            });
-            if let Some(i) = at {
-                out.replace_range(i..i + old.len(), &format!("PLANE('',#{})", free + 3));
-            }
-        }
-    }
-    let place = format!(
-        "DATA;\n#{}=CARTESIAN_POINT('',(0.,0.,0.));\n#{}=DIRECTION('',(0.,0.,1.));\n\
+/// other faces of the shell are still read. The faces on such a plane get stand-ins. `all` are the
+/// entities of the text, and `plain` the text that they were found in ([`crate::surfaces::bare`]).
+pub fn planes(text: &str, plain: &str, all: &Entities) -> String {
+    // A complex entity is not among the entities; its number is only known to be another one.
+    let used = refs(plain).into_iter().max().unwrap_or(0);
+    let free = |k: u64| used.saturating_add(k);
+    let is_unread = |e: &&Entity| UNREAD_SURFACES.iter().any(|(k, _)| *k == e.kind);
+    let mut out = String::with_capacity(text.len());
+    let mut from = plain.find(DATA).map_or(0, |i| i + DATA.len());
+    out.push_str(&text[..from]);
+    out.push_str(&format!(
+        "\n#{}=CARTESIAN_POINT('',(0.,0.,0.));\n#{}=DIRECTION('',(0.,0.,1.));\n\
          #{}=DIRECTION('',(1.,0.,0.));\n#{}=AXIS2_PLACEMENT_3D('',#{},#{},#{});",
-        free,
-        free + 1,
-        free + 2,
-        free + 3,
-        free,
-        free + 1,
-        free + 2
-    );
-    out.replacen("DATA;", &place, 1)
+        free(1),
+        free(2),
+        free(3),
+        free(4),
+        free(1),
+        free(2),
+        free(3)
+    ));
+    // The entities stand in the order of the text.
+    for e in all.list.iter().filter(is_unread) {
+        out.push_str(&text[from..e.at.start]);
+        out.push_str(&format!("PLANE('',#{})", free(4)));
+        from = e.at.end;
+    }
+    out.push_str(&text[from..]);
+    out
 }

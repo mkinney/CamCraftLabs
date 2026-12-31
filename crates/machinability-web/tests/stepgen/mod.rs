@@ -14,6 +14,10 @@ pub const Y: P = [0.0, 1.0, 0.0];
 pub const Z: P = [0.0, 0.0, 1.0];
 
 #[allow(dead_code)] // each test file compiles this module for itself
+pub mod damage;
+#[allow(dead_code)]
+pub mod solids;
+#[allow(dead_code)]
 pub mod whole;
 
 /// Writes closed shells: points, lines, circles, planes, B-spline surfaces and faces.

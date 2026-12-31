@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Guardi questa faccia di persona: una fresa può raggiungerla, e ci sono spigoli interni vivi o pareti sottili?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Il programma non può dirlo.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Faccia non controllata",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Il programma non ha potuto leggere questa faccia del file, quindi nessun controllo l'ha esaminata. Il resto del pezzo è controllato. Un problema su questa faccia non è nell'elenco.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Il programma non ha potuto leggere questa faccia del file, quindi nessun controllo l'ha esaminata. Il resto del pezzo è controllato. Un problema su questa faccia non è nell'elenco. Un controllo accanto a questa faccia può essere incompleto, e il punteggio e le dimensioni del pezzo non sono indicati.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Prevedi un secondo processo dove la fresatura non raggiunge la finitura: levigatura o rullatura per i fori, rettifica o lappatura per le facce piane, scelto in base al materiale.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Un'altra macchina o un'officina di finitura, più movimentazione e un costo più alto; la rullatura richiede un metallo duttile.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Prevedi una passata di finitura: un taglio in più con un utensile affilato e un avanzamento più lento, e un inserto raschiante (wiper) sulle superfici piane lavorate con fresa a spianare.",

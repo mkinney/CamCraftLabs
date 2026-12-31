@@ -88,7 +88,7 @@ fn the_side_directions_no_longer_reach_the_block_top_edge_on() {
 fn a_plain_block_with_a_pocket_stays_one_setup_held_in_a_vise() {
     for s in [Settings::default(), six_sides()] {
         let a = analyse("sharp_corner", &s);
-        assert_eq!(a.setups, 1);
+        assert_eq!(a.setups, Some(1));
         assert_eq!(a.setup_plan.len(), 1);
         let p = &a.setup_plan[0];
         assert_eq!(p.side, "top");

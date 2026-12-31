@@ -1,7 +1,7 @@
 {
   "severity": "note",
   "title": "Face not checked",
-  "why": "The program could not read this face of the file, so no check looked at it. The rest of the part is checked. A problem at this face is not in the list.",
+  "why": "The program could not read this face of the file, so no check looked at it. The rest of the part is checked. A problem at this face is not in the list. A check beside it can be incomplete, and no score or size of the part is given.",
   "source": "Own rule: a face that is not checked is named (CamCraftLabs#1630)",
   "source_checked": true,
   "suggestions": [
@@ -14,5 +14,5 @@
       "trade_off": "The shape can change a little."
     }
   ],
-  "seeded_by": "../../machinability-web/tests/unread_face.rs"
+  "seeded_by": "../../machinability-web/tests/unread_damage.rs"
 }
