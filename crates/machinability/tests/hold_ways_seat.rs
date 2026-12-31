@@ -113,7 +113,7 @@ fn no_stored_part_is_held_by_holes_that_are_still_to_be_cut() {
                 machine_stock_faces,
                 ..Settings::default()
             };
-            let acc = access::compute(&mesh, &s);
+            let acc = access::compute(b, &mesh, &s);
             let orders = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0]];
             let pairs = [[0, 1], [1, 0], [2, 3], [3, 2], [4, 5], [5, 4]];
             let sets = orders.iter().map(|o| &o[..]);
@@ -204,7 +204,7 @@ fn the_line_of_the_plan_does_not_depend_on_how_a_part_lies_in_the_file() {
     let oblique = unit([1.0, 2.0, 3.0]);
     for (name, b) in &stored() {
         let mesh = Mesh::from_brep(b);
-        let acc = access::compute(&mesh, &six);
+        let acc = access::compute(b, &mesh, &six);
         for machine_stock_faces in [false, true] {
             let s = Settings {
                 machine_stock_faces,
@@ -254,7 +254,7 @@ fn the_advice_and_the_line_of_the_plan_name_the_same_seat() {
                 machine_stock_faces,
                 ..Settings::default()
             };
-            let acc = access::compute(&mesh, &s);
+            let acc = access::compute(b, &mesh, &s);
             for k in 0..6 {
                 let setups = plan::plan(b, &mesh, &acc, &[k], &s);
                 let ways = holdways::advices(b, &mesh, &setups, &s).expect("advices");

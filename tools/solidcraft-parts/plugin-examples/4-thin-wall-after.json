@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#1643 example: the spacer bar with the second hole in the middle of the width, 15 from the side. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 70, "width": 30, "height": 15, "corner": [0, 0, 0], "name": "Spacer bar"}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 7.5], [0, 30, 7.5], [70, 0, 7.5], [70, 30, 7.5]], "radius": 5}},
+    {"command": "solid.cylinder", "params": {"diameter": 8, "height": 17, "base": [17, 15, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 8, "height": 17, "base": [53, 15, -1], "name": "Hole 2", "operation": "cut"}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad"}}
+  ]
+}

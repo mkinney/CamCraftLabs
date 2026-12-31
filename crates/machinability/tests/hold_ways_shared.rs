@@ -77,7 +77,7 @@ fn a_lying_bar_goes_in_v_jaws_when_no_side_setup_cuts_its_round_face() {
         },
     );
     let mesh = Mesh::from_brep(&b);
-    let acc = access::compute(&mesh, &s);
+    let acc = access::compute(&b, &mesh, &s);
     // The top (along the axis) and the right side.
     let setups = plan::plan(&b, &mesh, &acc, &[0, 2], &s);
     let ways = holdways::advices(&b, &mesh, &setups, &s).expect("advices");

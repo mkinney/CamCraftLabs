@@ -554,7 +554,7 @@ jobs:
         run: >-
           python3 -I crates/machinability-plugin/ci/at_once.py
           --zip "$ZIP" --designs tools/solidcraft-parts/designs
-          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once" --pairs 200
       - name: The design-changed listener within half its fixed 1,000,000 fuel, on the memory parts and an eight-body part (CamCraftLabs#384)
         run: >-
           python3 -I crates/machinability-plugin/ci/plugin_ci.py listener
@@ -1129,7 +1129,7 @@ jobs:
         run: >-
           python3 -I crates/moldability-plugin/ci/at_once_check.py
           --zip "$ZIP" --designs "$PKG/tests"
-          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once" --pairs 200
       - name: The design-changed listener within half its fixed fuel, current and out of date (CamCraftLabs#566)
         run: >-
           python3 -I crates/moldability-plugin/ci/listener_check.py

@@ -153,7 +153,7 @@ fn the_rating_offers_the_chamfer_with_what_it_does() {
     assert!(
         chamfers
             .iter()
-            .any(|o| o.text.contains("R3.17 round made a 45 deg chamfer")),
+            .any(|o| o.text.contains("R3.18 round made a 45 deg chamfer")),
         "{offers:?}"
     );
 }

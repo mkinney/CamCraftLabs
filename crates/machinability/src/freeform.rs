@@ -303,7 +303,7 @@ pub fn faces(brep: &Brep, s: &Settings, largest_ball: f64) -> Vec<usize> {
                 !axial && !small_fillet
             }
             "cone" => !s.directions.iter().any(|d| round_about(brep, f.id, *d)),
-            "sphere" | "torus" => !edgegeo::mesh_radius(f).is_some_and(fillet),
+            "sphere" | "torus" => !edgegeo::radius(brep, f).0.is_some_and(fillet),
             _ => true,
         })
         .map(|f| f.id)
