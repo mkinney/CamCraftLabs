@@ -3,13 +3,15 @@
 On SolidCraft 0.74.0 the CI machine was shut down twice while the two largest designs ran side by
 side, and the log named no cause. The guard says how much memory each SolidCraft has when the machine
 has little left, and stops the largest: that design then fails with its reason, and the others and the
-report go on. It reads Linux's /proc, and does nothing where there is none. Original code.
+report go on. Free swap is room too: SolidCraft 0.78.0 needs about 13.5 GiB to rebuild SELENE-showcase,
+0.77.0 needed 11.8 (CamCraftLabs#1605), so the CI job adds swap. It reads Linux's /proc, and does nothing
+where there is none. Original code.
 """
 import os
 import signal
 import threading
 
-# Less free memory than this, in KiB, and the largest SolidCraft is stopped.
+# Less free memory and swap than this together, in KiB, and the largest SolidCraft is stopped.
 LEAST_FREE = 1536 * 1024
 SECONDS = 0.5
 
@@ -42,8 +44,9 @@ def children(parent, proc="/proc"):
 
 def look(parent, proc="/proc", kill=os.kill):
     """Stops the largest process of `parent` when the memory is nearly used up; what it did, or None."""
-    free = field(read(os.path.join(proc, "meminfo")), "MemAvailable")
-    if free is None or free >= LEAST_FREE:
+    meminfo = read(os.path.join(proc, "meminfo"))
+    free, swap = field(meminfo, "MemAvailable"), field(meminfo, "SwapFree") or 0
+    if free is None or free + swap >= LEAST_FREE:
         return None
     running = children(parent, proc)
     if not running:
@@ -53,7 +56,7 @@ def look(parent, proc="/proc", kill=os.kill):
     except ProcessLookupError:
         return None
     sizes = ", ".join(f"{size // 1024} MiB" for size, _ in running)
-    return f"MEMORY {free // 1024} MiB free, SolidCraft has {sizes}: the largest one is stopped"
+    return f"MEMORY {(free + swap) // 1024} MiB free, SolidCraft has {sizes}: the largest one is stopped"
 
 
 def guard():

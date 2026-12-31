@@ -1,6 +1,6 @@
 ---
 issue: 1605
-summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and the texts that name it move, and each plugin's pending 1338 fragment is the only one that says so (the 1581 fragments go)"
+summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and the texts that name it move, and each plugin's pending 1338 fragment is the only one that says so (the 1581 fragments go); the corpus run adds swap for SELENE-showcase"
 ---
 
 ## CamCraftLabs#1605 - Test the plugins with SolidCraft 0.78.0
@@ -27,7 +27,17 @@ only refuse more than before.
 One script rule changed: a `solid.move` with `copy: true` and no name can no longer be called `Move1`.
 Our scripts give each move a name and never copy.
 
-The release changes many fillets, chamfers and shells. The CI runs the plugins' sequences and the
-corpus with 0.78.0 and names each result that differs.
+**What differs in the corpus** (the 62 other designs give the report of 0.77.0: bodies, counts, returns, limits).
+
+- `fillet_ending_at_a_slight_bend` and `cut_up_to_face_leaves_skin`: the same eight changes are refused, with
+  the parameter and typed by hand. 0.78.0 also says which dimensions conflict and names the parameter behind
+  each, "`d1` (`sketch_angle`)", which the design without the plugin has not. The run took that for another
+  reason. It now leaves out the name that the plugin gave to that very dimension, and nothing else.
+- `SELENE-functional` opens again, as on 0.67.0, and the scan stops at the limit recorded then: the reply of
+  `parameters.list` is over 1 MiB and has no pages. So its expected result is that reason, not "not opened".
+- `SELENE-showcase` is not built another way, but its rebuild needs more memory: about 13.5 GiB for the
+  Apply of 120 groups (0.77.0: 11.8), and 12.4 GiB (8.5) for the same numbers typed by hand, without the
+  plugin. The guard of the run then stopped it. The CI job now adds 8 GB of swap, and the guard counts free
+  swap as room. Its limit, the groups and the checks stay.
 
 **Cost to change.** The same five lines and the same texts.
