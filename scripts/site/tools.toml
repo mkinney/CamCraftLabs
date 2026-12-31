@@ -10,6 +10,8 @@
 #           (MENU in topbar.py); in a group the tools keep the order of this file. Default: help.
 # `title`   optional: a longer text for the tool's link in the bar, shown when the pointer is on it.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
+# `state`   optional: the status word when a person sets it (prototype, alpha or pilot), in place of the computed one;
+#           a tool with `repo` always has it, because its work is not in the issues of this repository.
 # `search`  optional: the words that the titles of the tool's issues use. When work remains, the index links
 #           one GitHub search for open issues with these words in the title (CamCraftLabs#457). Default: `row`.
 #           A list finds the titles that hold any one of its entries.
@@ -160,6 +162,7 @@ group = "review"
 web = true
 menu = "help"
 issues = [39]
+state = "prototype"
 
 [[tool]]
 id = "support-status"

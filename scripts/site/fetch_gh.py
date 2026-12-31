@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` drops the script folder from the path
 import home  # noqa: E402
+import tool_registry  # noqa: E402
 
 
 def gh(*args: str) -> object:
@@ -33,7 +34,28 @@ def fetch() -> dict:
     )
     plugins = plugin_releases(home.plugin_repos())
     return {"repo": repo, "issues": issues, "pulls": pulls,
-            "releases": {r: p["tag"] for r, p in plugins.items()}, "plugins": plugins}
+            "releases": {r: p["tag"] for r, p in plugins.items()}, "plugins": plugins,
+            "tools": tool_facts(sorted(tool_registry.taken().values()))}
+
+
+def tool_facts(repos: list[str], ask=gh) -> dict[str, dict]:
+    """owner/repo -> what the status page says of a tool in a repository of its own (CamCraftLabs#1615): `tag` and
+    `published` of its latest release, and `merged`, the number of its merged pull requests. What cannot be read is
+    left out, with a warning."""
+    count = "query($o:String!,$n:String!){repository(owner:$o,name:$n){pullRequests(states:MERGED){totalCount}}}"
+    out = {}
+    for repo in repos:
+        out[repo] = {}
+        owner, name = repo.split("/")
+        try:
+            release = ask("release", "view", "--repo", repo, "--json", "tagName,publishedAt")
+            out[repo] |= {"tag": release["tagName"], "published": release.get("publishedAt")}
+            got = ask("api", "graphql", "-f", f"query={count}", "-f", f"o={owner}", "-f", f"n={name}")
+            out[repo]["merged"] = got["data"]["repository"]["pullRequests"]["totalCount"]
+        except (subprocess.CalledProcessError, KeyError, TypeError, ValueError) as e:
+            why = (getattr(e, "stderr", None) or str(e)).strip()
+            print(f"fetch_gh: warning: not all of {repo} was read: {why}", file=sys.stderr)
+    return out
 
 
 def plugin_releases(repos: list[str], ask=gh) -> dict[str, dict]:
