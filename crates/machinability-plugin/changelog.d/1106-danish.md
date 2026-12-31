@@ -1,1 +1,0 @@
-- **Language** in **Settings**, and the machinability page, also have Danish (machine translation, not reviewed by a native speaker) (CamCraftLabs#1106).

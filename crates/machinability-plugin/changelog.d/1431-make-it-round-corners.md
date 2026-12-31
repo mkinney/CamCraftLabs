@@ -1,1 +1,0 @@
-- **Make it** no longer takes a wide pocket for a narrow one when a point near a round corner measures across that corner (CamCraftLabs#1431). Before, the page of such a part could stop.

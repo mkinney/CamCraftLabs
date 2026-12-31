@@ -1,1 +1,0 @@
-- **Language** in **Settings**, and the machinability page, also have Finnish (machine translation, not reviewed by a native speaker) (CamCraftLabs#1106).

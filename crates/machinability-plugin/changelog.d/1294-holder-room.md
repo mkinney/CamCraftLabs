@@ -1,1 +1,0 @@
-- New hint for a setup: a hole or a corner at the foot of a high wall is told how thick the tool holder can be before it hits the wall, and what to do about it (CamCraftLabs#1294). The room is measured on the part. It costs no points.

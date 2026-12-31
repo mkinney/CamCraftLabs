@@ -7,6 +7,42 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
+- You need SolidCraft 0.77.0 or newer for this version. With an older SolidCraft the version that you have goes on working (CamCraftLabs#1338, CamCraftLabs#1581).
+- The panel now starts with one answer: "Ready to make", "Can be made, but costly" or "Can't be made yet". Under it stands how many kinds of problems there are to fix and to consider. When something could not be checked, when your pass/fail requirement failed, or when the design has changed since the check, it says that instead (CamCraftLabs#1386).
+- New tab **Fix**: one step at a time, with what is wrong, why, where, and what the button does. **Fix this** does the step, **Back** and **Next** move, **Why?** gives the reason with its source, and **Other way** shows a second way when there is one. The steps come in an order in which one fix does not undo the one before it (CamCraftLabs#1386).
+- The tab **All** is one list of everything that was found, with how bad it is, where it is, and whether one click fixes it. Click a line to open it and to select its faces; **Show all** opens every line. The score, the setups and the ways to hold the part are at its end (CamCraftLabs#1415, CamCraftLabs#1498).
+- **Rate** is now called **Check part**. A button that cannot work now is grey, and the panel says why (CamCraftLabs#1386, CamCraftLabs#1498, CamCraftLabs#1505).
+- New workspace **Machinability**. Its ribbon has **Settings**, **Edit intent**, **Confirm threads**, **Show jaws**, **Export report** and **Save the log to a file**. All of them but **Settings** are no longer in the panel (CamCraftLabs#1498).
+- **Check part** on the **Inspect** tab now opens its form with the settings that you saved. Before, the form had the defaults, and running it saved them over yours without a word (CamCraftLabs#1546).
+- With two designs open, the panel no longer shows the results of one design on the other. Back on the checked design, its results stand again. With more than 200 lines in the lists, press **Check part** again (CamCraftLabs#1515, CamCraftLabs#1546).
+- A sharp upright inside corner that is open on two sides, such as the one of an L outline or between two crossed ribs, is now found (MACH-SHARP-CORNER) when the tool comes from the top only. An end mill leaves its own radius there. **Such a part can go from 100 to 39 points**: the part did not get worse, 0.7.0 missed the corner. A bend of less than about 29 degrees gives no finding with the default smallest tool (CamCraftLabs#1356).
+- An outside edge of an L-shaped or notched face is no longer taken for an inside corner, and an inside corner of such a face is no longer missed (CamCraftLabs#1356).
+- A hole that is square to a side of a hexagon, an octagon, a gusset or a plate with cut corners no longer gets the false note that it lies at an odd angle (MACH-ODD-ANGLE) (CamCraftLabs#1255, CamCraftLabs#1367).
+- **Make it** gives a part at an angle the page of the same part lying straight. You no longer need to lay the part along the X and Y axes first; the page says by how many degrees to turn it. This is for a turn about the vertical axis (CamCraftLabs#1357).
+- **Make it** now stops for some parts that got steps from 0.7.0, and says what to solve first: when a thin end mill would have to cut too deep, when no end mill of the page fits through a narrow place, or when soft jaws would touch too little of the part. Those steps could not be done as written (CamCraftLabs#1294, CamCraftLabs#1350, CamCraftLabs#1420).
+- **Make it** also sees a slit without a floor, such as the cut through a clamping collar, gives wide places to the thick end mill and only the narrow ones to the thin one, and names a small inside corner of the outline where metal stays (CamCraftLabs#1350, CamCraftLabs#1412).
+- **Make it** gives a round part with slots or flats its right size to measure, and says to measure beside the slots, so that nobody takes a good part for scrap (CamCraftLabs#1357, CamCraftLabs#1395).
+- **Show jaws** also draws soft jaws, when no other kind of jaw fits the part. They are drawn as plain blocks: the shop still has to mill the shape of the part into them. The button asks for the side and the kind of jaws; leave a field empty to take the suggested one (CamCraftLabs#1294, CamCraftLabs#1498).
+- The ways to hold a part name soft jaws only where they can really grip it (CamCraftLabs#1294).
+- Two new hints, which take no points: how thick the tool holder can be beside a high wall, and the height at which the next thinner plate from a dealer is enough (CamCraftLabs#1294).
+- A part in a moved or turned component is now rated, marked and fixed where it stands in the design. Before, a click on a finding was refused there, and the jaws were drawn away from the part. The place in an assembly does not change the rating (CamCraftLabs#1446).
+- The tab **Fix** gives the right width for a small radius at the round end of a slot, and the largest radius that fits at a corner with a sloped floor. Before, both could be far too large (CamCraftLabs#1397, CamCraftLabs#1402).
+- When the intent of the design says that nothing square goes into the pockets, the round stays the first advice for a sharp corner. The corner relief is no longer the first advice where it has no room (CamCraftLabs#1332).
+- The finding of a deep, narrow slot marks its walls too, not only its floor (CamCraftLabs#1563).
+- **Edit intent** takes the names of materials and machines as **Settings** shows them. When a name fits two materials, it names both and changes nothing (CamCraftLabs#1503).
+- **Export report** now writes a web page, `machinability-report.html`, in place of `machinability-report.md`. It has the answer, a picture of the part, the steps and all findings, and it reads well on a phone and on paper (CamCraftLabs#1415).
+- Some parts with drilled blind holes that were refused with "a boundary point is not on its surface" are now rated (mkinney/nc2sc#140).
+- Known limits:
+  - With the tool from the sides too, the sides are those of the design. So an L outline that lies at an angle gets its corner finding, and the same part lying straight gets none, because there a tool from the side cuts the corner (CamCraftLabs#1356).
+  - A hole in a corner cut that is nearly as large as the sides of the plate, or in a side of a point on a plate with very short side walls, gets no note on its odd angle (CamCraftLabs#1255, CamCraftLabs#1367).
+  - A slot with a bend or a branch, such as a T, and with no flat wall can still be measured too wide when it lies at an angle in its plate, and then lose its MACH-DEEP-NARROW finding. Lay such a part along the X and Y axes before you check it (CamCraftLabs#1311, CamCraftLabs#1379).
+  - **Make it** does not find a slit between two round walls, and it names soft jaws but does not draw them (CamCraftLabs#1350, CamCraftLabs#1294).
+  - A suggested vise grip can still touch only a small part of the faces. The advice gives the area, so check it (CamCraftLabs#1262).
+  - After an Undo and a Redo, the panel can say that faces are selected when none are (CamCraftLabs#1546).
+- The update asks for your approval again: the plugin uses one new SolidCraft command, `component.list`, which says where a component is, and no longer uses `file.export` (CamCraftLabs#1446).
+
 ## [0.7.0] - 2026-12-25
 
 - New tab **Make it**: one way to make a small part, for a person who has never made one. Press **Make it** and answer up to three questions: heavy load, wet, sliding. You get the material and the bar to buy, how to hold the part, the steps in order with their tools, a careful first speed and feed, what to watch, the finish, and what to measure. Click a line to see why (CamCraftLabs#1295).
