@@ -1,2 +1,0 @@
-- After a check that found nothing, the tab **All** says what the buttons do and no longer "Press Check part first" (CamCraftLabs#1498).
-- After a check that failed, the say lists say what to do, and no longer ask to press **Check part** again (CamCraftLabs#1498).

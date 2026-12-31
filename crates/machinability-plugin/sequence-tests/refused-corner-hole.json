@@ -3,7 +3,7 @@
   "design": "machinability_demo.sc",
   "steps": [
     {"command": "solid.cylinder", "params": {"radius": 1, "height": 14, "base": [7.5, 27, 27.5], "axis": "Y", "operation": "cut", "name": "Cross hole"}},
-    {"entry": "fix", "params": {}, "expect": {"corners": 8, "chosen": 12, "status": "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, kept as they were. Score 0 → 0. 2 new finding(s). Undo to go back."}},
+    {"entry": "fix", "dialog": true, "params": {}, "expect": {"corners": 8, "chosen": 12, "status": "Rounded 8 of 12 corners with R3.9; 4 at 6 mm wide walls need R3 or less, kept as they were. Score 0 → 0. 2 new finding(s). Undo to go back."}},
     {"command": "document.inspect", "fillets": 2}
   ]
 }

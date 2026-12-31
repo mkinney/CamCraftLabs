@@ -40,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "machinability-plugin", "ci"))
 import install_check  # noqa: E402
+from dialog import of_entry  # noqa: E402
 import drawn_rows  # noqa: E402
 import long_lists  # noqa: E402
 import plugin_ci  # noqa: E402
@@ -193,7 +194,8 @@ def there_and_back(full, capped, design, settings, pid, language):
     sc, installed, approval = full
     pl.speak(settings, pid, language)
     _, err = pl.sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
-        {"path": installed, "approval": approval, "entry": "check", "params": dict(REVIEW, language=language)})], settings)
+        {"path": installed, "approval": approval, "entry": "check",
+         "params": of_entry(installed, "check", dict(REVIEW, language=language))})], settings)
     if err:
         return {}, [f"check: {err}"]
     data = pl.user_data(settings, pid) or {}
@@ -265,7 +267,8 @@ def in_language(language, full, capped, designs, scratch, pid):
         print(f"after a failed check of {of} ({language}):")
         fails += pl.unchecked(sc2, installed2, approval2, HALF, design("draft"), why, {"checked": False})
     _, err = pl.sc_run(sc + ["exec", "--in", design("draft"), "plugin.run", json.dumps(
-        {"path": installed, "approval": approval, "entry": "check", "params": {"language": language}})], settings)
+        {"path": installed, "approval": approval, "entry": "check",
+         "params": of_entry(installed, "check", {"language": language})})], settings)
     if err:
         return fails + [f"{language}: check: {err}"]
     data = pl.user_data(settings, pid) or {}

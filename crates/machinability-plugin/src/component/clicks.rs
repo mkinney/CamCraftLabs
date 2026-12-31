@@ -4,7 +4,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
+use super::craft::plugin::{clock, files};
+use super::quiet::{ui, user_storage};
 use super::{
     bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
     to_wit, token, usage,

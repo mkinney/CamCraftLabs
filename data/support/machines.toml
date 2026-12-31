@@ -5,8 +5,8 @@
 # travels_mm: physical stroke, falling back to travel.max - travel.min, converted to mm. max_rpm: highest spindle speed.
 # not listed (older layout or no machine type): 3axis-vmc.mch
 # camcraft_date: the commit date of that commit (the date of the list, shown on the page).
-camcraft_commit = "8525821c4d174f8df89c23c160e1081c1d61c149"
-camcraft_date = "2026-12-22"
+camcraft_commit = "bd18d80c222137b0524f2539fe69a41881d2aeb4"
+camcraft_date = "2026-12-28"
 
 [[machine]]
 file = "ac-trunnion-mach4.mch"
@@ -115,6 +115,17 @@ max_rpm = 24000
 travels_mm = { X = 600, Y = 800, Z = 140 }
 
 [[machine]]
+file = "fluidnc-4axis.mch"
+vendor = "Generic"
+model = "FluidNC 4-axis"
+type = "mill (VMC)"
+post = "FluidNC"
+capabilities = ["3-axis", "flood, mist or air"]
+max_rpm = 24000
+travels_mm = { X = 600, Y = 600, Z = 200 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
+
+[[machine]]
 file = "g-edm.mch"
 vendor = "G-EDM"
 model = "G-EDM WIRE EDM (TEMPLATE)"
@@ -131,6 +142,17 @@ post = "Grbl 1.1"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 24000
 travels_mm = { X = 600, Y = 600, Z = 200 }
+
+[[machine]]
+file = "grbl-4axis.mch"
+vendor = "Generic"
+model = "Grbl 4-axis"
+type = "mill (VMC)"
+post = "Grbl 1.1"
+capabilities = ["3-axis", "flood, mist or air"]
+max_rpm = 24000
+travels_mm = { X = 600, Y = 600, Z = 200 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
 file = "grbl-laser.mch"
@@ -177,7 +199,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 10000
-travels_mm = { X = 1016, Y = 812, Z = 788 }
+travels_mm = { X = 508, Y = 406, Z = 394 }
 
 [[machine]]
 file = "haas-mini-mill.mch"
@@ -187,7 +209,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 8000
-travels_mm = { X = 812, Y = 712, Z = 762 }
+travels_mm = { X = 406, Y = 356, Z = 381 }
 
 [[machine]]
 file = "haas-vf2-hrt210.mch"
@@ -228,7 +250,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 12000
-travels_mm = { X = 1524, Y = 1016, Z = 1016 }
+travels_mm = { X = 762, Y = 508, Z = 508 }
 
 [[machine]]
 file = "haas-vf7-classic.mch"
@@ -239,6 +261,16 @@ post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 7500
 travels_mm = { X = 4268, Y = 1626, Z = 1524 }
+
+[[machine]]
+file = "horizontal-ab-5axis-g550style.mch"
+vendor = "Generic"
+model = "HORIZONTAL 5-AXIS A-SWIVEL B-ROTARY (G550-STYLE)"
+type = "mill (VMC)"
+post = "Fanuc"
+capabilities = ["3-axis", "B axis", "flood, mist or air"]
+travels_mm = { X = 510, Y = 825, Z = 1350 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
 file = "inventables-x-carve-1000.mch"

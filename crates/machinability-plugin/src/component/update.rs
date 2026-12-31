@@ -2,8 +2,9 @@
 //! CamCraftLabs#462). Split from component.rs to keep each file short.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, user_storage};
+use super::quiet::user_storage;
 use super::{say, stored, token};
 use crate::update::{KEY, next};
 

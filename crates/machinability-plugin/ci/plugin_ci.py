@@ -131,7 +131,7 @@ def case(name, s):
 
 
 def run(argv):
-    p = subprocess.run(argv, capture_output=True, text=True, check=False)
+    p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", check=False)
     if p.returncode != 0:
         raise RuntimeError(f"{' '.join(argv[:3])} ...: exit {p.returncode}\n{p.stdout}\n{p.stderr}")
     return p.stdout

@@ -1,0 +1,16 @@
+{
+  "description": "CamCraftLabs#1631, #1632: the call of a script keeps nothing. The user checks the part from the dialog; then a script rates it with other settings and makes the page: the panel, its status and the saved settings are still those of the user, so the next Check part has the 72 corners again.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "step-next", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "step": 2}},
+    {"entry": "rate", "params": {"directions": "3axis", "tool_min_radius": 2, "material": "brass-c360"},
+     "expect": {"material": "brass-c360"}},
+    {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "step": 1}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"entry": "make-it", "params": {}, "expect": {"saved": "machinability-make-it.html"}},
+    {"entry": "step-next", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "step": 2}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"material": "aluminum-6061", "rules": {"MACH-SHARP-CORNER": 72}}}
+  ]
+}
