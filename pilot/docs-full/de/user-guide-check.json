@@ -1,14 +1,19 @@
 {
- "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
+ "commit": "d4955b89a2f8b5ecc31e62334bdf916aa33375c5",
  "languages": {
   "de": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 975,
-    "ok": 785,
-    "other_sense": 179,
+    "uses": 985,
+    "ok": 792,
+    "other_sense": 181,
     "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "6c595ab1ac08800a",
+      "term": "round"
+     },
      {
       "page": "agie-wire-edm.md",
       "hash": "342e0e9c1cc37236",

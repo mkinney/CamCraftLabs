@@ -20,7 +20,9 @@ CamCraft 直接写出标称轮廓、资源清单和工件脚本。任务以零�
 
 使用一块 20 mm 厚的保留板件，带一个贯穿开口、平面端面和垂直侧壁。其他板厚会被拒绝：数控系统只在 20 mm 下检查过凹模循环。在线切割轮廓的**几何**选项卡中，选择 **Edges**，双击开口上缘的一条边以选取整个上缘，或者按住 Ctrl 单击或按住 Shift 单击，逐一选取上缘相连的边。将电极丝侧设为 **Die**，当装夹能固定住已释放的落料时设置**落料已固定**。CamCraft 将所选的上缘与板件的全高开口进行比较。盲孔式凹槽、外边缘或不完整的上缘会被拒绝。
 
-开口必须是凸的。数控系统将凹模向开口内侧偏置，因此开口的每个角都是钢板的内角。如果 20 mm 行（0.245 mm）的粗加工偏移在标称顶点处留下超过 0.002 mm，该角即失败。直角会失败。细小的小平面，如示例中带小平面的两端，可以通过。每个侧壁与毛坯边缘之间至少留 0.4 mm 的钢板和毛坯。
+实体（STEP 模型）的圆角以圆弧写入。CamCraft 与 Wire Contour 一样，从模型的网格读回每个圆弧，ISO 对象具有与开口工程图相同的 `G03` 程序段。然后适用**由 DXF 直线和圆弧链生成凹模开口**的条件。如果无法写入圆弧，CamCraft 将小平面用作直壁，拒绝时还会说明圆弧未写入的原因。
+
+直壁开口必须是凸的。数控系统将凹模向开口内侧偏置，因此开口的每个角都是钢板的内角。如果 20 mm 行（0.245 mm）的粗加工偏移在标称顶点处留下超过 0.002 mm，该角即失败。直角会失败。网格的小平面，如示例中带小平面的两端，当足够长以保持其粗加工角分开时，可以通过。每个侧壁与毛坯边缘之间至少留 0.4 mm 的钢板和毛坯。
 
 将完整的 2 mm 穿丝孔置于开口内。CamCraft 从满足以下条件的最近笔直侧壁切入：该侧壁距孔至少有 3 mm 的引导段，且垂直进刀点两侧各有至少 3 mm 的直侧壁。进刀点与其他每个侧壁的距离至少为 0.4 mm。ISO 对象从进刀点起逆时针列出标称开口，装夹脚本说明凹模侧（`c_die`）。
 
@@ -211,4 +213,4 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-d
 
 ---
 
-**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4)。
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2)。

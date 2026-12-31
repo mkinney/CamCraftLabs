@@ -28,4 +28,4 @@
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20probe.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fprobe.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20probe.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fprobe.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20probe.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fprobe.md&language=ko&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20probe.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fprobe.md&language=ko&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2).
