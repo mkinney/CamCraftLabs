@@ -26,8 +26,8 @@ pub enum Page {
     Over(Option<Shown>),
 }
 
-/// The listener's reply and page on the design `now`, which the user entered the workspace on or not; the
-/// step in `clears` the panel when the tables of its check are not kept (component/lists.rs).
+/// The listener's reply and page on the design `now`. The step into the workspace `clears` the panel of a
+/// design without a check of its own first, and draws the whole page.
 /// `values` reads the stored dialog values, and is called only when the page names them.
 pub fn heard<E>(
     last: Option<&Last>,

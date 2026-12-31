@@ -112,7 +112,7 @@ pub(super) fn keep_open(tab: &Tab) -> Result<(), PluginError> {
 /// Draws the panel of the design `now` names, which no check has filled. SolidCraft lets the listener
 /// write cells but not clear the panel, so only the user's own step into the workspace (`entered`)
 /// clears it; else the cells go over all that the panel can show. The other listener empties what is left of a
-/// check in the long tables (lists.rs). It keeps nothing.
+/// check in the long tables, and turns its buttons off (lists.rs). It keeps nothing.
 pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     let failed = failed()?.map(|f| f.as_of(now, fingerprint));
     // The settings the user chose, so the lines name them and not the defaults (#1515).
@@ -134,7 +134,7 @@ pub(super) fn first(now: &Value, entered: bool) -> Result<(), PluginError> {
     let mut cells = kept::unchecked_cells(failed.as_ref(), now, &tab, Some(&noted), values);
     let mut rows = own_rows(now)?;
     rows.retain(|(bind, ..)| !lists::LISTS.contains(bind));
-    unchecked::only(&mut cells, &LAYOUT, rows);
+    unchecked::under(&mut cells, rows);
     draw_over(cells)
 }
 
@@ -163,12 +163,11 @@ pub(super) fn take_off(last: &Last, now: &Value, shape: Option<&str>) -> Result<
 
 /// The cells of the status `text` over the panel's rows, for the check `last` that the panel shows:
 /// they replace every row of the status that the panel can show now (`report::shown_over`: the
-/// noted text, the listener's texts and the `rows` of its own design) and add no empty row. It writes
-/// nothing, so a read entry such as the listener may call it.
+/// noted text and the listener's texts) and add no empty row. It writes nothing, so a read entry
+/// such as the listener may call it.
 pub(super) fn status_over(
     text: &str,
     last: Option<&Last>,
-    rows: &unchecked::Rows,
 ) -> Result<Vec<(String, Cell)>, PluginError> {
     let noted = noted()?;
     let mut shown = crate::report::shown_over(noted.as_deref(), last.map(|l| l.status.as_str()));
@@ -176,16 +175,15 @@ pub(super) fn status_over(
         let made = last.and_then(|l| l.made.as_ref());
         shown.extend(made.map(|m| m.status.as_str()));
     }
-    let mut cells = crate::report::later_status_over(text, &shown);
-    unchecked::under(&mut cells, rows.clone());
-    Ok(cells)
+    Ok(crate::report::later_status_over(text, &shown))
 }
 
 /// A status over the panel's rows from an edit entry (a click, a refusal, Make mold, Export
 /// report): [`status_over`], then it notes `text`. Only an edit entry may call it: a read entry
 /// cannot write user storage.
 pub(super) fn status(text: &str) -> Result<(), PluginError> {
-    let cells = status_over(text, last_check()?.as_ref(), &own_rows(&token()?)?)?;
+    let mut cells = status_over(text, last_check()?.as_ref())?;
+    unchecked::under(&mut cells, own_rows(&token()?)?);
     note_rows(&cells, true)?;
     draw_over(cells)?;
     user_storage::set(SHOWN_KEY, &json!(text).to_string())

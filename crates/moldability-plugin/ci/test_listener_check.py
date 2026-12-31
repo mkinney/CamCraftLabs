@@ -102,7 +102,7 @@ class OtherDesign(unittest.TestCase):
             if entry == "check":
                 data = lc.pl.user_data(settings, "moldability")
                 with open(lc.pl.user_data_path(settings, "moldability"), "w", encoding="utf-8") as f:
-                    json.dump(dict(data, listener={"document_id": "checked"}, list_counts=[["findings", 9], ["pour", 2]],
+                    json.dump(dict(data, listener={"document_id": "checked"}, drawn_rows="0 1 9", list_counts=[["findings", 9], ["pour", 2]],
                                    list_rows=[["findings", [["none|0", 0]], "a"], ["pour", [], "b"]]), f)
                 return {"result": {}}, None
             own = params["design"]["document_id"] == "checked"

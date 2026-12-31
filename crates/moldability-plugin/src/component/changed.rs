@@ -6,7 +6,6 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
 use super::drawn::{draw_over, first, last_check, mold_over, own_rows, status_over};
 use super::{fingerprint, lists, stored, token};
-use crate::layout::LAYOUT;
 use crate::options::PANEL;
 use crate::stale::{self, Page};
 use serde_json::{Value, json};
@@ -35,20 +34,21 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     // A design without a check of its own names the settings that the next check will take, also when it
     // opens while the workspace stays open (CamCraftLabs#1515, the fourth window test's row 7).
     let values = || stored("settings");
-    let clears = entered && !lists::kept()?;
-    let (reply, page) = stale::heard(last.as_ref(), &now, clears, values, fingerprint)?;
+    // SolidCraft keeps a panel for each open design, so the step into the workspace clears this design's
+    // alone, and that of the check stays whole (CamCraftLabs#1597).
+    let (reply, page) = stale::heard(last.as_ref(), &now, entered, values, fingerprint)?;
     let Page::Over(shown) = page else {
         return first(&now, entered).map(|()| reply);
     };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
-        let rows = own_rows(&now)?;
-        let mut cells = status_over(&shown.status, last.as_ref(), &rows)?;
+        let mut cells = status_over(&shown.status, last.as_ref())?;
         cells.extend(shown.cells);
         cells.extend(mold_over(shown.mold)?);
-        // The check is not of this design as it is now: nothing else of its panel stays (CamCraftLabs#1597).
-        if shown.mold.is_some() {
-            plugin_panel::unchecked::only(&mut cells, &LAYOUT, rows);
+        // What an earlier check of this design left; the other listener turns the buttons off, for this one
+        // has little fuel left (CamCraftLabs#1597).
+        if stale::unchecked(last.as_ref(), &now) {
+            plugin_panel::unchecked::under(&mut cells, own_rows(&now)?);
         }
         draw_over(cells)?;
     }

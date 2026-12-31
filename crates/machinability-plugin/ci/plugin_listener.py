@@ -50,6 +50,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drawn_rows  # noqa: E402
 from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
                        contains, first_json, install_zip, run)
 
@@ -306,9 +307,9 @@ def whole_budget(full, design, settings, entry, params, want, name, limit=ENTERE
 
 
 def there_and_back(full, capped, fuel, design, settings, params, name):
-    """The runs of [`WAY`], each a line in the log, then the step into the workspace and the second listener
+    """The runs of [`WAY`] to a design that had a check before, each a line in the log, then the step into the workspace and the second listener
     with [`longest_list`]; gives the problems."""
-    (sc2, installed2, approval2), fails = capped, []
+    (sc2, installed2, approval2), fails = capped, drawn_rows.checked_before(settings, "machinability")
     other = {"design": {"document_id": "another-design", "revision": REVISION}}
     for entry, own, want in WAY:
         what = f"{name}, {'back' if own else 'to another design'}, {entry}"
@@ -336,8 +337,8 @@ def there_and_back(full, capped, fuel, design, settings, params, name):
         print(f"{what}: used {used:,} of {fuel:,} fuel")
         fails += more
     what = f"{name}, another design entered, a list of {MOST_ROWS} rows"
-    used, more = whole_budget(full, design, settings, "changed", dict(other, workspace="machinability"),
-                              {"state": "other_design"}, what)
+    entered = dict(other, workspace="machinability")
+    used, more = whole_budget(full, design, settings, "changed", entered, {"state": "other_design"}, what)
     print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
     return fails + more
 

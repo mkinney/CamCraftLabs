@@ -91,6 +91,18 @@ impl App {
         (self.kept, self.failed) = (None, Some(failed));
     }
 
+    /// The user enters the workspace on the design `id` without a check of its own: its panel is cleared.
+    fn enter(&mut self, id: &str) -> Seen {
+        let (now, tab) = (token(id), mold_tab::first());
+        let last = self.kept.as_ref().and_then(|k| k.last.as_ref());
+        let values = || Ok::<_, Infallible>(None);
+        let page = heard(last, &now, true, values, || shape(id)).expect("no error");
+        assert_eq!(page.1, Page::First);
+        let cells = unchecked_cells(self.failed.as_ref(), &now, &tab, None, Some(&self.values));
+        self.panels.insert(id.into(), cells.into_iter().collect());
+        seen(&self.panels[id])
+    }
+
     /// The user opens the design `id`: both listeners, as component/changed.rs and component/lists.rs.
     fn open(&mut self, id: &str) -> Seen {
         let now = token(id);
@@ -106,8 +118,12 @@ impl App {
                 cells = unchecked_cells(failed, &now, &tab, noted, Some(&self.values));
                 let mut own = rows.clone();
                 own.retain(|(bind, ..)| !lists::LISTS.contains(bind));
-                unchecked::only(&mut cells, &LAYOUT, own);
-                cells.extend(lists::left(failed, &now, &rows));
+                unchecked::under(&mut cells, own);
+                if rows.iter().any(|(.., n)| *n > 0) {
+                    let mut left = lists::left(failed, &now, &rows);
+                    unchecked::only(&mut left, &LAYOUT, vec![]);
+                    cells.extend(left);
+                }
             }
             Page::Over(shown) => {
                 let shown = shown.expect("a page");
@@ -115,11 +131,10 @@ impl App {
                 let status = last.map(|l| l.status.as_str());
                 let texts = report::shown_over(Some(&self.noted), status);
                 cells = report::later_status_over(&shown.status, &texts);
-                unchecked::under(&mut cells, rows.clone());
                 cells.extend(shown.cells);
                 cells.extend(mold_rows::over(Some(&kept.mold), shown.mold));
-                if shown.mold.is_some() {
-                    unchecked::only(&mut cells, &LAYOUT, rows.clone());
+                if moldability_plugin::stale::unchecked(last, &now) {
+                    unchecked::under(&mut cells, rows.clone());
                 }
                 let [list, counts] = kept
                     .lists
@@ -129,7 +144,7 @@ impl App {
                     cells.extend(lists::back(list));
                 } else {
                     let mut page = lists::page(counts);
-                    unchecked::under(&mut page, rows);
+                    unchecked::only(&mut page, &LAYOUT, rows);
                     cells.extend(page);
                 }
             }
@@ -170,6 +185,19 @@ fn switched_twice(a: &Kept, b: &Kept, values: &Value, what: &str) {
             same(&app.open(other), &never, &what);
             same(&app.open(own), &checked, &format!("{what}, and back"));
         }
+        // The step into the workspace there, a change of that design after it, and the way back.
+        let entered = app.enter(other);
+        assert!(!entered.values().any(|c| *c == Cell::Flag(true)), "{what}");
+        same(
+            &app.open(other),
+            &never,
+            &format!("{what}, {other} entered, then changed"),
+        );
+        same(
+            &app.open(own),
+            &checked,
+            &format!("{what}, back from {other} entered"),
+        );
         app.check("a", a);
     }
 }
@@ -261,14 +289,12 @@ fn the_glue_asks_and_draws_by_the_rule() {
         .expect("the fix");
     assert!(asks.expect("the gate") < fixes);
     let drawn = include_str!("../src/component/drawn.rs");
-    assert_eq!(
-        drawn.matches("unchecked::only(&mut cells, &LAYOUT").count(),
-        2
-    );
+    assert!(drawn.contains("unchecked::only(&mut cells, &LAYOUT, own_rows(now)?);"));
+    assert_eq!(drawn.matches("unchecked::under(&mut cells").count(), 2);
     assert!(drawn.contains("note_rows(&cells, false)?;"));
     let changed = include_str!("../src/component/changed.rs");
-    assert!(changed.contains("unchecked::only(&mut cells, &LAYOUT, rows)"));
+    assert!(changed.contains("unchecked::under(&mut cells, own_rows(&now)?)"));
     let lists = include_str!("../src/component/lists.rs");
-    assert!(lists.contains("unchecked::under(&mut page, own_rows(now)?)"));
+    assert!(lists.contains("unchecked::only(&mut page, &LAYOUT, own_rows(now)?)"));
     assert!(lists.contains("lists::left(failed.as_ref(), now, &rows)"));
 }
