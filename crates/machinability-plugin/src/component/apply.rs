@@ -130,6 +130,11 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
             Ok(pick) => pick,
             Err(reply) => return Ok(Ready::Refused(reply)),
         },
+        // The rating is of another shape: the button is grey, and a press that still comes changes nothing.
+        FixFrom::All if options::is_panel_event(params) && !super::step::is_current(&token()?)? => {
+            let reply = refuse(crate::rated::stale_refusal(), t("error.stale_row"))?;
+            return Ok(Ready::Refused(reply));
+        }
         FixFrom::All => Pick::All,
     };
     let radius = match from {

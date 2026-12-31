@@ -1,0 +1,1 @@
+- Fixed: with two designs that were both checked, the one that was not checked last says only that it is not checked, in every tab: nothing of its earlier check stays, and no button that needs a check is on. **Fix all corners** no longer rounds the corners of such a design; a press that arrives all the same changes nothing and says "Press Check part first" (CamCraftLabs#1597).

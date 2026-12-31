@@ -101,7 +101,7 @@ test("the page's own words in a translated list are marked as English, and the c
   };
   const one = body({ places: [{}], faces: [1] });
   assert.deepEqual(languages(one)(true), ["MOLD-WALL", "TITEL", "REST", "ORT", "MASS", "GRENZE", "GRUND", "ABHILFE", "KOSTEN"]);
-  assert.deepEqual(languages(one)(false), ["Costly", "Where:", "Measured:", "; limit", "Why it matters:", "Fix:", "Trade-off:", "Sources", "A Book, p. 1"]);
+  assert.deepEqual(languages(one)(false), ["Costly", "Where:", "Measured:", "limit", "Why it matters:", "Fix:", "Trade-off:", "Sources", "A Book, p. 1"]);
   assert.match(one.textContent, /Measured: MASS; limit GRENZE.*ABHILFETrade-off: KOSTEN/);
 
   const none = { ...first, suggestions: [], no_safe_suggestion: "WARUM" };

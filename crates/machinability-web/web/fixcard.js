@@ -4,6 +4,8 @@
 // with the result and the download link. The page scrolls to the box and focuses it. Original
 // code; text is put in the page with textContent only.
 
+import { speak } from "./bidi.js";
+
 function el(tag, className, text) {
   const e = document.createElement(tag);
   if (className) e.className = className;
@@ -29,7 +31,9 @@ export function fixTextBox(texts, rounds) {
   const here = rounds
     ? "The page only rounds sharp inside corners; relieve them in SolidCraft or with the command line."
     : "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD.";
-  box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"), ul, el("p", "", here));
+  // The page's own English beside texts of the checker (CamCraftLabs#1106).
+  const own = (text) => speak(el("p", "", text), "en");
+  box.append(own("Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"), ul, own(here));
   return box;
 }
 

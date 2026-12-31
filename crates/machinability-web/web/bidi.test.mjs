@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { apart, dirOf, speak } from "./bidi.js";
+import { apart, dirOf, speak, textDir } from "./bidi.js";
 import { wayText } from "./holdways.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -21,6 +21,12 @@ test("a right-to-left piece of an English line is set apart, and no other piece 
   assert.equal(apart("ملزمة"), "\u2068ملزمة\u2069");
   assert.equal(apart("a vise, 3 mm"), "a vise, 3 mm");
   assert.equal(wayText({ name: "ملزمة", reason: "وجهان", watch: "الرفع" }), "\u2068ملزمة\u2069 (\u2068وجهان\u2069; watch: \u2068الرفع\u2069)");
+});
+
+test("a text that starts with a value still goes from right to left", () => {
+  assert.equal(textDir("\u20663 mm\u2069 أو أكثر"), "rtl");
+  assert.equal(textDir("EDM أو التخليق"), "rtl");
+  for (const text of ["3 mm", "3 mm or more", "-3", ""]) assert.equal(textDir(text), "auto", text);
 });
 
 // The same languages as the reports (crates/findings/src/bidi.rs).

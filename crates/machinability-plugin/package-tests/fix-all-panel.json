@@ -1,11 +1,10 @@
 {
   "entry": "fix-all",
-  "description": "The panel's Fix all sharp corners button on sharp_corner: the same result as the dialog's defaults.",
+  "description": "A press of the panel's Fix all corners on a design that was never checked changes nothing and says what to press (CamCraftLabs#1597); sequence-tests/fix-all.json has the press after a check.",
   "design": "sharp_corner.sc",
   "params": {"panel": "machinability", "event": "click", "directions": "6", "tool_min_radius": 1},
   "expect": {
-    "reply": {"result": {"corners": 4, "gone_count": 4, "new_count": 0}},
-    "model": {"body_count": 1, "total": {"volume_mm3": 44811.605667323456}},
-    "tolerance": 0.0001
+    "reply": {"result": {"applied": false, "status": "This design is not rated yet: press Check part at the top of this panel."}},
+    "model": {"body_count": 1}
   }
 }

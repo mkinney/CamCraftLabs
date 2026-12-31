@@ -108,6 +108,12 @@ fn is_fix(entry: &str) -> bool {
     entry.starts_with(FIX)
 }
 
+/// Whether a press of the button `entry` needs a rating (CamCraftLabs#1597): each one that can be grey, but
+/// for **Make it**, which checks the design first, and the fixes that **Fix this** and **Fix chosen** run.
+pub fn needs_check(entry: &str) -> bool {
+    entry != ASK_ENTRY && (is_fix(entry) || switched(&LAYOUT).any(|e| e == entry))
+}
+
 /// The flags of every button that can be grey, for the panel `saved`.
 pub fn rows(saved: &Saved) -> Vec<(String, Cell)> {
     let old = saved.model.steps.as_ref().is_some_and(|s| s.old);

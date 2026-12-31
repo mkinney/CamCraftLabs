@@ -1,0 +1,1 @@
+- Fixed: **Save the log to a file** on a design that is not checked no longer ends the check of another open design: back on that one, its result is there and **Check part** is not needed again (CamCraftLabs#1602).

@@ -25,7 +25,8 @@ Then the way to another design and back (CamCraftLabs#1515): a check with the ca
 listeners, `changed` and `leave`, on another design's id and on the checked one again. The step into the
 workspace does the work of both in one run, so it is measured with the release zip and must stay under
 pl.ENTERED_FUEL. The longest list that the plugin keeps, which no part here has, must stay under
-half as the others do. Original code.
+half as the others do. Last, the other design's own check left a list of long_lists.ROWS rows, more than any
+part here has (CamCraftLabs#1600). Original code.
 """
 import json
 import os
@@ -39,6 +40,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "machinability-plugin", "ci"))
 import install_check  # noqa: E402
+import drawn_rows  # noqa: E402
+import long_lists  # noqa: E402
 import plugin_ci  # noqa: E402
 import plugin_listener as pl  # noqa: E402
 
@@ -161,6 +164,12 @@ WAY = [("to another design", "changed", False, False, {"checked": False}),
 
 LONGEST = "back to the longest list"
 OVER_LONGEST = "another design entered over the longest list"
+# The runs of long_lists.py beside a check of another design, and with no check kept.
+LONG = [("to a long list", "changed", False, {"checked": False}),
+        ("to a long list, the lists", "leave", False, {"lists_of_the_check": False}),
+        ("a long list entered", "changed", True, {"checked": False})]
+LONG_ALONE = [("a long list without a check", "changed", False, {"checked": False}),
+              ("a long list without a check, the lists", "leave", False, {"lists_of_the_check": None})]
 
 
 def other_design(zip_path, full, capped, design, scratch):
@@ -170,7 +179,8 @@ def other_design(zip_path, full, capped, design, scratch):
         done = list(pool.map(lambda x: there_and_back(full, capped, design, os.path.join(scratch, x), pid, x),
                              languages))
     fails = [f"{x}, {f}" for x, (_, found) in zip(languages, done) for f in found]
-    for name, entered in [(w[0], w[3]) for w in WAY] + [(LONGEST, False), (OVER_LONGEST, True)]:
+    for name, entered in [(w[0], w[3]) for w in WAY] + [(LONGEST, False), (OVER_LONGEST, True)] + [
+            (r[0], r[2]) for r in LONG + LONG_ALONE]:
         most = max(((used.get(name, 0), x) for x, (used, _) in zip(languages, done)), default=(0, None))
         limit = pl.ENTERED_FUEL if entered else HALF
         print(f"{name}: {len(languages)} runs, the most fuel {most[0]:,} of {limit:,}: {most[1]}")
@@ -192,7 +202,8 @@ def there_and_back(full, capped, design, settings, pid, language):
         return {}, ["the check stored no record of the design"]
     if not data.get("list_rows"):
         return {}, ["the check kept no tables: they are longer than kept_rows.rs MOST"]
-    used, fails = {}, []
+    # The other design had a check of its own before (CamCraftLabs#1597).
+    used, fails = {}, drawn_rows.checked_before(settings, pid)
     for name, entry, own, entered, want in WAY:
         params = {"design": {"document_id": record["document_id"] if own else "another-design",
                              "revision": pl.REVISION}}
@@ -218,7 +229,12 @@ def there_and_back(full, capped, design, settings, pid, language):
                                           HALF)
     other = {"design": {"document_id": "another-design", "revision": pl.REVISION}, "workspace": pid}
     used[OVER_LONGEST], last = pl.whole_budget(full, design, settings, "changed", other, {"checked": False}, OVER_LONGEST)
-    return used, fails + more + last
+
+    def call(name, entry, params, entered, want):
+        return pl.whole_budget(full, design, settings, entry, params, want, name, pl.ENTERED_FUEL if entered else HALF)
+
+    long, bad = long_lists.runs(call, settings, pid, LONG, LONG_ALONE)
+    return used | long, fails + more + last + bad
 
 
 def keep_failed(settings, pid, language, of, shape=None):
