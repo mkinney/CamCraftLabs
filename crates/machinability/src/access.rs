@@ -2,6 +2,7 @@
 //! (undercuts) and the fewest directions that reach everything (setups).
 //! Provenance: ray casting on the tessellation (our own method); geometry, not a published rule.
 
+use crate::approach::Touched;
 use crate::brep::Brep;
 use crate::geom::{Mesh, Sample, V, add, dot, scale};
 use crate::raygrid::RayGrid;
@@ -69,6 +70,7 @@ pub struct Touch {
     samples: Arc<Samples>,
     touch: Vec<u32>,
     directions: Vec<V>,
+    faces: Touched,
 }
 
 pub struct Access {
@@ -82,8 +84,14 @@ pub struct Access {
 }
 
 pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
-    let Touch { samples, touch, .. } = touches(mesh, s);
-    Access::new(samples, touch, &s.directions)
+    let Touch {
+        samples,
+        touch,
+        faces,
+        ..
+    } = touches(mesh, s);
+    let all: Vec<usize> = (0..s.directions.len()).collect();
+    Access::new(samples, touch, &faces, &all)
 }
 
 /// What the directions of `s` touch.
@@ -107,6 +115,7 @@ pub fn touches(mesh: &Mesh, s: &Settings) -> Touch {
         }
     }
     Touch {
+        faces: Touched::new(&samples, &mask, &s.directions),
         samples: Arc::new(samples),
         touch: mask,
         directions: s.directions.clone(),
@@ -124,16 +133,17 @@ impl Touch {
             bits.iter().enumerate().map(bit).sum()
         };
         let touch = self.touch.iter().map(own).collect();
-        Some(Access::new(self.samples.clone(), touch, directions))
+        Some(Access::new(self.samples.clone(), touch, &self.faces, &bits))
     }
 }
 
 impl Access {
-    fn new(samples: Arc<Samples>, touch: Vec<u32>, directions: &[V]) -> Access {
+    /// `own` are the indexes of the directions in `faces`.
+    fn new(samples: Arc<Samples>, touch: Vec<u32>, faces: &Touched, own: &[usize]) -> Access {
         // Not edge-on: floors from their own side, rounded faces not where the tool grazes them
         // (CamCraftLabs#336).
         let mut mask = touch.clone();
-        crate::approach::apply(&samples, &mut mask, directions);
+        faces.clear(&samples, &mut mask, own);
         Access {
             samples,
             mask,

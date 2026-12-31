@@ -108,6 +108,11 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     let within = |w: &Vec<V>| w.iter().all(|d| fit.contains(d));
     let ways = sets().into_iter().filter(|w| is_one_way(w) && within(w));
     let one_way = |good: &dyn Fn(&Analysis) -> bool| ways.clone().find(|w| good(&from(b, w, free)));
+    // A set of the sides that fit, however many, that makes the part.
+    let any_set = || {
+        let mut all = sets().into_iter().filter(within);
+        all.find(|w| made(&from(b, w, free))).map(|w| names(&w))
+    };
     say(
         stops(a) || fit.contains(&six_axes()[0]),
         "from the top it is larger than the machine, and that does not stop it".into(),
@@ -121,6 +126,8 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         if stops(a) {
             let way = one_way(&|x| made(x) || !stops(x));
             say(way.is_none(), format!("no hint, but {way:?} helps"));
+            let set = any_set();
+            say(set.is_none(), format!("no hint, but {set:?} makes it"));
         }
         return out;
     }
@@ -146,6 +153,11 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
             real.setups == set.len(),
             format!("{text} | {}", real.setups_text),
         );
+        // "Cannot be made" is said of a side only when no set of sides makes the part.
+        if stops(&real) {
+            let set = any_set();
+            say(set.is_none(), format!("{text} | but {set:?} makes it"));
+        }
         return out;
     }
     let way = one_way(&made);

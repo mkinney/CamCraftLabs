@@ -101,7 +101,7 @@ The sides are named as the views of the picture: top +Z, bottom -Z, front -Y, ba
 - "No single way up helps.", with the places that stay out of reach from every side, or the sides that each need a setup.
 - "The part is larger than the machine travel with any side up."
 
-"Can be made" stands only when the check from there finds nothing out of reach and nothing that stops the part. Else the text names the faces that stay, or the rule that still stops it. When nothing was found to hold the part by with that side up, the text says so. Of several ways that work, the one that can be held comes first, then the one with the highest score.
+"Can be made" stands only when the check from there finds nothing out of reach and nothing that stops the part. Else the text names the faces that stay, or the rule that still stops it. That a part "still cannot be made as designed" from a side is said only when no set of sides makes it either; else the hint names that set. When nothing was found to hold the part by with that side up, the text says so. Of several ways that work, the one that can be held comes first, then the one with the highest score.
 
 "No single way up helps" is followed by what is so: the sides that were checked together, one setup each, and make the part (or all of it but the faces out of reach from every side); or that a tool reaches every place from them, but the part still cannot be made, with the rules that stop it. The sides are checked with exactly those sides, and they are a smallest set: every smaller set of sides is ruled out first. When that could not be shown in a few checks, no sides are named.
 

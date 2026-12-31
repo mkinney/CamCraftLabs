@@ -1,7 +1,7 @@
 //! One part looked at from many sides (CamCraftLabs#1642): what its checks have in common is worked out
 //! once, and a quick look says which sides cannot help, so that the whole check runs only for the others.
-//! The quick look asks the check's own functions for the reach and the sharp corners; there is no second
-//! way to count them.
+//! The quick look asks the check's own functions for the reach, the sharp corners, the hold and what stops
+//! the part from every side; there is no second way to count them.
 //! Provenance: our own order of work.
 
 use crate::access::{self, Access, Touch};
@@ -9,6 +9,8 @@ use crate::analysis::{Analysis, analyze_on, applied, mesh_of};
 use crate::brep::Brep;
 use crate::corners;
 use crate::geom::{Mesh, V};
+use crate::hold;
+use crate::plan;
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, six_axes};
 use crate::sheet::{self, Fold};
@@ -20,8 +22,11 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 pub(crate) const UNDERCUT: &str = "MACH-UNDERCUT";
 
-/// Asked before each check with the share of the work that is done (0 to 1): whether to go on. A clock,
-/// a progress bar or a cancel button stands behind it.
+/// So many sets of sides are looked at together: one where there are no threads.
+pub(crate) const AT_ONCE: usize = if cfg!(target_arch = "wasm32") { 1 } else { 6 };
+
+/// Asked before each check, and before the quick look from each set of sides, with the share of the work
+/// that is done (0 to 1): whether to go on. A clock, a progress bar or a cancel button stands behind it.
 pub type GoOn<'a> = dyn Fn(f64) -> bool + Sync + 'a;
 
 /// About so many whole checks are the most that a part takes: for the share of the work that is done.
@@ -29,6 +34,10 @@ const MOST: f64 = 12.0;
 
 pub(crate) fn stops(s: Severity) -> bool {
     matches!(s, Severity::WillFail | Severity::Unsafe)
+}
+
+fn is_stop(all: &[Hit]) -> bool {
+    all.iter().any(|h| stops(h.finding.severity))
 }
 
 /// The faces that a tool does not reach, as findings, and what explains the others.
@@ -67,8 +76,9 @@ pub(crate) struct Glance {
     pub open: Vec<usize>,
     /// One of them is wholly out of reach, so the part cannot be made from there.
     pub blocked: bool,
-    /// A sharp corner stops the part from there.
-    pub cornered: bool,
+    /// Something else is known to stop the part from there: a sharp corner, no way to hold it in any
+    /// setup, or what no side changes.
+    pub stopped: bool,
 }
 
 /// Some sides, what a quick look says of them, and the whole check once it ran.
@@ -87,6 +97,8 @@ pub(crate) struct Look<'a> {
     rules: Rules,
     mesh: Mesh,
     touch: Touch,
+    /// A closed fold, or a part larger than its stock block, stops the part from every side.
+    pub never: bool,
     go_on: &'a GoOn<'a>,
     done: AtomicUsize,
     ended: AtomicBool,
@@ -102,9 +114,14 @@ impl<'a> Look<'a> {
         let mesh = mesh_of(file, brep)?;
         let mut applied = applied(settings)?.0;
         applied.directions = six_axes();
+        let rules = rules()?;
+        let mut never = sheet::fold_hits(&rules, brep, &sheet::folds(brep, &applied), &applied);
+        let size = stock::check(&rules, brep, &applied).into_iter();
+        never.extend(size.filter(|h| h.finding.rule_id == "MACH-STOCK"));
         Ok(Look {
             touch: access::touches(&mesh, &applied),
-            rules: rules()?,
+            never: is_stop(&never),
+            rules,
             file,
             brep,
             settings,
@@ -152,14 +169,37 @@ impl<'a> Look<'a> {
         let mut open: Vec<usize> = hits.iter().flat_map(|h| h.faces.clone()).collect();
         open.sort_unstable();
         open.dedup();
-        let stop = |all: &[Hit]| all.iter().any(|h| stops(h.finding.severity));
-        let blocked = stop(&hits);
+        let blocked = is_stop(&hits);
         let sharp = || corners::sharp(&self.rules, self.brep, &self.mesh, &acc, &s);
+        let loose = || {
+            let set = acc.setups(self.brep, &s);
+            let plan = plan::plan(self.brep, &self.mesh, &acc, &set, &s);
+            hold::check(&self.rules, self.brep, &plan, &s)
+        };
         Glance {
             open,
             blocked,
-            cornered: !blocked && stop(&sharp()),
+            stopped: !blocked && (self.never || is_stop(&sharp()) || is_stop(&loose())),
         }
+    }
+
+    /// The quick look from each of `sets`, side by side where there are threads; none for those that were
+    /// left when the time was over.
+    pub fn glances(&self, sets: &[Vec<V>]) -> Result<Vec<Option<Glance>>, String> {
+        let one = |sides: &Vec<V>| self.goes_on().then(|| self.glance(sides));
+        if sets.len() < 2 {
+            return Ok(sets.iter().map(one).collect());
+        }
+        let language = language();
+        let run = |sides| with_language(language, || one(sides));
+        let run = &run;
+        std::thread::scope(|threads| {
+            let all: Vec<_> = sets.iter().map(|w| threads.spawn(move || run(w))).collect();
+            // Every thread is joined first, as in `check_all`.
+            let done: Vec<_> = all.into_iter().map(|t| t.join()).collect();
+            let broke = |_| t("sideup.broke").to_string();
+            done.into_iter().map(|r| r.map_err(broke)).collect()
+        })
     }
 
     pub fn way(&self, sides: &[V]) -> Way {

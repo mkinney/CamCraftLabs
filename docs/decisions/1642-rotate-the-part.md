@@ -22,6 +22,10 @@ are "No single way up helps", with the sides that need a setup.
 smallest set: each smaller set is ruled out by what a tool reaches or by a check. When that takes more than a few checks, no sides are
 named and nothing is promised. When all six sides do not make the part, the text says so and names the rules that stop it.
 
+**"Cannot be made" is said last.** From one side, or from two opposite ones, a tool can reach every place while something still stops the
+part: a slot that is seen from its end has sharp corners. Before the text names such a side with "still cannot be made as designed", the
+sets of sides are tried, and one that makes the part is named instead. When the sets were not all tried, "cannot be made" is not said.
+
 **What does not fit the machine is not possible on it.** With a machine travel, a side counts only when the part, as it stands with that side
 up, is within the travel: its height within Z, its other two sizes within X and Y, either way round. MACH-TRAVEL ("cannot be made") asked
 before whether the part fits in some orientation, so a bar of 498 mm that stood on its end in 350 mm of Z was only "costly", and the hint

@@ -11,7 +11,6 @@ mod laid;
 #[path = "common/shapes.rs"]
 mod shapes;
 
-use cells::Box3;
 use laid::{from, stops, untrue, upright};
 use machinability::brep::Brep;
 use machinability::rotate::rate;
@@ -19,30 +18,6 @@ use machinability::settings::{parse_directions, six_axes};
 use machinability::{Settings, near, reader};
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicUsize, Ordering};
-
-/// A cube of 60 mm without the boxes `cut`: pockets with sharp corners.
-fn cube_without(cut: &[Box3]) -> Brep {
-    let lines: [Vec<f64>; 3] = std::array::from_fn(|k| {
-        let mut x: Vec<f64> = cut.iter().flat_map(|b| [b[0][k], b[1][k]]).collect();
-        x.extend([0.0, 60.0]);
-        x.sort_by(f64::total_cmp);
-        x.dedup();
-        x
-    });
-    let mut left: Vec<Box3> = Vec::new();
-    for x in lines[0].windows(2) {
-        for y in lines[1].windows(2) {
-            for z in lines[2].windows(2) {
-                let (lo, hi) = ([x[0], y[0], z[0]], [x[1], y[1], z[1]]);
-                let within = |b: &Box3| (0..3).all(|k| b[0][k] <= lo[k] && hi[k] <= b[1][k]);
-                if !cut.iter().any(within) {
-                    left.push([lo, hi]);
-                }
-            }
-        }
-    }
-    cells::joined(&left)
-}
 
 fn hint(b: &Brep, s: &Settings) -> Value {
     json!(rate("part", b, s).expect("rate").rotate)
@@ -55,10 +30,12 @@ fn stored(name: &str) -> Brep {
 
 #[test]
 fn a_part_that_no_set_of_sides_makes_says_so_and_why() {
-    let b = cube_without(&[
+    // Two pockets with sharp corners.
+    let pockets = [
         [[20.0, 20.0, 50.0], [40.0, 40.0, 60.0]],
         [[50.0, 20.0, 15.0], [60.0, 40.0, 35.0]],
-    ]);
+    ];
+    let b = cells::without([60.0; 3], &pockets);
     let s = Settings::default();
     assert!(stops(&from(&b, &six_axes(), &s)));
     let hint = hint(&b, &s);
@@ -85,6 +62,26 @@ fn the_sides_that_are_named_make_the_part_and_no_fewer_do() {
         let a = from(&b, &six_axes()[..1], &s);
         assert_eq!(untrue(&b, &a, &hint, &s), Vec::<String>::new());
     }
+}
+
+/// A cup that nothing holds with a setup from the top, the bottom or both, but five sides make it: a quick look
+/// rules out the sets that cannot hold it, so the hint finds the one that does. A ring that nothing holds from
+/// any side, and that a tool reaches from the top: there is nothing to say, and no "not every way was tried".
+#[test]
+fn a_part_that_is_hard_to_hold_gets_the_sides_that_hold_it() {
+    let s = Settings::default();
+    let cup = stored("../../mold/parts/cup-down");
+    let hint_of_cup = hint(&cup, &s);
+    let needs = &hint_of_cup["needs"];
+    assert_eq!(needs["made"], true, "{hint_of_cup}");
+    assert_eq!(hint_of_cup["complete"], true, "{hint_of_cup}");
+    let set = parse_directions(needs["directions"].as_str().unwrap_or_default());
+    let set = set.expect("directions");
+    assert_eq!(set.len(), 5);
+    assert!(!stops(&from(&cup, &set, &s)));
+    let ring = stored("../../mold/test-parts/rubber_ring_flat");
+    assert!(stops(&from(&ring, &six_axes(), &s)));
+    assert!(hint(&ring, &s).is_null());
 }
 
 /// The command line says at once, beside the result, that it tries the other sides; not for a part that
