@@ -22,6 +22,8 @@ pub enum Shape {
     /// leans: its lower edge is this much further out. The flat faces are written as B-spline
     /// surfaces when true.
     Piece(f64, f64, bool),
+    /// A whole ring (torus) about the axis, its tube of this radius: `near` is free inside it.
+    Ring(f64),
 }
 
 /// A body whose nearest point is `near` from the axis of the hole, in the direction `turn`
@@ -108,6 +110,15 @@ impl Lid {
                 ]
             }
             Shape::Piece(r, lean, spline) => self.piece(s, z, (r, lean), spline),
+            Shape::Ring(t) => {
+                let (far, o) = (self.near + t, [MID, MID, z + t]);
+                let v = s.vertex([MID + far + t, MID, z + t]);
+                let major = s.arc(v, v, o, Z, X, far + t);
+                let minor = s.arc(v, v, [MID + far, MID, z + t], [0.0, -1.0, 0.0], X, t);
+                let side = s.torus(o, Z, X, far, t);
+                let round = [(major, true), (minor, true), (major, false), (minor, false)];
+                vec![s.face(side, true, &round)]
+            }
         }
     }
 

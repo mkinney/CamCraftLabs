@@ -196,6 +196,111 @@ fn random_holes_are_judged_right_or_not_at_all() {
     );
 }
 
+/// The plain hole of the radius `r` in a level top, with a ring about its axis 1 mm over it that has
+/// `near` free inside and a tube of the radius `tube`.
+fn ringed(r: f64, near: f64, tube: f64, mesh: Option<f64>) -> Case {
+    let hole = Mouth {
+        r,
+        top: Top::Slope(0.0),
+        sink: None,
+        along: Along::Angle,
+    };
+    let shape = Shape::Ring(tube);
+    let ring = Lid {
+        shape,
+        near,
+        turn: 0.0,
+    };
+    Case {
+        name: format!(
+            "D{:.3}, D{:.3} free, tube {tube:.3}, {mesh:?}",
+            2.0 * r,
+            2.0 * near
+        ),
+        text: hole.text(&[ring], 1.0),
+        mesh,
+        tool: if r < 2.95 { 3.0 } else { 8.0 },
+        over: if near < r { Over::Metal } else { Over::Beside },
+    }
+}
+
+/// The four rings of the triage of #1624 (hole, free in the ring, radius of the tube). All corners
+/// of such a ring lie on its seam, one circle, which does not tell where its tube is.
+#[test]
+fn a_whole_ring_over_a_hole_stops_the_drill() {
+    let rings = [
+        (3.0, 1.5, 1.5),
+        (3.0, 1.8, 1.5),
+        (5.0, 3.0, 1.2),
+        (5.0, 3.5, 1.0),
+    ];
+    let mut wrong = Vec::new();
+    for (hole, free, tube) in rings {
+        for mesh in [None, Some(5e-3)] {
+            let c = ringed(hole / 2.0, free / 2.0, tube, mesh);
+            let said = said(&rate(&c));
+            if said != "will fail" {
+                wrong.push(format!("{said}: {}", c.name));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
+/// The rings `seeds` that are judged wrong: each reaches in by 5 to 60 % of the radius and must
+/// be found, or with `beside` stays out by 1 to 60 % of it and leaves the drill its way. Each second
+/// one is on the 5 um mesh.
+fn wrong_rings(seeds: std::ops::Range<u64>, beside: bool) -> Vec<String> {
+    let mut wrong = Vec::new();
+    for seed in seeds {
+        let mut d = Dice(seed.wrapping_mul(0x2000_0003));
+        let r = d.scale(1.0, 15.0) / 2.0;
+        let into = if beside {
+            -d.from(0.01, 0.6)
+        } else {
+            d.from(0.05, 0.6)
+        };
+        let tube = r * d.scale(0.1, 3.0);
+        let mesh = [None, Some(5e-3)][seed as usize % 2];
+        let c = ringed(r, r * (1.0 - into), tube, mesh);
+        let said = said(&rate(&c));
+        if said != if beside { "nothing" } else { "will fail" } {
+            wrong.push(format!("{said}: {seed}, {}", c.name));
+        }
+    }
+    wrong
+}
+
+#[test]
+fn random_rings_are_seen() {
+    let wrong = wrong_rings(90..130, false);
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
+#[test]
+fn rings_beside_the_drill_leave_it_free() {
+    let wrong = wrong_rings(600..620, true);
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
+/// 600 rings over the hole and 200 beside it: run it with `--release -- --ignored`.
+#[test]
+#[ignore = "800 rings take minutes"]
+fn six_hundred_random_rings() {
+    let threads: Vec<_> = (0..4)
+        .map(|k| {
+            std::thread::spawn(move || {
+                let mut wrong = wrong_rings(150 * k..150 * (k + 1), false);
+                wrong.extend(wrong_rings(600 + 50 * k..650 + 50 * k, true));
+                wrong
+            })
+        })
+        .collect();
+    let all = threads.into_iter().map(|t| t.join().expect("a list"));
+    let wrong: Vec<String> = all.flatten().collect();
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
 /// The large set: run it with `--release -- --ignored --nocapture`.
 #[test]
 #[ignore = "4000 holes take minutes"]

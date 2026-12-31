@@ -161,8 +161,9 @@ fn border(f: &Face) -> Vec<[V; 2]> {
     once.map(|(line, _)| line).collect()
 }
 
-/// The least radius of the round `f`, a torus about the axis of `at` with all of `corners` on it.
-fn inmost(f: &Face, at: &Frame, corners: &[V]) -> Option<f64> {
+/// The least radius of the round `f`, a torus about the axis of `at` with all of `corners` on it;
+/// None when they do not tell it to `same`.
+fn inmost(f: &Face, at: &Frame, corners: &[V], same: f64) -> Option<f64> {
     let (tube, hollow) = (f.radius?, f.concave?);
     let seen: Vec<Round> = corners.iter().map(|p| at.round(*p)).collect();
     let low = seen.iter().min_by(|a, b| a.r.total_cmp(&b.r))?;
@@ -170,6 +171,12 @@ fn inmost(f: &Face, at: &Frame, corners: &[V]) -> Option<f64> {
     // The two circles of the radius `tube` through both; the metal tells which one it is.
     let (dr, dz) = (high.r - low.r, high.high - low.high);
     let half = dr.hypot(dz) / 2.0;
+    // A corner may lie `ON` off the surface, which turns the line through both by `ON / half` and
+    // moves the middle of the tube by `tube` times that. The corners of a whole ring are what the
+    // mesh leaves of its seam: one circle, where `half` is rounding and the middle is anywhere.
+    if tube * ON > same * half {
+        return None;
+    }
     let up = (tube * tube - half * half).max(0.0).sqrt() / (2.0 * half);
     let mid = ((low.r + high.r) / 2.0, (low.high + high.high) / 2.0);
     // The largest facet tells on which side of the surface the metal lies.
@@ -216,7 +223,7 @@ pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usi
             continue;
         }
         let clear = if f.kind == "torus" {
-            inmost(f, &at, &corners).is_some_and(|r| r >= circle)
+            inmost(f, &at, &corners, same).is_some_and(|r| r >= circle)
         } else {
             cone(brep, f, &at, &corners).is_some_and(|c| {
                 let of_cone = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
