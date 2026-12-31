@@ -6,7 +6,7 @@
 //! turns every button off that it does not turn on itself ([`only`]).
 //! Provenance: our own code.
 
-use crate::rows::{path, rows_of};
+use crate::rows::{paths, rows_of};
 use crate::{Cell, Widget, kept_rows, switch};
 
 /// The user storage key of [`note`]'s text.
@@ -89,6 +89,13 @@ pub fn rows(kept: Option<&str>, id: &str, layout: &'static [Widget]) -> Rows {
 /// listener draws it, or it is not of a check, as the run log. The listener has little fuel, so `page` is read
 /// once for all the tables, and not at all for a design that was never drawn.
 pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
+    under_within(page, rows, usize::MAX);
+}
+
+/// [`under`] until `page` has `most` cells, for a run on a listener's fuel (CamCraftLabs#1600): an earlier check
+/// can have left any number of rows, and each one costs fuel to empty. A run that used all of it would draw
+/// nothing. The table with the fewest rows to empty goes first, so what stays is the end of the longest.
+pub fn under_within(page: &mut Vec<(String, Cell)>, rows: Rows, most: usize) {
     if rows.iter().all(|(.., n)| *n == 0) {
         return;
     }
@@ -107,17 +114,42 @@ pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
             *row.get_or_insert(0) += usize::from(path.ends_with(column));
         }
     }
-    for ((bind, column, n), had) in rows.iter().zip(have) {
-        for k in had.unwrap_or(*n)..*n {
-            page.push((path(bind, k, column), Cell::Text(String::new())));
-        }
+    let left = rows.iter().zip(have);
+    let left = left.map(|((bind, column, n), had)| (*bind, *column, had.unwrap_or(*n)..*n));
+    empty(page, left.collect(), most);
+}
+
+/// Adds the empty texts of the rows `left`, each (table, column, rows), until `page` has `most` cells; the
+/// table with the fewest goes first.
+fn empty(
+    page: &mut Vec<(String, Cell)>,
+    mut left: Vec<(&str, &str, std::ops::Range<usize>)>,
+    most: usize,
+) {
+    left.retain(|(.., rows)| !rows.is_empty());
+    left.sort_by_key(|(.., rows)| rows.len());
+    let all: usize = left.iter().map(|(.., rows)| rows.len()).sum();
+    page.reserve(all.min(most.saturating_sub(page.len())));
+    for (bind, column, rows) in left {
+        let room = most.saturating_sub(page.len());
+        let paths = paths(bind, rows, column).take(room);
+        page.extend(paths.map(|p| (p, Cell::Text(String::new()))));
     }
 }
 
 /// Makes `page`, what a design without a current check shows, the only thing that its panel shows: `rows` are
 /// those that can stand there ([`rows`]), and each button of `layout` that `page` says nothing of is off.
 pub fn only(page: &mut Vec<(String, Cell)>, layout: &'static [Widget], rows: Rows) {
-    under(page, rows);
+    only_within(page, layout, rows, usize::MAX);
+}
+
+/// [`only`] with [`under_within`]: the buttons do not depend on how many rows there are.
+pub fn only_within(
+    page: &mut Vec<(String, Cell)>,
+    layout: &'static [Widget],
+    rows: Rows,
+    most: usize,
+) {
     let said: Vec<&str> = page
         .iter()
         .map(|(p, _)| p.as_str())
@@ -127,11 +159,15 @@ pub fn only(page: &mut Vec<(String, Cell)>, layout: &'static [Widget], rows: Row
         .filter(|e| !said.contains(&switch::path(e).as_str()))
         .collect();
     page.extend(switch::cells(off, false));
+    under_within(page, rows, most);
 }
 
-/// The empty texts of the rows of the table `bind` from row `from` on, as many as `rows` has.
-pub fn tail(bind: &str, from: usize, rows: &Rows) -> Vec<(String, Cell)> {
-    let own = rows.iter().filter(|(b, ..)| *b == bind);
-    let cells = own.flat_map(|(b, column, n)| (from..*n).map(move |k| path(b, k, column)));
-    cells.map(|p| (p, Cell::Text(String::new()))).collect()
+/// Empties in `page` the rows of each of `tables`, (table, first row), from that row on, as many as `rows` has,
+/// as [`under_within`] does.
+pub fn tails(page: &mut Vec<(String, Cell)>, tables: &[(&str, usize)], rows: &Rows, most: usize) {
+    let own = |(b, column, n): &(&'static str, &'static str, usize)| {
+        let from = tables.iter().find(|(bind, _)| bind == b)?.1;
+        Some((*b, *column, from..*n))
+    };
+    empty(page, rows.iter().filter_map(own).collect(), most);
 }

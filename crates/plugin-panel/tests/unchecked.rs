@@ -1,7 +1,7 @@
 //! The panel of a design without a current check shows the page that says so and nothing else (CamCraftLabs#1597).
 //! Provenance: our own tests.
 
-use plugin_panel::unchecked::{note, only, rows, tail, under};
+use plugin_panel::unchecked::{note, only, only_within, rows, tails, under};
 use plugin_panel::{Cell, Widget as W, label_rows, list_rows, switch, table};
 
 const FIX: [(&str, &str); 2] = [("fix-all", "Fix all"), ("step-next", "Next")];
@@ -84,6 +84,34 @@ fn the_design_that_was_drawn_longest_ago_goes_first() {
     assert!(!has("0") && !has("8"));
 }
 
+/// A run with little fuel (CamCraftLabs#1600): every button first, then the short tables, and the longest one as
+/// far as the cells go.
+#[test]
+fn a_long_list_does_not_keep_the_buttons_on() {
+    let kept = note(None, "a", &LAYOUT, &drawn(2000, 9), false);
+    let own = || rows(Some(&kept), "a", &LAYOUT);
+    let mut cells = page();
+    only_within(&mut cells, &LAYOUT, own(), 60);
+    assert_eq!(cells.len(), 60);
+    for entry in ["fix-all", "step-next"] {
+        assert_eq!(get(&cells, &switch::path(entry)), Some(&Cell::Flag(false)));
+    }
+    let empty = Some(&Cell::Text(String::new()));
+    assert_eq!(get(&cells, "/status/8/label"), empty);
+    assert_eq!(get(&cells, "/findings/20/text"), empty);
+    assert_eq!(get(&cells, "/findings/100/text"), None);
+    // A page that has so many cells itself keeps them all, and its buttons go off.
+    let mut cells = page();
+    only_within(&mut cells, &LAYOUT, own(), 1);
+    assert_eq!(cells.len(), page().len() + 2);
+    // With room for all of them it is the plain rule.
+    let (mut one, mut two) = (page(), page());
+    only_within(&mut one, &LAYOUT, own(), 5000);
+    only(&mut two, &LAYOUT, own());
+    assert_eq!(one, two);
+    assert_eq!(get(&one, "/findings/1999/text"), empty);
+}
+
 #[test]
 fn only_the_page_is_left() {
     let kept = note(None, "a", &LAYOUT, &drawn(4, 3), false);
@@ -116,8 +144,23 @@ fn only_the_page_is_left() {
     let mut one = label_rows("status", ["x"]);
     under(&mut one, rows(Some(&kept), "a", &LAYOUT));
     assert_eq!(one.len(), 3);
-    assert_eq!(
-        tail("findings", 1, &rows(Some(&kept), "a", &LAYOUT)).len(),
-        3
-    );
+    // The rows of one table from a row on, as far as the cells go.
+    for (most, cells) in [(usize::MAX, 3), (2, 2)] {
+        let mut left = vec![];
+        tails(
+            &mut left,
+            &[("findings", 1)],
+            &rows(Some(&kept), "a", &LAYOUT),
+            most,
+        );
+        assert_eq!(left.len(), cells);
+        assert_eq!(left[0].0, "/findings/1/text");
+    }
+    for (from, to) in [(0, 1234), (7, 12), (99, 101), (995, 1003)] {
+        let mut left = vec![];
+        let long = vec![("findings", "text", to)];
+        tails(&mut left, &[("findings", from)], &long, usize::MAX);
+        let want = (from..to).map(|k| format!("/findings/{k}/text"));
+        assert!(left.into_iter().map(|(p, _)| p).eq(want), "{from} to {to}");
+    }
 }
