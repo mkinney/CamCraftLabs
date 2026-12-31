@@ -261,9 +261,13 @@ def check_status(status, asks, posts, machines, rows, checks, caps, families):
         elif s["stage"] != computed_stage(w, rows, checks):
             out.append(Problem("stage-mismatch", w, f"stage is {s['stage']!r} but the data shows "
                                f"{computed_stage(w, rows, checks)!r}: update the status row"))
-        for item in derived_missing(by_post[w], posts, machines, rows, checks):
+        shown = derived_missing(by_post[w], posts, machines, rows, checks)
+        for item in shown:
             if item not in s["missing"]:
                 out.append(Problem("missing-item", w, f"the data shows {item!r}; the status row must list it"))
+        for item in (M_NO_REPORT, M_NO_MACHINE, M_NO_GOLDEN, M_NO_LINT, M_NO_READBACK):
+            if item in s["missing"] and item not in shown:  # it is there now (CamCraftLabs#1615)
+                out.append(Problem("missing-item", w, f"the status row lists {item!r}, but the data has it"))
         if not all(isinstance(i, str) and OPEN_ISSUE_RE.fullmatch(i) for i in s["open_issues"]):
             out.append(Problem("status", w, "open_issues are references like CamCraftLabs#N or NeoTech/Camcraft#N"))
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s["last_update"]):

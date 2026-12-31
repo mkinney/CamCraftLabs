@@ -9,4 +9,6 @@ menu = "drawing"
 web = true
 repo = "mkinney/pdf2sc"
 description = "Open a shop drawing: the page reads its sizes, you check and correct them, and save them for SolidCraft. An early version: it can misread a size. Independent of Tangency Labs."
+# The word of its own README.
+state = "alpha"
 issues = []

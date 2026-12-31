@@ -69,9 +69,10 @@ No restart is needed. To install straight from GitHub instead of a downloaded zi
 **Install from URL…** on the same page (step 6), paste `mkinney/solidcraft-machinability`, click
 **Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
 GitHub lists for it. To pin a version, add it to the name:
-`mkinney/solidcraft-machinability@v0.2.2`. The plugin is not in the SolidCraft Workshop yet, so the
-screen says "Not in the Workshop, not reviewed". (The Mac App Store build of SolidCraft installs
-plugins from a file only.)
+`mkinney/solidcraft-machinability@v0.2.2`. The plugin is also in the
+[SolidCraft Workshop](https://workshop.solidcraft.io/plugin/mkinney/machinability); an install from
+the URL is not checked against it, so the screen says "Not in the Workshop, not reviewed". (The Mac
+App Store build of SolidCraft installs plugins from a file only.)
 
 ## Use it
 

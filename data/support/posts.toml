@@ -4,19 +4,19 @@
 # golden_programs = programs under crates/app/tests/golden/nc/<post file stem>/ and inch/<stem>/
 #   (a coverage count; a golden is a software check, never a tier).
 # camcraft_date = the commit date of that commit (the date of the list, shown on the page).
-camcraft_commit = "8525821c4d174f8df89c23c160e1081c1d61c149"
-camcraft_date = "2026-12-22"
+camcraft_commit = "bd18d80c222137b0524f2539fe69a41881d2aeb4"
+camcraft_date = "2026-12-28"
 
 [[post]]
 name = "Fanuc"
 file = "fanuc.cps"
-sha256 = "61ba2e28533b62d7120bbeb5b546f9db50ff7a95d8e17a9b011c00c0f52edab3"
+sha256 = "98cfc0574a8dec780554f741caf760ddbd02b7ab58f2006130d70c851955d9f7"
 golden_programs = 6
 
 [[post]]
 name = "Haas"
 file = "haas.cps"
-sha256 = "d0559b6345e4d8d9f55ad652eff9313fafd47d1c52d67251d76db52f89a48242"
+sha256 = "bb908d630435540a278ac33ad024f631d550c398cdd676fa929f5432447f2fa1"
 golden_programs = 20
 
 [[post]]
@@ -40,19 +40,19 @@ golden_programs = 14
 [[post]]
 name = "Mazak"
 file = "mazak.cps"
-sha256 = "3eb1fa3a5d3d3a5ddd4ade443fe8e864e55d48c7136bafee75616ab780779d3f"
+sha256 = "aa18d35bbf4a0d785a8a668d8ecfd21110e9a456f93af5f592466afe2d9fac76"
 golden_programs = 19
 
 [[post]]
 name = "Tormach PathPilot"
 file = "tormach.cps"
-sha256 = "86acb034ed7d51e679df81146f24992d4fbdbc8f9f1dcb2b733c30fc0c8c299c"
+sha256 = "fd745e6eea6d598c26b2f420f7eb96c6634459df2fcdc1db81971b4ac9a51d16"
 golden_programs = 42
 
 [[post]]
 name = "grblHAL"
 file = "grblhal.cps"
-sha256 = "38ba8ff6e746b3bd97abb66799593956c665718c83d3926ff5739d9f3e9eeaa0"
+sha256 = "c372b9c11d34e9b8397764565b755bc741768d60d124795ef7a0e54f89956d80"
 golden_programs = 14
 
 [[post]]
@@ -64,37 +64,37 @@ golden_programs = 12
 [[post]]
 name = "LinuxCNC"
 file = "linuxcnc.cps"
-sha256 = "98e5beb09f9eee0bcca163edfcc0158efbed32169f758f378804610aefa069c7"
+sha256 = "9411ab7ba497a1ab57dbe5f9cdcda3e226bf8098c84b18840c6040464b9b29ba"
 golden_programs = 12
 
 [[post]]
 name = "Grbl 1.1"
 file = "grbl.cps"
-sha256 = "8ca17bfec81d11c0f33020adc6f42076771c68d3537d844bf30183d69fb616e3"
+sha256 = "884126c6f809464ac58d978b4887fba85cea6f8adf895e8f0ac724d97ec7d5c1"
 golden_programs = 13
 
 [[post]]
 name = "FluidNC"
 file = "fluidnc.cps"
-sha256 = "ee9e3cb46000e2ca57b5f79b2a40b3ba347871626f15555b51cea53d12ac495e"
+sha256 = "c45391c2095a13383fb5675041926db4de00d5f87a590e67a5675bdb8a924649"
 golden_programs = 12
 
 [[post]]
 name = "Doosan DNM"
 file = "doosan-dnm.cps"
-sha256 = "0f8d5cd67ca5e57d1f15d6a905d3abb7da52374e9338f54224ef2051ea5d863a"
+sha256 = "5c35bdd900020e12c4a30d13126d7a1c2f9d5ff4ac48270154e3ac55c9c15dc7"
 golden_programs = 15
 
 [[post]]
 name = "Makera Carvera"
 file = "carvera.cps"
-sha256 = "0046d4744a34efac6e00fd9a582c0f6f8f8387fb24c475690aded19258866df2"
+sha256 = "c2299da2157b51afeeacef0335293bd0d18f55ab94197f1b19222c51c8122eaf"
 golden_programs = 13
 
 [[post]]
 name = "Mach4"
 file = "mach4.cps"
-sha256 = "ce9815b8fab7dfe0d7f8b88a30d08ab95e980ff4f20cfeb7f80273cc7fd230c3"
+sha256 = "90a34a357cd3b193ce0daa9b21d310dd6b6d757a86336eddc2c58eb6babee6c2"
 golden_programs = 13
 
 [[post]]
@@ -106,67 +106,79 @@ golden_programs = 12
 [[post]]
 name = "Mach3"
 file = "mach3.cps"
-sha256 = "dc0ee28d504002a20d17e169654be85cdd8c234272f77412291a91895bbc8b69"
+sha256 = "197cfe4c332a2c7e851d0d2f95fd65072e91ffbaf33d20aa53af1174e088aba8"
 golden_programs = 12
 
 [[post]]
 name = "Centroid CNC12 Mill"
 file = "centroid-mill.cps"
-sha256 = "f552a064c26ce07a73e42b6c1ec9ed76022e6bc2c603648eb64ad38b68aef895"
+sha256 = "d2d7c902419dec5eea4fd2b136ed2ee79888384a9b039d0e7f5ab77ec48893ba"
 golden_programs = 13
 
 [[post]]
 name = "Heidenhain Klartext"
 file = "heidenhain-klartext.cps"
-sha256 = "69841165685aa31ce4685fd88d34bab6fe33b21afa9169a6ca25fed8a0703e2e"
+sha256 = "1191b9a4ae3daa06573d85b76150070dc2bd21c6d1f9c4bb9b6168719f95570c"
 golden_programs = 0
 
 [[post]]
 name = "Fanuc Lathe"
 file = "fanuc-lathe.cps"
-sha256 = "9e0ecbaba204956345bb30b0d466a4f7170299e2f2d846d3d0474b91d1e9ea6c"
+sha256 = "c4c091e2be6586c83418fcfa7db1ba6c3cd934fd9277bc56f31f11a9a6ed3bd6"
 golden_programs = 17
 
 [[post]]
 name = "Haas Lathe"
 file = "haas-lathe.cps"
-sha256 = "562d953aae068c013f480b8d19456be5659e325185a736609b79409ee123bcfa"
+sha256 = "af59021d90222d2c4ed2e21f2dc356378b2237425ab78bf65f1f56cb1620b6fb"
 golden_programs = 0
 
 [[post]]
 name = "Tormach PathPilot Lathe"
 file = "tormach-lathe.cps"
-sha256 = "d2802d79cab64f3113ad4429579c528260fd035ce628c5fce0480f2e0b00bdc6"
+sha256 = "9bb7602a0d1c754016ef45c01a4844c97605787723428a754dd1ff1579469aa2"
 golden_programs = 8
+
+[[post]]
+name = "Siemens Sinumerik Lathe"
+file = "sinumerik-lathe.cps"
+sha256 = "77c370523d28d552a7868ec4d9b317f49293969c68e0475d37d0323a42fdfb4f"
+golden_programs = 0
 
 [[post]]
 name = "Centroid CNC12 Lathe"
 file = "centroid-lathe.cps"
-sha256 = "88f362846b059745309dc028b77f16e8441fd658946cee67bec32cba2b2123e7"
+sha256 = "02c7ca71c3d7960789ab78577a85577be7ae5be14fc2a86852725eae8ab3fcc8"
+golden_programs = 0
+
+[[post]]
+name = "Doosan Puma Lathe"
+file = "doosan-puma-lathe.cps"
+sha256 = "d1c49cffe524589795d641a255031e57a4da78590ac9767a4058d8af8e2c766c"
 golden_programs = 0
 
 [[post]]
 name = "Tormach PathPilot Plasma"
 file = "tormach-plasma.cps"
-sha256 = "37beca1421e0b4823bff18f39dbac2633012c66814a49c7248a4713cc653e96c"
+sha256 = "a7198040c165acee5e3638bc73b6cb6233f86c2e603160b1afca36c9e2cf96aa"
 golden_programs = 7
 
 [[post]]
 name = "Generic ISO Wire EDM"
 file = "wire-iso.cps"
-sha256 = "94704bd3d62b4bf2a0da4c1d8aee81c2e7d10e3857aadc6ae0fb960a4a5699cd"
+sha256 = "219bb94538197b75e7d0bdfc01e6d48113f97c05d53eb164b8db075a1b08bf5a"
 golden_programs = 15
 
 [[post]]
 name = "Sodick Wire EDM (Mark 21)"
 file = "sodick-wire.cps"
-sha256 = "0432fa1425670dd1ed545e1009c5875175a0ddcda2d0be661eb6de7cc92b47c6"
+sha256 = "5722c35270a2bba38f23a3be382ab801aa8e2d17089ecbe9612eff1b252190ae"
 golden_programs = 7
 
 [[post]]
 name = "Sodick Wire EDM (LN2W)"
 file = "sodick-ln2w.cps"
-sha256 = "7fa4e9256c35c56c6416d32c071b3b0bd3629fb4b3d221f94903e47261ecd9a0"
+sha256 = "e050cf10bfb5e4d14ca636ed2c3d2b17c9d3e98c733800851ef8dee1dd6a9fa4"
 golden_programs = 5
 
 [[post]]
@@ -184,7 +196,7 @@ golden_programs = 4
 [[post]]
 name = "Brother HS Wire EDM"
 file = "brother-hs-wire.cps"
-sha256 = "e5646a8a7a5c958983fbcfd9562e7ab82dcb3be5ac9bf3a9121692a0c3d07b04"
+sha256 = "8bbe62aa68aa5097bbd166d7a0c94693c5cc42e227baabf6bfff3fab8d2911d8"
 golden_programs = 4
 
 [[post]]
@@ -196,5 +208,5 @@ golden_programs = 2
 [[post]]
 name = "Grbl 1.1 Laser"
 file = "grbl-laser.cps"
-sha256 = "38d969ae321ad7081ca66f669617f14eccb9e0f1d996ce8b0a79172c462bb94f"
+sha256 = "f008089222f13518995f026568cc26028f170e34071790cf2e3f7b17ac9ef6f5"
 golden_programs = 1
