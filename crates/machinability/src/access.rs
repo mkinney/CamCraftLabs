@@ -87,6 +87,21 @@ impl Access {
         if total > 0.0 { got / total } else { 0.0 }
     }
 
+    /// [`Access::face_reach`] of the first `faces` faces for the direction `k`, in one pass.
+    pub fn faces_reach(&self, faces: usize, k: usize) -> Vec<f64> {
+        let mut sums = vec![(0.0, 0.0); faces];
+        for (sm, m) in self.samples.iter().zip(&self.mask) {
+            if let Some((total, got)) = sums.get_mut(sm.face) {
+                *total += sm.w;
+                if m >> k & 1 == 1 {
+                    *got += sm.w;
+                }
+            }
+        }
+        let share = |(total, got)| if total > 0.0 { got / total } else { 0.0 };
+        sums.into_iter().map(share).collect()
+    }
+
     /// Samples of the faces that need a tool (all, or without the stock block faces).
     fn needs_tool(&self, brep: &Brep, s: &Settings) -> Vec<bool> {
         let stock: Vec<bool> = brep

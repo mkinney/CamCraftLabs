@@ -34,6 +34,7 @@ mod cornerjudge;
 mod cornerpath;
 mod cornerroom;
 pub mod corners;
+mod cornersearch;
 mod cornersection;
 pub mod cornerwall;
 pub mod cyl;

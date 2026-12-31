@@ -13,6 +13,7 @@ use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
 use crate::squarefit;
 use crate::text::{f1, sentences, tr};
+use std::cell::OnceCell;
 
 /// What makes a corner another problem than its neighbours: each kind has its own measured value, so
 /// "fix all like this" never takes one of another kind.
@@ -71,6 +72,12 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
     let mut out = Vec::new();
     let frame = brep.frame();
     let mut rooms = None;
+    // How much of each face a tool reaches, for each direction that a corner asks about.
+    let reach: Vec<OnceCell<Vec<f64>>> = s.directions.iter().map(|_| OnceCell::new()).collect();
+    let reached = |k: usize, faces: [usize; 2]| {
+        let all = reach[k].get_or_init(|| acc.faces_reach(brep.faces.len(), k));
+        faces.iter().all(|f| all.get(*f).is_some_and(|s| *s >= 0.5))
+    };
     for (i, e) in brep.edges.iter().enumerate() {
         let Some(walls) = sharp_edge(brep, e) else {
             continue;
@@ -83,14 +90,15 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
         }
         let [na, nb] = walls.map(|w| w.normal);
         let rooms = rooms.get_or_insert_with(|| Rooms::new(brep));
+        // A tool from the first of these directions decides when it reaches both walls.
+        let first = s.directions.iter().position(along);
+        let own = || first.is_some_and(|k| reached(k, [fa, fb]));
         // A slight bend is none, open or closed (CamCraftLabs#1636).
-        let Some(bend) = judge(rooms, e, &walls, s.tool_min_radius) else {
+        let Some(bend) = judge(rooms, e, &walls, s.tool_min_radius, own) else {
             continue;
         };
         // The corner counts for a direction that runs along the edge and that reaches both walls, or
         // the two that the tool touches: it has no room in front of a tiny flat in a narrow corner.
-        let reached =
-            |k: usize, faces: [usize; 2]| faces.iter().all(|f| acc.face_reach(*f, k) >= 0.5);
         let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
             along(t) && (reached(*k, [fa, fb]) || bend.short.is_some_and(|f| reached(*k, f)))
         }) else {

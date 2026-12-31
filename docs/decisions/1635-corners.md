@@ -22,7 +22,8 @@ summary: "MACH-SHARP-CORNER also judges an upright inside corner beside a round 
    walls at the edge alone make it leave, if that is more. So small flats, bends to the outside, rounded
    points, split walls and steep tips have no rules of their own, and 0.1 mm is 0.1 mm in all of them.
    - **A right round in flats is no corner.** The flats of a round that the tool fits into can hold it
-     off by 0.1 mm or more in a steep tip. Such a bend has no finding when the tool leaves at most
+     off by more than 0.1 mm in a steep tip: the R3 tool by up to 0.278 mm in a tip of 10 degrees with
+     a round of R3 in 6 chords. Such a bend has no finding when the tool leaves at most
      0.02 mm once each flat is the round that it is a chord of, for rounds of up to 1.25 times the
      radius of the tool, and when its two flats alone leave less than 0.1 mm.
    - **Very small tools.** A corner between flat walls that is drawn in small flats and turns by 50
@@ -70,6 +71,6 @@ R12 it gives 0.092 mm where an R3 tool leaves 0.106. Every allowed side for item
 
 **Cost to change.** The numbers are in `cornerjudge.rs` (`LEFT`, `REAL_CORNER`, `SHARE`, `RIGHT`, `HELD`)
 and `cornerroom.rs` (`RIGHT`, the 1.25); the geometry is in `cornergeo.rs`, `cornerroom.rs`,
-`cornersection.rs` and `cornerpath.rs`, and the walls of item 4 in `upright.rs`. The tests are
+`cornersearch.rs`, `cornersection.rs` and `cornerpath.rs`, and the walls of item 4 in `upright.rs`. The tests are
 `round_corners.rs`, `corner_room.rs`, `corner_steps.rs`, `corner_sweep.rs` and `corner_kinds.rs` in
 `crates/machinability-web/tests` and `crates/machinability/tests/walls_in_plan.rs`.

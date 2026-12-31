@@ -30,8 +30,9 @@ const RIGHT: f64 = 0.02;
 const HELD: f64 = 175.0;
 /// The share above 1 that is still rounding.
 const FIT: f64 = 1e-3;
-/// How far the tool is looked for in a corner that it does not get near to, in radii.
-const FAR: f64 = 32.0;
+/// How far the tool is looked for in a corner that it does not get near to, in radii: two walls that
+/// turn by [`HELD`] leave less than this, 1 / cos(87.5 degrees) - 1 = 21.93.
+const FAR: f64 = 22.0;
 
 /// A corner that counts.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,11 +44,18 @@ pub struct Bend {
 }
 
 /// What the edge `e` between `walls` is for a tool of radius `r`; none when it is no corner for it.
-pub fn judge(rooms: &Rooms, e: &Edge, walls: &[Wall; 2], r: f64) -> Option<Bend> {
+/// `reached`: whether a tool along the edge reaches both walls; no others are then looked for.
+pub fn judge(
+    rooms: &Rooms,
+    e: &Edge,
+    walls: &[Wall; 2],
+    r: f64,
+    reached: impl Fn() -> bool,
+) -> Option<Bend> {
     let alone = cornergeo::left(walls, r);
     let turn = cornergeo::turn(walls);
     let near = LEFT.max(MORE * alone);
-    let room = rooms.at(e, walls, r, near);
+    let room = rooms.at(e, walls, r, [0.0, near]);
     // The usual corner: both walls go on past the place where the tool touches them.
     if alone >= LEFT && room.wide(r * (turn / 2.0).tan()) {
         return Some(Bend {
@@ -70,13 +78,12 @@ pub fn judge(rooms: &Rooms, e: &Edge, walls: &[Wall; 2], r: f64) -> Option<Bend>
     }
     // A tool that has no place near by is looked for further away: the walls that hold it there may
     // still be those of this corner.
-    let far = || {
-        let more = |most: &f64| (*most < FAR * r).then_some(4.0 * most);
-        let mut all = std::iter::successors(more(&near), more);
-        all.find_map(|most| rooms.at(e, walls, r, most).nearest(most))
-    };
+    let far = || rooms.beyond(e, walls, r, [near, FAR * r]);
     let short = (left > MORE * alone).then(|| {
         let own = [e.faces[0], e.faces[1]];
+        if reached() {
+            return own;
+        }
         let held = place.or_else(far).filter(|p| p.turn < HELD);
         // Two walls that meet leave no more than their own corner does; any others are not of it.
         let held = held.filter(|p| p.share(r) <= 1.0 + FIT);
@@ -87,3 +94,7 @@ pub fn judge(rooms: &Rooms, e: &Edge, walls: &[Wall; 2], r: f64) -> Option<Bend>
         short,
     })
 }
+
+#[cfg(test)]
+#[path = "cornerjudge_tests.rs"]
+mod tests;

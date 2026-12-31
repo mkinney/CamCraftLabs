@@ -190,14 +190,6 @@ impl Path {
             }
         }
     }
-
-    /// How near to the corner the path comes.
-    pub fn off(&self) -> f64 {
-        match self {
-            Path::Line { at, .. } => at.abs(),
-            Path::Circle { centre, radius } => (size(*centre) - radius).abs(),
-        }
-    }
 }
 
 /// Where the middle of a tool that touches both walls can be.

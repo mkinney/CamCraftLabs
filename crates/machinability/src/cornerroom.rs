@@ -7,8 +7,10 @@
 
 use crate::brep::{Brep, Edge};
 use crate::cornergeo::Wall;
-use crate::cornerpath::{P, Path, Shape, TINY, apart, both, dot2, plus, size};
+use crate::cornerpath::{P, Shape, TINY, apart, dot2, plus, size};
+use crate::cornersearch::Search;
 use crate::cornersection::{Piece, Plane, Section};
+use std::cell::Cell;
 
 /// The tool counts as this much smaller, in mm, so that one as wide as its slot has room in it.
 const FIT: f64 = 1e-4;
@@ -21,15 +23,20 @@ const RIGHT: f64 = 1.25;
 /// The walls of a part, for the room beside its corners.
 pub struct Rooms<'a> {
     section: Section<'a>,
+    /// How many walls and pairs of paths were looked at, for the tests.
+    pub work: Cell<usize>,
 }
 
 /// The walls round one corner, which is the origin.
-pub struct Room {
+pub struct Room<'a> {
     pieces: Vec<Piece>,
     /// The ways that the walls at the corner look to; not that of one that stands out, since the
     /// tool can go round it.
     front: Vec<P>,
     r: f64,
+    /// The tool has no place where it leaves less than this, in mm.
+    least: f64,
+    work: &'a Cell<usize>,
 }
 
 /// The place of the tool that is nearest to the corner.
@@ -55,11 +62,13 @@ impl<'a> Rooms<'a> {
     pub fn new(brep: &'a Brep) -> Rooms<'a> {
         Rooms {
             section: Section::new(brep),
+            work: Cell::new(0),
         }
     }
 
-    /// The room at the edge `e` between `walls` for a tool of radius `r` that leaves up to `most`.
-    pub fn at(&self, e: &Edge, walls: &[Wall; 2], r: f64, most: f64) -> Room {
+    /// The room at the edge `e` between `walls` for a tool of radius `r` that leaves from `least` up
+    /// to `most`.
+    pub fn at(&self, e: &Edge, walls: &[Wall; 2], r: f64, [least, most]: [f64; 2]) -> Room<'_> {
         let plane = Plane::new(e, walls[0].normal);
         let own = e.faces.first().copied().unwrap_or(0);
         let front = walls.iter().filter(|w| w.bend >= 0.0);
@@ -67,11 +76,37 @@ impl<'a> Rooms<'a> {
             pieces: self.section.walls(&plane, own, 2.0 * r + most),
             front: front.map(|w| plane.way(w.normal)).collect(),
             r: r - FIT,
+            least,
+            work: &self.work,
         }
+    }
+
+    /// The nearest place of a tool that has none where it leaves less than `near`: looked for
+    /// further and further away, up to `far`, while a way is open from the corner.
+    pub fn beyond(
+        &self,
+        e: &Edge,
+        walls: &[Wall; 2],
+        r: f64,
+        [near, far]: [f64; 2],
+    ) -> Option<Place> {
+        let mut least = near;
+        while least < far {
+            let most = (2.0 * least + r).min(far);
+            let room = self.at(e, walls, r, [least, most]);
+            if room.closed() {
+                return None;
+            }
+            if let Some(place) = room.nearest(most) {
+                return Some(place);
+            }
+            least = most;
+        }
+        None
     }
 }
 
-impl Room {
+impl Room<'_> {
     /// True when both walls at the corner are flat and go on for at least `width`.
     pub fn wide(&self, width: f64) -> bool {
         let long = |p: &&Piece| {
@@ -111,56 +146,30 @@ impl Room {
 
     /// True when the tool leaves at most `most` once each flat of a round is the round itself.
     pub fn fits_round(&self, most: f64) -> bool {
-        self.free(&rounds(&self.pieces, RIGHT * self.r), most)
-            .is_some()
+        !self.closed()
+            && self
+                .free(&rounds(&self.pieces, RIGHT * self.r), most)
+                .is_some()
     }
 
     /// The free place for the middle of the tool that is nearest to the corner.
     fn free(&self, pieces: &[Piece], most: f64) -> Option<P> {
-        let r = self.r;
-        let near: Vec<&Shape> = pieces
-            .iter()
-            .map(|p| &p.shape)
-            .filter(|s| size(s.nearest([0.0; 2])) <= 2.0 * r + most)
-            .collect();
-        let mut ends: Vec<P> = Vec::new();
-        for p in near.iter().flat_map(|s| s.ends()) {
-            if !ends.iter().any(|q| apart(p, *q) < TINY) {
-                ends.push(p);
-            }
+        let from = self.r + self.least - TINY;
+        self.search(pieces).nearest(from, self.r + most)
+    }
+
+    /// True when walls close off every way out of the corner before the tool has a place.
+    fn closed(&self) -> bool {
+        self.search(&self.pieces).closed(self.r + self.least - TINY)
+    }
+
+    fn search<'b>(&'b self, pieces: &'b [Piece]) -> Search<'b> {
+        Search {
+            walls: pieces.iter().map(|p| &p.shape).collect(),
+            front: &self.front,
+            r: self.r,
+            work: self.work,
         }
-        let round = |centre: &P| Path::Circle {
-            centre: *centre,
-            radius: r,
-        };
-        let paths: Vec<Path> = near
-            .iter()
-            .filter_map(|s| s.path(r))
-            .chain(ends.iter().map(round))
-            .filter(|p| p.off() <= r + most)
-            .collect();
-        let mut places: Vec<(f64, P)> = Vec::new();
-        let mut add = |c: Option<P>| {
-            if let Some(c) = c
-                && (r - TINY..=r + most).contains(&size(c))
-            {
-                places.push((size(c), c));
-            }
-        };
-        for (i, a) in paths.iter().enumerate() {
-            add(a.foot());
-            for b in &paths[i + 1..] {
-                both(a, b).into_iter().for_each(&mut add);
-            }
-        }
-        places.sort_by(|a, b| a.0.total_cmp(&b.0));
-        let clear = |c: P| near.iter().all(|s| apart(s.nearest(c), c) >= r - TINY);
-        // In the open in front of the corner, with no wall between.
-        let seen = |c: P| {
-            self.front.iter().all(|n| dot2(*n, c) >= -TINY) && !near.iter().any(|s| s.hides(c))
-        };
-        let mut places = places.into_iter().map(|(_, c)| c);
-        places.find(|c| clear(*c) && seen(*c))
     }
 }
 
