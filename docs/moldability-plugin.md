@@ -160,9 +160,10 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   CamCraftLabs#566). The answer and the steps then go away, and an undo to the checked shape brings
   them back. A click on a finding then selects nothing. On another design a second listener (the entry
   `leave`, with fuel of its own) takes the rows of the check out of the tabs All and Pour, and gives
-  them back on the checked one (`src/lists.rs`, CamCraftLabs#1515). It does so for at most 200 rows in
-  all; longer tables, as after **Show all** on a casting check, stay as they are on the other
-  design, and a step into the workspace there clears them. A step into the workspace on the checked design
+  them back on the checked one (`src/lists.rs`, CamCraftLabs#1515). It gives back at most 200 rows in
+  all. A design without a current check shows only that, in every tab: what an earlier check of its own left goes
+  too, a step into the workspace clears its panel, and a press that needs a check is refused
+  ([decisions/1597-unchecked-design.md](decisions/1597-unchecked-design.md)). A step into the workspace on the checked design
   itself gives at most 80 rows back; longer tables come back with the next change of the design or press.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the

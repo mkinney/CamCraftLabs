@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "machinability-plugin", "ci"))
 import install_check  # noqa: E402
+import drawn_rows  # noqa: E402
 import plugin_ci  # noqa: E402
 import plugin_listener as pl  # noqa: E402
 
@@ -192,7 +193,8 @@ def there_and_back(full, capped, design, settings, pid, language):
         return {}, ["the check stored no record of the design"]
     if not data.get("list_rows"):
         return {}, ["the check kept no tables: they are longer than kept_rows.rs MOST"]
-    used, fails = {}, []
+    # The other design had a check of its own before (CamCraftLabs#1597).
+    used, fails = {}, drawn_rows.checked_before(settings, pid)
     for name, entry, own, entered, want in WAY:
         params = {"design": {"document_id": record["document_id"] if own else "another-design",
                              "revision": pl.REVISION}}

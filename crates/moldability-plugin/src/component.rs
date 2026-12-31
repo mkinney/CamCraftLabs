@@ -262,6 +262,11 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     // Rows of another shape may name other faces: nothing is selected.
     let last = last_check()?;
     let (now, shape) = (token()?, fingerprint());
+    // A click on a row that an earlier check left (CamCraftLabs#1597).
+    let of_other = options::is_panel_event(params) && crate::stale::unchecked(last.as_ref(), &now);
+    if of_other && crate::report::parse_row(row).is_ok() {
+        return step::not_checked();
+    }
     if let Some(l) = last.as_ref().filter(|l| !l.is_of_shape(shape.as_deref())) {
         drawn::take_off(l, &now, shape.as_deref())?;
         status(&l.pressed(&now, shape.as_deref()))?;
@@ -333,6 +338,7 @@ impl Plugin {
             {
                 make::undo_first()
             }
+            _ if step::no_check(&entry, &p)? => step::not_checked(),
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "export-report" => export_report(&p),

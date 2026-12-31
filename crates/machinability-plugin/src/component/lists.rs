@@ -7,14 +7,49 @@ use super::craft::plugin::{ui_v2 as ui, user_storage};
 use super::{changed as first, intent, shape, stored, to_wit, token};
 use crate::listen::{self, Listen};
 use crate::options::{self, PANEL};
-use crate::report::Cell;
+use crate::report::{Cell, LAYOUT};
 use crate::{lists, on, rated, unrated};
-use plugin_panel::kept_rows;
+use plugin_panel::{kept_rows, unchecked};
 use serde_json::{Value, json};
+
+/// The rows that can stand in the panel of the design `now` names (plugin_panel::unchecked).
+fn own_rows(now: &Value) -> Result<unchecked::Rows, PluginError> {
+    let kept = user_storage::get(unchecked::KEY)?;
+    let id = rated::design_id(now).unwrap_or_default();
+    Ok(unchecked::rows(kept.as_deref(), &id, &LAYOUT))
+}
+
+/// Makes `page` all that the panel of the design `now` names shows, which has no current rating.
+pub(super) fn only(now: &Value, page: &mut Vec<(String, Cell)>) -> Result<(), PluginError> {
+    unchecked::only(page, &LAYOUT, own_rows(now)?);
+    Ok(())
+}
+
+/// Notes the rows of `cells`, which the panel of the open design shows from now on.
+fn note(cells: &[(String, Cell)]) -> Result<(), PluginError> {
+    let Some(id) = rated::design_id(&token()?) else {
+        return Ok(());
+    };
+    let kept = user_storage::get(unchecked::KEY)?;
+    let note = unchecked::note(kept.as_deref(), &id, &LAYOUT, cells, false);
+    user_storage::set(unchecked::KEY, &note)
+}
+
+/// Says `line` on the design `now` names while the rating of another one is current: the page of a design
+/// that was not checked, and nothing is kept.
+pub(super) fn refuse(now: &Value, line: &str) -> Result<(), PluginError> {
+    enter(now)?;
+    let on = user_storage::get(on::KEY)?;
+    let rows = on::status_rows(on.as_deref().map(|r| r.trim_matches('"')));
+    let mut cells = crate::panel::status_over(line, rows);
+    unchecked::under(&mut cells, own_rows(now)?);
+    draw_over(cells)
+}
 
 /// Keeps the tables of the drawn `cells`; gives the cells with the rows that a page can add. Tables
 /// that are too long or have no room in the user storage are not kept, and stay as they are.
 pub(super) fn keep(cells: &[(String, Cell)]) -> Result<Vec<(String, Cell)>, PluginError> {
+    note(cells)?;
     let kept = lists::keep(cells, stored(unrated::SAID)?.as_ref());
     let set = |key, text: &str| user_storage::set(key, text);
     let done = kept.lists.is_some_and(|[rows, counts]| {
@@ -43,7 +78,8 @@ pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
     let said = stored(unrated::SAID)?;
     let (on, say) = (user_storage::get(on::KEY)?, user_storage::get(listen::SAY)?);
     let drawn = (on.as_deref(), say.as_deref(), Some(counts.as_str()));
-    let cells = lists::entered(now, said.as_ref(), shape, drawn);
+    let mut cells = lists::entered(now, said.as_ref(), shape, drawn);
+    only(now, &mut cells)?;
     draw_over(cells)?;
     Ok(true)
 }
@@ -52,13 +88,15 @@ pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
 /// step into the workspace (`entered`) has fuel for a short list of the rating alone. It writes no storage, so
 /// a listener may call it.
 pub(super) fn draw(state: &Listen, now: &Value, entered: bool) -> Result<bool, PluginError> {
-    // A version before kept none: its tables stay as they are.
-    let Some(counts) = user_storage::get(lists::COUNTS)? else {
-        return Ok(false);
-    };
+    let counts = user_storage::get(lists::COUNTS)?;
     // The texts are long, so they are read for the way back alone.
     let own = state.shown.is_some() && state.shown == rated::design_id(now);
-    if own && entered && !kept_rows::few(&counts) {
+    // Tables that are not kept, as of a version before, stay as they are on their own design.
+    if own
+        && counts
+            .as_ref()
+            .is_none_or(|c| entered && !kept_rows::few(c))
+    {
         return Ok(false);
     }
     let rows = if own {
@@ -67,8 +105,11 @@ pub(super) fn draw(state: &Listen, now: &Value, entered: bool) -> Result<bool, P
         None
     };
     let (said, on) = (stored(unrated::SAID)?, user_storage::get(on::KEY)?);
-    let drawn = (on.as_deref(), rows.as_deref(), Some(counts.as_str()));
-    let cells = lists::heard(state, now, said.as_ref(), drawn);
+    let drawn = (on.as_deref(), rows.as_deref(), counts.as_deref());
+    let mut cells = lists::heard(state, now, said.as_ref(), drawn);
+    if !own {
+        unchecked::under(&mut cells, own_rows(now)?);
+    }
     let any = !cells.is_empty();
     if any {
         draw_over(cells)?;
