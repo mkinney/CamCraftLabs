@@ -30,8 +30,8 @@ took 659,012 fuel at that step in Ukrainian, over the 650,000 that our CI allows
 
 **Dropped.**
 - Naming the buttons to turn off: the next new button would be forgotten.
-- Turning the buttons off in the first listener: it already uses most of the 500,000 fuel that our CI allows it.
-  The second one has room.
+- All of it in the first listener of Moldability: it already uses most of the 500,000 fuel that our CI allows it.
+  The second one has room, so on such a design it draws the tab Mold too and turns the buttons off.
 
 **Not changed.** A design that was edited since its own check keeps its list readable under "The design has changed
 since this check: press Check part."

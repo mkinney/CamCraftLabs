@@ -134,10 +134,9 @@ impl App {
                 cells.extend(shown.cells);
                 if moldability_plugin::stale::unchecked(last, &now) {
                     cells.retain(|(p, _)| !p.starts_with("/on/"));
-                }
-                cells.extend(mold_rows::over(Some(&kept.mold), shown.mold));
-                if moldability_plugin::stale::unchecked(last, &now) {
                     unchecked::under(&mut cells, rows.clone());
+                } else {
+                    cells.extend(mold_rows::over(Some(&kept.mold), shown.mold));
                 }
                 let [list, counts] = kept
                     .lists
@@ -147,6 +146,8 @@ impl App {
                     cells.extend(lists::back(list));
                 } else {
                     let mut page = lists::page(counts);
+                    let says = Some(t("status.other_design"));
+                    page.extend(mold_rows::over(Some(&kept.mold), says));
                     unchecked::only(&mut page, &LAYOUT, rows);
                     cells.extend(page);
                 }

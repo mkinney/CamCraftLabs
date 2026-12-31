@@ -4,10 +4,11 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::user_storage;
-use super::drawn::{draw_over, failed, first_tab, keep, own_rows};
+use super::drawn::{draw_over, failed, first_tab, keep, mold_over, own_rows};
 use super::{fingerprint, stored, token};
 use crate::layout::LAYOUT;
 use crate::stale::Last;
+use crate::text::t;
 use crate::{lists, mold_rows};
 use machinability_plugin::{options, rated};
 use plugin_panel::{Cell, kept_rows, unchecked};
@@ -31,7 +32,7 @@ pub(super) fn keep_for(cells: &[(String, Cell)], last: Option<Last>) -> Result<(
 }
 
 /// Draws the tabs All and Pour for the design `now` names: those of the check on its own design, else none of
-/// their rows. Gives whether they are the check's, and nothing when it leaves them as they are. The
+/// their rows, with the tab Mold and every button off. Gives whether they are the check's, and nothing when it leaves them as they are. The
 /// step into the workspace (`entered`) has fuel for a short list of the check alone. It writes no storage, so
 /// a listener may call it.
 pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginError> {
@@ -54,6 +55,7 @@ pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginErr
         // Each design has a panel of its own, so this one is emptied also when the check's tables are too
         // long to be kept (CamCraftLabs#1597).
         let mut page = lists::page(counts.as_deref());
+        page.extend(mold_over(Some(t("status.other_design")))?);
         unchecked::only(&mut page, &LAYOUT, own_rows(now)?);
         draw_over(page)?;
         return Ok(Some(false));

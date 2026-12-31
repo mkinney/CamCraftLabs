@@ -43,14 +43,15 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
         let mut cells = status_over(&shown.status, last.as_ref())?;
-        let unchecked = stale::unchecked(last.as_ref(), &now);
-        // Without a check of this design the other listener turns every button off (CamCraftLabs#1597).
-        let own = |(path, _): &(String, _)| !(unchecked && path.starts_with("/on/"));
-        cells.extend(shown.cells.into_iter().filter(own));
-        cells.extend(mold_over(shown.mold)?);
-        // What an earlier check of this design left.
-        if unchecked {
+        if stale::unchecked(last.as_ref(), &now) {
+            // The other listener draws the tab Mold then, and turns every button off: this one has little fuel
+            // left for the rows of an earlier check of this design (CamCraftLabs#1597).
+            let own = |(path, _): &(String, _)| !path.starts_with("/on/");
+            cells.extend(shown.cells.into_iter().filter(own));
             plugin_panel::unchecked::under(&mut cells, own_rows(&now)?);
+        } else {
+            cells.extend(shown.cells);
+            cells.extend(mold_over(shown.mold)?);
         }
         draw_over(cells)?;
     }
