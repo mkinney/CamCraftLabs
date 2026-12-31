@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "uwaga {n} to {rule}, a ten przycisk jej nie poprawia"},
   "error.finding.range": {"from": "7a982bad", "text": "uwaga {n}: część ma uwagi od 1 do {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: za duża wartość"},
+  "error.folder_busy": {"from": "abc42f93", "text": "inne uruchomienie ciągle zapisuje swoją część w folderze roboczym, więc to nie mogło odczytać własnej; niczego nie zmieniono: uruchom ponownie, z mniejszą liczbą jednoczesnych uruchomień"},
   "error.gate": {"from": "6ec95a4c", "text": "Rodzaj przewężki: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: dotyczy tylko procesu rubber (ustaw 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} nie jest żadną z wartości: none, pick"},

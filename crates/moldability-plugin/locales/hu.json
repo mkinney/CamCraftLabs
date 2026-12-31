@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "{n}. észrevétel: a szabálya {rule}, ezt ez a gomb nem javítja"},
   "error.finding.range": {"from": "7a982bad", "text": "{n}. észrevétel: az alkatrész észrevételeinek sorszáma legalább 1, legfeljebb {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: túl nagy"},
+  "error.folder_busy": {"from": "abc42f93", "text": "egy másik futás folyton a saját alkatrészét írja a munkakönyvtárba, ezért ez a futás nem tudta beolvasni a sajátját; semmi sem változott: futtassa újra, kevesebb egyidejű futással"},
   "error.gate": {"from": "6ec95a4c", "text": "A gát típusa: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: csak a gumi eljárásra vonatkozik (állítsa 0 értékre)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} nincs ezek között: none, pick"},

@@ -4,7 +4,7 @@
 //! natively. Provenance: our own code.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::user_storage;
+use super::quiet::user_storage;
 use crate::language::{self, DRAWN, KEY};
 use serde_json::Value;
 

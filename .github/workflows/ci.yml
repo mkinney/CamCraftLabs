@@ -550,6 +550,11 @@ jobs:
           --zip "$ZIP" --sequences crates/machinability-plugin/sequence-tests
           --designs tools/solidcraft-parts/designs
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: 40 ratings, 8 at a time, with one settings folder and one work folder (CamCraftLabs#1631, #1632)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/at_once.py
+          --zip "$ZIP" --designs tools/solidcraft-parts/designs
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
       - name: The design-changed listener within half its fixed 1,000,000 fuel, on the memory parts and an eight-body part (CamCraftLabs#384)
         run: >-
           python3 -I crates/machinability-plugin/ci/plugin_ci.py listener
@@ -563,6 +568,38 @@ jobs:
             target/machinability-plugin/dist
             target/machinability-plugin/out
             target/machinability-plugin/steps
+  # Runs at the same time on the two other systems (CamCraftLabs#1631): a file lock and the replacement of a
+  # file are the system's own. The zip is that of the job above, so nothing is built here.
+  machinability_at_once:
+    needs: [changes, machinability_plugin]
+    if: needs.changes.outputs.machinability_plugin == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: machinability-plugin
+          path: target/machinability-plugin
+      - name: Install SolidCraft headless (checked by digest)
+        shell: bash
+        run: sh tools/solidcraft-cli/install.sh "$RUNNER_TEMP/tools" solidcraft-cli
+      - name: 40 ratings, 8 at a time, with one settings folder and one work folder
+        shell: bash
+        run: |
+          python -I -X utf8 crates/machinability-plugin/ci/at_once.py \
+            --zip "$(ls target/machinability-plugin/dist/machinability-*.zip)" \
+            --designs tools/solidcraft-parts/designs \
+            --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
   # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
   # run every test design through it and the page's reader against the CLI's stored output.
   # CamCraftLabs#430: the job took 73 of its 75 minutes when its 7 GB cache was lost. Now:
@@ -1088,6 +1125,11 @@ jobs:
           python3 -I crates/moldability-plugin/ci/sequences_check.py \
             --zip "$ZIP" --sequences crates/moldability-plugin/sequence-tests \
             --designs "$designs" --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: 40 checks, 8 at a time, with one settings folder and one work folder (CamCraftLabs#1631)
+        run: >-
+          python3 -I crates/moldability-plugin/ci/at_once_check.py
+          --zip "$ZIP" --designs "$PKG/tests"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
       - name: The design-changed listener within half its fixed fuel, current and out of date (CamCraftLabs#566)
         run: >-
           python3 -I crates/moldability-plugin/ci/listener_check.py
@@ -1750,6 +1792,7 @@ jobs:
       - machinability_reader
       - machinability_page
       - machinability_browsers
+      - machinability_at_once
       - make_parametric_plugin
       - parameter-return
       - corpus_parts

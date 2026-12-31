@@ -1,0 +1,1 @@
+- Fixed: checks by scripts and agents at the same time no longer stop each other, and none can read the part of another run. A script's or an agent's call keeps nothing: your saved settings and the panel stay as they are (CamCraftLabs#1631).
