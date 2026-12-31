@@ -1,4 +1,4 @@
-"""The deploy waits on a page that holds the whole build commit (CamCraftLabs#1016)."""
+"""The deploy waits on a page that holds the whole build commit, in a link (CamCraftLabs#1016)."""
 
 import re
 import sys
@@ -24,9 +24,11 @@ class DeployWaitTests(unittest.TestCase):
         self.assertIn(paths[0], pages, "the wait step must read a page that this test builds")
         self.assertIn(SHA, pages[paths[0]])
 
-    def test_the_home_page_is_not_such_a_page(self):
-        # It shows a short commit, so a wait on the root can never end (the fault of #1016).
-        self.assertIsNone(re.search(r"\b[0-9a-f]{40}\b", build_home()))
+    def test_a_visitor_reads_the_short_commit(self):
+        # The whole one is only in the link (CamCraftLabs#1614), on the home page too.
+        for html in (bs.status_html([], "owner/labs", SHA), build_home()):
+            self.assertIsNone(re.search(r"\b[0-9a-f]{40}\b", re.sub(r"<[^>]*>", "", html)))
+            self.assertIn(f"<code>{SHA[:8]}</code>", html)
 
 
 if __name__ == "__main__":

@@ -78,7 +78,7 @@ class GuideTests(unittest.TestCase):
 
     def test_only_arabic_hebrew_and_persian_go_right_to_left(self):
         for lang in ("en", *dl.LANGS):
-            html = dl.shell(lang, "", "", "docs", "")
+            html = dl.shell(lang, "", "", "docs", "", "abc1234")
             self.assertEqual('dir="rtl"' in html, lang in {"ar", "he", "fa"}, lang)
 
     def test_the_styles_name_no_left_or_right_edge(self):

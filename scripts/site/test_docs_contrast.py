@@ -182,7 +182,7 @@ def contrast(a: str, b: str) -> float:
 def stylesheets() -> list[str]:
     """The stylesheets of a built translated page, in the order that the page links them."""
     here = "docs/camcraft/de/a"
-    html = topbar.inject(dl.shell("de", "t", "https://x.example/", here, "<p>x</p>"), Path(here, "index.html"), [])
+    html = topbar.inject(dl.shell("de", "t", "https://x.example/", here, "<p>x</p>", "abc1234"), Path(here, "index.html"), [])
     self_files = {"site.css": sl.SITE_CSS, f"{dl.SITE}/docs.css": ds.CSS,
                   topbar.CSS_NAME: (HERE / "topbar.css").read_text(encoding="utf-8")}
     links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
@@ -197,7 +197,7 @@ class BannerContrastTests(unittest.TestCase):
 
     def test_the_page_links_the_three_stylesheets(self):
         self.assertEqual(len(stylesheets()), 3)
-        html = dl.shell("de", "t", "", "docs/x", "")
+        html = dl.shell("de", "t", "", "docs/x", "", "abc1234")
         self.assertIn('<main class="docs">', html)
         self.assertIn('<div class="docs-wip" role="note">', dl.banner_html(["x"], [], "docs/x"))
 
