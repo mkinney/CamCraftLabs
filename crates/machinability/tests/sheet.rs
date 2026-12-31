@@ -52,7 +52,7 @@ fn the_bracket_is_a_sheet_part_with_the_process_advice_and_scores_well_under_20(
 fn the_sheet_is_found_with_its_thickness_and_bends() {
     let b = load("sheet_bracket");
     let mesh = Mesh::from_brep(&b);
-    let acc = access::compute(&mesh, &Settings::default());
+    let acc = access::compute(&b, &mesh, &Settings::default());
     let sh = sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN).expect("a sheet part");
     assert!((sh.thickness - 1.5).abs() < 0.01, "{}", sh.thickness);
     assert!(sh.share > 0.9, "{}", sh.share);
@@ -79,7 +79,7 @@ fn a_part_of_one_thickness_without_bends_or_a_whole_tube_is_no_sheet_part() {
     ] {
         let b = load(name);
         let mesh = Mesh::from_brep(&b);
-        let acc = access::compute(&mesh, &Settings::default());
+        let acc = access::compute(&b, &mesh, &Settings::default());
         assert_eq!(
             sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN),
             None,

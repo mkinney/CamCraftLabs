@@ -7,6 +7,9 @@ use std::f64::consts::FRAC_1_SQRT_2;
 
 pub type P = [f64; 3];
 
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod post;
+
 pub mod freeform;
 
 pub const X: P = [1.0, 0.0, 0.0];
@@ -191,13 +194,23 @@ impl Step {
     }
 
     /// The whole file with one closed shell of `faces`, in millimetres.
-    pub fn text(mut self, faces: &[usize]) -> String {
-        let f: Vec<String> = faces.iter().map(|f| format!("#{f}")).collect();
-        let shell = self.add(format!("CLOSED_SHELL('',({}))", f.join(",")));
-        let solid = self.add(format!("MANIFOLD_SOLID_BREP('part',#{shell})"));
+    pub fn text(self, faces: &[usize]) -> String {
+        self.solids(&[faces])
+    }
+
+    /// The whole file with one solid for each list of faces, in millimetres.
+    pub fn solids(mut self, solids: &[&[usize]]) -> String {
+        let mut ids = Vec::new();
+        for faces in solids {
+            let f: Vec<String> = faces.iter().map(|f| format!("#{f}")).collect();
+            let shell = self.add(format!("CLOSED_SHELL('',({}))", f.join(",")));
+            let solid = self.add(format!("MANIFOLD_SOLID_BREP('part',#{shell})"));
+            ids.push(format!("#{solid}"));
+        }
+        let solids = ids.join(",");
         let o = self.axis([0.0; 3], Z, X);
         let rep = self.add(format!(
-            "ADVANCED_BREP_SHAPE_REPRESENTATION('part',(#{solid},#{o}),#9)"
+            "ADVANCED_BREP_SHAPE_REPRESENTATION('part',({solids},#{o}),#9)"
         ));
         // The product-definition chain from PRODUCT to the shape representation (CamCraftLabs#1081):
         // a conforming STEP reader, OpenCascade, transfers a shape representation as a root only

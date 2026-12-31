@@ -10,7 +10,7 @@ The nc2sc plugin, whose code is in another repository, takes a second commit:
 | Piece | Where | What it does |
 |---|---|---|
 | Public repository | `mkinney/solidcraft-machinability` | Holds only the release: workflow, tool install script (`ci/install-tools.sh`: SolidCraft's command line and `wasm-tools`, pinned by digest), `source.toml`, README, changelog, license. Users install from its URL; SolidCraft checks it for updates |
-| Its files | `release/solidcraft-machinability/repo/` here | Reviewed and tested here; `make-repo.sh <empty folder>` writes them, with this repository's LICENSE. The README's screenshots (`docs/images/`) and the issue forms ship here too, and the allowed-file set follows the template (CamCraftLabs#222) |
+| Its files | `release/solidcraft-machinability/repo/` here | Reviewed and tested here; `make-repo.sh <empty folder>` writes them, with this repository's LICENSE. The README's screenshots (`docs/images/`), the issue forms and the examples (`examples/`, CamCraftLabs#1643) ship here too, and the allowed-file set follows the template (CamCraftLabs#222) |
 | `build-package.sh` | `release/solidcraft-machinability/` here | Runs at the released CamCraftLabs commit and calls the plugin crate's `package.sh` to write the package folder |
 | `plugin-release` | `crates/plugin-release` here | `newer`: refuses a tag that is not newer than every published release. `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release --stage draft\|published`: the release read as SolidCraft reads it, before and after it is published |
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
@@ -198,14 +198,13 @@ guide's example, so the text of the first two hand-made files comes out byte for
 no cover. The cover is the template's `docs/cover.png`: 1200 x 900, from a SolidCraft screenshot of
 the plugin's panel on a sample part (the repository's own demo part), with no private part and no
 SolidCraft logo (the top bar is cropped away). Machinability's is its panel with the sharp-corner
-finding marked on the demo part; the README shows it too, as its findings picture (it was
-`docs/images/06-findings-marked-on-model.png`, a byte-for-byte copy, until the Workshop page below).
+finding marked on the demo part. The README shows the examples in its place (CamCraftLabs#1643).
 Replace it with a new 4:3 screenshot when the panel changes.
 
 **Gallery.** The Workshop shows the other `image` entries, in the order listed, as the plugin page's
 gallery. Each is a 4:3 PNG of the template, 1200 x 900 or larger (the Workshop crops cards to 4:3),
-with no SolidCraft logo, private part, path or name in view. Machinability's are its README
-pictures `docs/images/05-rated-score-and-findings.png`, `07-apply-fix-result.png` and
+with no SolidCraft logo, private part, path or name in view. Machinability's are
+`docs/images/05-rated-score-and-findings.png`, `07-apply-fix-result.png` and
 `08-clean-part-no-problems.png`: the window below the top bar and ribbon, scaled to 1200 x 900
 (SolidCraft 0.68.0, plugin v0.4.0, CamCraftLabs#708). The `workshop-05`, `-07` and `-08` copies are
 gone: they were the same bytes, and the README's names were not listed, so the Workshop showed no

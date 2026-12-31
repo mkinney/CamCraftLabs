@@ -130,7 +130,7 @@ fn no_setup_of_a_stored_part_grips_a_face_that_is_still_to_be_cut() {
                 machine_stock_faces,
                 ..Settings::default()
             };
-            let acc = access::compute(&mesh, &s);
+            let acc = access::compute(b, &mesh, &s);
             for set in sets {
                 let setups = plan::plan(b, &mesh, &acc, set, &s);
                 let all = holdways::advices(b, &mesh, &setups, &s).expect("advices");

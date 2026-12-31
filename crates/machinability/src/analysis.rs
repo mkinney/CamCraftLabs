@@ -126,7 +126,7 @@ pub(crate) fn whole(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, S
     let (lo, hi) = brep.bbox();
     let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [0, 1, 2].map(|i| (lo[i] + hi[i]) / 2.0);
-    let acc: Access = access::compute(&mesh, s);
+    let acc: Access = access::compute(brep, &mesh, s);
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
