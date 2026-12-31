@@ -81,8 +81,9 @@ def install_and_check(zip_path, design, case_file, solidcraft, scratch):
         fails.append("the check gave no finding to click")
         return fails
     row = findings[0].get("row")
-    shown = entry("show", {"panel": PLUGIN_ID, "event": "select", "path": "/findings",
-                           "row": row, "value": None})
+    # A call, not a click: this second run opens the design again, under a new id, so its panel has no check
+    # and a click there would only say so (CamCraftLabs#1597). The sequences have the clicks.
+    shown = entry("show", {"row": row})
     if not isinstance(shown, dict) or not shown.get("selected"):
         fails.append(f"show {row!r} selected nothing: {shown}")
     return fails

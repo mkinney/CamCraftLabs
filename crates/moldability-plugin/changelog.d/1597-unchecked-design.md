@@ -1,0 +1,1 @@
+- Fixed: with two designs that were both checked, the one that was not checked last says only that it is not checked, in every tab: nothing of its earlier check stays, and no button that needs a check is on. A press that arrives all the same changes nothing and says "Press Check part first" (CamCraftLabs#1597).

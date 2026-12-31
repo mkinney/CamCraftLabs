@@ -80,11 +80,11 @@ fn remember(token: &Value, saved: &Saved, status: &str) -> Result<(), PluginErro
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
-/// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
+/// the design has none (no file, an emptied one, or no current rating), `Err` with a sentence for the status line
 /// when the file is there but does not read (saved.rs; other read errors fail the whole run).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
     use crate::saved::{self, Read};
-    let Some(id) = crate::rated::design_id(token) else {
+    let Some(id) = step::rated_id(token) else {
         return Ok(None);
     };
     let read = match files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)) {
@@ -179,7 +179,7 @@ fn status(text: &str) -> Result<(), PluginError> {
 /// Says `text` on the design `now` names, which has no rating, and keeps it with the shape that it is
 /// about (unrated.rs); `jaws` when it is their line.
 fn first_said(now: &Value, text: &str, jaws: Option<&JawsLine>) -> Result<(), PluginError> {
-    first(text)?;
+    first(text).and_then(|()| step::forget(now))?;
     let said = crate::unrated::said(now, text, shape().as_ref(), jaws);
     user_storage::set(crate::unrated::SAID, &said.to_string())?;
     shown(now)

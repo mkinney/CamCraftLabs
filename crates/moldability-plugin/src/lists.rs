@@ -10,7 +10,9 @@ use crate::stale::{Last, SAY};
 use crate::{mold_rows, mold_tab, pour, steps};
 use plugin_panel::kept_rows;
 use plugin_panel::lines::Tab;
+use plugin_panel::unchecked::{Rows, tail};
 use plugin_panel::{Cell, overview, rows_of};
+use serde_json::Value;
 
 /// The user storage key of the rows of the tabs All and Pour that the check drew.
 pub const KEY: &str = "list_rows";
@@ -21,7 +23,7 @@ pub const COUNTS: &str = "list_counts";
 pub const DESIGN: &str = "list_design";
 
 /// The tables that the second listener draws. The rows of the tab Mold have a key of their own (mold_rows.rs).
-const LISTS: [&str; 2] = [overview::BIND, pour::BIND];
+pub const LISTS: [&str; 2] = [overview::BIND, pour::BIND];
 
 type Cells = Vec<(String, Cell)>;
 
@@ -72,6 +74,17 @@ pub fn page(counts: Option<&str>) -> Cells {
     let mut cells = first_lists();
     kept_rows::under(&mut cells, counts, &LISTS);
     cells
+}
+
+/// What is left in the two tables of an earlier check of the design `now` names, when no check is kept
+/// (CamCraftLabs#1597): `changed` draws the page there, with the reason `failed` when it is of this design, and
+/// `rows` can stand under it.
+pub fn left(failed: Option<&Failed>, now: &Value, rows: &Rows) -> Cells {
+    let id = machinability_plugin::rated::design_id(now);
+    let own = failed.filter(|f| id.is_some() && f.design == id);
+    let page = own.map_or_else(first_lists, Failed::cells);
+    let empty = |bind: &&str| tail(bind, rows_of(&page, bind, "text"), rows);
+    LISTS.iter().flat_map(empty).collect()
 }
 
 /// The two tables of the check again; `kept` is [`KEY`]'s value.

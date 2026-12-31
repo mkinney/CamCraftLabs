@@ -13,6 +13,7 @@ use super::{apply, fingerprint, run, say, selection, stored, token};
 use crate::fix::Kind;
 use crate::kept;
 use crate::options::PANEL;
+use crate::stale;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use plugin_panel::lines;
@@ -23,6 +24,21 @@ fn refuse(line: &str) -> Result<Value, PluginError> {
     status(line)?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"moved": false, "applied": false, "status": line}))
+}
+
+/// Whether the press of `entry` needs a check that the open design does not have (CamCraftLabs#1597). A call
+/// of a script is no press: its fixes check the design themselves.
+pub(super) fn no_check(entry: &str, params: &Value) -> Result<bool, PluginError> {
+    if !crate::options::is_panel_event(params) || !stale::needs_check(entry) {
+        return Ok(false);
+    }
+    let last = last_check()?;
+    Ok(stale::refused(last.as_ref(), &token()?, fingerprint().as_deref()).is_some())
+}
+
+/// Such a press: nothing is changed, and the panel says why.
+pub(super) fn not_checked() -> Result<Value, PluginError> {
+    refuse(&current()?.err().unwrap_or_else(|| t("step.press").into()))
 }
 
 /// Selects the faces of the step that `steps` shows, so that they are blue on the part, and with

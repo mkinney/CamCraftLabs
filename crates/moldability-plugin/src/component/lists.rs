@@ -4,12 +4,12 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::user_storage;
-use super::drawn::{draw_over, failed, first_tab, keep};
-use super::{stored, token};
+use super::drawn::{draw_over, failed, first_tab, keep, own_rows};
+use super::{fingerprint, stored, token};
 use crate::stale::Last;
 use crate::{lists, mold_rows};
 use machinability_plugin::{options, rated};
-use plugin_panel::{Cell, kept_rows};
+use plugin_panel::{Cell, kept_rows, unchecked};
 use serde_json::{Value, json};
 
 /// Keeps for the listeners what they need of the drawn `cells`, whose record is `last`. Tables that
@@ -40,23 +40,35 @@ pub(super) fn kept() -> Result<bool, PluginError> {
 /// step into the workspace (`entered`) has fuel for a short list of the check alone. It writes no storage, so
 /// a listener may call it.
 pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginError> {
-    let (checked, id) = (stored(lists::DESIGN)?, rated::design_id(now));
-    let (Some(checked), Some(id)) = (checked, id) else {
+    let Some(id) = rated::design_id(now) else {
         return Ok(None);
     };
-    let Some(counts) = user_storage::get(lists::COUNTS)? else {
+    let Some(checked) = stored(lists::DESIGN)? else {
+        // `changed` draws the page; an earlier check of this design can have left rows under it.
+        let rows = own_rows(now)?;
+        if rows
+            .iter()
+            .any(|(b, _, n)| *n > 0 && lists::LISTS.contains(b))
+        {
+            let failed = failed()?.map(|f| f.as_of(now, fingerprint));
+            draw_over(lists::left(failed.as_ref(), now, &rows))?;
+        }
         return Ok(None);
     };
-    let own = checked == *id;
-    if own && entered && !kept_rows::few(&counts) {
+    let counts = user_storage::get(lists::COUNTS)?;
+    if checked != *id {
+        // Each design has a panel of its own, so this one is emptied also when the check's tables are too
+        // long to be kept (CamCraftLabs#1597).
+        let mut page = lists::page(counts.as_deref());
+        unchecked::under(&mut page, own_rows(now)?);
+        draw_over(page)?;
+        return Ok(Some(false));
+    }
+    if counts.is_none_or(|c| entered && !kept_rows::few(&c)) {
         return Ok(None);
     }
-    draw_over(if own {
-        lists::back(user_storage::get(lists::KEY)?.as_deref())
-    } else {
-        lists::page(Some(&counts))
-    })?;
-    Ok(Some(own))
+    draw_over(lists::back(user_storage::get(lists::KEY)?.as_deref()))?;
+    Ok(Some(true))
 }
 
 /// The second `design.changed` listener: SolidCraft gives each one its own fuel. Without a check `changed`

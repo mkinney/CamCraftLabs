@@ -77,8 +77,8 @@ fn of_tables(page: &[(String, Cell)], binds: &[&str]) -> Cells {
 }
 
 /// What the second listener draws on the design `now` names: the kept tables on the rated design (`rows`,
-/// [`KEY`]'s text), and none of their rows on another one, where the tab Fix is `changed`'s. Nothing when
-/// the panel shows no rating: then `changed` draws them. `on` is on.rs `KEY`'s text.
+/// [`KEY`]'s text), and none of their rows on another one, where the tab Fix is `changed`'s. Nothing on the
+/// shown design when it has no rating: then `changed` draws them. `on` is on.rs `KEY`'s text.
 pub fn heard(
     state: &Listen,
     now: &Value,
@@ -88,7 +88,7 @@ pub fn heard(
     let (Some(id), Some(shown)) = (design_id(now), state.shown.as_deref()) else {
         return Vec::new();
     };
-    if state.current.is_none() {
+    if id == shown && state.current.is_none() {
         return Vec::new();
     }
     let mut out = if id == shown {

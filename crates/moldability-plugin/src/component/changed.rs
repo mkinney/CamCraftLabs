@@ -4,8 +4,9 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui_v2 as ui;
-use super::drawn::{draw_over, first, last_check, mold_over, status_over};
+use super::drawn::{draw_over, first, last_check, mold_over, own_rows, status_over};
 use super::{fingerprint, lists, stored, token};
+use crate::layout::LAYOUT;
 use crate::options::PANEL;
 use crate::stale::{self, Page};
 use serde_json::{Value, json};
@@ -41,9 +42,14 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     if let Some(shown) = shown {
         // No note: this entry is read-only. `shown_over` counts its texts instead.
-        let mut cells = status_over(&shown.status, last.as_ref())?;
+        let rows = own_rows(&now)?;
+        let mut cells = status_over(&shown.status, last.as_ref(), &rows)?;
         cells.extend(shown.cells);
         cells.extend(mold_over(shown.mold)?);
+        // The check is not of this design as it is now: nothing else of its panel stays (CamCraftLabs#1597).
+        if shown.mold.is_some() {
+            plugin_panel::unchecked::only(&mut cells, &LAYOUT, rows);
+        }
         draw_over(cells)?;
     }
     // The other listener does it for an open workspace (component/lists.rs).

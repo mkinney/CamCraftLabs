@@ -14,14 +14,17 @@ use serde_json::Value;
 /// the panel, so only the user's own step into the workspace (`entered`) clears it. The listener comes
 /// here only for a panel that is empty or shows these cells already. The step into the workspace draws
 /// the newest rows of the saved log too, so a restart does not empty the Log tab (CamCraftLabs#1505);
-/// the listener leaves that tab as it is, and does not pay for the log from its fuel.
-fn draw(entered: bool, mut cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+/// the listener leaves that tab as it is, and does not pay for the log from its fuel. What an earlier rating
+/// left in the panel of the design `now` names goes too (CamCraftLabs#1597).
+fn draw(now: &Value, entered: bool, mut cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     if entered {
         ui::clear_data(PANEL)?;
     }
     if entered {
         let log = user_storage::get(crate::runlog::NEWEST)?;
         cells.extend(crate::runlog::newest_rows(log.as_deref()));
+    } else {
+        lists::only(now, &mut cells)?;
     }
     ui::set_data(PANEL, &to_wit(cells))
 }
@@ -69,11 +72,11 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
             let said = stored(crate::unrated::SAID)?;
             let none = t("status.not_rated_yet");
             let cells = crate::unrated::unrated(said.as_ref(), &now, shape, none);
-            draw(entered, cells)?;
+            draw(&now, entered, cells)?;
             return Ok(reply);
         }
         None if entered && reply["rated"] != true => {
-            draw(entered, crate::report::first(t("panel.first")))?;
+            draw(&now, entered, crate::report::first(t("panel.first")))?;
             return Ok(reply);
         }
         _ => {}
@@ -83,6 +86,9 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let mut cells = crate::listen::over(&reply, shown.as_ref(), record.as_deref(), said.as_deref());
     let step = user_storage::get(crate::listen::STEP)?;
     cells.extend(crate::listen::step_over(&reply, step.as_deref()));
+    if crate::listen::design(&reply) == Some(on::Design::Other) {
+        lists::only(&now, &mut cells)?;
+    }
     if !cells.is_empty() {
         ui::set_data(PANEL, &to_wit(cells))?;
     }
