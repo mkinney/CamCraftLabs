@@ -18,6 +18,7 @@ import { createLinkFlow } from "./link.js";
 import { isStl, notChecked } from "./mold-files.js";
 import { materialsOf, options, summaryParts } from "./mold-settings.js";
 import { showPour } from "./pour.js";
+import { createPresses } from "./presses.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -168,7 +169,7 @@ function drop(message) {
 // came from, for the page's address. A newer file wins.
 async function useBytes(name, read, link = null) {
   const mine = ++picks;
-  flow.showAddress(link);
+  showAddress(link);
   const design = isDesign(name);
   // The first design waits for the reader's download: the old result goes first.
   if (design) drop(`Reading the design ${name}...`);
@@ -186,7 +187,7 @@ async function useBytes(name, read, link = null) {
     });
     if (mine !== picks) return;
     if (!r.ok) {
-      flow.showAddress(null); // the address must not open a part the page is not showing
+      showAddress(null); // the address must not open a part the page is not showing
       drop(`Cannot read the design ${name}: ${r.error.replace(/\.$/, "")}.`);
       return;
     }
@@ -204,7 +205,7 @@ async function useFile(file, how, link = null) {
   if (!message) return useBytes(file.name, () => file.arrayBuffer(), link);
   if (!file) return say(message.text);
   picks += 1; // a file or design still being read must not cover this message
-  flow.showAddress(null);
+  showAddress(null);
   drop(message.text);
 }
 
@@ -218,6 +219,14 @@ const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
   say,
   check: notChecked,
 });
+
+// The list of presses (CamCraftLabs#1672). The link's address is written anew for each file, so the
+// press is put back in it.
+const presses = createPresses({ table: $("press-list"), said: $("press-said"), select: $("machine"), process: $("process") });
+function showAddress(link) {
+  flow.showAddress(link);
+  presses.keepAddress();
+}
 
 async function start() {
   try {
@@ -247,12 +256,13 @@ async function start() {
     say(`The checker did not load: ${e.message}`);
     return;
   }
+  const press = presses.open();
   flow.ready();
   // A file dropped while the module was loading wins over the link of the address. A design that is
   // still made into STEP is checked when it is done.
   if (current) return run(isDesign(current.name) ? ` ${PLUGIN_TIP}` : "");
   if (picks) return;
-  say(`Ready. Drop a STEP or STL file or a SolidCraft design, or choose one.${view ? "" : " This browser has no WebGL, so the 3D view is off."}`);
+  say(`Ready. Drop a STEP or STL file or a SolidCraft design, or choose one.${view ? "" : " This browser has no WebGL, so the 3D view is off."}${press && ` ${press}`}`);
   await flow.openShared();
 }
 
