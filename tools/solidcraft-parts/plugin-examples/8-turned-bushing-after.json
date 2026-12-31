@@ -3,6 +3,7 @@
   "commands": [
     {"command": "solid.cylinder", "params": {"diameter": 50, "height": 8, "base": [0, 0, 0], "name": "Flange"}},
     {"command": "solid.cylinder", "params": {"diameter": 30, "height": 37, "base": [0, 0, 8], "name": "Sleeve", "operation": "join"}},
-    {"command": "solid.cylinder", "params": {"diameter": 16, "height": 47, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}}
+    {"command": "solid.cylinder", "params": {"diameter": 16, "height": 47, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad"}}
   ]
 }

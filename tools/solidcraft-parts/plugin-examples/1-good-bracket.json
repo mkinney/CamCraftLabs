@@ -10,6 +10,7 @@
     {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [12, 12, -1], "name": "Hole 1", "operation": "cut"}},
     {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [78, 12, -1], "name": "Hole 2", "operation": "cut"}},
     {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [12, 48, -1], "name": "Hole 3", "operation": "cut"}},
-    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [78, 48, -1], "name": "Hole 4", "operation": "cut"}}
+    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [78, 48, -1], "name": "Hole 4", "operation": "cut"}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad"}}
   ]
 }

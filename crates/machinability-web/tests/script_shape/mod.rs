@@ -100,7 +100,16 @@ impl Shape {
                     let r = num(p, "diameter")? / 2.0;
                     drawn = Some(Outline::Circle(nums(&p["center"])?, r));
                 }
-                "sketch.finish" => {}
+                "sketch.slot.overall" => {
+                    let ([x0, y0], [x1, y1]) = (nums(&p["p0"])?, nums(&p["p1"])?);
+                    let r = num(p, "width")? / 2.0;
+                    if y0 != y1 || x0 >= x1 {
+                        return Err("a slot must run along +X".into());
+                    }
+                    drawn = Some(Outline::Rect([x0, y0 - r], [x1, y1 + r], r));
+                }
+                // The colour does not change the shape.
+                "sketch.finish" | "appearance.assign" => {}
                 "solid.extrude" => {
                     let far = match p["direction"].as_str() {
                         Some("positive") => offset + num(p, "distance")?,

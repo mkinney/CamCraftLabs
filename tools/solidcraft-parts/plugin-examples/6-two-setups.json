@@ -10,6 +10,7 @@
     {"command": "sketch.create", "params": {"plane": "XY", "offset": "-1", "name": "Bottom pocket sketch"}},
     {"command": "sketch.rectangle.rounded", "params": {"p0": [44, 11], "p1": [70, 39], "radius": 5}},
     {"command": "sketch.finish", "params": {}},
-    {"command": "solid.extrude", "params": {"distance": 9, "direction": "positive", "name": "Bottom pocket", "operation": "cut"}}
+    {"command": "solid.extrude", "params": {"distance": 9, "direction": "positive", "name": "Bottom pocket", "operation": "cut"}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad", "opacity": 0.5}}
   ]
 }

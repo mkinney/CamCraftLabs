@@ -6,6 +6,7 @@
     {"command": "solid.cylinder", "params": {"diameter": 8, "height": 22, "base": [20, 20, -1], "name": "Drill size", "operation": "cut"}},
     {"command": "solid.cylinder", "params": {"diameter": 13.2, "height": 22, "base": [40, 20, -1], "name": "Odd size", "operation": "cut"}},
     {"command": "solid.cylinder", "params": {"diameter": 4, "height": 22, "base": [60, 20, -1], "name": "Too deep", "operation": "cut"}},
-    {"command": "solid.cylinder", "params": {"diameter": 6.8, "height": 22, "base": [80, 20, -1], "name": "Tap drill M8", "operation": "cut"}}
+    {"command": "solid.cylinder", "params": {"diameter": 6.8, "height": 22, "base": [80, 20, -1], "name": "Tap drill M8", "operation": "cut"}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad"}}
   ]
 }

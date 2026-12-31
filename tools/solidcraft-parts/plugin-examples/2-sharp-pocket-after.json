@@ -8,6 +8,7 @@
     {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [9, 51, -1], "name": "Hole 3", "operation": "cut"}},
     {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [71, 51, -1], "name": "Hole 4", "operation": "cut"}},
     {"command": "solid.box", "params": {"length": 44, "width": 28, "height": 9, "corner": [18, 16, 8], "name": "Pocket", "operation": "cut"}},
-    {"command": "solid.fillet", "params": {"edges": [[18, 16, 12], [18, 44, 12], [62, 16, 12], [62, 44, 12]], "radius": 3.9}}
+    {"command": "solid.fillet", "params": {"edges": [[18, 16, 12], [18, 44, 12], [62, 16, 12], [62, 44, 12]], "radius": 3.9}},
+    {"command": "appearance.assign", "params": {"bodies": ["Body1"], "color": "#ffe6ad"}}
   ]
 }

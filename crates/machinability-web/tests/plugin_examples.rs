@@ -1,6 +1,6 @@
 //! The examples of the Machinability repository (CamCraftLabs#1643) stay true: each part is rated,
 //! and the score, the verdict, the setups and the findings are the ones that the page tells
-//! (`tools/solidcraft-parts/plugin-examples/page.md`). The part is SolidCraft's STEP file in
+//! (`release/solidcraft-machinability/repo/examples/README.md`). The part is SolidCraft's STEP file in
 //! `release/solidcraft-machinability/repo/examples/`. A part on AWAITING_OUTPUT has none yet: the
 //! shape of its command script stands in (`script_shape`).
 //! Provenance: our own tests on our own parts; the volumes are worked out by hand.
@@ -17,26 +17,12 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::path::PathBuf;
 
-/// The scripts whose SolidCraft files are not made yet (`make.sh`): the job that wrote them could
-/// not run SolidCraft. A part leaves this list in the change that adds its files.
-const AWAITING_OUTPUT: [&str; 14] = [
-    "1-good-bracket",
-    "2-sharp-pocket",
-    "2-sharp-pocket-after",
-    "3-deep-slot",
-    "3-deep-slot-after",
-    "4-thin-wall",
-    "4-thin-wall-after",
-    "5-holes",
-    "5-holes-after",
-    "6-two-setups",
-    "6-two-setups-after",
-    "7-on-its-side",
-    "8-turned-bushing",
-    "8-turned-bushing-after",
-];
+/// The scripts whose SolidCraft files are not in the examples folder: the page does not show the part
+/// yet, and the release check refuses a file that the page does not link. A part leaves this list in
+/// the change that adds its files.
+const AWAITING_OUTPUT: [&str; 1] = ["7-on-its-side"];
 
-/// Designs that the page does not show yet: turning a part waits for CamCraftLabs#1642.
+/// Designs that the page does not show yet: rotating a part waits for CamCraftLabs#1642.
 const NOT_ON_THE_PAGE: [&str; 1] = ["7-on-its-side"];
 
 /// Parts that the page rates with the tool from six sides, as its text says.
@@ -57,7 +43,9 @@ fn script(name: &str) -> String {
 }
 
 fn page() -> String {
-    read(root("tools/solidcraft-parts/plugin-examples/page.md"))
+    read(root(
+        "release/solidcraft-machinability/repo/examples/README.md",
+    ))
 }
 
 fn made(name: &str, ext: &str) -> PathBuf {
@@ -182,7 +170,7 @@ fn the_findings_measure_what_the_page_says() {
 
 /// The plate on its side is impossible from the top and has no problem with a side up.
 #[test]
-fn the_part_on_its_side_needs_a_turn_only() {
+fn the_part_on_its_side_only_needs_to_be_rotated() {
     let top = rate("7-on-its-side", false);
     assert_eq!(
         (top.score, top.verdict.as_str()),
