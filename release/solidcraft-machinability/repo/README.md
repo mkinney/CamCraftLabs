@@ -32,7 +32,7 @@ The pictures in this README are from SolidCraft 0.68.0 (macOS) with the plugin a
 
 ## Install in SolidCraft
 
-You need SolidCraft 0.77.0 or later on the desktop (macOS, Windows or Linux). The steps below
+You need SolidCraft 0.78.0 or later on the desktop (macOS, Windows or Linux). The steps below
 were walked through on SolidCraft 0.60.2 on macOS.
 
 1. Download `machinability-<version>.zip` from the
