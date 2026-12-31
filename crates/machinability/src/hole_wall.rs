@@ -339,7 +339,8 @@ impl<'a> Part<'a> {
                     .flatten()
                     .any(|to| self.passes(hole, [from, to], c.web, there))
             };
-            let Some(web) = web.filter(|_| seen()) else {
+            let within = || pair.is_none_or(|h| self.is_within(hole, h, look, &c));
+            let Some(web) = web.filter(|_| seen() && within()) else {
                 if c.cuts < CUTS {
                     cells.extend(look.split(&c));
                 }

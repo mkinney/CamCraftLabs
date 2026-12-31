@@ -7,12 +7,67 @@ use crate::geom::{V, add, dot, len, scale, sub, unit};
 use crate::hole_stack::Stack;
 use crate::hole_wall::{MEET, MESH, OPENS, Part};
 use crate::hole_wall_cell::{Cell, Look};
+use crate::sizes::square_to;
 
 /// The flat triangles of a round end lie this share of its radius inside it (steps of 17 degrees along
 /// it and round it: 2 (1 - cos 8.5), and some more).
 const SAG: f64 = 0.03;
 
+/// A way that lies in a surface is moved by this into the material (mm): a round wall is flat
+/// triangles in the mesh, and nearer to it they can be in the way.
+const ASIDE: f64 = 0.05;
+/// Past its end a way is in the hole within these (mm). One that was moved can end a bit beside a
+/// countersink, at whose rim it was.
+const PAST: [f64; 2] = [0.01, 0.1];
+
+/// A way that runs just along the wall of a hole is in it (mm).
+const ALONG: f64 = 1e-4;
+
 impl Part<'_> {
+    /// The way between two holes is a wall: it comes out of the one, has material all round it, and
+    /// goes on into the other. A way that lies in a surface, with the open on one side of it, is one
+    /// only when such a way is still there beside it, in the material. The land between two
+    /// countersinks is one. The floor of a hole, from a small hole in it to the wall that stands on
+    /// it, is none: under the floor no way comes to the wide hole.
+    pub(crate) fn is_within(&self, hole: &Stack, other: &Stack, look: &Look, c: &Cell) -> bool {
+        let [from, to] = look.line(c, 0.0);
+        let wall = other.walls.iter().position(|w| w.contains(&c.face));
+        if hole.is_flat_nearer(Some(c.wall()), from, to) || other.is_flat_nearer(wall, to, from) {
+            return false;
+        }
+        let d = unit(sub(to, from));
+        let (u, v) = square_to(d);
+        let around = [0, 1, 2, 3, 4, 5, 6, 7].map(|i| {
+            let (sin, cos) = (f64::from(i) * std::f64::consts::FRAC_PI_4).sin_cos();
+            add(scale(u, cos), scale(v, sin))
+        });
+        // On each side of the place there is material, for `by` at least.
+        let solid = |p: V, by: f64| {
+            around.iter().all(|a| {
+                let hit = self.mesh.hit(p, *a);
+                let hit = hit.and_then(|(t, i)| Some((t, self.mesh.tris.get(i)?)));
+                hit.is_some_and(|(t, tri)| t > by && dot(tri.n, *a) > 0.0)
+            })
+        };
+        let goes_in = |h: &Stack, p: V, d: V| {
+            let mut past = PAST.iter().map(|s| add(p, scale(d, *s)));
+            past.any(|p| h.holds(p, ALONG))
+        };
+        // The way moved by `aside` still leads from the one hole into the other.
+        let leads = |aside: V| {
+            let ends = [from, to].map(|p| add(p, aside));
+            goes_in(hole, ends[0], scale(d, -1.0)) && goes_in(other, ends[1], d)
+        };
+        let at = |k: f64| add(from, scale(sub(to, from), k));
+        if solid(at(0.5), ASIDE) {
+            return leads([0.0; 3]);
+        }
+        around.iter().map(|a| scale(*a, ASIDE)).any(|aside| {
+            let clear = |k: f64| solid(add(at(k), aside), 0.4 * ASIDE);
+            leads(aside) && [0.25, 0.5, 0.75].into_iter().all(clear)
+        })
+    }
+
     /// On the way from the hole to a face comes the wall of the hole first and then a face that
     /// `is_it`, with the material between them. The ray has to start in the hole, and the place on
     /// the exact wall can be behind the flat triangles of the mesh: it starts a bit nearer to the axis
@@ -83,6 +138,29 @@ impl Part<'_> {
             gone += 1e-7;
         }
         false
+    }
+}
+
+impl Stack {
+    /// The flat end or step that this part of the wall stands on is nearer to `p` than the place `on`
+    /// the wall is. The two are one convex body, with no thinnest place at the wall: from there the
+    /// material gets thinner along the flat, up to where that is measured itself or `p`'s hole opens.
+    fn is_flat_nearer(&self, wall: Option<usize>, on: V, p: V) -> bool {
+        let (t, r) = (self.depth(p), len(self.across(p)));
+        let mine = self.sections.iter().filter(|s| Some(s.wall) == wall);
+        let mut edges = mine.flat_map(|s| [0, 1].map(|k| (s.t[k], s.r[k])));
+        edges.any(|(at, wide)| {
+            // The flat goes in to the axis, or to the next part of the wall.
+            let level = |x: f64| (x - at).abs() < MEET;
+            let end = self.ends.iter().filter(|e| level(e.t[0])).map(|_| 0.0);
+            let next = self
+                .sections
+                .iter()
+                .flat_map(|q| [0, 1].map(|k| (q.t[k], q.r[k])));
+            let next = next.filter(|q| level(q.0)).map(|q| q.1);
+            let inner = end.chain(next).fold(wide, f64::min);
+            (t - at).hypot(r - r.clamp(inner, wide)) < len(sub(p, on)) - MEET
+        })
     }
 }
 

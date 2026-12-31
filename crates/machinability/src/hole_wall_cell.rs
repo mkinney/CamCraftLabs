@@ -233,6 +233,11 @@ impl Cell {
         }
     }
 
+    /// The part of the wall of the hole that it is measured from.
+    pub fn wall(&self) -> usize {
+        self.section.wall
+    }
+
     /// The normal of the face at the place, out of the material.
     pub fn normal(&self) -> V {
         self.map.normal(self.at)
