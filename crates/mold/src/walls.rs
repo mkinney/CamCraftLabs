@@ -365,7 +365,7 @@ pub fn uniform(
             };
             let (lo, hi) = (f2(lo), f2(hi));
             let repeat = tr!(key, lo = lo, hi = hi, n = count, gap = gap);
-            format!("{base}. {repeat}")
+            format!("{base}{} {repeat}", machinability::text::full_stop())
         };
         out.push(hit(
             rules,

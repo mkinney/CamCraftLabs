@@ -1,0 +1,1 @@
+- **Language** in **Settings**, and the moldability page, also have Hindi (machine translation, not reviewed by a native speaker). The plugin's buttons, tabs and dialogs stay English (CamCraftLabs#1107).
