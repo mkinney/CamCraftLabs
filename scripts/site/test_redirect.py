@@ -237,7 +237,7 @@ class RedirectCheckTests(unittest.TestCase):
             write_site(site)
             (site / "nclint-web" / "examples").mkdir()
             (site / "nclint-web" / "examples" / "index.html").write_text("x")
-            self.assertEqual(rc.paths(site), [".", "docs/", "nclint-web/", "nclint-web/examples/", "r1/"])
+            self.assertEqual(rc.paths(site), [".", "docs/", "nclint-web/", "nclint-web/examples/", "status/"])
             self.assertEqual(rc.main(["paths", t]), 0)
         self.assertEqual(rc.main(["moved", "x"]), 2)
         self.assertEqual(rc.main([]), 2)

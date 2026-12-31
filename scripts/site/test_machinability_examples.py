@@ -85,8 +85,8 @@ class PagePostProcessTests(unittest.TestCase):
 
     def test_banner_title_links_and_what_it_shows(self):
         page = mx.part_page(self.RAW, "x", "Shows a thing.", "data/x.brep.json", "abc1234", False)
-        self.assertIn(sl.BANNER, page)
-        self.assertIn("Build commit: <code>abc1234</code>", page)
+        self.assertIn(sl.banner("machinability/examples"), page)
+        self.assertTrue(page.endswith(sl.build_line("abc1234") + "\n</body></html>\n"), page[-300:])
         self.assertIn("<title>machinability example: x - CamCraft Labs</title>", page)
         self.assertIn("<h1>Machinability of the example part x</h1>", page)
         self.assertIn("Shows a thing.", page)
@@ -111,11 +111,11 @@ class SourceHostTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             write_site(out)
-            (out / "r1" / "index.html").write_text(sl.page("r1", f"<p>Source: https://{host}/a</p>", "abc1234"))
+            (out / "status" / "index.html").write_text(sl.page("status", f"<p>Source: https://{host}/a</p>", "abc1234"))
             self.assertEqual(cs.check(out), [])
             # CamCraftLabs#269: a source link of a finding card, new tab and rel="noopener".
             card = f'<a href="https://{host}/a" target="_blank" rel="noopener">https://{host}/a</a>'
-            (out / "r1" / "index.html").write_text(sl.page("r1", card, "abc1234"))
+            (out / "status" / "index.html").write_text(sl.page("status", card, "abc1234"))
             self.assertEqual(cs.check(out), [])
             # Anything else to that host is still refused: no noopener, plain http, src, a stylesheet.
             for bad in (
@@ -125,9 +125,9 @@ class SourceHostTests(unittest.TestCase):
                 f'<link rel="stylesheet noopener" href="https://{host}/a.css">',
             ):
                 with self.subTest(bad=bad):
-                    (out / "r1" / "index.html").write_text(sl.page("r1", bad, "abc1234"))
+                    (out / "status" / "index.html").write_text(sl.page("status", bad, "abc1234"))
                     self.assertTrue(any("external link" in e for e in cs.check(out)), cs.check(out))
-            (out / "r1" / "index.html").write_text(sl.page("r1", "<p>see https://other.example.net/a</p>", "abc1234"))
+            (out / "status" / "index.html").write_text(sl.page("status", "<p>see https://other.example.net/a</p>", "abc1234"))
             self.assertTrue(any("other.example.net" in e for e in cs.check(out)))
 
 
@@ -183,7 +183,7 @@ class BuiltPagesTests(unittest.TestCase):
         cls.site.mkdir()
         write_site(cls.site)
         (cls.site / "machinability").mkdir()
-        (cls.site / "machinability" / "index.html").write_text(sl.page("m", "<p>m</p>", "abc1234"))
+        (cls.site / "machinability" / "index.html").write_text(sl.page("m", "<p>m</p>", "abc1234", here="machinability"))
         cls.out = cls.site / "machinability" / "examples"
         cls.rows = mx.build(cls.out, cls.cli, "abc1234")
 

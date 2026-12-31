@@ -1,7 +1,7 @@
 """Readable report pages for the mold test parts (CamCraftLabs#428).
 
 Provenance: our own script, after machinability_examples.py (CamCraftLabs#256). Each page is the
-output of `mold render <part> --page`; this script adds the evaluation banner, a title and links, and
+output of `mold render <part> --page`; this script adds the line of the page (sitelib.LINES), the build commit, a title and links, and
 writes an index of the cases.
 
     python3 -I scripts/site/moldability_examples.py --out OUT --cli MOLD [--commit SHA]
@@ -65,6 +65,9 @@ FLAGS = {
 }
 
 
+HERE_LINE = "moldability/examples"  # the entry of these pages in sitelib.LINES
+
+
 def cases() -> dict[str, dict]:
     return json.loads((ROOT / EXPECTED).read_text(encoding="utf-8"))["parts"]
 
@@ -91,11 +94,12 @@ def case_page(page: str, name: str, shows: str, part: str, args: list[str], comm
     title = f"<title>moldability example: {escape(name)} - CamCraft Labs</title>"
     page = replace_once(page, f"<title>mold: {file}</title>", title, "title")
     page = replace_once(page, "</head>", f"<style>{PAGE_CSS}</style></head>", "head")
+    page = replace_once(page, "</body>", f"{sl.build_line(commit)}\n</body>", "end")
     # An SVG inside an HTML page needs no namespace attribute; without it the page names no other host.
     page = page.replace(f" {SVG_NS}", "")
     how = f" with <code>{escape(' '.join(args))}</code>" if args else " with the default settings"
     intro = (
-        f"{sl.banner(commit)}\n"
+        f"{sl.banner(HERE_LINE)}"
         '<p class="labs-nav"><a href="./">All examples</a> &middot; <a href="../">moldability page</a>'
         ' &middot; <a href="../../">All tools</a></p>\n'
         f"<h1>Mold check of the example {escape(name)}</h1>\n"
@@ -129,7 +133,7 @@ def index_page(rows: list[dict], commit: str) -> str:
         "The default settings are injection molding in polypropylene with the pull up. Findings are advice, "
         "not a guarantee.</p>"
     )
-    return sl.page("moldability: example reports", "\n".join(body), commit, depth=2)
+    return sl.page("moldability: example reports", "\n".join(body), commit, depth=2, here=HERE_LINE)
 
 
 def summary_of(page: str) -> str:

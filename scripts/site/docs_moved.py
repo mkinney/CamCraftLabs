@@ -46,10 +46,10 @@ def page(lang: str, title: str, english: str, banner: str, review: list[tuple[st
     href = escape(dl.relative(f"{new}/", old))
     lines = "".join(f'<p class="docs-full-review" lang="{tag}">{escape(words)}</p>\n' for tag, words in review)
     html = "\n".join([
-        banner, fp.unofficial(commit), f'<h1>{escape(title)}</h1>\n{lines}<p lang="en">This page is now a part of the '
+        banner, fp.unofficial(), f'<h1>{escape(title)}</h1>\n{lines}<p lang="en">This page is now a part of the '
         f'full CamCraft guide:</p>\n<p class="docs-big"><a href="{href}">{escape(title)}</a></p>',
         f'<footer class="docs-suggest"><p>{fp.dl_footer(f"moved page {old}", commit)}</p></footer>'])
-    text = fp.shell(lang, f"{title} (moved)", english, old, html)
+    text = fp.shell(lang, f"{title} (moved)", english, old, html, commit)
     return text.replace('<meta name="robots"', f'<meta http-equiv="refresh" content="0; url={href}">\n'
                                                '<meta name="robots"', 1)
 
