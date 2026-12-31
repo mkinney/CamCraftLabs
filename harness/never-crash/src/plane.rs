@@ -9,6 +9,7 @@
 use crate::bytes::Bytes;
 use crate::far::leaves_the_range;
 use camcraft_geometry::geo2d::{Loop, Point2, Region, SCALE};
+use camcraft_pathkernel::host::NO_USECASE;
 use camcraft_pathkernel::{Bounds, Chain, MaterialSide, Selection, ToolShape, WorkPlane, region};
 
 /// Up to `n` loops of up to 12 points each; points that the loop law refuses
@@ -178,7 +179,10 @@ fn named(text: &str, what: &str) -> Result<(), String> {
 
 /// The region stage of the path kernel: a selection of chains, a tool and a
 /// bounds record in; a region or a named refusal out. It skips the same class
-/// of shapes as [`region_ops`].
+/// of shapes as [`region_ops`]. Since CamCraft closed its region stage to
+/// other programs (CamCraftLabs#1627), the last step is the refusal that
+/// [`kernel_is_closed`] names while the kernel is closed to this program,
+/// and only what runs before it is searched.
 pub fn kernel_region(data: &[u8]) -> Result<(), String> {
     kernel_core(data, false)
 }
@@ -189,6 +193,115 @@ pub fn kernel_region_strict(data: &[u8]) -> Result<(), String> {
 }
 
 fn kernel_core(data: &[u8], strict: bool) -> Result<(), String> {
+    let Some(k) = kernel_input(data)? else {
+        return Ok(());
+    };
+    if !strict && k.leaves_the_range() {
+        return Ok(());
+    }
+    let (r, cr, plunge, flute) = k.disc;
+    let tool = match ToolShape::disc(r, cr, plunge, flute) {
+        Ok(t) => t,
+        Err(e) => return named(&e.to_string(), "ToolShape"),
+    };
+    let plane = match WorkPlane::setup_xy(k.top) {
+        Ok(p) => p,
+        Err(e) => return named(&e.to_string(), "WorkPlane"),
+    };
+    let bounds = match Bounds::new(None, Region::empty(), k.top, k.bottom) {
+        Ok(x) => x,
+        Err(e) => return named(&e.to_string(), "Bounds"),
+    };
+    match region(&k.sel, k.material, &bounds, plane, tool, k.leave) {
+        Ok(_) => Ok(()),
+        Err(e) => named(&e.to_string(), "region"),
+    }
+}
+
+/// True when the path kernel refuses a plain 10 mm square with the text of
+/// its `host` module: this program is not CamCraft, so the region stage is
+/// closed to it (CamCraftLabs#1627). The harness does not open that gate;
+/// whether this program may run the kernel (its cargo feature `tests`) is
+/// the owner's decision, with CamCraft's maintainer.
+pub fn kernel_is_closed() -> Result<bool, String> {
+    let points = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+        .map(|(x, y)| Point2::new(x, y))
+        .to_vec();
+    let chain = Chain::closed(points).map_err(|e| e.to_string())?;
+    let sel = Selection::new(vec![chain]).map_err(|e| e.to_string())?;
+    let tool = ToolShape::disc(3.0, 0.0, true, 10.0).map_err(|e| e.to_string())?;
+    let plane = WorkPlane::setup_xy(0.0).map_err(|e| e.to_string())?;
+    let bounds = Bounds::new(None, Region::empty(), 0.0, -1.0).map_err(|e| e.to_string())?;
+    match region(&sel, MaterialSide::Inside, &bounds, plane, tool, 0.0) {
+        Ok(_) => Ok(false),
+        Err(e) if e.reason() == NO_USECASE => Ok(true),
+        Err(e) => Err(format!(
+            "the kernel refuses a plain square with another text: {e}"
+        )),
+    }
+}
+
+/// True when [`kernel_region`] skips this input: its chains are the ones the
+/// target parses, and they are of the class of [`leaves_the_range`]. `false`
+/// also when the selection is refused, because the target then stops before
+/// the filter.
+pub fn kernel_skips(data: &[u8]) -> Result<bool, String> {
+    Ok(kernel_input(data)?.is_some_and(|k| k.leaves_the_range()))
+}
+
+/// The first geometry of the kernel's region stage, made by
+/// `camcraft-geometry` itself, with no shape skipped: a `Loop` per chain the
+/// selection holds, the region they build, and the cutter-centre area of the
+/// Inside side (the region less the tool radius and the leave), the same
+/// first steps the kernel's `region` makes. While the kernel is closed to
+/// this program (CamCraftLabs#1627), this is where the fixed input of the
+/// filter still shows its panic; the kernel itself must panic on it again as
+/// soon as it accepts a plain square here.
+pub fn kernel_outline_strict(data: &[u8]) -> Result<(), String> {
+    let Some(k) = kernel_input(data)? else {
+        return Ok(());
+    };
+    let mut outline = Vec::new();
+    for c in k.sel.chains() {
+        match Loop::new(c.points().to_vec()) {
+            Ok(l) => outline.push(l),
+            Err(e) => return named(&e.to_string(), "Loop"),
+        }
+    }
+    let area = match Region::new(outline) {
+        Ok(r) => r,
+        Err(e) => return named(&e.to_string(), "Region build"),
+    };
+    finite_region("outline", &area)?;
+    let (r, _, _, _) = k.disc;
+    match area.offset(-(r + k.leave)) {
+        Ok(o) => finite_region("outline less the cutter", &o),
+        Err(e) => named(&e.to_string(), "offset"),
+    }
+}
+
+/// What the bytes of a kernel target decode to: the selection the kernel
+/// would get, and the tool, Z range, leave and material side read after the
+/// chains.
+struct KernelInput {
+    sel: Selection,
+    disc: (f64, f64, bool, f64),
+    top: f64,
+    bottom: f64,
+    leave: f64,
+    material: MaterialSide,
+}
+
+impl KernelInput {
+    /// True when the chains are of the class of [`leaves_the_range`].
+    fn leaves_the_range(&self) -> bool {
+        let rings: Vec<&[Point2]> = self.sel.chains().iter().map(Chain::points).collect();
+        leaves_the_range(&rings)
+    }
+}
+
+/// `None` when the selection is refused, with its text checked.
+fn kernel_input(data: &[u8]) -> Result<Option<KernelInput>, String> {
     let mut b = Bytes::new(data);
     let chains = (0..=b.count(3))
         .map(|_| {
@@ -198,7 +311,7 @@ fn kernel_core(data: &[u8], strict: bool) -> Result<(), String> {
             (pts, b.flag())
         })
         .collect::<Vec<_>>();
-    let (r, cr, plunge, flute) = (b.dim(), b.dim(), b.flag(), b.dim());
+    let disc = (b.dim(), b.dim(), b.flag(), b.dim());
     let (top, bottom, leave) = (b.coord(), b.coord(), b.coord());
     let material = if b.flag() {
         MaterialSide::Inside
@@ -214,33 +327,22 @@ fn kernel_core(data: &[u8], strict: bool) -> Result<(), String> {
         };
         match c {
             Ok(c) => sel_chains.push(c),
+            // Only here: a refused chain is dropped, so the kernel gets the
+            // others without it. `Chain` and `Selection` have then seen
+            // every shape.
             Err(e) => named(&e.to_string(), "Chain")?,
         }
     }
     let sel = match Selection::new(sel_chains) {
         Ok(s) => s,
-        Err(e) => return named(&e.to_string(), "Selection"),
+        Err(e) => return named(&e.to_string(), "Selection").map(|()| None),
     };
-    // Only here: a refused chain is dropped above, so the kernel gets the
-    // others without it. `Chain` and `Selection` have then seen every shape.
-    let rings: Vec<&[Point2]> = sel.chains().iter().map(Chain::points).collect();
-    if !strict && leaves_the_range(&rings) {
-        return Ok(());
-    }
-    let tool = match ToolShape::disc(r, cr, plunge, flute) {
-        Ok(t) => t,
-        Err(e) => return named(&e.to_string(), "ToolShape"),
-    };
-    let plane = match WorkPlane::setup_xy(top) {
-        Ok(p) => p,
-        Err(e) => return named(&e.to_string(), "WorkPlane"),
-    };
-    let bounds = match Bounds::new(None, Region::empty(), top, bottom) {
-        Ok(x) => x,
-        Err(e) => return named(&e.to_string(), "Bounds"),
-    };
-    match region(&sel, material, &bounds, plane, tool, leave) {
-        Ok(_) => Ok(()),
-        Err(e) => named(&e.to_string(), "region"),
-    }
+    Ok(Some(KernelInput {
+        sel,
+        disc,
+        top,
+        bottom,
+        leave,
+        material,
+    }))
 }

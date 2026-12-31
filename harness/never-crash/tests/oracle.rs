@@ -8,7 +8,8 @@ use never_crash::far::leaves_the_range;
 use never_crash::gen2d::adaptive_too_long;
 use never_crash::guard::{Failure, run};
 use never_crash::plane::{
-    kernel_region, kernel_region_strict, offset_law, region_ops, region_ops_strict,
+    kernel_is_closed, kernel_outline_strict, kernel_region, kernel_region_strict, kernel_skips,
+    offset_law, region_ops, region_ops_strict,
 };
 
 #[test]
@@ -97,8 +98,13 @@ fn far_shape(x: &mut u64, far_offset: bool) -> Vec<u8> {
 /// `kernel_region` has to look at the chains that are left: here that is one of
 /// the class, and it panics when it is run. Such an
 /// input is rare (a random search needed about a million), so it is fixed.
+///
+/// The path kernel gives its region stage to CamCraft and to the tests of its
+/// own crates only (CamCraftLabs#1627), so while it is closed to this
+/// program, the panic is shown on the geometry crate that the region stage
+/// builds with, and the kernel's own refusal is what its strict target sees.
 #[test]
-fn a_far_chain_next_to_a_refused_one_is_skipped() {
+fn a_far_chain_next_to_a_refused_one_is_skipped() -> Result<(), String> {
     let limit = std::time::Duration::from_secs(10);
     let data = [
         // Two chains. The first has seven points, one of them at infinity.
@@ -112,10 +118,24 @@ fn a_far_chain_next_to_a_refused_one_is_skipped() {
         &[0, 4, 0, 0, 1, 0, 99, 0, 0, 0, 252, 0, 0, 1],
     ]
     .concat();
+    // The filter of CamCraftLabs#1583 sees the class in this input, and the
+    // target skips it.
+    assert!(kernel_skips(&data)?);
     assert_eq!(run(kernel_region, &data, limit), Ok(()));
-    // Green here means that the library is repaired: see `known/`.
+    // No panic here means that the library is repaired: see `known/`. The
+    // region stage is closed to this program, so the geometry crate shows
+    // the panic (CamCraftLabs#1627).
+    let outline = run(kernel_outline_strict, &data, limit);
+    assert!(matches!(outline, Err(Failure::Panic(_))), "{outline:?}");
+    // The kernel itself: a named refusal while it is closed to this program;
+    // it must panic again as soon as it accepts a plain square here.
     let strict = run(kernel_region_strict, &data, limit);
-    assert!(matches!(strict, Err(Failure::Panic(_))), "{strict:?}");
+    if kernel_is_closed()? {
+        assert_eq!(strict, Ok(()), "{strict:?}");
+    } else {
+        assert!(matches!(strict, Err(Failure::Panic(_))), "{strict:?}");
+    }
+    Ok(())
 }
 
 /// The filter of CamCraftLabs#1583 leaves out each shape that panics, also in
