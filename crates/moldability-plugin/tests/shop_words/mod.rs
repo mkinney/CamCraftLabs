@@ -4,7 +4,7 @@
 //! Provenance: our own list.
 
 /// Language, term, and the start of the word in lower case.
-const WORDS: [(&str, &str, &str); 50] = [
+const WORDS: [(&str, &str, &str); 52] = [
     // The molding sense of senses/<tag>.json.
     ("es", "gate", "entrada"),
     ("es", "undercut", "contrasalida"),
@@ -81,6 +81,10 @@ const WORDS: [(&str, &str, &str); 50] = [
     ("bg", "sprue", "леяк"),
     ("bg", "runner", "разпределителн"),
     ("bg", "ejector", "изтласквач"),
+    // Hindi: the plural of the glossary's thread changes its last vowel, and its plane is the CAD
+    // plane, where the plugin names the parting plane.
+    ("hi", "thread", "चूड़ि"),
+    ("hi", "plane", "प्लेन"),
 ];
 
 /// The words of `lang` for `term` that the glossary does not have.
