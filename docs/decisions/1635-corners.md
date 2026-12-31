@@ -32,6 +32,11 @@ summary: "MACH-SHARP-CORNER also judges an upright inside corner beside a round 
    there the wall does lean. The flat floor of a hole follows its hole: it is no odd angle when the
    hole is square to the part ([1255-frame-axis-and-square-holes.md](1255-frame-axis-and-square-holes.md)).
 
+5. **Each kind of corner has its own measured value.** Between two flat walls, beside a round wall, and
+   beside a wall too short for the tool: "fix all like this" goes by the measured value, so it stays
+   within one kind, on the page, in the plugin and for a relief. Two kinds on one part are two problems
+   in the score: three stored parts that stood at 39 or less lose 1.5 to 5 points more.
+
 The 50, 120 and 170 degrees, the half and the 0.1 mm are our own numbers, not values from a source.
 
 **Why.** A round wall hid a corner that no end mill makes, so the rating said that the part can be
