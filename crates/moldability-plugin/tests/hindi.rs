@@ -6,7 +6,7 @@
 mod catalog_words;
 
 /// An English term, and the Hindi words that name it (the end changes with the number).
-const TERMS: [(&str, &[&str]); 36] = [
+const TERMS: [(&str, &[&str]); 37] = [
     ("boss", &["बॉस"]),
     ("riser", &["राइज़र"]),
     ("gusset", &["गसेट"]),
@@ -44,6 +44,7 @@ const TERMS: [(&str, &[&str]); 36] = [
     ("shrinkage", &["सिकुड़न"]),
     ("short shot", &["शॉर्ट शॉट"]),
     ("clamp force", &["क्लैम्पिंग बल"]),
+    ("unfilled", &["बिना फिलर"]),
 ];
 
 #[test]
@@ -52,7 +53,7 @@ fn one_thing_has_one_word() {
 }
 
 /// Words that name another thing here, second spellings, and the digits that a control does not read.
-const NEVER: [(&str, &str); 38] = [
+const NEVER: [(&str, &str); 41] = [
     ("साँचा", "a mold is a मोल्ड"),
     ("साँचे", "a mold is a मोल्ड"),
     ("चेहर", "a face of a part is a फ़ेस"),
@@ -95,6 +96,9 @@ const NEVER: [(&str, &str); 38] = [
     ("जिंक", "one spelling: ज़िंक"),
     ("धूसर", "grey is ग्रे"),
     ("सुधारें", "to fix is ठीक करना; सुधार is the fix"),
+    ("भराव वाल", "filled is फिलर वाला; भराव fills the mold"),
+    ("लच सक", "can flex is लचक सकना"),
+    ("सतह का मेश", "a surface mesh is a सतह मेश"),
 ];
 
 #[test]
@@ -116,7 +120,7 @@ fn a_letter_with_a_dot_is_written_one_way() {
 }
 
 /// Texts whose meaning a reading corrected, with the words that carry the meaning.
-const SAYS: [(&str, &str); 32] = [
+const SAYS: [(&str, &str); 42] = [
     // The heel block leans more than the pin, and not less.
     (
         "mold.rule.MOLD-SIDE-ACTION.numbers",
@@ -143,6 +147,18 @@ const SAYS: [(&str, &str); 32] = [
     ),
     // The wall between two holes has the name that Machinability gives it.
     ("hole_edge.pair.what", "पतली विभाजक दीवार"),
+    ("cli.check.usage", "छेद के बगल की पतली विभाजक दीवार"),
+    // The line of a letter, and not the stroke of the opening mold.
+    ("text.fine", "रेखा की चौड़ाई"),
+    ("text.limit", "रेखा की चौड़ाई"),
+    ("text.narrow", "रेखा की चौड़ाई"),
+    ("text.raised.measure", "रेखा की चौड़ाई"),
+    ("text.sunk.measure", "रेखा की चौड़ाई"),
+    ("text.raised.what", "रेखाएँ"),
+    // The section of a web page, and not a part of it.
+    ("data.web", "अनुभाग"),
+    ("rules.page.source", "अनुभाग"),
+    ("rules.tip.page", "अनुभाग"),
     // The limit is on the number, in both directions: above 0, and no more than 100.
     ("rubber.hardness.invalid", "0 से अधिक और अधिकतम 100"),
     // The gate moves; it is not taken away.
@@ -214,18 +230,26 @@ fn a_corrected_meaning_stays() {
     catalog_words::says("hi", &SAYS);
 }
 
-/// A sentence ends with the danda, and with one only, also where the program adds the end or cuts a
-/// text after its first sentence.
+/// A sentence ends with the stop of its language, and with one only, also where the program adds the
+/// end or cuts a text after its first sentence. Japanese and Chinese write no space after it.
 #[test]
-fn a_sentence_ends_with_one_danda() {
+fn a_sentence_ends_with_one_stop_of_its_language() {
     use moldability_plugin::{failure, report::sentence, steps::whys};
-    machinability::text::with_language("hi", || {
-        let failed = |why: &str| failure::plain(&failure::Failure::Unsupported(why.into())).problem;
-        for text in ["पूरा हुआ", "पूरा हुआ।"] {
-            assert_eq!(sentence(text), "पूरा हुआ।");
-            assert_eq!(failed(text), "पूरा हुआ।");
-            let why = format!("{} दूसरा वाक्य।", sentence(text));
-            assert_eq!(whys::short("", &why, false), "पूरा हुआ।");
-        }
-    });
+    for (lang, open, closed, next) in [
+        ("hi", "पूरा हुआ", "पूरा हुआ।", " दूसरा वाक्य।"),
+        ("ja", "完了しました", "完了しました。", "次の文です。"),
+        ("zh-CN", "已完成", "已完成。", "第二句。"),
+    ] {
+        machinability::text::with_language(lang, || {
+            let failed =
+                |why: &str| failure::plain(&failure::Failure::Unsupported(why.into())).problem;
+            for text in [open, closed] {
+                assert_eq!(sentence(text), closed, "{lang}");
+                assert_eq!(failed(text), closed, "{lang}");
+            }
+            let why = format!("{closed}{next}");
+            assert_eq!(whys::short("", &why, false), closed, "{lang}");
+            assert_eq!(whys::short("", closed, false), closed, "{lang}");
+        });
+    }
 }

@@ -1,1 +1,1 @@
-- The moldability page can also show its findings, fixes, lists and data texts in Hindi (machine translation, not reviewed by a native speaker) (CamCraftLabs#1107). The plugin in SolidCraft stays English until SolidCraft tells plugins its language (tangency-labs/solidcraft#34120).
+- **Language** in **Settings**, and the moldability page, also have Hindi (machine translation, not reviewed by a native speaker). The plugin's buttons, tabs and dialogs stay English (CamCraftLabs#1107).

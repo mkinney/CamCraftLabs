@@ -69,7 +69,9 @@ pub fn short(rule: &str, why: &str, shot_under: bool) -> String {
         "RUBBER-UNDERCUT" => "step.why.rubber-undercut",
         _ => {
             let stop = full_stop();
-            return match why.split_once(&format!("{stop} ")) {
+            // Japanese and Chinese write no space after the stop.
+            let space = if stop == '。' { "" } else { " " };
+            return match why.split_once(&format!("{stop}{space}")) {
                 Some((first, _)) => format!("{first}{stop}"),
                 None => why.to_string(),
             };
