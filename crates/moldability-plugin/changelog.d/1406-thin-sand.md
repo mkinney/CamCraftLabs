@@ -1,1 +1,0 @@
-- Sand casting: the new note `CAST-THIN-SAND` says where the sand between two thick walls is thin, and where to push a vent into it so that its steam does not go into the metal. It takes no points.
