@@ -59,9 +59,9 @@ pub fn solid(faces: &[Vec<P>], bends: &[Bend]) -> String {
         let mut n = [0.0; 3];
         for (i, a) in at.iter().enumerate() {
             let b = at[(i + 1) % at.len()];
-            for k in 0..3 {
+            for (k, x) in n.iter_mut().enumerate() {
                 let (u, v) = ((k + 1) % 3, (k + 2) % 3);
-                n[k] += (a.1[u] - b.1[u]) * (a.1[v] + b.1[v]);
+                *x += (a.1[u] - b.1[u]) * (a.1[v] + b.1[v]);
             }
             round.push(if let Some(e) = edges.get(&(b.0, a.0)) {
                 shared += 1;
