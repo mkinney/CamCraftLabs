@@ -1,1 +1,0 @@
-- The Korean step texts for an unchecked wall and unchecked snap-fit arms say no limit is set for the material or plastic (한계가 정해져 있지 않습니다), so they cannot be read as "any wall or arm goes" (CamCraftLabs#1419). The texts stay machine translation, not reviewed by a native speaker.

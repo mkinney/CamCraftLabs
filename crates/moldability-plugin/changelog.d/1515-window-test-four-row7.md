@@ -1,1 +1,0 @@
-- A design opened while the workspace Moldability stays open shows in the tab Fix the settings that the check will take ("It checks: ..."), with every button grey; the status still says that the panel is not of this design. Back on the checked design its answer, steps and buttons stand again (CamCraftLabs#1515).
