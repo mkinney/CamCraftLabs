@@ -22,9 +22,10 @@ def head(design):
     return f"{h:016x}"
 
 
-def checked_before(settings, pid, design="another-design"):
+def checked_before(settings, pid, design="another-design", longest=None):
     """Notes in the user settings of plugin `pid` under `settings` that `design` was checked before the part
-    whose check is kept there, with MORE rows. Gives the problems."""
+    whose check is kept there, with MORE rows, and `longest` in the table with the most (CamCraftLabs#1600).
+    Gives the problems."""
     path = os.path.join(settings, "plugin-user-data", f"{pid}.json")
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -32,6 +33,8 @@ def checked_before(settings, pid, design="another-design"):
     if len(own) < 2 or not any(int(n) for n in own[1:]):
         return [f"the check noted no rows of its panel: {data.get(KEY)!r}"]
     rows = [str(int(n) + MORE if int(n) else 0) for n in own[1:]]
+    if longest:
+        rows[max(range(len(rows)), key=lambda k: int(rows[k]))] = str(longest)
     data[KEY] = ";".join([" ".join([head(design)] + rows), " ".join(own)])
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)

@@ -163,7 +163,9 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   them back on the checked one (`src/lists.rs`, CamCraftLabs#1515). It gives back at most 200 rows in
   all. A design without a current check shows only that, in every tab: what an earlier check of its own left goes
   too, a step into the workspace clears its panel, and a press that needs a check is refused
-  ([decisions/1597-unchecked-design.md](decisions/1597-unchecked-design.md)). A step into the workspace on the checked design
+  ([decisions/1597-unchecked-design.md](decisions/1597-unchecked-design.md)). One run of a
+  listener empties a fixed number of rows, the short tables first, so the end of a list of several hundred rows can
+  stay below the empty ones until the next check or step into the workspace (`LISTENER_CELLS`, CamCraftLabs#1600). A step into the workspace on the checked design
   itself gives at most 80 rows back; longer tables come back with the next change of the design or press.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the

@@ -7,6 +7,7 @@ use super::craft::plugin::user_storage;
 use super::drawn::{draw_over, failed, first_tab, keep, mold_over, own_rows};
 use super::{fingerprint, stored, token};
 use crate::layout::LAYOUT;
+use crate::lists::LISTENER_CELLS;
 use crate::stale::Last;
 use crate::text::t;
 use crate::{lists, mold_rows};
@@ -44,9 +45,7 @@ pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginErr
         let rows = own_rows(now)?;
         if rows.iter().any(|(.., n)| *n > 0) {
             let failed = failed()?.map(|f| f.as_of(now, fingerprint));
-            let mut left = lists::left(failed.as_ref(), now, &rows);
-            unchecked::only(&mut left, &LAYOUT, unchecked::Rows::new());
-            draw_over(left)?;
+            draw_over(lists::left(failed.as_ref(), now, &rows))?;
         }
         return Ok(None);
     };
@@ -54,9 +53,10 @@ pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginErr
     if checked != *id {
         // Each design has a panel of its own, so this one is emptied also when the check's tables are too
         // long to be kept (CamCraftLabs#1597).
-        let mut page = lists::page(counts.as_deref());
+        let mut page = lists::page(None);
+        let rows = kept_rows::at_least(own_rows(now)?, counts.as_deref(), &lists::LISTS);
         page.extend(mold_over(Some(t("status.other_design")))?);
-        unchecked::only(&mut page, &LAYOUT, own_rows(now)?);
+        unchecked::only_within(&mut page, &LAYOUT, rows, LISTENER_CELLS);
         draw_over(page)?;
         return Ok(Some(false));
     }

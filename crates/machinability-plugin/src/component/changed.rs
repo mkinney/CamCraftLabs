@@ -3,7 +3,8 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, lists, say, shape, stored, to_wit, token};
+use super::{data, lists, say, shape, stored, token};
+use crate::lists::LISTENER_CELLS;
 use crate::on;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
@@ -24,9 +25,9 @@ fn draw(now: &Value, entered: bool, mut cells: Vec<(String, Cell)>) -> Result<()
         let log = user_storage::get(crate::runlog::NEWEST)?;
         cells.extend(crate::runlog::newest_rows(log.as_deref()));
     } else {
-        lists::only(now, &mut cells)?;
+        lists::only(now, &mut cells, LISTENER_CELLS)?;
     }
-    ui::set_data(PANEL, &to_wit(cells))
+    lists::draw_over(cells)
 }
 
 /// The user leaves the plugin's workspace: the panel goes with it, so that it does not take half of the
@@ -64,7 +65,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     match reply.get("state") {
         // Over the panel of the rated design, which must come back whole (CamCraftLabs#1515).
         Some(s)
-            if entered && s == "other_design" && state.current.is_some() && lists::enter(&now)? =>
+            if entered
+                && s == "other_design"
+                && state.current.is_some()
+                && lists::enter(&now, LISTENER_CELLS)? =>
         {
             return Ok(reply);
         }
@@ -94,10 +98,10 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
     let step = user_storage::get(crate::listen::STEP)?;
     cells.extend(crate::listen::step_over(&reply, step.as_deref()));
     if crate::listen::design(&reply) == Some(on::Design::Other) {
-        lists::only(&now, &mut cells)?;
+        lists::only(&now, &mut cells, LISTENER_CELLS)?;
     }
     if !cells.is_empty() {
-        ui::set_data(PANEL, &to_wit(cells))?;
+        lists::draw_over(cells)?;
     }
     if entered {
         // The other listener does it for an open workspace (component/lists.rs).
