@@ -1,7 +1,9 @@
 //! Several hundred parts with a hole beside a side, a hole, a slot or a round skin, whose least wall
 //! comes from a formula and not from our code (MACH-HOLE-EDGE, CamCraftLabs#1618). For each of them:
 //! a wall under the limit is told or said to be not measured, no number is more than 0.05 mm too
-//! large, and a wall of 1.5 times the limit or more gives no finding.
+//! large, and a wall of 1.5 times the limit or more gives no finding. Each part is rated as it is, and
+//! again at an odd angle with its round walls in halves. Drafted walls, edge breaks of other sizes and
+//! angles, and bores with an end are in `hole_walls_random.rs`.
 //! A wall beside a side or a hole that leans is the way square to it, from the edge where both end.
 //! Provenance: our own parts; plane trigonometry.
 
@@ -12,11 +14,12 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
-use holepart::{Cut, Outside, Rim, plain};
-use holerate::{bar, block, plainly, thin};
+use holepart::{Cut, Outside, Rim, part, plain};
+use holerate::{bar, block, both, thin};
+use machinability::analysis::Analysis;
 
 const LIMIT: f64 = 1.0;
-const WALLS: [f64; 8] = [0.2, 0.35, 0.5, 0.75, 0.95, 1.5, 2.0, 3.0];
+const WALLS: [f64; 9] = [0.2, 0.35, 0.5, 0.75, 0.95, 0.995, 1.5, 2.0, 3.0];
 const LEANS: [f64; 8] = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0];
 
 /// The counts of one family of parts.
@@ -29,8 +32,13 @@ struct Count {
 impl Count {
     fn part(&mut self, name: String, wall: f64, outside: Outside, cuts: &[Cut]) {
         self.parts += 1;
-        let a = plainly(outside, cuts);
-        let least = thin(&a).into_iter().reduce(f64::min);
+        let [plain, askew] = both(&part(outside, cuts));
+        self.check(&name, wall, &plain);
+        self.check(&format!("{name}, at an angle, in halves"), wall, &askew);
+    }
+
+    fn check(&mut self, name: &str, wall: f64, a: &Analysis) {
+        let least = thin(a).into_iter().reduce(f64::min);
         let said = !a.not_measured.is_empty();
         let mut bad = |what: &str| {
             let line = format!("{what}: {name}, wall {wall:.3}, told {least:?}");

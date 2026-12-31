@@ -1,24 +1,30 @@
 //! The least wall beside a hole, wherever it is along the hole and whatever shape the other side has
 //! (MACH-HOLE-EDGE, CamCraftLabs#1618 and #1620): flat and leaning sides, cylinders, cones, the end of
 //! a slot, another hole. `hole_side.rs` has the flat sides along the hole with the edge distance,
-//! `hole_skin.rs` the round faces that the hole itself opens on.
+//! `hole_skin.rs` the faces that the hole itself opens on at an angle, `hole_break.rs` the edge breaks.
+//! Each place where something is left out is named in docs/decisions/1618-not-measured.md, with why.
 //! Provenance: our own geometry (the thinnest piece first, one ray to see that only material is there).
 
 use crate::brep::{Brep, Face};
-use crate::geom::{Mesh, V, add, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, V, add, dot, len, scale};
 use crate::hole_cone::outline;
-use crate::hole_stack::{Next, Section, Stack};
-use crate::hole_surface::Surface;
-use crate::hole_wall_cell::{Cell, Look, WIDEST, Way};
+use crate::hole_sight::touches;
+use crate::hole_stack::{Next, Section, Stack, facets};
+use crate::hole_surface::{Surface, apart, bounds};
+use crate::hole_wall_cell::{Cell, Look, WIDEST, Way, told_by_the_flat};
 use std::cell::OnceCell;
+use std::collections::BTreeSet;
 
-/// A face that leans more than this from the hole (sine, 75 degrees) is an end of it and no side.
-const STEEP: f64 = 0.966;
+/// A side that leans more than this from the hole (sine, 75 degrees) is measured by the shortest way
+/// only, not square to it.
+pub(crate) const STEEP: f64 = 0.966;
+/// The axis of a round side leans up to 75 degrees from the hole (cosine).
+const ALONG: f64 = 0.2588;
 /// The same for a face that the hole opens on: the place where it does is no wall (sine, just under
 /// 45 degrees, as in hole_open.rs).
 pub(crate) const OPENS: f64 = 0.70;
 /// A face that leans less than this from the hole (sine) is measured across it.
-const UPRIGHT: f64 = 0.01;
+pub(crate) const UPRIGHT: f64 = 0.01;
 /// A wall of this or less (mm): the two meet, and there is no wall to measure. The end of a hole
 /// that is open at one side lies a bit off the side in some files.
 pub(crate) const MEET: f64 = 1e-3;
@@ -32,8 +38,6 @@ pub(crate) const MESH: f64 = 0.1;
 const INSIDE: f64 = 5e-3;
 /// A piece whose thinnest place is hidden is cut in four this many times.
 const CUTS: u8 = 4;
-/// The wall of a cut within this angle (cosine) of the flat wall that it goes over into.
-const END: f64 = 0.9998;
 
 /// A wall between a hole and a face.
 #[derive(Debug, Clone, Copy)]
@@ -70,27 +74,49 @@ pub(crate) struct Part<'a> {
     pub brep: &'a Brep,
     pub mesh: &'a Mesh,
     pub next: Next,
+    /// The edges of each face.
+    pub edges: Vec<Vec<usize>>,
     boxes: Vec<[V; 2]>,
     surfaces: Vec<OnceCell<Option<Surface>>>,
     /// Walls from this on are thick enough.
     pub min_wall: f64,
+    /// The faces of each finding of MACH-THIN-WALL: it has the floor under a flat end.
+    floors: &'a [Vec<usize>],
+    /// The walls of all holes and cuts.
+    walls: BTreeSet<usize>,
 }
 
 impl<'a> Part<'a> {
-    pub fn new(brep: &'a Brep, mesh: &'a Mesh, min_wall: f64) -> Part<'a> {
+    pub fn new(
+        brep: &'a Brep,
+        mesh: &'a Mesh,
+        min_wall: f64,
+        floors: &'a [Vec<usize>],
+    ) -> Part<'a> {
+        let mut edges = vec![Vec::new(); brep.faces.len()];
+        for (i, e) in brep.edges.iter().enumerate() {
+            for f in &e.faces {
+                edges.get_mut(*f).into_iter().for_each(|x| x.push(i));
+            }
+        }
         Part {
+            edges,
             brep,
             mesh,
             next: Next::new(brep),
             boxes: brep.faces.iter().map(|f| bounds(&f.vertices)).collect(),
             surfaces: brep.faces.iter().map(|_| OnceCell::new()).collect(),
             min_wall,
+            floors,
+            walls: BTreeSet::new(),
         }
     }
 
     /// The cones of holes are about the axis of the hole, which is known better than a cone alone
     /// tells.
     pub fn learn(&mut self, holes: &[Stack]) {
+        self.walls
+            .extend(holes.iter().flat_map(|h| h.faces.iter().copied()));
         for (h, f) in holes
             .iter()
             .flat_map(|h| h.faces.iter().map(move |f| (h, *f)))
@@ -133,37 +159,58 @@ impl<'a> Part<'a> {
             let Some(to) = self.boxes.get(f.id).map(|b| apart(&mine, b)) else {
                 continue;
             };
-            if to > WIDEST * self.min_wall + MESH
-                || hole.faces.contains(&f.id)
-                || hole.floors.contains(&f.id)
-                || !counts(f.id)
-                || (f.kind == "plane" && dot(f.normal, hole.axis).abs() >= STEEP)
-            {
+            let own = hole.faces.contains(&f.id) || hole.floors.contains(&f.id);
+            if to > WIDEST * self.min_wall + MESH || own || !counts(f.id) {
                 continue;
             }
             let opens = hole.beside.contains(&f.id);
+            let lean = dot(f.normal, hole.axis).abs();
+            let mouth = || lean >= OPENS && (opens || self.goes_on_from_mouth(hole, f));
+            if f.kind == "plane" && (mouth() || self.told_as_floor(hole, f)) {
+                continue;
+            }
+            let crosses = opens && self.crosses(hole, f);
             let mut parts = Vec::new();
             if !opens {
                 parts = self.square_parts(hole, f);
             }
-            if to <= self.min_wall + MESH {
-                if opens && self.crosses(hole, f) {
-                    if !self.breaks_edge(hole, f) {
-                        found.join(self.skin(hole, f));
-                    }
+            let near = to <= self.min_wall + MESH;
+            if (!near && parts.is_empty()) || self.breaks_edge(hole, f) {
+                continue;
+            }
+            if near {
+                let met = |s: &&Section| hole.met.get(s.wall).is_some_and(|m| m.contains(&f.id));
+                if crosses && f.kind != "plane" {
+                    found.join(self.skin(hole, hole.sections.iter(), f));
                     continue;
                 }
-                let met = |s: &&Section| hole.met.get(s.wall).is_some_and(|m| m.contains(&f.id));
+                if crosses {
+                    found.join(self.skin(hole, hole.sections.iter().filter(met), f));
+                }
                 let free = hole.sections.iter().filter(|s| !met(s));
                 parts.extend(free.map(|s| (*s, Way::Near)));
+                if !opens {
+                    parts.extend(hole.ends.iter().map(|s| (*s, Way::Near)));
+                }
             }
-            if !parts.is_empty() && !self.breaks_edge(hole, f) {
-                let steep = if opens { OPENS } else { STEEP };
+            if !parts.is_empty() {
+                let steep = if opens { OPENS } else { f64::MAX };
                 looks.push((self.look(hole, f, parts, steep), f));
             }
         }
         found.join(self.search(hole, looks, None).unwrap_or_default());
         found
+    }
+
+    /// A flat face square to the hole that MACH-THIN-WALL tells together with a floor or a step of it.
+    fn told_as_floor(&self, hole: &Stack, f: &Face) -> bool {
+        let level = |f: &Face| f.kind == "plane" && dot(f.normal, hole.axis).abs() > 0.9999;
+        let its = |x: &usize| {
+            let step = || hole.beside.contains(x) && self.brep.faces.get(*x).is_some_and(level);
+            hole.floors.contains(x) || step()
+        };
+        let mut told = self.floors.iter().filter(|t| t.contains(&f.id));
+        level(f) && told.any(|t| t.iter().any(its))
     }
 
     /// The least wall between two holes, seen from each of them; `None` when they meet, and when
@@ -174,7 +221,8 @@ impl<'a> Part<'a> {
             return None;
         }
         let one_way = |from: &Stack, to: &Stack| {
-            let walls = to.faces.iter().filter_map(|f| self.brep.faces.get(*f));
+            let walls = to.faces.iter().chain(&to.steps);
+            let walls = walls.filter_map(|f| self.brep.faces.get(*f));
             let looks = walls.map(|f| {
                 let mut parts = self.square_parts(from, f);
                 let near = from.sections.iter().chain(&from.ends);
@@ -193,7 +241,7 @@ impl<'a> Part<'a> {
     /// than the way across.
     fn square_parts(&self, hole: &Stack, f: &Face) -> Vec<(Section, Way)> {
         let leans = match self.surface(f) {
-            Some(Surface::Flat) => dot(f.normal, hole.axis).abs() > UPRIGHT,
+            Some(Surface::Flat) => (UPRIGHT..STEEP).contains(&dot(f.normal, hole.axis).abs()),
             Some(Surface::Round {
                 axis,
                 slope,
@@ -201,10 +249,16 @@ impl<'a> Part<'a> {
                 ..
             }) => {
                 // The rim of a countersink is measured across, as the rim that it is.
-                let sunk = inside && slope != 0.0;
-                !sunk && (slope.abs() > UPRIGHT || dot(axis, hole.axis).abs() < 1.0 - 1e-4)
+                let sunk = inside && slope != 0.0 && self.walls.contains(&f.id);
+                // A round face across the hole has no one lean: the shortest way is its wall.
+                let level = dot(axis, hole.axis).abs();
+                !sunk && level > ALONG && (slope.abs() > UPRIGHT || level < 1.0 - 1e-4)
             }
-            None => false,
+            // The mesh says how it leans.
+            None => {
+                let lean = |n: V| dot(n, hole.axis).abs() / len(n).max(1e-12);
+                facets(f).any(|(n, _)| (UPRIGHT..STEEP).contains(&lean(n)))
+            }
         };
         if !leans {
             return Vec::new();
@@ -259,10 +313,22 @@ impl<'a> Part<'a> {
                 continue;
             };
             if c.web <= meet || told_by_the_flat(look, &c, f) {
+                // Nothing of the wall is left there: the report names the place. (A face far inside is
+                // a pin in the hole.)
+                if c.web.abs() <= meet && touches(hole, look, &c) {
+                    found.rough.push(Wall {
+                        web: 0.0,
+                        face: c.face,
+                    });
+                }
                 cells.retain(|x| x.face != c.face);
                 continue;
             }
-            let side = dot(c.normal(), hole.axis).abs() < look.steep;
+            let steep = match c.way {
+                Way::Near => look.steep,
+                Way::Square => look.steep.min(STEEP),
+            };
+            let side = dot(c.normal(), hole.axis).abs() < steep;
             let there = |f: usize| f == c.face || pair.is_some_and(|h| h.floors.contains(&f));
             let seen = || {
                 let [from, to] = look.line(&c, INSIDE);
@@ -297,49 +363,6 @@ impl<'a> Part<'a> {
         }
         Some(found)
     }
-
-    /// On the way from the hole to a face comes the wall of the hole first and then a face that
-    /// `is_it`, with the material between them.
-    pub fn passes(
-        &self,
-        hole: &Stack,
-        [from, to]: [V; 2],
-        web: f64,
-        is_it: impl Fn(usize) -> bool,
-    ) -> bool {
-        let (far, d) = (len(sub(to, from)), unit(sub(to, from)));
-        let r = len(hole.across(from));
-        // The flat triangles of a wall lie inside its circle, by about a hundredth of the radius.
-        let back = (0.02 * r + MEET).min(r.max(2.0 * MEET) / 2.0);
-        let start = far + back;
-        let mut o = sub(from, scale(d, back));
-        let (mut gone, mut wall, mut there) = (0.0, false, false);
-        for _ in 0..8 {
-            let Some((t, tri)) = self.mesh.hit(o, d) else {
-                break;
-            };
-            let Some(tri) = self.mesh.tris.get(tri) else {
-                break;
-            };
-            gone += t;
-            // The triangles of the two can lie past each other when the wall is very thin.
-            let thin = web < 3.0 * MESH;
-            let own = hole.faces.contains(&tri.face) || hole.floors.contains(&tri.face);
-            if own && (!there || thin) {
-                wall = true;
-            } else if is_it(tri.face) && (wall || thin) && dot(tri.n, d) > 0.0 {
-                there = true;
-            } else {
-                break;
-            }
-            if wall && there {
-                return (gone - start).abs() < 3.0 * MESH;
-            }
-            o = add(o, scale(d, t + 1e-7));
-            gone += 1e-7;
-        }
-        false
-    }
 }
 
 /// Two parallel holes, each of one plain bore, that share some depth.
@@ -364,33 +387,4 @@ fn add_cells(look: &Look, f: &Face, cells: &mut Vec<Cell>) {
 fn take_least(cells: &mut Vec<Cell>) -> Option<Cell> {
     let least = (0..cells.len()).min_by(|a, b| cells[*a].web.total_cmp(&cells[*b].web))?;
     Some(cells.swap_remove(least))
-}
-
-/// The thinnest place is where the round wall of a cut goes over into a flat wall, and the side is
-/// parallel to that one: MACH-THIN-WALL, the check of walls between flat faces, has it.
-fn told_by_the_flat(look: &Look, c: &Cell, f: &Face) -> bool {
-    if f.kind != "plane" || look.hole.flats.is_empty() {
-        return false;
-    }
-    let from = unit(look.hole.across(look.line(c, 0.0)[0]));
-    let flats = look.hole.flats.iter();
-    flats
-        .filter(|m| dot(**m, f.normal) > END)
-        .any(|m| dot(*m, from) > END)
-}
-
-fn bounds(points: &[V]) -> [V; 2] {
-    points.iter().fold([[f64::MAX; 3], [f64::MIN; 3]], |b, p| {
-        [
-            [0, 1, 2].map(|k| b[0][k].min(p[k])),
-            [0, 1, 2].map(|k| b[1][k].max(p[k])),
-        ]
-    })
-}
-
-/// How far two boxes are apart, along the axis where they are farthest apart.
-pub(crate) fn apart(a: &[V; 2], b: &[V; 2]) -> f64 {
-    (0..3)
-        .map(|k| (a[0][k] - b[1][k]).max(b[0][k] - a[1][k]))
-        .fold(f64::MIN, f64::max)
 }

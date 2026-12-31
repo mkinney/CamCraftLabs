@@ -7,14 +7,15 @@
 use crate::brep::{Brep, Face};
 use crate::cyl::CylGroup;
 use crate::geom::{V, add, cross, dot, len, scale, sub};
-use crate::hole_cone::{outline, span};
+use crate::hole_cone::{finer, outline, span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 
 /// A ring with no gap wider than this goes all the way round (35 degrees, as in hole_open.rs).
-const GAP: f64 = 35.0 * TAU / 360.0;
-/// A curved outline (a round rim) is measured in at most this many conical sections.
-const SECTIONS: usize = 8;
+pub(crate) const GAP: f64 = 35.0 * TAU / 360.0;
+/// A wall that meets a bore on its axis belongs to it when it goes round this far: a countersink that
+/// is cut open at a side has another side too.
+const ANY: f64 = 300.0 * TAU / 360.0;
 
 /// For each face the faces that share an edge with it.
 pub(crate) struct Next(Vec<BTreeSet<usize>>);
@@ -125,6 +126,8 @@ pub(crate) struct Stack {
     /// The flat ends of a blind hole: the faces, and one section for each.
     pub floors: Vec<usize>,
     pub ends: Vec<Section>,
+    /// The flat steps between two of its bores.
+    pub steps: Vec<usize>,
     /// The faces that meet its wall: an end, a step, the side that it breaks out of.
     pub beside: BTreeSet<usize>,
     /// No whole hole: the end of a slot, a hole that is open at one side, or another round cut.
@@ -150,6 +153,7 @@ impl Stack {
             met: Vec::new(),
             floors: Vec::new(),
             ends: Vec::new(),
+            steps: Vec::new(),
             beside: BTreeSet::new(),
             cut,
             whole: false,
@@ -172,6 +176,13 @@ impl Stack {
     /// The point at this depth, `r` from the axis in the direction `out`.
     pub fn point(&self, t: f64, r: f64, out: V) -> V {
         add(self.origin, add(scale(self.axis, t), scale(out, r)))
+    }
+
+    /// The point is in the hole, or no more than `by` beside its wall.
+    pub fn holds(&self, p: V, by: f64) -> bool {
+        let (t, r) = (self.depth(p), len(self.across(p)));
+        let mut here = self.sections.iter().filter(|s| s.t[0] <= t && t <= s.t[1]);
+        here.any(|s| r < s.radius(t) + by)
     }
 
     /// The depth of the whole hole.
@@ -257,7 +268,7 @@ impl Stack {
                 }
                 if f.kind != "plane"
                     && !self.faces.contains(&n)
-                    && let Some(more) = self.turned(brep, next, f)
+                    && let Some(more) = self.turned(brep, next, f, ANY)
                 {
                     self.add_turned(n, more);
                 }
@@ -272,6 +283,14 @@ impl Stack {
             .collect();
         self.beside = self.met.iter().flatten().copied().collect();
         self.find_floors(brep);
+        let level = |f: &&usize| {
+            let face = brep.faces.get(**f);
+            face.is_some_and(|f| f.kind == "plane" && dot(f.normal, self.axis).abs() > 0.9999)
+        };
+        let step = |f: &&usize| self.met.iter().filter(|m| m.contains(*f)).count() > 1;
+        let own = |f: &&usize| next.of(**f).all(|n| self.faces.contains(&n));
+        let steps = self.beside.iter().filter(level).filter(step).filter(own);
+        self.steps = steps.copied().collect();
         self.groups.sort_by(|a, b| a.radius.total_cmp(&b.radius));
     }
 
@@ -300,7 +319,8 @@ impl Stack {
 
     /// The sections of a wall that is turned about the axis of the hole, with the material outside.
     /// Many files have such a wall in two halves: the faces beside it with the same outline count.
-    pub fn turned(&self, brep: &Brep, next: &Next, f: &Face) -> Option<Vec<Section>> {
+    /// It leaves no gap wider than `gap` round the axis.
+    pub fn turned(&self, brep: &Brep, next: &Next, f: &Face, gap: f64) -> Option<Vec<Section>> {
         let levels = outline(self.origin, self.axis, f)?;
         let round = |p: &&V| len(self.across(**p)) > 1e-2;
         let ends = |l: &[[f64; 2]]| Section::new(*l.first()?, *l.last()?).into();
@@ -322,6 +342,7 @@ impl Stack {
             }
         } else if !goes_round(
             self.axis,
+            gap,
             halves
                 .flat_map(|x| x.vertices.iter().filter(round))
                 .map(|p| self.across(*p)),
@@ -332,15 +353,11 @@ impl Stack {
         if out >= 0.0 {
             return None;
         }
-        let every = if f.kind == "cone" {
-            levels.len() - 1
+        let picked = if f.kind == "cone" {
+            vec![*levels.first()?, *levels.last()?]
         } else {
-            levels.len().div_ceil(SECTIONS)
+            finer(f, &levels).unwrap_or(levels)
         };
-        let mut picked: Vec<[f64; 2]> = levels.iter().step_by(every.max(1)).copied().collect();
-        if let Some(last) = levels.last().filter(|l| picked.last() != Some(l)) {
-            picked.push(*last);
-        }
         Some(
             picked
                 .windows(2)
@@ -363,13 +380,13 @@ pub(crate) fn facets(f: &Face) -> impl Iterator<Item = (V, V)> + '_ {
     })
 }
 
-/// The points, seen along the axis, leave no gap wider than [`GAP`].
-pub(crate) fn goes_round(axis: V, points: impl Iterator<Item = V>) -> bool {
+/// The points, seen along the axis, leave no gap wider than `gap`.
+pub(crate) fn goes_round(axis: V, gap: f64, points: impl Iterator<Item = V>) -> bool {
     let (u, v) = crate::sizes::square_to(axis);
     let mut at: Vec<f64> = points.map(|p| dot(p, v).atan2(dot(p, u))).collect();
     at.sort_by(f64::total_cmp);
     let (Some(first), Some(last)) = (at.first(), at.last()) else {
         return false;
     };
-    first + TAU - last <= GAP && at.windows(2).all(|w| w[1] - w[0] <= GAP)
+    first + TAU - last <= gap && at.windows(2).all(|w| w[1] - w[0] <= gap)
 }

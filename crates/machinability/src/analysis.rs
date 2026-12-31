@@ -132,14 +132,16 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
     hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
-    hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
+    let flat_hits = walls::thin(&rules, brep, &mesh, &acc, s);
+    let floors: Vec<Vec<usize>> = flat_hits.iter().map(|h| h.faces.clone()).collect();
+    hits.extend(flat_hits);
     let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets MACH-HOLE-EDGE (#612) only for a wall
     // thinner than that finding tells (CamCraftLabs#1618).
     let tubes: Vec<Vec<usize>> = tube_hits.iter().map(|h| h.faces.clone()).collect();
     let folds = sheet::folds(brep, s);
     let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
-    let edges = hole_edge::check(&rules, (brep, &mesh), s, &tubes, &fold_faces);
+    let edges = hole_edge::check(&rules, (brep, &mesh), s, (&tubes, &floors), &fold_faces);
     let once = |h: &Hit| !hole_tube::told_better(h, &edges.hits, s);
     hits.extend(tube_hits.into_iter().filter(once));
     hits.extend(edges.hits);

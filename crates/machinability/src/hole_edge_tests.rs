@@ -120,7 +120,7 @@ fn run_tubes(mut faces: Vec<Face>, holes: &[(f64, f64)], tubes: &[Vec<usize>]) -
     };
     let mesh = Mesh::from_brep(&brep);
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    check(&r, (&brep, &mesh), &Settings::default(), tubes, &[]).hits
+    check(&r, (&brep, &mesh), &Settings::default(), (tubes, &[]), &[]).hits
 }
 
 #[test]
@@ -200,7 +200,7 @@ fn run_faces(mut faces: Vec<Face>, holes: &[(f64, f64)]) -> Vec<Hit> {
     };
     let mesh = Mesh::from_brep(&brep);
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    check(&r, (&brep, &mesh), &Settings::default(), &[], &[]).hits
+    check(&r, (&brep, &mesh), &Settings::default(), (&[], &[]), &[]).hits
 }
 
 /// A triangular face in the plane x = 18 (normal -x) with the given (y, z) corners.
@@ -364,6 +364,6 @@ fn a_side_face_hidden_behind_another_face_is_not_measured() {
     };
     let mesh = Mesh::from_brep(&brep);
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    let found = check(&r, (&brep, &mesh), &Settings::default(), &[], &[]);
+    let found = check(&r, (&brep, &mesh), &Settings::default(), (&[], &[]), &[]);
     assert!(found.hits.is_empty() && found.not_measured.is_empty());
 }

@@ -7,7 +7,7 @@ use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cone::{cone, outline};
-use crate::hole_stack::{Next, Stack, Wedge, facets, goes_round};
+use crate::hole_stack::{GAP, Next, Stack, Wedge, facets, goes_round};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -15,6 +15,8 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 const HALF: f64 = 170.0 * TAU / 360.0;
 /// A shorter arc, from this angle on (20 degrees), counts when it is open at a side.
 const SHALLOW: f64 = 20.0 * TAU / 360.0;
+/// A cone alone with no gap wider than this (190 degrees) is a hole that is open, or half of a slot.
+const OPEN_CONE: f64 = 190.0 * TAU / 360.0;
 /// An arc whose wall looks to one side at least this much is in one piece, up to half a circle.
 const ONE_SIDE: f64 = 0.6;
 /// A flat wall goes over into a round one when it is this near to the radius from its axis (share).
@@ -82,8 +84,14 @@ pub(crate) fn between_ends(mesh: &Mesh, h: &Stack) -> Option<(CylGroup, CylGroup
     least
 }
 
-/// The conical holes with no bore: a taper, or a centre mark. `taken` are the faces of the holes.
-pub(crate) fn tapers(brep: &Brep, next: &Next, taken: &BTreeSet<usize>) -> Vec<Stack> {
+/// The conical holes with no bore: a taper, or a centre mark; and those that do not go all the way
+/// round, from half a turn on: the end of a slot with draft, a taper that is open at a side. `taken`
+/// are the faces of the holes and the cuts.
+pub(crate) fn tapers(
+    brep: &Brep,
+    next: &Next,
+    taken: &BTreeSet<usize>,
+) -> (Vec<Stack>, Vec<Stack>) {
     let cones = brep
         .faces
         .iter()
@@ -108,7 +116,8 @@ pub(crate) fn tapers(brep: &Brep, next: &Next, taken: &BTreeSet<usize>) -> Vec<S
             };
             let mut s = Stack::new(&named, false);
             s.taper = true;
-            let sections = s.turned(brep, next, f)?;
+            let sections = s.turned(brep, next, f, OPEN_CONE)?;
+            s.cut = s.turned(brep, next, f, GAP).is_none();
             s.add_turned(f.id, sections);
             s.groups.push(named);
             s.grow(brep, next, &[], &BTreeMap::new());
@@ -116,12 +125,23 @@ pub(crate) fn tapers(brep: &Brep, next: &Next, taken: &BTreeSet<usize>) -> Vec<S
         };
         out.extend(one());
     }
-    out
+    out.into_iter().partition(|s| !s.cut)
 }
 
 /// The round cuts that are no holes: the ends of slots, holes that are open at one side (`open`
 /// has those that go nearly round), and shorter arcs that are open at a side.
-pub(crate) fn cuts(brep: &Brep, next: &Next, arcs: &[CylGroup], open: &[CylGroup]) -> Vec<Stack> {
+///
+/// `bores` are the holes: one that is part of a hole through a round face, for example its narrower
+/// end, is taken out of them.
+pub(crate) fn cuts(
+    brep: &Brep,
+    next: &Next,
+    (arcs, open): (&[CylGroup], &[CylGroup]),
+    bores: &mut Vec<CylGroup>,
+) -> Vec<Stack> {
+    let (whole, arcs): (Vec<CylGroup>, Vec<CylGroup>) =
+        arcs.iter().cloned().partition(|g| is_whole(brep, g));
+    let mut out = joined(brep, next, &whole, bores);
     let one = |g: &CylGroup| {
         let mut s = Stack::new(g, true);
         let (mut to, mut area) = ([0.0; 3], 0.0);
@@ -143,9 +163,6 @@ pub(crate) fn cuts(brep: &Brep, next: &Next, arcs: &[CylGroup], open: &[CylGroup
         }
         s.add_group(brep, g);
         s.grow(brep, next, &[], &BTreeMap::new());
-        let round = s.faces.iter().filter_map(|f| brep.faces.get(*f));
-        let round = round.flat_map(|f| f.vertices.iter());
-        s.whole = goes_round(s.axis, round.map(|p| s.across(*p)));
         let along = sides(brep, &s);
         s.flats = along.iter().filter(|x| x.1).map(|x| x.0).collect();
         // The round corner of a pocket goes over into a flat wall at both of its ends.
@@ -153,7 +170,36 @@ pub(crate) fn cuts(brep: &Brep, next: &Next, arcs: &[CylGroup], open: &[CylGroup
         counts.then_some(s)
     };
     let long = arcs.iter().filter(|g| g.angle >= SHALLOW);
-    long.chain(open).filter_map(one).collect()
+    out.extend(long.chain(open).filter_map(one));
+    out
+}
+
+/// The wall goes all the way round, though its angle is less than a turn: its mouth in a round face
+/// is not level.
+fn is_whole(brep: &Brep, g: &CylGroup) -> bool {
+    let walls = g.faces.iter().filter_map(|f| brep.faces.get(*f));
+    let points = walls.flat_map(|f| f.vertices.iter());
+    goes_round(
+        g.axis,
+        GAP,
+        points.map(|p| {
+            let d = sub(*p, g.centre);
+            sub(d, scale(g.axis, dot(d, g.axis)))
+        }),
+    )
+}
+
+/// The holes that open on a round face, each with all its bores.
+fn joined(brep: &Brep, next: &Next, whole: &[CylGroup], bores: &mut Vec<CylGroup>) -> Vec<Stack> {
+    let all: Vec<CylGroup> = whole.iter().chain(bores.iter()).cloned().collect();
+    let mut out = holes(brep, next, &all);
+    let has = |s: &Stack, g: &CylGroup| g.faces.iter().any(|f| s.faces.contains(f));
+    out.retain(|s| whole.iter().any(|g| has(s, g)));
+    bores.retain(|g| !out.iter().any(|s| has(s, g)));
+    for s in &mut out {
+        (s.cut, s.whole) = (true, true);
+    }
+    out
 }
 
 /// The flat faces along a cut that meet its wall: the direction from the axis to each, and whether

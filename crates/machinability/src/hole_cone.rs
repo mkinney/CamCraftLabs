@@ -14,6 +14,11 @@ const ROUND: f64 = 2e-3;
 /// (a step of 20 degrees; the readers take 17).
 const CHORD: f64 = 0.016;
 
+/// A ring of up to this many points is tried in every way.
+const FEW: usize = 16;
+/// The parts of a round outline.
+const FINE: usize = 24;
+
 /// The least and the greatest of some numbers.
 pub(crate) fn span(all: impl Iterator<Item = f64>) -> [f64; 2] {
     all.fold([f64::MAX, f64::MIN], |s, x| [s[0].min(x), s[1].max(x)])
@@ -49,6 +54,63 @@ pub(crate) fn outline(origin: V, axis: V, f: &Face) -> Option<Vec<[f64; 2]>> {
     (levels.len() > 1).then_some(levels)
 }
 
+/// More points on a round outline (a ball, a round), the points of the mesh are up to 17 degrees
+/// apart: the arc through its ends with the radius of the file, or else the one through its ends and
+/// its middle. All its points are on it, or on a straight line between two that are.
+pub(crate) fn finer(f: &Face, line: &[[f64; 2]]) -> Option<Vec<[f64; 2]>> {
+    let (a, b, c) = (*line.first()?, *line.get(line.len() / 2)?, *line.last()?);
+    let flat = |p: [f64; 2]| [p[0], p[1], 0.0];
+    let around = |o: V, sag: f64| {
+        let r = len(sub(flat(a), o));
+        let on = |p: &[f64; 2]| {
+            let by = len(sub(flat(*p), o)) - r;
+            by < ROUND && by > -(sag * r).max(ROUND)
+        };
+        line.iter().all(on).then_some((o, r))
+    };
+    let known = centre(f, a, c).and_then(|o| around(flat(o), CHORD));
+    let by_three = || around(middle(&[a, b, c].map(flat))?, 0.0);
+    let (o, r) = known.or_else(by_three)?;
+    let angle = |p: [f64; 2]| (p[1] - o[1]).atan2(p[0] - o[0]);
+    let near =
+        |x: f64, to: f64| x - std::f64::consts::TAU * ((x - to) / std::f64::consts::TAU).round();
+    let from = angle(a);
+    let half = if line.len() == 2 {
+        from
+    } else {
+        near(angle(b), from)
+    };
+    let to = near(angle(c), half);
+    let point = |i: usize| {
+        let w = from + (to - from) * i as f64 / FINE as f64;
+        [o[0] + r * w.cos(), o[1] + r * w.sin()]
+    };
+    Some((1..FINE).fold(vec![a], |mut all, i| {
+        all.push(point(i));
+        all
+    }))
+    .map(|mut all| {
+        all.push(c);
+        all
+    })
+    .filter(|all| all.windows(2).all(|w| w[1][0] > w[0][0]))
+}
+
+/// The middle of the arc between two points of an outline: that of a ball is on the axis, that of an
+/// inside round is on the side of the axis, and that of an outside round on the other side.
+fn centre(f: &Face, a: [f64; 2], b: [f64; 2]) -> Option<[f64; 2]> {
+    let (t, r) = (b[0] - a[0], b[1] - a[1]);
+    let mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0];
+    if f.kind == "sphere" {
+        return Some([mid[0] + mid[1] * r / t, 0.0]);
+    }
+    let (tube, inside) = (f.radius?, f.concave?);
+    let half = t.hypot(r) / 2.0;
+    let far = (tube * tube - half * half).max(0.0).sqrt();
+    let by = if inside { -far } else { far } / (2.0 * half);
+    (tube > half - ROUND).then(|| [mid[0] - by * r, mid[1] + by * t])
+}
+
 /// A cone from its mesh: a point of the axis, the axis, the radius there and its change along the
 /// axis. The readers give no axis; it is that of a face beside it, when all its points fit.
 pub(crate) fn cone(brep: &Brep, next: &Next, f: &Face) -> Option<(V, V, f64, f64)> {
@@ -70,7 +132,7 @@ pub(crate) fn cone(brep: &Brep, next: &Next, f: &Face) -> Option<(V, V, f64, f64
                 .filter(|p| (depth(p) - level).abs() < LEVEL)
                 .copied()
                 .collect();
-            let Some(o) = middle(&ring) else { continue };
+            let Some(o) = middle_of(&ring) else { continue };
             let Some(line) = outline(o, axis, f) else {
                 continue;
             };
@@ -85,6 +147,35 @@ pub(crate) fn cone(brep: &Brep, next: &Next, f: &Face) -> Option<(V, V, f64, f64
         }
     }
     None
+}
+
+/// The middle of the circle that a ring of mesh points lies on. Part of a ring can start and end with
+/// points that lie on the straight line between two points of the circle: then it is the circle
+/// through three of its points that has none of the others outside.
+fn middle_of(ring: &[V]) -> Option<V> {
+    let holds = |o: &V, on: V| {
+        let r = len(sub(on, *o));
+        ring.iter().all(|p| len(sub(*p, *o)) < r + LEVEL)
+    };
+    let n = ring.len();
+    let first = middle(ring)?;
+    let far = ring.iter().map(|p| len(sub(*p, first)));
+    let [low, high] = span(far);
+    if high - low < LEVEL || !(4..=FEW).contains(&n) {
+        return Some(first);
+    }
+    let triples = (0..n).flat_map(|i| (i + 1..n).map(move |j| (i, j)));
+    let triples = triples.flat_map(|(i, j)| (j + 1..n).map(move |k| [i, j, k]));
+    let on = |o: &V, r: f64| {
+        let same = |p: &&V| (len(sub(**p, *o)) - r).abs() < LEVEL;
+        ring.iter().filter(same).count()
+    };
+    let found = triples.filter_map(|t| {
+        let p = t.map(|i| ring[i]);
+        let o = middle(&p)?;
+        holds(&o, p[0]).then(|| (on(&o, len(sub(p[0], o))), o))
+    });
+    found.max_by_key(|x| x.0).map(|x| x.1).or(Some(first))
 }
 
 /// The middle of the circle through a point of a ring, the one farthest from it, and the one

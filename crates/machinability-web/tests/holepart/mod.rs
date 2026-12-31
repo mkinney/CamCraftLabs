@@ -3,10 +3,20 @@
 //! outline, a slot with two round ends, and one level hole along X. Provenance: our own code on
 //! `stepgen`; the entities are those of ISO 10303-42.
 
+mod bore;
+mod drafted;
 mod more;
+mod side;
 
 use crate::stepgen::{P, Step, X, Y, Z};
-pub use more::Rim;
+// Each test file takes some of these.
+#[allow(unused_imports)]
+pub use {
+    bore::{Bore, End},
+    drafted::{Drafted, drafted},
+    more::Rim,
+    side::{Piece, sided},
+};
 
 const DOWN: P = [0.0, 0.0, -1.0];
 
@@ -61,6 +71,14 @@ pub enum Cut {
         z: f64,
         from_top: bool,
     },
+    /// An upright bore with any end, from the top of the part or from its bottom.
+    Bore {
+        at: [f64; 2],
+        bore: Bore,
+        from_top: bool,
+    },
+    /// The same along Y into a round bar, its axis at x = `off` and `z`.
+    CrossBore { off: f64, z: f64, bore: Bore },
 }
 
 /// A plain hole of diameter `d` through a part `high` mm high.
@@ -148,6 +166,19 @@ struct Work {
 }
 
 impl Work {
+    fn new(bar: f64) -> Work {
+        Work {
+            s: Step::new(),
+            faces: Vec::new(),
+            top: Vec::new(),
+            bottom: Vec::new(),
+            left: Vec::new(),
+            right: Vec::new(),
+            skin: Vec::new(),
+            bar,
+        }
+    }
+
     fn cut(&mut self, c: &Cut, size: P) {
         match c {
             Cut::Hole { at, outline } => self.hole(*at, outline),
@@ -160,6 +191,8 @@ impl Work {
             Cut::Drilled { at, r, z, from_top } => {
                 self.drilled(*at, *r, *z, from_top.then_some(size[2]));
             }
+            Cut::Bore { at, bore, from_top } => self.upright(*at, bore, *from_top),
+            Cut::CrossBore { off, z, bore } => self.cross_bore(*off, *z, bore),
             Cut::Level { y, z, r } => {
                 let ends = [[0.0, *y, *z], [size[0], *y, *z]];
                 let rings = ends.map(|o| ring(&mut self.s, o, X, Y, *r));
@@ -322,19 +355,10 @@ impl Work {
 
 /// The STEP text of the part.
 pub fn part(outside: Outside, cuts: &[Cut]) -> String {
-    let mut w = Work {
-        s: Step::new(),
-        faces: Vec::new(),
-        top: Vec::new(),
-        bottom: Vec::new(),
-        left: Vec::new(),
-        right: Vec::new(),
-        skin: Vec::new(),
-        bar: match outside {
-            Outside::Round { r, .. } => r[0],
-            _ => 0.0,
-        },
-    };
+    let mut w = Work::new(match outside {
+        Outside::Round { r, .. } => r[0],
+        _ => 0.0,
+    });
     let size = match outside {
         Outside::Block { size, .. }
         | Outside::FreeSide { size }

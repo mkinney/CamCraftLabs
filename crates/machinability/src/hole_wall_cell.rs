@@ -4,10 +4,14 @@
 //! Provenance: our own geometry; golden section search (textbook method), clipping of a convex
 //! polygon by a line (Sutherland and Hodgman, 1974).
 
+use crate::brep::Face;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::{Map, Surface};
+use crate::hole_wall::STEEP;
 
+/// The wall of a cut within this angle (cosine) of the flat wall that it goes over into.
+const END: f64 = 0.9998;
 /// Steps of a golden section search: the range is then 4e-6 of what it was.
 const STEPS: usize = 26;
 const GOLDEN: f64 = 0.618_033_988_749_894_9;
@@ -34,7 +38,7 @@ pub(crate) struct Cell {
     map: Map,
     edge: Vec<[f64; 2]>,
     section: Section,
-    way: Way,
+    pub way: Way,
     /// The thinnest wall to the piece, and where.
     pub web: f64,
     at: [f64; 2],
@@ -52,7 +56,7 @@ pub(crate) struct Look<'a> {
     pub face: usize,
     /// Walls above this do not count.
     pub limit: f64,
-    /// A face that leans more than this from the hole (sine) is an end of it and no side.
+    /// A place that leans more than this from the hole (sine) is no side: the hole opens there.
     pub steep: f64,
 }
 
@@ -94,7 +98,9 @@ impl Look<'_> {
             let depth = |c: &Corner| c.1[0];
             let deep = edge.iter().map(depth).fold(f64::MIN, f64::max)
                 - edge.iter().map(depth).fold(f64::MAX, f64::min);
-            if edge.len() > 2 && deep >= MIN_DEPTH {
+            // A level face ahead of the hole has no depth at all.
+            let level = t.iter().all(|x| (x - t[0]).abs() < MIN_DEPTH);
+            if edge.len() > 2 && (deep >= MIN_DEPTH || level) {
                 let edge = edge.into_iter().map(|c| c.0).collect();
                 out.extend(self.cell(map, edge, (*section, *way), 0));
             }
@@ -134,6 +140,9 @@ impl Look<'_> {
             return len(sub(p, from));
         }
         let lean = dot(map.normal(q), self.hole.axis);
+        if lean.abs() >= STEEP {
+            return over;
+        }
         (over * (1.0 - lean * lean).max(0.0).sqrt()).max(map.off(q, from))
     }
 
@@ -307,4 +316,17 @@ pub(crate) fn golden(mut a: f64, mut b: f64, f: impl Fn(f64) -> f64) -> (f64, f6
         }
     }
     if fx <= fy { (x, fx) } else { (y, fy) }
+}
+
+/// The thinnest place is where the round wall of a cut goes over into a flat wall, and the side is
+/// parallel to that one: MACH-THIN-WALL, the check of walls between flat faces, has it.
+pub(crate) fn told_by_the_flat(look: &Look, c: &Cell, f: &Face) -> bool {
+    if f.kind != "plane" || look.hole.flats.is_empty() {
+        return false;
+    }
+    let from = unit(look.hole.across(look.line(c, 0.0)[0]));
+    let flats = look.hole.flats.iter();
+    flats
+        .filter(|m| dot(**m, f.normal) > END)
+        .any(|m| dot(*m, from) > END)
 }

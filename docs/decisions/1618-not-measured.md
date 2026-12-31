@@ -1,6 +1,6 @@
 ---
 issue: 1618
-summary: "What a check met and could not measure is a list of sentences, not_measured, in the analysis and in the reply of rate: no finding and no points, but the part is not ready"
+summary: "What a check met and could not measure is a list of sentences, not_measured, in the analysis and in the reply of rate: no finding and no points, but the part is not ready; beside a hole only a proven small edge break is left out"
 ---
 
 <!-- provenance: decision record for CamCraftLabs#1618; our own text. -->
@@ -26,3 +26,65 @@ looks for this at all.
 
 **Cost to change.** Another check adds its sentence to the list, with one text in each language. To give an agent the
 face and the web as numbers, a second field can stand beside this one.
+
+## CamCraftLabs#1618 - What is left out beside a hole
+
+**Decided.** A face or a place beside a hole is left out of the least wall only when it is proven to be a small edge
+break, when it is the hole's own mouth or end, or when another check tells the same wall. In every other case the wall
+is measured, or the report says "Wall not measured" with the place. When a step of a proof fails, the face is measured.
+
+*The edge break* (`hole_break.rs`). All of these have to hold:
+
+1. It is no more than 2.5 mm along the hole and across it, and leans 29 degrees or more from the hole. A wall with
+   draft leans less.
+2. At one end it meets only flat faces that are square to the hole, or nearly (70 degrees or more).
+3. At its other end it meets only sides that lean less than it does, with an outside corner between them. These sides
+   go on along the hole, *beyond* the face and not beside it, for at least as far as the face is deep.
+4. Where the hole is nearest to it, a ray across from the hole meets such a side just beyond the face, and again as far
+   beyond it as the face is deep.
+
+The size: GOST 10948-64, section 2, gives one series of sizes for rounds and chamfers
+(<https://meganorm.ru/Data2/1/4294839/4294839972.htm>). Its first row has ... 1.0, 1.6, 2.5, 4.0, 6.0 ... mm, and 45
+degrees is the normal angle. 2.5 is the last one before sizes that take a good part of a wall away. In the STEP files
+of this repository 133 of 135 outside rounds (one per size and file) are 2.0 mm or less, and the other two are 3.0. The
+limit of 29 degrees keeps a chamfer of 30. A larger chamfer is measured: that can give a finding that a person would
+not make, and no silence.
+
+*Every place where something is left out, and why it may be silent.*
+
+| place in the code | what is left out | why |
+|---|---|---|
+| `hole_wall.rs` `beside`, the boxes | a face farther than 3.9 times `min_wall` (the way across at 75 degrees) | its wall is over the limit |
+| `beside`, own faces | the walls, floors and flat steps of the hole itself | no wall is between a hole and itself |
+| `beside`, `counts` | the walls of other holes; a cut that was the first of the two | `between` measures two holes; two cuts are told once |
+| `beside`, a flat face from 45 degrees on that the hole opens on | that face | it is the mouth: there the wall runs out to nothing by design |
+| `goes_on_from_mouth` | a flat face exactly in the plane of that mouth, looking the same way | the same mouth, which the file has in two pieces |
+| `told_as_floor` | a flat face under a flat end | only when MACH-THIN-WALL has a finding with these two faces |
+| `breaks_edge` | a small edge break | proven, see above; the side beyond it is measured |
+| `skin` | the wall near the mouth in a leaning or round face | the wall counts at its thickest inside place and at every end that is not this mouth |
+| `goes_on` | an end of one part of the hole where the next part starts with the same radius | the next part has that wall |
+| `is_closed` | nothing: it says at which ends no mouth is ahead | a floor, a step, a drill point, a cone step and a tip are such ends, and all walls ahead count there |
+| `thinnest` | a face that is not there, or is hidden | the face in front of it is nearer, and is measured |
+| `search`, hidden pieces | a piece of a face that no straight way through material reaches, after four cuts in four | the same. A visible place smaller than 1/16 of a triangle of the mesh can be missed |
+| `search`, no way between the two | a face next to the hole | it is where the hole opens. A face that is *not* next to it is said to be not measured (`touches`) |
+| `MIN_DEPTH` | a piece that shares less than 0.001 mm of depth | noise of the model |
+| `told_by_the_flat` | the wall where a slot's end goes over into its flat wall | MACH-THIN-WALL measures between flat faces |
+| `square_parts` | the way square to the side, for a round across the hole and the rim of a countersink | the shortest way is measured there |
+| `between` | two holes that meet; two plain parallel bores | no wall; the distance of the axes gives it exactly |
+| `hole_kinds.rs` `cuts` | an arc under 20 degrees; a pocket corner that goes over into flat walls at both ends | it is no hole; the walls of pockets are MACH-THIN-WALL's |
+| `hole_edge.rs` `news` | a wall of a tube that is not thinner than told | MACH-THIN-CYL-WALL has that finding |
+| folds | faces of MACH-CLOSED-FOLD | that finding names them |
+
+*What can still be missed*, so that nobody takes the list for more than it is: a hole whose own wall is a free surface
+or a cone with no axis to be found is not seen as a hole; a face is not named when it lies just under a flat mouth that
+the same hole opens on.
+
+**Why.** Two rules in a row left faces out because they looked like chamfers, or because the bore ended in a cone, and
+both hid thin walls that an earlier version had found. A silent thin wall breaks a part. A finding too many costs a look.
+
+**Dropped.** "No more than half as deep as the hole or the side" as the size of an edge break: a drafted wall of 10 mm
+passed it. A share of `min_wall` as the size: the setting is about walls and says nothing about chamfers. Saying "not
+measured" for each piece that is hidden: every part with a pocket would get it.
+
+**Cost to change.** The two numbers are `LARGEST` and `LEANS` in `hole_break.rs`. The random parts of
+`hole_walls_random.rs` have the same limit written down once more, on purpose, in `holerandom/mod.rs`.

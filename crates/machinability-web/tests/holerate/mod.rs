@@ -13,15 +13,28 @@ pub const RULE: &str = "MACH-HOLE-EDGE";
 
 /// The findings of the part as it is.
 pub fn plainly(outside: Outside, cuts: &[Cut]) -> Analysis {
-    let brep = step::read(&part(outside, cuts)).expect("the part reads");
+    plain_text(&part(outside, cuts))
+}
+
+/// The same for a part that is STEP text already.
+pub fn plain_text(text: &str) -> Analysis {
+    let brep = step::read(text).expect("the part reads");
     assert!(brep.volume > 0.0);
-    analyze("part", &brep, &Settings::default()).expect("the part is analysed")
+    rate(&brep)
+}
+
+fn rate(b: &Brep) -> Analysis {
+    analyze("part", b, &Settings::default()).expect("the part is analysed")
 }
 
 /// The findings of the part, the same ones when it lies at an odd angle far from the origin and its
 /// round walls are in two halves, as many CAD programs write them.
 pub fn rated(outside: Outside, cuts: &[Cut]) -> Analysis {
-    let [here, there] = both(outside, cuts);
+    rated_text(&part(outside, cuts))
+}
+
+pub fn rated_text(text: &str) -> Analysis {
+    let [here, there] = both(text);
     let (a, b) = (thin(&here), thin(&there));
     assert_eq!(a.len(), b.len(), "at an angle: {a:?} {b:?}");
     let same = a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 0.011);
@@ -31,14 +44,22 @@ pub fn rated(outside: Outside, cuts: &[Cut]) -> Analysis {
 }
 
 /// The part as it is, and turned and in halves.
-pub fn both(outside: Outside, cuts: &[Cut]) -> [Analysis; 2] {
-    let mut brep = step::read(&part(outside, cuts)).expect("the part reads");
+pub fn both(text: &str) -> [Analysis; 2] {
+    let mut brep = step::read(text).expect("the part reads");
     assert!(brep.volume > 0.0);
-    let rate = |b: &Brep| analyze("part", b, &Settings::default()).expect("the part is analysed");
     let here = rate(&brep);
     lay_askew(&mut brep);
     halve(&mut brep);
     [here, rate(&brep)]
+}
+
+/// The part turned and in halves only.
+pub fn askew_text(text: &str) -> Analysis {
+    let mut brep = step::read(text).expect("the part reads");
+    assert!(brep.volume > 0.0);
+    lay_askew(&mut brep);
+    halve(&mut brep);
+    rate(&brep)
 }
 
 /// Cuts each cone and each inside cylinder in two faces along its axis.
@@ -76,26 +97,77 @@ fn halve(b: &mut Brep) {
         }
         second.id = new;
         b.faces.push(second);
-        let both = b.edges.iter().filter(|e| e.faces.contains(&i));
-        let both = both.map(|e| Edge {
-            faces: e
-                .faces
-                .iter()
-                .map(|x| if *x == i { new } else { *x })
-                .collect(),
-            ..e.clone()
-        });
-        let mut more: Vec<Edge> = both.collect();
-        if let Some(seam) = more.first().cloned() {
-            let faces = vec![i, new];
+        let far = |a: [f64; 3], b: [f64; 3]| {
+            dot(
+                [0, 1, 2].map(|k| a[k] - b[k]),
+                [0, 1, 2].map(|k| a[k] - b[k]),
+            )
+        };
+        // The middle of an edge has to lie on the half that the edge bounds.
+        let moved = |e: &Edge, f: &Face| {
+            // On the edge: as deep along the axis as its middle, where the half has such a point.
+            let deep = |p: &[f64; 3]| (dot(*p, up) - dot(e.mid, up)).abs() < 1e-6;
+            let level: Vec<[f64; 3]> = f.vertices.iter().copied().filter(deep).collect();
+            let on = if level.is_empty() {
+                f.vertices.clone()
+            } else {
+                level
+            }
+            .into_iter();
+            let near = on.min_by(|p, q| far(*p, e.mid).total_cmp(&far(*q, e.mid)));
+            near.filter(|p| far(*p, e.mid) > 1e-6)
+        };
+        let mut more: Vec<Edge> = Vec::new();
+        for e in b.edges.iter_mut().filter(|e| e.faces.contains(&i)) {
+            let faces = e.faces.iter().map(|x| if *x == i { new } else { *x });
+            let mut other = Edge {
+                faces: faces.collect(),
+                ..e.clone()
+            };
+            for (e, f) in [(&mut other, &b.faces[new]), (&mut *e, &b.faces[i])] {
+                if let Some(mid) = moved(e, f) {
+                    (e.mid, e.normals) = (mid, None);
+                }
+            }
+            more.push(other);
+        }
+        // The seam runs between the two points of both halves that are farthest apart along the axis.
+        let shared = b.faces[i].vertices.iter().copied();
+        let shared: Vec<[f64; 3]> = shared
+            .filter(|p| b.faces[new].vertices.iter().any(|q| far(*p, *q) < 1e-12))
+            .collect();
+        let up = |p: &[f64; 3]| dot(*p, up);
+        let low = shared
+            .iter()
+            .copied()
+            .min_by(|p, q| up(p).total_cmp(&up(q)));
+        let high = shared
+            .iter()
+            .copied()
+            .max_by(|p, q| up(p).total_cmp(&up(q)));
+        if let (Some(low), Some(high)) = (low, high) {
             more.push(Edge {
-                faces,
+                faces: vec![i, new],
+                line: true,
+                a: low,
+                b: high,
+                mid: [0, 1, 2].map(|k| (low[k] + high[k]) / 2.0),
                 normals: None,
-                ..seam
             });
         }
         b.edges.extend(more);
     }
+    // An edge that was given to both halves of both its faces: only halves that meet keep it.
+    let faces = &b.faces;
+    let meet = |x: usize, y: usize| {
+        let near = |p: &[f64; 3], q: &[f64; 3]| (0..3).all(|k| (p[k] - q[k]).abs() < 1e-6);
+        let on = |p: &&[f64; 3]| faces[y].vertices.iter().any(|q| near(p, q));
+        x == y || faces[x].vertices.iter().filter(on).take(2).count() == 2
+    };
+    b.edges.retain(|e| match e.faces[..] {
+        [x, y] => meet(x, y),
+        _ => true,
+    });
 }
 
 /// Turned by 40 degrees about (1, 2, 2).

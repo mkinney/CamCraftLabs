@@ -25,7 +25,11 @@ fn turned_round(l: &[(usize, bool)]) -> Loop {
 
 impl Work {
     /// A closed chain of edges through `at(angle)`, whose derivative is `along(angle)`.
-    fn mouth(&mut self, at: &dyn Fn(f64) -> P, along: &dyn Fn(f64) -> P) -> (Loop, Vertex) {
+    pub(super) fn mouth(
+        &mut self,
+        at: &dyn Fn(f64) -> P,
+        along: &dyn Fn(f64) -> P,
+    ) -> (Loop, Vertex) {
         let step = TAU / PIECES as f64;
         let v: Vec<Vertex> = (0..PIECES)
             .map(|i| self.s.vertex(at(i as f64 * step)))

@@ -10,7 +10,8 @@ use crate::geom::{Mesh, add, dot, len, scale, sub};
 use crate::hole_notch::breaks_out;
 use crate::hole_side::{EDGE_RATIO, Side, nearest_side};
 use crate::hole_stack::Stack;
-use crate::hole_wall::{Part, SLACK, Wall, apart};
+use crate::hole_surface::apart;
+use crate::hole_wall::{Part, SLACK, Wall};
 use crate::hole_wall_cell::WIDEST;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
@@ -34,28 +35,32 @@ pub struct Edges {
 /// its bores with a side too near; one for each end of a slot and each pair of holes with a web
 /// under `min_wall`. `tubes` has the faces of each finding of MACH-THIN-CYL-WALL: a bore of one gets
 /// a finding only for a wall thinner than that finding tells. Cuts with a face in `folds`
-/// (MACH-CLOSED-FOLD) are left out.
+/// (MACH-CLOSED-FOLD) are left out. `floors` has the faces of each finding of MACH-THIN-WALL.
 pub fn check(
     rules: &Rules,
     (brep, mesh): (&Brep, &Mesh),
     s: &Settings,
-    tubes: &[Vec<usize>],
+    (tubes, floors): (&[Vec<usize>], &[Vec<usize>]),
     folds: &[usize],
 ) -> Edges {
     let (round, arcs): (Vec<CylGroup>, Vec<CylGroup>) = cyl::groups(brep)
         .into_iter()
         .filter(|g| g.radius > 0.0 && g.depth > 0.0)
         .partition(CylGroup::is_hole);
-    let (open, bores): (Vec<CylGroup>, Vec<CylGroup>) =
+    let (open, mut bores): (Vec<CylGroup>, Vec<CylGroup>) =
         round.into_iter().partition(|g| breaks_out(brep, g));
-    let mut part = Part::new(brep, mesh, s.min_wall);
-    let mut holes = hole_kinds::holes(brep, &part.next, &bores);
-    let taken = faces_of(&holes);
-    holes.extend(hole_kinds::tapers(brep, &part.next, &taken));
-    part.learn(&holes);
+    let mut part = Part::new(brep, mesh, s.min_wall, floors);
     let free = |g: &CylGroup| !g.faces.iter().any(|f| folds.contains(f));
     let arcs: Vec<CylGroup> = arcs.into_iter().filter(free).collect();
-    let cuts = hole_kinds::cuts(brep, &part.next, &arcs, &open);
+    let mut cuts = hole_kinds::cuts(brep, &part.next, (&arcs, &open), &mut bores);
+    let mut holes = hole_kinds::holes(brep, &part.next, &bores);
+    // A cone that belongs to a bore, open at a side or not, is no hole of its own.
+    let taken: BTreeSet<usize> = &faces_of(&holes) | &faces_of(&cuts);
+    let (whole, halves) = hole_kinds::tapers(brep, &part.next, &taken);
+    holes.extend(whole);
+    cuts.extend(halves);
+    part.learn(&holes);
+    part.learn(&cuts);
 
     let mut out = Edges::default();
     // The wall between two holes, or two cuts, is told once.
@@ -63,7 +68,7 @@ pub fn check(
     for h in holes.iter().chain(&cuts) {
         let found = part.beside(h, |f| !told.contains(&f));
         if h.cut {
-            told.extend(&h.faces);
+            told.append(&mut faces_of(std::slice::from_ref(h)));
         }
         out.say(h, &found.rough);
         let known = hole_tube::told(brep, h, tubes);
@@ -88,7 +93,8 @@ pub fn check(
 }
 
 fn faces_of(holes: &[Stack]) -> BTreeSet<usize> {
-    holes.iter().flat_map(|h| h.faces.iter().copied()).collect()
+    let all = |h: &Stack| [&h.faces[..], &h.floors, &h.steps].concat();
+    holes.iter().flat_map(all).collect()
 }
 
 impl Edges {
@@ -101,7 +107,8 @@ impl Edges {
         (h, known): (&Stack, Option<f64>),
         least: Option<Wall>,
     ) {
-        let bores = h.groups.iter().filter(|_| !h.cut && !h.taper);
+        let level = |g: &&CylGroup| !h.taper && (!h.cut || h.whole && g.is_hole());
+        let bores = h.groups.iter().filter(level);
         let news = |web: f64| known.is_none_or(|k| web < k.min(s.min_wall));
         let sides: Vec<(&CylGroup, Side)> = bores
             .filter_map(|g| Some((g, nearest_side(brep, mesh, g, s)?)))

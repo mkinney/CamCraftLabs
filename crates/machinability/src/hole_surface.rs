@@ -231,3 +231,20 @@ impl Map {
         }
     }
 }
+
+/// The box round some points: its least and its greatest corner.
+pub(crate) fn bounds(points: &[V]) -> [V; 2] {
+    points.iter().fold([[f64::MAX; 3], [f64::MIN; 3]], |b, p| {
+        [
+            [0, 1, 2].map(|k| b[0][k].min(p[k])),
+            [0, 1, 2].map(|k| b[1][k].max(p[k])),
+        ]
+    })
+}
+
+/// How far two boxes are apart, along the axis where they are farthest apart.
+pub(crate) fn apart(a: &[V; 2], b: &[V; 2]) -> f64 {
+    (0..3)
+        .map(|k| (a[0][k] - b[1][k]).max(b[0][k] - a[1][k]))
+        .fold(f64::MIN, f64::max)
+}
