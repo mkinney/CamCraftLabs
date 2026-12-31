@@ -4,6 +4,7 @@
 //! `stepgen`; the entities are those of ISO 10303-42.
 
 mod bore;
+mod crossing;
 mod drafted;
 mod more;
 mod side;
@@ -14,6 +15,7 @@ use crate::stepgen::{P, Step, X, Y, Z};
 #[allow(unused_imports)]
 pub use {
     bore::{Bore, End},
+    crossing::{Crossed, crossed, slot_by_a_step},
     drafted::{Drafted, drafted},
     more::Rim,
     side::{Piece, sided},
@@ -165,6 +167,8 @@ struct Work {
     /// Those in the round outside, and its radius at the bottom.
     skin: Vec<Loop>,
     bar: f64,
+    /// The drillings that come out in the next bore: the piece of its wall, and their loops.
+    drilled_into: (usize, Vec<Loop>),
 }
 
 impl Work {
@@ -178,6 +182,7 @@ impl Work {
             right: Vec::new(),
             skin: Vec::new(),
             bar,
+            drilled_into: (0, Vec::new()),
         }
     }
 

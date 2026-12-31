@@ -77,11 +77,20 @@ impl Work {
 
     /// A wall round the axis from the loop `low` to the loop `high`; the seam joins their starts.
     fn wall_of(&mut self, surface: usize, seam: usize, low: &Loop, high: &Loop) {
+        self.wall_with(surface, seam, [low, high], &[]);
+    }
+
+    /// The same with the loops of the drillings that come out in it.
+    fn wall_with(&mut self, surface: usize, seam: usize, [low, high]: [&Loop; 2], cuts: &[Loop]) {
         let mut round: Loop = vec![(seam, true)];
         round.extend(high);
         round.push((seam, false));
         round.extend(back(low));
-        let face = self.s.face(surface, false, &round);
+        let loops: Vec<&[(usize, bool)]> = std::iter::once(&round)
+            .chain(cuts)
+            .map(Vec::as_slice)
+            .collect();
+        let face = self.s.face_with_holes(surface, false, &loops);
         self.faces.push(face);
     }
 
@@ -94,7 +103,8 @@ impl Work {
         }
         rings.push(mouth);
         let through = self.close(f, bore, &rings[0]);
-        for (p, r) in bore.wall.windows(2).zip(rings.windows(2)) {
+        let (piece, drilled) = std::mem::take(&mut self.drilled_into);
+        for (i, (p, r)) in bore.wall.windows(2).zip(rings.windows(2)).enumerate() {
             let ([t, a], [u, b]) = (p[0], p[1]);
             if t == u {
                 let wider = b > a;
@@ -118,7 +128,8 @@ impl Work {
                 self.s.cone(f.at(t, 0.0), less(f.out), f.x, a, half)
             };
             let seam = self.s.line(r[0].1, r[1].1);
-            self.wall_of(surface, seam, &r[0].0, &r[1].0);
+            let cuts: &[Loop] = if i == piece { &drilled } else { &[] };
+            self.wall_with(surface, seam, [&r[0].0, &r[1].0], cuts);
         }
         through
     }
@@ -163,9 +174,14 @@ impl Work {
     /// An upright bore. From the top its depths are heights; from the bottom they are heights
     /// times -1, so that its mouth is at 0.
     pub(super) fn upright(&mut self, at: [f64; 2], bore: &Bore, from_top: bool) {
+        self.upright_from(at, bore, from_top, X);
+    }
+
+    /// The same with its seams on the side `x`.
+    pub(super) fn upright_from(&mut self, at: [f64; 2], bore: &Bore, from_top: bool, x: P) {
         let out = if from_top { Z } else { DOWN };
         let o = [at[0], at[1], 0.0];
-        let f = Frame { o, out, x: X };
+        let f = Frame { o, out, x };
         let [t, r] = bore.wall[bore.wall.len() - 1];
         let mouth = self.round_edge(f, t, r);
         let through = self.bore(f, bore, mouth.clone());

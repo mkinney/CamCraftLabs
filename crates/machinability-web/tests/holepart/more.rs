@@ -19,7 +19,7 @@ pub enum Rim {
     Round(f64),
 }
 
-fn turned_round(l: &[(usize, bool)]) -> Loop {
+pub(super) fn turned_round(l: &[(usize, bool)]) -> Loop {
     l.iter().rev().map(|e| (e.0, !e.1)).collect()
 }
 
@@ -45,7 +45,7 @@ impl Work {
     }
 
     /// The wall of a hole between two mouths that run round its axis, the first one lower on it.
-    fn tunnel(&mut self, surface: usize, low: &(Loop, Vertex), high: &(Loop, Vertex)) {
+    pub(super) fn tunnel(&mut self, surface: usize, low: &(Loop, Vertex), high: &(Loop, Vertex)) {
         let seam = self.s.line(low.1, high.1);
         let mut round: Loop = vec![(seam, true)];
         round.extend(high.0.iter());
