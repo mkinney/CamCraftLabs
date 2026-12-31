@@ -1,5 +1,5 @@
 //! Solids with flat faces only, from the corners of each face (CamCraftLabs#1630, CamCraftLabs#1629):
-//! a block with an open slot, and a sheet whose two walls stand at an inside corner of its floor. Our
+//! a block with an open slot, and what walls.rs builds. Our
 //! own code and our own shapes.
 
 use super::{P, Step};
@@ -112,87 +112,4 @@ pub fn slotted(wide: f64, deep: f64) -> String {
     faces.push((0..8).map(|i| at(i, 0.0)).collect());
     faces.push((0..8).rev().map(|i| at(i, d)).collect());
     solid(&faces, &[])
-}
-
-/// A sheet of 2 mm: a floor like an L, with a wall of height `h` on each side of its inside corner. The
-/// walls and their bends (inside sharp, outside R2) begin 10 mm away from the corner. Laid flat, both
-/// walls fall into the corner: high ones lie on each other there.
-pub fn corner_walls(h: f64) -> String {
-    let (t, z) = (2.0, 2.0 + h);
-    let floor = |z: f64| -> Vec<P> {
-        let xy = [
-            [0.0, 0.0],
-            [100.0, 0.0],
-            [100.0, 38.0],
-            [48.0, 38.0],
-            [38.0, 38.0],
-            [38.0, 48.0],
-            [38.0, 100.0],
-            [0.0, 100.0],
-        ];
-        xy.map(|q| [q[0], q[1], z]).to_vec()
-    };
-    let at = |x: f64, yz: &[[f64; 2]]| -> Vec<P> { yz.iter().map(|q| [x, q[0], q[1]]).collect() };
-    // The wall along X and what belongs to it; the other wall is its mirror image across X = Y.
-    let wide = |y: f64, x: [f64; 2], z: [f64; 2]| -> Vec<P> {
-        let xz = [[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]];
-        xz.map(|q| [q[0], y, q[1]]).to_vec()
-    };
-    let turned = |mut f: Vec<P>| {
-        f.reverse();
-        f
-    };
-    let half: [Vec<P>; 7] = [
-        wide(0.0, [0.0, 100.0], [0.0, t]),
-        turned(wide(38.0, [38.0, 48.0], [0.0, t])),
-        wide(38.0, [48.0, 100.0], [t, z]),
-        turned(wide(40.0, [48.0, 100.0], [t, z])),
-        vec![
-            [48.0, 38.0, z],
-            [100.0, 38.0, z],
-            [100.0, 40.0, z],
-            [48.0, 40.0, z],
-        ],
-        at(
-            100.0,
-            &[
-                [0.0, 0.0],
-                [38.0, 0.0],
-                [40.0, t],
-                [40.0, z],
-                [38.0, z],
-                [38.0, t],
-                [0.0, t],
-            ],
-        ),
-        at(
-            48.0,
-            &[[38.0, 0.0], [38.0, t], [38.0, z], [40.0, z], [40.0, t]],
-        ),
-    ];
-    let mut low = floor(0.0);
-    low.reverse();
-    let mut faces = vec![low, floor(t)];
-    let mirror = |p: &P| [p[1], p[0], p[2]];
-    for f in &half {
-        faces.push(f.clone());
-        faces.push(f.iter().rev().map(mirror).collect());
-    }
-    let own = [
-        [100.0, 40.0, t],
-        [100.0, 38.0, 0.0],
-        [48.0, 38.0, 0.0],
-        [48.0, 40.0, t],
-    ];
-    let bends = [
-        Bend {
-            o: [0.0, 38.0, t],
-            at: own,
-        },
-        Bend {
-            o: [38.0, 0.0, t],
-            at: [3, 2, 1, 0].map(|i| mirror(&own[i])),
-        },
-    ];
-    solid(&faces, &bends)
 }

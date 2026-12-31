@@ -96,7 +96,7 @@ pub fn skin(brep: &Brep, sh: &Sheet, k: f64) -> Skin {
     let Some(front) = lay(part, start) else {
         return Skin::Closed;
     };
-    let whole = |l: &Laying| !joins_across(part, l) && !laps(brep, l, sh.thickness);
+    let whole = |l: &Laying| !joins_across(part, l) && !laps(part, l);
     let back = behind.map(|b| lay(part, b));
     let mut both = vec![front];
     match back {

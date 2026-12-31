@@ -83,23 +83,3 @@ fn a_ball_a_ring_and_a_closed_hollow_get_a_rating() {
     assert!(a.verdict.starts_with("impossible"), "{}", a.verdict);
     assert!(has(&a, "MACH-UNDERCUT"));
 }
-
-/// Two walls at an inside corner of the floor, each on its own bend: low ones lie beside each other in
-/// the flat, and high ones would lie on each other.
-#[test]
-fn legs_that_lie_on_each_other_in_the_flat_are_no_sheet() {
-    for (high, is_sheet) in [(6.0, true), (30.0, false)] {
-        let text = stepgen::flats::corner_walls(high);
-        let b = step::read(&text).expect("read");
-        let bends = 2.0 * 52.0 * std::f64::consts::PI;
-        let want = 6156.0 * 2.0 + 2.0 * 52.0 * 2.0 * high + bends;
-        assert!((b.volume - want).abs() < 1e-3 * want, "{} {want}", b.volume);
-        let a = analyze("walls", &b, &Settings::default()).expect("rated");
-        assert_eq!(
-            has(&a, "MACH-SHEET-PART"),
-            is_sheet,
-            "{high}: {}",
-            a.verdict
-        );
-    }
-}

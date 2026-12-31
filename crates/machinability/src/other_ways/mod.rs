@@ -11,6 +11,7 @@ pub mod bend;
 mod creases;
 mod flat_piece;
 mod laid;
+mod outline;
 mod pieces;
 mod plate;
 mod rings;
