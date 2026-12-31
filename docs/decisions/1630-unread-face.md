@@ -11,9 +11,12 @@ summary: "Machinability rates a part with a face that its STEP reader cannot rea
 - *The file is not refused.* The machinability page and the plugin's rating read a part with `step::read_to_rate`. A
   face whose surface cannot be read gets a flat stand-in over its boundary, and MACH-FACE-UNREAD (a note, no points)
   names it by its number in the file.
-- *When in doubt, refuse.* The file is an error that names the face, as before, when a boundary lost a part of itself, when
+- *When in doubt, refuse.* The file is an error that names the face when a boundary lost a part of itself, when
   an edge does not lie on a face that was read or has not two faces, or when a face is missing beside the unread one
-  (then the numbers are not those of the file). Only a face that is alone in its shell can be a whole ball or ring.
+  (then the numbers are not those of the file). Some files with a lost or damaged edge that were rated before are
+  refused now, because the check closed the gap with a straight line and could give a wrong volume without a word. This
+  holds for Moldability and the other callers of the strict `step::read` too. Only a face that is alone in its shell
+  can be a whole ball or ring.
 - *No number of the whole part.* Score, size, volume, setups, clamping, stock, tools and other ways to make the part are
   left out, and the answer says why in their place. The verdict is "not fully checked", or "impossible" when a
   closed fold says so.
