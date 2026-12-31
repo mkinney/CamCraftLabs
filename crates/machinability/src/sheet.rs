@@ -6,12 +6,12 @@
 
 use crate::access::Access;
 use crate::brep::{Brep, Face};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, V, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::sheet_bend::{self, SharpBend};
+use crate::sheet_skins::{behind, skins};
 use crate::text::{f0, f1, f2, one_or, tr};
-use crate::walls::samples_of;
 
 /// Least share of the surface area whose thickness is the sheet thickness: the rest are the
 /// narrow edge faces of the sheet, where a ray runs along the sheet.
@@ -34,12 +34,6 @@ pub struct Sheet {
     pub skins: Vec<usize>,
 }
 
-/// Thickness behind a face point: the distance into the part to the next face.
-pub(crate) fn depth_behind(mesh: &Mesh, p: V, n: V) -> Option<f64> {
-    let o = add(p, scale(n, -1e-3));
-    mesh.hit(o, scale(n, -1.0)).map(|(t, _)| t + 1e-3)
-}
-
 /// The thickness tolerance of one sheet: 5 % of it, at least 0.02 mm.
 pub(crate) fn tol(t: f64) -> f64 {
     (0.05 * t).max(0.02)
@@ -51,20 +45,12 @@ pub(crate) fn tol(t: f64) -> f64 {
 /// sharp inside edge with an outside round of the thickness about it).
 /// `thin` is the limit, [`SHEET_THIN`] for the rules.
 pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet> {
+    let behind = behind(brep, mesh, acc);
     // (thickness, area it stands for)
-    let mut probes: Vec<(f64, f64)> = Vec::new();
-    for f in &brep.faces {
-        let idx = samples_of(acc, f.id);
-        let found: Vec<f64> = idx
-            .iter()
-            .filter_map(|&i| depth_behind(mesh, acc.samples[i].p, acc.samples[i].n))
-            .collect();
-        if found.is_empty() {
-            continue;
-        }
-        let w = f.area / idx.len() as f64;
-        probes.extend(found.into_iter().map(|t| (t, w)));
-    }
+    let mut probes: Vec<(f64, f64)> = behind
+        .iter()
+        .flat_map(|b| b.depths.iter().map(|t| (*t, b.area / b.points as f64)))
+        .collect();
     let total: f64 = probes.iter().map(|p| p.1).sum();
     if total <= 0.0 {
         return None;
@@ -91,7 +77,7 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet
         share,
         bends,
         sharp,
-        skins: crate::sheet_skins::skins(brep, mesh, acc, t),
+        skins: skins(&behind, t),
     })
 }
 
