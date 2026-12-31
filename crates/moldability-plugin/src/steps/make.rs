@@ -71,7 +71,7 @@ fn must(s: Severity) -> bool {
 
 /// `text` as a sentence: with a full stop when it has no end mark.
 fn sentence(text: &str) -> String {
-    if text.ends_with(['.', '!', '?', '。', '！', '？']) {
+    if text.ends_with(['.', '!', '?', '。', '！', '？', '।']) {
         text.to_string()
     } else {
         format!("{text}{}", full_stop())
