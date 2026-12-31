@@ -18,7 +18,14 @@ pub enum Bound {
 pub const BOUNDS: [Bound; 3] = [Bound::Seam, Bound::Vertex, Bound::None];
 
 impl Step {
-    fn whole(&mut self, surface: usize, out: bool, seams: &[(usize, bool)], at: P, b: Bound) -> usize {
+    fn whole(
+        &mut self,
+        surface: usize,
+        out: bool,
+        seams: &[(usize, bool)],
+        at: P,
+        b: Bound,
+    ) -> usize {
         let sense = if out { ".T." } else { ".F." };
         match b {
             Bound::Seam => self.face(surface, out, seams),
@@ -84,7 +91,12 @@ pub fn cube_with_hollow(side: f64, r: f64, turned: bool, b: Bound) -> String {
     for (i, n) in normals.into_iter().enumerate() {
         let j = (i + 1) % 4;
         let wall = s.plane(low[i].1, n, Z);
-        let round = [(below[i], true), (up[j], true), (above[i], false), (up[i], false)];
+        let round = [
+            (below[i], true),
+            (up[j], true),
+            (above[i], false),
+            (up[i], false),
+        ];
         faces.push(s.face(wall, true, &round));
     }
     let hollow = s.sphere([side / 2.0; 3], r, !turned, b);
@@ -92,7 +104,9 @@ pub fn cube_with_hollow(side: f64, r: f64, turned: bool, b: Bound) -> String {
     let sense = if turned { ".T." } else { ".F." };
     let shell = s.add(format!("ORIENTED_CLOSED_SHELL('',*,#{shell},{sense})"));
     let text = s.text(&faces);
-    let (before, solid) = text.split_once("MANIFOLD_SOLID_BREP('part',").expect("solid");
+    let (before, solid) = text
+        .split_once("MANIFOLD_SOLID_BREP('part',")
+        .expect("solid");
     let (outer, after) = solid.split_once(')').expect("end");
     format!("{before}BREP_WITH_VOIDS('part',{outer},(#{shell})){after}")
 }

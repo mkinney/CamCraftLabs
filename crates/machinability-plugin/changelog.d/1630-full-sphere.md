@@ -1,0 +1,2 @@
+- Fixed: a full sphere, a full ring and a closed hollow inside a part are read and rated. A ball or a ring is a part for the lathe, and a closed hollow is a face that no tool reaches (CamCraftLabs#1630).
+- New: one face that cannot be read no longer takes the rating of the whole part away. The rest of the part is rated, the finding "Face not checked" names the face, and the part is not "Ready to make". What changes or plans the part still refuses it (CamCraftLabs#1630).

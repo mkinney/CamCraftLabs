@@ -35,7 +35,10 @@ fn top(text: &str) -> (String, String) {
 fn the_panel_rates_the_part_and_says_that_the_face_is_not_checked() {
     let (answer, all) = top(&block(3.0));
     assert_eq!(answer, "Not ready: check incomplete");
-    assert!(all.contains("ace 0 could not be read, so it is not checked"), "{all}");
+    assert!(
+        all.contains("ace 0 could not be read, so it is not checked"),
+        "{all}"
+    );
     // The same block with a good top is not held back by this.
     let (_, all) = top(&block(0.0));
     assert!(!all.contains("could not be read"), "{all}");
@@ -57,7 +60,8 @@ fn what_changes_or_plans_a_part_refuses_it_and_names_the_face() {
     let why = "Face 0 could not be read, so this does not work on the part.";
     assert_eq!(whole(&b), Err(why.to_string()));
     let answers = machinability::worksheet::Answers::default();
-    let page = machinability_plugin::make_it::sheet(&block(3.0), "b", &Settings::default(), &answers);
+    let page =
+        machinability_plugin::make_it::sheet(&block(3.0), "b", &Settings::default(), &answers);
     assert_eq!(page.err().as_deref(), Some(why));
     assert_eq!(whole(&read_to_rate(&block(0.0)).expect("read")), Ok(()));
 }

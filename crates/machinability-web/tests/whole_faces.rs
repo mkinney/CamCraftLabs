@@ -14,7 +14,10 @@ const BALL: f64 = 4.0 / 3.0 * PI * 1000.0;
 
 /// Within `share` of what it must be.
 fn near(got: f64, want: f64, share: f64, what: &str) {
-    assert!((got - want).abs() <= share * want, "{what}: {got} for {want}");
+    assert!(
+        (got - want).abs() <= share * want,
+        "{what}: {got} for {want}"
+    );
 }
 
 /// Rated from the top, and from all six sides.
