@@ -23,8 +23,9 @@ mold there.
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
-CamCraftLabs.
+code (`crates/moldability-plugin`, with the checks in `crates/mold`) and its guide are in
+CamCraftLabs. Report a problem
+[here](https://github.com/mkinney/solidcraft-moldability/issues/new/choose), in this repository.
 
 ![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
@@ -40,7 +41,7 @@ with the dialog's defaults (injection, PP, pull +Z). The install dialog is from 
 
 ## Install
 
-You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.78.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.
@@ -85,13 +86,18 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    distance from the hinge. The panel shows the web, the land, the shoulder radius and the gate
    distance with their limits. When an edit removes a marked face, the check asks you to pick it
    again.
-3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
-   the count of findings, then each finding, most serious first: what is wrong, where (the faces),
-   and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
-   (`costly`: each kind of costly finding takes points), or no score when the part cannot be made
-   as designed. The score is this plugin's own scale, not an industry standard or a price.
-4. Click a finding: SolidCraft selects and frames its faces.
-5. **Check again** checks with the same settings; **Settings** opens the dialog again.
+3. The **Moldability** panel opens with one answer: "Ready to make", "Can be made, but costly" or
+   "Can't be made yet", and how many kinds of problems there are to fix and to consider. The tab
+   **Fix** goes through them one step at a time: what is wrong, why, where, and what **Fix this**
+   does. The tab **All** has the whole list. The score stands at its end: 100, a lower score (each
+   kind of costly finding takes points), or no score when the part cannot be made as designed. The
+   score is this plugin's own scale, not an industry standard or a price.
+4. Click a line in the tab **All**: it opens, and SolidCraft selects and frames its faces.
+5. **Check part** checks with the saved settings; **Settings** opens the dialog again. A button that
+   cannot work now is grey, and the panel says why. The tab **Mold** says what is missing before
+   **Make mold**, and the tab **Pour** has advice for a first pour in sand or a metal mold.
+   **Export report**, in the ribbon of the workspace **Moldability**, writes `moldability-report.html`,
+   a page to send to a shop, in the folder that you approved.
 6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.
    **Round corners** rounds the sharp inside corners with the smallest radius the rule accepts, and
    the outside corners behind them with that radius plus the wall. Each
@@ -135,11 +141,11 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-SNAP` | Snap-fit arm strain | For each straight arm named in the **Snap-fit arms** field (its faces, as `F3,F4,F5`): its length, root thickness, hook overlap and the strain as it bends over the hook. It will fail over the plastic's limit for one assembly (ABS 1.8 %, PC 4.0 %, PA 4.0 %, PA with glass 1.5 %); a note when it holds for one assembly only (above 60 % of that), or for repeated use too. A plastic with no known limit (PP, PE, PS, POM, TPU) gets the strain and no limit |
 | `MOLD-SNAP-ROOT` | Snap-fit arm at its wall | For each arm named in the **Snap-fit arms** field: thicker than 2/3 of the wall it stands on (costly), from 1/2 to 2/3 of it (a note: a sink may show), or an inside corner at its root that is sharp or under 0.38 mm (a note) |
 
-Below the findings, the **Hints** table gives advice for injection molding, each hint with its
+At the end of the list in the tab **All** stand tips for injection molding, each with its
 rule and the book it comes from. They come from an estimate of how the plastic fills the part
-from the gate, not from a flow simulation. A click on a hint selects its faces.
+from the gate, not from a flow simulation. A click on a tip selects its faces.
 
-| Rule | Hint |
+| Rule | Tip |
 |---|---|
 | `MOLD-GATE` | Where to gate: the thickest section, near the middle of the part, off textured faces |
 | `MOLD-WELD` | A weld line, where two flow fronts meet: behind a hole, round a boss's core hole, or between two gates, with its distance from the gate. Vent there, or move the gate so the line lands in a low-stress, hidden place |
@@ -163,9 +169,11 @@ with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enoug
 `CAST-DRAFT-SAND` (sand pattern without draft), `CAST-CORED-HOLE` (cored hole too small or without
 draft), `CAST-WALL` (cast wall too thin), `CAST-FILLET` (sharp corner in a casting mold),
 `CAST-RISER` (thick section without a feeder), `CAST-JUNCTION` (hot spot where walls meet in an L, T
-or X: more than 1.2 x the wall fits there), `CAST-SHRINK` (pattern and mold scaled by the metal's
-shrinkage), `CAST-MACHINING` (no machining stock), `CAST-COAT` (mold coating) and `CAST-DRY` (wet
-mold or tool), plus `MOLD-UNDERCUT`.
+or X: more than 1.2 x the wall fits there), `CAST-CORE-FLOAT` (sand casting: a sand core that the
+metal lifts, with the lift in grams), `CAST-THIN-SAND` (sand casting: thin sand between two thicker
+walls, a note), `CAST-THIN-FEED` (a thin section with no feeder near it, a note), `CAST-SHRINK`
+(pattern and mold scaled by the metal's shrinkage), `CAST-MACHINING` (no machining stock),
+`CAST-COAT` (mold coating) and `CAST-DRY` (wet mold or tool), plus `MOLD-UNDERCUT`.
 
 ## Limits
 
@@ -178,12 +186,14 @@ mold or tool), plus `MOLD-UNDERCUT`.
   be missed.
 - Rib spacing is checked between parallel ribs only; the space between a rib and a wall is not
   checked. A boss joined to a wall or rib is found when it goes at least half round.
-- After an edit the panel says the check is out of date; press **Check again**. A change that
+- After an edit the panel says the check is out of date; press **Check part**. A change that
   leaves every body's volume, area and bounding box as they were is not noticed.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
   very large design is refused with a message and can be checked with the command-line tool.
 - Only draft and sharp inside corners have a fix button; the other fixes are advice. A radius that
   is too small is changed in its own feature.
+- The texts in every language but English are machine translations that no native speaker has
+  reviewed, the safety lines included.
 
 ## Updates
 
@@ -234,6 +244,5 @@ same way and publishes nothing.
 Apache-2.0, the same as CamCraftLabs. See `LICENSE`.
 
 Other plugins may call `moldability.check` and `moldability.fix-draft`.
-The next build introduces [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
+Since 0.3.4 their replies carry [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
 with field types, compatibility rules and a discovery/approval-aware caller example.
-Released 0.3.3 replies do not yet carry that schema.

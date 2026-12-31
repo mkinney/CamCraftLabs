@@ -1,1 +1,0 @@
-- Fixed: the reason of a failed check goes from the panel when the design changes, for example when an empty design gets a body, and comes back with an Undo. Before, it stood for as long as the design was open (CamCraftLabs#1546).

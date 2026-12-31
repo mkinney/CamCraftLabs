@@ -10,4 +10,6 @@ menu = "program"
 web = true
 repo = "mkinney/nc2sc"
 description = "Simulate G-code and reconstruct a SolidCraft model; independent of Tangency Labs."
+# The word of the README row gcode-sim, which is the same program.
+state = "pilot"
 issues = []

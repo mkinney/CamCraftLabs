@@ -71,8 +71,9 @@ class OfferedTests(unittest.TestCase):
             self.assertNotIn(mill_or_other, posts)
         self.assertIn("Generic ISO Wire EDM", posts)
         # a post that no machine file uses and whose name says no kind is not guessed: it fits any
-        self.assertEqual(rd["postkinds"]["Fanuc"], [])
-        self.assertIn("Fanuc", posts)
+        unknown = [name for name, kinds in rd["postkinds"].items() if not kinds]
+        self.assertTrue(unknown)
+        self.assertLessEqual(set(unknown), set(posts))
 
     def test_post_kinds_come_from_machines_and_names(self):
         kinds = data()["postkinds"]
