@@ -200,6 +200,10 @@ pub const ENTRIES: Entries = &[
     ("thread.unified.pitch", "{tpi} threads per inch is not a UNC, UNF or UNEF pitch for {size}"),
     ("thread.unified.secondary", "a secondary Unified size"),
     ("thread.unified.size", "thread '{spec}': {size} is not a Unified (UN) size"),
+    // The end of a blind hole (CamCraftLabs#1619): `{included}`, `{low}`, `{high}` in degrees.
+    ("tip.odd.limit", "{low} to {high} deg included, the point of a common drill"),
+    ("tip.odd.measure", "{included} deg included"),
+    ("tip.odd.what", "the hole D{d} ends in a cone of {included} deg included: no common drill has this point"),
     // Room for the tool holder (CamCraftLabs#1294), as `hints.*`: `mill` or `drill`, one of `back`,
     // `back_free`, `long` and `slim`, then `limit`. `{faces}` is `face 3` or `faces 3 and 5`.
     ("tool_room.back", "From the other side a holder up to {wide} mm across has room when the drill sticks out as far. Drill it from there if your holder is no larger, or use a longer drill."),

@@ -42,7 +42,7 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
             // The wall of a hole that is smaller than the smallest tool is a drill's: the point
             // beside it would lie in the opposite wall (CamCraftLabs#1617). Its axis says that it
             // is upright, so the lean of a facet does not count.
-            if let Some(reaches) = drilled.reaches(sm, *d, &grid, &mut seen) {
+            if let Some(reaches) = drilled.reaches(sm, *d, (mesh, &grid), &mut seen) {
                 *m |= u32::from(reaches) << k;
                 continue;
             }

@@ -26,9 +26,6 @@ pub const RULE: &str = "MACH-EDGE-CHAMFER";
 /// countersinks (p. 18). The 45 degree double-angle cutters of Machinery's Handbook p. 814 are
 /// arbor cutters for a horizontal mill, not shank tools, so 45 is not here.
 pub const STOCK_ANGLES: [f64; 5] = [60.0, 82.0, 90.0, 100.0, 120.0];
-/// A tilt closer than this to a stock angle counts as that angle, degrees.
-const ANGLE_TOL: f64 = 0.5;
-
 /// The stock chamfer-tool angle (included, degrees) for a chamfer face whose normal is `tilt`
 /// degrees from the tool axis. That tilt is also the angle between the chamfer face and the face
 /// square to the tool (the top face, for a chamfer cut from the top). The flank of a tool of
@@ -42,7 +39,7 @@ pub fn stock_angle(tilt: f64) -> Option<f64> {
     STOCK_ANGLES
         .iter()
         .copied()
-        .find(|a| (a - included).abs() <= ANGLE_TOL)
+        .find(|a| (a - included).abs() <= cones::ANGLE_TOL)
 }
 
 /// A tool the part needs that is no finding (CamCraftLabs#425): a stock chamfer tool for a
@@ -111,7 +108,8 @@ fn cut(
     c: &Chamfer,
 ) -> Option<Cut> {
     let face = brep.faces.get(c.face)?;
-    let sink = c.axis.and_then(|a| cones::in_hole(brep, holes, c.face, a)) == Some(InHole::Sink);
+    let within = c.axis.and_then(|a| cones::in_hole(brep, holes, c.face, a));
+    let sink = within.is_some();
     let ks = reaching(acc, c.face, set, s);
     // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
     // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
@@ -165,6 +163,10 @@ fn cut(
         }));
     }
     let included = 2.0 * (90.0 - deg);
+    // The larger of two drills leaves the cone of its point where the smaller hole goes on.
+    if within == Some(InHole::Step) && cones::is_drill_point(included) {
+        return None;
+    }
     let at = brep.centre(face);
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
     let (tilt, wide) = (f1(deg), f0(included));

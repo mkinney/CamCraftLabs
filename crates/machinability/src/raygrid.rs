@@ -95,6 +95,25 @@ impl<'a> RayGrid<'a> {
         }
     }
 
+    /// The triangles, by their number in the mesh, whose cells lie within `r` of the line through
+    /// `o` along the grid's direction: all that are seen there, and some beside it.
+    pub fn near(&self, o: V, r: f64) -> Vec<usize> {
+        let (x, y) = (dot(o, self.u) - self.lo.0, dot(o, self.v) - self.lo.1);
+        // From the first cell to the one after the last; none when the line is far outside.
+        let span = |x: f64, n: usize| {
+            let at = |x: f64| (x / self.cell).floor().clamp(0.0, n as f64) as usize;
+            at(x - r)..(at(x + r) + 1).min(n)
+        };
+        let mut out: Vec<usize> = span(x, self.n.0)
+            .flat_map(|gx| span(y, self.n.1).map(move |gy| (gx, gy)))
+            .filter_map(|(gx, gy)| self.cells.get(gx * self.n.1 + gy))
+            .flat_map(|list| list.iter().map(|i| *i as usize))
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
     /// True when anything lies in front of `o` along the grid's direction.
     pub fn blocked(&self, o: V) -> bool {
         let (x, y) = (dot(o, self.u), dot(o, self.v));

@@ -35,6 +35,7 @@ pub mod cornerwall;
 pub mod cyl;
 pub mod data_texts;
 mod directions;
+mod disc;
 pub mod drafts;
 mod drill_first;
 mod drill_room;

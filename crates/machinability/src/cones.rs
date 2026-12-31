@@ -51,19 +51,65 @@ fn corners(f: &Face) -> impl Iterator<Item = [V; 3]> + '_ {
 pub enum InHole {
     /// It opens the hole, or a step of it: a countersink.
     Sink,
+    /// It joins two sizes of one hole: a countersink under a counterbore, or what the point of the
+    /// larger drill leaves round the smaller hole.
+    Step,
     /// It closes the hole: the point of the drill.
     Point,
+}
+
+/// The included angles of the points of common drills, in degrees. 90 to 140 for aluminium alloys,
+/// 118 commonly, 118 to 135 for high strength steels: Machinery's Handbook, 31st ed., p. 1063; 118
+/// for high-speed steel and 130 to 140 for solid drills: Mitsubishi Materials, Advanced Drilling
+/// (both read on the web, rules/MACH-HOLE-POINT.json). The 70 to 118 of the handbook for magnesium
+/// alloys are left out: such a drill is not common.
+pub const POINTS: (f64, f64) = (90.0, 140.0);
+/// An angle closer than this to a stock angle counts as that angle, degrees.
+pub const ANGLE_TOL: f64 = 0.5;
+
+/// True for the included angle of the point of a common drill.
+pub fn is_drill_point(included: f64) -> bool {
+    (POINTS.0 - ANGLE_TOL..=POINTS.1 + ANGLE_TOL).contains(&included)
+}
+
+/// The end of a blind hole: the cone, its hole and its included angle in degrees.
+pub struct End<'a> {
+    pub face: usize,
+    pub hole: &'a CylGroup,
+    pub included: f64,
+}
+
+/// The cones that close one of `holes` in a point.
+pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
+    let cones = brep.faces.iter().filter(|f| f.kind == "cone");
+    let end = |f: &Face| {
+        let hole = holes.iter().find(|g| touches(brep, g, f.id))?;
+        let point = in_hole(brep, holes, f.id, hole.axis) == Some(InHole::Point);
+        let cos = tilt_cos(brep, f.id, hole.axis).filter(|_| point)?;
+        Some(End {
+            face: f.id,
+            hole,
+            included: 2.0 * cos.abs().clamp(0.0, 1.0).asin().to_degrees(),
+        })
+    };
+    cones.filter_map(end).collect()
+}
+
+/// True when the face `face` has an edge on the wall of the hole `g`.
+fn touches(brep: &Brep, g: &CylGroup, face: usize) -> bool {
+    let both = |e: &[usize]| e.contains(&face) && e.iter().any(|x| g.faces.contains(x));
+    brep.edges.iter().any(|e| both(&e.faces))
 }
 
 /// What the cone `face` along `d` is to the round hole whose wall it touches; None for a cone that
 /// touches no hole, or that looks away from the hole's axis (a chamfer on the outside of a tube).
 pub fn in_hole(brep: &Brep, holes: &[CylGroup], face: usize, d: V) -> Option<InHole> {
     let f = brep.faces.get(face)?;
-    let touches = |g: &CylGroup| {
-        let both = |e: &[usize]| e.contains(&face) && e.iter().any(|x| g.faces.contains(x));
-        dot(g.axis, d).abs() > 0.9999 && brep.edges.iter().any(|e| both(&e.faces))
-    };
-    let g = holes.iter().find(|g| touches(g))?;
+    let mut own = holes
+        .iter()
+        .filter(|g| dot(g.axis, d).abs() > 0.9999 && touches(brep, g, face));
+    let g = own.next()?;
+    let step = own.next().is_some();
     let out = |v: V| {
         let w = sub(v, g.centre);
         sub(w, scale(g.axis, dot(w, g.axis)))
@@ -77,7 +123,11 @@ pub fn in_hole(brep: &Brep, holes: &[CylGroup], face: usize, d: V) -> Option<InH
         return None;
     }
     let pointed = f.vertices.iter().any(|v| len(out(*v)) < POINT);
-    Some(if pointed { InHole::Point } else { InHole::Sink })
+    Some(match (pointed, step) {
+        (true, _) => InHole::Point,
+        (false, true) => InHole::Step,
+        (false, false) => InHole::Sink,
+    })
 }
 
 /// The round holes of a part that a drill makes. The rim of a wider bore is cut by a chamfer mill

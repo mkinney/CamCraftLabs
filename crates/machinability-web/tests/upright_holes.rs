@@ -56,8 +56,9 @@ fn an_upright_hole_is_no_undercut_at_any_size_and_with_any_tool() {
 }
 
 /// The holes of the issue, less than 3 x their diameter deep (the limit of a plain drill), so that
-/// nothing else is wrong with them: D3 has no finding, and D2.5, below the least hole of the
-/// settings (3 mm), has the finding of that rule and no other. At 10 mm, D3 is 3.3 x D deep: costly.
+/// nothing else is wrong with them: D3 and D2.5 have no finding, and D2.4, below the least hole of
+/// the settings (2.5 mm), has the finding of that rule and no other. At 10 mm, D3 is 3.3 x D deep:
+/// costly.
 #[test]
 fn the_least_hole_keeps_its_own_finding_and_nothing_else_is_said() {
     let of_size = |d: f64, tall: f64| {
@@ -67,7 +68,8 @@ fn the_least_hole_keeps_its_own_finding_and_nothing_else_is_said() {
         (ids.collect::<Vec<_>>(), a.score)
     };
     assert_eq!(of_size(3.0, 8.0), (vec![], 100.0));
-    let (ids, score) = of_size(2.5, 7.0);
+    assert_eq!(of_size(2.5, 7.0), (vec![], 100.0));
+    let (ids, score) = of_size(2.4, 7.0);
     assert_eq!(ids, ["MACH-HOLE-SMALL"]);
     assert!(score > 90.0, "{score}");
     assert_eq!(of_size(3.0, 10.0).0, ["MACH-HOLE-DEEP"]);

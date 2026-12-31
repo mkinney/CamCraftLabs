@@ -221,8 +221,9 @@ fn default_through_floor_ratio() -> f64 {
     3.0
 }
 
-/// The default smallest practical drill in mm, about 1/8 inch (rules.json, MACH-HOLE-SMALL).
-pub const DEFAULT_MIN_DRILL: f64 = 3.0;
+/// The default smallest practical drill in mm: our own limit (CamCraftLabs#1617), under the about
+/// 3 mm of the source of MACH-HOLE-SMALL.
+pub const DEFAULT_MIN_DRILL: f64 = 2.5;
 
 fn default_min_drill() -> f64 {
     DEFAULT_MIN_DRILL

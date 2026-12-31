@@ -57,6 +57,28 @@ fn the_limit_is_the_same_in_a_file_in_inches() {
     }
 }
 
+/// 5 and 6 mm to six places of an inch give a wall of 0.999998 mm: that is the limit, and 12 mm of
+/// it is 12 x. A wall of 0.99 mm, rounded the same way, is thin.
+#[test]
+fn rounded_inches_do_not_make_a_wall_thin() {
+    let inch = |x: f64| (x / 25.4 * 1e6).round() / 1e6;
+    let of = |t: f64, high: f64| {
+        let (r0, r1, z) = (inch(5.0), inch(5.0 + t), inch(high));
+        rate(&in_inches(&turned(&[
+            (r0, 0.0),
+            (r1, 0.0),
+            (r1, z),
+            (r0, z),
+        ])))
+    };
+    assert!((inch(6.0) - inch(5.0)) * 25.4 < 1.0);
+    for high in [6.0, 12.0] {
+        let a = of(1.0, high);
+        assert!(walls(&a).is_empty(), "{high}: {:?}", walls(&a));
+    }
+    assert_eq!(walls(&of(0.99, 6.0)).len(), 1);
+}
+
 /// The height over the wall has the exact wall too: 12 mm of a 1 mm wall is the limit of 12.
 #[test]
 fn the_height_of_a_tube_is_held_against_its_true_wall() {

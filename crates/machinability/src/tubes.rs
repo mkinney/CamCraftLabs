@@ -16,6 +16,9 @@ const SHARE: f64 = 0.25;
 /// then the difference of their radii: the rays run between the flats of the mesh, which makes a
 /// wall of 1.00 mm read 0.99 (CamCraftLabs#1621).
 const ONE_AXIS: f64 = 1e-4;
+/// A wall this much under the limit (mm) still counts as the limit, as for a hole (hole_small.rs):
+/// radii of a file in inches are rounded, and 1.00 mm comes out as 0.999998 (CamCraftLabs#1621).
+const SLACK: f64 = 1e-3;
 
 /// For each round bore: the thickness to a convex cylinder with a parallel axis (the outside of
 /// the tube or boss), against `min_wall`, and the free height of that outside against `max_wall_ratio`.
@@ -62,11 +65,11 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
             .map(|f| brep.extent(f, g.axis))
             .fold(0.0, f64::max)
             .min(g.depth);
-        let tall = height > 0.0 && height / t > s.max_wall_ratio;
-        if t >= s.min_wall - 1e-6 && !tall {
+        let tall = height > 0.0 && height / (t + SLACK) > s.max_wall_ratio;
+        if t >= s.min_wall - SLACK && !tall {
             continue;
         }
-        let (measure, limit) = if t < s.min_wall - 1e-6 {
+        let (measure, limit) = if t < s.min_wall - SLACK {
             (
                 tr!("tube.thin.measure", t = f2(t)),
                 tr!("limit.mm", limit = s.min_wall),

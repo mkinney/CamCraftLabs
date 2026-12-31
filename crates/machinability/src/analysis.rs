@@ -167,7 +167,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     })?);
     hits.extend(holes::check(&rules, brep, &mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, &mesh));
-    hits.extend(hole_small::check(&rules, brep, s, &mat));
+    hits.extend(hole_small::check(&rules, brep, s));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);

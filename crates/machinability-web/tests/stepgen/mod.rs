@@ -9,6 +9,8 @@ pub type P = [f64; 3];
 
 pub mod freeform;
 #[allow(dead_code)] // each test file compiles this module for itself
+pub mod plate;
+#[allow(dead_code)] // each test file compiles this module for itself
 pub mod turned;
 
 pub const X: P = [1.0, 0.0, 0.0];
