@@ -10,8 +10,9 @@ Then the user saves settings from the dialog while such calls run, and N times t
 time: what a run saved must stay, and a run that saved nothing must say so. SolidCraft saves after the plugin
 has ended and asks for the whole run again when another run was first, so no plugin can try again by itself:
 a refused dialog is no fault, and it must save when it alone is run again. A lost setting, a message that does
-not say that nothing was saved, and a second try with no result are faults. The Moldability plugin has the
-same check with its own [`Plugin`] (crates/moldability-plugin/ci/at_once_check.py).
+not end with SolidCraft's words for that, a reply that is not the rating which the dialog has alone, and a
+second try with no result are faults. The Moldability plugin has the same check with its own [`Plugin`]
+(crates/moldability-plugin/ci/at_once_check.py).
 """
 import collections
 import concurrent.futures
@@ -35,10 +36,10 @@ MACHINABILITY = Plugin(
     {"settings": {"directions": "6", "tool_min_radius": 2, "language": "en"}, "language": "en"},
     ("tool_min_radius", [4, 5, 6]), "machinability-plugin.step")
 # What SolidCraft 0.78.0 says when another run saved first, for the plugin `{id}`: when it sees that before
-# it writes the run's files, and when it sees it after them. Whole sentences: another text is not known to
-# say that the settings were not saved.
+# it writes the run's files, and when it sees it after them. The error must end with the whole sentence: with
+# another text, or with more text after it (the log of a plugin that stopped), something else went wrong too.
 BEFORE_FILES = ("its user settings changed or are being written by another run. "
-                "Retry the plugin run to load the latest settings")
+                "Retry the plugin run to load the latest settings.")
 AFTER_FILES = ("user-storage: the approved files were published but the settings were not saved: "
                "user settings for {id} changed or are being written; retry the plugin run")
 
@@ -72,10 +73,10 @@ def left(work, export=MACHINABILITY.export):
 
 
 def refusal(error, plugin_id):
-    """Which of SolidCraft's two sentences `error` has, or None: "before" or "after" the run's files."""
-    if BEFORE_FILES in error:
+    """Which of SolidCraft's two sentences `error` ends with, or None: "before" or "after" the run's files."""
+    if error.endswith(BEFORE_FILES):
         return "before"
-    return "after" if AFTER_FILES.format(id=plugin_id) in error else None
+    return "after" if error.endswith(AFTER_FILES.format(id=plugin_id)) else None
 
 
 def unclear(dialogs, plugin_id):
@@ -86,23 +87,33 @@ def unclear(dialogs, plugin_id):
 
 
 def lost(dialogs, value):
-    """The problem of `dialogs` that ran at the same time, with `value` in the settings afterwards."""
+    """The problem of `dialogs` that ran at the same time, with `value` in the settings afterwards. All of them
+    save the same field, so when two ended well this cannot tell a run that read the settings of the first
+    from one that wrote over them unread."""
     kept = [v for v, reply, _ in dialogs if reply is not None]
     return [] if value in kept else [f"the settings have {value}, and the runs that ended well saved {kept}"]
+
+
+def wrong(dialogs, alone):
+    """The `dialogs` that ended well without the rating that they have alone: `alone` {value: answer}."""
+    return [f"the dialog with {v}: not the rating that it has alone"
+            for v, reply, _ in dialogs if reply is not None and answer(reply) != alone[v]]
 
 
 def saved_or_said(dialogs, value, plugin_id=MACHINABILITY.id):
     return unclear(dialogs, plugin_id) + lost(dialogs, value)
 
 
-def pairs(count, together, saved_value, reset, values, plugin_id):
+def pairs(count, together, saved_value, reset, alone, plugin_id):
     """Two dialogs at the same time, `count` times, each time from the settings that `reset` writes.
-    `together` runs the dialogs with the values it is given. Returns (counts, problems)."""
-    n, fails = collections.Counter(), []
+    `alone` {value: answer} has the two values that they save, and `together` runs the dialogs with the values
+    it is given. Returns (counts, problems)."""
+    n, fails, values = collections.Counter(), [], list(alone)
     for i in range(count):
         reset()
         two = [(v, *d) for v, d in zip(values, together(values))]
-        found = {"unclear messages": unclear(two, plugin_id), "lost settings": lost(two, saved_value())}
+        found = {"unclear messages": unclear(two, plugin_id), "lost settings": lost(two, saved_value()),
+                 "wrong ratings": wrong(two, alone)}
         said = [(v, refusal(error, plugin_id)) for v, reply, error in two if reply is None]
         n["both saved"] += not said
         # What SolidCraft asks for: the refused run again, now alone. It must save.
@@ -114,6 +125,7 @@ def pairs(count, together, saved_value, reset, values, plugin_id):
                 again.append(f"the dialog with {v}, again and alone: no rating: {error}")
             elif saved_value() != v:
                 again.append(f"the dialog with {v}, again and alone: the settings have {saved_value()}")
+            again += wrong([(v, reply, error)], alone)
         found["not saved on the second try"] = again
         for kind, problems in found.items():
             n[kind] += len(problems)
@@ -178,21 +190,30 @@ def main(argv, plugin=MACHINABILITY, install=install_zip):
     with open(record, "rb") as r:
         if r.read() != before:
             fails.append("the settings of the user are not as they were")
-    # The user saves while programs rate: nobody stops anybody.
-    user, *programs = together([by_dialog(first)] + todo[:AT_ONCE - 1])
-    bad = compare(alone, [(k, *d) for k, d in zip(keys, programs)]) + saved_or_said(
-        [(first, *user)], saved_value(), plugin.id)
-    print(f"the dialog beside {AT_ONCE - 1} calls: {'ok' if not bad else 'FAILED'}")
-    fails += bad
-    # Two dialogs save at the same time.
+
     def reset():
         with open(record, "wb") as out:
             out.write(before)
 
+    # What each dialog replies when nothing runs beside it.
+    by_value = {}
+    for value in (first, second, third):
+        reply, error = one(by_dialog(value))
+        by_value[value] = answer(reply or {})
+        if by_value[value] == answer({}):
+            fails.append(f"the dialog with {value} alone: no rating: {error or reply}")
+        reset()
+    # The user saves while programs rate: nobody stops anybody.
+    user, *programs = together([by_dialog(first)] + todo[:AT_ONCE - 1])
+    bad = compare(alone, [(k, *d) for k, d in zip(keys, programs)]) + saved_or_said(
+        [(first, *user)], saved_value(), plugin.id) + wrong([(first, *user)], by_value)
+    print(f"the dialog beside {AT_ONCE - 1} calls: {'ok' if not bad else 'FAILED'}")
+    fails += bad
+    # Two dialogs save at the same time.
     n, bad = pairs(count, lambda values: together([by_dialog(v) for v in values]), saved_value, reset,
-                   [second, third], plugin.id)
+                   {v: by_value[v] for v in (second, third)}, plugin.id)
     kinds = ["both saved", "refused before the files", "refused after the files", "lost settings",
-             "unclear messages", "not saved on the second try"]
+             "unclear messages", "wrong ratings", "not saved on the second try"]
     print(f"{count} pairs of dialogs: " + ", ".join(f"{k} {n[k]}" for k in kinds))
     fails += bad
     for e in fails:

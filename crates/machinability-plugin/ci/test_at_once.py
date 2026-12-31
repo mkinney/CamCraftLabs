@@ -39,7 +39,7 @@ class AtOnce(unittest.TestCase):
 
     def test_a_dialog_saves_or_says_that_it_did_not(self):
         after = "error: Machinability: permission denied: " + at_once.AFTER_FILES.format(id="machinability")
-        for said in [f"error: Machinability: {at_once.BEFORE_FILES}.", after]:
+        for said in [f"error: Machinability: {at_once.BEFORE_FILES}", after]:
             self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 5), [])
             self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 2)), 1)
             self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 6)), 1)
@@ -52,11 +52,18 @@ class AtOnce(unittest.TestCase):
             self.assertEqual(len(at_once.saved_or_said([(5, RATING, None), (6, None, said)], 5)), 1, said)
         self.assertEqual(at_once.saved_or_said([(5, RATING, None), (6, None, other)], 5, "moldability"), [])
 
+    def test_more_text_after_the_message_is_unclear(self):
+        for said in [at_once.BEFORE_FILES, at_once.AFTER_FILES.format(id="machinability")]:
+            self.assertIsNotNone(at_once.refusal(said, "machinability"))
+            said += "\nThe last lines the plugin logged before it stopped:\nerror: panicked"
+            self.assertIsNone(at_once.refusal(said, "machinability"))
+
     def pairs(self, run):
         """pairs() with a stand-in for SolidCraft: `run(store, values)` gives the replies."""
         store = {}
         return at_once.pairs(3, lambda values: run(store, values), lambda: store.get("v"),
-                             lambda: store.update(v=2), [5, 6], "machinability")
+                             lambda: store.update(v=2), dict.fromkeys([5, 6], at_once.answer(RATING)),
+                             "machinability")
 
     def test_a_refused_dialog_saves_when_it_is_run_again(self):
         def run(store, values):
@@ -76,6 +83,20 @@ class AtOnce(unittest.TestCase):
             return [(RATING, None), (None, at_once.BEFORE_FILES)]
         n, fails = self.pairs(refuses)
         self.assertEqual((len(fails), n["lost settings"], n["not saved on the second try"]), (3, 0, 3))
+
+    def test_a_reply_without_the_rating_is_a_problem(self):
+        for reply in [{}, {"error": "crash"}, dict(RATING, faces=7)]:
+            def run(store, values):
+                store["v"] = values[-1]
+                return [(RATING, None), (reply, None)]
+            n, fails = self.pairs(run)
+            self.assertEqual((len(fails), n["wrong ratings"], n["lost settings"]), (3, 3, 0), reply)
+
+            def second_try(store, values):
+                store["v"] = values[0]
+                return [(reply, None)] if len(values) == 1 else [(RATING, None), (None, at_once.BEFORE_FILES)]
+            n, fails = self.pairs(second_try)
+            self.assertEqual((len(fails), n["not saved on the second try"]), (3, 3), reply)
 
 
 class Dialog(unittest.TestCase):

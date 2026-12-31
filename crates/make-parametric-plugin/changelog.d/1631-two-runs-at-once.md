@@ -1,1 +1,1 @@
-- Documentation: the README says what to do when two runs save at the same moment and SolidCraft refuses one of them (CamCraftLabs#1631).
+- Documentation: the README says what to do when two runs save at the same moment and SolidCraft refuses one of them: nothing of your design was changed, run it again (CamCraftLabs#1631).

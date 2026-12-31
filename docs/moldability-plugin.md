@@ -177,7 +177,8 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   [machinability plugin](machinability-plugin.md) ("A call keeps nothing"), and the CI checks 40 times, 8 at
   a time (`ci/at_once_check.py`). Two runs from the dialog that save at the same moment: SolidCraft keeps the first
   and refuses the second, sometimes with "permission denied: user-storage: ... the settings were not saved ...". No
-  permission is missing: run the second one again, after a fix only when the design does not have it yet ("Two people's settings at once" in the same guide has the reason).
+  permission is missing, and nothing of your design was changed, also when the run was a fix: run the second one
+  again ("Two people's settings at once" in the same guide has the reason).
   The plugin has one panel file, `moldability-panel.json`, and never made one for each design.
 - The reply of `check` holds the whole result for a script or an agent: process, material, pull,
   parting, nominal wall, `rules` (rule id to count), `finding_count`, and each finding with its rule,
