@@ -216,3 +216,38 @@ fn a_ray_comes_out_only_along_the_wall_that_its_round_runs_on_into() {
     assert!(stops(9.03, 4), "at the edge of the lip");
     assert!(stops(9.03, 2), "out through the bore of the lip");
 }
+
+#[test]
+fn a_ledge_on_a_wall_does_not_count_as_ending_at_it() {
+    // A bore of R10 (face 0). The top of the plate (face 1) and that of a ledge in the bore (face 2)
+    // both meet it.
+    let mut wall = face(0, "cylinder", Some(10.0), Some(true));
+    wall.origin = Some([0.0; 3]);
+    wall.axis = Some(Z);
+    let flat = |id: usize, to: f64| {
+        let mut f = face(id, "plane", None, None);
+        f.vertices = vec![[10.0, 0.0, 0.0], [to, 0.0, 0.0]];
+        f
+    };
+    let rim = |other: usize| edge(other, true, |t| on_torus(0.0, 10.0, t * TAU, 0.0));
+    let rounds = Rounds::new(&Brep {
+        volume: 0.0,
+        faces: vec![wall, flat(1, 20.0), flat(2, 8.0)],
+        edges: vec![rim(1), rim(2)],
+    });
+    assert_eq!(rounds.ends, [vec![], vec![0], vec![]]);
+    // The ray runs up along the wall, or through the ledge, and comes out at its top.
+    let stops = |x: f64, face: usize| {
+        let top = Tri {
+            a: [0.0; 3],
+            b: [0.0; 3],
+            c: [0.0; 3],
+            n: Z,
+            face,
+            area: 1.0,
+        };
+        rounds.stop(0, [x, 0.0, -1.0], Z, &[(1.0, &top)])
+    };
+    assert!(!stops(10.0005, 1), "at the wall, out at the top");
+    assert!(stops(9.0, 2), "through the ledge");
+}

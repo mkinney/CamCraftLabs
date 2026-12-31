@@ -36,6 +36,24 @@ The counts are of cases: a round or a part on one mesh, with one list of directi
 
 The four are two rounds that start straight under another edge, at exactly the same radius, each with one and with six directions.
 
+**Known limits.** The sweep has neither of these; the numbers are those of a
+[review](https://github.com/mkinney/CamCraftLabs/pull/1652#issuecomment-8261166667), on a mesh of 0.1 mm from the top.
+
+- *A wall cut by a ring groove or by a small step* can still give a false "out of reach" at an open foot round (CamCraftLabs#1658).
+  The likely cause: the wall is then two cylinder faces, and the upper one is not in the chain of the round. It was so before
+  this rule. Joining the faces of one cylinder may let rays run up behind a lip, which is the worse error, so it is not done here.
+
+  | Bore, foot round | Truth | Groove, 2 mm wide and 1 mm deep | Step of 0.03 mm |
+  |---|---|---|---|
+  | R15, R3 | 0 % | 8 % | 2 % |
+  | R25, R3 | 0 % | 7 % | 2 % |
+  | R60, R0.5 | 0 % | 12 % | |
+  | R60, R0.2 | 0 % | | 8 % |
+
+  Of 100 open parts with a groove, 28 are more than 2 % off on at least one of the meshes 0.1, 0.03 and 0.01 mm.
+- *A hidden round of less than 0.1 mm* can count as reached in part: up to 12 % of a foot of R0.03 under a rib of tangent rounds,
+  and 33 % of R0.05 under a sharp rib that stands 0.06 mm out of a post of R60.
+
 **Dropped.**
 
 - *Any known round as a way out*: a lip with a rounded edge lets the ray through.
