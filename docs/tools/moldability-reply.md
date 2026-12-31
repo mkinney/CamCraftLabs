@@ -88,6 +88,71 @@ The findings can differ a little from those of `check`, which reads the exact
 STEP file. The differences on the mold test parts, measured on the released 0.3.8:
 [moldability-plugin.md](../moldability-plugin.md#check-part-the-check-another-plugin-calls).
 
+### A part for a silicone mold
+
+With `process` `resin-silicone` (CamCraftLabs#961), `check-part` also takes the fields of a
+silicone mold as the dialog has them, all optional: `silicone`, `backing` (ids of the material
+table, such as `dragon-skin-20-nv` or `bbdino-super-elastic`), `silicone_viscosity`,
+`silicone_pot_life`, `silicone_density`, `label_weight`, `label_volume`, `elongation`, `modulus`,
+`backing_elongation`, `cast_viscosity`, `cast_pot_life`, `cast_density`, `silicone_over`,
+`pressure`, `vacuum`, `vacuum_time`, `room`, `box_height` (numbers; 0 is "not given") and
+`vacuum_in_box`, `vibration`, `off_board`, `all_directions`, `silicone_filled` (true
+or false), `fill_up` (`turned`, `same`, or a direction as `pull` takes it), and
+`box_length`, `box_width` (numbers). `pull` is the way the
+mold lifts off the master, up while the silicone is poured. `fill_up` is the way up while the
+mold is filled, chosen apart from it; left out, the mold is turned over. `material` is what is cast.
+
+The findings are RESIN-AIR and RESIN-STRETCH. The reply also has `silicone`:
+
+| Field | Type and meaning |
+| --- | --- |
+| `silicone.height_mm`, `silicone.over_mm` | numbers: the part along the pull, and the silicone over it |
+| `silicone.pockets`, `silicone.air_cm3` | two numbers each: the silicone pour, then the casting |
+| `silicone.level_roof_cm2` | two numbers: level roof under which bubbles can stay |
+| `silicone.board_cm3` | number: space under the master that the board closes |
+| `silicone.stretch_measured`, `silicone.most_stretch_pct` | whether the stretch could be measured, and the most |
+| `silicone.silicone`, `silicone.cast` | each: `name`, `viscosity_cp`, `pot_life_min`, `density_g_cm3` (number or null), `sources`, `missing` (of `viscosity`, `pot_life`, `density`), `depth_mm`, and `estimate` (`stays_under_mm`, `leaves_over_mm`, `gap_mm`) or null. `cast` is null for a filled mix |
+| `silicone.filled` | true when what is cast is a filled mix: the checks of the shape only |
+| `silicone.backing` | as `silicone.silicone`, for the backing's own pour; null without a backing of the table |
+| `silicone.vents` | array, one for each pocket of trapped air: `pour` (`silicone` or `cast`), `at` (three numbers in mm: the highest point of the pocket, where a vent lets its air out), `faces` (face ids), `height_mm`, `volume_cm3` |
+| `silicone.silicone_up`, `silicone.fill_up` | three numbers each: up while the silicone is poured, and up while the mold is filled |
+| `silicone.directions` | empty unless `all_directions` was true; else six records, one for each axis: `up` (three numbers), `label` (`+Z`), `pockets` and `air_cm3` (two numbers each: the silicone poured with that axis up, then the mold filled with that axis up; the two do not depend on each other) and `board_cm3` |
+| `silicone.thin_wall` | null for a part with no wall; else `mm`, `faces` (face ids) and `at`: the thinnest wall, as the part check measures a wall |
+| `silicone.amounts` | `part_cm3`; `cast_g`, `silicone_cm3` and `silicone_g`, each a number or null (the weight needs a density, the silicone needs `box_length` and `box_width`) |
+| `silicone.lines` | display strings; never parse them |
+
+## Check a silicone mold for another plugin
+
+`check-mold` (CamCraftLabs#961) measures a silicone mold as it is built in the design. Like
+`check-part` it writes no file, keeps no settings, shows no panel and changes nothing.
+
+| Parameter | Type and meaning |
+| --- | --- |
+| `master` | string, needed: the body of the master (the part as it is molded, scaled for shrinkage) |
+| `silicone` | array of body names: one piece, two halves, or a face coat and its backing |
+| `inserts` | array of body names: rigid inserts inside the silicone |
+| `shell` | array of body names: the halves of the rigid shell, in the order in which they come off |
+| `shell_pulls` | array of directions, one for each half (`+y`, `-z`, `x,y,z`); left out: the best of the axes for each |
+| `part`, `shrink` | together: the body of the part as it should come out, and the shrinkage of the casting and the silicone in per cent (below 0: the material grows) |
+
+The reply has `schema`, `checked: true`, `rating`, `finding_count` and `findings` as above (each
+finding with `rule_id`, `severity`, `what`, `where`, `measured`, `limit`, `fix`, and `body`, the
+name of its body; no `faces` and no `row`). The rules are RESIN-INSERT, RESIN-SCALE and
+RESIN-SHELL. It also has:
+
+| Field | Type and meaning |
+| --- | --- |
+| `silicone` | array, one for each silicone body: `name`, `cavity_pct`, `cavity` and `openings` (face ids of that body), `thinnest` and `to_opening` (each `mm`, `from`, `to`, `from_face`, `to_face`, or null) |
+| `inserts` | array: `name`, `cover` (`silicone`, `within`, `touches`, `no_silicone` or `unknown`), `nearest` |
+| `scale` | null without `part`; else `by_volume`, `along_xyz`, `shrink_pct`, `asked`, `volume_exact` (false here: the volumes are of meshes), `volume_off` |
+| `shell` | null without `shell`; else an array, one for each half: `name`, `pull`, `chosen`, `contact_mm2`, the share and the faces with no draft, and what stands in its way |
+
+No limit is applied to the thinnest silicone: no source gives one. What is refused (a body that
+the design does not have, a copy, a body in a moved component, a mesh that is not closed) is
+`checked: false` with `error` and `what_to_do`. The entry is new in the build after 0.3.10.
+SolidCraft headless runs it on a made-up mold in the plugin's own test cases; it has not been
+called from another plugin yet.
+
 ## Fix draft
 
 A normally refused fix returns `schema: 1`, `applied: false`, and `status`

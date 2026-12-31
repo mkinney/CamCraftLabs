@@ -145,6 +145,9 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
     let readings: Vec<_> = c.hinges.iter().map(|h| &h.readings).collect();
     out.insert("hinges".into(), json!(readings));
     out.insert("draft_offered".into(), json!(c.draft_script.is_some()));
+    if let Some(facts) = &c.silicone {
+        out.insert("silicone".into(), json!(facts));
+    }
     Value::Object(out)
 }
 
@@ -192,6 +195,8 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         &[("part", &part), ("faces", &faces), ("wall", &wall)],
     ));
     sentences.extend(crate::hinge::sentences(c));
+    // The trapped air, the stretch and the bubbles of a silicone mold (CamCraftLabs#961).
+    sentences.extend(c.silicone.iter().flat_map(|k| k.lines.iter().cloned()));
     let mut by: BTreeMap<String, usize> = BTreeMap::new();
     for f in &c.report.findings {
         *by.entry(severity(f)).or_insert(0) += 1;

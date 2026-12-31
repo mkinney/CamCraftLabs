@@ -4,6 +4,7 @@
 
 use crate::text::t;
 use findings::Severity;
+use mold::silicone_check::is_silicone_check as is_silicone;
 use mold::{Check, Settings, cast, material, rotational, rubber, snap};
 
 /// The sentences for the check `c` with the settings `s`.
@@ -11,8 +12,11 @@ pub fn open(c: &Check, s: &Settings) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let injection = !cast::is_casting(&c.process)
         && !rotational::is_rotational(&c.process)
-        && !rubber::is_rubber(&c.process);
-    if c.nominal_wall.is_none() && !rubber::is_rubber(&c.process) {
+        && !rubber::is_rubber(&c.process)
+        && !is_silicone(&c.process);
+    // A silicone mold has no wall rule: its checks are trapped air and stretch.
+    if is_silicone(&c.process) {
+    } else if c.nominal_wall.is_none() && !rubber::is_rubber(&c.process) {
         // The mold crate leaves out each rule that needs the nominal wall.
         out.push(t("step.open.wall"));
     } else if no_wall_limit(c, injection)? {

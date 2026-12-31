@@ -12,6 +12,14 @@ every value. Retain original units and
 nominal points as equal min/max. Document temperature, cure age and test type.
 The grade rows are not added to process lists and change no machine output.
 
+**Added 2026-12-29.** Seventeen more rows in the same form: the eight grades of the Dragon
+Skin bulletin, the three of the Dragon Skin NV bulletin and the six of the Smooth-Sil bulletin,
+each from the technical table on PDF p. 1. Dragon Skin 10 has a row for each speed, because only
+the pot life differs. The tables were read from a picture of the page: the text layer of these
+PDFs lists the names and the values in two blocks that do not line up. The names of the rows in
+the other languages are the Mold Star 30 name with the grade changed, and the text of the
+conditions is the same text.
+
 **Why.** The family row combines pot lives from different grades. Combining its
 shortest pot life with another grade's mechanical data would invent a material.
 Smooth-On's Mold Star technical bulletin, PDF p. 1, read 2026-12-22, gives the

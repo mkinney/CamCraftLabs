@@ -2,20 +2,21 @@
 //! cannot rise out of while the silicone is poured round the master, and while the resin (or
 //! metal) is poured into the finished mold. Each pocket has its height and volume. Not a flow
 //! simulation: viscosity, small bubbles and gaps that fill slowly are not judged.
-//! Provenance: our own geometry (`air_columns`). The size of the trapped air under pressure is
-//! Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
+//! Provenance: our own geometry (`air_columns`). The size of the trapped air under pressure and
+//! after a vacuum is Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
 
 use crate::air_columns::{ASIDE_MM, Columns, Side, open_share};
 use crate::air_crowns::{Crown, Near, crowns, join_corners};
-use crate::air_mesh::join;
+use crate::air_fine::finer;
+use crate::air_level::{level_roof, on_board};
+use crate::air_mesh::{WELD_MM, join};
+use crate::air_text::findings;
 use crate::air_width::{NARROW_STEPS, typical_width};
-use crate::catalog::{f1, f2, faces_near, t, tr};
-use crate::hit::{HitSpec, hit};
+use crate::catalog::t;
 use crate::mesh::frame;
 use crate::rules::Rules;
-use crate::settings::label;
 use crate::silicone_vents::facing_plateaus;
-use findings::{Finding, Report};
+use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, dot, scale};
 use serde::Serialize;
@@ -32,8 +33,9 @@ const OPEN_MM: f64 = 0.1;
 /// A mesh with more than this share of its edge length open is not closed.
 const OPEN_SHARE: f64 = 0.001;
 /// Standard atmosphere, bar.
-const ATMOSPHERE_BAR: f64 = 1.01325;
+pub(crate) const ATMOSPHERE_BAR: f64 = 1.01325;
 const MM3_PER_CM3: f64 = 1000.0;
+pub(crate) const MBAR_PER_BAR: f64 = 1000.0;
 
 #[derive(Debug, Clone)]
 pub struct AirSettings {
@@ -43,6 +45,12 @@ pub struct AirSettings {
     pub fill_up: Option<V>,
     /// Pressure above the atmosphere while the material sets, bar.
     pub pressure_bar: Option<f64>,
+    /// The pressure that is left under a vacuum after the pour, mbar: above 0, and no more than
+    /// the atmosphere.
+    pub vacuum_mbar: Option<f64>,
+    /// True when the master stands on a board at its lowest point along `silicone_up`: no silicone
+    /// comes from under that plane.
+    pub board: bool,
 }
 
 impl Default for AirSettings {
@@ -51,6 +59,8 @@ impl Default for AirSettings {
             silicone_up: [0.0, 0.0, 1.0],
             fill_up: None,
             pressure_bar: None,
+            vacuum_mbar: None,
+            board: false,
         }
     }
 }
@@ -65,6 +75,12 @@ pub struct Pocket {
     /// From the level at which the liquid closes the way out up to the highest point.
     pub height_mm: f64,
     pub volume_cm3: f64,
+    /// The step of the lines that the volume was measured on, mm: the grid's, or a closer one for
+    /// a small pocket (`air_fine`).
+    pub volume_step_mm: f64,
+    /// True for a pocket of the silicone pour whose air gets out no higher than the master's lowest
+    /// point: with the master on a board there, no silicone gets in at all (`AirSettings::board`).
+    pub at_bottom: bool,
     /// How wide the pocket is, mm, when at least half of its air stands where the part is narrower
     /// than two steps of the grid. None for a wider pocket (CamCraftLabs#1218).
     pub width_mm: Option<f64>,
@@ -83,6 +99,12 @@ pub struct Pour {
     pub small: Vec<V>,
     /// Space that the liquid cannot reach at all: a closed void, or a second body, in cm3.
     pub closed_cm3: f64,
+    /// Space under the master that the board closes, so that no silicone reaches it, in cm3.
+    pub board_cm3: f64,
+    /// Level roof below the opening that is the roof of no pocket above, in cm2, and its faces. Air
+    /// does not run along a level roof, so bubbles can stay there.
+    pub level_roof_cm2: f64,
+    pub level_roof_faces: Vec<usize>,
     /// The step of the grid that the volumes are measured on, mm.
     pub step_mm: f64,
 }
@@ -106,8 +128,8 @@ fn turned(brep: &Brep, up: V) -> Result<(Brep, [V; 3]), String> {
     Ok((b, [u, v, w]))
 }
 
-/// The pockets of one pour that rises along `up`.
-fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
+/// The pockets of one pour that rises along `up`, with the master on a board when `board` is set.
+fn pour(brep: &Brep, up: V, side: Side, board: bool) -> Result<Pour, String> {
     let (b, axes) = turned(brep, up)?;
     let back = |p: V| (0..3).fold([0.0; 3], |s, k| add(s, scale(axes[k], p[k])));
     let mesh = Mesh::from_brep(&b);
@@ -115,6 +137,11 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         return Err(t("air.no_mesh").into());
     }
     let mut c = Columns::new(&mesh, side).ok_or_else(|| t("air.not_closed"))?;
+    // On a board there is no silicone under the master's lowest point.
+    let (floor, board) = (mesh.lo[2], board && side == Side::Outside);
+    for s in c.spans.iter_mut().filter(|_| board) {
+        s.lo = s.lo.max(floor);
+    }
     let near = Near::new(&mesh, c.step);
     join_corners(&mut c, &near);
     let tops = facing_plateaus(&b, side == Side::Inside);
@@ -170,10 +197,11 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
     let mut peaks: Vec<Option<V>> = vec![None; rooms.len()];
     let mut small = Vec::new();
     for (top, crowns) in tops.iter().zip(&crowns) {
-        if top.iter().any(is_open) {
+        let mid = middle(top);
+        // A face that lies on the board has no silicone under it.
+        if top.iter().any(is_open) || (board && mid[2] <= floor + WELD_MM) {
             continue;
         }
-        let mid = middle(top);
         // The room whose air reaches up to this high point: the one that it joins highest up. A
         // rib's top also joins the slanting plate at its foot, and a small step of that plate is
         // no room of the rib.
@@ -205,6 +233,7 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         }
     }
     let mut pockets = Vec::new();
+    let mut reported = vec![false; rooms.len()];
     for (id, (members, peak)) in rooms.iter().zip(&peaks).enumerate() {
         let deep = |s: &&usize| c.spans[**s].hi - c.spans[**s].out >= LEAST_HEIGHT_MM;
         let block = || {
@@ -217,7 +246,9 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         };
         let peak = peak.or_else(|| block().then(highest).flatten());
         let Some(peak) = peak else { continue };
+        reported[id] = true;
         let out = members.iter().map(|s| c.spans[*s].out);
+        let out = out.fold(f64::MAX, f64::min);
         let air = |s: &usize| c.spans[*s].hi - c.spans[*s].out.max(c.spans[*s].lo);
         let faces: BTreeSet<usize> = members.iter().filter_map(|s| c.spans[*s].roof).collect();
         // Half way up the air of each column, moved off a wall that the column runs along.
@@ -227,22 +258,48 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         });
         let width = typical_width(&near, c.step, places);
         let width = width.filter(|w| *w < NARROW_STEPS * c.step);
+        // A small pocket is measured again on closer lines.
+        let on_grid = (
+            members.iter().map(air).sum::<f64>() * c.step * c.step,
+            c.step,
+        );
+        let (volume, fine) = finer(&c, &near, side, members, |s| room[s] == id).unwrap_or(on_grid);
         pockets.push(Pocket {
             at: back(peak),
             faces: faces.into_iter().collect(),
-            height_mm: peak[2] - out.fold(f64::MAX, f64::min),
-            volume_cm3: members.iter().map(air).sum::<f64>() * cell,
+            height_mm: peak[2] - out,
+            volume_cm3: volume / MM3_PER_CM3,
+            volume_step_mm: fine,
+            at_bottom: side == Side::Outside && out <= floor + ROUND_MM,
             width_mm: width,
             grid_limited: width.is_some(),
         });
     }
     pockets.sort_by(|a, b| b.volume_cm3.total_cmp(&a.volume_cm3));
-    let closed = (0..c.spans.len()).filter(|s| shut(*s));
+    let open = mesh.hi[2] - OPEN_MM;
+    let (level_roof_cm2, level_roof_faces) = level_roof(&c, &near, |s| {
+        let in_pocket = room[s] != usize::MAX && reported[room[s]];
+        in_pocket || (side == Side::Inside && c.spans[s].hi >= open)
+    });
+    let sealed = if board {
+        on_board(&c, floor)
+    } else {
+        vec![false; c.spans.len()]
+    };
+    let closed = |on_board: bool| {
+        let spans = (0..c.spans.len()).filter(|s| shut(*s) && sealed[*s] == on_board);
+        // A face on the board is a few round-offs above it.
+        let high = spans.map(|s| c.spans[s].hi - c.spans[s].lo);
+        high.filter(|h| *h > ROUND_MM).fold(0.0, |sum, h| sum + h) * cell
+    };
     Ok(Pour {
         up,
         pockets,
         small,
-        closed_cm3: closed.fold(0.0, |sum, s| sum + (c.spans[s].hi - c.spans[s].lo) * cell),
+        closed_cm3: closed(false),
+        board_cm3: closed(true),
+        level_roof_cm2,
+        level_roof_faces,
         step_mm: c.step,
     })
 }
@@ -262,13 +319,12 @@ pub fn pressed(volume: f64, bar: f64) -> f64 {
     volume * ATMOSPHERE_BAR / (ATMOSPHERE_BAR + bar)
 }
 
-/// `3.60 cm3`; a very small volume is not shown as 0.00.
-pub(crate) fn volume_text(cm3: f64) -> String {
-    if cm3 > 0.0 && cm3 < 0.005 {
-        t("air.volume.small").to_string()
-    } else {
-        tr!("air.volume", v = f2(cm3))
-    }
+/// The volume of trapped air that stays when a vacuum of `mbar` (the pressure that is left) was
+/// drawn over the poured liquid and the air is let back in. Under the vacuum the air swells by
+/// the atmosphere over `mbar`, and what does not fit under the pocket's roof spills past its rim
+/// and rises out; back at the atmosphere, what stayed shrinks by as much. Boyle's law alone.
+pub fn after_vacuum(volume: f64, mbar: f64) -> f64 {
+    volume * mbar / (ATMOSPHERE_BAR * MBAR_PER_BAR)
 }
 
 /// The air that both pours trap.
@@ -276,47 +332,14 @@ pub fn air(rules: &Rules, brep: &Brep, s: &AirSettings) -> Result<Air, String> {
     if open_share(brep) > OPEN_SHARE {
         return Err(t("air.not_closed").into());
     }
-    let fill_up = s.fill_up.unwrap_or(scale(s.silicone_up, -1.0));
-    let silicone = pour(brep, s.silicone_up, Side::Outside)?;
-    let fill = pour(brep, fill_up, Side::Inside)?;
-    let mut out: Vec<Finding> = Vec::new();
-    for (one, name) in [(&silicone, "air.silicone.what"), (&fill, "air.fill.what")] {
-        for p in &one.pockets {
-            let volume = volume_text(p.volume_cm3);
-            let mut extra = t("air.why").to_string();
-            if let Some(w) = p.width_mm {
-                let thin = tr!("air.thin", width = f2(w), step = f2(one.step_mm));
-                extra = format!("{extra} {thin}");
-            }
-            if let Some(bar) = s.pressure_bar {
-                let left = volume_text(pressed(p.volume_cm3, bar));
-                extra = format!("{extra} {}", tr!("air.pressed", bar = bar, left = left));
-            }
-            out.push(
-                hit(
-                    rules,
-                    HitSpec {
-                        rule: RULE,
-                        severity: None,
-                        what: tr!(name, up = label(one.up), volume = volume),
-                        detail: faces_near(&p.faces, p.at),
-                        measure: Some((
-                            tr!("air.measure", height = f1(p.height_mm), volume = volume),
-                            t("air.limit").to_string(),
-                        )),
-                        extra,
-                        first_fix: None,
-                        faces: p.faces.clone(),
-                        at: p.at,
-                    },
-                )
-                .finding,
-            );
-        }
-    }
+    // Turned over; a zero stays 0.0, and not -0.0.
+    let turned = scale(s.silicone_up, -1.0).map(|x| x + 0.0);
+    let silicone = pour(brep, s.silicone_up, Side::Outside, s.board)?;
+    let fill = pour(brep, s.fill_up.unwrap_or(turned), Side::Inside, false)?;
+    let report = Report::new(findings(rules, s, &silicone, &fill));
     Ok(Air {
         silicone,
         fill,
-        report: Report::new(out),
+        report,
     })
 }

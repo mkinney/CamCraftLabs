@@ -24,3 +24,17 @@ The 0.2 mm is twice the deflection of the reader's mesh, one for each of the two
 **Limits.** A rounded edge between the opening and the top of the block counts as a face behind the cavity and gives a small number. A thin lip at the parting face is not measured. The master must stand in the same coordinates as the silicone.
 
 **Cost to change.** The plugin's silicone process can call `finished::finished` with the bodies of the open design. A limit needs a source and one line in the rule table.
+
+## After a review (2026-12-29)
+
+**Decided.**
+
+1. A second number for each piece: the silicone between the cavity and a face that the cavity runs out at (`to_opening`). Point 2 left those faces out, so 0.5 mm of silicone over the cap of a mushroom, under the top of the block, was not seen. It has no limit and no finding, like the thinnest silicone.
+2. It is measured with rays, which were dropped for the first number. A ray leaves the cavity wall against its normal, into the silicone, and counts when the first face it reaches is one that the cavity runs out at. The least distance between the faces cannot be used here: at each rim the wall and the opening share an edge, so it is 0. A wall that stands square on the opening sends its rays along it.
+3. A cavity face is not measured to the face that it meets. Where the wall leans over the opening, the silicone is a wedge that runs out to nothing, and a ray would give whatever the mesh gives near the rim.
+4. A length between flat ends may be off by 0.001 mm and a millionth of itself, no longer by 0.2 mm. An end is flat when each triangle within 0.2 mm of it is on a plane, or on a round face and faces 60 degrees or more off the axis (the side of a rod along it). Before, a cube of 10 mm scaled by 1.03 along X alone passed for a shrinkage of 1 %.
+5. The 0.0005 for the scale by volume holds for exact volumes only: one from the file, or the mesh of a body of planes. For the mesh of a round body the limit is wider by `0.1 × A / (3 × V)`: the mesh lies up to 0.1 mm off the round faces of the area `A`, so the volume `V` is off by at most `0.1 × A`, and its cube root by a third of that share. The result says which kind was used (`volume_exact`, `volume_off`).
+6. An insert without any silicone body is `unknown`, not `silicone`: nobody looked. It is no finding.
+7. `finished::finished` refuses a shrinkage outside -10 to 10 % itself, not only the command line. At 100 % the scale from the mold's size is 1 / 0.
+
+**Limits.** The rays start at the middles of the cavity's triangles (of pieces of about 1 mm on a large one), so a thin place smaller than that can be missed. When the stem and the cap are one smooth face, point 3 leaves the layer over the cap out. A thin web between two parts of the cavity is still not measured. With the volume of a round mesh, a wrong scale within the wider limit is not seen unless the lengths show it.

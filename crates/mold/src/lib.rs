@@ -26,7 +26,7 @@
 //! (CamCraftLabs#619) in `rubber`, `rubber_knife` and `rubber_part`; marked molded threads
 //! (CamCraftLabs#644) in `thread`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text` and
 //! `text_find`; the air that a silicone mold traps (CamCraftLabs#961) in `air`, `air_columns`,
-//! `air_crowns`, `air_mesh` and `air_cli`; the look at a finished silicone mold in `finished`, and at its rigid shell in `shell`, `shell_hook`, `shell_room` and `shell_points`; the texts of the findings (CamCraftLabs#711) in `catalog`.
+//! `air_crowns`, `air_fine`, `air_level`, `air_mesh`, `air_text` and `air_cli`; the look at a finished silicone mold in `finished`, `finished_gap`, `finished_open` and `finished_scale`, and at its rigid shell in `shell`, `shell_hook`, `shell_room` and `shell_points`; what the demolding stretch of `stretch` is compared with, for one silicone or two layers, in `stretch_layers`; the check of a part for a silicone mold as a process of `mold check` (trapped air, stretch and the bubble estimate together) in `silicone_check`, with what the user says in `silicone_ask`, the liquids in `silicone_liquid`, the two ways up and the six that are tried in `silicone_ways`, and the thinnest wall, the vents and the amounts in `silicone_extra`; the texts of the findings (CamCraftLabs#711) in `catalog`.
 
 /// The rule files and the sketches, as build.rs collects them (CamCraftLabs#695).
 mod collected {
@@ -38,7 +38,10 @@ pub mod air;
 pub mod air_cli;
 mod air_columns;
 mod air_crowns;
+mod air_fine;
+mod air_level;
 mod air_mesh;
+mod air_text;
 mod air_width;
 mod axis;
 pub mod boss_gaps;
@@ -81,6 +84,8 @@ mod faceids;
 pub mod finished;
 pub mod finished_cli;
 pub mod finished_gap;
+mod finished_open;
+mod finished_scale;
 pub mod fit;
 mod fit_checks;
 mod fit_flow;
@@ -176,16 +181,22 @@ pub mod shop;
 pub mod shutoff;
 pub mod side_action;
 pub mod silicone;
+pub mod silicone_ask;
+pub mod silicone_check;
 pub mod silicone_core;
+pub mod silicone_extra;
 mod silicone_findings;
+pub mod silicone_liquid;
 pub mod silicone_script;
 pub mod silicone_vents;
+pub mod silicone_ways;
 pub mod snap;
 pub mod snap_root;
 mod spread;
 pub mod stretch;
 pub mod stretch_cli;
 mod stretch_joint;
+mod stretch_layers;
 mod stretch_loops;
 mod stretch_opening;
 mod stretch_section;

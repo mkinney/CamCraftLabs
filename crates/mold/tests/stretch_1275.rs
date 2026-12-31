@@ -22,6 +22,7 @@ fn check(b: &Brep, out: P) -> Stretch {
     let s = StretchSettings {
         out,
         silicone: None,
+        backing: None,
     };
     stretch(&rules, b, &s).expect("stretch")
 }

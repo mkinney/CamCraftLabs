@@ -24,8 +24,11 @@ fn moved(mut b: Brep, by: P) -> Brep {
     b
 }
 
+/// A box as a reader gives it: each face a plane.
 fn a_box(size: P, at: P) -> Brep {
-    moved(cut_box(size, &[]), at)
+    let mut b = moved(cut_box(size, &[]), at);
+    b.faces.iter_mut().for_each(|f| f.kind = "plane".into());
+    b
 }
 
 fn body(name: &str, brep: Brep) -> Body {
@@ -204,8 +207,8 @@ fn how_near_an_insert_comes_to_the_part() {
     assert_eq!(one(block(), plate(8.0)), (Cover::Touches, 0.0, 1));
     let inner = a_box([4.0, 4.0, 4.0], [20.0, 20.0, 15.0]);
     assert_eq!(one(block(), inner), (Cover::Within, 7.0, 1));
-    // Without the silicone the distance alone is given.
-    assert_eq!(one(Vec::new(), plate(2.0)), (Cover::Silicone, 4.0, 0));
+    // Without the silicone the distance alone is given, and nobody knows what covers it.
+    assert_eq!(one(Vec::new(), plate(2.0)), (Cover::Unknown, 4.0, 0));
 }
 
 #[test]

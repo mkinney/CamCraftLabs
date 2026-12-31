@@ -1,0 +1,30 @@
+{
+  "entry": "check",
+  "description": "The fluted cup of CamCraftLabs#966 for a silicone mold (CamCraftLabs#961), mouth down: no trapped air in either pour, a stretch over the rounded edge only, and the bubbles of the silicone in the reply. With every way up asked for, the reply has the six.",
+  "design": "cup966.sc",
+  "params": {
+    "process": "resin-silicone",
+    "silicone": "dragon-skin-20-nv",
+    "backing": "bbdino-super-elastic",
+    "all_directions": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "process": "resin-silicone",
+        "material": "smooth-cast-300",
+        "rules": {
+          "RESIN-STRETCH": 1
+        },
+        "silicone": {
+          "pockets": [
+            0,
+            0
+          ],
+          "filled": false,
+          "stretch_measured": true
+        }
+      }
+    }
+  }
+}

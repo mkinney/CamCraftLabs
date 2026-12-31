@@ -1,0 +1,103 @@
+//! The host calls of `check-mold` (check_mold.rs): read-only, no file, no storage, no panel.
+//! Provenance: our own code.
+
+use super::craft::plugin::types::PluginError;
+use super::{components, invalid, limits, parts, run, to_failure};
+use crate::built::{Built, built};
+use crate::check_mold::{check, missing, wanted};
+use crate::check_part::at_most;
+use crate::direct::{self, Listed};
+use crate::failure;
+use crate::in_place::{in_moved_component, owning};
+use crate::mesh_size::chord;
+use crate::text::{t, tf};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+fn checked(params: &Value) -> Result<Value, PluginError> {
+    let ask = wanted(params).map_err(|e| invalid("params", e))?;
+    let names = ask.bodies();
+    missing(&names, &parts()?).map_err(PluginError::Unsupported)?;
+    at_most(names.len()).map_err(PluginError::Unsupported)?;
+    // SolidCraft meshes a body only under its component's own name (CamCraftLabs#1382).
+    let list = components()?;
+    if let Some(copy) = names.iter().find(|name| owning(&list, name).is_none()) {
+        return Err(PluginError::Unsupported(tf(
+            "error.check_part.copy",
+            &[("body", copy)],
+        )));
+    }
+    let mut read = BTreeMap::new();
+    let mut all = Vec::with_capacity(names.len());
+    for name in &names {
+        let faces = run("model.faces", &json!({ "body": name }))?;
+        let chord = chord(&faces).map_err(PluginError::Unsupported)?;
+        let edges = run("model.edges", &json!({ "body": name }))?;
+        let mesh = run("model.mesh", &json!({"body": name, "tolerance": chord}))?;
+        all.push((Listed { faces, edges, mesh }, chord));
+    }
+    // The bodies of a mold must stand where their meshes say, each beside the others.
+    if in_moved_component(&all, || Ok(list.clone()))? {
+        return Err(PluginError::Unsupported(t("error.direct.mesh").into()));
+    }
+    let _ = limits::memory();
+    for (name, one) in names.iter().zip(all) {
+        // A piece whose mesh comes in another order than its faces is read by its smooth patches
+        // (whole.rs): the check asks of each face whether it lies on the master.
+        let brep = direct::brep(std::slice::from_ref(&one))
+            .or_else(|first| crate::whole::in_patches(&one.0).map_err(|_| first))
+            .map_err(PluginError::Unsupported)?;
+        read.insert(name.clone(), brep);
+    }
+    check(&ask, &read).map_err(PluginError::Unsupported)
+}
+
+/// The pieces of a silicone mold that stands built among `bodies`, with its part; `bodies` is
+/// then the part alone. None for another process, and for a design without silicone in it.
+pub(super) fn built_of(
+    process: &str,
+    bodies: &mut Vec<String>,
+) -> Result<Option<(Built, String)>, PluginError> {
+    if !mold::silicone_check::is_silicone_check(process) {
+        return Ok(None);
+    }
+    let Some(found) = built(bodies) else {
+        return Ok(None);
+    };
+    let part = found.part().map_err(PluginError::Unsupported)?.clone();
+    *bodies = vec![part.clone()];
+    Ok(Some((found, part)))
+}
+
+/// Looks at the built mold and says what it finds in the panel's details and in the reply.
+pub(super) fn add(
+    checked: &mut crate::Checked,
+    built: Option<&(Built, String)>,
+) -> Result<(), PluginError> {
+    let Some((found, part)) = built else {
+        return Ok(());
+    };
+    let reply = entry(&found.params(part))?;
+    let mut lines = vec![found.line(part)];
+    lines.extend(crate::built::lines(&reply));
+    let said = lines.iter().map(|l| crate::report::sentence(l));
+    checked.panel.details.extend(said);
+    checked.reply["mold"] = reply;
+    checked.reply["mold_lines"] = json!(lines);
+    Ok(())
+}
+
+/// The reply of the look at a mold, or of one that could not be made: only a cancel stays an error.
+pub fn entry(params: &Value) -> Result<Value, PluginError> {
+    match checked(params) {
+        Err(PluginError::Cancelled) => Err(PluginError::Cancelled),
+        Err(e) => {
+            let problem = failure::plain(&to_failure(&e)).problem;
+            let todo = t("failure.mold.todo");
+            Ok(
+                json!({"schema": crate::reply::SCHEMA, "checked": false, "error": problem, "what_to_do": todo}),
+            )
+        }
+        reply => reply,
+    }
+}

@@ -69,6 +69,7 @@ fn the_silicone_parts_stretch_their_molds_as_stored() {
         let s = StretchSettings {
             out,
             silicone: None,
+            backing: None,
         };
         let got = stretch(&rules, &brep, &s).expect("stretch");
         let necks = want["undercuts"].as_array().expect("undercuts");

@@ -22,9 +22,15 @@ fn check(b: &Brep, out: P, elongation_pct: Option<f64>) -> Stretch {
         name: "test silicone".into(),
         elongation_pct: Some(e),
         source: "test".into(),
+        ..Default::default()
     });
     let rules = mold::rules::rules().expect("rules");
-    stretch(&rules, b, &StretchSettings { out, silicone }).expect("stretch")
+    let settings = StretchSettings {
+        out,
+        silicone,
+        backing: None,
+    };
+    stretch(&rules, b, &settings).expect("stretch")
 }
 
 fn example(name: &str) -> Brep {

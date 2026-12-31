@@ -138,7 +138,8 @@ pub fn steps(c: &Checked) -> Result<Steps, String> {
         material: crate::choices::material_name(&c.shown.material)?,
         mold: c.bodies == 1
             && !mold::rotational::is_rotational(process)
-            && !mold::rubber::is_rubber(process),
+            && !mold::rubber::is_rubber(process)
+            && !mold::silicone_check::is_silicone_check(process),
         ..Steps::default()
     })
 }

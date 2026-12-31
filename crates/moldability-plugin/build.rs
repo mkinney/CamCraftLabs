@@ -40,11 +40,33 @@ fn row_names(here: &Path) -> Result<String, Box<dyn Error>> {
             english.insert(format!("{table}.{id}"), name.to_string());
         }
     }
+    // The user's own resin and filled mix of a silicone mold (CamCraftLabs#961) have a name in the
+    // `mold` crate's catalog and no row, because they have no values.
+    let named = [
+        ("materials.resin-own", "silicone.check.own.resin"),
+        ("materials.filled-own", "silicone.check.own.filled"),
+    ];
+    let catalog = here.join("../mold/src/catalog/en/silicone_check.rs");
+    println!("cargo:rerun-if-changed={}", catalog.display());
+    let source = std::fs::read_to_string(&catalog)?;
+    for (key, id) in named {
+        let start = format!("(\"{id}\", \"");
+        let text = source
+            .split_once(&start)
+            .and_then(|(_, rest)| rest.split_once("\"),"));
+        let (name, _) = text.ok_or_else(|| format!("{}: no text {id}", catalog.display()))?;
+        english.insert(key.to_string(), name.to_string());
+    }
     let (_, mut languages) = locales::read(&here.join("../mold/locales"))?;
     for (_, texts) in &mut languages {
         let own = english.keys().filter_map(|key| {
             let (table, id) = key.split_once('.')?;
-            let text = texts.get(&format!("mold.table.{table}.rows.{id}.name"))?;
+            let catalog_id = named
+                .iter()
+                .find(|(k, _)| k == key)
+                .map(|(_, id)| id.to_string());
+            let catalog_id = catalog_id.unwrap_or(format!("mold.table.{table}.rows.{id}.name"));
+            let text = texts.get(&catalog_id)?;
             Some((key.clone(), text.clone()))
         });
         *texts = own.collect();

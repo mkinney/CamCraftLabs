@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#961: a made-up silicone mold as it stands built beside its part, with the names of a mold builder: the part Body1 30 x 25 x 22 mm, a block of silicone 60 x 50 x 30 mm round it open at the top (8 mm of silicone under the part), and a rigid tray 5 mm thick round the block. Check part with the silicone process checks Body1 alone and then the mold.",
+  "commands": [
+    {"command": "solid.box", "params": {"body_name": "Body1", "corner": [10, 12, 8], "length": 30, "width": 25, "height": 22, "name": "Part"}},
+    {"command": "solid.box", "params": {"body_name": "Silicone", "corner": [0, 0, 0], "length": 60, "width": 50, "height": 30, "name": "Silicone block", "operation": "new"}},
+    {"command": "solid.box", "params": {"corner": [10, 12, 8], "length": 30, "width": 25, "height": 23, "name": "Cavity", "operation": "cut", "targets": ["Silicone"]}},
+    {"command": "solid.box", "params": {"body_name": "Support shell", "corner": [-5, -5, -5], "length": 70, "width": 60, "height": 35, "name": "Tray", "operation": "new"}},
+    {"command": "solid.box", "params": {"corner": [0, 0, 0], "length": 60, "width": 50, "height": 31, "name": "Tray inside", "operation": "cut", "targets": ["Support shell"]}}
+  ]
+}

@@ -83,8 +83,9 @@ pub const ENTRIES: Entries = &[
     ("check.part.casting", "a casting"),
     ("check.part.rotational", "a rotational part"),
     ("check.part.rubber", "a rubber part"),
+    ("check.part.silicone", "a part for a silicone mold"),
     ("check.parting.raised", "The parting plane stands at {to} mm, raised from the part's lowest point at {from} mm: the part stands on an edge rounding or chamfer ({faces} faces) that would hold it in the mold there, so the plane goes to the top of the rounding."),
-    ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational} and {rubber}"),
+    ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational}, {rubber} and {silicone}"),
     ("check.shutoff", "shut-off faces are checked for injection molding only"),
     ("check.threads", "threads: MOLD-THREAD checks injection molding only"),
     // The command line of `mold check` and `mold render`. Commands, options, ids, file formats and the
