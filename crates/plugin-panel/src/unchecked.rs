@@ -6,8 +6,8 @@
 //! turns every button off that it does not turn on itself ([`only`]).
 //! Provenance: our own code.
 
-use crate::rows::{empty_after, path, rows_of};
-use crate::{Cell, Widget, switch};
+use crate::rows::{path, rows_of};
+use crate::{Cell, Widget, kept_rows, switch};
 
 /// The user storage key of [`note`]'s text.
 pub const KEY: &str = "drawn_rows";
@@ -78,7 +78,7 @@ pub fn rows(kept: Option<&str>, id: &str, layout: &'static [Widget]) -> Rows {
     let kept = kept.unwrap_or_default().trim_matches('"');
     let head = head(id);
     let own = kept.split(';').find_map(|n| n.strip_prefix(&head));
-    let counts = own.unwrap_or_default().split_whitespace();
+    let counts = own.unwrap_or_default().split(' ').skip(1);
     for ((.., rows), n) in out.iter_mut().zip(counts) {
         *rows = n.parse().unwrap_or(0);
     }
@@ -86,12 +86,32 @@ pub fn rows(kept: Option<&str>, id: &str, layout: &'static [Widget]) -> Rows {
 }
 
 /// Empties the `rows` that stand under `page`. A table that `page` has no row of is left as it is: another
-/// listener draws it, or it is not of a check, as the run log.
-pub fn under(page: &mut Vec<(String, Cell)>, mut rows: Rows) {
-    rows.retain(|(bind, _, n)| {
-        *n > 0 && page.iter().any(|(p, _)| crate::kept_rows::is_of(p, bind))
-    });
-    empty_after(page, &rows);
+/// listener draws it, or it is not of a check, as the run log. The listener has little fuel, so `page` is read
+/// once for all the tables, and not at all for a design that was never drawn.
+pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
+    if rows.iter().all(|(.., n)| *n == 0) {
+        return;
+    }
+    let mut have: Vec<Option<usize>> = vec![None; rows.len()];
+    // The rows of a table stand together: the next cell is mostly of the same one.
+    let mut at = 0;
+    for (path, _) in page.iter() {
+        let own = |(bind, ..): &(&str, &str, usize)| kept_rows::is_of(path, bind);
+        if !rows.get(at).is_some_and(own) {
+            let Some(other) = rows.iter().position(own) else {
+                continue;
+            };
+            at = other;
+        }
+        if let (Some((_, column, _)), Some(row)) = (rows.get(at), have.get_mut(at)) {
+            *row.get_or_insert(0) += usize::from(path.ends_with(column));
+        }
+    }
+    for ((bind, column, n), had) in rows.iter().zip(have) {
+        for k in had.unwrap_or(*n)..*n {
+            page.push((path(bind, k, column), Cell::Text(String::new())));
+        }
+    }
 }
 
 /// Makes `page`, what a design without a current check shows, the only thing that its panel shows: `rows` are

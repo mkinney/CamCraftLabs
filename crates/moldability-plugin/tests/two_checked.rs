@@ -132,6 +132,9 @@ impl App {
                 let texts = report::shown_over(Some(&self.noted), status);
                 cells = report::later_status_over(&shown.status, &texts);
                 cells.extend(shown.cells);
+                if moldability_plugin::stale::unchecked(last, &now) {
+                    cells.retain(|(p, _)| !p.starts_with("/on/"));
+                }
                 cells.extend(mold_rows::over(Some(&kept.mold), shown.mold));
                 if moldability_plugin::stale::unchecked(last, &now) {
                     unchecked::under(&mut cells, rows.clone());
