@@ -12,6 +12,10 @@ This file records what the Hindi PR adds.
 **Decided.**
 
 - *Words* are in `scripts/plugin-text/senses/hi.json`, each with its gender, because verbs and adjectives follow it.
+- *A word that both plugins use is Machinability's* (`scripts/plugin-text/words/hi.json`, [1106-hindi.md](1106-hindi.md)):
+  *संकरा*, *अलॉय*, *एक्सपोर्ट*, *अधिकतम*, *पेज*, *हिस्सा* for a thick or thin section, *पतली विभाजक दीवार* for the wall
+  between two holes, *ठीक करना* for to fix. `tests/hindi.rs` refuses most of the words that they replace.
+- *The program ends a sentence with the danda*, also where it adds the end itself or takes the first sentence only.
 - *Shop words are the English ones in Devanagari* (*मोल्ड*, *गेट*, *रनर*, *ड्राफ्ट*, *अंडरकट*), as `data/glossary` has them.
   Plain words are Hindi (*दीवार*, *छेद*, *कोना*, *सिकुड़न*).
 - *To freeze is "जमना" and to cure "क्योर होना"*, because a text on silicone or epoxy means the second.

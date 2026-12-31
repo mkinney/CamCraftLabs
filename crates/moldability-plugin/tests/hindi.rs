@@ -52,7 +52,7 @@ fn one_thing_has_one_word() {
 }
 
 /// Words that name another thing here, second spellings, and the digits that a control does not read.
-const NEVER: [(&str, &str); 25] = [
+const NEVER: [(&str, &str); 38] = [
     ("साँचा", "a mold is a मोल्ड"),
     ("साँचे", "a mold is a मोल्ड"),
     ("चेहर", "a face of a part is a फ़ेस"),
@@ -81,6 +81,20 @@ const NEVER: [(&str, &str); 25] = [
     ("७", "a Devanagari digit"),
     ("८", "a Devanagari digit"),
     ("९", "a Devanagari digit"),
+    // The words of Machinability (scripts/plugin-text/words/hi.json).
+    ("सँकर", "narrow is संकरा"),
+    ("एलॉय", "an alloy is अलॉय"),
+    ("मिश्रधातु", "an alloy is अलॉय"),
+    ("निर्यात", "to export is एक्सपोर्ट करना"),
+    ("पृष्ठ", "a page of a source is a पेज"),
+    ("पन्न", "a page of a source is a पेज"),
+    ("अधिक से अधिक", "at most is अधिकतम"),
+    ("शीतक", "a coolant is a कूलेंट"),
+    ("गरम", "one spelling: गर्म"),
+    ("आखिर", "one spelling: आख़िर"),
+    ("जिंक", "one spelling: ज़िंक"),
+    ("धूसर", "grey is ग्रे"),
+    ("सुधारें", "to fix is ठीक करना; सुधार is the fix"),
 ];
 
 #[test]
@@ -102,7 +116,7 @@ fn a_letter_with_a_dot_is_written_one_way() {
 }
 
 /// Texts whose meaning a reading corrected, with the words that carry the meaning.
-const SAYS: [(&str, &str); 28] = [
+const SAYS: [(&str, &str); 32] = [
     // The heel block leans more than the pin, and not less.
     (
         "mold.rule.MOLD-SIDE-ACTION.numbers",
@@ -121,6 +135,16 @@ const SAYS: [(&str, &str); 28] = [
         "mold.rule.RUBBER-HOLE.suggestions.624d24fb.fix",
         "छेद की गहराई घटाएँ",
     ),
+    // Less high, and not smaller.
+    ("rib_tip.tall.why", "दो नीची रिब"),
+    (
+        "mold.rule.MOLD-DRAFT.suggestions.147030f4.fix",
+        "कम गहरी दीवार",
+    ),
+    // The wall between two holes has the name that Machinability gives it.
+    ("hole_edge.pair.what", "पतली विभाजक दीवार"),
+    // The limit is on the number, in both directions: above 0, and no more than 100.
+    ("rubber.hardness.invalid", "0 से अधिक और अधिकतम 100"),
     // The gate moves; it is not taken away.
     ("mold.rule.MOLD-WELD.numbers", "गेट को दूसरी जगह लगाएँ"),
     // The opposite wall must be free to move, and not absent.
@@ -134,7 +158,7 @@ const SAYS: [(&str, &str); 28] = [
     // The depth of the vent, and not of the plastic.
     (
         "mold.rule.MOLD-VENT.numbers",
-        "एसिटल के लिए कैविटी पर वेंट की गहराई",
+        "एसीटल के लिए कैविटी पर वेंट की गहराई",
     ),
     // The runner gets longer, and not wider.
     (
@@ -188,4 +212,20 @@ const SAYS: [(&str, &str); 28] = [
 #[test]
 fn a_corrected_meaning_stays() {
     catalog_words::says("hi", &SAYS);
+}
+
+/// A sentence ends with the danda, and with one only, also where the program adds the end or cuts a
+/// text after its first sentence.
+#[test]
+fn a_sentence_ends_with_one_danda() {
+    use moldability_plugin::{failure, report::sentence, steps::whys};
+    machinability::text::with_language("hi", || {
+        let failed = |why: &str| failure::plain(&failure::Failure::Unsupported(why.into())).problem;
+        for text in ["पूरा हुआ", "पूरा हुआ।"] {
+            assert_eq!(sentence(text), "पूरा हुआ।");
+            assert_eq!(failed(text), "पूरा हुआ।");
+            let why = format!("{} दूसरा वाक्य।", sentence(text));
+            assert_eq!(whys::short("", &why, false), "पूरा हुआ।");
+        }
+    });
 }

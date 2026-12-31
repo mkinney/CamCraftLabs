@@ -3,6 +3,7 @@
 //! Provenance: our own wording of the reasons in data/mold/rules.
 
 use crate::text::t;
+use machinability::text::full_stop;
 
 /// A plain name for a rule whose title does not say what is wrong to someone who is new.
 pub fn title(rule: &str) -> Option<&'static str> {
@@ -67,8 +68,9 @@ pub fn short(rule: &str, why: &str, shot_under: bool) -> String {
         "RUBBER-PARTING-EDGE" => "step.why.rubber-parting-edge",
         "RUBBER-UNDERCUT" => "step.why.rubber-undercut",
         _ => {
-            return match why.split_once(". ") {
-                Some((first, _)) => format!("{first}."),
+            let stop = full_stop();
+            return match why.split_once(&format!("{stop} ")) {
+                Some((first, _)) => format!("{first}{stop}"),
                 None => why.to_string(),
             };
         }
