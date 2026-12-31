@@ -28,10 +28,10 @@ pub struct Bore {
 
 /// The frame of a bore: a point of its axis, the way out, and the direction where angles start.
 #[derive(Clone, Copy)]
-struct Frame {
-    o: P,
-    out: P,
-    x: P,
+pub(super) struct Frame {
+    pub o: P,
+    pub out: P,
+    pub x: P,
 }
 
 impl Frame {
@@ -86,7 +86,7 @@ impl Work {
     }
 
     /// The faces of a bore whose mouth is `mouth`; the loop of a through bore at its other end.
-    fn bore(&mut self, f: Frame, bore: &Bore, mouth: (Loop, Vertex)) -> Option<Loop> {
+    pub(super) fn bore(&mut self, f: Frame, bore: &Bore, mouth: (Loop, Vertex)) -> Option<Loop> {
         let last = bore.wall.len() - 1;
         let mut rings: Vec<(Loop, Vertex)> = Vec::new();
         for p in &bore.wall[..last] {

@@ -77,7 +77,7 @@ fn side(n: &mut Random, h: f64) -> (f64, Vec<Piece>, String) {
 }
 
 /// The side as seen from an axis at `x`, with the top and the bottom of the part at its ends.
-fn seen(start: f64, pieces: &[Piece], h: f64, x: f64) -> Vec<Beside> {
+pub fn seen(start: f64, pieces: &[Piece], h: f64, x: f64) -> Vec<Beside> {
     let mut at = [start, 0.0];
     let turn = |p: [f64; 2]| [p[1], x - p[0]];
     let mut out = vec![Beside::end([0.0, x - start - 200.0], turn(at))];
@@ -229,7 +229,7 @@ pub fn drafted_shape(n: &mut Random) -> Option<Sample> {
 }
 
 /// Both sides of a hole in the plane of two axes, `x` along it.
-fn both(lines: &[Line], x: f64) -> Vec<Line> {
+pub fn both(lines: &[Line], x: f64) -> Vec<Line> {
     let one = |s: f64| {
         let at = move |p: [f64; 2]| [p[0], x + s * p[1]];
         lines.iter().map(move |l| Line(at(l.0), at(l.1)))

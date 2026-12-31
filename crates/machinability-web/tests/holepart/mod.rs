@@ -7,6 +7,7 @@ mod bore;
 mod drafted;
 mod more;
 mod side;
+mod sloped;
 
 use crate::stepgen::{P, Step, X, Y, Z};
 // Each test file takes some of these.
@@ -16,6 +17,7 @@ pub use {
     drafted::{Drafted, drafted},
     more::Rim,
     side::{Piece, sided},
+    sloped::{Slope, on_a_cone, round_edged, sloped},
 };
 
 const DOWN: P = [0.0, 0.0, -1.0];

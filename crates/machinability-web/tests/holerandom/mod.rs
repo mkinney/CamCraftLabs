@@ -6,6 +6,7 @@
 
 pub mod bars;
 pub mod blocks;
+pub mod mouths;
 
 use crate::holepart::{Bore, Cut, End};
 
@@ -157,12 +158,12 @@ pub fn outline(bore: &Bore, from_top: bool) -> Vec<Line> {
 
 /// The piece `i` takes the edge off between a flat face and the side next to it: it is small, it
 /// leans as a chamfer does, both edges bulge out, and beside the hole the side goes on for at least
-/// as much again.
-fn breaks_edge(all: &[Beside], i: usize, hole: [f64; 2]) -> bool {
+/// as much again. It gives the height of that flat face.
+fn breaks_edge(all: &[Beside], i: usize, hole: [f64; 2]) -> Option<f64> {
     let me = all[i].whole();
     let small = me.deep() <= BREAK + 1e-6 && me.wide() <= BREAK + 1e-6 && me.deep() > 1e-6;
     if !small || me.lean() < LEANS || me.lean() > 89.0 || i == 0 || i + 1 == all.len() {
-        return false;
+        return None;
     }
     let (below, above) = (all[i - 1].whole(), all[i + 1].whole());
     // Upwards along the outline the material is on the right: an edge bulges out on a right turn.
@@ -175,16 +176,41 @@ fn breaks_edge(all: &[Beside], i: usize, hole: [f64; 2]) -> bool {
     };
     // Outlines hold (height, distance to the side), which grows away from the material.
     if turn(&below, &me) > 0.0 || turn(&me, &above) > 0.0 {
-        return false;
+        return None;
     }
-    [(below, above), (above, below)].iter().any(|(side, flat)| {
+    let ways = [(below, above, me.1[0]), (above, below, me.0[0])];
+    let found = ways.iter().find(|(side, flat, _)| {
         let [a, b] = side.heights();
         let shared = b.min(hole[1]) - a.max(hole[0]);
         flat.lean() > 70.0
             && side.lean() < me.lean()
             && side.lean() < 44.0
             && shared >= me.deep() - 1e-6
-    })
+    });
+    found.map(|w| w.2)
+}
+
+/// The pieces of the hole that end at the height `z`, and those that are wider than these: they lie
+/// behind that mouth. The second list has all pieces when none ends there.
+fn split_at(hole: &[Line], z: f64) -> (Vec<Line>, Vec<Line>) {
+    let ends = |l: &&Line| l.lean() < 89.0 && [l.0, l.1].iter().any(|p| (p[0] - z).abs() < 1e-6);
+    let mouth: Vec<Line> = hole.iter().filter(ends).copied().collect();
+    let narrow = mouth.iter().flat_map(|l| [l.0[1], l.1[1]]);
+    let narrow = narrow.fold(f64::MAX, f64::min);
+    let wider = |l: &&Line| mouth.is_empty() || !ends(l) && l.0[1].max(l.1[1]) > narrow + 0.01;
+    let behind = hole.iter().filter(wider).copied().collect();
+    (mouth, behind)
+}
+
+/// The least way from the pieces that do not come out at a face to those places of it that are no
+/// nearer to the pieces that do.
+pub fn behind_mouth(free: &[Line], mouth: &[Line], places: &[[f64; 2]]) -> f64 {
+    let far = |of: &[Line], p: [f64; 2]| of.iter().map(|l| l.from(p)).fold(f64::MAX, f64::min);
+    let walls = places.iter().map(|p| (far(free, *p), far(mouth, *p)));
+    walls
+        .filter(|w| w.0 <= w.1)
+        .map(|w| w.0)
+        .fold(f64::MAX, f64::min)
 }
 
 /// The least wall between a hole and what is beside it, and the least distance to any of it, an edge
@@ -193,14 +219,28 @@ pub fn least(hole: &[Line], beside: &[Beside]) -> (f64, f64) {
     let heights = hole.iter().flat_map(|l| [l.0[0], l.1[0]]);
     let span = heights.fold([f64::MAX, f64::MIN], |s, z| [s[0].min(z), s[1].max(z)]);
     let (mut wall, mut any) = (f64::MAX, f64::MAX);
-    for (i, b) in beside.iter().enumerate().filter(|b| b.1.counts) {
-        let pairs = b.lines.iter().flat_map(|l| hole.iter().map(|h| h.apart(l)));
-        let near = pairs.fold(f64::MAX, f64::min);
-        any = any.min(near);
-        if breaks_edge(beside, i, span) {
-            continue;
+    // The top and the bottom count for a part of the hole that does not come out there. The way from
+    // a flat step or a flat end to them is MACH-THIN-WALL's.
+    for z in beside.iter().filter(|b| !b.counts).map(|b| b.whole().0[0]) {
+        let (mouth, behind) = split_at(hole, z);
+        if !mouth.is_empty() {
+            let rim = mouth.iter().flat_map(|l| [l.0, l.1]).filter(|p| p[0] == z);
+            let rim = rim.map(|p| p[1]).fold(0.0, f64::max);
+            let places: Vec<[f64; 2]> = (0..800).map(|i| [z, rim + 0.01 * f64::from(i)]).collect();
+            wall = wall.min(behind_mouth(&behind, &mouth, &places));
         }
-        wall = wall.min(near).min(square(hole, beside, i));
+    }
+    for (i, b) in beside.iter().enumerate().filter(|b| b.1.counts) {
+        let near = |hole: &[Line]| {
+            let pairs = b.lines.iter().flat_map(|l| hole.iter().map(|h| h.apart(l)));
+            pairs.fold(f64::MAX, f64::min)
+        };
+        any = any.min(near(hole));
+        let part = match breaks_edge(beside, i, span) {
+            Some(z) => split_at(hole, z).1,
+            None => hole.to_vec(),
+        };
+        wall = wall.min(near(&part)).min(square(&part, beside, i));
     }
     (wall, any)
 }

@@ -1,7 +1,9 @@
-//! More than 2,000 random parts with holes (MACH-HOLE-EDGE, CamCraftLabs#1618): sides that are
+//! 3,600 random parts with holes (MACH-HOLE-EDGE, CamCraftLabs#1618): sides that are
 //! upright, leaning, drafted, stepped, with chamfers and rounds; bosses and pockets with drafted
 //! walls and round corners; blind bores near the skin of a bar; two holes. Through holes and blind
-//! ones, with a flat end, a drill point, a ball or a round, plain, stepped and sunk. The wall of each
+//! ones, with a flat end, a drill point, a ball or a round, plain, stepped and sunk; and holes of which
+//! only one part comes out at a face: a counterbore or a countersink from the far side under a sloping
+//! top, blind holes beside a chamfer, holes near the round edge of a bar. The wall of each
 //! comes from its numbers (`holerandom`), not from the code of the check. A thin wall with no word
 //! about it is the one wrong answer; false findings are counted from 1.2 times the limit on.
 //! With HOLE_PARTS and HOLE_SEED in the environment it makes more parts, or others.
@@ -16,7 +18,7 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
-use holerandom::{LIMIT, Random, Sample, bars, blocks};
+use holerandom::{LIMIT, Random, Sample, bars, blocks, mouths};
 use holerate::{askew_text, plain_text, thin};
 
 fn number(name: &str, or: u64) -> u64 {
@@ -44,6 +46,7 @@ fn check(kind: &str, share: u64, make: fn(&mut Random) -> Option<Sample>) {
         thin_ones += u64::from(s.wall < LIMIT);
         let what = match told {
             None if s.wall < LIMIT - 2e-3 && !said => "silent",
+            None if s.wall >= 1.2 * LIMIT && said => "not measured",
             Some(_) if s.wall >= 1.2 * LIMIT => "false",
             Some(w) if w > s.wall + 0.05 && !said => "too large",
             Some(w) if w < s.wall - 0.05 => "too small",
@@ -54,9 +57,10 @@ fn check(kind: &str, share: u64, make: fn(&mut Random) -> Option<Sample>) {
     }
     let count = |what: &str| bad.iter().filter(|b| b.0 == what).count();
     let [silent, wrong, large, small] = ["silent", "false", "too large", "too small"].map(count);
+    let unsure = count("not measured");
     println!(
         "{kind}: {parts} parts, {thin_ones} thin; silent {silent}, false {wrong}, \
-         too large {large}, too small {small}"
+         too large {large}, too small {small}, thick and not measured {unsure}"
     );
     let text: Vec<&str> = bad.iter().map(|b| b.1.as_str()).collect();
     assert!(bad.is_empty(), "{kind}\n{}", text.join("\n"));
@@ -80,4 +84,19 @@ fn a_blind_bore_near_the_skin_of_a_bar() {
 #[test]
 fn two_holes_with_any_ends() {
     check("pair", 4, blocks::two_holes);
+}
+
+#[test]
+fn a_wider_part_under_a_sloping_top() {
+    check("under", 5, mouths::under_a_slope);
+}
+
+#[test]
+fn a_blind_or_stepped_hole_beside_a_chamfer() {
+    check("chamfer", 4, mouths::beside_a_chamfer);
+}
+
+#[test]
+fn a_hole_near_the_round_edge_of_a_bar() {
+    check("edge", 3, mouths::near_a_round_edge);
 }
