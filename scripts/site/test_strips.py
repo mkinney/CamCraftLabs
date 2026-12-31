@@ -18,6 +18,8 @@ import home  # noqa: E402
 import strips  # noqa: E402
 
 ROOT = HERE.parent.parent
+# A plugin of another repository has a notice in place of the strip (plugins_page.py).
+WITH = sorted({*home.plugin_names()} - {*home.own_plugins()})
 ENTRY = '[[strip]]\npicture = "{}"\ntext = "t"\nalt = "a"\n'
 
 
@@ -27,7 +29,7 @@ def words(name: str) -> str:
 
 class Strips(unittest.TestCase):
     def test_each_plugin_has_three_small_pictures_with_words(self):
-        for name in home.plugin_names():
+        for name in WITH:
             with self.subTest(plugin=name):
                 html = strips.html(name, "x/")
                 self.assertEqual(re.findall(r'src="([^"]+)"', html), [f"x/{name}/{s['picture']}" for s in strips.steps(name)])
@@ -36,9 +38,9 @@ class Strips(unittest.TestCase):
                     self.assertLessEqual(len(s["text"].split()), 6)
 
     def test_every_picture_is_used_and_in_the_readme(self):
-        self.assertEqual({p.name for p in strips.PICTURES.iterdir()}, {*home.plugin_names(), "README.md", "strip.css"})
+        self.assertEqual({p.name for p in strips.PICTURES.iterdir()}, {*WITH, "README.md", "strip.css"})
         readme = (strips.PICTURES / "README.md").read_text(encoding="utf-8")
-        for name in home.plugin_names():
+        for name in WITH:
             used = {s["picture"] for s in strips.steps(name)}
             self.assertEqual({p.name for p in (strips.PICTURES / name).iterdir()}, used)
             for picture in used:

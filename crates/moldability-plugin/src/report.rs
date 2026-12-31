@@ -289,7 +289,7 @@ pub fn status_after_fix(text: &str) -> Vec<(String, Cell)> {
 
 /// `text` as a sentence: with a full stop when it has no end mark.
 pub fn sentence(text: &str) -> String {
-    if text.ends_with(['.', '!', '?', '。', '！', '？']) {
+    if text.ends_with(['.', '!', '?', '。', '！', '？', '।']) {
         text.to_string()
     } else {
         format!("{text}{}", machinability::text::full_stop())

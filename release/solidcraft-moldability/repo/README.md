@@ -23,8 +23,9 @@ mold there.
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
-CamCraftLabs.
+code (`crates/moldability-plugin`, with the checks in `crates/mold`) and its guide are in
+CamCraftLabs. Report a problem
+[here](https://github.com/mkinney/solidcraft-moldability/issues/new/choose), in this repository.
 
 ![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
@@ -40,7 +41,7 @@ with the dialog's defaults (injection, PP, pull +Z). The install dialog is from 
 
 ## Install
 
-You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.78.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.

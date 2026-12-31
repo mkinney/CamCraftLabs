@@ -5,6 +5,7 @@
 use crate::Check;
 use crate::catalog::{f2, t, tr, without_step};
 use findings::{Fix, ShopReport};
+use machinability::text::full_stop;
 
 /// The process of the check: the casting process, else injection.
 pub fn process(c: &Check) -> String {
@@ -79,5 +80,6 @@ fn for_people(fix: &str) -> String {
     if sentence == fix {
         return fix.to_string();
     }
-    format!("{}.", sentence.trim_end_matches('.'))
+    let sentence = sentence.trim_end_matches(['.', '。', '।']);
+    format!("{sentence}{}", full_stop())
 }

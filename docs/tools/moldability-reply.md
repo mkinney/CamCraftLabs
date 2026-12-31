@@ -1,8 +1,8 @@
 # Calling Moldability from another tool
 
 Moldability's `check` and `fix-draft` entries may be called by other plugins or
-SolidCraft scripts. This contract starts with the next build containing
-CamCraftLabs#984; released 0.3.3 has no `schema`. Reject absent or unsupported
+SolidCraft scripts. This contract starts with
+0.3.4 (CamCraftLabs#984); 0.3.3 and older have no `schema`. Reject absent or unsupported
 schema numbers. Schema **1** applies to the entry result, inside SolidCraft's
 `result` envelope. It versions the reply, independently of the plugin version.
 

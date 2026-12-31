@@ -943,6 +943,13 @@ jobs:
         with:
           name: make-parametric-plugin
           path: package
+      - name: Swap for the largest design (CamCraftLabs#1605)
+        run: |
+          sudo fallocate -l 8G /mnt/corpus-swap
+          sudo chmod 600 /mnt/corpus-swap
+          sudo mkswap /mnt/corpus-swap
+          sudo swapon /mnt/corpus-swap
+          free -m
       - name: Run the plugin on the designs of this part (apply, change each parameter, set it back)
         env:
           PART: ${{ matrix.part }}

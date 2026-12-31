@@ -8,7 +8,7 @@ body:
     validations: {required: true}
   - type: input
     id: solidcraft
-    attributes: {label: SolidCraft version and system, description: "e.g. SolidCraft 0.77.0 on Windows 11"}
+    attributes: {label: SolidCraft version and system, description: "e.g. SolidCraft 0.78.0 on Windows 11"}
   - type: textarea
     id: what
     attributes: {label: What happened, description: "What you did, what you expected, what you saw. For a part you made: the metal, and the sizes that you measured."}
