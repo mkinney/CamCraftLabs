@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#1630 test part 'ball_in_block': a block with a closed hollow in its middle, a full sphere that no cutter reaches. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 40, "corner": [-20, -20, -20]}},
+    {"command": "solid.sphere", "params": {"diameter": 20, "center": [0, 0, 0], "operation": "cut"}}
+  ]
+}
