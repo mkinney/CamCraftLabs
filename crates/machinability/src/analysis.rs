@@ -125,15 +125,18 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
-    hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
-    hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
+    // One look for the floors serves three checks: its probes are a good part of the work on a part
+    // with many pockets.
+    let floors = walls::pocket_floors(brep, &mesh, &acc, s);
+    hits.extend(crate::slot_depth::check(&rules, brep, &floors, s, &mat));
+    hits.extend(walls::deep(&rules, &floors, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
     let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
     let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
     hits.extend(tube_hits);
     hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
-    let small_hits = small::check(&rules, brep, &mesh, &acc, s);
+    let small_hits = small::check(&rules, &floors, s);
     // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
     // feature finding says it, so the same faces are not also reported as an undercut.
     let small_faces: Vec<usize> = small_hits.iter().flat_map(|h| h.faces.clone()).collect();
