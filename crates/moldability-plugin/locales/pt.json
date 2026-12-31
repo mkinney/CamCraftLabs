@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "o achado {n} é {rule}, que este botão não corrige"},
   "error.finding.range": {"from": "7a982bad", "text": "achado {n}: a peça tem os achados 1 a {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: grande demais"},
+  "error.folder_busy": {"from": "abc42f93", "text": "outra execução continua a gravar a sua peça na pasta de trabalho, por isso esta não conseguiu ler a sua; nada foi alterado: execute de novo, com menos execuções ao mesmo tempo"},
   "error.gate": {"from": "6ec95a4c", "text": "Tipo de ponto de injeção: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: vale só para o processo de borracha (defina como 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} não é um destes: none, pick"},

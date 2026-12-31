@@ -7,8 +7,10 @@ settings folder and one work folder, as agents do. Every run must end with the r
 alone: another run must not stop it, and must not give it the part of another design. The settings that
 the user saved must be the same bytes afterwards, and the work folder must have no file but the export.
 Then the user saves settings from the dialog while such calls run, and two dialogs save at the same time:
-what a run saved must stay, and a run that saved nothing must say so.
+what a run saved must stay, and a run that saved nothing must say so. The Moldability plugin has the same
+check with its own [`Plugin`] (crates/moldability-plugin/ci/at_once_check.py).
 """
+import collections
 import concurrent.futures
 import json
 import os
@@ -20,13 +22,15 @@ import dialog  # noqa: E402
 from plugin_ci import first_json, flags, install_zip  # noqa: E402
 
 RUNS, AT_ONCE = 40, 8
+# entry: what rates; designs: the parts; params: two calls of a program; saved: the user data before;
+# number: a field of the dialog, and three values that the user saves; export: the one file that a call
+# leaves, because SolidCraft gives a plugin no way to delete it.
+Plugin = collections.namedtuple("Plugin", "id entry designs params saved number export")
 DESIGNS = ["clean", "sharp_corner", "slot_plate", "deep_hole", "deep_slot", "odd_hole", "thin_wall", "undercut"]
-# The one file that a rating leaves: SolidCraft gives a plugin no way to delete it.
-EXPORT = "machinability-plugin.step"
-# A program's call with settings of its own, and one with none.
-PARAMS = [{}, {"directions": "6", "tool_min_radius": 1}]
-# What the user saved before.
-SAVED = {"settings": {"directions": "6", "tool_min_radius": 2, "language": "en"}, "language": "en"}
+MACHINABILITY = Plugin(
+    "machinability", "rate", DESIGNS, [{}, {"directions": "6", "tool_min_radius": 1}],
+    {"settings": {"directions": "6", "tool_min_radius": 2, "language": "en"}, "language": "en"},
+    ("tool_min_radius", [4, 5, 6]), "machinability-plugin.step")
 # What SolidCraft says when another run saved first.
 NOT_SAVED = "user settings changed"
 
@@ -34,12 +38,13 @@ NOT_SAVED = "user settings changed"
 def answer(reply):
     """What makes a rating the one of its part."""
     found = [(f.get("rule_id"), f.get("at")) for f in reply.get("findings", [])]
-    return json.dumps([reply.get("score"), reply.get("faces"), reply.get("verdict"), found])
+    return json.dumps([reply.get("score"), reply.get("faces"), reply.get("verdict"), reply.get("rules"), found])
 
 
-def jobs():
+def jobs(plugin=MACHINABILITY):
     """The runs: (design, params)."""
-    return [(DESIGNS[i % len(DESIGNS)], PARAMS[i // len(DESIGNS) % 2]) for i in range(RUNS)]
+    n = len(plugin.designs)
+    return [(plugin.designs[i % n], plugin.params[i // n % 2]) for i in range(RUNS)]
 
 
 def compare(alone, runs):
@@ -53,25 +58,25 @@ def compare(alone, runs):
     return fails
 
 
-def left(work):
+def left(work, export=MACHINABILITY.export):
     """The files in the work folder that no run may leave."""
-    return [f"left in the work folder: {n}" for n in sorted(os.listdir(work)) if n != EXPORT]
+    return [f"left in the work folder: {n}" for n in sorted(os.listdir(work)) if n != export]
 
 
-def saved_or_said(dialogs, radius):
-    """The problems of `dialogs` [(the radius it saves, reply or None, error)] that ran at the same time,
-    with `radius` in the settings afterwards."""
-    fails = [f"the dialog with {r} mm: no rating, and not the reason: {error}"
+def saved_or_said(dialogs, value):
+    """The problems of `dialogs` [(the value it saves, reply or None, error)] that ran at the same time,
+    with `value` in the settings afterwards."""
+    fails = [f"the dialog with {r}: no rating, and not the reason: {error}"
              for r, reply, error in dialogs if reply is None and NOT_SAVED not in error]
     kept = [r for r, reply, _ in dialogs if reply is not None]
-    if radius not in kept:
-        fails.append(f"the settings have {radius} mm, and the runs that ended well saved {kept}")
+    if value not in kept:
+        fails.append(f"the settings have {value}, and the runs that ended well saved {kept}")
     return fails
 
 
-def rate(sc, installed, approval, design, params, settings):
+def rate(sc, installed, approval, entry, design, params, settings):
     """(reply or None, error) of one rating in a SolidCraft of its own."""
-    call = {"path": installed, "approval": approval, "entry": "rate", "params": params}
+    call = {"path": installed, "approval": approval, "entry": entry, "params": params}
     p = subprocess.run(sc + ["exec", "--in", design, "plugin.run", json.dumps(call)], capture_output=True,
                        text=True, encoding="utf-8", check=False, timeout=600,
                        env=dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=settings))
@@ -81,34 +86,36 @@ def rate(sc, installed, approval, design, params, settings):
     return reply.get("result", reply), None
 
 
-def main(argv):
+def main(argv, plugin=MACHINABILITY, install=install_zip):
     f = flags(argv[1:], ["--zip", "--designs", "--solidcraft", "--scratch"])
     scratch = os.path.abspath(f["--scratch"])
     settings, work = os.path.join(scratch, "settings"), os.path.join(scratch, "work")
     os.makedirs(os.path.join(settings, "plugin-user-data"))
-    record = os.path.join(settings, "plugin-user-data", "machinability.json")
+    record = os.path.join(settings, "plugin-user-data", f"{plugin.id}.json")
     with open(record, "w", encoding="utf-8") as out:
-        json.dump(SAVED, out)
+        json.dump(plugin.saved, out)
     with open(record, "rb") as r:
         before = r.read()
-    sc, installed, approval, fails = install_zip(f["--zip"], f["--solidcraft"], scratch)
+    sc, installed, approval, fails = install(f["--zip"], f["--solidcraft"], scratch)
 
     def one(job):
         design = os.path.abspath(os.path.join(f["--designs"], f"{job[0]}.sc"))
-        return rate(sc, installed, approval, design, job[1], settings)
+        return rate(sc, installed, approval, plugin.entry, design, job[1], settings)
 
     def together(jobs_now):
         with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
             return list(pool.map(one, jobs_now))
 
-    def by_dialog(radius):
-        return DESIGNS[1], dialog.of_entry(installed, "rate", {"tool_min_radius": radius})
+    field, (first, second, third) = plugin.number
 
-    def saved_radius():
+    def by_dialog(value):
+        return plugin.designs[1], dialog.of_entry(installed, plugin.entry, {field: value})
+
+    def saved_value():
         with open(record, encoding="utf-8") as r:
-            return json.load(r)["settings"]["tool_min_radius"]
+            return json.load(r)["settings"][field]
 
-    todo = jobs()
+    todo = jobs(plugin)
     alone = {}
     for job in {json.dumps(j): j for j in todo}.values():
         reply, error = one(job)
@@ -119,18 +126,18 @@ def main(argv):
     keys = [json.dumps(j) for j in todo]
     bad = compare(alone, [(k, *d) for k, d in zip(keys, together(todo))])
     print(f"{RUNS} ratings, {AT_ONCE} at a time: {RUNS - len(bad)} right")
-    fails += bad + left(work)
+    fails += bad + left(work, plugin.export)
     with open(record, "rb") as r:
         if r.read() != before:
             fails.append("the settings of the user are not as they were")
     # The user saves while programs rate: nobody stops anybody.
-    user, *programs = together([by_dialog(4)] + todo[:AT_ONCE - 1])
-    bad = compare(alone, [(k, *d) for k, d in zip(keys, programs)]) + saved_or_said([(4, *user)], saved_radius())
+    user, *programs = together([by_dialog(first)] + todo[:AT_ONCE - 1])
+    bad = compare(alone, [(k, *d) for k, d in zip(keys, programs)]) + saved_or_said([(first, *user)], saved_value())
     print(f"the dialog beside {AT_ONCE - 1} calls: {'ok' if not bad else 'FAILED'}")
     fails += bad
     # Two dialogs save at the same time.
-    two = together([by_dialog(5), by_dialog(6)])
-    bad = saved_or_said([(5, *two[0]), (6, *two[1])], saved_radius())
+    two = together([by_dialog(second), by_dialog(third)])
+    bad = saved_or_said([(second, *two[0]), (third, *two[1])], saved_value())
     print(f"two dialogs: {sum(d[0] is not None for d in two)} saved: {'ok' if not bad else 'FAILED'}")
     fails += bad
     for e in fails:

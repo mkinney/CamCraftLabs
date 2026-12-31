@@ -83,7 +83,7 @@ LANES: dict[str, Lane] = {
     "machinability_plugin": Lane(
         group="ci",
         source="machinability-plugin.yml",
-        jobs=['machinability_plugin'],
+        jobs=['machinability_plugin', 'machinability_at_once'],
         events=['pull_request', 'push'],
         pull_request=[
             ".github/workflows/ci.yml",

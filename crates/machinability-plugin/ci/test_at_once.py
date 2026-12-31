@@ -32,7 +32,7 @@ class AtOnce(unittest.TestCase):
 
     def test_only_the_export_may_stay(self):
         with tempfile.TemporaryDirectory() as d:
-            for n in [at_once.EXPORT, "machinability-panel-00.json"]:
+            for n in [at_once.MACHINABILITY.export, "machinability-panel-00.json"]:
                 with open(os.path.join(d, n), "w", encoding="utf-8"):
                     pass
             self.assertEqual(at_once.left(d), ["left in the work folder: machinability-panel-00.json"])

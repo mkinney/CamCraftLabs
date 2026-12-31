@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "anmärkning {n} är {rule}, som den här knappen inte åtgärdar"},
   "error.finding.range": {"from": "7a982bad", "text": "anmärkning {n}: detaljen har anmärkningarna 1 till {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: för stort"},
+  "error.folder_busy": {"from": "abc42f93", "text": "en annan körning skriver hela tiden sin del till arbetskatalogen, så den här kunde inte läsa sin egen; inget ändrades: kör igen med färre körningar samtidigt"},
   "error.gate": {"from": "6ec95a4c", "text": "Intagstyp: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: det gäller endast gummiprocessen (sätt det till 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} är inte något av none, pick"},

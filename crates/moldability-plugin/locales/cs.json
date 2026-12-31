@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "nález {n} je {rule}, a ten toto tlačítko neopravuje"},
   "error.finding.range": {"from": "7a982bad", "text": "nález {n}: součást má nálezy 1 až {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: příliš velké"},
+  "error.folder_busy": {"from": "abc42f93", "text": "jiný běh stále zapisuje svůj díl do pracovní složky, proto tento nemohl přečíst svůj; nic se nezměnilo: spusťte ho znovu, s méně běhy současně"},
   "error.gate": {"from": "6ec95a4c", "text": "Typ vtokového ústí: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: platí jen pro proces s pryží (nastavte 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: hodnota {value} není jedna z none, pick"},
