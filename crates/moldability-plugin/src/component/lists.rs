@@ -45,11 +45,7 @@ pub(super) fn draw(now: &Value, entered: bool) -> Result<Option<bool>, PluginErr
         let rows = own_rows(now)?;
         if rows.iter().any(|(.., n)| *n > 0) {
             let failed = failed()?.map(|f| f.as_of(now, fingerprint));
-            let mut page = Vec::new();
-            unchecked::only(&mut page, &LAYOUT, unchecked::Rows::new());
-            page.extend(lists::left(failed.as_ref(), now, &rows));
-            page.truncate(LISTENER_CELLS);
-            draw_over(page)?;
+            draw_over(lists::left(failed.as_ref(), now, &rows))?;
         }
         return Ok(None);
     };

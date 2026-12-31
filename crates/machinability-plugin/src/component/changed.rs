@@ -3,7 +3,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{log, ui_v2 as ui, user_storage};
-use super::{data, lists, say, shape, stored, to_wit, token};
+use super::{data, lists, say, shape, stored, token};
 use crate::lists::LISTENER_CELLS;
 use crate::on;
 use crate::options::{self, PANEL};
@@ -27,7 +27,7 @@ fn draw(now: &Value, entered: bool, mut cells: Vec<(String, Cell)>) -> Result<()
     } else {
         lists::only(now, &mut cells, LISTENER_CELLS)?;
     }
-    ui::set_data(PANEL, &to_wit(cells))
+    lists::draw_over(cells)
 }
 
 /// The user leaves the plugin's workspace: the panel goes with it, so that it does not take half of the
@@ -94,7 +94,7 @@ pub(super) fn changed(params: &Value) -> Result<Value, PluginError> {
         lists::only(&now, &mut cells, LISTENER_CELLS)?;
     }
     if !cells.is_empty() {
-        ui::set_data(PANEL, &to_wit(cells))?;
+        lists::draw_over(cells)?;
     }
     if entered {
         // The other listener does it for an open workspace (component/lists.rs).

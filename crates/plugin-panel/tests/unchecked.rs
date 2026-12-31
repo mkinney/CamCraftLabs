@@ -1,7 +1,7 @@
 //! The panel of a design without a current check shows the page that says so and nothing else (CamCraftLabs#1597).
 //! Provenance: our own tests.
 
-use plugin_panel::unchecked::{note, only, only_within, rows, tail, under};
+use plugin_panel::unchecked::{note, only, only_within, rows, tails, under};
 use plugin_panel::{Cell, Widget as W, label_rows, list_rows, switch, table};
 
 const FIX: [(&str, &str); 2] = [("fix-all", "Fix all"), ("step-next", "Next")];
@@ -144,8 +144,16 @@ fn only_the_page_is_left() {
     let mut one = label_rows("status", ["x"]);
     under(&mut one, rows(Some(&kept), "a", &LAYOUT));
     assert_eq!(one.len(), 3);
-    assert_eq!(
-        tail("findings", 1, &rows(Some(&kept), "a", &LAYOUT)).len(),
-        3
-    );
+    // The rows of one table from a row on, as far as the cells go.
+    for (most, cells) in [(usize::MAX, 3), (2, 2)] {
+        let mut left = vec![];
+        tails(
+            &mut left,
+            &[("findings", 1)],
+            &rows(Some(&kept), "a", &LAYOUT),
+            most,
+        );
+        assert_eq!(left.len(), cells);
+        assert_eq!(left[0].0, "/findings/1/text");
+    }
 }

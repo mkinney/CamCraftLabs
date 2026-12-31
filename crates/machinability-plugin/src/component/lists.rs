@@ -71,7 +71,7 @@ pub(super) fn keep(cells: &[(String, Cell)]) -> Result<Vec<(String, Cell)>, Plug
 
 /// Draws `cells` over the panel's rows. They are not given back one by one: SolidCraft drops the plugin's
 /// memory when the run ends, and a listener has little fuel (CamCraftLabs#1512).
-fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+pub(super) fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     let cells = std::mem::ManuallyDrop::new(to_wit(cells));
     ui::set_data(PANEL, &cells)
 }

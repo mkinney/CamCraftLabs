@@ -27,7 +27,7 @@ const SAY: [&str; 2] = [SAY_FIX, SAY_ALL];
 /// The most cells that a run on a listener's fuel writes for a design without a current check
 /// (CamCraftLabs#1600). An earlier check of it can have left any number of rows; so many stay under half of the
 /// fuel in every language, and the CI measures it with a list of more than 1,000 rows.
-pub const LISTENER_CELLS: usize = 420;
+pub const LISTENER_CELLS: usize = 360;
 
 type Cells = Vec<(String, Cell)>;
 

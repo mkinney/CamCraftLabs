@@ -122,10 +122,7 @@ impl App {
                 own.retain(|(bind, ..)| !lists::LISTS.contains(bind));
                 unchecked::under(&mut cells, own);
                 if rows.iter().any(|(.., n)| *n > 0) {
-                    let mut page = vec![];
-                    unchecked::only(&mut page, &LAYOUT, vec![]);
-                    page.extend(lists::left(failed, &now, &rows));
-                    page.truncate(LISTENER_CELLS);
+                    let page = lists::left(failed, &now, &rows);
                     self.second = page.len();
                     cells.extend(page);
                 }
@@ -172,6 +169,21 @@ fn same(now: &Seen, want: &Seen, what: &str) {
     let other = paths.into_iter().filter(|p| now.get(*p) != want.get(*p));
     let other: Vec<_> = other.map(|p| (p, now.get(p), want.get(p))).collect();
     assert!(other.is_empty(), "{what}: (cell, now, wanted) {other:#?}");
+}
+
+/// `now` without the end of the list in the tab All, and its rows: they stay when the second listener has no cells
+/// left (CamCraftLabs#1600), below more empty rows than a screen shows.
+fn without_end(mut now: Seen) -> (Seen, std::ops::Range<usize>) {
+    let row = |p: &str| {
+        let (k, _) = p.strip_prefix("/findings/")?.split_once('/')?;
+        k.parse::<usize>().ok().filter(|k| *k >= 100)
+    };
+    let rows: BTreeSet<usize> = now.keys().filter_map(|p| row(p)).collect();
+    let first = *rows.first().expect("the end of the list");
+    let stays = first..first + rows.len();
+    assert!(rows.into_iter().eq(stays.clone()), "one piece, at the end");
+    now.retain(|p, _| row(p).is_none());
+    (now, stays)
 }
 
 fn casting() -> Value {
@@ -231,7 +243,13 @@ fn the_earlier_check_leaves_nothing_in_its_panel() {
             app.check("a", &a);
             app.check("b", &b);
             let never = app.open("never");
-            same(&app.open("a"), &never, &format!("{what}, opened"));
+            let mut now = app.open("a");
+            assert!(app.second <= LISTENER_CELLS, "{what}: {}", app.second);
+            if app.second == LISTENER_CELLS {
+                assert_eq!(setting, "casting", "{what}");
+                now = without_end(now).0;
+            }
+            same(&now, &never, &format!("{what}, opened"));
         }
     }
 }
@@ -276,23 +294,8 @@ fn a_very_long_list_leaves_its_end_alone() {
             app.check("b", &checked("boss", &values));
         }
         let never = app.open("never");
-        let mut now = app.open("a");
-        assert_eq!(app.second, LISTENER_CELLS);
-        let row = |p: &str| -> Option<usize> {
-            p.strip_prefix("/findings/")?
-                .split('/')
-                .next()?
-                .parse()
-                .ok()
-        };
-        let left: BTreeSet<usize> = now
-            .keys()
-            .filter_map(|p| row(p))
-            .filter(|k| *k >= 100)
-            .collect();
-        let from = *left.first().expect("the end of the list");
-        assert!(left.iter().copied().eq(from..1500), "from {from}");
-        now.retain(|p, _| row(p).is_none_or(|k| k < 100));
+        let (now, stays) = without_end(app.open("a"));
+        assert_eq!((app.second, stays.end), (LISTENER_CELLS, 1500));
         same(&now, &never, "the rest");
     }
 }
@@ -352,10 +355,6 @@ fn the_glue_asks_and_draws_by_the_rule() {
     assert!(changed.contains("unchecked::under(&mut cells, own_rows(&now)?)"));
     let lists = include_str!("../src/component/lists.rs");
     let within = "unchecked::only_within(&mut page, &LAYOUT, rows, LISTENER_CELLS)";
-    assert!(
-        lists.contains(within)
-            && lists.contains("at_least(own_rows(now)?, ")
-            && lists.contains("page.truncate(LISTENER_CELLS);")
-    );
+    assert!(lists.contains(within) && lists.contains("at_least(own_rows(now)?, "));
     assert!(lists.contains("lists::left(failed.as_ref(), now, &rows)"));
 }
