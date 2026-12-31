@@ -4,6 +4,24 @@
 
 use super::{P, Step, X, Z};
 
+impl Step {
+    /// A cylinder of radius `r` about `z` through `o`.
+    pub fn cylinder(&mut self, o: P, z: P, x: P, r: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("CYLINDRICAL_SURFACE('',#{a},{r:.9})"))
+    }
+    /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
+    pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
+    }
+    /// A torus about `z`: the middle of its tube, of radius `r`, runs `far` from `o`.
+    pub fn torus(&mut self, o: P, z: P, x: P, far: f64, r: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("TOROIDAL_SURFACE('',#{a},{far:.9},{r:.9})"))
+    }
+}
+
 /// The solid of `outline`, listed so that the material lies to the left of each line from one point
 /// to the next (up the outside, down the inside). Points of radius 0 lie on the axis.
 pub fn turned(outline: &[(f64, f64)]) -> String {
