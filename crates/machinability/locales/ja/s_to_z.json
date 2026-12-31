@@ -182,6 +182,7 @@
   "undercut.none": "許可されたどの方向からも届きません。",
   "undercut.part": "一部に届くのは {directions} だけです。",
   "undercut.what": "{kind} 面 {face}({area} mm2)の {percent}% に工具が届きません",
+  "unread.held": "これらのチェックで見つかったことがありますが、プログラムが次の面を読み取れなかったため、判定できませんでした: {faces}。ご自身で確認してください。数字は面の番号です: {list}。",
   "unread.numbers": "ファイルに読み取れなかった面があるため、スコア、寸法、段取り数、別の作り方は示しません: {faces}",
   "unread.verdict": "一部未チェック",
   "unread.what": "面 {face} を読み取れなかったため、チェックしていません",

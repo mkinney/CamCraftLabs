@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "Bu yüze kendiniz bakın: bir freze ona ulaşabilir mi, keskin iç köşeler veya ince duvarlar var mı?",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "Program bunu size söyleyemez.",
   "machinability.rule.MACH-FACE-UNREAD.title": "Yüz kontrol edilmedi",
-  "machinability.rule.MACH-FACE-UNREAD.why": "Program dosyadaki bu yüzü okuyamadı, bu yüzden hiçbir kontrol ona bakmadı. Parçanın geri kalanı kontrol edildi. Bu yüzdeki bir sorun listede yer almaz. Bu yüzün yanındaki bir kontrol eksik olabilir; parçanın puanı ve ölçüsü verilmez.",
+  "machinability.rule.MACH-FACE-UNREAD.why": "Program dosyadaki bu yüzü okuyamadı, bu yüzden hiçbir kontrol ona bakmadı. Bir takımın nereye ulaşabileceği ve bir yerin ne kadar kalın, derin veya geniş olduğu bu yüze bağlı olabilir; bu yüzden bunlar diğer yüzlerde de değerlendirilmez. Yalnızca bu yüze değmeyen bir kapalı kıvrım veya düz havşa için ve ayarların tek başına söyledikleri için sonuç vardır. Parçanın puanı ve ölçüsü verilmez.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "Frezelemenin istenen yüzey kalitesine ulaşmadığı yerde bir ek işlem planlayın: delikler için honlama veya makarayla ezme, düz yüzler için taşlama veya lepleme; malzemeye göre seçin.",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "Başka bir tezgah veya yüzey işleme atölyesi, daha fazla taşıma ve daha yüksek maliyet; makarayla ezme sünek bir metal gerektirir.",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "Bir finiş pasosu planlayın: keskin bir takımla ve daha yavaş ilerlemeyle bir ek kesim, alın frezesiyle işlenen düzlüklerde de silici kesici uç (wiper).",

@@ -124,6 +124,10 @@ pub fn read_to_rate(text: &str) -> Result<Brep, ReadError> {
     read_with(text, DEFLECTION, limits)
 }
 
+/// Why a file with a face that is not read is refused, and not rated without this face.
+const DOUBT: &str = "The part cannot be rated without this face, because another face is missing too, \
+                     or an edge does not lie on the faces that it joins";
+
 /// What a reading takes.
 #[derive(Clone, Copy)]
 struct Limits {
@@ -202,7 +206,7 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
     // a face that was not read would be marked as another one.
     let all_there = listed == b.faces.len() && listed == shell_faces(&entities).len();
     if let Some((_, e)) = unread.first().filter(|_| !all_there) {
-        return Err(e.clone().into());
+        return Err(format!("{e}. {DOUBT}").into());
     }
     if b.faces.iter().all(|f| f.kind == UNREAD) {
         return Err("no face of the part can be read".into());
@@ -285,7 +289,7 @@ fn add_shell(
     if let Some(e) = first
         && !shell_audit::is_sound(cs, &outcomes, &polylines, DEFLECTION / k)
     {
-        return Err(e.into());
+        return Err(format!("{e}. {DOUBT}").into());
     }
     stand_in::turn(&mut b.faces[base..]);
     // Edges with exactly two faces (a seam edge has one face twice and is left out).

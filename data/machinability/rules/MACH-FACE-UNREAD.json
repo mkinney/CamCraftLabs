@@ -1,7 +1,7 @@
 {
   "severity": "note",
   "title": "Face not checked",
-  "why": "The program could not read this face of the file, so no check looked at it. The rest of the part is checked. A problem at this face is not in the list. A check beside it can be incomplete, and no score or size of the part is given.",
+  "why": "The program could not read this face of the file, so no check looked at it. What a tool can reach, and how thick, deep or wide a place is, can depend on this face, so that is not judged on the other faces either. There is a result only for a closed fold or a counterbore that does not touch this face, and for what the settings say by themselves. No score or size of the part is given.",
   "source": "Own rule: a face that is not checked is named (CamCraftLabs#1630)",
   "source_checked": true,
   "suggestions": [

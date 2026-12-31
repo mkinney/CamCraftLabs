@@ -74,35 +74,31 @@ fn a_part_with_no_face_that_can_be_read_is_an_error() {
 }
 
 /// The corner between two walls and the crossing holes of our own parts, with one of the faces unread:
-/// nobody can say what is there, so the part is not "easy", and the reason says that a check beside the
-/// face can be incomplete. The findings on the other faces stay.
+/// nobody can say what is there, so the part is not "easy", no such finding stands, and the answer
+/// says that it is not judged.
 #[test]
 fn a_finding_beside_an_unread_face_leaves_no_easy_part() {
+    let said = "not judged on the other faces either";
     for (part, faces) in [("thick_outline", &[5, 6][..]), ("turned_pin", &[7])] {
         let dir = concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../data/machinability/other-ways"
         );
         let text = std::fs::read_to_string(format!("{dir}/{part}.step")).expect(part);
-        let analyzed = |text: &str| {
-            let b = step::read_to_rate(text).expect(part);
-            analyze(part, &b, &Settings::default()).expect(part)
-        };
-        let whole = analyzed(&text);
-        let kept = |a: &machinability::Analysis, out: usize| -> Vec<Vec<usize>> {
-            let marks = a.marks.iter().filter(|m| !m.faces.contains(&out));
-            let corners = marks.filter(|m| m.rule_id == "MACH-SHARP-CORNER");
-            corners.map(|m| m.faces.clone()).collect()
-        };
         for &k in faces {
             let hurt = stepgen::damage::damage(&text, k, stepgen::damage::Damage::Offset, 900_001);
-            let a = analyzed(&hurt);
+            let b = step::read_to_rate(&hurt).expect(part);
+            let a = analyze(part, &b, &Settings::default()).expect(part);
             assert_eq!(a.unread, [k], "{part}");
-            assert!(a.score.is_nan() && !a.verdict.contains("easy"), "{part}");
-            let own = a.report.findings.iter().find(|f| f.rule_id == RULE);
-            let why = &own.expect("finding").why.text;
-            assert!(why.contains("beside it can be incomplete"), "{why}");
-            assert_eq!(kept(&a, k), kept(&whole, k), "{part} {k}");
+            assert!(
+                a.score.is_nan() && a.verdict == "not fully checked",
+                "{part}"
+            );
+            assert_eq!(a.report.findings.len(), 1, "{:?}", a.report.findings);
+            let own = &a.report.findings[0];
+            assert_eq!(own.rule_id, RULE);
+            let why = &own.why.text;
+            assert!(why.contains(said), "{part} {k}: {why}");
         }
     }
 }

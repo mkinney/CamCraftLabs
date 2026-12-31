@@ -182,6 +182,7 @@
   "undercut.none": "Aucune direction autorisée ne l'atteint.",
   "undercut.part": "Seules les directions {directions} en atteignent une partie.",
   "undercut.what": "la face {face} ({kind}, {area} mm2) est inaccessible à {percent}%",
+  "unread.held": "Ces contrôles ont trouvé quelque chose, mais cela n'a pas pu être jugé, car le programme n'a pas pu lire ces faces : {faces}. Regardez-le vous-même ; les nombres sont des faces : {list}.",
   "unread.numbers": "Aucun score, aucune dimension, aucun nombre de prises de pièce ni aucune autre façon de fabriquer la pièce n'est donné, car le fichier contient des faces qui n'ont pas pu être lues : {faces}",
   "unread.verdict": "pas entièrement vérifié",
   "unread.what": "la face {face} n'a pas pu être lue, elle n'est donc pas vérifiée",

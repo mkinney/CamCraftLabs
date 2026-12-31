@@ -72,10 +72,38 @@ fn lose(text: &str, id: &str, k: usize) -> String {
     set(text, id, &own.replacen(&refs(&own)[k], LOST, 1))
 }
 
-/// The faces of the one shell, in its order.
+/// The text with each entity on one line, as `Step::text` writes it: other writers break a long one.
+pub fn one_line(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
+    while let Some(first) = lines.next() {
+        let mut all = first.to_string();
+        while all.starts_with('#') && !all.ends_with(';') {
+            let Some(more) = lines.next() else { break };
+            all.push_str(more);
+        }
+        if all.starts_with('#') {
+            for (old, new) in [
+                (" =", "="),
+                ("= ", "="),
+                ("( ", "("),
+                (" (", "("),
+                (", ", ","),
+            ] {
+                all = all.replace(old, new);
+            }
+        }
+        out.push_str(&all);
+        out.push('\n');
+    }
+    out
+}
+
+/// The faces of the shells, in their order.
 pub fn faces(text: &str) -> Vec<String> {
-    let shell = text.lines().find(|l| l.contains("CLOSED_SHELL"));
-    refs(shell.and_then(|l| l.split_once('=')).expect("shell").1)
+    let shells = text.lines().filter(|l| l.contains("=CLOSED_SHELL"));
+    let each = shells.filter_map(|l| l.split_once('='));
+    each.flat_map(|(_, args)| refs(args)).collect()
 }
 
 /// `text` with the face `k` damaged. `new` is a number that no entity has yet.

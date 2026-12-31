@@ -182,6 +182,7 @@
   "undercut.none": "Nessuna direzione ammessa la raggiunge.",
   "undercut.part": "Solo queste direzioni ne raggiungono una parte: {directions}.",
   "undercut.what": "faccia {face} ({kind}, {area} mm2): {percent}% non raggiungibile",
+  "unread.held": "Questi controlli hanno trovato qualcosa, ma non è stato possibile giudicarlo, perché il programma non ha potuto leggere queste facce: {faces}. Verificare di persona; i numeri sono facce: {list}.",
   "unread.numbers": "Non sono indicati punteggio, dimensioni, numero di piazzamenti né un altro modo di realizzare il pezzo, perché il file contiene facce che non è stato possibile leggere: {faces}",
   "unread.verdict": "non controllato del tutto",
   "unread.what": "la faccia {face} non è stata letta, quindi non è controllata",

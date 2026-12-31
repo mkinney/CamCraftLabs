@@ -89,7 +89,11 @@ fn a_surface_that_is_not_read_is_named_however_the_file_writes_it() {
 fn a_lost_face_beside_a_named_one_refuses_the_file() {
     let text = damage(&block().step(), 1, Damage::NoSurface, 0);
     for d in ALL.into_iter().filter(|d| d.is_named()) {
-        refused(&damage(&text, FLOOR, d, 9001), FLOOR, &format!("{d:?}"));
+        let both = damage(&text, FLOOR, d, 9001);
+        refused(&both, FLOOR, &format!("{d:?}"));
+        let v = answer(&both);
+        let e = v["error"].as_str().expect("error");
+        assert!(e.contains("cannot be rated without this face"), "{e}");
     }
 }
 
@@ -154,6 +158,9 @@ fn a_damaged_edge_far_away_is_no_part_of_20_km() {
     );
     assert_ne!(far, text);
     refused(&far, FLOOR, "far");
+    let v = answer(&far);
+    let e = v["error"].as_str().expect("error");
+    assert!(e.contains("cannot be rated without this face"), "{e}");
 }
 
 /// Numbers that look random and are the same in each run (xorshift, textbook).
@@ -206,18 +213,6 @@ fn others(v: &Value) -> Vec<String> {
         .collect()
 }
 
-/// The web of a hole to the nearest side that was read, where a side that was not read is nearer: true,
-/// and not what the whole part has.
-fn is_next_side(f: &str, whole: &[String]) -> bool {
-    let start = |f: &str| {
-        let v: Value = serde_json::from_str(f).expect("finding");
-        let what = v["what"].as_str().expect("what").to_string();
-        let of_hole = v["rule_id"] == "MACH-HOLE-EDGE";
-        of_hole.then(|| what.split(" leaves ").next().map(String::from))
-    };
-    start(f).is_some_and(|x| whole.iter().any(|w| start(w).as_ref() == Some(&x)))
-}
-
 /// 300 made-up files with one to three damaged faces, whose right answer is known from what was done to
 /// them. A face whose surface is missing, with nothing else wrong, is CamCraftLabs#1656: such files are
 /// made up too, and only counted.
@@ -261,7 +256,7 @@ fn a_sweep_of_damaged_files_names_the_right_faces_or_refuses() {
             let whole = answer(&good);
             let all = others(&whole);
             for f in others(&v) {
-                assert!(all.contains(&f) || is_next_side(&f, &all), "{what}: {f}");
+                assert!(all.contains(&f), "{what}: {f}");
                 kept += 1;
             }
             let bad = |f: &&Value| {

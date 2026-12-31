@@ -81,7 +81,7 @@
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.fix": "请自己查看这个面：刀具能否到达，是否有尖锐的内角或薄壁？",
   "machinability.rule.MACH-FACE-UNREAD.suggestions.a588763d.trade_off": "程序无法告诉您。",
   "machinability.rule.MACH-FACE-UNREAD.title": "未检查的面",
-  "machinability.rule.MACH-FACE-UNREAD.why": "程序无法读取文件中的这个面，因此没有任何检查查看过它。零件的其余部分已检查。这个面上的问题不会出现在列表中。此面旁边的检查可能不完整，并且不给出零件的评分和尺寸。",
+  "machinability.rule.MACH-FACE-UNREAD.why": "程序无法读取文件中的这个面，因此没有任何检查查看过它。刀具能到达哪里，以及某处有多厚、多深或多宽，都可能取决于这个面，因此在其他面上也不作判断。只有不接触此面的闭合折边或沉孔，以及仅由设置就能得出的内容，才有结果。不给出零件的评分和尺寸。",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.fix": "在铣削达不到所需表面光洁度处安排第二道工艺：内孔用珩磨或滚压，平面用磨削或研磨，并根据材料选择。",
   "machinability.rule.MACH-FINISH.suggestions.45b63ce3.trade_off": "需要另一台机床或精加工车间，周转更多，成本更高；滚压要求金属有延展性。",
   "machinability.rule.MACH-FINISH.suggestions.577cdfd3.fix": "安排一次精加工走刀：用锋利刀具以较慢进给多切削一次，面铣的平面上使用修光刀片。",

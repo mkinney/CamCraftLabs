@@ -216,7 +216,13 @@ pub const ENTRIES: Entries = &[
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
     // A face that the reader could not read (MACH-FACE-UNREAD).
     // `unread.numbers` stands where the setups and the size stand, and gets a full stop there; `{faces}`
-    // are face numbers. `unread.verdict` stands in place of a verdict of the score.
+    // are face numbers. `unread.verdict` stands in place of a verdict of the score. `{list}` in
+    // `unread.held` is the titles of checks, each with its face numbers: `sharp inside corner: 5, 7`.
+    (
+        "unread.held",
+        "These checks found something, but it could not be judged, because the program could not read \
+         these faces: {faces}. Look at it yourself; the numbers are faces: {list}.",
+    ),
     (
         "unread.numbers",
         "No score, size, number of setups or other way to make the part is given, because the file has \

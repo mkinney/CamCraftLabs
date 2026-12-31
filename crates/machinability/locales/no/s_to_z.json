@@ -182,6 +182,7 @@
   "undercut.none": "Ingen tillatt retning når den.",
   "undercut.part": "Bare {directions} når en del av den.",
   "undercut.what": "{percent}% av flate {face} ({kind}, {area} mm2) kan ikke nås",
+  "unread.held": "Disse kontrollene fant noe, men det kunne ikke vurderes, fordi programmet ikke kunne lese disse flatene: {faces}. Se på det selv; tallene er flater: {list}.",
   "unread.numbers": "Det gis ingen poengsum, størrelse, antall oppspenninger eller annen måte å lage delen på, fordi filen har flater som ikke kunne leses: {faces}",
   "unread.verdict": "ikke fullt kontrollert",
   "unread.what": "flate {face} kunne ikke leses, så den er ikke kontrollert",

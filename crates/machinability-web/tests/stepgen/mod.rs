@@ -16,6 +16,8 @@ pub const Z: P = [0.0, 0.0, 1.0];
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod damage;
 #[allow(dead_code)]
+pub mod flats;
+#[allow(dead_code)]
 pub mod solids;
 #[allow(dead_code)]
 pub mod whole;
