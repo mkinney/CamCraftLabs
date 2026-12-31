@@ -309,7 +309,7 @@ fn harden_hits(brep: &Brep, s: &Settings) -> Vec<Hit> {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
     let (_, mat) = material::lookup(&s.material).unwrap_or_else(|e| panic!("{e}"));
     let mesh = Mesh::from_brep(brep);
-    let acc = access::compute(&mesh, s);
+    let acc = access::compute(brep, &mesh, s);
     check(&r, brep, &mesh, &acc, s, &mat)
 }
 

@@ -12,7 +12,7 @@ use crate::edgegeo::{self, Round};
 use crate::geom::{V, add, dot, scale, sub, unit};
 use crate::holefix::{Action, EDGE_ROUND, Edit, finding};
 use crate::settings::{Settings, label};
-use crate::text::{f0, f1, f2, tr};
+use crate::text::{f0, f1, tr};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::f64::consts::FRAC_PI_2;
@@ -114,7 +114,7 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
 pub fn words(b: &Bevel) -> String {
     tr!(
         "fix.chamfer.what",
-        r = f2(b.radius),
+        r = crate::edges::radius_words(b.radius),
         deg = f0(b.tool),
         side = b.from
     )
