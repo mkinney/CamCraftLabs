@@ -1,0 +1,15 @@
+{
+  "note": "CamCraftLabs#1643 example: a mounting bracket, 90 x 60 x 12, corners R8, a 40 x 24 window with R6 corners and four D6.5 holes 12 from the edges. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 90, "width": 60, "height": 12, "corner": [0, 0, 0], "name": "Bracket"}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 6.0], [0, 60, 6.0], [90, 0, 6.0], [90, 60, 6.0]], "radius": 8}},
+    {"command": "sketch.create", "params": {"plane": "XY", "offset": "13", "name": "Window sketch"}},
+    {"command": "sketch.rectangle.rounded", "params": {"p0": [25, 18], "p1": [65, 42], "radius": 6}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 14, "direction": "negative", "name": "Window", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [12, 12, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [78, 12, -1], "name": "Hole 2", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [12, 48, -1], "name": "Hole 3", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.5, "height": 14, "base": [78, 48, -1], "name": "Hole 4", "operation": "cut"}}
+  ]
+}

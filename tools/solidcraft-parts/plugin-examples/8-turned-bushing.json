@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1643 example: a flanged bushing: flange D50 x 8, sleeve D30, 45 long in all, bore D10. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.cylinder", "params": {"diameter": 50, "height": 8, "base": [0, 0, 0], "name": "Flange"}},
+    {"command": "solid.cylinder", "params": {"diameter": 30, "height": 37, "base": [0, 0, 8], "name": "Sleeve", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 10, "height": 47, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}}
+  ]
+}

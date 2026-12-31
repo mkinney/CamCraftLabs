@@ -14,6 +14,7 @@ import re
 import shutil
 import zlib
 
+import example_files
 import workshop
 
 # The owner's first condition: every plugin repository holds these files.
@@ -131,7 +132,7 @@ def refresh(repo, template, license_path):
     taken from the reviewed copy. Returns the files that were there and are not
     allowed (now removed)."""
     have = files_of(repo)
-    dropped = sorted(rel for rel in have - ALLOWED if not IMAGE.fullmatch(rel))
+    dropped = sorted(rel for rel in have - ALLOWED - example_files.of(have) if not IMAGE.fullmatch(rel))
     for rel in KEPT - have:
         shutil.copyfile(os.path.join(template, rel), os.path.join(repo, rel))
     for rel in have - KEPT:
@@ -335,13 +336,16 @@ def check_readme_images(repo, images, listed=()):
 def only_allowed(repo, tag=None):
     found = files_of(repo)
     images = {rel for rel in found if IMAGE.fullmatch(rel)}
-    extra, missing = sorted(found - ALLOWED - images), sorted(CORE - found)
+    examples = example_files.of(found)
+    extra, missing = sorted(found - ALLOWED - images - examples), sorted(CORE - found)
     if extra or missing:
         raise SystemExit(f"the plugin repository must hold the core files and only its "
                          f"template's files: extra {extra}, missing {missing}")
     images |= {rel for rel in found & ALLOWED if rel.endswith(".png")}
-    for rel in sorted(images):
+    shown = {rel for rel in examples if rel.endswith(".png")}  # on the page of the examples
+    for rel in sorted(images | shown):
         check_image(repo, rel)
+    example_files.check(repo, examples, SECRETS)
     manifest = workshop.check_repo(repo, tag)
     for rel in sorted(found - images):
         with open(os.path.join(repo, rel), encoding="utf-8", errors="replace") as f:
@@ -349,4 +353,4 @@ def only_allowed(repo, tag=None):
                 for pattern, what in SECRETS:
                     if pattern.search(line):
                         raise SystemExit(f"{rel}:{n} looks like {what}; nothing goes public until it is removed")
-    check_readme_images(repo, images, {e["path"] for e in manifest["files"] if "path" in e})
+    check_readme_images(repo, images | shown, shown | {e["path"] for e in manifest["files"] if "path" in e})

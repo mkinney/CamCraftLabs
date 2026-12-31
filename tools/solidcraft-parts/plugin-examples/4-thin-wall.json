@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1643 example: a spacer bar, 70 x 30 x 15, with two D8 holes; the middle of the second is 4.8 from the side, so the wall is 0.8. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 70, "width": 30, "height": 15, "corner": [0, 0, 0], "name": "Spacer bar"}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 7.5], [0, 30, 7.5], [70, 0, 7.5], [70, 30, 7.5]], "radius": 5}},
+    {"command": "solid.cylinder", "params": {"diameter": 8, "height": 17, "base": [17, 15, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 8, "height": 17, "base": [53, 4.8, -1], "name": "Hole 2", "operation": "cut"}}
+  ]
+}

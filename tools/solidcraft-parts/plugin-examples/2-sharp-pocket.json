@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1643 example: a tray, 80 x 60 x 16, with a 44 x 28 pocket 8 deep whose four upright corners are sharp, and four D5.5 holes. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 16, "corner": [0, 0, 0], "name": "Tray"}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 8.0], [0, 60, 8.0], [80, 0, 8.0], [80, 60, 8.0]], "radius": 6}},
+    {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [9, 9, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [71, 9, -1], "name": "Hole 2", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [9, 51, -1], "name": "Hole 3", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5.5, "height": 18, "base": [71, 51, -1], "name": "Hole 4", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 44, "width": 28, "height": 9, "corner": [18, 16, 8], "name": "Pocket", "operation": "cut"}}
+  ]
+}

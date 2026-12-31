@@ -1,0 +1,15 @@
+{
+  "note": "CamCraftLabs#1643 example: the housing plate with both pockets in the top. Our own design; lengths in mm.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 50, "height": 24, "corner": [0, 0, 0], "name": "Housing"}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 12.0], [0, 50, 12.0], [80, 0, 12.0], [80, 50, 12.0]], "radius": 6}},
+    {"command": "sketch.create", "params": {"plane": "XY", "offset": "25", "name": "Top pocket sketch"}},
+    {"command": "sketch.rectangle.rounded", "params": {"p0": [10, 11], "p1": [36, 39], "radius": 5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 9, "direction": "negative", "name": "Top pocket", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XY", "offset": "25", "name": "Second pocket sketch"}},
+    {"command": "sketch.rectangle.rounded", "params": {"p0": [44, 11], "p1": [70, 39], "radius": 5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 9, "direction": "negative", "name": "Second pocket", "operation": "cut"}}
+  ]
+}

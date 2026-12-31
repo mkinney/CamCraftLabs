@@ -1,0 +1,29 @@
+{
+  "note": "CamCraftLabs#1643 example: a mounting plate, 80 x 50 x 14, that stands on its long edge: a 40 x 22 pocket 6 deep in the side at y = 14 and four D6.5 holes through the thickness (on the XZ plane the second sketch coordinate is -Z). Our own design; lengths in mm.",
+  "commands": [
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "0", "name": "Plate sketch"}},
+    {"command": "sketch.rectangle.rounded", "params": {"p0": [0, -50], "p1": [80, 0], "radius": 6}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 14, "direction": "positive", "name": "Plate"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "15", "name": "Pocket sketch"}},
+    {"command": "sketch.rectangle.rounded", "params": {"p0": [20, -36], "p1": [60, -14], "radius": 5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 7, "direction": "negative", "name": "Pocket", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "-1", "name": "Hole 1 sketch"}},
+    {"command": "sketch.circle.center", "params": {"center": [10, -10], "diameter": 6.5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 16, "direction": "positive", "name": "Hole 1", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "-1", "name": "Hole 2 sketch"}},
+    {"command": "sketch.circle.center", "params": {"center": [70, -10], "diameter": 6.5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 16, "direction": "positive", "name": "Hole 2", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "-1", "name": "Hole 3 sketch"}},
+    {"command": "sketch.circle.center", "params": {"center": [10, -40], "diameter": 6.5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 16, "direction": "positive", "name": "Hole 3", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "offset": "-1", "name": "Hole 4 sketch"}},
+    {"command": "sketch.circle.center", "params": {"center": [70, -40], "diameter": 6.5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 16, "direction": "positive", "name": "Hole 4", "operation": "cut"}}
+  ]
+}
