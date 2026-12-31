@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#1618, CamCraftLabs#1620: the least wall beside a hole is found on SolidCraft's own geometry, a little under 1 mm, and not a little over it: a D6 hole in a D30 bar (15 - 11.02 - 3 = 0.98 mm; 1.02 mm at 10.98), the round end of a slot (5.98 - 5 = 0.98 mm; 1.02 mm at 6.02), two D6 holes at a right angle (6.98 - 6 = 0.98 mm), and the D14 rim of a countersink (7.98 - 7 = 0.98 mm).",
+  "description": "CamCraftLabs#1618, CamCraftLabs#1620: the least wall beside a hole is found on SolidCraft's own geometry, a little under 1 mm, and not a little over it: a D6 hole in a D30 bar (15 - 11.02 - 3 = 0.98 mm; 1.02 mm at 10.98), a D6 cross hole through such a bar (15 - 11.5 - 3 = 0.50 mm), the round end of a slot (5.98 - 5 = 0.98 mm; 1.02 mm at 6.02), two D6 holes at a right angle (6.98 - 6 = 0.98 mm), and the D14 rim of a countersink (7.98 - 7 = 0.98 mm).",
   "design": "clean.sc",
   "steps": [
     {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
@@ -11,6 +11,10 @@
     {"command": "solid.cylinder", "params": {"radius": 3, "height": 12, "base": [10.98, 0, -1], "operation": "cut", "targets": ["Bar 2"]}},
     {"entry": "rate", "params": {}, "expect": {"bodies": ["Bar 2"], "finding_count": 0, "not_measured": []}},
     {"command": "solid.remove", "params": {"bodies": ["Bar 2"]}},
+    {"command": "solid.cylinder", "params": {"radius": 15, "height": 20, "base": [0, 0, 0], "body_name": "Collar"}},
+    {"command": "solid.cylinder", "params": {"radius": 3, "height": 40, "base": [11.5, -20, 10], "axis": [0, 1, 0], "operation": "cut", "targets": ["Collar"]}},
+    {"entry": "rate", "params": {}, "expect": {"bodies": ["Collar"], "rules": {"MACH-HOLE-EDGE": 1}, "not_measured": []}},
+    {"command": "solid.remove", "params": {"bodies": ["Collar"]}},
     {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "Slot"}},
     {"command": "solid.box", "params": {"length": 19.82, "width": 10, "height": 22, "corner": [5.98, 15, -1], "operation": "cut", "targets": ["Slot"]}},
     {"command": "solid.cylinder", "params": {"radius": 5, "height": 22, "base": [5.98, 20, -1], "operation": "cut", "targets": ["Slot"]}},
