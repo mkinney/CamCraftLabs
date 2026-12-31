@@ -5,7 +5,7 @@ Provenance: our own design. Normally run through `scripts/site/build.sh`.
     python3 -I scripts/site/build_site.py --out OUT --gh gh.json [--live [ID=]DIR ...] [--commit SHA]
 
 --gh    issue and PR data from fetch_gh.py (the index status is computed from it)
---live  a built browser page; it is copied to <out>/<ID>/ with the banner added. Give it once for
+--live  a built browser page; it is copied to <out>/<ID>/ with its line (sitelib.LINES) added. Give it once for
         each page. A bare DIR is the nclint-web page (ID nclint-web).
 """
 
@@ -79,16 +79,18 @@ def live_arg(value: str) -> tuple[str, Path]:
 
 
 def add_live_page(live: Path, dest: Path, commit: str) -> None:
-    """Copy a built browser page and add the banner, the build commit and a link home."""
+    """Copy a built browser page and add its line, a link home and, at the end, the build commit."""
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(live, dest)
     index = dest / "index.html"
     html = index.read_text(encoding="utf-8")
-    if "<main>" not in html:
-        raise SystemExit(f"build_site: the {dest.name} page has no <main>; cannot add the banner")
+    if "<main>" not in html or "</main>" not in html:
+        raise SystemExit(f"build_site: the {dest.name} page has no <main>; cannot add its line")
     nav = '<p><a href="../">All tools</a></p>'
-    html = html.replace("<main>", f"<main>\n{sl.banner(commit)}\n{nav}", 1)
+    html = html.replace("<main>", f"<main>\n{sl.banner(dest.name)}{nav}", 1)
+    top, end = html.rsplit("</main>", 1)
+    html = f"{top}{sl.build_line(commit)}\n</main>{end}"
     index.write_text(html, encoding="utf-8")
     with open(dest / "style.css", "a", encoding="utf-8") as f:
         f.write(sl.BANNER_CSS)
@@ -178,7 +180,7 @@ def status_html(entries: list[dict], repo: str, commit: str) -> str:
         f'<a href="https://github.com/{escape(repo)}">the repository</a>.</p></footer>'
     )
     body = head + "\n".join(sections) + "\n" + foot
-    return sl.page("Tool status and evidence", body, commit, depth=1)
+    return sl.page("Tool status and evidence", body, commit, depth=1, here="status")
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:

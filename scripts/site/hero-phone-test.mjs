@@ -52,9 +52,10 @@ function look(start, width) {
     hero: hero && box(hero),
     start: btn && box(btn),
     card: hero ? css(hero, "backgroundColor") : "",
-    commit: document.querySelector(".labs-banner code")?.textContent ?? "",
-    banner: [".labs-banner code", ".labs-banner"].map((q) => document.querySelector(q)).filter(Boolean)
-      .map((e) => box(e).right - parseFloat(css(e, "paddingRight")) - parseFloat(css(e, "borderRightWidth"))),
+    line: document.querySelector(".labs-banner")?.innerText.trim() ?? "",
+    commit: document.querySelector(".labs-build code")?.textContent ?? "",
+    under: [...document.querySelectorAll("main > *, body > section")].map((e) => box(e).bottom)
+      .every((b) => b <= (document.querySelector(".labs-build")?.getBoundingClientRect().bottom ?? 0)),
     strip: [...document.querySelectorAll(".labs-hero .labs-strip img")].map((e) => ({ ...box(e), loaded: e.naturalWidth > 0 })),
     drawings: [...document.querySelectorAll(".labs-hero svg")].map(box),
     thumbs: [...document.querySelectorAll(".labs-thumb")].map(box),
@@ -68,6 +69,9 @@ function look(start, width) {
 
 // The rules for one page, light or dark.
 function check(s, { path, width, height, dark }) {
+  assert.match(s.line, /can be wrong, so check them\.$/, "the line at the top says to check the results");
+  assert.match(s.commit, /^[0-9a-f]{8}$/, "the build commit is short");
+  assert.ok(s.under, "the build commit is not at the end of the page");
   assert.ok(s.wide <= width, `it scrolls sideways: ${s.wide} px wide; past the screen: ${s.over.join("; ") || "nothing found"}`);
   for (const [fill, card] of s.grounds) assert.equal(fill, card, "the ground of the part picture is not the card's");
   for (const [fill, stroke] of s.balls) assert.ok(fill === "none" && stroke !== "none", `a ball of the sketch is not an outline: ${fill}, ${stroke}`);
@@ -82,8 +86,6 @@ function check(s, { path, width, height, dark }) {
     }
     return;
   }
-  assert.match(s.commit, /^[0-9a-f]{40}$/, "the banner has the whole commit: the longest word of the page");
-  assert.ok(s.banner[0] <= s.banner[1] + 0.5, `the commit runs out of the banner: ${s.banner.map(Math.round).join(" > ")} px`);
   assert.ok(s.hero, "no picture at the top");
   assert.ok(s.hero.width > 0 && s.hero.left >= 0 && s.hero.right <= width, `the picture is not in view: ${JSON.stringify(s.hero)}`);
   for (const d of s.drawings) assert.ok(d.height >= 80 && d.width >= 120, `the drawing is too small to see: ${JSON.stringify(d)}`);

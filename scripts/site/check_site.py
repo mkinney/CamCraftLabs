@@ -5,9 +5,9 @@ Provenance: our own design. Run by CI after the build, and by the unit tests.
     python3 -I scripts/site/check_site.py OUT
 
 Checks: the index and the nclint-web page exist, every link of every page resolves inside the
-output (external links go to github.com only; a script never loads from outside), every page has the
-evaluation banner and the same build commit (not "unknown"; a short one of at least 7
-characters is a prefix of the full one), and no text file has a home path, an
+output (external links go to github.com only; a script never loads from outside), every page has its own
+line of sitelib.LINES (a page that no entry covers fails, and so do the old words, OLD_WORDS) and, once, the
+same build commit (not "unknown"): 8 letters that link the whole commit, and no text file has a home path, an
 e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
 A bare dotted name in a page or other text file is a host name unless its last label is a known file
 extension or it is exactly the file name of a CamCraft post or machine (`data/support/posts.toml`,
@@ -23,7 +23,7 @@ finding cards (CamCraftLabs#269). The script link.js, which gets a part from a l
 The translated docs under docs/ (CamCraftLabs#768) have their own lists: DOCS_LINK_HOSTS, DOCS_TEXT_HOSTS and
 DOCS_HOME_PATH, and no bare-name rule (docs_check.py checks their banner, footer and links).
 CamCraft's guide under docs/guide/ has the GUIDE_ lists on top of them (CamCraftLabs#1150).
-The pages of nc2sc and pdf2sc are made and checked in their own repositories (CamCraftLabs#1425): they have no banner, and
+The pages of nc2sc and pdf2sc are made and checked in their own repositories (CamCraftLabs#1425): they have a notice of their own, and
 tool_pages.py checks their folders, not this script.
 Exit 0 when all pass, 1 otherwise.
 """
@@ -35,13 +35,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sitelib as sl  # noqa: E402
 import tool_registry  # noqa: E402
 
 EXTERNAL_TOOLS = {t["url"] for t in tool_registry.load()["tool"] if "url" in t}
 TAKEN = set(tool_registry.taken())
 
-BANNER = "Labs evaluation build - not a released tool"
-COMMIT = re.compile(r"Build commit: <code>([^<]+)</code>")
+OLD_WORDS = ("not a released tool", "evaluation build")  # true for no page any more (CamCraftLabs#1614)
+COMMIT = re.compile(rf'Build commit: <a href="{re.escape(sl.LABS)}/commit/([0-9a-f]{{7,40}})"><code>([^<]*)</code></a>')
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"']*)["']""", re.I)
 TEXT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".nc", ".txt", ".json", ".md", ".toml"}
 ALLOWED_HOSTS = {"github.com"}
@@ -187,6 +188,20 @@ def resolve(page: Path, link: str, out: Path) -> Path | None:
     return target if target.is_file() else None
 
 
+def line_errors(folder: str, text: str) -> list[str]:
+    """What is wrong with the line that the page in FOLDER says about itself."""
+    errs = [f"old words: {w!r}" for w in OLD_WORDS if w in text.lower()]
+    key = sl.folder_of("" if folder == "." else folder)
+    if key is None:
+        return errs + ["no entry of sitelib.LINES says what is true for this page"]
+    line = sl.banner(key).strip()
+    if text.count('class="labs-banner"') != bool(line) or line not in text:
+        errs.append(f"not its line of sitelib.LINES ({key or 'home'})" if line else "a line that sitelib.LINES does not give it")
+    if sl.OWN_WORDS.get(key, "") not in text:
+        errs.append(f"its own notice is gone: {sl.OWN_WORDS[key]!r}")
+    return errs
+
+
 def check(out: Path) -> list[str]:
     errs: list[str] = []
     if not (out / "index.html").is_file():
@@ -199,13 +214,13 @@ def check(out: Path) -> list[str]:
     for page in pages(out):
         rel = page.relative_to(out)
         text = page.read_text(encoding="utf-8")
-        if BANNER not in text:
-            errs.append(f"{rel}: no evaluation banner")
-        m = COMMIT.search(text)
-        if not m or m.group(1).strip() in ("", "unknown"):  # "unknown" is what commit_id gives when git fails
+        errs += [f"{rel}: {e}" for e in line_errors(rel.parent.as_posix(), text)]
+        found = COMMIT.findall(text)  # none with "unknown", which commit_id gives when git fails
+        if not found:
             errs.append(f"{rel}: no build commit")
-        else:
-            commits.add(m.group(1).strip())
+        elif len(found) > 1 or found[0][1] != found[0][0][:8]:
+            errs.append(f"{rel}: not one build commit of 8 letters that links the whole one")
+        commits |= {whole for whole, _ in found}
         for src in SCRIPT_SRC.findall(text):
             if urlsplit(src).scheme or src.startswith("//"):
                 errs.append(f"{rel}: external script not allowed: {src}")
@@ -227,9 +242,7 @@ def check(out: Path) -> list[str]:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
                 errs.append(f"{rel}: link does not resolve inside the output: {link}")
-    # The home page names the commit short (CamCraftLabs#997): a prefix of the full one is the same commit.
-    full = max(commits, key=len, default="")
-    if any(len(c) < 7 or not full.startswith(c) for c in commits):
+    if len(commits) > 1:
         errs.append(f"pages name different build commits: {sorted(commits)}")
 
     for f in sorted(out.rglob("*")):

@@ -100,12 +100,12 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     contents = f'<a href="{escape(dl.relative(f"{SITE}/{pg.lang}/", here))}">☰ {escape(dl.LANGS[pg.lang])}</a>'
     pager = f'<nav class="docs-pager" aria-label="Pages">{prev}{contents}{nxt}</nav>'
     foot = docs_md.Renderer(lambda u: u if u.startswith(dl.FORM) else None, dl.media_html).inline(pg.foot)
-    html = "\n".join([dl.banner_html(pg.banner, [pg.lang], here) + late, fp.unofficial(commit), head,
+    html = "\n".join([dl.banner_html(pg.banner, [pg.lang], here) + late, fp.unofficial(), head,
                       fp.crumbs(here, fp.top(pg.lang)), dr.switch(pg, {p.lang: p for p in same}, here),
                       f"<article>\n{article}\n</article>", pager,
                       f'<footer class="docs-suggest"><p>{foot}</p></footer>'])
     html = sg.put(html, pg.lang)
-    return fp.shell(pg.lang, f"{title} (CamCraft guide, {pg.lang}, unofficial translation)", pg.english, here, html)
+    return fp.shell(pg.lang, f"{title} (CamCraft guide, {pg.lang}, unofficial translation)", pg.english, here, html, commit)
 
 
 def rel(href: str | None, here: str) -> str | None:
@@ -150,13 +150,13 @@ def lang_page(lang: str, pages: list[fl.FullPage], entries: list, by_key: dict, 
               f"<strong>Partly translated:</strong> {fp.amount(len(mine), total, absent)}."
               + (" The others link to the English page." if len(mine) < total else ""))
     title = f"CamCraft guide: {dl.LANGS[lang]} ({lang}), an unofficial translation"
-    html = "\n".join([fp.home_banner(pages, [lang], here), fp.unofficial(commit), fp.crumbs(here, fp.top()),
+    html = "\n".join([fp.home_banner(pages, [lang], here), fp.unofficial(), fp.crumbs(here, fp.top()),
                       f'<h1><span lang="{lang}">{escape(dl.LANGS[lang])}</span>: CamCraft guide</h1>',
                       f'<p lang="en">{status} {UNKNOWN} Machine translated. {fp.review(mine)}</p>',
                       f'<div class="docs-full-head">{dt.note(lang)}</div>' if dt.few(lang) else "",
                       sg.put(toc_html(lang, entries, by_key), lang),
                       f'<footer class="docs-suggest"><p>{fp.dl_footer(f"guide {lang} contents", commit)}</p></footer>'])
-    return fp.shell(lang, title, fl.REPO, here, html)
+    return fp.shell(lang, title, fl.REPO, here, html, commit)
 
 
 def memory(root: Path, lang: str) -> list[dict]:

@@ -324,7 +324,7 @@ def with_lang_script(html: str, here: str) -> str:
     return html.replace("</head>", f'\n<script src="{"../" * len(here.split("/"))}{SITE}/{LANG_SCRIPT}"></script></head>', 1)
 
 
-def unofficial(projects: list[Project], commit: str, depth: int) -> str:
+def unofficial(projects: list[Project], depth: int) -> str:
     """The notice under the banner: unofficial, machine translated, not reviewed, and whose text it is.
     One project for its pages; all for /docs/."""
     up = "../" * depth
@@ -340,10 +340,10 @@ def unofficial(projects: list[Project], commit: str, depth: int) -> str:
             tail.append(f"{them} not part of {p.title}'s documentation, and {p.title} does not endorse {it}.")
     return (f'<div class="docs-unofficial" lang="en"><p><strong>Unofficial.</strong> A machine translation made '
             f"by CamCraft Labs; no one has reviewed {it}, and the English page is right where they differ. "
-            f"{' '.join(tail)}</p>{sl.banner(commit)}</div>")
+            f"{' '.join(tail)}</p></div>")
 
 
-def shell(lang: str, title: str, canonical: str, here: str, body: str) -> str:
+def shell(lang: str, title: str, canonical: str, here: str, body: str, commit: str) -> str:
     up = "../" * len(here.split("/"))
     canon = f'<link rel="canonical" href="{escape(canonical)}">\n' if canonical else ""
     rtl = ' dir="rtl"' if lang in RTL else ""
@@ -355,7 +355,7 @@ def shell(lang: str, title: str, canonical: str, here: str, body: str) -> str:
         '<meta name="robots" content="noindex">\n'
         f"{canon}<title>{escape(title)} - CamCraft Labs</title>\n"
         f'<link rel="stylesheet" href="{up}site.css">\n<link rel="stylesheet" href="{up}{SITE}/docs.css"></head>\n'
-        f'<body>\n<main class="docs">\n{body}\n</main>\n</body></html>\n'
+        f'<body>\n<main class="docs">\n{body}\n</main>\n{sl.build_line(commit)}\n</body></html>\n'
     )
 
 

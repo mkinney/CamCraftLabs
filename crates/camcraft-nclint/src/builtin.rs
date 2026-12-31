@@ -113,6 +113,7 @@ pub(crate) const BUILTIN: &[(&str, &str)] = builtin!(
     "okuma-osp-p200l",
     "okuma-osp-p200m",
     "okuma-osp-p300",
+    "okuma-osp-p300m",
     "okuma-osp-u100l",
     "okuma-osp-u100m",
     "okuma-osp5000l-g",
