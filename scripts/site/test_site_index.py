@@ -146,8 +146,8 @@ class IndexTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             write_site(out)
-            entries = [dict(e, id=i) for e, i in zip(self.entries, ["nclint-web", "r1", "r1"])]
-            (out / "status").mkdir()
+            entries = [dict(e, id=i) for e, i in zip(self.entries, ["nclint-web", "status", "status"])]
+            (out / "status").mkdir(exist_ok=True)
             (out / "status" / "index.html").write_text(bs.status_html(entries, "owner/labs", "abc1234"))
             self.assertEqual(cs.check(out), [])
 
@@ -201,7 +201,7 @@ class IndexTests(unittest.TestCase):
             with self.assertRaises(argparse.ArgumentTypeError):
                 bs.live_arg(bad)
 
-    def test_live_page_gets_banner_commit_and_style(self):
+    def test_live_page_gets_its_line_commit_and_style(self):
         with tempfile.TemporaryDirectory() as t:
             live, dest = Path(t) / "live", Path(t) / "out" / "nclint-web"
             live.mkdir()
@@ -209,8 +209,8 @@ class IndexTests(unittest.TestCase):
             (live / "style.css").write_text("body{}")
             bs.add_live_page(live, dest, "abc1234")
             html = (dest / "index.html").read_text()
-            self.assertIn(sl.BANNER, html)
-            self.assertIn("Build commit: <code>abc1234</code>", html)
+            self.assertLess(html.index(sl.banner("nclint-web")), html.index("<h1>"))
+            self.assertIn(sl.build_line("abc1234") + "\n</main>", html)
             self.assertIn("labs-banner", (dest / "style.css").read_text())
 
 

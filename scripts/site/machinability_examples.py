@@ -1,7 +1,7 @@
 """Readable report pages for the SolidCraft example parts of machinability (CamCraftLabs#256).
 
 Provenance: our own script. Each page is the output of `machinability render <part> --page`; this
-script adds the evaluation banner, a title and links, and writes an index of the parts.
+script adds the line of the page (sitelib.LINES), the build commit, a title and links, and writes an index of the parts.
 
     python3 -I scripts/site/machinability_examples.py --out OUT --cli MACHINABILITY [--commit SHA]
                                                       [--from-designs]
@@ -98,7 +98,8 @@ PARTS = (
 SETTINGS = ["--directions", "6"]
 
 SVG_NS = 'xmlns="http://www.w3.org/2000/svg"'
-PAGE_CSS =sl.BANNER_CSS + ".labs-nav{margin:0 0 1em}.shows{font-size:1.05em}"
+HERE_LINE = "machinability/examples"  # the entry of these pages in sitelib.LINES
+PAGE_CSS = sl.BANNER_CSS + ".labs-nav{margin:0 0 1em}.shows{font-size:1.05em}"
 
 
 def source(name: str, from_designs: bool) -> str:
@@ -130,6 +131,7 @@ def part_page(page: str, name: str, shows: str, src: str, commit: str, from_desi
         "title",
     )
     page = replace_once(page, "</head>", f"<style>{PAGE_CSS}</style></head>", "head")
+    page = replace_once(page, "</body>", f"{sl.build_line(commit)}\n</body>", "end")
     # An SVG inside an HTML page needs no namespace attribute; without it the page names no other host.
     page = page.replace(f" {SVG_NS}", "")
     design = f"{DESIGNS}/{name}.sc"
@@ -140,7 +142,7 @@ def part_page(page: str, name: str, shows: str, src: str, commit: str, from_desi
         f"<code>{escape(name)}.brep.json</code></a>, the STEP that SolidCraft writes from it, read by the STEP reader)"
     )
     intro = (
-        f"{sl.banner(commit)}\n"
+        f"{sl.banner(HERE_LINE)}"
         '<p class="labs-nav"><a href="./">All examples</a> &middot; <a href="../">machinability page</a>'
         ' &middot; <a href="../../">All tools</a></p>\n'
         f"<h1>Machinability of the example part {escape(name)}</h1>\n"
@@ -179,7 +181,7 @@ def index_page(rows: list[dict], commit: str, from_designs: bool) -> str:
         f'<p class="muted">Made from {made} with <code>scripts/site/machinability_examples.py</code> on every '
         "build of the site, so the pages follow the current rules. Findings are advice, not a guarantee.</p>"
     )
-    return sl.page("machinability: example reports", "\n".join(body), commit, depth=2)
+    return sl.page("machinability: example reports", "\n".join(body), commit, depth=2, here=HERE_LINE)
 
 
 def build(out: Path, cli: str, commit: str, from_designs: bool = False) -> list[dict]:

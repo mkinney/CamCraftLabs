@@ -39,7 +39,7 @@ def built(out: Path) -> None:
     # The two pages that check_site.py needs before it accepts a site; build.sh makes the real ones.
     for site in (out, out / "nclint-web"):
         site.mkdir(exist_ok=True)
-        (site / "index.html").write_text(f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n")
+        (site / "index.html").write_text(sl.banner("" if site == out else site.name) + sl.build_line(COMMIT))
 
 
 class PilotSiteTests(unittest.TestCase):
@@ -197,7 +197,7 @@ class PilotSiteTests(unittest.TestCase):
                 page.write_text(good.replace("</main>", f"{text}</main>"), encoding="utf-8")
                 errs = cs.check(self.out)
                 self.assertTrue(any(e.startswith("docs/index.html: ") and what in e for e in errs), errs)
-        for what, text in (("no evaluation banner", cs.BANNER), ("no build commit", "Build commit: ")):
+        for what, text in (("no build commit", "Build commit: "),):
             with self.subTest(what=what):
                 page.write_text(good.replace(text, ""), encoding="utf-8")
                 self.assertIn(f"docs/index.html: {what}", cs.check(self.out))

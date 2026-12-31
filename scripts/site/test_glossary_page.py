@@ -46,7 +46,7 @@ class SiteTests(unittest.TestCase):
         (cls.out / "site.css").write_text(sl.SITE_CSS)
         for site in (cls.out, cls.out / "nclint-web"):
             site.mkdir(exist_ok=True)
-            (site / "index.html").write_text(f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n")
+            (site / "index.html").write_text(sl.banner("" if site == cls.out else site.name) + sl.build_line(COMMIT))
         gp.build(cls.out, COMMIT)
         cls.data = gd.load()
 
