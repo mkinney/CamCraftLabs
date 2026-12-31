@@ -4,7 +4,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 ## Utilities
 
-Status: **works** (merged and usable), **pilot** (usable, with open work or a known limit) or **planned** (not built yet). The tool name links to its install steps, usage and examples.
+Status: **works** (merged and usable), **pilot** (usable, with open work or a known limit), **prototype** (built to try an idea) or **planned** (not built yet). The tool name links to its install steps, usage and examples.
 
 | Tool | What it does | Status | Try it |
 |---|---|---|---|
@@ -32,8 +32,8 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`moldability`](docs/mold.md#in-the-browser) | The mold checks in the browser: drop a STEP or STL file or a SolidCraft design and see the problem faces in 3D, with the reason and the fixes; nothing is uploaded. | works | [labs.craftydevs.org/moldability/](https://labs.craftydevs.org/moldability/) |
 | [`review-card`, `review-tui`](docs/tools/review-card.md) | An evidence card of a CamCraft PR and a terminal UI for merge decisions. | works | |
 | [`patch-id-check`](docs/tools/patch-id-check.md) | Tells whether a review still applies after the PR's head moved. | works | |
-| [`support-tiers`](docs/tools/support-tiers.md) | A support rating for each CamCraft post and feature, from measured test parts. | works | [labs.craftydevs.org/support/](https://labs.craftydevs.org/support/) |
-| [`support-status`](docs/tools/support-status.md) | Where each post and machine stands, and how a user can help. | works | |
+| [`support-tiers`](docs/tools/support-tiers.md) | A support rating for each CamCraft post and feature, from measured test parts. | prototype | [labs.craftydevs.org/support/](https://labs.craftydevs.org/support/) |
+| [`support-status`](docs/tools/support-status.md) | Where each post and machine stands, and how a user can help. | prototype | |
 | [`discord-bot`](docs/tools/discord-bot.md) | Slash commands on Discord for the Labs tools; deployed through CamCraft Bot, not yet tried from Discord. | pilot | |
 | [`graphify-import`](docs/tools/graphify-import.md) | Links a local graphify code graph to `ncfacts` and to the documents of a local library. | works | |
 | [`camcraft-postcheck`](docs/tools/postcheck.md) | Checks a posted program against its control's cited facts: modal groups, canned cycles, state before motion, tool change, spindle, arcs, feed and soft limits; with an rs274 cross-check. Ready to fold into CamCraft. | works | |
@@ -41,7 +41,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
 
-Open limits: the Discord bot waits for its test-server run through the CamCraft Bot ([#167](https://github.com/mkinney/CamCraftLabs/issues/167)); nc-sim waits for real-machine runs ([#121](https://github.com/mkinney/CamCraftLabs/issues/121)); support-tiers has one accepted post so far ([#171](https://github.com/mkinney/CamCraftLabs/issues/171)); camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
+Open limits: the Discord bot waits for its test-server run through the CamCraft Bot; nc-sim waits for real-machine runs; support-tiers has accepted reports for one post so far, all for an older version of its post file; camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
 
 **Labs site.** `scripts/site/build.sh` builds the site; CI checks it on every pull request and deploys it from `main`. See [docs/evaluation-site.md](docs/evaluation-site.md).
 

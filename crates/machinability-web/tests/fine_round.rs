@@ -150,5 +150,8 @@ fn cones_spheres_and_tori_are_as_near_as_asked() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    assert!(seen["cone"] > 20 && seen["torus"] > 1, "{seen:?}");
+    assert!(
+        seen["cone"] > 20 && seen["sphere"] > 1 && seen["torus"] > 1,
+        "{seen:?}"
+    );
 }

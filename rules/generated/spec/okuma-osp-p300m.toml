@@ -8,19 +8,27 @@
 control = "okuma-osp-p300m"
 title = "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
 continuation = "$"
+# The fixed cycles of the code table besides G73 to G89 (pp. 289 and 291). A test
+# checks that a verified claim calls each one a fixed cycle.
+cycles = ["G79", "G272", "G273", "G274", "G281", "G282", "G283", "G284"]
 
 [docs]
 "Okuma OSP-P300S/P300M, OSP-P300SA/P300MA Programming Manual, ME33-022-R7" = "ME33-022-R7"
 
 # A modal code is valid until another code of its group comes (p. 61): that is why two in one
 # block are a finding. G20 and G21 (15) are one-shot, but each checks for the other unit (p. 65).
-# Left out: the groups that a rule below compares (3: G10/G11 in 06, 10: G53 to G59 in 05 and 23,
-# 12: G90/G91 in 02), group 4 (G15 is modal, G16 one-shot: open), group 20 (G92 with G96) and the
-# other one-shot groups.
+# No verified claim gives the group of G272 to G274 and G282 to G284, so they are not in group 11.
+# Every other group with two or more G codes is in one of these two lists; a test holds them.
+# A rule below compares it: 03 (G10/G11) in 06, 10 (G53 to G59) in 05 and 23, 12 (G90/G91) in 02,
+# 91 (only its three off/on pairs) in 24.
+# Open, the decision file has the reasons: 04, 17, 20, 32, 77, 95, 112.
 [[rule]]
 id = "OKUMA-OSP-P300M-01"
 predicate = "in_modal_group"
-groups = ["01", "05", "06", "07", "08", "09", "11", "13", "14", "15", "24"]
+groups = [
+  "01", "05", "06", "07", "08", "09", "11", "13", "14", "15", "22", "24", "72", "78", "90", "92",
+  "105", "108", "109", "110", "115", "122", "123", "138", "140",
+]
 page = 288
 severity = "warning"
 why = "Two G codes of one group in a block contradict each other: a modal code is valid only until another code of its group comes, so one of the two is lost. Only a warning: no claim says which one the control keeps."
@@ -364,3 +372,24 @@ suggest = [
 ]
 clean = "N10 G56 H101 Z50\nN20 G53\n"
 fault = "N10 G53 G56 H101 Z50\n"
+
+# Group 91 has three functions, and the off code of each is active at power-on: one block may
+# turn all three off. So only the two codes of one function are compared, never the whole group.
+[[rule]]
+id = "OKUMA-OSP-P300M-24"
+predicate = "claims"
+page = 290
+severity = "warning"
+claims = [
+  { subject = "G141", predicate = "is_a", object = "Tool grooving OFF", page = 290 },
+  { subject = "G142", predicate = "is_a", object = "Tool grooving ON", page = 290 },
+  { subject = "G148", predicate = "is_a", object = "Turning cut function OFF", page = 290 },
+  { subject = "G149", predicate = "is_a", object = "Turning cut function ON", page = 290 },
+  { subject = "G154", predicate = "is_a", object = "Spindle path control OFF", page = 290 },
+  { subject = "G155", predicate = "is_a", object = "Spindle path control ON", page = 290 },
+]
+check = { kind = "same_group", groups = [["G141", "G142"], ["G148", "G149"], ["G154", "G155"]] }
+why = "The block turns one function off and on: tool grooving (G141, G142), the turning cut (G148, G149) or spindle path control (G154, G155). Only one of the two can stay valid. Only a warning: no claim says which one the control keeps."
+no_safe_suggestion = "Only the programmer knows whether the function must be on or off, so no fix can be suggested safely."
+clean = "N10 G141 G148 G154\nN20 G149\n"
+fault = "N10 G148 G149\n"
