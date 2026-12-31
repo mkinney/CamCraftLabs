@@ -166,6 +166,7 @@
   "error.threads.unreadable": "a terv megerősített menetei nem olvashatók ({stored}); vegye ki őket a Confirm threads paranccsal: remove \"{all}\"",
   "error.too_large": "a terv hálója több mint {most} háromszögből áll, a bővítmény legfeljebb ennyit kezel. Exportálja STEP formátumba, és használja a parancssori eszközt",
   "error.true_false": "adjon meg true vagy false értéket",
+  "error.unread_face": "{face}. lap: nem olvasható be, ezért ez ennél az alkatrésznél nem működik.",
   "error.which": "adja meg a finding (egy szám) vagy a near ([x, y, z] mm-ben) értékét",
   "error.yes_no": "yes vagy no értéket adjon meg, ne ezt: `{value}`",
   "error.zero_or_more": "adjon meg egy számot, amely 0 vagy nagyobb",

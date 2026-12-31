@@ -170,6 +170,7 @@
   "error.threads.unreadable": "potvrzené závity návrhu nelze přečíst ({stored}); odeberte je přes Confirm threads, remove \"{all}\"",
   "error.too_large": "návrh má více než {most} trojúhelníků sítě, což je nejvíce, kolik plugin přijme. Exportujte ho do STEP a použijte nástroj příkazového řádku",
   "error.true_false": "zadejte true nebo false",
+  "error.unread_face": "Plochu {face} nelze načíst, proto to u této součásti nefunguje.",
   "error.which": "zadejte finding (číslo) nebo near ([x, y, z] v mm)",
   "error.yes_no": "zadejte yes nebo no, ne `{value}`",
   "error.zero_or_more": "zadejte číslo 0 nebo větší",

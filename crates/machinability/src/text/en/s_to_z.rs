@@ -214,6 +214,8 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    // A face that the reader could not read (MACH-FACE-UNREAD).
+    ("unread.what", "face {face} could not be read, so it is not checked"),
     // The verdict of a score. It stands in brackets after the score, or before a full stop.
     ("verdict.easy", "easy"),
     ("verdict.hard", "hard"),
@@ -251,8 +253,6 @@ pub const ENTRIES: Entries = &[
     ("way.bend.radius.unknown", "The tightest bend has an inside radius of {r} mm: ask the seller of the sheet whether {material} of this thickness takes it."),
     ("way.bend.what", "This is a bent strip. Do not mill it: cut a flat piece of {t} x {w} x {l} mm and bend it, in a vise or a press."),
     ("way.bend.what_maybe", "This has the shape of a bent strip. Perhaps it can be cut as a flat piece of {t} x {w} x {l} mm and bent, in a vise or a press."),
-    ("way.bend.what_sheet", "This is bent sheet metal, {t} mm thick. Do not mill it: cut it flat and bend it, in a vise or a press."),
-    ("way.bend.what_sheet_maybe", "This has the shape of bent sheet metal, {t} mm thick. Perhaps it can be cut flat and bent, in a vise or a press."),
     ("way.have", "You have a machine for this."),
     ("way.have_not", "This needs a machine that you did not name; a shop can do it."),
     ("way.heading", "Another way to make it"),

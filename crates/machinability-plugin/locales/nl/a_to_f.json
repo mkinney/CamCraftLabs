@@ -166,6 +166,7 @@
   "error.threads.unreadable": "de bevestigde schroefdraden van het ontwerp zijn niet leesbaar ({stored}); verwijder ze met Confirm threads, remove \"{all}\"",
   "error.too_large": "het ontwerp heeft meer dan {most} rasterdriehoeken, het maximum dat de plugin aanneemt. Exporteer het naar STEP en gebruik het opdrachtregelgereedschap",
   "error.true_false": "geef true of false",
+  "error.unread_face": "Vlak {face} kon niet worden gelezen, dus dit werkt niet voor het onderdeel.",
   "error.which": "geef finding (een getal) of near ([x, y, z] in mm)",
   "error.yes_no": "geef yes of no, niet `{value}`",
   "error.zero_or_more": "geef een getal van 0 of meer",

@@ -166,6 +166,7 @@
   "error.threads.unreadable": "le filettature confermate del progetto non sono leggibili ({stored}); toglile con Confirm threads, remove \"{all}\"",
   "error.too_large": "il progetto ha più di {most} triangoli di mesh, il massimo che il plugin accetta. Esportalo in STEP e usa lo strumento a riga di comando",
   "error.true_false": "indica true o false",
+  "error.unread_face": "La faccia {face} non è stata letta, quindi questo non funziona sul pezzo.",
   "error.which": "indica finding (un numero) o near ([x, y, z] in mm)",
   "error.yes_no": "indica yes o no, non `{value}`",
   "error.zero_or_more": "indica un numero uguale o maggiore di 0",

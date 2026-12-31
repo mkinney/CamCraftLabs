@@ -166,6 +166,7 @@
   "error.threads.unreadable": "設計の確定済みねじを読み取れません（{stored}）。「Confirm threads」の remove \"{all}\" で削除してください",
   "error.too_large": "設計のメッシュ三角形がプラグインの上限の {most} 個を超えています。STEP に書き出して、コマンドラインツールを使ってください",
   "error.true_false": "true または false を指定してください",
+  "error.unread_face": "面 {face} を読み取れなかったため、この部品では使えません。",
   "error.which": "finding（番号）または near（mm 単位の [x, y, z]）を指定してください",
   "error.yes_no": "`{value}` ではなく、yes か no を指定してください",
   "error.zero_or_more": "0 以上の数値を指定してください",

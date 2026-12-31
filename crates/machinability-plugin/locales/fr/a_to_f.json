@@ -166,6 +166,7 @@
   "error.threads.unreadable": "les filetages confirmés de la conception sont illisibles ({stored}) ; retirez-les avec Confirm threads, remove \"{all}\"",
   "error.too_large": "la conception a plus de {most} triangles de maillage, le maximum que le plugin accepte. Exportez-la en STEP et utilisez l'outil en ligne de commande",
   "error.true_false": "indiquez true ou false",
+  "error.unread_face": "La face {face} n'a pas pu être lue, donc cela ne fonctionne pas sur la pièce.",
   "error.which": "indiquez finding (un numéro) ou near ([x, y, z] en mm)",
   "error.yes_no": "indiquez yes ou no, pas `{value}`",
   "error.zero_or_more": "indiquez un nombre égal ou supérieur à 0",

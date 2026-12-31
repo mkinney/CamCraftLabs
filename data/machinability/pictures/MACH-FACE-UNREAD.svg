@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a part with one face that could not be read, marked with a question mark">
+<title>A part with one face that could not be read</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M30 60 L80 30 H210 L160 60 Z" fill="#e3e6ea" stroke="#555555"/>
+<path d="M160 60 L210 30 V100 L160 130 Z" fill="#b4bac2" stroke="#555555"/>
+<path d="M30 60 H160 V130 H30 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M60 76 H130 V114 H60 Z" fill="#d55e00" fill-opacity="0.25" stroke="#d55e00" stroke-dasharray="5 3"/>
+<text x="89" y="103" font-family="sans-serif" font-size="22" fill="#d55e00">?</text>
+<text x="60" y="146" font-family="sans-serif" font-size="11" fill="#d55e00">not read, not checked</text>
+</svg>

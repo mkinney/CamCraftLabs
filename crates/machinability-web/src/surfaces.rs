@@ -42,10 +42,10 @@ pub const UNREAD_SURFACES: [(&str, &str); 5] = [
     ("SURFACE_REPLICA", "surface replica"),
 ];
 
-/// The first face (numbered as the page numbers faces: shell by shell, in the order of each
-/// shell) whose surface is a kind that the reader does not take, as the error to show. Without
+/// The faces (numbered as the page numbers faces: shell by shell, in the order of each
+/// shell) whose surface is a kind that the reader does not take, each with the error to show. Without
 /// it such a file fails with a bare lookup error that names neither the face nor the kind.
-pub fn unread_surface(text: &str) -> Option<String> {
+pub fn unread_surfaces(text: &str) -> Vec<(usize, String)> {
     let entities = entity_table(text);
     let kind_of = |id: &str| {
         entities
@@ -60,6 +60,7 @@ pub fn unread_surface(text: &str) -> Option<String> {
         .collect();
     shells.sort_unstable_by_key(|(i, _)| *i);
     let mut n = 0;
+    let mut out = Vec::new();
     for (_, args) in shells {
         for face in refs(args) {
             let Some(("ADVANCED_FACE" | "FACE_SURFACE", fargs)) = kind_of(face) else {
@@ -72,20 +73,21 @@ pub fn unread_surface(text: &str) -> Option<String> {
                 continue;
             };
             if let Some((_, words)) = UNREAD_SURFACES.iter().find(|(k, _)| *k == sk) {
-                return Some(format!(
+                let e = format!(
                     "face {id}: {words} ({sk}) is not supported yet; the page reads planes, cylinders, \
                      cones, spheres, tori, B-spline surfaces (rational ones too) and swept surfaces"
-                ));
+                );
+                out.push((id, e));
             }
         }
     }
-    None
+    out
 }
 
 /// The `#id=KIND(args);` records of the DATA section as (id, kind, args). A complex entity
 /// `#id=(A()B()...)` has no single kind and is left out (no shell, face or surface listed
 /// above is written as one).
-fn entity_table(text: &str) -> Vec<(&str, &str, &str)> {
+pub(crate) fn entity_table(text: &str) -> Vec<(&str, &str, &str)> {
     let data = text.split_once("DATA;").map_or("", |(_, d)| d);
     data.split(';')
         .filter_map(|rec| {
@@ -100,7 +102,7 @@ fn entity_table(text: &str) -> Vec<(&str, &str, &str)> {
 }
 
 /// The `#n` references of an argument list, in order, without the `#`.
-fn refs(args: &str) -> Vec<&str> {
+pub(crate) fn refs(args: &str) -> Vec<&str> {
     args.match_indices('#')
         .map(|(at, _)| {
             let digits = &args[at + 1..];

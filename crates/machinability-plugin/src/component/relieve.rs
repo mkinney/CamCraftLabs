@@ -129,6 +129,7 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
     control::progress(0.55, t("progress.checking_again"));
     let after = read::part(crate::fix::FIXED_FILE, &all, &parts)?;
     let checked = after
+        .and_then(crate::placed::Part::all_read)
         .map_err(|e| tf("fix.unreadable", &[("reason", &e)]))
         .and_then(|after| {
             Ok((

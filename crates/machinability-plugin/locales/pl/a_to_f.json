@@ -170,6 +170,7 @@
   "error.threads.unreadable": "nie można odczytać potwierdzonych gwintów projektu ({stored}); usuń je przez „Confirm threads”, remove \"{all}\"",
   "error.too_large": "projekt ma więcej niż {most} trójkątów siatki, a więcej wtyczka nie przyjmuje. Wyeksportuj go do STEP i użyj narzędzia wiersza poleceń",
   "error.true_false": "podaj true lub false",
+  "error.unread_face": "Nie można odczytać powierzchni {face}, więc to nie działa dla tej części.",
   "error.which": "podaj finding (liczbę) lub near ([x, y, z] w mm)",
   "error.yes_no": "podaj yes lub no, a nie `{value}`",
   "error.zero_or_more": "podaj liczbę 0 lub większą",

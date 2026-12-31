@@ -166,6 +166,7 @@
   "error.threads.unreadable": "konstruktionens bekräftade gängor kan inte läsas ({stored}); ta bort dem med Confirm threads, remove \"{all}\"",
   "error.too_large": "konstruktionen har fler än {most} trianglar i gallernätet, vilket är det mesta som insticksprogrammet tar emot. Exportera den till STEP och använd kommandoradsverktyget",
   "error.true_false": "ange true eller false",
+  "error.unread_face": "Ytan {face} kunde inte läsas, så detta fungerar inte på detaljen.",
   "error.which": "ange finding (ett tal) eller near ([x, y, z] i mm)",
   "error.yes_no": "ange yes eller no, inte `{value}`",
   "error.zero_or_more": "ange ett tal som är 0 eller större",
