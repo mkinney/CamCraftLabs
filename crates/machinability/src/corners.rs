@@ -36,6 +36,10 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
     }
     let walls = cornergeo::walls(brep, e)?;
     let [na, nb] = walls.map(|w| w.normal);
+    // Before the look at the triangles, since it costs least.
+    if len(cross(na, nb)) < 0.02 {
+        return None;
+    }
     let inside = if a.kind == "plane" && b.kind == "plane" {
         is_concave(a, b, e.mid)
     } else {
@@ -43,7 +47,7 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
             .or_else(|| starts_in_front(nb, a, na, e.mid))
             .unwrap_or_else(|| lies_in_front(na, b, e.mid))
     };
-    (len(cross(na, nb)) >= 0.02 && inside).then_some(walls)
+    inside.then_some(walls)
 }
 
 /// The sharp inside corners: a concave edge that runs along a tool axis, with the void closed on at

@@ -6,7 +6,7 @@
 
 use crate::access::Access;
 use crate::angles::along;
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, dot, scale};
 use crate::settings::Settings;
 
@@ -15,44 +15,78 @@ const GAP: f64 = 0.05;
 /// A wall is open along a direction with this share of its area, as a face is reached (access.rs).
 const OPEN: f64 = 0.98;
 
-/// For each face of `brep`: true for a flat wall that is open along `directions`, each part of it
-/// along at least one of them. The room beside the wall does not count: a slot that is too narrow
-/// for the tool, or the corner at the end of a wall, has its own finding, and no tilt helps there.
-pub fn cut_by_the_side(brep: &Brep, mesh: &Mesh, acc: &Access, directions: &[V]) -> Vec<bool> {
-    let ways: Vec<Vec<V>> = brep
+/// For each face of `brep`, the flat walls that are open along some directions, each part of a wall
+/// along at least one of them. The room beside the wall does not count: a slot that is too narrow for
+/// the tool, or the corner at the end of a wall, has its own finding, and no tilt helps there.
+pub struct Cut {
+    /// Open from the top or the bottom.
+    pub upright: Vec<bool>,
+    /// Open from there or from a side of the plan.
+    pub planned: Vec<bool>,
+}
+
+/// The walls among `faces` that the side of a tool cuts: from the top or the bottom, when `s` allows
+/// it, and in the setups `set` of the plan. Another side of the settings does not count: the plan cuts
+/// a wall that leans from the top without it, and there the wall does lean. Only the walls that a note
+/// is about are asked for, since each one costs rays.
+pub fn cut_by_the_side(
+    brep: &Brep,
+    (mesh, acc): (&Mesh, &Access),
+    set: &[usize],
+    s: &Settings,
+    faces: &dyn Fn(&Face) -> bool,
+) -> Cut {
+    let up = vertical(&s.directions);
+    let sides: Vec<V> = set
+        .iter()
+        .filter_map(|k| s.directions.get(*k))
+        .filter(|d| !up.contains(d))
+        .copied()
+        .collect();
+    let ways: Vec<[Vec<V>; 2]> = brep
         .faces
         .iter()
         .map(|f| {
-            let runs = |d: &&V| f.kind == "plane" && along(f.normal, **d);
-            directions.iter().filter(runs).copied().collect()
+            let wanted = f.kind == "plane" && faces(f);
+            [&up, &sides].map(|all| {
+                let runs = |d: &&V| wanted && along(f.normal, **d);
+                all.iter().filter(runs).copied().collect()
+            })
         })
         .collect();
-    let mut area = vec![(0.0, 0.0); brep.faces.len()];
+    // The area of each face, what is open up or down, and what is open at all.
+    let mut area = vec![[0.0; 3]; brep.faces.len()];
     for sample in &acc.samples {
-        let Some(ways) = ways.get(sample.face).filter(|w| !w.is_empty()) else {
+        let Some([up, sides]) = ways.get(sample.face) else {
             continue;
         };
+        if up.is_empty() && sides.is_empty() {
+            continue;
+        }
         let from = add(sample.p, scale(sample.n, GAP));
-        let open = ways.iter().any(|d| !mesh.blocked(from, *d));
-        if let Some((all, seen)) = area.get_mut(sample.face) {
-            *all += sample.w;
-            *seen += if open { sample.w } else { 0.0 };
+        let open = |ways: &[V]| ways.iter().any(|d| !mesh.blocked(from, *d));
+        let upright = open(up);
+        let planned = upright || open(sides);
+        if let Some(sum) = area.get_mut(sample.face) {
+            sum[0] += sample.w;
+            sum[1] += if upright { sample.w } else { 0.0 };
+            sum[2] += if planned { sample.w } else { 0.0 };
         }
     }
-    let cut = |(all, seen): &(f64, f64)| *all > 0.0 && *seen >= OPEN * all;
-    area.iter().map(cut).collect()
-}
-
-/// The directions `up` and those of the setups `set`. Another side of the settings does not count: the
-/// plan cuts a wall that leans from the top without it, and there the wall does lean.
-pub fn in_the_plan(up: &[V], set: &[usize], s: &Settings) -> Vec<V> {
-    let planned = set.iter().filter_map(|k| s.directions.get(*k));
-    up.iter().chain(planned).copied().collect()
+    let share = |k: usize| {
+        area.iter()
+            .map(|a| a[0] > 0.0 && a[k] >= OPEN * a[0])
+            .collect()
+    };
+    Cut {
+        upright: share(1),
+        planned: share(2),
+    }
 }
 
 /// The directions of `all` that run up or down: the axis that a part is turned about in plan
 /// (frame.rs).
-pub fn vertical(all: &[V]) -> Vec<V> {
+fn vertical(all: &[V]) -> Vec<V> {
     let up = |d: &&V| dot(**d, [0.0, 0.0, 1.0]).abs() > 0.9999;
     all.iter().filter(up).copied().collect()
 }

@@ -103,12 +103,12 @@ pub fn check(
     set: &[usize],
     s: &Settings,
 ) -> Vec<Hit> {
-    let up = upright::vertical(&s.directions);
-    let cut = upright::cut_by_the_side(brep, mesh, acc, &upright::in_the_plan(&up, set, s));
-    let is_cut = |face: usize| cut.get(face) == Some(&true);
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
     let frame = brep.frame();
+    let leans = |f: &Face| tilt(seen(frame, f.normal)).is_some();
+    let cut = upright::cut_by_the_side(brep, (mesh, acc), set, s, &leans);
+    let is_cut = |face: usize| cut.planned.get(face) == Some(&true);
     let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
@@ -181,10 +181,9 @@ pub fn check(
     let mut hits: Vec<Hit> = groups.into_iter().map(|g| finding(rules, g)).collect();
     // A wall that stands upright is no draft from a side, also at the angle of a stock taper. One
     // that leans from the top at such an angle keeps its note when a tool from a side cuts it too.
-    let upright = upright::cut_by_the_side(brep, mesh, acc, &up);
     hits.extend(drafts::check(rules, brep, s, &|f| {
         let stock = drafts::stock_angle(f.deg, &s.draft_angles, s.draft_tolerance);
-        upright.get(f.id) != Some(&true) && (stock.is_some() || !is_cut(f.id))
+        cut.upright.get(f.id) != Some(&true) && (stock.is_some() || !is_cut(f.id))
     }));
     hits
 }
