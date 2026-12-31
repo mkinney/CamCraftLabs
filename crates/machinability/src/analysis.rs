@@ -187,10 +187,13 @@ pub(crate) fn analyze_on(
     hits.extend(holes::check(&rules, brep, mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, mesh));
     hits.extend(hole_small::check(&rules, brep, s, &mat));
-    let size_hits = stock::check(&rules, brep, s);
+    // The part stands in the machine as its setups have it.
+    let mut placed = s.clone();
+    placed.directions = set.iter().map(|&k| s.directions[k]).collect();
+    let size_hits = stock::check(&rules, brep, &placed);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
-    hits.extend(near::check(&rules, brep, s, travel_failed));
+    hits.extend(near::check(&rules, brep, &placed, travel_failed));
     hits.extend(edges::check(&rules, brep, &acc, &set, s));
     let cham = chamfers::check(&rules, brep, &acc, &set, s);
     hits.extend(cham.hits);
@@ -340,7 +343,7 @@ pub(crate) fn analyze_on(
         report: Report::new(found),
         marks,
         groups,
-        envelope: near::drawn(size, s, travel_failed),
+        envelope: near::drawn(size, &placed, travel_failed),
         machine: spec,
         questions,
         tapped,

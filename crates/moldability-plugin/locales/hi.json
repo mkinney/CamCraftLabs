@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "टिप्पणी {n} का नियम {rule} है, जिसे यह बटन नहीं सुधारता"},
   "error.finding.range": {"from": "7a982bad", "text": "टिप्पणी {n}: पार्ट की टिप्पणियाँ 1 से {count} तक हैं"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: संख्या बहुत बड़ी है"},
+  "error.folder_busy": {"from": "abc42f93", "text": "कोई दूसरा रन वर्क फ़ोल्डर में बार-बार अपना पार्ट लिख रहा है, इसलिए यह रन अपना पार्ट नहीं पढ़ सका; कुछ नहीं बदला: एक साथ कम रन रखकर इसे फिर चलाएँ"},
   "error.gate": {"from": "6ec95a4c", "text": "गेट का प्रकार: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: यह केवल रबर की प्रक्रिया पर लागू होती है (इसे 0 रखें)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: मान {value} इनमें से कोई नहीं है: none, pick"},

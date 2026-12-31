@@ -39,7 +39,8 @@ pub struct Rotation {
     pub made: bool,
     /// The verdict of the check from there; empty when no way up helps.
     pub verdict: String,
-    /// The faces that stay out of reach, in whole or in part: from `sides`, or from every side.
+    /// The faces that stay out of reach, in whole or in part: from `sides`, or from every side that the
+    /// part fits the machine with.
     pub faces: Vec<usize>,
     /// The findings of the check from the top that go away when it is rotated (indexes in its report):
     /// whole problems only (`Analysis::groups`).
@@ -52,6 +53,10 @@ pub struct Rotation {
     /// The sides that make the part, or all of it but `faces`, when no single way up helps.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub needs: Option<Needs>,
+    /// The sides that cannot go up, because the part is then larger than the machine travel. They are not
+    /// tried, and `sides` and `needs` have none of them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub no_fit: Vec<String>,
     /// Every way was tried or ruled out: false when the time was over or the sides could not be tried.
     pub complete: bool,
 }

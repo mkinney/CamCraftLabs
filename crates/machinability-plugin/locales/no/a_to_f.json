@@ -109,6 +109,7 @@
   "error.design_changed": "designet er endret siden det ble vurdert; vurder det på nytt",
   "error.field": "{field}: {reason}",
   "error.finding_number": "oppgi et funnummer (1, 2, ...)",
+  "error.folder_busy": "en annen kjøring skriver stadig sin del til arbeidsmappen, så denne kunne ikke lese sin egen; ingenting ble endret: kjør på nytt med færre kjøringer samtidig",
   "error.intent.both": "både oppgitt og fjernet i samme kall",
   "error.intent.field": "`{field}` er ikke et felt i bearbeidingsforutsetningene; feltene er {fields}",
   "error.intent.object": "bearbeidingsforutsetningene er ikke et objekt",

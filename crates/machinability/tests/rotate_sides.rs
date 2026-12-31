@@ -126,8 +126,10 @@ fn the_height_in_the_machine_is_that_of_the_side_that_is_up() {
         assert_eq!(part(up)[2], 400.0, "{up}");
     }
     assert_eq!(part("-y"), [400.0, 40.0, 60.0]);
-    // Each side has its own height: the part as it lies in the file, as before.
-    assert_eq!(part("+x,+y"), bar);
+    // Each side has its own height: the part as it lies in the file when one of them has it so, else as the
+    // first one has it.
+    assert_eq!(part("+z,+x"), bar);
+    assert_eq!(part("+x,+y"), part("+x"));
 }
 
 /// What is not true in the hints for the parts of the folder `dir`, each laid on the sides that `lays`

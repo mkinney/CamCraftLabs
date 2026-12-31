@@ -10,9 +10,9 @@
 use super::apply::FixFailed;
 use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::ui_v2 as ui;
+use super::quiet::ui;
 use super::step::{draw_kept, note_status};
-use super::{bodies, first_said, invalid, keep, load, read, run, say, shape, token};
+use super::{bodies, first_said, invalid, keep, load, read, run, say, settings_of, shape, token};
 use crate::jaws_line::JawsLine;
 use crate::options::PANEL;
 use crate::placed::Part;
@@ -51,10 +51,9 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
         };
         return Err(undrawn(invalid("bodies", t(why))));
     }
-    // The settings of the rating (CamCraftLabs#1273): the plugin's stored settings — which a
-    // tool rating saves, and a panel press uses — with the design's intent on top, the merge
-    // `rate` makes (#395), so the button and the rating agree.
-    let values = super::clicks::settings_shown().map_err(undrawn)?;
+    // The settings of the rating (CamCraftLabs#1273) with the design's intent on top, the merge
+    // `rate` makes (#395), so the button and the rating agree, and so do the two calls of a program.
+    let values = settings_of(params).map_err(undrawn)?;
     let (s, _, _) = super::intent::settings(&values).map_err(undrawn)?;
     let sizes = Sizes::load().map_err(|e| undrawn(invalid("jaws", e)))?;
     let mut part = read::part(STEP_FILE, &all, &parts)

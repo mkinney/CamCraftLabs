@@ -109,6 +109,7 @@
   "error.design_changed": "设计在评级后已更改；请重新评级",
   "error.field": "{field}：{reason}",
   "error.finding_number": "请给出检查发现的编号（1、2、...）",
+  "error.folder_busy": "另一个运行不断把它的零件写入工作文件夹，因此此运行无法读取自己的零件；没有更改任何内容：请减少同时运行的数量，然后重新运行",
   "error.intent.both": "在同一次调用中既给出又删除",
   "error.intent.field": "`{field}` 不是加工意图字段；字段有 {fields}",
   "error.intent.object": "加工意图不是一个对象",

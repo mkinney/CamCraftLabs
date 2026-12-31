@@ -122,6 +122,7 @@ mod soft_places;
 mod soft_tips;
 pub mod specs;
 pub mod squarefit;
+mod stand;
 pub mod stock;
 mod stockhold;
 pub mod summary;

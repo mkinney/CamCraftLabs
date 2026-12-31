@@ -7,6 +7,7 @@ use crate::geom::{Mesh, Sample, V, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::stand::Stand;
 use crate::text::{f0, face_near, tr};
 use findings::Severity;
 use std::sync::Arc;
@@ -155,7 +156,7 @@ impl Access {
 
     /// Samples of the faces that need a tool (all, or without the stock block faces).
     fn needs_tool(&self, brep: &Brep, s: &Settings) -> Vec<bool> {
-        let stock: Vec<bool> = brep
+        let stock: Vec<bool> = Stand::new(brep, &s.directions)
             .stock_faces()
             .into_iter()
             .map(|stock| stock && !s.machine_stock_faces)
@@ -166,7 +167,8 @@ impl Access {
             .collect()
     }
 
-    /// The fewest directions that reach every reachable sample, as direction indices.
+    /// The fewest directions that reach every reachable sample, as direction indices. With a machine travel,
+    /// directions that the part fits come first, also when more of them are needed (CamCraftLabs#1642).
     pub fn setups(&self, brep: &Brep, s: &Settings) -> Vec<usize> {
         let need = self.needs_tool(brep, s);
         let mut masks: Vec<u32> = (0..self.samples.len())
@@ -176,9 +178,13 @@ impl Access {
         masks.sort_unstable();
         masks.dedup();
         let n = s.directions.len();
+        let over = crate::stock::too_large(brep, s, &s.directions);
+        let too_large = (0..n).filter(|&k| over.contains(&s.directions[k]));
+        let too_large = too_large.fold(0u32, |all, k| all | 1 << k);
+        let cost = |set: u32| ((set & too_large).count_ones(), set.count_ones());
         let mut best: Option<u32> = None;
         for set in 1u32..(1u32 << n) {
-            let better = best.is_none_or(|b| set.count_ones() < b.count_ones());
+            let better = best.is_none_or(|b| cost(set) < cost(b));
             if better && masks.iter().all(|m| m & set != 0) {
                 best = Some(set);
             }

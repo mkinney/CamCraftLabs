@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#461: the issue's steps on the demo part. Rate, click the whole sharp-corner row, Fix chosen: the T-slot is 6 mm wide and two R3.9 fillets need 7.8 mm, so its 4 corners are left and named in the panel's status, and the 8 others are rounded in one fillet. The rating stays current. Fix all then finds only corners that do not fit: nothing is changed and the panel says why. One Undo takes the one fillet back, and R3, the radius the message gives, rounds all 12.",
   "design": "machinability_demo.sc",
   "steps": [
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 12}}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 12}}},
     {"command": "document.inspect", "fillets": 1},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "rule"}}},
      "expect": {"fix_area": ["Fix chosen: rounds 8 corners with R3.9. 4 corners stay: the wall is too narrow.",
@@ -21,7 +21,7 @@
     {"command": "document.inspect", "fillets": 2},
     {"command": "edit.undo"},
     {"command": "document.inspect", "fillets": 1},
-    {"entry": "fix", "params": {"radius": 3}, "expect": {"applied": true, "corners": 12, "chosen": 12, "refused": [], "sharp_corners_left": 0}},
+    {"entry": "fix", "dialog": true, "params": {"radius": 3}, "expect": {"applied": true, "corners": 12, "chosen": 12, "refused": [], "sharp_corners_left": 0}},
     {"command": "document.inspect", "fillets": 2}
   ]
 }

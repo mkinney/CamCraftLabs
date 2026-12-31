@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "指摘事項 {n} は {rule} で、このボタンでは修正できません"},
   "error.finding.range": {"from": "7a982bad", "text": "指摘事項 {n}: この部品の指摘事項は 1 から {count} です"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: 大きすぎます"},
+  "error.folder_busy": {"from": "abc42f93", "text": "別の実行が作業フォルダに自分の部品を書き込み続けているため、この実行は自分の部品を読み取れませんでした。何も変更されていません。同時に動かす実行を減らして、もう一度実行してください"},
   "error.gate": {"from": "6ec95a4c", "text": "ゲートの種類：{reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: ゴム成形の工法にのみ適用されます（0 にしてください）"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} は none, pick のいずれでもありません"},

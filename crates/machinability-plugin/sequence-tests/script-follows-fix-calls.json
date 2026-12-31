@@ -1,0 +1,12 @@
+{
+  "description": "CamCraftLabs#1631: a script rates with settings of its own and then sends the fix calls that it gets, unchanged: the round, the round of the rating that this fix returned, and a corner relief after that. Each fix has the settings of the first rating, not the defaults.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "material": "brass-c360"},
+     "expect": {"material": "brass-c360", "rules": {"MACH-SHARP-CORNER": 72}}},
+    {"$call": {"step": 1, "entry": "fix"}, "expect": {"applied": true, "rating": {"material": "brass-c360"}}},
+    {"$call": {"step": 2, "in": "rating", "entry": "fix"}, "expect": {"applied": true, "rating": {"material": "brass-c360"}}},
+    {"$call": {"step": 3, "in": "rating", "entry": "fix-finding"}, "expect": {"applied": true, "rating": {"material": "brass-c360"}}},
+    {"$call": {"step": 4, "in": "rating", "entry": "fix"}, "expect": {"applied": true, "rating": {"material": "brass-c360"}}}
+  ]
+}

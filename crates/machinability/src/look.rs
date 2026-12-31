@@ -13,6 +13,7 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, six_axes};
 use crate::sheet::{self, Fold};
 use crate::small;
+use crate::stock;
 use crate::text::{language, t, with_language};
 use findings::Severity;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -131,6 +132,14 @@ impl<'a> Look<'a> {
             self.end();
         }
         !self.has_ended()
+    }
+
+    /// The six sides with which the part fits the machine travel, and those with which it does not.
+    pub fn sides(&self) -> (Vec<V>, Vec<V>) {
+        let six = six_axes();
+        let over = stock::too_large(self.brep, &self.applied, &six);
+        let fit = six.into_iter().filter(|d| !over.contains(d)).collect();
+        (fit, over)
     }
 
     pub fn glance(&self, sides: &[V]) -> Glance {

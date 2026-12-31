@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "bevinding {n} is {rule}, en die verhelpt deze knop niet"},
   "error.finding.range": {"from": "7a982bad", "text": "bevinding {n}: het werkstuk heeft de bevindingen 1 tot en met {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: te groot"},
+  "error.folder_busy": {"from": "abc42f93", "text": "een andere uitvoering schrijft steeds haar onderdeel in de werkmap, dus kon deze het eigen onderdeel niet lezen; er is niets gewijzigd: voer opnieuw uit, met minder uitvoeringen tegelijk"},
   "error.gate": {"from": "6ec95a4c", "text": "Type aanspuiting: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: dit geldt alleen voor het rubberproces (zet het op 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} is niet een van none, pick"},

@@ -5,7 +5,10 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, control};
-use super::{check, clicks, draw_kept, intent, keep, load, shown, status, step, to_failure, token};
+use super::{
+    check, draw_kept, intent, keep, load, quiet, settings_of, shown, status, step, to_failure,
+    token,
+};
 use crate::failure;
 use crate::other_sides::{self, LIMIT};
 use crate::text::t;
@@ -15,7 +18,11 @@ use serde_json::{Value, json};
 /// The share of the bar that the check of the part takes, before the sides.
 const CHECKED: f64 = 0.4;
 
-pub(super) fn try_others() -> Result<Value, PluginError> {
+/// The call of a program (../call.rs) has its answer in the reply alone, for the settings that it gives.
+pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
+    if quiet::on() {
+        return Ok(json!({"tried": true, "rotate": hint(params)?}));
+    }
     let now = token()?;
     let kept = match load(&now) {
         Ok(Some(_)) if !step::is_current(&now)? => Err(t("status.stale").to_string()),
@@ -31,7 +38,7 @@ pub(super) fn try_others() -> Result<Value, PluginError> {
             return Ok(json!({"tried": false, "status": why}));
         }
     };
-    let hint = match hint() {
+    let hint = match hint(params) {
         Err(PluginError::Cancelled) => return Err(PluginError::Cancelled),
         // The first result stands, and the line says why there is no other one.
         Err(e) => Some(rotate::failed(&failure::plain(&to_failure(&e)).problem)),
@@ -44,10 +51,10 @@ pub(super) fn try_others() -> Result<Value, PluginError> {
     Ok(json!({"tried": true, "rotate": hint, "sides": saved.model.sides}))
 }
 
-/// The hint for the open part, with the settings and the side of the check that the panel shows.
-fn hint() -> Result<Option<Rotation>, PluginError> {
+/// The hint for the open part, with the settings of the run (component.rs `settings_of`).
+fn hint(params: &Value) -> Result<Option<Rotation>, PluginError> {
     let start = clock::now();
-    let (s, _, _) = intent::settings(&clicks::settings_shown()?)?;
+    let (s, _, _) = intent::settings(&settings_of(params)?)?;
     let rated = check::part(&s)?;
     let (a, trying) = (&rated.analysis, rotate::trying());
     let go_on = |done: f64| {

@@ -113,6 +113,7 @@
   "error.design_changed": "návrh se od hodnocení změnil; ohodnoťte ho znovu",
   "error.field": "{field}: {reason}",
   "error.finding_number": "zadejte číslo nálezu (1, 2, ...)",
+  "error.folder_busy": "jiný běh stále zapisuje svůj díl do pracovní složky, proto tento nemohl přečíst svůj; nic se nezměnilo: spusťte ho znovu, s méně běhy současně",
   "error.intent.both": "zadáno i odebráno v témže volání",
   "error.intent.field": "`{field}` není pole záměru; pole jsou {fields}",
   "error.intent.object": "záměr není objekt",

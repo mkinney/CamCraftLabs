@@ -3,8 +3,9 @@
 //! that cannot work now changes nothing and says so in one plain line.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui, user_storage};
+use super::quiet::{self, ui, user_storage};
 use super::{
     bodies, data, draw, fingerprint, keep, lists, load, run, say, shape, shown, status, stored,
     token,
@@ -117,6 +118,10 @@ fn chosen(entry: String, params: Value) -> Result<(String, Value), PluginError> 
 /// would fail the whole call ("Refused calls poison the transaction", 0.60.2
 /// `docs/plugin-runtime.md`).
 pub(super) fn select(model: &Model, fit: bool) {
+    // The step of a program's call shows nowhere: what the user selected stays.
+    if quiet::on() {
+        return;
+    }
     let Some(step) = model.steps.as_ref().and_then(Steps::now) else {
         return;
     };

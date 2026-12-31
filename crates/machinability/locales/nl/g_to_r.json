@@ -236,7 +236,7 @@
   "narrow.what": "kamer, sleuf of gravure (bodemvlak {face}) is {width} mm breed en {depth} mm diep",
   "narrow.why": "Het kleinste gereedschap in de set heeft een diameter van {tool} mm; dit kenmerk is {width} mm breed.",
   "near.at": "hele onderdeel, {axis}-as",
-  "near.at_turned": "hele onderdeel, {axis}-as, onderdeel een kwartslag gedraaid op de tafel",
+  "near.at_turned": "hele onderdeel, {axis}-as, onderdeel een kwartslag anders op de tafel gelegd",
   "near.limit": "{limit} mm ({percent}% van {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}: {used} van {travel} mm, {percent}%",

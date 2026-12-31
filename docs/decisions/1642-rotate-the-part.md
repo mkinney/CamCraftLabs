@@ -22,6 +22,20 @@ are "No single way up helps", with the sides that need a setup.
 smallest set: each smaller set is ruled out by what a tool reaches or by a check. When that takes more than a few checks, no sides are
 named and nothing is promised. When all six sides do not make the part, the text says so and names the rules that stop it.
 
+**What does not fit the machine is not possible on it.** With a machine travel, a side counts only when the part, as it stands with that side
+up, is within the travel: its height within Z, its other two sizes within X and Y, either way round. MACH-TRAVEL ("cannot be made") asked
+before whether the part fits in some orientation, so a bar of 498 mm that stood on its end in 350 mm of Z was only "costly", and the hint
+advised it. Now it asks for each setup of the check, also for a part that is drawn upright, and the setups are chosen among the sides that fit
+when there are such. "Costly" (MACH-NEAR-TRAVEL) stays for a part that fits with little room; the vise and the tool, whose sizes are planning
+values, still only cost points. A tilted part counts when it fits in some orientation, as before. The JSON names the sides that do not fit in
+`rotate.no_fit`.
+
+**A side rates as the part really rotated.** The part's own frame and its stock block ([1212](1212-part-frame.md)) were found about the Z
+axis of the file, whatever side was up. When all setups are from the right or the left, or all from the front or the back, they are now
+found about that axis (`crates/machinability/src/stand.rs`). Before, a part with no two parallel sides could be "cannot be made" from
+the front and "easy" when it was really rotated so. A check from the top, or from sides on more than one axis, is as before. The
+score of two setups can still differ a little: the note that an edge needs the part turned splits its group.
+
 **A limit on the work.** 60 seconds for all the sides together, 30 in the plugin (a run there has a fixed amount of fuel). What was found
 by then stands, with the sentence that not every way was tried. A side is skipped without the whole check only when the check's own
 functions already find something from there that stops the part.
@@ -35,7 +49,9 @@ the part is rotated and say how many they are. The words of the verdict are CamC
 as a job and can be cancelled; it draws nothing before its answer, so the first result stays. SolidCraft takes 32 entries, and all were
 in use: the entry `fix-relieve-side` made room. **Fix this** and **Fix chosen** still relieve to one side, and scripts call
 `fix-finding` with the action `relieve-side`. A fix names a finding by its number, so it checks the part from the sides that the
-panel shows, not from those of the settings; else a press after a check with another side up could change another corner.
+panel shows, not from those of the settings; else a press after a check with another side up could change another corner. A run that names
+its own `directions` is checked from these. The call of a script or an agent keeps nothing and takes nothing from the panel
+([1631](1631-a-call-keeps-nothing.md)): the side of a click is not its own, and `other-sides` gives it the hint in the reply alone.
 
 **Dropped.** A quick count of the reach alone for each side: it would be a second way to count, and it knows nothing of the hold, the
 corners and the walls. Rotating the design: only the check is rotated.

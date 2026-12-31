@@ -110,9 +110,15 @@ pub const ENTRIES: Entries = &[
     ("sideup.left", "Rotate the part: left side up."),
     ("sideup.made", "Then it can be made in one setup ({verdict})."),
     ("sideup.made.two", "Then it can be made ({verdict})."),
+    // With a machine travel: `no_fit.all` stands alone; `no_fit` comes after `none`, and then the two
+    // texts `none.<what>_left` speak of the sides that it does not name.
+    ("sideup.no_fit", "The part is larger than the machine travel with this side up: {sides}."),
+    ("sideup.no_fit.all", "The part is larger than the machine travel with any side up."),
     ("sideup.none", "No single way up helps."),
     ("sideup.none.faces", "Out of reach from every side: {faces}."),
+    ("sideup.none.faces_left", "Out of reach from the other sides: {faces}."),
     ("sideup.none.never", "With all six sides, too, the part cannot be made as designed: {rules}."),
+    ("sideup.none.never_left", "With all the other sides, too, the part cannot be made as designed: {rules}."),
     ("sideup.none.rest", "The rest can be made with a setup from each of these sides: {sides} ({verdict})."),
     ("sideup.none.rest_stopped", "With a setup from each of these sides a tool reaches the rest: {sides}. But the part still cannot be made as designed: {rules}."),
     ("sideup.none.sides", "It can be made with a setup from each of these sides: {sides} ({verdict})."),
@@ -149,6 +155,7 @@ pub const ENTRIES: Entries = &[
     ("speed.what", "the smallest tool ({tool} mm) wants {rpm} rpm in {material}; the {machine} spindle tops out at {top} rpm"),
     ("speed.why", "At the top speed the tool cuts at {percent} % of the catalogue's starting surface speed ({sfm} sfm; {source})."),
     // A part larger than its stock or than the machine travel. The sizes are `(x, y, z)`.
+    ("stock.travel.up.what", "part {part} mm does not fit the machine travel {limit} mm with this side up: {sides}"),
     ("stock.travel.what", "part {part} mm does not fit the machine travel {limit} mm"),
     ("stock.what", "part {part} mm does not fit the stock {limit} mm"),
     // The summary of a rating. `{checks}` are rule titles, `{sides}` sides of the part; the page

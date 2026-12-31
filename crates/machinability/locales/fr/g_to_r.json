@@ -236,7 +236,7 @@
   "narrow.what": "la poche, rainure ou gravure (face de fond {face}) fait {width} mm de large et {depth} mm de profondeur",
   "narrow.why": "Le plus petit outil du jeu a un diamètre de {tool} mm ; cette fonction fait {width} mm de large.",
   "near.at": "pièce entière, axe {axis}",
-  "near.at_turned": "pièce entière, axe {axis}, pièce tournée d'un quart de tour sur la table",
+  "near.at_turned": "pièce entière, axe {axis}, pièce pivotée d'un quart de tour sur la table",
   "near.limit": "{limit} mm ({percent} % de {travel} mm)",
   "near.measure": "{used} mm ({percent} %)",
   "near.what": "{axis} : {used} sur {travel} mm, {percent} %",

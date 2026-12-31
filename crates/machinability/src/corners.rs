@@ -9,6 +9,7 @@ use crate::geom::{Mesh, Tri, V, add, cross, dot, len, ray_tri, scale, sub, unit}
 use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
 use crate::squarefit;
+use crate::stand::{Stand, reference};
 use crate::text::{f1, sentences, tr};
 
 /// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
@@ -41,7 +42,7 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> bool {
 /// cut it (CamCraftLabs#1356).
 fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
-    let frame = brep.frame();
+    let frame = Stand::new(brep, &s.directions).frame();
     for (i, e) in brep.edges.iter().enumerate() {
         if !sharp_edge(brep, e) {
             continue;
@@ -190,12 +191,7 @@ fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> boo
     let p = add(mid, scale(unit(add(n1, n2)), 0.05));
     // The four sides lie square to the tool along the part's own directions, not along the
     // axes of the file (CamCraftLabs#1212).
-    let reference = if axis[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        frame.unwrap_or([1.0, 0.0, 0.0])
-    };
-    let u = unit(cross(axis, reference));
+    let u = unit(cross(axis, reference(frame, axis)));
     let v = cross(axis, u);
     [u, scale(u, -1.0), v, scale(v, -1.0)]
         .iter()

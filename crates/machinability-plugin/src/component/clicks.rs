@@ -4,7 +4,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{clock, files, ui_v2 as ui, user_storage};
+use super::craft::plugin::{clock, files};
+use super::quiet::{self, ui, user_storage};
 use super::{
     bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
     to_wit, token, usage,
@@ -124,7 +125,9 @@ fn way(k: usize) -> Result<Value, PluginError> {
 
 /// A click on a line of the other sides (CamCraftLabs#1642): checks the design as it is open now from there.
 fn sides(params: &Value) -> Result<Value, PluginError> {
-    let (mut reply, rated) = rate_run(params, false)?;
+    let mut click = params.clone();
+    click["panel"] = json!(PANEL); // a row is a click, whoever sends it
+    let (mut reply, rated) = rate_run(&click, false)?;
     reply["sides"] = json!(rated.model.sides);
     Ok(reply)
 }
@@ -218,7 +221,8 @@ pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
     // The rating below draws a new panel; the Make it page of the same shape stays in its tab, but not
     // one in another language (#1504).
     let ours = |s: &list::Saved| s.language == crate::text::language();
-    let kept = match super::step::is_current(&now)? {
+    // The report of a program's call has nothing of the panel (#1631).
+    let kept = match !quiet::on() && super::step::is_current(&now)? {
         true => load(&now).ok().flatten().filter(ours),
         false => None,
     };

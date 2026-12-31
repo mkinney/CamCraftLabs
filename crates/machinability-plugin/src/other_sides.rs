@@ -174,6 +174,15 @@ fn with_side(saved: Option<Value>, side: Option<&str>) -> Value {
     out
 }
 
+/// Puts the side of the `saved` settings in `out`, unless the call `params` names its own directions: it is
+/// checked from these, whatever was clicked before.
+pub fn keep(saved: &Value, params: &Value, out: &mut Value) {
+    let own = params.get("directions").is_some_and(|d| !d.is_null());
+    if let Some(side) = saved.get(SIDE).filter(|_| !own) {
+        out[SIDE] = side.clone();
+    }
+}
+
 /// Puts the side of a run's `values` in the settings `s`, when they look from other ones, and gives it.
 pub fn over(values: &Value, s: &mut Settings) -> Result<Option<String>, String> {
     let Some(side) = values.get(SIDE).and_then(Value::as_str) else {

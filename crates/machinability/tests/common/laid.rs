@@ -1,13 +1,14 @@
 //! A part laid on each of its six sides, and whether a hint how to rotate it is true
 //! (CamCraftLabs#1642): the part is really rotated and checked from the top, and the sides that the hint
-//! names are checked against every smaller set of sides.
+//! names are checked against every smaller set of sides. Whether the part fits the machine is measured
+//! here on the rotated part, and what can be made is asked of a check without a machine.
 //! Provenance: our own geometry, against the crate's own check.
 #![allow(dead_code)]
 
 use machinability::brep::Brep;
 use machinability::geom::V;
 use machinability::rotate::names;
-use machinability::settings::{parse_directions, six_axes};
+use machinability::settings::{label, parse_directions, six_axes};
 use machinability::{Analysis, Settings, analyze};
 use serde_json::Value;
 
@@ -32,6 +33,21 @@ pub fn upright(b: &Brep, up: V) -> Brep {
         e.normals = e.normals.map(|n| n.map(to));
     }
     out
+}
+
+/// Whether the part with the side `up` rotated to the top is within the `travel`: measured on its corners.
+pub fn stands(b: &Brep, up: V, travel: V) -> bool {
+    let b = upright(b, up);
+    let corners = b.faces.iter().flat_map(|f| &f.vertices);
+    let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+    for v in corners {
+        for k in 0..3 {
+            (lo[k], hi[k]) = (lo[k].min(v[k]), hi[k].max(v[k]));
+        }
+    }
+    let [x, y, z] = [0, 1, 2].map(|k| hi[k] - lo[k] - 1e-6);
+    let on_table = (x <= travel[0] && y <= travel[1]) || (y <= travel[0] && x <= travel[1]);
+    on_table && z <= travel[2]
 }
 
 pub fn from(b: &Brep, directions: &[V], s: &Settings) -> Analysis {
@@ -83,8 +99,24 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
             out.push(what);
         }
     };
-    let ways = sets().into_iter().filter(|w| is_one_way(w));
-    let one_way = |fits: &dyn Fn(&Analysis) -> bool| ways.clone().find(|w| fits(&from(b, w, s)));
+    let free = &Settings {
+        travel: None,
+        ..s.clone()
+    };
+    let is_fit = |up: &V| s.travel.is_none_or(|t| stands(b, *up, t));
+    let (fit, over): (Vec<V>, Vec<V>) = six_axes().into_iter().partition(is_fit);
+    let within = |w: &Vec<V>| w.iter().all(|d| fit.contains(d));
+    let ways = sets().into_iter().filter(|w| is_one_way(w) && within(w));
+    let one_way = |good: &dyn Fn(&Analysis) -> bool| ways.clone().find(|w| good(&from(b, w, free)));
+    say(
+        stops(a) || fit.contains(&six_axes()[0]),
+        "from the top it is larger than the machine, and that does not stop it".into(),
+    );
+    if fit.is_empty() {
+        let words = "The part is larger than the machine travel with any side up.";
+        say(hint["text"] == words, format!("no side fits, but {hint}"));
+        return out;
+    }
     if hint.is_null() {
         if stops(a) {
             let way = one_way(&|x| made(x) || !stops(x));
@@ -95,8 +127,12 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     let text = hint["text"].as_str().unwrap_or_default();
     let faces: Vec<usize> = serde_json::from_value(hint["faces"].clone()).unwrap_or_default();
     let directions = hint["directions"].as_str().unwrap_or_default();
+    let named: Vec<String> = serde_json::from_value(hint["no_fit"].clone()).unwrap_or_default();
+    let over: Vec<String> = over.iter().map(|d| label(*d)).collect();
+    say(named == over, format!("{text} | larger with {over:?}"));
     if !directions.is_empty() {
         let set = parse_directions(directions).expect("directions");
+        say(within(&set), format!("{text} | larger than the machine"));
         // Really rotated: that side up, and for two setups then flipped over.
         let laid = upright(b, set[0]);
         let top = &six_axes()[..set.len()];
@@ -104,7 +140,8 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         let same = |x: &Analysis| hint["verdict"] == x.verdict.as_str() && open(x) == faces;
         say(same(&real), format!("{text} | rotated: {}", real.verdict));
         say(same(&from(b, &set, s)), format!("{text} | from there"));
-        say(hint["made"] == made(&real), format!("{text} | made"));
+        let is_made = made(&from(&laid, top, free));
+        say(hint["made"] == is_made, format!("{text} | made"));
         say(
             real.setups == set.len(),
             format!("{text} | {}", real.setups_text),
@@ -113,7 +150,12 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     }
     let way = one_way(&made);
     say(way.is_none(), format!("{text} | but {way:?} makes it"));
-    let six = from(b, &six_axes(), s);
+    let words = format!("machine travel with this side up: {}.", over.join(", "));
+    say(
+        over.is_empty() || text.contains(&words),
+        format!("{text} | without {words}"),
+    );
+    let six = from(b, &fit, free);
     say(open(&six) == faces, format!("{text} | {:?}", open(&six)));
     let needs = &hint["needs"];
     let titles = |x: &Analysis| -> bool {
@@ -128,18 +170,19 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     }
     let set = parse_directions(needs["directions"].as_str().unwrap_or_default());
     let set = set.expect("directions");
-    let there = from(b, &set, s);
-    let sides: Vec<String> = set
-        .iter()
-        .map(|d| machinability::settings::label(*d))
-        .collect();
+    say(within(&set), format!("{text} | larger than the machine"));
+    let verdict = from(b, &set, s).verdict;
+    let there = from(b, &set, free);
+    let sides: Vec<String> = set.iter().map(|d| label(*d)).collect();
     say(
         text.contains(&sides.join(", ")),
         format!("{text} | {sides:?}"),
     );
     say(open(&there) == faces, format!("{text} | reach"));
-    let verdict = needs["verdict"] == there.verdict.as_str();
-    say(verdict, format!("{text} | checked: {}", there.verdict));
+    say(
+        needs["verdict"] == verdict.as_str(),
+        format!("{text} | checked: {verdict}"),
+    );
     say(
         needs["made"] == !stops(&there),
         format!("{text} | {}", there.verdict),
@@ -148,11 +191,11 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         say(titles(&there), format!("{text} | the reason"));
     }
     // No smaller set makes it, and when these sides do not, no set does.
-    for other in sets() {
+    for other in sets().into_iter().filter(within) {
         if !stops(&there) && other.len() >= set.len() {
             continue;
         }
-        let x = from(b, &other, s);
+        let x = from(b, &other, free);
         let better = !stops(&x) && open(&x) == faces;
         say(!better, format!("{text} | but {}", names(&other)));
     }

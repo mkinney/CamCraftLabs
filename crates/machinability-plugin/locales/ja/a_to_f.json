@@ -109,6 +109,7 @@
   "error.design_changed": "評価後に設計が変更されています。もう一度評価してください",
   "error.field": "{field}: {reason}",
   "error.finding_number": "指摘事項の番号（1、2、...）を指定してください",
+  "error.folder_busy": "別の実行が作業フォルダに自分の部品を書き込み続けているため、この実行は自分の部品を読み取れませんでした。何も変更されていません。同時に動かす実行を減らして、もう一度実行してください",
   "error.intent.both": "同じ呼び出しで指定と削除の両方がされています",
   "error.intent.field": "`{field}` は加工意図の項目ではありません。項目は {fields} です",
   "error.intent.object": "加工意図がオブジェクトではありません",

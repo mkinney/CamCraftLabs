@@ -99,10 +99,13 @@ The sides are named as the views of the picture: top +Z, bottom -Z, front -Y, ba
 - "Rotate the part: left side up. Then it can be made in one setup (moderate)."
 - "It needs two setups: top, then bottom. Then it can be made (moderate)."
 - "No single way up helps.", with the places that stay out of reach from every side, or the sides that each need a setup.
+- "The part is larger than the machine travel with any side up."
 
 "Can be made" stands only when the check from there finds nothing out of reach and nothing that stops the part. Else the text names the faces that stay, or the rule that still stops it. When nothing was found to hold the part by with that side up, the text says so. Of several ways that work, the one that can be held comes first, then the one with the highest score.
 
 "No single way up helps" is followed by what is so: the sides that were checked together, one setup each, and make the part (or all of it but the faces out of reach from every side); or that a tool reaches every place from them, but the part still cannot be made, with the rules that stop it. The sides are checked with exactly those sides, and they are a smallest set: every smaller set of sides is ruled out first. When that could not be shown in a few checks, no sides are named.
+
+With a machine travel, a side counts only when the part fits the machine with that side up: its height within Z, its other two sizes within X and Y, either way round on the table. A side that fails this is not tried and never named as a way to make the part; "No single way up helps" names it ("The part is larger than the machine travel with this side up: right, left."), and JSON has it in `no_fit`. A part that fits, but fills most of the travel or leaves little room for the vise and the tool, stays "costly" (MACH-NEAR-TRAVEL).
 
 A side that cannot help is skipped after a quick look with the check's own functions. The search stops after 60 seconds (30 in the SolidCraft plugin), and the hint then says "Not every way was tried: that takes too long for this part." While it runs, the page and the command line (on stderr, not with `--format json`) say "The part cannot be made from the top. Trying the other sides..."; when it fails, one line says why and the result from the top stands.
 
@@ -263,7 +266,7 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | max_through_floor_ratio | 3 | MACH-HOLE-FLAT-BOTTOM offers "make it a through hole" only when the material under the floor is thinner than this many diameters (the example limit of CamCraftLabs#274); a `Settings` field with no flag, like `max_hole_ratio`, and the material does not change it |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
-| stock, travel | none | part must fit, in some orientation; `--machine` sets the travel of a listed machine (see Machines); a part that fits but uses more than 70 % of an axis of the travel loses points (MACH-NEAR-TRAVEL) |
+| stock, travel | none | the part must fit the stock in some orientation, and the travel the way it stands in each setup (the side that is up gives the height, CamCraftLabs#1642); of several choices of setups the check takes one that fits; `--machine` sets the travel of a listed machine (see Machines); a part that fits but uses more than 70 % of an axis of the travel loses points (MACH-NEAR-TRAVEL) |
 | workholding_height | 100 mm, at most a quarter of the Z travel | height of the vise or fixture under the part (`--workholding-height`): the Z room of MACH-NEAR-TRAVEL. A round planning value, not a measured vise: set your own. On a short Z (a router with 152 mm) the default is a quarter of the travel (38 mm) |
 | tool_length | 100 mm, at most a quarter of the Z travel | longest tool with its holder below the spindle (`--tool-length`): the Z room of MACH-NEAR-TRAVEL. A round planning value: set your own. A given value is used as given |
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`; `machinability materials` lists them); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |

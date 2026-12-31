@@ -4,7 +4,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, files, forms, user_storage};
+use super::craft::plugin::{control, files, forms};
+use super::quiet::{self, user_storage};
 use super::tell::tell_panel;
 use super::{bodies, draw, draw_kept, invalid, keep, load, rate_run, shown, stored, token};
 use crate::make_it::{self, FILE, KEY};
@@ -26,7 +27,9 @@ pub(super) fn make(params: &Value) -> Result<Value, PluginError> {
     user_storage::set(KEY, &kept.to_string())?;
     // An empty design fails the rating before any change: the panel says why, as Check part
     // does, instead of SolidCraft's "did not run" box (CamCraftLabs#1515).
-    let (mut reply, rated) = match rate_run(&json!({ "panel": PANEL }), false) {
+    let press = json!({ "panel": PANEL });
+    let settings = if quiet::on() { params } else { &press };
+    let (mut reply, rated) = match rate_run(settings, false) {
         Ok(ok) => ok,
         // A cancel is no failed rating: the rating that stands stays, as after Check part.
         Err(PluginError::Cancelled) => return Err(PluginError::Cancelled),

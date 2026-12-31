@@ -1,6 +1,7 @@
 //! Which way up helps (CamCraftLabs#1642): each other side alone, then each with the side opposite to it,
 //! then the smallest set of sides that makes the part. Each way that a quick look (look.rs) does not
 //! rule out is checked with the check itself, and the search stops at the first kind of way that helps.
+//! With a machine travel, a side that makes the part larger than the machine is no way at all.
 //! Provenance: our own rules of order.
 
 use super::{Needs, Rotation, is_made, is_stopped, names, not_held, unreached};
@@ -29,12 +30,25 @@ pub fn advise(
         return Ok(None);
     }
     let look = Look::new(file, brep, s, go_on)?;
-    let six = six_axes();
+    let (fit, over) = look.sides();
+    let no_fit = labels(&over);
+    if fit.is_empty() {
+        return Ok(Some(Rotation {
+            text: t("sideup.no_fit.all").into(),
+            no_fit,
+            complete: true,
+            ..Rotation::default()
+        }));
+    }
+    let top = six_axes()[0];
     // One side, or one side and then flipped over: a side and the one opposite to it.
-    let mut one: Vec<Way> = six[1..].chunks(1).map(|d| look.way(d)).collect();
+    let others = fit.iter().filter(|d| **d != top);
+    let mut one: Vec<Way> = others.map(|d| look.way(&[*d])).collect();
     let mut two: Vec<Way> = Vec::new();
     let out = unreached(a);
-    let reached = |x: &Analysis| !out.is_empty() && unreached(x).is_empty();
+    // From the top a tool reaches all, and the part fits there: what stops it, stops it from each side.
+    let is_reached = out.is_empty() && fit.contains(&top);
+    let reached = |x: &Analysis| !is_reached && unreached(x).is_empty();
     // What a way must be, and the quick look that does not rule it out: the part can be made; then a way
     // that leaves something, which the text names: some places, or another reason.
     type Kind<'k> = (&'k dyn Fn(&Glance) -> bool, &'k dyn Fn(&Analysis) -> bool);
@@ -44,7 +58,7 @@ pub fn advise(
             &is_made,
         ),
         (&|g| !g.blocked && !g.cornered, &|x| !is_stopped(x)),
-        (&|g| !out.is_empty() && g.open.is_empty(), &reached),
+        (&|g| !is_reached && g.open.is_empty(), &reached),
     ];
     for (may, fits) in kinds {
         look.check_all(&mut one, may)?;
@@ -52,7 +66,8 @@ pub fn advise(
             return Ok(Some(rotated(brep, a, best, &look)));
         }
         if two.is_empty() && !look.has_ended() {
-            two = six.chunks(2).map(|d| look.way(d)).collect();
+            // A side and its opposite one fit alike, so they stand beside each other.
+            two = fit.chunks(2).map(|d| look.way(d)).collect();
         }
         look.check_all(&mut two, may)?;
         if let Some(best) = best(&two, fits) {
@@ -62,14 +77,15 @@ pub fn advise(
             return Ok(Some(Rotation {
                 complete: false,
                 text: t("sideup.ended").into(),
+                no_fit,
                 ..Rotation::default()
             }));
         }
     }
-    if out.is_empty() {
+    if is_reached {
         return Ok(None);
     }
-    none(brep, &look).map(Some)
+    none(brep, &look, &fit, no_fit).map(Some)
 }
 
 /// The best of the checked ways that `fits` takes: the part is held in each setup, then the highest score,
@@ -118,26 +134,37 @@ fn rotated(brep: &Brep, a: &Analysis, (ups, to): (&[V], &Analysis), look: &Look)
         faces,
         gone,
         needs: None,
+        no_fit: labels(&look.sides().1),
         complete: !look.has_ended(),
     }
 }
 
-/// No side and no two opposite sides help: what stays out of reach from every side, and the smallest set
-/// of sides that makes the rest, or why none does.
-fn none(brep: &Brep, look: &Look) -> Result<Rotation, String> {
-    let all = look.glance(&six_axes());
+/// No side and no two opposite sides help: what stays out of reach from every side of `fit`, and the
+/// smallest set of them that makes the rest, or why none does. With the sides `no_fit` up the part does not
+/// fit the machine: then the text speaks of the other sides.
+fn none(brep: &Brep, look: &Look, fit: &[V], no_fit: Vec<String>) -> Result<Rotation, String> {
+    let all = look.glance(fit);
     let mut text = vec![t("sideup.none").to_string()];
+    if !no_fit.is_empty() {
+        text.push(tr!("sideup.no_fit", sides = no_fit.join(", ")));
+    }
     if !all.open.is_empty() {
-        let faces = super::places(brep, &all.open);
-        text.push(tr!("sideup.none.faces", faces = faces));
+        let id = ["sideup.none.faces_left", "sideup.none.faces"][usize::from(no_fit.is_empty())];
+        text.push(tr!(id, faces = super::places(brep, &all.open)));
     }
     let mut needs = None;
-    if all.blocked {
-        if let Some(six) = look.check(&six_axes())? {
-            let rules = super::stopping(&six).join(", ");
-            text.push(tr!("sideup.none.never", rules = rules));
+    let set = match all.blocked {
+        true => None,
+        false => smallest(look, fit, &all.open)?,
+    };
+    // Also when only two opposite sides fit, which were tried before: what stops the part is named.
+    if set.is_none() && !look.has_ended() {
+        if let Some(every) = look.check(fit)?.filter(is_stopped) {
+            let id =
+                ["sideup.none.never_left", "sideup.none.never"][usize::from(no_fit.is_empty())];
+            text.push(tr!(id, rules = super::stopping(&every).join(", ")));
         }
-    } else if let Some((sides, a)) = smallest(look, &all.open)? {
+    } else if let Some((sides, a)) = set {
         let named = labels(&sides).join(", ");
         text.push(if !is_stopped(&a) {
             let whole = all.open.is_empty();
@@ -161,21 +188,25 @@ fn none(brep: &Brep, look: &Look) -> Result<Rotation, String> {
         text: sentences(&text),
         faces: all.open,
         needs,
+        no_fit,
         complete: !look.has_ended(),
         ..Rotation::default()
     })
 }
 
-/// The smallest set of sides from which a tool reaches all but `open` and nothing else stops the part, with
-/// its check; the smallest that reaches so much when each of them is stopped. No smaller set does as well:
-/// each was ruled out by the quick look or by its own check. One that holds the part in each setup comes
-/// before one of the same size that does not.
-fn smallest(look: &Look, open: &[usize]) -> Result<Option<(Vec<V>, Analysis)>, String> {
+/// The smallest set of the sides `fit` from which a tool reaches all but `open` and nothing else stops the
+/// part, with its check; the smallest that reaches so much when each of them is stopped. No smaller set
+/// does as well: each was ruled out by the quick look or by its own check. One that holds the part in each
+/// setup comes before one of the same size that does not.
+fn smallest(look: &Look, fit: &[V], open: &[usize]) -> Result<Option<(Vec<V>, Analysis)>, String> {
     let mut stopped: Option<(Vec<V>, Option<Analysis>)> = None;
     let mut left = MOST_SETS;
     for size in 2..=6 {
         let mut free = None;
         for sides in sets(size) {
+            if !sides.iter().all(|d| fit.contains(d)) {
+                continue;
+            }
             let glance = look.glance(&sides);
             if glance.blocked || glance.open != open {
                 continue;

@@ -113,7 +113,8 @@ class OtherDesign(unittest.TestCase):
             used = spend + COST.get(language, 0)
             return {"result": wrong or result, "usage": {"fuel_consumed": used, "fuel_limit": limit}}, None
 
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(lc.pl, "sc_run", sc_run):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(lc.pl, "sc_run", sc_run), \
+                mock.patch.object(lc, "of_entry", lambda _package, _entry, params: params):
             log = io.StringIO()
             with redirect_stdout(log):
                 fails = lc.other_design(release(d), (["sc"], "full", "ok"), (["sc"], "capped", "ok"),

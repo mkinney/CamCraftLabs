@@ -7,8 +7,9 @@
 
 use super::apply::{Tab, refuse_in, take_back};
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, ui_v2 as ui};
+use super::craft::plugin::{control, log};
 use super::drawn::{draw_kept, keep, last_check, status, take_off, write_kept};
+use super::quiet::{self, ui};
 use super::{
     export, fingerprint, hinge_marks, language, limits, model_faces, no_place, parts, run, say,
     settings_for, token, values_for, with_pick,
@@ -118,7 +119,8 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     }
     let text = make_mold::made(&planned.made.plan, planned.panel.must());
     // The design is the mold now: the panel says so, and does not send the user to check it.
-    if let Some(last) = last_check()? {
+    // The kept check is the user's: a program's mold is not of it.
+    if let Some(last) = last_check()?.filter(|_| !quiet::on()) {
         let last = last.with_made(fingerprint(), &text);
         take_off(&last, &token()?, fingerprint().as_deref())?;
         // The kept panel says the same after the Undo as the record, also when **Show all** or a
