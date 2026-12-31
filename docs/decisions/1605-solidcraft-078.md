@@ -1,6 +1,6 @@
 ---
 issue: 1605
-summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and the texts that name it move, and each plugin's pending 1338 fragment is the only one that says so (the 1581 fragments go); the corpus run adds swap for SELENE-showcase"
+summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and the texts that name it move, and one pending fragment of each plugin says so (the 1581 fragments go); the corpus run adds swap for SELENE-showcase"
 ---
 
 ## CamCraftLabs#1605 - Test the plugins with SolidCraft 0.78.0
@@ -11,8 +11,9 @@ summary: "the plugins are tested with SolidCraft 0.78.0 and need it: the pin and
   the digest that the GitHub API lists for the `solidcraft-cli` file of that system.
 - The texts that name the tested version move with it: the web page, the machinability guide, and the
   READMEs, Workshop pages and bug forms of the four plugins. Tests hold most of them to the pin.
-- Each plugin's pending `1338-newest-solidcraft.md` names 0.78.0 and cites this issue. The four
-  `1581-newest-solidcraft.md` go: they would say 0.77.0 in a release that needs 0.78.0, and
+- Moldability 0.4.0 was merged with 0.77.0, and its notes stay: its next release gets the sentence from
+  `1605-newest-solidcraft.md`. In the other three, the pending `1338-newest-solidcraft.md` names 0.78.0 and
+  cites this issue. The `1581-newest-solidcraft.md` go: they would say 0.77.0 in a release that needs 0.78.0, and
   [1557](1557-release-notes-once.md) wants the sentence once in the notes.
 - Texts that say where a fact was read (0.77.0 in `text/names.rs`, in 1106-arabic and 1597) stay. The
   nc2sc texts stay too: `mkinney/nc2sc` holds its own minimum.

@@ -5,6 +5,7 @@ molding it looks at draft, undercuts, walls, corners, ribs, gussets, bosses, hol
 threads, snap-fit arms and living hinges; it also has the part checks of rotational molding, molded
 rubber and gravity casting. Each finding is a row in the **Moldability** panel, and a click on it
 selects its faces. Once installed, it is the **Moldability** button on the ribbon's **Inspect** tab.
+The pictures here show the panel of version 0.3.0; it looks different now.
 
 ![The Moldability panel beside an open box with a rib, a boss and a window in one wall: 10 findings, the most serious first](docs/cover.png)
 
@@ -37,7 +38,7 @@ sharp inside corners and the outside corners behind them in one step.
 
 ## A ready part, then its mold
 
-A part with nothing to fix gets a score of 100 and hints on where to put the gate and the vents.
+A part with nothing to fix gets a score of 100 and tips on where to put the gate and the vents.
 **Make mold** then cuts a simple two-plate mold for the injection machine chosen in Settings, with
 sprue, runner, gate, vents, ejector and dowel holes, a three-plate mold for a pin gate, or a
 gravity mold. It refuses a mold that does not fit the machine, and it makes no slides or shaped
