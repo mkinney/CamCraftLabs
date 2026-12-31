@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "il rilievo {n} è {rule}, che questo pulsante non corregge"},
   "error.finding.range": {"from": "7a982bad", "text": "rilievo {n}: il pezzo ha rilievi da 1 a {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: troppo grande"},
+  "error.folder_busy": {"from": "abc42f93", "text": "un'altra esecuzione continua a scrivere il suo pezzo nella cartella di lavoro, quindi questa non ha potuto leggere il proprio; nulla è stato modificato: eseguirla di nuovo, con meno esecuzioni contemporanee"},
   "error.gate": {"from": "6ec95a4c", "text": "Tipo di punto di iniezione: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: vale solo per il processo della gomma (impostala a 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} non è uno tra none, pick"},

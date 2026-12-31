@@ -1,8 +1,9 @@
 //! The `design.changed` listener's run (CamCraftLabs#309, #384). Split from component.rs to keep
 //! each file short. Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui, user_storage};
+use super::quiet::{ui, user_storage};
 use super::{data, lists, say, shape, stored, token};
 use crate::lists::LISTENER_CELLS;
 use crate::on;

@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "bulgu {n}: kuralı {rule}; bu düğme onu düzeltmez"},
   "error.finding.range": {"from": "7a982bad", "text": "bulgu {n}: parçadaki bulguların numaraları 1 ile {count} arasında"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: çok büyük"},
+  "error.folder_busy": {"from": "abc42f93", "text": "başka bir çalıştırma çalışma klasörüne sürekli kendi parçasını yazıyor, bu yüzden bu çalıştırma kendi parçasını okuyamadı; hiçbir şey değiştirilmedi: aynı anda daha az çalıştırmayla yeniden çalıştırın"},
   "error.gate": {"from": "6ec95a4c", "text": "Yolluk girişi türü: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: yalnızca kauçuk üretim yöntemi için geçerlidir (0 yapın)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} şunlardan biri değil: none, pick"},

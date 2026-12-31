@@ -8,14 +8,15 @@ pub use machinability_plugin::failure::{Failure, Plain};
 
 use crate::text::{language, t, tf};
 use findings::letters::upper_first;
+use machinability::text::full_stop;
 use plugin_panel::text::is_filled;
 
 fn sentence(s: &str) -> String {
-    let s = s.trim().trim_end_matches('.');
+    let s = s.trim().trim_end_matches(['.', '。', '।']);
     if s.is_empty() {
         return String::new();
     }
-    format!("{}.", upper_first(language(), s))
+    format!("{}{}", upper_first(language(), s), full_stop())
 }
 
 /// The failure of a run in plain words, with what to do.

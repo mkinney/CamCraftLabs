@@ -81,7 +81,11 @@ class WebPageTests(unittest.TestCase):
         self.assertIn("<h2>Install in SolidCraft</h2>", box.group(0))
         self.assertIn('href="https://github.com/mkinney/solidcraft-moldability"', box.group(0))
         self.assertIn("Preferences &gt; Plugins", box.group(0))
-        self.assertIn("<strong>Install from GitHub</strong>", box.group(0))
+        # The buttons as SolidCraft names them (docs/plugins.md of tangency-labs/solidcraft, "Installing"), and as
+        # the page of the plugins says them (CamCraftLabs#1615).
+        for button in ("Install from URL…", "Review package"):
+            self.assertIn(f"<strong>{button}</strong>", box.group(0))
+            self.assertIn(f"<b>{button}</b>", (Path(__file__).resolve().parent / "plugins_page.py").read_text(encoding="utf-8"))
 
 
 class BuiltPagesTests(unittest.TestCase):

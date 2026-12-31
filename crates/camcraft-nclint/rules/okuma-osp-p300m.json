@@ -1,0 +1,598 @@
+{
+  "continuation": "$",
+  "control": "okuma-osp-p300m",
+  "cycles": [
+    "G79",
+    "G272",
+    "G273",
+    "G274",
+    "G281",
+    "G282",
+    "G283",
+    "G284"
+  ],
+  "rule": [
+    {
+      "fact": "G codes of one modal group (groups 01, 05, 06, 07, 08, 09, 11, 13, 14, 15, 22, 24, 72, 78, 90, 92, 105, 108, 109, 110, 115, 122, 123, 138, 140) must not share a block (verified ncfacts claims, okuma-osp-p300m p.288).",
+      "groups": [
+        [
+          "G00",
+          "G01",
+          "G02",
+          "G03",
+          "G33",
+          "G60",
+          "G172",
+          "G173",
+          "G178",
+          "G179"
+        ],
+        [
+          "G17",
+          "G18",
+          "G19"
+        ],
+        [
+          "G22",
+          "G23"
+        ],
+        [
+          "G40",
+          "G41",
+          "G42",
+          "G45",
+          "G46",
+          "G47"
+        ],
+        [
+          "G43",
+          "G44"
+        ],
+        [
+          "G50",
+          "G51"
+        ],
+        [
+          "G73",
+          "G74",
+          "G76",
+          "G79",
+          "G80",
+          "G81",
+          "G82",
+          "G83",
+          "G84",
+          "G85",
+          "G86",
+          "G87",
+          "G89",
+          "G281"
+        ],
+        [
+          "G93",
+          "G94",
+          "G95"
+        ],
+        [
+          "G61",
+          "G64"
+        ],
+        [
+          "G20",
+          "G21"
+        ],
+        [
+          "G37",
+          "G38"
+        ],
+        [
+          "G68",
+          "G69"
+        ],
+        [
+          "G176",
+          "G177"
+        ],
+        [
+          "G174",
+          "G175"
+        ],
+        [
+          "G169",
+          "G170",
+          "G171"
+        ],
+        [
+          "G130",
+          "G131"
+        ],
+        [
+          "G468",
+          "G469"
+        ],
+        [
+          "G444",
+          "G445"
+        ],
+        [
+          "G452",
+          "G453"
+        ],
+        [
+          "G454",
+          "G455"
+        ],
+        [
+          "G462",
+          "G463"
+        ],
+        [
+          "G460",
+          "G461"
+        ],
+        [
+          "G473",
+          "G474"
+        ],
+        [
+          "G604",
+          "G605"
+        ],
+        [
+          "G616",
+          "G617"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-01",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 288
+      },
+      "why": "Two G codes of one group in a block contradict each other: a modal code is valid only until another code of its group comes, so one of the two is lost. Only a warning: no claim says which one the control keeps."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.38): G90 conflicts_with: G91.",
+      "groups": [
+        [
+          "G90",
+          "G91"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-02",
+      "kind": "same_group",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 38
+      },
+      "why": "Absolute G90 and incremental G91 must not be in one block."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.39): G97 conflicts_with: axis movement command in same block.",
+      "first": [
+        "S"
+      ],
+      "id": "OKUMA-OSP-P300M-03",
+      "kind": "words_together",
+      "second": [
+        "X",
+        "Y",
+        "Z",
+        "A",
+        "B",
+        "C"
+      ],
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 39
+      },
+      "suggest": [
+        {
+          "fix": "Move the axis words to a block of their own.",
+          "trade_off": "One more block."
+        }
+      ],
+      "triggers": [
+        "G97"
+      ],
+      "why": "A G97 block takes no axis movement: the control raises an alarm. Found by this check only when the block has an S word too."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.59): R conflicts_with: I, J, K in same block; G02 takes_word: R; G03 takes_word: R.",
+      "first": [
+        "R"
+      ],
+      "id": "OKUMA-OSP-P300M-04",
+      "kind": "words_together",
+      "second": [
+        "I",
+        "J",
+        "K"
+      ],
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 59
+      },
+      "triggers": [
+        "G02",
+        "G03"
+      ],
+      "when": "motion",
+      "why": "An arc is given by its radius R or by its centre I, J and K, not by both."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.76): tool length offset note: only one axis at a time; G54 is_a: tool length offset, X-axis; G55 is_a: tool length offset, Y-axis; G56 is_a: tool length offset, Z-axis; G57 is_a: tool length offset, 4th-axis; G58 is_a: tool length offset, 5th-axis; G59 is_a: tool length offset, 6th-axis.",
+      "groups": [
+        [
+          "G54",
+          "G55",
+          "G56",
+          "G57",
+          "G58",
+          "G59"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-05",
+      "kind": "same_group",
+      "no_safe_suggestion": "Only the programmer knows along which axis the tool lies, so no fix can be suggested safely.",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 76
+      },
+      "why": "On this control G54 to G59 are the tool length offsets of the axes, not work offsets, and only one axis can have the offset. Work offsets are G15 H and G16 H."
+    },
+    {
+      "codes": [
+        "G10",
+        "G11"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.66): G10 note: block must not contain other G codes; G11 note: block must not contain other G codes.",
+      "id": "OKUMA-OSP-P300M-06",
+      "kind": "only_g_code",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 66
+      },
+      "suggest": [
+        {
+          "fix": "Move the other G codes to a block of their own.",
+          "trade_off": "One more block."
+        }
+      ],
+      "why": "The local coordinate system codes G10 (cancel) and G11 (shift and rotation) take no other G code in their block."
+    },
+    {
+      "codes": [
+        "G62"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.62): G62 same_block: no other commands in block.",
+      "id": "OKUMA-OSP-P300M-07",
+      "kind": "only_g_code",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 62
+      },
+      "suggest": [
+        {
+          "fix": "Move the other G codes to a block of their own.",
+          "trade_off": "One more block."
+        }
+      ],
+      "why": "The mirror image G62 must be alone in its block. This check finds only another G code."
+    },
+    {
+      "codes": [
+        "G15",
+        "G16",
+        "G92",
+        "G62"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.64): G15 conflicts_with: cutter radius compensation mode; G16 conflicts_with: cutter radius compensation mode; G92 conflicts_with: cutter radius compensation mode; G62 conflicts_with: cutter radius compensation.",
+      "id": "OKUMA-OSP-P300M-08",
+      "kind": "forbidden_while",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 64
+      },
+      "state": "cutter_comp",
+      "why": "The work coordinate system (G15, G16, G92) and the mirror image (G62) cannot change while cutter radius compensation is on. Cancel it with G40 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+    },
+    {
+      "codes": [
+        "G44"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.124): G41 conflicts_with: G44 (3D tool offset); G42 conflicts_with: G44 (3D tool offset).",
+      "id": "OKUMA-OSP-P300M-09",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 124
+      },
+      "state": "cutter_comp",
+      "why": "The three-dimensional tool offset G44 raises an alarm while cutter radius compensation is on. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+    },
+    {
+      "codes": [
+        "G41",
+        "G42"
+      ],
+      "comp_change": true,
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.77): G41 conflicts_with: modes other than G00 or G01; G42 conflicts_with: modes other than G00 or G01.",
+      "id": "OKUMA-OSP-P300M-10",
+      "kind": "forbidden_while",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 77
+      },
+      "state": "arc_motion",
+      "why": "Cutter radius compensation starts only in G00 or G01 mode; in an arc mode the control raises an alarm. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+    },
+    {
+      "codes": [
+        "G30",
+        "G41",
+        "G42",
+        "G44",
+        "M06"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.137): fixed cycle conflicts_with: G30 home position command; fixed cycle conflicts_with: G41, G42 cutter radius compensation; fixed cycle conflicts_with: G44 (3D tool offset); fixed cycle conflicts_with: M06 tool change.",
+      "id": "OKUMA-OSP-P300M-11",
+      "kind": "forbidden_while",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 137
+      },
+      "state": "canned_cycle",
+      "why": "A home position return G30, cutter radius compensation G41 or G42, the three-dimensional tool offset G44 and a tool change M06 are not allowed while a fixed cycle is active. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+    },
+    {
+      "codes": [
+        "G17",
+        "G18",
+        "G19"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.137): fixed cycle conflicts_with: plane selection that changes positioning plane; fixed cycle note: plane G17/G18/G19 sets position axes; G17 in_modal_group: 05; G18 in_modal_group: 05; G19 in_modal_group: 05.",
+      "id": "OKUMA-OSP-P300M-12",
+      "kind": "forbidden_while",
+      "plane_change": true,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 137
+      },
+      "state": "canned_cycle",
+      "why": "The plane must not change while a fixed cycle is active, because it sets the axes of the hole position. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.143): G76 note: Q takes priority over I and J; G87 note: Q takes priority over I and J; G83 note: Q takes priority over I and J.",
+      "first": [
+        "Q"
+      ],
+      "id": "OKUMA-OSP-P300M-13",
+      "kind": "words_together",
+      "second": [
+        "I",
+        "J"
+      ],
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 143
+      },
+      "triggers": [
+        "G76",
+        "G83",
+        "G87"
+      ],
+      "why": "The shift of G76 and G87 and the peck of G83 are given by Q or by I and J. With Q in the block, the I and J words have no effect."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.72): M note: one per block; rightmost one runs.",
+      "id": "OKUMA-OSP-P300M-14",
+      "kind": "max_per_block",
+      "letter": "M",
+      "max": 1,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 72
+      },
+      "suggest": [
+        {
+          "fix": "Move the extra M code to its own block.",
+          "trade_off": "One more block; the commands run one after the other."
+        }
+      ],
+      "why": "The control runs only the last M code of a block. One before it is lost, such as the return level M53 of a fixed cycle or a coolant code."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.72): S note: one per block; rightmost one runs.",
+      "id": "OKUMA-OSP-P300M-15",
+      "kind": "max_per_block",
+      "letter": "S",
+      "max": 1,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 72
+      },
+      "why": "The control uses only the last S word of a block, so the spindle can turn at a speed that was not meant."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.72): T note: one per block; rightmost one runs.",
+      "id": "OKUMA-OSP-P300M-16",
+      "kind": "max_per_block",
+      "letter": "T",
+      "max": 1,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 72
+      },
+      "why": "The control uses only the last T word of a block, so another tool can be prepared than the first T word names."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.73): M limit: 0 to 1023; M limit: 0 to 1023.",
+      "id": "OKUMA-OSP-P300M-17",
+      "kind": "word_range",
+      "max": 1023,
+      "min": 0,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 73
+      },
+      "why": "M codes on this control are numbers from 0 to 1023. Only a warning: the claims do not say what the control does.",
+      "word": "M"
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.72): S limit: 0 to 65535; S limit: 0 to 65535.",
+      "id": "OKUMA-OSP-P300M-18",
+      "kind": "word_range",
+      "max": 65535,
+      "min": 0,
+      "no_safe_suggestion": "Only the programmer knows which speed was meant, so no fix can be suggested safely.",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 72
+      },
+      "why": "The spindle speed word goes from 0 to 65535. Only a warning: the claims do not say what the control does.",
+      "word": "S"
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.72): T limit: 0 to 99999999.",
+      "id": "OKUMA-OSP-P300M-19",
+      "kind": "word_range",
+      "max": 99999999,
+      "min": 0,
+      "no_safe_suggestion": "Only the programmer knows which tool was meant, so no fix can be suggested safely.",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 72
+      },
+      "why": "A tool number has at most eight digits. Only a warning: the claim does not say what the control does.",
+      "word": "T"
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.15): program name limit: up to 4 characters after O; O limit: 0000 to 9999.",
+      "id": "OKUMA-OSP-P300M-20",
+      "kind": "word_range",
+      "max": 9999,
+      "min": 0,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 15
+      },
+      "why": "A program name has at most four characters after the O. A name with letters is not read. Only a warning: the claims do not say what the control does.",
+      "word": "O"
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.16): sequence name limit: up to 5 characters after N; N limit: 00000 to 99999.",
+      "id": "OKUMA-OSP-P300M-21",
+      "kind": "word_range",
+      "max": 99999,
+      "min": 0,
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 16
+      },
+      "why": "A sequence name has at most five characters after the N. Only a warning: the claims do not say what the control does.",
+      "word": "N"
+    },
+    {
+      "codes": [
+        "M02",
+        "M30"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.14): program-type is_a: main program; program-type is_a: subprogram; M02 is_a: End of program.",
+      "id": "OKUMA-OSP-P300M-22",
+      "kind": "program_end",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 14
+      },
+      "why": "A main program ends with M02 or M30. Only a warning: a subprogram ends with RTS, which this check does not read."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.289): G53 in_modal_group: 10; G54 in_modal_group: 10; G55 in_modal_group: 10; G56 in_modal_group: 10; G57 in_modal_group: 10; G58 in_modal_group: 10; G59 in_modal_group: 10; modal G code note: valid until same-group code; tool length offset number note: can be changed without G53.",
+      "groups": [
+        [
+          "G53",
+          "G54"
+        ],
+        [
+          "G53",
+          "G55"
+        ],
+        [
+          "G53",
+          "G56"
+        ],
+        [
+          "G53",
+          "G57"
+        ],
+        [
+          "G53",
+          "G58"
+        ],
+        [
+          "G53",
+          "G59"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-23",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 289
+      },
+      "suggest": [
+        {
+          "fix": "To set or change the offset, leave G53 out: the number can change without it. To cancel the offset, write G53 without G54 to G59.",
+          "trade_off": "None."
+        }
+      ],
+      "why": "G53 cancels the tool length offset and G54 to G59 set it: in one block only one of the two can stay valid, so the tool may move without its length offset. Only a warning: no claim says which one the control keeps."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (okuma-osp-p300m p.290): G141 is_a: Tool grooving OFF; G142 is_a: Tool grooving ON; G148 is_a: Turning cut function OFF; G149 is_a: Turning cut function ON; G154 is_a: Spindle path control OFF; G155 is_a: Spindle path control ON.",
+      "groups": [
+        [
+          "G141",
+          "G142"
+        ],
+        [
+          "G148",
+          "G149"
+        ],
+        [
+          "G154",
+          "G155"
+        ]
+      ],
+      "id": "OKUMA-OSP-P300M-24",
+      "kind": "same_group",
+      "no_safe_suggestion": "Only the programmer knows whether the function must be on or off, so no fix can be suggested safely.",
+      "severity": "warning",
+      "source": {
+        "doc": "ME33-022-R7",
+        "page": 290
+      },
+      "why": "The block turns one function off and on: tool grooving (G141, G142), the turning cut (G148, G149) or spindle path control (G154, G155). Only one of the two can stay valid. Only a warning: no claim says which one the control keeps."
+    }
+  ],
+  "title": "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
+}

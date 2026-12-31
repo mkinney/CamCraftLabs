@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "le constat {n} relève de {rule}, que ce bouton ne corrige pas"},
   "error.finding.range": {"from": "7a982bad", "text": "constat {n} : la pièce a les constats 1 à {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: trop grand"},
+  "error.folder_busy": {"from": "abc42f93", "text": "une autre exécution écrit sans cesse sa pièce dans le dossier de travail, donc celle-ci n'a pas pu lire la sienne ; rien n'a été modifié : relancez-la, avec moins d'exécutions en même temps"},
   "error.gate": {"from": "6ec95a4c", "text": "Type de seuil d'injection : {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: elle s'applique uniquement au procédé caoutchouc (mettez-la à 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} n'est pas l'une des valeurs none, pick"},

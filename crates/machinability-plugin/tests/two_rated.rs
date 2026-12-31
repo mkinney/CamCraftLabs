@@ -267,7 +267,8 @@ fn the_glue_asks_and_draws_by_the_rule() {
             .expect("the fix")
     );
     let component = include_str!("../src/component.rs");
-    assert!(component.contains("let Some(id) = step::rated_id(token) else {"));
+    let kept = include_str!("../src/component/kept.rs");
+    assert!(kept.contains("if step::rated_id(token).is_none() {\n        return Ok(None);"));
     assert!(component.contains("let (entry, p) = step::resolve(entry, p)?;"));
     let changed = include_str!("../src/component/changed.rs");
     assert_eq!(changed.matches("lists::only(").count(), 2);

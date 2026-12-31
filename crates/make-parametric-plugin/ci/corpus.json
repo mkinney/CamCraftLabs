@@ -36,9 +36,9 @@
     },
     {
       "design": "assets/render/selene/models/SELENE-functional.solidcraft",
-      "result": "not opened",
-      "because": "exit -9",
-      "why": "Opening it takes more than 13 GB on SolidCraft 0.74.0, 0.75.0 and 0.76.0, too much for the CI machine, so ci/corpus_memory.py stops it. On 0.67.0 it opened, and the plugin could not list its numbers: its 5,233 feature inputs make a parameters.list reply of about 1.13 MB, over the 1 MiB that SolidCraft gives a plugin. The plugin reads the list by source, but these are all of one source (`feature`), and the command has no pages: no plugin can list them."
+      "result": "fail",
+      "because": "scan:  {\"command\": \"plugin.run\", \"error\": \"Make Parametric: plugin limit exceeded: command result size (1048576 bytes): parameters.list returned",
+      "why": "On SolidCraft 0.78.0 it opens again, as on 0.67.0 (0.74.0 to 0.77.0 needed more than 13 GB for that, too much for the CI machine), and the plugin cannot list its numbers: its 5,233 feature inputs make a parameters.list reply of about 1.13 MB, over the 1 MiB that SolidCraft gives a plugin. The plugin reads the list by source, but these are all of one source (`feature`), and the command has no pages: no plugin can list them."
     },
     {
       "design": "assets/render/selene/source/SELENE-showcase.solidcraft",

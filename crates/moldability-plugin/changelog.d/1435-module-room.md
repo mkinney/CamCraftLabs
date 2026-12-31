@@ -1,1 +1,0 @@
-- The plugin's module is about a third smaller (CamCraftLabs#1435): the translated texts are packed, and unpacked for one language when they are needed. No text has changed.

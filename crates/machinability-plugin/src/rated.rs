@@ -12,8 +12,9 @@
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
 use crate::jaws_line::{self, JawsLine};
+use crate::list::model_file;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 /// The fields of an `inspect.measure` reply (no `names_only`) that make the shape; serde skips
 /// the others without building them.
@@ -187,7 +188,7 @@ pub fn design_only(token: &Value) -> Value {
 }
 
 /// The rating of the design `token` names, from the stored ratings (user storage `ratings`:
-/// `{"order": [ids], "designs": {id: record}}`). A rating that failed is stored as `null`: the
+/// `{"order": [ids], "designs": {id: record}, "files": {id: panel file}}`). A rating that failed is stored as `null`: the
 /// design then has none.
 pub fn of_design(ratings: Option<&Value>, token: &Value) -> Option<Value> {
     let id = design_id(token)?;
@@ -199,7 +200,9 @@ pub fn of_design(ratings: Option<&Value>, token: &Value) -> Option<Value> {
 }
 
 /// The stored ratings with `record` as the rating of the design `token` names; the oldest
-/// designs are dropped beyond [`KEEP_DESIGNS`]. A token without a design id changes nothing.
+/// designs are dropped beyond [`KEEP_DESIGNS`]. A token without a design id changes nothing. A plugin
+/// can delete no file, so a new design takes the panel file of the one that it pushes out: the work
+/// folder has at most one panel for each kept design, and never an empty one (CamCraftLabs#1632).
 pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Value {
     let mut order: Vec<String> = ratings
         .and_then(|r| r.get("order"))
@@ -216,16 +219,39 @@ pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Val
         .and_then(Value::as_object)
         .cloned()
         .unwrap_or_default();
+    // A record of an older version names no files: each had the name made from its design's id.
+    let mut files: Map<String, Value> = order
+        .iter()
+        .map(|id| (id.clone(), json!(file_of(ratings, id))))
+        .collect();
     if let Some(id) = design_id(token) {
         order.retain(|o| *o != id);
         order.push(id.clone());
-        designs.insert(id, record);
+        designs.insert(id.clone(), record);
+        let mut free = None;
         while order.len() > KEEP_DESIGNS {
             let old = order.remove(0);
             designs.remove(&old);
+            free = files.remove(&old).or(free);
         }
+        let new = || free.unwrap_or_else(|| json!(model_file(&id)));
+        files.entry(id.clone()).or_insert_with(new);
     }
-    json!({"order": order, "designs": designs})
+    json!({"order": order, "designs": designs, "files": files})
+}
+
+/// The panel file of the kept design `id`.
+fn file_of(ratings: Option<&Value>, id: &str) -> String {
+    let named = ratings.and_then(|r| r.get("files")?.get(id)?.as_str());
+    named.map_or_else(|| model_file(id), String::from)
+}
+
+/// The work-folder file of the panel of the design `token` names: its own, or the one that it gets when
+/// its rating is kept ([`with_rating`]).
+pub fn panel_file(ratings: Option<&Value>, token: &Value) -> Option<String> {
+    let id = design_id(token)?;
+    let kept = with_rating(ratings, token, Value::Null);
+    Some(file_of(Some(&kept), &id))
 }
 
 /// The stored ratings with `status` as what the panel of the design `token` names said last, which the
@@ -243,28 +269,6 @@ pub fn with_status(
     rated.insert("status".into(), status.into());
     rated.insert("jaws".into(), json!(jaws_line::of(status, jaws)));
     Some(all)
-}
-
-/// The designs whose ratings `before` kept and `after` no longer keeps (beyond
-/// [`KEEP_DESIGNS`]): the plugin empties their panel files in the work folder, so that the folder
-/// holds at most one panel per kept rating.
-pub fn dropped(before: Option<&Value>, after: &Value) -> Vec<String> {
-    let ids = |r: Option<&Value>| -> Vec<String> {
-        r.and_then(|r| r.get("order"))
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(Value::as_str)
-                    .map(String::from)
-                    .collect()
-            })
-            .unwrap_or_default()
-    };
-    let kept = ids(Some(after));
-    ids(before)
-        .into_iter()
-        .filter(|id| !kept.contains(id))
-        .collect()
 }
 
 /// The reply of a row fix refused because the shape changed after the rating: nothing is

@@ -49,7 +49,7 @@ Each page ends with its sources: the book with its page, the standard or the web
 
 ## Install
 
-You need SolidCraft 0.77.0 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.78.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-shop-recipes`.

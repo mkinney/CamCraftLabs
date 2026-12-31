@@ -1,0 +1,12 @@
+{
+  "summary": "CamCraftLabs#1631: the call of a script keeps nothing. The user checks the part from the dialog; then a script checks it for another process and exports the report of that: the panel and the saved settings are still those of the user, so the steps go on and the next Check part has the same three findings.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "check", "dialog": true, "params": {}, "expect": {"process": "injection", "finding_count": 3}},
+    {"entry": "check", "params": {"process": "gravity-sand", "material": "aluminium-a356"}, "expect": {"process": "gravity-sand"}},
+    {"entry": "export-report", "params": {"process": "gravity-sand", "material": "aluminium-a356"}, "expect": {"process": "gravity-sand", "saved": "moldability-report.html"}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"checked": true, "stale": false}},
+    {"entry": "step-next", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": true, "step": 2, "rule": "MOLD-CORNER"}},
+    {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"process": "injection", "finding_count": 3}}
+  ]
+}

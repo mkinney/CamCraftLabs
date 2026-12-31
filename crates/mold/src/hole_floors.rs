@@ -9,6 +9,7 @@ use findings::Severity;
 use machinability::brep::Brep;
 use machinability::cyl::CylGroup;
 use machinability::geom::{Mesh, V, add, dot, len, scale, sub};
+use machinability::text::full_stop;
 use std::collections::BTreeSet;
 
 const START: f64 = 1e-5;
@@ -189,7 +190,7 @@ pub fn check(
                 wall.finding
                     .why
                     .text
-                    .push_str(&format!(" {measured}; {limit}."));
+                    .push_str(&format!(" {measured}; {limit}{}", full_stop()));
                 wall.faces.extend(floor.faces);
                 wall.faces.sort_unstable();
                 wall.faces.dedup();

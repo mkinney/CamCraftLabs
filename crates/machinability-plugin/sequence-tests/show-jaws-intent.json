@@ -9,6 +9,7 @@
   "steps": [
     {
       "entry": "set-intent",
+      "dialog": true,
       "params": {
         "machine": "3axis"
       },
@@ -60,6 +61,7 @@
     },
     {
       "entry": "set-intent",
+      "dialog": true,
       "params": {
         "remove": "all"
       },

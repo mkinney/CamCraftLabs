@@ -109,6 +109,7 @@
   "error.design_changed": "die Konstruktion hat sich seit der Bewertung geändert; bewerten Sie sie neu",
   "error.field": "{field}: {reason}",
   "error.finding_number": "geben Sie eine Befundnummer an (1, 2, ...)",
+  "error.folder_busy": "ein anderer Lauf schreibt immer wieder sein Teil in den Arbeitsordner, daher konnte dieser Lauf sein eigenes nicht lesen; es wurde nichts geändert: starten Sie ihn noch einmal, mit weniger Läufen zur gleichen Zeit",
   "error.intent.both": "im selben Aufruf angegeben und entfernt",
   "error.intent.field": "`{field}` ist kein Feld der Absicht; die Felder sind {fields}",
   "error.intent.object": "die Absicht ist kein Objekt",

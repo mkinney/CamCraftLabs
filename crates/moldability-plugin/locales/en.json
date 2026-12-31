@@ -78,6 +78,7 @@
   "error.finding.other_rule": "finding {n} is {rule}, which this button does not fix",
   "error.finding.range": "finding {n}: the part has findings 1 to {count}",
   "error.finding.too_large": "finding: too large",
+  "error.folder_busy": "another run keeps writing its part to the work folder, so this run could not read its own; nothing was changed: run it again, with fewer runs at the same time",
   "error.gate": "Gate type: {reason}",
   "error.hardness.process": "hardness: it applies to the rubber process only (set it to 0)",
   "error.hinge.unknown": "hinge: {value} is not one of none, pick",

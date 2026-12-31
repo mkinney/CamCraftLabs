@@ -2,7 +2,7 @@
 
 One standard part for every machine (CamCraftLabs#105): three operations with one
 end mill, about one to two minutes of cutting. Generated from CamCraft commit
-`8525821c4d17` by `support/testpart/make.py`; the post file hashes are the ones
+`bd18d80c2221` by `support/testpart/make.py`; the post file hashes are the ones
 `data/support/posts.toml` pins.
 
 ## Stock, tool, setup
@@ -52,11 +52,13 @@ The part: face 0.010 in; outside profile 1.250 x 0.750 in (R0.125 corners) 0.100
 | RichAuto DSP A11 | richauto-dsp-a11.nc | mm | posted |
 | Mach3 | mach3.nc | inch | posted |
 | Centroid CNC12 Mill | centroid-cnc12-mill.nc | inch | posted |
-| Heidenhain Klartext | - | mm | refused: post: post engine: post script: Error: Heidenhain Klartext: unsupported or missing controller profile; select iTNC 530 NC 340490-03 (user.cps:31:9) |
+| Heidenhain Klartext | - | mm | refused: post: post engine: post script: [script message] Error: Heidenhain Klartext: unsupported or missing controller profile; select iTNC 530 NC 340490-03 (user.cps:31:9)     at refuse (user.cps:31:9)     at onOpen (user.cps:75:11)     at <main> (unknown at :1:7) (nothing was written to heidenhain-klartex |
 | Fanuc Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
 | Haas Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
 | Tormach PathPilot Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
+| Siemens Sinumerik Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
 | Centroid CNC12 Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
+| Doosan Puma Lathe | - | inch | refused: post: Face: a Face operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutter stands still, so nothing is milled; cut it as C-axis live tooling (a rotary operation), or move it to a setup that posts through a mill post, or suppress the operation  |
 | Tormach PathPilot Plasma | - | inch | refused: post: post blocked - the setup (Face, Profile, Bore): post Tormach PathPilot Plasma does not serve no machine, a milling machine - it would write a program that machine cannot run; give the setup a post that serves milling, or suppress its operations (nothing was written to tormach-pathpilot-plasma. |
 | Generic ISO Wire EDM | - | inch | refused: post: post blocked - the setup (Face, Profile, Bore): post Generic ISO Wire EDM does not serve no machine, a milling machine - it would write a program that machine cannot run; give the setup a post that serves milling, or suppress its operations (nothing was written to generic-iso-wire-edm.nc) |
 | Sodick Wire EDM (Mark 21) | - | inch | refused: post: post blocked - the setup (Face, Profile, Bore): post Sodick Wire EDM (Mark 21) does not serve no machine, a milling machine - it would write a program that machine cannot run; give the setup a post that serves milling, or suppress its operations (nothing was written to sodick-wire-edm-mark-21. |

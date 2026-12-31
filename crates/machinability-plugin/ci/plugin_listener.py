@@ -46,6 +46,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dialog  # noqa: E402
 import drawn_rows  # noqa: E402
 import long_lists  # noqa: E402
 from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
@@ -366,7 +367,7 @@ def listener(zip_path, designs, solidcraft, scratch):
         speak(settings, pid, lang)
         _, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
             {"path": installed, "approval": approval, "entry": "rate",
-             "params": {"directions": DIRECTIONS, "language": lang}})], settings)
+             "params": dialog.of_entry(installed, "rate", {"directions": DIRECTIONS, "language": lang})})], settings)
         if err:
             fails.append(f"{name}: rate: {err}")
             continue

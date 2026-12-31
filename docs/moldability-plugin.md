@@ -170,6 +170,16 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.
+- The call of a script or an agent keeps nothing (CamCraftLabs#1631): a `check` that leaves out a field which
+  the dialog always sends, and a fix, **Make mold** or `export-report` with settings that no press in the
+  panel sent (`src/call.rs`). The saved settings, the panel and the selection stay as they are, so calls at
+  the same time do not stop each other. Each run reads only its own STEP export, as in the
+  [machinability plugin](machinability-plugin.md) ("A call keeps nothing"), and the CI checks 40 times, 8 at
+  a time (`ci/at_once_check.py`). Two runs from the dialog that save at the same moment: SolidCraft keeps the first
+  and refuses the second, sometimes with "permission denied: user-storage: ... the settings were not saved ...". No
+  permission is missing, and nothing of your design was changed, also when the run was a fix: run the second one
+  again ("Two people's settings at once" in the same guide has the reason).
+  The plugin has one panel file, `moldability-panel.json`, and never made one for each design.
 - The reply of `check` holds the whole result for a script or an agent: process, material, pull,
   parting, nominal wall, `rules` (rule id to count), `finding_count`, and each finding with its rule,
   severity, text, faces, row id and point. The row id names the bodies of the faces (`src/row_id.rs`), so

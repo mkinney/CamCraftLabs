@@ -2,8 +2,8 @@
   "description": "CamCraftLabs#1546: the line of Show jaws is drawn only while the jaws are in the design, whatever was pressed since. After an Undo it does not come back with a second or third Show all; after the Redo it is there again; a log saved in between does not make it stay after the next Undo; a jaw that is deleted takes it away, and the Undo of that brings it back.",
   "design": "clean.sc",
   "steps": [
-    {"entry": "rate", "params": {}, "expect": {"score": 100, "finding_count": 0}},
-    {"entry": "show-jaws", "params": {}, "expect": {"status": "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"score": 100, "finding_count": 0}},
+    {"entry": "show-jaws", "dialog": true, "params": {}, "expect": {"status": "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."}},
     {"entry": "show-all", "params": {}, "expect": {"shown": "all", "status": "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."}},
     {"command": "edit.undo"},
     {"command": "inspect.measure", "expect": {"body_count": 1}},

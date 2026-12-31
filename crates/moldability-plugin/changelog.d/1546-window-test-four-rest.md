@@ -1,4 +1,0 @@
-- After **Undo** of **Make mold** the panel says that the check of the part is back and nothing is selected, instead of keeping "Blue on the part: the place of this step" from the fix. A click on a finding or a step after it says again what is selected (CamCraftLabs#1546).
-- A fix that raises the number of places to fix, or to consider, says why, as in Machinability (CamCraftLabs#1546).
-- **Make mold** frames the mold also when faces of the part were selected (CamCraftLabs#1546).
-- The new texts in the other languages are not reviewed by native speakers.
