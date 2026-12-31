@@ -38,7 +38,8 @@ class PageLineTests(unittest.TestCase):
 
     def test_a_folder_takes_the_nearest_entry_and_never_the_home_page(self):
         for here, want in (("", ""), ("machinability", "machinability"), ("docs/guide/de", "docs"),
-                           ("machinability/examples", "machinability/examples"), ("new", None), ("new/docs", None)):
+                           ("machinability/examples", "machinability/examples"), ("new", None), ("new/docs", None),
+                           ("plugins/new", None), ("support/new", None)):
             self.assertEqual(sl.folder_of(here), want, here)
 
 

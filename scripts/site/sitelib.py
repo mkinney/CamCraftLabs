@@ -23,8 +23,8 @@ def _released(name: str, repo: str) -> str:
 
 _EXAMPLES = f"Made with the newest code, which can be ahead of the released plugin. {CHECK}"
 # What each page says about itself: folder -> its line (HTML), or "" for a page that is no tool or has a notice in its
-# own words. A folder below takes the line of the nearest folder above it, but never that of the home page: a new
-# page needs an entry here, else check_site.py fails.
+# own words. A folder below takes the line of the nearest folder above it, but never that of the home page or
+# an empty one (only docs/ has pages of its own below it): a new page needs an entry here, else check_site.py fails.
 LINES = {
     "": f"Free tools that still grow. {CHECK}",
     "nclint-web": EARLY,
@@ -79,7 +79,8 @@ def folder_of(here: str) -> str | None:
     """The entry of LINES for the folder HERE ("" is the site root), or None when no entry covers it."""
     if here in LINES:
         return here
-    return next((str(p) for p in PurePosixPath(here).parents if str(p) in LINES), None)
+    above = (str(p) for p in PurePosixPath(here).parents)
+    return next((p for p in above if LINES.get(p) or p == "docs"), None)  # docs/: docs_check.py reads its pages
 
 
 def banner(here: str) -> str:

@@ -9,7 +9,7 @@ site publishes the page (docs/decisions/88-publishing-ok.md).
     python3 -I support/build_page.py --site <site>/support --commit SHA
 
 --site writes the evaluation-site form (CamCraftLabs#88) into a folder: index.html with the
-evaluation banner and the build commit, its own style.css and filter.js (no inline style or
+build commit (its own notice stands in the text), its own style.css and filter.js (no inline style or
 script, so the CSP allows only files of the same folder). scripts/site/build.sh runs it.
 """
 
@@ -119,7 +119,7 @@ def post_row(post, rows, entry):
 
 
 def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None, list_date=""):
-    """The page. With `site_commit` it is the evaluation-site form: banner, build commit, a link to the
+    """The page. With `site_commit` it is the evaluation-site form: its line of sitelib.LINES, build commit, a link to the
     index, and style.css and filter.js as files beside it (see `site_files`). With `report` (the data of
     `report_data`) it carries the four-number report form (CamCraftLabs#105)."""
     counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
