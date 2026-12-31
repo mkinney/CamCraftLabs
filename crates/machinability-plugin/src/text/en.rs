@@ -132,6 +132,7 @@ const A_TO_O: Entries = &[
     ("error.design_changed", "the design has changed since it was rated; rate it again"),
     ("error.field", "{field}: {reason}"),
     ("error.finding_number", "give a finding number (1, 2, ...)"),
+    ("error.folder_busy", "another run keeps writing its part to the work folder, so this run could not read its own; nothing was changed: run it again, with fewer runs at the same time"),
     ("error.intent.both", "given and removed in the same call"),
     ("error.intent.field", "`{field}` is not an intent field; the fields are {fields}"),
     ("error.intent.object", "the intent is not an object"),

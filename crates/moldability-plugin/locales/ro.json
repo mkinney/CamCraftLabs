@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "observația {n} este {rule}, pe care acest buton nu o remediază"},
   "error.finding.range": {"from": "7a982bad", "text": "observația {n}: piesa are observații de la 1 la {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: prea mare"},
+  "error.folder_busy": {"from": "abc42f93", "text": "o altă rulare își tot scrie piesa în folderul de lucru, așa că aceasta nu și-a putut citi piesa proprie; nimic nu a fost modificat: rulați din nou, cu mai puține rulări simultane"},
   "error.gate": {"from": "6ec95a4c", "text": "Tip de dig: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: se aplică numai procesului pentru cauciuc (puneți 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} nu este una dintre valorile none, pick"},

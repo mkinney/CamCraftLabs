@@ -4,11 +4,12 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2, after the machinability
 //! plugin's component/step.rs.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui};
 use super::drawn::{
     current, draw, draw_kept, first_tab, keep_failed, keep_open, last_check, status,
 };
+use super::quiet::{self, ui};
 use super::{apply, fingerprint, run, say, selection, stored, token};
 use crate::fix::Kind;
 use crate::kept;
@@ -45,6 +46,10 @@ pub(super) fn not_checked() -> Result<Value, PluginError> {
 /// `fit` frames them. Only while the design has the checked shape: a command that SolidCraft
 /// refuses would fail the whole call.
 pub(super) fn select(steps: &Steps, fit: bool) {
+    // The step of a program's call shows nowhere: what the user selected stays.
+    if quiet::on() {
+        return;
+    }
     let Some(step) = steps.now().filter(|s| steps::has_faces(&s.row)) else {
         return;
     };

@@ -21,7 +21,7 @@
     {"command": "occurrence.copy", "params": {"component": "Box"}},
     {"command": "occurrence.move", "params": {"occurrence": "Box:2", "translate": [100, 200, 0], "move_grounded": true}},
     {"command": "inspect.measure", "params": {"names_only": true}, "expect": {"body_count": 5}},
-    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}, "bodies_left_out": ["Body2 (Plate:2)", "Body2 (Plate:3)", "Body1 (Box:2)"]}},
+    {"entry": "check", "dialog": true, "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}, "bodies_left_out": ["Body2 (Plate:2)", "Body2 (Plate:3)", "Body1 (Box:2)"]}},
     {"command": "select.boundary", "params": {}, "expect": {"body": "Body1"}},
     {"entry": "step-next", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": true, "step": 2, "rule": "MOLD-CORNER"}},
     {"command": "select.boundary", "params": {}, "expect": {"body": "Body1"}},

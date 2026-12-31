@@ -59,7 +59,7 @@ fn the_committed_file_is_what_the_generator_writes_without_drift() {
 fn rule_counts_match_the_decision_file() {
     let rules = set(MILL).rules;
     let errors = rules.iter().filter(|r| r.severity == Severity::Error);
-    assert_eq!((rules.len(), errors.count()), (23, 6));
+    assert_eq!((rules.len(), errors.count()), (24, 6));
 }
 
 #[test]
@@ -227,6 +227,59 @@ fn tapping() {
     clean("G74 X0 Y0 Z-10 R5 P1 Q1 F500\nG80\nM30\n");
     one("G84 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
     one("G74 X0 Y0 Z-10 R5 F500\nG41 X10 D1\nG80\nM30\n", 2, "11");
+}
+
+/// The cycles that the code table has besides G73 to G89 (pp. 289 and 291), such as synchronized
+/// tapping: the state "a fixed cycle is active" follows them, so rules 11 and 12 see them.
+#[test]
+fn fixed_cycles_of_the_code_table() {
+    for code in [
+        "G79", "G272", "G273", "G274", "G281", "G282", "G283", "G284",
+    ] {
+        let cycle = format!("G17 {code} X0 Y0 Z-10 R5 F500\n");
+        clean(&format!("{cycle}X20\nG80\nM06\nM30\n"));
+        clean(&format!("{cycle}G00 X20\nM06\nM30\n"));
+        one(&format!("{cycle}M06\nM30\n"), 2, "11");
+        one(&format!("{cycle}G30 P1\nM30\n"), 2, "11");
+        one(&format!("{cycle}G41 X10 D1\nG80\nM30\n"), 2, "11");
+        one(&format!("{cycle}G44 X10 D2\nG80\nM30\n"), 2, "11");
+        one(&format!("{cycle}G18 X10\nG80\nM30\n"), 2, "12");
+    }
+}
+
+/// Each code of the `cycles` key is a fixed cycle in a verified claim of the code table.
+#[test]
+fn every_cycle_of_the_spec_is_a_fixed_cycle_in_the_facts() {
+    let facts = facts();
+    for code in spec().cycles {
+        let named = |f: &ncfacts::Fact| {
+            f.subject == code
+                && f.predicate == "is_a"
+                && f.trust.is_verified()
+                && f.object.to_lowercase().contains("fixed cycle")
+        };
+        assert!(facts.iter().any(named), "no claim for {code}");
+    }
+}
+
+/// The codes that the full export adds to the groups of rule 01: G33, G172, G173, G178 and G179
+/// are in the group of G00 to G03 (pp. 288 and 290), G281 is in that of the cycles (p. 291).
+#[test]
+fn group_members_of_the_full_export() {
+    for code in ["G33", "G172", "G173", "G178", "G179"] {
+        one(&format!("G01 {code} X10 F100\nM30\n"), 1, "01");
+        clean(&format!("G01 X0 F100\n{code} X10\nM30\n"));
+    }
+    one("G80 G281 X0 Y0 Z-10 R2 F100\nG80\nM30\n", 1, "01");
+    one("G81 G281 X0 Y0 Z-10 R2 F100\nG80\nM30\n", 1, "01");
+    clean("G81 X0 Y0 Z-10 R2 F100\nG281 X10 Z-10 R2 F100\nG80\nM30\n");
+}
+
+/// The group of G272 to G274 and G282 to G284 is not a verified fact, so rule 01 does not
+/// have them. When the facts come, this test asks for the finding.
+#[test]
+fn group_of_synchronized_tapping_is_not_exported_yet() {
+    clean("G80 G284 X0 Y0 Z-10 R5 F500\nG80\nM30\n");
 }
 
 #[test]

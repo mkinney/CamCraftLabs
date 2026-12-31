@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "havainnon {n} sääntö on {rule}, jota tämä painike ei korjaa"},
   "error.finding.range": {"from": "7a982bad", "text": "havainto {n}: osan havainnot ovat 1–{count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: liian suuri"},
+  "error.folder_busy": {"from": "abc42f93", "text": "toinen ajo kirjoittaa jatkuvasti osaansa työkansioon, joten tämä ajo ei voinut lukea omaansa; mitään ei muutettu: aja uudelleen niin, että samanaikaisia ajoja on vähemmän"},
   "error.gate": {"from": "6ec95a4c", "text": "Portin tyyppi: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: koskee vain kumia (aseta arvoksi 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} ei ole mikään näistä: none, pick"},
