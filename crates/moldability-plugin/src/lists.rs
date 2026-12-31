@@ -25,6 +25,11 @@ pub const DESIGN: &str = "list_design";
 /// The tables that the second listener draws. The rows of the tab Mold have a key of their own (mold_rows.rs).
 pub const LISTS: [&str; 2] = [overview::BIND, pour::BIND];
 
+/// The most cells that a run on a listener's fuel writes for a design without a current check
+/// (CamCraftLabs#1600). An earlier check of it can have left any number of rows; so many stay under half of the
+/// fuel in every language, and the CI measures it with a list of more than 1,000 rows.
+pub const LISTENER_CELLS: usize = 420;
+
 type Cells = Vec<(String, Cell)>;
 
 /// What the listeners need of the drawn check, for the user storage.
@@ -83,8 +88,11 @@ pub fn left(failed: Option<&Failed>, now: &Value, rows: &Rows) -> Cells {
     let id = machinability_plugin::rated::design_id(now);
     let own = failed.filter(|f| id.is_some() && f.design == id);
     let page = own.map_or_else(first_lists, Failed::cells);
-    let empty = |bind: &&str| tail(bind, rows_of(&page, bind, "text"), rows);
-    LISTS.iter().flat_map(empty).collect()
+    let empty = |bind: &str| tail(bind, rows_of(&page, bind, "text"), rows);
+    let mut tables = LISTS.map(empty);
+    // The caller can have room for some of them only ([`LISTENER_CELLS`]).
+    tables.sort_by_key(Vec::len);
+    tables.into_iter().flatten().collect()
 }
 
 /// The two tables of the check again; `kept` is [`KEY`]'s value.

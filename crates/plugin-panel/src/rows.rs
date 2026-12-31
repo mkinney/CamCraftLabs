@@ -113,6 +113,32 @@ pub(crate) fn path(bind: &str, k: usize, column: &str) -> String {
     out
 }
 
+/// Empty texts in the `column` of the `rows` of `bind`. A listener writes hundreds of them, so what ten rows
+/// share is made once, and each path is two pieces (CamCraftLabs#1600).
+pub(crate) fn empty_rows(
+    bind: &str,
+    column: &str,
+    rows: std::ops::Range<usize>,
+) -> impl Iterator<Item = (String, Cell)> {
+    // "/findings/12" and "3/text".
+    let ends: Vec<String> = (0..10).map(|k| path("", k, column).split_off(2)).collect();
+    let ten = move |tens: usize, bind: &str, column: &str| {
+        let mut head = path(bind, tens * 10, column);
+        head.truncate(head.len() - column.len() - 2);
+        head
+    };
+    let (bind, column) = (bind.to_string(), column.to_string());
+    let (mut head, mut tens) = (String::new(), None);
+    rows.map(move |k| {
+        if tens != Some(k / 10) {
+            tens = Some(k / 10);
+            head = ten(k / 10, &bind, &column);
+        }
+        let end = ends.get(k % 10).map_or("", String::as_str);
+        ([head.as_str(), end].concat(), Cell::Text(String::new()))
+    })
+}
+
 /// The two cells of row `k` of table `bind` with the row id `id` (a finding's, which a click
 /// gives back).
 pub fn cell_row(bind: &str, k: usize, id: &str, text: impl Into<String>) -> [(String, Cell); 2] {
@@ -246,8 +272,8 @@ pub fn empty_after(cells: &mut Vec<(String, Cell)>, left: &[(&str, &str, usize)]
         }
     }
     for ((bind, column, rows), row) in left.iter().zip(have) {
-        for k in row..*rows {
-            cells.push((path(bind, k, column), Cell::Text(String::new())));
+        if row < *rows {
+            cells.extend(empty_rows(bind, column, row..*rows));
         }
     }
 }

@@ -2,9 +2,8 @@
 `plugin_ci.py listener`. Split from plugin_ci.py to keep each file short. Original code.
 
 SolidCraft runs a `design.changed` listener on a fixed budget that no setting raises: at most
-1,000,000 fuel and 16 MiB of memory (its docs/plugins.md, "Design revisions and notifications").
-`plugin test` and `plugin.run` run an entry with the manifest's limits instead. So for each memory
-part (the largest test parts, CamCraftLabs#315) this
+1,000,000 fuel and 16 MiB of memory (its docs/plugins.md, "Design revisions and notifications"). `plugin test` and
+`plugin.run` run an entry with the manifest's limits instead. So for each memory part (CamCraftLabs#315) this
   1. rates the design with the release zip, installed as Install installs it, with a user
      settings folder of its own (SOLIDCRAFT_SETTINGS_DIR), where SolidCraft keeps the plugin's
      rating and the listener's record (`plugin-user-data/machinability.json`);
@@ -12,35 +11,32 @@ part (the largest test parts, CamCraftLabs#315) this
      listener's memory into another plugins folder, and runs its `changed` entry on the same
      design with the same settings and the event of a new revision of the rated design: the
      path that measures the design (src/listen.rs).
-A run out of fuel or memory fails the call. The reply must say the rating is current, so a run
-that took a shorter path (no rating found, another design) fails too.
+A run out of fuel or memory fails the call. The reply must say the rating is current, so a run that took a shorter
+path (no rating found, another design) fails too.
 
-Besides the memory parts, the same runs on a design of eight separate bodies (listener-parts/,
-made here with `solidcraft-cli run`), with the listener's record holding the most rated designs
-the plugin keeps (rated.rs KEEP_DESIGNS): the listener's largest record and the most bodies it
-fingerprints (review of CamCraftLabs#389: a mock reply of 8 bodies measured over half). The
-rating's fingerprint must name each body the part's script makes, so a SolidCraft that joined
-them into one body fails the step rather than check a smaller design (review of #404).
+Besides the memory parts, the same runs on a design of eight separate bodies (listener-parts/, made here with
+`solidcraft-cli run`), with the listener's record holding the most rated designs the plugin keeps (rated.rs
+KEEP_DESIGNS): the listener's largest record and the most bodies it fingerprints (review of CamCraftLabs#389: a mock
+reply of 8 bodies measured over half). The rating's fingerprint must name each body the part's script makes, so a
+SolidCraft that joined them into one body fails the step rather than check a smaller design (review of #404).
 
-The first page and the eight-body design run in English and in Hungarian (CamCraftLabs#1504): a saved
-language makes the listener read other tables, and one unpacked table costs more than the budget. The
-first page runs with saved settings that are not the default too (CamCraftLabs#1515), and as the step
-into the workspace, which also draws the newest rows of the saved log (CamCraftLabs#1505).
+The first page and the eight-body design run in English and in Hungarian (CamCraftLabs#1504): a saved language makes
+the listener read other tables, and one unpacked table costs more than the budget. The first page runs with saved
+settings that are not the default too (CamCraftLabs#1515), and as the step into the workspace, which also draws the
+newest rows of the saved log (CamCraftLabs#1505).
 
 The plugin has a second listener, `intent`, with a budget of its own (src/lists.rs). On each part both run on
 another design's id and on the rated one again (CamCraftLabs#1515), and so does the longest list that the
 plugin keeps, which no part here has: all within the same half. The step into the workspace does the work of
-both in one run, which must stay under `ENTERED_FUEL`.
+both in one run, which must stay under `ENTERED_FUEL`. So does a very long list (long_lists.py).
 
-Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
-`plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
-v0.55.0 tag), so the log shows the headroom under half the limit. A reply without it, or with
-another fuel limit than the capped copy's, fails the step.
+Each listener run prints the fuel it used beside its budget, from the `usage` that a finished `plugin.run` reports
+(SolidCraft docs/plugin-runtime.md; the field is documented since the v0.55.0 tag), so the log shows the headroom
+under half the limit. A reply without it, or with another fuel limit than the capped copy's, fails the step.
 
-The 500,000 cap is the Linux runner's check and passes there with room. On macOS arm64 the same
-component uses up to about four times the fuel: the eight-body run is over the cap and under
-SolidCraft's fixed 1,000,000 (docs/decisions/384-listener-fuel-figures.md), so this step would
-fail there on that part alone.
+The 500,000 cap is the Linux runner's check and passes there with room. On macOS arm64 the same component uses up to
+about four times the fuel: the eight-body run is over the cap and under SolidCraft's fixed 1,000,000
+(docs/decisions/384-listener-fuel-figures.md), so this step would fail there on that part alone.
 """
 import json
 import os
@@ -51,6 +47,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drawn_rows  # noqa: E402
+import long_lists  # noqa: E402
 from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
                        contains, first_json, install_zip, run)
 
@@ -340,7 +337,7 @@ def there_and_back(full, capped, fuel, design, settings, params, name):
     entered = dict(other, workspace="machinability")
     used, more = whole_budget(full, design, settings, "changed", entered, {"state": "other_design"}, what)
     print(f"{what}: used {used:,} of {ENTERED_FUEL:,} fuel")
-    return fails + more
+    return fails + more + long_lists.machinability(whole_budget, full, design, settings, name, fuel, ENTERED_FUEL)
 
 
 def listener(zip_path, designs, solidcraft, scratch):

@@ -6,7 +6,7 @@
 //! turns every button off that it does not turn on itself ([`only`]).
 //! Provenance: our own code.
 
-use crate::rows::{path, rows_of};
+use crate::rows::{empty_rows, rows_of};
 use crate::{Cell, Widget, kept_rows, switch};
 
 /// The user storage key of [`note`]'s text.
@@ -89,6 +89,14 @@ pub fn rows(kept: Option<&str>, id: &str, layout: &'static [Widget]) -> Rows {
 /// listener draws it, or it is not of a check, as the run log. The listener has little fuel, so `page` is read
 /// once for all the tables, and not at all for a design that was never drawn.
 pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
+    under_within(page, rows, usize::MAX);
+}
+
+/// [`under`] until `page` has `most` cells, for a run on a listener's fuel (CamCraftLabs#1600): an earlier check
+/// can have left any number of rows, and each one costs fuel to empty. A run that used all of it would draw
+/// nothing. The rest of a longer list stays, below more empty rows than a screen shows. The table with the fewest rows to empty goes first, so that only the
+/// longest one can keep some.
+pub fn under_within(page: &mut Vec<(String, Cell)>, rows: Rows, most: usize) {
     if rows.iter().all(|(.., n)| *n == 0) {
         return;
     }
@@ -107,17 +115,34 @@ pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
             *row.get_or_insert(0) += usize::from(path.ends_with(column));
         }
     }
-    for ((bind, column, n), had) in rows.iter().zip(have) {
-        for k in had.unwrap_or(*n)..*n {
-            page.push((path(bind, k, column), Cell::Text(String::new())));
-        }
-    }
+    let left = rows.iter().zip(have);
+    let mut left: Vec<_> = left
+        .map(|((bind, column, n), had)| (bind, column, had.unwrap_or(*n)..*n))
+        .filter(|(.., rows)| !rows.is_empty())
+        .collect();
+    left.sort_by_key(|(.., rows)| rows.len());
+    let all = left.iter().map(|(.., rows)| rows.len()).sum();
+    let room = most.saturating_sub(page.len()).min(all);
+    page.reserve(room);
+    let cells = left
+        .into_iter()
+        .flat_map(|(bind, column, rows)| empty_rows(bind, column, rows));
+    page.extend(cells.take(room));
 }
 
 /// Makes `page`, what a design without a current check shows, the only thing that its panel shows: `rows` are
 /// those that can stand there ([`rows`]), and each button of `layout` that `page` says nothing of is off.
 pub fn only(page: &mut Vec<(String, Cell)>, layout: &'static [Widget], rows: Rows) {
-    under(page, rows);
+    only_within(page, layout, rows, usize::MAX);
+}
+
+/// [`only`] with [`under_within`]: the buttons do not depend on how many rows there are.
+pub fn only_within(
+    page: &mut Vec<(String, Cell)>,
+    layout: &'static [Widget],
+    rows: Rows,
+    most: usize,
+) {
     let said: Vec<&str> = page
         .iter()
         .map(|(p, _)| p.as_str())
@@ -127,11 +152,12 @@ pub fn only(page: &mut Vec<(String, Cell)>, layout: &'static [Widget], rows: Row
         .filter(|e| !said.contains(&switch::path(e).as_str()))
         .collect();
     page.extend(switch::cells(off, false));
+    under_within(page, rows, most);
 }
 
 /// The empty texts of the rows of the table `bind` from row `from` on, as many as `rows` has.
 pub fn tail(bind: &str, from: usize, rows: &Rows) -> Vec<(String, Cell)> {
     let own = rows.iter().filter(|(b, ..)| *b == bind);
-    let cells = own.flat_map(|(b, column, n)| (from..*n).map(move |k| path(b, k, column)));
-    cells.map(|p| (p, Cell::Text(String::new()))).collect()
+    own.flat_map(|(b, column, n)| empty_rows(b, column, from..*n))
+        .collect()
 }

@@ -5,12 +5,12 @@
 
 use machinability::text::with_language;
 use machinability_plugin::list::{Saved, View};
-use machinability_plugin::lists::{self, Keep};
+use machinability_plugin::lists::{self, Keep, LISTENER_CELLS};
 use machinability_plugin::on::{self, Design, needs_check};
 use machinability_plugin::report::{Cell, LAYOUT, screen};
 use machinability_plugin::text::{LANGUAGES, t};
 use machinability_plugin::{listen, make_it, options, rated, steps};
-use plugin_panel::{switch, unchecked};
+use plugin_panel::{kept_rows, switch, unchecked};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -71,6 +71,8 @@ struct App {
     say: String,
     step: String,
     kept: Option<Keep>,
+    /// How many cells the second listener wrote last.
+    second: usize,
 }
 
 impl App {
@@ -103,14 +105,16 @@ impl App {
         cells.extend(listen::step_over(&reply, Some(&self.step)));
         let other = listen::design(&reply) == Some(Design::Other);
         if other {
-            unchecked::only(&mut cells, &LAYOUT, own.clone());
+            unchecked::only_within(&mut cells, &LAYOUT, own.clone(), LISTENER_CELLS);
         }
         let kept = self.kept.as_ref().and_then(|k| k.lists.as_ref());
         let rows = kept.map(|[rows, _]| rows.as_str());
         let counts = kept.map(|[_, counts]| counts.as_str());
-        let mut tables = lists::heard(&self.state, &now, None, (on, rows, counts));
+        let mut tables = lists::heard(&self.state, &now, None, (on, rows, None));
         if other {
-            unchecked::under(&mut tables, own);
+            let own = kept_rows::at_least(own, counts, &lists::TABLES[1..]);
+            unchecked::under_within(&mut tables, own, LISTENER_CELLS);
+            self.second = tables.len();
         }
         cells.extend(tables);
         let panel = self.panels.entry(id.into()).or_default();
@@ -178,6 +182,42 @@ fn in_every_language() {
     });
 }
 
+/// A list of any length keeps the second listener within its cells (CamCraftLabs#1600): the short tables are
+/// empty, and what stays is the end of the longest one.
+#[test]
+fn a_very_long_list_leaves_its_end_alone() {
+    let (a, b) = (rate(SHARP), rate(CLEAN));
+    let mut app = App::default();
+    app.rate("a", &a);
+    let mut cells = screen(&a);
+    let first = plugin_panel::rows_of(&cells, "findings", "text");
+    let long = |k| (format!("/findings/{k}/text"), Cell::Text("a row".into()));
+    cells.extend((first..1500).map(long));
+    let note = unchecked::note(app.drawn.as_deref(), "a", &LAYOUT, &cells, false);
+    app.drawn = Some(note);
+    app.panels.insert("a".into(), cells.into_iter().collect());
+    app.rate("b", &b);
+    let never = app.open("never");
+    let mut now = app.open("a");
+    assert_eq!(app.second, LISTENER_CELLS);
+    let row = |p: &str| -> Option<usize> {
+        p.strip_prefix("/findings/")?
+            .split('/')
+            .next()?
+            .parse()
+            .ok()
+    };
+    let left: BTreeSet<usize> = now
+        .keys()
+        .filter_map(|p| row(p))
+        .filter(|k| *k >= 100)
+        .collect();
+    let from = *left.first().expect("the end of the list");
+    assert!(left.iter().copied().eq(from..1500), "from {from}");
+    now.retain(|p, _| row(p).is_none_or(|k| k < 100));
+    same(&now, &never, "the rest");
+}
+
 /// A check of B that fails leaves no rating to show: A does not get its own back either.
 #[test]
 fn nothing_is_left_after_a_failed_check_of_the_other_design() {
@@ -233,7 +273,10 @@ fn the_glue_asks_and_draws_by_the_rule() {
     assert_eq!(changed.matches("lists::only(").count(), 2);
     let lists = include_str!("../src/component/lists.rs");
     assert!(lists.contains("note(cells)?;\n    let kept = lists::keep("));
-    assert!(lists.contains("unchecked::under(&mut cells, own_rows(now)?);"));
+    let within = "unchecked::under_within(&mut cells, rows, LISTENER_CELLS);";
+    assert!(lists.contains(within) && lists.contains("enter(now, usize::MAX)?;"));
+    assert_eq!(lists.matches("at_least(own_rows(now)?, ").count(), 2);
+    assert_eq!(changed.matches("LISTENER_CELLS)?").count(), 3);
     let apply = include_str!("../src/component/apply.rs");
     assert!(
         apply.contains(

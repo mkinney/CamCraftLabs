@@ -7,11 +7,11 @@ use machinability::text::with_language;
 use machinability_plugin::rated::fingerprint;
 use moldability_plugin::kept::{Failed, Kept, first_cells, unchecked_cells};
 use moldability_plugin::layout::LAYOUT;
-use moldability_plugin::lists::{self, Keep};
+use moldability_plugin::lists::{self, Keep, LISTENER_CELLS};
 use moldability_plugin::stale::{Page, heard, needs_check, refused};
 use moldability_plugin::text::{LANGUAGES, t};
 use moldability_plugin::{mold_rows, mold_tab, options, report};
-use plugin_panel::{Cell, switch, unchecked};
+use plugin_panel::{Cell, kept_rows, switch, unchecked};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::convert::Infallible;
@@ -62,6 +62,8 @@ struct App {
     failed: Option<Failed>,
     noted: String,
     values: Value,
+    /// How many cells the second listener wrote last.
+    second: usize,
 }
 
 impl App {
@@ -120,9 +122,12 @@ impl App {
                 own.retain(|(bind, ..)| !lists::LISTS.contains(bind));
                 unchecked::under(&mut cells, own);
                 if rows.iter().any(|(.., n)| *n > 0) {
-                    let mut left = lists::left(failed, &now, &rows);
-                    unchecked::only(&mut left, &LAYOUT, vec![]);
-                    cells.extend(left);
+                    let mut page = vec![];
+                    unchecked::only(&mut page, &LAYOUT, vec![]);
+                    page.extend(lists::left(failed, &now, &rows));
+                    page.truncate(LISTENER_CELLS);
+                    self.second = page.len();
+                    cells.extend(page);
                 }
             }
             Page::Over(shown) => {
@@ -145,10 +150,12 @@ impl App {
                 if last.is_some_and(|l| l.is_of_design(&now)) {
                     cells.extend(lists::back(list));
                 } else {
-                    let mut page = lists::page(counts);
+                    let mut page = lists::page(None);
+                    let rows = kept_rows::at_least(rows, counts, &lists::LISTS);
                     let says = Some(t("status.other_design"));
                     page.extend(mold_rows::over(Some(&kept.mold), says));
-                    unchecked::only(&mut page, &LAYOUT, rows);
+                    unchecked::only_within(&mut page, &LAYOUT, rows, LISTENER_CELLS);
+                    self.second = page.len();
                     cells.extend(page);
                 }
             }
@@ -245,6 +252,51 @@ fn in_every_language() {
     });
 }
 
+/// A list of any length keeps the second listener within its cells (CamCraftLabs#1600): the buttons go off all
+/// the same, the short tables are empty, and what stays is the end of the longest one.
+#[test]
+fn a_very_long_list_leaves_its_end_alone() {
+    let values = casting();
+    let mut a = checked("draft", &values);
+    a.all = true;
+    for failed in [false, true] {
+        let mut app = App {
+            values: values.clone(),
+            ..App::default()
+        };
+        app.check("a", &a);
+        let long = |k| (format!("/findings/{k}/text"), Cell::Text("a row".into()));
+        let mut cells = a.cells();
+        let first = plugin_panel::rows_of(&cells, "findings", "text");
+        cells.extend((first..1500).map(long));
+        app.draw("a", cells, &a.status);
+        if failed {
+            app.fail("b");
+        } else {
+            app.check("b", &checked("boss", &values));
+        }
+        let never = app.open("never");
+        let mut now = app.open("a");
+        assert_eq!(app.second, LISTENER_CELLS);
+        let row = |p: &str| -> Option<usize> {
+            p.strip_prefix("/findings/")?
+                .split('/')
+                .next()?
+                .parse()
+                .ok()
+        };
+        let left: BTreeSet<usize> = now
+            .keys()
+            .filter_map(|p| row(p))
+            .filter(|k| *k >= 100)
+            .collect();
+        let from = *left.first().expect("the end of the list");
+        assert!(left.iter().copied().eq(from..1500), "from {from}");
+        now.retain(|p, _| row(p).is_none_or(|k| k < 100));
+        same(&now, &never, "the rest");
+    }
+}
+
 /// A check of B that fails keeps no check at all: the page before a first check stands on A then.
 #[test]
 fn nothing_is_left_after_a_failed_check_of_the_other_design() {
@@ -299,6 +351,11 @@ fn the_glue_asks_and_draws_by_the_rule() {
     let changed = include_str!("../src/component/changed.rs");
     assert!(changed.contains("unchecked::under(&mut cells, own_rows(&now)?)"));
     let lists = include_str!("../src/component/lists.rs");
-    assert!(lists.contains("unchecked::only(&mut page, &LAYOUT, own_rows(now)?)"));
+    let within = "unchecked::only_within(&mut page, &LAYOUT, rows, LISTENER_CELLS)";
+    assert!(
+        lists.contains(within)
+            && lists.contains("at_least(own_rows(now)?, ")
+            && lists.contains("page.truncate(LISTENER_CELLS);")
+    );
     assert!(lists.contains("lists::left(failed.as_ref(), now, &rows)"));
 }

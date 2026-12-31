@@ -6,6 +6,7 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{ui_v2 as ui, user_storage};
 use super::{changed as first, intent, shape, stored, to_wit, token};
 use crate::listen::{self, Listen};
+use crate::lists::LISTENER_CELLS;
 use crate::options::{self, PANEL};
 use crate::report::{Cell, LAYOUT};
 use crate::{lists, on, rated, unrated};
@@ -19,9 +20,14 @@ fn own_rows(now: &Value) -> Result<unchecked::Rows, PluginError> {
     Ok(unchecked::rows(kept.as_deref(), &id, &LAYOUT))
 }
 
-/// Makes `page` all that the panel of the design `now` names shows, which has no current rating.
-pub(super) fn only(now: &Value, page: &mut Vec<(String, Cell)>) -> Result<(), PluginError> {
-    unchecked::only(page, &LAYOUT, own_rows(now)?);
+/// Makes `page` all that the panel of the design `now` names shows, which has no current rating, with at most
+/// `most` cells.
+pub(super) fn only(
+    now: &Value,
+    page: &mut Vec<(String, Cell)>,
+    most: usize,
+) -> Result<(), PluginError> {
+    unchecked::only_within(page, &LAYOUT, own_rows(now)?, most);
     Ok(())
 }
 
@@ -38,7 +44,8 @@ fn note(cells: &[(String, Cell)]) -> Result<(), PluginError> {
 /// Says `line` on the design `now` names while the rating of another one is current: the page of a design
 /// that was not checked, and nothing is kept.
 pub(super) fn refuse(now: &Value, line: &str) -> Result<(), PluginError> {
-    enter(now)?;
+    // A press has the fuel of its entry, not a listener's.
+    enter(now, usize::MAX)?;
     let on = user_storage::get(on::KEY)?;
     let rows = on::status_rows(on.as_deref().map(|r| r.trim_matches('"')));
     let mut cells = crate::panel::status_over(line, rows);
@@ -70,16 +77,18 @@ fn draw_over(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
 }
 
 /// Draws the page of the design `now` names over the panel of the rated one, which is not cleared: its rows
-/// keep their ids for the way back. `false` when no tables are kept, as by a version before.
-pub(super) fn enter(now: &Value) -> Result<bool, PluginError> {
+/// keep their ids for the way back. It writes at most `most` cells. `false` when no tables are kept, as by a
+/// version before.
+pub(super) fn enter(now: &Value, most: usize) -> Result<bool, PluginError> {
     let Some(counts) = user_storage::get(lists::COUNTS)? else {
         return Ok(false);
     };
     let said = stored(unrated::SAID)?;
     let (on, say) = (user_storage::get(on::KEY)?, user_storage::get(listen::SAY)?);
-    let drawn = (on.as_deref(), say.as_deref(), Some(counts.as_str()));
+    let drawn = (on.as_deref(), say.as_deref(), None);
     let mut cells = lists::entered(now, said.as_ref(), shape, drawn);
-    only(now, &mut cells)?;
+    let rows = kept_rows::at_least(own_rows(now)?, Some(&counts), &lists::TABLES);
+    unchecked::only_within(&mut cells, &LAYOUT, rows, most);
     draw_over(cells)?;
     Ok(true)
 }
@@ -105,10 +114,11 @@ pub(super) fn draw(state: &Listen, now: &Value, entered: bool) -> Result<bool, P
         None
     };
     let (said, on) = (stored(unrated::SAID)?, user_storage::get(on::KEY)?);
-    let drawn = (on.as_deref(), rows.as_deref(), counts.as_deref());
+    let drawn = (on.as_deref(), rows.as_deref(), None);
     let mut cells = lists::heard(state, now, said.as_ref(), drawn);
     if !own {
-        unchecked::under(&mut cells, own_rows(now)?);
+        let rows = kept_rows::at_least(own_rows(now)?, counts.as_deref(), &lists::TABLES[1..]);
+        unchecked::under_within(&mut cells, rows, LISTENER_CELLS);
     }
     let any = !cells.is_empty();
     if any {

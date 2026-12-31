@@ -1,7 +1,7 @@
 //! The panel of a design without a current check shows the page that says so and nothing else (CamCraftLabs#1597).
 //! Provenance: our own tests.
 
-use plugin_panel::unchecked::{note, only, rows, tail, under};
+use plugin_panel::unchecked::{note, only, only_within, rows, tail, under};
 use plugin_panel::{Cell, Widget as W, label_rows, list_rows, switch, table};
 
 const FIX: [(&str, &str); 2] = [("fix-all", "Fix all"), ("step-next", "Next")];
@@ -82,6 +82,34 @@ fn the_design_that_was_drawn_longest_ago_goes_first() {
     let has = |id: &str| rows(kept.as_deref(), id, &LAYOUT)[1].2 == 4;
     assert!(has("used") && has("39") && has("9"));
     assert!(!has("0") && !has("8"));
+}
+
+/// A run with little fuel (CamCraftLabs#1600): every button first, then the short tables, and the longest one as
+/// far as the cells go.
+#[test]
+fn a_long_list_does_not_keep_the_buttons_on() {
+    let kept = note(None, "a", &LAYOUT, &drawn(2000, 9), false);
+    let own = || rows(Some(&kept), "a", &LAYOUT);
+    let mut cells = page();
+    only_within(&mut cells, &LAYOUT, own(), 60);
+    assert_eq!(cells.len(), 60);
+    for entry in ["fix-all", "step-next"] {
+        assert_eq!(get(&cells, &switch::path(entry)), Some(&Cell::Flag(false)));
+    }
+    let empty = Some(&Cell::Text(String::new()));
+    assert_eq!(get(&cells, "/status/8/label"), empty);
+    assert_eq!(get(&cells, "/findings/20/text"), empty);
+    assert_eq!(get(&cells, "/findings/100/text"), None);
+    // A page that has so many cells itself keeps them all, and its buttons go off.
+    let mut cells = page();
+    only_within(&mut cells, &LAYOUT, own(), 1);
+    assert_eq!(cells.len(), page().len() + 2);
+    // With room for all of them it is the plain rule.
+    let (mut one, mut two) = (page(), page());
+    only_within(&mut one, &LAYOUT, own(), 5000);
+    only(&mut two, &LAYOUT, own());
+    assert_eq!(one, two);
+    assert_eq!(get(&one, "/findings/1999/text"), empty);
 }
 
 #[test]
