@@ -243,6 +243,5 @@ same way and publishes nothing.
 Apache-2.0, the same as CamCraftLabs. See `LICENSE`.
 
 Other plugins may call `moldability.check` and `moldability.fix-draft`.
-The next build introduces [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
+Since 0.3.4 their replies carry [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
 with field types, compatibility rules and a discovery/approval-aware caller example.
-Released 0.3.3 replies do not yet carry that schema.

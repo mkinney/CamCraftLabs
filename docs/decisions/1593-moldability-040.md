@@ -7,7 +7,7 @@ summary: "Moldability 0.4.0 (minor: three new casting checks and a new panel; ne
 
 **Decided.** A minor step by the rule of CamCraftLabs#708, because there are new checks: `CAST-CORE-FLOAT`,
 `CAST-THIN-SAND` and `CAST-THIN-FEED` (CamCraftLabs#1406). The panel is new too (CamCraftLabs#1386,
-CamCraftLabs#1415, CamCraftLabs#1498). The section, dated 2026-12-30, is what `publish.py` publishes as the
+CamCraftLabs#1415, CamCraftLabs#1498). The section, dated 2026-12-31, is what `publish.py` publishes as the
 release notes. Its numbers come from the plugin's own check at 2654fe72, the commit that v0.3.10 was built from,
 and on main at 04bbbab6, on the same files. Two kinds of right `MOLD-WALL-VAR` findings are still lost, and the
 notes say so: a thick end with a large chamfer on its top edge (known limit of CamCraftLabs#1436), and a tapered
