@@ -6,6 +6,7 @@
 
 pub mod bars;
 pub mod blocks;
+pub mod crossings;
 pub mod mouths;
 
 use crate::holepart::{Bore, Cut, End};

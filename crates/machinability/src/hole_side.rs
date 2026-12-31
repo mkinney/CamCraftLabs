@@ -6,7 +6,6 @@ use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use crate::settings::Settings;
-use std::collections::BTreeSet;
 
 /// A side face is parallel to the hole axis within this (sine of the angle).
 pub(crate) const PARALLEL: f64 = 0.02;
@@ -46,19 +45,17 @@ struct Beside<'a> {
 }
 
 /// The side face with the thinnest web that is worth a finding: web under `min_wall`, or the
-/// centre under 1.5 x D from it. `floors` are the flat ends of the holes: the wall to one of them is
-/// the wall between two holes, and that is measured there.
+/// centre under 1.5 x D from it. `told` knows whether a finding tells this wall to that face already.
 pub(crate) fn nearest_side(
     brep: &Brep,
     mesh: &Mesh,
     g: &CylGroup,
     s: &Settings,
-    floors: &BTreeSet<usize>,
+    told: impl Fn(usize, f64) -> bool,
 ) -> Option<Side> {
     let reach = (g.radius + s.min_wall).max(EDGE_RATIO * 2.0 * g.radius) - 1e-6;
     let mut best: Option<Side> = None;
-    let sides = brep.faces.iter().filter(|f| f.kind == "plane");
-    for f in sides.filter(|f| !floors.contains(&f.id)) {
+    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
         let n = f.normal;
         let tilt = dot(n, g.axis);
         if (len(n) - 1.0).abs() > 1e-3 || tilt.abs() > PARALLEL {
@@ -87,6 +84,7 @@ pub(crate) fn nearest_side(
         if let Some(web) = b.web()
             && web + g.radius < reach
             && best.is_none_or(|x| web < x.web)
+            && !told(f.id, web)
         {
             best = Some(Side {
                 web,

@@ -4,14 +4,11 @@
 //! Provenance: our own geometry; golden section search (textbook method), clipping of a convex
 //! polygon by a line (Sutherland and Hodgman, 1974).
 
-use crate::brep::Face;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::{Map, Surface};
 use crate::hole_wall::STEEP;
 
-/// The wall of a cut within this angle (cosine) of the flat wall that it goes over into.
-const END: f64 = 0.9998;
 /// Steps of a golden section search: the range is then 4e-6 of what it was.
 const STEPS: usize = 26;
 const GOLDEN: f64 = 0.618_033_988_749_894_9;
@@ -316,17 +313,4 @@ pub(crate) fn golden(mut a: f64, mut b: f64, f: impl Fn(f64) -> f64) -> (f64, f6
         }
     }
     if fx <= fy { (x, fx) } else { (y, fy) }
-}
-
-/// The thinnest place is where the round wall of a cut goes over into a flat wall, and the side is
-/// parallel to that one: MACH-THIN-WALL, the check of walls between flat faces, has it.
-pub(crate) fn told_by_the_flat(look: &Look, c: &Cell, f: &Face) -> bool {
-    if f.kind != "plane" || look.hole.flats.is_empty() {
-        return false;
-    }
-    let from = unit(look.hole.across(look.line(c, 0.0)[0]));
-    let flats = look.hole.flats.iter();
-    flats
-        .filter(|m| dot(**m, f.normal) > END)
-        .any(|m| dot(*m, from) > END)
 }

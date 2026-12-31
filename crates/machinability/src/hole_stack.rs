@@ -137,8 +137,8 @@ pub(crate) struct Stack {
     /// A cone with no bore. Its group has the wide radius, which it does not have at each depth.
     pub taper: bool,
     pub wedge: Option<Wedge>,
-    /// Where the wall of a cut goes over into a flat wall: the directions from the axis.
-    pub flats: Vec<V>,
+    /// Where the wall of a cut goes over into a flat wall: the direction from the axis, the face.
+    pub flats: Vec<(V, usize)>,
 }
 
 impl Stack {
@@ -321,6 +321,11 @@ impl Stack {
     /// Many files have such a wall in two halves: the faces beside it with the same outline count.
     /// It leaves no gap wider than `gap` round the axis.
     pub fn turned(&self, brep: &Brep, next: &Next, f: &Face, gap: f64) -> Option<Vec<Section>> {
+        // The few points of a cylinder across the hole can fit an outline about its axis too.
+        let across = |a: V| len(cross(a, self.axis)) > 0.1 * len(a);
+        if f.kind == "cylinder" && f.axis.is_some_and(across) {
+            return None;
+        }
         let levels = outline(self.origin, self.axis, f)?;
         let round = |p: &&V| len(self.across(**p)) > 1e-2;
         let ends = |l: &[[f64; 2]]| Section::new(*l.first()?, *l.last()?).into();

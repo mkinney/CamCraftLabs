@@ -4,3 +4,4 @@
 - New: when a wall beside a hole cannot be measured, because the side is a free surface for example, the tabs **Fix** and **All**, the report and the reply to an agent (`not_measured`) say so and why, and the part is not "Ready to make" (CamCraftLabs#1618).
 - Fixed: a thin wall is also found beside a wall with draft, beside a side whose upper part leans, and at the end of a blind cross hole with a drill point or a round end. Only a chamfer or a round of up to 2.5 mm at the edge where the hole comes out is left out (CamCraftLabs#1618).
 - Fixed: a thin wall between a counterbore from the far side and the face that the narrow part of the hole comes out at is found (CamCraftLabs#1618).
+- Fixed: a thin wall between a drilling and the step of a counterbore, or a cone, over it is found, also when the drilling ends in that hole. So is the wall beside the end of a slot when only a small part of the slot is near the side (CamCraftLabs#1618).

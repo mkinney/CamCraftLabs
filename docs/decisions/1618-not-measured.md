@@ -58,19 +58,27 @@ of this repository 133 of 135 outside rounds (one per size and file) are 2.0 mm 
 limit of 29 degrees keeps a chamfer of 30. A larger chamfer is measured: that can give a finding that a person would
 not make, and no silence.
 
+*"Another rule tells it" is looked up, never assumed.* A face is left out for that reason only when the finding is
+there: the check asks the list of the walls that are told (`Told` in `hole_pair.rs`), or the findings of the other rule.
+The kind of the face (a floor, a step, a flat wall of a slot) proves nothing. This was wrong once: each floor and step
+was left out because `between` measures it, `between` gave up where the two holes meet, and the wall between a drilling
+and the step of a counterbore over it was silent.
+
 *Every place where something is left out, and why it may be silent.*
 
 | place in the code | what is left out | why |
 |---|---|---|
 | `hole_wall.rs` `beside`, the boxes | a face farther than 3.9 times `min_wall` (the way across at 75 degrees) | its wall is over the limit |
 | `beside`, own faces | the walls, floors and flat steps of the hole itself | the check does not look for a wall between two parts of one hole, see below |
-| `beside`, `counts` | the walls of other holes; a cut that was the first of the two | `between` measures two holes; two cuts are told once |
+| `beside`, `counts` | for a hole, the walls of other holes | `between` measures each pair of holes and tells its least wall |
+| `beside`, `counts` | for a cut (the end of a slot, a hole through a round bar), the walls of a hole or of a cut before it | only when a finding or a "not measured" about these two is there, or for the part of the wall where the two meet. A hole has one finding: when that names another side, the cut tells the wall between the two |
 | `beside`, a flat face from 45 degrees on that the hole opens on | that face, for the part that comes out there and the parts no wider than that | it is their mouth: there the wall runs out to nothing by design |
 | `hole_mouth.rs` `nearer` | for a wider part, the places of that face that are nearer to the mouth | the same |
 | `runs_out` | the edge of a bore that goes on into the part that comes out in a steeper flat face | the two are one wall, which is measured as `skin` does |
 | `come_out_at` | a flat face exactly in the plane of that mouth, looking the same way, for the same part | the same mouth, which the file has in two pieces |
 | `told_as_floor` | a flat face under a flat end or a flat step, for the parts that end there | only when MACH-THIN-WALL has a finding with these two faces |
-| `nearest_side` | the flat end of another hole | `between` measures it: told once |
+| `nearest_side` | a flat end or a step of another hole | only when a finding tells a wall between these two holes that is as thin or thinner. The note on the edge distance is never left out for this: no other rule gives it |
+| `hole_edge.rs` `one_side` | the note on the edge distance, when the same hole has a finding for a thin wall | only when that wall is to the same face, or to one next to it that goes on from it (a chamfer or a round and its side; two flat faces with less than 75 degrees between them). The note to another side stays |
 | `breaks_edge` | a small edge break, for the part that comes out beside it | proven, see above; the side beyond it is measured |
 | `skin` | the wall near the mouth in a leaning or round face | the wall counts at its thickest inside place and at every end that is not this mouth |
 | `goes_on` | an end of one part of the hole where the next part starts with the same radius | the next part has that wall |
@@ -79,10 +87,14 @@ not make, and no silence.
 | `search`, hidden pieces | a piece of a face that no straight way through material reaches, after four cuts in four | the same. A visible place smaller than 1/16 of a triangle of the mesh can be missed |
 | `search`, no way between the two | a face next to the hole | it is where the hole opens. A face that is *not* next to it is said to be not measured (`touches`) |
 | `MIN_DEPTH` | a piece that shares less than 0.001 mm of depth | noise of the model |
-| `told_by_the_flat` | the wall where a slot's end goes over into its flat wall | MACH-THIN-WALL measures between flat faces |
+| `told_by_the_flat` | the wall where a slot's end goes over into its flat wall | only when MACH-THIN-WALL has a finding with that flat wall and the side. It takes the middle value over a face: a side beside a small part of the flat wall gives none, and then the end of the slot tells the wall |
+| `between_ends` | the floor between two flat ends in line | only when MACH-THIN-WALL has a finding with both |
 | `square_parts` | the way square to the side, for a round across the hole and the rim of a countersink. A face that is measured on its mesh is round when its lean changes by more than 15 degrees | the shortest way is measured there |
-| `between` | two holes that meet; two plain parallel bores | no wall; the distance of the axes gives it exactly |
-| `hole_kinds.rs` `cuts` | an arc under 20 degrees; a pocket corner that goes over into flat walls at both ends | it is no hole; the walls of pockets are MACH-THIN-WALL's |
+| `between` | two plain parallel bores | the distance of the axes gives the wall exactly |
+| `between`, `meets` | where two holes meet, the part of the wall in which the other one comes out; all other parts, a step or a cone over the drilling, are measured | there the material runs out to nothing |
+| `ends_past` | the drill point, ball or round with which that part narrows down to its end | the two are one convex body, as each bore of the other hole is: from the place where they meet the material between them only gets thicker |
+| `is_open_before` | a place on a hole that is met, when the straight way to it comes out in the shared wall first or runs along the face | there is the open of the hole before it, no material: the step under a drilling into the wide part |
+| `hole_kinds.rs` `cuts` | an arc under 20 degrees; a pocket corner that goes over into flat walls at both ends | it is no hole, and this check is about holes. MACH-THIN-WALL looks at the flat walls of a pocket; a thin place at the round corner alone is told by no rule |
 | `hole_edge.rs` `news` | a wall of a tube that is not thinner than told | MACH-THIN-CYL-WALL has that finding |
 | folds | faces of MACH-CLOSED-FOLD | that finding names them |
 

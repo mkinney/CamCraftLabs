@@ -8,6 +8,7 @@ use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, add, dot, len, scale, sub};
 use crate::hole_notch::breaks_out;
+use crate::hole_pair::{SAME, Told};
 use crate::hole_side::{EDGE_RATIO, Side, nearest_side};
 use crate::hole_stack::Stack;
 use crate::hole_surface::apart;
@@ -19,10 +20,6 @@ use crate::text::{f1, f2, tr};
 use crate::{hole_kinds, hole_tube};
 use findings::Severity;
 use std::collections::BTreeSet;
-
-/// A wall is thinner than another by more than this (mm): two ways to measure one wall differ by
-/// rounding.
-const SAME: f64 = 1e-3;
 
 /// What the check found, and what it could not measure (whole sentences).
 #[derive(Debug, Default)]
@@ -63,22 +60,11 @@ pub fn check(
     part.learn(&cuts);
 
     let mut out = Edges::default();
-    // The wall between two holes, or two cuts, is told once.
-    let mut told = faces_of(&holes);
-    let floors: BTreeSet<usize> = holes.iter().flat_map(|h| h.floors.clone()).collect();
-    for h in holes.iter().chain(&cuts) {
-        let found = part.beside(h, |f| !told.contains(&f));
-        if h.cut {
-            told.append(&mut faces_of(std::slice::from_ref(h)));
-        }
-        out.say(h, &found.rough);
-        let known = hole_tube::told(brep, h, tubes);
-        out.beside(rules, (brep, mesh, &floors), s, (h, known), found.least);
-        let in_line = hole_kinds::between_ends(mesh, h);
-        if let Some((a, b, web)) = in_line.filter(|x| x.2 < s.min_wall - SLACK) {
-            out.hits.push(pair_hit(rules, &a, &b, web, s));
-        }
-    }
+    // The wall between two holes, or two cuts, is told once: the pairs of holes come first, and what
+    // they tell is known when the sides of each hole are looked at.
+    let all: Vec<&Stack> = holes.iter().chain(&cuts).collect();
+    let mut told = Told::new(all.iter().copied());
+    let mut pairs = Edges::default();
     let boxes: Vec<_> = holes.iter().map(|h| part.box_of(h)).collect();
     for (i, a) in holes.iter().enumerate() {
         for (j, b) in holes.iter().enumerate().skip(i + 1) {
@@ -86,10 +72,44 @@ pub fn check(
                 continue;
             }
             let found = part.between(a, b).unwrap_or_default();
-            out.say(a, &found.rough);
-            out.between(rules, s, (a, b), found.least);
+            told.unsure(i, said(a, &found.rough));
+            if let Some(web) = pairs.between(rules, s, (a, b), found.least) {
+                told.pair(i, j, web);
+            }
         }
     }
+    for (i, h) in all.iter().enumerate() {
+        // Two holes are measured above. A cut sees the walls of a hole, or of a cut before it, that
+        // it does not meet, when none between the two is told.
+        let counts = |f: usize| {
+            told.owners(f).iter().all(|k| {
+                let seen = || !told.knows(i, *k) && !all[*k].runs_out(f, h);
+                *k >= holes.len().max(i) || i >= holes.len() && seen()
+            })
+        };
+        let found = part.beside(h, counts);
+        told.unsure(i, said(h, &found.rough));
+        let known = hole_tube::told(brep, h, tubes);
+        // The note on the edge distance is no wall, and no pair of holes gives it.
+        let is_told = |f: usize, web: f64| web < s.min_wall - 1e-6 && told.has_side(i, f, web);
+        let sides = |g: &CylGroup| nearest_side(brep, mesh, g, s, is_told);
+        let wall = out.beside(
+            rules,
+            (|a, b| part.one_side(a, b), sides),
+            s,
+            (h, known),
+            found.least,
+        );
+        if let Some(w) = wall {
+            told.side(i, w.face, w.web);
+        }
+        let in_line = hole_kinds::between_ends(mesh, h, floors);
+        if let Some((a, b, web)) = in_line.filter(|x| x.2 < s.min_wall - SLACK) {
+            out.hits.push(pair_hit(rules, &a, &b, web, s));
+        }
+    }
+    out.hits.extend(pairs.hits);
+    out.not_measured = told.sentences();
     out
 }
 
@@ -99,20 +119,24 @@ fn faces_of(holes: &[Stack]) -> BTreeSet<usize> {
 }
 
 impl Edges {
-    /// The finding for the least wall beside a hole or a cut: `least`, or a flat side along it.
+    /// The finding for the least wall beside a hole or a cut: `least`, or a flat side along it, which
+    /// `side_of` finds for each bore. Returns the wall that it tells.
     fn beside(
         &mut self,
         rules: &Rules,
-        (brep, mesh, floors): (&Brep, &Mesh, &BTreeSet<usize>),
+        (one_side, side_of): (
+            impl Fn(usize, usize) -> bool,
+            impl Fn(&CylGroup) -> Option<Side>,
+        ),
         s: &Settings,
         (h, known): (&Stack, Option<f64>),
         least: Option<Wall>,
-    ) {
+    ) -> Option<Wall> {
         let level = |g: &&CylGroup| !h.taper && (!h.cut || h.whole && g.is_hole());
         let bores = h.groups.iter().filter(level);
         let news = |web: f64| known.is_none_or(|k| web < k.min(s.min_wall));
         let sides: Vec<(&CylGroup, Side)> = bores
-            .filter_map(|g| Some((g, nearest_side(brep, mesh, g, s, floors)?)))
+            .filter_map(|g| Some((g, side_of(g)?)))
             .filter(|x| news(x.1.web))
             .collect();
         let least = least.filter(|w| news(w.web));
@@ -121,7 +145,7 @@ impl Edges {
             .filter(|(_, side)| side.web < s.min_wall - 1e-6)
             .min_by(|a, b| a.1.web.total_cmp(&b.1.web));
         let least = least.filter(|w| thin.is_none_or(|t| w.web < t.1.web - SAME));
-        if let Some((w, g)) = least.zip(h.groups.first()) {
+        let told = if let Some((w, g)) = least.zip(h.groups.first()) {
             let side = Side {
                 web: w.web,
                 centre: w.web + g.radius,
@@ -129,22 +153,33 @@ impl Edges {
             };
             self.hits
                 .push(side_hit(rules, g, side, s, h.cut && !h.whole));
+            Some(w)
         } else if let Some((g, side)) = thin {
             self.hits.push(side_hit(rules, g, *side, s, false));
+            let (web, face) = (side.web, side.face);
+            Some(Wall { web, face })
         } else {
-            let notes = sides.iter().map(|(g, x)| side_hit(rules, g, *x, s, false));
-            self.hits.extend(notes);
-        }
+            None
+        };
+        // The edge distance to another side is another matter: not to the face of that wall, or to
+        // one next to it (a chamfer and its side).
+        let near = |x: &Side| told.is_some_and(|w| one_side(w.face, x.face));
+        let other = |x: &Side| x.web >= s.min_wall - 1e-6 && !near(x);
+        let notes = sides.iter().filter(|(_, x)| other(x));
+        self.hits
+            .extend(notes.map(|(g, x)| side_hit(rules, g, *x, s, false)));
+        told
     }
 
     /// The finding for the least wall between two holes: `least`, or the one between two bores.
+    /// Returns the wall that it tells.
     fn between(
         &mut self,
         rules: &Rules,
         s: &Settings,
         (a, b): (&Stack, &Stack),
         least: Option<Wall>,
-    ) {
+    ) -> Option<f64> {
         // A cone has its wide radius at one depth only.
         let plain = |h: &'_ Stack| if h.taper { 0 } else { h.groups.len() };
         let bores = a.groups[..plain(a)]
@@ -157,24 +192,24 @@ impl Edges {
         let least = least.filter(|w| level.is_none_or(|x| w.web < x.2 - SAME));
         let named = a.groups.first().zip(b.groups.first());
         let least = least.zip(named).map(|(w, (x, y))| (x, y, w.web));
-        if let Some((x, y, web)) = least.or(level) {
-            self.hits.push(pair_hit(rules, x, y, web, s));
-        }
+        let (x, y, web) = least.or(level)?;
+        self.hits.push(pair_hit(rules, x, y, web, s));
+        Some(web)
     }
+}
 
-    /// Says the thinnest wall to a face that the check cannot measure to.
-    fn say(&mut self, h: &Stack, rough: &[Wall]) {
-        let least = rough.iter().min_by(|a, b| a.web.total_cmp(&b.web));
-        if let Some((w, g)) = least.zip(h.groups.first()) {
-            self.not_measured.push(tr!(
-                "web.not_measured",
-                d = f1(2.0 * g.radius),
-                at = p3(g.centre),
-                web = f2(w.web),
-                face = w.face
-            ));
-        }
-    }
+/// The thinnest wall to a face that the check cannot measure to, and the sentence about it.
+fn said(h: &Stack, rough: &[Wall]) -> Option<(Wall, String)> {
+    let least = rough.iter().min_by(|a, b| a.web.total_cmp(&b.web));
+    let (w, g) = least.zip(h.groups.first())?;
+    let text = tr!(
+        "web.not_measured",
+        d = f1(2.0 * g.radius),
+        at = p3(g.centre),
+        web = f2(w.web),
+        face = w.face
+    );
+    Some((*w, text))
 }
 
 /// The web between two holes with parallel axes that share some depth; `None` for holes that

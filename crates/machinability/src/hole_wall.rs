@@ -1,7 +1,8 @@
 //! The least wall beside a hole, wherever it is along the hole and whatever shape the other side has
 //! (MACH-HOLE-EDGE, CamCraftLabs#1618 and #1620): flat and leaning sides, cylinders, cones, the end of
 //! a slot, another hole. `hole_side.rs` has the flat sides along the hole with the edge distance,
-//! `hole_skin.rs` the faces that the hole itself opens on at an angle, `hole_break.rs` the edge breaks.
+//! `hole_skin.rs` the faces that the hole itself opens on at an angle, `hole_break.rs` the edge breaks,
+//! `hole_pair.rs` two holes.
 //! Each place where something is left out is named in docs/decisions/1618-not-measured.md, with why.
 //! Provenance: our own geometry (the thinnest piece first, one ray to see that only material is there).
 
@@ -12,7 +13,7 @@ use crate::hole_mouth::{behind, runs_out};
 use crate::hole_sight::touches;
 use crate::hole_stack::{Next, Section, Stack, facets};
 use crate::hole_surface::{Surface, apart, bounds};
-use crate::hole_wall_cell::{Cell, Look, WIDEST, Way, told_by_the_flat};
+use crate::hole_wall_cell::{Cell, Look, WIDEST, Way};
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
 
@@ -66,7 +67,7 @@ impl Found {
         }
     }
 
-    fn join(&mut self, more: Found) {
+    pub fn join(&mut self, more: Found) {
         self.rough.extend(more.rough);
         more.least.into_iter().for_each(|w| self.add(w, true));
     }
@@ -83,7 +84,7 @@ pub(crate) struct Part<'a> {
     surfaces: Vec<OnceCell<Option<Surface>>>,
     /// Walls from this on are thick enough.
     pub min_wall: f64,
-    /// The faces of each finding of MACH-THIN-WALL: it has the floor under a flat end.
+    /// The faces of each finding of MACH-THIN-WALL: a wall is left to it only when it is in here.
     pub floors: &'a [Vec<usize>],
     /// The walls of all holes and cuts.
     walls: BTreeSet<usize>,
@@ -214,37 +215,19 @@ impl<'a> Part<'a> {
                 looks.push((look, f));
             }
         }
-        found.join(self.search(hole, looks, None).unwrap_or_default());
+        found.join(self.search(hole, looks, None));
         found
-    }
-
-    /// The least wall between two holes, seen from each of them; `None` when they meet, and when
-    /// they are parallel cylinders side by side, for which the distance of the axes is enough.
-    pub fn between(&self, a: &Stack, b: &Stack) -> Option<Found> {
-        let parallel = dot(a.axis, b.axis).abs() > 1.0 - 1e-6;
-        if (parallel && side_by_side(a, b)) || b.faces.iter().any(|f| a.beside.contains(f)) {
-            return None;
-        }
-        let one_way = |from: &Stack, to: &Stack| {
-            let walls = to.faces.iter().chain(&to.steps);
-            let walls = walls.filter_map(|f| self.brep.faces.get(*f));
-            let looks = walls.map(|f| {
-                let mut parts = self.square_parts(from, &from.sections, f);
-                let near = from.sections.iter().chain(&from.ends);
-                parts.extend(near.map(|s| (*s, Way::Near)));
-                (self.look(from, f, parts), f)
-            });
-            self.search(from, looks.collect(), Some(to))
-        };
-        let mut one = one_way(a, b)?;
-        one.join(one_way(b, a)?);
-        Some(one)
     }
 
     /// The parts of the hole to measure square to a leaning side: those that end at a flat face at
     /// which the side ends too. The wall is thinnest there, and the way square to the side is less
     /// than the way across.
-    fn square_parts(&self, hole: &Stack, sections: &[Section], f: &Face) -> Vec<(Section, Way)> {
+    pub(crate) fn square_parts(
+        &self,
+        hole: &Stack,
+        sections: &[Section],
+        f: &Face,
+    ) -> Vec<(Section, Way)> {
         let leans = match self.surface(f) {
             Some(Surface::Flat) => (UPRIGHT..STEEP).contains(&dot(f.normal, hole.axis).abs()),
             Some(Surface::Round {
@@ -281,7 +264,12 @@ impl<'a> Part<'a> {
         all.map(|s| (*s, Way::Square)).collect()
     }
 
-    fn look<'b>(&self, hole: &'b Stack, f: &Face, parts: Vec<(Section, Way)>) -> Look<'b> {
+    pub(crate) fn look<'b>(
+        &self,
+        hole: &'b Stack,
+        f: &Face,
+        parts: Vec<(Section, Way)>,
+    ) -> Look<'b> {
         let surface = self.surface(f);
         Look {
             hole,
@@ -294,13 +282,14 @@ impl<'a> Part<'a> {
     }
 
     /// The least wall from the hole to the faces, the piece with the thinnest one first. With
-    /// `pair` they are the walls of that other hole, at any angle: `None` when the two meet.
-    fn search(
+    /// `pair` they are the walls of that other hole, at any angle: a wall of it that this one meets
+    /// is left out.
+    pub(crate) fn search(
         &self,
         hole: &Stack,
         faces: Vec<(Look, &Face)>,
         pair: Option<&Stack>,
-    ) -> Option<Found> {
+    ) -> Found {
         let mut found = Found::default();
         let mut cells: Vec<Cell> = Vec::new();
         for (look, f) in &faces {
@@ -308,13 +297,15 @@ impl<'a> Part<'a> {
         }
         let meet = if hole.cut { MEET_OPEN } else { MEET };
         while let Some(c) = take_least(&mut cells) {
-            if pair.is_some() && c.web <= meet {
-                return None;
+            if let Some(other) = pair.filter(|_| c.web <= meet) {
+                let wall = other.wall_of(c.face);
+                cells.retain(|x| x.face != c.face && !wall.contains(&x.face));
+                continue;
             }
             let Some((look, f)) = faces.iter().find(|l| l.0.face == c.face) else {
                 continue;
             };
-            if c.web <= meet || told_by_the_flat(look, &c, f) {
+            if c.web <= meet || self.told_by_the_flat(look, &c, f) {
                 // Nothing of the wall is left there: the report names the place. (A face far inside is
                 // a pin in the hole.)
                 if c.web.abs() <= meet && touches(hole, look, &c) {
@@ -333,6 +324,9 @@ impl<'a> Part<'a> {
             let there = |f: usize| f == c.face || pair.is_some_and(|h| h.floors.contains(&f));
             let seen = || {
                 let [from, to] = look.line(&c, INSIDE);
+                if pair.is_some_and(|h| h.is_open_before(hole, [from, to], c.normal())) {
+                    return false;
+                }
                 // Along the wall of another hole the ray can pass beside its triangles: a bit into
                 // that hole it does not.
                 let into = match look.surface {
@@ -360,18 +354,8 @@ impl<'a> Part<'a> {
             found.rough.push(wall);
             cells.retain(|x| x.face != c.face);
         }
-        Some(found)
+        found
     }
-}
-
-/// Two parallel holes, each of one plain bore, that share some depth.
-fn side_by_side(a: &Stack, b: &Stack) -> bool {
-    let one =
-        |s: &Stack| s.sections.len() == 1 && !s.taper && s.sections[0].r[0] == s.sections[0].r[1];
-    let [lo, hi] = a.span();
-    let ends = b.span().map(|t| a.depth(add(b.origin, scale(b.axis, t))));
-    let shared = hi.min(ends[0].max(ends[1])) - lo.max(ends[0].min(ends[1]));
-    one(a) && one(b) && shared > 1e-6
 }
 
 fn add_cells(look: &Look, f: &Face, cells: &mut Vec<Cell>) {

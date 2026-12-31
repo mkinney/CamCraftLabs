@@ -4,7 +4,7 @@
 //! Provenance: our own geometry (distances from a point to lines in a plane through the axis).
 
 use crate::brep::Face;
-use crate::geom::{V, dot, len, sub};
+use crate::geom::{V, dot, len, sub, unit};
 use crate::hole_skin::goes_on;
 use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::Surface;
@@ -18,6 +18,8 @@ const WIDER: f64 = 1e-2;
 /// the search ends where both are equally far, and there within `EQUAL` (mm).
 const NEARER: f64 = 1000.0;
 const EQUAL: f64 = 2e-3;
+/// The wall of a cut within this angle (cosine) of the flat wall that it goes over into.
+const END: f64 = 0.9998;
 
 /// The face is flat and square to the hole.
 fn level(hole: &Stack, f: &Face) -> bool {
@@ -54,6 +56,23 @@ impl Part<'_> {
                 .any(|t| t.contains(&f.id) && t.contains(&x))
         };
         self.parts_at(hole, |m| m != f.id && flat(m) && with(m))
+    }
+
+    /// The thinnest place is where the round wall of a cut goes over into a flat wall, the side is
+    /// parallel to that one, and MACH-THIN-WALL has a finding with the two. (It takes the middle
+    /// value over a face, so a side beside a small part of the flat wall gives none.)
+    pub(crate) fn told_by_the_flat(&self, look: &Look, c: &Cell, f: &Face) -> bool {
+        if f.kind != "plane" || look.hole.flats.is_empty() {
+            return false;
+        }
+        let from = unit(look.hole.across(look.line(c, 0.0)[0]));
+        let its = |x: &usize| self.brep.faces.get(*x).is_some_and(|x| same_plane(x, f));
+        let told = |m: usize| {
+            let mut all = self.floors.iter();
+            all.any(|t| t.contains(&m) && t.iter().any(|x| *x == f.id || its(x)))
+        };
+        let mut flats = look.hole.flats.iter();
+        flats.any(|(n, m)| dot(*n, f.normal) > END && dot(*n, from) > END && told(*m))
     }
 
     /// The parts of the hole that meet a face which `is_it`.

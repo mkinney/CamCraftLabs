@@ -12,7 +12,7 @@ mod holerate;
 mod stepgen;
 
 use findings::Severity;
-use holepart::{Bore, Crossed, End, crossed, slot_by_a_step};
+use holepart::{Bore, Crossed, Cut, End, Piece, crossed, sided, slot_by_a_step};
 use holerate::{RULE, none, rated_text, thin};
 use machinability::analysis::Analysis;
 
@@ -126,6 +126,24 @@ fn a_floor_or_a_step_keeps_the_note_on_the_edge_distance() {
 }
 
 #[test]
+fn the_note_to_another_side_stays_beside_a_thin_wall() {
+    // The side of a block 24 high is at x = 10 up to z = 6 and at x = 7.2 above that. A hole at
+    // x = 12.3, D3 up to z = 10 and D5.5 above: 0.80 from the D3 to the lower part, and the axis is
+    // 5.10 from the upper part, where 1.5 x D is 8.25.
+    let line = [[10.0, 6.0], [7.2, 6.0], [7.2, 24.0]].map(Piece::Line);
+    let wall = vec![[0.0, 1.5], [10.0, 1.5], [10.0, 2.75], [24.0, 2.75]];
+    let end = End::Through;
+    let hole = Cut::Bore {
+        at: [12.3, 20.0],
+        bore: Bore { wall, end },
+        from_top: true,
+    };
+    let a = rated_text(&sided([50.0, 40.0, 24.0], 10.0, &line, &[hole]));
+    assert_eq!(thin(&a), [0.8]);
+    assert_eq!(notes(&a), [5.1]);
+}
+
+#[test]
 fn a_thin_floor_over_a_drilling_is_told_once() {
     for w in [0.3, 0.9] {
         assert_eq!(thin(&rate(&under_a_floor(w))), [w]);
@@ -171,7 +189,6 @@ fn a_wall_is_told_beside_a_thinner_one_of_the_other_hole() {
         let part = Crossed {
             bar: Some(bar),
             at: [0.0, bar - 10.3],
-            off: 10.3 - bar,
             r,
             z: 15.0 - 0.6 - r,
             ..under_a_floor(0.6)

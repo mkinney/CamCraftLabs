@@ -61,6 +61,7 @@ mod hole_kinds;
 mod hole_mouth;
 mod hole_notch;
 pub mod hole_open;
+mod hole_pair;
 mod hole_side;
 mod hole_sight;
 mod hole_skin;

@@ -47,8 +47,13 @@ pub(crate) fn holes(brep: &Brep, next: &Next, bores: &[CylGroup]) -> Vec<Stack> 
 }
 
 /// Two blind holes in line are one hole for the reader. The thinnest material between them along the
-/// axis, with the parts of the hole on its two sides; between two flat ends it is MACH-THIN-WALL's.
-pub(crate) fn between_ends(mesh: &Mesh, h: &Stack) -> Option<(CylGroup, CylGroup, f64)> {
+/// axis, with the parts of the hole on its two sides. Between two flat ends it is left out when a
+/// finding of MACH-THIN-WALL has both (`thin`: the faces of each).
+pub(crate) fn between_ends(
+    mesh: &Mesh,
+    h: &Stack,
+    thin: &[Vec<usize>],
+) -> Option<(CylGroup, CylGroup, f64)> {
     let g = h.groups.first()?;
     let mut sections = h.sections.clone();
     sections.sort_by(|a, b| a.t[0].total_cmp(&b.t[0]));
@@ -57,7 +62,14 @@ pub(crate) fn between_ends(mesh: &Mesh, h: &Stack) -> Option<(CylGroup, CylGroup
         centre: h.point((lo + hi) / 2.0, 0.0, [0.0; 3]),
         ..g.clone()
     };
-    let flat = |t: f64| h.ends.iter().any(|e| (e.t[0] - t).abs() < 1e-3);
+    let flat = |t: f64| {
+        let mut ends = h.ends.iter().zip(&h.floors);
+        ends.find(|(e, _)| (e.t[0] - t).abs() < 1e-3).map(|x| *x.1)
+    };
+    let told = |lo: f64, hi: f64| {
+        let ends = flat(lo).zip(flat(hi));
+        ends.is_some_and(|(a, b)| thin.iter().any(|t| t.contains(&a) && t.contains(&b)))
+    };
     // The way along the axis, a bit beside it: a tip is one point.
     let beside = scale(crate::sizes::square_to(h.axis).0, 1e-3);
     let solid = |lo: f64, hi: f64| {
@@ -72,7 +84,7 @@ pub(crate) fn between_ends(mesh: &Mesh, h: &Stack) -> Option<(CylGroup, CylGroup
     let (mut from, mut to) = (sections.first()?.t[0], sections.first()?.t[1]);
     let mut least: Option<(CylGroup, CylGroup, f64)> = None;
     for s in &sections {
-        if s.t[0] > to + 1e-3 && !(flat(to) && flat(s.t[0])) && solid(to, s.t[0]) {
+        if s.t[0] > to + 1e-3 && !told(to, s.t[0]) && solid(to, s.t[0]) {
             let web = s.t[0] - to;
             if least.as_ref().is_none_or(|l| web < l.2) {
                 least = Some((part(from, to), part(s.t[0], h.span()[1]), web));
@@ -164,7 +176,7 @@ pub(crate) fn cuts(
         s.add_group(brep, g);
         s.grow(brep, next, &[], &BTreeMap::new());
         let along = sides(brep, &s);
-        s.flats = along.iter().filter(|x| x.1).map(|x| x.0).collect();
+        s.flats = along.iter().filter(|x| x.1).map(|x| (x.0, x.2)).collect();
         // The round corner of a pocket goes over into a flat wall at both of its ends.
         let counts = g.angle >= HALF || along.iter().any(|x| !x.1);
         counts.then_some(s)
@@ -202,9 +214,9 @@ fn joined(brep: &Brep, next: &Next, whole: &[CylGroup], bores: &mut Vec<CylGroup
     out
 }
 
-/// The flat faces along a cut that meet its wall: the direction from the axis to each, and whether
-/// the round wall goes over into it with no corner.
-fn sides(brep: &Brep, s: &Stack) -> Vec<(V, bool)> {
+/// The flat faces along a cut that meet its wall: the direction from the axis to each, whether the
+/// round wall goes over into it with no corner, and the face.
+fn sides(brep: &Brep, s: &Stack) -> Vec<(V, bool, usize)> {
     let flat = s.beside.iter().filter_map(|f| brep.faces.get(*f));
     let flat = flat.filter(|f| f.kind == "plane" && dot(f.normal, s.axis).abs() < ALONG);
     let r = s.groups.first().map_or(0.0, |g| g.radius);
@@ -213,6 +225,7 @@ fn sides(brep: &Brep, s: &Stack) -> Vec<(V, bool)> {
         Some((
             scale(f.normal, far.signum()),
             (far.abs() - r).abs() < TANGENT * r,
+            f.id,
         ))
     })
     .collect()
