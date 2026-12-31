@@ -34,7 +34,7 @@ CORE = {
 # screenshots, all or none (the template tests), taken as
 # docs/moldability-plugin.md says. CamCraftLabs#558: the Workshop cover of a plugin that has one
 # (workshop.COVER), then its Workshop gallery (workshop.GALLERY) and the Workshop's page
-# (workshop.DESCRIPTION). The README shows the cover and the gallery under their listed names, so
+# (workshop.DESCRIPTION). A README may show the cover and the gallery under their listed names, so
 # the Workshop could show them on a README page too; the install dialogs are README-only.
 EXTRAS = {
     "machinability": {

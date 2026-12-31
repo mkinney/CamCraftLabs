@@ -20,10 +20,10 @@ use std::path::PathBuf;
 /// The scripts whose SolidCraft files are not in the examples folder: the page does not show the part
 /// yet, and the release check refuses a file that the page does not link. A part leaves this list in
 /// the change that adds its files.
-const AWAITING_OUTPUT: [&str; 1] = ["7-on-its-side"];
+const AWAITING_OUTPUT: [&str; 1] = ["8-on-its-side"];
 
 /// Designs that the page does not show yet: rotating a part waits for CamCraftLabs#1642.
-const NOT_ON_THE_PAGE: [&str; 1] = ["7-on-its-side"];
+const NOT_ON_THE_PAGE: [&str; 1] = ["8-on-its-side"];
 
 /// Parts that the page rates with the tool from six sides, as its text says.
 const SIX_SIDES: [&str; 2] = ["6-two-setups", "6-two-setups-after"];
@@ -154,13 +154,13 @@ fn the_findings_measure_what_the_page_says() {
         ("4-thin-wall", "MACH-HOLE-EDGE", "web 0.80 mm"),
         ("5-holes", "MACH-HOLE-DEEP", "depth 5.0 x diameter"),
         ("5-holes", "MACH-HOLE-SIZE", "D13.20 mm"),
-        ("8-turned-bushing", "MACH-HOLE-DEEP", "depth 4.5 x diameter"),
+        ("7-turned-bushing", "MACH-HOLE-DEEP", "depth 4.5 x diameter"),
     ] {
         assert_eq!(measured(name, rule), want, "{name}");
     }
     let threads = serde_json::to_string(&rate("5-holes", false)).expect("json");
     assert!(threads.contains("looks like a tap drill for M8 x 1.25 (1 hole)"));
-    for name in ["8-turned-bushing", "8-turned-bushing-after"] {
+    for name in ["7-turned-bushing", "7-turned-bushing-after"] {
         let ways = rate(name, false).other_ways;
         let ways = serde_json::to_string(&ways).expect("json");
         let bar = "Turn it on a lathe from a round bar at least 50.0 mm thick and 45.0 mm long.";
@@ -171,12 +171,12 @@ fn the_findings_measure_what_the_page_says() {
 /// The plate on its side is impossible from the top and has no problem with a side up.
 #[test]
 fn the_part_on_its_side_only_needs_to_be_rotated() {
-    let top = rate("7-on-its-side", false);
+    let top = rate("8-on-its-side", false);
     assert_eq!(
         (top.score, top.verdict.as_str()),
         (39.0, "impossible on 3-axis as designed")
     );
-    let six = rate("7-on-its-side", true);
+    let six = rate("8-on-its-side", true);
     assert_eq!(
         (six.score, six.setups_text.as_str()),
         (100.0, "1 setup: back")
@@ -211,11 +211,11 @@ fn the_shapes_have_the_volumes_worked_out_by_hand() {
         ("6-two-setups", housing),
         ("6-two-setups-after", housing),
         (
-            "7-on-its-side",
+            "8-on-its-side",
             (plate(80.0, 50.0, 6.0) - 4.0 * disc(6.5)) * 14.0 - plate(40.0, 22.0, 5.0) * 6.0,
         ),
-        ("8-turned-bushing", bush(10.0)),
-        ("8-turned-bushing-after", bush(16.0)),
+        ("7-turned-bushing", bush(10.0)),
+        ("7-turned-bushing-after", bush(16.0)),
     ] {
         // Measured on a mesh within 0.001 mm of the round faces.
         let v = machinability_web::step::read_within(&step(name), 0.001);

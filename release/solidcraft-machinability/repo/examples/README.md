@@ -82,9 +82,9 @@ The last one, 6.8 mm, is no problem: Machinability says that it looks like the d
 ![The same plate with both pockets in the top. The panel says: ready to make, nothing to fix.](6-two-setups-after.png)
 
 One pocket is in the top and one is in the bottom, so somebody has to rotate the part and find its
-place again. The part is drawn see-through, so that you see both. With both
-pockets in the top, one clamping is enough. For this example set the tool directions to **Six sides** in **Settings**; with the tool from the top only, the lower pocket cannot
-be reached at all.
+place again. The part is drawn see-through, so that you see both. With both pockets in the top, one
+clamping is enough. For this example set the tool directions to **Six sides** in **Settings**; with the
+tool from the top only, the lower pocket cannot be reached at all.
 
 - As drawn: score 98, easy, 2 setups: top, bottom. Found: 1 x MACH-SETUPS.
 - After the change: score 100, easy, 1 setup: top. Found: nothing.
@@ -92,8 +92,8 @@ be reached at all.
 
 ## A turned part
 
-![A round bushing with a flange and a narrow bore. The bore is blue. The panel says: deep hole, make it shorter or larger in diameter.](8-turned-bushing.png)
-![The same bushing with a wider bore. The panel says: this is round nearly everywhere, turn it on a lathe from a round bar.](8-turned-bushing-after.png)
+![A round bushing with a flange and a narrow bore. The bore is blue. The panel says: deep hole, make it shorter or larger in diameter.](7-turned-bushing.png)
+![The same bushing with a wider bore. The panel says: this is round nearly everywhere, turn it on a lathe from a round bar.](7-turned-bushing-after.png)
 
 A bushing with a flange is round nearly everywhere, so the tab **All** says to turn it on a lathe, from
 a round bar at least 50 thick and 45 long. Its 10 mm bore is 45 deep, 4.5 times its size; a 16 mm bore
@@ -101,4 +101,4 @@ a round bar at least 50 thick and 45 long. Its 10 mm bore is 45 deep, 4.5 times 
 
 - As drawn: score 92, easy, 1 setup: top. Found: 1 x MACH-HOLE-DEEP.
 - After the change: score 100, easy, 1 setup: top. Found: nothing.
-- Files: [8-turned-bushing.sc](8-turned-bushing.sc), [8-turned-bushing.step](8-turned-bushing.step), after the change [8-turned-bushing-after.sc](8-turned-bushing-after.sc), [8-turned-bushing-after.step](8-turned-bushing-after.step)
+- Files: [7-turned-bushing.sc](7-turned-bushing.sc), [7-turned-bushing.step](7-turned-bushing.step), after the change [7-turned-bushing-after.sc](7-turned-bushing-after.sc), [7-turned-bushing-after.step](7-turned-bushing-after.step)

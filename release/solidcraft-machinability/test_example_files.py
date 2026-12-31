@@ -2,6 +2,7 @@
 are the ones of our own test part `clean`; the pictures are one pixel. Original tests."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import example_files  # noqa: E402
 import repo_files  # noqa: E402
 import test_workshop  # noqa: E402
 from test_screenshots import png  # noqa: E402
@@ -35,6 +37,12 @@ class Examples(unittest.TestCase):
         shutil.copyfile(STEP, os.path.join(self.folder, "1-plate.step"))
         self.write("1-plate.png", png())
         self.write("README.md", PAGE.encode())
+        # The plugin's README shows pictures of the real examples, which are not in this folder.
+        readme = os.path.join(self.repo, "README.md")
+        with open(readme, encoding="utf-8") as f:
+            text = re.sub(r"!\[[^\]]*\]\(examples/[^)]*\)\n", "", f.read())
+        with open(readme, "w", encoding="utf-8") as f:
+            f.write(text)
 
     def write(self, name, data):
         with open(os.path.join(self.folder, name), "wb") as f:
@@ -51,6 +59,17 @@ class Examples(unittest.TestCase):
         with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
             f.write("\n![A plate](examples/1-plate.png)\n")
         repo_files.only_allowed(self.repo)
+
+    def test_the_plugins_readme_shows_three_examples_and_its_links_have_files(self):
+        # The repository as a release writes it: a relative link is a path in that repository.
+        repo = os.path.join(self.tmp, "as-released")
+        subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), repo], check=True, capture_output=True)
+        with open(os.path.join(repo, "README.md"), encoding="utf-8") as f:
+            links = example_files.LINK.findall(f.read())
+        files = [link for link in links if not link.startswith("#")]
+        self.assertEqual([link for link in files if not os.path.isfile(os.path.join(repo, link))], [])
+        self.assertEqual(len([link for link in files if re.fullmatch(r"examples/.*\.png", link)]), 3)
+        self.assertIn(example_files.PAGE, files)
 
     def test_a_link_with_no_file_and_a_file_with_no_link_are_refused(self):
         self.write("2-block.step", b"ISO-10303-21;\n")
