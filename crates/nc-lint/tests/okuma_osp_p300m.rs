@@ -59,7 +59,7 @@ fn the_committed_file_is_what_the_generator_writes_without_drift() {
 fn rule_counts_match_the_decision_file() {
     let rules = set(MILL).rules;
     let errors = rules.iter().filter(|r| r.severity == Severity::Error);
-    assert_eq!((rules.len(), errors.count()), (22, 6));
+    assert_eq!((rules.len(), errors.count()), (23, 6));
 }
 
 #[test]
@@ -137,7 +137,32 @@ fn a_right_program_gets_no_finding() {
 fn work_offsets() {
     clean("G01 G41 X10 D1 F500\nG40 X20\nG15 H2\nM30\n");
     one("G01 G41 X10 D1 F500\nG15 H2\nM30\n", 2, "08");
-    one("G15 H1 G16 H2 X0\nM30\n", 1, "01");
+}
+
+/// G15 selects for all later blocks, G16 for its own block only (p. 64). The manual does not
+/// say what the two do in one block, so there is no finding.
+#[test]
+fn g15_with_g16_is_open() {
+    clean("G15 H1 G16 H2 X0\nM30\n");
+}
+
+/// A modal code is valid until another code of its group comes (p. 61), so two of them cannot
+/// both stay valid. Codes of different groups can share a block.
+#[test]
+fn two_codes_of_one_modal_group() {
+    one("G17 G18 X10\nM30\n", 1, "01");
+    one("G43 G44 X10 D2\nM30\n", 1, "01");
+    // G60 is in the group of G00 to G03 (p. 289).
+    one("G60 G01 X10 F500\nM30\n", 1, "01");
+    one("G00 G60 X10\nM30\n", 1, "01");
+    clean("G00 X0\nG60 X10\nG01 X20 F500\nM30\n");
+    // The fixed cycles and their cancel code (p. 289).
+    one("G80 G81 X0 Y0 Z-10 R2 F100\nG80\nM30\n", 1, "01");
+    one("G81 G83 X0 Y0 Z-10 R2 Q5 F100\nG80\nM30\n", 1, "01");
+    // In the next block one cycle takes over from the other (p. 131).
+    clean("G81 X0 Y0 Z-10 R2 F100\nG83 X10 Y0 Z-10 R2 Q5 F100\nG80\nM30\n");
+    // A motion code in the block of a cycle is right (p. 138).
+    clean("G01 G73 X0 Y0 Z-10 R2 Q5 F100\nG80 G00 X50\nM30\n");
 }
 
 /// G54 to G59 are the tool length offsets of the axes here, not work offsets.
@@ -145,6 +170,10 @@ fn work_offsets() {
 fn tool_length_offset() {
     clean("G56 H101 Z50\nG56 H102\nG53\nM30\n");
     one("G54 G56 H101 Z50\nM30\n", 1, "05");
+    // The cancel code G53 is in the same group (p. 289).
+    one("G53 G56 H101 Z50\nM30\n", 1, "23");
+    one("G59 H101 G53\nM30\n", 1, "23");
+    clean("G53\nG56 H101 Z50\nG53 G00 X0\nM30\n");
 }
 
 /// The return level is an M code, so a second M code in its block takes it away.
@@ -171,9 +200,24 @@ fn fixed_cycles() {
     clean(&format!("{cycle}G80\nM06\nM30\n"));
     one(&format!("{cycle}M06\nM30\n"), 2, "11");
     one(&format!("{cycle}G30 P1\nM30\n"), 2, "11");
+    one(&format!("{cycle}G41 X10 D1\nG80\nM30\n"), 2, "11");
+    one(&format!("{cycle}G42 X10 D1\nG80\nM30\n"), 2, "11");
+    // G60 is right in a cycle and does not end it (p. 137).
+    clean(&format!("{cycle}G60 X10\nG80\nM30\n"));
+    one(&format!("{cycle}G60 X10\nM06\nM30\n"), 3, "11");
     clean(&format!("{cycle}G17 X10\nG80\nG18\nM30\n"));
     one(&format!("{cycle}G18 X10\nG80\nM30\n"), 2, "12");
     one("G83 X0 Y0 Z-40 R2 Q5 I5 J20 F100\nG80\nM30\n", 1, "13");
+}
+
+/// G44 turns the three-dimensional offset on and G43 cancels it (pp. 120, 123, 288). G44 must
+/// not come in a fixed cycle (p. 124). P. 137 has G43 in that place: no rule on G43.
+#[test]
+fn three_dimensional_offset_in_a_fixed_cycle() {
+    let cycle = "G81 X0 Y0 Z-10 R2 F100\n";
+    one(&format!("{cycle}G44 X10 D2\nG80\nM30\n"), 2, "11");
+    clean(&format!("{cycle}G80\nG44 X10 D2\nG43\nM30\n"));
+    clean(&format!("{cycle}G43 X10\nG80\nM30\n"));
 }
 
 /// The dwells P and Q of a tapping cycle are optional, and a feed of an earlier block stays.

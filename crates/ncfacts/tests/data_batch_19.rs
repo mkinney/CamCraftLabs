@@ -10,7 +10,7 @@ use ncfacts::{Fact, FactSet};
 mod alarm;
 
 /// The control and its fact count, as the audit gives them.
-const WANT: (&str, usize) = ("okuma-osp-p300m", 187);
+const WANT: (&str, usize) = ("okuma-osp-p300m", 189);
 
 fn facts() -> Vec<Fact> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/ncfacts");
@@ -21,6 +21,14 @@ fn facts() -> Vec<Fact> {
 #[test]
 fn batch_19_count_matches_the_audit() {
     assert_eq!(facts().len(), WANT.1);
+}
+
+/// A group has one spelling (`01`, not `1`), so a rule for the group finds all its codes.
+#[test]
+fn batch_19_group_numbers_have_two_digits() {
+    for f in facts().iter().filter(|f| f.predicate == "in_modal_group") {
+        assert!(f.object.len() >= 2, "{}: group {}", f.subject, f.object);
+    }
 }
 
 /// Only the programming manual is exported; the two alarm lists are held.

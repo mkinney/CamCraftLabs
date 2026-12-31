@@ -1,1 +1,1 @@
-- New control `okuma-osp-p300m`: Okuma OSP-P300 for machining centers, 22 rules. The lathe set `okuma-osp-p300` is unchanged (CamCraftLabs#1611).
+- New control `okuma-osp-p300m`: Okuma OSP-P300 for machining centers, 23 rules. The lathe set `okuma-osp-p300` is unchanged (CamCraftLabs#1611).
