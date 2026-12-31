@@ -172,11 +172,9 @@ pub fn check(
         } else {
             g.axis
         };
-        if let Some(t) = tilt(seen(frame, dir)) {
-            if !square(dir) {
-                for f in &g.faces {
-                    add_to(dir, t, *f, true, g.centre);
-                }
+        if let Some(t) = tilt(seen(frame, dir)).filter(|_| !square(dir)) {
+            for f in &g.faces {
+                add_to(dir, t, *f, true, g.centre);
             }
         }
     }
