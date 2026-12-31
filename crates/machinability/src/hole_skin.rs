@@ -132,7 +132,7 @@ impl Part<'_> {
         let less = x.s.less(MEET);
         let mut out = Vec::new();
         for (k, t) in less.t.into_iter().enumerate() {
-            if goes_on(x.hole, x.s, k) {
+            if goes_on(x.hole, x.s, k).is_some() {
                 continue;
             }
             let ahead = scale(x.hole.axis, if k == 0 { -1.0 } else { 1.0 });
@@ -286,7 +286,7 @@ fn turns_in(hole: &Stack, s: &Section, k: usize) -> bool {
     on.is_some_and(|on| on < -TURNS && on - slope(s, 1 - k) < -TURNS)
 }
 
-/// The hole goes on there with the same radius and does not turn inwards.
-fn goes_on(hole: &Stack, s: &Section, k: usize) -> bool {
-    next(hole, s, k).is_some() && !turns_in(hole, s, k)
+/// The part that the hole goes on with there, with the same radius and not turned inwards.
+pub(crate) fn goes_on<'a>(hole: &'a Stack, s: &Section, k: usize) -> Option<&'a Section> {
+    next(hole, s, k).filter(|_| !turns_in(hole, s, k))
 }

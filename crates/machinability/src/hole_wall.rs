@@ -7,7 +7,8 @@
 
 use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, dot, len, scale};
-use crate::hole_cone::outline;
+use crate::hole_cone::{outline, span};
+use crate::hole_mouth::{behind, runs_out};
 use crate::hole_sight::touches;
 use crate::hole_stack::{Next, Section, Stack, facets};
 use crate::hole_surface::{Surface, apart, bounds};
@@ -23,6 +24,8 @@ const ALONG: f64 = 0.2588;
 /// The same for a face that the hole opens on: the place where it does is no wall (sine, just under
 /// 45 degrees, as in hole_open.rs).
 pub(crate) const OPENS: f64 = 0.70;
+/// A face with no exact surface whose lean changes by more than this (15 degrees) is round.
+const TURNS: f64 = 15.0 * std::f64::consts::PI / 180.0;
 /// A face that leans less than this from the hole (sine) is measured across it.
 pub(crate) const UPRIGHT: f64 = 0.01;
 /// A wall of this or less (mm): the two meet, and there is no wall to measure. The end of a hole
@@ -81,7 +84,7 @@ pub(crate) struct Part<'a> {
     /// Walls from this on are thick enough.
     pub min_wall: f64,
     /// The faces of each finding of MACH-THIN-WALL: it has the floor under a flat end.
-    floors: &'a [Vec<usize>],
+    pub floors: &'a [Vec<usize>],
     /// The walls of all holes and cuts.
     walls: BTreeSet<usize>,
 }
@@ -159,58 +162,60 @@ impl<'a> Part<'a> {
             let Some(to) = self.boxes.get(f.id).map(|b| apart(&mine, b)) else {
                 continue;
             };
-            let own = hole.faces.contains(&f.id) || hole.floors.contains(&f.id);
+            let own = [&hole.faces, &hole.floors, &hole.steps];
+            let own = own.iter().any(|all| all.contains(&f.id));
             if to > WIDEST * self.min_wall + MESH || own || !counts(f.id) {
                 continue;
             }
             let opens = hole.beside.contains(&f.id);
-            let lean = dot(f.normal, hole.axis).abs();
-            let mouth = || lean >= OPENS && (opens || self.goes_on_from_mouth(hole, f));
-            if f.kind == "plane" && (mouth() || self.told_as_floor(hole, f)) {
-                continue;
-            }
-            let crosses = opens && self.crosses(hole, f);
+            let out = self.come_out_at(hole, f);
+            let mouth = f.kind == "plane" && dot(f.normal, hole.axis).abs() >= OPENS;
+            let mouth = mouth && !out.is_empty();
+            let told = self.told_as_floor(hole, f);
+            // A face is left out only for the part of the hole that it belongs to.
+            let measured =
+                |s: &&Section| !told.contains(&s.wall) && (!mouth || behind(hole, &out, s));
+            let mut sections: Vec<Section> =
+                hole.sections.iter().filter(measured).copied().collect();
             let mut parts = Vec::new();
             if !opens {
-                parts = self.square_parts(hole, f);
+                parts = self.square_parts(hole, &sections, f);
             }
             let near = to <= self.min_wall + MESH;
-            if (!near && parts.is_empty()) || self.breaks_edge(hole, f) {
+            if sections.is_empty() || (!near && parts.is_empty()) {
                 continue;
             }
+            let edge = self.breaks_edge(hole, f);
+            let side = |s: &Section| edge.as_ref().is_none_or(|at| behind(hole, at, s));
+            sections.retain(side);
+            parts.retain(|(s, _)| side(s));
             if near {
-                let met = |s: &&Section| hole.met.get(s.wall).is_some_and(|m| m.contains(&f.id));
+                let crosses = opens && self.crosses(hole, f);
                 if crosses && f.kind != "plane" {
-                    found.join(self.skin(hole, hole.sections.iter(), f));
+                    found.join(self.skin(hole, sections.iter(), f));
                     continue;
                 }
+                let met =
+                    |s: &&Section| opens && (out.contains(&s.wall) || runs_out(hole, &out, s));
                 if crosses {
-                    found.join(self.skin(hole, hole.sections.iter().filter(met), f));
+                    found.join(self.skin(hole, sections.iter().filter(met), f));
                 }
-                let free = hole.sections.iter().filter(|s| !met(s));
+                let free = sections.iter().filter(|s| !met(s));
                 parts.extend(free.map(|s| (*s, Way::Near)));
                 if !opens {
-                    parts.extend(hole.ends.iter().map(|s| (*s, Way::Near)));
+                    let ends = hole.ends.iter().filter(measured).filter(|s| side(s));
+                    parts.extend(ends.map(|s| (*s, Way::Near)));
                 }
             }
             if !parts.is_empty() {
-                let steep = if opens { OPENS } else { f64::MAX };
-                looks.push((self.look(hole, f, parts, steep), f));
+                let mut look = self.look(hole, f, parts);
+                let at_it = hole.sections.iter().filter(|s| out.contains(&s.wall));
+                look.mouth = at_it.copied().collect();
+                looks.push((look, f));
             }
         }
         found.join(self.search(hole, looks, None).unwrap_or_default());
         found
-    }
-
-    /// A flat face square to the hole that MACH-THIN-WALL tells together with a floor or a step of it.
-    fn told_as_floor(&self, hole: &Stack, f: &Face) -> bool {
-        let level = |f: &Face| f.kind == "plane" && dot(f.normal, hole.axis).abs() > 0.9999;
-        let its = |x: &usize| {
-            let step = || hole.beside.contains(x) && self.brep.faces.get(*x).is_some_and(level);
-            hole.floors.contains(x) || step()
-        };
-        let mut told = self.floors.iter().filter(|t| t.contains(&f.id));
-        level(f) && told.any(|t| t.iter().any(its))
     }
 
     /// The least wall between two holes, seen from each of them; `None` when they meet, and when
@@ -224,10 +229,10 @@ impl<'a> Part<'a> {
             let walls = to.faces.iter().chain(&to.steps);
             let walls = walls.filter_map(|f| self.brep.faces.get(*f));
             let looks = walls.map(|f| {
-                let mut parts = self.square_parts(from, f);
+                let mut parts = self.square_parts(from, &from.sections, f);
                 let near = from.sections.iter().chain(&from.ends);
                 parts.extend(near.map(|s| (*s, Way::Near)));
-                (self.look(from, f, parts, f64::MAX), f)
+                (self.look(from, f, parts), f)
             });
             self.search(from, looks.collect(), Some(to))
         };
@@ -239,7 +244,7 @@ impl<'a> Part<'a> {
     /// The parts of the hole to measure square to a leaning side: those that end at a flat face at
     /// which the side ends too. The wall is thinnest there, and the way square to the side is less
     /// than the way across.
-    fn square_parts(&self, hole: &Stack, f: &Face) -> Vec<(Section, Way)> {
+    fn square_parts(&self, hole: &Stack, sections: &[Section], f: &Face) -> Vec<(Section, Way)> {
         let leans = match self.surface(f) {
             Some(Surface::Flat) => (UPRIGHT..STEEP).contains(&dot(f.normal, hole.axis).abs()),
             Some(Surface::Round {
@@ -256,8 +261,11 @@ impl<'a> Part<'a> {
             }
             // The mesh says how it leans.
             None => {
-                let lean = |n: V| dot(n, hole.axis).abs() / len(n).max(1e-12);
-                facets(f).any(|(n, _)| (UPRIGHT..STEEP).contains(&lean(n)))
+                let lean = |(n, _): (V, V)| dot(n, hole.axis).abs() / len(n).max(1e-12);
+                let [lo, hi] = span(facets(f).map(lean));
+                // One that turns away from the hole is round across it: again the shortest way.
+                let turns = hi.min(1.0).asin() - lo.min(1.0).asin() > TURNS;
+                !turns && facets(f).map(lean).any(|x| (UPRIGHT..STEEP).contains(&x))
             }
         };
         if !leans {
@@ -269,17 +277,11 @@ impl<'a> Part<'a> {
                 .filter_map(|e| self.brep.faces.get(*e))
                 .any(|e| e.kind == "plane" && dot(e.normal, hole.axis).abs() > OPENS)
         };
-        let all = hole.sections.iter().filter(ends_there);
+        let all = sections.iter().filter(ends_there);
         all.map(|s| (*s, Way::Square)).collect()
     }
 
-    fn look<'b>(
-        &self,
-        hole: &'b Stack,
-        f: &Face,
-        parts: Vec<(Section, Way)>,
-        steep: f64,
-    ) -> Look<'b> {
+    fn look<'b>(&self, hole: &'b Stack, f: &Face, parts: Vec<(Section, Way)>) -> Look<'b> {
         let surface = self.surface(f);
         Look {
             hole,
@@ -287,7 +289,7 @@ impl<'a> Part<'a> {
             surface,
             face: f.id,
             limit: self.min_wall + if surface.is_some() { 0.0 } else { MESH },
-            steep,
+            mouth: Vec::new(),
         }
     }
 
@@ -324,11 +326,10 @@ impl<'a> Part<'a> {
                 cells.retain(|x| x.face != c.face);
                 continue;
             }
-            let steep = match c.way {
-                Way::Near => look.steep,
-                Way::Square => look.steep.min(STEEP),
+            let web = match c.way {
+                Way::Near => look.wall(&c),
+                Way::Square => (dot(c.normal(), hole.axis).abs() < STEEP).then_some(c.web),
             };
-            let side = dot(c.normal(), hole.axis).abs() < steep;
             let there = |f: usize| f == c.face || pair.is_some_and(|h| h.floors.contains(&f));
             let seen = || {
                 let [from, to] = look.line(&c, INSIDE);
@@ -344,18 +345,16 @@ impl<'a> Part<'a> {
                     .flatten()
                     .any(|to| self.passes(hole, [from, to], c.web, there))
             };
-            if !(side && seen()) {
+            let Some(web) = web.filter(|_| seen()) else {
                 if c.cuts < CUTS {
                     cells.extend(look.split(&c));
                 }
                 continue;
-            }
-            let wall = Wall {
-                web: c.web,
-                face: c.face,
             };
+            let face = c.face;
+            let wall = Wall { web, face };
             if look.surface.is_some() {
-                found.least = (c.web < self.min_wall - SLACK).then_some(wall);
+                found.least = (web < self.min_wall - SLACK).then_some(wall);
                 break;
             }
             found.rough.push(wall);

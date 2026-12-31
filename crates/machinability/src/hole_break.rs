@@ -7,7 +7,8 @@
 use crate::brep::{Edge, Face};
 use crate::geom::{V, dot, len, scale, sub, unit};
 use crate::hole_stack::{Stack, facets};
-use crate::hole_wall::{MEET, Part};
+use crate::hole_wall::Part;
+use std::collections::BTreeSet;
 
 /// The largest edge break along the hole and across it (mm).
 const LARGEST: f64 = 2.5;
@@ -36,11 +37,13 @@ impl Part<'_> {
     /// The face is a small chamfer or round that takes the edge off between a flat face and a side,
     /// and the side goes on along the hole beyond it for at least as much again: the wall there is
     /// the one to the side, which is measured. Each step of the proof can fail; then the face
-    /// is measured as any other.
-    pub(crate) fn breaks_edge(&self, hole: &Stack, f: &Face) -> bool {
+    /// is measured as any other. The parts of the hole that come out at that flat face are the
+    /// answer: the thin edge is the one of their mouth. For a hole that ends before it, and for a
+    /// wider part behind the mouth, the face is a side.
+    pub(crate) fn breaks_edge(&self, hole: &Stack, f: &Face) -> Option<BTreeSet<usize>> {
         let deep = self.brep.extent(f, hole.axis);
         if !(1e-6..=LARGEST + ROUNDING).contains(&deep) {
-            return false;
+            return None;
         }
         let (along, all) = facets(f).fold((0.0, 0.0), |(a, b), (n, _)| {
             (a + dot(n, hole.axis).abs(), b + len(n))
@@ -48,14 +51,14 @@ impl Part<'_> {
         let lean = along / f64::max(all, 1e-12);
         let wide = deep * lean / (1.0 - lean * lean).max(1e-9).sqrt();
         if lean < LEANS || wide > LARGEST + LEVEL {
-            return false;
+            return None;
         }
         let edges = self.edges.get(f.id).into_iter().flatten();
         let edges = edges.filter_map(|e| self.brep.edges.get(*e));
         let beyond: Vec<Beyond> = edges.filter_map(|e| self.beyond(hole, f, e)).collect();
         let ends = f.vertices.iter().map(|p| hole.depth(*p));
         let [lo, hi] = crate::hole_cone::span(ends);
-        [(lo, hi), (hi, lo)].into_iter().any(|(end, side)| {
+        [(lo, hi), (hi, lo)].into_iter().find_map(|(end, side)| {
             let level = |t: f64| {
                 let on = move |b: &&Beyond| b.at.iter().all(|x| (x - t).abs() < LEVEL);
                 beyond.iter().filter(on)
@@ -64,24 +67,15 @@ impl Part<'_> {
             let bulges = |b: &Beyond| level(end).all(|e| bulges_out(hole, f, e, b, end, deep));
             let next =
                 |b: &Beyond| b.lean < lean && bulges(b) && self.goes_on(hole, b, side, end, deep);
-            level(end).count() > 0
+            let out = level(end).flat_map(|b| self.come_out_at(hole, b.face));
+            let out: BTreeSet<usize> = out.collect();
+            let proven = !out.is_empty()
                 && level(end).all(flat)
                 && level(side).count() > 0
                 && level(side).all(next)
-                && self.sees_a_side(hole, f, [side, end], deep, &level(side).collect::<Vec<_>>())
+                && self.sees_a_side(hole, f, [side, end], deep, &level(side).collect::<Vec<_>>());
+            proven.then_some(out)
         })
-    }
-
-    /// The flat face lies in the plane of one that the hole opens on, and looks the same way: a file
-    /// can have a mouth face in two pieces.
-    pub(crate) fn goes_on_from_mouth(&self, hole: &Stack, f: &Face) -> bool {
-        let same = |m: &Face| {
-            let way = m.vertices.first().zip(f.vertices.first());
-            let level = |(a, b): (&V, &V)| dot(sub(*b, *a), m.normal).abs() < MEET;
-            m.kind == "plane" && dot(m.normal, f.normal) > 1.0 - 1e-9 && way.is_some_and(level)
-        };
-        let mut mouths = hole.beside.iter().filter_map(|m| self.brep.faces.get(*m));
-        mouths.any(same)
     }
 
     fn beyond(&self, hole: &Stack, f: &Face, e: &Edge) -> Option<Beyond<'_>> {

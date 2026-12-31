@@ -58,6 +58,7 @@ mod hole_cone;
 pub mod hole_cross;
 pub mod hole_edge;
 mod hole_kinds;
+mod hole_mouth;
 mod hole_notch;
 pub mod hole_open;
 mod hole_side;

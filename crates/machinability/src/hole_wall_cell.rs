@@ -56,8 +56,8 @@ pub(crate) struct Look<'a> {
     pub face: usize,
     /// Walls above this do not count.
     pub limit: f64,
-    /// A place that leans more than this from the hole (sine) is no side: the hole opens there.
-    pub steep: f64,
+    /// The parts of the hole that come out at the face (`hole_mouth.rs`).
+    pub mouth: Vec<Section>,
 }
 
 impl Look<'_> {
@@ -137,7 +137,7 @@ impl Look<'_> {
         }
         let from = self.from(part, p);
         if way == Way::Near {
-            return len(sub(p, from));
+            return self.counted(p, map.normal(q), len(sub(p, from)));
         }
         let lean = dot(map.normal(q), self.hole.axis);
         if lean.abs() >= STEEP {

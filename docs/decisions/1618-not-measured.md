@@ -33,6 +33,12 @@ face and the web as numbers, a second field can stand beside this one.
 break, when it is the hole's own mouth or end, or when another check tells the same wall. In every other case the wall
 is measured, or the report says "Wall not measured" with the place. When a step of a proof fails, the face is measured.
 
+*For one part of the hole only* (`hole_mouth.rs`). What is left out is left out for the part of the hole that it belongs
+to: the part that comes out at that mouth, or that ends at that floor. A wider part of the same hole behind it is
+measured: a counterbore or a cone from the far side, under a level, sloping or conical face. A place of the face counts
+for that part when the part is as near to it as the mouth is, or nearer. So a countersink is no wall at its own mouth,
+and a chamfer at the far mouth of a hole through a thin sheet is none either.
+
 *The edge break* (`hole_break.rs`). All of these have to hold:
 
 1. It is no more than 2.5 mm along the hole and across it, and leans 29 degrees or more from the hole. A wall with
@@ -40,7 +46,9 @@ is measured, or the report says "Wall not measured" with the place. When a step 
 2. At one end it meets only flat faces that are square to the hole, or nearly (70 degrees or more).
 3. At its other end it meets only sides that lean less than it does, with an outside corner between them. These sides
    go on along the hole, *beyond* the face and not beside it, for at least as far as the face is deep.
-4. Where the hole is nearest to it, a ray across from the hole meets such a side just beyond the face, and again as far
+4. The hole comes out at that flat face, or at a piece of it in the same plane. For a hole that ends before it, and for
+   a wider part behind the mouth, the face is a side.
+5. Where the hole is nearest to it, a ray across from the hole meets such a side just beyond the face, and again as far
    beyond it as the face is deep.
 
 The size: GOST 10948-64, section 2, gives one series of sizes for rounds and chamfers
@@ -55,12 +63,15 @@ not make, and no silence.
 | place in the code | what is left out | why |
 |---|---|---|
 | `hole_wall.rs` `beside`, the boxes | a face farther than 3.9 times `min_wall` (the way across at 75 degrees) | its wall is over the limit |
-| `beside`, own faces | the walls, floors and flat steps of the hole itself | no wall is between a hole and itself |
+| `beside`, own faces | the walls, floors and flat steps of the hole itself | the check does not look for a wall between two parts of one hole, see below |
 | `beside`, `counts` | the walls of other holes; a cut that was the first of the two | `between` measures two holes; two cuts are told once |
-| `beside`, a flat face from 45 degrees on that the hole opens on | that face | it is the mouth: there the wall runs out to nothing by design |
-| `goes_on_from_mouth` | a flat face exactly in the plane of that mouth, looking the same way | the same mouth, which the file has in two pieces |
-| `told_as_floor` | a flat face under a flat end | only when MACH-THIN-WALL has a finding with these two faces |
-| `breaks_edge` | a small edge break | proven, see above; the side beyond it is measured |
+| `beside`, a flat face from 45 degrees on that the hole opens on | that face, for the part that comes out there and the parts no wider than that | it is their mouth: there the wall runs out to nothing by design |
+| `hole_mouth.rs` `nearer` | for a wider part, the places of that face that are nearer to the mouth | the same |
+| `runs_out` | the edge of a bore that goes on into the part that comes out in a steeper flat face | the two are one wall, which is measured as `skin` does |
+| `come_out_at` | a flat face exactly in the plane of that mouth, looking the same way, for the same part | the same mouth, which the file has in two pieces |
+| `told_as_floor` | a flat face under a flat end or a flat step, for the parts that end there | only when MACH-THIN-WALL has a finding with these two faces |
+| `nearest_side` | the flat end of another hole | `between` measures it: told once |
+| `breaks_edge` | a small edge break, for the part that comes out beside it | proven, see above; the side beyond it is measured |
 | `skin` | the wall near the mouth in a leaning or round face | the wall counts at its thickest inside place and at every end that is not this mouth |
 | `goes_on` | an end of one part of the hole where the next part starts with the same radius | the next part has that wall |
 | `is_closed` | nothing: it says at which ends no mouth is ahead | a floor, a step, a drill point, a cone step and a tip are such ends, and all walls ahead count there |
@@ -69,15 +80,18 @@ not make, and no silence.
 | `search`, no way between the two | a face next to the hole | it is where the hole opens. A face that is *not* next to it is said to be not measured (`touches`) |
 | `MIN_DEPTH` | a piece that shares less than 0.001 mm of depth | noise of the model |
 | `told_by_the_flat` | the wall where a slot's end goes over into its flat wall | MACH-THIN-WALL measures between flat faces |
-| `square_parts` | the way square to the side, for a round across the hole and the rim of a countersink | the shortest way is measured there |
+| `square_parts` | the way square to the side, for a round across the hole and the rim of a countersink. A face that is measured on its mesh is round when its lean changes by more than 15 degrees | the shortest way is measured there |
 | `between` | two holes that meet; two plain parallel bores | no wall; the distance of the axes gives it exactly |
 | `hole_kinds.rs` `cuts` | an arc under 20 degrees; a pocket corner that goes over into flat walls at both ends | it is no hole; the walls of pockets are MACH-THIN-WALL's |
 | `hole_edge.rs` `news` | a wall of a tube that is not thinner than told | MACH-THIN-CYL-WALL has that finding |
 | folds | faces of MACH-CLOSED-FOLD | that finding names them |
 
 *What can still be missed*, so that nobody takes the list for more than it is: a hole whose own wall is a free surface
-or a cone with no axis to be found is not seen as a hole; a face is not named when it lies just under a flat mouth that
-the same hole opens on.
+or a cone with no axis to be found is not seen as a hole; the wall between two parts of one hole, for example a flat step
+just under a countersink, is not looked for. At a mouth the sharp lip between the face and a cone from the far side
+counts where it is as far from the mouth as from the cone: for a land of 0.40 mm that is 0.97 mm at a cone of 90
+degrees, and over 1 mm, so nothing, at a more pointed one. A wall under 0.1 mm at a small step of a cross hole near the
+skin of a bar can be told with a larger number (1 of 3,000 random bars: 0.07 told as 0.31).
 
 **Why.** Two rules in a row left faces out because they looked like chamfers, or because the bore ended in a cone, and
 both hid thin walls that an earlier version had found. A silent thin wall breaks a part. A finding too many costs a look.

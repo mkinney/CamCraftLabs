@@ -65,6 +65,7 @@ pub fn check(
     let mut out = Edges::default();
     // The wall between two holes, or two cuts, is told once.
     let mut told = faces_of(&holes);
+    let floors: BTreeSet<usize> = holes.iter().flat_map(|h| h.floors.clone()).collect();
     for h in holes.iter().chain(&cuts) {
         let found = part.beside(h, |f| !told.contains(&f));
         if h.cut {
@@ -72,7 +73,7 @@ pub fn check(
         }
         out.say(h, &found.rough);
         let known = hole_tube::told(brep, h, tubes);
-        out.beside(rules, (brep, mesh), s, (h, known), found.least);
+        out.beside(rules, (brep, mesh, &floors), s, (h, known), found.least);
         let in_line = hole_kinds::between_ends(mesh, h);
         if let Some((a, b, web)) = in_line.filter(|x| x.2 < s.min_wall - SLACK) {
             out.hits.push(pair_hit(rules, &a, &b, web, s));
@@ -102,7 +103,7 @@ impl Edges {
     fn beside(
         &mut self,
         rules: &Rules,
-        (brep, mesh): (&Brep, &Mesh),
+        (brep, mesh, floors): (&Brep, &Mesh, &BTreeSet<usize>),
         s: &Settings,
         (h, known): (&Stack, Option<f64>),
         least: Option<Wall>,
@@ -111,7 +112,7 @@ impl Edges {
         let bores = h.groups.iter().filter(level);
         let news = |web: f64| known.is_none_or(|k| web < k.min(s.min_wall));
         let sides: Vec<(&CylGroup, Side)> = bores
-            .filter_map(|g| Some((g, nearest_side(brep, mesh, g, s)?)))
+            .filter_map(|g| Some((g, nearest_side(brep, mesh, g, s, floors)?)))
             .filter(|x| news(x.1.web))
             .collect();
         let least = least.filter(|w| news(w.web));
