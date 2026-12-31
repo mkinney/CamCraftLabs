@@ -7,6 +7,7 @@ Each plugin with a release folder (release/solidcraft-<name>/) has one file plug
 is for, why it asks for each permission, what the install steps of its README say beyond the shared ones, and the words
 of its strip of three pictures (strips.py). A plugin that is released from the repository of its own tool has no release
 folder here: its file has `repo`, `changes` (the path of its changelog) and `early`, the notice in place of the pictures.
+Its `guide` is linked for the SolidCraft version that it needs, when the release has no listing to read that from.
 
 Version, date, permissions and the oldest SolidCraft version are never written by hand. fetch_gh.py reads them from the
 plugin's repository: its latest release, and the solidcraft-workshop.json at that release's tag, which the release makes
@@ -66,6 +67,8 @@ def entries(folder: Path = HERE / "plugins.d", root: Path = ROOT) -> list[dict]:
             raise PluginsError(f"plugins.d/{path.name}: source is not a repository of the project: {e['source']}")
         if ("repo" in e) != all(isinstance(e.get(k), str) and e[k].strip() for k in ("early", "changes")):
             raise PluginsError(f"plugins.d/{path.name}: repo, early and changes go together")
+        if "guide" in e and not SOURCE.fullmatch(str(e["guide"]).partition("#")[0]):
+            raise PluginsError(f"plugins.d/{path.name}: guide is not in a repository of the project: {e['guide']}")
         out.append(e | {"id": path.stem})
     have, want = sorted(e["id"] for e in out), home.plugin_names(root)
     if have != want:
@@ -129,9 +132,12 @@ def install_html(e: dict, repo: str, f: dict) -> str:
     if e.get("folder") and any(p.startswith("files:") for p in f.get("permissions", [])):
         folder = (" For the folder, choose an empty one of your own, for example "
                   f"<code>Documents/SolidCraft/{escape(e['folder'])}</code>.")
+    needs = ""
+    if e.get("guide") and "needs" not in f:
+        needs = f' <a href="{escape(e["guide"], quote=True)}">Its guide</a> says which SolidCraft version it needs.'
     return ("<p><b>Install:</b> in SolidCraft open <b>Preferences &gt; Plugins</b>, choose <b>Install from URL…</b>, "
             f"paste <code>{escape(repo)}</code>, then <b>Review package</b> and <b>Install</b>.{folder} "
-            f"{escape(e['after'])}</p>\n")
+            f"{escape(e['after'])}{needs}</p>\n")
 
 
 def links(e: dict, repo: str, f: dict, tools: dict) -> list[tuple[str, str]]:

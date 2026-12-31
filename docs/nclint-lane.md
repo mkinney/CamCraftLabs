@@ -90,7 +90,7 @@ The support page shows these results ([`data/support/software-checks.toml`](../d
 | Mach4 | `mach4` | 14 | 0 | 0 |
 | Grbl 1.1 Laser | `grbl` | 1 | 0 | 0 |
 
-In the 810M programs these are the R-parameter lines, in the others the macro statements of the probing programs. The other 194 programs are of posts that have no rule set (177) or are in no family of `lane/families.toml` (17: Centroid CNC12 Mill and Brother HS Wire EDM). No seeded faults were used in this run.
+In the 810M programs these are the program head `%MPF1` in all 14, and the R-parameter lines, which give a cycle its values, in the 4 with drilling or tapping cycles (`drill_peck`, `drill_plate`, `tap_plate`, `synth_sinumerik-810m`). In the others they are the macro statements of the probing programs. The other 194 programs are of posts that have no rule set (177) or are in no family of `lane/families.toml` (17: Centroid CNC12 Mill and Brother HS Wire EDM). No seeded faults were used in this run.
 
 ## Historical pilot lane result on CamCraft `main` (`2c189627b`, 2026-12-06)
 

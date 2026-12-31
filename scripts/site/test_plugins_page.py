@@ -73,6 +73,11 @@ class PluginsPageTests(unittest.TestCase):
                      f'href="{repo}/blob/main/plugin/CHANGELOG.md"', 'href="../pdf2sc/">Try it in your browser'):
             self.assertIn(want, part)
         self.assertNotIn("<img", part)
+        guide = f'<a href="{repo}/blob/main/docs/plugin.md#install-update-remove">Its guide</a> says which SolidCraft version'
+        self.assertIn(guide, part)
+        listed = section(pp.render(data() | {"mkinney/pdf2sc": release()}, COMMIT), "pdf2sc")
+        self.assertIn("needs SolidCraft 8.7.6 or later", listed)
+        self.assertNotIn("Its guide</a>", listed)  # the release says it itself
 
     def test_the_plugin_of_each_tool_repository_is_on_the_page(self):
         """A tool that lives in a repository of its own and has a plugin there: its plugin has an entry."""

@@ -9,4 +9,5 @@ what = "Takes the sizes that you confirmed on the pdf2sc web page, makes them na
 who = "People who have a shop drawing and no model, and want to try an early version and say what fails."
 web = "pdf2sc"
 source = "https://github.com/mkinney/pdf2sc/tree/main/plugin"
+guide = "https://github.com/mkinney/pdf2sc/blob/main/docs/plugin.md#install-update-remove"
 after = "The Sizes from a drawing button is then on the Model tab."

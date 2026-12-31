@@ -32,8 +32,10 @@ class SupportWordTests(unittest.TestCase):
         entry = next(e for e in bs.compute_entries(readme, registry, {}) if e["id"] == "support")
         self.assertEqual(entry["status"], word)  # and status/, whatever its issues say
 
-    def test_open_limits_link_no_issue_without_a_reason(self):
-        """The links went to closed issues once; the sentence stands without them, but for the one that is open."""
+    def test_open_limits_link_only_issue_162(self):
+        """The links went to closed issues once; the sentence stands without them, but for #162, open on 2026-12-31.
+        This does not ask GitHub: when #162 closes, it stays green. Take the link out of the README then, and change
+        the list here to [] in the same pull request."""
         line = next(x for x in (ROOT / "README.md").read_text(encoding="utf-8").splitlines() if x.startswith("Open limits:"))
         self.assertEqual(re.findall(r"/issues/(\d+)", line), ["162"])
 

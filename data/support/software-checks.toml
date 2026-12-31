@@ -41,7 +41,7 @@ detail = "rule set sinumerik-840d: 0 findings on 20 programs; not read in 1 of t
 name = "Siemens 810M"
 [post.nc_lint]
 state = "pass"
-detail = "rule set sinumerik-810m: 0 findings on 14 programs; not read in 14 of them: the R-parameter lines. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
+detail = "rule set sinumerik-810m: 0 findings on 14 programs; not read: the program head %MPF1 in all 14, and the R-parameter lines in the 4 with drilling or tapping cycles. docs/nclint-lane.md, CamCraft 0.34.0 (bd18d80c2221)"
 
 [[post]]
 name = "Heidenhain"
