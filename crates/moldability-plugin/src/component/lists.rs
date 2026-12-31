@@ -3,8 +3,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.76.0.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::user_storage;
 use super::drawn::{draw_over, failed, first_tab, keep, mold_over, own_rows};
+use super::quiet::user_storage;
 use super::{fingerprint, stored, token};
 use crate::layout::LAYOUT;
 use crate::lists::LISTENER_CELLS;

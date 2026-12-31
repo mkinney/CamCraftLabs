@@ -15,6 +15,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod agent;
+pub mod call;
 pub mod clean;
 pub mod copies;
 pub mod faces;

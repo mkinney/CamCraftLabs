@@ -1,0 +1,1 @@
+- Fixed: headless runs no longer leave `machinability-panel-....json` files in the work folder, and the plugin leaves no empty ones: a ninth design takes over the file of the oldest. SolidCraft gives a plugin no way to delete files, so the empty ones of older versions stay until you delete them (CamCraftLabs#1632).

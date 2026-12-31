@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "замечание {n} — это {rule}, которое эта кнопка не исправляет"},
   "error.finding.range": {"from": "7a982bad", "text": "замечание {n}: у детали есть замечания с 1 по {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: слишком большое"},
+  "error.folder_busy": {"from": "abc42f93", "text": "другой запуск всё время записывает свою деталь в рабочую папку, поэтому этот не смог прочитать свою; ничего не изменено: запустите ещё раз, с меньшим числом одновременных запусков"},
   "error.gate": {"from": "6ec95a4c", "text": "Тип впускного литника: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: она относится только к процессу резины (установите 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} не входит в none, pick"},

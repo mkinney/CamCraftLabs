@@ -109,6 +109,7 @@
   "error.design_changed": "malli on muuttunut arvioinnin jälkeen; arvioi se uudelleen",
   "error.field": "{field}: {reason}",
   "error.finding_number": "anna havainnon numero (1, 2, ...)",
+  "error.folder_busy": "toinen ajo kirjoittaa jatkuvasti osaansa työkansioon, joten tämä ajo ei voinut lukea omaansa; mitään ei muutettu: aja uudelleen niin, että samanaikaisia ajoja on vähemmän",
   "error.intent.both": "annettu ja poistettu samassa kutsussa",
   "error.intent.field": "`{field}` ei ole lähtötietojen kenttä; kentät ovat {fields}",
   "error.intent.object": "lähtötiedot eivät ole objekti",

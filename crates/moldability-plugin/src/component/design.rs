@@ -3,15 +3,22 @@
 //! the place of the part is known, for the commands that change it (frame.rs, CamCraftLabs#1382).
 //! Provenance: our own code.
 
+use super::craft::plugin::files;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{files, user_storage};
+use super::quiet::user_storage;
 use super::{bodies, run, step_text, stored};
 use crate::frame::{Place, export_in_place, of_body};
 use crate::in_place::own_and_copies;
 use crate::text::t;
 use machinability::jaws;
-use plugin_panel::folder;
+use plugin_panel::{export, folder};
 use serde_json::{Value, json};
+use std::cell::RefCell;
+
+thread_local! {
+    /// The work folder, as the export of this run named it.
+    static FOLDER: RefCell<Option<String>> = const { RefCell::new(None) };
+}
 
 /// The bodies of the part, each copy of a component too.
 pub(super) fn parts() -> Result<Vec<String>, PluginError> {
@@ -47,21 +54,29 @@ pub(super) fn selection(row: &str) -> Result<Result<Value, String>, PluginError>
 /// (CamCraftLabs#1382). The fixture bodies and the copies are left out by the same list.
 pub(super) fn export(bodies: &[String]) -> Result<String, PluginError> {
     let path = format!("grant:{}", crate::manifest::step_file());
-    let reply = run("file.export_step", &export_in_place(bodies, &path))?;
+    // Another run may write its part to the same file (CamCraftLabs#1631).
+    let params = export::stamped(export_in_place(bodies, &path));
+    let own = export::own(
+        || run("file.export_step", &params),
+        || files::read_file(crate::WORK_GRANT, crate::STEP_FILE),
+        export::spin,
+    )?;
+    let Some((reply, bytes)) = own else {
+        return Err(PluginError::Unsupported(t("error.folder_busy").into()));
+    };
     if let Some(folder) = folder::of(&reply) {
         user_storage::set(folder::KEY, &json!(folder).to_string())?;
+        // The call of a program keeps nothing, and its reply names its files too.
+        FOLDER.set(Some(folder.to_string()));
     }
-    Ok(step_text(files::read_file(
-        crate::WORK_GRANT,
-        crate::STEP_FILE,
-    )?))
+    Ok(step_text(bytes))
 }
 
 /// `file` of the work folder by its full path, as the last export named the folder.
 pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
-    let kept = stored(folder::KEY)?;
-    let kept = kept.as_ref().and_then(Value::as_str);
-    Ok(folder::named(kept, file))
+    let kept = stored(folder::KEY)?.and_then(|v| v.as_str().map(String::from));
+    let folder = FOLDER.with_borrow(Option::clone).or(kept);
+    Ok(folder::named(folder.as_deref(), file))
 }
 
 /// Why nothing can be changed on the part `body`: the list does not say where it is. SolidCraft takes

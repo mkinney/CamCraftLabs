@@ -14,9 +14,13 @@ use crate::options;
 use crate::text::{t, tf};
 use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, design_state, files, forms, log, user_storage};
+use craft::plugin::{commands, control, design_state, files, forms, log};
 use machinability_plugin::rated;
+use quiet::user_storage;
 use serde_json::{Value, json};
+
+// `mod quiet`: the writes that the call of a program leaves out (CamCraftLabs#1631).
+plugin_panel::wit_quiet!();
 
 struct Plugin;
 
@@ -331,6 +335,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 impl Plugin {
     fn run_entry(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
+        quiet::set(crate::call::of_a_program(&entry, &p));
         let p = options::from_ribbon(&entry, p);
         let result = match entry.as_str() {
             "check" | "export-report" | "make-mold" | "fix-draft" | "fix-corners"

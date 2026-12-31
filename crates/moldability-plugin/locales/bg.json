@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "забележка {n} е {rule}, а този бутон не поправя това правило"},
   "error.finding.range": {"from": "7a982bad", "text": "забележка {n}: забележките за детайла са от 1 до {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: твърде голямо число"},
+  "error.folder_busy": {"from": "abc42f93", "text": "друго изпълнение все записва своя детайл в работната папка, затова това не можа да прочете своя; нищо не е променено: изпълнете отново с по-малко едновременни изпълнения"},
   "error.gate": {"from": "6ec95a4c", "text": "Вид на впуска: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: отнася се само за процеса с гума (задайте 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} не е нито none, нито pick"},

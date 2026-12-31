@@ -109,6 +109,7 @@
   "error.design_changed": "a terv az értékelése óta megváltozott; értékelje újra",
   "error.field": "{field}: {reason}",
   "error.finding_number": "adja meg egy észrevétel sorszámát (1, 2, ...)",
+  "error.folder_busy": "egy másik futás folyton a saját alkatrészét írja a munkakönyvtárba, ezért ez a futás nem tudta beolvasni a sajátját; semmi sem változott: futtassa újra, kevesebb egyidejű futással",
   "error.intent.both": "ugyanabban a hívásban meg van adva és el is van távolítva",
   "error.intent.field": "`{field}` nem a szándék mezője; a mezők: {fields}",
   "error.intent.object": "a szándék nem objektum",

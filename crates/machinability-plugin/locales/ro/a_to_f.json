@@ -109,6 +109,7 @@
   "error.design_changed": "proiectul s-a modificat de când a fost evaluat; evaluați-l din nou",
   "error.field": "{field}: {reason}",
   "error.finding_number": "indicați numărul unei observații (1, 2, ...)",
+  "error.folder_busy": "o altă rulare își tot scrie piesa în folderul de lucru, așa că aceasta nu și-a putut citi piesa proprie; nimic nu a fost modificat: rulați din nou, cu mai puține rulări simultane",
   "error.intent.both": "indicat și eliminat în același apel",
   "error.intent.field": "`{field}` nu este un câmp al intenției; câmpurile sunt {fields}",
   "error.intent.object": "intenția nu este un obiect",

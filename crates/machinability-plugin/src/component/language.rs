@@ -3,7 +3,8 @@
 //! `design.changed` listener reads it on its fixed fuel. The rules are ../language.rs, tested
 //! natively. Provenance: our own code.
 
-use super::craft::plugin::{types::PluginError, user_storage};
+use super::craft::plugin::types::PluginError;
+use super::quiet::user_storage;
 use super::{Value, stored, token};
 use crate::language::{self, DRAWN, KEY};
 

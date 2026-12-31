@@ -109,6 +109,7 @@
   "error.design_changed": "il progetto è cambiato dopo la valutazione; valutalo di nuovo",
   "error.field": "{field}: {reason}",
   "error.finding_number": "indica un numero di rilievo (1, 2, ...)",
+  "error.folder_busy": "un'altra esecuzione continua a scrivere il suo pezzo nella cartella di lavoro, quindi questa non ha potuto leggere il proprio; nulla è stato modificato: eseguirla di nuovo, con meno esecuzioni contemporanee",
   "error.intent.both": "indicato e rimosso nella stessa chiamata",
   "error.intent.field": "`{field}` non è un campo dell'intento; i campi sono {fields}",
   "error.intent.object": "l'intento non è un oggetto",

@@ -2,16 +2,16 @@
   "description": "CamCraftLabs#1446: a part in a component that is turned a quarter turn and moved is rated where it stands: the same corners, each at its new place, and every face named. The jaws are drawn round it there, and the fixes find its corners.",
   "design": "sharp_corner.sc",
   "steps": [
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [10, 10, 16]}, {"at": [10, -10, 16]}, {"at": [-10, -10, 16]}, {"at": [-10, 10, 16]}]}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [10, 10, 16]}, {"at": [10, -10, 16]}, {"at": [-10, -10, 16]}, {"at": [-10, 10, 16]}]}},
     {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
     {"command": "component.move_bodies", "params": {"bodies": ["Body1"], "component": "Part"}},
     {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [0, 0, 1], "angle": "90 deg", "move_grounded": true}},
     {"command": "occurrence.move", "params": {"occurrence": "Part", "translate": [100, 0, 50], "move_grounded": true}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [90, 10, 66]}, {"at": [110, 10, 66]}, {"at": [110, -10, 66]}, {"at": [90, -10, 66]}]}},
-    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain"}}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [90, 10, 66]}, {"at": [110, 10, 66]}, {"at": [110, -10, 66]}, {"at": [90, -10, 66]}]}},
+    {"entry": "show-jaws", "dialog": true, "params": {}, "expect": {"jaws": {"kind": "plain"}}},
     {"command": "inspect.measure", "params": {}, "expect": {"body_count": 3, "bodies": [{"name": "Fixture: fixed jaw", "bbox": {"min": [41.9, -50.8, 25.55], "max": [80, 50.8, 70]}}, {"name": "Fixture: movable jaw", "bbox": {"min": [120, -50.8, 25.55], "max": [158.1, 50.8, 70]}}, {"name": "Body1", "bbox": {"min": [80, -30, 50], "max": [120, 30, 70]}}]}},
     {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true, "corners": 4, "sharp_corners_left": 0}},
     {"command": "edit.undo"},
-    {"entry": "fix", "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
+    {"entry": "fix", "dialog": true, "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
   ]
 }
