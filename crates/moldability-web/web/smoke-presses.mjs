@@ -44,6 +44,7 @@ export async function checkPresses({ api, evaluate, until, url, picture = null }
     await until((s) => s.startsWith("Ready"), `the page at ${search || "its address"}`);
     return evaluate(STATE);
   };
+  const theme = (value) => evaluate(`document.querySelector('#theme button[value="${value}"]').click()`);
   const click = (id) => evaluate(`(document.querySelector('a[data-press="${id}"]').click(), ${STATE})`);
 
   const shared = await start("?press=buster-beagle-mk3");
@@ -66,7 +67,8 @@ export async function checkPresses({ api, evaluate, until, url, picture = null }
   assert.deepEqual([other.press, other.chosen, other.search], ["morgan-g100t", ["press-morgan-g100t"], "?press=morgan-g100t"]);
 
   for (const scheme of ["light", "dark"]) {
-    await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    // The page's own buttons: a theme chosen earlier (the site's top bar) wins over the system's.
+    await theme(scheme);
     for (const width of WIDTHS) {
       await api.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
       const look = await evaluate(LOOK);
@@ -75,7 +77,7 @@ export async function checkPresses({ api, evaluate, until, url, picture = null }
     }
   }
   await api.send("Emulation.clearDeviceMetricsOverride");
-  await api.send("Emulation.setEmulatedMedia", { features: [] });
+  await theme("auto");
 
   const cleared = await evaluate(`(() => { const m = document.getElementById("machine"); m.value = ""; m.dispatchEvent(new Event("change")); return ${STATE}; })()`);
   assert.deepEqual([cleared.chosen, cleared.search, cleared.said], [[], "", ""]);
