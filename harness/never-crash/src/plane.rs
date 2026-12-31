@@ -214,10 +214,10 @@ pub fn kernel_skips(data: &[u8]) -> Result<bool, String> {
     Ok(kernel_input(data)?.is_some_and(|k| k.leaves_the_range()))
 }
 
-/// The region that the chains of [`kernel_region`] enclose, built by
-/// `camcraft-geometry` itself, with no shape skipped. The kernel's region stage
-/// builds the same one first, so the panic is seen here also while the kernel
-/// is closed.
+/// The region that the chains of [`kernel_region`] enclose, and that region less
+/// the cutter radius and the leave, both made by `camcraft-geometry` itself, with
+/// no shape skipped. The kernel's region stage starts with the same two steps, so
+/// a panic in them is seen here also while the kernel is closed.
 pub fn kernel_outline_strict(data: &[u8]) -> Result<(), String> {
     let Some(k) = kernel_input(data)? else {
         return Ok(());
@@ -229,9 +229,19 @@ pub fn kernel_outline_strict(data: &[u8]) -> Result<(), String> {
             Err(e) => return named(&e.to_string(), "Loop"),
         }
     }
-    match Region::new(outline) {
-        Ok(r) => finite_region("outline", &r),
-        Err(e) => named(&e.to_string(), "Region build"),
+    let (r, cr, plunge, flute) = k.disc;
+    let tool = match ToolShape::disc(r, cr, plunge, flute) {
+        Ok(t) => t,
+        Err(e) => return named(&e.to_string(), "ToolShape"),
+    };
+    let area = match Region::new(outline) {
+        Ok(r) => r,
+        Err(e) => return named(&e.to_string(), "Region build"),
+    };
+    finite_region("outline", &area)?;
+    match area.offset(-(tool.radius() + k.leave)) {
+        Ok(r) => finite_region("outline less the cutter", &r),
+        Err(e) => named(&e.to_string(), "offset"),
     }
 }
 
