@@ -207,6 +207,22 @@ fn a_bore_off_the_middle_of_a_bar() {
 }
 
 #[test]
+fn a_hole_in_a_round_corner() {
+    // D6 in an R8 outside corner, on the line from its middle to the corner: 8 - 4.4 - 3 = 0.60, and
+    // 8 - 3.9 - 3 = 1.10. The flat sides are 8 - 3.11 - 3 = 1.89 away.
+    for high in [10.0, 20.0] {
+        let at = |off: f64| {
+            let x = 8.0 - off / 2.0_f64.sqrt();
+            let size = [60.0, 40.0, high];
+            let hole = plain([x, x], 6.0, high);
+            rated(Outside::Cornered { size, r: 8.0 }, &[hole])
+        };
+        one(&format!("0.60, {high} high"), &at(4.4), 0.6);
+        none(&format!("1.10, {high} high"), &at(3.9));
+    }
+}
+
+#[test]
 fn an_edge_break_is_no_thin_wall() {
     // A D6 hole 1.20 or 1.50 from the side: a chamfer or a round takes the edge between the side and
     // the top off and leaves 0.20 to 0.70 of the top. The wall is the one below it.

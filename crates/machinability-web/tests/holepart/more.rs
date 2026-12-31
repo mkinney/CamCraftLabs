@@ -167,6 +167,42 @@ impl Work {
         self.ends([[0.0; 3], [0.0, 0.0, h]], ends);
     }
 
+    /// The block `size` whose upright edge at x = 0, y = 0 is round with the radius `r`.
+    pub(super) fn cornered_block(&mut self, size: P, r: f64) {
+        let [l, w, h] = size;
+        // Counter-clockwise from above; the round runs from the last one to the first.
+        let round = [[r, 0.0], [l, 0.0], [l, w], [0.0, w], [0.0, r]];
+        let s = &mut self.s;
+        let v = [0.0, h].map(|z| round.map(|p| s.vertex([p[0], p[1], z])));
+        let level = [0, 1].map(|k| {
+            [0, 1, 2, 3, 4].map(|i| match i {
+                4 => s.arc(v[k][4], v[k][0], [r, r, [0.0, h][k]], Z, X, r),
+                _ => s.line(v[k][i], v[k][i + 1]),
+            })
+        });
+        let up = [0, 1, 2, 3, 4].map(|i| s.line(v[0][i], v[1][i]));
+        for i in 0..5 {
+            let at = v[0][i].1;
+            let surface = match i {
+                0 => s.plane(at, [0.0, -1.0, 0.0], X),
+                1 => s.plane(at, X, Y),
+                2 => s.plane(at, Y, X),
+                3 => s.plane(at, [-1.0, 0.0, 0.0], Y),
+                _ => s.cylinder([r, r, 0.0], Z, X, r),
+            };
+            let round = [
+                (level[0][i], true),
+                (up[(i + 1) % 5], true),
+                (level[1][i], false),
+                (up[i], false),
+            ];
+            self.faces.push(s.face(surface, true, &round));
+        }
+        let ends = [0, 1].map(|k| level[k].map(|e| (e, true)).to_vec());
+        let [low, high] = ends;
+        self.ends([[0.0; 3], [0.0, 0.0, h]], [turned_round(&low), high]);
+    }
+
     /// The block `size` with a chamfer or a round between its top and its side x = 0.
     pub(super) fn rimmed_block(&mut self, size: P, rim: Rim) {
         let [l, w, h] = size;

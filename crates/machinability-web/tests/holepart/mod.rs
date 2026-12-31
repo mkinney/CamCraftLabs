@@ -24,6 +24,8 @@ pub enum Outside {
     Rimmed { size: P, rim: Rim },
     /// The block whose side x = 0 is cut open by an upright hole at `at` with the radius `r`.
     Open { size: P, at: [f64; 2], r: f64 },
+    /// The block whose upright edge at x = 0, y = 0 is round with the radius `r`.
+    Cornered { size: P, r: f64 },
     /// Round about Z: the radius at the bottom and at the top, and the height.
     Round { r: [f64; 2], high: f64 },
 }
@@ -337,6 +339,7 @@ pub fn part(outside: Outside, cuts: &[Cut]) -> String {
         Outside::Block { size, .. }
         | Outside::FreeSide { size }
         | Outside::Rimmed { size, .. }
+        | Outside::Cornered { size, .. }
         | Outside::Open { size, .. } => size,
         Outside::Round { high, .. } => [0.0, 0.0, high],
     };
@@ -347,6 +350,7 @@ pub fn part(outside: Outside, cuts: &[Cut]) -> String {
         Outside::Block { size, lean } => w.block(size, lean, false),
         Outside::FreeSide { size } => w.block(size, 0.0, true),
         Outside::Rimmed { size, rim } => w.rimmed_block(size, rim),
+        Outside::Cornered { size, r } => w.cornered_block(size, r),
         Outside::Open { size, at, r } => w.open_block(size, at, r),
         Outside::Round { r, high } => w.round(r, high),
     }
