@@ -20,8 +20,10 @@ pub fn checked(
     (bodies, copies): (&[String], &[String]),
     memory: machinability_plugin::Memory,
 ) -> Result<crate::Checked, PluginError> {
+    // Every body is read, so more than the lists can name is refused, as `check-part` does.
+    crate::check_part::at_most(bodies.len()).map_err(PluginError::Unsupported)?;
     let mut listed = Vec::with_capacity(bodies.len());
-    for name in bodies.iter().take(crate::MAX_NAMED_BODIES) {
+    for name in bodies {
         let faces = run("model.faces", &json!({ "body": name }))?;
         let chord = chord(&faces).map_err(PluginError::Unsupported)?;
         let edges = run("model.edges", &json!({ "body": name }))?;

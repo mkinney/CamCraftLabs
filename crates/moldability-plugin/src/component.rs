@@ -200,19 +200,6 @@ fn check(params: &Value) -> Result<Value, PluginError> {
     Ok(run_check(params)?.reply)
 }
 
-/// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
-/// that is open, and writes the shop report as one web page to the approved folder (page.rs).
-fn export_report(params: &Value) -> Result<Value, PluginError> {
-    let checked = run_check(params)?;
-    let page = crate::page::html(&checked);
-    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
-    let name = design::full_name(crate::REPORT_FILE)?;
-    status(&tf("status.exported", &[("file", &name)]))?;
-    let mut reply = checked.reply;
-    reply["saved"] = json!(crate::REPORT_FILE);
-    Ok(reply)
-}
-
 /// Checks the design with the settings of the call, draws the panel and keeps the check.
 fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let params = &with_pick(params)?;
@@ -236,9 +223,11 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let (token, shape) = (token()?, fingerprint());
     control::progress(0.1, t("progress.exporting"));
     // The check for a silicone mold reads SolidCraft's lists, and no STEP file.
-    let text = match mold::silicone_check::is_silicone_check(&s.process) {
-        true => String::new(),
-        false => export(&bodies)?,
+    let silicone = mold::silicone_check::is_silicone_check(&s.process);
+    let text = if silicone {
+        String::new()
+    } else {
+        export(&bodies)?
     };
     control::progress(0.3, t("progress.checking"));
     let named = (bodies.as_slice(), copies.as_slice());
@@ -357,7 +346,7 @@ impl Plugin {
             "check" => check(&p),
             "check-part" => part::entry(&p),
             "check-mold" => whole_mold::entry(&p),
-            "export-report" => export_report(&p),
+            "export-report" => design::export_report(&p),
             "show" => show(&p),
             "show-all" => step::show_all(),
             "settings" => settings(),

@@ -48,6 +48,8 @@ pub struct AirSettings {
     /// The pressure that is left under a vacuum after the pour, mbar: above 0, and no more than
     /// the atmosphere.
     pub vacuum_mbar: Option<f64>,
+    /// True when that vacuum is drawn on the poured silicone only, and not on what is cast.
+    pub vacuum_silicone_only: bool,
     /// True when the master stands on a board at its lowest point along `silicone_up`: no silicone
     /// comes from under that plane.
     pub board: bool,
@@ -60,6 +62,7 @@ impl Default for AirSettings {
             fill_up: None,
             pressure_bar: None,
             vacuum_mbar: None,
+            vacuum_silicone_only: false,
             board: false,
         }
     }

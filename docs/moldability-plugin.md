@@ -206,7 +206,8 @@ a face coat and a backing (`mold check --process resin-silicone`, [mold.md](mold
   counts too); the backing
   silicone's own bubbles; the thinnest wall of the part beside the gap that what is cast runs
   through; and the amounts: grams of what is cast, and of silicone when the box is given.
-- **Pour:** eleven steps of advice for making the mold and for the pour, each with its source: the
+- **Pour:** eleven steps of advice for making the mold and for the pour, each with its source (the
+  step on vibration names none): the
   hardness, cure trouble, which grades need a vacuum, mixing, pigment, a brushed face coat, the
   release between two halves, vibration, pressure, when the mold is ready, and the room temperature.
 - **Mold:** **Make mold** stays grey with the reason. The block of silicone is `mold make` of the

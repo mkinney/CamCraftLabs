@@ -40,13 +40,15 @@ fn checked(params: &Value) -> Result<Value, PluginError> {
     if in_moved_component(&all, || Ok(list.clone()))? {
         return Err(PluginError::Unsupported(t("error.direct.mesh").into()));
     }
-    let _ = limits::memory();
+    // A piece that is too large for the memory is refused here, as a part is (memory.rs).
+    let (memory, plain) = (limits::memory(), mold::Settings::default());
     for (name, one) in names.iter().zip(all) {
         // A piece whose mesh comes in another order than its faces is read by its smooth patches
         // (whole.rs): the check asks of each face whether it lies on the master.
         let brep = direct::brep(std::slice::from_ref(&one))
             .or_else(|first| crate::whole::in_patches(&one.0).map_err(|_| first))
             .map_err(PluginError::Unsupported)?;
+        crate::memory::check(&brep, &plain, Some(memory)).map_err(PluginError::Unsupported)?;
         read.insert(name.clone(), brep);
     }
     check(&ask, &read).map_err(PluginError::Unsupported)

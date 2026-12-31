@@ -72,19 +72,23 @@ fn label(typed: &Typed) -> Option<f64> {
 }
 
 /// What is known of the liquid `name`: `typed` first, then the row of the table.
+/// A value of the user's with the id of its source.
+type Own<'a> = Option<(f64, &'a str)>;
+
 pub fn known(rules: &Rules, name: &str, row: Option<&Row>, typed: &Typed) -> (LiquidFacts, Ends3) {
     let mut facts = LiquidFacts {
         name: name.to_string(),
         ..LiquidFacts::default()
     };
+    // `own` is what the user typed, and `last` what stands in when the table has no value.
     let mut take =
-        |own: Option<(f64, &str)>, key: &str, id: &str, read: fn(&Value) -> Option<Ends>| {
+        |(own, last): (Own, Own), key: &str, id: &str, read: fn(&Value) -> Option<Ends>| {
             let table = || {
                 let value = row?.values.get(key).filter(|v| v.checked)?;
                 Some((read(value)?, cite(rules, value)))
             };
-            let own = own.map(|(x, source)| ((x, x), t(source_id(source)).to_string()));
-            let Some((ends, source)) = own.or_else(table) else {
+            let one = |(x, source): (f64, &str)| ((x, x), t(source_id(source)).to_string());
+            let Some((ends, source)) = own.map(one).or_else(table).or(last.map(one)) else {
                 facts.missing.push(id.to_string());
                 return None;
             };
@@ -95,18 +99,22 @@ pub fn known(rules: &Rules, name: &str, row: Option<&Row>, typed: &Typed) -> (Li
         };
     let typed_value = |x: Option<f64>| x.map(|x| (x, "typed"));
     let viscosity = take(
-        typed_value(typed.viscosity_cp),
+        (typed_value(typed.viscosity_cp), None),
         "mixed_viscosity",
         "viscosity",
         viscosity,
     );
     let pot = take(
-        typed_value(typed.pot_life_min),
+        (typed_value(typed.pot_life_min), None),
         "pot_life",
         "pot_life",
         pot_life,
     );
-    let own_density = typed_value(typed.density_g_cm3).or(label(typed).map(|x| (x, "label")));
+    // The label gives the density when no other is known.
+    let own_density = (
+        typed_value(typed.density_g_cm3),
+        label(typed).map(|x| (x, "label")),
+    );
     let dense = take(own_density, "specific_gravity", "density", density);
     facts.viscosity_cp = viscosity.map(|e| e.0);
     facts.pot_life_min = pot.map(|e| e.0);
@@ -161,7 +169,8 @@ pub fn worked(
         facts.gap_under_mm = gap_under(&thick, depth_mm - over_mm, over_mm);
     }
     if let (Some(mbar), Some(min), false) = (ask.vacuum_mbar, ask.vacuum_min, ask.vacuum_in_box) {
-        facts.degassed = degassed(&thick, depth_mm, min, mbar);
+        // The vacuum works no longer than the liquid stays liquid.
+        facts.degassed = degassed(&thick, depth_mm, min.min(thick.pot_life_min), mbar);
     }
 }
 
@@ -223,6 +232,7 @@ pub fn sentences(f: &LiquidFacts, over_mm: f64, ask: &SiliconeAsk) -> Vec<String
         ));
     }
     if let (Some(mbar), Some(min), Some(g)) = (ask.vacuum_mbar, ask.vacuum_min, &f.degassed) {
+        let min = f.pot_life_min.map_or(min, |pot| min.min(pot));
         out.push(tr!(
             "cli.bubbles.vacuum",
             mbar = mbar,

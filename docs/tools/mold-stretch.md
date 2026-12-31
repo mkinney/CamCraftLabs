@@ -58,7 +58,7 @@ backing: Smooth-On Dragon Skin 10 Slow (grade reference); tear strength (die B) 
 
 The value is never scaled to another stretch. With a face coat and a backing each layer has its own sentence. In the JSON each undercut has `stress_under_psi` and `backing_stress_under_psi`, empty over 100 % and with no value.
 
-**The tear strength.** The line of each silicone shows the tear strength of its data sheet (die B, in pli), when the table has one. It is shown as it is and compared with nothing.
+**The tear strength.** The line of each silicone shows the tear strength of its data sheet (die B, in pli), when the table has one in that unit: one in kN/m, as the Siraya Defiant rows have, is left out. It is shown as it is and compared with nothing.
 
 **What the number covers.** The mold comes straight off, and no side of it is peeled first. A loop that rolls off over one side first leans, and can be shorter than a level one. So a mold that you peel can need less than the "at least" here, above all over a thin flange. A `will fail` then says that the mold tears when it is pulled straight off, not that no way off exists. The tool does not work out the peeled stretch.
 

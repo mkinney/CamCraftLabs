@@ -149,7 +149,7 @@ RESIN-SHELL. It also has:
 
 No limit is applied to the thinnest silicone: no source gives one. What is refused (a body that
 the design does not have, a copy, a body in a moved component, a mesh that is not closed) is
-`checked: false` with `error` and `what_to_do`. The entry is new in the build after 0.3.10.
+`checked: false` with `error` and `what_to_do`. The entry is new in the build after 0.4.0.
 SolidCraft headless runs it on a made-up mold in the plugin's own test cases; it has not been
 called from another plugin yet.
 

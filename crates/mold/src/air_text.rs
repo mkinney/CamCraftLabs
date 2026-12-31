@@ -45,7 +45,8 @@ pub(crate) fn findings(
             }
             // The pressure works on what the vacuum left.
             let mut left = p.volume_cm3;
-            if let Some(mbar) = s.vacuum_mbar {
+            let cast_alone = s.vacuum_silicone_only && name == "air.fill.what";
+            if let Some(mbar) = s.vacuum_mbar.filter(|_| !cast_alone) {
                 left = after_vacuum(left, mbar);
                 extra.push(tr!("air.vacuum", mbar = mbar, left = volume_text(left)));
             }

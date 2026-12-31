@@ -274,5 +274,12 @@ fn trapped_air_is_a_finding_of_the_panel() {
 fn make_mold_is_refused_for_a_silicone_mold_with_the_reason() {
     let e = mold::silicone_check::refuse_make(PROCESS).expect_err("refused");
     assert!(e.contains("mold make"), "{e}");
+    // The plugin's own Make mold refuses it with the same reason.
+    let s = mold::Settings {
+        process: PROCESS.into(),
+        ..mold::Settings::default()
+    };
+    let own = moldability_plugin::make_mold::settings(&s, None, None, "Body1").err();
+    assert_eq!(own, Some(e));
     assert!(mold::silicone_check::refuse_make("injection").is_ok());
 }

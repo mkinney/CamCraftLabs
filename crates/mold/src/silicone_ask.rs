@@ -136,6 +136,26 @@ fn positive(x: Option<f64>, what: &'static str) -> Result<(), String> {
 }
 
 impl SiliconeAsk {
+    /// The same with the ids as the table has them: trimmed and in lower case.
+    pub fn normal(&self) -> SiliconeAsk {
+        let id = |x: &Option<String>| x.as_ref().map(|x| x.trim().to_ascii_lowercase());
+        SiliconeAsk {
+            silicone: id(&self.silicone),
+            backing: id(&self.backing),
+            ..self.clone()
+        }
+    }
+
+    /// The same without the vacuum: what is cast has nothing over it, and the vacuum of the cup
+    /// is the silicone's.
+    pub fn no_cup(&self) -> SiliconeAsk {
+        SiliconeAsk {
+            vacuum_mbar: None,
+            vacuum_min: None,
+            ..self.clone()
+        }
+    }
+
     /// Refuses a typed value that is no number above 0, by the name of its field.
     pub fn validate(&self) -> Result<(), String> {
         let ask = self;

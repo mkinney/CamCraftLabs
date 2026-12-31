@@ -20,6 +20,13 @@ PDFs lists the names and the values in two blocks that do not line up. The names
 the other languages are the Mold Star 30 name with the grade changed, and the text of the
 conditions is the same text.
 
+**Added 2026-12-31.** Fifteen more rows: the five Mold Max grades, five BBDINO grades (read from
+a picture of the maker's chart; BBDINO publishes no viscosity or density, so those stay empty
+until they are measured), the three Siraya Defiant grades and the two Jesmonite mixes. Where two
+of a maker's own sources disagree, as the user manual and the technical data page do on the
+elongation of each Defiant grade, the row holds both as min and max and the checks use the lower.
+That is the one case in which min and max are not the ends of a published range.
+
 **Why.** The family row combines pot lives from different grades. Combining its
 shortest pot life with another grade's mechanical data would invent a material.
 Smooth-On's Mold Star technical bulletin, PDF p. 1, read 2026-12-22, gives the

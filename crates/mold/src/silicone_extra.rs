@@ -118,6 +118,9 @@ pub struct Amounts {
     /// The silicone round the part in the user's box, cm3, and its weight.
     pub silicone_cm3: Option<f64>,
     pub silicone_g: Option<f64>,
+    /// False when the part is longer or wider than the box.
+    #[serde(skip)]
+    pub fits: bool,
 }
 
 /// The volume of the part in cm3: the file's own, or the mesh's.
@@ -133,18 +136,34 @@ fn part_cm3(brep: &Brep) -> f64 {
     (six / 6.0).abs() / MM3_PER_CM3
 }
 
-/// The amounts for a block mold in a box of the user's length and width, filled to `level_mm`.
+/// True when the part, seen along `up`, is no longer and no wider than a box of `l` x `w` mm, turned
+/// either way. Only judged for a part that stands along an axis: its sides then lie along the box.
+fn fits(brep: &Brep, up: V, l: f64, w: f64) -> bool {
+    let Some(axis) = up.iter().position(|x| x.abs() > 1.0 - 1e-6) else {
+        return true;
+    };
+    let across = |k: usize| {
+        let mut e = [0.0; 3];
+        e[(axis + k) % 3] = 1.0;
+        crate::silicone_ways::span(brep, e).1
+    };
+    let (a, b) = (across(1), across(2));
+    (a <= l && b <= w) || (a <= w && b <= l)
+}
+
+/// The amounts for a block mold in a box of the user's length and width, filled to the level of
+/// `pour`: the way up, the level in mm, and the space that the board closes, cm3, which takes no
+/// silicone.
 pub fn amounts(
     brep: &Brep,
     ask: &SiliconeAsk,
-    level_mm: f64,
+    (up, level_mm, closed_cm3): (V, f64, f64),
     densities: (Option<f64>, Option<f64>),
 ) -> Amounts {
     let part_cm3 = part_cm3(brep);
-    let silicone_cm3 = match (ask.box_length_mm, ask.box_width_mm) {
-        (Some(l), Some(w)) => Some(l * w * level_mm / MM3_PER_CM3 - part_cm3),
-        _ => None,
-    };
+    let sides = ask.box_length_mm.zip(ask.box_width_mm);
+    let silicone_cm3 =
+        sides.map(|(l, w)| l * w * level_mm / MM3_PER_CM3 - part_cm3 - closed_cm3.max(0.0));
     // With filler in the silicone the weight is not that of the fresh silicone's density.
     let density = densities.0.filter(|_| !ask.silicone_filled);
     Amounts {
@@ -152,6 +171,7 @@ pub fn amounts(
         cast_g: densities.1.map(|d| d * part_cm3),
         silicone_cm3,
         silicone_g: silicone_cm3.zip(density).map(|(v, d)| v * d),
+        fits: sides.is_none_or(|(l, w)| fits(brep, up, l, w)),
     }
 }
 
@@ -171,7 +191,7 @@ pub fn amount_lines(a: &Amounts, ask: &SiliconeAsk, level_mm: f64, cast: &str) -
         return out;
     };
     let (length, width, level) = (f1(l), f1(w), f1(level_mm));
-    out.push(if v <= 0.0 {
+    out.push(if v <= 0.0 || !a.fits {
         tr!(
             "silicone.check.amount.small",
             length = length,

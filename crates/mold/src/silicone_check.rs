@@ -13,7 +13,6 @@ use crate::check::{Check, Mark};
 use crate::data::{Row, Table, materials as material_table, name_of};
 use crate::rules::{Rules, rules};
 use crate::settings::{Settings, label};
-use crate::silicone_ask::SiliconeAsk;
 use crate::silicone_extra::{self as extra, Amounts, ThinWall, Vent};
 use crate::silicone_liquid::{LiquidFacts, known, room, sentences, worked};
 use crate::silicone_ways::{self as ways, Direction};
@@ -227,7 +226,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
         return Err(t("check.no_pull").into());
     }
-    let ask = &s.silicone;
+    let ask = &s.silicone.normal();
     ask.validate()?;
     let up = unit(s.pull);
     let fill_up = unit(ask.fill.up(up));
@@ -238,6 +237,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         fill_up: Some(fill_up),
         pressure_bar: ask.pressure_bar,
         vacuum_mbar: ask.vacuum_mbar.filter(|_| ask.vacuum_in_box),
+        vacuum_silicone_only: true,
         board: ask.board,
     };
     let a = air(&rules, brep, &air_settings)?;
@@ -277,12 +277,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if !ask.silicone_filled {
         worked(&mut silicone, &ends, height_mm + over_mm, over_mm, ask);
     }
-    // The casting has nothing over it, and the vacuum of the cup is the silicone's.
-    let no_cup = SiliconeAsk {
-        vacuum_mbar: None,
-        vacuum_min: None,
-        ..ask.clone()
-    };
+    let no_cup = ask.no_cup();
     let cast_name = cast_name(&table, &material);
     let cast = (!filled).then(|| {
         let (mut cast, ends) = known(&rules, &cast_name, table.rows.get(&material), &ask.cast);
@@ -304,11 +299,13 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     };
     let thin_wall = extra::thinnest_wall(brep, s.spacing);
     let level_mm = height_mm + over_mm;
-    let densities = (
-        silicone.density_g_cm3,
-        cast.as_ref().and_then(|c| c.density_g_cm3),
-    );
-    let amounts = extra::amounts(brep, ask, level_mm, densities);
+    // A filled mix has no row: its density is the typed one.
+    let cast_density = cast
+        .as_ref()
+        .map_or(ask.cast.density_g_cm3, |c| c.density_g_cm3);
+    let densities = (silicone.density_g_cm3, cast_density);
+    let pour = (up, level_mm, a.silicone.board_cm3);
+    let amounts = extra::amounts(brep, ask, pour, densities);
     let (pockets, air_cm3) = ways::counted(&a);
     let mut facts = Facts {
         height_mm,

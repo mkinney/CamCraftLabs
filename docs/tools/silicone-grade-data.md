@@ -92,8 +92,8 @@ The chart names no test method and gives no viscosity, density, stress at 100 % 
 so [`mold bubbles`](mold-bubbles.md) names the missing values for these grades and takes the ones
 that you type. They are not filled in from another silicone of the same hardness: Mold Star 30 and
 Mold Max 30 are both 30A, at 12,500 and 25,000 cP. The tensile strength stays in the chart's unit.
-The elongations are the maker's figures and far above those of other makers' silicones of the
-same hardness; no margin is applied to them, as to any other.
+The elongations are the maker's figures, and for the harder grades above those of other makers'
+silicones of the same hardness; no margin is applied to them, as to any other.
 
 **To follow:** a bench measurement of the Super Elastic's density, its mixed viscosity over the
 working time and its real working time is planned by the user who asked for these checks. Its
