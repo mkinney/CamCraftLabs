@@ -151,9 +151,10 @@ class Listener(unittest.TestCase):
         for spend, problems in ((400_000, 0), (600_000, 6), (700_000, 9)):
             seen.clear()
             with mock.patch.object(lis, "sc_run", sc_run), mock.patch.object(lis, "longest_list"), \
-                    mock.patch.object(lis.drawn_rows, "checked_before", return_value=[]):
+                    mock.patch.object(lis.drawn_rows, "checked_before", return_value=[]), \
+                    mock.patch.object(lis.long_lists, "machinability", return_value=["long"]):
                 fails = lis.there_and_back((["sc"], "full", "ok"), (["sc"], "capped", "ok"), 500_000, "d.sc", "s", now, "p")
-            self.assertEqual(len(fails), problems, fails)
+            self.assertEqual((len(fails), fails[-1]), (problems + 1, "long"), fails)
             self.assertEqual([(p, i) for p, _, i in seen], [("capped", "another-design")] * 2 + [("capped", "own")] * 2
                              + [("full", "another-design"), ("full", "own")] * 2 + [("full", "another-design")])
 

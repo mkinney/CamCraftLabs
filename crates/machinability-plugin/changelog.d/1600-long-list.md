@@ -1,0 +1,1 @@
+- Fixed: on a design whose own earlier check left very long lists, the plugin stays within the fuel that SolidCraft gives it when you go back to that design. Of a list with several hundred rows the end can stay below the empty rows until the next **Check part** (CamCraftLabs#1600).
