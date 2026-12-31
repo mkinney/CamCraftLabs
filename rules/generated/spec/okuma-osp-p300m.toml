@@ -1,0 +1,336 @@
+# Spec for the generated rule file rules/generated/okuma-osp-p300m.toml (CamCraftLabs#1611).
+# One manual: the programming manual of the OSP-P300 for machining centres. The lathe is a set
+# of its own, okuma-osp-p300: the same G code can mean something else there (G71, G73, G74).
+# Every rule cites verified ncfacts claims of data/ncfacts/okuma-osp-p300m.jsonl. What the
+# manual leaves open has no rule: docs/decisions/1611-okuma-osp-p300m.md. The faulty program
+# is the negative test of the claim: the rule must fire on it.
+
+control = "okuma-osp-p300m"
+title = "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
+continuation = "$"
+
+[docs]
+"Okuma OSP-P300S/P300M, OSP-P300SA/P300MA Programming Manual, ME33-022-R7" = "ME33-022-R7"
+
+# Left out: one-shot groups, group 20 (G92 with G96), and the groups whose codes a rule below
+# reads (3: G10/G11, 10: G53 to G59, 11: the fixed cycles, 12: G90/G91).
+[[rule]]
+id = "OKUMA-OSP-P300M-01"
+predicate = "in_modal_group"
+groups = ["01", "04", "05", "06", "07", "08", "09", "13", "14", "15", "24"]
+page = 288
+severity = "warning"
+why = "Two G codes of one group contradict each other: only one of them can act in a block. Only a warning: no claim says what the control does."
+clean = "N10 G17 G40 G01 X10 F500\nN20 G94 G64\n"
+fault = "N10 G17 G18 X10\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-02"
+predicate = "claims"
+page = 38
+claims = [
+  { subject = "G90", predicate = "conflicts_with", object = "G91", page = 38 },
+]
+check = { kind = "same_group", groups = [["G90", "G91"]] }
+why = "Absolute G90 and incremental G91 must not be in one block."
+clean = "N10 G90 X0\nN20 G91 X1\n"
+fault = "N10 G90 G91 X1\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-03"
+predicate = "claims"
+page = 39
+claims = [
+  { subject = "G97", predicate = "conflicts_with", object = "axis movement command in same block", page = 39 },
+]
+check = { kind = "words_together", triggers = ["G97"], first = ["S"], second = ["X", "Y", "Z", "A", "B", "C"] }
+why = "A G97 block takes no axis movement: the control raises an alarm. Found by this check only when the block has an S word too."
+suggest = [
+  { fix = "Move the axis words to a block of their own.", trade_off = "One more block." },
+]
+clean = "N10 G97 S1000 M03\nN20 G00 X10\n"
+fault = "N10 G97 S1000 X10\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-04"
+predicate = "claims"
+page = 59
+claims = [
+  { subject = "R", qualifier = "circular-interpolation", predicate = "conflicts_with", object = "I, J, K in same block", page = 59 },
+  { subject = "G02", predicate = "takes_word", object = "R", page = 57 },
+  { subject = "G03", predicate = "takes_word", object = "R", page = 57 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+why = "An arc is given by its radius R or by its centre I, J and K, not by both."
+clean = "N10 G03 X40 Y20 R5 F500\nN20 G02 X50 Y20 I5 J0\n"
+fault = "N10 G03 X40 Y20 R5 I5 F500\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-05"
+predicate = "claims"
+page = 76
+claims = [
+  { subject = "tool length offset", predicate = "note", object = "only one axis at a time", page = 76 },
+  { subject = "G54", predicate = "is_a", object = "tool length offset, X-axis", page = 76 },
+  { subject = "G55", predicate = "is_a", object = "tool length offset, Y-axis", page = 76 },
+  { subject = "G56", predicate = "is_a", object = "tool length offset, Z-axis", page = 76 },
+  { subject = "G57", predicate = "is_a", object = "tool length offset, 4th-axis", page = 76 },
+  { subject = "G58", predicate = "is_a", object = "tool length offset, 5th-axis", page = 76 },
+  { subject = "G59", predicate = "is_a", object = "tool length offset, 6th-axis", page = 76 },
+]
+check = { kind = "same_group", groups = [["G54", "G55", "G56", "G57", "G58", "G59"]] }
+why = "On this control G54 to G59 are the tool length offsets of the axes, not work offsets, and only one axis can have the offset. Work offsets are G15 H and G16 H."
+no_safe_suggestion = "Only the programmer knows along which axis the tool lies, so no fix can be suggested safely."
+clean = "N10 G15 H1\nN20 G56 H101 Z50\n"
+fault = "N10 G54 G56 H101 Z50\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-06"
+predicate = "claims"
+page = 66
+claims = [
+  { subject = "G10", predicate = "note", object = "block must not contain other G codes", page = 66 },
+  { subject = "G11", predicate = "note", object = "block must not contain other G codes", page = 66 },
+]
+check = { kind = "only_g_code", codes = ["G10", "G11"] }
+why = "The local coordinate system codes G10 (cancel) and G11 (shift and rotation) take no other G code in their block."
+suggest = [
+  { fix = "Move the other G codes to a block of their own.", trade_off = "One more block." },
+]
+clean = "N10 G11 X10 Y10 P30\nN20 G10\n"
+fault = "N10 G90 G11 X10 Y10 P30\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-07"
+predicate = "claims"
+page = 62
+claims = [
+  { subject = "G62", predicate = "same_block", object = "no other commands in block", page = 62 },
+]
+check = { kind = "only_g_code", codes = ["G62"] }
+why = "The mirror image G62 must be alone in its block. This check finds only another G code."
+suggest = [
+  { fix = "Move the other G codes to a block of their own.", trade_off = "One more block." },
+]
+clean = "N10 G62 X1\n"
+fault = "N10 G90 G62 X1\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-08"
+predicate = "claims"
+page = 64
+severity = "warning"
+claims = [
+  { subject = "G15", predicate = "conflicts_with", object = "cutter radius compensation mode", page = 64 },
+  { subject = "G16", predicate = "conflicts_with", object = "cutter radius compensation mode", page = 64 },
+  { subject = "G92", predicate = "conflicts_with", object = "cutter radius compensation mode", page = 65 },
+  { subject = "G62", predicate = "conflicts_with", object = "cutter radius compensation", page = 63 },
+]
+check = { kind = "forbidden_while", codes = ["G15", "G16", "G92", "G62"], state = "cutter_comp" }
+why = "The work coordinate system (G15, G16, G92) and the mirror image (G62) cannot change while cutter radius compensation is on. Cancel it with G40 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G01 G41 X10 Y10 D1 F500\nN20 G40 X20\nN30 G15 H2\n"
+fault = "N10 G01 G41 X10 Y10 D1 F500\nN30 G15 H2\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-09"
+predicate = "claims"
+page = 124
+severity = "warning"
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G44 (3D tool offset)", page = 124 },
+  { subject = "G42", predicate = "conflicts_with", object = "G44 (3D tool offset)", page = 124 },
+]
+check = { kind = "forbidden_while", codes = ["G44"], state = "cutter_comp", same_block = true }
+why = "The three-dimensional tool offset G44 raises an alarm while cutter radius compensation is on. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G01 G41 X10 D1 F500\nN20 G40 X20\nN30 G44 X30 D2\n"
+fault = "N10 G01 G41 X10 D1 F500\nN30 G44 X30 D2\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-10"
+predicate = "claims"
+page = 77
+severity = "warning"
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "modes other than G00 or G01", page = 77 },
+  { subject = "G42", predicate = "conflicts_with", object = "modes other than G00 or G01", page = 77 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion", comp_change = true }
+why = "Cutter radius compensation starts only in G00 or G01 mode; in an arc mode the control raises an alarm. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G02 X40 Y20 R5 F500\nN20 G01 G41 X60 D1\n"
+fault = "N10 G02 X40 Y20 R5 F500\nN20 G41 X60 D1\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-11"
+predicate = "claims"
+page = 137
+severity = "warning"
+claims = [
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "G30 home position command", page = 137 },
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "G41, G42 cutter radius compensation", page = 137 },
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "G43 three-dimensional tool offset", page = 137 },
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "M06 tool change", page = 137 },
+]
+check = { kind = "forbidden_while", codes = ["G30", "G41", "G42", "G43", "M06"], state = "canned_cycle" }
+why = "A home position return G30, cutter radius compensation G41 or G42, the three-dimensional offset G43 and a tool change M06 are not allowed while a fixed cycle is active. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G81 X0 Y0 Z-10 R2 F100\nN20 G80\nN30 G30 P1\n"
+fault = "N10 G81 X0 Y0 Z-10 R2 F100\nN30 G30 P1\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-12"
+predicate = "claims"
+page = 137
+severity = "warning"
+claims = [
+  { subject = "fixed cycle", predicate = "conflicts_with", object = "plane selection that changes positioning plane", page = 137 },
+  { subject = "fixed cycle", predicate = "note", object = "plane G17/G18/G19 sets position axes", page = 131 },
+  { subject = "G17", predicate = "in_modal_group", object = "05", page = 288 },
+  { subject = "G18", predicate = "in_modal_group", object = "05", page = 288 },
+  { subject = "G19", predicate = "in_modal_group", object = "05", page = 288 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "canned_cycle", plane_change = true }
+why = "The plane must not change while a fixed cycle is active, because it sets the axes of the hole position. Cancel the cycle with G80 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G17 G81 X0 Y0 Z-10 R2 F100\nN20 G80\nN30 G18\n"
+fault = "N10 G17 G81 X0 Y0 Z-10 R2 F100\nN30 G18 X10\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-13"
+predicate = "claims"
+page = 143
+severity = "warning"
+claims = [
+  { subject = "G76", predicate = "note", object = "Q takes priority over I and J", page = 143 },
+  { subject = "G87", predicate = "note", object = "Q takes priority over I and J", page = 143 },
+  { subject = "G83", predicate = "note", object = "Q takes priority over I and J", page = 145 },
+]
+check = { kind = "words_together", triggers = ["G76", "G83", "G87"], first = ["Q"], second = ["I", "J"] }
+why = "The shift of G76 and G87 and the peck of G83 are given by Q or by I and J. With Q in the block, the I and J words have no effect."
+clean = "N10 G83 X0 Y0 Z-40 R2 Q5 F100\n"
+fault = "N10 G83 X0 Y0 Z-40 R2 Q5 I5 J20 F100\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-14"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "M", predicate = "note", object = "one per block; rightmost one runs", page = 72 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+why = "The control runs only the last M code of a block. One before it is lost, such as the return level M53 of a fixed cycle or a coolant code."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other." },
+]
+clean = "N10 S1000 M03\nN20 M08\n"
+fault = "N10 M03 M08\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-15"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "S", predicate = "note", object = "one per block; rightmost one runs", page = 72 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+why = "The control uses only the last S word of a block, so the spindle can turn at a speed that was not meant."
+clean = "N10 S1000 M03\n"
+fault = "N10 S1000 S2000 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-16"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "T", predicate = "note", object = "one per block; rightmost one runs", page = 72 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+why = "The control uses only the last T word of a block, so another tool can be prepared than the first T word names."
+clean = "N10 T2\n"
+fault = "N10 T1 T2\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-17"
+predicate = "claims"
+page = 73
+severity = "warning"
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 1023", page = 73 },
+  { subject = "M", predicate = "limit", object = "0 to 1023", page = 19 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 1023 }
+why = "M codes on this control are numbers from 0 to 1023. Only a warning: the claims do not say what the control does."
+clean = "N10 M08\n"
+fault = "N10 M1024\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-18"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 65535", page = 72 },
+  { subject = "S", predicate = "limit", object = "0 to 65535", page = 19 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 65535 }
+why = "The spindle speed word goes from 0 to 65535. Only a warning: the claims do not say what the control does."
+no_safe_suggestion = "Only the programmer knows which speed was meant, so no fix can be suggested safely."
+clean = "N10 S12000 M03\n"
+fault = "N10 S70000 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-19"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "T", predicate = "limit", object = "0 to 99999999", page = 72 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 99999999 }
+why = "A tool number has at most eight digits. Only a warning: the claim does not say what the control does."
+no_safe_suggestion = "Only the programmer knows which tool was meant, so no fix can be suggested safely."
+clean = "N10 T12345678\n"
+fault = "N10 T123456789\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-20"
+predicate = "claims"
+page = 15
+severity = "warning"
+claims = [
+  { subject = "program name", predicate = "limit", object = "up to 4 characters after O", page = 15 },
+  { subject = "O", predicate = "limit", object = "0000 to 9999", page = 19 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999 }
+why = "A program name has at most four characters after the O. A name with letters is not read. Only a warning: the claims do not say what the control does."
+clean = "O1234\n"
+fault = "O12345\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-21"
+predicate = "claims"
+page = 16
+severity = "warning"
+claims = [
+  { subject = "sequence name", predicate = "limit", object = "up to 5 characters after N", page = 16 },
+  { subject = "N", predicate = "limit", object = "00000 to 99999", page = 19 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 99999 }
+why = "A sequence name has at most five characters after the N. Only a warning: the claims do not say what the control does."
+clean = "N10 G00 X0\n"
+fault = "N100000 G00 X0\n"
+
+[[rule]]
+id = "OKUMA-OSP-P300M-22"
+predicate = "claims"
+page = 14
+severity = "warning"
+claims = [
+  { subject = "program-type", predicate = "is_a", object = "main program", page = 14 },
+  { subject = "program-type", predicate = "is_a", object = "subprogram", page = 14 },
+  { subject = "M02", predicate = "is_a", object = "End of program", page = 297 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+why = "A main program ends with M02 or M30. Only a warning: a subprogram ends with RTS, which this check does not read."
+clean = "N90 M30\n"
+fault = "N90 M05\n"
