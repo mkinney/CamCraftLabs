@@ -94,8 +94,7 @@ pub fn under(page: &mut Vec<(String, Cell)>, rows: Rows) {
 
 /// [`under`] until `page` has `most` cells, for a run on a listener's fuel (CamCraftLabs#1600): an earlier check
 /// can have left any number of rows, and each one costs fuel to empty. A run that used all of it would draw
-/// nothing. The rest of a longer list stays, below more empty rows than a screen shows. The table with the fewest rows to empty goes first, so that only the
-/// longest one can keep some.
+/// nothing. The table with the fewest rows to empty goes first, so what stays is the end of the longest.
 pub fn under_within(page: &mut Vec<(String, Cell)>, rows: Rows, most: usize) {
     if rows.iter().all(|(.., n)| *n == 0) {
         return;
