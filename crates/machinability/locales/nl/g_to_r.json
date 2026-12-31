@@ -294,6 +294,7 @@
   "reader.no_start": "kan de STEP-lezer niet starten ({error}); bouw deze met `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "STEP-lezer: geen stdin",
   "reader.output": "Uitvoer van STEP-lezer: {error}",
+  "relief.round_wall": "bevinding {n}: een wand van deze hoek is rond; een hoekuitsparing is voor twee vlakke wanden",
   "report.faces.one": "{n} vlak",
   "report.faces.other": "{n} vlakken",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | gereedschapsradius {radius} mm",

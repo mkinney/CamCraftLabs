@@ -150,8 +150,8 @@ fn the_hexagon_plate_keeps_its_whole_rating_at_every_turn() {
 
 /// The kite of CamCraftLabs#1255: its four sides lean 18.0 and 29.6 degrees off its long axis,
 /// further than the 15 degrees a draft may lean. The side of a tool from the top cuts them all
-/// (CamCraftLabs#1639); a tool from a side cuts none without a turn of the part. The frame follows
-/// the axis, not one of its sides, so with the tool from the sides the plate shows the two 18.0 degree angles of its long sides at every turn, as it
+/// (CamCraftLabs#1639); a tool from a side cuts none unless the part is rotated. The frame follows
+/// the axis, not one of its sides, so with the tool from the sides the plate shows the two 18.0 degree angles of its long sides at every rotation, as it
 /// does straight; the 29.6 degree sides are the other side of a 60 degree cutter face and carry
 /// no note. Before the fix the frame followed one of the sides and the part showed three notes
 /// (42.4, 36.0 and 11.6 degrees) instead.

@@ -308,6 +308,7 @@
   "reader.no_start": "nie można uruchomić czytnika STEP ({error}); zbuduj go poleceniem `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "Czytnik STEP: brak stdin",
   "reader.output": "Dane wyjściowe czytnika STEP: {error}",
+  "relief.round_wall": "uwaga {n}: jedna ścianka tego naroża jest okrągła; odciążenie naroża jest dla dwóch płaskich ścianek",
   "report.faces.few": "{n} powierzchnie",
   "report.faces.many": "{n} powierzchni",
   "report.faces.one": "{n} powierzchnia",

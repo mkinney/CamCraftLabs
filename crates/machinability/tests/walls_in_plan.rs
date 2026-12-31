@@ -1,6 +1,6 @@
-//! An upright flat wall that is turned in plan is cut by the side of an end mill and is no odd
+//! An upright flat wall at an angle in plan is cut by the side of an end mill and is no odd
 //! angle (CamCraftLabs#1639). A wall that leans, one that something stands over, and a hole in a
-//! turned wall keep the finding.
+//! rotated wall keep the finding.
 //! Provenance: our own blocks, against the crate's own analysis.
 
 #[path = "common/cuts.rs"]
@@ -28,7 +28,7 @@ const SIX: [V; 6] = [
     [0.0, -1.0, 0.0],
 ];
 
-/// A block 60 x 40 whose right side is turned by `deg` degrees in plan and moved in by `x`.
+/// A block 60 x 40 whose right side is rotated by `deg` degrees in plan and moved in by `x`.
 fn outline(deg: f64, x: f64) -> Vec<P> {
     let run = 20.0 * deg.to_radians().tan();
     let right = 60.0 - x;
@@ -89,7 +89,7 @@ fn an_upright_wall_has_no_odd_angle_at_any_turn_in_plan() {
     }
 }
 
-/// The wall is turned by 20 degrees and its top lies `x` further in (or out, below 0). Over 20 mm
+/// The wall is rotated by 20 degrees and its top lies `x` further in (or out, below 0). Over 20 mm
 /// 0.1 mm is a lean of 0.27 degrees, which counts as upright, and 0.3 mm one of 0.81.
 #[test]
 fn a_turned_wall_that_leans_keeps_its_odd_angle() {
@@ -112,7 +112,7 @@ fn a_side_that_the_plan_does_not_use_does_not_count() {
     check("tool along the wall", &b, &[[0.0, 1.0, 0.0]], 0);
 }
 
-/// The plate stands 10 mm over the turned wall: a tool from the top never gets there, one from
+/// The plate stands 10 mm over the rotated wall: a tool from the top never gets there, one from
 /// below does.
 #[test]
 fn a_covered_wall_keeps_its_odd_angle() {

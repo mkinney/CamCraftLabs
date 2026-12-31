@@ -294,6 +294,7 @@
   "reader.no_start": "no se puede iniciar el lector STEP ({error}); constrúyalo con `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "Lector STEP: sin stdin",
   "reader.output": "Salida del lector STEP: {error}",
+  "relief.round_wall": "hallazgo {n}: una pared de esta esquina es redonda; un alivio de esquina es para dos paredes planas",
   "report.faces.one": "{n} cara",
   "report.faces.other": "{n} caras",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | radio de herramienta {radius} mm",

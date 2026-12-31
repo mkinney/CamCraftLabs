@@ -294,6 +294,7 @@
   "reader.no_start": "STEPリーダーを起動できません（{error}）。`docker build -t {image} tools/step-reader` でビルドしてください",
   "reader.no_stdin": "STEPリーダー：stdin がありません",
   "reader.output": "STEPリーダーの出力：{error}",
+  "relief.round_wall": "指摘事項 {n}: このコーナーの壁の一つが丸い壁です。コーナーリリーフは二つの平らな壁のためのものです",
   "report.faces.one": "{n} 面",
   "report.faces.other": "{n} 面",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | 工具半径 {radius} mm",

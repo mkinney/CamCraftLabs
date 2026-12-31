@@ -294,6 +294,7 @@
   "reader.no_start": "无法启动 STEP 读取器（{error}）；请用 `docker build -t {image} tools/step-reader` 构建",
   "reader.no_stdin": "STEP 读取器：没有 stdin",
   "reader.output": "STEP 读取器输出：{error}",
+  "relief.round_wall": "检查发现 {n}：该拐角有一面侧壁是圆弧面；拐角避让适用于两面平侧壁",
   "report.faces.one": "{n} 个面",
   "report.faces.other": "{n} 个面",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | 刀具半径 {radius} mm",

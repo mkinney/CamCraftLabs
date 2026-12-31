@@ -32,7 +32,8 @@ pub fn walls(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
     }
 }
 
-fn wall(brep: &Brep, e: &Edge, k: usize) -> Option<Wall> {
+/// The wall of the edge `e` on its face number `k`.
+pub(crate) fn wall(brep: &Brep, e: &Edge, k: usize) -> Option<Wall> {
     let f = brep.faces.get(*e.faces.get(k)?)?;
     let along = edge_dir(e);
     match f.kind.as_str() {

@@ -6,14 +6,36 @@ use crate::access::{self, Access};
 use crate::bodies;
 use crate::brep::{Brep, Edge, Face, edge_dir, edge_len};
 use crate::cornergeo::{self, Wall};
+use crate::cornerrun::Runs;
 use crate::geom::{Mesh, Tri, V, add, cross, dot, len, ray_tri, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
 use crate::squarefit;
 use crate::text::{f1, sentences, tr};
 
-/// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
-type Corner = (usize, V);
+/// What makes a corner another problem than its neighbours: each kind has its own measured value, so
+/// "fix all like this" never takes one of another kind.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Kind {
+    /// Between two flat walls that the tool touches.
+    Flat,
+    /// Beside a round wall or another curved one.
+    Round,
+    /// Beside a flat that is too short for the tool, so the walls after it count too.
+    Short,
+}
+
+/// A sharp inside corner.
+#[derive(Debug, Clone, Copy)]
+struct Corner {
+    /// Its edge, an index in `brep.edges`.
+    edge: usize,
+    /// The tool axis that it runs along.
+    axis: V,
+    kind: Kind,
+    /// The tool leaves less than [`LEFT`] in it.
+    little: bool,
+}
 
 /// A corner counts when the smallest tool leaves at least this much material in it, in mm: a wall
 /// that bends by a few degrees is milled within any usual tolerance. Our own number
@@ -23,6 +45,14 @@ const LEFT: f64 = 0.1;
 /// 60 is the corner of a hexagon, which something has to fit into; 45, that of an octagon, can be a
 /// round wall drawn with flats. Our own number (docs/decisions/1635-corners.md).
 const REAL_CORNER: f64 = 50.0;
+/// A corner of that turn that is drawn in small flats counts in the same way when the tool leaves at
+/// least this share of what it leaves without the flats. In a round of radius r the tool leaves the
+/// share 1 - r/R, so one of more than half the radius of the tool is none. Our own number
+/// (docs/decisions/1635-corners.md).
+const SHARE: f64 = 0.5;
+/// The walls after a short flat make the corner another one when the tool leaves more than this many
+/// times what the two walls beside it make it leave.
+const MORE: f64 = 1.1;
 
 /// The walls of the edge at its middle when it is a straight inside corner, between flat or round
 /// walls (CamCraftLabs#1635).
@@ -52,34 +82,63 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
 
 /// The sharp inside corners: a concave edge that runs along a tool axis, with the void closed on at
 /// least three sides across that axis, or with no tool from a side that can cut it
-/// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has.
+/// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has. Bends with only
+/// small flats between them count together (cornerrun.rs).
 fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
     let frame = brep.frame();
+    let mut runs = None;
     for (i, e) in brep.edges.iter().enumerate() {
         let Some(walls) = sharp_edge(brep, e) else {
             continue;
         };
         let (fa, fb) = (e.faces[0], e.faces[1]);
-        // The corner counts for a direction that runs along the edge and that reaches both walls.
         let d = edge_dir(e);
-        let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
-            dot(**t, d).abs() > 0.9999
-                && acc.face_reach(fa, *k) >= 0.5
-                && acc.face_reach(fb, *k) >= 0.5
-        }) else {
-            continue;
-        };
-        let [na, nb] = walls.map(|w| w.normal);
-        let left = cornergeo::left(&walls, s.tool_min_radius) >= LEFT;
-        // A slight bend is none, open or closed (CamCraftLabs#1636).
-        if !left && cornergeo::turn(&walls).to_degrees() < REAL_CORNER {
+        let along = |t: &V| dot(*t, d).abs() > 0.9999;
+        if !s.directions.iter().any(along) {
             continue;
         }
+        let [na, nb] = walls.map(|w| w.normal);
+        let alone = cornergeo::left(&walls, s.tool_min_radius);
+        let run = runs
+            .get_or_insert_with(|| Runs::new(brep))
+            .left(i, &walls, s.tool_min_radius)
+            .unwrap_or_default();
+        let left = alone.max(run.most) >= LEFT;
+        let real = cornergeo::turn(&walls).to_degrees() >= REAL_CORNER
+            || run.turn >= REAL_CORNER && run.share >= SHARE;
+        // A slight bend is none, open or closed (CamCraftLabs#1636).
+        if !left && !real {
+            continue;
+        }
+        // The corner counts for a direction that runs along the edge and that reaches both walls, or
+        // the two that the tool touches: it has no room in front of a tiny flat in a narrow corner.
+        let short = run.most > MORE * alone;
+        let reached =
+            |k: usize, faces: [usize; 2]| faces.iter().all(|f| acc.face_reach(*f, k) >= 0.5);
+        let Some((_, axis)) =
+            s.directions.iter().enumerate().find(|(k, t)| {
+                along(t) && (reached(*k, [fa, fb]) || short && reached(*k, run.faces))
+            })
+        else {
+            continue;
+        };
         if enclosed(frame, mesh, e.mid, na, nb, *axis)
             || left && !cut_from_a_side(mesh, e, na, nb, s)
         {
-            out.push((i, *axis));
+            let flat = |f: &usize| brep.faces.get(*f).is_some_and(|f| f.kind == "plane");
+            out.push(Corner {
+                edge: i,
+                axis: *axis,
+                kind: if !e.faces.iter().all(flat) {
+                    Kind::Round
+                } else if short {
+                    Kind::Short
+                } else {
+                    Kind::Flat
+                },
+                little: !left,
+            });
         }
     }
     out
@@ -105,9 +164,9 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                 .collect();
             let hidden = edges.iter().any(|i| {
                 let e = &brep.edges[*i];
-                along(e) && sharp_edge(brep, e).is_some() && !found.iter().any(|(j, _)| j == i)
+                along(e) && sharp_edge(brep, e).is_some() && !found.iter().any(|c| c.edge == *i)
             });
-            if !hidden && !found.iter().any(|(i, _)| edges.contains(i)) {
+            if !hidden && !found.iter().any(|c| edges.contains(&c.edge)) {
                 continue;
             }
             // `part` keeps the edges of the body in their order.
@@ -115,15 +174,16 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
             let mesh = Mesh::from_brep(&part);
             if hidden {
                 let acc = access::compute(&mesh, s);
-                for (i, axis) in sharp_corners(&part, &mesh, &acc, s) {
-                    if let Some(i) = edges.get(i).filter(|i| !found.iter().any(|(j, _)| j == *i)) {
-                        found.push((*i, axis));
+                for c in sharp_corners(&part, &mesh, &acc, s) {
+                    let edge = edges.get(c.edge).copied();
+                    if let Some(edge) = edge.filter(|i| !found.iter().any(|c| c.edge == *i)) {
+                        found.push(Corner { edge, ..c });
                     }
                 }
             }
             *slot = Some(mesh);
         }
-        found.sort_by_key(|(i, _)| *i);
+        found.sort_by_key(|c| c.edge);
     }
     let ends = if found.is_empty() {
         Vec::new()
@@ -131,12 +191,17 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         squarefit::square_ends(brep)
     };
     let mut out = Vec::new();
-    for (i, axis) in found {
+    for c in found {
+        let (i, axis) = (c.edge, c.axis);
         let e = &brep.edges[i];
         let (fa, fb) = (e.faces[0], e.faces[1]);
         let own = all.of.get(fa).and_then(|k| alone.get(*k)?.as_ref());
         let why = squarefit::why(brep, own.unwrap_or(mesh), i, &ends, s);
-        let extra = tr!("corner.sharp.why", r = s.tool_min_radius);
+        let mut extra = tr!("corner.sharp.why", r = s.tool_min_radius);
+        if c.little {
+            let little = tr!("sharp.corner.little", least = LEFT, deg = REAL_CORNER);
+            extra = sentences(&[extra, little]);
+        }
         let met: &[&str] = if why.is_some() { &[SQUARE_PART] } else { &[] };
         out.push(hit_with(
             rules,
@@ -152,7 +217,11 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                 ),
                 detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
                 measure: Some((
-                    tr!("corner.sharp.measure"),
+                    match c.kind {
+                        Kind::Flat => tr!("corner.sharp.measure"),
+                        Kind::Round => tr!("sharp.corner.round"),
+                        Kind::Short => tr!("sharp.corner.short"),
+                    },
                     tr!("corner.sharp.limit", r = s.tool_min_radius),
                 )),
                 extra: match why {

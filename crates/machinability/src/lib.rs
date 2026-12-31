@@ -30,6 +30,8 @@ pub mod closeup;
 mod command;
 pub mod coolant;
 pub mod cornergeo;
+mod cornerpath;
+mod cornerrun;
 pub mod corners;
 pub mod cornerwall;
 pub mod cyl;

@@ -1,5 +1,5 @@
-//! Upright inside corners beside round walls, slight bends of closed walls, and walls that are
-//! turned in plan, read from STEP (CamCraftLabs#1635, CamCraftLabs#1636, CamCraftLabs#1639).
+//! Upright inside corners beside round walls, slight bends of closed walls, and walls that stand
+//! at an angle in plan, read from STEP (CamCraftLabs#1635, CamCraftLabs#1636, CamCraftLabs#1639).
 //! The amount that a tool leaves is worked out by hand: its middle lies its radius R from a flat
 //! wall, r - R from the axis of a hollow round wall and r + R from that of one that stands out.
 //! Provenance: our own parts and plane geometry.
@@ -38,7 +38,7 @@ fn corners(a: &Analysis) -> Vec<Q> {
 }
 
 /// `opening` in a plate has its sharp corners at `want` and no others: as a window and as a
-/// pocket, at every turn, with every mesh, for a smallest tool of radius `r`.
+/// pocket, at every angle, with every mesh, for a smallest tool of radius `r`.
 fn check(name: &str, opening: &[Pt], r: f64, want: &[Q]) {
     for deg in TURNS {
         for floor in [0.0, 4.0] {
@@ -46,7 +46,7 @@ fn check(name: &str, opening: &[Pt], r: f64, want: &[Q]) {
             let step = plate(&turned(&rect(90.0, 70.0), deg), &inner, 10.0);
             for mesh in MESHES {
                 let got = corners(&rated(&step, mesh, r));
-                let what = format!("{name}, turned {deg}, floor {floor}, mesh {mesh}: {got:?}");
+                let what = format!("{name}, rotated {deg}, floor {floor}, mesh {mesh}: {got:?}");
                 assert_eq!(got.len(), want.len(), "{what}");
                 for w in turned(&lines(want), deg) {
                     let near = |g: &Q| (g[0] - w.p[0]).hypot(g[1] - w.p[1]) < 1e-3;
@@ -163,9 +163,9 @@ fn square_and_hexagon_corners_stay_with_a_very_small_tool() {
 }
 
 /// The block of CamCraftLabs#1639 has one side that runs 5 mm in over its width of 40, and nothing
-/// else to say. A pocket turned in the plate has only its corners.
+/// else to say. A pocket rotated in the plate has only its corners.
 #[test]
-fn an_upright_wall_turned_in_plan_is_no_odd_angle() {
+fn an_upright_wall_at_an_angle_in_plan_is_no_odd_angle() {
     let block = lines(&[[0.0, 0.0], [60.0, 0.0], [55.0, 40.0], [0.0, 40.0]]);
     let a = rated(&plate(&block, &[], 20.0), 0.1, 3.0);
     assert_eq!(count(&a, "MACH-ODD-ANGLE"), 0, "{:?}", a.report.findings);

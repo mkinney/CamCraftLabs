@@ -1,6 +1,6 @@
 //! Flat walls that the side of an end mill cuts in a setup of the plan (CamCraftLabs#1639): the tool
-//! runs along the wall and nothing stands over it. Such a wall may be turned in plan by any angle;
-//! the part is not tilted for it.
+//! runs along the wall and nothing stands over it. Such a wall may stand at any angle in plan; the
+//! part is not tilted for it.
 //! Provenance: our own ray casting on the mesh; that the side of an end mill cuts a wall along its
 //! axis is general shop practice.
 
@@ -10,7 +10,8 @@ use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, dot, scale};
 use crate::settings::Settings;
 
-/// The rays start this far in front of the wall, in mm.
+/// The rays start this far in front of the wall, in mm, or half way to the wall opposite where that
+/// one is nearer, as at the root of a narrow V.
 const GAP: f64 = 0.05;
 /// A wall is open along a direction with this share of its area, as a face is reached (access.rs).
 const OPEN: f64 = 0.98;
@@ -63,8 +64,15 @@ pub fn cut_by_the_side(
         if up.is_empty() && sides.is_empty() {
             continue;
         }
-        let from = add(sample.p, scale(sample.n, GAP));
-        let open = |ways: &[V]| ways.iter().any(|d| !mesh.blocked(from, *d));
+        let ahead = |gap: f64| add(sample.p, scale(sample.n, gap));
+        let free = |ways: &[V], from: V| ways.iter().any(|d| !mesh.blocked(from, *d));
+        let open = |ways: &[V]| {
+            free(ways, ahead(GAP))
+                || !ways.is_empty()
+                    && mesh
+                        .hit(ahead(1e-6), sample.n)
+                        .is_some_and(|(t, _)| t < 2.0 * GAP && free(ways, ahead(t / 2.0)))
+        };
         let upright = open(up);
         let planned = upright || open(sides);
         if let Some(sum) = area.get_mut(sample.face) {
@@ -84,7 +92,7 @@ pub fn cut_by_the_side(
     }
 }
 
-/// The directions of `all` that run up or down: the axis that a part is turned about in plan
+/// The directions of `all` that run up or down: the axis that a part is rotated about in plan
 /// (frame.rs).
 fn vertical(all: &[V]) -> Vec<V> {
     let up = |d: &&V| dot(**d, [0.0, 0.0, 1.0]).abs() > 0.9999;

@@ -27,7 +27,9 @@ pub const RADIUS_FACTOR: f64 = 1.3;
 pub enum Pick {
     All,
     Numbers(Vec<usize>),
-    /// Every finding of the same group as this one (same rule, measured value and limit).
+    /// This finding, which comes first, and every other one of its group (same rule, measured value
+    /// and limit). A corner beside a round wall, or beside a flat that is too short for the tool, has
+    /// its own measured value (corners.rs), so it is never in one group with a plain corner.
     Like(usize),
 }
 
@@ -93,9 +95,8 @@ pub fn targets(brep: &Brep, a: &Analysis, rule: &str, pick: &Pick) -> Result<Vec
         }
         Pick::Like(n) => {
             let key = group_key(of_rule(*n)?);
-            (1..=list.len())
-                .filter(|m| group_key(&list[m - 1]) == key)
-                .collect()
+            let others = (1..=list.len()).filter(|m| m != n && group_key(&list[m - 1]) == key);
+            std::iter::once(*n).chain(others).collect()
         }
     };
     if numbers.is_empty() {

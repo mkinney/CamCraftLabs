@@ -2,6 +2,8 @@
 //! the tests of upright corners. Provenance: our own code on the writer in `stepgen`.
 #![allow(dead_code)] // each test file compiles this module for itself
 
+pub mod steps;
+
 use crate::stepgen::{P, Step, X, Z};
 use std::f64::consts::PI;
 
@@ -34,7 +36,7 @@ pub fn lines(p: &[Q]) -> Vec<Pt> {
     p.iter().map(|q| line(q[0], q[1])).collect()
 }
 
-/// The outline turned `deg` degrees about the origin.
+/// The outline rotated by `deg` degrees about the origin.
 pub fn turned(all: &[Pt], deg: f64) -> Vec<Pt> {
     let (s, c) = deg.to_radians().sin_cos();
     let to = |q: Q| [c * q[0] - s * q[1], s * q[0] + c * q[1]];

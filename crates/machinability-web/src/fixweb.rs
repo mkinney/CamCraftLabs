@@ -52,9 +52,10 @@ fn fixed(name: &str, text: &str, r: &Request, options: &str) -> Result<Value, St
     let before_brep = step::read(text)?;
     let before = machinability::analyze(name, &before_brep, &s)?;
     let mut targets = fix::targets(&before_brep, &before, &r.rule, &pick)?;
-    // The page's fillet is for two flat walls: "all" and "like" leave a corner beside a round wall
-    // in the list, and a corner chosen by its number is refused with the reason (CamCraftLabs#1635).
-    if !matches!(pick, Pick::Numbers(_)) && targets.iter().any(|t| t.round.is_none()) {
+    // The page's fillet is for two flat walls: "all" leaves a corner beside a round wall in the list.
+    // One that is chosen, by its number or with all like it, is refused with the reason
+    // (CamCraftLabs#1635).
+    if pick == Pick::All && targets.iter().any(|t| t.round.is_none()) {
         targets.retain(|t| t.round.is_none());
     }
     let corners: Vec<_> = targets.iter().map(|t| t.at).collect();
