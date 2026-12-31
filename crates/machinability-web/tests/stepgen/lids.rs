@@ -24,6 +24,9 @@ pub enum Shape {
     Piece(f64, f64, bool),
     /// A whole ring (torus) about the axis, its tube of this radius: `near` is free inside it.
     Ring(f64),
+    /// The same ring in two faces that meet at these two angles round the tube, in degrees: 0 is
+    /// the outside of the ring, 90 its top. The second is the larger one, by less than 360.
+    Strips(f64, [f64; 2]),
 }
 
 /// A body whose nearest point is `near` from the axis of the hole, in the direction `turn`
@@ -110,6 +113,7 @@ impl Lid {
                 ]
             }
             Shape::Piece(r, lean, spline) => self.piece(s, z, (r, lean), spline),
+            Shape::Strips(t, at) => self.strips(s, z, t, at),
             Shape::Ring(t) => {
                 let (far, o) = (self.near + t, [MID, MID, z + t]);
                 let v = s.vertex([MID + far + t, MID, z + t]);
@@ -120,6 +124,24 @@ impl Lid {
                 vec![s.face(side, true, &round)]
             }
         }
+    }
+
+    /// The faces of a ring of [`Shape::Strips`], from the height `z` up.
+    fn strips(&self, s: &mut Step, z: f64, t: f64, at: [f64; 2]) -> Vec<usize> {
+        let (far, up) = (self.near + t, z + t);
+        let ends = at.map(|deg| {
+            let (sin, cos) = deg.to_radians().sin_cos();
+            let (r, level) = (far + t * cos, up + t * sin);
+            let v = s.vertex([MID + r, MID, level]);
+            (v, s.arc(v, v, [MID, MID, level], Z, X, r))
+        });
+        let mut face = |(v, low): ((usize, P), usize), (w, high): ((usize, P), usize)| {
+            let seam = s.arc(v, w, [MID + far, MID, up], [0.0, -1.0, 0.0], X, t);
+            let side = s.torus([MID, MID, up], Z, X, far, t);
+            let round = [(low, true), (seam, true), (high, false), (seam, false)];
+            s.face(side, true, &round)
+        };
+        vec![face(ends[0], ends[1]), face(ends[1], ends[0])]
     }
 
     /// An upright prism over the corners (out, beside), counter-clockwise.

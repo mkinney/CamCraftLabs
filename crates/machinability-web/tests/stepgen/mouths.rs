@@ -20,6 +20,10 @@ pub enum Top {
     Bar(f64, f64),
     /// It is level, and the mouth of the hole is rounded with this radius: no countersink.
     Round(f64),
+    /// It rises as a slope does, by the first angle, and the mouth is a part of a round of the second
+    /// radius that is tangent to the hole. The round starts the third length under the top, at the
+    /// axis, and runs out through the top: no countersink.
+    Shallow(f64, f64, f64),
 }
 
 /// The hole and its mouth.
@@ -36,7 +40,7 @@ impl Top {
     /// The height at `x` from the axis of the hole, and its slope there.
     fn at(self, x: f64) -> (f64, f64) {
         match self {
-            Top::Slope(deg) => {
+            Top::Slope(deg) | Top::Shallow(deg, ..) => {
                 let steep = deg.to_radians().tan();
                 (HIGH + steep * x, steep)
             }
@@ -66,7 +70,48 @@ fn rim(top: Top, (r, low, k): (f64, f64, f64), t: f64) -> (f64, f64) {
     (far, -k * steep * far * sin / (1.0 - k * steep * cos))
 }
 
+/// The same as [`rim`] for a round of the radius `round` that starts at the height `low`, tangent to
+/// a hole of the radius `r`. Not a number where the round does not reach the top.
+fn shallow_rim(top: Top, (r, low, round): (f64, f64, f64), t: f64) -> (f64, f64) {
+    let (sin, cos) = t.sin_cos();
+    let mut far = r;
+    for _ in 0..200 {
+        let up = top.at(far * cos).0 - low;
+        let next = r + up * up / (round + (round * round - up * up).sqrt());
+        let step = next - far;
+        far = next;
+        if step.abs() < 1e-14 {
+            break;
+        }
+    }
+    let (z, steep) = top.at(far * cos);
+    let up = z - low;
+    let k = up / (round * round - up * up).sqrt();
+    let good = up > 0.0 && k * steep.abs() < 0.9;
+    let far = if good { far } else { f64::NAN };
+    (far, -k * steep * far * sin / (1.0 - k * steep * cos))
+}
+
 impl Mouth {
+    /// The angle in degrees by which the round of a shallow mouth turns at most; None when it does
+    /// not come out of the top inside the block all round the hole.
+    pub fn turn(&self) -> Option<f64> {
+        let Top::Shallow(_, round, deep) = self.top else {
+            return None;
+        };
+        let mut most = 0.0_f64;
+        for i in 0..360 {
+            let t = f64::from(i).to_radians();
+            let far = shallow_rim(self.top, (self.r, HIGH - deep, round), t).0;
+            if far.is_nan() || far > MID - 1.0 {
+                return None;
+            }
+            let up = self.top.at(far * t.cos()).0 - HIGH + deep;
+            most = most.max((up / round).asin().to_degrees());
+        }
+        Some(most)
+    }
+
     /// The height where the cone starts and how much it widens for each mm; None when the cone does
     /// not come out of the top inside the block.
     pub fn cone(&self) -> Option<(f64, f64)> {
@@ -124,6 +169,7 @@ impl Mouth {
         let (mut from, mut ring) = (start, bottom);
         let low = match self.top {
             Top::Round(round) => Some(HIGH - round),
+            Top::Shallow(_, _, deep) => Some(HIGH - deep),
             _ => cone.map(|c| c.0),
         };
         if let Some(low) = low {
@@ -145,7 +191,10 @@ impl Mouth {
         // The rim: on the cone, or on the wall of the hole itself.
         let (low, k) = cone.unwrap_or((0.0, 0.0));
         let at = |t: f64| {
-            let (far, more) = rim(self.top, (r, low, k), t);
+            let (far, more) = match self.top {
+                Top::Shallow(_, round, deep) => shallow_rim(self.top, (r, HIGH - deep, round), t),
+                _ => rim(self.top, (r, low, k), t),
+            };
             let (sin, cos) = t.sin_cos();
             let (z, steep) = self.top.at(far * cos);
             let dx = more * cos - far * sin;
@@ -162,6 +211,14 @@ impl Mouth {
             .collect();
         let end = s.vertex(points[0].0);
         let edge = s.smooth_ring(end, &points);
+        if let Top::Shallow(_, round, deep) = self.top {
+            let low = HIGH - deep;
+            let middle = on(r + round, low);
+            let seam = s.arc(from, end, middle, Y, [-1.0, 0.0, 0.0], round);
+            let tube = s.torus(centre(low), Z, X, r + round, round);
+            faces.push(s.face(tube, true, &around(seam, edge, ring)));
+            return (faces, edge, bottom);
+        }
         let seam = s.line(from, end);
         let side = match self.sink {
             Some((included, _)) => s.cone(centre(low), Z, X, r, (included / 2.0).to_radians()),
@@ -196,7 +253,7 @@ impl Mouth {
                 let o = [MID - off, 0.0, HIGH - (r * r - off * off).sqrt()];
                 s.cylinder(o, Y, X, r)
             }
-            Top::Slope(deg) => {
+            Top::Slope(deg) | Top::Shallow(deg, ..) => {
                 let (sin, cos) = deg.to_radians().sin_cos();
                 s.plane(high[0].1, [-sin, 0.0, cos], Y)
             }

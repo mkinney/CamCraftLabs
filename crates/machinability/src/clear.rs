@@ -18,6 +18,12 @@ const ON: f64 = 1e-4;
 /// 0.3 rad at most, so what lies between two of them is off by less than 1e-4 of the radius.
 const BETWEEN: usize = 32;
 
+/// Corners of a round nearer to each other than twice this share of the radius of its tube do not
+/// tell where the middle of the tube is: the arc between them turns by 0.1 degrees (our own bound).
+const SHORT: f64 = 1e-3;
+/// A facet smaller than this share of the largest one of its face may point anywhere (our own bound).
+const SLIVER: f64 = 0.01;
+
 /// A face whose corners all lie further from the axis than this many radii of the hole has no line
 /// inside its circle: one step of the mesh would have to span two thirds of a half turn.
 const FAR: f64 = 2.0;
@@ -162,8 +168,8 @@ fn border(f: &Face) -> Vec<[V; 2]> {
 }
 
 /// The least radius of the round `f`, a torus about the axis of `at` with all of `corners` on it;
-/// None when they do not tell it to `same`.
-fn inmost(f: &Face, at: &Frame, corners: &[V], same: f64) -> Option<f64> {
+/// None when they do not tell it.
+fn inmost(f: &Face, at: &Frame, corners: &[V]) -> Option<f64> {
     let (tube, hollow) = (f.radius?, f.concave?);
     let seen: Vec<Round> = corners.iter().map(|p| at.round(*p)).collect();
     let low = seen.iter().min_by(|a, b| a.r.total_cmp(&b.r))?;
@@ -171,35 +177,45 @@ fn inmost(f: &Face, at: &Frame, corners: &[V], same: f64) -> Option<f64> {
     // The two circles of the radius `tube` through both; the metal tells which one it is.
     let (dr, dz) = (high.r - low.r, high.high - low.high);
     let half = dr.hypot(dz) / 2.0;
-    // A corner may lie `ON` off the surface, which turns the line through both by `ON / half` and
-    // moves the middle of the tube by `tube` times that. The corners of a whole ring are what the
-    // mesh leaves of its seam: one circle, where `half` is rounding and the middle is anywhere.
-    if tube * ON > same * half {
-        return None;
-    }
-    let up = (tube * tube - half * half).max(0.0).sqrt() / (2.0 * half);
+    let long = (tube * tube - half * half).max(0.0).sqrt();
     let mid = ((low.r + high.r) / 2.0, (low.high + high.high) / 2.0);
-    // The largest facet tells on which side of the surface the metal lies.
     let facet = |t: &[usize; 3]| {
         let [a, b, c] = [
             f.vertices.get(t[0])?,
             f.vertices.get(t[1])?,
             f.vertices.get(t[2])?,
         ];
-        let middle = scale(add(*a, add(*b, *c)), 1.0 / 3.0);
-        Some((cross(sub(*b, *a), sub(*c, *a)), middle))
+        let point = at.round(scale(add(*a, add(*b, *c)), 1.0 / 3.0));
+        let normal = cross(sub(*b, *a), sub(*c, *a));
+        let out = add(scale(at.x, point.turn.cos()), scale(at.y, point.turn.sin()));
+        Some((dot(normal, out), dot(normal, at.z), point))
     };
-    let facets = f.triangles.iter().filter_map(facet);
-    let (normal, middle) = facets.max_by(|a, b| len(a.0).total_cmp(&len(b.0)))?;
-    let point = at.round(middle);
-    let out = add(scale(at.x, point.turn.cos()), scale(at.y, point.turn.sin()));
-    let (nr, nz) = (dot(normal, out), dot(normal, at.z));
-    [up, -up].into_iter().find_map(|up| {
+    let facets: Vec<(f64, f64, Round)> = f.triangles.iter().filter_map(facet).collect();
+    if half < SHORT * tube {
+        // Too near each other to tell the middle of the tube. All corners of a whole ring are so:
+        // they are what the mesh leaves of its seam, one circle. But where each facet lies between
+        // them too, the face is a short strip, which rises over its chord by next to nothing.
+        let level = |p: &Round| (p.high - mid.1).abs() <= half + ON;
+        let strip = facets.iter().all(|x| level(&x.2) && x.2.r > low.r / 2.0);
+        return (strip && seen.iter().all(level)).then_some(low.r - (tube - long));
+    }
+    let up = long / (2.0 * half);
+    // Each facet tells on which side of the surface the metal lies, without the slivers.
+    let size = |(nr, nz, _): &(f64, f64, Round)| nr.hypot(*nz);
+    let largest = facets.iter().map(size).fold(0.0, f64::max);
+    let large: Vec<_> = facets
+        .iter()
+        .filter(|x| size(x) > SLIVER * largest)
+        .collect();
+    // Where they rule out neither, the ring may be the one that lies further in.
+    let fits = [up, -up].into_iter().filter_map(|up| {
         let (r, z) = (mid.0 - up * dz, mid.1 + up * dr);
         let on = |p: &Round| ((p.r - r).hypot(p.high - z) - tube).abs() < ON;
-        let away = nr * (point.r - r) + nz * (point.high - z) > 0.0;
-        (away != hollow && seen.iter().all(on)).then_some(r - tube)
-    })
+        let away = |(nr, nz, p): &&(f64, f64, Round)| nr * (p.r - r) + nz * (p.high - z) > 0.0;
+        let right = large.iter().all(|x| away(x) != hollow);
+        (right && seen.iter().all(on)).then_some(r - tube)
+    });
+    fits.reduce(f64::min)
 }
 
 /// The cones and rounds of `rims`, faces of `brep`, about the axis of the hole `g` that lie wholly
@@ -223,7 +239,7 @@ pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usi
             continue;
         }
         let clear = if f.kind == "torus" {
-            inmost(f, &at, &corners, same).is_some_and(|r| r >= circle)
+            inmost(f, &at, &corners).is_some_and(|r| r >= circle)
         } else {
             cone(brep, f, &at, &corners).is_some_and(|c| {
                 let of_cone = brep.edges.iter().filter(|e| e.faces.contains(&f.id));

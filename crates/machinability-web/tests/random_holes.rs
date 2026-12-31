@@ -11,32 +11,10 @@ use machinability::{Analysis, Settings, analyze};
 use machinability_web::step;
 use std::collections::BTreeMap;
 use std::fmt::Write;
+use stepgen::dice::Dice;
 use stepgen::lids::{Lid, Shape};
 use stepgen::mouths::{Mouth, Top};
 use stepgen::sloped::Along;
-
-/// SplitMix64 (Steele, Lea and Flood, 2014): the same numbers on each machine.
-struct Dice(u64);
-
-impl Dice {
-    fn roll(&mut self) -> f64 {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.0;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
-    }
-    fn from(&mut self, a: f64, b: f64) -> f64 {
-        a + (b - a) * self.roll()
-    }
-    /// As many between 0.01 and 0.1 as between 0.1 and 1.
-    fn scale(&mut self, a: f64, b: f64) -> f64 {
-        (self.from(a.ln(), b.ln())).exp()
-    }
-    fn pick<T: Copy>(&mut self, of: &[T]) -> T {
-        of[(self.roll() * of.len() as f64) as usize % of.len()]
-    }
-}
 
 /// What lies over a hole.
 #[derive(Debug, Clone, Copy, PartialEq)]
