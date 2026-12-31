@@ -1,8 +1,10 @@
 //! The tabs All and Pour while another design than the checked one is open (CamCraftLabs#1515). `changed`
 //! writes the rest of the panel (stale.rs) and has no fuel left for these long tables, so a second
 //! `design.changed` listener draws them: no row of the check on another design ([`page`]), and all
-//! of them again on the checked one ([`back`]). The step into the workspace there writes the same page over the
-//! panel and does not clear it: a cleared row loses its id and indent, which cost too much fuel to give back.
+//! of them again on the checked one ([`back`]). The step into the workspace there clears the panel of a
+//! design without a current check and draws the page without one (CamCraftLabs#1597); on the checked
+//! design it writes the same page over the panel and does not clear it: a cleared row loses its id and
+//! indent, which cost too much fuel to give back.
 //! Provenance: our own code.
 
 use crate::kept::{Failed, first_cells, first_lists};
