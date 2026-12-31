@@ -109,6 +109,7 @@
   "error.design_changed": "la conception a changé depuis son évaluation ; réévaluez-la",
   "error.field": "{field} : {reason}",
   "error.finding_number": "indiquez un numéro de constat (1, 2, ...)",
+  "error.folder_busy": "une autre exécution écrit sans cesse sa pièce dans le dossier de travail, donc celle-ci n'a pas pu lire la sienne ; rien n'a été modifié : relancez-la, avec moins d'exécutions en même temps",
   "error.intent.both": "indiqué et supprimé dans le même appel",
   "error.intent.field": "`{field}` n'est pas un champ d'intention ; les champs sont {fields}",
   "error.intent.object": "l'intention n'est pas un objet",

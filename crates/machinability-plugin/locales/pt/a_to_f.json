@@ -109,6 +109,7 @@
   "error.design_changed": "o projeto mudou desde a avaliação; avalie de novo",
   "error.field": "{field}: {reason}",
   "error.finding_number": "dê o número de um achado (1, 2, ...)",
+  "error.folder_busy": "outra execução continua a gravar a sua peça na pasta de trabalho, por isso esta não conseguiu ler a sua; nada foi alterado: execute de novo, com menos execuções ao mesmo tempo",
   "error.intent.both": "informado e removido na mesma chamada",
   "error.intent.field": "`{field}` não é um campo da intenção; os campos são {fields}",
   "error.intent.object": "a intenção não é um objeto",
