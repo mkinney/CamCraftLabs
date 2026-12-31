@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1629 test part 'shelled_box': an open-top box of 2 mm walls with rounded upright corners, shelled from a solid block: the walls run into each other and into the floor, so the part does not unroll to one flat piece and is no bent sheet. Our own design, from the report.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 15], [80, 0, 15], [0, 60, 15], [80, 60, 15]], "radius": 5}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 2}}
+  ]
+}

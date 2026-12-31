@@ -14,6 +14,8 @@ mod rings;
 mod turn;
 mod unroll;
 
+pub use unroll::Skin;
+
 pub(crate) use turn::revolved;
 
 use crate::brep::Brep;
@@ -252,6 +254,14 @@ fn saves(w: &OtherWay, volume: f64) -> bool {
         ("turn", Some([d, _, l])) => 1.0 - volume / (PI / 4.0 * d * d * l) < CHIPS,
         _ => true,
     }
+}
+
+/// The skin of the sheet of `sh` when it is unrolled (CamCraftLabs#1296), for the sheet check:
+/// a skin that closes on itself, a frame or a tube or a box whose walls run into each other and
+/// the floor, is no flat piece to cut and bend, so the part is no bent sheet (CamCraftLabs#1629).
+pub fn skin(brep: &Brep, sh: &Sheet) -> Result<Skin, String> {
+    let table = table()?;
+    Ok(unroll::skin(brep, sh, table.neutral_axis.k))
 }
 
 /// The other ways for this part, the one that fits best first. With the owner's machines in the

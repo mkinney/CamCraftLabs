@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1629 test part 'shelled_box_thick': the same open-top box with 4 mm walls and R8 upright corners; the walls run into each other and into the floor, so it is no bent sheet either. Our own design, from the report.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 15], [80, 0, 15], [0, 60, 15], [80, 60, 15]], "radius": 8}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 4}}
+  ]
+}

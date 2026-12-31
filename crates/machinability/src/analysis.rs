@@ -152,7 +152,13 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // One look for a sheet serves both: its rays are a good part of the work on a large part.
     let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
     let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
-    let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
+    // A skin that closes on itself speaks against a bent sheet (CamCraftLabs#1629): bends that
+    // close a ring, or that meet at a corner without a cut, are no flat piece to cut and bend.
+    let thin = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
+    let sheet = match thin {
+        Some(sh) if other_ways::skin(brep, &sh)? != other_ways::Skin::Closed => Some(sh),
+        _ => None,
+    };
     if let Some(sh) = &sheet {
         hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }

@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1629 test part 'notched_box': a box folded from 2 mm sheet, the four walls bent up from the floor at R4 outside (R2 inside), and the upright corners notched open: it unrolls to one flat piece, so it is bent sheet. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[40, 0, 0], [40, 60, 0], [0, 30, 0], [80, 30, 0]], "radius": 4}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 2}},
+    {"command": "solid.box", "params": {"length": 4, "width": 4, "height": 34, "corner": [-1, -1, -2], "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 4, "width": 4, "height": 34, "corner": [77, -1, -2], "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 4, "width": 4, "height": 34, "corner": [-1, 57, -2], "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 4, "width": 4, "height": 34, "corner": [77, 57, -2], "operation": "cut"}}
+  ]
+}

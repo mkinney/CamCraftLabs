@@ -1,0 +1,1 @@
+- A part is called a bent sheet only when it unrolls to one flat piece: a shelled box whose walls run into each other and the floor, and a ring of bends, are rated as milled parts with no sheet advice, while a box with notched corners, a hat and the L, U and Z keep theirs (CamCraftLabs#1629).
