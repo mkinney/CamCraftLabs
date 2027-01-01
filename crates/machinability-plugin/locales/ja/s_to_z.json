@@ -9,6 +9,8 @@
   "severity.note": "注記",
   "severity.unsafe": "危険",
   "severity.will_fail": "設計どおりに製作できない",
+  "sides.ask": "この部品は上面からは加工できません。「{button}」を押してください。",
+  "sides.not_now": "今は試すものがありません。このボタンは、上面から加工できない部品のためのものです。",
   "size.stock": "素材",
   "size.travel": "機械のストローク",
   "status.intent_changed": "設計の加工意図が変更されました。これを反映して評価するには「Check part」を押してください。",

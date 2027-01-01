@@ -221,15 +221,15 @@ pub fn say_first() -> Vec<(String, Cell)> {
 /// two rows, so the tabs never move under the mouse. The status stands right under the buttons of each
 /// tab, and then what they do now or why they are grey: that is in sight there, however far the table
 /// below is scrolled (CamCraftLabs#1498).
-pub const LAYOUT: [Widget; 23] = [
+pub const LAYOUT: [Widget; 24] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
     Widget::List { bind: "/summary" },
     Widget::Tabs(&[
         ("panel.tab.fix", 4),
         ("panel.tab.all", 10),
-        ("panel.tab.make_it", 16),
-        ("panel.tab.log", 20),
+        ("panel.tab.make_it", 17),
+        ("panel.tab.log", 21),
     ]),
     // One step at a time (CamCraftLabs#1386).
     Widget::Group(&[5, 6, 7, 8, 9]),
@@ -239,9 +239,10 @@ pub const LAYOUT: [Widget; 23] = [
     Widget::List { bind: "/say-fix" },
     table("/step", "panel.step"),
     // Everything the rating found, with the fixes of the chosen line and of the part.
-    Widget::Group(&[11, 12, 13, 14, 15]),
+    Widget::Group(&[11, 12, 13, 14, 15, 16]),
     Widget::Switched(&crate::manifest::FIX_BUTTONS),
     Widget::Switched(&crate::manifest::PART_BUTTONS),
+    Widget::Switched(&crate::manifest::SIDE_BUTTONS),
     STATUS,
     Widget::List { bind: "/say-all" },
     Widget::Table {
@@ -250,7 +251,7 @@ pub const LAYOUT: [Widget; 23] = [
         on_select: Some("show"),
     },
     // The Make it page (CamCraftLabs#1295): a click on a line opens its why.
-    Widget::Group(&[17, 18, 19]),
+    Widget::Group(&[18, 19, 20]),
     Widget::Switched(&crate::manifest::MAKE_BUTTONS),
     STATUS,
     Widget::Table {
@@ -259,7 +260,7 @@ pub const LAYOUT: [Widget; 23] = [
         on_select: Some("show"),
     },
     // Its file is in the ribbon.
-    Widget::Group(&[21, 22]),
+    Widget::Group(&[22, 23]),
     STATUS,
     table("/log", "panel.log"),
 ];

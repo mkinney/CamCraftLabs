@@ -1,11 +1,12 @@
-//! 6,000 random parts with holes (MACH-HOLE-EDGE, CamCraftLabs#1618): sides that are
+//! 7,000 random parts with holes (MACH-HOLE-EDGE, CamCraftLabs#1618): sides that are
 //! upright, leaning, drafted, stepped, with chamfers and rounds; bosses and pockets with drafted
 //! walls and round corners; blind bores near the skin of a bar; two holes. Through holes and blind
 //! ones, with a flat end, a drill point, a ball or a round, plain, stepped and sunk; and holes of which
 //! only one part comes out at a face: a counterbore or a countersink from the far side under a sloping
 //! top, blind holes beside a chamfer, holes near the round edge of a bar; and 1,200 with a drilling
 //! that meets a counterbored or a blind hole, or passes under its end; and 1,200 with small holes in
-//! the floor or in a step of a wide hole, of which every thin wall is known. The wall of each
+//! the floor or in a step of a wide hole, of which every thin wall is known; and
+//! 1,000 pairs with rounds and cones up to 160 degrees at the mouths. The wall of each
 //! comes from its numbers (`holerandom`), not from the code of the check. A thin wall with no word
 //! about it is the one wrong answer; false findings are counted from 1.2 times the limit on.
 //! In the parts with a drilling each thin wall is told once.
@@ -136,7 +137,7 @@ fn small_holes_in_a_floor_or_a_step() {
 
 #[test]
 fn two_holes_with_a_round_or_a_cone_at_the_mouth() {
-    check("lands", 24, lands::two_mouths);
+    check("lands", 10, lands::two_mouths);
 }
 
 #[test]

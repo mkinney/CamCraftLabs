@@ -9,6 +9,9 @@ use crate::holepart::{Bore, Cut, End, Outside, part};
 /// A wall this near the limit is told or not by rounding.
 const NEAR: f64 = 5e-3;
 
+/// The straight pieces of a round: they are off by q (1 - cos(90 / 64 degrees)), 0.0012 mm at R4.
+const PIECES: u32 = 32;
+
 /// The whole angle of a cone at a mouth (degrees).
 pub fn cone(n: &mut Random) -> f64 {
     if n.one_in(3) {
@@ -24,11 +27,11 @@ pub fn with_round(bore: &Bore, q: f64, from_top: bool) -> Vec<Line> {
     if q > 0.0 {
         let [t, r] = bore.wall[bore.wall.len() - 1];
         let point = |i: u32| {
-            let a = f64::from(i) / 200.0 * std::f64::consts::FRAC_PI_2;
+            let a = f64::from(i) / f64::from(PIECES) * std::f64::consts::FRAC_PI_2;
             let (t, r) = (t + q * a.sin(), r + q * (1.0 - a.cos()));
             [if from_top { t } else { -t }, r]
         };
-        lines.extend((0..200).map(|i| Line(point(i), point(i + 1))));
+        lines.extend((0..PIECES).map(|i| Line(point(i), point(i + 1))));
     }
     lines
 }

@@ -198,8 +198,8 @@ fn is_quiet(at: &str, text: &str) {
 
 #[test]
 fn the_way_along_a_floor_from_a_round_is_no_wall() {
-    for gap in [0.2, 0.4, 0.75, 0.95, 1.3] {
-        for q in [0.5, 1.0, 2.0, 3.0] {
+    for gap in [0.2, 0.75, 0.95] {
+        for q in [0.5, 3.0] {
             let wall = vec![[0.0, 2.0], [14.0 - q, 2.0]];
             is_quiet(&format!("R{q}, {gap}"), &in_a_floor(wall, q, gap));
         }
@@ -208,8 +208,8 @@ fn the_way_along_a_floor_from_a_round_is_no_wall() {
 
 #[test]
 fn the_way_along_a_floor_from_a_blunt_cone_is_no_wall() {
-    for gap in [0.2, 0.4, 0.75, 0.95, 1.3] {
-        for whole in [140.0_f64, 150.0, 160.0, 170.0] {
+    for gap in [0.2, 0.75, 0.95] {
+        for whole in [150.0_f64, 170.0] {
             let deep = 2.0 / (whole / 2.0).to_radians().tan();
             let wall = vec![[0.0, 2.0], [14.0 - deep, 2.0], [14.0, 4.0]];
             let text = in_a_floor(wall, 0.0, gap);

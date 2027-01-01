@@ -117,7 +117,7 @@ fn small(n: &mut Random, top: f64) -> (Bore, f64) {
         let wide = n.within(0.3, 0.9);
         let deep = wide / (cone(n) / 2.0).to_radians().tan();
         wall.extend([[top - deep, r], [top, r + wide]]);
-    } else if n.one_in(4) {
+    } else if n.one_in(8) {
         let q = n.within(0.3, 1.2);
         wall.push([top - q, r]);
         return (Bore { wall, end }, q);

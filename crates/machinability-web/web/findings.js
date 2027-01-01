@@ -4,7 +4,7 @@
 // mark. Up and down move between the shown cards. Text is put in the page with textContent only.
 
 import { textDir } from "./bidi.js";
-import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, placeText, step } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, listed, placeText, step } from "./list.js";
 
 export const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 const LEGEND = { unsafe: "unsafe", will_fail: "cannot be made as designed", costly: "costly", note: "note" };
@@ -321,14 +321,15 @@ export function createFindings(ui, view, extra = () => null) {
   // Shows the findings of a new analysis (marks: the faces of each finding, same order; cards: the
   // analysis's card of each finding, same order, with its pictures and sources). empty: the item
   // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
-  function show(list, marks, cardsOfFindings = [], empty = null) {
+  // gone: the findings that are not listed (rotate.js, CamCraftLabs#1642).
+  function show(list, marks, cardsOfFindings = [], empty = null, gone = []) {
     findings = list;
     looks = cardsOfFindings;
-    cards = buildCards(list, marks);
+    cards = listed(buildCards(list, marks), gone);
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0 && empty) ui.list.append(empty);
+    if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
     choose(-1);
     refresh();
   }

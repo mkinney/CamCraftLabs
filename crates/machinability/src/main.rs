@@ -1,19 +1,20 @@
 //! `machinability analyze <file> [options]`, `machinability render`, `machinability fix` and
 //! `machinability mcp`. Provenance: our own CLI.
 
-use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
-use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::text::{t, tf};
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, finish, machines, material_list, mcp, page,
-    relief, relief_apply, render, shop, textout,
+    Settings, apply, finish, machines, material_list, mcp, page, rate_file, relief, relief_apply,
+    render, shop, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
 mod make_command;
+mod options;
+
+use options::{Coolants, numbers, setting};
 
 /// `what`, with the usage text after it.
 fn with_usage(what: String) -> String {
@@ -116,99 +117,6 @@ fn run_finishes(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn triple(text: &str) -> Result<[f64; 3], String> {
-    let n: Vec<f64> = text
-        .split(',')
-        .filter_map(|x| x.trim().parse().ok())
-        .collect();
-    match n.as_slice() {
-        [x, y, z] => Ok([*x, *y, *z]),
-        _ => Err(tf("cli.triple", &[("text", &text)])),
-    }
-}
-
-/// The coolant given with `--coolant` and the one of the `--machine`, kept apart until all
-/// arguments are read: the machine fills the coolant only when `--coolant` is not given
-/// (CamCraftLabs#290).
-#[derive(Default)]
-struct Coolants {
-    given: Option<Coolant>,
-    machine: Option<Coolant>,
-}
-
-impl Coolants {
-    fn apply(&self, s: &mut Settings) {
-        s.coolant = machines::coolant_for(self.machine, self.given);
-    }
-}
-
-/// Sets one analyze option; false when `a` is not one.
-fn setting(
-    a: &str,
-    value: &mut dyn FnMut(&str) -> Result<String, String>,
-    s: &mut Settings,
-    c: &mut Coolants,
-) -> Result<bool, String> {
-    match a {
-        "--directions" => s.directions = parse_directions(&value(a)?)?,
-        "--tool-min-radius" => {
-            s.tool_min_radius = value(a)?
-                .parse()
-                .map_err(|_| tf("cli.number", &[("option", &a)]))?
-        }
-        "--stock" => s.stock = Some(size("--stock", triple(&value(a)?)?)?),
-        "--travel" | "--machine" if s.travel.is_some() => {
-            return Err(t("cli.travel_twice").into());
-        }
-        "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
-        "--workholding-height" | "--tool-length" | "--min-drill" | "--vise-width" => {
-            let x = value(a)?
-                .parse::<f64>()
-                .map_err(|_| tf("cli.number_mm", &[("option", &a)]))?;
-            let x = length(a, x)?;
-            match a {
-                "--tool-length" => s.tool_length = Some(x),
-                "--min-drill" => s.min_drill = x,
-                "--vise-width" => s.vise_width = x,
-                _ => s.workholding_height = Some(x),
-            }
-        }
-        "--machine" => {
-            let m = machines::lookup(&value(a)?)?;
-            s.travel = Some(m.travel_mm);
-            c.machine = m.coolant;
-            // A machine with specs: its manual facts, cited in the findings (CamCraftLabs#572).
-            machinability::specs::pick(s, &m.id)?;
-        }
-        "--material" => {
-            s.material = machinability::material::lookup(&value(a)?)?.0;
-        }
-        "--coolant" => c.given = Some(machinability::coolant::parse(&value(a)?)?),
-        "--thread" => s.threads.push(parse_thread(&value(a)?)?),
-        "--bored-hole" => s
-            .bored_holes
-            .extend(numbers(&value(a)?).map_err(|_| t("cli.bored_hole"))?),
-        "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
-        "--hardened" => s.hardened = true,
-        "--square-fit" => s.square_fit = Some(true),
-        "--seal-face" => s.seal_faces.extend(numbers(&value(a)?)?),
-        "--own" => s.own = machinability::other_ways::parse_own(&value(a)?)?,
-        "--prototype" => s.prototype = true,
-        _ => return Ok(false),
-    }
-    Ok(true)
-}
-
-fn numbers(text: &str) -> Result<Vec<usize>, String> {
-    text.split(',')
-        .map(|x| {
-            x.trim()
-                .parse::<usize>()
-                .map_err(|_| tf("cli.finding", &[("text", &x)]))
-        })
-        .collect()
-}
-
 fn run_fix(args: &[String]) -> Result<(), String> {
     let mut s = Settings::default();
     let (mut file, mut rule, mut out, mut save, mut radius, mut format) =
@@ -298,6 +206,11 @@ fn run_fix(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Says at once that the other sides are tried (CamCraftLabs#1642), beside the result and not in it.
+fn say_trying() {
+    eprintln!("{}", machinability::rotate::trying());
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
@@ -341,7 +254,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     return Err(t("cli.view_and_page").into());
                 }
                 let view = render::View::parse(view.as_deref().unwrap_or("iso"))?;
-                let (b, a) = analyze_with_brep(&file, &s)?;
+                let (b, a) = rate_file(&file, &s, say_trying)?;
                 if as_page {
                     print!("{}", page::html(&b, &a));
                 } else {
@@ -349,8 +262,11 @@ fn run(args: &[String]) -> Result<(), String> {
                 }
                 return Ok(());
             }
-            let a = analyze_file(&file, &s)?;
-            match format.as_deref().unwrap_or("text") {
+            let format = format.as_deref().unwrap_or("text");
+            // JSON is for a program, which may read both outputs as one.
+            let say = if format == "json" { || {} } else { say_trying };
+            let (_, a) = rate_file(&file, &s, say)?;
+            match format {
                 "json" => println!(
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?

@@ -236,7 +236,7 @@
   "narrow.what": "型腔、槽或刻字（底面 {face}）宽 {width} mm，深 {depth} mm",
   "narrow.why": "刀具组中最小刀具的直径为 {tool} mm；此特征宽 {width} mm。",
   "near.at": "整个零件，{axis} 轴",
-  "near.at_turned": "整个零件，{axis} 轴，零件在工作台上转四分之一圈",
+  "near.at_turned": "整个零件，{axis} 轴，零件在工作台上旋转四分之一圈",
   "near.limit": "{limit} mm（{travel} mm 行程的 {percent}%）",
   "near.measure": "{used} mm（{percent}%）",
   "near.what": "{axis} 轴：行程 {travel} mm 中占用 {used}，{percent}%",

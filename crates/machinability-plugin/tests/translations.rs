@@ -156,13 +156,14 @@ fn an_action_and_a_count_of_places_have_one_name() {
         ("problems.place.other", "row.places.other"),
     ];
     for (id, en) in findings.english {
-        if id.starts_with("fix.action.") {
+        // The relief to one side has no entry of its own (CamCraftLabs#1642).
+        if id.starts_with("fix.action.") && *id != "fix.action.relieve_side" {
             let title = |(own, text): &&(&str, &str)| own.ends_with(".title") && text == en;
             let own = CATALOGS.english.iter().find(title);
             pairs.push((id, own.unwrap_or_else(|| panic!("no entry for {id}")).0));
         }
     }
-    assert_eq!(pairs.len(), 11);
+    assert_eq!(pairs.len(), 10);
     let mut found = Vec::new();
     for (tag, _) in CATALOGS.others {
         for (theirs, own) in &pairs {
