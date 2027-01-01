@@ -58,6 +58,7 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     let sizes = Sizes::load().map_err(|e| undrawn(invalid("jaws", e)))?;
     let mut part = read::part(STEP_FILE, &all, &parts)
         .map_err(undrawn)?
+        .and_then(Part::all_read)
         .map_err(|e| undrawn(PluginError::Unsupported(e)))?;
     if part.pending {
         return Err(undrawn(PluginError::Unsupported(t("fix.place").into())));

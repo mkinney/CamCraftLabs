@@ -77,7 +77,8 @@ pub(super) fn full_name(file: &str) -> Result<String, PluginError> {
 
 /// [`part`] for a fix: it needs the place that SolidCraft's commands work on.
 pub(super) fn to_fix(file: &str, all: &[String], parts: &[String]) -> Result<Part, PluginError> {
-    let part = part(file, all, parts)?.map_err(PluginError::Unsupported)?;
+    let part = part(file, all, parts)?.and_then(Part::all_read);
+    let part = part.map_err(PluginError::Unsupported)?;
     if part.known {
         Ok(part)
     } else {
@@ -87,6 +88,8 @@ pub(super) fn to_fix(file: &str, all: &[String], parts: &[String]) -> Result<Par
 
 /// The part that a fix changed.
 pub(super) fn fixed(all: &[String], parts: &[String]) -> Result<Part, PluginError> {
-    part(crate::fix::FIXED_FILE, all, parts)?
+    let after = part(crate::fix::FIXED_FILE, all, parts)?;
+    after
+        .and_then(Part::all_read)
         .map_err(|e| PluginError::Unsupported(crate::text::tf("fix.unreadable", &[("reason", &e)])))
 }

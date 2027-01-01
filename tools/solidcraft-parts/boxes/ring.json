@@ -1,0 +1,6 @@
+{
+  "note": "CamCraftLabs#1630 test part 'ring': a full ring, one torus face that ends nowhere. Our own design.",
+  "commands": [
+    {"command": "solid.torus", "params": {"major": 20, "minor": 5, "center": [0, 0, 0]}}
+  ]
+}

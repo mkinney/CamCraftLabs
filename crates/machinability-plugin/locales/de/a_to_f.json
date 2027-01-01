@@ -167,6 +167,7 @@
   "error.threads.unreadable": "die bestätigten Gewinde der Konstruktion sind nicht lesbar ({stored}); nehmen Sie sie mit „Confirm threads“, remove \"{all}\" heraus",
   "error.too_large": "die Konstruktion hat mehr als {most} Netzdreiecke, mehr als das Plugin annimmt. Exportieren Sie sie als STEP und nutzen Sie das Kommandozeilenwerkzeug",
   "error.true_false": "geben Sie true oder false an",
+  "error.unread_face": "Fläche {face} konnte nicht gelesen werden, deshalb geht das bei diesem Teil nicht.",
   "error.which": "geben Sie finding (eine Zahl) oder near ([x, y, z] in mm) an",
   "error.yes_no": "geben Sie yes oder no an, nicht `{value}`",
   "error.zero_or_more": "geben Sie eine Zahl von 0 oder mehr an",

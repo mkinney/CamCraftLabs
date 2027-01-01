@@ -193,11 +193,12 @@ export function createLinkBox({ input, button }, open) {
 // part from a link checked as if it were dropped. `pick()` claims this link as the newest one and
 // `fresh(mine)` says whether a newer file or link has come since; `useFile(file, how, link)` checks
 // a file; `clear(message)` stops showing the last result; `say(text)` writes the page's status line;
-// `check` is the page's rule for which files it takes (files.js notChecked).
-export function createLinkFlow({ input, button }, { pick, fresh, useFile, clear, say, check }) {
+// `check` is the page's rule for which files it takes (files.js notChecked). `address(path, link)`: the
+// page's address for a link or null, for a page that keeps more in it (the press of the moldability page).
+export function createLinkFlow({ input, button }, { pick, fresh, useFile, clear, say, check, address = pageAddress }) {
   // The page's address names the linked part being checked (?url=<link>), so that it can be shared;
   // any other file takes the link out of it again.
-  const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
+  const showAddress = (link) => history.replaceState(null, "", address(location.pathname, link));
   async function useLink(link) {
     const mine = pick();
     clear(`Getting the file from ${link}...`);

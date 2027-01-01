@@ -171,6 +171,7 @@
   "error.threads.unreadable": "подтверждённые резьбы проекта не читаются ({stored}); уберите их через «Confirm threads», remove \"{all}\"",
   "error.too_large": "у проекта больше {most} треугольников сетки — максимум, который берёт плагин. Экспортируйте в STEP и используйте инструмент командной строки",
   "error.true_false": "укажите true или false",
+  "error.unread_face": "Грань {face} не удалось прочитать, поэтому для этой детали это не работает.",
   "error.which": "укажите finding (число) или near ([x, y, z] в mm)",
   "error.yes_no": "укажите yes или no, а не `{value}`",
   "error.zero_or_more": "укажите число 0 или более",

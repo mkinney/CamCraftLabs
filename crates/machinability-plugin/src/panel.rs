@@ -6,6 +6,7 @@
 use crate::report::Cell;
 use crate::text::tf;
 use machinability::Analysis;
+use machinability::groups::capital;
 use machinability::text::full_stop;
 // The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
 // always had.
@@ -44,7 +45,15 @@ pub fn short_place(detail: &str) -> String {
 /// The lines of the rating (CamCraftLabs#309), kept with the list so that a click draws them again:
 /// the score sentence, then the rest: the setups and material, the part. Each is whole.
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
-    let s = a.bbox_size;
+    // Which bodies the rating checked, when the design has more than one (CamCraftLabs#1512).
+    let bodies_line = (bodies.len() > 1).then(|| tf("rating.bodies.many", &[("n", &bodies.len())]));
+    let Some(s) = a.bbox_size else {
+        // A face could not be read (CamCraftLabs#1630): the verdict, and why there is no number.
+        let texts = [capital(&a.verdict), a.setups_text.clone()];
+        let [verdict, why] = texts.map(|x| format!("{x}{}", full_stop()));
+        let first = std::iter::once(verdict).chain(bodies_line);
+        return first.chain([why]).collect();
+    };
     let sentences = [
         tf(
             "rating.score",
@@ -73,8 +82,6 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         ),
     ];
     let [score, rest @ ..] = sentences;
-    // Which bodies the rating checked, when the design has more than one (CamCraftLabs#1512).
-    let bodies_line = (bodies.len() > 1).then(|| tf("rating.bodies.many", &[("n", &bodies.len())]));
     // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer,
     // the tool and its passes only ("90 deg chamfer mill from the top, 1 pass per edge").
     let tools = a.tools.iter().map(|t| {

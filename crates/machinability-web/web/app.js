@@ -99,13 +99,14 @@ function showClean(clean) {
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
-  $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
+  // A part with a face that could not be read has no score and no size; the setups text says why.
+  $("score-value").textContent = a.score === null ? "No score" : `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
   showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
     `${apart(a.setups_text)}. ` +
     (a.setup_plan_text ? `Plan: ${apart(a.setup_plan_text)}. ` : "") +
-    `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
+    (a.bbox_size ? `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` : "") +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
   showHoldWays(document, $("hold-ways"), a);

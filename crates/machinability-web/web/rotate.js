@@ -8,8 +8,9 @@
 const STOPS = ["will_fail", "unsafe"];
 const isTop = (opts) => (opts?.directions ?? "top") === "top";
 
-// The other sides are asked for only when the check was from the top and the part cannot be made so.
-export const wanted = (r, opts) => isTop(opts) && r.analysis.report.findings.some((f) => STOPS.includes(f.severity));
+// The other sides are asked for only when the check was from the top and the part cannot be made so. Not with a
+// face that could not be read (CamCraftLabs#1630): nobody knows then what a tool reaches.
+export const wanted = (r, opts) => isTop(opts) && !r.analysis.unread?.length &&r.analysis.report.findings.some((f) => STOPS.includes(f.severity));
 
 // Asks the checker in a worker of its own: ask(name, bytes, options) gives {ok, rotate, check} or {ok: false,
 // error}. A newer question, and stop(), end the one that still runs; that one never answers.

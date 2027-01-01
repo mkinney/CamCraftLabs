@@ -184,6 +184,34 @@ fn a_fold_split_in_two_faces_is_one_closed_fold() {
     }
 }
 
+/// SolidCraft writes the round inside of the hem as two faces that meet at an edge: the part is the
+/// same bent sheet, and the hem counts in the length of its flat piece (CamCraftLabs#1629): 93.06 mm
+/// without it, its leg of 8 mm, and pi x (0.25 + 0.445 x 1.5).
+#[test]
+fn a_hem_in_two_faces_is_laid_flat_too() {
+    let (mut split, c, id) = split_fold(0.0);
+    let mut between = split.edges[0].clone();
+    between.faces = vec![c, id];
+    split.edges.push(between);
+    // The hem is on the inside of the bracket: the unrolling may start on the outside.
+    let mut outside = split.clone();
+    let below = |f: &&mut machinability::brep::Face| f.kind == "plane" && f.normal[1] < -0.999;
+    let base = outside.faces.iter_mut().filter(below);
+    let base = base.max_by(|a, b| a.area.total_cmp(&b.area));
+    base.expect("base").area += 0.01;
+    for (what, b) in [
+        ("one face", load("sheet_bracket")),
+        ("two faces", split),
+        ("from the outside", outside),
+    ] {
+        let a = analyze("hem", &b, &Settings::default()).expect("analyze");
+        assert_eq!(of(&a, "MACH-SHEET-PART").len(), 1, "{what}");
+        let bend = a.other_ways.iter().find(|w| w.id == "bend");
+        let long = bend.and_then(|w| w.size).expect(what)[2];
+        assert!((long - 103.94).abs() < 0.02, "{what}: {long}");
+    }
+}
+
 /// The bracket with its fold split in two faces, the second with its radius larger by `off`:
 /// the part, the first piece and the second.
 fn split_fold(off: f64) -> (Brep, usize, usize) {

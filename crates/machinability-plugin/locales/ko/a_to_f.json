@@ -167,6 +167,7 @@
   "error.threads.unreadable": "설계의 확인된 나사를 읽을 수 없습니다({stored}). Confirm threads에서 제거 항목에 \"{all}\"을(를) 입력하여 제거하세요",
   "error.too_large": "설계의 메시 삼각형이 플러그인이 받는 최댓값인 {most}개를 초과합니다. STEP으로 내보내고 명령행 도구를 사용하세요",
   "error.true_false": "true 또는 false를 입력하세요",
+  "error.unread_face": "면 {face}: 읽을 수 없어 이 파트에는 사용할 수 없습니다.",
   "error.which": "finding(수) 또는 near(mm의 [x, y, z])를 입력하세요",
   "error.yes_no": "yes 또는 no를 입력하세요, `{value}`은(는) 안 됩니다",
   "error.zero_or_more": "0 이상의 수를 입력하세요",

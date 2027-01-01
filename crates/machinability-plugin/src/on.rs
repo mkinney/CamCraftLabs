@@ -53,10 +53,18 @@ impl On {
 
 /// What the fixes can do on the rating `r` of a design with `bodies` bodies, whose list is `m`.
 pub fn of(r: &Rating, m: &Model, bodies: usize) -> On {
+    let whole = crate::whole(r.brep);
+    let rows = match &whole {
+        Ok(()) => ways::all(r, m, bodies),
+        // No button changes a part with an unread face (CamCraftLabs#1630).
+        Err(why) => ways::none(m, why),
+    };
     On {
         bodies,
-        rows: ways::all(r, m, bodies),
-        no_page: crate::make_it::few(r.brep.faces.len()).err(),
+        rows,
+        no_page: whole
+            .and_then(|()| crate::make_it::few(r.brep.faces.len()))
+            .err(),
     }
 }
 

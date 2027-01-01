@@ -37,6 +37,10 @@ test("only a part that cannot be made from the top asks for the other sides", ()
   assert.equal(wanted(result("costly", "note"), TOP), false);
   assert.equal(wanted(result(), TOP), false);
   assert.equal(wanted(result("will_fail"), { directions: "6" }), false);
+  // A face that could not be read: no side is known to help.
+  const unread = result("will_fail");
+  unread.analysis.unread = [3];
+  assert.equal(wanted(unread, TOP), false);
 });
 
 test("the hint is the first line, with its button and the count of what goes away", async () => {

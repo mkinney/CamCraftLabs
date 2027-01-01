@@ -1,1 +1,0 @@
-- In Japanese and Chinese, the tab **Fix** shows the first sentence of a rule's reason as its short reason, as in the other languages, and not the whole reason (CamCraftLabs#1107).

@@ -162,7 +162,7 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         let is_made = made(&from(&laid, top, free));
         say(hint["made"] == is_made, format!("{text} | made"));
         say(
-            real.setups == set.len(),
+            real.setups == Some(set.len()),
             format!("{text} | {}", real.setups_text),
         );
         return out;

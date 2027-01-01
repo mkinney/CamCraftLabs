@@ -109,9 +109,10 @@ pub fn failed(why: &str) -> Rotation {
 }
 
 /// Whether the other sides are worth a try: the check `a` was from the top only, and it says that
-/// the part cannot be made.
+/// the part cannot be made. Not with a face that could not be read (CamCraftLabs#1630): nobody knows then
+/// what a tool reaches, from any side.
 pub fn wanted(a: &Analysis, s: &Settings) -> bool {
-    s.directions == top_only() && is_stopped(a)
+    s.directions == top_only() && a.unread.is_empty() && is_stopped(a)
 }
 
 /// A finding says that the part cannot be made as designed.

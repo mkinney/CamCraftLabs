@@ -233,6 +233,18 @@ fn a_round_face_and_cuts_on_every_side_name_a_set_that_makes_it() {
     println!("{made} made, {hints} hints, {sets} with a set");
 }
 
+/// With a face that could not be read nobody knows what a tool reaches (CamCraftLabs#1630): no hint, also when
+/// another finding stops the part.
+#[test]
+fn a_part_with_an_unread_face_gets_no_hint() {
+    let s = Settings::default();
+    let b = reviewed();
+    let mut a = analyze("part", &b, &s).expect("analyze");
+    assert!(advise("part", &b, &a, &s, &|_| true).is_ok_and(|t| t.is_some()));
+    a.unread = vec![0];
+    assert_eq!(advise("part", &b, &a, &s, &|_| true), Ok(None));
+}
+
 /// A search that is stopped after any number of steps: a hint that leaves something open says that not all was
 /// tried, and none says that the part cannot be made.
 #[test]
