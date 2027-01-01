@@ -60,6 +60,31 @@ fn issue_smaller_pilot_eight_mm_deep_leaves_room() {
     assert!(bored(&h).is_empty());
 }
 
+/// A counterbore over a through hole: the axis runs into the open, so the bore has
+/// its chip room, however small the hole at the shoulder is (CamCraftLabs#1640).
+#[test]
+fn counterbore_over_a_through_hole_gets_no_bore_finding() {
+    let b = turned::part_cbore_through(11.2, 6.6, 7.0, 13.0);
+    let h = hits(&b, &Settings::default());
+    assert!(
+        bored(&h).is_empty(),
+        "{:?}",
+        h.iter()
+            .map(|h| h.finding.rule_id.clone())
+            .collect::<Vec<_>>()
+    );
+}
+
+/// A stepped blind bore with a short pilot keeps the finding, with the room measured
+/// below the shoulder (CamCraftLabs#1640).
+#[test]
+fn stepped_blind_bore_with_a_short_pilot_keeps_the_finding() {
+    let h = hits(&part(11.23, 20.0, 2.0, false, false), &Settings::default());
+    let f = &bored(&h)[0].finding;
+    assert_eq!(f.severity, Severity::Note);
+    assert_eq!(f.why.measured.as_deref(), Some("2.00 mm axial chip room"));
+}
+
 #[test]
 fn thresholds_and_cone_tips_are_measured_at_the_full_diameter_wall() {
     for cone in [false, true] {
