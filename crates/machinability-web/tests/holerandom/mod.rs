@@ -8,6 +8,7 @@ pub mod bars;
 pub mod blocks;
 pub mod crossings;
 pub mod floors;
+pub mod lands;
 pub mod mouths;
 
 use crate::holepart::{Bore, Cut, End};
@@ -358,8 +359,10 @@ pub fn bore(n: &mut Random, high: f64, from_top: bool) -> Bore {
             wall.extend([[at - cone, r], [at, wide], [up, wide]]);
         }
         1 if room > 2.0 => {
-            let deep = n.within(0.1, 0.4) * room;
-            let half = n.pick(&[30.0_f64, 41.0, 45.0, 60.0]).to_radians();
+            let half = n.pick(&[30.0_f64, 41.0, 45.0, 60.0, 70.0, 75.0, 80.0]);
+            let half = half.to_radians();
+            // A blunt one is no wider than four times the bore.
+            let deep = (n.within(0.1, 0.4) * room).min(3.0 * r / half.tan());
             wall.extend([[up - deep, r], [up, r + deep * half.tan()]]);
         }
         _ => wall.push([up, r]),

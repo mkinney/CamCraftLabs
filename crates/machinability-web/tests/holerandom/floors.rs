@@ -6,6 +6,7 @@
 //! parts; plane geometry.
 
 use super::blocks::both;
+use super::lands::{cone, with_round};
 use super::{LIMIT, Line, Random, Sample, ending, outline, upright};
 use crate::holepart::{Bore, Cut, End, Floored, Piece, Small, floored};
 
@@ -18,14 +19,14 @@ const NEAR: f64 = 5e-3;
 const LEAST: f64 = 0.14;
 
 /// A round part, turned about an upright axis at `at`.
-struct Turned {
-    at: [f64; 2],
-    lines: Vec<Line>,
+pub struct Turned {
+    pub at: [f64; 2],
+    pub lines: Vec<Line>,
 }
 
 impl Turned {
     /// The least way to another one, in the plane of the two axes.
-    fn from(&self, o: &Turned) -> f64 {
+    pub fn from(&self, o: &Turned) -> f64 {
         let e = (self.at[0] - o.at[0]).hypot(self.at[1] - o.at[1]);
         let (a, b) = (both(&self.lines, 0.0), both(&o.lines, e));
         let all = a.iter().flat_map(|p| b.iter().map(move |q| p.apart(q)));
@@ -33,7 +34,7 @@ impl Turned {
     }
 
     /// The two meet at some height.
-    fn meets(&self, o: &Turned) -> bool {
+    pub fn meets(&self, o: &Turned) -> bool {
         let e = (self.at[0] - o.at[0]).hypot(self.at[1] - o.at[1]);
         self.lines.iter().any(|p| {
             o.lines.iter().any(|q| {
@@ -101,8 +102,9 @@ fn wide(n: &mut Random, h: f64) -> (Bore, Vec<Flat>) {
     (Bore { wall, end }, flats)
 }
 
-/// A small hole down from the height `top`: through or blind, plain or sunk.
-fn small(n: &mut Random, top: f64) -> Bore {
+/// A small hole down from the height `top`: through or blind, plain or sunk, or with a round at its
+/// mouth, whose radius is the second number.
+fn small(n: &mut Random, top: f64) -> (Bore, f64) {
     let r = n.pick(&[0.75, 1.0, 1.25, 1.5, 2.0]);
     let (from, end) = if n.one_in(3) {
         // Its deepest point stays 3 mm and more over the bottom.
@@ -112,12 +114,17 @@ fn small(n: &mut Random, top: f64) -> Bore {
     };
     let mut wall = vec![[from, r]];
     if n.one_in(4) {
-        let deep = n.within(0.3, 0.9);
-        wall.extend([[top - deep, r], [top, r + deep]]);
+        let wide = n.within(0.3, 0.9);
+        let deep = wide / (cone(n) / 2.0).to_radians().tan();
+        wall.extend([[top - deep, r], [top, r + wide]]);
+    } else if n.one_in(4) {
+        let q = n.within(0.3, 1.2);
+        wall.push([top - q, r]);
+        return (Bore { wall, end }, q);
     } else {
         wall.push([top, r]);
     }
-    Bore { wall, end }
+    (Bore { wall, end }, 0.0)
 }
 
 /// How far from its wall a small hole starts on the floor.
@@ -143,8 +150,8 @@ pub fn in_a_floor(n: &mut Random) -> Option<Sample> {
     let mut angle = turn;
     for _ in 0..n.pick(&[1, 1, 2, 3, 4]) {
         let (step, z, [low, up]) = n.pick(&flats);
-        let bore = small(n, z);
-        let mouth = bore.wall[bore.wall.len() - 1][1];
+        let (bore, round) = small(n, z);
+        let mouth = bore.wall[bore.wall.len() - 1][1] + round;
         // Beside the wall on the floor; or, on a step, beside the narrow part.
         let far = if step.is_some() && n.one_in(3) {
             low + mouth + n.wall()
@@ -157,9 +164,8 @@ pub fn in_a_floor(n: &mut Random) -> Option<Sample> {
         }
         lands.push(up - mouth - far);
         let at = [AT[0] + far * angle.cos(), AT[1] + far * angle.sin()];
-        let lines = outline(&bore, true);
+        let lines = with_round(&bore, round, true);
         all.push((Turned { at, lines }, z));
-        let round = 0.0;
         holes.push(Small {
             at,
             step,

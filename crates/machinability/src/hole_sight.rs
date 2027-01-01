@@ -16,9 +16,13 @@ const SAG: f64 = 0.03;
 /// A way that lies in a surface is moved by this into the material (mm): a round wall is flat
 /// triangles in the mesh, and nearer to it they can be in the way.
 const ASIDE: f64 = 0.05;
-/// Past its end a way is in the hole within these (mm). One that was moved can end a bit beside a
-/// countersink, at whose rim it was.
+/// Past its end a way is in the hole within these (mm).
 const PAST: [f64; 2] = [0.01, 0.1];
+/// How deep under the surface that is asked (mm). A mouth with a round or a blunt cone goes down
+/// slowly from its rim: `ASIDE` under the surface the hole starts far past the end of the way, just
+/// under it the hole is there. Past the wall that stands on a floor it is there at none of them. The
+/// sections of the hole are exact, so this needs no distance from the triangles of the mesh.
+const UNDER: [f64; 4] = [1e-4, 1e-3, 1e-2, ASIDE];
 
 /// A way that runs just along the wall of a hole is in it (mm).
 const ALONG: f64 = 1e-4;
@@ -53,18 +57,19 @@ impl Part<'_> {
             let mut past = PAST.iter().map(|s| add(p, scale(d, *s)));
             past.any(|p| h.holds(p, ALONG))
         };
-        // The way moved by `aside` still leads from the one hole into the other.
-        let leads = |aside: V| {
-            let ends = [from, to].map(|p| add(p, aside));
-            goes_in(hole, ends[0], scale(d, -1.0)) && goes_in(other, ends[1], d)
+        // The way goes on into both holes, just beside it to the side `a`.
+        let leads = |a: V| {
+            let under = UNDER.iter().map(|by| scale(a, *by));
+            let ends = |h: &Stack, p: V, d: V| under.clone().any(|by| goes_in(h, add(p, by), d));
+            ends(hole, from, scale(d, -1.0)) && ends(other, to, d)
         };
         let at = |k: f64| add(from, scale(sub(to, from), k));
         if solid(at(0.5), ASIDE) {
             return leads([0.0; 3]);
         }
-        around.iter().map(|a| scale(*a, ASIDE)).any(|aside| {
-            let clear = |k: f64| solid(add(at(k), aside), 0.4 * ASIDE);
-            leads(aside) && [0.25, 0.5, 0.75].into_iter().all(clear)
+        around.iter().any(|a| {
+            let clear = |k: f64| solid(add(at(k), scale(*a, ASIDE)), 0.4 * ASIDE);
+            leads(*a) && [0.25, 0.5, 0.75].into_iter().all(clear)
         })
     }
 

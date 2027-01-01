@@ -21,8 +21,8 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
-use holerandom::{LIMIT, Random, Sample, bars, blocks, crossings, floors, mouths};
-use holerate::{askew_text, plain_text, thin};
+use holerandom::{LIMIT, Random, Sample, bars, blocks, crossings, floors, lands, mouths};
+use holerate::{askew_text, numbers, plain_text, thin};
 
 fn number(name: &str, or: u64) -> u64 {
     let text = std::env::var(name).ok();
@@ -60,6 +60,9 @@ fn check(kind: &str, share: u64, make: fn(&mut Random) -> Option<Sample>) {
         let twice = kind == "across" && walls.len() > 1;
         let told = walls.into_iter().reduce(f64::min);
         let said = !a.not_measured.is_empty();
+        // The least of all numbers that are told; the mesh can be off by 0.1.
+        let least = numbers(&a).into_iter().chain(told).fold(f64::MAX, f64::min);
+        let off = said && s.wall < LIMIT && (least - s.wall).abs() > 0.1;
         thin_ones += u64::from(s.wall < LIMIT);
         let what = match told {
             None if s.wall < LIMIT - 2e-3 && !said => "silent",
@@ -69,6 +72,7 @@ fn check(kind: &str, share: u64, make: fn(&mut Random) -> Option<Sample>) {
             Some(w) if w < s.wall - 0.05 => "too small",
             _ if twice => "twice",
             _ if other => "other walls",
+            _ if off => "number",
             _ => continue,
         };
         let line = format!(
@@ -80,10 +84,11 @@ fn check(kind: &str, share: u64, make: fn(&mut Random) -> Option<Sample>) {
     let count = |what: &str| bad.iter().filter(|b| b.0 == what).count();
     let [silent, wrong, large, small] = ["silent", "false", "too large", "too small"].map(count);
     let [unsure, twice, other] = ["not measured", "twice", "other walls"].map(count);
+    let off = count("number");
     println!(
         "{kind}: {parts} parts, {thin_ones} thin; silent {silent}, false {wrong}, \
          too large {large}, too small {small}, twice {twice}, thick and not measured {unsure}, \
-         other walls {other}"
+         other walls {other}, a number in a sentence that is off {off}"
     );
     let text: Vec<&str> = bad.iter().map(|b| b.1.as_str()).collect();
     assert!(bad.is_empty(), "{kind}\n{}", text.join("\n"));
@@ -127,6 +132,11 @@ fn a_drilling_across_a_stepped_or_a_blind_hole() {
 #[test]
 fn small_holes_in_a_floor_or_a_step() {
     check("floors", 12, floors::in_a_floor);
+}
+
+#[test]
+fn two_holes_with_a_round_or_a_cone_at_the_mouth() {
+    check("lands", 24, lands::two_mouths);
 }
 
 #[test]

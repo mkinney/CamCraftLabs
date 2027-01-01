@@ -34,6 +34,16 @@ pub fn sided(size: P, start: f64, outline: &[Piece], cuts: &[Cut]) -> String {
 }
 
 impl Work {
+    /// A flat face with the loops of the cuts in it.
+    pub(super) fn side(&mut self, surface: usize, outer: Loop, inner: &[Loop]) {
+        let loops: Vec<&[(usize, bool)]> = std::iter::once(&outer)
+            .chain(inner)
+            .map(Vec::as_slice)
+            .collect();
+        let face = self.s.face_with_holes(surface, true, &loops);
+        self.faces.push(face);
+    }
+
     pub(super) fn outlined(&mut self, size: P, start: f64, outline: &[Piece]) {
         let [l, wide, h] = size;
         let mut line = vec![[start, 0.0]];

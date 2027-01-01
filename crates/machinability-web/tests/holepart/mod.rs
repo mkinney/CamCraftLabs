@@ -299,15 +299,6 @@ impl Work {
             .push(level[1].iter().rev().map(|e| (*e, false)).collect());
     }
 
-    fn side(&mut self, surface: usize, outer: Loop, inner: &[Loop]) {
-        let loops: Vec<&[(usize, bool)]> = std::iter::once(&outer)
-            .chain(inner)
-            .map(Vec::as_slice)
-            .collect();
-        let face = self.s.face_with_holes(surface, true, &loops);
-        self.faces.push(face);
-    }
-
     fn block(&mut self, size: P, lean: f64, free: bool) {
         let [l, w, h] = size;
         let corner = |z: f64, x: f64| [[x, 0.0, z], [l, 0.0, z], [l, w, z], [x, w, z]];
