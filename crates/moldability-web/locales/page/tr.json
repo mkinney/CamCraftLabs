@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP dosyaları (.step, .stp), STL dosyaları ve SolidCraft tasarımları (.sc, .solidcraft). STEP, STL'den iyidir: tam kesin yüzleri içerir. İpucu: SolidCraft'ta <1>eklenti</1>, parametrelerini koruyan açık tasarımı kontrol eder.",
 "Injection press (optional)": "Enjeksiyon makinesi (isteğe bağlı)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "Tek bir parçanın baskısını, kapama kuvvetini ve kalıp boyutunu o makinede kontrol eder. Ana yolluk ve dağıtıcı yolluk sayılmaz; hiçbir kaynağın vermediği bir sınır tahmin edilmez, verilmediği söylenir. <1>Makineler ve sayıları</1>",
+"Pull direction (the way the moving half leaves the part)": "Kalıp açılma yönü (hareketli yarının parçadan ayrıldığı yön)",
 "+Z, up (default)": "+Z, yukarı (varsayılan)",
 "-Z, down": "-Z, aşağı",
 "Parting plane height along the pull, in mm (optional)": "Ayırma düzleminin kalıp açılma yönündeki yüksekliği, mm olarak (isteğe bağlı)",

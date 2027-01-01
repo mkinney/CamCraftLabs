@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP फ़ाइलें (.step, .stp), STL फ़ाइलें और SolidCraft डिज़ाइन (.sc, .solidcraft)। STEP, STL से बेहतर है: उसमें सटीक फ़ेस होते हैं। सुझाव: SolidCraft में <1>प्लगइन</1> खुले डिज़ाइन को जाँचता है, जिसके पैरामीटर बने रहते हैं।",
 "Injection press (optional)": "इंजेक्शन मशीन (वैकल्पिक)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "उस मशीन पर एक पार्ट का शॉट, क्लैम्पिंग बल और मोल्ड का माप जाँचता है। स्प्रू और रनर नहीं गिने जाते; जो सीमा कोई स्रोत नहीं देता, वह बता दी जाती है, अनुमान से नहीं भरी जाती। <1>मशीनें और उनके आँकड़े</1>",
+"Pull direction (the way the moving half leaves the part)": "खिंचाव की दिशा (जिस ओर चल अर्ध मोल्ड पार्ट से अलग होता है)",
 "+Z, up (default)": "+Z, ऊपर (डिफ़ॉल्ट)",
 "-Z, down": "-Z, नीचे",
 "Parting plane height along the pull, in mm (optional)": "खिंचाव की दिशा में पार्टिंग प्लेन की ऊँचाई, mm में (वैकल्पिक)",
