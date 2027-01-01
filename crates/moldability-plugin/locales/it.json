@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Direzione di apertura (il verso in cui il semistampo mobile si allontana dal pezzo; per uno stampo in silicone, il verso in alto mentre si cola il silicone)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Faccia piana (la sua normale) o spigolo dritto"},
   "field.pull_xyz": {"from": "d122544c", "text": "Direzione di apertura come x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Temperatura ambiente, C (0 = non indicata; le schede tecniche sono per 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Temperatura ambiente, C (0 = non indicata; le schede tecniche sono per 23 C, quelle di Siraya per 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Facce di chiusura di una linea di divisione a gradini, come F3,F7 (vuoto = nessuna)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Movimenti laterali: le direzioni in cui i carrelli lasciano il pezzo, trasversali alla direzione di apertura, come +y o +y;-x (vuoto = nessuno)"},
   "field.silicone": {"from": "01023ffc", "text": "Silicone dello stampo, lo strato sul modello master (solo stampo in silicone)"},

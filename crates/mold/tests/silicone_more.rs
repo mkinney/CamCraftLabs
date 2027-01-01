@@ -176,13 +176,14 @@ fn the_backing_has_its_own_bubbles_and_the_amounts_are_worked_out() {
     assert!((a.part_cm3 - 56.4).abs() < 0.05, "{}", a.part_cm3);
     assert!((a.cast_g.expect("grams") - 62.04).abs() < 0.1);
     assert!((a.silicone_cm3.expect("silicone") - 148.56).abs() < 0.1);
-    assert!((a.silicone_g.expect("grams") - 166.39).abs() < 0.2);
+    // Two layers have two densities in a split that is not known: no weight (silicone_left.rs).
+    assert!(a.silicone_g.is_none());
     let lines = text(&c);
     for want in [
         "The backing silicone, poured behind the face coat",
         "Dragon Skin 10 Slow (grade reference): 23000 cP",
         "The part is 56.4 cm3: about 62.0 g of",
-        "A box of 80.0 x 60.0 mm inside, filled to 42.7 mm, takes about 148.6 cm3 of silicone round the part: about 166.4 g",
+        "A box of 80.0 x 60.0 mm inside, filled to 42.7 mm, takes about 148.6 cm3 of silicone round the part, face coat and backing together",
     ] {
         assert!(lines.contains(want), "no {want:?} in {lines}");
     }
@@ -252,9 +253,11 @@ fn a_silicone_with_filler_gets_no_bubble_sizes_and_no_borrowed_limit() {
         limit.contains("That value is of the fresh silicone"),
         "{limit}"
     );
-    // An elongation that the user measured on their own mix is taken as it is.
+    // An elongation that the user measured on their own mix is taken as it is, when the backing
+    // has one too (a backing of the table keeps the fresh value: silicone_left.rs).
     let measured = SiliconeAsk {
         elongation_pct: Some(120.0),
+        backing_elongation_pct: Some(300.0),
         ..ask.clone()
     };
     let c = check("grooved-ring", [0.0, 0.0, 1.0], measured);

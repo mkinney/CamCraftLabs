@@ -16,6 +16,7 @@ schema numbers. Schema **1** applies to the entry result, inside SolidCraft's
 | `rating.text` | display string; never parse it |
 | `finding_count` | integer, length of `findings` |
 | `findings` | array of the records below |
+| `open` | array of strings, in the language of the panel: each part of the check that could not run or could not judge, as a whole sentence. Empty when the check is whole. With a sentence here the panel says "Not ready: check incomplete", whatever `rating.verdict` is: the verdict counts the findings alone. Never parse the sentences; test whether the array is empty |
 
 `cannot_be_made` means an unsafe or will-fail finding exists under the selected
 process, material and settings. `ready` is the check's result, not a guarantee

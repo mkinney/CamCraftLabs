@@ -164,8 +164,11 @@ pub fn amounts(
     let sides = ask.box_length_mm.zip(ask.box_width_mm);
     let silicone_cm3 =
         sides.map(|(l, w)| l * w * level_mm / MM3_PER_CM3 - part_cm3 - closed_cm3.max(0.0));
-    // With filler in the silicone the weight is not that of the fresh silicone's density.
-    let density = densities.0.filter(|_| !ask.silicone_filled);
+    // With filler in the silicone the weight is not that of the fresh silicone's density, and a
+    // mold of two layers has two densities in a split that is not known.
+    let density = densities
+        .0
+        .filter(|_| !ask.silicone_filled && !ask.layered());
     Amounts {
         part_cm3,
         cast_g: densities.1.map(|d| d * part_cm3),
@@ -205,6 +208,14 @@ pub fn amount_lines(a: &Amounts, ask: &SiliconeAsk, level_mm: f64, cast: &str) -
             level = level,
             volume = f1(v)
         )
+    } else if ask.layered() {
+        tr!(
+            "silicone.check.amount.silicone.layers",
+            length = length,
+            width = width,
+            level = level,
+            volume = f1(v)
+        )
     } else if let Some(g) = a.silicone_g {
         tr!(
             "silicone.check.amount.silicone",
@@ -223,6 +234,9 @@ pub fn amount_lines(a: &Amounts, ask: &SiliconeAsk, level_mm: f64, cast: &str) -
             volume = f1(v)
         )
     });
+    if !ask.board && v > 0.0 && a.fits {
+        out.push(t("silicone.check.amount.under").to_string());
+    }
     out
 }
 
@@ -287,10 +301,13 @@ pub fn filled_line() -> String {
 }
 
 /// Says in each stretch finding that the elongation at break is the fresh silicone's, when the
-/// silicone carries filler and the user typed no elongation of their own mix. The severity stays:
+/// silicone carries filler and a layer has no elongation that the user typed for their own mix:
+/// the face coat, or a backing of the table. The severity stays:
 /// no source gives the elongation of a filled silicone.
 pub fn filled_stretch(found: &mut [findings::Finding], ask: &SiliconeAsk) {
-    if !ask.silicone_filled || ask.elongation_pct.is_some() {
+    let fresh = ask.elongation_pct.is_none()
+        || ask.backing.is_some() && ask.backing_elongation_pct.is_none();
+    if !ask.silicone_filled || !fresh {
         return;
     }
     let stretch = found
@@ -337,6 +354,33 @@ pub fn stretch_line(st: &crate::stretch::Stretch, most_pct: f64) -> Option<Strin
     free.then(|| t("silicone.check.stretch.none").to_string())
 }
 
+/// The line of a master that is held off the board: the silicone under it closes the mold, which
+/// the stretch does not count.
+pub fn off_board_line(ask: &SiliconeAsk) -> Option<String> {
+    (!ask.board).then(|| t("silicone.check.off_board").to_string())
+}
+
+/// The backing's own pour under its heading. Its values come from the table alone, so a missing
+/// one is said without the fields that the face coat has.
+pub fn backing_lines(b: &LiquidFacts, over_mm: f64, ask: &SiliconeAsk) -> Vec<String> {
+    let mut out = vec![t("silicone.check.pour.backing").to_string()];
+    if b.missing.is_empty() {
+        out.extend(crate::silicone_liquid::sentences(b, over_mm, ask));
+    } else {
+        let names: Vec<&str> = b
+            .missing
+            .iter()
+            .map(|m| crate::silicone_liquid::value_name(m))
+            .collect();
+        out.push(tr!(
+            "silicone.check.missing.backing",
+            liquid = b.name,
+            values = names.join(", ")
+        ));
+    }
+    out
+}
+
 /// The lines of what the trapped air does not cover: what the board closes, and the high points
 /// that are not measured.
 pub fn missed_lines(facts: &crate::silicone_check::Facts) -> Vec<String> {
@@ -348,9 +392,4 @@ pub fn missed_lines(facts: &crate::silicone_check::Facts) -> Vec<String> {
         out.push(tr!("silicone.check.small", n = facts.small_pockets));
     }
     out
-}
-
-/// The heading of the backing's own pour.
-pub fn backing_heading() -> String {
-    t("silicone.check.pour.backing").to_string()
 }

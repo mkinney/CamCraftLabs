@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Lossingsrichting (de richting waarin de bewegende helft het werkstuk verlaat; bij een siliconenmal de richting naar boven terwijl de siliconen worden gegoten)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Plat vlak (de normaal ervan) of rechte rand"},
   "field.pull_xyz": {"from": "d122544c", "text": "Lossingsrichting als x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Kamertemperatuur, C (0 = niet opgegeven; gegevensbladen gelden voor 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Kamertemperatuur, C (0 = niet opgegeven; gegevensbladen gelden voor 23 C, die van Siraya voor 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Afsluitvlakken van een getrapte deellijn, als F3,F7 (leeg = geen)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Zijwaartse schuiven: de richtingen waarin schuiven het werkstuk verlaten, dwars op de lossingsrichting, als +y of +y;-x (leeg = geen)"},
   "field.silicone": {"from": "01023ffc", "text": "Silicone van de mal, de laag op het mastermodel (alleen siliconenmal)"},

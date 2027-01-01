@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "型抜き方向（可動側が部品から離れる向き。シリコーン型では、シリコーンを流すときに上になる向き）"},
   "field.pull_pick": {"from": "4b32e959", "text": "平らな面（その法線）またはまっすぐなエッジ"},
   "field.pull_xyz": {"from": "d122544c", "text": "型抜き方向 x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "室温、C（0 = 指定なし。データシートは 23 C での値）"},
+  "field.room": {"from": "aa48f423", "text": "室温、C（0 = 指定なし。データシートは 23 C での値、Siraya のものは 25 C での値）"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "段付きパーティングラインの食い切り面。F3,F7 の形式（空欄 = なし）"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "サイドアクション：スライドが型抜き方向を横切って部品から離れる向き。+y または +y;-x の形式（空欄 = なし）"},
   "field.silicone": {"from": "01023ffc", "text": "型のシリコーン、模型に接する層（シリコーン型のみ）"},

@@ -239,9 +239,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
     checked.complete(values_for(params)?, &s, &marks, &bodies, all);
-    // Whether Make mold can work stands in the reply too, as the grey button shows it
-    // (CamCraftLabs#1515).
-    checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
+    crate::reply::state(&mut checked.reply, &checked.panel);
     draw_kept(&checked.panel, &token, shape)?;
     step::select(&checked.panel.steps, false);
     Ok(checked)

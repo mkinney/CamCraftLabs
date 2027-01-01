@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Směr odformování (směr, kterým pohyblivá polovina formy opouští součást; u silikonové formy směr nahoru při lití silikonu)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Rovinná plocha (její normála) nebo přímá hrana"},
   "field.pull_xyz": {"from": "d122544c", "text": "Směr odformování jako x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Teplota místnosti, C (0 = neuvedeno; materiálové listy platí pro 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Teplota místnosti, C (0 = neuvedeno; materiálové listy platí pro 23 C, listy Siraya pro 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Dosedací plochy stupňovité dělicí čáry, jako F3,F7 (prázdné = žádné)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Boční odformování: směry, kterými šíbry opouštějí součást, napříč směrem odformování, jako +y nebo +y;-x (prázdné = žádné)"},
   "field.silicone": {"from": "01023ffc", "text": "Silikon formy, vrstva na modelu (jen silikonová forma)"},

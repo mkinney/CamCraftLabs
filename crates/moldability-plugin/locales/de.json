@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Entformungsrichtung (die Richtung, in der die bewegliche Formhälfte das Bauteil verlässt; bei einer Silikonform die Richtung nach oben, während das Silikon gegossen wird)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Ebene Fläche (ihre Normale) oder gerade Kante"},
   "field.pull_xyz": {"from": "d122544c", "text": "Entformungsrichtung als x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Raumtemperatur, C (0 = nicht angegeben; Datenblätter gelten für 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Raumtemperatur, C (0 = nicht angegeben; Datenblätter gelten für 23 C, die von Siraya für 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Tuschierflächen einer gestuften Trennlinie, als F3,F7 (leer = keine)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Seitenschieber: die Richtungen, in denen Schieber das Bauteil verlassen, quer zur Entformungsrichtung, als +y oder +y;-x (leer = keine)"},
   "field.silicone": {"from": "01023ffc", "text": "Silikon der Form, die Schicht auf dem Modell (nur Silikonform)"},
