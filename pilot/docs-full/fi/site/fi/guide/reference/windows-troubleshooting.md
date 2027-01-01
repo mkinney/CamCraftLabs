@@ -12,7 +12,7 @@ weight = 6
 
 ## Sovellus ei käynnisty tai sulkeutuu heti
 
-Kokeile toista grafiikkataustajärjestelmää: se on reitti, jolla CamCraft piirtää ikkunansa. Sulje CamCraft, napsauta sen Windows-pikakuvaketta hiiren kakkospainikkeella, valitse **Properties** ja muokkaa kenttää **Target**. Pidä suoritettavan tiedoston polku lainausmerkeissä ja lisää valitsin sulkevan lainausmerkin jälkeen. Esimerkiksi näin, kun polun tilalle vaihdetaan oma asennuksesi:
+Kokeile toista grafiikkataustajärjestelmää: se on tapa, jolla CamCraft piirtää ikkunansa. Sulje CamCraft, napsauta sen Windows-pikakuvaketta hiiren kakkospainikkeella, valitse **Properties** ja muokkaa kenttää **Target**. Pidä suoritettavan tiedoston polku lainausmerkeissä ja lisää valitsin sulkevan lainausmerkin jälkeen. Esimerkiksi näin, kun polun tilalle vaihdetaan oma asennuksesi:
 
 ```text
 "C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan

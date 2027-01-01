@@ -22,7 +22,7 @@ Kappale kulkee viiden vaiheen läpi. Jokainen vaihe antaa yhden asian seuraavall
 |---|---|---|---|
 | 1. **CAD** | Piirtää muodon. Se ei tiedä mitään työkaluista eikä koneista. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
 | 2. **CAM** | Määrittää aihion, kappaleen kiinnityksen, työkalut ja työvaiheet. Luo työstöradan ja tarkistaa sen sitten ylileikkausten ja törmäysten varalta. | CamCraft | CL-data (projektin sisällä), tallennetaan `.cc`-tiedostoon |
-| 3. **Post** | Muuntaa neutraalin työstöradan yhden ohjauksen G-koodimurteeksi: sanat, lukumuoto, ohjelman alku, työkalunvaihto, lastuamisneste. | CamCraftin mukana toimitettavat `.cps`-postprosessorit | G-koodi (`.nc` ja muut tiedostopäätteet) |
+| 3. **Post** | Muuntaa neutraalin työstöradan yhden ohjauksen G-koodimurteeksi: koodit, lukumuoto, ohjelman alku, työkalunvaihto, lastuamisneste. | CamCraftin mukana toimitettavat `.cps`-postprosessorit | G-koodi (`.nc` ja muut tiedostopäätteet) |
 | 4. **Ohjaus** | Lukee G-koodia rivi riviltä ja ohjaa moottoreita. Jokainen merkki puhuu omaa murrettaan ja hylkää sen, mitä se ei tunne. | PathPilot, Mach3 ja Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Käynnissä oleva ohjelma ja koneenkäyttäjän määrittämät siirrot |
 | 5. **Machine** | Akselit, kara tai lanka, työkalunvaihtaja, kiertoakselin työpöytä. Koneen koko ja raja-arvot ratkaisevat, mikä on mahdollista. | Tormach, Sienci AltMill, Haas | Lastuja (tai kipinöitä) |
 
@@ -52,9 +52,9 @@ Viisi vaihetta ovat samat kaikentyyppisille koneille. Se, mikä muuttuu, on tapa
 | Plasma | sähköinen valokaari ohutlevyn läpi | Tormach 1300PL | Kyllä (katso [Plasma](@/guide/operations/operations-plasma.md)) |
 | Vesileikkaus | korkeapaineinen vesi- ja hioma-ainesuihku | Itse kirjoittamasi vesileikkauksen konetiedostot | Waterjet Profile -työvaihe ja `waterjet-iso.cps`-postprosessori. Mukana ei toimiteta yhtään vesileikkauksen konetiedostoa. Katso [Vesileikkaus](@/guide/operations/operations-waterjet.md). |
 | Lankakipinätyöstö | kipinät ohuesta langasta, kappale vedessä | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Kyllä: Wire Contour. Lankakipinätyöstön postprosessorit on lueteltu kohdassa [Postprosessointi](@/guide/check-and-post/posting.md#post-processors). Katso [EDM](@/guide/operations/operations-edm.md). |
-| Uppokipinätyöstö | kipinät muotoillusta elektrodista | Mikä tahansa uppokipinäkone, jossa on ISO-tyyliset sanat | Yleinen `sinker-edm.mch`-mallipohja ja `sinker-iso.cps`-postprosessori. Täytät itse sen EDM-koodit. |
+| Uppokipinätyöstö | kipinät muotoillusta elektrodista | Mikä tahansa uppokipinäkone, jossa on ISO-tyyliset koodit | Yleinen `sinker-edm.mch`-mallipohja ja `sinker-iso.cps`-postprosessori. Täytät itse sen EDM-koodit. |
 
-## 3D-tulostus on eri reitti
+## 3D-tulostus on eri tapa
 
 Kun kappale halutaan **tulostaa** eikä työstää materiaalia poistamalla, ketju on **CAD, sitten STL (tai 3MF), sitten viipalointiohjelma, sitten tulostin**. Viipalointiohjelma leikkaa mallin kerroksiksi ja kirjoittaa tulostimen G-koodin. Tämä on **CamCraftin soveltamisalan ulkopuolella**. CamCraft tekee työstöratoja materiaalia poistavaan työstöön, ei kerroksia tulostamiseen.
 
@@ -80,7 +80,7 @@ Jokainen CAD-ohjelma tallentaa oman **natiivin** tiedostonsa. Se sisältää kok
 | `.dxf` | 2D-piirrokset | 2D-profiilit | Kyllä, profiilina aihion päällä. Katso [DXF-profiilin sijoittaminen](@/guide/set-up/setups.md#place-a-dxf-profile). |
 | `.svg` | Inkscape, Illustrator, logot, kyltit | 2D-vektorigrafiikka | Kyllä, profiilina aihion päällä, MCP:n ja skriptien `import_svg`-komentojen kautta. Työpöytäsovelluksen ikkunassa ei vielä ole SVG-valikkokohtaa. |
 
-Jonkun toisen CAD-ohjelmasta on kaksi reittiä:
+Toisesta CAD-ohjelmasta tuontiin on kaksi tapaa:
 
 - **STEP-vienti.** Se säilyttää vain muodon, ja se toimii kaikkialla.
 - **Muunnos Dutchmanilla.** Se säilyttää muokattavan historian SolidCraftissa.
@@ -119,9 +119,9 @@ CamCraft käyttää sitä suunnitteluun ja tarkistamiseen. Se hylkää radan, jo
 
 **Postprosessori (`.cps`): "Miten tämä ohjaus haluaa sen kirjoitettuna?"**
 
-- G-, M- ja T-sanat sekä se, mitkä niistä ohjaus hyväksyy.
+- G-, M- ja T-koodit sekä se, mitkä niistä ohjaus hyväksyy.
 - Lukujen muoto (desimaalipiste, numeroiden määrä, tuuma tai mm).
-- Ohjelman alku, työkalunvaihto, lastuamisneste ja ohjelman lopetus.
+- Ohjelman alkutiedot, työkalunvaihto, lastuamisneste ja ohjelman lopetus.
 - Kaaret (I/J tai R), kiinteät työkierrot ja nollapisteen siirrot.
 - Murteen yksityiskohdat, kuten Heidenhain Klartext verrattuna DIN/ISO-muotoon.
 
@@ -230,7 +230,7 @@ Nämä termit löytyvät myös [sanastosta](@/guide/reference/glossary.md).
 | **`.sc`** | SolidCraft-suunnitelmatiedosto. CamCraft avaa sen suoraan. |
 | **CL-data** | Cutter location (terän sijainti): neutraali luettelo työkalun asemista, jonka CAM muodostaa ennen mitään postprosessoria. |
 | **G-koodi** | Tekstimuotoinen ohjelma, jota ohjaus ajaa, yksi liike tai komento riviä kohti. |
-| **Murre** | Yhden ohjauksen oma muunnelma G-koodista. Kaksi ohjausta voi olla eri mieltä samasta sanasta. |
+| **Murre** | Yhden ohjauksen oma muunnelma G-koodista. Kaksi ohjausta voi olla eri mieltä samasta koodista. |
 | **Work offset** (`G54` ja muut) | Kappaleen nollapisteen paikka työpöydällä. Käyttäjä asettaa sen koneella. |
 | **Työkalun pituuskorjaus ja sädekorjaus** (`H`, `D`) | Työkalun mitattu pituus ja säde, jotka on tallennettu ohjaukseen työkalun numeron alle. |
 | **Makasiinipaikan tai työkalun numero** | `T`-numero, jota ohjelma kutsuu. Sen täytyy vastata koneen siihen paikkaan ladattua työkalua. |

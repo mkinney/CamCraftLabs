@@ -210,6 +210,41 @@ fn fixed_cycles() {
     one("G83 X0 Y0 Z-40 R2 Q5 I5 J20 F100\nG80\nM30\n", 1, "13");
 }
 
+/// A motion code in the block of a fixed cycle does not end the cycle, whatever the order
+/// (p. 138: G00 to G03 cancel the fixed cycle mode only when they stand alone), so rule 11
+/// sees the M06 in both orders (CamCraftLabs#1646).
+#[test]
+fn motion_code_with_a_fixed_cycle_keeps_the_cycle() {
+    one("G81 G01 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
+    one("G01 G81 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
+    // The same for the other codes of the group (p. 138 names G00 to G03).
+    one("G81 G00 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
+    one("G81 G02 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
+    one("G81 G03 X0 Y0 Z-10 R5 F500\nM06\nM30\n", 2, "11");
+}
+
+/// The `cycle_wins_in_block` key of the set rests on the p. 138 claims: G00 to G03 cancel the
+/// fixed cycle mode only when they stand alone, not with a fixed cycle command in the block.
+#[test]
+fn cycle_wins_in_block_rests_on_the_facts() {
+    assert!(set(MILL).cycle_wins_in_block);
+    let facts = facts();
+    for code in ["G00", "G01", "G02", "G03"] {
+        let claim = facts.iter().any(|f| {
+            f.subject == code
+                && f.predicate == "cancels"
+                && f.object == "fixed cycle mode"
+                && f.pdf_page == 138
+                && f.trust.is_verified()
+                && f.note.as_ref().is_some_and(|n| n.contains("alone"))
+        });
+        assert!(
+            claim,
+            "no verified p. 138 claim that {code} cancels only when alone"
+        );
+    }
+}
+
 /// G44 turns the three-dimensional offset on and G43 cancels it (pp. 120, 123, 288). G44 must
 /// not come in a fixed cycle (p. 124). P. 137 has G43 in that place: no rule on G43.
 #[test]
