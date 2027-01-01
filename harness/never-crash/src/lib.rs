@@ -18,6 +18,7 @@ pub mod guard;
 pub mod mesh;
 pub mod plane;
 pub mod post;
+pub mod size;
 
 use guard::Target;
 
