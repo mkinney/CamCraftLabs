@@ -12,6 +12,7 @@ import re
 from collections import Counter
 
 import checks
+import links
 import mdbook
 import segment
 from additions import INDEX, Additions, index_errors, index_page, target_path
@@ -160,6 +161,19 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
     return out
 
 
+def write_pages(pages: dict[str, str], folder: str, ui: dict[str, str], adds: Additions) -> dict[str, dict]:
+    """Writes each page in the language of `adds`: name of the file -> counts."""
+    linked, counts = linked_ids(pages), {}
+    for path, text in pages.items():
+        page, count = translate_page(text, adds.memory, ui, adds.layout, linked, path, adds)
+        target = os.path.join(folder, target_path(path, adds.lang, adds.layout))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(page)
+        counts[target] = count
+    return counts
+
+
 def on_one_line(built: str, memory: Memory) -> str:
     """The page without the line breaks of a reader, so that its structure can be compared with the English page."""
     parts = report.joined(segment.parse(built), memory.records.values())
@@ -192,3 +206,19 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors + (check_index(folder, pages, adds) if adds.target == 'labs' else [])
+
+
+def check_built(pages: dict[str, str], folder: str, ui: dict[str, str], adds: Additions) -> tuple[list[str], int, int]:
+    """(errors, links that lead to a translated page, links to a page with no translation) of the built files.
+
+    All that `check` refuses in the pages. `feedback` calls it too, before it stores a text (rendered.py)."""
+    lang, project = adds.lang, adds.project
+    errors = check_pages(pages, folder, lang, adds.layout, adds.memory, ui, adds)
+    lost, good, without = links.check(pages, folder, lang, adds.layout, adds.root)
+    errors += lost
+    errors += ['the page %s is on the generated list, but the book has it as a source page now: the list is '
+               'stale, take the page out of it and translate it' % p for p in sorted(project.generated & set(pages))]
+    if mdbook.SUMMARY in pages and project.mdbook:
+        errors += ['the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % c
+                   for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(folder, lang), project.generated)]
+    return errors, good, without

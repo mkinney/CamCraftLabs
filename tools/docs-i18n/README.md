@@ -192,9 +192,11 @@ built from.
 - A reader may break a paragraph into lines (CamCraftLabs#1721). In the file of `--text` a line that ends with a backslash
   goes on in the next line of the page. It stays one segment with one flag, and each link, number and name must still be
   there. Only `feedback` takes such a text, and only for a paragraph that is not in a list, a quote or a table.
-- Before a text is stored, each page that has it is built and rendered with it (`rendered.py`). The page must have the same
-  blocks (number, kinds, nesting), links and code pieces as with the English text in that place, and pass its `check`. Else
-  the command says why in one sentence and stores nothing. So an empty line, which starts a new paragraph, is refused.
+- Before a text is stored, the pages are built with it (`rendered.py`). Each page that has it must render to the same blocks
+  (number, kinds, nesting), links and code pieces as with the English text in that place. Then the function of `check`
+  (`build.check_built`) reads the built pages, and a fault that is not there with the English text refuses the new one. The
+  command says why in one sentence and stores nothing. So an empty line, which starts a new paragraph, is refused, and so
+  is a line break in the bold name of a section or a button.
 - `--segment ID` names the paragraph when the text of the issue finds none or more than one; the command lists ids.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.

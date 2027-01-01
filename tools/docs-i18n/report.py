@@ -69,12 +69,16 @@ def _shape(text: str) -> str:
 
 
 def joined(parts: list, records: Iterable[dict]) -> list:
-    """The parts of a built page, with each translation of several lines (checks.one_line) as the one segment that it is."""
+    """The parts of a built page, with each translation of several lines (checks.one_line) as the one segment that it is.
+
+    The order of the records says nothing: the text with the most parts goes first, then the longer one, then by the
+    text itself."""
     def shape(found: list) -> list:
         return [(p.kind, _shape(p.text)) if isinstance(p, segment.Seg) else str(p) for p in found]
 
-    for text in [r['text'] for r in records if '\n' in r['text']]:
-        own = shape(segment.parse(text)[:-1])  # without the line end after the paragraph
+    # each text with its parts, without the line end after the paragraph
+    texts = [(t, shape(segment.parse(t)[:-1])) for t in {r['text'] for r in records if '\n' in r['text']}]
+    for _, own in sorted(texts, key=lambda t: (-len(t[1]), -len(t[0]), t[0])):
         for at in range(len(parts) - len(own), -1, -1):
             here = parts[at:at + len(own)]
             if shape(here) == own:

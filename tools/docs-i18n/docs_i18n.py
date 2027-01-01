@@ -16,8 +16,6 @@ import changed  # noqa: E402
 import checks  # noqa: E402
 import feedback  # noqa: E402
 import jobs  # noqa: E402
-import links  # noqa: E402
-import mdbook  # noqa: E402
 import rendered  # noqa: E402
 import report  # noqa: E402
 import segment  # noqa: E402
@@ -85,18 +83,12 @@ def cmd_apply(a, src, pages) -> int:
 def cmd_build(a, src, pages) -> int:
     missing, all_adds = 0, []
     for lang in a.lang:
-        memory, ui, linked = Memory(a.memory, lang), src.ui(lang), build.linked_ids(pages)
-        adds = _additions(a, src, lang, memory)
+        adds = _additions(a, src, lang, Memory(a.memory, lang))
         all_adds.append(adds)
         if adds.missing():
             print('%s: %d texts of the banner, notice or footer have no translation' % (lang, adds.missing()))
             missing += adds.missing()
-        for path, text in pages.items():
-            page, count = build.translate_page(text, memory, ui, a.layout, linked, path, adds)
-            target = os.path.join(a.out, build.target_path(path, lang, a.layout))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, 'w', encoding='utf-8', newline='\n') as fh:
-                fh.write(page)
+        for target, count in build.write_pages(pages, a.out, src.ui(lang), adds).items():
             missing += count['missing']
             print('%s: %d segments, %d left in English, %d reviewed' % (
                 target, count['segments'], count['missing'], count['reviewed']))
@@ -110,16 +102,7 @@ def cmd_check(a, src, pages) -> int:
     report = {}
     for lang in a.lang:
         memory, ui = Memory(a.memory, lang), src.ui(lang)
-        errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, _additions(a, src, lang, memory))
-        lost, good, without = links.check(pages, a.out, lang, a.layout, src.path)
-        errors += lost
-        errors += ['the page %s is on the generated list, but the book has it as a source page now: the list is '
-                   'stale, take the page out of it and translate it' % p
-                   for p in sorted(src.project.generated & set(pages))]
-        if mdbook.SUMMARY in pages and src.project.mdbook:
-            errors += ['the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % c
-                       for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang),
-                                                 src.project.generated)]
+        errors, good, without = build.check_built(pages, a.out, ui, _additions(a, src, lang, memory))
         missing = len(jobs.pending(pages, memory, ui, _extra(a, src)))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang, src.project.skip_origins))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}

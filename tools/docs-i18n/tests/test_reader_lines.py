@@ -2,9 +2,11 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_feedback  # noqa: E402
+import build  # noqa: E402
 import checks  # noqa: E402
 import report  # noqa: E402
 import segment  # noqa: E402
@@ -91,6 +93,65 @@ class ReaderLines(test_feedback.Feedback):
         self.assertEqual(errors(built), [])
         self.assertTrue(errors(built.replace('[eins](b.md)', 'eins')))
         self.assertTrue(errors(built.replace('Ende.', 'Ende.\n\nNoch ein Absatz.')))
+
+    def test_a_text_that_the_page_check_refuses_later_is_not_stored(self):
+        """The bold name of a section, and a bold label of the app, each broken into two lines by the reader."""
+        label = 'Open **Tool list** now.'
+        self.put('docs/a.md', '# Place the stock\n\nSee **Place the stock**.\n\n%s\n' % label)
+        self.put('assets/i18n/de.toml', '"Tool list" = "Liste der Werkzeuge"\n')
+        self.commit()
+        m = test_feedback.Memory(os.path.join(self.tmp.name, 'memory'), 'de')
+        m.put('a', label, 'Jetzt **Tool list** öffnen.', 'machine', '2026-12-19', [])
+        m.save([])
+        for source, text, why in (
+                ('See **Place the stock**.', 'Siehe **Rohteil\\\nplatzieren**.',
+                 'the reference to the section "Place the stock" does not give its translated heading'),
+                (label, 'Jetzt **Liste\\\nder Werkzeuge** öffnen.', 'the app label "Liste der Werkzeuge" is there 0 times, not 1')):
+            with self.subTest(source=source):
+                now = self.record(source)
+                code, out = self.give(text, text.replace('\\\n', ' '))
+                self.assertEqual(code, 1, out)
+                self.assertIn('a.md would not pass its check (%s)' % why, out)
+                self.assertEqual(self.record(source), now)
+
+    def test_saving_and_the_later_check_call_the_same_function(self):
+        real = build.check_built
+
+        def with_a_new_rule(pages, folder, *more):
+            errors, good, without = real(pages, folder, *more)
+            with open(os.path.join(folder, 'de', 'a.md'), encoding='utf-8') as fh:
+                return errors + (['de/a.md: a new rule'] if 'Dann:' in fh.read() else []), good, without
+
+        with mock.patch.object(build, 'check_built', with_a_new_rule):
+            self.refused(SOURCE, LINES, 'a.md would not pass its check (a new rule)')
+        self.assertEqual(self.give(LINES)[0], 0)
+        self.run_tool('build')
+        with mock.patch.object(build, 'check_built', with_a_new_rule):
+            self.assertIn('de/a.md: a new rule', self.run_tool('check')[1])
+
+    def test_a_fault_that_the_page_has_without_the_text_does_not_stop_it(self):
+        self.put('docs/a.md', '# Open it.\n\n%s\n\nSee [this](#nowhere).\n' % SOURCE)
+        self.commit()
+        code, out = self.give(LINES)
+        self.assertEqual(code, 0, out)
+
+    def joined(self, page, texts):
+        parts = report.joined(segment.parse(page + '\n'), [{'text': t} for t in texts])
+        return [p.text for p in parts if isinstance(p, segment.Seg)]
+
+    def test_the_longest_text_wins_in_every_order(self):
+        two, three = 'Eins:\\\nzwei.', 'Eins:\\\nzwei.\\\nDrei.'
+        wordy, bold = 'Eins:\\\n**%s**.' % ('viele ' * 9 + 'Worte'), 'Eins:\\\n**B**.\\\nDrei.'  # fewer lines, more letters
+        for short, long in ((two, three), (wordy, bold)):
+            for order in ((short, long), (long, short)):
+                with self.subTest(order=order):
+                    self.assertEqual(self.joined(long, order), [long])
+
+    def test_texts_of_the_same_length_have_a_fixed_order(self):
+        first, second = 'Eins.\\\nZwei.', 'Vier.\\\nEins.'  # both fit in the page, and share a line
+        for order in ((first, second), (second, first)):
+            with self.subTest(order=order):
+                self.assertEqual(self.joined('Vier.\\\nEins.\\\nZwei.', order), ['Vier.', first])
 
 
 def load_tests(loader, _tests, _pattern):
