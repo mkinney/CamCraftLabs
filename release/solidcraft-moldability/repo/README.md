@@ -108,6 +108,46 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 When a check cannot run (an empty design, a refused folder, a design too large), the panel says
 what went wrong and what to do.
 
+## Injection presses it knows
+
+Choose the press in **Settings**, section **Mold**, list **Injection machine**. The numbers are from the source
+beside them; we did not test any of these presses. What no source gives is *not known*; it is not
+guessed. Our records of the sources give a clamp force in t and do not say if that is the US ton or the metric
+tonne, so it is not converted.
+
+**Make mold** needs the nozzle seat from the maker's data. These presses have one:
+Morgan-Press G-100T, PIM-Shooter 150A (LNS Technologies), Tormach injection molder (on a PCNC mill).
+With every other press **Make mold** stays grey, also when the table has a nozzle size or words about a seat, and
+the list in **Settings** says so.
+
+[The list on the web page](https://labs.craftydevs.org/moldability/#presses) also says where in its source each
+number stands.
+
+<!-- presses: made by crates/moldability-web/presses.py readme -->
+| Press | Shot | Clamp | Largest mold | Nozzle or sprue seat | Source |
+|---|---|---|---|---|---|
+| Arbor injection (ZMAX v1.1) | 400 g (14.1 oz) | not known | not known | 6 to 8 mm (0.24 to 0.31 in) | [PlasticHub, Arbor injection machine (ZMAX)](https://service.polymech.info/api/vfs/get/machines/injection/elena-zmax/bazar/raw.html) |
+| Buster Beagle MK1 | 1.3 in³ (21.3 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
+| Buster Beagle MK2 | 2 in³ (32.8 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
+| Buster Beagle MK3 | 3 in³ (49.2 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
+| EMCO 1 oz Injection Molder, Model 999 (Educational Machinery Corp.) | not known | not known | not known | not known | none yet |
+| Galomb B-100 | 16 cm³ (0.98 in³); 1 in³, about 17 g polystyrene | vise | 2.5 W x 2.63 H x 4 L in (63.5 x 66.8 x 101.6 mm) | opening 0.125 in (3.2 mm); sprue 1.25 in (31.8 mm) from the back plate | Galomb, Mix-Molder System and Model B-100 technical data sheet (2020) |
+| Galomb S-100 (with M-100) | 16 cm³ (0.98 in³) | not known | 2.5 D x 2.63 H x 4 W in (63.5 x 66.8 x 101.6 mm) | opening 0.125 in (3.2 mm); sprue 1.25 in (31.8 mm) from the back plate | Galomb, Mix-Molder System and Model B-100 technical data sheet (2020) |
+| Gingery DIY molder | 0.5 oz (14.2 g) | not known | not known | 45° conical nozzle into a 45° seat | V. R. Gingery, The Secrets of Building a Plastic Injection Molding Machine (1997) |
+| HoliPress V1.3 | 16 cm³ (0.98 in³) | not known | height 190 mm (7.48 in); under the barrel; length and width not known | opening 3 mm (0.12 in); standard | HoliMaker, HoliPress catalogue (10/2021) |
+| LNS Technologies 300A | 2 in³ (32.8 cm³); 32 g polystyrene | not known | 8 x 5 x 5 in (203.2 x 127 x 127 mm) | not known | [LNS Technologies, Model 300A](https://www.techkits.com/products/model-300a) |
+| Mini-Jector Model 55 | 1 oz (28.3 g); polystyrene; read the machine's plate | 11.75 t; hydraulic | not known | flat nozzle face 9/16 in (14.3 mm); flat mold top with no recess | Miniature Plastic Molding, Mini-Jector Model 55 Instruction Manual |
+| Morgan-Press G-100T | 6 in³ (98.3 cm³); 4 oz | 20 t; air toggle, at 160 psi line pressure | 8 x 11 in (203.2 x 279.4 mm); height 7.5 in (190.5 mm) | radius 0.5 in (12.7 mm); ball nose, spherical radius | Protohaven, Morgan-Press Injection Molder SOP, Model G-100T; Morgan Industries, Operating Instructions, Morgan-Press Models G-125T, G-100T and G-55T (07/13); mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017) |
+| Morgan-Press G-55T and G-125T | not known | not known | not known | nozzles whose number ends in -125 are for the G-125T | Morgan Industries, Operating Instructions, Morgan-Press Models G-125T, G-100T and G-55T (07/13) |
+| PIM-Shooter 150A (LNS Technologies) | 1.1 in³ (18 cm³); 0.625 oz polystyrene | hand vise; C-clamps, a toggle clamp or bolted halves for larger molds | 8 W x 5 H x 5 D in (203.2 x 127 x 127 mm); the manual does not say which size lies along the pull | sprue at least 0.25 in (6.4 mm); the nozzle tip enters the sprue hole | LNS Technologies, PIM-Shooter Model 150A Operating and Safety Manual (PIM150-MAN-1218, 2018) |
+| Precious Plastic injection (v2) | 150 cm³ (9.15 in³); barrel | none: the mold screws onto the barrel thread | 360 x 330 mm (14.17 x 12.99 in); height not known | barrel end BSPT 1 in | [Precious Plastic Community, Work with the injection machine](https://community.preciousplastic.com/how-to/work-with-the-injection-machine); [Precious Plastic Academy (One Army), Injection](https://onearmy.github.io/academy/build/injection); Precious Plastic kit, injection barrel drawing V2.0 (2016), sheet 3/10 |
+| Tormach injection molder (on a PCNC mill) | 1 oz (28.3 g) | mold halves held in a machinist's vise | not known | seat 0.3 to 0.4 in (7.6 to 10.2 mm); 90° countersink depth | Tormach, Injection Molder Operator Manual UM10158 |
+<!-- /presses -->
+
+A number or a press is missing? [Open an issue](https://github.com/mkinney/CamCraftLabs/issues/new) and say where
+the number is from. For a home-made or changed press, see
+[CamCraftLabs#1671](https://github.com/mkinney/CamCraftLabs/issues/1671).
+
 ## What each check means
 
 Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules` and

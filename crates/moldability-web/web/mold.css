@@ -12,3 +12,25 @@ body.dragging::after { content: "Drop the STEP or STL file or the SolidCraft des
 .pour details p { margin: 0.25rem 0; }
 .pour details ul { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.1rem; font-size: 0.9em; color: var(--muted); }
 .pour .safety { border-inline-start: 4px solid var(--sev-will-fail); padding-inline-start: 0.5rem; }
+/* The injection presses (CamCraftLabs#1672): a table, and on a phone a card for each press. */
+.presses { width: 100%; font-size: 0.9rem; }
+.presses th, .presses td { vertical-align: top; overflow-wrap: break-word; }
+.presses th[scope="row"] { font-weight: 400; min-width: 8.5rem; }
+.presses .press-name { display: block; font-weight: 700; }
+.presses .press-go { display: block; }
+.presses .press-go[hidden] { display: none; }
+.presses .unknown { color: var(--muted); }
+.presses .more td { border-top: none; padding-top: 0; }
+.presses tr:not(.more) > * { border-bottom: none; }
+.presses summary { cursor: pointer; width: max-content; color: var(--muted); }
+.presses details ul { margin: 0.25rem 0 0.4rem; padding-inline-start: 1.3rem; }
+.presses tbody.chosen { background: var(--panel); outline: 2px solid var(--accent); outline-offset: -1px; }
+.press-said { background: var(--panel); border-inline-start: 4px solid var(--accent); padding: 0.4rem 0.8rem; }
+@media (max-width: 48rem) {
+  .presses, .presses tbody, .presses tr, .presses th[scope="row"], .presses td { display: block; }
+  .presses thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .presses tbody { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+  .presses th, .presses td, .presses .more td { border: none; padding: 0.1rem 0; }
+  .presses td[data-label] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; overflow-wrap: anywhere; }
+  .presses td[data-label]::before { content: attr(data-label); color: var(--muted); }
+}

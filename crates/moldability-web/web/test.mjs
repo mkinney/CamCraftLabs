@@ -11,6 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { checkNoRequests, checkNotices } from "../../machinability-web/web/page-scan.mjs";
+import "./test-presses.mjs"; // the list of injection presses (CamCraftLabs#1672)
 
 const [buildArg, cliArg] = process.argv.slice(2);
 assert.ok(buildArg && cliArg, "usage: node test.mjs <build-dir> <mold-cli>");
