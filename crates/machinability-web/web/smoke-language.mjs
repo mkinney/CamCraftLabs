@@ -119,7 +119,8 @@ async function main() {
       })()`);
       await until(`!document.getElementById("before") && !document.getElementById("workspace").hidden`, what);
     };
-    const choose = (tag) => checked(`const l = document.getElementById("language"); l.value = ${JSON.stringify(tag)}; l.dispatchEvent(new Event("change"));`, `the part in ${tag}`);
+    // The language that the page has already is no change, so it checks nothing.
+    const choose = async (tag) => (await evaluate(`document.getElementById("language").value`)) === tag || checked(`const l = document.getElementById("language"); l.value = ${JSON.stringify(tag)}; l.dispatchEvent(new Event("change"));`, `the part in ${tag}`);
 
     // English loads no catalog and shows no line on the translation.
     await reader("en-US,en");
@@ -158,9 +159,10 @@ async function main() {
     const back = await evaluate(SHOWN);
     assert.deepEqual([back.lead, back.rules, back.note, back.lang, back.dir], [english.lead, english.rules, false, "en", "ltr"], "English again");
 
+    for (const fault of faults) console.error(fault);
     if (a.shots) await pictures({ ...a, api, evaluate, size, choose, tags: shots });
     await api.send("Emulation.clearDeviceMetricsOverride");
-    assert.deepEqual(faults, [], `\n${faults.join("\n")}`);
+    assert.equal(faults.length, 0, `${faults.length} faults, named above`);
 
     // The address wins over the kept choice, and that over the browser's languages.
     await choose("nl");
