@@ -122,6 +122,7 @@ The findings are RESIN-AIR and RESIN-STRETCH. The reply also has `silicone`:
 | `silicone.vents` | array, one for each pocket of trapped air: `pour` (`silicone` or `cast`), `at` (three numbers in mm: the highest point of the pocket, where a vent lets its air out), `faces` (face ids), `height_mm`, `volume_cm3` |
 | `silicone.silicone_up`, `silicone.fill_up` | three numbers each: up while the silicone is poured, and up while the mold is filled |
 | `silicone.directions` | empty unless `all_directions` was true; else six records, one for each axis: `up` (three numbers), `label` (`+Z`), `pockets` and `air_cm3` (two numbers each: the silicone poured with that axis up, then the mold filled with that axis up; the two do not depend on each other) and `board_cm3` |
+| `silicone.narrow_gap` | null for a part whose faces look at no other face of it; else `mm`, `faces` (face ids) and `at`: the narrowest space between two faces of the part (a slot, a hole, a pocket), which the silicone must run into |
 | `silicone.thin_wall` | null for a part with no wall; else `mm`, `faces` (face ids) and `at`: the thinnest wall, as the part check measures a wall |
 | `silicone.amounts` | `part_cm3`; `cast_g`, `silicone_cm3` and `silicone_g`, each a number or null (the weight needs a density, the silicone needs `box_length` and `box_width`) |
 | `silicone.lines` | display strings; never parse them |

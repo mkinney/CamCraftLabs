@@ -1,0 +1,1 @@
+- For a silicone mold (CamCraftLabs#961): the check now finds the narrowest slot, hole or pocket of the part, which the silicone must run into, and sets it beside the gap that the silicone fills by its own weight in its pot life. It is a line in the details and `narrow_gap` in the facts, not a finding.

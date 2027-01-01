@@ -123,6 +123,8 @@ pub struct Facts {
     pub directions: Vec<Direction>,
     /// The thinnest wall of the part, where what is cast must run through.
     pub thin_wall: Option<ThinWall>,
+    /// The narrowest space between two faces of the part, where the silicone must run in.
+    pub narrow_gap: Option<crate::silicone_gaps::NarrowGap>,
     /// Where a vent would let each pocket's air out: its highest point.
     pub vents: Vec<Vent>,
     pub amounts: Amounts,
@@ -323,6 +325,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         fill_up,
         directions,
         thin_wall,
+        narrow_gap: crate::silicone_gaps::narrowest_gap(brep, s.spacing),
         vents: extra::vents(&a),
         amounts,
         lines: Vec::new(),
@@ -350,9 +353,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
         None => lines.push(tr!("silicone.check.filled", material = cast_name)),
     }
-    if let Some(wall) = &facts.thin_wall {
-        lines.push(extra::wall_line(wall, facts.cast.as_ref()));
-    }
+    lines.extend(crate::silicone_gaps::lines(&facts));
     lines.extend(extra::amount_lines(
         &facts.amounts,
         ask,

@@ -249,6 +249,14 @@ fn trapped_air_is_a_finding_of_the_panel() {
             .contains("The mold loses the least of the shape with -Z up")
     );
     assert!(c6.reply["silicone"]["thin_wall"]["mm"].as_f64().is_some());
+    // The pocket is 15 mm wide: the narrowest space of the part, in the reply and in the details.
+    let gap = &c6.reply["silicone"]["narrow_gap"];
+    assert!(
+        (gap["mm"].as_f64().expect("mm") - 15.0).abs() < 0.05,
+        "{gap}"
+    );
+    let said = c6.panel.details.join("\n");
+    assert!(said.contains("slot, hole or pocket of the part is 15.00 mm wide"));
     assert!(
         (c6.reply["silicone"]["amounts"]["part_cm3"]
             .as_f64()
