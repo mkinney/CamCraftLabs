@@ -15,11 +15,14 @@ export const READ_MS = 120_000;
 
 const MB = 1024 * 1024;
 
+// The texts: a page gives its own t() (i18n.js of the page), which has them in the chosen language.
+const plain = (english, values = {}) => english.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
+
 // The status line for what the reader does with the design `name` now.
-export function progressText(name, p) {
-  if (p.phase === "read") return `Making ${name} into STEP with SolidCraft...`;
-  const size = p.of ? `: ${Math.floor(p.got / MB)} of ${Math.ceil(p.of / MB)} MB` : "";
-  return `Loading the SolidCraft design reader for ${name} (a large file, fetched for the first design)${size}...`;
+export function progressText(name, p, t = plain) {
+  if (p.phase === "read") return t("Making {name} into STEP with SolidCraft...", { name });
+  if (!p.of) return t("Loading the SolidCraft design reader for {name} (a large file, fetched for the first design)...", { name });
+  return t("Loading the SolidCraft design reader for {name} (a large file, fetched for the first design): {got} of {size} MB...", { name, got: Math.floor(p.got / MB), size: Math.ceil(p.of / MB) });
 }
 
 // Gives {toStep(bytes, say)}. toStep resolves, always, to {ok: true, step: Uint8Array} or {ok: false,
@@ -29,6 +32,7 @@ export function createDesignReader({
   makeWorker = () => new Worker(new URL("./design-worker.js", import.meta.url), { type: "module" }),
   quietMs = QUIET_MS,
   readMs = READ_MS,
+  t = plain,
 } = {}) {
   let worker = null;
   let job = null; // {id, done, say, reading, timer}: the design that is read now
@@ -52,7 +56,7 @@ export function createDesignReader({
       finish({ ok: false, error });
     }, ms);
   };
-  const loading = () => limit(quietMs, `the design reader did not load (nothing came for ${Math.round(quietMs / 1000)} s); check the connection and drop the design again`);
+  const loading = () => limit(quietMs, t("the design reader did not load (nothing came for {n} s); check the connection and drop the design again", { n: Math.round(quietMs / 1000) }));
 
   function start() {
     const w = makeWorker();
@@ -67,7 +71,7 @@ export function createDesignReader({
       if (data.id !== job.id) return; // the answer for a design that a newer one replaced
       if (data.kind === "read") {
         job.reading = true;
-        limit(readMs, `SolidCraft did not finish this design in ${Math.round(readMs / 1000)} s, so it was stopped`);
+        limit(readMs, t("SolidCraft did not finish this design in {n} s, so it was stopped", { n: Math.round(readMs / 1000) }));
         job.say({ phase: "read" });
         return;
       }
@@ -77,7 +81,7 @@ export function createDesignReader({
     w.onerror = (e) => {
       if (w !== worker) return;
       stop();
-      if (job) finish({ ok: false, error: `the design reader did not start (${e?.message || "its worker did not load"})` });
+      if (job) finish({ ok: false, error: t("the design reader did not start ({error})", { error: e?.message || t("its worker did not load") }) });
     };
     return w;
   }
@@ -86,7 +90,7 @@ export function createDesignReader({
     toStep(bytes, say = () => {}) {
       if (job) {
         if (job.reading) stop(); // the engine cannot be interrupted in any other way
-        finish({ ok: false, error: "a newer design took its place" });
+        finish({ ok: false, error: t("a newer design took its place") });
       }
       return new Promise((done) => {
         ids += 1;
@@ -97,7 +101,7 @@ export function createDesignReader({
           worker.postMessage({ id: ids, bytes });
         } catch (e) {
           stop();
-          finish({ ok: false, error: `the design reader did not start (${e?.message ?? e})` });
+          finish({ ok: false, error: t("the design reader did not start ({error})", { error: e?.message ?? e }) });
         }
       });
     },

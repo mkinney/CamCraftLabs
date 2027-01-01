@@ -6,7 +6,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { RESULT_IDS } from "./language.js";
 import { OWN, ownWords, showOtherWays } from "./otherways.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -47,5 +46,4 @@ test("the page has the box under the score and above the findings, and ships the
   assert.match(read("./app.js"), /showOtherWays\(document, \$\("other-ways"\), r\);/);
   assert.match(read("./app.js"), /showOtherWays\(document, \$\("other-ways"\), null\);/);
   assert.match(read("../build.sh"), /"\$here"\/web\/otherways\.js/);
-  assert.ok(RESULT_IDS.includes("other-ways"));
 });

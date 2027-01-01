@@ -5,6 +5,7 @@
 // only. Original code.
 
 import { SEVERITY, ruleAnchor } from "./findings.js";
+import { t } from "./i18n.js";
 import { points, total } from "./list.js";
 
 function el(tag, className, text) {
@@ -28,15 +29,15 @@ export function showTable(table, deductions, chooseRule) {
       if (chooseRule(d.rule_id)) e.preventDefault();
     });
     const dot = el("span", `dot ${d.severity}`);
-    dot.title = SEVERITY[d.severity] ?? d.severity;
+    dot.title = SEVERITY[d.severity] ? t(SEVERITY[d.severity]) : d.severity;
     rule.append(dot, link, " ", el("span", "rid", d.rule_id));
     const tr = el("tr");
     tr.append(rule, el("td", "num", String(d.problems)), el("td", "num", String(d.count)), el("td", "num", points(d.points)));
     body.append(tr);
   }
-  const t = total(deductions);
+  const all = total(deductions);
   const tr = el("tr");
-  tr.append(el("th", "", "Total"), el("td", "num", String(t.problems)), el("td", "num", String(t.findings)), el("td", "num", t.text));
+  tr.append(el("th", "", t("Total")), el("td", "num", String(all.problems)), el("td", "num", String(all.findings)), el("td", "num", all.text));
   table.tFoot.replaceChildren(tr);
   table.hidden = deductions.length === 0;
 }

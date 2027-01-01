@@ -6,6 +6,8 @@
 // direction eyeDir(azim, elev) from the target. azim 0, elev 0 looks from -Y to +Y with Z up (the
 // Front view); azim grows towards +X; elev pi/2 looks down from +Z (Top). Z is up, as in the file.
 
+import { mark } from "./i18n.js";
+
 export function mul(a, b) {
   const o = new Float32Array(16);
   for (let i = 0; i < 4; i++)
@@ -70,20 +72,20 @@ export function facing(d, azim = 0) {
 const ISO = Math.atan(1 / Math.SQRT2);
 export const VIEWS = {
   iso: [
-    { label: "Iso", azim: Math.PI / 4, elev: ISO },
-    { label: "Iso back", azim: (-3 * Math.PI) / 4, elev: ISO },
+    { label: mark("Iso"), azim: Math.PI / 4, elev: ISO },
+    { label: mark("Iso back"), azim: (-3 * Math.PI) / 4, elev: ISO },
   ],
   top: [
-    { label: "Top", azim: 0, elev: Math.PI / 2 },
-    { label: "Bottom", azim: 0, elev: -Math.PI / 2 },
+    { label: mark("Top"), azim: 0, elev: Math.PI / 2 },
+    { label: mark("Bottom"), azim: 0, elev: -Math.PI / 2 },
   ],
   front: [
-    { label: "Front", azim: 0, elev: 0 },
-    { label: "Back", azim: Math.PI, elev: 0 },
+    { label: mark("Front"), azim: 0, elev: 0 },
+    { label: mark("Back"), azim: Math.PI, elev: 0 },
   ],
   right: [
-    { label: "Right", azim: Math.PI / 2, elev: 0 },
-    { label: "Left", azim: -Math.PI / 2, elev: 0 },
+    { label: mark("Right"), azim: Math.PI / 2, elev: 0 },
+    { label: mark("Left"), azim: -Math.PI / 2, elev: 0 },
   ],
 };
 

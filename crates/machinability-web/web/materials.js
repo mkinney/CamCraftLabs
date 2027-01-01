@@ -4,12 +4,14 @@
 // materials whose name, id, group or other names (data-also) hold every word, so "crs" finds
 // cold-rolled 1018 and "delrin" finds acetal. Text is put in the page with textContent only.
 
-const words = (t) => t.toLowerCase().split(/[\s,]+/).filter(Boolean);
+import { say, sentences, t, tn } from "./i18n.js";
+
+const words = (text) => text.toLowerCase().split(/[\s,]+/).filter(Boolean);
 
 // True when every word of `query` is in the material's name, id, group or other names (the same
-// rule as `machinability materials WORDS` and MCP list_materials).
+// rule as `machinability materials WORDS` and MCP list_materials), or in its name on the page (`shown`).
 export function matches(m, query) {
-  const hay = `${m.name} ${m.id} ${m.group} ${(m.also ?? []).join(" ")}`.toLowerCase();
+  const hay = `${m.name} ${m.id} ${m.group} ${(m.also ?? []).join(" ")} ${m.shown ?? ""}`.toLowerCase();
   return words(query).every((w) => hay.includes(w));
 }
 
@@ -17,7 +19,7 @@ export function matches(m, query) {
 // with none is left out. The order stays that of the list.
 export function filterGroups(groups, query) {
   return groups
-    .map((g) => ({ group: g.group, materials: g.materials.filter((m) => matches({ ...m, group: g.group }, query)) }))
+    .map((g) => ({ group: g.group, element: g.element, materials: g.materials.filter((m) => matches({ ...m, group: g.group }, query)) }))
     .filter((g) => g.materials.length > 0);
 }
 
@@ -33,28 +35,38 @@ export function keepValue(groups, chosen) {
 // so a search that changes the chosen material says so. Empty when there is no query.
 export function infoText(shown, query, chosen) {
   if (!query.trim()) return "";
-  if (!shown.length) return "No material matches; the list shows all of them.";
+  if (!shown.length) return t("No material matches; the list shows all of them.");
   const list = shown.flatMap((g) => g.materials);
-  const name = list.find((m) => m.id === chosen)?.name;
-  const count = `${list.length} ${list.length === 1 ? "material matches" : "materials match"}.`;
-  return name ? `${count} Material: ${name}.` : count;
+  const found = list.find((m) => m.id === chosen);
+  const count = tn(list.length, "{n} material matches.", "{n} materials match.");
+  return sentences(count, found && t("Material: {name}.", { name: found.shown ?? found.name }));
 }
 
-// The groups of a <select> with <optgroup>s: [{group, materials: [{id, name, also, text}]}].
+// The name of a material on the page, without the "(default)" after the first one.
+export const nameOf = (o) => (o.defaultSelected ? o.textContent.replace(/\s*[(（][^()（）]*[)）]$/, "") : o.textContent);
+
+// The groups of a <select> with <optgroup>s: [{group, element, materials: [{id, name, also, option}]}], read
+// once, while the page is English. `shown` is the name on the page now (page-text.js).
 export function readSelect(select) {
-  return [...select.querySelectorAll("optgroup")].map((og) => ({
-    group: og.label,
-    materials: [...og.querySelectorAll("option")].map((o) => ({
-      id: o.value,
-      name: o.textContent.replace(/ \(default\)$/, ""),
-      text: o.textContent,
-      also: (o.dataset.also ?? "").split(",").map((x) => x.trim()).filter(Boolean),
-      selected: o.defaultSelected,
-    })),
-  }));
+  return [...select.querySelectorAll("optgroup")].map((og) => {
+    og.dataset.group = og.label;
+    return {
+      group: og.label,
+      element: og,
+      materials: [...og.querySelectorAll("option")].map((o) => ({
+        id: o.value,
+        name: nameOf(o),
+        also: (o.dataset.also ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+        option: o,
+        get shown() {
+          return nameOf(o);
+        },
+      })),
+    };
+  });
 }
 
-// ui: {find, select, info}. Typing in `find` narrows the list; emptying it brings all back.
+// ui: {find, select, note}. Typing in `find` narrows the list; emptying it brings all back.
 export function createMaterialFind(ui) {
   const all = readSelect(ui.select);
   function refill() {
@@ -62,24 +74,11 @@ export function createMaterialFind(ui) {
     const keep = keepValue(shown, ui.select.value);
     const groups = shown.length ? shown : all;
     const chosen = keep || ui.select.value;
-    ui.info.textContent = infoText(shown, ui.find.value, chosen);
-    ui.select.replaceChildren(
-      ...groups.map((g) => {
-        const og = document.createElement("optgroup");
-        og.label = g.group;
-        og.append(
-          ...g.materials.map((m) => {
-            const o = document.createElement("option");
-            o.value = m.id;
-            o.textContent = m.text;
-            if (m.also.length) o.dataset.also = m.also.join(", ");
-            o.defaultSelected = m.selected;
-            return o;
-          }),
-        );
-        return og;
-      }),
-    );
+    const query = ui.find.value;
+    say(ui.note, () => infoText(shown, query, chosen));
+    // The page's own elements are moved, so that a change of the language reaches the hidden ones too.
+    for (const g of groups) g.element.replaceChildren(...g.materials.map((m) => m.option));
+    ui.select.replaceChildren(...groups.map((g) => g.element));
     ui.select.value = chosen;
   }
   ui.find.addEventListener("input", refill);

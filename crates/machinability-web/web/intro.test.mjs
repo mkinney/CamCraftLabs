@@ -26,10 +26,10 @@ const inner = (re) => {
   return text(m[1]);
 };
 // Everything of <body> above the settings.
-const top = html.slice(html.indexOf("<body>"), html.indexOf('<div class="settings">'));
+const top = html.slice(html.indexOf("<main>"), html.indexOf('<div class="settings">'));
 
 test('the page says "STEP" at most twice above the settings', () => {
-  assert.ok(top.length > 0 && html.indexOf("<body>") < html.indexOf('<div class="settings">'));
+  assert.ok(top.length > 0 && html.indexOf("<main>") < html.indexOf('<div class="settings">'));
   const n = (text(top).match(/STEP/g) ?? []).length;
   assert.ok(n >= 1 && n <= 2, `"STEP" ${n} times above the settings: ${text(top)}`);
 });

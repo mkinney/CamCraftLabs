@@ -133,6 +133,7 @@ LANES: dict[str, Lane] = {
             "data/machinability/**",
             "build-support/**",
             "tools/solidcraft-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
         push=[
             ".github/workflows/ci.yml",
@@ -148,6 +149,7 @@ LANES: dict[str, Lane] = {
             "data/machinability/**",
             "build-support/**",
             "tools/solidcraft-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
     ),
     "make_parametric_plugin": Lane(
@@ -260,6 +262,7 @@ LANES: dict[str, Lane] = {
             "data/mold/**",
             "build-support/**",
             "tools/mold-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
         push=[
             ".github/workflows/ci.yml",
@@ -274,6 +277,7 @@ LANES: dict[str, Lane] = {
             "data/mold/**",
             "build-support/**",
             "tools/mold-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
     ),
     "nclint_web": Lane(

@@ -3,6 +3,7 @@
 // page's control of that id ({value, checked}), so the rules can be tested without a browser.
 
 import { directionsValue } from "./directions.js";
+import { Told, mark } from "./i18n.js";
 import { ownWords } from "./otherways.js";
 
 // The list group of the materials that MACH-HARDEN checks: ISO group P, as harden::applies
@@ -12,16 +13,17 @@ export const HARDEN_GROUP = "Steel";
 // Offers the hardened box only while the chosen material is a steel (CamCraftLabs#617). A tick stays
 // in the greyed box, so it is there again when the user goes back to a steel.
 export function offerHardened(get) {
-  const group = get("material").selectedOptions[0]?.closest("optgroup")?.label;
-  get("hardened").disabled = group !== HARDEN_GROUP;
+  const group = get("material").selectedOptions[0]?.closest("optgroup");
+  // materials.js keeps the English name of a group: its label is in the language of the page.
+  get("hardened").disabled = (group?.dataset?.group ?? group?.label) !== HARDEN_GROUP;
 }
 
 // "80, 50, 40" -> [80, 50, 40]; empty -> undefined; anything else -> an error.
-function triple(get, id, what) {
+function triple(get, id, wrong) {
   const t = get(id).value.trim();
   if (!t) return undefined;
   const n = t.split(/[,\s]+/).filter(Boolean).map(Number);
-  if (n.length !== 3 || n.some((x) => !Number.isFinite(x))) throw new Error(`${what}: give three numbers X, Y, Z in mm`);
+  if (n.length !== 3 || n.some((x) => !Number.isFinite(x))) throw new Told(wrong);
   return n;
 }
 
@@ -38,15 +40,19 @@ export function readOptions(get) {
   if (get("prototype").checked) o.prototype = true;
   const threads = get("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
-  const stock = triple(get, "stock", "Stock size");
-  const travel = triple(get, "travel", "Machine travel");
+  const stock = triple(get, "stock", mark("Stock size: give three numbers X, Y, Z in mm"));
+  const travel = triple(get, "travel", mark("Machine travel: give three numbers X, Y, Z in mm"));
   if (stock) o.stock = stock;
   if (travel) o.travel = travel;
-  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
+  const heights = [
+    ["workholding", "workholding_height", mark("Vise or fixture height: give a number in mm")],
+    ["tool-length", "tool_length", mark("Tool length: give a number in mm")],
+  ];
+  for (const [id, key, wrong] of heights) {
     const t = get(id).value.trim();
     if (!t) continue;
     const x = Number(t);
-    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+    if (!Number.isFinite(x)) throw new Told(wrong);
     o[key] = x;
   }
   return o;

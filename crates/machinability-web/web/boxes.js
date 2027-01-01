@@ -10,6 +10,8 @@
 // machine another way than in the file (a quarter round on the table, or another side up), the envelope
 // box is drawn round it the same way (nearAxes, boxSize).
 
+import { t } from "./i18n.js";
+
 export const AXES = ["X", "Y", "Z"];
 export const NAMES = { envelope: "Envelope", stock: "Stock" };
 // Colours of the box lines: "cannot be made as designed" and the chosen finding (palette.js COLOURS).
@@ -55,13 +57,13 @@ export function boxEdges(centre, size) {
 // keeps the file's letters, so the two boxes can name the same edge with different letters.
 export function labelText(name, axis, size, part, near = null) {
   const m = near ? near.axis[axis] : axis;
-  const head = name === "stock" ? `Stock ${AXES[axis]}` : near?.turned ? `${AXES[m]} (rotated)` : AXES[m];
+  const head = name === "stock" ? t("Stock {axis}", { axis: AXES[axis] }) : near?.turned ? t("{axis} (rotated)", { axis: AXES[m] }) : AXES[m];
   const pct = () => `${Math.round(near.share[axis] * 100)}%`;
-  let tail = "";
-  if (part[axis] > size[axis] + 1e-6) tail = `, part ${short(part[axis])}`;
-  else if (near?.tight[axis] && m === 2) tail = `, part ${short(part[axis])} + workholding + tool = ${short(near.used[axis])} (${pct()})`;
-  else if (near?.tight[axis]) tail = `, part ${short(near.used[axis])} (${pct()})`;
-  return `${head} ${short(size[axis])} mm${tail}`;
+  const values = { head, size: short(size[axis]), part: short(part[axis]) };
+  if (part[axis] > size[axis] + 1e-6) return t("{head} {size} mm, part {part}", values);
+  if (near?.tight[axis] && m === 2) return t("{head} {size} mm, part {part} + workholding + tool = {used} ({share})", { ...values, used: short(near.used[axis]), share: pct() });
+  if (near?.tight[axis]) return t("{head} {size} mm, part {part} ({share})", { ...values, part: short(near.used[axis]), share: pct() });
+  return `${head} ${values.size} mm`;
 }
 
 // The analysis's MACH-NEAR-TRAVEL envelope (src/near.rs) on the axes of the file, or null without

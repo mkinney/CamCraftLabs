@@ -5,7 +5,7 @@
 // finding cards, the theme, the drop and the link code are the machinability page's own files, put
 // beside this one by build.sh. Text from the file and the rules is put in the page with textContent only.
 
-import { speak } from "./bidi.js";
+import { CATALOGS } from "./catalogs.js";
 import { cleanItem } from "./clean.js";
 import { PLUGIN_TIP, designToStep } from "./design-file.js";
 import { createDropzone } from "./dropzone.js";
@@ -14,15 +14,21 @@ import { isDesign } from "./files.js";
 import { createFindings } from "./findings.js";
 import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
+import { capital, say as sayIn, sentences, t, told } from "./i18n.js";
+import { createLanguage, sharedLanguage, withLanguage } from "./language.js";
 import { createLinkFlow, pageAddress } from "./link.js";
 import { isStl, notChecked } from "./mold-files.js";
-import { materialsOf, options, summaryParts } from "./mold-settings.js";
+import { materialsOf, options, summaryText } from "./mold-settings.js";
+import { readPage } from "./page-text.js";
 import { showPour } from "./pour.js";
 import { createPresses } from "./presses.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
 const $ = (id) => document.getElementById(id);
+const say = (message) => sayIn($("status"), message); // a text, or what writes it in the chosen language
+// The words of index.html, read before anything changes the page (CamCraftLabs#1676).
+const showPage = readPage(document.body, document.querySelector("title"));
 
 let module = null;
 let choices = null; // the processes and their materials
@@ -44,7 +50,7 @@ const values = () => ({
   texture: $("texture").value,
   cosmetic: $("cosmetic").value,
   unit: $("unit").value,
-  language: $("language").value,
+  language: language.tag(),
 });
 
 function option(id, name) {
@@ -52,14 +58,6 @@ function option(id, name) {
   o.value = id;
   o.textContent = name;
   return o;
-}
-
-// `text` as a piece of a line that is in another language: the checker's words in an English line, or
-// the page's own words in a line of the checker (CamCraftLabs#1107).
-function words(text, language = $("language").value) {
-  const span = speak(document.createElement("span"), language);
-  span.textContent = text;
-  return span;
 }
 
 function showMaterials() {
@@ -76,20 +74,20 @@ function showChoices() {
   const process = $("process").value;
   $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
   $("process").value = process;
-  const none = speak(option("", "None"), "en");
-  $("machine").replaceChildren(none, ...choices.machines.map((m) => option(m.id, m.name)));
+  $("machine").replaceChildren(option("", t("None")), ...choices.machines.map((m) => option(m.id, m.name)));
   $("machine").value = machine;
   showMaterials();
-  // What a screen reader speaks in that language; findings.js marks its own English labels.
-  for (const id of ["process", "material", "machine", "findings", "problems"]) speak($(id), $("language").value);
 }
 
+// The lists and the findings come from the module: in another language it gives them again. Before it is
+// loaded there is nothing to change; start() calls this then.
 async function changeLanguage() {
-  const r = await module.call("choices_in", "", { language: $("language").value }, new Uint8Array());
-  if (!r.ok) return say(`Cannot change the language: ${r.error}`);
+  if (!module) return;
+  const r = await module.call("choices_in", "", { language: language.tag() }, new Uint8Array());
+  if (!r.ok) return say(() => t("Cannot change the language: {error}", { error: r.error }));
   choices = r;
   showChoices();
-  await run();
+  if (asked) await run({ same: true }); // a refused check has no result; the status is in the new language already
 }
 
 // A part with no findings: the filters and the key's lines about findings have nothing to act on.
@@ -103,15 +101,14 @@ function showResult(r, name) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
-  const problems = findings.length ? c.problems.charAt(0).toLocaleUpperCase($("language").value) + c.problems.slice(1) : words("No findings", "en");
-  $("problems").replaceChildren(`${c.rating.text} `, problems);
-  $("facts").replaceChildren(...summaryParts(c, r.reader, isStl(name), $("language").value).map((p) => (p.own ? words(p.text) : p.text)));
+  $("problems").textContent = sentences(c.rating.text, findings.length ? capital(c.problems) : t("No findings"));
+  $("facts").textContent = summaryText(c, r.reader, isStl(name));
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({});
   list.show(findings, c.marks, r.cards, cleanItem(document, c.checks));
   showClean(findings.length === 0);
-  showPour($("pour"), r.pour, $("language").value);
+  showPour($("pour"), r.pour);
 }
 
 function clearResult() {
@@ -122,22 +119,32 @@ function clearResult() {
   list.show([], []);
 }
 
-// `note`: what to add to the status line of the result (for a design).
-async function run(note = "") {
+// What the status adds to the result of a design, until the next "Check again": a function, as the language
+// can change.
+const NO_NOTE = () => "";
+const TIP = () => t(PLUGIN_TIP);
+let note = NO_NOTE;
+let asked = null; // {file, options, unused} of the last check, null when a wrong setting stopped it
+
+// `same`: the last check again, in another language: with its settings, not with those typed since.
+async function run({ same = false } = {}) {
   if (!module || !current) return;
   const mine = ++runs;
   const file = current;
-  const status = $("status");
-  const unused = presses.unused();
+  const again = same && asked?.file === file;
+  const unused = again ? asked.unused : presses.unused();
+  const tip = note;
   let opts;
   try {
-    opts = options(values());
+    opts = again ? { ...asked.options, language: language.tag() } : options(values());
   } catch (e) {
-    status.textContent = e.message;
+    asked = null;
+    say(told(e));
     clearResult(); // the result on the page can be of another file
     return;
   }
-  status.textContent = `Reading and checking ${file.name}...`;
+  asked = { file, options: opts, unused };
+  say(() => t("Reading and checking {name}...", { name: file.name }));
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));
   if (mine !== runs) return;
@@ -145,17 +152,14 @@ async function run(note = "") {
   const r = await module.call("check", file.name, opts, file.bytes);
   if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot check ${file.name}: ${r.error}`;
+    say(() => t("Cannot check {name}: {error}", { name: file.name, error: r.error }));
     clearResult();
     return;
   }
+  const seconds = ((performance.now() - t0) / 1000).toFixed(1);
   showResult(r, file.name);
-  status.replaceChildren(`${file.name}: `, words(r.check.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${unused && ` ${unused}`}${note}`);
+  say(() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.check.problems, seconds }), unused(), tip()));
 }
-
-const say = (text) => {
-  $("status").textContent = text;
-};
 
 // Stops showing the last result, with a message: a file that cannot be checked must not leave it.
 function drop(message) {
@@ -173,30 +177,31 @@ async function useBytes(name, read, link = null) {
   flow.showAddress(link);
   const design = isDesign(name);
   // The first design waits for the reader's download: the old result goes first.
-  if (design) drop(`Reading the design ${name}...`);
+  if (design) drop(() => t("Reading the design {name}...", { name }));
   let bytes;
   try {
     bytes = new Uint8Array(await read());
   } catch (e) {
-    if (mine === picks) drop(`Cannot read ${name}: ${e.message}`);
+    if (mine === picks) drop(() => t("Cannot read {name}: {error}", { name, error: e.message }));
     return;
   }
   if (mine !== picks) return; // a newer file came while this one was read
   if (design) {
-    const r = await designToStep(name, bytes, (text) => {
-      if (mine === picks) say(text);
+    const r = await designToStep(name, bytes, (write) => {
+      if (mine === picks) say(write);
     });
     if (mine !== picks) return;
     if (!r.ok) {
       flow.showAddress(null); // the address must not open a part the page is not showing
-      drop(`Cannot read the design ${name}: ${r.error.replace(/\.$/, "")}.`);
+      drop(() => t("Cannot read the design {name}: {error}.", { name, error: String(r.error).replace(/\.$/, "") }));
       return;
     }
     bytes = r.step;
   }
   setFile({ name, bytes });
   $("again").disabled = false;
-  await run(design ? ` ${PLUGIN_TIP}` : "");
+  note = design ? TIP : NO_NOTE;
+  await run();
 }
 
 // A new file replaces the last one and is checked at once. A file the page does not read clears the
@@ -204,10 +209,10 @@ async function useBytes(name, read, link = null) {
 async function useFile(file, how, link = null) {
   const message = notChecked(file, how);
   if (!message) return useBytes(file.name, () => file.arrayBuffer(), link);
-  if (!file) return say(message.text);
+  if (!file) return say(() => message.text);
   picks += 1; // a file or design still being read must not cover this message
   flow.showAddress(null);
-  drop(message.text);
+  drop(() => message.text);
 }
 
 // The list of presses (CamCraftLabs#1672). The link flow writes the address anew for each file and link,
@@ -223,7 +228,7 @@ const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
   clear: drop,
   say,
   check: notChecked,
-  address: (path, link) => presses.address(pageAddress(path, link)),
+  address: (path, link) => withLanguage(presses.address(pageAddress(path, link)), sharedLanguage(location.search)),
 });
 
 async function start() {
@@ -246,21 +251,21 @@ async function start() {
     choices = started.text("choices");
     if (!choices.ok) throw new Error(choices.error);
     module = started;
-    $("language").replaceChildren(...choices.languages.map((l) => option(l.id, l.name)));
-    for (const o of $("language").options) speak(o, o.value); // each name is in its own language
+    await language.ready;
     showChoices();
-    for (const id of ["language", "process", "material", "example", "example-boss"]) $(id).disabled = false;
+    if (language.tag() !== "en") await changeLanguage();
+    for (const id of ["process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {
-    say(`The checker did not load: ${e.message}`);
+    say(() => t("The checker did not load: {error}", { error: e.message }));
     return;
   }
   const press = presses.open();
   flow.ready();
   // A file dropped while the module was loading wins over the link of the address. A design that is
   // still made into STEP is checked when it is done.
-  if (current) return run(isDesign(current.name) ? ` ${PLUGIN_TIP}` : "");
+  if (current) return run();
   if (picks) return;
-  say(`Ready. Drop a STEP or STL file or a SolidCraft design, or choose one.${view ? "" : " This browser has no WebGL, so the 3D view is off."}${press && ` ${press}`}`);
+  say(() => sentences(t("Ready. Drop a STEP or STL file or a SolidCraft design, or choose one."), !view && t("This browser has no WebGL, so the 3D view is off."), press()));
   await flow.openShared();
 }
 
@@ -270,9 +275,11 @@ $("file").addEventListener("change", (e) => {
   e.target.value = "";
   useFile(file, "Choose");
 });
-$("again").addEventListener("click", () => run());
+$("again").addEventListener("click", () => {
+  note = NO_NOTE;
+  run();
+});
 $("process").addEventListener("change", showMaterials);
-$("language").addEventListener("change", changeLanguage);
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: two test parts of data/mold/parts, in the build. Each fetch names its file,
@@ -283,5 +290,20 @@ const body = async (response) => {
 };
 $("example").addEventListener("click", () => useBytes("undercut.step", async () => body(await fetch("undercut.step", { cache: "no-cache" }))));
 $("example-boss").addEventListener("click", () => useBytes("boss.step", async () => body(await fetch("boss.step", { cache: "no-cache" }))));
+
+// The language of the page (CamCraftLabs#1676, language.js).
+say(() => t("Loading the checker..."));
+const language = createLanguage(
+  { select: $("language"), note: $("language-note"), root: document.documentElement },
+  CATALOGS,
+  {
+    search: () => location.search,
+    languages: navigator.languages,
+    storage: () => localStorage,
+    keep: (tag) => history.replaceState(null, "", withLanguage(location.pathname + location.search, tag) + location.hash),
+  },
+  showPage,
+  changeLanguage,
+);
 
 start();

@@ -1,20 +1,23 @@
 // The settings of the moldability page as the options of the checker (src/report.rs Options), and
 // the process and material lists. Original code; no page element is named here, so Node tests it.
 
-// An optional number field: "" -> undefined, anything that is no number -> an error.
-export function optional(text, what) {
-  const t = text.trim();
-  if (!t) return undefined;
-  const x = Number(t);
-  if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+import { kindsText } from "./files.js";
+import { Told, capital, mark, sentences, t } from "./i18n.js";
+
+// An optional number field: "" -> undefined, anything that is no number -> an error with the text `wrong`.
+export function optional(text, wrong) {
+  const typed = text.trim();
+  if (!typed) return undefined;
+  const x = Number(typed);
+  if (!Number.isFinite(x)) throw new Told(wrong);
   return x;
 }
 
 // values: the texts of the form fields. An empty field leaves its option out (the default).
 export function options(values) {
   const o = { process: values.process, material: values.material, pull: values.pull, stl_unit: values.unit };
-  const parting = optional(values.parting, "Parting plane height");
-  const texture = optional(values.texture, "Texture depth");
+  const parting = optional(values.parting, mark("Parting plane height: give a number in mm"));
+  const texture = optional(values.texture, mark("Texture depth: give a number in mm"));
   if (parting !== undefined) o.parting = parting;
   if (texture !== undefined) o.texture_depth = texture;
   if (values.cosmetic?.trim()) o.cosmetic_faces = values.cosmetic.trim();
@@ -34,27 +37,31 @@ export function materialsOf(choices, process, before) {
   return { list, selected };
 }
 
-// The line under the count of findings: what was checked, with which settings.
-export const summaryText = (check, reader, stl, language) => summaryParts(check, reader, stl, language).map((p) => p.text).join("");
+// The unit of the file, where the page must say it: an STL file names none, and a STEP file in another
+// unit than mm is shown in mm.
+const READ_AS = {
+  1: mark("Read as millimetres: an STL file names no unit, so check the size."),
+  25.4: mark("Read as inches: an STL file names no unit, so check the size."),
+};
+const SHOWN_IN_MM = { 25.4: mark("The file is in inches; shown in mm."), 1000: mark("The file is in metres; shown in mm.") };
+function unitText(mm, stl) {
+  if (stl) return READ_AS[mm] ? t(READ_AS[mm]) : t("Read as units of {size} mm: an STL file names no unit, so check the size.", { size: mm });
+  if (mm === 1) return "";
+  return SHOWN_IN_MM[mm] ? t(SHOWN_IN_MM[mm]) : t("The file is in units of {size} mm; shown in mm.", { size: mm });
+}
 
-// The same line in pieces, [{text, own}]: `own` is a text of the checker, in the chosen language; the
-// others are the page's English (CamCraftLabs#1107). Turkish writes the capital of "i" with its dot, so
-// the language decides on a capital.
-export function summaryParts(check, reader, stl, language = "en") {
-  const size = check.bbox_size.map((x) => x.toFixed(1)).join(" x ");
-  const wall = check.nominal_wall === null ? "not measured" : `${check.nominal_wall.toFixed(2)} mm`;
-  const kinds = Object.entries(reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ");
-  const unit = { 1: "millimetres", 25.4: "inches", 1000: "metres" }[reader.mm_per_unit] ?? `units of ${reader.mm_per_unit} mm`;
-  const upper = (s) => s.charAt(0).toLocaleUpperCase(language) + s.slice(1);
-  const press = check.press ? `${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
-  const read = stl ? ` Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : ` The file is in ${unit}; shown in mm.`;
-  const page = (text) => ({ text, own: false });
-  const checker = (text) => (text ? [page(" "), { text: text.trim().replace(/ {2,}/g, " "), own: true }] : []);
-  return [
-    page(`Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}.`),
+// The line under the count of findings: what was checked, with which settings.
+export function summaryText(check, reader, stl) {
+  const tidy = (text) => (text ? text.trim().replace(/ {2,}/g, " ") : "");
+  const press = check.press ? [check.press.line, ...check.press.notes].map((x) => t("{text}.", { text: capital(x) })) : [];
+  return sentences(
+    t("Pull {pull}, parting plane at {height} mm, material {material}.", { pull: check.pull_label, height: check.parting.toFixed(2), material: check.material }),
     // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
-    ...checker(check.parting_note),
-    page(` Nominal wall ${wall}. Part size ${size} mm.${read} Faces: ${reader.faces} (${kinds}).`),
-    ...checker(press),
-  ];
+    tidy(check.parting_note),
+    check.nominal_wall === null ? t("Nominal wall not measured.") : t("Nominal wall {wall} mm.", { wall: check.nominal_wall.toFixed(2) }),
+    t("Part size {size} mm.", { size: check.bbox_size.map((x) => x.toFixed(1)).join(" x ") }),
+    unitText(reader.mm_per_unit, stl),
+    t("Faces: {n} ({kinds}).", { n: reader.faces, kinds: kindsText(reader.kinds) }),
+    ...press.map(tidy),
+  );
 }
