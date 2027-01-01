@@ -229,7 +229,7 @@ pub(crate) fn analyze_on(
     // (tilt it, or finish it in 3D); its finding gets the 3D estimate of MACH-FREEFORM-FINISH,
     // which does not report it again (CamCraftLabs#335). A wall drafted at a stock taper angle is
     // MACH-DRAFT's: a tapered end mill, no 3D estimate.
-    for mut h in angles::check(&rules, brep, s)
+    for mut h in angles::check(&rules, (brep, mesh, &acc), &set, s)
         .into_iter()
         .filter(|h| !chamfers::only_chamfers(&h.faces, &cham.faces))
     {

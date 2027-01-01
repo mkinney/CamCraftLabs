@@ -338,6 +338,7 @@ pub const ENTRIES: Entries = &[
     ("reader.no_start", "cannot start the STEP reader ({error}); build it with `docker build -t {image} tools/step-reader`"),
     ("reader.no_stdin", "STEP reader: no stdin"),
     ("reader.output", "STEP reader output: {error}"),
+    ("relief.round_wall", "finding {n}: a wall of this corner is round; a corner relief is for two flat walls"),
     // The text and Markdown reports. `.limit`, `.tool`, `.why` and `.sources.label` are labels before their
     // text; up to 9 letters keep the texts in line. `--all` and `--sources` are options to type, and
     // `{setup}` is the text of `plan.setup`.

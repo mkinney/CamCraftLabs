@@ -135,6 +135,9 @@ fn one(
     s: &Settings,
 ) -> Result<Relief, String> {
     let n = target.number;
+    if target.round.is_some() {
+        return Err(tr!("relief.round_wall", n = n));
+    }
     if (target.angle - FRAC_PI_2).abs() > crate::chamferfix::SQUARE_TOL {
         return Err(tr!(
             "fix.relief.angle",
