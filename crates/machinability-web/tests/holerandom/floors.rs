@@ -171,6 +171,11 @@ pub fn in_a_floor(n: &mut Random) -> Option<Sample> {
     if all.iter().enumerate().any(meet) {
         return None;
     }
+    // One that ends over the floor of another: the open of the wide hole lies between the two.
+    let low = all.iter().map(|a| a.1).fold(f64::MAX, f64::min);
+    if holes.iter().any(|s| s.bore.wall[0][0] > low) {
+        return None;
+    }
     let mut walls: Vec<f64> = Vec::new();
     for (i, (a, z)) in all.iter().enumerate() {
         walls.push(a.from(&whole.below(*z)));
