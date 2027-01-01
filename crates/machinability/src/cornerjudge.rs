@@ -73,7 +73,8 @@ pub fn judge(
             return None;
         }
     } else if alone < LEFT && !whole && room.fits_round(RIGHT) {
-        // The flats of a right round, not a corner, hold the tool off.
+        // The flats of a right round, not a corner, hold the tool off, also when it has no place
+        // between them: a hole of the size of the tool.
         return None;
     }
     // A tool that has no place near by is looked for further away: the walls that hold it there may

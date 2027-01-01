@@ -144,7 +144,8 @@ impl Room<'_> {
         Some(out)
     }
 
-    /// True when the tool leaves at most `most` once each flat of a round is the round itself.
+    /// True when the tool leaves at most `most` once each flat of a round is the round itself. The
+    /// tool may have no place between the flats as they are drawn.
     pub fn fits_round(&self, most: f64) -> bool {
         !self.closed()
             && self

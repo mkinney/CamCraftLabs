@@ -26,11 +26,16 @@ summary: "MACH-SHARP-CORNER also judges an upright inside corner beside a round 
      a round of R3 in 6 chords. Such a bend has no finding when the tool leaves at most
      0.02 mm once each flat is the round that it is a chord of, for rounds of up to 1.25 times the
      radius of the tool, and when its two flats alone leave less than 0.1 mm.
+     This also holds where the tool has no room in the flats at all: a round hole drawn in flats that is
+     meant for the size of the tool has no finding, though the tool does not go into it as drawn. With
+     the R3 tool and the points of the flats on a circle of 6 mm, a hole in 12 flats has all its corners
+     named, since two of its flats alone leave 0.106 mm; one in 13 flats or more has none. On a circle of
+     5.99 mm the round itself is too small for the tool, and a hole in 20 flats has all its corners named.
    - **Very small tools.** A corner between flat walls that is drawn in small flats and turns by 50
      degrees or more also counts below 0.1 mm when the tool leaves at least three quarters of what it
      leaves without the flats, as a whole corner does under item 2.
    - **In doubt the finding stays.** Where the tool has no room at all, as in a slot narrower than the
-     tool, each bend counts, as before.
+     tool, each bend counts, as before, but for the right rounds in flats above.
    - A corner also counts when the tool reaches the two walls that hold it off, though it has no room in
      front of a tiny flat. Walls that turn by more than 175 degrees, or that hold it further off than
      their own corner would, are not of this corner.
