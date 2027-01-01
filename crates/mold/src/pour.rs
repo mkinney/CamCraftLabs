@@ -135,8 +135,55 @@ pub struct Pour {
     pub steps: Vec<Advice>,
 }
 
-/// The advice for a casting process in a sand mold or a metal mold; none for any other process.
+const LEAFLET: Origin = Web("bbdino-leaflet", None);
+const CHART: Origin = Web("bbdino-chart", None);
+const DRAGON: Origin = Web("dragonskin", Some("1"));
+const DRAGON_NV: Origin = Web("dragonskin-nv", Some("1"));
+const SMOOTH_CAST: Origin = Web("smoothcast300", Some("2"));
+
+/// Making a silicone mold and pouring into it (CamCraftLabs#961): one maker's advice for each
+/// step, in our own words. The first two come before any silicone is mixed.
+#[rustfmt::skip]
+const SILICONE_FIRST: [Step; 2] = [
+    ("pour.silicone.hardness.line", "pour.silicone.hardness.more", &[LEAFLET, CHART]),
+    ("pour.silicone.cure.line", "pour.silicone.cure.more", &[LEAFLET, Rule("RESIN-INHIBIT"), DRAGON]),
+];
+#[rustfmt::skip]
+const SILICONE: [Step; 9] = [
+    ("pour.silicone.degas.line", "pour.silicone.degas.more", &[LEAFLET, CHART, DRAGON, DRAGON_NV]),
+    ("pour.silicone.mix.line", "pour.silicone.mix.more", &[LEAFLET]),
+    ("pour.silicone.pigment.line", "pour.silicone.pigment.more", &[LEAFLET]),
+    ("pour.silicone.brush.line", "pour.silicone.brush.more", &[LEAFLET]),
+    ("pour.silicone.release.line", "pour.silicone.release.more", &[LEAFLET]),
+    ("pour.silicone.vibration.line", "pour.silicone.vibration.more", &[]),
+    ("pour.silicone.pressure.line", "pour.silicone.pressure.more", &[SMOOTH_CAST]),
+    ("pour.silicone.ready.line", "pour.silicone.ready.more", &[LEAFLET, CHART]),
+    ("pour.silicone.temperature.line", "pour.silicone.temperature.more", &[LEAFLET, CHART]),
+];
+
+/// The advice for a silicone mold.
+fn silicone_advice() -> Result<Pour, String> {
+    let rules = rules()?;
+    let first = SILICONE_FIRST.iter().map(|s| (true, s));
+    let steps = first
+        .chain(SILICONE.iter().map(|s| (false, s)))
+        .map(|(safety, step)| told(&rules, safety, step))
+        .collect::<Result<_, _>>()?;
+    Ok(Pour {
+        title: t("pour.silicone.title").into(),
+        intro: t("pour.silicone.intro").into(),
+        safety: t("pour.silicone.safety").into(),
+        order: t("pour.silicone.order").into(),
+        steps,
+    })
+}
+
+/// The advice for a casting process in a sand mold or a metal mold, or for a silicone mold; none
+/// for any other process.
 pub fn advice(process: &str) -> Result<Option<Pour>, String> {
+    if crate::silicone_check::is_silicone_check(process) {
+        return silicone_advice().map(Some);
+    }
     let (dry, work) = match process {
         "gravity-sand" => (DRY_SAND, SAND),
         "gravity-permanent" | "zamak-gravity" => (DRY_METAL, METAL),

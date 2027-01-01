@@ -37,6 +37,8 @@ pub fn settings(
     mold::rotational::refuse_make(&check.process)?;
     // Molded rubber has no mold of `mold make` (CamCraftLabs#619).
     mold::rubber::refuse_make(&check.process)?;
+    // The block of a silicone mold is `mold make` of the command line (CamCraftLabs#236).
+    mold::silicone_check::refuse_make(&check.process)?;
     let gate = match gate {
         Some(g) => GateKind::parse(g).map_err(|e| tf("error.gate", &[("reason", &e)]))?,
         None => GateKind::default(),

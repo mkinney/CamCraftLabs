@@ -90,4 +90,10 @@ solidcraft-cli run "$root/data/mold/check-part/scripts/copy-above.json" \
 # A hinge picked on a copy of the part, and on the part itself (CamCraftLabs#1446).
 solidcraft-cli run "$root/data/mold/check-part/scripts/copy-beside.json" \
   --in "$out/tests/clean.sc" --save "$out/tests/clean-copy-beside.sc" --quiet
+# For check-mold (CamCraftLabs#961): a made-up silicone mold, with its master, a tray as its shell and
+# the part beside it.
+solidcraft-cli run "$root/tools/mold-parts/silicone-mold.json" --save "$out/tests/silicone-mold.sc" --quiet
+solidcraft-cli run "$root/tools/mold-parts/built-mold.json" --save "$out/tests/built-mold.sc" --quiet
+solidcraft-cli run "$root/tools/mold-parts/built-mold-bad-insert.json" \
+  --save "$out/tests/built-mold-bad-insert.sc" --quiet
 echo "built $out"
