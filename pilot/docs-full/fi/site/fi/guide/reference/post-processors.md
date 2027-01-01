@@ -147,7 +147,7 @@ Työkiertotyypit ovat `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BO
 | `FeedRate` | Syöttöarvo yksikössä mm/min. |
 | `ToolNumber`, `ToolName`, `ToolDiameter`, `ToolKind`, `ToolCornerRadius` | Työkalun tunnistetiedot ja geometria. Kulman pyöristyssäde on mukana vain, kun se on positiivinen. |
 | `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | Kierrosnopeus (RPM); valinnaiset `reverse`-karapyynnöt; valinnainen `radial`-työ pyörivillä työkaluilla. |
-| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Siirron indeksi tai vanha G-sana sekä asetuksen alkupiste yksikössä mm. |
+| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Siirron indeksi tai vanha G-koodi sekä asetuksen alkupiste yksikössä mm. |
 | `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Aihion rajat ja sorvauksen pyyhkäisysäde yksikössä mm. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Suunnaltaan käännettyjen X/Y-akselien kirjaimet; WCS:n kiertokulma Z-akselin ympäri asteina; kiertotila `bake` tai `control`. |
 | `Coolant`; `AfterOperation`; `SetupChange` | Lastuamisnestepyyntö, osion lopun toimenpide ja seuraavan asetuksen nimi asetuksen vaihtoa varten. Ilmoittamaton lastuamisneste tarkoittaa tulvajäähdytystä; ilmoittamaton toimenpide tarkoittaa jatkamista. |

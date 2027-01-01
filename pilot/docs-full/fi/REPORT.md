@@ -580,3 +580,19 @@ Class B:
 Open for a native reader: *Päästöpinta* for the flank of a V-bit is the clearance face of a tool.
 
 This is not a native review. Tokens and time were not recorded.
+
+## First corrections of a native reader (2027-01-01)
+
+A native reader corrected sentences of `guide/model-to-machine.md`. Three are in the text word for word and marked as reviewed:
+CamCraftLabs#1711, CamCraftLabs#1714 and CamCraftLabs#1715. CamCraftLabs#1713 waits for an answer: its wording lacks the button name **Show work
+envelope**, so that text is as it was and not marked.
+
+The same words in 11 other segments were changed by an agent, and these are **not** marked as reviewed:
+
+- *koodi* for *sana*, G, M and T words or the words of a program in general (7): three in `model-to-machine.md`, one each in `posting.md`,
+  `post-and-machine.md`, `post-processors.md` and `tools.md`.
+- *tapa* for *reitti*, a way to do something (4): `model-to-machine.md` (3D printing), `migrating.md`, `windows-troubleshooting.md`, `cli.md`.
+
+**Left as they were.** *Sana* for a word with one other letter and its value (F, S, O, P, Q, H, D, A, B, C, X), for EDM, axis and taper
+words, for the words of an option and for a word of the language: the reader has not said that *koodi* fits there. *Reitti* where it is a
+way through space, such as a tool that feeds back out the same way.

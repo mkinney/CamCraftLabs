@@ -14,3 +14,5 @@ Finnish, regenerate: *generoida uudelleen*. *Luoda uudelleen* makes a new operat
 Finnish, names of operations and labels of the app stay in English; a Finnish word may follow in brackets.
 Finnish, the clamp clearance of a sheet job is a height (how high the clamps stand above the sheet): *kiinnittimien varmuuskorkeus*.
 Finnish, thread pitch and thread lead are both *nousu* in daily speech: say which one, *kierteen jako* or *etenemä yhdellä kierroksella*. Bull-nose tool: *nurkkapyöristetty jyrsin*.
+Finnish, G, M and T words of a program: *G-, M- ja T-koodit*, not *-sanat* (a native reader, CamCraftLabs#1714).
+Finnish, a route or a path that is a way to do something: *tapa*. *Reitti* is a way through space (a native reader, CamCraftLabs#1711).
