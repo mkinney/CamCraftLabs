@@ -6,6 +6,7 @@ control = "okuma-osp-p300m"
 title = "Okuma OSP-P300M/P300S (machining centre, generated from ncfacts)"
 continuation = "$"
 cycles = ["G79", "G272", "G273", "G274", "G281", "G282", "G283", "G284"]
+cycle_wins_in_block = true
 
 [[rule]]
 id = "OKUMA-OSP-P300M-01"

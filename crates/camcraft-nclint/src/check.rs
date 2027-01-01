@@ -40,7 +40,11 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
 
 /// Lints a program's text with a rule set, and lists what the rules did not check.
 pub fn lint_report(text: &str, set: &RuleSet) -> LintReport {
-    let mut modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
+    let mut modal = Modal::for_control(
+        codes(&set.cycles),
+        codes(&set.motions),
+        set.cycle_wins_in_block,
+    );
     let mut out = Vec::new();
     let blocks = match set.dialect {
         Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),

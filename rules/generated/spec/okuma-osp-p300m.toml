@@ -11,6 +11,10 @@ continuation = "$"
 # The fixed cycles of the code table besides G73 to G89 (pp. 289 and 291). A test
 # checks that a verified claim calls each one a fixed cycle.
 cycles = ["G79", "G272", "G273", "G274", "G281", "G282", "G283", "G284"]
+# P. 138: G00 to G03 cancel the fixed cycle mode only when they stand alone, not with a fixed
+# cycle command in the same block, so the order of the two codes in a block makes no difference
+# (CamCraftLabs#1646).
+cycle_wins_in_block = true
 
 [docs]
 "Okuma OSP-P300S/P300M, OSP-P300SA/P300MA Programming Manual, ME33-022-R7" = "ME33-022-R7"
