@@ -119,7 +119,7 @@ impl<'a> Look<'a> {
         let size = stock::check(&rules, brep, &applied).into_iter();
         never.extend(size.filter(|h| h.finding.rule_id == "MACH-STOCK"));
         Ok(Look {
-            touch: access::touches(&mesh, &applied),
+            touch: access::touches(brep, &mesh, &applied),
             never: is_stop(&never),
             rules,
             file,
@@ -164,7 +164,7 @@ impl<'a> Look<'a> {
         s.directions = sides.to_vec();
         // All six sides were looked along, so the other branch is for a side that is not one of them.
         let seen = self.touch.from(sides);
-        let acc = seen.unwrap_or_else(|| access::compute(&self.mesh, &s));
+        let acc = seen.unwrap_or_else(|| access::compute(self.brep, &self.mesh, &s));
         let hits = open(&self.rules, (self.brep, &self.mesh), &acc, &s).undercuts;
         let mut open: Vec<usize> = hits.iter().flat_map(|h| h.faces.clone()).collect();
         open.sort_unstable();

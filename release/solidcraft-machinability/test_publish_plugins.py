@@ -13,6 +13,7 @@ import unittest
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import example_files  # noqa: E402
 import plugins  # noqa: E402
 import publish  # noqa: E402
 from test_publish import COMMIT, Base, FakeShell, git  # noqa: E402
@@ -227,7 +228,7 @@ class PicturesTest(unittest.TestCase):
 
     def test_a_template_ships_only_the_core_and_its_own_extras(self):
         for name in plugins.PLUGINS:
-            extras = shipped(name) - publish.CORE
+            extras = shipped(name) - publish.CORE - example_files.of(shipped(name))
             self.assertLessEqual(extras, publish.EXTRAS[name], name)
 
     def test_the_readme_shows_every_shipped_picture_with_alt_text_and_no_other(self):

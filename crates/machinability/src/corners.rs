@@ -96,7 +96,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
             let (part, _) = bodies::part(brep, &all, k);
             let mesh = Mesh::from_brep(&part);
             if hidden {
-                let acc = access::compute(&mesh, s);
+                let acc = access::compute(&part, &mesh, s);
                 for (i, axis) in sharp_corners(&part, &mesh, &acc, s) {
                     if let Some(i) = edges.get(i).filter(|i| !found.iter().any(|(j, _)| j == *i)) {
                         found.push((*i, axis));

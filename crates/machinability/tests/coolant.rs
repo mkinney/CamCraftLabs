@@ -203,7 +203,7 @@ fn a_deep_pocket_is_listed_against_the_tool_diameter() {
     let s = with("inconel-718", Coolant::Air);
     let b = machinability::reader::load(&data("parts/deep_slot.brep.json")).expect("load");
     let mesh = machinability::geom::Mesh::from_brep(&b);
-    let acc = machinability::access::compute(&mesh, &s);
+    let acc = machinability::access::compute(&b, &mesh, &s);
     let deep = coolant::deep_features(&b, &mesh, &acc, &s);
     assert!(
         deep.iter().any(|f| f.text.starts_with("pocket floor face")),
@@ -214,7 +214,7 @@ fn a_deep_pocket_is_listed_against_the_tool_diameter() {
         tool_min_radius: 50.0,
         ..s.clone()
     };
-    let acc = machinability::access::compute(&mesh, &big);
+    let acc = machinability::access::compute(&b, &mesh, &big);
     assert!(
         coolant::deep_features(&b, &mesh, &acc, &big)
             .iter()
