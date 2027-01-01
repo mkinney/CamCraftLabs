@@ -113,7 +113,8 @@ what went wrong and what to do.
 Choose the press in **Settings**, section **Mold**, list **Injection machine**. The numbers are from the source
 beside them; we did not test any of these presses. What no source gives is *not known*; it is not
 guessed. Our records of the sources give a clamp force in t and do not say if that is the US ton or the metric
-tonne, so it is not converted.
+tonne, so it is not converted. Only the Buster Beagle vise kit is: its maker says about 2 tons, and we read that as
+US tons, the smallest, which is 1.8 t.
 
 **Make mold** needs the nozzle seat from the maker's data. These presses have one:
 Morgan-Press G-100T, PIM-Shooter 150A (LNS Technologies), Tormach injection molder (on a PCNC mill).
@@ -130,6 +131,10 @@ number stands.
 | Buster Beagle MK1 | 1.3 in³ (21.3 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
 | Buster Beagle MK2 | 2 in³ (32.8 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
 | Buster Beagle MK3 | 3 in³ (49.2 cm³) | not known | not known | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs) |
+| Buster Beagle MK3 with the pneumatic vise kit | 3 in³ (49.2 cm³) | 1.8 t; about 2 tons, measured by the maker, only with the pneumatic vise kit; the page does not say which ton, so it is read as the American ton, the smallest | 160 W x 145 H x 195 D mm (6.3 x 5.71 x 7.68 in); both mold halves together, only with the pneumatic vise kit | not known | [Buster Beagle 3D (designer), FAQs](https://www.busterbeagle3d.com/faqs); [Buster Beagle 3D (designer), Aluminum Pneumatic Vise Kit](https://www.busterbeagle3d.com/product/aluminum-pneumatic-vise-kit/34) |
+| Buster Beagle MK4 | 3 in³ (49.2 cm³) | not known | not known | threaded onto the chamber | [Buster Beagle 3D (designer), MK4 chamber](https://www.busterbeagle3d.com/product/mk4-injection-molding-machine-stainless-steel-chamber/35) |
+| Buster Beagle MK4 with the chamber extension | 5 in³ (81.9 cm³); 3 in³ chamber with the 2 in³ extension; the full shot needs the air cylinder with 300 mm stroke | not known | not known | threaded onto the chamber extension | [Buster Beagle 3D (designer), MK4 chamber extension](https://www.busterbeagle3d.com/product/mk4-stainless-steel-chamber-and-plunger-extension/36) |
+| Buster Beagle MK4 with the pneumatic vise kit | 3 in³ (49.2 cm³) | 1.8 t; about 2 tons, measured by the maker, only with the pneumatic vise kit; the page does not say which ton, so it is read as the American ton, the smallest | 160 W x 145 H x 195 D mm (6.3 x 5.71 x 7.68 in); both mold halves together, only with the pneumatic vise kit | threaded onto the chamber | [Buster Beagle 3D (designer), MK4 chamber](https://www.busterbeagle3d.com/product/mk4-injection-molding-machine-stainless-steel-chamber/35); [Buster Beagle 3D (designer), Aluminum Pneumatic Vise Kit](https://www.busterbeagle3d.com/product/aluminum-pneumatic-vise-kit/34) |
 | EMCO 1 oz Injection Molder, Model 999 (Educational Machinery Corp.) | not known | not known | not known | not known | none yet |
 | Galomb B-100 | 16 cm³ (0.98 in³); 1 in³, about 17 g polystyrene | vise | 2.5 W x 2.63 H x 4 L in (63.5 x 66.8 x 101.6 mm) | opening 0.125 in (3.2 mm); sprue 1.25 in (31.8 mm) from the back plate | Galomb, Mix-Molder System and Model B-100 technical data sheet (2020) |
 | Galomb S-100 (with M-100) | 16 cm³ (0.98 in³) | not known | 2.5 D x 2.63 H x 4 W in (63.5 x 66.8 x 101.6 mm) | opening 0.125 in (3.2 mm); sprue 1.25 in (31.8 mm) from the back plate | Galomb, Mix-Molder System and Model B-100 technical data sheet (2020) |
