@@ -55,7 +55,7 @@ fn dwell_is_not_a_move() {
 /// A motion code of one control replaces the mode before it, and its moves keep the position.
 #[test]
 fn a_motion_code_of_the_control_is_the_active_mode() {
-    let mut m = Modal::for_control(Vec::new(), vec![(G, 320)]);
+    let mut m = Modal::for_control(Vec::new(), vec![(G, 320)], false);
     let blocks = tokenize("G00 X10. Z5.\nG32 Z-5. F1.\nX12.\nG01 X14.\n");
     let seen: Vec<_> = blocks
         .iter()
@@ -71,4 +71,34 @@ fn a_motion_code_of_the_control_is_the_active_mode() {
         ]
     );
     assert!(!Modal::default().follows((G, 320)));
+}
+
+/// A motion code in the block of a fixed cycle does not end the cycle when the control's facts
+/// say so (`cycle_wins_in_block`); G80 keeps the order it is written in (CamCraftLabs#1646).
+#[test]
+fn a_motion_code_with_a_fixed_cycle() {
+    let in_cycle = |text: &str, wins: bool| {
+        let mut m = Modal::for_control(Vec::new(), Vec::new(), wins);
+        tokenize(text).iter().for_each(|b| {
+            m.apply(b);
+        });
+        m.in_cycle()
+    };
+    // The order of the two codes makes no difference on a control with the key.
+    assert!(in_cycle("G81 G01 X1. Z-1.\n", true));
+    assert!(in_cycle("G01 G81 X1. Z-1.\n", true));
+    // Without the key the code written last is the mode, as before.
+    assert!(!in_cycle("G81 G01 X1. Z-1.\n", false));
+    assert!(in_cycle("G01 G81 X1. Z-1.\n", false));
+    // A block with no cycle keeps its motion code, with the key or without.
+    let mut m = Modal::for_control(Vec::new(), Vec::new(), true);
+    tokenize("G01 X1. Z-1.\n").iter().for_each(|b| {
+        m.apply(b);
+    });
+    assert_eq!(m.motion, Some((G, 10)));
+    // G80 ends the cycle by the order it is written in, with the key or without.
+    assert!(!in_cycle("G81 G80\n", true));
+    assert!(in_cycle("G80 G81 X1. Z-1.\n", true));
+    assert!(!in_cycle("G81 G80\n", false));
+    assert!(in_cycle("G80 G81 X1. Z-1.\n", false));
 }
