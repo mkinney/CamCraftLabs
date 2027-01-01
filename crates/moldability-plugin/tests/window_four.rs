@@ -181,5 +181,5 @@ fn without_a_machine_the_way_to_settings_is_named() {
         let no_seat = make_mold::no_seat(&s, Some(id)).is_some();
         assert_eq!(grey(title), no_seat, "{id}: {title}");
     }
-    assert_eq!(list.iter().filter(|(_, x)| grey(x)).count(), 13);
+    assert_eq!(list.iter().filter(|(_, x)| grey(x)).count(), 13 + 4);
 }
