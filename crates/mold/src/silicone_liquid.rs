@@ -262,15 +262,19 @@ pub fn room(ask: &SiliconeAsk) -> Vec<String> {
     let Some(c) = ask.room_c else {
         return Vec::new();
     };
-    let defiant = |id: &String| id.starts_with("siraya-defiant");
-    let sheet = match ask.silicone.as_ref().is_some_and(defiant) {
-        true => DEFIANT_C,
-        false => SHEET_C,
+    // The sheet of the silicone and the sheet of its backing, when there is one.
+    let sheet = |id: &Option<String>| match id {
+        Some(id) if id.starts_with("siraya-defiant") => DEFIANT_C,
+        _ => SHEET_C,
     };
-    let id = if c < sheet - NEAR_C {
-        "silicone.check.room.cold"
-    } else if c > sheet + NEAR_C {
-        "silicone.check.room.warm"
+    let (face, back) = (sheet(&ask.silicone), sheet(&ask.backing));
+    let back = if ask.backing.is_some() { back } else { face };
+    let (low, high) = (face.min(back), face.max(back));
+    // Colder than the warmer sheet, or warmer than the colder one: the sheet that it is far from.
+    let (id, sheet) = if c < high - NEAR_C {
+        ("silicone.check.room.cold", high)
+    } else if c > low + NEAR_C {
+        ("silicone.check.room.warm", low)
     } else {
         return Vec::new();
     };

@@ -123,7 +123,8 @@ fn a_backing_with_a_missing_value_is_not_sent_to_fields_that_it_does_not_have() 
 }
 
 /// With filler in the silicone, a typed elongation of the face coat is the user's own. The backing
-/// of the table still has the fresh silicone's value, and the finding now says so.
+/// of the table still has the fresh silicone's value, and the finding says so of the backing, not
+/// of the value that the user typed.
 #[test]
 fn filler_is_said_beside_a_backing_of_the_table_too() {
     let ask = SiliconeAsk {
@@ -133,8 +134,22 @@ fn filler_is_said_beside_a_backing_of_the_table_too() {
         silicone_filled: true,
         ..SiliconeAsk::default()
     };
-    let c = checked("grooved-ring", UP, ask.clone()).expect("a check");
-    let limit = c.report.findings[0].why.limit.clone().expect("a limit");
+    let limit_of = |ask: SiliconeAsk| {
+        let c = checked("grooved-ring", UP, ask).expect("a check");
+        c.report.findings[0].why.limit.clone().expect("a limit")
+    };
+    let limit = limit_of(ask.clone());
+    assert!(
+        limit.contains("The value of the backing is of the fresh silicone"),
+        "{limit}"
+    );
+    assert!(!limit.contains("That value is of the fresh"), "{limit}");
+    // Nothing typed: the sentence is of the silicone, as before.
+    let none = SiliconeAsk {
+        elongation_pct: None,
+        ..ask.clone()
+    };
+    let limit = limit_of(none);
     assert!(
         limit.contains("That value is of the fresh silicone"),
         "{limit}"
@@ -144,9 +159,7 @@ fn filler_is_said_beside_a_backing_of_the_table_too() {
         backing_elongation_pct: Some(300.0),
         ..ask
     };
-    let c = checked("grooved-ring", UP, both).expect("a check");
-    let limit = c.report.findings[0].why.limit.clone().expect("a limit");
-    assert!(!limit.contains("fresh silicone"), "{limit}");
+    assert!(!limit_of(both).contains("fresh silicone"));
 }
 
 /// Most sheets are for 23 C and Siraya's for 25 C: 27 C is warm beside the one and near the
@@ -185,6 +198,20 @@ fn the_room_is_held_against_the_temperature_of_the_silicones_own_sheet() {
         "{typed}"
     );
     assert!(!room("mold-star-30", 23.0, Some(20.0)).contains("A pot life that you typed"));
+    // A Defiant backing behind another silicone: 27 C is warm for the face coat's 23 C sheet, and
+    // 21 C is cold for the backing's 25 C sheet.
+    let two = |c: f64| {
+        let ask = SiliconeAsk {
+            silicone: Some("mold-star-30".into()),
+            backing: Some("siraya-defiant-15".into()),
+            room_c: Some(c),
+            ..SiliconeAsk::default()
+        };
+        text("blind-pocket", DOWN, ask)
+    };
+    assert!(two(27.0).contains("are for 23 C. In the warmth"));
+    assert!(two(21.0).contains("are for 25 C. In the cold"));
+    assert!(!two(24.0).contains("The room is at"));
 }
 
 /// A master that is held off the board has silicone under it: the mold is closed below and must
@@ -203,6 +230,10 @@ fn a_master_off_the_board_is_said_to_close_the_mold_below() {
     let lines = text("blind-pocket", DOWN, off.clone());
     assert!(lines.contains("the mold is closed all round"), "{lines}");
     assert!(lines.contains("is not counted in this amount"), "{lines}");
+    assert!(
+        lines.contains("nor in the height that a vacuum on the box needs"),
+        "{lines}"
+    );
     // Without a box there is no amount to correct.
     let no_box = SiliconeAsk {
         box_length_mm: None,
