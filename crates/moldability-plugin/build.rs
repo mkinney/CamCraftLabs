@@ -67,8 +67,7 @@ fn row_names(here: &Path) -> Result<String, Box<dyn Error>> {
         ("materials.filled-own", "silicone.check.own.filled"),
     ];
     let catalog = here.join("../mold/src/catalog/en/silicone_check.rs");
-    println!("cargo:rerun-if-changed={}", catalog.display());
-    let source = std::fs::read_to_string(&catalog)?;
+    let source = inputs::text(&catalog)?;
     for (key, id) in named {
         let start = format!("(\"{id}\", \"");
         let text = source
