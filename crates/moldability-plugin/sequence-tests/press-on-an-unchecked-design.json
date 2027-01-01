@@ -2,12 +2,12 @@
   "description": "CamCraftLabs#1597: the part is checked, saved and opened from the file, which is another design to SolidCraft. Its own check is missing, so a press of Fix draft or Next that arrives all the same changes nothing and says so. After Check part the same press tilts the walls.",
   "design": "draft.sc",
   "steps": [
-    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
+    {"entry": "check", "dialog": true, "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
     {"command": "file.save_as", "params": {"path": "$SCRATCH/unchecked.sc"}},
     {"command": "doc.open", "params": {"path": "$SCRATCH/unchecked.sc"}},
     {"entry": "fix-draft", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": false, "status": "Press Check part first"}},
     {"entry": "step-next", "params": {"panel": "moldability", "event": "press"}, "expect": {"moved": false, "status": "Press Check part first"}},
-    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
+    {"entry": "check", "dialog": true, "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
     {"entry": "fix-draft", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": true, "left_of_this_kind": 0}}
   ]
 }

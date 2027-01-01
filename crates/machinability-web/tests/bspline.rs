@@ -10,7 +10,8 @@ mod stepgen;
 
 use machinability::{Settings, analyze};
 use std::f64::consts::PI;
-use stepgen::{bspline_pyramid, rational_quarter_cylinder, saddle_block};
+use stepgen::quarter::rational_quarter_cylinder;
+use stepgen::{bspline_pyramid, saddle_block};
 
 /// Corner heights of the saddle: z0 + z2 differs from z1 + z3, so the patch is twisted (not a
 /// plane); the mean height is 10, so the block's volume is 12000.

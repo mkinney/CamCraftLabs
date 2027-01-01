@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#1629 test part 'notched_corner_box': a box bent from 2 mm sheet whose blank has a notch at each corner. Our own design.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "2 mm", "k_factor": 0.445, "bend_radius": "3 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Base"}},
+    {"command": "sketch.rectangle.two_point", "params": {"p0": [0, 0], "p1": [60, 40]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"sketch": "Base", "body_name": "Part"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[60, 20, 2]], "angle": "90 deg", "height": "15 mm", "start_setback": "6 mm", "end_setback": "6 mm"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[0, 20, 2]], "angle": "90 deg", "height": "15 mm", "start_setback": "6 mm", "end_setback": "6 mm"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[30, 0, 2]], "angle": "90 deg", "height": "15 mm", "start_setback": "6 mm", "end_setback": "6 mm"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[30, 40, 2]], "angle": "90 deg", "height": "15 mm", "start_setback": "6 mm", "end_setback": "6 mm"}}
+  ]
+}

@@ -59,6 +59,12 @@ fn pieces(corners: &[(P2, f64)]) -> Vec<Piece> {
 /// The STEP text of the solid that the profile `corners` makes, turned about Z.
 pub fn turned(corners: &[(P2, f64)]) -> String {
     let mut s = Step::new();
+    let faces = faces(&mut s, corners);
+    s.text(&faces)
+}
+
+/// The faces of that solid, two for each piece of the profile, for a file of more than one solid.
+pub fn faces(s: &mut Step, corners: &[(P2, f64)]) -> Vec<usize> {
     let all = pieces(corners);
     let on_axis = |p: P2| p[0] < 1e-9;
     // Each point of the profile: its two vertices, at x = r and x = -r, and the half circles.
@@ -117,5 +123,5 @@ pub fn turned(corners: &[(P2, f64)]) -> String {
             faces.push(s.face(surface, same, &round));
         }
     }
-    s.text(&faces)
+    faces
 }

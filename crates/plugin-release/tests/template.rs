@@ -11,6 +11,8 @@ use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "template/moldability_presses.rs"]
+mod moldability_presses;
 #[path = "template/moldability_readme.rs"]
 mod moldability_readme;
 #[path = "template/nc2sc.rs"]
@@ -94,6 +96,8 @@ fn the_repository_holds_only_the_release_files() {
         // The README's install screenshots (CamCraftLabs#319) may go public too;
         // repo_files.py checks each one (test_screenshots.py).
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
+        // So may the examples (CamCraftLabs#1643): example_files.py checks names, links and contents.
+        list.retain(|f| !f.starts_with("examples/"));
         list.sort();
         // The template holds no LICENSE (make-repo.sh copies ours) and no
         // solidcraft-workshop.json (publish.py makes it, CamCraftLabs#558).
@@ -107,8 +111,8 @@ fn the_repository_holds_only_the_release_files() {
             "source.toml",
         ];
         // Machinability also ships README screenshots and issue forms (#222), and
-        // its Workshop cover and gallery (#558), which the README shows under the
-        // same names; repo_files.py allows the same set.
+        // its Workshop cover and gallery (#558), which docs/workshop.md shows;
+        // repo_files.py allows the same set.
         if id == "machinability" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",

@@ -65,6 +65,29 @@ class Verdict(unittest.TestCase):
         # The place in the script is no part of the reason.
         self.assertEqual(self.result(refused("constraints conflict", 19), conflict), "limit")
 
+    def test_a_refusal_that_also_names_the_plugins_parameters_is_the_same_refusal(self):
+        # The words of SolidCraft 0.78.0 (CamCraftLabs#1605).
+        def refused(one, two, by="is already set by"):
+            return {"error": json.dumps({"command": "parameters.change", "step": 1, "error":
+                    f"sketch `S`: its constraints would conflict (k1, k4): {one} {by} {two}"})}
+        names = cmp.names_of([{"name": "angle", "members": [{"param": "d1"}]},
+                              {"name": "dim", "members": [{"param": "d4"}, {"param": "d6"}]}])
+        self.assertEqual(names, {"d1": "angle", "d4": "dim", "d6": "dim"})
+        hand = refused("`d1`", "`d4`")
+        mine = refused("`d1` (`angle`)", "`d4` (`dim`)")
+
+        def result(a, b=hand):
+            return cmp.verdict(self.base, a, b, names=names)[0]
+        self.assertEqual(result(mine), "limit")
+        up = {"up": part(110.0)}
+        self.assertEqual(result({**up, **mine}, {**up, **hand}), "limit")
+        # Another reason, another dimension, and a name that the plugin did not give to it.
+        self.assertEqual(result(refused("`d1` (`angle`)", "`d4` (`dim`)", "is not set by")), "fail")
+        self.assertEqual(result(refused("`d1` (`angle`)", "`d6` (`dim`)")), "fail")
+        self.assertEqual(result(refused("`d1` (`dim`)", "`d4` (`dim`)")), "fail")
+        self.assertEqual(result(refused("`d1` (`angle`)", "`d4` (`other`)")), "fail")
+        self.assertEqual(result({**up, **refused("`d1` (`dim`)", "`d4`")}, {**up, **hand}), "fail")
+
     def test_the_same_broken_feature_with_another_part_fails(self):
         def broken(volume, x=10.0, centre=(5, 5, 5)):
             return self.run_of(part(volume, x, {"Fillet1": "too big"}, centre))

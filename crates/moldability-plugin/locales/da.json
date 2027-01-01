@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "anmærkning {n} er {rule}, som denne knap ikke retter"},
   "error.finding.range": {"from": "7a982bad", "text": "anmærkning {n}: delen har anmærkningerne 1 til {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: for stor"},
+  "error.folder_busy": {"from": "abc42f93", "text": "en anden kørsel bliver ved med at skrive sin del til arbejdsmappen, så denne kunne ikke læse sin egen; intet blev ændret: kør igen med færre kørsler på samme tid"},
   "error.gate": {"from": "6ec95a4c", "text": "Indløbstype: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: gælder kun for gummiprocessen (sæt den til 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} er ikke en af none, pick"},

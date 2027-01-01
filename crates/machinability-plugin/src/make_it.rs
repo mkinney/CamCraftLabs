@@ -80,6 +80,7 @@ pub fn sheet(step: &str, name: &str, s: &Settings, a: &Answers) -> Result<Sheet,
 /// [`sheet`] for a part that is read.
 pub fn sheet_of(brep: &Brep, name: &str, s: &Settings, a: &Answers) -> Result<Sheet, String> {
     few(brep.faces.len())?;
+    crate::whole(brep)?;
     worksheet::make(name, brep, s, a)
 }
 

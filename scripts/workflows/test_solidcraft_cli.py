@@ -49,7 +49,7 @@ class Newest(unittest.TestCase):
         number, title, body = newest.plan(self.PIN, release(), [])
         self.assertIsNone(number)
         self.assertIn("9.8.7", title)
-        keys = [line.split("=")[0] for line in text("tools/solidcraft-cli/pin.env").splitlines()[:5]]
+        keys = [line.split("=")[0] for line in text("tools/solidcraft-cli/pin.env").splitlines()[:6]]
         self.assertEqual([line.split("=")[0] for line in newest.lines(release())], keys)
         for line in newest.lines(release()):
             self.assertIn(f"\n{line}\n", body)
@@ -214,6 +214,28 @@ class Scripts(unittest.TestCase):
                 for prog in ("solidcraft-cli", "wasm-tools"):
                     path = os.path.join(out, prog, prog)
                     self.assertTrue(os.access(path, os.X_OK), path)
+
+    def test_windows_gets_solidcraft_alone_and_its_path_as_windows_writes_it(self):
+        self.program("uname", 'case "$1" in -s) echo MINGW64_NT-10.0-26100 ;; *) echo x86_64 ;; esac')
+        self.program("curl", 'echo "$6" >> "$(dirname "$0")/asked"; echo other > "$5"')
+        self.program("sha256sum", "read -r sum file; exit 0")
+        # The runners have no unzip in the shell of Git.
+        self.program("unzip", "exit 127")
+        self.program("tar.exe", ': > "$4/solidcraft-cli.exe"')
+        windows = os.path.join(self.tmp.name, "windows")
+        os.makedirs(windows)
+        os.symlink(self.bin, os.path.join(windows, "System32"))
+        self.program("cygpath", 'echo "windows:$2"')
+        out, added = os.path.join(self.tmp.name, "out"), os.path.join(self.tmp.name, "path")
+        env = dict(self.isolated_env(), GITHUB_PATH=added, SYSTEMROOT=windows)
+        for programs, ok in ((["solidcraft-cli"], True), ([], False)):
+            done = subprocess.run(["/bin/sh", os.path.join(TOOLS, "install.sh"), out, *programs],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(done.returncode == 0, ok, done.stderr)
+        with open(os.path.join(self.bin, "asked"), encoding="utf-8") as f:
+            self.assertTrue(all(a.endswith("-windows-x64.zip") for a in f.read().split()))
+        with open(added, encoding="utf-8") as f:
+            self.assertEqual(f.readline().strip(), f"windows:{out}/solidcraft-cli")
 
     def test_a_system_without_sha256sum_refuses_another_sum_with_shasum(self):
         # As test_a_download_with_another_sum_is_refused_and_not_unpacked, on a machine whose

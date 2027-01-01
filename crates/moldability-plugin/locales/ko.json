@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "지적 사항 {n}이(가) {rule}이며, 이 버튼은 이를 수정하지 않습니다"},
   "error.finding.range": {"from": "7a982bad", "text": "지적 사항 {n}: 부품에는 1부터 {count}까지의 지적 사항이 있습니다"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: 너무 큼"},
+  "error.folder_busy": {"from": "abc42f93", "text": "다른 실행이 작업 폴더에 자기 부품을 계속 써서 이 실행은 자기 부품을 읽지 못했습니다. 아무것도 변경되지 않았습니다. 동시에 실행하는 수를 줄여 다시 실행하세요"},
   "error.gate": {"from": "6ec95a4c", "text": "게이트 종류: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: 고무 공정에만 적용됩니다 (0으로 설정하세요)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value}은(는) none, pick 중 하나가 아닙니다"},

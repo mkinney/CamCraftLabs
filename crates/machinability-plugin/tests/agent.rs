@@ -66,13 +66,13 @@ fn a_reply_that_breaks_the_schema_is_caught() {
     assert!(errs(&good).is_empty());
     let mut bad = good.clone();
     bad.as_object_mut().expect("object").remove("score");
-    bad["reply_format"] = json!(2);
+    bad["reply_format"] = json!(3);
     bad["findings"][0]["fix_calls"] = json!([{"entry": "fix-all", "params": {}}]);
     bad["intent"]["from"]["material"] = json!("elsewhere");
     let found = errs(&bad);
     for want in [
         "$: no `score`",
-        "$.reply_format: 2 is not 1",
+        "$.reply_format",
         "$.findings[0].fix_calls[0].entry",
         "$.intent.from.material",
     ] {

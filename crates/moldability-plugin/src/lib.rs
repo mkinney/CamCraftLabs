@@ -17,6 +17,7 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+pub mod call;
 pub mod check_part;
 pub mod choices;
 mod dialog;

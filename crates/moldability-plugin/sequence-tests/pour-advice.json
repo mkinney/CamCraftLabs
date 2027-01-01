@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#1406: the tab Pour on the open box, checked for sand casting. A click on its first line opens that line, a click on the third one opens that one in its place, and a second click closes it. No face is selected, and the check stays current.",
   "design": "draft.sc",
   "steps": [
-    {"entry": "check", "params": {"process": "gravity-sand", "material": "aluminium-a356"}, "expect": {"process": "gravity-sand"}},
+    {"entry": "check", "dialog": true, "params": {"process": "gravity-sand", "material": "aluminium-a356"}, "expect": {"process": "gravity-sand"}},
     {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": "pour|0|0"},
      "expect": {"selected": null, "pour": 1, "open": true}},
     {"entry": "show", "params": {"panel": "moldability", "event": "select", "row": "pour|2|1"},

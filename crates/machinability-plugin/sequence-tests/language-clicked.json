@@ -7,11 +7,11 @@
     {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
     {"entry": "step-why", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "status": "Tab Fix: die blauen Flächen sind der Ort des gezeigten Schritts. Sie bleiben blau, bis anderswohin geklickt wird oder das andere Plugin prüft."}},
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "en"}, "expect": {"verdict": "impossible on 3-axis as designed"}},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1, "language": "en"}, "expect": {"verdict": "impossible on 3-axis as designed"}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "This is the first step."}},
     {"entry": "step-why", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": true, "status": "Tab Fix: the blue faces are the place of the step shown. They stay blue until you click elsewhere or the other plugin checks."}},
     {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "impossible on 3-axis as designed"}},
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "de"}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1, "language": "de"}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"verdict": "3-achsig wie konstruiert unmöglich"}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"}, "expect": {"moved": false, "status": "Das ist der erste Schritt."}}

@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "funn {n} er {rule}, som denne knappen ikke utbedrer"},
   "error.finding.range": {"from": "7a982bad", "text": "funn {n}: delen har funn 1 til {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: for stort tall"},
+  "error.folder_busy": {"from": "abc42f93", "text": "en annen kjøring skriver stadig sin del til arbeidsmappen, så denne kunne ikke lese sin egen; ingenting ble endret: kjør på nytt med færre kjøringer samtidig"},
   "error.gate": {"from": "6ec95a4c", "text": "Innløpstype: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: gjelder bare for gummiprosessen (sett verdien til 0)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} er ikke en av verdiene none, pick"},

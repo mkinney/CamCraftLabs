@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "检查发现 {n} 属于 {rule}，此按钮无法修正它"},
   "error.finding.range": {"from": "7a982bad", "text": "检查发现 {n}：此零件的检查发现编号为 1 到 {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding：数值过大"},
+  "error.folder_busy": {"from": "abc42f93", "text": "另一个运行不断把它的零件写入工作文件夹，因此此运行无法读取自己的零件；没有更改任何内容：请减少同时运行的数量，然后重新运行"},
   "error.gate": {"from": "6ec95a4c", "text": "浇口类型：{reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness：仅适用于橡胶工艺（请设为 0）"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge：{value} 不是 none、pick 之一"},

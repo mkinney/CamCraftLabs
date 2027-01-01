@@ -80,6 +80,7 @@
   "error.finding.other_rule": {"from": "90b7a620", "text": "Befund {n} ist {rule}, das diese Schaltfläche nicht behebt"},
   "error.finding.range": {"from": "7a982bad", "text": "finding {n}: das Bauteil hat die Befunde 1 bis {count}"},
   "error.finding.too_large": {"from": "f5358175", "text": "finding: zu groß"},
+  "error.folder_busy": {"from": "abc42f93", "text": "ein anderer Lauf schreibt immer wieder sein Teil in den Arbeitsordner, daher konnte dieser Lauf sein eigenes nicht lesen; es wurde nichts geändert: starten Sie ihn noch einmal, mit weniger Läufen zur gleichen Zeit"},
   "error.gate": {"from": "6ec95a4c", "text": "Anschnittart: {reason}"},
   "error.hardness.process": {"from": "f02f6664", "text": "hardness: gilt nur für das Gummiverfahren (auf 0 setzen)"},
   "error.hinge.unknown": {"from": "6dd1d8dc", "text": "hinge: {value} ist keiner der Werte none, pick"},

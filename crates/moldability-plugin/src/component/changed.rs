@@ -3,8 +3,8 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.75.0.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::ui_v2 as ui;
 use super::drawn::{draw_over, first, last_check, mold_over, own_rows, status_over};
+use super::quiet::ui;
 use super::{fingerprint, lists, stored, token};
 use crate::options::PANEL;
 use crate::stale::{self, Page};

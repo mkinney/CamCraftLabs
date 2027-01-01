@@ -3,7 +3,7 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.76.0.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{ui_v2 as ui, user_storage};
+use super::quiet::{ui, user_storage};
 use super::{changed as first, intent, shape, status, step, stored, to_wit, token};
 use crate::listen::{self, Listen};
 use crate::lists::LISTENER_CELLS;

@@ -9,7 +9,7 @@
     {"entry": "check", "params": {"panel": "moldability", "event": "press"}, "expect": {"finding_count": 3}},
     {"entry": "step-back", "params": {"panel": "moldability", "event": "press"},
      "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
-    {"entry": "check", "params": {"language": "en"}, "expect": {"finding_count": 3}},
+    {"entry": "check", "dialog": true, "params": {"language": "en"}, "expect": {"finding_count": 3}},
     {"entry": "step-back", "params": {"panel": "moldability", "event": "press"},
      "expect": {"moved": false, "status": "This is the first step."}},
     {"entry": "settings", "params": {"panel": "moldability", "event": "press"},

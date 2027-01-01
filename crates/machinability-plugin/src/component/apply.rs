@@ -3,12 +3,13 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, ui_v2 as ui, user_storage};
+use super::craft::plugin::{control, log};
+use super::quiet::{ui, user_storage};
 use super::read;
 use super::relieve::{Of, relieve};
 use super::{
-    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, stored,
-    token,
+    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, settings_of,
+    status, stored, token,
 };
 use crate::options::{self, PANEL};
 use crate::placed::Part;
@@ -122,8 +123,7 @@ enum Ready {
 }
 
 fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let (s, used, design) = super::intent::settings(&options::merged(&saved, params))?;
+    let (s, used, design) = super::intent::settings(&settings_of(params)?)?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
         FixFrom::Row { like } => match row_pick(params, *like)? {

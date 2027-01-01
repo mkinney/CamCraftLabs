@@ -6,12 +6,12 @@
     {"command": "component.move_bodies", "params": {"bodies": ["Body1"], "component": "Part"}},
     {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [1, 0, 0], "angle": "90 deg", "move_grounded": true}},
     {"command": "occurrence.move", "params": {"occurrence": "Part", "translate": [100, 0, 50], "move_grounded": true}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [110, -16, 60]}, {"at": [110, -16, 40]}, {"at": [90, -16, 40]}, {"at": [90, -16, 60]}]}},
-    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain"}}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11, "findings": [{"at": [110, -16, 60]}, {"at": [110, -16, 40]}, {"at": [90, -16, 40]}, {"at": [90, -16, 60]}]}},
+    {"entry": "show-jaws", "dialog": true, "params": {}, "expect": {"jaws": {"kind": "plain"}}},
     {"command": "inspect.measure", "params": {}, "expect": {"body_count": 3, "bodies": [{"name": "Fixture: fixed jaw", "bbox": {"min": [49.2, -20, 70], "max": [150.8, 24.45, 108.1]}}, {"name": "Fixture: movable jaw", "bbox": {"min": [49.2, -20, -8.1], "max": [150.8, 24.45, 30]}}, {"name": "Body1", "bbox": {"min": [70, -20, 30], "max": [130, 0, 70]}}]}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 11, "faces_named": 11}},
     {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"}, "expect": {"applied": true, "corners": 4, "sharp_corners_left": 0}},
     {"command": "edit.undo"},
-    {"entry": "fix", "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
+    {"entry": "fix", "dialog": true, "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
   ]
 }
