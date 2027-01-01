@@ -146,7 +146,7 @@
 "{size} mm short": "缺少 {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z：{used} mm，行程 {travel} mm，{share}（工件夹持 {workholding} mm + 零件 {part} mm + 刀具和刀柄 {tool} mm）；零件上方留给刀具 {above} mm，{room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "框：行程。虚线：{share}，超过它就会扣分。",
-"The part is turned a quarter turn on the table.": "零件在工作台上转了四分之一圈。",
+"The part is rotated a quarter on the table.": "零件在工作台上旋转了四分之一圈。",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "提示：SolidCraft 插件检查的是设计本身：它保留参数，并可将修正措施作为真正的特征应用。",
 "The settings above are now the design's machining intent.": "上面的设置现在就是该设计的加工意图。",
 "it is not an object": "它不是一个对象",

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Filen er i meter; vist i mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Delens mål {size} mm.",
-"{axis} (turned)": "{axis} (drejet)",
+"{axis} (rotated)": "{axis} (vendt)",
 "{head} {size} mm, part {part}": "{head} {size} mm, del {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, del {part} + emneopspænding + værktøj = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, del {part} ({share})",

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "A fájl méterben van; mm-ben jelenik meg.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Az alkatrész mérete {size} mm.",
-"{axis} (turned)": "{axis} (elfordítva)",
+"{axis} (rotated)": "{axis} (elfordítva)",
 "{head} {size} mm, part {part}": "{head} {size} mm, alkatrész {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, alkatrész {part} + munkadarab-befogás + szerszám = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, alkatrész {part} ({share})",

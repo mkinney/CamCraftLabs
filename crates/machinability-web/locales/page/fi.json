@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm puuttuu",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm / {travel} mm, {share} (kappaleen kiinnitys {workholding} mm + osa {part} mm + työkalu ja pidin {tool} mm); {above} mm osan yläpuolella työkalulle, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Kehys: liikealue. Katkoviiva: {share}, jonka jälkeen pisteitä vähennetään.",
-"The part is turned a quarter turn on the table.": "Osa on käännetty neljänneskierros pöydällä.",
+"The part is rotated a quarter on the table.": "Osa on käännetty neljänneskierros pöydällä.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Vihje: SolidCraft-lisäosa tarkistaa itse mallin: se säilyttää parametrit ja voi tehdä korjaukset oikeina piirteinä.",
 "The settings above are now the design's machining intent.": "Yllä olevat asetukset ovat nyt mallin koneistuksen lähtötiedot.",
 "it is not an object": "ne eivät ole objekti",

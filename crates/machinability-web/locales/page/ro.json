@@ -147,7 +147,7 @@
 "{size} mm short": "lipsesc {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm din {travel} mm, {share} (prinderea piesei {workholding} mm + piesa {part} mm + scula și portscula {tool} mm); {above} mm deasupra piesei pentru sculă, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Cutia: cursa. Linia întreruptă: {share}, peste care se scad puncte.",
-"The part is turned a quarter turn on the table.": "Piesa este rotită cu un sfert de tură pe masa mașinii.",
+"The part is rotated a quarter on the table.": "Piesa este rotită cu un sfert de tură pe masa mașinii.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Sfat: pluginul SolidCraft verifică proiectul însuși: păstrează parametrii și poate aplica remedieri ca operații reale.",
 "The settings above are now the design's machining intent.": "Setările de mai sus sunt acum intenția de prelucrare a proiectului.",
 "it is not an object": "ea nu este un obiect",

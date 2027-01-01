@@ -12,6 +12,7 @@ import { COSTLY, drawEnvelope, envelopeRows, layout } from "./envelope.js";
 const e = {
   travel: [356, 300, 300],
   part: [330, 100, 120],
+  axes: [0, 1, 2],
   turned: false,
   workholding: 60,
   tool: 100,
@@ -96,6 +97,7 @@ test("a turned part: the envelope box is turned with it, and each share sits by 
   const t = {
     travel: [100, 60, 500],
     part: [90, 50, 10],
+    axes: [1, 0, 2],
     turned: true,
     workholding: 0,
     tool: 0,
@@ -113,15 +115,24 @@ test("a turned part: the envelope box is turned with it, and each share sits by 
   const filePart = [50, 90, 10];
   // the part fits the turned box on every axis, so nothing is drawn OVER where the rule says costly
   assert.deepEqual(overAxes(filePart, size), [false, false, false]);
-  assert.equal(labelText("envelope", 0, size, filePart, n), "Y (turned) 60 mm, part 50 (83%)");
-  assert.equal(labelText("envelope", 1, size, filePart, n), "X (turned) 100 mm, part 90 (90%)");
-  assert.equal(labelText("envelope", 2, size, filePart, n), "Z (turned) 500 mm");
-  // the Stock box keeps the file's letters and has no "(turned)" note
+  assert.equal(labelText("envelope", 0, size, filePart, n), "Y (rotated) 60 mm, part 50 (83%)");
+  assert.equal(labelText("envelope", 1, size, filePart, n), "X (rotated) 100 mm, part 90 (90%)");
+  assert.equal(labelText("envelope", 2, size, filePart, n), "Z (rotated) 500 mm");
+  // the Stock box keeps the file's letters and has no "(rotated)" note
   assert.equal(labelText("stock", 0, [80, 50, 40], filePart), "Stock X 80 mm");
 });
 
-// Review of PR #303 (NIT): a part the rule did not turn has no "(turned)" note on the envelope.
+// Review of PR #303 (NIT): a part the rule did not turn has no "(rotated)" note on the envelope.
 test("an envelope that is not turned has no turned note", () => {
   const n = nearAxes({ ...e, tight: [false, false, false] });
   assert.equal(labelText("envelope", 0, [356, 300, 300], [100, 100, 120], n), "X 356 mm");
+});
+
+// CamCraftLabs#1642: a bar of 400 x 60 x 40 with its right side up stands 400 mm high in 350 mm of Z.
+test("with another side up the envelope box stands round the part as the machine has it", () => {
+  const n = nearAxes({ ...e, travel: [500, 300, 350], part: [40, 60, 400], axes: [2, 1, 0], tight: [false, false, false] });
+  const size = boxSize("envelope", [500, 300, 350], n);
+  assert.deepEqual(size, [350, 300, 500]);
+  assert.deepEqual(overAxes([400, 60, 40], size), [true, false, false]);
+  assert.equal(labelText("envelope", 0, size, [400, 60, 40], n), "Z (rotated) 350 mm, part 400");
 });

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "ファイルの単位はメートルです。mm で表示しています。",
 "{text}.": "{text}。",
 "Part size {size} mm.": "部品サイズ {size} mm。",
-"{axis} (turned)": "{axis}（回転後）",
+"{axis} (rotated)": "{axis}（向き変更後）",
 "{head} {size} mm, part {part}": "{head} {size} mm、部品 {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm、部品 {part} + ワーク固定 + 工具 = {used}（{share}）",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm、部品 {part}（{share}）",

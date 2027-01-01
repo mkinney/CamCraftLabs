@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "फ़ाइल मीटर में है; mm में दिखाई गई है।",
 "{text}.": "{text}।",
 "Part size {size} mm.": "पार्ट का साइज़ {size} mm।",
-"{axis} (turned)": "{axis} (घुमाया हुआ)",
+"{axis} (rotated)": "{axis} (घुमाया हुआ)",
 "{head} {size} mm, part {part}": "{head} {size} mm, पार्ट {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, पार्ट {part} + वर्कहोल्डिंग + टूल = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, पार्ट {part} ({share})",

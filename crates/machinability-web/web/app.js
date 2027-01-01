@@ -28,6 +28,7 @@ import { createFullScreen } from "./fullscreen.js";
 import { createPicker } from "./machines.js";
 import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
+import { createAsker, createRotate } from "./rotate.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -51,6 +52,7 @@ let shown = null;
 // radius (src/fixweb.rs, machinability::fix).
 const RADIUS_FACTOR = 1.3;
 const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
+const rotate = createRotate(document, $("rotate"), createAsker(), () => run()); // the hint how to rotate the part (CamCraftLabs#1642)
 // What the status adds to the result of a design, or to a check of it that fails: functions, as the
 // language can change. They hold for the part until the next "Check again".
 const NO_NOTES = { done: () => "", failed: () => "" };
@@ -87,7 +89,7 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
-  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []));
+  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);
@@ -103,6 +105,7 @@ let runs = 0;
 function clearResult() {
   fixes = [];
   shown = null;
+  rotate.clear();
   full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
   showHoldWays(document, $("hold-ways"), null);
@@ -123,7 +126,7 @@ async function run({ keepFix = false } = {}) {
   const failed = (write) => say(() => (note.failed() ? sentences(t("{text}.", { text: write().replace(/\.$/, "") }), note.failed()) : write()));
   let opts;
   try {
-    opts = readOptions($);
+    opts = rotate.options(readOptions($));
     if (language.tag() !== "en") opts.language = language.tag();
   } catch (e) {
     failed(told(e));
@@ -226,6 +229,7 @@ function drop(message) {
 let picks = 0;
 async function useFile(file, how, link = null) {
   const mine = ++picks;
+  rotate.reset();
   flow.showAddress(link);
   const message = notChecked(file, how);
   if (message) {
@@ -356,6 +360,7 @@ createDropzone($("drop"), (file) => useFile(file, "Drop"));
 // reader (#430); each fetch names its file, so the page scan of test.mjs sees every request.
 async function loadExample(name, response) {
   const mine = ++picks;
+  rotate.reset();
   flow.showAddress(null);
   const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;

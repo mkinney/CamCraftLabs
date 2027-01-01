@@ -109,6 +109,8 @@ pub const ENTRIES: Entries = &[
     ("severity.note", "Note"),
     ("severity.unsafe", "Unsafe"),
     ("severity.will_fail", "Cannot be made as designed"),
+    ("sides.ask", "The part cannot be made from the top. Press {button}."),
+    ("sides.not_now", "There is nothing to try now: that button is for a part that cannot be made from the top."),
     // The sizes that an error names.
     ("size.stock", "stock"),
     ("size.travel", "machine travel"),

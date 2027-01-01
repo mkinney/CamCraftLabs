@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm 모자람",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {travel} mm 중 {used} mm, {share} (공작물 고정 {workholding} mm + 파트 {part} mm + 공구와 홀더 {tool} mm). 파트 위 공구용 공간 {above} mm, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "상자: 이동 거리. 점선: {share}, 이를 넘으면 감점됩니다.",
-"The part is turned a quarter turn on the table.": "파트를 테이블 위에서 사분의 일 바퀴 돌려 놓았습니다.",
+"The part is rotated a quarter on the table.": "파트를 테이블 위에서 사분의 일 바퀴 돌려 놓았습니다.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "팁: SolidCraft 플러그인은 설계 자체를 검사합니다. 매개변수를 유지하며 수정을 실제 피처로 적용할 수 있습니다.",
 "The settings above are now the design's machining intent.": "이제 위의 설정은 설계의 가공 의도입니다.",
 "it is not an object": "객체가 아닙니다",

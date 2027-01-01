@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Het bestand is in meters; getoond in mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Afmetingen onderdeel {size} mm.",
-"{axis} (turned)": "{axis} (gedraaid)",
+"{axis} (rotated)": "{axis} (anders gelegd)",
 "{head} {size} mm, part {part}": "{head} {size} mm, onderdeel {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, onderdeel {part} + werkstukopspanning + gereedschap = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, onderdeel {part} ({share})",

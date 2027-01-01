@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm 不足",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z：{travel} mm 中 {used} mm、{share}（ワーク固定 {workholding} mm + 部品 {part} mm + 工具とホルダ {tool} mm）。部品の上の工具用の空間 {above} mm、{room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "枠：ストローク。破線：{share}。これを超えると減点されます。",
-"The part is turned a quarter turn on the table.": "部品はテーブル上で四分の一回転させてあります。",
+"The part is rotated a quarter on the table.": "部品はテーブル上で向きを四分の一回転変えて配置してあります。",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "ヒント：SolidCraft プラグインは設計そのものを検査します。パラメーターを保持し、修正を本物のフィーチャーとして適用できます。",
 "The settings above are now the design's machining intent.": "上の設定は、設計の加工意図の内容になりました。",
 "it is not an object": "オブジェクトではありません",

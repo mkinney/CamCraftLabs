@@ -7,10 +7,10 @@
 use crate::brep::Brep;
 use crate::cyl;
 use crate::drafts;
-use crate::frame::seen;
 use crate::geom::{V, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::stand::Stand;
 use crate::text::{f1, faces, tr};
 use findings::Severity;
 
@@ -90,8 +90,8 @@ fn same(a: V, b: V) -> bool {
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
-    let frame = brep.frame();
-    let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
+    let part = Stand::new(brep, &s.directions);
+    let dirs: Vec<V> = s.directions.iter().map(|&d| part.seen(d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
         .iter_mut()
@@ -110,7 +110,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         }),
     };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        let n = seen(frame, f.normal);
+        let n = part.seen(f.normal);
         if drafts::draft_of(n, &dirs).is_some() {
             continue;
         }
@@ -118,7 +118,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
-    let square_walls = brep.square_walls();
+    let square_walls = part.square_walls();
     let square_cos = ALIGN_DEG.to_radians().cos();
     for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
         // a hole axis has no sign: use the one whose largest part is positive
@@ -130,7 +130,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         } else {
             g.axis
         };
-        if let Some(t) = tilt(seen(frame, dir)) {
+        if let Some(t) = tilt(part.seen(dir)) {
             // Square to the part along a second block direction, as a hole in the leg of a gusset
             // that is held on its long side (CamCraftLabs#1255). Not square to a corner cut.
             let square = square_walls

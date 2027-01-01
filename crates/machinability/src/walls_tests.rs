@@ -1,7 +1,7 @@
 //! Unit tests of the wall height measurement (CamCraftLabs#308): a drafted wall is measured
 //! along its height, not its length.
 use super::*;
-use crate::access::Access;
+use crate::access::{Access, Samples};
 use crate::brep::{Brep, Edge, Face};
 use crate::geom::Sample;
 use crate::settings::{six_axes, top_only};
@@ -48,7 +48,7 @@ fn one_face_brep(face: Face) -> (Brep, Access) {
         edges: Vec::<Edge>::new(),
     };
     let acc = Access {
-        samples,
+        samples: Samples::new(samples).into(),
         mask: vec![u32::MAX; 3],
         touch: vec![u32::MAX; 3],
     };

@@ -115,13 +115,15 @@ async function main() {
       await until(`!document.getElementById("link-open")?.disabled && document.getElementById("language").value === ${JSON.stringify(tag)}`, `the page at "${search}" in ${tag}`);
       return evaluate(SHOWN);
     };
-    // Does `act` in the page and waits until the findings are written anew.
+    // Does `act` in the page and waits until the findings are written anew, and until the hint how to rotate
+    // the part (rotate.js) stands: it comes later and takes findings off the list.
     const checked = async (act, what) => {
       await evaluate(`(() => {
         document.getElementById("findings").append(Object.assign(document.createElement("li"), { id: "before" }));
         ${act}
       })()`);
       await until(`!document.getElementById("before") && !document.getElementById("workspace").hidden`, what);
+      await until(`document.getElementById("rotate")?.hidden !== false || !!document.querySelector("#rotate strong")`, `${what}: the hint how to rotate it`);
     };
     // The language that the page has already is no change, so it checks nothing.
     const choose = async (tag) => (await evaluate(`document.getElementById("language").value`)) === tag || checked(`const l = document.getElementById("language"); l.value = ${JSON.stringify(tag)}; l.dispatchEvent(new Event("change"));`, `the part in ${tag}`);
@@ -162,7 +164,7 @@ async function main() {
         for (const table of await evaluate(TABLES)) faults.push(`${at}, ${width} px: ${table}`);
       }
       await size(360);
-      const still =[...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
+      const still = [...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
       if (still.length) faults.push(`${at}: in English still: ${JSON.stringify(still)}`);
     }
     await choose("en");

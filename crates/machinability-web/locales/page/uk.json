@@ -147,7 +147,7 @@
 "{size} mm short": "бракує {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm із {travel} mm, {share} (закріплення {workholding} mm + деталь {part} mm + інструмент із тримачем {tool} mm); над деталлю для інструмента {above} mm, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Рамка: хід осей. Штрихова лінія: {share}, далі знімаються бали.",
-"The part is turned a quarter turn on the table.": "Деталь повернуто на столі на чверть оберту.",
+"The part is rotated a quarter on the table.": "Деталь повернуто на столі на чверть оберту.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Підказка: плагін SolidCraft перевіряє сам проєкт: він зберігає параметри й може застосовувати виправлення як справжні елементи.",
 "The settings above are now the design's machining intent.": "Налаштування вище тепер відповідають умовам обробки з проєкту.",
 "it is not an object": "це не об'єкт",

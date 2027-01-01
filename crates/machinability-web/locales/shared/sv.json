@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Filen är i meter; visas i mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Detaljens storlek {size} mm.",
-"{axis} (turned)": "{axis} (vriden)",
+"{axis} (rotated)": "{axis} (roterad)",
 "{head} {size} mm, part {part}": "{head} {size} mm, detalj {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, detalj {part} + fastspänning + verktyg = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, detalj {part} ({share})",

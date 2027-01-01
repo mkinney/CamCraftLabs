@@ -5,7 +5,7 @@
 //! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`:
 //! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`, `relieve.rs`), list and log clicks
-//! (`clicks.rs`), the tab Fix (`step.rs`, #1386), a failed run (`tell.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
+//! (`clicks.rs`), the check (`check.rs`) and the other sides (`sides.rs`, #1642), the tab Fix (`step.rs`, #1386), a failed run (`tell.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), what is kept (`kept.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
@@ -18,7 +18,7 @@ use crate::runlog::logged;
 use crate::steps::{BACK, NEXT, OTHER, WHY};
 use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{clock, commands, control, design_state, log};
+use craft::plugin::{clock, commands, design_state, log};
 use quiet::{ui, user_storage};
 use serde_json::{Value, json};
 
@@ -48,14 +48,14 @@ fn bodies() -> Result<Vec<String>, PluginError> {
     Ok(crate::body_names(&reply))
 }
 
-/// The settings of a fix or of the jaws: those of the last rating with what `params` give on top; for
-/// a program, which keeps none, what its call gives (../call.rs).
+/// The settings of a fix, of the jaws or of the other sides (../call.rs `settings`): those of the check
+/// that the panel shows, or for a program what its call gives.
 fn settings_of(params: &Value) -> Result<Value, PluginError> {
-    if quiet::on() {
-        return Ok(options::dialog_values(params));
-    }
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    Ok(options::merged(&saved, params))
+    let shown = match quiet::on() {
+        true => None,
+        false => Some(clicks::settings_shown()?),
+    };
+    Ok(crate::call::settings(params, shown.as_ref()))
 }
 
 /// The design's token now (`null` without a design).
@@ -150,7 +150,7 @@ fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
 /// Rates the design, draws the panel and keeps the rating; gives the reply and the rating.
 fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), PluginError> {
     let values = if options::is_panel_event(params) {
-        stored("settings")?.unwrap_or_else(|| json!({}))
+        crate::other_sides::settings(params, stored("settings")?)
     } else {
         options::dialog_values(params)
     };
@@ -161,31 +161,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
         user_storage::set("settings", &save.to_string())?;
         language::remember(&save)?;
     }
-    control::progress(0.05, t("progress.reading"));
-    // The jaws and other fixtures (CamCraftLabs#1085) are not the part.
-    let all = bodies()?;
-    let bodies = machinability::jaws::parts(&all);
-    if bodies.is_empty() {
-        return Err(PluginError::Unsupported(t("error.no_body").into()));
-    }
-    control::progress(0.1, t("progress.exporting"));
-    let part = read::part(crate::STEP_FILE, &all, &bodies)?.map_err(PluginError::Unsupported)?;
-    control::progress(0.2, t("progress.naming"));
-    // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
-    let model_faces: Vec<Value> = bodies
-        .iter()
-        .take(crate::MAX_NAMED_BODIES)
-        .map(|b| {
-            run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
-                let why = format!("machinability: model.faces of {b} failed ({e:?}); its faces are numbered, not named");
-                say(log::Level::Warn, &why);
-                Value::Null
-            })
-        })
-        .collect();
-    control::progress(0.3, t("progress.checking"));
-    let mut rated = crate::rate_part(part, &s, &bodies, &model_faces, Some(memory()))
-        .map_err(PluginError::Unsupported)?;
+    let mut rated = check::part(&s)?;
     // The intent's row goes under the score, above the requirement's (#396).
     crate::requirement::add(&mut rated, requirement.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());
@@ -262,6 +238,7 @@ impl Plugin {
             crate::jaws::ENTRY => show_jaws::show(&p),
             crate::make_it::ENTRY => make_it::make(&p).map_err(FixFailed::from),
             crate::make_it::ASK_ENTRY => make_it::ask().map_err(FixFailed::from),
+            crate::other_sides::ENTRY => sides::try_others(&p).map_err(FixFailed::from),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
@@ -325,6 +302,7 @@ impl Plugin {
 mod apply;
 mod apply_more;
 mod changed;
+mod check;
 mod clicks;
 mod intent;
 mod kept;
@@ -337,6 +315,7 @@ mod read;
 mod relieve;
 mod requirement;
 mod show_jaws;
+mod sides;
 mod step;
 mod tapped;
 mod tell;

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "文件单位为米；以 mm 显示。",
 "{text}.": "{text}。",
 "Part size {size} mm.": "零件尺寸 {size} mm。",
-"{axis} (turned)": "{axis}（已转向）",
+"{axis} (rotated)": "{axis}（已旋转）",
 "{head} {size} mm, part {part}": "{head} {size} mm，零件 {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm，零件 {part} + 工件夹持 + 刀具 = {used}（{share}）",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm，零件 {part}（{share}）",

@@ -147,7 +147,7 @@
 "{size} mm short": "chybí {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm z {travel} mm, {share} (upínání {workholding} mm + součást {part} mm + nástroj a držák {tool} mm); nad součástí {above} mm pro nástroj, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Rámeček: pojezd. Čárkovaná čára: {share}, za ní se odečítají body.",
-"The part is turned a quarter turn on the table.": "Součást je na stole otočena o čtvrt otáčky.",
+"The part is rotated a quarter on the table.": "Součást je na stole otočena o čtvrt otáčky.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Tip: plugin SolidCraft kontroluje samotný návrh: zachovává parametry a může použít opravy jako skutečné prvky.",
 "The settings above are now the design's machining intent.": "Nastavení výše je teď záměr obrábění z návrhu.",
 "it is not an object": "není to objekt",

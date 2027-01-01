@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm för lite",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm av {travel} mm, {share} (fastspänning {workholding} mm + detalj {part} mm + verktyg och hållare {tool} mm); {above} mm ovanför detaljen för verktyget, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Ram: rörelseområdet. Streckad linje: {share}, bortom den dras poäng av.",
-"The part is turned a quarter turn on the table.": "Detaljen är vriden ett kvarts varv på bordet.",
+"The part is rotated a quarter on the table.": "Detaljen är roterad ett kvarts varv på bordet.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Tips: SolidCraft-insticksprogrammet kontrollerar själva konstruktionen: det behåller parametrarna och kan utföra åtgärder som riktiga funktioner.",
 "The settings above are now the design's machining intent.": "Inställningarna ovan är nu konstruktionens bearbetningsavsikt.",
 "it is not an object": "den är inte ett objekt",

@@ -16,7 +16,7 @@ use crate::card::{self, Card};
 use crate::groups::{self, Group};
 use crate::hints::{self, Hint};
 use crate::pictures;
-use crate::render::{View, colour, esc, hex, number_colour, svg};
+use crate::render::{View, colour, esc, hex, number_colour, svg, svg_of};
 use crate::summary;
 use crate::table;
 use crate::text::{f0, f1, full_stop, language, one_or, t, tr};
@@ -160,6 +160,16 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     );
     let _ = writeln!(s, "<h1>{}</h1>", esc(&tr!("page.heading", file = a.file)));
     let _ = writeln!(s, "<p>{}</p>", score(a));
+    let first = a.rotate.as_ref().map(|t| esc(&t.text));
+    let option = a.rotate.as_ref().and_then(|t| t.option()).map(|o| esc(&o));
+    // How to rotate the part (CamCraftLabs#1642), and how to check it that way.
+    if let Some(rotate) = first {
+        let option = option.unwrap_or_default();
+        let _ = writeln!(
+            s,
+            "<p class=\"rotate\"><strong>{rotate}</strong> {option}</p>"
+        );
+    }
     s.push_str(&crate::other_ways::html(&a.other_ways));
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
@@ -188,7 +198,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     s.push_str(&table::html(&a.deductions, |rule| {
         a.groups
             .iter()
-            .find(|g| g.rule_id == rule)
+            .find(|g| g.rule_id == rule && a.is_group_listed(g))
             .map(|g| format!("f{}", g.id + 1))
     }));
     if a.report.findings.is_empty() {
@@ -196,16 +206,20 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     } else {
         let _ = writeln!(s, "<h2>{}</h2><div class=\"pics\">", te("page.pictures"));
         for v in [View::Iso, View::IsoBack] {
-            s.push_str(&svg(brep, a, v));
+            // No mark without its card: those that go away when it is rotated are one line.
+            s.push_str(&svg_of(brep, a, v, |i| a.is_listed(i)));
         }
         let legend = te("page.pictures.legend");
         let _ = writeln!(s, "</div>\n<p class=\"dim\">{legend}</p>");
         // The problems and their places (CamCraftLabs#263).
         let count = tr!("page.findings.count", problems = a.problems);
         let _ = writeln!(s, "<h2>{}</h2>", esc(&count));
+        if let Some(line) = a.rotate.as_ref().and_then(|t| t.gone_text.as_deref()) {
+            let _ = writeln!(s, "<p class=\"gone\">{}</p>", esc(line));
+        }
         s.push_str("<ol class=\"flist\">\n");
         let cards = card::cards(brep, a);
-        for g in &a.groups {
+        for g in a.groups.iter().filter(|g| a.is_group_listed(g)) {
             let first = g.findings.first().copied();
             if let (Some(f), Some(k)) = (
                 first.and_then(|i| a.report.findings.get(i)),

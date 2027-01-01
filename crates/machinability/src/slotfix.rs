@@ -13,6 +13,7 @@ use crate::brep::{Brep, Face, edge_len};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::holefix::{Action, DEEP_NARROW, Edit, finding};
 use crate::settings::Settings;
+use crate::stand::Stand;
 use crate::text::{f1, f2, tr};
 use serde_json::json;
 
@@ -221,7 +222,7 @@ pub fn widen(
         .get(floor)
         .ok_or_else(|| tr!("fix.widen.no_floor", n = number))?;
     let d = unit(f.normal);
-    let axes = crate::walls::floor_axes(brep.frame(), f, d);
+    let axes = crate::walls::floor_axes(Stand::new(brep, &s.directions).frame(), f, d);
     let (_, width, depth, probe) = crate::walls::across(brep, axes, mesh, mark.at, d)
         .ok_or_else(|| tr!("fix.widen.no_walls", n = number))?;
     let c = cutter_for(width, depth, s.max_depth_ratio).ok_or_else(|| {

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Файлът е в метри; показан е в mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Размер на детайла {size} mm.",
-"{axis} (turned)": "{axis} (завъртяно)",
+"{axis} (rotated)": "{axis} (завъртяно)",
 "{head} {size} mm, part {part}": "{head} {size} mm, детайл {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, детайл {part} + закрепване + инструмент = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, детайл {part} ({share})",

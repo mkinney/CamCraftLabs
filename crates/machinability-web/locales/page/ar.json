@@ -147,7 +147,7 @@
 "{size} mm short": "ينقص {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm من {travel} mm، {share} (تثبيت القطعة {workholding} mm + القطعة {part} mm + الأداة وحاملها {tool} mm)؛ {above} mm فوق القطعة للأداة، {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "الصندوق: المشوار. الخط المتقطع: {share}، وبعده تُخصم نقاط.",
-"The part is turned a quarter turn on the table.": "القطعة مُدارة ربع دورة على الطاولة.",
+"The part is rotated a quarter on the table.": "القطعة مُدارة ربع دورة على الطاولة.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "تلميح: تفحص إضافة SolidCraft التصميم نفسه: فهي تحافظ على المعلمات ويمكنها تطبيق الإصلاحات كميزات حقيقية.",
 "The settings above are now the design's machining intent.": "الإعدادات أعلاه هي الآن متطلبات التشغيل الخاصة بالتصميم.",
 "it is not an object": "ليست كائنًا (object)",

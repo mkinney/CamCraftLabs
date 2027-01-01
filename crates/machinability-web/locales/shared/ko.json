@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "파일의 단위는 미터이며, mm로 표시합니다.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "부품 크기 {size} mm.",
-"{axis} (turned)": "{axis} (돌림)",
+"{axis} (rotated)": "{axis} (돌림)",
 "{head} {size} mm, part {part}": "{head} {size} mm, 부품 {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, 부품 {part} + 공작물 고정 + 공구 = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, 부품 {part} ({share})",

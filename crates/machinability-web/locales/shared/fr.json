@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Le fichier est en mètres ; affiché en mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Taille de la pièce {size} mm.",
-"{axis} (turned)": "{axis} (tourné)",
+"{axis} (rotated)": "{axis} (pivoté)",
 "{head} {size} mm, part {part}": "{head} {size} mm, pièce {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, pièce {part} + prise de pièce + outil = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, pièce {part} ({share})",

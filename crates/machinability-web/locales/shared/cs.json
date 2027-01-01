@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Soubor je v metrech; zobrazeno v mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Rozměr součásti {size} mm.",
-"{axis} (turned)": "{axis} (otočeno)",
+"{axis} (rotated)": "{axis} (otočeno)",
 "{head} {size} mm, part {part}": "{head} {size} mm, součást {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, součást {part} + upínání + nástroj = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, součást {part} ({share})",

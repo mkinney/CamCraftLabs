@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "الملف بالمتر؛ والعرض بوحدة mm.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "مقاس القطعة {size} mm.",
-"{axis} (turned)": "{axis} (بعد التدوير)",
+"{axis} (rotated)": "{axis} (بعد التدوير)",
 "{head} {size} mm, part {part}": "{head} {size} mm، القطعة {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm، القطعة {part} + تثبيت القطعة + الأداة = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm، القطعة {part} ({share})",

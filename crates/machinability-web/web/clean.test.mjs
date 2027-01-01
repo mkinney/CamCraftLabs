@@ -146,7 +146,7 @@ test("the live page uses the same words as the static page", () => {
 
 test("app.js shows the clean list and hides the finding filters, help and key lines only then", () => {
   const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\]\)\);\n\s*showClean\(a\.report\.findings\.length === 0\);/);
+  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\]\), gone\)\);\n\s*showClean\(a\.report\.findings\.length === 0\);/);
   const body = app.slice(app.indexOf("function showClean(clean)"), app.indexOf("\n}\n", app.indexOf("function showClean(clean)")));
   for (const what of ['$("legend").hidden = clean', '$("list-hint").hidden = clean', '#view-key li[data-findings]']) {
     assert.ok(body.includes(what), what);

@@ -51,7 +51,7 @@
 "The file is in metres; shown in mm.": "Dosya metre cinsinden; mm olarak gösteriliyor.",
 "{text}.": "{text}.",
 "Part size {size} mm.": "Parça boyutu {size} mm.",
-"{axis} (turned)": "{axis} (döndürülmüş)",
+"{axis} (rotated)": "{axis} (döndürülmüş)",
 "{head} {size} mm, part {part}": "{head} {size} mm, parça {part}",
 "{head} {size} mm, part {part} + workholding + tool = {used} ({share})": "{head} {size} mm, parça {part} + parçayı tutma + takım = {used} ({share})",
 "{head} {size} mm, part {part} ({share})": "{head} {size} mm, parça {part} ({share})",

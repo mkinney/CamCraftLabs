@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm te kort",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm van {travel} mm, {share} (werkstukopspanning {workholding} mm + onderdeel {part} mm + gereedschap en houder {tool} mm); {above} mm boven het onderdeel voor het gereedschap, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Kader: de slag. Stippellijn: {share}, daarboven gaan er punten af.",
-"The part is turned a quarter turn on the table.": "Het onderdeel is een kwartslag gedraaid op de tafel.",
+"The part is rotated a quarter on the table.": "Het onderdeel ligt een kwartslag anders op de tafel.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Tip: de SolidCraft-plug-in controleert het ontwerp zelf: die behoudt de parameters en kan correcties toepassen als echte kenmerken.",
 "The settings above are now the design's machining intent.": "De instellingen hierboven zijn nu de bewerkingsintentie van het ontwerp.",
 "it is not an object": "ze is geen object",

@@ -236,7 +236,7 @@
   "narrow.what": "bolsão, ranhura ou gravação (face do fundo {face}) com {width} mm de largura e {depth} mm de profundidade",
   "narrow.why": "A menor ferramenta do jogo tem {tool} mm de diâmetro; este recurso tem {width} mm de largura.",
   "near.at": "peça inteira, eixo {axis}",
-  "near.at_turned": "peça inteira, eixo {axis}, peça girada um quarto de volta na mesa",
+  "near.at_turned": "peça inteira, eixo {axis}, peça rotacionada um quarto de volta na mesa",
   "near.limit": "{limit} mm ({percent}% de {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}: {used} de {travel} mm, {percent}%",

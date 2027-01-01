@@ -9,6 +9,8 @@
   "severity.note": "Nota",
   "severity.unsafe": "Pericoloso",
   "severity.will_fail": "Non si può produrre così com'è progettato",
+  "sides.ask": "Il pezzo non si può realizzare dall'alto. Premi {button}.",
+  "sides.not_now": "Ora non c'è nulla da provare: quel pulsante è per un pezzo che non si può realizzare dall'alto.",
   "size.stock": "grezzo",
   "size.travel": "corsa della macchina",
   "status.intent_changed": "L'intento di lavorazione del progetto è cambiato: premi Check part per usarlo.",

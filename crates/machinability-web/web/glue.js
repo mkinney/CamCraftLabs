@@ -3,7 +3,8 @@
 //
 // The STEP reader's dependencies link a few host imports (random numbers and clock helpers of
 // other crates). The analysis never calls them; each one is given here as a function that throws,
-// so a call would show as a clear error and never as a silent wrong answer. A module that traps
+// so a call would show as a clear error and never as a silent wrong answer. One is real: the clock that
+// ends a long search for another side (src/clock.rs). A module that traps
 // is replaced by a fresh instance before the next file.
 
 import { MAX_FILE_MB } from "./files.js";
@@ -12,14 +13,16 @@ import { t } from "./i18n.js";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+const HOST = { "machinability.now_ms": () => performance.now() };
+
 function stubImports(module) {
   const imports = {};
   for (const i of WebAssembly.Module.imports(module)) {
     if (i.kind !== "function") throw new Error(`the module needs a ${i.kind} import ${i.module}.${i.name}`);
     imports[i.module] ??= {};
-    imports[i.module][i.name] = () => {
+    imports[i.module][i.name] = HOST[`${i.module}.${i.name}`] ?? (() => {
       throw new Error(`the module called the host function ${i.name}, which this page does not give`);
-    };
+    });
   }
   return imports;
 }
@@ -80,6 +83,9 @@ export async function load(wasmBytesOrResponse) {
   return {
     // Returns {ok, analysis, faces, reader} or {ok: false, error}. `step` is the file's bytes.
     analyze: (name, step, options = {}) => call("analyze", name, options, step),
+    // How to rotate a part that cannot be made from the top (CamCraftLabs#1642): {ok, rotate, check}, `rotate`
+    // null without a hint. It takes several checks of the part, so rotate-worker.js asks.
+    rotate: (name, step, options = {}) => call("rotate", name, options, step),
     // "Apply fix" (CamCraftLabs#264). `request` is {rule, options, radius, findings, like, stamp}
     // (src/fixweb.rs). Returns what `analyze` returns for the changed part, with `step` (its
     // text) and `outcome` (the findings gone, kept and new), or {ok: false, error}.

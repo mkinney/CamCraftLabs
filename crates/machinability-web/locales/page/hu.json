@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm hiányzik",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm / {travel} mm, {share} (munkadarab-befogás {workholding} mm + alkatrész {part} mm + szerszám és szerszámtartó {tool} mm); {above} mm az alkatrész felett a szerszámnak, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Doboz: a mozgástartomány. Szaggatott vonal: {share}, efelett pontlevonás jár.",
-"The part is turned a quarter turn on the table.": "Az alkatrész negyed fordulattal elforgatva áll a gépasztalon.",
+"The part is rotated a quarter on the table.": "Az alkatrész negyed fordulattal elforgatva áll a gépasztalon.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Tipp: a SolidCraft-bővítmény magát a tervet ellenőrzi: megtartja a paramétereket, és a javításokat valódi elemekként tudja alkalmazni.",
 "The settings above are now the design's machining intent.": "A fenti beállítások most a terv megmunkálási szándékát tartalmazzák.",
 "it is not an object": "nem objektum",

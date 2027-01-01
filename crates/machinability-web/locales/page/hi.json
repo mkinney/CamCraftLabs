@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm कम पड़ता है",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {travel} mm में से {used} mm, {share} (वर्कहोल्डिंग {workholding} mm + पार्ट {part} mm + टूल और होल्डर {tool} mm); टूल के लिए पार्ट के ऊपर {above} mm, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "बॉक्स: ट्रैवल। टूटी रेखा: {share}, जिससे आगे अंक कटते हैं।",
-"The part is turned a quarter turn on the table.": "पार्ट को टेबल पर चौथाई चक्कर घुमाया गया है।",
+"The part is rotated a quarter on the table.": "पार्ट को टेबल पर चौथाई चक्कर घुमाया गया है।",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "सुझाव: SolidCraft प्लगइन सीधे डिज़ाइन को जाँचता है: वह पैरामीटर बनाए रखता है और सुधारों को असली फ़ीचर के रूप में लागू कर सकता है।",
 "The settings above are now the design's machining intent.": "ऊपर की सेटिंग्स अब डिज़ाइन की मशीनिंग आवश्यकताएँ हैं।",
 "it is not an object": "ये ऑब्जेक्ट नहीं हैं",

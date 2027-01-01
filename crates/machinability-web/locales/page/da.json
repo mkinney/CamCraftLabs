@@ -146,7 +146,7 @@
 "{size} mm short": "{size} mm for lidt",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm af {travel} mm, {share} (emneopspænding {workholding} mm + del {part} mm + værktøj og holder {tool} mm); {above} mm over delen til værktøjet, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Kasse: vandringen. Stiplet linje: {share}, og derover trækkes der point fra.",
-"The part is turned a quarter turn on the table.": "Delen er drejet en kvart omgang på maskinbordet.",
+"The part is rotated a quarter on the table.": "Delen er vendt en kvart omgang på maskinbordet.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Tip: SolidCraft-plugin'et kontrollerer selve designet: det bevarer parametrene og kan anvende rettelser som rigtige features.",
 "The settings above are now the design's machining intent.": "Indstillingerne ovenfor er nu designets bearbejdningsforudsætninger.",
 "it is not an object": "de er ikke et objekt",

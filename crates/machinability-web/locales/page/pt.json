@@ -146,7 +146,7 @@
 "{size} mm short": "faltam {size} mm",
 "Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}": "Z: {used} mm de {travel} mm, {share} (fixação da peça {workholding} mm + peça {part} mm + ferramenta e porta-ferramenta {tool} mm); {above} mm acima da peça para a ferramenta, {room}",
 "Box: the travel. Dashed line: {share}, past which points come off.": "Caixa: o curso. Linha tracejada: {share}; acima disso, perdem-se pontos.",
-"The part is turned a quarter turn on the table.": "A peça está girada um quarto de volta na mesa da máquina.",
+"The part is rotated a quarter on the table.": "A peça está rotacionada um quarto de volta na mesa da máquina.",
 "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.": "Dica: o plugin do SolidCraft verifica o próprio projeto: ele mantém os parâmetros e pode aplicar correções como recursos reais.",
 "The settings above are now the design's machining intent.": "As configurações acima são agora a intenção de usinagem do projeto.",
 "it is not an object": "ela não é um objeto",

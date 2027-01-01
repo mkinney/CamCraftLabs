@@ -62,13 +62,22 @@ pub extern "C" fn output_ptr() -> *const u8 {
 mod page {
     use super::{call, set_output, step_text};
     use crate::fixweb::fix_json;
-    use crate::report::analyze_json;
+    use crate::report::{analyze_json, rotate_json};
 
     /// Analyzes the STEP text in the input area. Returns the JSON length.
     #[unsafe(no_mangle)]
     pub extern "C" fn analyze(name_len: usize, options_len: usize, step_len: usize) -> usize {
         call(name_len, options_len, step_len, |name, step, options| {
             analyze_json(name, &step_text(step), options)
+        })
+    }
+
+    /// Tries the other sides of the STEP text in the input area (CamCraftLabs#1642). Returns the JSON
+    /// length.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rotate(name_len: usize, options_len: usize, step_len: usize) -> usize {
+        call(name_len, options_len, step_len, |name, step, options| {
+            rotate_json(name, &step_text(step), options)
         })
     }
 
@@ -88,7 +97,7 @@ mod page {
     }
 }
 #[cfg(feature = "page")]
-pub use page::{analyze, fix, machines};
+pub use page::{analyze, fix, machines, rotate};
 
 /// The text of a STEP file. STEP text is ASCII by the standard; some writers put ISO-8859-1 bytes
 /// in names, so a file that is not UTF-8 is read as ISO-8859-1 (each byte is one character).

@@ -5,7 +5,7 @@
 
 import { textDir } from "./bidi.js";
 import { mark as english, rich, t, tn } from "./i18n.js";
-import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, placeText, placesText, step } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, listed, placeText, placesText, step } from "./list.js";
 import { sketchText } from "./sketch-text.js";
 
 export const SEVERITY = { unsafe: english("Unsafe"), will_fail: english("Cannot be made as designed"), costly: english("Costly"), note: english("Note") };
@@ -309,14 +309,15 @@ export function createFindings(ui, view, extra = () => null) {
   // Shows the findings of a new analysis (marks: the faces of each finding, same order; cards: the
   // analysis's card of each finding, same order, with its pictures and sources). empty: the item
   // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
-  function show(list, marks, cardsOfFindings = [], empty = null) {
+  // gone: the findings that are not listed (rotate.js, CamCraftLabs#1642).
+  function show(list, marks, cardsOfFindings = [], empty = null, gone = []) {
     findings = list;
     looks = cardsOfFindings;
-    cards = buildCards(list, marks);
+    cards = listed(buildCards(list, marks), gone);
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0 && empty) ui.list.append(empty);
+    if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
     choose(-1);
     refresh();
   }

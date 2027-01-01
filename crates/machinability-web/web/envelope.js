@@ -102,6 +102,6 @@ export function drawEnvelope(holder, e) {
   });
   svg.append(
     node("text", { x: PAD, y: rows.length * ROW + 18, "font-size": 11, fill: "currentColor" },
-      sentences(t("Box: the travel. Dashed line: {share}, past which points come off.", { share: pct(e.threshold) }), e.turned && t("The part is turned a quarter turn on the table."))),
+      sentences(t("Box: the travel. Dashed line: {share}, past which points come off.", { share: pct(e.threshold) }), e.turned && t("The part is rotated a quarter on the table."))),
   );
 }
