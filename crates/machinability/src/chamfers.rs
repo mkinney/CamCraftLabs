@@ -1,4 +1,5 @@
-//! MACH-EDGE-CHAMFER (CamCraftLabs#425): outside chamfers. A chamfer at the angle of a stock
+//! MACH-EDGE-CHAMFER (CamCraftLabs#425): outside chamfers, and the countersinks of holes
+//! (CamCraftLabs#1619, cones.rs). A chamfer at the angle of a stock
 //! chamfer tool is cut in one pass per edge: no finding, only a line of the tool list. Any other
 //! angle is cut with the part tilted or in many 3D passes (costly). Provenance: our own rule; the
 //! stock angles are those of the Shars 2022 Tool Catalog p. 100 and Little Machine Shop catalog
@@ -6,16 +7,17 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
+use crate::cones::{self, InHole};
+use crate::cyl::CylGroup;
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
-use crate::geom::{V, cross, dot, len, sub};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::geom::{V, dot};
+use crate::rules::{FLAT_CHAMFER, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
-use crate::text::{f0, f1, face_near, faces_near, sentences, tr};
+use crate::text::{self, f0, f1, sentences, tr};
 use findings::Severity;
 use serde::Serialize;
 use std::collections::HashMap;
-use std::collections::hash_map::Entry;
 
 pub const RULE: &str = "MACH-EDGE-CHAMFER";
 
@@ -25,9 +27,6 @@ pub const RULE: &str = "MACH-EDGE-CHAMFER";
 /// countersinks (p. 18). The 45 degree double-angle cutters of Machinery's Handbook p. 814 are
 /// arbor cutters for a horizontal mill, not shank tools, so 45 is not here.
 pub const STOCK_ANGLES: [f64; 5] = [60.0, 82.0, 90.0, 100.0, 120.0];
-/// A tilt closer than this to a stock angle counts as that angle, degrees.
-const ANGLE_TOL: f64 = 0.5;
-
 /// The stock chamfer-tool angle (included, degrees) for a chamfer face whose normal is `tilt`
 /// degrees from the tool axis. That tilt is also the angle between the chamfer face and the face
 /// square to the tool (the top face, for a chamfer cut from the top). The flank of a tool of
@@ -41,7 +40,7 @@ pub fn stock_angle(tilt: f64) -> Option<f64> {
     STOCK_ANGLES
         .iter()
         .copied()
-        .find(|a| (a - included).abs() <= ANGLE_TOL)
+        .find(|a| (a - included).abs() <= cones::ANGLE_TOL)
 }
 
 /// A tool the part needs that is no finding (CamCraftLabs#425): a stock chamfer tool for a
@@ -78,65 +77,49 @@ pub struct Chamfers {
 
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
-    for one in halves(brep, &edgegeo::chamfers(brep, &s.directions)) {
-        match cut(rules, brep, acc, set, s, &one) {
-            Some(Cut::Tool(t)) => out.tools.push(t),
-            Some(Cut::Odd(h)) => out.hits.push(*h),
-            None => continue,
+    let holes = cones::holes(brep);
+    for group in halves(brep, edgegeo::chamfers(brep, &s.directions)) {
+        match cut(rules, (brep, &holes), acc, set, s, &group) {
+            Some(Cut::Tool(t)) => {
+                out.faces.extend(&t.faces);
+                out.tools.push(t);
+            }
+            Some(Cut::Odd(h)) => {
+                out.faces.extend(&h.faces);
+                out.hits.push(*h);
+            }
+            None => {}
         }
-        out.faces.extend(one.faces.iter().copied());
     }
     out
 }
 
-/// One chamfer as a finding sees it: a single face, or the two faces of one cone that a seam
-/// splits, with the whole length of the cone (CamCraftLabs#1651).
-#[derive(Debug)]
-struct One {
-    faces: Vec<usize>,
-    width: f64,
-    length: f64,
-    axis: Option<V>,
-}
-
-/// The chamfers as findings: the faces of one cone split along a seam are one chamfer with the
-/// whole length of the cone, as many CAD programs write a cone in two halves (CamCraftLabs#1651).
-/// Two cones on one axis, one at each end of a hole, share no seam and keep their own findings.
-fn halves(brep: &Brep, cs: &[Chamfer]) -> Vec<One> {
+/// The chamfers in groups, one for each finding: the faces of one cone split along a seam are one
+/// chamfer, as many CAD programs write a cone in two halves (CamCraftLabs#1651). Two cones on one
+/// axis, one at each end of a hole, share no seam and keep their own findings.
+fn halves(brep: &Brep, cs: Vec<Chamfer>) -> Vec<Vec<Chamfer>> {
     let at: HashMap<usize, usize> = cs.iter().enumerate().map(|(i, c)| (c.face, i)).collect();
     // Union the chamfers whose faces share a smooth seam of the one cone.
     let mut parent: Vec<usize> = (0..cs.len()).collect();
     for e in &brep.edges {
-        if e.faces.len() != 2 || e.faces[0] == e.faces[1] {
-            continue;
-        }
-        let (Some(&i), Some(&j)) = (at.get(&e.faces[0]), at.get(&e.faces[1])) else {
+        let [a, b] = e.faces[..] else {
             continue;
         };
-        if edgegeo::same_cone(brep, e.faces[0], e.faces[1]) {
+        let (Some(&i), Some(&j)) = (at.get(&a), at.get(&b)) else {
+            continue;
+        };
+        if edgegeo::same_cone(brep, a, b) {
             let (ri, rj) = (root(&parent, i), root(&parent, j));
             parent[ri] = rj;
         }
     }
-    let mut out: Vec<One> = Vec::new();
-    let mut root_of: HashMap<usize, usize> = Default::default();
-    for (i, c) in cs.iter().enumerate() {
-        let root = root(&parent, i);
-        match root_of.entry(root) {
-            Entry::Occupied(o) => {
-                let k = *o.get();
-                out[k].faces.push(c.face);
-                out[k].length += c.length;
-            }
-            Entry::Vacant(v) => {
-                v.insert(out.len());
-                out.push(One {
-                    faces: vec![c.face],
-                    width: c.width,
-                    length: c.length,
-                    axis: c.axis,
-                });
-            }
+    let mut out: Vec<Vec<Chamfer>> = Vec::new();
+    let mut group_of: HashMap<usize, usize> = HashMap::new();
+    for (i, c) in cs.into_iter().enumerate() {
+        let k = *group_of.entry(root(&parent, i)).or_insert(out.len());
+        match out.get_mut(k) {
+            Some(group) => group.push(c),
+            None => out.push(vec![c]),
         }
     }
     out
@@ -161,110 +144,128 @@ enum Cut {
     Odd(Box<Hit>),
 }
 
+/// The tilt of the chamfer `c` from the direction `d`, in degrees; a cone only round its own axis.
+/// A floor (tilt 0) or a wall (90) of that direction is cut flat or by the side of an end mill: not
+/// a chamfer.
+fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
+    let cos = match c.axis {
+        Some(a) if dot(a, d).abs() < 0.9999 => return None,
+        Some(_) => cones::tilt_cos(brep, c.face, d)?,
+        None => dot(brep.faces.get(c.face)?.normal, d),
+    };
+    let deg = cos.clamp(-1.0, 1.0).acos().to_degrees();
+    (deg > 5.0 && deg < 85.0).then_some(deg)
+}
+
+/// The cut of one chamfer: a face, or the halves of one cone. Access is judged for each half: the
+/// result describes and marks those that the tool reaches, and there is none when it reaches none.
 fn cut(
     rules: &Rules,
-    brep: &Brep,
+    (brep, holes): (&Brep, &[CylGroup]),
     acc: &Access,
     set: &[usize],
     s: &Settings,
-    o: &One,
+    group: &[Chamfer],
 ) -> Option<Cut> {
-    let face = brep.faces.get(o.faces[0])?;
-    let ks = reaching(acc, o.faces[0], set, s);
-    // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
-    // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
-    let tilt = |k: usize| -> Option<f64> {
-        let d = s.directions[k];
-        if let Some(a) = o.axis
-            && dot(a, d).abs() < 0.9999
-        {
-            return None;
-        }
-        let normal = match o.axis {
-            Some(_) => face_tilt_cos(brep, o.faces[0], d)?,
-            None => dot(face.normal, d),
-        };
-        let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();
-        (deg > 5.0 && deg < 85.0).then_some(deg)
-    };
-    let tilts: Vec<(usize, f64)> = ks.iter().filter_map(|&k| tilt(k).map(|t| (k, t))).collect();
-    // A direction where a stock tool fits (the setups first), else the first one that reaches it.
-    let (k, deg) = tilts
+    let within: Vec<InHole> = group
+        .iter()
+        .filter_map(|c| cones::in_hole(brep, holes, c.face, c.axis?))
+        .collect();
+    let sink = !within.is_empty();
+    let reach: Vec<(&Chamfer, Vec<usize>)> = group
+        .iter()
+        .map(|c| (c, reaching(acc, c.face, set, s)))
+        .collect();
+    // For each direction, the setups first: the halves that it reaches and their mean tilt.
+    let others = (0..s.directions.len()).filter(|k| !set.contains(k));
+    let ways: Vec<(usize, f64, Vec<&Chamfer>)> = set
         .iter()
         .copied()
-        .find(|(_, t)| stock_angle(*t).is_some())
-        .or_else(|| tilts.first().copied())?;
+        .chain(others)
+        .filter_map(|k| {
+            let (open, tilts): (Vec<&Chamfer>, Vec<f64>) = reach
+                .iter()
+                .filter(|(_, ks)| ks.contains(&k))
+                .filter_map(|(c, _)| Some((*c, tilt_of(brep, c, s.directions[k])?)))
+                .unzip();
+            let mean = tilts.iter().sum::<f64>() / tilts.len() as f64;
+            (!open.is_empty()).then_some((k, mean, open))
+        })
+        .collect();
+    // A direction where a stock tool fits, else the first one that reaches it.
+    let (k, deg, open) = ways
+        .iter()
+        .find(|(_, t, _)| stock_angle(*t).is_some())
+        .or_else(|| ways.first())?;
+    let (k, deg) = (*k, *deg);
+    let faces: Vec<usize> = open.iter().map(|c| c.face).collect();
+    let width = open.iter().map(|c| c.width).fold(0.0, f64::max);
+    let length: f64 = open.iter().map(|c| c.length).sum();
     let (from, flipped) = side(s, set, k);
-    let size = tr!("chamfer.size", width = f1(o.width), length = f1(o.length));
-    // The faces of the text: `3` for one face, `3, 7` for the two halves of one cone.
-    let listed: Vec<String> = o.faces.iter().map(ToString::to_string).collect();
-    let face_list = listed.join(", ");
+    let size = tr!("chamfer.size", width = f1(width), length = f1(length));
+    // `3` for one face, `3, 7` for the two halves of one cone.
+    let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
     if let Some(a) = stock_angle(deg) {
+        let face = ids.join(", ");
         return Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
             text: sentences(&[
-                tr!(
-                    "chamfer.tool",
-                    angle = f0(a),
-                    side = from,
-                    face = face_list,
-                    size = size
-                ),
+                if sink {
+                    tr!(
+                        "sink.tool",
+                        angle = f0(a),
+                        side = from,
+                        face = face,
+                        size = size
+                    )
+                } else {
+                    tr!(
+                        "chamfer.tool",
+                        angle = f0(a),
+                        side = from,
+                        face = face,
+                        size = size
+                    )
+                },
                 flipped,
             ]),
-            faces: o.faces.clone(),
+            faces,
         }));
     }
     let included = 2.0 * (90.0 - deg);
-    let at = if o.faces.len() == 1 {
-        brep.centre(face)
-    } else {
-        edgegeo::middle(brep, &o.faces)
-    };
-    let detail = if o.faces.len() == 1 {
-        face_near(o.faces[0], &p3(at))
-    } else {
-        faces_near(&face_list, &p3(at))
-    };
+    // The larger of two drills leaves the cone of its point where the smaller hole goes on.
+    if within.contains(&InHole::Step) && cones::is_drill_point(included) {
+        return None;
+    }
+    let at = edgegeo::middle(brep, &faces);
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
+    let (tilt, wide) = (f1(deg), f0(included));
+    let (what, measured, why) = if sink {
+        (
+            tr!("sink.odd.what", size = size, deg = tilt, side = from),
+            tr!("sink.odd.measure", deg = tilt, included = wide),
+            tr!("sink.odd.why", included = wide),
+        )
+    } else {
+        (
+            tr!("chamfer.odd.what", size = size, deg = tilt, side = from),
+            tr!("chamfer.odd.measure", deg = tilt, included = wide),
+            tr!("chamfer.odd.why", included = wide),
+        )
+    };
     let spec = HitSpec {
         rule: RULE,
         severity: Some(Severity::Costly),
-        what: tr!("chamfer.odd.what", size = size, deg = f1(deg), side = from),
-        detail,
-        measure: Some((
-            tr!(
-                "chamfer.odd.measure",
-                deg = f1(deg),
-                included = f0(included)
-            ),
-            tr!("chamfer.odd.limit", list = angles.join(", ")),
-        )),
-        extra: sentences(&[tr!("chamfer.odd.why", included = f0(included)), flipped]),
-        faces: o.faces.clone(),
+        what,
+        detail: tr!("place.near", thing = text::faces(&ids), at = p3(at)),
+        measure: Some((measured, tr!("chamfer.odd.limit", list = angles.join(", ")))),
+        extra: sentences(&[why, flipped]),
+        faces,
         at,
     };
-    Some(Cut::Odd(Box::new(hit(rules, spec))))
-}
-
-/// The mean cosine between a face's facet normals and `d`.
-fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
-    let f = brep.faces.get(face)?;
-    let (mut sum, mut w) = (0.0, 0.0);
-    for t in &f.triangles {
-        let (Some(a), Some(b), Some(c)) = (
-            f.vertices.get(t[0]),
-            f.vertices.get(t[1]),
-            f.vertices.get(t[2]),
-        ) else {
-            continue;
-        };
-        // twice the area times the unit normal
-        let n = cross(sub(*b, *a), sub(*c, *a));
-        sum += dot(n, d);
-        w += len(n);
-    }
-    (w > 0.0).then_some(sum / w)
+    // Tilted, a flat chamfer lies square to the tool; the cone of a countersink never does.
+    let met: &[&str] = if sink { &[] } else { &[FLAT_CHAMFER] };
+    Some(Cut::Odd(Box::new(hit_with(rules, spec, met))))
 }
 
 #[cfg(test)]

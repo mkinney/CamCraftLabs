@@ -246,6 +246,7 @@
   "field.wall.help": "short, long sau numărul unei fețe. Gol: peretele mai scurt.",
   "fillet.chamfer_faces": "operația Fillet \"{name}\" selectează fețe, nu muchii, deci o operație Chamfer nu le poate prelua; faceți teșitura manual",
   "fillet.chamfer_not_constant": "operația Fillet \"{name}\" nu este o racordare cu rază constantă; faceți manual teșitura acolo",
+  "fillet.driven": "raza operației Fillet \"{name}\" este expresia \"{expression}\"; dimensiunea poate depinde de un parametru, așa că nu se scrie un număr peste ea; modificați-o în Parametri",
   "fillet.no_faces": "SolidCraft nu a găsit niciuna dintre fețele racordării",
   "fillet.not_constant": "operația Fillet \"{name}\" nu este o racordare cu rază constantă; modificați-o acolo",
   "fillet.other_feature": "raza a fost creată de operația {kind} \"{name}\", nu de o operație Fillet; modificați raza în acea operație",

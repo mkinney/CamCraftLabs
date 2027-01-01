@@ -1,0 +1,9 @@
+{
+  "entry": "check-mold",
+  "description": "The same mold beside a shrinkage of 5 %: the master is only 1.02 times the part, so its scale is a finding (RESIN-SCALE).",
+  "design": "silicone-mold.sc",
+  "params": {"master": "Master", "silicone": ["Skin"], "part": "Part", "shrink": 5},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true, "finding_count": 1}}
+  }
+}

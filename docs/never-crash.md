@@ -35,7 +35,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `post_stream` | `post(fanuc.cps, 3axis-vmc.mch, stream)` on any text | an error has text; a posted program parses back with `camcraft-gcode` and stays inside its numeric range |
 | `pocket_to_nc` | region, then pocket, then CL text, then post, then G-code parse | the whole chain, with the stock-limit property on the path |
 
-Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels, or more than 20 000 passes across all levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. An Adaptive job of more than 100 passes across is skipped too, because CamCraft plans it for up to minutes (triage of 2026-12-24). A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`), 30 s in the long lane and in the fuzz run, and 300 s for the `pocket_gen` fuzz target. A failing input is shrunk for at most 5 minutes (`PROPTEST_MAX_SHRINK_TIME`, in ms), so a slow one is reported the same night; make it smaller afterwards with `replay --min`.
+Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels, or more than 20 000 passes across all levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. An Adaptive job of more than 100 passes across is skipped too, because CamCraft plans it for up to minutes (triage of 2026-12-24). So is a contour with a cutter of more than 100 m that CamCraft does not refuse (triage of 2027-01-01). A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`), 30 s in the long lane and in the fuzz run, 300 s for the `pocket_gen` fuzz target and 120 s for the `region_ops` fuzz target. A failing input is shrunk for at most 5 minutes (`PROPTEST_MAX_SHRINK_TIME`, in ms), so a slow one is reported the same night; make it smaller afterwards with `replay --min`.
 
 Not covered: the region stage of the path kernel, which CamCraft closed to other programs. Not covered yet: a STEP file that is a valid solid (the seeds are headers and fragments, so the kernel's deep paths need a real seed in `corpus/step_read/`), 3D generators, the MCP server (its crate needs the ECS), and the stock simulation.
 
@@ -108,3 +108,27 @@ The job `short` was red since 2026-12-31 (CamCraftLabs#1627): the fixed input `a
 **What changed is the path kernel.** Since NeoTech/Camcraft@08c8a4ee974fc2ff0d5b4a7527e2a1e89080d0ca it gives a region or a plan in CamCraft and in the tests of its own crates only. Each other program, this harness too, gets the refusal `Error 0; no_usecase - contact maintainer`. A refusal with a text is a pass, so `kernel_region` is green and its region stage is not searched.
 
 **What the harness does.** It does not open that gate ([decision](decisions/1627-never-crash-closed-kernel.md)). The fixed input is run on the first two steps of the region stage, made with `camcraft-geometry` itself (`kernel_outline_strict`: the enclosed region, and that region less the cutter radius), and panics there at the same line of the library. The same random search met the panic 2 times in these two steps in 2.6 million shapes, both times in the skipped class. When the kernel accepts a plain square here again, the test asks for the panic of the kernel itself again.
+
+### Triage (against CamCraft main `c99d7745`, 2027-01-01)
+
+The nightly run of 2027-01-01 failed on `contour_gen` (CamCraftLabs#1712). The job is **slow, not a hang**.
+
+| Input | Fuzz run | Release build | What it is |
+|---|---|---|---|
+| `corpus/contour_gen/cutter-1e9` (62 bytes) | stopped after 42 s, limit 30 s | 89 s, then a path that passes | a contour round a 0.25 mm triangle with a cutter and a lead of 1e9 mm |
+| `region_ops`, 63 bytes, hex `013d1721322c00000a001734231717cb2800001717dd01040128004dca000028000000ce000000ce5d0000ce040128004dca000028000000004428a33f2028` | 23 s (a slow unit, no failure), limit 30 s | 4 s | a loop of nine points that crosses itself, and a round offset of 1e9 mm |
+
+**The cause.** The cutter centre runs round the part on arcs of half the cutter's diameter. CamCraft makes them of chords within 0.005 mm (`geo2d::ARC_TOL`), whatever the tolerance of the operation, so a wide cutter makes a ring of very many points. The same triangle, one job at a time, release build:
+
+| Cutter | Points of the ring | No lead | Lead 1e9 mm |
+|---|---|---|---|
+| 10 m | 2 227 | 0.03 s | 0.07 s |
+| 100 m | 7 030 | 0.2 s | 0.5 s |
+| 1 km | 22 219 | 1.2 s | 2.5 s |
+| 3 km | 38 481 | 2.2 s | 4.4 s |
+
+The offset itself takes 5 ms at most of that. Which later step takes the rest is not analysed. From 2e12 mm CamCraft refuses the cutter at once.
+
+**What the harness does.** The contour targets skip a cutter of more than 100 m that CamCraft does not refuse (`src/size.rs`), and the fuzz limit of `region_ops` is 120 s ([decision](decisions/1712-never-crash-wide-cutter.md)).
+
+**For the owner.** CamCraft now refuses a stock to leave of more than 1000 mm, but it takes a cutter of any size below 2e12 mm. Nothing is filed on CamCraft.

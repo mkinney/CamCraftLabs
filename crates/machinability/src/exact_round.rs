@@ -99,6 +99,11 @@ pub fn radius(brep: &Brep, f: &Face) -> Option<f64> {
     }
 }
 
+/// The middle and the radius of the ball `f`, when the file tells them.
+pub fn ball(brep: &Brep, f: &Face) -> Option<(V, f64)> {
+    sphere(&sides(brep, f.id)).map(|s| (s.centre, s.radius.abs()))
+}
+
 /// The sphere through the points of the edges: from a point `p` with the normal `n`, the middle lies
 /// `r` along it, as far from any other point `q`, so `r = |p - q|^2 / (2 n . (p - q))`.
 fn sphere(sides: &[Side]) -> Option<Shape> {

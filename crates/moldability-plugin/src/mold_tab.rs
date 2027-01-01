@@ -57,7 +57,9 @@ pub fn missing(
 }
 
 fn no_mold(process: &str) -> bool {
-    mold::rotational::is_rotational(process) || mold::rubber::is_rubber(process)
+    mold::rotational::is_rotational(process)
+        || mold::rubber::is_rubber(process)
+        || mold::silicone_check::is_silicone_check(process)
 }
 
 /// The tab: what is `missing`, then the steps, with the numbers of `plan`.

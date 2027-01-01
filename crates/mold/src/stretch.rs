@@ -6,7 +6,8 @@
 //! section is never shorter than the section's convex hull, and the shortest loop of silicone at
 //! that height is the hull there. So the loop grows by at least the ratio of the two hull
 //! lengths. For round sections on one axis this is the stretch itself, (D - d) / d. Where the part
-//! stands in separate legs, each leg has loops of its own (stretch_loops.rs).
+//! stands in separate legs, each leg has loops of its own (stretch_loops.rs). What the stretch is
+//! compared with, for one silicone or for a face coat and its backing, is in stretch_layers.rs.
 //! Provenance: our own geometry; the elongation at break is the maker's (data/mold/materials.json).
 
 use crate::catalog::{f1, f2, faces_near, t, tr};
@@ -14,10 +15,11 @@ use crate::hit::{Hit, HitSpec, hit};
 use crate::mesh::frame;
 use crate::rules::Rules;
 use crate::settings::label;
+use crate::stretch_layers as layers;
 use crate::stretch_loops::Loops;
 use crate::stretch_opening::{level_opening, square_to};
 use crate::stretch_section::{inside, way_out};
-use crate::stretch_space::Space;
+use crate::stretch_space::{Comes, Spaces, leaves};
 use findings::{Report, Severity};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, sample_surface, scale, unit};
@@ -44,13 +46,26 @@ pub struct Silicone {
     pub elongation_pct: Option<f64>,
     /// Where the elongation comes from: the source and its page, or the user.
     pub source: String,
+    /// The maker's stress at 100 % stretch (the "100 % modulus"), psi. It is one point of the
+    /// curve, not a stiffness: it is never scaled to another stretch.
+    pub modulus_100_psi: Option<f64>,
+    pub modulus_source: String,
+    /// The maker's tear strength (die B), pli: shown as it is, and compared with nothing.
+    pub tear_die_b_pli: Option<f64>,
+    pub tear_source: String,
 }
 
 #[derive(Debug, Clone)]
 pub struct StretchSettings {
     /// The way the part leaves the mold, out through the opening: square to the face there.
     pub out: V,
+    /// The silicone of the mold. With a `backing` it is the face coat, the layer on the part.
     pub silicone: Option<Silicone>,
+    /// The silicone behind a face coat. Both layers stretch by the same share, and each is
+    /// compared with its own values. Given alone, it is taken as the one silicone of the mold.
+    pub backing: Option<Silicone>,
+    /// True with the master on a board at the opening. Else silicone comes from below the part too.
+    pub board: bool,
 }
 
 impl Default for StretchSettings {
@@ -59,12 +74,14 @@ impl Default for StretchSettings {
         StretchSettings {
             out: [0.0, 0.0, -1.0],
             silicone: None,
+            backing: None,
+            board: true,
         }
     }
 }
 
 /// One place where the silicone lies tighter round the part than a section that must pass it.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Neck {
     /// The least stretch of a loop of silicone that stays level there, per cent of its length.
     pub stretch_pct: f64,
@@ -78,12 +95,19 @@ pub struct Neck {
     pub to_mm: f64,
     pub faces: Vec<usize>,
     pub at: V,
+    /// The maker's stress at 100 % stretch of the silicone (the face coat), psi, when the stretch
+    /// here is at most 100 %: the stress is then at or under it, as long as it rises with the
+    /// stretch. None above 100 %, where the data sheet has no value, and with no such value.
+    pub stress_under_psi: Option<f64>,
+    /// The same for the backing.
+    pub backing_stress_under_psi: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Stretch {
     pub out: V,
     pub silicone: Option<Silicone>,
+    pub backing: Option<Silicone>,
     /// False when the stretch of an undercut round the outside is not measured, because the part
     /// has no face at the opening to stand on: `necks` is then empty, and that does not say that
     /// there is no undercut (CamCraftLabs#1219).
@@ -129,20 +153,24 @@ fn between(mesh: &Mesh, p: V, n: V, (u, v, out): (V, V, V)) -> bool {
 /// Gives each neck its faces, and returns the faces that hold silicone outside every neck. Where
 /// the necks are not `measured`, they do not tell what is outside, and only a face where silicone
 /// stands between two walls of the part is returned: in a bore or a groove.
-fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) -> Vec<usize> {
+fn held(
+    mesh: &Mesh,
+    (u, v, out): (V, V, V),
+    (measured, board): (bool, bool),
+    loops: &mut Loops,
+) -> Vec<usize> {
     let span = (0..3).map(|k| mesh.hi[k] - mesh.lo[k]).fold(0.0, f64::max);
     let back = scale(out, -1.0);
     let flat = |p: V| [dot(p, u), dot(p, v)];
     let count = loops.necks.len();
     let mut of_neck: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); count];
     let mut other: BTreeMap<usize, f64> = BTreeMap::new();
-    // Where silicone runs to with the board closed: asked only when a face would hold it
-    // (CamCraftLabs#1219).
-    let mut space: Option<Space> = None;
     let mut nearest = vec![f64::MAX; count];
     let corners = mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]);
     let levels = level_faces(mesh, out);
     let opening = corners.map(|p| dot(p, out)).fold(f64::MIN, f64::max);
+    // Where silicone runs to: asked only when a face would hold it (CamCraftLabs#1219).
+    let spaces = Spaces::new(mesh, opening, (u, v, out));
     for s in sample_surface(mesh, (span / POINTS).max(0.3)) {
         // As the part goes out, the silicone on its face goes the other way and meets the part.
         let start = add(s.p, scale(s.n, LEAST_DEPTH_MM));
@@ -217,8 +245,13 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) 
             if !measured && !between(mesh, start, s.n, (u, v, out)) {
                 continue;
             }
-            let space = space.get_or_insert_with(|| Space::new(mesh, opening, (u, v, out)));
-            if !space.reaches(mesh, s.p, s.n) {
+            let holds = match spaces.comes(s.p, s.n) {
+                Comes::Beside => true,
+                // Open below, silicone leaves a straight pocket, and is held behind a mouth.
+                Comes::Below => !board && !leaves(mesh, s.p, s.n, scale(way_back, -1.0)),
+                Comes::Never => false,
+            };
+            if !holds {
                 continue;
             }
             *other.entry(s.face).or_insert(0.0) += s.w;
@@ -243,41 +276,33 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) 
 }
 
 fn neck_hit(rules: &Rules, n: &Neck, s: &StretchSettings) -> Hit {
-    let breaks = s.silicone.as_ref().and_then(|k| k.elongation_pct);
-    let limit = match (&s.silicone, breaks) {
-        (Some(k), Some(e)) => tr!(
-            "stretch.limit",
-            pct = f1(e),
-            silicone = k.name,
-            source = k.source
-        ),
-        (Some(k), None) => tr!("stretch.limit.missing", silicone = k.name),
-        (None, _) => t("stretch.limit.none").into(),
-    };
-    let severity = match breaks {
-        Some(e) if n.stretch_pct >= e => Severity::WillFail,
-        _ => Severity::Note,
-    };
     let measured = tr!(
         "stretch.measure",
         pct = f1(n.stretch_pct),
         from = f1(n.loop_mm),
         to = f1(n.passes_mm)
     );
+    let (out, depth) = (label(s.out), f2(n.depth_mm));
+    // A neck that asks for no stretch has a sentence of its own, with no "0.0 %" in it.
+    let what = if layers::no_stretch(n) {
+        tr!("stretch.what.none", out = out, depth = depth)
+    } else {
+        tr!(
+            "stretch.what",
+            pct = f1(n.stretch_pct),
+            out = out,
+            depth = depth
+        )
+    };
     hit(
         rules,
         HitSpec {
             rule: RULE,
-            severity: Some(severity),
-            what: tr!(
-                "stretch.what",
-                pct = f1(n.stretch_pct),
-                out = label(s.out),
-                depth = f2(n.depth_mm)
-            ),
+            severity: Some(layers::severity(n, s)),
+            what,
             detail: faces_near(&n.faces, n.at),
-            measure: Some((measured, limit)),
-            extra: String::new(),
+            measure: Some((measured, layers::limit(n, s))),
+            extra: layers::stress_notes(n, s),
             first_fix: None,
             faces: n.faces.clone(),
             at: n.at,
@@ -345,13 +370,14 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     // On a round end or an edge no face lies at the opening, and no number is to be used
     // (CamCraftLabs#1219).
     let measured = stands || loops.necks.is_empty();
-    let not_measured = held(&mesh, (u, v, w), measured, &mut loops);
+    let not_measured = held(&mesh, (u, v, w), (measured, s.board), &mut loops);
     let mut necks: Vec<Neck> = loops.necks.into_iter().map(|l| l.neck).collect();
     let mut hits: Vec<Hit> = Vec::new();
     if !measured {
         necks.clear();
         hits.push(unmeasured_hit(rules, s.out));
     }
+    necks.iter_mut().for_each(|n| layers::stress(n, s));
     hits.extend(necks.iter().map(|n| neck_hit(rules, n, s)));
     // The faces inside are held whatever the part stands on.
     if !not_measured.is_empty() {
@@ -361,6 +387,7 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     Ok(Stretch {
         out: s.out,
         silicone: s.silicone.clone(),
+        backing: s.backing.clone(),
         measured,
         necks,
         not_measured,

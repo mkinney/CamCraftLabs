@@ -1,0 +1,1 @@
+- `mold shell` after a review (CamCraftLabs#961): a face of a half that leans the wrong way is in the share with no draft and in its list of faces. Before, a wall that hooked by less than 0.2 mm was neither a finding nor in the share.

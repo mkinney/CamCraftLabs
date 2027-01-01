@@ -146,6 +146,82 @@ fn a_radius_grows_only_in_a_constant_fillet_feature() {
     assert_eq!(fixmore::failing(&json!({"failing": []})), None);
 }
 
+/// CamCraftLabs#1669: the `timeline.edit` is planned only over a radius of plain numbers.
+#[test]
+fn a_radius_grows_only_over_plain_numbers() {
+    let (b, _) = before("deep_slot");
+    let s = Settings {
+        tool_min_radius: Settings::default().tool_min_radius,
+        ..six()
+    };
+    let a = machinability::analyze("deep_slot", &b, &s).expect("analyze");
+    let mut rules = a.report.findings.iter().map(|f| f.rule_id.as_str());
+    let n = rules.position(|r| r == "MACH-SMALL-RADIUS").expect("n") + 1;
+    let Ok(Planned::Round(r)) = fixmore::plan(&b, &a, n, Action::GrowRadius, &s) else {
+        panic!("no radius");
+    };
+    let grow = |radius: &str| {
+        let fillet = json!({"name": "Fillet1", "type": "fillet", "definition": {"radius": radius}});
+        fixmore::grow_edit(&r, &json!({"id": 17}), &fillet)
+    };
+    for plain in ["4", "4 mm", "125 mil", "\u{ff14} mm"] {
+        let e = grow(plain).expect(plain);
+        assert_eq!(
+            e.commands,
+            [json!({"command": "timeline.edit", "params": {"feature": 17,
+                "set": {"radius": s.tool_min_radius}}})]
+        );
+    }
+    for driven in ["pocketR", "2 dm", "2 e3"] {
+        let why = grow(driven).err().unwrap_or_default();
+        assert!(
+            why.contains(&format!("the expression \"{driven}\"")),
+            "{why}"
+        );
+    }
+}
+
+/// What SolidCraft drops from the fillet stands in the status line and in the reply's status.
+#[test]
+fn a_warning_of_the_conversion_is_shown() {
+    let said = "dropped fillet turn setting (`mitre`), which chamfer does not support";
+    let reply = json!({"from": "fillet", "to": "chamfer", "failing": [], "warnings": [said]});
+    let warned = fixmore::warned("solid.convert_blend", &reply);
+    let shown = format!("SolidCraft's solid.convert_blend said: {said}");
+    assert_eq!(warned.as_deref(), Some(shown.as_str()));
+    assert_eq!(fixmore::warned("timeline.edit", &reply), None);
+    for none in [json!({"warnings": []}), json!({}), Value::Null] {
+        assert_eq!(fixmore::warned("solid.convert_blend", &none), None);
+    }
+    let (b, a) = before("edge_round");
+    let n = fixmore::number(&a, &b, &Which::Near([27.0, 0.0, 9.0]), &[EDGE_ROUND]).expect("n");
+    let Ok(Planned::Bevel(bevel)) = fixmore::plan(&b, &a, n, Action::Chamfer, &six()) else {
+        panic!("no bevel");
+    };
+    let e = machinability::chamferfix::bevel_edit(&bevel, &json!(9), "Fillet2");
+    let o = machinability::fix::Outcome {
+        rule: EDGE_ROUND.into(),
+        radius: 7.0,
+        corners: 1,
+        score_before: 80.0,
+        score_after: 90.0,
+        verdict_after: String::new(),
+        volume_before: 2.0,
+        volume_after: 1.0,
+        volume_expected: 1.0,
+        gone: Vec::new(),
+        kept: Vec::new(),
+        new: Vec::new(),
+    };
+    let plain = fixmore::status(&e, &o, None);
+    let status = fixmore::status(&e, &o, warned.as_deref());
+    assert_eq!(status, format!("{plain} ({shown})"));
+    assert_eq!(
+        fixmore::reply(&e, &o, warned.as_deref())["status"],
+        status.as_str()
+    );
+}
+
 #[test]
 fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
     let text = step("deep_hole");
@@ -254,18 +330,25 @@ fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
     assert!((bevel.radius - 7.0).abs() < 1e-6, "{bevel:?}");
     let made = json!({"id": 9, "name": "Fillet2"});
     let fillet = json!({"id": 9, "name": "Fillet2", "type": "fillet", "type_name": "Fillet",
-        "definition": {"edges": [[30, 0, 12]], "radius": "7", "tangent_chain": true}});
+        "definition": {"edges": [[30, 0, 12]], "radius": "edgeSize", "tangent_chain": true}});
     let (id, name) = fixmore::fillet_feature(&made, &fillet).expect("fillet");
-    let params = fixmore::chamfer_params(&fillet, &name).expect("params");
+    assert_eq!(fixmore::chamferable(&fillet, &name), Ok(()));
+    let e = machinability::chamferfix::bevel_edit(&bevel, &id, &name);
+    assert_eq!(e.commands.len(), 1);
+    let command = e.commands[0]["command"].as_str().expect("name");
+    assert!(machinability_plugin::manifest::COMMANDS.contains(&command));
+    // What SolidCraft gets: the feature and its new type. A size would replace the expression.
+    let on = machinability_plugin::onbody::on_body(command, &e.commands[0]["params"], "Block");
     assert_eq!(
-        params,
-        json!({"edges": [[30, 0, 12]], "tangent_chain": true})
+        (
+            command,
+            machinability_plugin::lengths::with_units(command, &on)
+        ),
+        (
+            "solid.convert_blend",
+            json!({"feature": 9, "target": "chamfer"})
+        )
     );
-    let e = machinability::chamferfix::bevel_edit(&bevel, &id, &name, &params);
-    let c = &e.commands[0];
-    assert_eq!(c["command"], "timeline.redefine");
-    assert_eq!(c["params"]["command"], "solid.chamfer");
-    assert_eq!(c["params"]["params"]["edges"], json!([[30, 0, 12]]));
     // SolidCraft doing nothing fails the check: the round is still there.
     let why = fixmore::check(&e, &b, &a, &step("edge_round"), &six())
         .err()
@@ -274,14 +357,14 @@ fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
     // A fillet that picks faces, or is not of constant radius, is refused with its name.
     let mut faces = fillet.clone();
     faces["definition"] = json!({"faces": [[0, 0, 20]], "radius": "7"});
-    let why = fixmore::chamfer_params(&faces, "Fillet2")
+    let why = fixmore::chamferable(&faces, "Fillet2")
         .err()
         .unwrap_or_default();
     assert!(why.contains("\"Fillet2\" picks faces, not edges"), "{why}");
     let mut chord = fillet.clone();
     chord["definition"]["type"] = json!("chord");
-    assert!(fixmore::chamfer_params(&chord, "Fillet2").is_err());
-    // The redefined feature after the timeline marker is not built: the call must fail.
+    assert!(fixmore::chamferable(&chord, "Fillet2").is_err());
+    // An edited feature after the timeline marker is not built: the call must fail.
     assert!(fixmore::failing(&json!({"feature": 9, "rolled_back": true})).is_some());
     assert_eq!(
         fixmore::failing(&json!({"feature": 9, "rolled_back": false})),

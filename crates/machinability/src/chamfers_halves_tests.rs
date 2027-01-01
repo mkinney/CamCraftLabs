@@ -57,19 +57,22 @@ fn half_chamfers() -> Vec<Chamfer> {
     ]
 }
 
+/// The faces of a group.
+fn faces(group: &[Chamfer]) -> Vec<usize> {
+    group.iter().map(|c| c.face).collect()
+}
+
 #[test]
-fn the_two_halves_of_one_cone_are_one_chamfer_of_the_whole_length() {
+fn the_two_halves_of_one_cone_are_one_chamfer() {
     // The seams of the two halves: straight generatrices, as a file without edge normals has.
     let b = Brep {
         volume: 0.0,
         faces: vec![face(0, "cone"), face(1, "cone")],
         edges: vec![seam([0, 1], true, None), seam([0, 1], true, None)],
     };
-    let one = halves(&b, &half_chamfers());
+    let one = halves(&b, half_chamfers());
     assert_eq!(one.len(), 1, "{one:?}");
-    assert_eq!(one[0].faces, vec![0, 1]);
-    assert!((one[0].length - 41.0).abs() < 1e-9, "{}", one[0].length);
-    assert_eq!(one[0].axis, Some([0.0, 0.0, 1.0]));
+    assert_eq!(faces(&one[0]), [0, 1]);
 }
 
 #[test]
@@ -81,9 +84,9 @@ fn a_seam_with_the_normals_of_one_surface_joins_the_halves() {
         faces: vec![face(0, "cone"), face(1, "cone")],
         edges: vec![seam([0, 1], false, Some(n))],
     };
-    let one = halves(&b, &half_chamfers());
+    let one = halves(&b, half_chamfers());
     assert_eq!(one.len(), 1, "{one:?}");
-    assert_eq!(one[0].faces, vec![0, 1]);
+    assert_eq!(faces(&one[0]), [0, 1]);
 }
 
 #[test]
@@ -93,15 +96,15 @@ fn a_step_between_two_cones_keeps_two_chamfers() {
         volume: 0.0,
         faces: vec![face(0, "cone"), face(1, "cone")],
         edges: vec![seam(
-            [3, 7],
+            [0, 1],
             false,
             Some([[-1.0, 0.0, 0.25], [1.0, 0.0, 0.25]]),
         )],
     };
-    let one = halves(&b, &half_chamfers());
+    let one = halves(&b, half_chamfers());
     assert_eq!(one.len(), 2, "{one:?}");
-    assert_eq!(one[0].faces, vec![0]);
-    assert_eq!(one[1].faces, vec![1]);
+    assert_eq!(faces(&one[0]), [0]);
+    assert_eq!(faces(&one[1]), [1]);
 }
 
 #[test]
@@ -112,10 +115,10 @@ fn two_countersinks_on_one_axis_stay_two_chamfers() {
         faces: vec![face(0, "cone"), face(1, "cone")],
         edges: vec![],
     };
-    let one = halves(&b, &half_chamfers());
+    let one = halves(&b, half_chamfers());
     assert_eq!(one.len(), 2, "{one:?}");
-    assert_eq!(one[0].faces, vec![0]);
-    assert_eq!(one[1].faces, vec![1]);
+    assert_eq!(faces(&one[0]), [0]);
+    assert_eq!(faces(&one[1]), [1]);
 }
 
 #[test]
@@ -140,6 +143,6 @@ fn a_cone_beside_a_plane_is_no_halves() {
             axis: None,
         },
     ];
-    let one = halves(&b, &cs);
+    let one = halves(&b, cs);
     assert_eq!(one.len(), 2, "{one:?}");
 }

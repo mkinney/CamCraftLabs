@@ -85,3 +85,16 @@ pub(super) fn no_place(body: &str) -> Result<Option<&'static str>, PluginError> 
     let unknown = of_body(&components()?, body) == Place::Unknown;
     Ok(unknown.then(|| t("fix.place")))
 }
+
+/// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
+/// that is open, and writes the shop report as one web page to the approved folder (page.rs).
+pub(super) fn export_report(params: &Value) -> Result<Value, PluginError> {
+    let checked = super::run_check(params)?;
+    let page = crate::page::html(&checked);
+    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
+    let name = full_name(crate::REPORT_FILE)?;
+    super::status(&crate::text::tf("status.exported", &[("file", &name)]))?;
+    let mut reply = checked.reply;
+    reply["saved"] = json!(crate::REPORT_FILE);
+    Ok(reply)
+}

@@ -5,12 +5,12 @@
 
 use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use never_crash::far::leaves_the_range;
-use never_crash::gen2d::adaptive_too_long;
 use never_crash::guard::{Failure, run};
 use never_crash::plane::{
     kernel_is_closed, kernel_outline_strict, kernel_region, kernel_region_strict, kernel_skips,
     offset_law, region_ops, region_ops_strict,
 };
+use never_crash::size::{adaptive_too_long, cutter_too_wide};
 
 #[test]
 fn a_bad_offset_of_a_small_square_is_refused() -> Result<(), String> {
@@ -169,4 +169,26 @@ fn only_an_adaptive_job_of_more_than_100_passes_is_skipped() -> Result<(), Strin
     // refuse it, so the job is run.
     assert!(!adaptive_too_long(&region, f64::INFINITY));
     Ok(())
+}
+
+/// The filter of CamCraftLabs#1712: a cutter of more than 100 m, and not one
+/// that CamCraft has to refuse.
+#[test]
+fn only_a_cutter_of_more_than_100_m_is_skipped() {
+    for run in [
+        0.0,
+        0.1,
+        25.0,
+        1e5,
+        2e12,
+        1e300,
+        f64::INFINITY,
+        f64::NAN,
+        -1e9,
+    ] {
+        assert!(!cutter_too_wide(run), "{run}");
+    }
+    for skipped in [1e5_f64.next_up(), 1e6, 1e9, 2e12_f64.next_down()] {
+        assert!(cutter_too_wide(skipped), "{skipped}");
+    }
 }

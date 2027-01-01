@@ -46,8 +46,10 @@ fuzz)
     mkdir -p "../corpus/$t"
     # The fuzz build is several times slower than a release build: an Adaptive
     # pocket of 16 to 26 s took 95 s here (docs/never-crash.md, triage).
+    # A round offset of 1e9 mm took 23 s here in region_ops.
     case "$t" in
     pocket_gen) limit=300 ;;
+    region_ops) limit=120 ;;
     *) limit=30 ;;
     esac
     cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout="$limit" || bad=1

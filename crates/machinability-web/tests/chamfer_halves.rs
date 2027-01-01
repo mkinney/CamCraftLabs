@@ -306,11 +306,11 @@ fn a_countersink_in_two_half_cones_is_one_finding_of_the_whole_length() {
     let (hw, hf) = chamfers(&halves, &s);
     assert_eq!(ww.len(), 1, "the whole cone: {ww:?}");
     assert_eq!(hw.len(), 1, "the halves: {hw:?}");
-    // The same chamfer: the whole length (the frustum of R5 to R8 at 38.5 degrees is 41.0 mm
+    // The same chamfer: the whole length (the frustum of R5 to R8 is pi (5 + 8) = 40.8 mm
     // along the edge), the same width and angle within the mesh's own noise (the two half cones
     // are tessellated apart from the whole one, a tenth of a degree).
     for w in [&ww[0], &hw[0]] {
-        assert!(w.contains("41.0 mm long"), "{w}");
+        assert!(w.contains("40.8 mm long"), "{w}");
         assert!(w.contains("4.8 mm wide"), "{w}");
     }
     assert_eq!(wf[0].len(), 1, "the whole cone marks one face");

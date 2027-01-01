@@ -62,12 +62,17 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
 /// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
 /// panel calls.
-pub const ENTRIES: [(&str, &str, &str); 16] = [
+pub const ENTRIES: [(&str, &str, &str); 17] = [
     ("check", "entry.check.title", "entry.check.text"),
     (
         "check-part",
         "entry.check-part.title",
         "entry.check-part.text",
+    ),
+    (
+        "check-mold",
+        "entry.check-mold.title",
+        "entry.check-mold.text",
     ),
     (
         "export-report",
@@ -142,8 +147,11 @@ fn fix_schema() -> Value {
 }
 
 /// The parameters of `check-part` (check_part.rs). They are for a caller, not for a dialog.
-fn part_schema() -> Value {
-    json!({"type": "object", "additionalProperties": false, "properties": {
+fn part_schema() -> Result<Value, String> {
+    // The fields of a silicone mold, for the process `resin-silicone` (CamCraftLabs#961).
+    let mut silicone = serde_json::Map::new();
+    crate::silicone::add(&mut silicone)?;
+    let mut schema = json!({"type": "object", "additionalProperties": false, "properties": {
         "process": {"type": "string", "title": t("field.process")},
         "material": {"type": "string", "title": t("field.material")},
         "pull": {"type": "string", "title": t("field.pull")},
@@ -151,6 +159,24 @@ fn part_schema() -> Value {
         "side_actions": {"type": "string", "title": t("field.side_actions")},
         "bodies": {"type": "array", "items": {"type": "string"},
                    "title": t("field.check_part.bodies")}
+    }});
+    if let Some(props) = schema["properties"].as_object_mut() {
+        props.extend(silicone);
+    }
+    Ok(schema)
+}
+
+/// The parameters of `check-mold` (check_mold.rs): the bodies of a silicone mold by their names.
+fn mold_schema() -> Value {
+    let names = |title: &'static str| json!({"type": "array", "items": {"type": "string"}, "title": t(title)});
+    json!({"type": "object", "additionalProperties": false, "properties": {
+        "master": {"type": "string", "title": t("field.check_mold.master")},
+        "silicone": names("field.check_mold.silicone"),
+        "inserts": names("field.check_mold.inserts"),
+        "shell": names("field.check_mold.shell"),
+        "shell_pulls": names("field.check_mold.shell_pulls"),
+        "part": {"type": "string", "title": t("field.check_mold.part")},
+        "shrink": {"type": "number", "title": t("field.check_mold.shrink")}
     }})
 }
 
@@ -171,7 +197,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": settings_form(named("check", options::check_schema()?)?)}),
         // For other plugins (check_part.rs): read-only, with no button on the Model tab.
         json!({"name": "check-part", "effect": "read", "job": true, "model_group": false,
-         "input_schema": named("check-part", part_schema())?}),
+         "input_schema": named("check-part", part_schema()?)?}),
+        // For the plugin that built a silicone mold (check_mold.rs): read-only, with no button.
+        json!({"name": "check-mold", "effect": "read", "job": true, "model_group": false,
+         "input_schema": named("check-mold", mold_schema())?}),
         // Checks again and writes the shop report to the approved folder (CamCraftLabs#574). It is in
         // the ribbon of the workspace, so it needs no second button in the Model tab.
         json!({"name": "export-report", "effect": "edit", "job": true, "model_group": false,

@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The same cup for another plugin (CamCraftLabs#961): check-part takes the process of a silicone mold with its fields and gives back the facts of the check.",
+  "design": "cup966.sc",
+  "params": {"process": "resin-silicone", "pull": "+z", "silicone": "dragon-skin-20-nv", "pressure": 4, "vibration": true},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true, "process": "resin-silicone", "silicone": {"pockets": [0, 0]}}}
+  }
+}

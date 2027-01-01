@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#961: a made-up silicone mold for check-mold. A block of silicone 60 x 50 x 30 mm with a cavity open at the top, the master 30 x 25 x 22 mm in it (8 mm of silicone under it), a rigid tray 5 mm thick round the block, and beside them the part as it should come out, 1/1.02 of the master.",
+  "commands": [
+    {"command": "solid.box", "params": {"body_name": "Skin", "corner": [0, 0, 0], "length": 60, "width": 50, "height": 30, "name": "Silicone block"}},
+    {"command": "solid.box", "params": {"corner": [10, 12, 8], "length": 30, "width": 25, "height": 23, "name": "Cavity", "operation": "cut", "targets": ["Skin"]}},
+    {"command": "solid.box", "params": {"body_name": "Shell", "corner": [-5, -5, -5], "length": 70, "width": 60, "height": 35, "name": "Tray", "operation": "new"}},
+    {"command": "solid.box", "params": {"corner": [0, 0, 0], "length": 60, "width": 50, "height": 31, "name": "Tray inside", "operation": "cut", "targets": ["Shell"]}},
+    {"command": "solid.box", "params": {"body_name": "Master", "corner": [10, 12, 8], "length": 30, "width": 25, "height": 22, "name": "Master", "operation": "new"}},
+    {"command": "solid.box", "params": {"body_name": "Part", "corner": [100, 0, 0], "length": 29.411765, "width": 24.509804, "height": 21.568627, "name": "Part", "operation": "new"}}
+  ]
+}

@@ -59,7 +59,7 @@ pub fn process_title(process: &str) -> Result<String, String> {
 
 /// The materials of the dialog: the plastics of injection (those of rotational molding marked),
 /// then the metals of each casting process, each once, then the rubber of the rubber process,
-/// as `(id, title)`.
+/// then what is cast in a silicone mold (CamCraftLabs#961), as `(id, title)`.
 pub fn materials() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::materials()?;
     let mut out: Vec<(String, String)> = Vec::new();
@@ -83,12 +83,21 @@ pub fn materials() -> Result<Vec<(String, String)>, String> {
     for id in mold::rubber::materials_of()? {
         out.push((id.clone(), titled("choice.material.rubber", &id)));
     }
+    for id in mold::silicone_check::CAST {
+        let name = mold::silicone_check::cast_name(&table, id);
+        let title = tf("choice.material.silicone", &[("name", &name)]);
+        out.push((id.to_string(), title));
+    }
     Ok(out)
 }
 
 /// The name of the material `id` in the table.
 pub fn material_name(id: &str) -> Result<String, String> {
-    Ok(name_of(&mold::data::materials()?, id))
+    // The user's own resin and filled mix have a name and no row (CamCraftLabs#961).
+    Ok(mold::silicone_check::cast_name(
+        &mold::data::materials()?,
+        id,
+    ))
 }
 
 /// The name of the process `id` in the table, for the lines a user reads; the id itself when

@@ -9,7 +9,7 @@ use plugin_panel::call::is_dialog;
 use serde_json::Value;
 
 /// The fields that the dialog of `check` always sends (plugin_panel::call::always_sent of its schema).
-pub const DIALOG: [&str; 11] = [
+pub const DIALOG: [&str; 38] = [
     "process",
     "material",
     "pull",
@@ -21,6 +21,33 @@ pub const DIALOG: [&str; 11] = [
     "hinge",
     "hardness",
     "texture_depth",
+    "silicone",
+    "backing",
+    "silicone_viscosity",
+    "silicone_pot_life",
+    "silicone_density",
+    "label_weight",
+    "label_volume",
+    "elongation",
+    "modulus",
+    "backing_elongation",
+    "cast_viscosity",
+    "cast_pot_life",
+    "cast_density",
+    "pressure",
+    "vacuum",
+    "vacuum_time",
+    "room",
+    "box_height",
+    "box_length",
+    "box_width",
+    "silicone_over",
+    "fill_up",
+    "vacuum_in_box",
+    "vibration",
+    "off_board",
+    "all_directions",
+    "silicone_filled",
 ];
 
 /// Whether the run of `entry` with the parameters `params`, as SolidCraft gave them, is the call of a

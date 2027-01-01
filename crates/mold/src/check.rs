@@ -65,37 +65,29 @@ pub struct Check {
     /// one that passes too; left out when no hinge is marked.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hinges: Vec<hinge::Facts>,
-}
-
-/// Hinge (CamCraftLabs#626), thread (CamCraftLabs#644) and shut-off (CamCraftLabs#623) marks are
-/// checked for injection molding only: another process refuses them rather than drop them
-/// unchecked.
-fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
-    if !s.shutoff_faces.is_empty() {
-        return Err(tr!("check.shutoff"));
-    }
-    if !s.hinges.is_empty() {
-        return Err(tr!("check.hinge", part = part));
-    }
-    if !s.threads.is_empty() {
-        return Err(tr!("check.threads"));
-    }
-    Ok(())
+    /// What the check for a silicone mold measured and worked out (CamCraftLabs#961); None for
+    /// every other process.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub silicone: Option<crate::silicone_check::Facts>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     crate::rubber::refuse_hardness(s)?;
     if crate::cast::is_casting(&s.process) {
-        refuse_injection_marks(s, t("check.part.casting"))?;
+        s.refuse_injection_marks(t("check.part.casting"))?;
         return crate::cast::check(file, brep, s);
     }
     if crate::rotational::is_rotational(&s.process) {
-        refuse_injection_marks(s, t("check.part.rotational"))?;
+        s.refuse_injection_marks(t("check.part.rotational"))?;
         return crate::rotational::check(file, brep, s);
     }
     if crate::rubber::is_rubber(&s.process) {
-        refuse_injection_marks(s, t("check.part.rubber"))?;
+        s.refuse_injection_marks(t("check.part.rubber"))?;
         return crate::rubber::check(file, brep, s);
+    }
+    if crate::silicone_check::is_silicone_check(&s.process) {
+        s.refuse_injection_marks(t("check.part.silicone"))?;
+        return crate::silicone_check::check(file, brep, s);
     }
     if s.process != "injection" {
         return Err(tr!(
@@ -103,7 +95,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             process = s.process,
             casting = crate::cast::CASTING.join(", "),
             rotational = crate::rotational::PROCESS,
-            rubber = crate::rubber::PROCESS
+            rubber = crate::rubber::PROCESS,
+            silicone = crate::silicone_check::PROCESS
         ));
     }
     let rules = rules()?;
@@ -385,6 +378,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hints: hints.into_iter().map(|h| h.finding).collect(),
         hint_marks,
         hinges: hinge_facts,
+        silicone: None,
     })
 }
 

@@ -391,7 +391,7 @@ CamCraftLabs#966; the decision is in [decisions/966-open-silicone-mold.md](decis
 
 ### Trapped air
 
-    mold air part.step [--silicone-up +z] [--fill-up -z] [--pressure BAR] [--format text|json]
+    mold air part.step [--silicone-up +z] [--fill-up -z] [--board] [--pressure BAR] [--vacuum MBAR] [--format text|json]
 
 CamCraftLabs#961; the decision is in [decisions/961-trapped-air.md](decisions/961-trapped-air.md). The command finds the pockets that air cannot rise out of (RESIN-AIR), for both pours:
 
@@ -400,12 +400,54 @@ CamCraftLabs#961; the decision is in [decisions/961-trapped-air.md](decisions/96
 | Silicone over the master | `--silicone-up`, default +Z | under the part: a pocket or a recess that opens downward |
 | Resin or metal into the mold | `--fill-up`, default the other way (the mold is turned over) | in the part's own shape: each high point below the opening |
 
-Each pocket has the faces of its roof, its height and its volume. A hole in the side lets the air out down to the top of the hole. `--pressure` (bar above the atmosphere) adds the size of the trapped air when the material sets under pressure: smaller, but still there.
+Each pocket has the faces of its roof, its height and its volume. A hole in the side lets the air out down to the top of the hole.
+
+| Option | Meaning |
+|---|---|
+| `--board` | the master stands on a board at its lowest point, so no silicone comes from under it. A cup that stands mouth down then gets no silicone inside: that is no trapped air, and a note gives the volume that the board closes (`board_cm3`). Without the option the master is taken as clear of the board, with silicone under it. A pocket that the board would close says so in its finding (`at_bottom`) |
+| `--pressure` | bar above the atmosphere while the material sets. Adds the size of the trapped air under that pressure (Boyle's law): smaller, but the pocket is still not vented. The weight of the liquid over the pocket is left out: 100 mm of silicone add about 0.01 bar (1120 kg/m3 x 9.81 m/s2 x 0.1 m = 1100 Pa) |
+| `--vacuum` | the pressure that is left under a vacuum after the pour, in mbar (above 0, at most 1013.25). Under the vacuum the trapped air swells, spills past the rim of the pocket and rises out. When the air is let back in, the pocket keeps that share of its air: 3 % at 30 mbar. This is the usual cure for a pocket that faces down. It is Boyle's law only: the liquid must stay thin until the air is back. With `--pressure` too, the pressure works on what the vacuum left |
+
+**Level roof.** Air rises, but it does not run along a level roof. So a note gives the level roof that lies below the opening and is the roof of no pocket above (`level_roof_cm2`, `level_roof_faces`), when it is 0.1 cm2 or more. For a plate with a small boss on top, filled through the boss, that is the whole top of the plate: no pocket, but bubbles can stay there. Tilt the mold a little, or vent the face. In the silicone pour it is each face of the master that looks straight down with silicone under it. A roof is level when it leans by no more than 0.6 degrees (1 mm in 100 mm); that is our own cut. It is a note and no finding, because no source gives a size.
 
     mold air data/mold/examples/blind-pocket.brep.json                     # pocket down: 3.60 cm3 stay in the silicone pour
     mold air data/mold/examples/blind-pocket.brep.json --silicone-up -z    # pocket up: none
 
-The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and the master as clear of the board: a pocket that lies flat on the board gets no silicone at all. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about two per cent for a pocket of ordinary size, and less good for a narrow one: a width is good to one step (1 mm on a part 200 mm long). So a rib 1.5 mm thick there can read a third too large, and a rib or slot thinner than one step can read far too small. The output gives the step. A pocket narrower than two steps, measured between its walls where half of its air stands, says in its own finding that its volume is not reliable (in the JSON `grid_limited`, and `width_mm` with its width). The pockets and their volumes do not depend on how the faces are divided into triangles, but the count in the note about small high points can ([decisions/1218-air-thin-dense-note.md](decisions/1218-air-thin-dense-note.md)).
+The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and, without `--board`, the master as clear of the board. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about two per cent for a pocket of ordinary size, and less good for a narrow one: a width is good to one step (1 mm on a part 200 mm long). A small pocket (up to 1600 squares of the grid, its rim included) is measured again on lines up to 8 times closer, so a round blind hole 3 mm across on a 1 mm grid is good to a few per cent, where the grid alone could be 40 per cent off; `volume_step_mm` gives the step that was used. A volume under 0.1 cm3 is printed with three decimals. The reader's own mesh still lies up to 0.1 mm off a round face. A rib or slot thinner than two steps is found by the grid's own lines, so its volume can still be well off, and one thinner than one step can read far too small. The output gives the step. A recess under 0.1 mm deep is not measured: it is counted with the small high points, and its roof is in the level roof. A pocket narrower than two steps, measured between its walls where half of its air stands, says in its own finding that its volume is not reliable (in the JSON `grid_limited`, and `width_mm` with its width). The pockets and their volumes do not depend on how the faces are divided into triangles, but the count in the note about small high points can ([decisions/1218-air-thin-dense-note.md](decisions/1218-air-thin-dense-note.md)).
+
+### A silicone mold as a process of `mold check`
+
+`mold check --process resin-silicone` runs the three checks of a part for a silicone mold together
+(CamCraftLabs#961), and the Moldability plugin has the same process in its dialog:
+
+```sh
+mold check cup.step --process resin-silicone --silicone dragon-skin-20-nv --backing bbdino-super-elastic
+```
+
+- **Trapped air** for both pours (`mold air`, RESIN-AIR, costly): each pocket with its faces,
+  height and volume. The master stands on a board, as in `mold air --board`.
+- **Stretch** to let the part out (`mold stretch`, RESIN-STRETCH), beside the elongation at break
+  of the silicone, and of the backing when the mold has two layers.
+- **Bubbles** of the silicone and of what is cast (`mold bubbles`): sizes, no finding. A value
+  that the data sheet does not give is named, never taken from another product.
+
+The pull (`--pull`, default `+z`) is the way the mold lifts off the master: up while the silicone
+is poured. The mold is turned over for the casting. `--material` is what is cast: `smooth-cast-300`
+(default), `resin-own`, `jesmonite-ac100`, `jesmonite-ac830` or `filled-own`. A filled mix gets the
+checks of the shape and no bubble size, and the lines say so. The command line takes the silicone
+and its backing; the other values (your own viscosity, pot life and density, the label's weight
+and volume, pressure, vacuum, vibration, room temperature, the silicone over the part, the box) are
+fields of the plugin's dialog and of `mold::silicone_ask::SiliconeAsk`. The lines after the
+findings give the numbers; `--format json` has them under `silicone`.
+
+The lines also give the backing silicone's own bubbles, the thinnest wall of the part beside the
+gap that what is cast runs through, the amounts (the grams of what is cast, and of silicone when
+the box is given), and with `--all-directions` the trapped air of each pour for each of the six
+axes, each pour with its own best way up. `--pull` is the way up while the silicone is poured;
+`--fill-up` (`turned`, `same`, or a direction as `--pull` takes it) is the way up while the mold is
+filled, chosen apart from it.
+
+It is not a flow simulation and not a stress analysis, and the lines say so.
 
 ## Rotational molding
 

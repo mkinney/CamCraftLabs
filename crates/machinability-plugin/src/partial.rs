@@ -32,7 +32,7 @@ pub fn feature(targets: &[Target], radius: f64, body: &str) -> Value {
         "type": "fillet",
         "edges": fillet["edges"],
         "body": fillet["body"],
-        "radius": radius.to_string(),
+        "radius": crate::lengths::mm(radius),
         "turn": "auto",
     }})
 }

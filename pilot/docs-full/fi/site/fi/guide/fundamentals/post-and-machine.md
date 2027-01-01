@@ -18,7 +18,7 @@ weight = 8
 
 **Tuuma vai millimetri.** Edellisen ohjelman jäljiltä tuumatilaan jäänyt ohjaus lukee millimetriluvut tuumina, mikä on 25-kertainen virhe. Yksikkö ilmoitetaan koodilla G20 (tuuma) tai G21 (millimetri) omassa lauseessaan ennen mitään liikettä, RS-274:n mukaisesti.
 
-**Työkalun keskipiste (TCP) vai ei.** Koneessa, jossa on kallistuvat akselit, ohjaus voi joko pitää työkalun kärjen ohjelmoidussa pisteessä akselien kallistuessa (TCP, jota kutsutaan myös nimillä RTCP tai TCPM, sanalla kuten G43.4), tai ohjelma voidaan kirjoittaa akseliasemien avulla. Kolmiakselisessa koneessa ei ole kumpaakaan.
+**Työkalun keskipiste (TCP) vai ei.** Koneessa, jossa on kallistuvat akselit, ohjaus voi joko pitää työkalun kärjen ohjelmoidussa pisteessä akselien kallistuessa (TCP, jota kutsutaan myös nimillä RTCP tai TCPM, koodilla kuten G43.4), tai ohjelma voidaan kirjoittaa akseliasemien avulla. Kolmiakselisessa koneessa ei ole kumpaakaan.
 
 **Uuden koneen ensimmäinen ohjelma.** Tee ensin koeajo ilmassa. Tarkista yksiköt, vertaa nollapisteen siirron ja työkalun pituuden lukuarvoja koneeseen tallennettuihin arvoihin, tarkista karan pyörimissuunta ja se, miten kone käsittelee työkalunvaihdon. Siirry sitten [koeajoon](@/guide/fundamentals/proving-out.md).
 

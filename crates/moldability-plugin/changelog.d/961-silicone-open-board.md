@@ -1,0 +1,1 @@
+- For a silicone mold with the master held off the board (CamCraftLabs#961): a pocket that faces down and is wider inside than its mouth gives **Not ready: check incomplete**, and no longer **Can be made, but costly**.
