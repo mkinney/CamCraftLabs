@@ -84,8 +84,8 @@ async function fixPart({ evaluate, until, checked, choose }) {
 
 // "Check again" with the wrong settings of TYPE is refused. The next languages say so again, also when the
 // settings are right by then but not checked: Machinability keeps the result under it with the fixed part,
-// Moldability has none. In English before and after.
-async function checkRefused({ page, evaluate, until, choose }) {
+// Moldability has none. In English before and after, and a good check is the last.
+async function checkRefused({ page, evaluate, until, checked, choose }) {
   const keeps = page === "machinability";
   const look = async () => ({
     status: await evaluate(`document.getElementById("status").textContent`),
@@ -118,6 +118,8 @@ async function checkRefused({ page, evaluate, until, choose }) {
   await evaluate(`for (const e of ${FIELDS}) if (e.localName !== "select" && e.type !== "checkbox") e.value = e.type === "number" ? "1" : ""`);
   await turn("en");
   assert.deepEqual(await look(), english, `${page}: the refusal in English again, with the settings right but not checked`);
+  await checked(`document.getElementById("again").click();`, "the check with the right settings", false);
+  assert.match((await look()).status, / \(checked in /, `${page}: the next good check takes the refusal away`);
 }
 
 // Changes the language of `page` with a result on it, in English before and after.
@@ -137,6 +139,6 @@ export async function checkKept({ page, evaluate, until, checked, choose }) {
     if (tag === "en") assert.deepEqual(there, card, "the card of the fix in English again");
     else if (fixes) assert.ok(there.gone === 4 && there.title !== card.title && !there.text.includes("Sharp inside corner"), `the card of the fix is in ${tag}: ${JSON.stringify(there)}`);
   }
-  await checkRefused({ page, evaluate, until, choose });
+  await checkRefused({ page, evaluate, until, checked, choose });
   return `${Object.keys(before.fields).length} settings, the file and the result stay${fixes ? ", and the fixed part with its link and a refused fix" : ""}, and so does a refused check`;
 }
