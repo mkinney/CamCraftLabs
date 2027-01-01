@@ -11,7 +11,7 @@ use crate::hole_wall::Part;
 use std::collections::BTreeSet;
 
 /// The largest edge break along the hole and across it (mm).
-const LARGEST: f64 = 2.5;
+pub(crate) const LARGEST: f64 = 2.5;
 const ROUNDING: f64 = 1e-3;
 /// It leans at least this much from the hole (sine of 29 degrees, so a chamfer of 30 counts). A wall
 /// with draft leans less, and is a side.
