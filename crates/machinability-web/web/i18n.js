@@ -5,7 +5,7 @@
 // language is the only one that is loaded (language.js). A text of a catalog goes in as text, never as HTML:
 // a link inside a sentence is <1>...</1> in the text, and rich() puts the page's own element there.
 
-import { apart, dirOf } from "./bidi.js";
+import { apart, dirOf, runsApart } from "./bidi.js";
 
 let words = {}; // the English text -> its translation; for a count -> {one, few, ..., other}
 let language = "en";
@@ -15,9 +15,12 @@ const missing = new Set();
 // A text that a table holds and t() gets later.
 export const mark = (english) => english;
 
+const ordered = (entry) =>
+  typeof entry === "string" ? runsApart(entry) : Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, ordered(v)]));
+
 export function setWords(tag, catalog) {
   language = tag;
-  words = catalog;
+  words = dirOf(tag) === "rtl" ? ordered(catalog) : catalog;
   missing.clear();
   note();
 }

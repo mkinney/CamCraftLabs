@@ -12,6 +12,17 @@ export const dirOf = (tag) => (RTL.has(String(tag).split("-")[0]) ? "rtl" : "ltr
 const LETTERS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 export const apart = (text) => (LETTERS.test(text) ? `\u2068${text}\u2069` : text);
 
+// A text of the page's Arabic catalog with each run of Latin letters, numbers and units set apart, so that
+// "6061-T6", "{seconds} s", "70 %" and "3 mm = R1.5" keep their order. A {value} alone is set apart where it is
+// put in (i18n.js); the <1> marks stay as they are.
+const ATOM = "(?:[A-Za-z0-9\u00b5\u03bc\u00b0%]|\\{\\w+\\})";
+const JOIN = "[ .,/:;=+\u2212\u2013_\u00d7'&-]";
+const RUN = new RegExp(`[+\u2212.-]?${ATOM}(?:${JOIN}*(?:${ATOM}|\\((?:${ATOM}|${JOIN})+\\)))*`, "g");
+const LATIN = /[A-Za-z0-9\u00b5\u03bc\u00b0%]/;
+const setRun = (run) => (LATIN.test(run.replace(/\{\w+\}/g, "")) ? `\u2066${run}\u2069` : run);
+export const runsApart = (text) =>
+  text.split(/(<\/?\d+\/?>)/).map((piece, i) => (i % 2 ? piece : piece.replace(RUN, setRun))).join("");
+
 // The direction of an element with one text of the checker: "auto" looks at the first letter only, and
 // "3 mm or more" in Arabic starts with the "mm".
 export const textDir = (text) => (LETTERS.test(text) ? "rtl" : "auto");

@@ -124,11 +124,13 @@ def html_texts(source: str) -> list[str]:
 
 
 STRING = r'''("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')'''
-CALL = re.compile(r'(?<![\w.$])(?:t|mark|english|rich|later|Told|LinkError)\(\s*' + STRING)
-COUNT = re.compile(r'(?<![\w.$])tn\(\s*[\w.]+,\s*' + STRING + r',\s*' + STRING)
+# A call of its own: not a method (a.t), but after a spread (...rich).
+HEAD = r"(?<![\w$])(?<!(?<!\.\.)\.)"
+CALL = re.compile(HEAD + r'(?:t|mark|english|rich|later|Told|LinkError)\(\s*' + STRING)
+COUNT = re.compile(HEAD + r'tn\(\s*[\w.]+,\s*' + STRING + r',\s*' + STRING)
 # A text that goes around the catalog, and a text that is put together from pieces.
 DIRECT = re.compile(r'(?:\b(?:textContent|innerText|placeholder|title)\s*=|setAttribute\("(?:aria-label|title|placeholder)",)\s*["\'`](?=[^"\'`]*[A-Za-z]{2})')
-BUILT = re.compile(r'(?<![\w.$])(?:t|mark|rich|later|Told|LinkError)\(\s*`|(?<![\w.$])tn\(\s*[\w.]+,\s*`')
+BUILT = re.compile(HEAD + r'(?:(?:t|mark|rich|later|Told|LinkError)\(\s*`|tn\(\s*[\w.]+,\s*`)')
 
 
 def unquote(literal: str) -> str:

@@ -80,6 +80,10 @@ class TheFinder(unittest.TestCase):
             'say(t("Ready."));\nconst A = { a: mark("It is \\"so\\"") };\ntn(n, "{n} place", "{n} places");\n// t("no text")\n')
         self.assertEqual((found, counted, around), (['Ready.', 'It is "so"'], {'{n} places': '{n} place'}, []))
 
+    def test_a_call_after_a_spread_counts_and_a_method_does_not(self):
+        self.assertEqual(script_texts('p.append(...rich("See <1/>", [x]), t("Fix:"));\ne.t("no text");')[0], ['See <1/>', 'Fix:'])
+        self.assertEqual(script_texts('p.append(...rich(`See ${x}`));')[2], ['p.append(...rich(`See ${x}`));'])
+
     def test_a_script_that_goes_around_the_catalog(self):
         for line in ('e.textContent = "Ready.";', 'e.textContent = `${n} places`;', 'e.setAttribute("aria-label", "Close");', 'say(t(`${n} places`));'):
             self.assertEqual(script_texts(line)[2], [line], line)

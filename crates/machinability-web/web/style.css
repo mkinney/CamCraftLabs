@@ -194,8 +194,12 @@ th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: st
 #deductions .num { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 #deductions .rid { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, monospace; }
 #deductions tfoot th, #deductions tfoot td { font-weight: 700; border-top: 2px solid var(--field-border); }
-/* A long word of another language breaks in a narrow cell (CamCraftLabs#1676). */
-:root:not([lang="en"]) #deductions :is(th, td) { overflow-wrap: anywhere; }
+/* The other languages have longer words (CamCraftLabs#1676): on a phone the headings are smaller, and only the rule breaks. */
+:root:not([lang="en"]) #deductions :is(th, td):first-child { overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  :root:not([lang="en"]) #deductions :is(th, td) { padding-inline: 0.3rem; }
+  :root:not([lang="en"]) #deductions th { font-size: 0.8rem; }
+}
 .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-inline-end: 0.4rem; vertical-align: -0.05rem; }
 .dot.unsafe { background: var(--sev-unsafe); }
 .dot.will_fail { background: var(--sev-will-fail); }

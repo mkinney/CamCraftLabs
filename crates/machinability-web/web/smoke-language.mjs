@@ -37,13 +37,17 @@ const OVER = `(() => {
   const out = [];
   if (document.documentElement.scrollWidth > wide) out.push("the page is " + document.documentElement.scrollWidth + " px wide");
   for (const e of document.querySelectorAll("main button, main summary, main label, main th, main td, main a, main p, main li, main h2, main h3")) {
-    if (!e.checkVisibility()) continue;
+    // The head row of the press table is one pixel for a screen reader on a phone; each card has its labels.
+    if (!e.checkVisibility() || e.closest("thead")?.offsetWidth === 1) continue;
     const box = e.getBoundingClientRect();
     const cut = e.matches("button, summary, td, th") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0;
     if (box.width && (box.right > wide || box.left < -1 || cut)) out.push(e.localName + ": " + e.textContent.trim().slice(0, 60));
   }
   return out;
 })()`;
+
+const TABLES = `[...document.querySelectorAll("main table")].filter((t) => t.checkVisibility() && t.offsetWidth > t.parentElement.clientWidth + 1)
+  .map((t) => "a table of " + t.offsetWidth + " px in " + t.parentElement.clientWidth + " px: " + (t.id || t.className))`;
 
 // Sentences that are in English still: the same text in both languages, of four words or more. What stays
 // English by its mark (a name, a source, a list that the checker's data fills) is left out.
@@ -152,7 +156,13 @@ async function main() {
       if (s.lead === english.lead) faults.push(`${at}: the first paragraph is in English`);
       if (s.missing) faults.push(`${at}: no entry for ${JSON.stringify(s.missing.split("\n"))}`);
       for (const over of await evaluate(OVER)) faults.push(`${at}, 360 px: ${over}`);
-      const still = [...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
+      // A table stays in the column of the page, on a wide screen and on a tablet.
+      for (const width of [1280, 800]) {
+        await size(width);
+        for (const table of await evaluate(TABLES)) faults.push(`${at}, ${width} px: ${table}`);
+      }
+      await size(360);
+      const still =[...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
       if (still.length) faults.push(`${at}: in English still: ${JSON.stringify(still)}`);
     }
     await choose("en");
