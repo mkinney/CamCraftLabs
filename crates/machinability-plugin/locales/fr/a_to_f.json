@@ -246,7 +246,7 @@
   "field.wall.help": "short, long ou le numéro d'une face. Vide : la paroi la plus courte.",
   "fillet.chamfer_faces": "la fonction Fillet \"{name}\" sélectionne des faces, pas des arêtes, donc un Chamfer ne peut pas les prendre ; faites le chanfrein à la main",
   "fillet.chamfer_not_constant": "la fonction Fillet \"{name}\" n'est pas un congé à rayon constant ; faites le chanfrein à cet endroit à la main",
-  "fillet.driven": "le rayon de la fonction Fillet \"{name}\" est l'expression \"{expression}\", et un nombre à sa place le détacherait de son paramètre ; modifiez la valeur que l'expression utilise",
+  "fillet.driven": "le rayon de la fonction Fillet \"{name}\" est l'expression \"{expression}\" ; la cote peut dépendre d'un paramètre, elle n'est donc pas remplacée par un nombre ; modifiez-la dans Paramètres",
   "fillet.no_faces": "SolidCraft n'a trouvé aucune des faces de l'arrondi",
   "fillet.not_constant": "la fonction Fillet \"{name}\" n'est pas un congé à rayon constant ; modifiez-le dans cette fonction",
   "fillet.other_feature": "le rayon a été créé par la fonction {kind} \"{name}\", pas par une fonction Fillet ; modifiez le rayon dans cette fonction",

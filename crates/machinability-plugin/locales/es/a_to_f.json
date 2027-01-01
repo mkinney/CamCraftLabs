@@ -246,7 +246,7 @@
   "field.wall.help": "short, long o el número de una cara. Vacío: la pared más corta.",
   "fillet.chamfer_faces": "la característica Fillet \"{name}\" selecciona caras, no aristas, por lo que un Chamfer no puede usarlas; haga el chaflán a mano",
   "fillet.chamfer_not_constant": "la característica Fillet \"{name}\" no es un redondeo de radio constante; haga ahí el chaflán a mano",
-  "fillet.driven": "el radio de la característica Fillet \"{name}\" es la expresión \"{expression}\", y un número en su lugar lo separaría de su parámetro; cambie el valor que usa la expresión",
+  "fillet.driven": "el radio de la característica Fillet \"{name}\" es la expresión \"{expression}\"; la medida puede depender de un parámetro, así que no se sobrescribe con un número; cámbiela en Parámetros",
   "fillet.no_faces": "SolidCraft no encontró ninguna de las caras del redondeo",
   "fillet.not_constant": "la característica Fillet \"{name}\" no es un redondeo de radio constante; cámbielo ahí",
   "fillet.other_feature": "el radio lo creó la característica {kind} \"{name}\", no una característica Fillet; cambie el radio en esa característica",

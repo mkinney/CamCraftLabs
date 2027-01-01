@@ -5,7 +5,7 @@
     {"command": "parameters.add", "params": {"name": "pocketR", "expression": "4 mm"}},
     {"command": "timeline.edit", "params": {"feature": "Fillet1", "set": {"radius": "pocketR"}}},
     {"command": "inspect.measure", "expect": {"body_count": 1}},
-    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": false, "action": "grow-radius", "why": "the radius of the Fillet feature \"Fillet1\" is the expression \"pocketR\", and a number in its place would cut it off from its parameter; change the value that the expression uses"}},
+    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": false, "action": "grow-radius", "why": "the radius of the Fillet feature \"Fillet1\" is the expression \"pocketR\"; the size may depend on a parameter, so no number is written over it; change it in Parameters"}},
     {"command": "inspect.measure", "as_step": 3},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": false, "action": "grow-radius"}},

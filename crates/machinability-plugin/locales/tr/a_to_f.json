@@ -246,7 +246,7 @@
   "field.wall.help": "short, long veya bir yüzün numarası. Boş: daha kısa duvar.",
   "fillet.chamfer_faces": "\"{name}\" adlı Fillet özelliği kenarları değil, yüzleri seçiyor; bu nedenle Chamfer bunları alamaz; pahı elle yapın",
   "fillet.chamfer_not_constant": "\"{name}\" adlı Fillet özelliği sabit yarıçaplı değil; pahı orada elle yapın",
-  "fillet.driven": "\"{name}\" adlı Fillet özelliğinin yarıçapı \"{expression}\" ifadesidir; yerine bir sayı yazmak onu parametresinden koparır; ifadenin kullandığı değeri değiştirin",
+  "fillet.driven": "\"{name}\" adlı Fillet özelliğinin yarıçapı \"{expression}\" ifadesidir; ölçü bir parametreye bağlı olabilir, bu yüzden üzerine sayı yazılmaz; ölçüyü Parametreler bölümünde değiştirin",
   "fillet.no_faces": "SolidCraft kenar yuvarlatmanın yüzlerinden hiçbirini bulamadı",
   "fillet.not_constant": "\"{name}\" adlı Fillet özelliği sabit yarıçaplı değil; orada değiştirin",
   "fillet.other_feature": "yarıçapı bir Fillet özelliği değil, {kind} türündeki \"{name}\" özelliği oluşturdu; yarıçapı o özellikte değiştirin",

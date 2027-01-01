@@ -146,6 +146,82 @@ fn a_radius_grows_only_in_a_constant_fillet_feature() {
     assert_eq!(fixmore::failing(&json!({"failing": []})), None);
 }
 
+/// CamCraftLabs#1669: the `timeline.edit` is planned only over a radius of plain numbers.
+#[test]
+fn a_radius_grows_only_over_plain_numbers() {
+    let (b, _) = before("deep_slot");
+    let s = Settings {
+        tool_min_radius: Settings::default().tool_min_radius,
+        ..six()
+    };
+    let a = machinability::analyze("deep_slot", &b, &s).expect("analyze");
+    let mut rules = a.report.findings.iter().map(|f| f.rule_id.as_str());
+    let n = rules.position(|r| r == "MACH-SMALL-RADIUS").expect("n") + 1;
+    let Ok(Planned::Round(r)) = fixmore::plan(&b, &a, n, Action::GrowRadius, &s) else {
+        panic!("no radius");
+    };
+    let grow = |radius: &str| {
+        let fillet = json!({"name": "Fillet1", "type": "fillet", "definition": {"radius": radius}});
+        fixmore::grow_edit(&r, &json!({"id": 17}), &fillet)
+    };
+    for plain in ["4", "4 mm", "125 mil", "\u{ff14} mm"] {
+        let e = grow(plain).expect(plain);
+        assert_eq!(
+            e.commands,
+            [json!({"command": "timeline.edit", "params": {"feature": 17,
+                "set": {"radius": s.tool_min_radius}}})]
+        );
+    }
+    for driven in ["pocketR", "2 dm", "2 e3"] {
+        let why = grow(driven).err().unwrap_or_default();
+        assert!(
+            why.contains(&format!("the expression \"{driven}\"")),
+            "{why}"
+        );
+    }
+}
+
+/// What SolidCraft drops from the fillet stands in the status line and in the reply's status.
+#[test]
+fn a_warning_of_the_conversion_is_shown() {
+    let said = "dropped fillet turn setting (`mitre`), which chamfer does not support";
+    let reply = json!({"from": "fillet", "to": "chamfer", "failing": [], "warnings": [said]});
+    let warned = fixmore::warned("solid.convert_blend", &reply);
+    let shown = format!("SolidCraft's solid.convert_blend said: {said}");
+    assert_eq!(warned.as_deref(), Some(shown.as_str()));
+    assert_eq!(fixmore::warned("timeline.edit", &reply), None);
+    for none in [json!({"warnings": []}), json!({}), Value::Null] {
+        assert_eq!(fixmore::warned("solid.convert_blend", &none), None);
+    }
+    let (b, a) = before("edge_round");
+    let n = fixmore::number(&a, &b, &Which::Near([27.0, 0.0, 9.0]), &[EDGE_ROUND]).expect("n");
+    let Ok(Planned::Bevel(bevel)) = fixmore::plan(&b, &a, n, Action::Chamfer, &six()) else {
+        panic!("no bevel");
+    };
+    let e = machinability::chamferfix::bevel_edit(&bevel, &json!(9), "Fillet2");
+    let o = machinability::fix::Outcome {
+        rule: EDGE_ROUND.into(),
+        radius: 7.0,
+        corners: 1,
+        score_before: 80.0,
+        score_after: 90.0,
+        verdict_after: String::new(),
+        volume_before: 2.0,
+        volume_after: 1.0,
+        volume_expected: 1.0,
+        gone: Vec::new(),
+        kept: Vec::new(),
+        new: Vec::new(),
+    };
+    let plain = fixmore::status(&e, &o, None);
+    let status = fixmore::status(&e, &o, warned.as_deref());
+    assert_eq!(status, format!("{plain} ({shown})"));
+    assert_eq!(
+        fixmore::reply(&e, &o, warned.as_deref())["status"],
+        status.as_str()
+    );
+}
+
 #[test]
 fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
     let text = step("deep_hole");

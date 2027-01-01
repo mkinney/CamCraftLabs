@@ -246,7 +246,7 @@
   "field.wall.help": "short、long 或面的编号。留空：较短的侧壁。",
   "fillet.chamfer_faces": "圆角特征 \"{name}\" 选取的是面而不是边，因此倒角特征无法使用它们；请手动创建倒角",
   "fillet.chamfer_not_constant": "圆角特征 \"{name}\" 不是等半径圆角；请在该处手动创建倒角",
-  "fillet.driven": "圆角特征 \"{name}\" 的半径是表达式 \"{expression}\"，用数字替换会使它与参数脱离；请更改该表达式所用的值",
+  "fillet.driven": "圆角特征 \"{name}\" 的半径是表达式 \"{expression}\"；该尺寸可能取决于某个参数，因此不会用数字覆盖它；请在“参数”中更改",
   "fillet.no_faces": "SolidCraft 未找到该圆角的任何面",
   "fillet.not_constant": "圆角特征 \"{name}\" 不是等半径圆角；请在该特征中更改",
   "fillet.other_feature": "该半径由 {kind} 特征 \"{name}\" 生成，而不是由圆角特征生成；请在该特征中更改半径",

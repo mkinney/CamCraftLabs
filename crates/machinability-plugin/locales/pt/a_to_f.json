@@ -246,7 +246,7 @@
   "field.wall.help": "short, long ou o número de uma face. Vazio: a parede mais curta.",
   "fillet.chamfer_faces": "o recurso Fillet \"{name}\" seleciona faces, não arestas, então um Chamfer não pode usá-las; faça o chanfro à mão",
   "fillet.chamfer_not_constant": "o recurso Fillet \"{name}\" não é uma concordância de raio constante; faça o chanfro ali à mão",
-  "fillet.driven": "o raio do recurso Fillet \"{name}\" é a expressão \"{expression}\", e um número no lugar dela o separaria do seu parâmetro; altere o valor que a expressão usa",
+  "fillet.driven": "o raio do recurso Fillet \"{name}\" é a expressão \"{expression}\"; a medida pode depender de um parâmetro, por isso não é substituída por um número; altere-a em Parâmetros",
   "fillet.no_faces": "o SolidCraft não encontrou nenhuma das faces da concordância",
   "fillet.not_constant": "o recurso Fillet \"{name}\" não é uma concordância de raio constante; altere-o ali",
   "fillet.other_feature": "o raio foi feito pelo recurso {kind} \"{name}\", não por um recurso Fillet; altere o raio nesse recurso",
