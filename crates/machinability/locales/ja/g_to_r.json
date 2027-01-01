@@ -236,7 +236,7 @@
   "narrow.what": "ポケット、溝、または彫刻（底の面 {face}）の幅が {width} mm、深さが {depth} mm です",
   "narrow.why": "セット内の最小の工具は直径 {tool} mm ですが、このフィーチャーの幅は {width} mm です。",
   "near.at": "部品全体、{axis} 軸",
-  "near.at_turned": "部品全体、{axis} 軸、部品はテーブル上で四分の一回転",
+  "near.at_turned": "部品全体、{axis} 軸、部品はテーブル上で向きを四分の一回転変えて配置",
   "near.limit": "{limit} mm（ストローク {travel} mm の {percent}%）",
   "near.measure": "{used} mm（{percent}%）",
   "near.what": "{axis}: ストローク {travel} mm のうち {used}、{percent}%",

@@ -9,6 +9,8 @@
   "severity.note": "提示",
   "severity.unsafe": "危险",
   "severity.will_fail": "无法按设计加工",
+  "sides.ask": "零件无法从顶部加工。请按“{button}”。",
+  "sides.not_now": "现在没有可尝试的内容：该按钮用于无法从顶部加工的零件。",
   "size.stock": "毛坯",
   "size.travel": "机床行程",
   "status.intent_changed": "设计的加工意图已更改：请按“Check part”，以按新意图评定。",

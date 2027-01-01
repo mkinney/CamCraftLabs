@@ -1,5 +1,5 @@
 //! Corner relief (CamCraftLabs#1285): `fix` with a `shape`, `fix-finding` with a relief action, and
-//! the panel buttons `fix-relieve-diagonal` and `fix-relieve-side`. The cuts are one call, so one
+//! the ways `fix-relieve-diagonal` and `fix-relieve-side` of the panel. The cuts are one call, so one
 //! Undo takes them back. When the check after them fails, they are deleted again, so that the panel
 //! can say why; any other error after the first cut fails the call, and SolidCraft rolls it back.
 //! Unlike the round, this fix takes a design with several bodies: a key may stand in its pocket.
@@ -126,6 +126,7 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
     control::progress(0.55, t("progress.checking_again"));
     let after = read::part(crate::fix::FIXED_FILE, &all, &parts)?;
     let checked = after
+        .and_then(crate::placed::Part::all_read)
         .map_err(|e| tf("fix.unreadable", &[("reason", &e)]))
         .and_then(|after| {
             Ok((

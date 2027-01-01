@@ -21,10 +21,13 @@ pub const THRESHOLD: f64 = 0.7;
 pub struct Envelope {
     /// Machine travel X, Y, Z in mm.
     pub travel: V,
-    /// Part size along the machine X, Y, Z in mm (the part as modelled, Z up; X and Y are
-    /// swapped when the part is turned a quarter turn on the table).
+    /// Part size along the machine X, Y, Z in mm (the part as modelled, Z up, or with the side up that
+    /// the tool comes from; X and Y are swapped when it lies a quarter round on the table).
     pub part: V,
-    /// True when the part is turned a quarter turn about Z to use less of X and Y.
+    /// The axis of the file (0 to 2) that lies along the machine X, Y and Z, for a drawing of the part as
+    /// it lies in the file.
+    pub axes: [usize; 3],
+    /// True when the part is rotated a quarter about Z to use less of X and Y.
     pub turned: bool,
     /// Workholding (vise or fixture) height under the part, in mm.
     pub workholding: f64,
@@ -47,18 +50,36 @@ pub fn points(share: f64, weight: f64) -> f64 {
     ((share - THRESHOLD) / (1.0 - THRESHOLD)).clamp(0.0, 1.0) * weight
 }
 
+/// The axes of the file that lie along X, Y and Z of the machine when the side that the tool comes from is
+/// up (CamCraftLabs#1642). With sides that are not opposite each setup has its own height: the part counts
+/// as it lies in the file when one of them has it so, else as the first one has it.
+fn standing(directions: &[V]) -> [usize; 3] {
+    let up = |k: usize| move |d: &V| d[k].abs() > 1.0 - 1e-9;
+    let is_file = |d: &V| !up(0)(d) && !up(1)(d);
+    match directions {
+        [first, ..] if !directions.iter().any(is_file) => match up(0)(first) {
+            true => [2, 1, 0],
+            false => [0, 2, 1],
+        },
+        _ => [0, 1, 2],
+    }
+}
+
 /// The part in the machine, or None when no travel is given, or when a travel is not a length
 /// above 0 (the shares would divide by it; the CLI, MCP and page refuse such a travel).
 pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
     let travel = s
         .travel
         .filter(|t| t.iter().all(|x| x.is_finite() && *x > 0.0))?;
+    let mut axes = standing(&s.directions);
+    let size = axes.map(|k| size[k]);
     let share_of = |p: V| [p[0] / travel[0], p[1] / travel[1]];
     let straight = share_of(size);
     let quarter = share_of([size[1], size[0], size[2]]);
     let worst = |a: [f64; 2]| a[0].max(a[1]);
     let turned = worst(quarter) + 1e-9 < worst(straight);
     let part = if turned {
+        axes.swap(0, 1);
         [size[1], size[0], size[2]]
     } else {
         size
@@ -74,6 +95,7 @@ pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
     Some(Envelope {
         travel,
         part,
+        axes,
         turned,
         workholding,
         tool,
@@ -102,7 +124,7 @@ fn pct(x: f64) -> String {
     f0(x * 100.0)
 }
 
-/// Where a finding is: the axis `k` of the machine, and that the part is turned on the table.
+/// Where a finding is: the axis `k` of the machine, and that the part is rotated on the table.
 fn place(k: usize, turned: bool) -> String {
     let id = if turned { "near.at_turned" } else { "near.at" };
     tr!(id, axis = AXES[k])

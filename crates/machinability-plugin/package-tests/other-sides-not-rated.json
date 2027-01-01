@@ -1,0 +1,20 @@
+{
+  "entry": "other-sides",
+  "description": "Try the other sides in a panel without a rating: nothing changes, and the panel says to press Check part first (CamCraftLabs#1642).",
+  "design": "clean.sc",
+  "params": {
+    "panel": "machinability",
+    "event": "press"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "moved": false,
+        "status": "This design is not rated yet: press Check part at the top of this panel."
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

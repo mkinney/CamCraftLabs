@@ -4,6 +4,8 @@
 
 #[path = "../../build-support/collect.rs"]
 mod collect;
+#[path = "../../build-support/inputs.rs"]
+mod inputs;
 #[path = "../../build-support/locales.rs"]
 mod locales;
 #[path = "../../build-support/packed.rs"]

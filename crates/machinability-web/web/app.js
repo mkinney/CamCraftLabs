@@ -27,6 +27,7 @@ import { createFullScreen } from "./fullscreen.js";
 import { createPicker }from "./machines.js";
 import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
+import { createAsker, createRotate } from "./rotate.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -47,6 +48,7 @@ let shown = null;
 // radius (src/fixweb.rs, machinability::fix).
 const RADIUS_FACTOR = 1.3;
 const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
+const rotate = createRotate(document, $("rotate"), createAsker(), () => run()); // the hint how to rotate the part (CamCraftLabs#1642)
 // Findings of one rule with the same measured value and limit are one problem in many places.
 const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
@@ -97,13 +99,14 @@ function showClean(clean) {
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
-  $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
+  // A part with a face that could not be read has no score and no size; the setups text says why.
+  $("score-value").textContent = a.score === null ? "No score" : `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
   showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
     `${apart(a.setups_text)}. ` +
     (a.setup_plan_text ? `Plan: ${apart(a.setup_plan_text)}. ` : "") +
-    `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
+    (a.bbox_size ? `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` : "") +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
   showHoldWays(document, $("hold-ways"), a);
@@ -113,7 +116,7 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
-  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"));
+  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"), gone));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);
@@ -127,6 +130,7 @@ let runs = 0;
 function clearResult() {
   fixes = [];
   shown = null;
+  rotate.clear();
   full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
   showHoldWays(document, $("hold-ways"), null);
@@ -148,7 +152,7 @@ async function run(note = "", failNote = "") {
   const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
   let opts;
   try {
-    opts = language.add(readOptions($));
+    opts = rotate.options(language.add(readOptions($)));
   } catch (e) {
     failed(e.message);
     return;
@@ -261,6 +265,7 @@ function drop(message) {
 let picks = 0;
 async function useFile(file, how, link = null) {
   const mine = ++picks;
+  rotate.reset();
   flow.showAddress(link);
   const message = notChecked(file, how);
   if (message) {
@@ -377,6 +382,7 @@ createDropzone($("drop"), (file) => useFile(file, "Drop"));
 // reader (#430); each fetch names its file, so the page scan of test.mjs sees every request.
 async function loadExample(name, response) {
   const mine = ++picks;
+  rotate.reset();
   flow.showAddress(null);
   const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;

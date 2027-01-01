@@ -270,7 +270,7 @@ pub const ENTRIES: Entries = &[
     // A part that uses most of the machine travel. `{axis}` is X, Y or Z; the tool hangs from the
     // spindle in its holder, and the workholding (a vise) is under the part.
     ("near.at", "whole part, {axis} axis"),
-    ("near.at_turned", "whole part, {axis} axis, part turned a quarter turn on the table"),
+    ("near.at_turned", "whole part, {axis} axis, part rotated a quarter on the table"),
     ("near.limit", "{limit} mm ({percent}% of {travel} mm)"),
     ("near.measure", "{used} mm ({percent}%)"),
     ("near.what", "{axis}: {used} of {travel} mm, {percent}%"),

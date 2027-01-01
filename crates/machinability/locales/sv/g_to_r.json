@@ -236,7 +236,7 @@
   "narrow.what": "ficka, spår eller gravyr (bottenyta {face}) är {width} mm bred och {depth} mm djup",
   "narrow.why": "Det minsta verktyget i uppsättningen har diametern {tool} mm; den här funktionen är {width} mm bred.",
   "near.at": "hela detaljen, {axis}-axeln",
-  "near.at_turned": "hela detaljen, {axis}-axeln, detaljen vriden ett kvarts varv på bordet",
+  "near.at_turned": "hela detaljen, {axis}-axeln, detaljen roterad ett kvarts varv på bordet",
   "near.limit": "{limit} mm ({percent}% av {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}-axeln: {used} av {travel} mm, {percent}%",

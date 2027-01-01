@@ -5,10 +5,14 @@ use crate::geom::{V, add, dot, len, scale, sub, unit};
 use crate::text::tr;
 use serde::{Deserialize, Serialize};
 
+/// The kind of a face that the reader could not read (CamCraftLabs#1630): its mesh only closes the
+/// part, so nothing is said about it but that it is not checked.
+pub const UNREAD: &str = "unread";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Face {
     pub id: usize,
-    /// `plane`, `cylinder`, `cone`, `sphere`, `torus` or `other`.
+    /// `plane`, `cylinder`, `cone`, `sphere`, `torus` or `other`; [`UNREAD`] for a stand-in.
     pub kind: String,
     pub area: f64,
     pub normal: V,

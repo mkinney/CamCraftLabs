@@ -1,0 +1,50 @@
+{
+  "name": "Buster Beagle MK4 with the chamber extension",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 5,
+      "unit": "in3",
+      "text": "3 in3 chamber with the 2 in3 extension; the full shot needs the air cylinder with 300 mm stroke",
+      "src": "w-buster-beagle-mk4-extension",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "shot_web": {
+      "max": 5,
+      "unit": "in3",
+      "text": "extended chamber",
+      "src": "w-inventorssource-mk3-mk4",
+      "page": "product options, read 2026-12-31",
+      "checked": true
+    },
+    "clamp": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "mold_envelope": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "mounting": {
+      "text": "the mold stands centered under the nozzle in a 4 in drill press vise",
+      "src": "w-buster-beagle-plan",
+      "page": "plan p. 28 and 30, read 2026-12-31",
+      "checked": true
+    },
+    "nozzle": {
+      "text": "threaded onto the chamber extension",
+      "src": "w-buster-beagle-mk4-extension",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "injection_pressure": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "sprue_seat": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    }
+  }
+}

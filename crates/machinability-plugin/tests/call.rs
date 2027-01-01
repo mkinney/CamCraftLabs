@@ -1,7 +1,9 @@
 //! The call of a program keeps nothing, and the dialog of the user is known by its fields
 //! (CamCraftLabs#1631, #1632). The runs themselves are in ci/at_once.py.
 
-use machinability_plugin::call::{DIALOGS, of_a_program, with_settings};
+use machinability::rotate::names;
+use machinability_plugin::call::{DIALOGS, of_a_program, settings, with_settings};
+use machinability_plugin::intent;
 use machinability_plugin::manifest::manifest;
 use plugin_panel::call::{always_sent, is_dialog};
 use serde_json::{Value, json};
@@ -88,6 +90,7 @@ fn the_calls_of_scripts_and_agents_keep_nothing() {
         ("show-jaws", json!({"setup": "right"})),
         ("tap-confirm", json!({"thread": "M5x0.8"})),
         ("report-save", json!({"directions": "6"})),
+        ("other-sides", json!({})),
     ] {
         assert!(of_a_program(entry, &params), "{entry} {params}");
     }
@@ -132,4 +135,54 @@ fn the_fix_calls_have_the_settings_of_the_rating() {
         fixed["rating"]["findings"][0]["fix_calls"][0]["params"],
         json!({"finding": 1, "material": "brass-c360"})
     );
+}
+
+/// The sides that a run with `params` looks from; `shown` has the settings and the clicked side of the panel.
+fn looks_from(params: &Value, shown: Option<&Value>) -> String {
+    let (s, _) = intent::settings(&settings(params, shown), None).expect("settings");
+    names(&s.directions)
+}
+
+/// CamCraftLabs#1631 and #1642 together: a call has its own settings and the defaults, whatever a person
+/// clicked and saved.
+#[test]
+fn a_call_takes_neither_the_clicked_side_nor_the_saved_settings() {
+    assert_eq!(looks_from(&json!({"finding": 3}), None), "+z");
+    let own = json!({"finding": 3, "directions": "-x", "material": "brass-c360"});
+    assert_eq!(looks_from(&own, None), "-x");
+    let given = settings(&own, None);
+    assert_eq!(given, json!({"directions": "-x", "material": "brass-c360"}));
+}
+
+/// A person's click keeps the side that they chose for the next run, with the saved settings.
+#[test]
+fn a_click_keeps_the_side_that_was_chosen() {
+    let shown = json!({"directions": "6", "material": "brass-c360", "side": "-y"});
+    let press = json!({"panel": "machinability", "event": "press"});
+    assert!(!of_a_program("fix-row", &press));
+    assert_eq!(looks_from(&press, Some(&shown)), "-y");
+    let kept = settings(&press, Some(&shown));
+    assert_eq!(
+        (&kept["side"], &kept["material"]),
+        (&shown["side"], &shown["material"])
+    );
+}
+
+/// A run that names its own directions is checked from these: with a side that was clicked before it, and
+/// the click after it still has its side.
+#[test]
+fn directions_that_a_run_names_go_over_a_clicked_side() {
+    let shown = json!({"directions": "3axis", "side": "-y"});
+    let press = json!({"panel": "machinability", "event": "press"});
+    for (own, want) in [("6", "+z,-z,+x,-x,+y,-y"), ("3axis", "+z"), ("+x", "+x")] {
+        let run = json!({"finding": 1, "directions": own});
+        // The click first, then the run; then the run first, and the click after it.
+        assert_eq!(looks_from(&press, Some(&shown)), "-y");
+        assert_eq!(looks_from(&run, Some(&shown)), want);
+        assert_eq!(looks_from(&press, Some(&shown)), "-y");
+        assert_eq!(looks_from(&run, None), want);
+    }
+    // No directions are none of its own.
+    let none = json!({"finding": 1, "directions": null});
+    assert_eq!(looks_from(&none, Some(&shown)), "-y");
 }

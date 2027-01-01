@@ -9,6 +9,8 @@
   "severity.note": "Observação",
   "severity.unsafe": "Perigoso",
   "severity.will_fail": "Não pode ser fabricado como foi projetado",
+  "sides.ask": "A peça não pode ser feita por cima. Clique em {button}.",
+  "sides.not_now": "Não há nada para experimentar agora: esse botão é para uma peça que não pode ser feita por cima.",
   "size.stock": "material bruto",
   "size.travel": "curso da máquina",
   "status.intent_changed": "A intenção de usinagem do projeto mudou: clique em Check part para usá-la.",

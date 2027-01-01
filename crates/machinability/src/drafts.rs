@@ -8,10 +8,10 @@
 
 use crate::angles::tilt;
 use crate::brep::Brep;
-use crate::frame::seen;
 use crate::geom::{V, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::stand::Stand;
 use crate::text::{f1, faces_near, one_or, tr};
 use findings::Severity;
 
@@ -128,13 +128,13 @@ pub fn group(faces: &[Face], s: &Settings) -> Vec<Group> {
 /// The drafted plane faces of `brep` under the tool directions of `s`.
 pub fn faces(brep: &Brep, s: &Settings) -> Vec<Face> {
     // The normals and the tool directions seen in the part's own frame (CamCraftLabs#1212).
-    let frame = brep.frame();
-    let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
+    let part = Stand::new(brep, &s.directions);
+    let dirs: Vec<V> = s.directions.iter().map(|&d| part.seen(d)).collect();
     brep.faces
         .iter()
         .filter(|f| f.kind == "plane")
         .filter_map(|f| {
-            let (deg, toward) = draft_of(seen(frame, f.normal), &dirs)?;
+            let (deg, toward) = draft_of(part.seen(f.normal), &dirs)?;
             // The tool direction as the settings give it, in the axes of the file.
             let k = dirs.iter().position(|d| dot(*d, toward) > SAME_DIR)?;
             Some(Face {
