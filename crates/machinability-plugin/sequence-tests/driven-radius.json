@@ -1,0 +1,15 @@
+{
+  "description": "CamCraftLabs#1669: Grow the radius writes no number over a radius that a parameter drives, in a mm design and in an inch design: it says why, the bodies stay, and the parameter still drives the radius.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"command": "parameters.add", "params": {"name": "pocketR", "expression": "4 mm"}},
+    {"command": "timeline.edit", "params": {"feature": "Fillet1", "set": {"radius": "pocketR"}}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": false, "action": "grow-radius", "why": "the radius of the Fillet feature \"Fillet1\" is the expression \"pocketR\"; the size may depend on a parameter, so no number is written over it; change it in Parameters"}},
+    {"command": "inspect.measure", "as_step": 3},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": false, "action": "grow-radius"}},
+    {"command": "inspect.measure", "as_step": 3},
+    {"command": "timeline.inspect", "params": {"feature": "Fillet1"}, "expect": {"type": "fillet", "definition": {"radius": "pocketR"}}}
+  ]
+}

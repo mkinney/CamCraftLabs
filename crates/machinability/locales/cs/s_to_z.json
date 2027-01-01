@@ -241,6 +241,7 @@
   "undercut.none": "Nedosáhne na ni žádný povolený směr.",
   "undercut.part": "Na její část dosáhnou jen směry: {directions}.",
   "undercut.what": "plocha {face} ({kind}, {area} mm2) je z {percent}% nedosažitelná",
+  "unjudged.what": "díra D{d} nebyla posouzena: jedna její hrana je v síti příliš hrubá",
   "unread.held": "Tyto kontroly něco našly, ale nebylo možné to posoudit, protože program nedokázal načíst tyto plochy: {faces}. Podívejte se na to sami; čísla jsou plochy: {list}.",
   "unread.numbers": "Skóre, rozměry, počet upnutí ani jiný způsob výroby součásti se neuvádějí, protože soubor obsahuje plochy, které nelze načíst: {faces}",
   "unread.verdict": "není zcela zkontrolováno",

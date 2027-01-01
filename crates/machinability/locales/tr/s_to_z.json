@@ -225,6 +225,7 @@
   "undercut.none": "İzin verilen hiçbir yön buna ulaşmıyor.",
   "undercut.part": "Bunun bir kısmına yalnızca şu yönler ulaşıyor: {directions}.",
   "undercut.what": "{face} numaralı yüzün ({kind}, {area} mm2) {percent}% kısmına ulaşılamıyor",
+  "unjudged.what": "D{d} deliği değerlendirilmedi: kenarlarından biri ağda çok kaba",
   "unread.held": "Bu kontroller bir şey buldu, ancak değerlendirilemedi, çünkü program şu yüzleri okuyamadı: {faces}. Kendiniz bakın; sayılar yüzlerdir: {list}.",
   "unread.numbers": "Dosyada okunamayan yüzler olduğu için puan, ölçü, bağlama sayısı veya parçayı yapmanın başka bir yolu verilmiyor: {faces}",
   "unread.verdict": "tam olarak kontrol edilmedi",

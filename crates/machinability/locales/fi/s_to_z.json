@@ -225,6 +225,7 @@
   "undercut.none": "Mikään sallittu suunta ei ulotu pintaan.",
   "undercut.part": "Vain nämä suunnat ulottuvat osaan pinnasta: {directions}.",
   "undercut.what": "pinnasta {face} ({kind}, {area} mm2) on {percent} % ulottumattomissa",
+  "unjudged.what": "reikää D{d} ei arvioitu: yksi sen reunoista on kolmioverkossa liian karkea",
   "unread.held": "Nämä tarkistukset löysivät jotakin, mutta sitä ei voitu arvioida, koska ohjelma ei pystynyt lukemaan näitä pintoja: {faces}. Katso se itse; numerot ovat pintoja: {list}.",
   "unread.numbers": "Pisteitä, kokoa, kiinnitysten määrää tai muuta valmistustapaa ei anneta, koska tiedostossa on pintoja, joita ei voitu lukea: {faces}",
   "unread.verdict": "ei täysin tarkistettu",

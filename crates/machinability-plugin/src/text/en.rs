@@ -273,6 +273,7 @@ const A_TO_O: Entries = &[
     // Why the feature of a radius cannot be edited; `{name}` is the feature's name.
     ("fillet.chamfer_faces", "the Fillet feature \"{name}\" picks faces, not edges, so a Chamfer cannot take them; make the chamfer by hand"),
     ("fillet.chamfer_not_constant", "the Fillet feature \"{name}\" is not a constant-radius fillet; make the chamfer there by hand"),
+    ("fillet.driven", "the radius of the Fillet feature \"{name}\" is the expression \"{expression}\"; the size may depend on a parameter, so no number is written over it; change it in Parameters"),
     ("fillet.no_faces", "SolidCraft found none of the round's faces"),
     ("fillet.not_constant", "the Fillet feature \"{name}\" is not a constant-radius fillet; change it there"),
     ("fillet.other_feature", "the radius was made by the {kind} feature \"{name}\", not by a Fillet feature; change the radius in that feature"),

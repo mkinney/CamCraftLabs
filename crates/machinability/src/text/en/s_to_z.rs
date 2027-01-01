@@ -266,6 +266,7 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    ("unjudged.what", "the hole D{d} was not judged: an edge of it is too coarse in the mesh"),
     // A face that the reader could not read (MACH-FACE-UNREAD).
     // `unread.numbers` stands where the setups and the size stand, and gets a full stop there; `{faces}`
     // are face numbers. `unread.verdict` stands in place of a verdict of the score. `{list}` in

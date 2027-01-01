@@ -257,7 +257,7 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | Setting | Default | Meaning |
 |---|---|---|
 | directions | `top` | `top` (+Z only, one setup), `6` (the 6 sides, the part flipped), `4axis[-b][-reclamp]` (4-axis indexing), `3+2` (6 sides and 12 diagonals), or a list `+z,-x`; see [Tool directions](#tool-directions) |
-| tool_min_radius | 3.0 mm (a 6 mm end mill; 1 mm before CamCraftLabs#261) | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged. Common end mills: 3 mm = R1.5, 1/8 inch = R1.59, 6 mm = R3, 1/4 inch = R3.18, 3/8 inch = R4.76, 10 mm = R5, 12 mm = R6, 1/2 inch = R6.35. Molds and dies often use smaller tools: lower it for them |
+| tool_min_radius | 3.0 mm (a 6 mm end mill; 1 mm before CamCraftLabs#261) | smallest tool radius in use; also the room beside a wall that a tool needs (not beside the wall of a round hole that is smaller than the tool: a drill cuts that one, so it is reached when a drill as wide as the hole has a free way down to it, CamCraftLabs#1617); features narrower than its diameter are flagged. Common end mills: 3 mm = R1.5, 1/8 inch = R1.59, 6 mm = R3, 1/4 inch = R3.18, 3/8 inch = R4.76, 10 mm = R5, 12 mm = R6, 1/2 inch = R6.35. Molds and dies often use smaller tools: lower it for them |
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter (a rounded floor edge: the depth of the pocket over it, to the tool that fits; [MACH-DEEP-RADIUS](machinability-rules/MACH-DEEP-RADIUS.md)) |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |

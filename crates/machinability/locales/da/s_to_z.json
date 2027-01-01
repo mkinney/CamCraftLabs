@@ -225,6 +225,7 @@
   "undercut.none": "Ingen tilladt retning når den.",
   "undercut.part": "Kun {directions} når en del af den.",
   "undercut.what": "{percent} % af flade {face} ({kind}, {area} mm2) kan ikke nås",
+  "unjudged.what": "hullet D{d} blev ikke bedømt: en af dets kanter er for grov i meshet",
   "unread.held": "Disse kontroller fandt noget, men det kunne ikke vurderes, fordi programmet ikke kunne læse disse flader: {faces}. Se selv på det; tallene er flader: {list}.",
   "unread.numbers": "Der gives ingen score, størrelse, antal opspændinger eller anden måde at lave delen på, fordi filen har flader, der ikke kunne læses: {faces}",
   "unread.verdict": "ikke fuldt kontrolleret",

@@ -15,7 +15,7 @@ use crate::text::{t, tf};
 use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, forms, log};
-use machinability_plugin::rated;
+use machinability_plugin::{lengths::sent, rated};
 use quiet::user_storage;
 use serde_json::{Value, json};
 
@@ -32,7 +32,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 }
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
-    let reply = commands::run(command, &args.to_string())?;
+    let reply = commands::run(command, &sent(command, args))?;
     serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 

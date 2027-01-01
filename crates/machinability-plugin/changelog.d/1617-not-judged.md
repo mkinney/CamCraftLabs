@@ -1,0 +1,1 @@
+- Added: a small hole for which the mesh does not tell whether a drill comes down is named as not judged, and the part is then "Not ready: check incomplete", not "Ready to make" (CamCraftLabs#1617).

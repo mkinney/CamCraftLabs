@@ -225,6 +225,7 @@
   "undercut.none": "Din nicio direcție permisă nu se poate ajunge la ea.",
   "undercut.part": "Doar {directions} ajung la o porțiune din ea.",
   "undercut.what": "fața {face} de tip {kind} ({area} mm2) este inaccesibilă în proporție de {percent}%",
+  "unjudged.what": "gaura D{d} nu a fost evaluată: una dintre muchiile ei este prea grosieră în caroiaj",
   "unread.held": "Aceste verificări au găsit ceva, dar nu a putut fi evaluat, deoarece programul nu a putut citi aceste fețe: {faces}. Verificați singur; numerele sunt fețe: {list}.",
   "unread.numbers": "Nu se dau scorul, dimensiunile, numărul de prinderi sau alt mod de a face piesa, deoarece fișierul are fețe care nu au putut fi citite: {faces}",
   "unread.verdict": "neverificată complet",

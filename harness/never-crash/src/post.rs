@@ -5,7 +5,8 @@
 //! the read-only clone at run time.
 
 use crate::bytes::Bytes;
-use crate::gen2d::{check_path, region_of, too_big};
+use crate::gen2d::{check_path, region_of};
+use crate::size::too_big;
 use camcraft_cl::cl::text;
 use camcraft_gcode::{MAX_ABS_MM, ParseOptions, ReferencePositions, parse_with};
 use camcraft_motion::entry::Entry3D;

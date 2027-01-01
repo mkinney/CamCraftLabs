@@ -225,6 +225,7 @@
   "undercut.none": "Ninguna dirección permitida llega a ella.",
   "undercut.part": "Solo {directions} llegan a una parte de ella.",
   "undercut.what": "la cara {face} ({kind}, {area} mm2) es inaccesible en un {percent}%",
+  "unjudged.what": "el agujero D{d} no se evaluó: uno de sus bordes es demasiado basto en la malla",
   "unread.held": "Estas comprobaciones encontraron algo, pero no se pudo juzgar, porque el programa no pudo leer estas caras: {faces}. Mírelo usted mismo; los números son caras: {list}.",
   "unread.numbers": "No se da puntuación, tamaño, número de amarres ni otra forma de fabricar la pieza, porque el archivo tiene caras que no se pudieron leer: {faces}",
   "unread.verdict": "no revisada por completo",

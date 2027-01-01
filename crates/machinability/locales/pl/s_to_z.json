@@ -241,6 +241,7 @@
   "undercut.none": "Nie sięga do niej żaden dozwolony kierunek.",
   "undercut.part": "Do jej części sięgają tylko kierunki: {directions}.",
   "undercut.what": "powierzchnia {face} ({kind}, {area} mm2) jest w {percent}% niedostępna",
+  "unjudged.what": "otwór D{d} nie został oceniony: jedna z jego krawędzi jest w siatce zbyt zgrubna",
   "unread.held": "Te kontrole coś znalazły, ale nie można było tego ocenić, ponieważ program nie mógł odczytać tych powierzchni: {faces}. Należy sprawdzić to samemu; liczby to powierzchnie: {list}.",
   "unread.numbers": "Nie podano wyniku, wymiarów, liczby zamocowań ani innego sposobu wykonania części, ponieważ plik zawiera powierzchnie, których nie można odczytać: {faces}",
   "unread.verdict": "nie w pełni sprawdzona",

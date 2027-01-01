@@ -225,6 +225,7 @@
   "undercut.none": "Geen enkele toegestane richting bereikt het.",
   "undercut.part": "Alleen {directions} bereiken er een deel van.",
   "undercut.what": "vlak {face} ({kind}, {area} mm2) is voor {percent}% onbereikbaar",
+  "unjudged.what": "het gat D{d} is niet beoordeeld: een van zijn randen is te grof in het raster",
   "unread.held": "Deze controles hebben iets gevonden, maar het kon niet worden beoordeeld, omdat het programma deze vlakken niet kon lezen: {faces}. Bekijk het zelf; de getallen zijn vlakken: {list}.",
   "unread.numbers": "Er is geen score, maat, aantal opspanningen of andere manier om het onderdeel te maken, omdat het bestand vlakken heeft die niet konden worden gelezen: {faces}",
   "unread.verdict": "niet volledig gecontroleerd",
