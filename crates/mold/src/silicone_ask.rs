@@ -39,6 +39,9 @@ pub struct SiliconeAsk {
     /// The check of the part takes these findings into its own, so its rating counts them.
     #[serde(skip)]
     pub built: Vec<findings::Finding>,
+    /// Why that look could not be made, when it could not: the check of the part is then not whole.
+    #[serde(skip)]
+    pub built_refused: Option<String>,
     /// Pressure above the atmosphere while the liquids set, bar.
     pub pressure_bar: Option<f64>,
     /// The pressure that is left in a vacuum chamber, mbar, and how long it is held, min.
@@ -108,6 +111,7 @@ impl Default for SiliconeAsk {
             silicone: None,
             backing: None,
             built: Vec::new(),
+            built_refused: None,
             typed: Typed::default(),
             cast: Typed::default(),
             elongation_pct: None,

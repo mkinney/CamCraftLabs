@@ -188,6 +188,7 @@ pub fn ask(params: &Value, process: &str) -> Result<SiliconeAsk, String> {
     let n = |key: &str| number(params, key);
     Ok(SiliconeAsk {
         built: Vec::new(),
+        built_refused: None,
         silicone: id(params, "silicone"),
         backing: id(params, "backing"),
         typed: Typed {

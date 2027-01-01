@@ -76,10 +76,11 @@ pub(super) fn built_of(
 
 /// Looks at the built mold before its part is checked: the reply, and `into` the findings with
 /// the name of their body in front, which the check of the part takes into its own
-/// (silicone_ask.rs).
+/// (silicone_ask.rs). A look that could not be made leaves its reason there: the check is then
+/// not whole (steps/open.rs).
 pub(super) fn looked(
     built: Option<&(Built, String)>,
-    into: &mut Vec<findings::Finding>,
+    into: &mut mold::silicone_ask::SiliconeAsk,
 ) -> Result<Option<Value>, PluginError> {
     let Some((found, part)) = built else {
         return Ok(None);
@@ -91,7 +92,10 @@ pub(super) fn looked(
             f.what = format!("{body}: {}", f.what);
         }
     }
-    *into = list;
+    into.built = list;
+    if reply["checked"] == json!(false) {
+        into.built_refused = reply["error"].as_str().map(String::from);
+    }
     Ok(Some(reply))
 }
 

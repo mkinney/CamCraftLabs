@@ -231,7 +231,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     };
     control::progress(0.3, t("progress.checking"));
     // The mold is looked at first: what it finds counts in the rating and the report of the part.
-    let mold_reply = whole_mold::looked(built.as_ref(), &mut s.silicone.built)?;
+    let mold_reply = whole_mold::looked(built.as_ref(), &mut s.silicone)?;
     let named = (bodies.as_slice(), copies.as_slice());
     let mut checked = checked(&text, &s, &marks, named, limits::memory())?;
     drop(text);

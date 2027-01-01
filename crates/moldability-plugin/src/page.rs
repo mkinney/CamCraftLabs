@@ -37,6 +37,14 @@ pub fn page(c: &Checked) -> Page {
         all(report, t("page.all"), t("finding.none"), &words()),
         tips(c),
     ];
+    // The lines of the check for a silicone mold: what it measured and could not know.
+    if c.check.silicone.is_some() {
+        parts.push(Part {
+            title: t("page.details").into(),
+            said: c.panel.details.clone(),
+            ..Part::default()
+        });
+    }
     parts.extend(sections(&report.sections));
     parts.extend(sections(&report.closing));
     let version = env!("CARGO_PKG_VERSION");

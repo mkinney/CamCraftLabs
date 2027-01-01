@@ -111,6 +111,7 @@ The findings are RESIN-AIR and RESIN-STRETCH. The reply also has `silicone`:
 | `silicone.level_roof_cm2` | two numbers: level roof under which bubbles can stay |
 | `silicone.board_cm3` | number: space under the master that the board closes |
 | `silicone.stretch_measured`, `silicone.most_stretch_pct` | whether the stretch could be measured, and the most |
+| `silicone.stretch_open` | null when the stretch was compared with an elongation at break that holds, or when there is no undercut; `"unknown"` when a layer has no elongation at break; `"fresh"` when the silicone carries filler and only the fresh silicone's value is known. With either word the panel says "Not ready: check incomplete" |
 | `silicone.silicone`, `silicone.cast` | each: `name`, `viscosity_cp`, `pot_life_min`, `density_g_cm3` (number or null), `sources`, `missing` (of `viscosity`, `pot_life`, `density`), `depth_mm`, and `estimate` (`stays_under_mm`, `leaves_over_mm`, `gap_mm`) or null. `cast` is null for a filled mix |
 | `silicone.filled` | true when what is cast is a filled mix: the checks of the shape only |
 | `silicone.backing` | as `silicone.silicone`, for the backing's own pour; null without a backing of the table |

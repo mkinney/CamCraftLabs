@@ -105,6 +105,8 @@ pub struct Facts {
     /// False when the stretch round the outside could not be measured.
     pub stretch_measured: bool,
     pub most_stretch_pct: f64,
+    /// Why the stretch was compared with nothing that holds (`silicone_extra::stretch_open`).
+    pub stretch_open: Option<&'static str>,
     /// The backing silicone's own pour, when the mold has two layers and the backing is of the
     /// table. It is taken at the same depth as the face coat.
     pub backing: Option<LiquidFacts>,
@@ -319,6 +321,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         board_cm3: a.silicone.board_cm3,
         stretch_measured: st.measured,
         most_stretch_pct: st.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max),
+        stretch_open: extra::stretch_open(ask, &st, &stretch_settings),
         backing: backing_facts,
         silicone_up: up,
         fill_up,
