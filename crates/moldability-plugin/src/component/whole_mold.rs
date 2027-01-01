@@ -4,7 +4,7 @@
 use super::craft::plugin::types::PluginError;
 use super::{components, invalid, limits, parts, run, to_failure};
 use crate::built::{Built, built};
-use crate::check_mold::{check, missing, wanted};
+use crate::check_mold::{found, missing, wanted};
 use crate::check_part::at_most;
 use crate::direct::{self, Listed};
 use crate::failure;
@@ -14,7 +14,10 @@ use crate::text::{t, tf};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-fn checked(params: &Value) -> Result<Value, PluginError> {
+/// The reply of the look at a mold, and its findings.
+type Looked = (Value, Vec<findings::Finding>);
+
+fn checked(params: &Value) -> Result<Looked, PluginError> {
     let ask = wanted(params).map_err(|e| invalid("params", e))?;
     let names = ask.bodies();
     missing(&names, &parts()?).map_err(PluginError::Unsupported)?;
@@ -51,7 +54,7 @@ fn checked(params: &Value) -> Result<Value, PluginError> {
         crate::memory::check(&brep, &plain, Some(memory)).map_err(PluginError::Unsupported)?;
         read.insert(name.clone(), brep);
     }
-    check(&ask, &read).map_err(PluginError::Unsupported)
+    found(&ask, &read).map_err(PluginError::Unsupported)
 }
 
 /// The pieces of a silicone mold that stands built among `bodies`, with its part; `bodies` is
@@ -71,35 +74,59 @@ pub(super) fn built_of(
     Ok(Some((found, part)))
 }
 
-/// Looks at the built mold and says what it finds in the panel's details and in the reply.
+/// Looks at the built mold before its part is checked: the reply, and `into` the findings with
+/// the name of their body in front, which the check of the part takes into its own
+/// (silicone_ask.rs).
+pub(super) fn looked(
+    built: Option<&(Built, String)>,
+    into: &mut Vec<findings::Finding>,
+) -> Result<Option<Value>, PluginError> {
+    let Some((found, part)) = built else {
+        return Ok(None);
+    };
+    let (reply, mut list) = refusal(checked(&found.params(part)))?;
+    for f in &mut list {
+        // The panel and the shop report say what was found, so the body stands there.
+        if let Some(body) = &f.location.file {
+            f.what = format!("{body}: {}", f.what);
+        }
+    }
+    *into = list;
+    Ok(Some(reply))
+}
+
+/// Says what the look at the built mold found in the panel's details and in the reply.
 pub(super) fn add(
     checked: &mut crate::Checked,
     built: Option<&(Built, String)>,
-) -> Result<(), PluginError> {
-    let Some((found, part)) = built else {
-        return Ok(());
+    reply: Option<Value>,
+) {
+    let (Some((found, part)), Some(reply)) = (built, reply) else {
+        return;
     };
-    let reply = entry(&found.params(part))?;
     let mut lines = vec![found.line(part)];
     lines.extend(crate::built::lines(&reply));
     let said = lines.iter().map(|l| crate::report::sentence(l));
     checked.panel.details.extend(said);
     checked.reply["mold"] = reply;
     checked.reply["mold_lines"] = json!(lines);
-    Ok(())
 }
 
-/// The reply of the look at a mold, or of one that could not be made: only a cancel stays an error.
-pub fn entry(params: &Value) -> Result<Value, PluginError> {
-    match checked(params) {
+/// A look that could not be made is a reply too: only a cancel stays an error.
+fn refusal(looked: Result<Looked, PluginError>) -> Result<Looked, PluginError> {
+    match looked {
         Err(PluginError::Cancelled) => Err(PluginError::Cancelled),
         Err(e) => {
             let problem = failure::plain(&to_failure(&e)).problem;
             let todo = t("failure.mold.todo");
-            Ok(
-                json!({"schema": crate::reply::SCHEMA, "checked": false, "error": problem, "what_to_do": todo}),
-            )
+            let reply = json!({"schema": crate::reply::SCHEMA, "checked": false, "error": problem, "what_to_do": todo});
+            Ok((reply, Vec::new()))
         }
         reply => reply,
     }
+}
+
+/// The reply of the look at a mold, or of one that could not be made.
+pub fn entry(params: &Value) -> Result<Value, PluginError> {
+    refusal(checked(params)).map(|(reply, _)| reply)
 }

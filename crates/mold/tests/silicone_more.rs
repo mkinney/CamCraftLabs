@@ -305,3 +305,28 @@ fn the_mold_is_filled_a_way_of_its_own() {
     assert_eq!(Fill::read("turned"), Ok(Fill::Turned));
     assert!(Fill::read("sideways").is_err());
 }
+
+/// What a look at the built mold found is a finding of the check: the rating, the list and the
+/// shop report count it, after the part's own findings, whose faces stay theirs.
+#[test]
+fn a_finding_of_the_built_mold_counts_in_the_check_of_its_part() {
+    let alone = check("grooved-ring", [0.0, 0.0, 1.0], SiliconeAsk::default());
+    let mut of_mold = alone.report.findings[0].clone();
+    of_mold.rule_id = "RESIN-INSERT".into();
+    of_mold.severity = findings::Severity::WillFail;
+    of_mold.what = "Insert 1: inside the part".into();
+    let ask = SiliconeAsk {
+        built: vec![of_mold.clone()],
+        ..SiliconeAsk::default()
+    };
+    let both = check("grooved-ring", [0.0, 0.0, 1.0], ask);
+    let n = alone.report.findings.len();
+    assert_eq!(both.report.findings[..n], alone.report.findings[..]);
+    assert_eq!(both.report.findings[n..], [of_mold]);
+    assert_eq!(both.marks.len(), alone.marks.len());
+    assert!(both.rating.score < alone.rating.score);
+    assert_ne!(both.rating.verdict, alone.rating.verdict);
+    let shop = mold::shop::report(&both, &[]);
+    let text = format!("{shop:?}");
+    assert!(text.contains("Insert 1: inside the part"), "{text}");
+}

@@ -35,6 +35,10 @@ pub struct SiliconeAsk {
     pub elongation_pct: Option<f64>,
     pub modulus_psi: Option<f64>,
     pub backing_elongation_pct: Option<f64>,
+    /// What a look at the mold that stands built beside the part found (the plugin's check-mold).
+    /// The check of the part takes these findings into its own, so its rating counts them.
+    #[serde(skip)]
+    pub built: Vec<findings::Finding>,
     /// Pressure above the atmosphere while the liquids set, bar.
     pub pressure_bar: Option<f64>,
     /// The pressure that is left in a vacuum chamber, mbar, and how long it is held, min.
@@ -103,6 +107,7 @@ impl Default for SiliconeAsk {
         SiliconeAsk {
             silicone: None,
             backing: None,
+            built: Vec::new(),
             typed: Typed::default(),
             cast: Typed::default(),
             elongation_pct: None,

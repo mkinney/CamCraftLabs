@@ -253,6 +253,23 @@ fn a_vacuum_takes_out_bubbles_that_are_small_in_open_air() {
     assert!(e.expect_err("over the atmosphere").contains("1013"));
 }
 
+/// A vacuum that is asked for longer than the pot life works no longer than the pot life: 300 min
+/// on a liquid of 3 min is answered as 3 min, in the bubble size and in the time that is said.
+#[test]
+fn a_vacuum_lasts_no_longer_than_the_pot_life() {
+    let ask = |min: u32| {
+        let line = format!(
+            "--viscosity 12500 --pot-life 3 --density 1.12 --depth 50 --vacuum 30 \
+             --vacuum-time {min} --format json"
+        );
+        let v: serde_json::Value = serde_json::from_str(&cli(&line).expect("runs")).expect("json");
+        v
+    };
+    let (long, short) = (ask(300), ask(3));
+    assert_eq!(long["degassed"], short["degassed"]);
+    assert_eq!(long["vacuum_min"], 3.0);
+}
+
 /// A thin urethane resin must be answered, not refused: 80 cP, 3 min, 1.05 g/cm3, 50 mm. By hand:
 /// d^2 = 18 x 0.08 x 0.05 / (1050 x 9.80665 x 180) = 0.072 / 1853457 = 3.8846e-8 m2, so 0.1971 mm,
 /// and 0.1609 mm with 12. Its Reynolds number is 1050 x 2.778e-4 x 1.971e-4 / 0.08 = 7e-4.

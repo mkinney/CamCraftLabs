@@ -94,4 +94,6 @@ solidcraft-cli run "$root/data/mold/check-part/scripts/copy-beside.json" \
 # the part beside it.
 solidcraft-cli run "$root/tools/mold-parts/silicone-mold.json" --save "$out/tests/silicone-mold.sc" --quiet
 solidcraft-cli run "$root/tools/mold-parts/built-mold.json" --save "$out/tests/built-mold.sc" --quiet
+solidcraft-cli run "$root/tools/mold-parts/built-mold-bad-insert.json" \
+  --save "$out/tests/built-mold-bad-insert.sc" --quiet
 echo "built $out"

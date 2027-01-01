@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#961: the built mold of built-mold.json with a fault in it: a rigid insert of 2 mm, named Insert 1, that stands inside the part. Check part with the silicone process must count the finding of the mold (RESIN-INSERT) in its own answer.",
+  "commands": [
+    {"command": "solid.box", "params": {"body_name": "Body1", "corner": [10, 12, 8], "length": 30, "width": 25, "height": 22, "name": "Part"}},
+    {"command": "solid.box", "params": {"body_name": "Silicone", "corner": [0, 0, 0], "length": 60, "width": 50, "height": 30, "name": "Silicone block", "operation": "new"}},
+    {"command": "solid.box", "params": {"corner": [10, 12, 8], "length": 30, "width": 25, "height": 23, "name": "Cavity", "operation": "cut", "targets": ["Silicone"]}},
+    {"command": "solid.box", "params": {"body_name": "Support shell", "corner": [-5, -5, -5], "length": 70, "width": 60, "height": 35, "name": "Tray", "operation": "new"}},
+    {"command": "solid.box", "params": {"corner": [0, 0, 0], "length": 60, "width": 50, "height": 31, "name": "Tray inside", "operation": "cut", "targets": ["Support shell"]}},
+    {"command": "solid.box", "params": {"body_name": "Insert 1", "corner": [15, 15, 12], "length": 2, "width": 2, "height": 2, "name": "Bad insert", "operation": "new"}}
+  ]
+}

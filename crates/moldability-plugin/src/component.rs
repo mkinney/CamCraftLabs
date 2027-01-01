@@ -14,7 +14,7 @@ use crate::options;
 use crate::text::{t, tf};
 use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, design_state, files, forms, log};
+use craft::plugin::{commands, control, design_state, forms, log};
 use machinability_plugin::rated;
 use quiet::user_storage;
 use serde_json::{Value, json};
@@ -203,7 +203,7 @@ fn check(params: &Value) -> Result<Value, PluginError> {
 /// Checks the design with the settings of the call, draws the panel and keeps the check.
 fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let params = &with_pick(params)?;
-    let s = settings_for(params)?;
+    let mut s = settings_for(params)?;
     // Before the settings are saved: a hinge on a copy must not stay in them.
     let (mut bodies, copies) = to_check()?;
     // A silicone mold that stands built beside its part is checked after the part (#961).
@@ -230,10 +230,12 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
         export(&bodies)?
     };
     control::progress(0.3, t("progress.checking"));
+    // The mold is looked at first: what it finds counts in the rating and the report of the part.
+    let mold_reply = whole_mold::looked(built.as_ref(), &mut s.silicone.built)?;
     let named = (bodies.as_slice(), copies.as_slice());
     let mut checked = checked(&text, &s, &marks, named, limits::memory())?;
     drop(text);
-    whole_mold::add(&mut checked, built.as_ref())?;
+    whole_mold::add(&mut checked, built.as_ref(), mold_reply);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
     checked.complete(values_for(params)?, &s, &marks, &bodies, all);

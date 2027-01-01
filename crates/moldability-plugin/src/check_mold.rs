@@ -137,6 +137,14 @@ fn finding(f: &findings::Finding) -> Value {
 /// The look at the mold, with each body as it was read. The volumes are of meshes, so the scale
 /// of the master is judged with the wider limit of `mold finished`.
 pub fn check(w: &Wanted, read: &BTreeMap<String, Brep>) -> Result<Value, String> {
+    found(w, read).map(|(reply, _)| reply)
+}
+
+/// [`check`] with its findings, for the check of the part that stands beside the mold.
+pub fn found(
+    w: &Wanted,
+    read: &BTreeMap<String, Brep>,
+) -> Result<(Value, Vec<findings::Finding>), String> {
     let body = |name: &String| -> Result<Body, String> {
         let brep = read.get(name);
         let mut brep = brep
@@ -181,7 +189,7 @@ pub fn check(w: &Wanted, read: &BTreeMap<String, Brep>) -> Result<Value, String>
     found.sort_by_key(|f| f.severity);
     let owned: Vec<findings::Finding> = found.iter().map(|f| (*f).clone()).collect();
     let rating = mold::score::rate(&owned, &mold::score::weights()?);
-    Ok(json!({
+    let reply = json!({
         "schema": crate::reply::SCHEMA,
         "checked": true,
         "rating": rating,
@@ -191,5 +199,6 @@ pub fn check(w: &Wanted, read: &BTreeMap<String, Brep>) -> Result<Value, String>
         "inserts": done.inserts,
         "scale": done.scale,
         "shell": off.map(|s| s.halves),
-    }))
+    });
+    Ok((reply, owned))
 }

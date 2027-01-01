@@ -142,6 +142,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
         Some(h) => gap_under(&values, depth_mm - h, h),
         None => None,
     };
+    // The liquid is worked no longer than its pot life, under a vacuum too.
+    let vacuum_min = vacuum_min.map(|min| min.min(values.pot_life_min));
     let degassed = match (vacuum, vacuum_min) {
         (Some(mbar), Some(min)) => {
             Some(degassed(&values, depth_mm, min, mbar).ok_or(t("cli.bubbles.vacuum.wrong"))?)
