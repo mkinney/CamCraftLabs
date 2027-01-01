@@ -26,8 +26,11 @@ pub fn is_info_row(row: &str) -> bool {
 
 /// The clean rows: the headline, the checks row (and under it, when `view` has it open, one row per
 /// check, indented) and "Not checked". A list saved before the checks were kept has no checks row.
-pub fn items(checks: &[String], view: &crate::list::View) -> Vec<Item> {
+/// What is `open` stands right under the headline: "No problems found." is not all there is to say
+/// then (CamCraftLabs#1618).
+pub fn items(checks: &[String], open: &[Item], view: &crate::list::View) -> Vec<Item> {
     let mut out = vec![Item::new(format!("{INFO_ROW}0"), none_found(), 0)];
+    out.extend_from_slice(open);
     if !checks.is_empty() {
         let label = machinability::summary::checks_label(checks.len());
         out.push(Item::new(CHECKS_ROW, label, 0));

@@ -16,6 +16,7 @@ mod turned;
 use machinability::brep::Brep;
 use machinability::geom::dot;
 use machinability::plan::Hold;
+use machinability::settings::six_axes;
 use machinability::{Settings, analyze, drafts};
 use plates::{gusset, plate, pocketed, pointed, taper};
 use shapes::tray;
@@ -88,7 +89,8 @@ fn pocket_walls_do_not_turn_the_stock() {
 }
 
 /// Each slanted side of these tapers has more area than the two ends together. The plate still
-/// lies along its ends: a vise closes on them, and both sides lean by half the taper.
+/// lies along its ends: a vise closes on them, and both sides lean by half the taper for a tool from
+/// the sides. The side of a tool from the top cuts them as they are (CamCraftLabs#1639).
 #[test]
 fn a_tapered_plate_lies_along_its_ends() {
     let up = &[[0.0, 0.0, 1.0]];
@@ -109,12 +111,14 @@ fn a_tapered_plate_lies_along_its_ends() {
             let on_ends = matches!(&a.setup_plan[0].hold,
                 Hold::Vise { faces } | Hold::WideVise { faces, .. }
                     if faces.contains(&2) && faces.contains(&4));
-            let odd = a.report.findings.iter();
+            let from_sides = rated(&b, &six_axes()[2..], deg);
+            let odd = from_sides.report.findings.iter();
             let odd: Vec<&str> = odd
                 .filter(|f| f.rule_id == "MACH-ODD-ANGLE")
                 .map(|f| f.what.as_str())
                 .collect();
-            if !on_ends || odd.is_empty() || !odd.iter().all(|w| w.contains(&lean)) {
+            let right = !odd.is_empty() && odd.iter().all(|w| w.contains(&lean));
+            if !on_ends || !right || has(&a, "MACH-ODD-ANGLE") {
                 let plan = &a.setup_plan_text;
                 fails.push(format!(
                     "{long} x {wide}/{narrow} at {deg}: {plan}; {odd:?}"

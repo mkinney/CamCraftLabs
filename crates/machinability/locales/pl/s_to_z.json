@@ -18,6 +18,9 @@
   "setups.sides.one": "{n} zamocowanie: {sides}",
   "setups.sides.other": "{n} zamocowań: {sides}",
   "setups.what": "do obróbki części potrzeba: {setups}",
+  "sharp.corner.little": "Narzędzie zostawia tu mniej niż {least} mm. Naroże mimo to się liczy, bo jego ścianki zmieniają kierunek o {deg} stopni lub więcej i coś może musieć do niego pasować; ten kąt to nasza własna granica.",
+  "sharp.corner.round": "promień wewnętrzny 0 mm, obok okrągłej ścianki",
+  "sharp.corner.short": "promień wewnętrzny 0 mm, obok ścianki zbyt krótkiej dla narzędzia",
   "sheet.corner.at": "w blasze {t} mm, jedno w pobliżu {at}",
   "sheet.corner.limit": "R{r} mm lub więcej (0.5 x t, co najmniej {least} mm)",
   "sheet.corner.measure": "R{r} mm",
@@ -301,6 +304,8 @@
   "web.edge.measure": "środek {centre} mm od boku ({ratio} x D)",
   "web.edge.why": "Jeśli śruba lub kołek przenosi tu obciążenie, krawędź może się wyrwać: odległość od krawędzi 1.5 x D to reguła wytrzymałości połączeń, a nie reguła skrawania. Otwór pod łożysko lub otwór przejściowy może być w porządku.",
   "web.measure": "przegroda {web} mm",
+  "web.not_measured": "Nie zmierzono ścianki: od D{d} w punkcie {at} do powierzchni {face}, około {web} mm. Kontrola mierzy tylko do płaskich powierzchni, walców i prostych stożków.",
   "web.pair.what": "między otworami D{a} w punkcie {at} i D{b} w punkcie {other} zostaje przegroda {web} mm",
-  "web.side.what": "między otworem D{d} w punkcie {at} a powierzchnią boczną {face} zostaje przegroda {web} mm"
+  "web.side.what": "między otworem D{d} w punkcie {at} a powierzchnią boczną {face} zostaje przegroda {web} mm",
+  "web.slot.what": "między zaokrąglonym rowkiem lub wycięciem D{d} w punkcie {at} a powierzchnią boczną {face} zostaje przegroda {web} mm"
 }

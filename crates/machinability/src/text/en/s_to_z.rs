@@ -24,6 +24,10 @@ pub const ENTRIES: Entries = &[
     ("setups.sides.one", "{n} setup: {sides}"),
     ("setups.sides.other", "{n} setups: {sides}"),
     ("setups.what", "the part needs {setups}"),
+    // A sharp inside corner: its measured value beside a round or a short wall, and one with little left.
+    ("sharp.corner.little", "The tool leaves less than {least} mm here. The corner still counts, because its walls change direction by {deg} degrees or more and something may have to fit into it; that angle is our own limit."),
+    ("sharp.corner.round", "inside radius 0 mm, beside a round wall"),
+    ("sharp.corner.short", "inside radius 0 mm, beside a wall too short for the tool"),
     // A part of bent sheet metal, its holes, tabs and corners. `t` is the sheet thickness, and the
     // blank is the flat piece before it is bent.
     ("sheet.corner.at", "in {t} mm sheet, one near {at}"),
@@ -342,6 +346,9 @@ pub const ENTRIES: Entries = &[
     ("web.edge.measure", "centre {centre} mm from the side ({ratio} x D)"),
     ("web.edge.why", "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine."),
     ("web.measure", "web {web} mm"),
+    // A sentence of its own: what the check could not measure, and why.
+    ("web.not_measured", "Wall not measured: from D{d} at {at} to face {face}, about {web} mm. The check measures only to flat faces, cylinders and plain cones."),
     ("web.pair.what", "holes D{a} at {at} and D{b} at {other} leave a web of {web} mm between them"),
     ("web.side.what", "hole D{d} at {at} leaves a web of {web} mm to side face {face}"),
+    ("web.slot.what", "rounded slot or cut D{d} at {at} leaves a web of {web} mm to side face {face}"),
 ];

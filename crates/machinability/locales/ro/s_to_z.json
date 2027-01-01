@@ -16,6 +16,9 @@
   "setups.sides.one": "{n} așezare: {sides}",
   "setups.sides.other": "{n} de așezări: {sides}",
   "setups.what": "piesa necesită {setups}",
+  "sharp.corner.little": "Scula lasă aici mai puțin de {least} mm. Colțul contează totuși, pentru că pereții lui își schimbă direcția cu {deg} grade sau mai mult și poate că ceva trebuie să intre în el; acest unghi este limita noastră.",
+  "sharp.corner.round": "rază interioară 0 mm, lângă un perete rotund",
+  "sharp.corner.short": "rază interioară 0 mm, lângă un perete prea scurt pentru sculă",
   "sheet.corner.at": "în tablă de {t} mm, unul lângă {at}",
   "sheet.corner.limit": "R{r} mm sau mai mult (0.5 x t, cel puțin {least} mm)",
   "sheet.corner.measure": "R{r} mm",
@@ -285,6 +288,8 @@
   "web.edge.measure": "centru la {centre} mm de latură ({ratio} x D)",
   "web.edge.why": "Dacă un șurub sau un știft preia sarcină aici, muchia se poate rupe: distanța de 1.5 x D până la muchie este o regulă de rezistență pentru îmbinări, nu o regulă de așchiere. Un alezaj pentru rulment sau un alezaj de trecere poate fi acceptabil.",
   "web.measure": "punte de material {web} mm",
+  "web.not_measured": "Perete nemăsurat: de la D{d} la {at} până la fața {face}, aproximativ {web} mm. Verificarea măsoară numai până la fețe plane, cilindri și conuri simple.",
   "web.pair.what": "găurile D{a} la {at} și D{b} la {other} lasă între ele o punte de material de {web} mm",
-  "web.side.what": "gaura D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}"
+  "web.side.what": "gaura D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}",
+  "web.slot.what": "canalul sau decupajul rotunjit D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}"
 }

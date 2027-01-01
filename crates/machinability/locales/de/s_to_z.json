@@ -16,6 +16,9 @@
   "setups.sides.one": "{n} Aufspannung: {sides}",
   "setups.sides.other": "{n} Aufspannungen: {sides}",
   "setups.what": "das Teil benötigt {setups}",
+  "sharp.corner.little": "Das Werkzeug lässt hier weniger als {least} mm stehen. Die Ecke zählt trotzdem, weil ihre Wände die Richtung um {deg} Grad oder mehr ändern und vielleicht etwas hineinpassen muss; dieser Winkel ist unsere eigene Grenze.",
+  "sharp.corner.round": "Innenradius 0 mm, neben einer runden Wand",
+  "sharp.corner.short": "Innenradius 0 mm, neben einer Wand, die für das Werkzeug zu kurz ist",
   "sheet.corner.at": "in {t} mm Blech, eine nahe {at}",
   "sheet.corner.limit": "R{r} mm oder mehr (0.5 x t, mindestens {least} mm)",
   "sheet.corner.measure": "R{r} mm",
@@ -285,6 +288,8 @@
   "web.edge.measure": "Mitte {centre} mm von der Seite ({ratio} x D)",
   "web.edge.why": "Wenn hier eine Schraube oder ein Stift Last trägt, kann die Kante ausreißen: Der Randabstand von 1.5 x D ist eine Festigkeitsregel für Verbindungen, keine Zerspanungsregel. Eine Lagerbohrung oder Freigangsbohrung kann in Ordnung sein.",
   "web.measure": "Steg {web} mm",
+  "web.not_measured": "Wand nicht gemessen: von D{d} bei {at} bis Fläche {face}, etwa {web} mm. Die Prüfung misst nur bis zu ebenen Flächen, Zylindern und einfachen Kegeln.",
   "web.pair.what": "Bohrungen D{a} bei {at} und D{b} bei {other} lassen zwischen sich einen Steg von {web} mm",
-  "web.side.what": "Bohrung D{d} bei {at} lässt einen Steg von {web} mm zur Seitenfläche {face}"
+  "web.side.what": "Bohrung D{d} bei {at} lässt einen Steg von {web} mm zur Seitenfläche {face}",
+  "web.slot.what": "gerundete Nut oder Aussparung D{d} bei {at} lässt einen Steg von {web} mm zur Seitenfläche {face}"
 }

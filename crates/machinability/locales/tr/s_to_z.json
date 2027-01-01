@@ -16,6 +16,9 @@
   "setups.sides.one": "{n} bağlama: {sides}",
   "setups.sides.other": "{n} bağlama: {sides}",
   "setups.what": "parça için gereken: {setups}",
+  "sharp.corner.little": "Takım burada {least} mm değerinden az malzeme bırakır. Köşe yine de sayılır, çünkü duvarları {deg} derece veya daha fazla yön değiştirir ve içine bir şeyin oturması gerekebilir; bu açı bizim kendi sınırımızdır.",
+  "sharp.corner.round": "iç yarıçap 0 mm, yuvarlak bir duvarın yanında",
+  "sharp.corner.short": "iç yarıçap 0 mm, takım için çok kısa bir duvarın yanında",
   "sheet.corner.at": "{t} mm sacda, biri {at} yakınında",
   "sheet.corner.limit": "R{r} mm veya daha büyük (0.5 x t, en az {least} mm)",
   "sheet.corner.measure": "R{r} mm",
@@ -285,6 +288,8 @@
   "web.edge.measure": "merkez, yan yüzden {centre} mm uzakta ({ratio} x D)",
   "web.edge.why": "Burada bir cıvata veya pim yük taşıyorsa kenar yırtılabilir: 1.5 x D kenar mesafesi bir kesme kuralı değil, bağlantılar için bir dayanım kuralıdır. Yatak deliğinde veya boşluklu delikte bu mesafe sorun olmayabilir.",
   "web.measure": "ince ara duvar {web} mm",
+  "web.not_measured": "Duvar ölçülmedi: D{d} ({at}) ile {face} numaralı yüz arası, yaklaşık {web} mm. Bu kontrol yalnızca düz yüzlere, silindirlere ve basit konilere kadar ölçer.",
   "web.pair.what": "D{a} delik ({at}) ile D{b} delik ({other}) arasında {web} mm'lik ince ara duvar kalıyor",
-  "web.side.what": "D{d} delik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor"
+  "web.side.what": "D{d} delik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor",
+  "web.slot.what": "D{d} yuvarlak kanal veya kesik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor"
 }

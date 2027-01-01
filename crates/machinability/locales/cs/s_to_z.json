@@ -18,6 +18,9 @@
   "setups.sides.one": "{n} upnutí: {sides}",
   "setups.sides.other": "{n} upnutí: {sides}",
   "setups.what": "součást potřebuje {setups}",
+  "sharp.corner.little": "Nástroj tu nechá méně než {least} mm. Roh se přesto počítá, protože jeho stěny mění směr o {deg} stupňů nebo více a něco do něj může muset zapadnout; tento úhel je naše vlastní mez.",
+  "sharp.corner.round": "vnitřní poloměr 0 mm, vedle kruhové stěny",
+  "sharp.corner.short": "vnitřní poloměr 0 mm, vedle stěny příliš krátké pro nástroj",
   "sheet.corner.at": "v plechu {t} mm, jeden poblíž {at}",
   "sheet.corner.limit": "R{r} mm nebo více (0.5 x t, nejméně {least} mm)",
   "sheet.corner.measure": "R{r} mm",
@@ -301,6 +304,8 @@
   "web.edge.measure": "střed {centre} mm od boku ({ratio} x D)",
   "web.edge.why": "Pokud zde šroub nebo kolík přenáší zatížení, hrana se může vytrhnout: vzdálenost 1.5 x D od hrany je pevnostní pravidlo pro spoje, ne pravidlo pro obrábění. Díra pro ložisko nebo průchozí díra může být v pořádku.",
   "web.measure": "přepážka {web} mm",
+  "web.not_measured": "Stěna není změřena: od D{d} v {at} k ploše {face}, asi {web} mm. Kontrola měří jen k rovinným plochám, válcům a jednoduchým kuželům.",
   "web.pair.what": "díry D{a} v {at} a D{b} v {other} nechávají mezi sebou přepážku {web} mm",
-  "web.side.what": "díra D{d} v {at} nechává přepážku {web} mm k boční ploše {face}"
+  "web.side.what": "díra D{d} v {at} nechává přepážku {web} mm k boční ploše {face}",
+  "web.slot.what": "zaoblená drážka nebo výřez D{d} v {at} nechává přepážku {web} mm k boční ploše {face}"
 }

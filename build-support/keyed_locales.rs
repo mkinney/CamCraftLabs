@@ -9,11 +9,12 @@
 //! object of id to text.
 //! Provenance: our own code; serde_json is already a dependency of these crates.
 
+use super::inputs;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// The texts by id of each language, with its tag in lower case.
 type Languages = Vec<(String, BTreeMap<String, String>)>;
@@ -21,24 +22,17 @@ type Languages = Vec<(String, BTreeMap<String, String>)>;
 /// The code of `LANGUAGES: &[(tag, own name)]`, and of `ENGLISH: Entries` when the folder has an
 /// `en.json`; and the texts of the other languages.
 pub fn read(dir: &Path) -> Result<(String, Languages), Box<dyn Error>> {
-    println!("cargo:rerun-if-changed={}", dir.display());
-    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map_err(|e| format!("{}: {e}", dir.display()))?
-        .map(|entry| entry.map(|e| e.path()))
-        .collect::<Result<_, _>>()?;
-    files.sort();
     let mut languages = Vec::new();
     let mut english = String::new();
     let mut names = String::from("pub const LANGUAGES: &[(&str, &str)] = &[\n");
-    for path in &files {
+    for path in &inputs::folder(dir)? {
         let at = path.display();
-        println!("cargo:rerun-if-changed={at}");
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
             return Err(format!("{at}: not a .json file").into());
         }
         let tag = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-        let all: BTreeMap<String, Value> = serde_json::from_str(&std::fs::read_to_string(path)?)
-            .map_err(|e| format!("{at}: {e}"))?;
+        let all: BTreeMap<String, Value> =
+            serde_json::from_str(&inputs::text(path)?).map_err(|e| format!("{at}: {e}"))?;
         if tag == "en" {
             // A static, as in tables.rs: a constant would be compiled in at each use.
             writeln!(

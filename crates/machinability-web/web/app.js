@@ -6,7 +6,7 @@
 
 import { nearAxes } from "./boxes.js";
 import { CATALOGS } from "./catalogs.js";
-import { cleanItem } from "./clean.js";
+import { cleanItem, showNotMeasured } from "./clean.js";
 import { INTENT_SET, PLUGIN_TIP, designToStep } from "./design-file.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
@@ -97,6 +97,7 @@ function showResult(r, opts) {
   $("fix-all-outcome").hidden = true;
   rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone));
   showClean(a.report.findings.length === 0);
+  showNotMeasured(document, $("not-measured"), a.not_measured ?? []);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);
   live($("fix-radius"), (field) => {

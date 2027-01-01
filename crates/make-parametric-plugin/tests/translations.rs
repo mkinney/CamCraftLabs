@@ -4,6 +4,9 @@
 //! only a translation has is not an error: it shows nowhere, and a mistyped key is found as the
 //! missing one.
 
+#[path = "../../../build-support/review.rs"]
+mod review;
+
 use make_parametric_plugin::text::{self, CATALOGS, NOTE};
 use std::collections::BTreeSet;
 use std::fs;
@@ -92,14 +95,17 @@ fn each_workshop_summary_fits_the_card() {
 }
 
 #[test]
-fn each_translation_says_that_it_is_not_reviewed() {
+fn each_translation_says_whether_a_native_speaker_reviewed_it() {
     assert!(!text::catalog("en").contains_key(NOTE));
     for lang in translated() {
-        let note = text::catalog(lang).get(NOTE).and_then(|v| v.as_str());
-        assert!(
-            note.is_some_and(|n| n.contains("Not reviewed by a native speaker")),
-            "{lang}.json: {NOTE}"
-        );
+        // CamCraftLabs#1633: the note has a word on the review, one of the two words of
+        // build-support/review.rs.
+        let Some(note) = text::catalog(lang).get(NOTE).and_then(|v| v.as_str()) else {
+            panic!("{lang}.json has no {NOTE}");
+        };
+        if let Err(why) = review::reviewed(note) {
+            panic!("{lang}.json: {NOTE}: {why}");
+        }
     }
 }
 

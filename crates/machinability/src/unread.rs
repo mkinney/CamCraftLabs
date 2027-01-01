@@ -10,7 +10,7 @@ use crate::geom::V;
 use crate::rules::{Hit, HitSpec, Rules, hit, rules};
 use crate::settings::Settings;
 use crate::text::{face_near, full_stop, language, sentences, t, tr};
-use crate::{groups, summary};
+use crate::{groups, hole_edge, summary};
 use findings::letters::lower_first;
 use findings::{Finding, Report, Severity};
 use std::collections::BTreeSet;
@@ -115,7 +115,13 @@ fn no_numbers(faces: &[usize]) -> String {
 }
 
 /// What could not be judged, as one sentence: each check that found something, with its faces.
-fn not_judged(rules: &Rules, unread: &[usize], held: &[(Finding, Mark)]) -> String {
+/// `unmeasured`: a wall beside a hole was met and not measured (CamCraftLabs#1618).
+fn not_judged(
+    rules: &Rules,
+    unread: &[usize],
+    held: &[(Finding, Mark)],
+    unmeasured: bool,
+) -> String {
     let mut list: Vec<(&str, BTreeSet<usize>)> = Vec::new();
     for (f, m) in held {
         let id = f.rule_id.as_str();
@@ -123,6 +129,9 @@ fn not_judged(rules: &Rules, unread: &[usize], held: &[(Finding, Mark)]) -> Stri
             Some((_, all)) => all.extend(&m.faces),
             None => list.push((id, m.faces.iter().copied().collect())),
         }
+    }
+    if unmeasured && list.iter().all(|(id, _)| *id != hole_edge::RULE) {
+        list.push((hole_edge::RULE, BTreeSet::new()));
     }
     let titled = list.iter().filter_map(|(id, all)| {
         let title = lower_first(language(), &rules.rules.get(*id)?.title);
@@ -150,7 +159,9 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let found = found.zip(std::mem::take(&mut a.marks));
     let (stand, held): (Vec<_>, Vec<_>) =
         found.partition(|(f, m)| stands(&f.rule_id, &m.faces, &beside));
-    let held = not_judged(&rules, &a.unread, &held);
+    // The way to such a wall is a ray, and its "about" is a number: an unread face can change both.
+    let unmeasured = !std::mem::take(&mut a.not_measured).is_empty();
+    let held = not_judged(&rules, &a.unread, &held, unmeasured);
 
     let stand = stand.into_iter().map(|(f, m)| (f, m.faces, m.at));
     let mut hits: Vec<(Finding, Vec<usize>, V)> = stand.collect();

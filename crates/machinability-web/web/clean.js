@@ -9,6 +9,20 @@ export const NO_PROBLEMS = mark("No problems found.");
 
 export const checksLabel = (n) => tn(n, "What was checked ({n} check)", "What was checked ({n} checks)");
 
+// What a check met and could not measure (CamCraftLabs#1618), above the list with or without
+// findings, so that "No problems found." does not stand alone. list: its <ul>; said: the analysis's
+// `not_measured`, in the language of the page.
+export function showNotMeasured(doc, list, said) {
+  list.replaceChildren(
+    ...said.map((text) => {
+      const li = doc.createElement("li");
+      li.textContent = text;
+      return li;
+    }),
+  );
+  list.hidden = said.length === 0;
+}
+
 // doc: the page's document (a stand-in in the tests); checks: the analysis's `checks`.
 export function cleanItem(doc, checks) {
   const make = (tag, cls = "", text = "") => {
