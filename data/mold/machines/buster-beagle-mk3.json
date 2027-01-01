@@ -17,6 +17,12 @@
       "open": "OPEN-972-PRESS-LIMITS",
       "checked": false
     },
+    "mounting": {
+      "text": "the mold stands centered under the nozzle in a 4 in drill press vise",
+      "src": "w-buster-beagle-plan",
+      "page": "plan p. 28 and 30, read 2026-12-31",
+      "checked": true
+    },
     "injection_pressure": {
       "open": "OPEN-972-PRESS-LIMITS",
       "checked": false
