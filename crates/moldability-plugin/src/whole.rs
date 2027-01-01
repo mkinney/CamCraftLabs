@@ -193,7 +193,8 @@ pub fn or_whole(bodies: &[(Listed, f64)]) -> Result<(Brep, bool), String> {
     }
 }
 
-/// Says in `checked` that the part was read as one face: a line of the reply and of the tab All.
+/// Says in `checked` that the part was read as one face: a line of the reply, and a sentence that
+/// keeps the part from "Ready to make", because its stretch is not measured (steps/open.rs).
 pub fn tell(checked: &mut crate::Checked) {
     let line = t("silicone.whole").to_string();
     checked.reply["whole_mesh"] = Value::Bool(true);
@@ -208,5 +209,5 @@ pub fn tell(checked: &mut crate::Checked) {
     {
         f["faces"] = Value::Array(Vec::new());
     }
-    checked.panel.details.push(line);
+    checked.panel.steps.open.push(line);
 }

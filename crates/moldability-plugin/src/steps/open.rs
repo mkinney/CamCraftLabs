@@ -4,6 +4,7 @@
 
 use crate::text::{t, tf};
 use findings::Severity;
+use mold::air_text::volume_text;
 use mold::silicone_check::is_silicone_check as is_silicone;
 use mold::{Check, Settings, cast, material, rotational, rubber, snap};
 
@@ -37,15 +38,16 @@ pub fn open(c: &Check, s: &Settings) -> Result<Vec<String>, String> {
     if !injection && !s.cosmetic_faces.is_empty() {
         out.push(t("step.open.show").into());
     }
-    if cast::is_casting(&c.process) && s.texture_depth.is_some() {
+    if (cast::is_casting(&c.process) || is_silicone(&c.process)) && s.texture_depth.is_some() {
         out.push(t("step.open.texture").into());
     }
     Ok(out)
 }
 
 /// What the check for a silicone mold could not judge (CamCraftLabs#961): a built mold that could
-/// not be looked at, a stretch with no elongation at break that holds, and a shape under the part
-/// that the board closes, so that the mold does not form it.
+/// not be looked at, a stretch with no elongation at break that holds, a shape that the mold does
+/// not form (the board closes it, or one of the two liquids does not get there), and a pocket that
+/// is too small to measure.
 fn silicone(c: &Check, s: &Settings, out: &mut Vec<String>) {
     if let Some(reason) = &s.silicone.built_refused {
         out.push(tf("step.open.built", &[("reason", reason)]));
@@ -61,6 +63,18 @@ fn silicone(c: &Check, s: &Settings, out: &mut Vec<String>) {
     if facts.board_cm3 > 0.0 {
         let volume = format!("{:.2}", facts.board_cm3);
         out.push(tf("step.open.board", &[("volume", &volume)]));
+    }
+    for (cm3, id) in facts
+        .closed_cm3
+        .into_iter()
+        .zip(["step.open.closed", "step.open.unfilled"])
+    {
+        if cm3 > 0.0 {
+            out.push(tf(id, &[("volume", &volume_text(cm3))]));
+        }
+    }
+    if facts.small_pockets > 0 {
+        out.push(tf("step.open.small", &[("n", &facts.small_pockets)]));
     }
 }
 

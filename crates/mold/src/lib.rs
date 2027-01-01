@@ -41,7 +41,7 @@ mod air_crowns;
 mod air_fine;
 mod air_level;
 mod air_mesh;
-mod air_text;
+pub mod air_text;
 mod air_width;
 mod axis;
 pub mod boss_gaps;

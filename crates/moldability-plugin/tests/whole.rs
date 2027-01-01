@@ -82,6 +82,10 @@ fn only_the_check_for_a_silicone_mold_takes_it() {
     for f in c.reply["findings"].as_array().into_iter().flatten() {
         assert_eq!(f["faces"], json!([]), "{f}");
     }
+    // Its stretch is not measured, so nothing found is not "Ready to make".
+    let steps = &c.panel.steps;
+    assert!(steps.open.iter().any(|x| x.contains("as one surface")));
+    assert_eq!(steps.top()[0], "Not ready: check incomplete");
     assert!(ask("injection", "pp").is_err());
     // The same block in the order of its faces says nothing of it.
     let s = settings(&json!({"process": "resin-silicone", "material": "resin-own", "pull": "+z"}))

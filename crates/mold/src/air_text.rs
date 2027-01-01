@@ -15,7 +15,7 @@ const FINE_CM3: f64 = 0.1;
 const LEAST_CM3: f64 = 0.005;
 
 /// `3.60 cm3`; a small volume has three decimals, and a very small one is not shown as 0.00.
-pub(crate) fn volume_text(cm3: f64) -> String {
+pub fn volume_text(cm3: f64) -> String {
     if cm3 > 0.0 && cm3 < LEAST_CM3 {
         t("air.volume.small").to_string()
     } else if cm3 > 0.0 && cm3 < FINE_CM3 {

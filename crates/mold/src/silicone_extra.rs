@@ -305,7 +305,7 @@ pub fn filled_stretch(found: &mut [findings::Finding], ask: &SiliconeAsk) {
 
 /// Why the stretch of an undercut was compared with nothing that holds: "unknown" when a layer has
 /// no elongation at break, "fresh" when the silicone carries filler and only the fresh silicone's
-/// value is known. None without an undercut, and when every layer has a value that holds.
+/// value is known for a layer, the backing too. None without an undercut, and when every layer has a value that holds.
 pub fn stretch_open(
     ask: &SiliconeAsk,
     st: &crate::stretch::Stretch,
@@ -319,7 +319,22 @@ pub fn stretch_open(
     if !s.silicone.iter().chain(&s.backing).all(known) {
         return Some("unknown");
     }
-    (ask.silicone_filled && ask.elongation_pct.is_none()).then_some("fresh")
+    let fresh =
+        ask.elongation_pct.is_none() || s.backing.is_some() && ask.backing_elongation_pct.is_none();
+    (ask.silicone_filled && fresh).then_some("fresh")
+}
+
+/// The lines of what the trapped air does not cover: what the board closes, and the high points
+/// that are not measured.
+pub fn missed_lines(facts: &crate::silicone_check::Facts) -> Vec<String> {
+    let mut out = Vec::new();
+    if facts.board_cm3 > 0.0 {
+        out.push(tr!("silicone.check.board", volume = f2(facts.board_cm3)));
+    }
+    if facts.small_pockets > 0 {
+        out.push(tr!("silicone.check.small", n = facts.small_pockets));
+    }
+    out
 }
 
 /// The heading of the backing's own pour.

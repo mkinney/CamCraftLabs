@@ -102,6 +102,11 @@ pub struct Facts {
     pub level_roof_cm2: [f64; 2],
     /// Space under the master that the board closes, cm3.
     pub board_cm3: f64,
+    /// Space that the silicone, then what is cast, cannot reach at all, cm3: a closed void, and a
+    /// body that is not joined to the opening.
+    pub closed_cm3: [f64; 2],
+    /// High points of both pours with a pocket too low or too narrow to measure.
+    pub small_pockets: usize,
     /// False when the stretch round the outside could not be measured.
     pub stretch_measured: bool,
     pub most_stretch_pct: f64,
@@ -202,16 +207,7 @@ fn shape_lines(a: &Air, s: &Stretch, facts: &Facts) -> Vec<String> {
             out.push(tr!(id, area = f1(pour.level_roof_cm2)));
         }
     }
-    if a.silicone.board_cm3 > 0.0 {
-        out.push(tr!(
-            "silicone.check.board",
-            volume = f2(a.silicone.board_cm3)
-        ));
-    }
-    let small = a.silicone.small.len() + a.fill.small.len();
-    if small > 0 {
-        out.push(tr!("silicone.check.small", n = small));
-    }
+    out.extend(extra::missed_lines(facts));
     out.push(if !s.measured {
         t("silicone.check.stretch.unmeasured").to_string()
     } else if s.necks.is_empty() {
@@ -319,6 +315,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         air_cm3,
         level_roof_cm2: [a.silicone.level_roof_cm2, a.fill.level_roof_cm2],
         board_cm3: a.silicone.board_cm3,
+        closed_cm3: [a.silicone.closed_cm3, a.fill.closed_cm3],
+        small_pockets: a.silicone.small.len() + a.fill.small.len(),
         stretch_measured: st.measured,
         most_stretch_pct: st.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max),
         stretch_open: extra::stretch_open(ask, &st, &stretch_settings),
