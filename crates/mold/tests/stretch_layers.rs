@@ -208,7 +208,7 @@ fn a_layer_with_no_elongation_is_said_to_be_missing_and_does_not_hide_the_other(
     let (severity, limit, _) = finding(&s);
     assert_eq!(severity, Severity::Note);
     assert!(
-        limit.contains("known for soft: give --backing-elongation"),
+        limit.contains("known for soft, so its stretch is compared with nothing"),
         "{limit}"
     );
     assert!(

@@ -226,8 +226,40 @@ pub fn amount_lines(a: &Amounts, ask: &SiliconeAsk, level_mm: f64, cast: &str) -
     out
 }
 
+/// The findings of the built mold among those of the part, most serious first. Each gets a mark
+/// without faces, so that a finding and its mark keep one place in their lists.
+pub fn with_built(
+    found: Vec<findings::Finding>,
+    marks: Vec<crate::check::Mark>,
+    ask: &SiliconeAsk,
+) -> (Vec<findings::Finding>, Vec<crate::check::Mark>) {
+    let mut all: Vec<_> = found.into_iter().zip(marks).collect();
+    all.extend(ask.built.iter().map(|f| {
+        let mark = crate::check::Mark {
+            rule_id: f.rule_id.clone(),
+            faces: Vec::new(),
+            at: [0.0; 3],
+        };
+        (f.clone(), mark)
+    }));
+    all.sort_by_key(|(f, _)| f.severity);
+    all.into_iter().unzip()
+}
+
+/// The lines of the layer over the part and of the box: that the layer is the default when none
+/// was given, and what a vacuum on the poured box needs.
+pub fn headroom(ask: &SiliconeAsk, level_mm: f64) -> Vec<String> {
+    let mut out = Vec::new();
+    if ask.over_mm.is_none() {
+        let mm = f1(crate::silicone_check::OVER_MM);
+        out.push(tr!("silicone.check.over.default", mm = mm));
+    }
+    out.extend(box_headroom(ask, level_mm));
+    out
+}
+
 /// What a vacuum on the poured box needs: the box twice as high as the silicone.
-pub fn headroom(ask: &SiliconeAsk, level_mm: f64) -> Option<String> {
+fn box_headroom(ask: &SiliconeAsk, level_mm: f64) -> Option<String> {
     if !ask.vacuum_in_box {
         return None;
     }

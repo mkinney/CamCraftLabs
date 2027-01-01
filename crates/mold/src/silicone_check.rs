@@ -373,7 +373,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
 
     let (mut found, marks) = gathered(file, brep, &a, &st);
     extra::filled_stretch(&mut found, ask);
-    found.extend(ask.built.iter().cloned());
+    let (found, marks) = extra::with_built(found, marks, ask);
     let report = Report::new(found);
     let rating = crate::score::rate(&report.findings, &crate::score::weights()?);
     Ok(Check {

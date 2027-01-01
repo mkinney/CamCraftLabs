@@ -13,6 +13,7 @@
         "process": "resin-silicone",
         "finding_count": 1,
         "rules": {"RESIN-INSERT": 1},
+        "rating": {"verdict": "costly"},
         "mold": {
           "schema": 1,
           "checked": true,

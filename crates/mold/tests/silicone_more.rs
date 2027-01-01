@@ -307,7 +307,8 @@ fn the_mold_is_filled_a_way_of_its_own() {
 }
 
 /// What a look at the built mold found is a finding of the check: the rating, the list and the
-/// shop report count it, after the part's own findings, whose faces stay theirs.
+/// shop report count it, in the order of the list (most serious first), and the part's own findings
+/// keep their faces.
 #[test]
 fn a_finding_of_the_built_mold_counts_in_the_check_of_its_part() {
     let alone = check("grooved-ring", [0.0, 0.0, 1.0], SiliconeAsk::default());
@@ -320,13 +321,52 @@ fn a_finding_of_the_built_mold_counts_in_the_check_of_its_part() {
         ..SiliconeAsk::default()
     };
     let both = check("grooved-ring", [0.0, 0.0, 1.0], ask);
-    let n = alone.report.findings.len();
-    assert_eq!(both.report.findings[..n], alone.report.findings[..]);
-    assert_eq!(both.report.findings[n..], [of_mold]);
-    assert_eq!(both.marks.len(), alone.marks.len());
+    // The part's finding is a note, so what will fail in the mold stands before it.
+    assert_eq!(both.report.findings[0], of_mold);
+    assert_eq!(both.report.findings[1..], alone.report.findings[..]);
+    assert_eq!(both.marks.len(), both.report.findings.len());
+    assert!(both.marks[0].faces.is_empty() && both.marks[0].rule_id == "RESIN-INSERT");
+    for (with, before) in both.marks[1..].iter().zip(&alone.marks) {
+        assert_eq!(
+            (&with.rule_id, &with.faces),
+            (&before.rule_id, &before.faces)
+        );
+    }
     assert!(both.rating.score < alone.rating.score);
     assert_ne!(both.rating.verdict, alone.rating.verdict);
     let shop = mold::shop::report(&both, &[]);
     let text = format!("{shop:?}");
     assert!(text.contains("Insert 1: inside the part"), "{text}");
+}
+
+/// The layer of silicone over the part is 12.7 mm when none is given, and a line says so.
+#[test]
+fn the_default_layer_over_the_part_is_said() {
+    let lines = |ask| {
+        let c = check("grooved-ring", [0.0, 0.0, 1.0], ask);
+        c.silicone.expect("facts").lines.join("\n")
+    };
+    let plain = lines(SiliconeAsk::default());
+    assert!(plain.contains("12.7 mm is taken"), "{plain}");
+    let given = lines(SiliconeAsk {
+        over_mm: Some(20.0),
+        ..SiliconeAsk::default()
+    });
+    assert!(!given.contains("is taken"), "{given}");
+}
+
+/// The options of a silicone mold are refused for another process: they would be ignored there.
+#[test]
+fn the_silicone_options_are_refused_for_another_process() {
+    let ask = SiliconeAsk {
+        silicone: Some("mold-star-30".into()),
+        ..SiliconeAsk::default()
+    };
+    assert!(ask.only_for(PROCESS).is_ok());
+    let said = ask.only_for("injection").expect_err("refused");
+    assert!(
+        said.contains("--process resin-silicone") && said.contains("injection"),
+        "{said}"
+    );
+    assert!(SiliconeAsk::default().only_for("injection").is_ok());
 }

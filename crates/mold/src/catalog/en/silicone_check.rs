@@ -57,6 +57,7 @@ pub const ENTRIES: Entries = &[
     ("silicone.check.limits", "This is not a flow simulation and not a stress analysis. The trapped air is found from the shape alone. The bubble sizes are an estimate for a liquid that stays as thin as when it was mixed, and bubbles that cling to a surface, which make the small pits on a casting, are not covered."),
     ("silicone.check.make_refused", "Make mold builds no silicone mold here. The command line does: mold make with the process resin-silicone builds the block of silicone round the part."),
     ("silicone.check.missing", "{liquid}: no bubble sizes, because these are not known: {values}. Type them in Settings, from the data sheet or the label. They are never taken from another product."),
+    ("silicone.check.over.default", "No thickness of the silicone over the part was given: {mm} mm is taken."),
     ("silicone.check.own.filled", "Your own filled mix (plaster, concrete, metal powder in resin)"),
     ("silicone.check.own.resin", "Your own casting resin (epoxy, polyurethane): type its values"),
     ("silicone.check.pigment", "The viscosity is of the clear resin. Color powder such as mica makes it thicker and can settle."),

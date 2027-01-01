@@ -44,7 +44,7 @@ fn checked(params: &Value) -> Result<Looked, PluginError> {
         return Err(PluginError::Unsupported(t("error.direct.mesh").into()));
     }
     // A piece that is too large for the memory is refused here, as a part is (memory.rs).
-    let (memory, plain) = (limits::memory(), mold::Settings::default());
+    let (mut memory, plain) = (limits::memory(), mold::Settings::default());
     for (name, one) in names.iter().zip(all) {
         // A piece whose mesh comes in another order than its faces is read by its smooth patches
         // (whole.rs): the check asks of each face whether it lies on the master.
@@ -52,6 +52,9 @@ fn checked(params: &Value) -> Result<Looked, PluginError> {
             .or_else(|first| crate::whole::in_patches(&one.0).map_err(|_| first))
             .map_err(PluginError::Unsupported)?;
         crate::memory::check(&brep, &plain, Some(memory)).map_err(PluginError::Unsupported)?;
+        // All pieces are held at once: what this one needs is not there for the next.
+        let held = crate::memory::need(&brep, &plain).saturating_sub(crate::memory::FIXED_BYTES);
+        memory.free = memory.free.saturating_sub(held);
         read.insert(name.clone(), brep);
     }
     found(&ask, &read).map_err(PluginError::Unsupported)

@@ -83,6 +83,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 mold::settings::process_and_material(process.as_deref(), material.as_deref())?;
             s.process = p;
             s.material = m;
+            s.silicone.only_for(&s.process)?;
             let file = file.ok_or(t("cli.check.usage"))?;
             let (c, press) = match machine.as_deref() {
                 Some(m) => mold::press::check_file(&file, &s, m).map(|(c, p)| (c, Some(p)))?,

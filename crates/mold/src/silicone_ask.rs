@@ -145,6 +145,18 @@ fn positive(x: Option<f64>, what: &'static str) -> Result<(), String> {
 }
 
 impl SiliconeAsk {
+    /// Refuses the options of a silicone mold for another process, where they would be ignored.
+    pub fn only_for(&self, process: &str) -> Result<(), String> {
+        let given = self.silicone.is_some() || self.backing.is_some() || self.all_directions;
+        if given && !crate::silicone_check::is_silicone_check(process) {
+            return Err(crate::catalog::tr!(
+                "cli.check.silicone_only",
+                process = process
+            ));
+        }
+        Ok(())
+    }
+
     /// The same with the ids as the table has them: trimmed and in lower case.
     pub fn normal(&self) -> SiliconeAsk {
         let id = |x: &Option<String>| x.as_ref().map(|x| x.trim().to_ascii_lowercase());

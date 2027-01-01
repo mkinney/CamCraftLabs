@@ -240,6 +240,7 @@
   "make.refused": "The mold does not fit ({rule}): {what}",
   "make.three_plate": "Made the mold: block {x} x {y} x {z} mm, {cuts} cuts, split into three plates. Undo to go back.",
   "make.two_plate": "Made the mold: block {x} x {y} x {z} mm, {cuts} cuts, split at the parting plane. Undo to go back.",
+  "mold.built.apart": "{name} does not lie on the part, so its silicone is not measured.",
   "mold.built.bodies": "A silicone mold stands in the design, found by the names of its bodies. Checked as the part: {part}. Silicone: {silicone}. Rigid inserts: {inserts}. Shell and box pieces: {shell}.",
   "mold.built.failed": "The built mold was not checked: {error} {todo}",
   "mold.built.finding": "Built mold: {what}. Measured: {measured}. {fix}",

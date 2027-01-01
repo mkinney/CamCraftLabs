@@ -84,6 +84,16 @@ fn the_lines_say_the_thinnest_silicone_and_each_finding() {
             "Built mold: Shell half does not come off freely. Measured: 0.3 mm in the way. Pull the half another way."
         ]
     );
+    // A piece that does not lie on the part was not measured, and a line says so.
+    let apart = json!({"checked": true, "findings": [], "silicone": [
+        {"name": "Silicone", "cavity": [3, 4], "thinnest": {"mm": 4.0}},
+        {"name": "Silicone spare", "cavity": [], "thinnest": null}]});
+    let said = lines(&apart);
+    assert_eq!(said.len(), 3);
+    assert_eq!(
+        said[1],
+        "Silicone spare does not lie on the part, so its silicone is not measured."
+    );
     let refused = json!({"checked": false, "error": "No body Lid.", "what_to_do": "Name it."});
     assert_eq!(
         lines(&refused),

@@ -109,6 +109,12 @@ pub fn lines(reply: &Value) -> Vec<String> {
     };
     let mut out = Vec::new();
     for piece in list("silicone") {
+        // A piece that does not lie on the part has no cavity: nothing of it was measured.
+        if piece["cavity"].as_array().is_some_and(Vec::is_empty) {
+            let name = text(&piece, "name");
+            out.push(tf("mold.built.apart", &[("name", &name)]));
+            continue;
+        }
         if let Some(mm) = piece.pointer("/thinnest/mm").and_then(Value::as_f64) {
             let (name, mm) = (text(&piece, "name"), plugin_panel::mm(mm));
             out.push(tf("mold.built.thinnest", &[("name", &name), ("mm", &mm)]));

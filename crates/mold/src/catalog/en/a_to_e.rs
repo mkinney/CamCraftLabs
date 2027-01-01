@@ -91,6 +91,7 @@ pub const ENTRIES: Entries = &[
     // The command line of `mold check` and `mold render`. Commands, options, ids, file formats and the
     // words in capitals for a value (`MM`, `FILE`) are typed as they stand here, in every language.
     ("cli.argument", "unknown argument {argument}"),
+    ("cli.check.silicone_only", "--silicone, --backing and --all-directions are for a silicone mold (--process resin-silicone), not for {process}"),
     ("cli.check.usage", "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
