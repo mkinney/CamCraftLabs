@@ -5,6 +5,7 @@ use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, add, cross, dot, len, scale, sub, unit};
+use crate::hole_wall::SLACK;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, f2, faces_near, tr};
@@ -16,9 +17,6 @@ const SHARE: f64 = 0.25;
 /// from the axis of the outside. Their wall is then the difference of their radii: the rays run
 /// between the flats of the mesh, which makes a wall of 1.00 mm read 0.99 (CamCraftLabs#1621).
 const ONE_AXIS: f64 = 5e-3;
-/// A wall this much under the limit (mm) still counts as the limit, as for a hole (hole_small.rs):
-/// radii of a file in inches are rounded, and 1.00 mm comes out as 0.999998 (CamCraftLabs#1621).
-const SLACK: f64 = 1e-3;
 
 /// True when the axis of the bore `g` is that of the round face `outside` over the whole length of
 /// the bore. Any point of the axis of `outside` as its origin gives the same answer.

@@ -7,11 +7,10 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
-use crate::cones::{self, InHole};
-use crate::cyl::CylGroup;
+use crate::cones::{self, Holes, InHole};
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
-use crate::geom::dot;
+use crate::geom::{dot, scale};
 use crate::rules::{FLAT_CHAMFER, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
 use crate::text::{f0, f1, face_near, sentences, tr};
@@ -76,7 +75,7 @@ pub struct Chamfers {
 
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
-    let holes = cones::holes(brep);
+    let holes = Holes::new(brep);
     for c in edgegeo::chamfers(brep, &s.directions) {
         match cut(rules, (brep, &holes), acc, set, s, &c) {
             Some(Cut::Tool(t)) => out.tools.push(t),
@@ -101,7 +100,7 @@ enum Cut {
 
 fn cut(
     rules: &Rules,
-    (brep, holes): (&Brep, &[CylGroup]),
+    (brep, holes): (&Brep, &Holes),
     acc: &Access,
     set: &[usize],
     s: &Settings,
@@ -111,17 +110,14 @@ fn cut(
     let within = c.axis.and_then(|a| cones::in_hole(brep, holes, c.face, a));
     let sink = within.is_some();
     let ks = reaching(acc, c.face, set, s);
-    // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
-    // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
+    // The tilt of the face from a direction; that of a cone from its own axis, along which the
+    // direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat or by the
+    // side of an end mill: not a chamfer.
     let tilt = |k: usize| -> Option<f64> {
         let d = s.directions[k];
-        if let Some(a) = c.axis
-            && dot(a, d).abs() < 0.9999
-        {
-            return None;
-        }
         let normal = match c.axis {
-            Some(_) => cones::tilt_cos(brep, c.face, d)?,
+            Some(a) if dot(a, d).abs() < 0.9999 => return None,
+            Some(a) => cones::tilt_cos(brep, c.face, scale(a, dot(a, d).signum()))?,
             None => dot(face.normal, d),
         };
         let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();

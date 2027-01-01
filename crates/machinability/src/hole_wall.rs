@@ -33,8 +33,8 @@ pub(crate) const UPRIGHT: f64 = 0.01;
 /// that is open at one side lies a bit off the side in some files.
 pub(crate) const MEET: f64 = 1e-3;
 const MEET_OPEN: f64 = 1e-2;
-/// A wall this much under the limit (mm) still counts as the limit: radii of a file in inches are
-/// rounded.
+/// A wall or a hole this much beyond the limit (mm) still counts as the limit: radii of a file in
+/// inches are rounded, and 1.00 mm comes out as 0.999998 (CamCraftLabs#1621).
 pub(crate) const SLACK: f64 = 1e-3;
 /// The mesh of a face that is measured on its mesh may be this far off (mm).
 pub(crate) const MESH: f64 = 0.1;
