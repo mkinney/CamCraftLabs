@@ -112,7 +112,8 @@ The findings are RESIN-AIR and RESIN-STRETCH. The reply also has `silicone`:
 | `silicone.board_cm3` | number: space under the master that the board closes |
 | `silicone.closed_cm3` | two numbers: space that the silicone cannot reach at all (a closed void), then space that what is cast cannot reach (a body that is not joined to the opening). Over 0 the panel says "Not ready: check incomplete" |
 | `silicone.small_pockets` | number: high points of both pours with a pocket too low or too narrow to measure. Over 0 the panel says "Not ready: check incomplete" |
-| `silicone.stretch_measured`, `silicone.most_stretch_pct` | whether the stretch could be measured, and the most |
+| `silicone.stretch_measured`, `silicone.most_stretch_pct` | whether the stretch round the outside could be measured, and the most. When it could not, the panel says "Not ready: check incomplete" |
+| `silicone.stretch_held` | number: faces in a hole, a pocket or a hollow that hold the silicone, where the stretch is not measured. Over 0 the panel says "Not ready: check incomplete" |
 | `silicone.stretch_open` | null when the stretch was compared with an elongation at break that holds, or when there is no undercut; `"unknown"` when a layer has no elongation at break; `"fresh"` when the silicone carries filler and only the fresh silicone's value is known for a layer. With either word the panel says "Not ready: check incomplete" |
 | `silicone.silicone`, `silicone.cast` | each: `name`, `viscosity_cp`, `pot_life_min`, `density_g_cm3` (number or null), `sources`, `missing` (of `viscosity`, `pot_life`, `density`), `depth_mm`, and `estimate` (`stays_under_mm`, `leaves_over_mm`, `gap_mm`) or null. `cast` is null for a filled mix |
 | `silicone.filled` | true when what is cast is a filled mix: the checks of the shape only |

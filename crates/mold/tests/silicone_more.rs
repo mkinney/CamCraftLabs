@@ -86,6 +86,23 @@ fn the_trapped_air_is_worked_out_one_way_up_or_all_six() {
     assert_eq!(vent.faces, c.marks[0].faces);
 }
 
+/// The facts say where the stretch was not measured (CamCraftLabs#961): the pocket holds the
+/// silicone when the part leaves across it, and the pipe has no flat face to lie on.
+#[test]
+fn the_facts_say_where_the_stretch_is_not_measured() {
+    for (part, pull, measured, held) in [
+        ("blind-pocket", [0.0, 0.0, 1.0], true, false),
+        ("blind-pocket", [1.0, 0.0, 0.0], true, true),
+        ("grooved-ring", [0.0, 0.0, 1.0], true, false),
+        ("flanged-pipe", [1.0, 0.0, 0.0], false, true),
+    ] {
+        let c = check(part, pull, SiliconeAsk::default());
+        let facts = c.silicone.as_ref().expect("facts");
+        let got = (facts.stretch_measured, facts.stretch_held > 0);
+        assert_eq!(got, (measured, held), "{part} {pull:?}");
+    }
+}
+
 /// The thinnest wall of the housing beside the gap that the resin runs through (CamCraftLabs#961).
 /// The housing is 2 mm thick. A resin of 100,000 cP with 5 min of pot life fills a gap of the
 /// part's height only when it is about 2.9 mm wide, so the wall may not fill; one of 600 cP with

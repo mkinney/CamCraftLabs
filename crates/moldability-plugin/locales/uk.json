@@ -1,6 +1,6 @@
 {
   "_language": "Українська",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts `step.open.stretch_held` and `step.open.stretch_unmeasured` of CamCraftLabs#961 are of Claude Opus 5.6, 2027-01-01, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Перевірити деталь"},
   "button.export-report": {"from": "01213507", "text": "Експортувати звіт"},
   "button.fix-corners": {"from": "e493dd35", "text": "Заокруглити кути"},
@@ -402,6 +402,8 @@
   "step.open.snap_process": {"from": "8478206c", "text": "Пружні засувки не перевірено: для цього процесу немає їх перевірки."},
   "step.open.stretch": {"from": "793268a9", "text": "Розтяг під час виймання з форми не перевірено: видовження при розриві силікону невідоме. Введіть його в налаштуваннях."},
   "step.open.stretch_filled": {"from": "ce9918d3", "text": "Розтяг під час виймання з форми не перевірено: силікон містить наповнювач, а відоме лише видовження при розриві свіжого силікону. Введіть значення для вашої суміші."},
+  "step.open.stretch_held": {"from": "09bfd0c4", "text": "Розтяг під час виймання з форми не виміряно в отворі, кишені чи внутрішній порожнині, де грані (кількість: {n}) тримають силікон."},
+  "step.open.stretch_unmeasured": {"from": "b76c3a27", "text": "Розтяг під час виймання з форми не виміряно: деталь не має біля отвору плоскої грані, на якій вона могла б стояти. Поверніть деталь так, щоб вона стояла на плоскій грані."},
   "step.open.texture": {"from": "90bb3c33", "text": "Текстуру не перевірено: для цього процесу немає її перевірки."},
   "step.open.unfilled": {"from": "1dbe0f64", "text": "Частина деталі ({volume}) не з'єднана з отвором форми, тому те, що ви заливаєте, туди не потрапляє."},
   "step.open.wall": {"from": "1bc77d3e", "text": "Жодної стінки не виміряно, тому стінки, ребра жорсткості та бобишки не перевірено."},

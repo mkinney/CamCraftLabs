@@ -45,9 +45,10 @@ pub fn open(c: &Check, s: &Settings) -> Result<Vec<String>, String> {
 }
 
 /// What the check for a silicone mold could not judge (CamCraftLabs#961): a built mold that could
-/// not be looked at, a stretch with no elongation at break that holds, a shape that the mold does
-/// not form (the board closes it, or one of the two liquids does not get there), and a pocket that
-/// is too small to measure.
+/// not be looked at, a stretch that was not measured (round the outside, or where a hole, a pocket
+/// or a hollow holds the silicone), a stretch with no elongation at break that holds, a shape that
+/// the mold does not form (the board closes it, or one of the two liquids does not get there), and
+/// a pocket that is too small to measure.
 fn silicone(c: &Check, s: &Settings, out: &mut Vec<String>) {
     if let Some(reason) = &s.silicone.built_refused {
         out.push(tf("step.open.built", &[("reason", reason)]));
@@ -55,6 +56,12 @@ fn silicone(c: &Check, s: &Settings, out: &mut Vec<String>) {
     let Some(facts) = &c.silicone else {
         return;
     };
+    if !facts.stretch_measured {
+        out.push(t("step.open.stretch_unmeasured").into());
+    }
+    if facts.stretch_held > 0 {
+        out.push(held(facts.stretch_held));
+    }
     match facts.stretch_open {
         Some("fresh") => out.push(t("step.open.stretch_filled").into()),
         Some(_) => out.push(t("step.open.stretch").into()),
@@ -76,6 +83,11 @@ fn silicone(c: &Check, s: &Settings, out: &mut Vec<String>) {
     if facts.small_pockets > 0 {
         out.push(tf("step.open.small", &[("n", &facts.small_pockets)]));
     }
+}
+
+/// The sentence of `n` faces that hold the silicone where its stretch is not measured.
+pub fn held(n: usize) -> String {
+    tf("step.open.stretch_held", &[("n", &n)])
 }
 
 /// No source gives the wall range of the material, so the wall was measured and not judged.

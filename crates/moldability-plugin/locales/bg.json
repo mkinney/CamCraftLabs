@@ -1,6 +1,6 @@
 {
   "_language": "Български",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts `step.open.stretch_held` and `step.open.stretch_unmeasured` of CamCraftLabs#961 are of Claude Opus 5.6, 2027-01-01, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Проверка на детайла"},
   "button.export-report": {"from": "01213507", "text": "Експорт на отчета"},
   "button.fix-corners": {"from": "e493dd35", "text": "Закръгляне на ъгли"},
@@ -390,6 +390,8 @@
   "step.open.snap_process": {"from": "8478206c", "text": "Рамената на щракващите съединения не са проверени: този процес няма проверка за тях."},
   "step.open.stretch": {"from": "793268a9", "text": "Разтягането при изваждане от формата не е проверено: за силикона не е известно удължение при скъсване. Въведете го в настройките."},
   "step.open.stretch_filled": {"from": "ce9918d3", "text": "Разтягането при изваждане от формата не е проверено: силиконът съдържа пълнител, а е известно само удължението при скъсване на пресния силикон. Въведете това на вашата смес."},
+  "step.open.stretch_held": {"from": "09bfd0c4", "text": "Разтягането при изваждане от формата не е измерено в отвор, джоб или кухина, където повърхности (брой: {n}) задържат силикона."},
+  "step.open.stretch_unmeasured": {"from": "b76c3a27", "text": "Разтягането при изваждане от формата не е измерено: детайлът няма плоска повърхност при отвора, на която да стъпи. Завъртете детайла така, че да стъпи на плоска повърхност."},
   "step.open.texture": {"from": "90bb3c33", "text": "Текстурата не е проверена: този процес няма проверка за нея."},
   "step.open.unfilled": {"from": "1dbe0f64", "text": "{volume} от детайла не са свързани с отвора на формата, затова това, което отливате, не стига дотам."},
   "step.open.wall": {"from": "1bc77d3e", "text": "Не беше измерена стена, затова стените, ребрата и издатините не са проверени."},

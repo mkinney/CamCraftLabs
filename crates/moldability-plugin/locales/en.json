@@ -388,6 +388,8 @@
   "step.open.snap_process": "The snap-fit arms are not checked: this process has no check for them.",
   "step.open.stretch": "The stretch at demolding is not checked: no elongation at break is known for the silicone. Type it in the settings.",
   "step.open.stretch_filled": "The stretch at demolding is not checked: the silicone carries filler, and only the elongation at break of the fresh silicone is known. Type the one of your mix.",
+  "step.open.stretch_held": "The stretch at demolding is not measured in a hole, a pocket or a hollow, where {n} face(s) hold the silicone.",
+  "step.open.stretch_unmeasured": "The stretch at demolding is not measured: the part has no flat face at the opening to stand on. Turn the part so that it stands on a flat face.",
   "step.open.texture": "The texture is not checked: this process has no check for it.",
   "step.open.unfilled": "{volume} of the part is not joined to the opening of the mold, so what you cast does not get there.",
   "step.open.wall": "No wall was measured, so walls, ribs and bosses are not checked.",

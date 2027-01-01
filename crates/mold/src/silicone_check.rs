@@ -107,8 +107,9 @@ pub struct Facts {
     pub closed_cm3: [f64; 2],
     /// High points of both pours with a pocket too low or too narrow to measure.
     pub small_pockets: usize,
-    /// False when the stretch round the outside could not be measured.
+    /// Whether the stretch round the outside was measured, and the faces inside where it was not.
     pub stretch_measured: bool,
+    pub stretch_held: usize,
     pub most_stretch_pct: f64,
     /// Why the stretch was compared with nothing that holds (`silicone_extra::stretch_open`).
     pub stretch_open: Option<&'static str>,
@@ -318,6 +319,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         closed_cm3: [a.silicone.closed_cm3, a.fill.closed_cm3],
         small_pockets: a.silicone.small.len() + a.fill.small.len(),
         stretch_measured: st.measured,
+        stretch_held: st.not_measured.len(),
         most_stretch_pct: st.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max),
         stretch_open: extra::stretch_open(ask, &st, &stretch_settings),
         backing: backing_facts,

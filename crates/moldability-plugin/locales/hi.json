@@ -1,6 +1,6 @@
 {
   "_language": "हिन्दी",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet and Claude Opus, 2026-12-30) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet and Claude Opus, 2026-12-30) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts `step.open.stretch_held` and `step.open.stretch_unmeasured` of CamCraftLabs#961 are of Claude Opus 5.6, 2027-01-01, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "पार्ट जाँचें"},
   "button.export-report": {"from": "01213507", "text": "रिपोर्ट एक्सपोर्ट करें"},
   "button.fix-corners": {"from": "e493dd35", "text": "कोने गोल करें"},
@@ -390,6 +390,8 @@
   "step.open.snap_process": {"from": "8478206c", "text": "स्नैप आर्म जाँचे नहीं गए: इस प्रक्रिया में उनकी कोई जाँच नहीं है।"},
   "step.open.stretch": {"from": "793268a9", "text": "मोल्ड से निकालते समय लंबाई में बढ़त जाँची नहीं गई: सिलिकॉन का टूटने तक खिंचाव पता नहीं है। इसे सेटिंग्स में दर्ज करें।"},
   "step.open.stretch_filled": {"from": "ce9918d3", "text": "मोल्ड से निकालते समय लंबाई में बढ़त जाँची नहीं गई: सिलिकॉन में फिलर है, और केवल ताज़ा सिलिकॉन का टूटने तक खिंचाव पता है। अपने मिश्रण का टूटने तक खिंचाव दर्ज करें।"},
+  "step.open.stretch_held": {"from": "09bfd0c4", "text": "मोल्ड से निकालते समय लंबाई में बढ़त छेद, पॉकेट या खोखले भाग में मापी नहीं गई, जहाँ सिलिकॉन को पकड़े रखने वाले फ़ेस: {n}।"},
+  "step.open.stretch_unmeasured": {"from": "b76c3a27", "text": "मोल्ड से निकालते समय लंबाई में बढ़त मापी नहीं गई: पार्ट में मुँह पर ऐसा कोई समतल फ़ेस नहीं है जिस पर वह खड़ा हो सके। पार्ट को ऐसे घुमाएँ कि वह समतल फ़ेस पर खड़ा हो।"},
   "step.open.texture": {"from": "90bb3c33", "text": "टेक्सचर जाँचा नहीं गया: इस प्रक्रिया में इसकी कोई जाँच नहीं है।"},
   "step.open.unfilled": {"from": "1dbe0f64", "text": "पार्ट का {volume} भाग मोल्ड के मुँह से जुड़ा नहीं है, इसलिए आप जो ढालते हैं वह वहाँ नहीं पहुँचता।"},
   "step.open.wall": {"from": "1bc77d3e", "text": "कोई दीवार मापी नहीं गई, इसलिए दीवारें, रिब और बॉस जाँचे नहीं गए हैं।"},

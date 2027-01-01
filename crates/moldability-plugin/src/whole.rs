@@ -209,5 +209,11 @@ pub fn tell(checked: &mut crate::Checked) {
     {
         f["faces"] = Value::Array(Vec::new());
     }
-    checked.panel.steps.open.push(line);
+    // The line says that the stretch is not measured. The two sentences of steps/open.rs for that
+    // speak of the faces of the design, which were not read.
+    let n = checked.reply["silicone"]["stretch_held"].as_u64();
+    let held = crate::steps::open::held(n.unwrap_or(0) as usize);
+    let open = &mut checked.panel.steps.open;
+    open.retain(|x| *x != held && x != t("step.open.stretch_unmeasured"));
+    open.push(line);
 }

@@ -1,6 +1,6 @@
 {
   "_language": "Dansk",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Sonnet, 2026-12-29) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts `step.open.closed`, `step.open.small` and `step.open.unfilled` of CamCraftLabs#961 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts `step.open.stretch_held` and `step.open.stretch_unmeasured` of CamCraftLabs#961 are of Claude Opus 5.6, 2027-01-01, and no second agent has read them.",
   "button.check": {"from": "5ff57094", "text": "Kontrollér delen"},
   "button.export-report": {"from": "01213507", "text": "Eksportér rapport"},
   "button.fix-corners": {"from": "e493dd35", "text": "Afrund hjørner"},
@@ -390,6 +390,8 @@
   "step.open.snap_process": {"from": "8478206c", "text": "Snaparmene er ikke kontrolleret: denne proces har ingen kontrol af dem."},
   "step.open.stretch": {"from": "793268a9", "text": "Strækket ved afformning er ikke kontrolleret: der kendes ingen brudforlængelse for silikonen. Skriv den i indstillingerne."},
   "step.open.stretch_filled": {"from": "ce9918d3", "text": "Strækket ved afformning er ikke kontrolleret: silikonen indeholder fyldstof, og kun den friske silikones brudforlængelse er kendt. Skriv den for din blanding."},
+  "step.open.stretch_held": {"from": "09bfd0c4", "text": "Strækket ved afformning er ikke målt i et hul, en lomme eller et hulrum, hvor {n} flade(r) holder på silikonen."},
+  "step.open.stretch_unmeasured": {"from": "b76c3a27", "text": "Strækket ved afformning er ikke målt: delen har ingen plan flade ved åbningen at stå på. Vend delen, så den står på en plan flade."},
   "step.open.texture": {"from": "90bb3c33", "text": "Teksturen er ikke kontrolleret: denne proces har ingen kontrol af den."},
   "step.open.unfilled": {"from": "1dbe0f64", "text": "{volume} af delen er ikke forbundet med støbeformens åbning, så det, du støber, når ikke derind."},
   "step.open.wall": {"from": "1bc77d3e", "text": "Der blev ikke målt nogen væg, så vægge, ribber og knaster er ikke kontrolleret."},
