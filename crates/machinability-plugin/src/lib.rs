@@ -60,8 +60,8 @@ pub mod ways;
 mod component;
 
 use machinability::Analysis;
-use machinability::brep::Brep;
-use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
+use machinability::brep::{Brep, UNREAD};
+use machinability_web::step::{ReadError, read_to_rate};
 use serde_json::Value;
 use text::{t, tf};
 
@@ -116,9 +116,18 @@ pub fn body_names(reply: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The solids of the STEP text that SolidCraft exported.
+/// Refuses a part with a face that could not be read: it is rated without that face, but nothing is
+/// changed or planned on a part that is not wholly known (CamCraftLabs#1630).
+pub fn whole(brep: &Brep) -> Result<(), String> {
+    match brep.faces.iter().find(|f| f.kind == UNREAD) {
+        Some(f) => Err(tf("error.unread_face", &[("face", &f.id)])),
+        None => Ok(()),
+    }
+}
+
+/// The solids of the STEP text that SolidCraft exported. A face that cannot be read has a stand-in.
 pub(crate) fn read(step_text: &str) -> Result<Brep, String> {
-    read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+    read_to_rate(step_text).map_err(|e| match e {
         ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
         ReadError::Other(e) => e,
     })

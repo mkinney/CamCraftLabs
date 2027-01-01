@@ -39,6 +39,10 @@ pub fn open(
     if !missed.is_empty() {
         out.push(tf("step.open.thread", &[("thread", &missed.join(", "))]));
     }
+    // A face that the file reader could not read (CamCraftLabs#1630).
+    let left = a.report.findings.iter();
+    let left = left.filter(|f| f.rule_id == machinability::unread::RULE);
+    out.extend(left.map(|f| format!("{}{}", f.what, machinability::text::full_stop())));
     if unread {
         out.push(t("step.open.faces").to_string());
     }

@@ -167,6 +167,7 @@
   "error.threads.unreadable": "não é possível ler as roscas confirmadas do projeto ({stored}); retire-as com Confirm threads, remove \"{all}\"",
   "error.too_large": "o projeto tem mais de {most} triângulos de malha, o máximo que o plugin aceita. Exporte-o para STEP e use a ferramenta de linha de comando",
   "error.true_false": "dê true ou false",
+  "error.unread_face": "Não foi possível ler a face {face}, por isso isto não funciona na peça.",
   "error.which": "dê finding (um número) ou near ([x, y, z] em mm)",
   "error.yes_no": "dê yes ou no, não `{value}`",
   "error.zero_or_more": "dê um número igual a 0 ou maior",

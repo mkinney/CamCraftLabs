@@ -11,9 +11,14 @@ pub mod fixweb;
 pub mod mesh;
 pub mod read_error;
 pub mod report;
+mod shell_audit;
+mod shell_face;
+mod stand_in;
 pub mod step;
 pub mod surfaces;
 pub mod uvloop;
+mod voids;
+mod whole;
 
 pub use fixweb::fix_json;
 pub use report::{analyze_json, machines_json};

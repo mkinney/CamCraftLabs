@@ -113,11 +113,15 @@ fn angle(t: f64, r: f64, square: bool) -> Brep {
     let i1 = b.plane(inner[12], [t, leg], [1.0, 0.0, 0.0]);
     b.plane([leg, 0.0], [leg, t], [1.0, 0.0, 0.0]);
     b.plane([0.0, leg], [t, leg], [0.0, 1.0, 0.0]);
+    // Each round runs on into the flanges beside it.
+    let mut smooth = Vec::new();
     if !square {
-        b.round([ro, ro], ro, &outer, false);
+        let round = b.round([ro, ro], ro, &outer, false);
+        smooth.extend([(outer[0], [o0, round]), (outer[12], [round, o1])]);
     }
     if r > 0.0 {
-        b.round([ro, ro], r, &inner, true);
+        let round = b.round([ro, ro], r, &inner, true);
+        smooth.extend([(inner[0], [i0, round]), (inner[12], [round, i1])]);
     }
     let side = |pts: &[P], a: P, z: P| -> Vec<P> { [&[a], pts, &[z]].concat() };
     let (so, si) = (
@@ -138,7 +142,7 @@ fn angle(t: f64, r: f64, square: bool) -> Brep {
         mid: [p[0], p[1], len / 2.0],
         normals: None,
     };
-    let mut edges = Vec::new();
+    let mut edges: Vec<Edge> = smooth.into_iter().map(|(p, f)| edge(p, f)).collect();
     if r == 0.0 {
         edges.push(edge([t, t], [i0, i1]));
     }

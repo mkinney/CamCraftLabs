@@ -167,6 +167,7 @@
   "error.threads.unreadable": "filetele confirmate din proiect nu pot fi citite ({stored}); eliminați-le cu Confirm threads, remove \"{all}\"",
   "error.too_large": "proiectul are peste {most} de triunghiuri de caroiaj, numărul maxim pe care îl acceptă pluginul. Exportați-l în STEP și folosiți instrumentul din linia de comandă",
   "error.true_false": "indicați true sau false",
+  "error.unread_face": "Fața {face} nu a putut fi citită, deci acest lucru nu funcționează pentru piesă.",
   "error.which": "indicați finding (un număr) sau near ([x, y, z] în mm)",
   "error.yes_no": "indicați yes sau no, nu `{value}`",
   "error.zero_or_more": "indicați un număr egal cu 0 sau mai mare",

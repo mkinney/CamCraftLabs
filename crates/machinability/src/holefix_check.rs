@@ -112,11 +112,13 @@ fn relief_offers(
 /// plugin's panel on a row click).
 pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
     let mut out = Vec::new();
-    // The mesh is made only for a part that has a finding with a fix.
-    if a.report
-        .findings
-        .iter()
-        .all(|f| actions_for(&f.rule_id).is_empty())
+    // A part with an unread face is not changed (CamCraftLabs#1630). The mesh is made only for a part
+    // that has a finding with a fix.
+    if !a.unread.is_empty()
+        || a.report
+            .findings
+            .iter()
+            .all(|f| actions_for(&f.rule_id).is_empty())
     {
         return out;
     }
