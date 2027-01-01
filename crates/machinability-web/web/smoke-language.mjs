@@ -117,17 +117,18 @@ async function main() {
       return evaluate(SHOWN);
     };
     // Does `act` in the page and waits until the findings are written anew, and until the hint how to rotate
-    // the part (rotate.js) stands: it comes later and takes findings off the list.
-    const checked = async (act, what) => {
+    // the part (rotate.js) stands: it comes later and takes findings off the list. `hint`: false for a part that
+    // no way up helps, which gets a plain line.
+    const checked = async (act, what, hint = true) => {
       await evaluate(`(() => {
         document.getElementById("findings").append(Object.assign(document.createElement("li"), { id: "before" }));
         ${act}
       })()`);
       await until(`!document.getElementById("before") && !document.getElementById("workspace").hidden`, what);
-      await until(`document.getElementById("rotate")?.hidden !== false || !!document.querySelector("#rotate strong")`, `${what}: the hint how to rotate it`);
+      if (hint) await until(`document.getElementById("rotate")?.hidden !== false || !!document.querySelector("#rotate strong")`, `${what}: the hint how to rotate it`);
     };
     // The language that the page has already is no change, so it checks nothing.
-    const choose = async (tag) => (await evaluate(`document.getElementById("language").value`)) === tag || checked(`const l = document.getElementById("language"); l.value = ${JSON.stringify(tag)}; l.dispatchEvent(new Event("change"));`, `the part in ${tag}`);
+    const choose = async (tag, hint = true) => (await evaluate(`document.getElementById("language").value`)) === tag || checked(`const l = document.getElementById("language"); l.value = ${JSON.stringify(tag)}; l.dispatchEvent(new Event("change"));`, `the part in ${tag}`, hint);
 
     // English loads no catalog and shows no line on the translation.
     await reader("en-US,en");

@@ -70,12 +70,13 @@ async function fixPart({ evaluate, until, checked, choose }) {
      f.files = d.files;
      f.dispatchEvent(new Event("change"));`,
     "the part with sharp corners",
+    false, // no way up helps a sharp corner
   );
   await evaluate(`document.getElementById("fix-radius").value = "50"; document.querySelector("#findings .fixes button").click()`);
   await until(REFUSED, "a fix with R50 is refused");
-  await choose("de");
+  await choose("de", false);
   assert.equal(await evaluate(REFUSED), true, "the refused fix and its button stay in another language");
-  await choose("en");
+  await choose("en", false);
   await evaluate(`document.querySelector("#findings button.retry").click()`);
   await until(CARD, "the fix with the radius that fits");
 }
@@ -90,7 +91,7 @@ export async function checkKept({ page, evaluate, until, checked, choose }) {
   assert.ok(before.result && before.again && before.file?.length === 1, JSON.stringify(before));
   if (fixes) assert.ok(before.link?.text?.startsWith("ISO-10303-21;") && card.gone === 4, `the fixed part: ${JSON.stringify([before.link?.name, card])}`);
   for (const tag of ["de", "ja", "ru", ...(fixes ? ["ar"] : []), "en"]) {
-    await choose(tag);
+    await choose(tag, false);
     const now = await evaluate(KEPT);
     assert.deepEqual(now, before, `${page} in ${tag}: what the person made and typed stays`);
     const there = await evaluate(CARD);
