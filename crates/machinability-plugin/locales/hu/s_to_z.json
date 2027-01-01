@@ -9,6 +9,8 @@
   "severity.note": "Megjegyzés",
   "severity.unsafe": "Veszélyes",
   "severity.will_fail": "A terv szerint nem gyártható le",
+  "sides.ask": "Az alkatrész felülről nem gyártható le. Kattintson a {button} gombra.",
+  "sides.not_now": "Most nincs mit kipróbálni: ez a gomb a felülről nem legyártható alkatrészhez való.",
   "size.stock": "előgyártmány",
   "size.travel": "a gép mozgástartománya",
   "status.intent_changed": "A terv megmunkálási szándéka megváltozott: a használatához kattintson a Check part gombra.",

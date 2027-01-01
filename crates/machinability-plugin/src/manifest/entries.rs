@@ -20,16 +20,19 @@ pub const ENTRIES: [(&str, &str, &str); 32] = [
     ("fix-row", "entry.fix-row.title", "entry.fix-row.text"),
     ("fix-like", "entry.fix-like.title", "entry.fix-like.text"),
     ("fix-all", "entry.fix-all.title", "entry.fix-all.text"),
-    // The corner reliefs (CamCraftLabs#1285).
+    // The corner relief (CamCraftLabs#1285). The one to a side (ways.rs `SIDE`) runs from **Fix this** and
+    // **Fix chosen**, and for a script from `fix-finding`: SolidCraft v0.75.0 takes 32 entries, and the
+    // other sides need one.
     (
         "fix-relieve-diagonal",
         "entry.fix-relieve-diagonal.title",
         "entry.fix-relieve-diagonal.text",
     ),
+    // The other sides of a part that cannot be made from the top (CamCraftLabs#1642).
     (
-        "fix-relieve-side",
-        "entry.fix-relieve-side.title",
-        "entry.fix-relieve-side.text",
+        crate::other_sides::ENTRY,
+        "button.other-sides",
+        "entry.other-sides.text",
     ),
     ("show-all", "entry.show-all.title", "entry.show-all.text"),
     ("log-save", "entry.log-save.title", "entry.log-save.text"),
@@ -147,6 +150,8 @@ pub const PART_BUTTONS: [(&str, &str); 2] = [
     ("fix-all", "button.fix-all"),
     ("show-all", "entry.show-all.title"),
 ];
+/// The button that tries the other sides, in a row of its own in the tab All (CamCraftLabs#1642).
+pub const SIDE_BUTTONS: [(&str, &str); 1] = [(crate::other_sides::ENTRY, "button.other-sides")];
 /// The plugin's workspace: the ribbon has the actions that are seldom used, and the panel stands
 /// beside it. Its buttons are always on, so each one does something in every design. **Settings**
 /// is in the panel too, because its texts send a beginner there.
@@ -206,7 +211,7 @@ pub const PANEL_ENTRIES: [&str; 12] = [
     "fix-like",
     "fix-all",
     "fix-relieve-diagonal",
-    "fix-relieve-side",
+    crate::other_sides::ENTRY,
     "show-all",
     "log-save",
     "report-save",

@@ -292,6 +292,7 @@
   "reader.no_start": "لا يمكن بدء قارئ STEP ({error})؛ ابنِه بالأمر `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "قارئ STEP: لا يوجد stdin",
   "reader.output": "خرج قارئ STEP: {error}",
+  "relief.round_wall": "الملاحظة {n}: أحد جداري هذا الركن مستدير؛ وتفريغ الركن مخصص لجدارين مستويين",
   "report.faces.one": "عدد الأوجه: {n}",
   "report.faces.other": "عدد الأوجه: {n}",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | نصف قطر الأداة {radius} mm",

@@ -297,5 +297,6 @@ fn names_no_finding(row: &str) -> bool {
     crate::list::is_info_row(row)
         || row == crate::list::CHECKS_ROW
         || crate::ways::picked(row).is_some()
+        || crate::other_sides::picked(row).is_some()
         || crate::make_it::line_of(row).is_some()
 }

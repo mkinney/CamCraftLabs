@@ -5,62 +5,122 @@
 use crate::access::{self, Access};
 use crate::bodies;
 use crate::brep::{Brep, Edge, Face, edge_dir, edge_len};
+use crate::cornergeo::{self, Wall};
+use crate::cornerjudge::{LEFT, REAL_CORNER, judge};
+use crate::cornerroom::Rooms;
 use crate::geom::{Mesh, Tri, V, add, cross, dot, len, ray_tri, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
 use crate::squarefit;
+use crate::stand::{Stand, reference};
 use crate::text::{f1, sentences, tr};
+use std::cell::OnceCell;
 
-/// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
-type Corner = (usize, V);
-
-/// A corner that is open on two sides counts when the smallest tool leaves at least this much
-/// material in it, in mm: an outline that bends by a few degrees is milled within any usual
-/// tolerance. Our own number (docs/decisions/1356-open-corner.md).
-const OPEN_CORNER: f64 = 0.1;
-
-/// True when the edge is a straight inside corner between two planes.
-fn sharp_edge(brep: &Brep, e: &Edge) -> bool {
-    let (Some(a), Some(b)) = (
-        e.faces.first().and_then(|f| brep.faces.get(*f)),
-        e.faces.get(1).and_then(|f| brep.faces.get(*f)),
-    ) else {
-        return false;
-    };
-    e.faces.len() == 2
-        && e.line
-        && a.kind == "plane"
-        && b.kind == "plane"
-        && edge_len(e) >= 0.5
-        && len(cross(a.normal, b.normal)) >= 0.02
-        && is_concave(a, b, e.mid)
+/// What makes a corner another problem than its neighbours: each kind has its own measured value, so
+/// "fix all like this" never takes one of another kind.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Kind {
+    /// Between two flat walls that the tool touches.
+    Flat,
+    /// Beside a round wall or another curved one.
+    Round,
+    /// Beside a flat that is too short for the tool, so the walls after it count too.
+    Short,
 }
 
-/// The sharp inside corners: a concave edge between two planes that runs along a tool axis, with
-/// the void closed on at least three sides across that axis, or with no tool from a side that can
-/// cut it (CamCraftLabs#1356).
+/// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
+type Corner = (usize, Along);
+
+/// The tool axis that a corner runs along, and what the corner is for a tool on it.
+#[derive(Debug, Clone, Copy)]
+struct Along {
+    axis: V,
+    kind: Kind,
+    /// The tool leaves less than [`LEFT`] in it.
+    little: bool,
+}
+
+/// The walls of the edge at its middle when it is a straight inside corner, between flat or round
+/// walls (CamCraftLabs#1635).
+fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
+    let [fa, fb] = e.faces.as_slice() else {
+        return None;
+    };
+    let (a, b) = (brep.faces.get(*fa)?, brep.faces.get(*fb)?);
+    if !e.line || edge_len(e) < 0.5 {
+        return None;
+    }
+    let walls = cornergeo::walls(brep, e)?;
+    let [na, nb] = walls.map(|w| w.normal);
+    // Before the look at the triangles, since it costs least.
+    if len(cross(na, nb)) < 0.02 {
+        return None;
+    }
+    let inside = if a.kind == "plane" && b.kind == "plane" {
+        is_concave(a, b, e.mid)
+    } else {
+        starts_in_front(na, b, nb, e.mid)
+            .or_else(|| starts_in_front(nb, a, na, e.mid))
+            .unwrap_or_else(|| lies_in_front(na, b, e.mid))
+    };
+    inside.then_some(walls)
+}
+
+/// The sharp inside corners: a concave edge that runs along a tool axis, with the void closed on at
+/// least three sides across that axis, or with no tool from a side that can cut it
+/// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has (cornerjudge.rs).
 fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
-    let frame = brep.frame();
+    let frame = Stand::new(brep, &s.directions).frame();
+    let mut rooms = None;
+    // How much of each face a tool reaches, for each direction that a corner asks about.
+    let reach: Vec<OnceCell<Vec<f64>>> = s.directions.iter().map(|_| OnceCell::new()).collect();
+    let reached = |k: usize, faces: [usize; 2]| {
+        let all = reach[k].get_or_init(|| acc.faces_reach(brep.faces.len(), k));
+        faces.iter().all(|f| all.get(*f).is_some_and(|s| *s >= 0.5))
+    };
     for (i, e) in brep.edges.iter().enumerate() {
-        if !sharp_edge(brep, e) {
+        let Some(walls) = sharp_edge(brep, e) else {
+            continue;
+        };
+        let (fa, fb) = (e.faces[0], e.faces[1]);
+        let d = edge_dir(e);
+        let along = |t: &V| dot(*t, d).abs() > 0.9999;
+        if !s.directions.iter().any(along) {
             continue;
         }
-        let (fa, fb) = (e.faces[0], e.faces[1]);
-        // The corner counts for a direction that runs along the edge and that reaches both walls.
-        let d = edge_dir(e);
+        let [na, nb] = walls.map(|w| w.normal);
+        let rooms = rooms.get_or_insert_with(|| Rooms::new(brep));
+        // A tool from the first of these directions decides when it reaches both walls.
+        let first = s.directions.iter().position(along);
+        let own = || first.is_some_and(|k| reached(k, [fa, fb]));
+        // A slight bend is none, open or closed (CamCraftLabs#1636).
+        let Some(bend) = judge(rooms, e, &walls, s.tool_min_radius, own) else {
+            continue;
+        };
+        // The corner counts for a direction that runs along the edge and that reaches both walls, or
+        // the two that the tool touches: it has no room in front of a tiny flat in a narrow corner.
         let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
-            dot(**t, d).abs() > 0.9999
-                && acc.face_reach(fa, *k) >= 0.5
-                && acc.face_reach(fb, *k) >= 0.5
+            along(t) && (reached(*k, [fa, fb]) || bend.short.is_some_and(|f| reached(*k, f)))
         }) else {
             continue;
         };
-        let (na, nb) = (brep.faces[fa].normal, brep.faces[fb].normal);
         if enclosed(frame, mesh, e.mid, na, nb, *axis)
-            || left_by_tool(na, nb, s) >= OPEN_CORNER && !cut_from_a_side(mesh, e, na, nb, s)
+            || !bend.little && !cut_from_a_side(mesh, e, na, nb, s)
         {
-            out.push((i, *axis));
+            let flat = |f: &usize| brep.faces.get(*f).is_some_and(|f| f.kind == "plane");
+            let along = Along {
+                axis: *axis,
+                kind: if !e.faces.iter().all(flat) {
+                    Kind::Round
+                } else if bend.short.is_some() {
+                    Kind::Short
+                } else {
+                    Kind::Flat
+                },
+                little: bend.little,
+            };
+            out.push((i, along));
         }
     }
     out
@@ -86,7 +146,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                 .collect();
             let hidden = edges.iter().any(|i| {
                 let e = &brep.edges[*i];
-                along(e) && sharp_edge(brep, e) && !found.iter().any(|(j, _)| j == i)
+                along(e) && sharp_edge(brep, e).is_some() && !found.iter().any(|(j, _)| j == i)
             });
             if !hidden && !found.iter().any(|(i, _)| edges.contains(i)) {
                 continue;
@@ -112,12 +172,16 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         squarefit::square_ends(brep)
     };
     let mut out = Vec::new();
-    for (i, axis) in found {
+    for (i, c) in found {
         let e = &brep.edges[i];
         let (fa, fb) = (e.faces[0], e.faces[1]);
         let own = all.of.get(fa).and_then(|k| alone.get(*k)?.as_ref());
         let why = squarefit::why(brep, own.unwrap_or(mesh), i, &ends, s);
-        let extra = tr!("corner.sharp.why", r = s.tool_min_radius);
+        let mut extra = tr!("corner.sharp.why", r = s.tool_min_radius);
+        if c.little {
+            let little = tr!("sharp.corner.little", least = LEFT, deg = REAL_CORNER);
+            extra = sentences(&[extra, little]);
+        }
         let met: &[&str] = if why.is_some() { &[SQUARE_PART] } else { &[] };
         out.push(hit_with(
             rules,
@@ -129,11 +193,15 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                     a = fa,
                     b = fb,
                     length = f1(edge_len(e)),
-                    axis = label(axis)
+                    axis = label(c.axis)
                 ),
                 detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
                 measure: Some((
-                    tr!("corner.sharp.measure"),
+                    match c.kind {
+                        Kind::Flat => tr!("corner.sharp.measure"),
+                        Kind::Round => tr!("sharp.corner.round"),
+                        Kind::Short => tr!("sharp.corner.short"),
+                    },
                     tr!("corner.sharp.limit", r = s.tool_min_radius),
                 )),
                 extra: match why {
@@ -147,13 +215,6 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         ));
     }
     out
-}
-
-/// The distance in mm from the corner to the round that the smallest tool leaves in it.
-fn left_by_tool(na: V, nb: V, s: &Settings) -> f64 {
-    // The tool touches both walls; half the turn between them sets how far it stays away.
-    let half = ((1.0 + dot(na, nb)) / 2.0).max(1e-9).sqrt();
-    s.tool_min_radius * (1.0 / half - 1.0)
 }
 
 /// True when an allowed direction across the edge lets an end mill cut the corner sharp: the
@@ -190,12 +251,7 @@ fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> boo
     let p = add(mid, scale(unit(add(n1, n2)), 0.05));
     // The four sides lie square to the tool along the part's own directions, not along the
     // axes of the file (CamCraftLabs#1212).
-    let reference = if axis[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        frame.unwrap_or([1.0, 0.0, 0.0])
-    };
-    let u = unit(cross(axis, reference));
+    let u = unit(cross(axis, reference(frame, axis)));
     let v = cross(axis, u);
     [u, scale(u, -1.0), v, scale(v, -1.0)]
         .iter()
@@ -204,18 +260,19 @@ fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> boo
         >= 3
 }
 
-/// True when the plane face `b` starts at `mid` towards the front of face `a`, false when it
-/// starts towards its back; none when the triangles beside `mid` do not tell. A whole triangle
-/// of an L-shaped face can lie on the other side than the face does at the edge.
-fn starts_in_front(a: &Face, b: &Face, mid: V) -> Option<bool> {
-    let across = sub(a.normal, scale(b.normal, dot(a.normal, b.normal)));
-    if b.kind != "plane" || len(across) < 1e-6 {
+/// True when the face `b`, which looks to `nb` at `mid`, starts there towards the front of a face
+/// that looks to `na`, false when it starts towards its back; none when the triangles beside `mid`
+/// do not tell. A whole triangle of an L-shaped face can lie on the other side than the face does
+/// at the edge.
+fn starts_in_front(na: V, b: &Face, nb: V, mid: V) -> Option<bool> {
+    let across = sub(na, scale(nb, dot(na, nb)));
+    if len(across) < 1e-6 {
         return None;
     }
     let across = unit(across);
     let on_face = |step: f64| {
         // From just above the face straight down on it.
-        let from = add(add(mid, scale(across, step)), scale(b.normal, 0.01));
+        let from = add(add(mid, scale(across, step)), scale(nb, 0.01));
         b.triangles.iter().any(|t| {
             let corner = |i: usize| b.vertices.get(t[i]).copied();
             let (Some(p), Some(q), Some(r)) = (corner(0), corner(1), corner(2)) else {
@@ -225,11 +282,11 @@ fn starts_in_front(a: &Face, b: &Face, mid: V) -> Option<bool> {
                 a: p,
                 b: q,
                 c: r,
-                n: b.normal,
+                n: nb,
                 face: b.id,
                 area: 0.0,
             };
-            ray_tri(from, scale(b.normal, -1.0), &tri).is_some_and(|d| d < 0.02)
+            ray_tri(from, scale(nb, -1.0), &tri).is_some_and(|d| d < 0.02)
         })
     };
     match (on_face(1e-3), on_face(-1e-3)) {
@@ -239,29 +296,32 @@ fn starts_in_front(a: &Face, b: &Face, mid: V) -> Option<bool> {
     }
 }
 
-/// True when face `b` bends towards the front of face `a` at the edge midpoint.
+/// True when the triangle of `b` nearest to `mid` lies in front of a face that looks to `na`.
+fn lies_in_front(na: V, b: &Face, mid: V) -> bool {
+    let near = b
+        .triangles
+        .iter()
+        .filter_map(|t| {
+            let v = [
+                b.vertices.get(t[0])?,
+                b.vertices.get(t[1])?,
+                b.vertices.get(t[2])?,
+            ];
+            let d = v
+                .iter()
+                .map(|p| len(sub(**p, mid)))
+                .fold(f64::MAX, f64::min);
+            let c = scale(add(add(*v[0], *v[1]), *v[2]), 1.0 / 3.0);
+            Some((d, c))
+        })
+        .min_by(|x, y| x.0.total_cmp(&y.0));
+    near.is_some_and(|(_, c)| dot(sub(c, mid), na) > 1e-6)
+}
+
+/// True when face `b` bends towards the front of face `a` at the edge midpoint. A curved face is
+/// judged by its triangles alone.
 pub(crate) fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
-    if let Some(front) = starts_in_front(a, b, mid) {
-        return front;
-    }
-    let near = |f: &Face| {
-        f.triangles
-            .iter()
-            .filter_map(|t| {
-                let v = [
-                    f.vertices.get(t[0])?,
-                    f.vertices.get(t[1])?,
-                    f.vertices.get(t[2])?,
-                ];
-                let d = v
-                    .iter()
-                    .map(|p| len(sub(**p, mid)))
-                    .fold(f64::MAX, f64::min);
-                let c = scale(add(add(*v[0], *v[1]), *v[2]), 1.0 / 3.0);
-                Some((d, c))
-            })
-            .min_by(|x, y| x.0.total_cmp(&y.0))
-            .map(|(_, c)| c)
-    };
-    near(b).is_some_and(|c| dot(sub(c, mid), a.normal) > 1e-6)
+    let flat = (b.kind == "plane").then(|| starts_in_front(a.normal, b, b.normal, mid));
+    flat.flatten()
+        .unwrap_or_else(|| lies_in_front(a.normal, b, mid))
 }

@@ -9,6 +9,8 @@
   "severity.note": "Observación",
   "severity.unsafe": "Peligroso",
   "severity.will_fail": "No se puede fabricar tal como está diseñado",
+  "sides.ask": "La pieza no se puede fabricar desde arriba. Pulse {button}.",
+  "sides.not_now": "Ahora no hay nada que probar: ese botón es para una pieza que no se puede fabricar desde arriba.",
   "size.stock": "pieza en bruto",
   "size.travel": "recorrido de la máquina",
   "status.intent_changed": "La intención de mecanizado del diseño ha cambiado: pulse Check part para valorar con ella.",

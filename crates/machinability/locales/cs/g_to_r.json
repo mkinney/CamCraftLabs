@@ -306,6 +306,7 @@
   "reader.no_start": "čtečku STEP nelze spustit ({error}); sestavte ji pomocí `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "čtečka STEP: žádný stdin",
   "reader.output": "výstup čtečky STEP: {error}",
+  "relief.round_wall": "nález {n}: jedna stěna tohoto rohu je kruhová; rohové odlehčení je pro dvě rovinné stěny",
   "report.faces.few": "{n} plochy",
   "report.faces.many": "{n} ploch",
   "report.faces.one": "{n} plocha",

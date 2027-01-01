@@ -212,7 +212,7 @@ fn random_lens(seed: u64) -> Case {
     let mut d = Dice(seed.wrapping_mul(0xA000_001D));
     let r = d.scale(1.0, 8.0) / 2.0;
     let mesh = MESHES[seed as usize / 2 % 2];
-    if seed % 2 == 0 {
+    if seed.is_multiple_of(2) {
         let wide = r * d.from(0.3, 3.0);
         let lid = Lid {
             shape: Shape::Lens(wide, wide * d.scale(1.05, 20.0)),

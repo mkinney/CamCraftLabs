@@ -6,7 +6,7 @@
 
 use crate::Checked;
 use crate::steps::{Step, Steps};
-use crate::text::{language, severity, t, tf, tn};
+use crate::text::{REVIEWED, language, severity, t, tf, tn};
 use findings::Severity;
 use machinability::partpicture::{self, Captions};
 use plugin_panel::page::{self, Block, Page, Part, Picture};
@@ -53,6 +53,9 @@ pub fn page(c: &Checked) -> Page {
         answer: answer(steps.top(), steps),
         open: steps.open.clone(),
         verdict: report.verdict.clone(),
+        // The report says that its language is machine translated until a native speaker
+        // reviews it (CamCraftLabs#1633), as the Settings do.
+        notice: plugin_panel::notice::report_notice(language(), REVIEWED).map(str::to_string),
         picture: picture(c, steps),
         parts,
         settings: (t("page.settings").into(), report.settings.clone()),

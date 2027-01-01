@@ -292,6 +292,7 @@
   "reader.no_start": "STEP-lukuohjelma ei käynnisty ({error}); rakenna se komennolla `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "STEP-lukuohjelma: ei stdin-syötettä",
   "reader.output": "STEP-lukuohjelman tuloste: {error}",
+  "relief.round_wall": "havainto {n}: tämän nurkan yksi seinämä on pyöreä; kulmavapautus on tarkoitettu kahdelle tasaiselle seinämälle",
   "report.faces.one": "{n} pinta",
   "report.faces.other": "{n} pintaa",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | työkalun säde {radius} mm",

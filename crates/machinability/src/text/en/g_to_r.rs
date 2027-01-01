@@ -268,7 +268,7 @@ pub const ENTRIES: Entries = &[
     // A part that uses most of the machine travel. `{axis}` is X, Y or Z; the tool hangs from the
     // spindle in its holder, and the workholding (a vise) is under the part.
     ("near.at", "whole part, {axis} axis"),
-    ("near.at_turned", "whole part, {axis} axis, part turned a quarter turn on the table"),
+    ("near.at_turned", "whole part, {axis} axis, part rotated a quarter on the table"),
     ("near.limit", "{limit} mm ({percent}% of {travel} mm)"),
     ("near.measure", "{used} mm ({percent}%)"),
     ("near.what", "{axis}: {used} of {travel} mm, {percent}%"),
@@ -336,6 +336,7 @@ pub const ENTRIES: Entries = &[
     ("reader.no_start", "cannot start the STEP reader ({error}); build it with `docker build -t {image} tools/step-reader`"),
     ("reader.no_stdin", "STEP reader: no stdin"),
     ("reader.output", "STEP reader output: {error}"),
+    ("relief.round_wall", "finding {n}: a wall of this corner is round; a corner relief is for two flat walls"),
     // The text and Markdown reports. `.limit`, `.tool`, `.why` and `.sources.label` are labels before their
     // text; up to 9 letters keep the texts in line. `--all` and `--sources` are options to type, and
     // `{setup}` is the text of `plan.setup`.

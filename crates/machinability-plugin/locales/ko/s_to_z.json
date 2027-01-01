@@ -9,6 +9,8 @@
   "severity.note": "참고",
   "severity.unsafe": "위험",
   "severity.will_fail": "설계된 그대로는 만들 수 없음",
+  "sides.ask": "이 파트는 위에서는 만들 수 없습니다. {button} 버튼을 누르세요.",
+  "sides.not_now": "지금은 시험할 것이 없습니다. 이 버튼은 위에서 만들 수 없는 파트를 위한 것입니다.",
   "size.stock": "소재",
   "size.travel": "기계 이동 거리",
   "status.intent_changed": "설계의 가공 의도가 변경되었습니다. 의도로 평가하려면 Check part를 누르세요.",

@@ -3,7 +3,7 @@
 //! its own name, the same in every language, so these are no texts to translate; the code-text
 //! scan of tests/text.rs leaves the catalog folder alone. Provenance: our own code.
 
-use serde_json::{Value, json};
+use serde_json::Value;
 
 /// The languages of the Settings' Language field besides English, as (tag, the language's own
 /// name). The tags are those of `locales/` without [`NOT_IN_PANEL`]; tests/narrow.rs holds the list to the
@@ -39,14 +39,9 @@ pub const LANGUAGES: &[(&str, &str)] = &[
 /// offers Arabic. When SolidCraft orders a panel's texts too, the tag moves to [`LANGUAGES`].
 pub const NOT_IN_PANEL: &[&str] = &["ar"];
 
-/// The choices of the Language field: English and each language of [`LANGUAGES`], each by its
-/// own name, which no translation changes (CamCraftLabs#1504).
-pub fn language_choices() -> Vec<Value> {
-    let mut out = vec![json!({"const": "en", "title": "English"})];
-    out.extend(
-        LANGUAGES
-            .iter()
-            .map(|(tag, name)| json!({"const": tag, "title": name})),
-    );
-    out
+/// The Language field without its title: English and each language of [`LANGUAGES`], each by its
+/// own name, which no translation changes (CamCraftLabs#1504), with a mark while no native speaker
+/// has reviewed it (CamCraftLabs#1633).
+pub fn language_field() -> Value {
+    plugin_panel::notice::language_field(LANGUAGES, super::REVIEWED)
 }

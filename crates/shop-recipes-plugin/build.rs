@@ -2,18 +2,19 @@
 //! `sources.json`), so a new recipe adds a folder and no line to a shared list (docs/layout.md).
 //! Provenance: our own code; standard library only.
 
+#[path = "../../build-support/inputs.rs"]
+mod inputs;
+
 use std::error::Error;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?).join("src/things");
-    println!("cargo:rerun-if-changed={}", dir.display());
     let mut names = Vec::new();
-    for entry in std::fs::read_dir(&dir)? {
-        let path = entry?.path();
+    for path in inputs::folder(&dir)? {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if path.is_dir() && !name.starts_with('.') {
+        if path.is_dir() {
             for file in ["mod.rs", "en.json", "sources.json"] {
                 if !path.join(file).is_file() {
                     return Err(format!("{}: no {file}", path.display()).into());

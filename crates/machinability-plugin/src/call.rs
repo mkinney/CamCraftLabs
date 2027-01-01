@@ -5,8 +5,8 @@
 //! same call has the same answer each time. The rule is plugin_panel::call.
 //! Provenance: our own code against SolidCraft's plugin dialog (Apache-2.0), v0.77.0.
 
-use crate::options::{dialog_values, is_panel_event};
-use crate::{fixmore, intent, jaws, make_it, tapped};
+use crate::options::{dialog_values, is_panel_event, merged};
+use crate::{fixmore, intent, jaws, make_it, other_sides, tapped};
 use plugin_panel::call::is_dialog;
 use serde_json::{Value, json};
 
@@ -56,10 +56,22 @@ pub fn of_a_program(entry: &str, params: &Value) -> bool {
         return !is_dialog(params, fields);
     }
     match entry {
-        // No button has it: it needs the number of a finding.
-        fixmore::TOOL_ENTRY => true,
+        // No button has the first: it needs the number of a finding. The button of the other sides is in
+        // the panel, and a press there was seen above.
+        fixmore::TOOL_ENTRY | other_sides::ENTRY => true,
         tapped::ENTRY | "report-save" => params.as_object().is_some_and(|m| !m.is_empty()),
         _ => false,
+    }
+}
+
+/// The settings of a run on a part that was checked before: a fix, the jaws, the other sides. The user's
+/// run has those of the check that the panel has (`shown`), with the side that a click chose
+/// (CamCraftLabs#1642), and what `params` give on top. A program's (`None`) has what it gives and the
+/// defaults: neither the saved settings nor the side of a click is its own.
+pub fn settings(params: &Value, shown: Option<&Value>) -> Value {
+    match shown {
+        Some(shown) => merged(shown, params),
+        None => dialog_values(params),
     }
 }
 
