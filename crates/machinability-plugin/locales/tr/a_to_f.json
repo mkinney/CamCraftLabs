@@ -167,6 +167,7 @@
   "error.threads.unreadable": "tasarımın onaylanmış dişleri okunamıyor ({stored}); bunları Confirm threads komutunda remove \"{all}\" ile kaldırın",
   "error.too_large": "tasarımdaki ağ üçgeni sayısı {most} değerinden fazla; eklenti en çok bu kadarını alır. Tasarımı STEP olarak dışa aktarın ve komut satırı aracını kullanın",
   "error.true_false": "true veya false verin",
+  "error.unread_face": "{face} numaralı yüz okunamadı, bu yüzden bu işlem bu parçada çalışmaz.",
   "error.which": "finding (bir sayı) veya near (mm cinsinden [x, y, z]) verin",
   "error.yes_no": "yes veya no verin, `{value}` değil",
   "error.zero_or_more": "0 veya daha büyük bir sayı verin",

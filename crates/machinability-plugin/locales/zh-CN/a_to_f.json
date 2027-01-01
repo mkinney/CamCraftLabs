@@ -167,6 +167,7 @@
   "error.threads.unreadable": "无法读取设计中已确认的螺纹（{stored}）；请用“Confirm threads”的 remove \"{all}\" 将其去掉",
   "error.too_large": "设计的网格三角形超过 {most} 个，即插件可接受的上限。请将其导出为 STEP 并使用命令行工具",
   "error.true_false": "请给出 true 或 false",
+  "error.unread_face": "面 {face} 无法读取，因此此功能不能用于该零件。",
   "error.which": "请给出 finding（编号）或 near（以 mm 为单位的 [x, y, z]）",
   "error.yes_no": "请给出 yes 或 no，而不是 `{value}`",
   "error.zero_or_more": "请给出一个 0 或更大的数",

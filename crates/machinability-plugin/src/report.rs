@@ -49,9 +49,11 @@ pub fn reply(a: &Analysis, face_names: &[Vec<String>], bodies: &[String]) -> Val
         })
         .collect();
     json!({
+        // null, as `setups`, for a part with a face that could not be read (CamCraftLabs#1630).
         "score": a.score,
         "verdict": a.verdict,
         "setups": a.setups,
+        "unread": a.unread,
         "setup_directions": a.setup_directions,
         "material": a.material,
         "material_factor": a.material_factor,

@@ -1,0 +1,6 @@
+{
+  "note": "CamCraftLabs#1630 test part 'ball': a full sphere, one face that ends nowhere. Our own design.",
+  "commands": [
+    {"command": "solid.sphere", "params": {"diameter": 20, "center": [0, 0, 0]}}
+  ]
+}

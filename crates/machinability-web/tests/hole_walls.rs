@@ -10,8 +10,12 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
-use holepart::{Cut, Outside, plain};
+use holepart::{Cut, Outside, part, plain};
 use holerate::{RULE, block, none, one, rated};
+use machinability::brep::Face;
+use machinability::{Settings, analyze};
+use machinability_web::step;
+use stepgen::damage::{Damage, damage};
 
 #[test]
 fn the_wall_to_a_round_side() {
@@ -249,4 +253,23 @@ fn a_wall_that_cannot_be_measured_is_said() {
     assert!(at(30.0).not_measured.is_empty());
     let flat = rated(block(60.0, 40.0, 10.0), &[plain([3.5, 20.0], 6.0, 10.0)]);
     assert!(flat.not_measured.is_empty(), "{:?}", flat.not_measured);
+}
+
+/// With a face that could not be read (CamCraftLabs#1630) no wall stands, also not an unmeasured one
+/// with its "about 0.50 mm": the check is named as not judged.
+#[test]
+fn an_unmeasured_wall_does_not_stand_beside_an_unread_face() {
+    let size = [60.0, 40.0, 10.0];
+    let text = part(Outside::FreeSide { size }, &[plain([3.5, 20.0], 6.0, 10.0)]);
+    let faces = step::read(&text).expect("the part reads").faces;
+    let far = |f: &Face| f.vertices.iter().all(|v| v[0] > 59.9);
+    let far = faces.iter().position(far).expect("the side x = 60");
+    let hurt = damage(&text, far, Damage::Offset, 900_001);
+    let brep = step::read_to_rate(&hurt).expect("the part is rated");
+    let a = analyze("part", &brep, &Settings::default()).expect("the part is analysed");
+    assert_eq!(a.unread, [far]);
+    assert_eq!(a.not_measured, Vec::<String>::new());
+    assert!(!a.summary.contains("Wall not measured"), "{}", a.summary);
+    let why = &a.report.findings[0].why.text;
+    assert!(why.contains("hole too near a side face"), "{why}");
 }

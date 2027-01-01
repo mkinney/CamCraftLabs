@@ -60,6 +60,28 @@ pub fn all(r: &Rating, m: &Model, bodies: usize) -> Vec<RowWays> {
     out
 }
 
+/// Every row that a click can choose, with `why` no button works there.
+pub fn none(m: &Model, why: &str) -> Vec<RowWays> {
+    let row = |id: &String| RowWays {
+        row: id.clone(),
+        why: Some(why.into()),
+        ..RowWays::default()
+    };
+    let of = |p: &crate::list::Problem| {
+        let places = p.places.iter().map(|x| row(&x.id));
+        std::iter::once(row(&p.id))
+            .chain(places)
+            .collect::<Vec<_>>()
+    };
+    let rule = |r: &Rule| {
+        let problems = r.problems.iter().flat_map(of);
+        std::iter::once(row(&r.id))
+            .chain(problems)
+            .collect::<Vec<_>>()
+    };
+    m.rules.iter().flat_map(rule).collect()
+}
+
 fn one_body(bodies: usize) -> Option<String> {
     (bodies != 1).then(|| tf("fix.area.bodies", &[("n", &bodies)]))
 }

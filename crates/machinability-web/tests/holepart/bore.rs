@@ -162,7 +162,7 @@ impl Work {
             }
             End::Ball => {
                 let v = self.s.vertex(f.at(tip, 0.0));
-                let ball = self.s.sphere(f.at(t, 0.0), f.out, f.x, r);
+                let ball = self.s.ball(f.at(t, 0.0), f.out, f.x, r);
                 let seam = self.s.arc(v, ring.1, f.at(t, 0.0), turn, less(f.out), r);
                 self.wall_of(ball, seam, &Vec::new(), &ring.0);
             }

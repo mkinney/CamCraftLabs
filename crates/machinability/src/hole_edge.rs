@@ -21,6 +21,8 @@ use crate::{hole_kinds, hole_tube};
 use findings::Severity;
 use std::collections::BTreeSet;
 
+pub const RULE: &str = "MACH-HOLE-EDGE";
+
 /// What the check found, and what it could not measure (whole sentences).
 #[derive(Debug, Default)]
 pub struct Edges {
@@ -273,7 +275,7 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings, cut: bool) ->
     hit(
         rules,
         HitSpec {
-            rule: "MACH-HOLE-EDGE",
+            rule: RULE,
             severity: Some(severity),
             what: tr!(
                 what,
@@ -297,7 +299,7 @@ fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -
     hit(
         rules,
         HitSpec {
-            rule: "MACH-HOLE-EDGE",
+            rule: RULE,
             severity: Some(Severity::Costly),
             what: tr!(
                 "web.pair.what",

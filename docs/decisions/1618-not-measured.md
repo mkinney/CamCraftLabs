@@ -16,6 +16,8 @@ summary: "What a check met and could not measure is a list of sentences, not_mea
   reasons for "Not ready: check incomplete", as the checks that could not run already are.
 - *Only what was met.* The list names a wall that was seen and could not be measured well enough, not every face of a
   kind that the check does not know. MACH-HOLE-EDGE is the first check that fills it.
+- *Empty beside an unread face.* When a face of the file could not be read, no such sentence stands, as no finding of
+  this check does: MACH-FACE-UNREAD names the check as not judged (docs/decisions/1630-unread-face.md).
 
 **Why.** A part with a wall of 0.50 mm got "No problems found." and nothing else. An agent or a person takes that for a
 checked part. A number from the mesh can be off by 0.1 mm, so it is said as "about" and not judged against the limit.

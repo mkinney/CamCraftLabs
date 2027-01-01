@@ -171,6 +171,7 @@
   "error.threads.unreadable": "підтверджені різьби проєкту не вдається прочитати ({stored}); приберіть їх командою Confirm threads, remove \"{all}\"",
   "error.too_large": "проєкт має більше трикутників сітки, ніж може прийняти плагін (щонайбільше {most}). Експортуйте його в STEP і скористайтеся інструментом командного рядка",
   "error.true_false": "укажіть true або false",
+  "error.unread_face": "Грань {face} не вдалося прочитати, тому для цієї деталі це не працює.",
   "error.which": "укажіть finding (число) або near ([x, y, z] у mm)",
   "error.yes_no": "укажіть yes або no, а не `{value}`",
   "error.zero_or_more": "укажіть число 0 або більше",

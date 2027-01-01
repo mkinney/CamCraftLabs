@@ -167,6 +167,7 @@
   "error.threads.unreadable": "डिज़ाइन की पुष्टि की हुई चूड़ियाँ पढ़ी नहीं जा रहीं ({stored}); उन्हें Confirm threads, remove \"{all}\" से हटाएँ",
   "error.too_large": "डिज़ाइन में {most} से अधिक मेश त्रिभुज हैं, जो प्लगइन की अधिकतम सीमा है। इसे STEP में एक्सपोर्ट करें और कमांड-लाइन टूल इस्तेमाल करें",
   "error.true_false": "true या false दें",
+  "error.unread_face": "फ़ेस {face} पढ़ा नहीं जा सका, इसलिए यह इस पार्ट पर काम नहीं करता।",
   "error.which": "finding (एक संख्या) या near (mm में [x, y, z]) दें",
   "error.yes_no": "yes या no दें, `{value}` नहीं",
   "error.zero_or_more": "0 या अधिक की संख्या दें",

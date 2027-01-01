@@ -19,7 +19,7 @@ use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
 use crate::summary;
 use crate::table;
-use crate::text::{f0, f1, language, one_or, t, tr};
+use crate::text::{f0, f1, full_stop, language, one_or, t, tr};
 use findings::catalog::fill;
 use findings::{Finding, Severity, bidi};
 use std::fmt::{Display, Write};
@@ -120,6 +120,31 @@ fn places(n: usize) -> String {
     )
 }
 
+/// The score, the verdict, the setups and the size; a part with an unread face has only the verdict and
+/// why there is no more.
+fn score(a: &Analysis) -> String {
+    let score = format!("<span class=\"score\">{}</span>", f0(a.score));
+    let verdict = format!("<strong>{}</strong>", esc(&a.verdict));
+    let setups = esc(&a.setups_text);
+    let Some([x, y, z]) = a.bbox_size.map(|v| v.map(f1)) else {
+        let verdict = groups::capital(&a.verdict);
+        return format!(
+            "<strong>{}</strong>: {setups}{}",
+            esc(&verdict),
+            full_stop()
+        );
+    };
+    let args: [(&str, &dyn Display); 6] = [
+        ("score", &score),
+        ("verdict", &verdict),
+        ("setups", &setups),
+        ("x", &x),
+        ("y", &y),
+        ("z", &z),
+    ];
+    with_markup("page.score", &args)
+}
+
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
     let _ = write!(
@@ -134,17 +159,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         css()
     );
     let _ = writeln!(s, "<h1>{}</h1>", esc(&tr!("page.heading", file = a.file)));
-    let score = format!("<span class=\"score\">{}</span>", f0(a.score));
-    let verdict = format!("<strong>{}</strong>", esc(&a.verdict));
-    let args: [(&str, &dyn Display); 6] = [
-        ("score", &score),
-        ("verdict", &verdict),
-        ("setups", &esc(&a.setups_text)),
-        ("x", &f1(a.bbox_size[0])),
-        ("y", &f1(a.bbox_size[1])),
-        ("z", &f1(a.bbox_size[2])),
-    ];
-    let _ = writeln!(s, "<p>{}</p>", with_markup("page.score", &args));
+    let _ = writeln!(s, "<p>{}</p>", score(a));
     s.push_str(&crate::other_ways::html(&a.other_ways));
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {

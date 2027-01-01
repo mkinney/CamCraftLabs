@@ -116,25 +116,31 @@ fn first_places(places: &[String]) -> String {
 /// The head line: the file, its score and the verdict.
 fn head_line(a: &Analysis, file: &str) -> String {
     let (score, verdict) = (f0(a.score), &a.verdict);
+    if !a.unread.is_empty() {
+        return format!("{file}: {verdict}");
+    }
     tr!("report.head", file = file, score = score, verdict = verdict)
 }
 
 /// "1 setup (from +Z) | 120.0 x 80.0 x 40.0 mm | 56 faces | aluminum-6061 | tool radius 3 mm"
 fn facts(a: &Analysis) -> String {
+    let (Some(n), Some(size)) = (a.setups, a.bbox_size) else {
+        return a.setups_text.clone();
+    };
     let sides = a.setup_directions.join(", ");
     let setups = if sides.is_empty() {
-        tr!("setups.measure", n = a.setups)
+        tr!("setups.measure", n = n)
     } else {
-        let id = one_or(a.setups, "report.setups.one", "report.setups.other");
-        tr!(id, n = a.setups, sides = sides)
+        let id = one_or(n, "report.setups.one", "report.setups.other");
+        tr!(id, n = n, sides = sides)
     };
     let faces = one_or(a.faces, "report.faces.one", "report.faces.other");
     tr!(
         "report.facts",
         setups = setups,
-        x = f1(a.bbox_size[0]),
-        y = f1(a.bbox_size[1]),
-        z = f1(a.bbox_size[2]),
+        x = f1(size[0]),
+        y = f1(size[1]),
+        z = f1(size[2]),
         faces = tr!(faces, n = a.faces),
         material = a.material,
         radius = points(a.tool_min_radius),

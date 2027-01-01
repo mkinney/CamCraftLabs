@@ -167,6 +167,7 @@
   "error.threads.unreadable": "designets bekræftede gevind kan ikke læses ({stored}); fjern dem med Confirm threads, remove \"{all}\"",
   "error.too_large": "designet har mere end {most} mesh-trekanter, det højeste antal, som plugin'et tager. Eksportér det til STEP, og brug kommandolinjeværktøjet",
   "error.true_false": "angiv true eller false",
+  "error.unread_face": "Flade {face} kunne ikke læses, så dette virker ikke på delen.",
   "error.which": "angiv finding (et tal) eller near ([x, y, z] i mm)",
   "error.yes_no": "angiv yes eller no, ikke `{value}`",
   "error.zero_or_more": "angiv et tal på 0 eller mere",

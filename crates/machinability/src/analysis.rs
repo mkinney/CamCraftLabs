@@ -33,10 +33,16 @@ pub struct Mark {
 #[derive(Debug, Clone, Serialize)]
 pub struct Analysis {
     pub file: String,
-    /// 0 to 100. Capped when the part cannot be made as designed.
+    /// 0 to 100. Capped when the part cannot be made as designed. Not a number (`null` in JSON) when a
+    /// face could not be read: see `unread`.
     pub score: f64,
     pub verdict: String,
-    pub setups: usize,
+    /// None when a face could not be read, as `bbox_size`.
+    pub setups: Option<usize>,
+    /// The faces that could not be read (CamCraftLabs#1630). With one, nothing that needs the whole part
+    /// is given, and `setups_text` says so.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unread: Vec<usize>,
     /// The sides the setups come from, in plain words (`top`, `bottom`, `top-front` ...).
     pub setup_directions: Vec<String>,
     /// The setups for the score line, for example `2 setups: top, bottom`.
@@ -65,7 +71,8 @@ pub struct Analysis {
     /// no finding and no points, but the part is not fully checked. Absent when there is nothing.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub not_measured: Vec<String>,
-    pub bbox_size: V,
+    pub bbox_size: Option<V>,
+    /// Not a number when a face could not be read, as `score`.
     pub volume: f64,
     /// The number of B-rep faces read, and the smallest tool radius the checks used (mm).
     pub faces: usize,
@@ -103,6 +110,15 @@ pub struct Analysis {
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    if crate::unread::faces(brep).is_empty() {
+        whole(file, brep, s)
+    } else {
+        crate::unread::analyze(file, brep, s)
+    }
+}
+
+/// The analysis of a part whose faces are all known.
+pub(crate) fn whole(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
     crate::bore::validate(brep, s)?;
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
@@ -161,8 +177,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     // One look for a sheet serves both: its rays are a good part of the work on a large part.
     let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
-    let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
-    let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
+    let skin = strip.as_ref().map(|sh| other_ways::skin(brep, sh));
+    let strip = strip.zip(skin.transpose()?);
+    let seen = strip.as_ref().map(|(sh, skin)| (sh, *skin));
+    let other_ways = other_ways::find(brep, &mesh, seen, s, (&mat_id, &mat))?;
+    // Bent sheet is only what one flat piece bends to (CamCraftLabs#1629).
+    let sheet = strip.filter(|(_, skin)| skin.is_one_piece());
+    let sheet = sheet.map(|(sh, _)| sh);
+    let sheet = sheet.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
     if let Some(sh) = &sheet {
         hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }
@@ -316,7 +338,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         file: file.into(),
         score,
         verdict: crate::verdict::verdict(impossible, sheet.is_some(), score),
-        setups: set.len(),
+        setups: Some(set.len()),
+        unread: Vec::new(),
         setups_text: setups_text(&setup_directions),
         setup_plan_text: plan::text(&setup_plan),
         hold_ways,
@@ -324,7 +347,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         other_ways,
         setup_plan,
         setup_directions,
-        bbox_size: size,
+        bbox_size: Some(size),
         volume: brep.volume,
         faces: brep.faces.len(),
         tool_min_radius: s.tool_min_radius,
