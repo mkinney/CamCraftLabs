@@ -45,10 +45,11 @@ let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let download = null; // the object URL of the last changed STEP
 let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
-// The options and findings of the shown result: a fix runs with the settings of its report, not with
+// The file, options and findings of the shown result: a fix runs with the settings of its report, not with
 // settings changed since (CamCraftLabs#334: "flip the part" after a top-only check found no corner).
 let shown = null;
 let asked = null; // {file, options} of the last check, for the same one in another language (CamCraftLabs#1676)
+let refused = null; // says that the last check stopped at a wrong setting; null after another one or a fix
 let fixing = Promise.resolve(); // the fix that runs
 const kept = createFixKept($, say, (r, opts) => showResult(r, opts)); // what a fix left on the page
 
@@ -92,7 +93,7 @@ function showResult(r, opts) {
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
-  shown = { options: opts, findings: a.report.findings };
+  shown = { file: current, options: opts, findings: a.report.findings };
   $("fix-all-outcome").hidden = true;
   rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone));
   showClean(a.report.findings.length === 0);
@@ -130,13 +131,17 @@ async function run({ same = false } = {}) {
   const mine = ++runs;
   const file = current;
   const note = notes;
-  const failed = (write) => say(() => (note.failed() ? sentences(t("{text}.", { text: write().replace(/\.$/, "") }), note.failed()) : write()));
+  const failure = (write) => () => (note.failed() ? sentences(t("{text}.", { text: write().replace(/\.$/, "") }), note.failed()) : write());
+  if (!same) refused = null;
   const again = same && asked?.file === file;
   let opts;
   try {
     opts = inLanguage(again ? asked.options : rotate.options(readOptions($)));
   } catch (e) {
-    failed(told(e));
+    say((refused = failure(told(e))));
+    rotate.stay();
+    if (shown?.file !== file) clearResult(); // the result on the page is of another file
+    asked = shown && { file, options: shown.options }; // what stands on the page, for another language
     return;
   }
   asked = { file, options: opts };
@@ -149,12 +154,12 @@ async function run({ same = false } = {}) {
   const r = await reader.analyze(file.name, file.bytes, opts);
   if (mine !== runs) return;
   if (!r.ok) {
-    failed(() => t("Cannot check {name}: {error}", { name: file.name, error: r.error }));
+    say(failure(() => t("Cannot check {name}: {error}", { name: file.name, error: r.error })));
     clearResult();
     return;
   }
   const seconds = ((performance.now() - t0) / 1000).toFixed(1);
-  say(() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.analysis.problems, seconds }), note.done()));
+  say(refused ?? (() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.analysis.problems, seconds }), note.done())));
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
@@ -182,6 +187,7 @@ async function makeFix(pick, from = null) {
     return;
   }
   // A fix is a run too: a newer file or click replaces it.
+  refused = null;
   const mine = ++runs;
   const file = current;
   const busy = () => t("Rounding corners of {name} and checking it again...", { name: file.name });
@@ -208,9 +214,10 @@ async function makeFix(pick, from = null) {
 }
 
 // The last result in another language. After a fix, the same fix of the same file again, for the checker's
-// words: the changed part, its name and its link stay as they are.
+// words: the changed part, its name and its link stay as they are. A refusal is said again over the result.
 async function sayAgain() {
   await fixing; // a fix that runs is not lost
+  if (refused && !shown) return; // the status is in the new language already
   const fix = kept.of(current);
   if (!fix) return run({ same: true });
   const mine = ++runs;
@@ -222,7 +229,8 @@ async function sayAgain() {
   const r = await reader.fix(source.name, source.bytes, request);
   if (mine !== runs) return;
   if (r.ok) kept.show(r);
-  else say(() => t("Cannot check {name}: {error}", { name, error: r.error }));
+  if (r.ok && refused) say(refused);
+  if (!r.ok) say(() => t("Cannot check {name}: {error}", { name, error: r.error }));
 }
 
 // Stops showing the last result: a file that cannot be checked must not leave it on the page.

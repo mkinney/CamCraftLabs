@@ -71,6 +71,20 @@ test("the button rotates the check and leaves the setting; the way back is there
   assert.equal(p.box.hidden, true);
 });
 
+test("a refused check leaves the side of the result on the page", async () => {
+  const p = page(LEFT);
+  await p.show(result("will_fail"), TOP);
+  p.box.inside[2].click();
+  p.rotate.stay();
+  assert.equal(p.rotate.options(TOP), TOP);
+  p.box.inside[2].click();
+  const rotated = p.rotate.options(TOP);
+  await p.show(result("costly"), rotated);
+  p.box.inside[2].click();
+  p.rotate.stay();
+  assert.deepEqual(p.rotate.options(TOP), rotated);
+});
+
 test("another choice of tool directions wins over the button", async () => {
   const p = page(LEFT);
   await p.show(result("will_fail"), TOP);

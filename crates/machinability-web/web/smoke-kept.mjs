@@ -1,6 +1,7 @@
 // What a person made or typed stays when the language changes (CamCraftLabs#1676), for smoke-language.mjs in
 // headless Chrome: a fixed part and its download link, a refused fix with its button to try again, the chosen
-// file, every setting (one that is wrong too) and the result with the settings that it was made with.
+// file, every setting (one that is wrong too), the result with the settings that it was made with, and the
+// message of a check that was refused.
 // Original code on the DevTools protocol (chrome.mjs).
 
 import assert from "node:assert/strict";
@@ -81,6 +82,44 @@ async function fixPart({ evaluate, until, checked, choose }) {
   await until(CARD, "the fix with the radius that fits");
 }
 
+// "Check again" with the wrong settings of TYPE is refused. The next languages say so again, also when the
+// settings are right by then but not checked: Machinability keeps the result under it with the fixed part,
+// Moldability has none. In English before and after.
+async function checkRefused({ page, evaluate, until, choose }) {
+  const keeps = page === "machinability";
+  const look = async () => ({
+    status: await evaluate(`document.getElementById("status").textContent`),
+    result: await evaluate(`!document.getElementById("workspace").hidden`),
+    ...(keeps ? { link: (await evaluate(KEPT)).link, card: await evaluate(CARD) } : {}),
+  });
+  // Without a result nothing is listed anew: wait for the lists of the checker instead. A check that the new
+  // language starts has changed the status by then.
+  const turn = async (tag) => {
+    if (keeps) return choose(tag, false);
+    await evaluate(`(() => {
+      document.getElementById("process").append(Object.assign(document.createElement("option"), { id: "old", disabled: true }));
+      const l = document.getElementById("language");
+      l.value = ${JSON.stringify(tag)};
+      l.dispatchEvent(new Event("change"));
+    })()`);
+    await until(`!document.getElementById("old")`, `the lists in ${tag}`);
+  };
+  await evaluate(`document.getElementById("again").click()`);
+  const english = await look();
+  assert.match(english.status, /: give (a number|three numbers)/, "a wrong setting is refused");
+  assert.equal(english.result, keeps, "the result after a refused check");
+  if (keeps) assert.ok(english.link && english.card, "the fixed part stays after a refused check");
+  await turn("de");
+  const words = await evaluate(`fetch("page-de.json").then((r) => r.json())`);
+  const german = await look();
+  assert.ok(words[english.status], `a German entry for "${english.status}"`);
+  assert.deepEqual([german.status, german.result, german.link], [words[english.status], keeps, english.link], `${page}: the refusal in German`);
+  if (keeps) assert.ok(german.card?.gone === 4 && german.card.title !== english.card.title, `the card of the fix is in German: ${JSON.stringify(german.card)}`);
+  await evaluate(`for (const e of ${FIELDS}) if (e.localName !== "select" && e.type !== "checkbox") e.value = e.type === "number" ? "1" : ""`);
+  await turn("en");
+  assert.deepEqual(await look(), english, `${page}: the refusal in English again, with the settings right but not checked`);
+}
+
 // Changes the language of `page` with a result on it, in English before and after.
 export async function checkKept({ page, evaluate, until, checked, choose }) {
   const fixes = page === "machinability";
@@ -98,5 +137,6 @@ export async function checkKept({ page, evaluate, until, checked, choose }) {
     if (tag === "en") assert.deepEqual(there, card, "the card of the fix in English again");
     else if (fixes) assert.ok(there.gone === 4 && there.title !== card.title && !there.text.includes("Sharp inside corner"), `the card of the fix is in ${tag}: ${JSON.stringify(there)}`);
   }
-  return `${Object.keys(before.fields).length} settings, the file and the result stay${fixes ? ", and the fixed part with its link and a refused fix" : ""}`;
+  await checkRefused({ page, evaluate, until, choose });
+  return `${Object.keys(before.fields).length} settings, the file and the result stay${fixes ? ", and the fixed part with its link and a refused fix" : ""}, and so does a refused check`;
 }
