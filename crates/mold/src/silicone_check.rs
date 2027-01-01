@@ -209,13 +209,7 @@ fn shape_lines(a: &Air, s: &Stretch, facts: &Facts) -> Vec<String> {
         }
     }
     out.extend(extra::missed_lines(facts));
-    out.push(if !s.measured {
-        t("silicone.check.stretch.unmeasured").to_string()
-    } else if s.necks.is_empty() {
-        t("silicone.check.stretch.none").to_string()
-    } else {
-        tr!("silicone.check.stretch", pct = f1(facts.most_stretch_pct))
-    });
+    out.extend(extra::stretch_line(s, facts.most_stretch_pct));
     out
 }
 
@@ -261,8 +255,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         out: scale(up, -1.0),
         silicone: Some(face.clone()),
         backing: backing.clone(),
+        board: ask.board,
     };
     let st = stretch(&rules, brep, &stretch_settings)?;
+    let st = crate::silicone_agree::agreed(brep, &a, st);
 
     let (lo, height_mm) = ways::span(brep, up);
     // What is cast stands as deep as the part is high the way the mold is filled.

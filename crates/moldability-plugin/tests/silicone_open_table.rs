@@ -97,6 +97,9 @@ fn each_part_of_the_check_has_its_answer_when_it_could_not_run_or_judge() {
     let slot = ([20.05, 10.0, 0.0], [20.15, 40.0, 20.0]);
     let with_void = || cut_box([40.0, 40.0, 30.0], &[void]);
     let with_slot = || cut_box([100.0, 50.0, 30.0], &[slot]);
+    let mouth = ([20.0, 20.0, 0.0], [40.0, 40.0, 10.0]);
+    let behind = ([10.0, 10.0, 10.0], [50.0, 50.0, 25.0]);
+    let with_mouth = || cut_box([60.0, 60.0, 40.0], &[mouth, behind]);
     let pocket = || example("blind-pocket");
     let ring = || example("grooved-ring");
     let filled = json!({"silicone_filled": true});
@@ -142,6 +145,21 @@ fn each_part_of_the_check_has_its_answer_when_it_could_not_run_or_judge() {
             OPEN,
             &[HELD],
         ),
+        // Held off the board, silicone also comes from below (silicone_open_board.rs has more).
+        (
+            "grip, narrow mouth below",
+            with_mouth(),
+            json!({"off_board": true, "vacuum": 5, "vacuum_time": 5, "vacuum_in_box": true}),
+            OPEN,
+            &[HELD],
+        ),
+        (
+            "grip, closed mouth",
+            with_mouth(),
+            json!({}),
+            OPEN,
+            &[BOARD],
+        ),
         // Trapped air: a shape that is not formed, and a pocket that is not measured.
         (
             "air, board",
@@ -162,6 +180,13 @@ fn each_part_of_the_check_has_its_answer_when_it_could_not_run_or_judge() {
             "air, small pocket",
             with_slot(),
             json!({"off_board": true}),
+            OPEN,
+            &[SMALL],
+        ),
+        (
+            "air, small pocket on the board",
+            with_slot(),
+            json!({}),
             OPEN,
             &[SMALL],
         ),

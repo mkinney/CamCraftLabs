@@ -23,6 +23,7 @@ fn check(b: &Brep, out: P) -> Stretch {
         out,
         silicone: None,
         backing: None,
+        board: true,
     };
     stretch(&rules, b, &s).expect("stretch")
 }

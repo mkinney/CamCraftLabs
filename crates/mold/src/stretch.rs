@@ -19,7 +19,7 @@ use crate::stretch_layers as layers;
 use crate::stretch_loops::Loops;
 use crate::stretch_opening::{level_opening, square_to};
 use crate::stretch_section::{inside, way_out};
-use crate::stretch_space::Space;
+use crate::stretch_space::{Comes, Spaces, leaves};
 use findings::{Report, Severity};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, sample_surface, scale, unit};
@@ -64,6 +64,8 @@ pub struct StretchSettings {
     /// The silicone behind a face coat. Both layers stretch by the same share, and each is
     /// compared with its own values. Given alone, it is taken as the one silicone of the mold.
     pub backing: Option<Silicone>,
+    /// True with the master on a board at the opening. Else silicone comes from below the part too.
+    pub board: bool,
 }
 
 impl Default for StretchSettings {
@@ -73,6 +75,7 @@ impl Default for StretchSettings {
             out: [0.0, 0.0, -1.0],
             silicone: None,
             backing: None,
+            board: true,
         }
     }
 }
@@ -150,20 +153,24 @@ fn between(mesh: &Mesh, p: V, n: V, (u, v, out): (V, V, V)) -> bool {
 /// Gives each neck its faces, and returns the faces that hold silicone outside every neck. Where
 /// the necks are not `measured`, they do not tell what is outside, and only a face where silicone
 /// stands between two walls of the part is returned: in a bore or a groove.
-fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) -> Vec<usize> {
+fn held(
+    mesh: &Mesh,
+    (u, v, out): (V, V, V),
+    (measured, board): (bool, bool),
+    loops: &mut Loops,
+) -> Vec<usize> {
     let span = (0..3).map(|k| mesh.hi[k] - mesh.lo[k]).fold(0.0, f64::max);
     let back = scale(out, -1.0);
     let flat = |p: V| [dot(p, u), dot(p, v)];
     let count = loops.necks.len();
     let mut of_neck: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); count];
     let mut other: BTreeMap<usize, f64> = BTreeMap::new();
-    // Where silicone runs to with the board closed: asked only when a face would hold it
-    // (CamCraftLabs#1219).
-    let mut space: Option<Space> = None;
     let mut nearest = vec![f64::MAX; count];
     let corners = mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]);
     let levels = level_faces(mesh, out);
     let opening = corners.map(|p| dot(p, out)).fold(f64::MIN, f64::max);
+    // Where silicone runs to: asked only when a face would hold it (CamCraftLabs#1219).
+    let spaces = Spaces::new(mesh, opening, (u, v, out));
     for s in sample_surface(mesh, (span / POINTS).max(0.3)) {
         // As the part goes out, the silicone on its face goes the other way and meets the part.
         let start = add(s.p, scale(s.n, LEAST_DEPTH_MM));
@@ -238,8 +245,13 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) 
             if !measured && !between(mesh, start, s.n, (u, v, out)) {
                 continue;
             }
-            let space = space.get_or_insert_with(|| Space::new(mesh, opening, (u, v, out)));
-            if !space.reaches(mesh, s.p, s.n) {
+            let holds = match spaces.comes(s.p, s.n) {
+                Comes::Beside => true,
+                // Open below, silicone leaves a straight pocket, and is held behind a mouth.
+                Comes::Below => !board && !leaves(mesh, s.p, s.n, scale(way_back, -1.0)),
+                Comes::Never => false,
+            };
+            if !holds {
                 continue;
             }
             *other.entry(s.face).or_insert(0.0) += s.w;
@@ -358,7 +370,7 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     // On a round end or an edge no face lies at the opening, and no number is to be used
     // (CamCraftLabs#1219).
     let measured = stands || loops.necks.is_empty();
-    let not_measured = held(&mesh, (u, v, w), measured, &mut loops);
+    let not_measured = held(&mesh, (u, v, w), (measured, s.board), &mut loops);
     let mut necks: Vec<Neck> = loops.necks.into_iter().map(|l| l.neck).collect();
     let mut hits: Vec<Hit> = Vec::new();
     if !measured {

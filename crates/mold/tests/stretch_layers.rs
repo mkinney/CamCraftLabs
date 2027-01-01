@@ -44,6 +44,7 @@ fn check(b: &Brep, silicone: Option<Silicone>, backing: Option<Silicone>) -> Str
         out: DOWN,
         silicone,
         backing,
+        board: true,
     };
     stretch(&rules, b, &settings).expect("stretch")
 }

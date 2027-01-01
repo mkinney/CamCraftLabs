@@ -324,6 +324,19 @@ pub fn stretch_open(
     (ask.silicone_filled && fresh).then_some("fresh")
 }
 
+/// The line of the stretch. None when no undercut lies round the outside and a face inside holds
+/// the silicone: its stretch is not measured, and "no stretch" would say the opposite.
+pub fn stretch_line(st: &crate::stretch::Stretch, most_pct: f64) -> Option<String> {
+    if !st.measured {
+        return Some(t("silicone.check.stretch.unmeasured").to_string());
+    }
+    if !st.necks.is_empty() {
+        return Some(tr!("silicone.check.stretch", pct = f1(most_pct)));
+    }
+    let free = st.not_measured.is_empty();
+    free.then(|| t("silicone.check.stretch.none").to_string())
+}
+
 /// The lines of what the trapped air does not cover: what the board closes, and the high points
 /// that are not measured.
 pub fn missed_lines(facts: &crate::silicone_check::Facts) -> Vec<String> {

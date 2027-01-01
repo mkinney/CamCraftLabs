@@ -27,6 +27,7 @@ fn check(b: &Brep, out: P, elongation_pct: Option<f64>) -> Stretch {
         out,
         silicone,
         backing: None,
+        board: true,
     };
     stretch(&rules, b, &settings).expect("stretch")
 }
