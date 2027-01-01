@@ -7,13 +7,14 @@ use crate::brep::{Brep, Edge, Face};
 use crate::clear;
 use crate::cyl::{self, CylGroup};
 use crate::disc::{self, Solid};
+use crate::exact_round;
 use crate::geom::{Mesh, Sample, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::has_full_ring;
-use crate::outlines::{Outline, Seen3, bulge, on_line, outlines};
+use crate::outlines::{GENTLE, Outline, Seen3, bulge, on_line, outlines};
 use crate::raygrid::RayGrid;
 use crate::rim::{self, Flats};
 use crate::rounds_over::{Shadows, Wall, turned};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// A direction runs along a hole when it lies within about 1 degree of the axis: the same angle at
 /// which `access` takes a facet for a wall.
@@ -26,6 +27,9 @@ const COARSE: f64 = 0.5;
 /// How far outside the circle a line of the mesh still counts, in mm: the true edge lies up to 0.1 mm
 /// off it (the deflection of the readers).
 const BESIDE: f64 = 0.15;
+/// How far the true surface may lie outside a fold of its mesh at most, in mm: the deflection of the
+/// readers.
+const OFF: f64 = 0.1;
 /// What covers this circle covers the axis, in mm.
 const AXIS: f64 = 1e-6;
 
@@ -33,7 +37,9 @@ const AXIS: f64 = 1e-6;
 struct Hole {
     group: CylGroup,
     walls: Vec<usize>,
-    /// The cones and rounds about its axis that are outside its circle, and the lines of their edges.
+    /// The faces that have an edge with its own walls.
+    beside: HashSet<usize>,
+    /// The cones, balls and rounds about its axis that are outside its circle, and the lines of their edges.
     clear: Vec<usize>,
     edges: Vec<[V; 2]>,
 }
@@ -83,7 +89,7 @@ impl<'a> Facts<'a> {
 pub enum Way {
     Free,
     Blocked,
-    /// A line of the mesh is in the way, and nothing tells whether it is metal.
+    /// A line of the mesh is in the way or next to it, and nothing tells whether it is metal.
     Unknown,
 }
 
@@ -108,7 +114,10 @@ impl<'a> Drilled<'a> {
             let faces = brep.faces.iter();
             faces.filter(|f| kinds.contains(&&*f.kind)).collect()
         };
-        let (cylinders, rims) = (of_kind(&["cylinder"]), of_kind(&["cone", "torus"]));
+        let (cylinders, rims) = (
+            of_kind(&["cylinder"]),
+            of_kind(&["cone", "torus", "sphere"]),
+        );
         for g in cyl::groups(brep) {
             if g.radius >= tool - 1e-6 || !(g.is_hole() || has_full_ring(brep, mesh, &g)) {
                 continue;
@@ -116,9 +125,13 @@ impl<'a> Drilled<'a> {
             of.extend(g.faces.iter().map(|f| (*f, holes.len())));
             let walls = walls(&cylinders, &g);
             let (clear, edges) = clear::outside(brep, &rims, &g, SAME * g.radius.max(1.0));
+            let own = |e: &&Edge| e.faces.iter().any(|f| g.faces.contains(f));
+            let edges_of = brep.edges.iter().filter(own);
+            let beside = edges_of.flat_map(|e| &e.faces).copied().collect();
             holes.push(Hole {
                 group: g,
                 walls,
+                beside,
                 clear,
                 edges,
             });
@@ -226,6 +239,30 @@ impl Hole {
             .flat_map(|(_, c)| [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]])
             .chain(self.edges.iter().map(|e| e.map(seen)))
             .filter(inside);
+        // The general rule: what is not known is in doubt, neither metal nor nothing. The true surface
+        // of a plane or a cylinder is known, and that of the faces in `clear`, which are not looked
+        // at. Of any other face only the corners of its mesh are true points. Where one of them lies
+        // in the circle, metal is in the way. Where none does, a line between them decides nothing;
+        // nor does one across a face that goes round the mouth of this hole, which may be narrower
+        // than the line is off.
+        let corner = |(_, c): &&Seen3| c.iter().any(|p| p.at[0].hypot(p.at[1]) < circle);
+        let sure_faces: HashSet<usize> = near.iter().filter(corner).map(|(t, _)| t.face).collect();
+        let curved = |face: usize| facts.curved.get(face) == Some(&true);
+        let open_face = |face: usize| {
+            (curved(face) || self.beside.contains(&face)) && !sure_faces.contains(&face)
+        };
+        // A fold is no edge of the part: the true surface may reach further in, by the rise of an arc
+        // over one step of the mesh. That of a hollow round does not.
+        let off = |face: usize| {
+            let f = facts.brep.faces.get(face);
+            let r = f.and_then(|f| exact_round::radius(facts.brep, f));
+            r.map_or(OFF, |r| (r * GENTLE * GENTLE / 8.0).clamp(0.0, OFF))
+        };
+        let folds = ends.iter().filter(|o| {
+            let close = o.fold && curved(o.face) && open_face(o.face);
+            close && disc::gap(o.ends[0].at, o.ends[1].at) < circle + off(o.face)
+        });
+        let mut doubt: Vec<Outline> = folds.copied().collect();
         let rings = rim::rings(&near, &ends, &facts.curved, (circle, same));
         let over = Shadows::new(&ends, &facts.round, &seen, &|a| turned(a, [u, v, d]));
         ends.retain(|o| {
@@ -255,15 +292,14 @@ impl Hole {
         let (mut metal, open): (Vec<Outline>, Vec<Outline>) = rest.partition(sure);
         metal.extend(over.metal.iter().copied());
         // The others are round edges of which the mesh is all that is known.
-        let mut doubt = Vec::new();
         if !open.is_empty() {
             // Their neighbours may lie further out.
             let long = open.iter().map(Outline::long).fold(0.0, f64::max);
             let all = outlines(&look(g.radius + BESIDE + 2.0 * long).1, &facts.curved);
             for o in open {
                 match (bulge(&o, &all), inside(&o.ends)) {
-                    (Some(_), true) => metal.push(o),
-                    (None, true) => doubt.push(o),
+                    (Some(_), true) if !open_face(o.face) => metal.push(o),
+                    (_, true) => doubt.push(o),
                     (Some(more), false)
                         if disc::gap(o.ends[0].at, o.ends[1].at) - more < circle =>
                     {

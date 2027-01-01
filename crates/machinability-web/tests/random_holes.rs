@@ -227,7 +227,8 @@ fn a_whole_ring_over_a_hole_stops_the_drill() {
 
 /// The rings `seeds` that are judged wrong: each reaches in by 5 to 60 % of the radius and must
 /// be found, or with `beside` stays out by 1 to 60 % of it and leaves the drill its way. Each second
-/// one is on the 5 um mesh.
+/// one is on the 5 um mesh. Nearer to the circle than 0.1 mm, the deflection of the readers, a ring
+/// beside the drill may be "not judged" too.
 fn wrong_rings(seeds: std::ops::Range<u64>, beside: bool) -> Vec<String> {
     let mut wrong = Vec::new();
     for seed in seeds {
@@ -242,7 +243,8 @@ fn wrong_rings(seeds: std::ops::Range<u64>, beside: bool) -> Vec<String> {
         let mesh = [None, Some(5e-3)][seed as usize % 2];
         let c = ringed(r, r * (1.0 - into), tube, mesh);
         let said = said(&rate(&c));
-        if said != if beside { "nothing" } else { "will fail" } {
+        let close = beside && -into * r < 0.1 && said == "not judged";
+        if !close && said != if beside { "nothing" } else { "will fail" } {
             wrong.push(format!("{said}: {seed}, {}", c.name));
         }
     }

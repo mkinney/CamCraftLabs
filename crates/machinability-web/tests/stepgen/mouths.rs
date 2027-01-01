@@ -24,6 +24,10 @@ pub enum Top {
     /// radius that is tangent to the hole. The round starts the third length under the top, at the
     /// axis, and runs out through the top: no countersink.
     Shallow(f64, f64, f64),
+    /// It rises as a slope does, by the first angle, and the mouth is a hollow dish: a part of a ball
+    /// of the second radius about the axis of the hole, which is wider than the hole. The dish starts
+    /// the third length under the top, at the axis: no countersink.
+    Dish(f64, f64, f64),
 }
 
 /// The hole and its mouth.
@@ -40,7 +44,7 @@ impl Top {
     /// The height at `x` from the axis of the hole, and its slope there.
     fn at(self, x: f64) -> (f64, f64) {
         match self {
-            Top::Slope(deg) | Top::Shallow(deg, ..) => {
+            Top::Slope(deg) | Top::Shallow(deg, ..) | Top::Dish(deg, ..) => {
                 let steep = deg.to_radians().tan();
                 (HIGH + steep * x, steep)
             }
@@ -92,7 +96,42 @@ fn shallow_rim(top: Top, (r, low, round): (f64, f64, f64), t: f64) -> (f64, f64)
     (far, -k * steep * far * sin / (1.0 - k * steep * cos))
 }
 
+/// The same as [`rim`] for a ball of the radius `ball` that starts at the height `low` on a hole of
+/// the radius `r`. Not a number where the lower half of the ball does not reach the top.
+fn dish_rim(top: Top, (r, low, ball): (f64, f64, f64), t: f64) -> (f64, f64) {
+    let (sin, cos) = t.sin_cos();
+    let middle = low + (ball * ball - r * r).sqrt();
+    let mut far = r;
+    for _ in 0..200 {
+        let down = middle - top.at(far * cos).0;
+        let next = (ball * ball - down * down).sqrt();
+        let step = next - far;
+        far = next;
+        if step.abs() < 1e-14 {
+            break;
+        }
+    }
+    let (z, steep) = top.at(far * cos);
+    let k = (middle - z) / far;
+    let good = z > low && z < middle && k * steep.abs() < 0.9;
+    let far = if good { far } else { f64::NAN };
+    (far, -k * steep * far * sin / (1.0 - k * steep * cos))
+}
+
 impl Mouth {
+    /// The width of a dish where it is narrowest; None when it does not come out of the top inside
+    /// the block all round the hole.
+    pub fn dish(&self) -> Option<f64> {
+        let Top::Dish(_, ball, deep) = self.top else {
+            return None;
+        };
+        let turns = (0..360).map(|i| f64::from(i).to_radians());
+        let far = turns.map(|t| dish_rim(self.top, (self.r, HIGH - deep, ball), t).0);
+        let far: Vec<f64> = far.collect();
+        let fits = far.iter().all(|x| *x < MID - 1.0);
+        fits.then(|| far.into_iter().fold(f64::MAX, f64::min) - self.r)
+    }
+
     /// The angle in degrees by which the round of a shallow mouth turns at most; None when it does
     /// not come out of the top inside the block all round the hole.
     pub fn turn(&self) -> Option<f64> {
@@ -169,7 +208,7 @@ impl Mouth {
         let (mut from, mut ring) = (start, bottom);
         let low = match self.top {
             Top::Round(round) => Some(HIGH - round),
-            Top::Shallow(_, _, deep) => Some(HIGH - deep),
+            Top::Shallow(_, _, deep) | Top::Dish(_, _, deep) => Some(HIGH - deep),
             _ => cone.map(|c| c.0),
         };
         if let Some(low) = low {
@@ -193,6 +232,7 @@ impl Mouth {
         let at = |t: f64| {
             let (far, more) = match self.top {
                 Top::Shallow(_, round, deep) => shallow_rim(self.top, (r, HIGH - deep, round), t),
+                Top::Dish(_, ball, deep) => dish_rim(self.top, (r, HIGH - deep, ball), t),
                 _ => rim(self.top, (r, low, k), t),
             };
             let (sin, cos) = t.sin_cos();
@@ -217,6 +257,13 @@ impl Mouth {
             let seam = s.arc(from, end, middle, Y, [-1.0, 0.0, 0.0], round);
             let tube = s.torus(centre(low), Z, X, r + round, round);
             faces.push(s.face(tube, true, &around(seam, edge, ring)));
+            return (faces, edge, bottom);
+        }
+        if let Top::Dish(_, ball, deep) = self.top {
+            let middle = centre(HIGH - deep + (ball * ball - r * r).sqrt());
+            let seam = s.arc(from, end, middle, [0.0, -1.0, 0.0], X, ball);
+            let side = s.ball_surface(middle, ball);
+            faces.push(s.face(side, false, &around(seam, edge, ring)));
             return (faces, edge, bottom);
         }
         let seam = s.line(from, end);
@@ -253,7 +300,7 @@ impl Mouth {
                 let o = [MID - off, 0.0, HIGH - (r * r - off * off).sqrt()];
                 s.cylinder(o, Y, X, r)
             }
-            Top::Slope(deg) | Top::Shallow(deg, ..) => {
+            Top::Slope(deg) | Top::Shallow(deg, ..) | Top::Dish(deg, ..) => {
                 let (sin, cos) = deg.to_radians().sin_cos();
                 s.plane(high[0].1, [-sin, 0.0, cos], Y)
             }
@@ -275,9 +322,11 @@ impl Mouth {
             ];
             faces.push(s.face(side, true, &around));
         }
-        for lid in lids {
-            faces.extend(lid.faces(&mut s, self.highest() + gap));
-        }
-        s.text(&faces)
+        // A loose body is a solid of its own: a whole ring is alone in its shell.
+        let z = self.highest() + gap;
+        let loose: Vec<Vec<usize>> = lids.iter().map(|lid| lid.faces(&mut s, z)).collect();
+        let all = std::iter::once(&faces).chain(&loose);
+        let all: Vec<&[usize]> = all.map(Vec::as_slice).collect();
+        s.solids(&all)
     }
 }

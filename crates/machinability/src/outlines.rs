@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 
 /// The sine of the largest turn between two lines of the mesh of one round edge: a little more than
 /// the 0.3 rad of the readers (our own bound).
-const GENTLE: f64 = 0.4;
+pub const GENTLE: f64 = 0.4;
 /// Lengths below this are rounding, in mm.
 const NONE: f64 = 1e-7;
 

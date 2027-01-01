@@ -1,12 +1,15 @@
-//! Cones and rounds that lie wholly outside the circle of a drill (CamCraftLabs#1617, drill_room.rs):
-//! a countersink about the axis of its hole, on a level face or a sloped one, and a rounded mouth.
+//! Cones, balls and rounds that lie wholly outside the circle of a drill (CamCraftLabs#1617,
+//! drill_room.rs): a countersink or a dish about the axis of its hole, on a level face or a sloped
+//! one, and a rounded mouth. A face of which this is not known is not named here.
 //! The answer comes from the true surface and the true edge on the face beside it, not from the
 //! straight lines of the mesh.
-//! Provenance: our own code on school geometry (a line of a cone cut by a plane or a cylinder).
+//! Provenance: our own code on school geometry (a line of a cone or a ball cut by a plane or a
+//! cylinder).
 
 use crate::brep::{Brep, Face};
 use crate::cones::tilt_cos;
 use crate::cyl::CylGroup;
+use crate::exact_round;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::outlines::{joined, spot};
 use std::collections::HashMap;
@@ -24,6 +27,8 @@ const SHORT: f64 = 1e-3;
 /// A facet smaller than this share of the largest one of its face may point anywhere (our own bound).
 const SLIVER: f64 = 0.01;
 
+/// Two angles round the axis closer than this are equal, in radians: rounding only.
+const SAME_TURN: f64 = 1e-6;
 /// A face whose corners all lie further from the axis than this many radii of the hole has no line
 /// inside its circle: one step of the mesh would have to span two thirds of a half turn.
 const FAR: f64 = 2.0;
@@ -36,10 +41,12 @@ struct Frame {
     y: V,
 }
 
-/// A true cone about the axis: its radius at the height h is `wide * (h - tip)`.
-struct Cone {
-    wide: f64,
-    tip: f64,
+/// A true surface about the axis.
+enum Turned {
+    /// Its radius at the height h is `wide * (h - tip)`.
+    Cone { wide: f64, tip: f64 },
+    /// Its middle is at the height `mid`.
+    Ball { mid: f64, r: f64 },
 }
 
 /// A point about the axis.
@@ -75,7 +82,7 @@ impl Frame {
 }
 
 /// The true cone of `f`, when each of `corners` lies on one about the axis of `at`.
-fn cone(brep: &Brep, f: &Face, at: &Frame, corners: &[V]) -> Option<Cone> {
+fn cone(brep: &Brep, f: &Face, at: &Frame, corners: &[V]) -> Option<Turned> {
     let sin = tilt_cos(brep, f.id, at.z)?.abs();
     let steep = sin / (1.0 - sin * sin).sqrt();
     let seen: Vec<Round> = corners.iter().map(|p| at.round(*p)).collect();
@@ -87,19 +94,59 @@ fn cone(brep: &Brep, f: &Face, at: &Frame, corners: &[V]) -> Option<Cone> {
     }
     let tip = low.high - low.r / wide;
     let on = |c: &Round| (wide * (c.high - tip) - c.r).abs() < ON;
-    seen.iter().all(on).then_some(Cone { wide, tip })
+    seen.iter().all(on).then_some(Turned::Cone { wide, tip })
 }
 
-/// The radii at which the line of the cone at the angle `t` meets the surface of `f`, a plane or a
-/// cylinder; none for another surface.
-fn meets(c: &Cone, at: &Frame, f: &Face, t: f64) -> Vec<f64> {
+/// The true ball of `f`, when its middle lies on the axis of `at` and each of `corners` on it.
+fn ball(brep: &Brep, f: &Face, at: &Frame, corners: &[V]) -> Option<Turned> {
+    let (middle, r) = exact_round::ball(brep, f)?;
+    let on = |p: &V| (len(sub(*p, middle)) - r).abs() < ON;
+    let middle = at.round(middle);
+    let mid = middle.high;
+    (middle.r < ON && corners.iter().all(on)).then_some(Turned::Ball { mid, r })
+}
+
+/// True when the points of `border`, the edges of `f` in the mesh, tell what goes on all round the
+/// axis. The edges of a face about the axis go round it as far as the face does, in steps of its
+/// mesh, so no point of the mesh is further from one of them than half the longest step that a
+/// triangle of the face makes round the axis. Where one is, as on a whole ring whose only edge is its
+/// seam, the edges do not tell where the face is there.
+fn told(f: &Face, at: &Frame, border: &[[V; 2]]) -> bool {
+    let turns: Vec<f64> = f.vertices.iter().map(|p| at.round(*p).turn).collect();
+    let apart = |a: f64, b: f64| ((a - b + PI).rem_euclid(TAU) - PI).abs();
+    let step = |t: &[usize; 3]| {
+        let [a, b, c] = [turns.get(t[0])?, turns.get(t[1])?, turns.get(t[2])?];
+        Some(apart(*a, *b).max(apart(*b, *c)).max(apart(*c, *a)))
+    };
+    let longest = f.triangles.iter().filter_map(step).fold(0.0, f64::max);
+    let ends = border.iter().flatten();
+    let mut known: Vec<f64> = ends.map(|p| at.round(*p).turn).collect();
+    known.sort_by(f64::total_cmp);
+    let (Some(first), Some(last)) = (known.first(), known.last()) else {
+        return false;
+    };
+    turns.iter().all(|t| {
+        let k = known.partition_point(|x| x < t);
+        let beside = [k.checked_sub(1), Some(k)].map(|i| known.get(i?));
+        let near = beside.into_iter().flatten().chain([first, last]);
+        near.map(|x| apart(*x, *t)).fold(f64::MAX, f64::min) <= longest / 2.0 + SAME_TURN
+    })
+}
+
+/// The radii at which the line of `c` at the angle `t` round the axis meets the surface of `f`, a
+/// plane or a cylinder; none for another surface.
+fn meets(c: &Turned, at: &Frame, f: &Face, t: f64) -> Vec<f64> {
     let Some(o) = f.origin else {
         return Vec::new();
     };
-    // The line of the cone: from its tip, this way for each mm of height.
-    let tip = add(at.o, scale(at.z, c.tip));
     let out = add(scale(at.x, t.cos()), scale(at.y, t.sin()));
-    let way = add(at.z, scale(out, c.wide));
+    let (wide, tip) = match *c {
+        Turned::Cone { wide, tip } => (wide, tip),
+        Turned::Ball { mid, r } => return ball_meets((mid, r), at, (f, o), out),
+    };
+    // The line of the cone: from its tip, this way for each mm of height.
+    let tip = add(at.o, scale(at.z, tip));
+    let way = add(at.z, scale(out, wide));
     let from = sub(tip, o);
     let ups = match (f.kind.as_str(), f.axis, f.radius) {
         ("plane", ..) => {
@@ -116,17 +163,40 @@ fn meets(c: &Cone, at: &Frame, f: &Face, t: f64) -> Vec<f64> {
         }
         _ => Vec::new(),
     };
-    let radii = ups.into_iter().map(|h| c.wide * h);
+    let radii = ups.into_iter().map(|h| wide * h);
     radii.filter(|r| r.is_finite()).collect()
 }
 
-/// The least radius of the true edge of the cone from `a` to `b`, which lies on one of the faces
+/// [`meets`] for the half circle of a ball on the side `out` of the axis; `o` is a point of `f`. Of
+/// the cylinders only those about the axis are known.
+fn ball_meets((mid, r): (f64, f64), at: &Frame, (f, o): (&Face, V), out: V) -> Vec<f64> {
+    let radii = match (f.kind.as_str(), f.axis, f.radius) {
+        ("plane", ..) => {
+            // A line in the plane of the half circle, and the circle.
+            let n = unit(f.normal);
+            let (up, side) = (dot(n, at.z), dot(n, out));
+            let long = up.hypot(side);
+            let far = dot(n, sub(o, add(at.o, scale(at.z, mid)))) / long;
+            let half = (r * r - far * far).sqrt();
+            let foot = far * side / long;
+            vec![foot - half * up / long, foot + half * up / long]
+        }
+        ("cylinder", Some(a), Some(wall)) => {
+            let same = len(cross(unit(a), at.z)) < 1e-8 && at.round(o).r < ON;
+            if same { vec![wall] } else { Vec::new() }
+        }
+        _ => Vec::new(),
+    };
+    radii.into_iter().filter(|x| *x > 0.0).collect()
+}
+
+/// The least radius of the true edge of `c` from `a` to `b`, which lies on one of the faces
 /// `beside`; None when that is not known.
-fn least(c: &Cone, at: &Frame, beside: &[&Face], [a, b]: [V; 2]) -> Option<f64> {
+fn least(c: &Turned, at: &Frame, beside: &[&Face], [a, b]: [V; 2]) -> Option<f64> {
     let (a, b) = (at.round(a), at.round(b));
     let turn = (b.turn - a.turn + PI).rem_euclid(TAU) - PI;
     let ends = a.r.min(b.r);
-    // A line of the cone itself, such as its seam.
+    // A line of the surface itself, such as its seam.
     if (turn * a.r.max(b.r)).abs() < ON {
         return Some(ends);
     }
@@ -218,7 +288,7 @@ fn inmost(f: &Face, at: &Frame, corners: &[V]) -> Option<f64> {
     fits.reduce(f64::min)
 }
 
-/// The cones and rounds of `rims`, faces of `brep`, about the axis of the hole `g` that lie wholly
+/// The cones, balls and rounds of `rims`, faces of `brep`, about the axis of the hole `g` that lie wholly
 /// outside its circle, and the lines of the mesh for their edges: where such a line runs inside the
 /// circle it is no metal. `same` is the length that counts as none.
 pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usize>, Vec<[V; 2]>) {
@@ -233,19 +303,25 @@ pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usi
         if !(0.5 * g.radius..FAR * g.radius).contains(&nearest) {
             continue;
         }
-        let edges = joined(&border(f));
+        let border = border(f);
+        let edges = joined(&border);
         let corners: Vec<V> = edges.iter().flatten().copied().collect();
-        if corners.iter().any(|p| at.round(*p).r < circle) {
+        if corners.iter().any(|p| at.round(*p).r < circle) || !told(f, &at, &border) {
             continue;
         }
         let clear = if f.kind == "torus" {
             inmost(f, &at, &corners).is_some_and(|r| r >= circle)
         } else {
-            cone(brep, f, &at, &corners).is_some_and(|c| {
-                let of_cone = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
-                let beside = of_cone.flat_map(|e| &e.faces).filter(|x| **x != f.id);
+            let turned = match f.kind.as_str() {
+                "sphere" => ball(brep, f, &at, &corners),
+                _ => cone(brep, f, &at, &corners),
+            };
+            turned.is_some_and(|c| {
+                let own = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
+                let beside = own.flat_map(|e| &e.faces).filter(|x| **x != f.id);
                 let beside: Vec<&Face> = beside.filter_map(|x| brep.faces.get(*x)).collect();
-                // The radius of a cone grows along it, so its least one lies on an edge.
+                // The radius of a cone grows along it, and that of a ball grows up to its middle
+                // and then shrinks: the least one lies on an edge.
                 let least = |line: &[V; 2]| least(&c, &at, &beside, *line);
                 edges.iter().all(|l| least(l).is_some_and(|r| r >= circle))
             })
@@ -257,3 +333,7 @@ pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usi
     }
     (faces, lines)
 }
+
+#[cfg(test)]
+#[path = "clear_tests.rs"]
+mod tests;

@@ -15,6 +15,8 @@ pub mod freeform;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod halves;
 #[allow(dead_code)] // each test file compiles this module for itself
+pub mod leaning;
+#[allow(dead_code)] // each test file compiles this module for itself
 pub mod lids;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod mouths;

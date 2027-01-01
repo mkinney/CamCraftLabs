@@ -1,6 +1,7 @@
 //! Loose bodies over the hole of [`super::mouths`] that come to a known distance from its axis, as
 //! STEP text (CamCraftLabs#1617). Our own code; the entities are those of ISO 10303-42.
 
+use super::leaning::Leaning;
 use super::mouths::MID;
 use super::{P, Step, X, Z};
 
@@ -18,6 +19,9 @@ pub enum Shape {
     /// A round plate with a hole of this radius that lies beside the axis: the rim of that hole
     /// comes near.
     Collar(f64),
+    /// The same plate with a hole that is a cone: of the first radius below and the second, a larger
+    /// one, above. The lower rim comes near.
+    Flare(f64, f64),
     /// The piece of a disc of this radius about the axis that a straight side cuts off. The side
     /// leans: its lower edge is this much further out. The flat faces are written as B-spline
     /// surfaces when true.
@@ -27,6 +31,8 @@ pub enum Shape {
     /// The same ring in two faces that meet at these two angles round the tube, in degrees: 0 is
     /// the outside of the ring, 90 its top. The second is the larger one, by less than 360.
     Strips(f64, [f64; 2]),
+    /// A whole ring of [`super::leaning`]; `near` is how far its middle lies beside the axis.
+    Leaning(Leaning),
 }
 
 /// A body whose nearest point is `near` from the axis of the hole, in the direction `turn`
@@ -98,6 +104,27 @@ impl Lid {
                 all.push(inner);
                 all
             }
+            Shape::Flare(below, above) => {
+                let middle = self.at(self.near - below, 0.0, z);
+                let over = [middle[0], middle[1], z + THICK];
+                let (low, high, wall) = tube(s, middle, Z, above + 4.0, THICK, true);
+                let a = s.vertex([middle[0] + below, middle[1], z]);
+                let b = s.vertex([over[0] + above, over[1], over[2]]);
+                let low_in = s.arc(a, a, middle, Z, X, below);
+                let high_in = s.arc(b, b, over, Z, X, above);
+                let side = s.cone(middle, Z, X, below, ((above - below) / THICK).atan());
+                let seam = s.line(a, b);
+                let round = [
+                    (seam, true),
+                    (high_in, true),
+                    (seam, false),
+                    (low_in, false),
+                ];
+                let inner = s.face(side, false, &round);
+                let mut all = caps(s, middle, &[(low, high), (low_in, high_in)], wall);
+                all.push(inner);
+                all
+            }
             Shape::Rod(r) => {
                 let long = 12.0;
                 let start = self.at(self.near + r, -long, z + r);
@@ -113,6 +140,7 @@ impl Lid {
                 ]
             }
             Shape::Piece(r, lean, spline) => self.piece(s, z, (r, lean), spline),
+            Shape::Leaning(ring) => ring.faces(s, self.near, z),
             Shape::Strips(t, at) => self.strips(s, z, t, at),
             Shape::Ring(t) => {
                 let (far, o) = (self.near + t, [MID, MID, z + t]);
