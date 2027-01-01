@@ -63,7 +63,7 @@ fn only_plus_z_cannot_reach_a_side_pocket() {
     let r = rules("parts/three_setups.brep.json", &s);
     assert!(r.contains(&"MACH-UNDERCUT".to_string()), "{r:?}");
     let a = analyze_file(&data("parts/three_setups.brep.json"), &s).expect("analyze");
-    assert_eq!(a.setups, 1);
+    assert_eq!(a.setups, Some(1));
 }
 
 fn count(r: &[String], id: &str) -> usize {

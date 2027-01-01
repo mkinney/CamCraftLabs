@@ -190,6 +190,7 @@ const A_TO_O: Entries = &[
     ("error.threads.unreadable", "the design's confirmed threads do not read ({stored}); take them out with Confirm threads, remove \"{all}\""),
     ("error.too_large", "the design has more than {most} mesh triangles, the most that the plugin takes. Export it to STEP and use the command-line tool"),
     ("error.true_false", "give true or false"),
+    ("error.unread_face", "Face {face} could not be read, so this does not work on the part."),
     ("error.which", "give finding (a number) or near ([x, y, z] in mm)"),
     ("error.yes_no", "give yes or no, not `{value}`"),
     ("error.zero_or_more", "give a number of 0 or more"),

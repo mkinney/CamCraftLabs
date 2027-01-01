@@ -60,7 +60,11 @@ fn summary(name: &str, a: &Analysis) -> String {
     let setups = if name == PLAN_BY_MESH {
         String::new()
     } else {
-        format!(" setups {} {:?}", a.setups, a.setup_directions)
+        format!(
+            " setups {} {:?}",
+            a.setups.unwrap_or_default(),
+            a.setup_directions
+        )
     };
     format!(
         "{by:?}{setups} score {:.1} {} marks {marks:?}",
@@ -102,9 +106,12 @@ fn check_expected(name: &str, a: &Analysis, want: &serde_json::Value) -> Vec<Str
             ));
         }
     } else if let Some(s) = want["setups"].as_u64()
-        && a.setups as u64 != s
+        && a.setups.map(|n| n as u64) != Some(s)
     {
-        fails.push(format!("{name}: {} setups, expected {s}", a.setups));
+        fails.push(format!(
+            "{name}: {} setups, expected {s}",
+            a.setups.unwrap_or_default()
+        ));
     }
     fails
 }
@@ -157,7 +164,7 @@ fn every_test_design_gives_the_cli_findings_on_the_page_path() {
 fn loft_overhang_design_differs_only_by_the_left_setup() {
     let (cli, page) = both(PLAN_BY_MESH).unwrap_or_else(|e| panic!("{e}"));
     let want = expected()["parts"][PLAN_BY_MESH]["setups"].as_u64();
-    assert_eq!(Some(cli.setups as u64), want);
+    assert_eq!(cli.setups.map(|n| n as u64), want);
     assert_eq!(
         cli.setup_directions,
         ["top", "right", "left", "back", "front"]

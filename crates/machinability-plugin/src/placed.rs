@@ -57,6 +57,11 @@ pub fn export(list: &Value, own: &[String], fixtures: bool) -> Export {
 }
 
 impl Part {
+    /// The part, when each of its faces was read: what changes a part or holds it needs them all.
+    pub fn all_read(self) -> Result<Self, String> {
+        crate::whole(&self.brep).map(|()| self)
+    }
+
     /// A part that is not moved.
     pub fn still(brep: Brep) -> Part {
         Part {

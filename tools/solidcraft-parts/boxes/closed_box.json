@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1629 test part 'closed_box': the open-top box of the report: 2 mm walls that run into each other round R5 corners. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 15], [80, 0, 15], [0, 60, 15], [80, 60, 15]], "radius": 5}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 2}}
+  ]
+}

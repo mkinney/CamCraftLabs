@@ -285,6 +285,20 @@ test("a refused link takes the link out of the address and says so", async () =>
   }
 });
 
+test("a page that keeps more in its address keeps it when a link fails (the press, CamCraftLabs#1672)", async () => {
+  const address = (path, link) => `${pageAddress(path, link)}${link ? "&" : "?"}press=tormach`;
+  const p = flowPage(`?url=${encodeURIComponent("https://files.example/gone.step")}&press=tormach`, { address });
+  globalThis.fetch = async () => new Response(null, { status: 404 });
+  try {
+    await p.flow.openShared();
+    assert.equal(p.state.address, `${PLAIN}?press=tormach`);
+    p.flow.showAddress(PART);
+    assert.equal(p.state.address, `${pageAddress(PLAIN, PART)}&press=tormach`);
+  } finally {
+    p.restore();
+  }
+});
+
 test("a fault that is no plain message is said, not left hanging", async () => {
   const p = flowPage(`?url=${encodeURIComponent(PART)}`, { check: () => { throw new TypeError("boom"); } });
   try {
