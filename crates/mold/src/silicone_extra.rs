@@ -305,9 +305,13 @@ pub fn filled_line() -> String {
 /// the face coat, or a backing of the table. The severity stays:
 /// no source gives the elongation of a filled silicone.
 pub fn filled_stretch(found: &mut [findings::Finding], ask: &SiliconeAsk) {
-    let fresh = ask.elongation_pct.is_none()
-        || ask.backing.is_some() && ask.backing_elongation_pct.is_none();
-    if !ask.silicone_filled || !fresh {
+    let backing = ask.backing.is_some() && ask.backing_elongation_pct.is_none();
+    let id = match ask.elongation_pct {
+        None => "silicone.check.stretch.filled",
+        Some(_) if backing => "silicone.check.stretch.filled.backing",
+        Some(_) => return,
+    };
+    if !ask.silicone_filled {
         return;
     }
     let stretch = found
@@ -315,7 +319,7 @@ pub fn filled_stretch(found: &mut [findings::Finding], ask: &SiliconeAsk) {
         .filter(|f| f.rule_id == crate::stretch::RULE);
     for f in stretch {
         if let Some(limit) = f.why.limit.take() {
-            f.why.limit = Some(tr!("silicone.check.stretch.filled", limit = limit));
+            f.why.limit = Some(tr!(id, limit = limit));
         }
     }
 }

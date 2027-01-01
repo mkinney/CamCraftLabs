@@ -116,17 +116,18 @@ fn a_part_whose_name_only_begins_like_a_piece_is_the_part() {
         assert_eq!(b.rest, names(&[part]), "{part}");
         assert_eq!(b.part().expect("one part"), part);
     }
-    // A number or a sign after the word still names the piece.
+    // A number, a sign or a plural after the word still names the piece.
     let b = built(&names(&[
         "Ball",
         "Silicone2",
         "Silicone_3",
         "Mold-top",
         "Insert1",
+        "Inserts",
     ]))
     .expect("a mold");
     assert_eq!(b.silicone, names(&["Silicone2", "Silicone_3"]));
-    assert_eq!(b.inserts, names(&["Insert1"]));
+    assert_eq!(b.inserts, names(&["Insert1", "Inserts"]));
     assert_eq!(b.shell, names(&["Mold-top"]));
     assert_eq!(b.rest, names(&["Ball"]));
 }
