@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP 文件（.step、.stp）、STL 文件和 SolidCraft 设计（.sc、.solidcraft）。STEP 优于 STL：它有精确的面。提示：在 SolidCraft 中，<1>插件</1>检查打开的设计，设计保留其参数。",
 "Injection press (optional)": "注塑机（可选）",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "检查该注塑机上单个零件的注射量、锁模力和模具尺寸。不计入主流道和分流道；没有来源给出的限值会如实说明，不作猜测。<1>注塑机及其数据</1>",
+"Pull direction (the way the moving half leaves the part)": "脱模方向（动模离开零件的方向）",
 "+Z, up (default)": "+Z，向上（默认）",
 "-Z, down": "-Z，向下",
 "Parting plane height along the pull, in mm (optional)": "沿脱模方向的分型面高度，单位 mm（可选）",

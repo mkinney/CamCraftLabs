@@ -102,7 +102,6 @@
  "nothing square goes into its pockets": "machinability-plugin:intent.no_square_fit",
  "machine travel": "machinability-plugin:size.travel",
  "Process": "moldability-plugin:field.process",
- "Pull direction (the way the moving half leaves the part)": "moldability-plugin:field.pull",
  "+Y": "moldability-plugin:choice.pull.y_plus",
  "-Y": "moldability-plugin:choice.pull.y_minus",
  "+X": "moldability-plugin:choice.pull.x_plus",
