@@ -20,10 +20,16 @@ use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-/// The catalogs whose texts the plugin shows: its own, the mold crate's findings, and the cards,
-/// pictures and part readers of the machinability crate (docs/decisions/1107-moldability-locales.md).
+/// The catalogs whose texts the plugin shows: its own, the mold crate's findings, the cards,
+/// pictures and part readers of the machinability crate (docs/decisions/1107-moldability-locales.md),
+/// and the names of the faces of the machinability plugin (`faces::label`, in src/report.rs).
 /// A language is reviewed when each of them says so (CamCraftLabs#1633).
-const CATALOGS: [&str; 3] = ["locales", "../mold/locales", "../machinability/locales"];
+const CATALOGS: [&str; 4] = [
+    "locales",
+    "../mold/locales",
+    "../machinability/locales",
+    "../machinability-plugin/locales",
+];
 
 fn main() -> Result<(), Box<dyn Error>> {
     let here = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);

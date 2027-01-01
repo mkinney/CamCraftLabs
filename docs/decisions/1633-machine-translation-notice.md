@@ -29,10 +29,10 @@ The review mark comes from the catalogs: the `_note` of every catalog file holds
 sentences of `build-support/review.rs`, "Not reviewed by a native speaker" or "Reviewed by a native
 speaker". Each plugin's build script compiles `REVIEWED` (`build-support/review_table.rs`): the
 languages that every catalog whose texts the plugin shows says were reviewed. For Machinability these
-are its own and the `machinability` crate's; for Moldability its own, the `mold` crate's and the
+are its own and the `machinability` crate's; for Moldability its own, the `mold` crate's, the
 `machinability` crate's, whose cards, pictures and part readers its report uses
-(CamCraftLabs#1107). A catalog without a word on the review fails the build and the tests of the
-catalogs.
+(CamCraftLabs#1107), and the `machinability-plugin` crate's, whose names of the faces its report
+uses. A catalog without a word on the review fails the build and the tests of the catalogs.
 
 The build scripts open folders and files only with `build-support/inputs.rs`, which names each one
 to cargo. Without that, a build after a change of another crate's catalog kept the old `REVIEWED`,

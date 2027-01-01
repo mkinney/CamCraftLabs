@@ -294,8 +294,9 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   each language that no native speaker has reviewed in its name ("machine translation, not
   reviewed"), and a saved report in such a language says it in one sentence. The English texts are in
   `crates/plugin-panel/src/notice.rs`. The build reads the review mark from the `_note` of each catalog
-  of this crate, of `mold` and of `machinability` into `REVIEWED` (`src/text.rs`); both go away for a
-  language when all its catalogs say it was reviewed.
+  of this crate, of `mold`, of `machinability` and of `machinability-plugin` (the names of the faces)
+  into `REVIEWED` (`src/text.rs`); both go away for a language when all its catalogs say it was
+  reviewed.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
   its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export

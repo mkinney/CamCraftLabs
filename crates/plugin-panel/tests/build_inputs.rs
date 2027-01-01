@@ -24,11 +24,27 @@ fn text(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path:?}: {e}"))
 }
 
-/// Only inputs.rs opens a folder or a file, so each one that a build script reads is registered.
+/// The files of the modules that the build script `script` declares, with or without a `#[path]`.
+fn modules(script: &Path) -> Vec<PathBuf> {
+    let dir = script.parent().expect("folder");
+    let (mut out, mut named) = (Vec::new(), None);
+    for line in text(script).lines().map(str::trim) {
+        let path = line.strip_prefix("#[path = \"");
+        if let Some(path) = path.and_then(|p| p.strip_suffix("\"]")) {
+            named = Some(dir.join(path));
+        } else if let Some(name) = line.strip_prefix("mod ").and_then(|m| m.strip_suffix(';')) {
+            let file = named.take();
+            out.push(file.unwrap_or_else(|| dir.join(format!("{name}.rs"))));
+        }
+    }
+    out
+}
+
+/// Only inputs.rs opens a folder or a file, so each one that a build script or a module of it reads
+/// is registered.
 #[test]
 fn the_build_scripts_read_only_through_the_shared_helper() {
     let mut scripts = entries(&repo().join("build-support"));
-    scripts.retain(|p| !p.ends_with("inputs.rs"));
     let mut plugins = 0;
     for krate in entries(&repo().join("crates")) {
         let script = krate.join("build.rs");
@@ -38,10 +54,14 @@ fn the_build_scripts_read_only_through_the_shared_helper() {
         let plugin = krate.to_string_lossy().ends_with("-plugin");
         if plugin || text(&script).contains("build-support/") {
             plugins += usize::from(plugin);
+            scripts.extend(modules(&script));
             scripts.push(script);
         }
     }
+    scripts.retain(|p| !p.ends_with("build-support/inputs.rs"));
     assert!(plugins >= 3, "{plugins} plugins with a build script");
+    let module = |p: &PathBuf| p.ends_with("mold/build_catalog.rs");
+    assert!(scripts.iter().any(module), "no module of a build script");
     for script in scripts {
         for read in ["read_dir", "read_to_string", "fs::read(", "File::open"] {
             assert!(
@@ -173,6 +193,11 @@ fn machinability_builds_again_when_only_one_catalog_changes() {
 fn moldability_builds_again_when_only_one_catalog_changes() {
     each_catalog_counts(
         "moldability-plugin",
-        &["moldability-plugin", "mold", "machinability"],
+        &[
+            "moldability-plugin",
+            "mold",
+            "machinability",
+            "machinability-plugin",
+        ],
     );
 }
