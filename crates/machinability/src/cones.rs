@@ -2,7 +2,7 @@
 //! drill leaves at the end of one, or a chamfer; its angle from the surface itself, not the mesh.
 //! Provenance: our own geometry on the B-rep faces and the exact normals of their edges.
 
-use crate::brep::{Brep, Face};
+use crate::brep::{Brep, Edge, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::MAX_DRILL;
@@ -12,6 +12,10 @@ use crate::hole_cross::MAX_DRILL;
 const NEAR: f64 = 0.05;
 /// A cone comes to a point when a corner of its mesh lies this near the axis of its hole, in mm.
 const POINT: f64 = 1e-2;
+/// Two faces lie on one cone when their tips are no farther apart than this, in mm, and their
+/// included angles differ by less than `SAME_ANGLE` degrees. They have one rim within `SAME` too.
+const SAME: f64 = 1e-3;
+const SAME_ANGLE: f64 = 0.1;
 
 /// The cosine between the outward normal of the cone `face` and `d`, a direction along its axis:
 /// the normal of the cone's surface at one of its edges. A file whose edges have no normals gives
@@ -80,23 +84,57 @@ pub struct End<'a> {
     pub included: f64,
 }
 
+/// Where the cone of a face lies. Its axis is that of its hole.
+struct Place {
+    tip: V,
+    axis: V,
+    /// The included angle in degrees, below zero for a cone that opens against `axis`.
+    opens: f64,
+    /// How far along the axis the cone meets the wall of its hole.
+    rim: f64,
+}
+
+impl Place {
+    fn of(brep: &Brep, hole: &CylGroup, f: &Face) -> Option<Place> {
+        let cos = tilt_cos(brep, f.id, hole.axis)?;
+        Some(Place {
+            tip: tip(f, hole)?,
+            axis: hole.axis,
+            opens: 2.0 * cos.clamp(-1.0, 1.0).asin().to_degrees(),
+            rim: dot(rims(brep, hole, f.id).next()?.mid, hole.axis),
+        })
+    }
+
+    /// True when both faces lie on one cone: the same tip, axis and angle, open to the same side.
+    fn same_cone(&self, other: &Place) -> bool {
+        len(sub(self.tip, other.tip)) < SAME
+            && len(sub(self.axis, other.axis)) < 1e-4
+            && (self.opens - other.opens).abs() < SAME_ANGLE
+    }
+}
+
 /// The ends of `holes` that a cone closes in a point, each once.
 pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
-    let mut out: Vec<(V, End)> = Vec::new();
+    let mut out: Vec<(Place, End)> = Vec::new();
     for f in brep.faces.iter().filter(|f| f.kind == "cone") {
         let Some(hole) = holes.iter().find(|g| touches(brep, g, f.id)) else {
             continue;
         };
-        let (Some(tip), Some(cos)) = (tip(f, hole), tilt_cos(brep, f.id, hole.axis)) else {
+        let Some(place) = Place::of(brep, hole, f) else {
             continue;
         };
         if in_hole(brep, holes, f.id, hole.axis) != Some(InHole::Point) {
             continue;
         }
-        // The halves of one cone meet in its tip.
-        let known = out
-            .iter_mut()
-            .find(|(t, _)| len(sub(*t, tip)) < 2.0 * POINT);
+        // The halves of one end lie on one cone and are joined. Near tips are no proof: two blind
+        // holes can meet tip to tip with a thin web between them.
+        let edge_with = |end: &End| {
+            let both = |e: &[usize]| e.contains(&f.id) && e.iter().any(|x| end.faces.contains(x));
+            brep.edges.iter().any(|e| both(&e.faces))
+        };
+        let known = out.iter_mut().find(|(p, end)| {
+            p.same_cone(&place) && ((p.rim - place.rim).abs() < SAME || edge_with(end))
+        });
         if let Some((_, end)) = known {
             end.faces.push(f.id);
             continue;
@@ -104,9 +142,9 @@ pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
         let end = End {
             faces: vec![f.id],
             hole,
-            included: 2.0 * cos.abs().clamp(0.0, 1.0).asin().to_degrees(),
+            included: place.opens.abs(),
         };
-        out.push((tip, end));
+        out.push((place, end));
     }
     out.into_iter().map(|(_, end)| end).collect()
 }
@@ -123,10 +161,15 @@ fn from_axis(g: &CylGroup, v: V) -> V {
     sub(w, scale(g.axis, dot(w, g.axis)))
 }
 
+/// The edges of the face `face` on the wall of the hole `g`.
+fn rims<'a>(brep: &'a Brep, g: &'a CylGroup, face: usize) -> impl Iterator<Item = &'a Edge> {
+    let both = move |e: &[usize]| e.contains(&face) && e.iter().any(|x| g.faces.contains(x));
+    brep.edges.iter().filter(move |e| both(&e.faces))
+}
+
 /// True when the face `face` has an edge on the wall of the hole `g`.
 fn touches(brep: &Brep, g: &CylGroup, face: usize) -> bool {
-    let both = |e: &[usize]| e.contains(&face) && e.iter().any(|x| g.faces.contains(x));
-    brep.edges.iter().any(|e| both(&e.faces))
+    rims(brep, g, face).next().is_some()
 }
 
 /// What the cone `face` along `d` is to the round hole whose wall it touches; None for a cone that

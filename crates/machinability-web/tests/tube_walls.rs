@@ -92,3 +92,45 @@ fn the_height_of_a_tube_is_held_against_its_true_wall() {
         "{measured}"
     );
 }
+
+/// A D10/D12 tube, 50 high, whose outside leans by `lean` radians from the middle of the lower end;
+/// the file names the point of its axis at the height `at`. What the rule says, with the limit of
+/// the height just over the true 50 walls.
+fn leaning(lean: f64, at: f64) -> Vec<(String, Option<String>)> {
+    let mut b = step::read(&tube(5.0, 1.0, 50.0)).expect("a tube");
+    for f in &mut b.faces {
+        if f.kind == "cylinder" && f.concave == Some(false) {
+            f.axis = Some([lean.sin(), 0.0, lean.cos()]);
+            f.origin = Some([lean.tan() * at, 0.0, at]);
+        }
+        for p in &mut f.vertices {
+            if p[0].hypot(p[1]) > 5.5 {
+                p[0] = p[0] / lean.cos() + lean.tan() * p[2];
+            }
+        }
+    }
+    let s = Settings {
+        min_wall: 0.4,
+        max_wall_ratio: 50.2,
+        ..Settings::default()
+    };
+    let a = analyze("tube", &b, &s).expect("an analysis");
+    walls(&a)
+        .into_iter()
+        .map(|f| (f.what.clone(), f.why.measured.clone()))
+        .collect()
+}
+
+/// The radii give the wall only when the two axes are one line over the whole tube, and the point
+/// that the file names on a leaning axis changes nothing.
+#[test]
+fn a_leaning_outside_is_measured_wherever_its_origin_is() {
+    for at in [0.0, 25.0, 50.0, -30.0] {
+        assert!(leaning(0.0, at).is_empty(), "no lean, {at}");
+    }
+    let found = leaning(0.01, 25.0);
+    assert_eq!(found.len(), 1, "{found:?}");
+    for at in [0.0, 50.0, -30.0] {
+        assert_eq!(leaning(0.01, at), found, "{at}");
+    }
+}
