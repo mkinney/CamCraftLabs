@@ -73,7 +73,7 @@ fn the_option_that_the_hint_prints_works_as_it_is_printed() {
             let there: Value = serde_json::from_str(&said(&run(&args))).expect("json");
             assert_eq!(there["setup_directions"], sides);
             let verdict = there["verdict"].as_str().expect("verdict");
-            assert!(!verdict.contains("impossible"), "{verdict}");
+            assert!(there["outlook"].is_null(), "{verdict}");
             // The verdict is the one that the hint named.
             let first = first.split_whitespace().collect::<Vec<_>>().join(" ");
             assert!(first.contains(&format!("({verdict}).")), "{first}");
@@ -135,9 +135,9 @@ fn a_hint_that_names_a_side_says_which_sides_do_not_fit() {
     assert_eq!(hint.sides, ["right"]);
     assert_eq!(
         hint.text,
-        "Rotate the part: right side up. Then a tool reaches every place, but the part still cannot be \
-         made as designed: Sharp inside corner. The part is larger than the machine travel with this side \
-         up: top, bottom, back, front."
+        "Rotate the part: right side up. Then it can be made in one setup (costly, but possible; 1 setup: \
+         right; wire EDM for sharp inside corners). The part is larger than the machine travel with this \
+         side up: top, bottom, back, front."
     );
     // With room for each side, the two sides are named, and nothing of the machine.
     let (_, hint) = judged(&b, [200.0; 3]);

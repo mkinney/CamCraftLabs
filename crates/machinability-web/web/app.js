@@ -26,7 +26,7 @@ import { cardWhat, fixPicks, fixTexts } from "./list.js";
 import { createFullScreen } from "./fullscreen.js";
 import { createPicker }from "./machines.js";
 import { createMaterialFind } from "./materials.js";
-import { showTable } from "./scoretable.js";
+import { showScore, showTable } from "./scoretable.js";
 import { createAsker, createRotate } from "./rotate.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -99,9 +99,7 @@ function showClean(clean) {
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
-  // A part with a face that could not be read has no score and no size; the setups text says why.
-  $("score-value").textContent = a.score === null ? "No score" : `Score ${Math.round(a.score)} of 100`;
-  $("verdict").textContent = `(${a.verdict})`;
+  showScore($, a);
   showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
     `${apart(a.setups_text)}. ` +
@@ -116,7 +114,7 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
-  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"), gone));
+  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"), gone), (part) => showScore($, part));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);

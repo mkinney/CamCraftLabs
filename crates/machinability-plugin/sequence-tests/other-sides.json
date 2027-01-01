@@ -1,17 +1,18 @@
 {
-  "description": "CamCraftLabs#1642: the clean part laid on its side, its top at the front, cannot be made from the top. Try the other sides, a job of its own, says front side up; a click on the row under the answer checks it from there, and Check part is from the top again: the settings and the design stay. A design intent that names a machine does not take the side back. The call of a script between the clicks takes neither the side nor the settings of the user, and changes neither: the next report of the user is from the front still (CamCraftLabs#1631).",
+  "description": "CamCraftLabs#1642: the clean part laid on its side, its top at the front, cannot be made from the top. Try the other sides, a job of its own, says front side up, and that the part is costly, but possible (CamCraftLabs#1644), as the report then does; a click on the row under the answer checks it from there, and Check part is from the top again: the settings and the design stay. A design intent that names a machine does not take the side back. The call of a script between the clicks takes neither the side nor the settings of the user, and changes neither: the next report of the user is from the front still (CamCraftLabs#1631).",
   "design": "clean.sc",
   "steps": [
     {"command": "solid.move", "params": {"bodies": ["Body1"], "axis": [1, 0, 0], "angle": 90, "origin": [0, 0, 0], "translate": [0, 0, 0]}},
-    {"entry": "rate", "dialog": true, "params": {}, "expect": {"verdict": "impossible on 3-axis as designed", "setup_directions": ["top"]}},
-    {"entry": "other-sides", "params": {}, "expect": {"tried": true, "rotate": {"directions": "-y", "made": true}}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"verdict": "not known whether it can be made; still open: Face that the tool cannot reach", "setup_directions": ["top"]}},
+    {"entry": "other-sides", "params": {}, "expect": {"tried": true, "verdict": "costly, but possible; 1 setup: front", "rotate": {"directions": "-y", "made": true}}},
     {"entry": "other-sides", "params": {"panel": "machinability", "event": "press"}, "expect": {"tried": true, "rotate": {"sides": ["front"], "directions": "-y", "made": true, "faces": []}}},
     {"entry": "other-sides", "params": {"panel": "machinability", "event": "press"}, "expect": {"tried": false}},
+    {"entry": "report-save", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "costly, but possible; 1 setup: front", "setup_directions": ["top"]}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": "side:-y"}, "expect": {"setup_directions": ["front"], "finding_count": 0}},
     {"entry": "rate", "params": {}, "expect": {"setup_directions": ["top"]}},
     {"entry": "report-save", "params": {"directions": "3axis"}, "expect": {"setup_directions": ["top"]}},
     {"entry": "report-save", "params": {"panel": "machinability", "event": "press"}, "expect": {"setup_directions": ["front"]}},
-    {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "impossible on 3-axis as designed", "setup_directions": ["top"]}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"}, "expect": {"verdict": "not known whether it can be made; still open: Face that the tool cannot reach", "setup_directions": ["top"]}},
     {"entry": "set-intent", "dialog": true, "params": {"machine": "3axis"}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": "side:-y"}, "expect": {"setup_directions": ["front"], "finding_count": 0}}
   ]

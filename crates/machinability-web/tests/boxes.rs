@@ -48,7 +48,7 @@ fn the_two_boxes_of_the_report_are_rated_as_milled_parts() {
     for part in ["boxes/closed_box", "boxes/closed_box_thick"] {
         let a = rated(part);
         assert!(a.score > 70.0, "{part}: {}", a.score);
-        assert!(!a.verdict.starts_with("impossible"), "{}", a.verdict);
+        assert!(a.outlook.is_none(), "{}", a.verdict);
     }
 }
 
@@ -80,6 +80,10 @@ fn a_ball_a_ring_and_a_closed_hollow_get_a_rating() {
         assert!(ways(&rated(part)).contains(&"turn"), "{part}");
     }
     let a = rated("boxes/ball_in_block");
-    assert!(a.verdict.starts_with("impossible"), "{}", a.verdict);
+    assert!(
+        a.verdict.starts_with("cannot be made in one piece"),
+        "{}",
+        a.verdict
+    );
     assert!(has(&a, "MACH-UNDERCUT"));
 }

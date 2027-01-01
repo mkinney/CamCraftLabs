@@ -7,6 +7,7 @@
 
 use machinability::brep::Brep;
 use machinability::geom::V;
+use machinability::outlook::Kind;
 use machinability::rotate::names;
 use machinability::settings::{label, parse_directions, six_axes};
 use machinability::{Analysis, Settings, analyze};
@@ -65,8 +66,17 @@ pub fn open(a: &Analysis) -> Vec<usize> {
     out
 }
 
+/// A finding says "cannot be made", also when a way out of the ordinary is known for it (CamCraftLabs#1644).
 pub fn stops(a: &Analysis) -> bool {
-    a.verdict.contains("impossible")
+    a.outlook.is_some()
+}
+
+/// The ways of the verdict, without the sides, which have other names on the rotated part; else its words.
+fn ways(a: &Analysis) -> String {
+    match &a.outlook {
+        Some(o) => format!("{:?} {:?} {:?}", o.kind, o.ways, o.open),
+        None => a.verdict.clone(),
+    }
 }
 
 fn made(a: &Analysis) -> bool {
@@ -106,8 +116,8 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     let is_fit = |up: &V| s.travel.is_none_or(|t| stands(b, *up, t));
     let (fit, over): (Vec<V>, Vec<V>) = six_axes().into_iter().partition(is_fit);
     let within = |w: &Vec<V>| w.iter().all(|d| fit.contains(d));
-    let ways = sets().into_iter().filter(|w| is_one_way(w) && within(w));
-    let one_way = |good: &dyn Fn(&Analysis) -> bool| ways.clone().find(|w| good(&from(b, w, free)));
+    let few = sets().into_iter().filter(|w| is_one_way(w) && within(w));
+    let one_way = |good: &dyn Fn(&Analysis) -> bool| few.clone().find(|w| good(&from(b, w, free)));
     // A set of the sides that fit, however many, that makes the part.
     let any_set = || {
         let mut all = sets().into_iter().filter(within);
@@ -132,6 +142,15 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         return out;
     }
     let text = hint["text"].as_str().unwrap_or_default();
+    // "Possible" never stands without the sides or the way (CamCraftLabs#1644), and the sides are those of the hint.
+    let o = &hint["outlook"];
+    let sides = [&hint["sides"], &hint["needs"]["sides"]];
+    let is_tilted = o["ways"][0] == "tilt";
+    let same = sides.contains(&&o["setups"]);
+    say(
+        o["kind"] != "possible" || is_tilted || same,
+        format!("{text} | the verdict has {o}"),
+    );
     let faces: Vec<usize> = serde_json::from_value(hint["faces"].clone()).unwrap_or_default();
     let directions = hint["directions"].as_str().unwrap_or_default();
     let named: Vec<String> = serde_json::from_value(hint["no_fit"].clone()).unwrap_or_default();
@@ -156,9 +175,11 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
         let laid = upright(b, set[0]);
         let top = &six_axes()[..set.len()];
         let real = from(&laid, top, s);
-        let same = |x: &Analysis| hint["verdict"] == x.verdict.as_str() && open(x) == faces;
-        say(same(&real), format!("{text} | rotated: {}", real.verdict));
-        say(same(&from(b, &set, s)), format!("{text} | from there"));
+        let there = from(b, &set, s);
+        let same = ways(&real) == ways(&there) && open(&real) == faces;
+        say(same, format!("{text} | rotated: {}", real.verdict));
+        let same = hint["verdict"] == there.verdict.as_str() && open(&there) == faces;
+        say(same, format!("{text} | from there"));
         let is_made = made(&from(&laid, top, free));
         say(hint["made"] == is_made, format!("{text} | made"));
         say(
@@ -173,6 +194,10 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     say(open(&six) == faces, format!("{text} | {:?}", open(&six)));
     let needs = &hint["needs"];
     let titles = |x: &Analysis| -> bool {
+        // With a way for each of them, the text has the verdict, which names the ways.
+        if x.outlook.as_ref().is_some_and(|o| o.kind == Kind::Possible) {
+            return text.contains(&x.verdict);
+        }
         let all = x.groups.iter().filter(|g| (g.severity as u8) <= 1);
         let mut titles = all.map(|g| g.title.as_str());
         titles.clone().count() > 0 && titles.all(|t| text.contains(t))

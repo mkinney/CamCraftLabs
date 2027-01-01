@@ -7,8 +7,8 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, files};
 use super::quiet::{self, ui, user_storage};
 use super::{
-    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, run, shown, status, stored,
-    to_wit, token, usage,
+    bodies, draw_kept, invalid, keep, load, log_lines, rate_run, rate_with, run, shown, status,
+    stored, to_wit, token, usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
@@ -229,7 +229,9 @@ pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
     // From the sides that the panel shows; what it says of the other sides stands in the report and
     // stays in the panel (#1642).
     let again = kept.as_ref().map(|s| other_sides::again(params, &s.model));
-    let (mut reply, mut rated) = rate_run(again.as_ref().unwrap_or(params), false)?;
+    let sides = kept.as_ref().map(|s| s.model.sides.clone());
+    let again = again.as_ref().unwrap_or(params);
+    let (mut reply, mut rated) = rate_with(again, false, &sides.unwrap_or_default())?;
     if let (Some(kept), Ok(Some(mut saved))) = (&kept, load(&now)) {
         kept.model.sides.report(&mut rated.report);
         saved.model.sides = kept.model.sides.clone();

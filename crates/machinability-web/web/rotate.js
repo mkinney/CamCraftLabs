@@ -12,8 +12,8 @@ const isTop = (opts) => (opts?.directions ?? "top") === "top";
 // face that could not be read (CamCraftLabs#1630): nobody knows then what a tool reaches.
 export const wanted = (r, opts) => isTop(opts) && !r.analysis.unread?.length &&r.analysis.report.findings.some((f) => STOPS.includes(f.severity));
 
-// Asks the checker in a worker of its own: ask(name, bytes, options) gives {ok, rotate, check} or {ok: false,
-// error}. A newer question, and stop(), end the one that still runs; that one never answers.
+// Asks the checker in a worker of its own: ask(name, bytes, options) gives {ok, rotate, check, part} or
+// {ok: false, error}. A newer question, and stop(), end the one that still runs; that one never answers.
 export function createAsker(makeWorker = () => new Worker(new URL("./rotate-worker.js", import.meta.url), { type: "module" })) {
   let worker = null;
   const stop = () => {
@@ -78,8 +78,9 @@ export function createRotate(doc, box, asker, again) {
     },
     // After a result: the way back, or the hint when it comes. gone(list) lists the findings without
     // those in `list`: at once all of them, and with a hint without those that the
-    // rotated part does not have, by their number in the report.
-    async show(file, r, opts, gone) {
+    // rotated part does not have, by their number in the report. score(part): the score and the verdict with
+    // what the hint found (CamCraftLabs#1644).
+    async show(file, r, opts, gone, score) {
       clear();
       gone([]);
       if (to) {
@@ -88,11 +89,12 @@ export function createRotate(doc, box, asker, again) {
       }
       if (!wanted(r, opts)) return;
       fill(make("p", r.rotated.trying));
-      const { ok, rotate, check } = await asker.ask(file.name, file.bytes, opts);
+      const { ok, rotate, check, part } = await asker.ask(file.name, file.bytes, opts);
       if (!ok || !rotate) {
         fill(make("p", ok ? r.rotated.none : r.rotated.failed));
         return;
       }
+      if (part) score(part);
       const parts = [make("strong", rotate.text)];
       if (rotate.directions) parts.push(" ", button(check, rotate.directions));
       if (rotate.gone_text) parts.push(make("p", rotate.gone_text));

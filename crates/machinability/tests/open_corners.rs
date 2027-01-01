@@ -77,7 +77,8 @@ fn an_outline_and_crossed_ribs_have_their_corners_at_every_turn() {
                 let near = |q: &V| q.iter().zip(want).all(|(x, y)| (x - y).abs() < 1e-6);
                 assert!(got.iter().any(near), "{part} at {deg}: no corner {want:?}");
             }
-            assert_eq!(a.score, 39.0, "{part} at {deg}");
+            // A way for each corner (CamCraftLabs#1644): the cap of a possible part.
+            assert_eq!(a.score, 69.0, "{part} at {deg}");
         }
     }
 }

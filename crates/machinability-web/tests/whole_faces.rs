@@ -80,7 +80,8 @@ fn no_cutter_reaches_a_closed_hollow_inside_a_block() {
             let hollow = part.faces.iter().find(|f| f.kind == "sphere");
             let hollow = hollow.expect("hollow").id;
             for a in rated(&text) {
-                assert!(a.verdict.starts_with("impossible"), "{}", a.verdict);
+                let want = "cannot be made in one piece: no tool gets into a closed room";
+                assert_eq!(a.verdict, want);
                 let all = a.report.findings.iter().zip(&a.marks);
                 let mut under = all.filter(|(f, _)| f.rule_id == "MACH-UNDERCUT");
                 let named = under.any(|(_, m)| m.faces == [hollow]);

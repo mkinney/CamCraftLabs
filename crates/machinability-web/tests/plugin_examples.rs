@@ -200,13 +200,30 @@ fn the_findings_measure_what_the_page_says() {
     }
 }
 
-/// The plate on its side is impossible from the top and has no problem with a side up.
+/// The page's answer for the other sides has the score and the verdict with them (CamCraftLabs#1644). By hand: a
+/// pocket in the top and one in the bottom are two setups; the two faces of the lower pocket out of reach cost
+/// 25 and 5 % of it or more, so the score is under 75 and at most the cap of 69.
+#[test]
+fn the_other_sides_give_the_score_and_the_verdict() {
+    let text = step("6-two-setups");
+    let said = machinability_web::report::rotate_json("plate", &text, "{}");
+    let said: serde_json::Value = serde_json::from_str(&said).expect("json");
+    let want = "costly, but possible; 2 setups: top, bottom; 1 or 2 with 4 or 5 axes";
+    assert_eq!(said["part"]["verdict"], want);
+    let score = said["part"]["score"].as_f64().expect("score");
+    assert!(score > 39.0 && score <= 69.0, "{score}");
+}
+
+/// The plate on its side cannot be made from the top and has no problem with a side up.
 #[test]
 fn the_part_on_its_side_only_needs_to_be_rotated() {
     let top = rate("8-on-its-side", false);
     assert_eq!(
         (top.score, top.verdict.as_str()),
-        (39.0, "impossible on 3-axis as designed")
+        (
+            39.0,
+            "not known whether it can be made; still open: Face that the tool cannot reach"
+        )
     );
     let six = rate("8-on-its-side", true);
     assert_eq!(

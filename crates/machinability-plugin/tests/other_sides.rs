@@ -108,7 +108,7 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let click = json!({"panel": "machinability", "event": "select", "row": rows[1].0});
     let there = check(&click);
     assert_eq!(there.analysis.setup_directions, ["front"]);
-    assert!(!there.analysis.verdict.contains("impossible"));
+    assert!(there.analysis.outlook.is_none());
     let rows = head(&there.model, 2);
     assert_eq!(rows[0].1, "Checked with this side up: front.");
     assert_eq!(rows[1].1, "Check from the top again");
@@ -116,6 +116,40 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let back = check(&json!({"panel": "machinability", "event": "select", "row": rows[1].0}));
     assert_eq!(back.analysis.setup_directions, ["top"]);
     assert_eq!(back.model.sides, top.model.sides);
+}
+
+/// The answer gives the score and the verdict too (CamCraftLabs#1644), in the reply, the panel and the report, and
+/// the requirement is judged by them; it still counts each finding. The answer of an older panel has none.
+#[test]
+fn the_answer_gives_the_score_and_the_verdict() {
+    let mut r = check(&json!({"panel": "machinability", "event": "press"}));
+    let mut kept = r.model.clone();
+    assert_eq!(r.analysis.score, 39.0);
+    let hint = advise("part", &r.brep, &r.analysis, &r.settings, &|_| true).expect("advise");
+    let sides = other_sides::answer(hint.as_ref());
+    sides.settle(&mut r).expect("settle");
+    let want = "costly, but possible; 1 setup: front";
+    assert_eq!(r.reply["verdict"], want);
+    let score = r.reply["score"].as_f64().expect("score");
+    assert!(score > 39.0 && score <= 69.0, "{score}");
+    assert!(r.report.verdict.contains(want), "{}", r.report.verdict);
+    machinability_plugin::requirement::add(&mut r, Some("score>=40 no \"cannot be made\""));
+    let terms = &r.reply["requirement"]["checks"];
+    assert_eq!(
+        (&terms[0]["verdict"], &terms[1]["verdict"]),
+        (&json!("passed"), &json!("failed"))
+    );
+    other_sides::take(&mut kept, &r.model);
+    assert_eq!(kept.rating, r.model.rating);
+    assert!(kept.rating[0].contains(want), "{:?}", kept.rating);
+    assert!(kept.steps.is_some_and(|s| s.failed));
+
+    let mut old = json!(sides);
+    old.as_object_mut().expect("an object").remove("outlook");
+    let old: Sides = serde_json::from_value(old).expect("an older panel");
+    let mut r = check(&json!({"panel": "machinability", "event": "press"}));
+    old.settle(&mut r).expect("settle");
+    assert_eq!(r.analysis.score, 39.0);
 }
 
 /// A fix names a finding by its number in the check that the panel shows, so it checks from the same

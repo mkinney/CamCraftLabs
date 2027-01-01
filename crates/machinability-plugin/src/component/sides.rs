@@ -6,8 +6,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, control};
 use super::{
-    check, draw_kept, intent, keep, load, quiet, settings_of, shown, status, step, to_failure,
-    token,
+    check, draw_kept, intent, keep, load, quiet, requirement, settings_of, shown, status, step,
+    to_failure, token,
 };
 use crate::failure;
 use crate::other_sides::{self, LIMIT};
@@ -21,7 +21,8 @@ const CHECKED: f64 = 0.4;
 /// The call of a program (../call.rs) has its answer in the reply alone, for the settings that it gives.
 pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
     if quiet::on() {
-        return Ok(json!({"tried": true, "rotate": hint(params)?}));
+        let (rated, hint) = tried(params)?;
+        return Ok(reply(&rated, hint.as_ref()));
     }
     let now = token()?;
     let kept = match load(&now) {
@@ -38,24 +39,37 @@ pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
             return Ok(json!({"tried": false, "status": why}));
         }
     };
-    let hint = match hint(params) {
+    let (mut out, hint) = match tried(params) {
         Err(PluginError::Cancelled) => return Err(PluginError::Cancelled),
         // The first result stands, and the line says why there is no other one.
-        Err(e) => Some(rotate::failed(&failure::plain(&to_failure(&e)).problem)),
-        Ok(hint) => hint,
+        Err(e) => {
+            let hint = rotate::failed(&failure::plain(&to_failure(&e)).problem);
+            (json!({"tried": true, "rotate": hint}), Some(hint))
+        }
+        Ok((rated, hint)) => {
+            other_sides::take(&mut saved.model, &rated.model);
+            (reply(&rated, hint.as_ref()), hint)
+        }
     };
     saved.model.sides = other_sides::answer(hint.as_ref());
     keep(&now, &saved)?;
     draw_kept(&now, &saved)?;
     shown(&now)?;
-    Ok(json!({"tried": true, "rotate": hint, "sides": saved.model.sides}))
+    out["sides"] = json!(saved.model.sides);
+    Ok(out)
 }
 
-/// The hint for the open part, with the settings of the run (component.rs `settings_of`).
-fn hint(params: &Value) -> Result<Option<Rotation>, PluginError> {
+/// The hint, and the score and the verdict of the part with it (CamCraftLabs#1644).
+fn reply(rated: &crate::Rated, hint: Option<&Rotation>) -> Value {
+    let a = &rated.analysis;
+    json!({"tried": true, "rotate": hint, "score": a.score, "verdict": a.verdict})
+}
+
+/// The open part rated with the settings of the run (component.rs `settings_of`), and the hint for it.
+fn tried(params: &Value) -> Result<(crate::Rated, Option<Rotation>), PluginError> {
     let start = clock::now();
-    let (s, _, _) = intent::settings(&settings_of(params)?)?;
-    let rated = check::part(&s)?;
+    let (s, used, design) = intent::settings(&settings_of(params)?)?;
+    let mut rated = check::part(&s)?;
     let (a, trying) = (&rated.analysis, rotate::trying());
     let go_on = |done: f64| {
         control::progress((CHECKED + (1.0 - CHECKED) * done) as f32, &trying);
@@ -65,5 +79,9 @@ fn hint(params: &Value) -> Result<Option<Rotation>, PluginError> {
     if control::cancelled() {
         return Err(PluginError::Cancelled);
     }
-    Ok(hint)
+    let sides = other_sides::answer(hint.as_ref());
+    (sides.settle(&mut rated)).map_err(PluginError::Unsupported)?;
+    crate::requirement::add(&mut rated, requirement::current()?.as_deref());
+    crate::intent::add(&mut rated, used, design.as_ref());
+    Ok((rated, hint))
 }

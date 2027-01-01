@@ -71,12 +71,11 @@ fn analyze_part_returns_findings_json() {
     ] {
         assert!(f.get(k).is_some(), "missing {k}");
     }
-    assert!(
-        a["verdict"]
-            .as_str()
-            .expect("verdict")
-            .starts_with("impossible")
-    );
+    // CamCraftLabs#1644: the finding stays, and an electrode makes the corners of the blind pocket.
+    let want = "costly, but possible; sinker EDM for sharp inside corners";
+    assert_eq!(a["verdict"], want);
+    assert_eq!(a["outlook"]["kind"], "possible");
+    assert_eq!(a["outlook"]["ways"], json!(["sinker_edm"]));
 }
 
 #[test]

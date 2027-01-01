@@ -43,8 +43,9 @@ fn a_part_that_no_set_of_sides_makes_says_so_and_why() {
     let text = hint["text"].as_str().expect("text");
     assert_eq!(
         text,
-        "No single way up helps. With a setup from each of these sides a tool reaches every place: \
-         top, right. But the part still cannot be made as designed: Sharp inside corner."
+        "No single way up helps. It can be made with a setup from each of these sides: top, right \
+         (costly, but possible; 2 setups: top, right; 1 or 2 with 4 or 5 axes; sinker EDM for sharp \
+         inside corners)."
     );
 }
 

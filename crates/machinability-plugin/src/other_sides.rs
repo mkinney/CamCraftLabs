@@ -7,10 +7,12 @@
 //! sides that the panel shows ([`shown`]).
 //! Provenance: our own layout.
 
+use crate::Rated;
 use crate::fixarea::info;
 use crate::list::{Model, Problem};
 use crate::text::{label, tf};
 use findings::ShopReport;
+use machinability::outlook::{self, Outlook};
 use machinability::rotate::{self, Rotation};
 use machinability::settings::{parse_directions, top_only};
 use machinability::text::{sentences, t};
@@ -47,12 +49,32 @@ pub struct Sides {
     /// The numbers (from 1) of the findings that go away when the part is rotated, and their line.
     pub gone: Vec<usize>,
     pub gone_text: Option<String>,
+    /// Whether and how the part can be made with them (CamCraftLabs#1644); a panel of an older version has none.
+    #[serde(default)]
+    pub outlook: Option<Outlook>,
 }
 
 impl Sides {
     /// Whether the problem goes away when the part is rotated: the list leaves it out.
     pub fn is_gone(&self, p: &Problem) -> bool {
         !p.findings.is_empty() && p.findings.iter().all(|n| self.gone.contains(n))
+    }
+
+    /// Puts the score and the verdict that the answer gives in a new rating of the same part (CamCraftLabs#1644):
+    /// its reply, its first sentence and its report. Before `requirement::add`, which judges the score.
+    pub fn settle(&self, rated: &mut Rated) -> Result<(), String> {
+        let Some(there) = &self.outlook else {
+            return Ok(());
+        };
+        let a = &mut rated.analysis;
+        outlook::settle(a, Some(there))?;
+        rated.reply["score"] = json!(a.score);
+        rated.reply["verdict"] = json!(a.verdict);
+        rated.report.verdict = machinability::shop::verdict(a);
+        if let Some(score) = rated.model.rating.first_mut() {
+            *score = crate::panel::score_line(a);
+        }
+        Ok(())
     }
 
     /// The answer in a report that has every finding: it stands before the verdict, and one line stands
@@ -143,6 +165,17 @@ pub fn answer(hint: Option<&Rotation>) -> Sides {
         ask: !r.complete && r.sides.is_empty(),
         gone: r.gone.iter().map(|i| i + 1).collect(),
         gone_text: r.gone_text.clone(),
+        outlook: r.outlook.clone(),
+    }
+}
+
+/// Puts the sentences of the new rating `from` in the panel `m`, which keeps its step: the score and, when the
+/// design has a requirement, whether it is met.
+pub fn take(m: &mut Model, from: &Model) {
+    m.rating = from.rating.clone();
+    if let (Some(steps), Some(new)) = (m.steps.as_mut(), &from.steps) {
+        steps.open = new.open.clone();
+        steps.failed = new.failed;
     }
 }
 

@@ -14,6 +14,13 @@ function el(tag, className, text) {
   return e;
 }
 
+// The score and the verdict above the table. A part with a face that could not be read has no score; the
+// setups text says why. They come again when the other sides were tried (CamCraftLabs#1644).
+export function showScore($, { score, verdict }) {
+  $("score-value").textContent = score === null ? "No score" : `Score ${Math.round(score)} of 100`;
+  $("verdict").textContent = `(${verdict})`;
+}
+
 // table: the <table> with a tbody and a tfoot; chooseRule(rule): chooses the rule's first card,
 // false when no card has it (then the link's own #anchor is followed).
 export function showTable(table, deductions, chooseRule) {

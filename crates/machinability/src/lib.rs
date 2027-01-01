@@ -81,6 +81,7 @@ mod one_tool;
 pub mod other_ways;
 mod outline;
 mod outline_rests;
+pub mod outlook;
 mod overlap;
 mod own_piece;
 mod own_piece_room;
