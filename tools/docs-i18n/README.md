@@ -189,6 +189,10 @@ built from.
 
 - `--text FILE` gives the whole new paragraph, as the page shows it and with its Markdown marks. It is needed when the
   suggestion is a remark or has lost its code marks or links.
+- A reader may break a paragraph into lines (CamCraftLabs#1721). In the file of `--text` a line that ends with a backslash
+  goes on in the next line of the page, and an empty line starts a new paragraph. It stays one segment with one flag, and
+  each link, number and name must still be there. Only `feedback` takes such a text, and only for a paragraph that is not
+  in a list, a quote or a table.
 - `--segment ID` names the paragraph when the text of the issue finds none or more than one; the command lists ids.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.

@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from functools import lru_cache
 from urllib.parse import quote, urlencode
 
+import segment
 from protect import SPANS
 
 NEW_ISSUE = 'https://github.com/mkinney/CamCraftLabs/issues/new?'
@@ -65,6 +66,21 @@ def about(body: str) -> tuple[str, str, str] | None:
 def _shape(text: str) -> str:
     """The text without its bold texts: the build shows app labels and names of sections in the language there."""
     return SPANS.sub(lambda m: '**\x00**' if m.group('label') is not None else m.group(0), text)
+
+
+def joined(parts: list, records: Iterable[dict]) -> list:
+    """The parts of a built page, with each translation of several lines (checks.one_line) as the one segment that it is."""
+    def shape(found: list) -> list:
+        return [(p.kind, _shape(p.text)) if isinstance(p, segment.Seg) else str(p) for p in found]
+
+    for text in [r['text'] for r in records if '\n' in r['text']]:
+        own = shape(segment.parse(text)[:-1])  # without the line end after the paragraph
+        for at in range(len(parts) - len(own), -1, -1):
+            here = parts[at:at + len(own)]
+            if shape(here) == own:
+                parts = [*parts[:at], segment.Seg('paragraph', segment.render(here, lambda s: s.text)),
+                         *parts[at + len(own):]]
+    return parts
 
 
 def candidates(texts: list[str], records: Iterable[dict], url: str = '') -> list[list[dict]]:

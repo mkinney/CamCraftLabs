@@ -1,6 +1,6 @@
 +++
-title = "Lastun poisto ja lastuamisneste"
-description = "Lastujen poistaminen syvästä lastuamisesta ja CamCraftin kirjoittamat lastuamisnesteen asetukset."
+title = "Lastun poisto ja jäähdytys"
+description = "Lastujen poistaminen syvästä lastuamisesta ja CamCraftin kirjoittamat jäähdytyksen asetukset."
 weight = 5
 +++
 
@@ -24,8 +24,8 @@ weight = 5
 
 - **Pistoporaus.** Poraustyövaiheen **Cycle** tarjoaa vaihtoehdon **Peck** lastun katkaisuun ja vaihtoehdon **Deep peck (full retract)**, jossa vetäytyminen porausvaiheiden välillä on täydellinen, sekä poraus-, kierteitys- ja avartamistyökierrot. **Peck depth** määrää askelkoon. **Dwell at bottom** koskee työkiertoja, jotka tukevat sitä.
 - **Stepdown** rajoittaa tasokohtaista syvyyttä taskuissa ja urissa.
-- **Coolant** on työvaihekohtainen valinta: **Off**, **Flood**, **Mist**, **Air** tai **Through tool**. Postprosessori kytkee työvaiheeseen koneen oman koodin. **Air** on ilmapuhallus, joka poistaa lastut ilman nestettä. Jos koneelle ei ole ilmoitettu valinnalle koodia, kuten ilmalle koneessa, jossa ei ole ilmaa koskevaa merkintää, tai työkalun läpi syötettävälle lastuamisnesteelle koneessa, jossa sitä ei ole, valinta estää postprosessorin ajon ja ilmoituksessa mainitaan valinta nimeltä, eikä koodia kirjoiteta arvauksena. Jäähdytysnesteen tilat määritellään konetiedostossa; katso [Konetyypit](@/guide/check-and-post/machines.md). Kone, jonka ainoa jäähdytys on ilma, aloittaa uudet työvaiheet valinnalla **Air**.
-- **Oletus tulee koneelta.** Uusi työvaihe alkaa sillä lastuamisnesteellä, jonka sen konetiedosto ilmoittaa oletukseksi. Grbl-, grblHAL-, TinyG- ja Sienci AltMill -jyrsimet aloittavat uudet työvaiheet valinnalla **Off**: useimmissa harrastelijajyrsimissä ei ole tulvajäähdytystä, ja niiden M8-nasta on usein kytkemättä tai ohjaa jotakin muuta. Flood ja Mist ovat edelleen tarjolla jyrsimelle, jossa ne ovat. Konetiedosto, joka ei ilmoita oletusta, aloittaa uudet työvaiheet valinnalla **Flood** tai ensimmäisellä lastuamisnesteellään, jos se ei ilmoita tulvajäähdytystä. Työvaihe säilyttää siihen tallennetun lastuamisnesteen, joten olemassa oleva asiakirja postprosessoituu kuten ennenkin.
+- **Coolant** on työvaihekohtainen valinta: **Off**, **Flood**, **Mist**, **Air** tai **Through tool**. Postprosessori kytkee työvaiheeseen koneen oman koodin. **Air** on ilmapuhallus, joka poistaa lastut ilman nestettä. Jos koneelle ei ole ilmoitettu valinnalle koodia, kuten ilmalle koneessa, jossa ei ole ilmaa koskevaa merkintää, tai työkalun läpi syötettävälle lastuamisnesteelle koneessa, jossa sitä ei ole, valinta estää postprosessorin ajon ja ilmoituksessa mainitaan valinta nimeltä, eikä koodia kirjoiteta arvauksena. Jäähdytyksen tilat määritellään konetiedostossa; katso [Konetyypit](@/guide/check-and-post/machines.md). Kone, jonka ainoa jäähdytys on ilma, aloittaa uudet työvaiheet valinnalla **Air**.
+- **Oletus tulee koneelta.** Uusi työvaihe alkaa sillä jäähdytyksellä, jonka sen konetiedosto ilmoittaa oletukseksi. Grbl-, grblHAL-, TinyG- ja Sienci AltMill -jyrsimet aloittavat uudet työvaiheet valinnalla **Off**: useimmissa harrastelijajyrsimissä ei ole tulvajäähdytystä, ja niiden M8-nasta on usein kytkemättä tai ohjaa jotakin muuta. Flood ja Mist ovat edelleen tarjolla jyrsimelle, jossa ne ovat. Konetiedosto, joka ei ilmoita oletusta, aloittaa uudet työvaiheet valinnalla **Flood** tai ensimmäisellä jäähdytyksellään, jos se ei ilmoita tulvajäähdytystä. Työvaihe säilyttää siihen tallennetun jäähdytyksen, joten olemassa oleva asiakirja postprosessoituu kuten ennenkin.
 - **Asiakirja säilyttää oman kopionsa koneesta.** Ennen tämän oletuksen olemassaoloa tallennettu asiakirja aloittaa uudet työvaiheet edelleen valinnalla **Flood**. Saat koneen oletuksen valitsemalla koneen uudelleen koneen valitsimessa.
 
 CamCraft ei mallinna lastuja, joten se ei voi kertoa, että ura tukkeutuu. Tarkkaile ensimmäistä lastuamista.

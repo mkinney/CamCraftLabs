@@ -11,7 +11,14 @@ weight = 1
 
 > Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
 
-[Asenna CamCraft](@/guide/getting-started/install.md) ja seuraa sitten ohjetta [Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md) mallin tuonnista tarkistettuun ohjelmaan tai käy läpi levytavaran CNC-yläjyrsintyö ohjeessa [Ensimmäinen yläjyrsinkappaleesi](@/guide/getting-started/first-router-part.md). [Ensimmäinen 4-akselinen kappaleesi](@/guide/getting-started/first-4axis-part.md) lastuaa tangon neljä pintaa Tormach 770MX -koneella, jossa on microARC 4 -kiertoakselityöpöytä, ja [Ensimmäinen jatkuva 4-akselinen ohjelmasi](@/guide/getting-started/first-continuous-4axis-part.md) ajaa ilmassa, materiaalia lastuamatta, ohjelman, joka kääntää työpöytää syöttöliikkeiden aikana. [Näppäimistö ja hiiri](@/guide/getting-started/keyboard-and-mouse.md) luettelee näppäin- ja hiiritoiminnot Windowsille, Linuxille ja macOS:lle.
+[Asenna CamCraft](@/guide/getting-started/install.md)
+
+Seuraa sitten ohjeita:\
+[Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md) mallin tuonnista tarkistettuun ohjelmaan,\
+tai käy läpi levytavaran CNC-yläjyrsintyö ohjeessa [Ensimmäinen yläjyrsinkappaleesi](@/guide/getting-started/first-router-part.md).\
+[Ensimmäinen 4-akselinen kappaleesi](@/guide/getting-started/first-4axis-part.md) lastuaa tangon neljä pintaa Tormach 770MX -koneella, jossa on microARC 4 -kiertoakselityöpöytä.\
+[Ensimmäinen jatkuva 4-akselinen ohjelmasi](@/guide/getting-started/first-continuous-4axis-part.md) ajaa ilmassa, materiaalia lastuamatta ohjelman, joka kääntää työpöytää syöttöliikkeiden aikana.\
+[Näppäimistö ja hiiri](@/guide/getting-started/keyboard-and-mouse.md) luettelee näppäin- ja hiiritoiminnot Windowsille, Linuxille ja macOS:lle.
 
 Tiettyä työtä varten [Yleiset työnkulut](@/guide/getting-started/workflows.md) antaa toimintaohjeet tasojyrsintään, suorakulmaistamiseen, taskuihin, reikiin, sorvaukseen ja uudelleen postprosessointiin.
 

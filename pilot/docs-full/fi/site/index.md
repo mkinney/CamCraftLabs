@@ -25,7 +25,7 @@
 - [Työvaiheiden järjestys](fi/guide/check-and-post/order-of-operations.md)
 - [Postprosessointi](fi/guide/check-and-post/posting.md)
 - [CAM-perusteet](fi/guide/fundamentals/_index.md)
-- [Lastun poisto ja lastuamisneste](fi/guide/fundamentals/chips-and-coolant.md)
+- [Lastun poisto ja jäähdytys](fi/guide/fundamentals/chips-and-coolant.md)
 - [Syöttöarvot ja pyörimisnopeudet](fi/guide/fundamentals/feeds-and-speeds.md)
 - [Postprosessori ja koneen erikoisuudet](fi/guide/fundamentals/post-and-machine.md)
 - [Ohjelman koeajo](fi/guide/fundamentals/proving-out.md)

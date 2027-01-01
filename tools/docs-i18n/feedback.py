@@ -118,7 +118,7 @@ def plain(text: str) -> str:
     """What a reader sees and copies: no marks, no link targets, one space between words."""
     text = re.sub(r'(?<=\])(?:\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)|\[[^\]]*\])', '', MARKER.sub('', text, count=1)
                   if MARKER.match(text) else text)
-    text = re.sub(r'</?[A-Za-z][\w-]*(?:\s[^>]*)?/?>|\\(?=[!-/:-@\[-`{-~])|[*`\[\]<>]', '', text)
+    text = re.sub(r'</?[A-Za-z][\w-]*(?:\s[^>]*)?/?>|\\(?=[!-/:-@\[-`{-~\n])|[*`\[\]<>]', '', text)
     return ' '.join(text.split())
 
 
@@ -197,6 +197,8 @@ def stored(text: str, place: Place, url: str) -> str:
 
 def errors(place: Place, text: str, kinds: list[str], ui: dict[str, str]) -> list[str]:
     """What refuses the new text: the checks of a machine translation, the app labels, and hidden characters."""
+    if set(kinds) == {'paragraph'}:
+        text = checks.one_line(text)  # a reader may break a paragraph into lines; a machine translation may not
     out = checks.text_errors(place.seg.text, text, *kinds)
     fixed = app_labels(place.seg.text, ui)
     here = Counter(label for label in labels(text) if label in fixed)

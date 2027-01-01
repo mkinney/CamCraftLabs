@@ -14,12 +14,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import docs_lib as dl  # noqa: E402
+import sitelib as sl  # noqa: E402
 import suggest  # noqa: E402
 
 FORM = (dl.ROOT / ".github" / "ISSUE_TEMPLATE" / suggest.TEMPLATE).read_text(encoding="utf-8")
 IDS = set(re.findall(r"^    id: (\w+)$", FORM, re.M))
 HERE_DE = "docs/camcraft/de/work-origin"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+PAGE = suggest.button(HERE_DE, "de", COMMIT) + sl.build_line(COMMIT)  # the button and the end of a page
 
 
 class SuggestTests(unittest.TestCase):
@@ -47,7 +49,7 @@ class SuggestTests(unittest.TestCase):
             suggest.language("xx")
 
     def test_a_button_that_is_missing_twice_or_for_another_page_is_found(self):
-        good = suggest.button(HERE_DE, "de", COMMIT)
+        good = PAGE
         self.assertIn("This page sends nothing", good)
         self.assertEqual(suggest.problems(HERE_DE, "de", good), [])
         for bad in ("", good * 2, good.replace(suggest.SAYS, ""), suggest.button(HERE_DE, "fr", COMMIT),
@@ -63,13 +65,21 @@ class SuggestTests(unittest.TestCase):
                                "text": ["page reviewed"], "language": ["German (de)"],
                                "about": [f"page: {HERE_DE}/ (version {COMMIT})"]})
         self.assertLessEqual(set(got) - {"template", "title"}, IDS)
-        good = suggest.button(HERE_DE, "de", COMMIT)
+        good = PAGE
         other = suggest.button("docs/camcraft/de/themes", "de", COMMIT)
         read, wrong = (suggest.READ_LINK.search(b).group(0) for b in (good, other))
         for bad in (good.replace(read, ""), good.replace(read, read * 2), good.replace(read, wrong),
                     good.replace(f"%20%28version%20{COMMIT}%29", ""), good.replace("page%20reviewed", "fine")):
             self.assertNotEqual(bad, good)
             self.assertEqual(len(suggest.problems(HERE_DE, "de", bad)), 1, bad)
+
+    def test_the_version_is_the_build_commit_of_the_page(self):
+        for version in ("deadbeef", COMMIT[:8], COMMIT[::-1]):
+            bad = PAGE.replace(f"version%20{COMMIT}", f"version%20{version}")
+            self.assertNotEqual(bad, PAGE)
+            self.assertEqual(suggest.problems(HERE_DE, "de", bad),
+                             [f'{HERE_DE}: "{suggest.READ_LABEL}" names another version than the build commit of the page'])
+        self.assertEqual(len(suggest.problems(HERE_DE, "de", suggest.button(HERE_DE, "de", COMMIT))), 1)  # no build commit
 
     def test_the_contents_of_a_language_has_no_link_for_a_page_that_was_read(self):
         contents = suggest.button("docs/guide/de", "de", COMMIT)
