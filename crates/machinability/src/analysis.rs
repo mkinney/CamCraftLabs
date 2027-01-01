@@ -218,7 +218,7 @@ pub(crate) fn analyze_on(
     })?);
     hits.extend(holes::check(&rules, brep, mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, mesh));
-    hits.extend(hole_small::check(&rules, brep, s, &mat));
+    hits.extend(hole_small::check(&rules, brep, s));
     // The part stands in the machine as its setups have it.
     let mut placed = s.clone();
     placed.directions = set.iter().map(|&k| s.directions[k]).collect();

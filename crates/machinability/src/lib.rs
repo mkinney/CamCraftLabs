@@ -28,6 +28,7 @@ pub mod chamfers;
 pub mod checks;
 pub mod closeup;
 mod command;
+pub mod cones;
 pub mod coolant;
 pub mod cornergeo;
 mod cornerjudge;
