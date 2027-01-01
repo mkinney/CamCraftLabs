@@ -328,6 +328,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         lines: Vec::new(),
     };
     let mut lines = shape_lines(&a, &st, &facts);
+    lines.extend(extra::off_board_line(ask));
     lines.insert(0, ways::chosen_line(up, fill_up));
     lines.extend(ways::directions_lines(&facts.directions));
     lines.push(t("silicone.check.pour.silicone").to_string());
@@ -336,8 +337,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     } else {
         lines.extend(sentences(&facts.silicone, over_mm, ask));
         if let Some(b) = &facts.backing {
-            lines.push(extra::backing_heading());
-            lines.extend(sentences(b, over_mm, ask));
+            lines.extend(extra::backing_lines(b, over_mm, ask));
         }
     }
     lines.push(t("silicone.check.pour.cast").to_string());

@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Direção de desmoldagem (o sentido em que a metade móvel deixa a peça; para um molde de silicone, o sentido para cima enquanto o silicone é vazado)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Face plana (a normal dela) ou aresta reta"},
   "field.pull_xyz": {"from": "d122544c", "text": "Direção de desmoldagem como x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Temperatura ambiente, C (0 = não informada; as fichas técnicas são para 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Temperatura ambiente, C (0 = não informada; as fichas técnicas são para 23 C, as da Siraya para 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Faces que são superfícies de vedação de uma linha de partição em degraus, como F3,F7 (vazio = nenhuma)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Movimentos laterais: os sentidos em que as gavetas deixam a peça, na transversal da direção de desmoldagem, como +y ou +y;-x (vazio = nenhum)"},
   "field.silicone": {"from": "01023ffc", "text": "Silicone do molde, a camada sobre o modelo mestre (só molde de silicone)"},

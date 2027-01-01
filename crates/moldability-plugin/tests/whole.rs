@@ -73,6 +73,14 @@ fn only_the_check_for_a_silicone_mold_takes_it() {
     let c = ask("resin-silicone", "resin-own").expect("checked");
     assert_eq!(c.reply["whole_mesh"], true);
     assert_eq!(c.reply["checked"], true);
+    // The reply says what the check could not judge, for a program that has no panel to read
+    // (CamCraftLabs#1693).
+    let open = c.reply["open"].as_array().expect("open");
+    assert!(
+        open.iter()
+            .any(|x| x.as_str().is_some_and(|x| x.contains("as one surface"))),
+        "{open:?}"
+    );
     let lines = c.reply["silicone"]["lines"].as_array().expect("lines");
     assert!(
         lines[1].as_str().expect("text").contains("as one surface"),
@@ -92,6 +100,7 @@ fn only_the_check_for_a_silicone_mold_takes_it() {
         .expect("settings");
     let c = check_part::check(&s, &bodies, &[(block(), 0.1)], None).expect("checked");
     assert!(c.reply.get("whole_mesh").is_none());
+    assert_eq!(c.reply["open"], json!([]));
 }
 
 #[test]

@@ -100,3 +100,34 @@ fn the_lines_say_the_thinnest_silicone_and_each_finding() {
         ["The built mold was not checked: No body Lid. Name it."]
     );
 }
+
+/// A body is a piece of the mold when its name begins with the word, not with its letters
+/// (CamCraftLabs#1693): a part named "Moldy gear", "Doorstop" or "Insertion tool" stays the part.
+#[test]
+fn a_part_whose_name_only_begins_like_a_piece_is_the_part() {
+    for part in [
+        "Moldy gear",
+        "Doorstop",
+        "Insertion tool",
+        "Lidar mount",
+        "Siliconed",
+    ] {
+        let b = built(&names(&[part, "Silicone", "Mold top"])).expect("a mold");
+        assert_eq!(b.rest, names(&[part]), "{part}");
+        assert_eq!(b.part().expect("one part"), part);
+    }
+    // A number, a sign or a plural after the word still names the piece.
+    let b = built(&names(&[
+        "Ball",
+        "Silicone2",
+        "Silicone_3",
+        "Mold-top",
+        "Insert1",
+        "Inserts",
+    ]))
+    .expect("a mold");
+    assert_eq!(b.silicone, names(&["Silicone2", "Silicone_3"]));
+    assert_eq!(b.inserts, names(&["Insert1", "Inserts"]));
+    assert_eq!(b.shell, names(&["Mold-top"]));
+    assert_eq!(b.rest, names(&["Ball"]));
+}

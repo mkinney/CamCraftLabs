@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Direction de démoulage (le sens dans lequel la moitié mobile quitte la pièce ; pour un moule en silicone, le sens vers le haut pendant la coulée du silicone)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Face plane (sa normale) ou arête droite"},
   "field.pull_xyz": {"from": "d122544c", "text": "Direction de démoulage sous la forme x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Température ambiante, C (0 = non indiquée ; les fiches techniques valent pour 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Température ambiante, C (0 = non indiquée ; les fiches techniques valent pour 23 C, celles de Siraya pour 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Faces de portée de fermeture d'une ligne de joint étagée, sous la forme F3,F7 (vide = aucune)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Mouvements latéraux : les sens dans lesquels les tiroirs quittent la pièce, en travers de la direction de démoulage, sous la forme +y ou +y;-x (vide = aucun)"},
   "field.silicone": {"from": "01023ffc", "text": "Silicone du moule, la couche sur le modèle maître (moule en silicone uniquement)"},

@@ -1,6 +1,6 @@
 {
   "entry": "check",
-  "description": "A silicone mold that stands built beside its part (CamCraftLabs#961): Check part with the silicone process checks the part Body1 alone, mouth of the mold up for the silicone and the same way up for the casting, and then the mold round it, found by the names Silicone and Support shell. The reply has both.",
+  "description": "A silicone mold that stands built beside its part (CamCraftLabs#961): Check part with the silicone process checks the part Body1 alone, mouth of the mold up for the silicone and the same way up for the casting, and then the mold round it, found by the names Silicone and Support shell. The reply has both: a plain block in a sound mold has no finding, the answer is ready, and no part of the check is left open.",
   "design": "built-mold.sc",
   "params": {
     "process": "resin-silicone",
@@ -11,13 +11,20 @@
     "reply": {
       "result": {
         "process": "resin-silicone",
+        "finding_count": 0,
+        "rating": {"verdict": "ready"},
+        "open": [],
         "silicone": {
           "silicone_up": [0.0, 0.0, 1.0],
-          "fill_up": [0.0, 0.0, 1.0]
+          "fill_up": [0.0, 0.0, 1.0],
+          "pockets": [0, 0],
+          "stretch_measured": true,
+          "stretch_held": 0
         },
         "mold": {
           "schema": 1,
-          "checked": true
+          "checked": true,
+          "finding_count": 0
         }
       }
     }

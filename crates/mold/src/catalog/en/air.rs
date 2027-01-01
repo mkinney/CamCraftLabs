@@ -6,7 +6,7 @@ use findings::catalog::Entries;
 pub const ENTRIES: Entries = &[
     // `{up}` is a direction (`+Z`), `{volume}` and `{left}` are `air.volume`. The board is the flat
     // plate that the master (the part that is copied) stands on while the silicone is poured.
-    ("air.at_bottom", "The air of this pocket gets out no higher than the master's lowest point. If the master stands on the board there, no silicone gets in at all: run the check again with --board."),
+    ("air.at_bottom", "The air of this pocket gets out no higher than the master's lowest point. If the master stands on the board there, no silicone gets in at all: check again with the master on the board."),
     ("air.fill.what", "the mold filled with {up} up keeps {volume} of air, so the casting has a hole there"),
     ("air.limit", "none: air must be able to rise to the opening"),
     ("air.measure", "pocket {height} mm high, {volume}"),
