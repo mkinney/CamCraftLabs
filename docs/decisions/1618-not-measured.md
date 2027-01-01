@@ -36,7 +36,7 @@ break, when it is the hole's own mouth or end, when the way to it is no wall (it
 one hole into the other), or when another check tells the same wall. When a step of a proof fails, the face is measured.
 Every other wall is meant to be measured, or to be said as "Wall not measured" with the place. That does not hold yet
 in two places. For a leaning drilling that rises to the step of a counterbore the number can be too large, and near the
-limit nothing is said (CamCraftLabs#1664). Beside a countersink in a face that slopes 2 degrees or more the number can
+limit nothing is said (CamCraftLabs#1664). Beside a countersink in a face that slopes about 0.8 degrees or more the number can
 be too large, or nothing is said, also for a wall far under the limit (CamCraftLabs#1698). The other known gaps are
 under "What can still be missed".
 
@@ -110,7 +110,7 @@ and the step of a counterbore over it was silent.
 *What can still be missed*, so that nobody takes the list for more than it is: the wall between a leaning drilling that
 rises to the step of a counterbore and that step, where the number can be too large, and near the limit nothing is said
 (CamCraftLabs#1664; a level one and one that falls to the bore are measured). The wall between a countersink in a face
-that slopes 2 degrees or more and a side, or a second such countersink (CamCraftLabs#1698): with slopes of 2 to 20
+that slopes about 0.8 degrees or more and a side, or a second such countersink (CamCraftLabs#1698): with slopes of 2 to 20
 degrees and walls of 0.30 to 0.80 mm, all 36 pairs were silent, and beside a flat side a wall of 0.30 mm was told as
 0.41 to 0.97 mm or not at all. Counterbores in the same faces are measured. A thin place at the round corner of a
 pocket, and a place smaller than 1/16 of a triangle of the mesh, see the table. A hole whose own wall is a free surface
