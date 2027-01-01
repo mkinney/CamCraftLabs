@@ -246,6 +246,7 @@
   "field.wall.help": "short, long tai pinnan numero. Tyhjä: lyhyempi seinämä.",
   "fillet.chamfer_faces": "Fillet-piirre \"{name}\" valitsee pintoja, ei särmiä, joten Chamfer-piirre ei voi käyttää niitä; tee viiste käsin",
   "fillet.chamfer_not_constant": "Fillet-piirre \"{name}\" ei ole vakiosäteinen pyöristys; tee viiste siihen käsin",
+  "fillet.driven": "Fillet-piirteen \"{name}\" säde on lauseke \"{expression}\", ja luku sen tilalla irrottaisi säteen parametristaan; muuta arvoa, jota lauseke käyttää",
   "fillet.no_faces": "SolidCraft ei löytänyt yhtään pyöristyksen pintaa",
   "fillet.not_constant": "Fillet-piirre \"{name}\" ei ole vakiosäteinen pyöristys; muuta sitä siinä piirteessä",
   "fillet.other_feature": "säteen on tehnyt piirre \"{name}\", jonka tyyppi on {kind}, ei Fillet-piirre; muuta sädettä siinä piirteessä",

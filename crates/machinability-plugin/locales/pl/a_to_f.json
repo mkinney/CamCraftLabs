@@ -250,6 +250,7 @@
   "field.wall.help": "short, long lub numer powierzchni. Puste: krótsza ścianka.",
   "fillet.chamfer_faces": "element Fillet „{name}” wskazuje powierzchnie, a nie krawędzie, więc Chamfer nie może ich przejąć; wykonaj fazę ręcznie",
   "fillet.chamfer_not_constant": "element Fillet „{name}” nie jest zaokrągleniem o stałym promieniu; wykonaj tam fazę ręcznie",
+  "fillet.driven": "promień elementu Fillet „{name}” to wyrażenie „{expression}”, a liczba w jego miejscu odłączyłaby go od parametru; zmień wartość, której używa wyrażenie",
   "fillet.no_faces": "SolidCraft nie znalazł żadnej powierzchni zaokrąglenia",
   "fillet.not_constant": "element Fillet „{name}” nie jest zaokrągleniem o stałym promieniu; zmień go tam",
   "fillet.other_feature": "promień utworzył element {kind} „{name}”, a nie element Fillet; zmień promień w tamtym elemencie",

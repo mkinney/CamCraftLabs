@@ -246,6 +246,7 @@
   "field.wall.help": "short, long of het nummer van een vlak. Leeg: de kortste wand.",
   "fillet.chamfer_faces": "het Fillet-kenmerk \"{name}\" selecteert vlakken, geen randen, dus een Chamfer (afschuining) kan ze niet gebruiken; maak de afschuining met de hand",
   "fillet.chamfer_not_constant": "het Fillet-kenmerk \"{name}\" is geen afronding met constante radius; maak de afschuining daar met de hand",
+  "fillet.driven": "de radius van het Fillet-kenmerk \"{name}\" is de uitdrukking \"{expression}\", en een getal in plaats daarvan zou hem losmaken van zijn parameter; wijzig de waarde die de uitdrukking gebruikt",
   "fillet.no_faces": "SolidCraft heeft geen enkel vlak van de afronding gevonden",
   "fillet.not_constant": "het Fillet-kenmerk \"{name}\" is geen afronding met constante radius; wijzig het daar",
   "fillet.other_feature": "de radius is gemaakt door het {kind}-kenmerk \"{name}\", niet door een Fillet-kenmerk; wijzig de radius in dat kenmerk",

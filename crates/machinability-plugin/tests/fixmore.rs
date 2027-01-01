@@ -254,27 +254,25 @@ fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
     assert!((bevel.radius - 7.0).abs() < 1e-6, "{bevel:?}");
     let made = json!({"id": 9, "name": "Fillet2"});
     let fillet = json!({"id": 9, "name": "Fillet2", "type": "fillet", "type_name": "Fillet",
-        "definition": {"edges": [[30, 0, 12]], "radius": "7", "tangent_chain": true}});
+        "definition": {"edges": [[30, 0, 12]], "radius": "edgeSize", "tangent_chain": true}});
     let (id, name) = fixmore::fillet_feature(&made, &fillet).expect("fillet");
-    let params = fixmore::chamfer_params(&fillet, &name).expect("params");
+    assert_eq!(fixmore::chamferable(&fillet, &name), Ok(()));
+    let e = machinability::chamferfix::bevel_edit(&bevel, &id, &name);
+    assert_eq!(e.commands.len(), 1);
+    let command = e.commands[0]["command"].as_str().expect("name");
+    assert!(machinability_plugin::manifest::COMMANDS.contains(&command));
+    // What SolidCraft gets: the feature and its new type. A size would replace the expression.
+    let on = machinability_plugin::onbody::on_body(command, &e.commands[0]["params"], "Block");
     assert_eq!(
-        params,
-        json!({"edges": [[30, 0, 12]], "tangent_chain": true})
+        (
+            command,
+            machinability_plugin::lengths::with_units(command, &on)
+        ),
+        (
+            "solid.convert_blend",
+            json!({"feature": 9, "target": "chamfer"})
+        )
     );
-    let e = machinability::chamferfix::bevel_edit(&bevel, &id, &name, &params);
-    assert_eq!(e.commands[0]["command"], "timeline.delete");
-    assert_eq!(e.commands[0]["params"], json!({"features": [9]}));
-    let c = &e.commands[1];
-    assert_eq!(c["command"], "timeline.add");
-    assert_eq!(c["params"]["feature"]["type"], "chamfer");
-    assert_eq!(c["params"]["feature"]["edges"], json!([[30, 0, 12]]));
-    assert_eq!(c["params"]["feature"]["tangent_chain"], true);
-    let on = machinability_plugin::onbody::on_body("timeline.add", &c["params"], "Block");
-    assert_eq!(on["feature"]["body"], "Block");
-    for c in &e.commands {
-        let name = c["command"].as_str().expect("name");
-        assert!(machinability_plugin::manifest::COMMANDS.contains(&name));
-    }
     // SolidCraft doing nothing fails the check: the round is still there.
     let why = fixmore::check(&e, &b, &a, &step("edge_round"), &six())
         .err()
@@ -283,13 +281,13 @@ fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
     // A fillet that picks faces, or is not of constant radius, is refused with its name.
     let mut faces = fillet.clone();
     faces["definition"] = json!({"faces": [[0, 0, 20]], "radius": "7"});
-    let why = fixmore::chamfer_params(&faces, "Fillet2")
+    let why = fixmore::chamferable(&faces, "Fillet2")
         .err()
         .unwrap_or_default();
     assert!(why.contains("\"Fillet2\" picks faces, not edges"), "{why}");
     let mut chord = fillet.clone();
     chord["definition"]["type"] = json!("chord");
-    assert!(fixmore::chamfer_params(&chord, "Fillet2").is_err());
+    assert!(fixmore::chamferable(&chord, "Fillet2").is_err());
     // An edited feature after the timeline marker is not built: the call must fail.
     assert!(fixmore::failing(&json!({"feature": 9, "rolled_back": true})).is_some());
     assert_eq!(

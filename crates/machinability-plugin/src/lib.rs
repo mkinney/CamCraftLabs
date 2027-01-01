@@ -18,6 +18,7 @@ pub mod agent;
 pub mod call;
 pub mod clean;
 pub mod copies;
+pub mod driven;
 pub mod faces;
 pub mod failure;
 pub mod fix;

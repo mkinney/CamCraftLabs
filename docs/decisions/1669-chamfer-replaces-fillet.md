@@ -1,14 +1,19 @@
 ---
 issue: 1669
-summary: "Machinability, Chamfer instead of the round: the plugin deletes the Fillet feature and adds a Chamfer feature of the same edges, because SolidCraft's `timeline.redefine` cannot change the type of a feature (replaces item 1 of CamCraftLabs#573)"
+summary: "Machinability: a fix never swaps an expression for a number. Chamfer instead of the round turns the Fillet feature into a Chamfer feature with SolidCraft's `solid.convert_blend`, which keeps the expression of its size (replaces item 1 of CamCraftLabs#573); Grow the radius is refused when a parameter drives the radius"
 ---
 
-## CamCraftLabs#1669 - Machinability: the chamfer takes the place of the Fillet feature
+## CamCraftLabs#1669 - Machinability: a fix keeps the expression of a size
 
-**Decided.** The fix runs `timeline.delete` on the Fillet feature, then `timeline.add` with a Chamfer feature of the same edges on the part's body, in one plugin run, so one Undo takes both back. `timeline.redefine` leaves the plugin's allowed commands (21 now). When a later feature fails without the fillet, or the chamfer does not build, the run fails and SolidCraft puts the design back.
+**Decided.**
 
-**Why.** The first run of this fix in SolidCraft (the sequence test `inch-chamfer.json`, 0.78.0) was refused in a mm design: "Fillet2 is not a solid.chamfer feature". So the fix of CamCraftLabs#573 never worked. That decision dropped "delete and add" because a Fillet feature that also rounds other edges would lose them; the new Chamfer feature takes all edges of the Fillet feature, so none is lost.
+1. **Chamfer instead of the round** is one `solid.convert_blend` with `target` `chamfer` on the Fillet feature. The feature keeps its place in the timeline, its name, its edges, its body and the expression of its size, so a parameter that drove the radius drives the chamfer. `solid.convert_blend` takes the place of `timeline.redefine` in the plugin's allowed commands (22, as before). When SolidCraft refuses the change, the fix says why and the design stays as it was.
+2. **Grow the radius to the tool** sets a number (`timeline.edit`). When the radius is an expression with a name in it, the fix is refused with the expression in the reason, and changes nothing. A plain size (`7`, `7 mm`, `1/4 in`) is replaced as before.
 
-**Dropped.** `solid.chamfer` with `after`, which keeps the place in the timeline: one more allowed command, and it takes points in the design's coordinates, so a part in a moved component would need another way (CamCraftLabs#1446).
+These two are the only fixes of the Machinability and Moldability plugins that change a feature of the user. All others add features of their own (`solid.fillet`, `solid.cylinder`, `solid.offset_face`, `solid.draft`, the jaws, the mold), and delete only what the plugin itself made.
 
-**Cost to change.** The Chamfer feature is at the end of the timeline (or at its marker), not where the Fillet feature was. To keep the place: `chamferfix::bevel_edit` and the allowed commands.
+**Why.** `timeline.redefine` was refused in every design ("Fillet2 is not a solid.chamfer feature", SolidCraft 0.78.0), so the fix of CamCraftLabs#573 never worked. The first repair deleted the Fillet feature and added a Chamfer feature with a number: with the radius driven by a parameter of 7 mm, the chamfer stayed at 7 mm when the parameter went to 5 mm, and nothing said so (review of CamCraftLabs#1707). The sequence tests `driven-chamfer.json` and `driven-radius.json` hold both rules in a mm and in an inch design.
+
+**Dropped.** Delete and add with the fillet's expression copied: the feature would still lose its name and its place in the timeline. Changing the parameter to the tool radius: it may drive other sizes too, so that is the user's choice.
+
+**Cost to change.** `chamferfix::bevel_edit`, `driven.rs` of the plugin and the allowed commands.

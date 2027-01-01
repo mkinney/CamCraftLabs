@@ -74,19 +74,12 @@ fn a_round_edge_becomes_a_chamfer_and_its_finding_is_gone_after_rate_again() {
     let segment = 49.0 * (PI / 4.0 - 0.5) * 40.0;
     assert!((bevel.removed - segment).abs() < 1e-6, "{bevel:?}");
     assert!((bevel.removed_most - segment).abs() < 1e-6, "{bevel:?}");
-    let e = chamferfix::bevel_edit(
-        &bevel,
-        &json!(4),
-        "Fillet2",
-        &json!({"edges": [[30, 0, 12]]}),
-    );
+    let e = chamferfix::bevel_edit(&bevel, &json!(4), "Fillet2");
+    // No size is sent: the feature keeps its own, which may be an expression.
     assert_eq!(
         e.commands,
-        [
-            json!({"command": "timeline.delete", "params": {"features": [4]}}),
-            json!({"command": "timeline.add", "params": {"feature": {"type": "chamfer",
-                "edges": [[30, 0, 12]], "distance": 7.0, "measure": "exact"}}}),
-        ]
+        [json!({"command": "solid.convert_blend",
+            "params": {"feature": 4, "target": "chamfer"}})]
     );
     assert!(
         e.text.contains("45 deg chamfer, 7.00 mm each way"),

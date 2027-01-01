@@ -246,6 +246,7 @@
   "field.wall.help": "short أو long أو رقم وجه. فارغ: الجدار الأقصر.",
   "fillet.chamfer_faces": "ميزة Fillet «{name}» تختار أوجهًا لا حوافًا، لذلك لا يمكن لميزة Chamfer استخدامها؛ أنشئ الشطف يدويًا",
   "fillet.chamfer_not_constant": "ميزة Fillet «{name}» ليست تقويسًا بنصف قطر ثابت؛ أنشئ الشطف هناك يدويًا",
+  "fillet.driven": "نصف قطر ميزة Fillet «{name}» هو التعبير «{expression}»، ووضع رقم مكانه يفصله عن معامله؛ غيّر القيمة التي يستخدمها التعبير",
   "fillet.no_faces": "لم يجد SolidCraft أيًا من أوجه التقويس",
   "fillet.not_constant": "ميزة Fillet «{name}» ليست تقويسًا بنصف قطر ثابت؛ غيّره هناك",
   "fillet.other_feature": "نصف القطر أنشأته ميزة {kind} «{name}»، وليس ميزة Fillet؛ غيّر نصف القطر في تلك الميزة",

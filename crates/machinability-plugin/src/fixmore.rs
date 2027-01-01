@@ -222,10 +222,10 @@ pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, Stri
     Ok((id.clone(), name))
 }
 
-/// The parameters of a Chamfer feature on the edges of the Fillet feature `name` (its
-/// `timeline.inspect` reply): its `edges`, and its `body` and `tangent_chain` when it has them.
-/// The chamfer's distance is set by the fix (chamferfix::bevel_edit).
-pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
+/// Whether the Fillet feature `name` (its `timeline.inspect` reply) can become a Chamfer feature,
+/// or why not: a constant radius on picked edges. What else SolidCraft's `solid.convert_blend`
+/// does not take it refuses itself, with its reason, and the design stays as it was.
+pub fn chamferable(inspected: &Value, name: &str) -> Result<(), String> {
     let def = inspected.get("definition").unwrap_or(&Value::Null);
     if def
         .get("type")
@@ -234,20 +234,13 @@ pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
     {
         return Err(tf("fillet.chamfer_not_constant", &[("name", &name)]));
     }
-    let edges = def
-        .get("edges")
+    def.get("edges")
         .filter(|e| e.as_array().is_some_and(|a| !a.is_empty()))
-        .ok_or_else(|| tf("fillet.chamfer_faces", &[("name", &name)]))?;
-    let mut out = json!({ "edges": edges });
-    for k in ["body", "tangent_chain"] {
-        if let Some(v) = def.get(k).filter(|v| !v.is_null()) {
-            out[k] = v.clone();
-        }
-    }
-    Ok(out)
+        .map(|_| ())
+        .ok_or_else(|| tf("fillet.chamfer_faces", &[("name", &name)]))
 }
 
-/// A `timeline.edit` or `timeline.delete` reply that lists features which now fail, or says
+/// A `timeline.edit` or `solid.convert_blend` reply that lists features which now fail, or says
 /// that the feature is after the timeline marker (so the change is not built): the edit must be
 /// taken back.
 pub fn failing(reply: &Value) -> Option<String> {

@@ -246,6 +246,7 @@
   "field.wall.help": "short, long o il numero di una faccia. Vuoto: la parete più corta.",
   "fillet.chamfer_faces": "l'elemento Raccordo \"{name}\" seleziona facce, non spigoli, quindi uno Smusso non può usarle; fai lo smusso a mano",
   "fillet.chamfer_not_constant": "l'elemento Raccordo \"{name}\" non è un raccordo a raggio costante; fai lì lo smusso a mano",
+  "fillet.driven": "il raggio dell'elemento Raccordo \"{name}\" è l'espressione \"{expression}\", e un numero al suo posto lo staccherebbe dal suo parametro; cambia il valore usato dall'espressione",
   "fillet.no_faces": "SolidCraft non ha trovato nessuna faccia dell'arrotondamento",
   "fillet.not_constant": "l'elemento Raccordo \"{name}\" non è un raccordo a raggio costante; cambialo lì",
   "fillet.other_feature": "il raggio è stato creato dall'elemento {kind} \"{name}\", non da un elemento Raccordo; cambia il raggio in quell'elemento",
