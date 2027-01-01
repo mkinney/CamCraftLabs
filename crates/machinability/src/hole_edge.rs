@@ -1,201 +1,217 @@
-//! Thin webs beside holes (MACH-HOLE-EDGE, CamCraftLabs#612): the material between a hole and a
-//! flat side face of the part, and between two holes with parallel axes, over their common depth.
-//! Provenance: our own geometry (axis-to-plane and axis-to-axis distances; the side
-//! faces are in `hole_side.rs`); the limits are `min_wall` and the 1.5 x D edge distance of rules.json.
+//! Thin webs beside holes (MACH-HOLE-EDGE, CamCraftLabs#612, #1618, #1620): the material between a
+//! hole, or the round end of a slot, and a side of the part, and between two holes.
+//! Provenance: our own geometry (axis-to-plane and axis-to-axis distances; the flat side faces are
+//! in `hole_side.rs`, the least wall to any side in `hole_wall.rs`); the limits are `min_wall` and
+//! the 1.5 x D edge distance of rules.json.
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub};
-use crate::hole_side::{EDGE_RATIO, PARALLEL, Side, nearest_side};
+use crate::geom::{Mesh, add, dot, len, scale, sub};
+use crate::hole_notch::breaks_out;
+use crate::hole_pair::{SAME, Told};
+use crate::hole_side::{EDGE_RATIO, Side, nearest_side};
+use crate::hole_stack::Stack;
+use crate::hole_surface::apart;
+use crate::hole_wall::{Part, SLACK, Wall};
+use crate::hole_wall_cell::WIDEST;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, f2, tr};
+use crate::{hole_kinds, hole_tube};
 use findings::Severity;
+use std::collections::BTreeSet;
 
-/// A face that borders the cut of the cylinder within this many radii counts as touching it. It is
-/// wide on purpose: the opening of a shallow cut moves a lot with a small error of the radius or
-/// the centre. It only picks the faces to look at; `wall_is_open` decides.
-const BORDER: f64 = 0.05;
-/// Two faces of one hole wall that meet within this angle (radians) make a seam, not an opening.
-const SEAM: f64 = 1e-4;
-/// The findings: one for each hole with a side face too near, one for each pair of holes with a
-/// web under `min_wall`. Holes whose faces are in `skip` (the tubes of MACH-THIN-CYL-WALL) are
-/// left out.
-pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, skip: &[usize]) -> Vec<Hit> {
-    let holes: Vec<CylGroup> = cyl::groups(brep)
+pub const RULE: &str = "MACH-HOLE-EDGE";
+
+/// What the check found, and what it could not measure (whole sentences).
+#[derive(Debug, Default)]
+pub struct Edges {
+    pub hits: Vec<Hit>,
+    pub not_measured: Vec<String>,
+}
+
+/// The findings: one for each hole with its least wall under `min_wall`, or else a note for each of
+/// its bores with a side too near; one for each end of a slot and each pair of holes with a web
+/// under `min_wall`. `tubes` has the faces of each finding of MACH-THIN-CYL-WALL: a bore of one gets
+/// a finding only for a wall thinner than that finding tells. Cuts with a face in `folds`
+/// (MACH-CLOSED-FOLD) are left out. `floors` has the faces of each finding of MACH-THIN-WALL.
+pub fn check(
+    rules: &Rules,
+    (brep, mesh): (&Brep, &Mesh),
+    s: &Settings,
+    (tubes, floors): (&[Vec<usize>], &[Vec<usize>]),
+    folds: &[usize],
+) -> Edges {
+    let (round, arcs): (Vec<CylGroup>, Vec<CylGroup>) = cyl::groups(brep)
         .into_iter()
-        .filter(|g| g.is_hole() && g.radius > 0.0 && g.depth > 0.0)
-        .filter(|g| !g.faces.iter().any(|f| skip.contains(f)))
-        .filter(|g| !breaks_out(brep, g))
-        .collect();
-    let mut out = Vec::new();
-    for g in &holes {
-        if let Some(side) = nearest_side(brep, mesh, g, s) {
-            out.push(side_hit(rules, g, side, s));
-        }
-    }
+        .filter(|g| g.radius > 0.0 && g.depth > 0.0)
+        .partition(CylGroup::is_hole);
+    let (open, mut bores): (Vec<CylGroup>, Vec<CylGroup>) =
+        round.into_iter().partition(|g| breaks_out(brep, g));
+    let mut part = Part::new(brep, mesh, s.min_wall, floors);
+    let free = |g: &CylGroup| !g.faces.iter().any(|f| folds.contains(f));
+    let arcs: Vec<CylGroup> = arcs.into_iter().filter(free).collect();
+    let mut cuts = hole_kinds::cuts(brep, &part.next, (&arcs, &open), &mut bores);
+    let mut holes = hole_kinds::holes(brep, &part.next, &bores);
+    // A cone that belongs to a bore, open at a side or not, is no hole of its own.
+    let taken: BTreeSet<usize> = &faces_of(&holes) | &faces_of(&cuts);
+    let (whole, halves) = hole_kinds::tapers(brep, &part.next, &taken);
+    holes.extend(whole);
+    cuts.extend(halves);
+    part.learn(&holes);
+    part.learn(&cuts);
+
+    let mut out = Edges::default();
+    // The wall between two holes, or two cuts, is told once: the pairs of holes come first, and what
+    // they tell is known when the sides of each hole are looked at.
+    let all: Vec<&Stack> = holes.iter().chain(&cuts).collect();
+    let mut told = Told::new(all.iter().copied());
+    let mut pairs = Edges::default();
+    let boxes: Vec<_> = holes.iter().map(|h| part.box_of(h)).collect();
     for (i, a) in holes.iter().enumerate() {
-        for b in holes.iter().skip(i + 1) {
-            if let Some(web) = web_between(a, b)
-                && web < s.min_wall - 1e-6
-            {
-                out.push(pair_hit(rules, a, b, web, s));
+        for (j, b) in holes.iter().enumerate().skip(i + 1) {
+            if apart(&boxes[i], &boxes[j]) > WIDEST * s.min_wall {
+                continue;
+            }
+            let found = part.between(a, b).unwrap_or_default();
+            told.unsure(i, said(a, &found.rough));
+            if let Some(web) = pairs.between(rules, s, (a, b), found.least) {
+                told.pair(i, j, web);
             }
         }
     }
+    for (i, h) in all.iter().enumerate() {
+        // Two holes are measured above. A cut sees the walls of a hole, or of a cut before it, that
+        // it does not meet, when none between the two is told.
+        let counts = |f: usize| {
+            told.owners(f).iter().all(|k| {
+                let seen = || !told.knows(i, *k) && !all[*k].runs_out(f, h);
+                *k >= holes.len().max(i) || i >= holes.len() && seen()
+            })
+        };
+        let found = part.beside(h, counts);
+        told.unsure(i, said(h, &found.rough));
+        let known = hole_tube::told(brep, h, tubes);
+        // The note on the edge distance is no wall, and no pair of holes gives it.
+        let is_told = |f: usize, web: f64| web < s.min_wall - 1e-6 && told.has_side(i, f, web);
+        let sides = |g: &CylGroup| nearest_side(brep, mesh, g, s, is_told);
+        let wall = out.beside(
+            rules,
+            (|a, b| part.one_side(a, b), sides),
+            s,
+            (h, known),
+            found.least,
+        );
+        if let Some(w) = wall {
+            told.side(i, w.face, w.web);
+        }
+        let in_line = hole_kinds::between_ends(mesh, h, floors);
+        if let Some((a, b, web)) = in_line.filter(|x| x.2 < s.min_wall - SLACK) {
+            out.hits.push(pair_hit(rules, &a, &b, web, s));
+        }
+    }
+    out.hits.extend(pairs.hits);
+    out.not_measured = told.sentences();
     out
 }
 
-/// True when the hole is open at a side: a side face parallel to the axis, along the depth of the
-/// hole, has its plane through the cylinder (the axis is less than one radius from it), and the
-/// hole has no wall there. Such a group is a notch, not a hole: it has no web to measure, to a
-/// face or to a neighbour. A closed hole just past the end of such a face keeps its findings.
-fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
-    let ta = dot(g.centre, g.axis);
-    let (lo, hi) = (ta - g.depth / 2.0, ta + g.depth / 2.0);
-    brep.faces.iter().filter(|f| f.kind == "plane").any(|f| {
-        let n = f.normal;
-        if (len(n) - 1.0).abs() > 1e-3 || dot(n, g.axis).abs() > PARALLEL {
-            return false;
-        }
-        let Some(p) = f.vertices.first().copied().or(f.origin) else {
-            return false;
-        };
-        let centre = dot(sub(p, g.centre), n);
-        if centre > g.radius + 1e-6 || centre <= -g.radius {
-            return false;
-        }
-        // The cylinder cuts the face plane in a rectangle (sideways along n x axis, and along
-        // the depth). The bounded face must touch that rectangle: separate bounding intervals
-        // are not enough, a slanted face can lie in the plane and still miss it.
-        let tangent = cross(n, g.axis);
-        let tc = dot(g.centre, tangent);
-        let half = (g.radius * g.radius - centre * centre).max(0.0).sqrt();
-        // A real side face has an opening that is exactly this rectangle, so its triangles only
-        // border it. Widen it sideways (see BORDER); the depth ends stay exact.
-        let side = BORDER * g.radius + 1e-3;
-        let rect = [tc - half - side, tc + half + side, lo + 1e-6, hi - 1e-6];
-        let pts: Vec<[f64; 2]> = f
-            .vertices
-            .iter()
-            .map(|v| [dot(*v, tangent), dot(*v, g.axis)])
+fn faces_of(holes: &[Stack]) -> BTreeSet<usize> {
+    let all = |h: &Stack| [&h.faces[..], &h.floors, &h.steps].concat();
+    holes.iter().flat_map(all).collect()
+}
+
+impl Edges {
+    /// The finding for the least wall beside a hole or a cut: `least`, or a flat side along it, which
+    /// `side_of` finds for each bore. Returns the wall that it tells.
+    fn beside(
+        &mut self,
+        rules: &Rules,
+        (one_side, side_of): (
+            impl Fn(usize, usize) -> bool,
+            impl Fn(&CylGroup) -> Option<Side>,
+        ),
+        s: &Settings,
+        (h, known): (&Stack, Option<f64>),
+        least: Option<Wall>,
+    ) -> Option<Wall> {
+        let level = |g: &&CylGroup| !h.taper && (!h.cut || h.whole && g.is_hole());
+        let bores = h.groups.iter().filter(level);
+        let news = |web: f64| known.is_none_or(|k| web < k.min(s.min_wall));
+        let sides: Vec<(&CylGroup, Side)> = bores
+            .filter_map(|g| Some((g, side_of(g)?)))
+            .filter(|x| news(x.1.web))
             .collect();
-        let touches = if f.triangles.is_empty() {
-            rect_overlaps_box(&pts, rect)
+        let least = least.filter(|w| news(w.web));
+        let thin = sides
+            .iter()
+            .filter(|(_, side)| side.web < s.min_wall - 1e-6)
+            .min_by(|a, b| a.1.web.total_cmp(&b.1.web));
+        let least = least.filter(|w| thin.is_none_or(|t| w.web < t.1.web - SAME));
+        let told = if let Some((w, g)) = least.zip(h.groups.first()) {
+            let side = Side {
+                web: w.web,
+                centre: w.web + g.radius,
+                face: w.face,
+            };
+            self.hits
+                .push(side_hit(rules, g, side, s, h.cut && !h.whole));
+            Some(w)
+        } else if let Some((g, side)) = thin {
+            self.hits.push(side_hit(rules, g, *side, s, false));
+            let (web, face) = (side.web, side.face);
+            Some(Wall { web, face })
         } else {
-            f.triangles
-                .iter()
-                .any(|t| match (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
-                    (Some(a), Some(b), Some(c)) => triangle_hits_rect([*a, *b, *c], rect),
-                    _ => false,
-                })
+            None
         };
-        let (f0, f1) = pts
+        // The edge distance to another side is another matter: not to the face of that wall, or to
+        // one next to it (a chamfer and its side).
+        let near = |x: &Side| told.is_some_and(|w| one_side(w.face, x.face));
+        let other = |x: &Side| x.web >= s.min_wall - 1e-6 && !near(x);
+        let notes = sides.iter().filter(|(_, x)| other(x));
+        self.hits
+            .extend(notes.map(|(g, x)| side_hit(rules, g, *x, s, false)));
+        told
+    }
+
+    /// The finding for the least wall between two holes: `least`, or the one between two bores.
+    /// Returns the wall that it tells.
+    fn between(
+        &mut self,
+        rules: &Rules,
+        s: &Settings,
+        (a, b): (&Stack, &Stack),
+        least: Option<Wall>,
+    ) -> Option<f64> {
+        // A cone has its wide radius at one depth only.
+        let plain = |h: &'_ Stack| if h.taper { 0 } else { h.groups.len() };
+        let bores = a.groups[..plain(a)]
             .iter()
-            .fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[1]), b.max(p[1])));
-        touches && wall_is_open(brep, g, n, lo.max(f0), hi.min(f1))
-    })
+            .flat_map(|x| b.groups[..plain(b)].iter().map(move |y| (x, y)));
+        let level = bores
+            .filter_map(|(x, y)| Some((x, y, web_between(x, y)?)))
+            .min_by(|x, y| x.2.total_cmp(&y.2))
+            .filter(|x| x.2 < s.min_wall - 1e-6);
+        let least = least.filter(|w| level.is_none_or(|x| w.web < x.2 - SAME));
+        let named = a.groups.first().zip(b.groups.first());
+        let least = least.zip(named).map(|(w, (x, y))| (x, y, w.web));
+        let (x, y, web) = least.or(level)?;
+        self.hits.push(pair_hit(rules, x, y, web, s));
+        Some(web)
+    }
 }
 
-/// True when the hole has no wall in the direction `n` from its axis, over more than half of the
-/// depth `lo` to `hi`. The wall is read from the triangles of the hole's own cylinder faces, in
-/// (angle, depth) coordinates. Without triangles nothing shows an opening: the hole is closed.
-fn wall_is_open(brep: &Brep, g: &CylGroup, n: V, lo: f64, hi: f64) -> bool {
-    let side = cross(g.axis, n);
-    let mut known = false;
-    // The depth ranges where a triangle of the wall crosses the direction `n` (angle 0).
-    let mut wall: Vec<(f64, f64)> = Vec::new();
-    for f in brep.faces.iter().filter(|f| g.faces.contains(&f.id)) {
-        let pts: Vec<[f64; 2]> = f
-            .vertices
-            .iter()
-            .map(|v| {
-                let d = sub(*v, g.centre);
-                [dot(d, side).atan2(dot(d, n)), dot(*v, g.axis)]
-            })
-            .collect();
-        for t in &f.triangles {
-            if let (Some(a), Some(b), Some(c)) = (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
-                known = true;
-                wall.extend(depth_at_zero([*a, *b, *c]));
-            }
-        }
-    }
-    if !known || hi <= lo {
-        return false;
-    }
-    wall.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let (mut covered, mut at) = (0.0, lo);
-    for (a, b) in wall {
-        let (a, b) = (a.max(at), b.min(hi));
-        if b > a {
-            covered += b - a;
-            at = b;
-        }
-    }
-    covered < 0.5 * (hi - lo)
-}
-
-/// The depth range of a wall triangle, given as (angle, depth) points, on the line angle = 0.
-fn depth_at_zero(t: [[f64; 2]; 3]) -> Option<(f64, f64)> {
-    use std::f64::consts::{PI, TAU};
-    // A triangle spans less than half a turn: bring its angles next to the first one.
-    let near = |a: f64| a - TAU * ((a - t[0][0] + PI) / TAU).floor();
-    let p = t.map(|q| [near(q[0]), q[1]]);
-    let mut on_line: Vec<f64> = Vec::new();
-    for i in 0..3 {
-        let (a, b) = (p[i], p[(i + 1) % 3]);
-        if a[0].abs() <= SEAM {
-            on_line.push(a[1]);
-        }
-        if a[0] * b[0] < 0.0 {
-            on_line.push(a[1] + (b[1] - a[1]) * a[0] / (a[0] - b[0]));
-        }
-    }
-    let lo = on_line.iter().copied().fold(f64::MAX, f64::min);
-    let hi = on_line.iter().copied().fold(f64::MIN, f64::max);
-    (hi > lo).then_some((lo, hi))
-}
-
-/// No triangles known: the bounding box of the points against the rectangle.
-fn rect_overlaps_box(pts: &[[f64; 2]], r: [f64; 4]) -> bool {
-    let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
-    for p in pts {
-        x0 = x0.min(p[0]);
-        x1 = x1.max(p[0]);
-        y0 = y0.min(p[1]);
-        y1 = y1.max(p[1]);
-    }
-    x0 < r[1] && x1 > r[0] && y0 < r[3] && y1 > r[2]
-}
-
-/// Separating-axis test of a triangle against the rectangle `[x0, x1, y0, y1]` (2D).
-fn triangle_hits_rect(t: [[f64; 2]; 3], r: [f64; 4]) -> bool {
-    let range = |f: &dyn Fn(&[f64; 2]) -> f64| {
-        t.iter()
-            .map(f)
-            .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)))
-    };
-    let (tx0, tx1) = range(&|p| p[0]);
-    let (ty0, ty1) = range(&|p| p[1]);
-    if tx1 <= r[0] || tx0 >= r[1] || ty1 <= r[2] || ty0 >= r[3] {
-        return false;
-    }
-    let corners = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
-    for i in 0..3 {
-        let (a, b) = (t[i], t[(i + 1) % 3]);
-        let axis = [-(b[1] - a[1]), b[0] - a[0]];
-        let proj = |p: &[f64; 2]| p[0] * axis[0] + p[1] * axis[1];
-        let (t0, t1) = range(&proj);
-        let (c0, c1) = corners
-            .iter()
-            .map(proj)
-            .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)));
-        if t1 <= c0 || t0 >= c1 {
-            return false;
-        }
-    }
-    true
+/// The thinnest wall to a face that the check cannot measure to, and the sentence about it.
+fn said(h: &Stack, rough: &[Wall]) -> Option<(Wall, String)> {
+    let least = rough.iter().min_by(|a, b| a.web.total_cmp(&b.web));
+    let (w, g) = least.zip(h.groups.first())?;
+    let text = tr!(
+        "web.not_measured",
+        d = f1(2.0 * g.radius),
+        at = p3(g.centre),
+        web = f2(w.web),
+        face = w.face
+    );
+    Some((*w, text))
 }
 
 /// The web between two holes with parallel axes that share some depth; `None` for holes that
@@ -217,7 +233,7 @@ fn web_between(a: &CylGroup, b: &CylGroup) -> Option<f64> {
     (web > 1e-6).then_some(web)
 }
 
-fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
+fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings, cut: bool) -> Hit {
     let d = 2.0 * g.radius;
     let thin = side.web < s.min_wall - 1e-6;
     let (severity, measure, limit) = if thin {
@@ -246,14 +262,23 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
     } else {
         tr!("web.edge.why")
     };
-    let faces: Vec<usize> = g.faces.iter().copied().chain([side.face]).collect();
+    let mut faces: Vec<usize> = g.faces.iter().copied().chain([side.face]).collect();
+    if cut {
+        // The panel names a place by its first face: the end of a slot is no hole.
+        faces.rotate_right(1);
+    }
+    let what = if cut {
+        "web.slot.what"
+    } else {
+        "web.side.what"
+    };
     hit(
         rules,
         HitSpec {
-            rule: "MACH-HOLE-EDGE",
+            rule: RULE,
             severity: Some(severity),
             what: tr!(
-                "web.side.what",
+                what,
                 d = f1(d),
                 at = p3(g.centre),
                 web = f2(side.web),
@@ -274,7 +299,7 @@ fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -
     hit(
         rules,
         HitSpec {
-            rule: "MACH-HOLE-EDGE",
+            rule: RULE,
             severity: Some(Severity::Costly),
             what: tr!(
                 "web.pair.what",

@@ -288,6 +288,8 @@
   "web.edge.measure": "centro a {centre} mm del lado ({ratio} x D)",
   "web.edge.why": "Si un tornillo o un pasador soporta carga aquí, la arista puede desgarrarse: la distancia a la arista de 1.5 x D es una regla de resistencia para uniones, no una regla de corte. Un agujero mandrinado para rodamiento o con holgura puede ser aceptable.",
   "web.measure": "tabique de {web} mm",
+  "web.not_measured": "Pared sin medir: de D{d} en {at} a la cara {face}, unos {web} mm. La comprobación solo mide hasta caras planas, cilindros y conos simples.",
   "web.pair.what": "los agujeros D{a} en {at} y D{b} en {other} dejan un tabique de {web} mm entre ellos",
-  "web.side.what": "el agujero D{d} en {at} deja un tabique de {web} mm hasta la cara lateral {face}"
+  "web.side.what": "el agujero D{d} en {at} deja un tabique de {web} mm hasta la cara lateral {face}",
+  "web.slot.what": "la ranura o el corte redondeado D{d} en {at} deja un tabique de {web} mm hasta la cara lateral {face}"
 }

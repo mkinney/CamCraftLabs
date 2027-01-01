@@ -288,6 +288,8 @@
   "web.edge.measure": "centre à {centre} mm du côté ({ratio} x D)",
   "web.edge.why": "Si une vis ou une goupille supporte une charge ici, l'arête peut se déchirer : la distance à l'arête de 1.5 x D est une règle de résistance pour les assemblages, pas une règle de coupe. Un alésage de roulement ou de passage peut convenir.",
   "web.measure": "voile {web} mm",
+  "web.not_measured": "Paroi non mesurée : de D{d} en {at} à la face {face}, environ {web} mm. Le contrôle ne mesure que jusqu'aux faces planes, aux cylindres et aux cônes simples.",
   "web.pair.what": "les trous D{a} en {at} et D{b} en {other} laissent entre eux un voile de {web} mm",
-  "web.side.what": "le trou D{d} en {at} laisse un voile de {web} mm jusqu'à la face latérale {face}"
+  "web.side.what": "le trou D{d} en {at} laisse un voile de {web} mm jusqu'à la face latérale {face}",
+  "web.slot.what": "la rainure ou la découpe arrondie D{d} en {at} laisse un voile de {web} mm jusqu'à la face latérale {face}"
 }

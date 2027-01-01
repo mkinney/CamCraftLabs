@@ -288,6 +288,8 @@
   "web.edge.measure": "merkez, yan yüzden {centre} mm uzakta ({ratio} x D)",
   "web.edge.why": "Burada bir cıvata veya pim yük taşıyorsa kenar yırtılabilir: 1.5 x D kenar mesafesi bir kesme kuralı değil, bağlantılar için bir dayanım kuralıdır. Yatak deliğinde veya boşluklu delikte bu mesafe sorun olmayabilir.",
   "web.measure": "ince ara duvar {web} mm",
+  "web.not_measured": "Duvar ölçülmedi: D{d} ({at}) ile {face} numaralı yüz arası, yaklaşık {web} mm. Bu kontrol yalnızca düz yüzlere, silindirlere ve basit konilere kadar ölçer.",
   "web.pair.what": "D{a} delik ({at}) ile D{b} delik ({other}) arasında {web} mm'lik ince ara duvar kalıyor",
-  "web.side.what": "D{d} delik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor"
+  "web.side.what": "D{d} delik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor",
+  "web.slot.what": "D{d} yuvarlak kanal veya kesik ({at}) ile {face} numaralı yan yüz arasında {web} mm'lik ince ara duvar kalıyor"
 }

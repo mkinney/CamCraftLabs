@@ -288,6 +288,8 @@
   "web.edge.measure": "中心距侧面 {centre} mm ({ratio} x D)",
   "web.edge.why": "如果此处有螺钉或销承受载荷，边可能撕裂：1.5 x D 边距是接头的强度规则，不是切削规则。轴承内孔或间隙内孔可能没有问题。",
   "web.measure": "间壁 {web} mm",
+  "web.not_measured": "壁厚未测量：从位于 {at} 的 D{d} 到面 {face}，约 {web} mm。此项检查只测量到平面、圆柱面和简单圆锥面。",
   "web.pair.what": "位于 {at} 的孔 D{a} 和位于 {other} 的孔 D{b} 之间留下 {web} mm 的间壁",
-  "web.side.what": "位于 {at} 的孔 D{d} 与侧面 {face} 之间留下 {web} mm 的间壁"
+  "web.side.what": "位于 {at} 的孔 D{d} 与侧面 {face} 之间留下 {web} mm 的间壁",
+  "web.slot.what": "位于 {at} 的圆头槽或切口 D{d} 与侧面 {face} 之间留下 {web} mm 的间壁"
 }

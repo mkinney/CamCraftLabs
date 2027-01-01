@@ -217,6 +217,8 @@ pub fn text(a: &Analysis, o: Options) -> String {
     s += &a.gone_line(str::to_string);
     if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n{}", a.summary, t("report.notes"));
+    } else if !a.not_measured.is_empty() {
+        let _ = writeln!(s, "{}\n", a.not_measured.join("\n"));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
@@ -323,6 +325,8 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
     s += &a.gone_line(md);
     if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(t("report.notes")));
+    } else if !a.not_measured.is_empty() {
+        let _ = writeln!(s, "{}\n", md(&a.not_measured.join("\n\n")));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {

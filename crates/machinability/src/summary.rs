@@ -70,13 +70,28 @@ fn setups_words(sides: &[String]) -> String {
 /// Checked: ... Not checked: see the notes below.`; else `problems` in its place, the problems and
 /// their places (CamCraftLabs#263): `2 problems in 73 places. Checked: ...`.
 pub fn summary(findings: usize, problems: &str, sides: &[String], checks: &[String]) -> String {
+    summary_with(findings, problems, sides, checks, &[])
+}
+
+/// The summary with what a check could not measure directly after its first sentence, so that "No
+/// problems found" does not stand alone (CamCraftLabs#1618).
+pub fn summary_with(
+    findings: usize,
+    problems: &str,
+    sides: &[String],
+    checks: &[String],
+    not_measured: &[String],
+) -> String {
     let head = match (findings, sides.is_empty()) {
         (0, false) => tr!("summary.clean", setups = setups_words(sides)),
         (0, true) => t("summary.clean_no_face").to_string(),
         _ => format!("{}{}", crate::groups::capital(problems), full_stop()),
     };
     let checked = tr!("summary.checked", checks = checks.join(", "));
-    sentences(&[head, checked, not_checked().to_string()])
+    let mut all = vec![head];
+    all.extend_from_slice(not_measured);
+    all.extend([checked, not_checked().to_string()]);
+    sentences(&all)
 }
 
 #[cfg(test)]
