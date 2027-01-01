@@ -4,14 +4,16 @@
 //! Provenance: our own geometry on the B-rep normals and hole axes; the standard angle cutters
 //! (45 and 60 degrees) and the sine bar are in Machinery's Handbook, named in rules.json.
 
-use crate::brep::Brep;
+use crate::access::Access;
+use crate::brep::{Brep, Edge, Face};
 use crate::cyl;
 use crate::drafts;
-use crate::geom::{V, add, dot, scale};
+use crate::geom::{Mesh, V, add, dot, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::stand::Stand;
 use crate::text::{f1, faces, tr};
+use crate::upright;
 use findings::Severity;
 
 /// A direction closer than this to an axis counts as square to it.
@@ -66,6 +68,12 @@ pub fn tilt(d: V) -> Option<Tilt> {
     })
 }
 
+/// True when the direction `d` runs along a wall that looks to `n`: within the angle that counts as
+/// square to an axis, so that a wall with the smallest stock draft is none.
+pub(crate) fn along(n: V, d: V) -> bool {
+    dot(n, d).abs().min(1.0).asin().to_degrees() + ALIGN_EPS < ALIGN_DEG
+}
+
 fn is_cutter_angle(t: &Tilt) -> bool {
     !t.compound && CUTTER_TILTS.iter().any(|a| (t.deg - a).abs() < ALIGN_DEG)
 }
@@ -84,13 +92,23 @@ fn same(a: V, b: V) -> bool {
 
 /// The odd angles of `brep`, and its drafted walls (drafts.rs, CamCraftLabs#426): a plane wall
 /// drafted from a tool direction of `s` is one finding per angle and direction, MACH-DRAFT at a
-/// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side. A hole whose
-/// axis is square to one of [`Brep::square_walls`] is not reported: the part's own direction
-/// follows other walls, but the hole is square to the part itself (CamCraftLabs#1255).
-pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
+/// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side. A flat wall that
+/// the side of a tool cuts in a setup of the plan `set` is not reported, whatever its angle in plan
+/// (upright.rs, CamCraftLabs#1639). A hole whose axis is square to one of [`Brep::square_walls`] is
+/// not reported: the part's own direction follows other walls, but the hole is square to the part
+/// itself (CamCraftLabs#1255).
+pub fn check(
+    rules: &Rules,
+    (brep, mesh, acc): (&Brep, &Mesh, &Access),
+    set: &[usize],
+    s: &Settings,
+) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
     let part = Stand::new(brep, &s.directions);
+    let leans = |f: &Face| tilt(part.seen(f.normal)).is_some();
+    let cut = upright::cut_by_the_side((brep, part.up()), (mesh, acc), set, s, &leans);
+    let is_cut = |face: usize| cut.planned.get(face) == Some(&true);
     let dirs: Vec<V> = s.directions.iter().map(|&d| part.seen(d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
@@ -109,18 +127,42 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             at,
         }),
     };
+    let square_walls = part.square_walls();
+    let square_cos = ALIGN_DEG.to_radians().cos();
+    // Square to the part along a second block direction, as a hole in the leg of a gusset that is
+    // held on its long side (CamCraftLabs#1255). Not square to a corner cut.
+    let square = |dir: V| {
+        square_walls
+            .iter()
+            .any(|n| dot(*n, dir).abs() >= square_cos)
+    };
+    let holes: Vec<cyl::CylGroup> = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    // The flat floor of a hole is square to the part when the hole is. The middle of the hole lies in
+    // front of its floor, and behind the wall that it opens in.
+    let is_floor = |f: &Face| {
+        let beside = |g: &&cyl::CylGroup| {
+            let both =
+                |e: &Edge| e.faces.contains(&f.id) && e.faces.iter().any(|k| g.faces.contains(k));
+            dot(g.axis, f.normal).abs() >= square_cos
+                && dot(sub(g.centre, brep.centre(f)), f.normal) > 0.0
+                && square(g.axis)
+                && brep.edges.iter().any(both)
+        };
+        holes.iter().any(|g| beside(&g))
+    };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
         let n = part.seen(f.normal);
-        if drafts::draft_of(n, &dirs).is_some() {
+        if drafts::draft_of(n, &dirs).is_some() || is_cut(f.id) {
             continue;
         }
-        if let Some(t) = tilt(n).filter(|t| !is_cutter_angle(t)) {
+        if let Some(t) = tilt(n).filter(|t| !is_cutter_angle(t) && !is_floor(f)) {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
-    let square_walls = part.square_walls();
-    let square_cos = ALIGN_DEG.to_radians().cos();
-    for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
+    for g in &holes {
         // a hole axis has no sign: use the one whose largest part is positive
         let k = (0..3)
             .max_by(|a, b| g.axis[*a].abs().total_cmp(&g.axis[*b].abs()))
@@ -130,21 +172,19 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         } else {
             g.axis
         };
-        if let Some(t) = tilt(part.seen(dir)) {
-            // Square to the part along a second block direction, as a hole in the leg of a gusset
-            // that is held on its long side (CamCraftLabs#1255). Not square to a corner cut.
-            let square = square_walls
-                .iter()
-                .any(|n| dot(*n, dir).abs() >= square_cos);
-            if !square {
-                for f in &g.faces {
-                    add_to(dir, t, *f, true, g.centre);
-                }
+        if let Some(t) = tilt(part.seen(dir)).filter(|_| !square(dir)) {
+            for f in &g.faces {
+                add_to(dir, t, *f, true, g.centre);
             }
         }
     }
     let mut hits: Vec<Hit> = groups.into_iter().map(|g| finding(rules, g)).collect();
-    hits.extend(drafts::check(rules, brep, s));
+    // A wall that stands upright is no draft from a side, also at the angle of a stock taper. One
+    // that leans from the top at such an angle keeps its note when a tool from a side cuts it too.
+    hits.extend(drafts::check(rules, brep, s, &|f| {
+        let stock = drafts::stock_angle(f.deg, &s.draft_angles, s.draft_tolerance);
+        cut.upright.get(f.id) != Some(&true) && (stock.is_some() || !is_cut(f.id))
+    }));
     hits
 }
 
