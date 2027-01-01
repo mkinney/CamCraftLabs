@@ -69,7 +69,7 @@ pub struct Off {
     /// The surface that lies on the silicone, mm2.
     pub contact_mm2: f64,
     /// The share of it with less than [`STRAIGHT_DEG`] of draft along the pull, per cent, and the
-    /// faces of which that is more than half.
+    /// faces of which that is more than half. A place that leans the wrong way is in it.
     pub straight_pct: f64,
     pub straight: Vec<usize>,
     pub in_way: Vec<InWay>,
@@ -147,13 +147,15 @@ fn best(half: &Solid, on: &[Sample], silicone: &[Solid], later: &[Solid]) -> V {
 }
 
 /// The share of the points with no draft along `pull`, per cent, and the faces that are mostly so.
+/// A point of the half looks at the silicone, so it has draft when it looks against the pull. One
+/// that looks along the pull leans the wrong way: that is less than no draft, and counts here too.
 fn straight(on: &[Sample], pull: V) -> (f64, Vec<usize>) {
     let least = STRAIGHT_DEG.to_radians().sin();
     let mut faces: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
     for p in on {
         let (all, flat) = faces.entry(p.face).or_default();
         *all += p.w;
-        if dot(p.n, pull).abs() < least {
+        if dot(p.n, pull) > -least {
             *flat += p.w;
         }
     }

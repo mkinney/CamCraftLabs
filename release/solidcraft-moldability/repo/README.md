@@ -220,6 +220,58 @@ walls, a note), `CAST-THIN-FEED` (a thin section with no feeder near it, a note)
 (pattern and mold scaled by the metal's shrinkage), `CAST-MACHINING` (no machining stock),
 `CAST-COAT` (mold coating) and `CAST-DRY` (wet mold or tool), plus `MOLD-UNDERCUT`.
 
+### Silicone molds
+
+Choose the process **Resin casting into silicone** to check a part for a silicone mold: a block or
+skin of silicone poured round your part, in one piece or as a harder face coat with a softer
+backing. The pull direction is the way the mold lifts off your part, which is up while the
+silicone is poured.
+
+- **Trapped air** (costly): each place where air cannot rise out, while the silicone is poured
+  round the part and while the mold is filled. A click selects the faces; the text has the height
+  and the volume of the pocket. Turn the part, tilt it, or vent the pocket.
+- **Stretch**: how far the silicone must stretch to let the part out, beside the elongation at
+  break of your silicone, and of the backing when you chose one. At or over the elongation at
+  break the mold tears: that stops the part. Below it, the two numbers are shown, with no margin,
+  because no maker gives one.
+- **Bubbles**: for the silicone and for what you cast, the size of the small bubbles that stay
+  before the pot life ends, and the narrowest gap that still fills. These are estimates and no
+  findings. They are in the details of the tab **All**.
+- **Which way up**: the silicone pour and the casting each have their own. The pull direction is
+  the way up while the silicone is poured over your part. "Way up while the mold is filled" is the
+  way up for the casting: turned over, the same way, or an axis of its own. Switch on "all six
+  axes" in Settings to see the trapped air of each pour for each way up, each with its own best.
+- **Thin walls and amounts**: the thinnest wall of the part beside the gap that what you cast still
+  runs through, and how many grams to mix. Give the length and width of your box for the silicone.
+- **Pour**: advice from the makers' own sheets for making the mold and pouring.
+
+Choose your silicone from the list. Many makers give no viscosity or density: then the panel names
+what is missing, and you type it from the data sheet or the label (the net weight and the volume
+of the label give the density). Nothing is taken from another silicone of the same hardness, since
+two 30A silicones can differ by twice in viscosity.
+
+If your silicone carries filler, such as recycled silicone or a powder, switch that on in
+Settings. No bubble sizes are then given for the silicone, because its viscosity is no longer the
+data sheet's, and the stretch finding says that the elongation at break is the fresh silicone's,
+which a filled silicone does not reach. Type the elongation of your own mix when you have measured
+it. The checks of the shape stand.
+
+What you cast can be a resin of the list, your own resin with its values typed, or a filled mix
+(plaster, concrete, Jesmonite, metal powder in resin). A filled mix can hold a bubble for good, so
+it gets the checks of the shape only, and the panel says so.
+
+This is not a flow simulation and not a stress analysis. Bubbles that cling to the surface of the
+master, which make the small pits on a casting, are not covered. **Make mold** makes no silicone
+mold; the MoldCraft plugin builds them, and it can call these checks.
+
+**A mold that is already built.** When the design has the silicone beside your part, as MoldCraft
+leaves it, **Check part** checks both in one press: the part alone, then the mold round it. It
+finds the pieces by how their names begin: Silicone, Insert, and Support shell, Shell, Mold top,
+Mold bottom, Lid, Floor or Door for the rigid pieces. The one body left is your part. The details
+of the tab **All** then say which body was taken for what, the thinnest silicone, and any half of
+the shell or box that does not come off freely. If you built the mold by hand, give its bodies
+those names.
+
 ## Limits
 
 - One flat parting plane, square to the pull. Stepped parting lines are not modelled: the shut-off

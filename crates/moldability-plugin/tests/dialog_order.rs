@@ -9,7 +9,7 @@ use moldability_plugin::text::t;
 use serde_json::Value;
 
 /// The order of the work: the process first, the way to pull it, then one section after another.
-const ORDER: [&str; 22] = [
+const ORDER: [&str; 49] = [
     "process",
     "material",
     "pull",
@@ -32,6 +32,34 @@ const ORDER: [&str; 22] = [
     "texture_depth",
     "cosmetic_faces",
     "threads",
+    // The silicone mold check (CamCraftLabs#961): its materials, then how it is poured.
+    "silicone",
+    "backing",
+    "silicone_viscosity",
+    "silicone_pot_life",
+    "silicone_density",
+    "label_weight",
+    "label_volume",
+    "elongation",
+    "modulus",
+    "backing_elongation",
+    "cast_viscosity",
+    "cast_pot_life",
+    "cast_density",
+    "pressure",
+    "vacuum",
+    "vacuum_time",
+    "room",
+    "box_height",
+    "box_length",
+    "box_width",
+    "silicone_over",
+    "fill_up",
+    "vacuum_in_box",
+    "vibration",
+    "off_board",
+    "all_directions",
+    "silicone_filled",
 ];
 
 fn keys(schema: &Value) -> Vec<&str> {
@@ -87,6 +115,8 @@ fn each_heading_stands_once() {
             t("section.texture"),
             t("section.finish"),
             t("section.threads"),
+            t("section.silicone"),
+            t("section.silicone_pour"),
         ]
     );
 }

@@ -22,7 +22,9 @@ fn urls(a: &Advice) -> Vec<&str> {
 fn only_sand_and_metal_molds_have_advice() {
     for id in mold::data::processes().expect("processes").rows.keys() {
         let has = advice(id).expect("advice").is_some();
-        assert_eq!(has, PROCESSES.contains(&&**id), "{id}");
+        // A silicone mold has advice of its own (CamCraftLabs#961, tests/silicone_check.rs).
+        let wanted = PROCESSES.contains(&&**id) || id == mold::silicone_check::PROCESS;
+        assert_eq!(has, wanted, "{id}");
     }
 }
 

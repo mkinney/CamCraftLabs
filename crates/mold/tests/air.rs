@@ -18,7 +18,7 @@ fn check(b: &Brep, silicone_up: P, fill_up: Option<P>) -> Air {
     let s = AirSettings {
         silicone_up,
         fill_up,
-        pressure_bar: None,
+        ..AirSettings::default()
     };
     air(&mold::rules::rules().expect("rules"), b, &s).expect("air")
 }

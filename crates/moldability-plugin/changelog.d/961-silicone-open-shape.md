@@ -1,0 +1,1 @@
+- For a silicone mold (CamCraftLabs#961): the answer is **Not ready: check incomplete** also for a filled backing with only the fresh silicone's elongation, a closed space inside the part, a body that what you cast does not get to, a pocket too small to measure, a part that was checked as one surface, and a texture.

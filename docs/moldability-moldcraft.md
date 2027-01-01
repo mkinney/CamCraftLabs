@@ -234,6 +234,47 @@ builds molds with slides and an outline-following parting. We did not make that 
 public README at a third-party plugin is the owner's call, and CamCraftLabs#959 keeps any contact
 with MoldCraft's author the owner's.
 
+## Silicone molds: the two plugins end to end (CamCraftLabs#961)
+
+MoldCraft builds silicone molds in the design: the skin, the box, the support shell, the ports.
+Moldability now has the checks for each end of that work, and both are entries that MoldCraft can
+call (the contract: [tools/moldability-reply.md](tools/moldability-reply.md)).
+
+| When | Entry | What MoldCraft gets |
+|---|---|---|
+| Before it builds, on the part | `check-part` with `process: "resin-silicone"`, the `pull` (the way the mold lifts off) and the silicone | Trapped air in both pours with its faces (RESIN-AIR), the stretch that lets the part out beside the elongation at break of the silicone and of a backing (RESIN-STRETCH), and under `silicone` the numbers: pockets, air, level roofs, the most stretch, and the bubbles of the silicone and of what is cast |
+| After it built, on the mold | `check-mold` with the names of the master, the silicone, the inserts, the halves of the shell and the part | The thinnest silicone and the silicone to an opening, each insert's distance to the part and its cover (RESIN-INSERT), the scale of the master beside the shrinkage (RESIN-SCALE), and whether each half of the support shell comes off, with what stands in its way and how far (RESIN-SHELL) |
+
+What fits what, by MoldCraft's own commands:
+
+- **Silicone mold, silicone box:** `check-part` first. A pocket that faces down in the chosen
+  direction is the reason to turn the part or add a vent in the ports; the stretch says whether a
+  one-piece skin comes off or the mold must split. With `all_directions` the reply has the trapped
+  air of each pour for each of the six axes, so the two ways up (`pull` for the silicone pour,
+  `fill_up` for the casting) can each be chosen before anything is built. Once the mold stands in
+  the design, **Check part** with the silicone process checks the part and the mold together
+  ([moldability-plugin.md](moldability-plugin.md)).
+- **Mold ports:** `silicone.vents` in the reply of `check-part` has the highest point of each pocket
+  of trapped air, in the coordinates of the design, with the pour that it belongs to. That is where
+  a vent lets the air out.
+- **Amounts:** `silicone.amounts` has the volume of the part and, with the box and the densities,
+  the grams of silicone and of what is cast.
+- **Support shell:** `check-mold` with `shell` and `shell_pulls`. A place of the silicone that
+  reaches over a half is given with its depth, which is how far the skin must give or the shell
+  must be cut back.
+- **Inserts and rigid cores:** `check-mold` with `inserts`: one that touches the part or has no
+  silicone towards the cavity is a finding.
+- **Shrinkage:** `check-mold` with `part` and `shrink`. A material that grows (Jesmonite AC100,
+  0.15 %) takes a `shrink` below 0, so the master must be smaller.
+
+In Moldability's own panel the user sees the same checks of the part with the process **Resin
+casting into silicone**, and the advice for the pour in the tab **Pour**.
+
+**Not tried yet:** neither entry has been called from MoldCraft with these parameters. Both run in
+SolidCraft headless in Moldability's own test cases (`check-part-silicone.json`,
+`check-mold*.json`), on the fluted cup and on a made-up mold. The first run of both plugins
+together belongs here, with its results, as the runs above.
+
 ## Provenance
 
 MoldCraft ran as a released plugin (the v0.7.0 zip above); none of its code, text or pictures is

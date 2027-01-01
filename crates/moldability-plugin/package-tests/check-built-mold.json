@@ -1,0 +1,25 @@
+{
+  "entry": "check",
+  "description": "A silicone mold that stands built beside its part (CamCraftLabs#961): Check part with the silicone process checks the part Body1 alone, mouth of the mold up for the silicone and the same way up for the casting, and then the mold round it, found by the names Silicone and Support shell. The reply has both.",
+  "design": "built-mold.sc",
+  "params": {
+    "process": "resin-silicone",
+    "silicone": "dragon-skin-20-nv",
+    "fill_up": "same"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "process": "resin-silicone",
+        "silicone": {
+          "silicone_up": [0.0, 0.0, 1.0],
+          "fill_up": [0.0, 0.0, 1.0]
+        },
+        "mold": {
+          "schema": 1,
+          "checked": true
+        }
+      }
+    }
+  }
+}

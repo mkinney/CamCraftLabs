@@ -1,31 +1,31 @@
 //! A look at a finished silicone mold as it was made (CamCraftLabs#961): the thinnest silicone, the
 //! silicone between each insert and the part, and the scale of the master beside the shrinkage.
-//! The mold is not designed here, and a measured thickness has no limit.
-//! Provenance: our own geometry. The two ways to count a shrinkage (from the size of the casting,
-//! or from the size of the mold) are plain arithmetic.
+//! The mold is not designed here, and a measured thickness has no limit. The silicone under a face
+//! that the cavity runs out at is in `finished_open`, the scale in `finished_scale`.
+//! Provenance: our own geometry.
 
 use crate::air_columns::open_share;
 use crate::air_mesh::WELD_MM;
 use crate::catalog::{f2, faces_near, t, tr};
 use crate::finished_gap::{Gap, filled, gap};
+use crate::finished_open::to_opening;
+pub use crate::finished_scale::Scale;
+use crate::finished_scale::scaled;
 use crate::hit::{HitSpec, hit};
 use crate::make_checks::{inside, tris};
-use crate::mesh::volume;
 use crate::rules::Rules;
 use crate::topo::closest_on_triangle;
 use findings::{Finding, Report};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{Mesh, Tri, V, add, dot, len, scale, sub};
 use serde::Serialize;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap};
 
 pub const INSERT_RULE: &str = "RESIN-INSERT";
 pub const SCALE_RULE: &str = "RESIN-SCALE";
 /// Two surfaces this near are taken as touching, mm: each mesh of the reader lies up to 0.1 mm off
 /// a round surface.
 pub const TOUCH_MM: f64 = 0.2;
-/// The scale by volume may be off by this much. The volumes are of the exact surfaces (our own cut).
-const SCALE_OFF: f64 = 0.0005;
 /// A mesh with more than this share of its edge length open is not closed.
 const OPEN_SHARE: f64 = 0.001;
 /// The largest shrinkage that is taken, per cent; below 0 the material grows.
@@ -59,6 +59,9 @@ pub struct Piece {
     pub openings: Vec<usize>,
     /// From the cavity to the nearest other face, through the silicone.
     pub thinnest: Option<Gap>,
+    /// The least silicone between the cavity and one of `openings`, straight in from a cavity
+    /// face that does not itself meet that opening.
+    pub to_opening: Option<Gap>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -71,6 +74,8 @@ pub enum Cover {
     Touches,
     /// None of the silicone pieces lies between the two.
     NoSilicone,
+    /// No silicone body was given, so nobody looked.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,17 +86,6 @@ pub struct Insert {
     pub nearest: Gap,
 }
 
-/// The master beside the part; 1 is the same size.
-#[derive(Debug, Clone, Serialize)]
-pub struct Scale {
-    /// The cube root of the two volumes' ratio.
-    pub by_volume: f64,
-    pub along_xyz: V,
-    pub shrink_pct: f64,
-    /// What the shrinkage asks for, counted from the casting's size and from the mold's.
-    pub asked: [f64; 2],
-}
-
 #[derive(Debug, Clone, Serialize)]
 pub struct Finished {
     pub silicone: Vec<Piece>,
@@ -100,7 +94,7 @@ pub struct Finished {
     pub report: Report,
 }
 
-fn mesh_of(body: &Body) -> Result<Mesh, String> {
+pub(crate) fn mesh_of(body: &Body) -> Result<Mesh, String> {
     let mesh = Mesh::from_brep(&body.brep);
     if mesh.tris.is_empty() || open_share(&body.brep) > OPEN_SHARE {
         return Err(tr!("finished.not_closed", file = body.name));
@@ -157,22 +151,28 @@ fn piece(silicone: &Body, master: &Mesh) -> Result<Piece, String> {
     let key = |p: V| p.map(|c| (c / WELD_MM).round() as i64);
     let walls = only(&mesh, |f| cavity.contains(&f));
     let others = only(&mesh, |f| !cavity.contains(&f));
-    let rim: HashSet<[i64; 3]> = walls
-        .tris
-        .iter()
-        .flat_map(|t| [t.a, t.b, t.c].map(key))
-        .collect();
-    // The cells beside it too: a corner can lie on the line between two.
+    let mut rim: HashMap<[i64; 3], BTreeSet<usize>> = HashMap::new();
+    for t in &walls.tris {
+        for p in [t.a, t.b, t.c] {
+            rim.entry(key(p)).or_default().insert(t.face);
+        }
+    }
+    // The cavity faces at `p`. The cells beside it too: a corner can lie on the line between two.
+    let rim = &rim;
     let at_rim = |p: V| {
         let k = key(p);
-        (0..27).any(|n| rim.contains(&[k[0] + n / 9 - 1, k[1] + n / 3 % 3 - 1, k[2] + n % 3 - 1]))
+        let cell =
+            move |n: i64| rim.get(&[k[0] + n / 9 - 1, k[1] + n / 3 % 3 - 1, k[2] + n % 3 - 1]);
+        (0..27).filter_map(cell).flatten().copied()
     };
-    let openings: BTreeSet<usize> = others
-        .tris
-        .iter()
-        .filter(|t| [t.a, t.b, t.c].into_iter().any(at_rim))
-        .map(|t| t.face)
-        .collect();
+    // Each face that meets the cavity, with the cavity face that it meets.
+    let mut meets: BTreeSet<(usize, usize)> = BTreeSet::new();
+    for t in &others.tris {
+        for p in [t.a, t.b, t.c] {
+            meets.extend(at_rim(p).map(|wall| (t.face, wall)));
+        }
+    }
+    let openings: BTreeSet<usize> = meets.iter().map(|m| m.0).collect();
     let rest = only(&others, |f| !openings.contains(&f));
     // Through the silicone, not through the air over a step: into both faces from behind.
     let within = |s: &Tri, t: &Tri, way: V| dot(way, s.n) < 0.0 && dot(way, t.n) > 0.0;
@@ -180,6 +180,7 @@ fn piece(silicone: &Body, master: &Mesh) -> Result<Piece, String> {
         name: silicone.name.clone(),
         cavity_pct: 100.0 * area(&walls) / area(master),
         thinnest: gap(&walls, &rest, within),
+        to_opening: to_opening(&mesh, &cavity, &meets),
         cavity: cavity.into_iter().collect(),
         openings: openings.into_iter().collect(),
     })
@@ -204,7 +205,9 @@ fn insert(body: &Body, master: (&Body, &Mesh), silicone: &[Body]) -> Result<Inse
         Cover::Touches
     } else if within() {
         Cover::Within
-    } else if silicone.is_empty() || covered() {
+    } else if silicone.is_empty() {
+        Cover::Unknown
+    } else if covered() {
         Cover::Silicone
     } else {
         Cover::NoSilicone
@@ -218,7 +221,7 @@ fn insert(body: &Body, master: (&Body, &Mesh), silicone: &[Body]) -> Result<Inse
 
 fn insert_finding(rules: &Rules, i: &Insert) -> Option<Finding> {
     let what = match i.cover {
-        Cover::Silicone => return None,
+        Cover::Silicone | Cover::Unknown => return None,
         Cover::Within => t("finished.insert.within").to_string(),
         Cover::Touches => tr!("finished.insert.touches", touch = TOUCH_MM),
         Cover::NoSilicone => t("finished.insert.bare").to_string(),
@@ -248,83 +251,13 @@ fn insert_finding(rules: &Rules, i: &Insert) -> Option<Finding> {
     Some(f)
 }
 
-fn size(b: &Brep) -> f64 {
-    if b.volume > 0.0 {
-        b.volume
-    } else {
-        volume(&tris(b))
-    }
-}
-
-/// The scale of the master, and the finding when it does not agree with the shrinkage.
-fn scaled(
-    rules: &Rules,
-    master: (&Body, &Mesh),
-    part: &Body,
-    pct: f64,
-) -> Result<(Scale, Option<Finding>), String> {
-    let mesh = mesh_of(part)?;
-    let long = |m: &Mesh| sub(m.hi, m.lo);
-    let (big, small) = (long(master.1), long(&mesh));
-    let asked = [1.0 + pct / 100.0, 1.0 / (1.0 - pct / 100.0)];
-    let by_volume = (size(&master.0.brep) / size(&part.brep)).cbrt();
-    let s = Scale {
-        by_volume,
-        along_xyz: [0, 1, 2].map(|k| big[k] / small[k]),
-        shrink_pct: pct,
-        asked,
-    };
-    let volume_fits = by_volume >= asked[0] - SCALE_OFF && by_volume <= asked[1] + SCALE_OFF;
-    let lengths_fit = (0..3).all(|k| {
-        big[k] >= small[k] * asked[0] - TOUCH_MM && big[k] <= small[k] * asked[1] + TOUCH_MM
-    });
-    if volume_fits && lengths_fit {
-        return Ok((s, None));
-    }
-    let (scale, along) = (factor(by_volume), along(&s));
-    let what = if volume_fits {
-        tr!("finished.scale.uneven", along = along)
-    } else {
-        tr!("finished.scale.what", scale = scale)
-    };
-    let limit = tr!(
-        "finished.scale.limit",
-        asked = factor(asked[0]),
-        other = factor(asked[1]),
-        pct = pct
-    );
-    let measured = tr!("finished.scale.measure", scale = scale, along = along);
-    let mut f = hit(
-        rules,
-        HitSpec {
-            rule: SCALE_RULE,
-            severity: None,
-            what,
-            detail: tr!("finished.scale.place", part = part.name),
-            measure: Some((measured, limit)),
-            extra: String::new(),
-            first_fix: None,
-            faces: Vec::new(),
-            at: master.1.lo,
-        },
-    )
-    .finding;
-    f.location.file = Some(master.0.name.clone());
-    Ok((s, Some(f)))
-}
-
-pub(crate) fn factor(x: f64) -> String {
-    format!("{x:.4}")
-}
-
-/// `X 1.0200, Y 1.0200, Z 1.0200`.
-pub(crate) fn along(s: &Scale) -> String {
-    let [x, y, z] = s.along_xyz.map(factor);
-    format!("X {x}, Y {y}, Z {z}")
-}
-
 /// Measures the bodies of a mold.
 pub fn finished(rules: &Rules, m: &Mold) -> Result<Finished, String> {
+    if let Some((_, pct)) = &m.part
+        && (pct.is_nan() || pct.abs() > MOST_SHRINK_PCT)
+    {
+        return Err(tr!("cli.finished.shrink", most = MOST_SHRINK_PCT));
+    }
     let mesh = mesh_of(&m.master)?;
     let master = (&m.master, &mesh);
     let pieces = m.silicone.iter().map(|s| piece(s, &mesh));

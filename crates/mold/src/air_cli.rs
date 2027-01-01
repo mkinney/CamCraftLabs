@@ -1,12 +1,16 @@
 //! `mold air <part> [options]` (CamCraftLabs#961): the air that a silicone mold traps.
 //! Provenance: our own CLI.
 
-use crate::air::{Air, AirSettings, Pour, air, volume_text};
-use crate::catalog::{f2, t, tr};
-use crate::hit::p3;
+use crate::air::{ATMOSPHERE_BAR, Air, AirSettings, MBAR_PER_BAR, Pour, air};
+use crate::air_text::volume_text;
+use crate::catalog::{f1, f2, t, tr};
+use crate::hit::{face_list, p3};
 use crate::render_cli::{needs_value, unknown_argument};
 use crate::rules;
 use crate::settings::{label, parse_pull};
+
+/// Level roof under this is not worth a line, cm2: our own cut, the footprint of one large bubble.
+const LEVEL_CM2: f64 = 0.1;
 
 /// Runs `mold air` and gives what it prints.
 pub fn run(args: &[String]) -> Result<String, String> {
@@ -23,6 +27,13 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 let bar = bar.filter(|x: &f64| x.is_finite() && *x >= 0.0);
                 s.pressure_bar = Some(bar.ok_or(t("cli.air.pressure"))?);
             }
+            "--vacuum" => {
+                let most = ATMOSPHERE_BAR * MBAR_PER_BAR;
+                let mbar = val(a)?.trim().parse().ok();
+                let mbar = mbar.filter(|x: &f64| *x > 0.0 && *x <= most);
+                s.vacuum_mbar = Some(mbar.ok_or(t("cli.air.vacuum"))?);
+            }
+            "--board" => s.board = true,
             "--format" => format = Some(val(a)?),
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
             other => return Err(unknown_argument(other, "cli.air.usage")),
@@ -62,6 +73,29 @@ fn text(file: &str, a: &Air) -> String {
                 at = p3(*first)
             ));
         }
+    }
+    let level = [
+        ("cli.air.level.silicone", &a.silicone),
+        ("cli.air.level.fill", &a.fill),
+    ];
+    for (id, p) in level {
+        if let Some(first) = p
+            .level_roof_faces
+            .first()
+            .filter(|_| p.level_roof_cm2 >= LEVEL_CM2)
+        {
+            lines.push(tr!(
+                id,
+                up = label(p.up),
+                area = f1(p.level_roof_cm2),
+                n = p.level_roof_faces.len(),
+                face = face_list(&[*first])
+            ));
+        }
+    }
+    if a.silicone.board_cm3 > 0.0 {
+        let volume = volume_text(a.silicone.board_cm3);
+        lines.push(tr!("cli.air.board", volume = volume));
     }
     let shut = [
         ("cli.air.closed.silicone", &a.silicone),
