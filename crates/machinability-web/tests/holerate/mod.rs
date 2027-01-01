@@ -237,6 +237,16 @@ pub fn thin(a: &Analysis) -> Vec<f64> {
         .collect()
 }
 
+/// The numbers in the sentences about walls that are not measured.
+pub fn numbers(a: &Analysis) -> Vec<f64> {
+    let number = |text: &String| {
+        let about = text.split("about ").nth(1).expect("about how much");
+        let first = about.split(' ').next().expect("a number");
+        first.parse().expect("a number")
+    };
+    a.not_measured.iter().map(number).collect()
+}
+
 /// One thin wall of `want` mm, and no other finding of the rule.
 pub fn one(at: &str, a: &Analysis, want: f64) {
     let walls = thin(a);

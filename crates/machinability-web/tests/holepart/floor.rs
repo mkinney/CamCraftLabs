@@ -13,6 +13,8 @@ pub struct Small {
     pub step: Option<usize>,
     /// Its depths count as those of the wide bore; its mouth is as deep as that floor.
     pub bore: Bore,
+    /// The radius of a round at its mouth, 0 for none: the floor lies that much past the end of `bore`.
+    pub round: f64,
 }
 
 /// A block with a wide bore and the small holes in it.
@@ -39,7 +41,7 @@ pub fn floored(c: &Floored) -> String {
     let mut opens = Vec::new();
     for s in &c.small {
         let o = [s.at[0], s.at[1], 0.0];
-        let (mouth, through) = w.small(Frame { o, out, x: X }, &s.bore);
+        let (mouth, through) = w.small(Frame { o, out, x: X }, &s.bore, s.round);
         opens.push((s.step, mouth));
         let far = if c.from_top {
             &mut w.bottom
@@ -66,7 +68,7 @@ pub fn slotted(
     let mut opens = Vec::new();
     for (at, bore) in small {
         let o = [at[0], at[1], 0.0];
-        let (mouth, through) = w.small(Frame { o, out: Z, x: X }, bore);
+        let (mouth, through) = w.small(Frame { o, out: Z, x: X }, bore, 0.0);
         opens.push(mouth);
         w.bottom.extend(through);
     }
@@ -82,10 +84,8 @@ pub fn slotted(
 impl Work {
     /// The faces of a small hole: the loop of its mouth in the face that it opens on, and that of its
     /// other end when it goes right through.
-    fn small(&mut self, f: Frame, bore: &Bore) -> (Loop, Option<Loop>) {
-        let [t, r] = bore.wall[bore.wall.len() - 1];
-        let mouth = self.round_edge(f, t, r);
-        let through = self.bore(f, bore, mouth.clone());
-        (back(&mouth.0), through)
+    fn small(&mut self, f: Frame, bore: &Bore, round: f64) -> (Loop, Option<Loop>) {
+        let (mouth, through) = self.round_mouth(f, bore, round);
+        (back(&mouth), through)
     }
 }

@@ -42,6 +42,7 @@ fn small(off: [f64; 2], d: f64) -> Small {
         at: [30.0 + off[0], 25.0 + off[1]],
         step: None,
         bore: bore(&[[0.0, d / 2.0], [FLOOR, d / 2.0]], End::Through),
+        round: 0.0,
     }
 }
 

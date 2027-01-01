@@ -35,7 +35,7 @@ pub(super) struct Frame {
 }
 
 impl Frame {
-    fn at(&self, t: f64, r: f64) -> P {
+    pub(super) fn at(&self, t: f64, r: f64) -> P {
         [0, 1, 2].map(|k| self.o[k] + self.out[k] * t + self.x[k] * r)
     }
 }
@@ -44,7 +44,7 @@ fn less(a: P) -> P {
     a.map(|x| -x)
 }
 
-fn cross(a: P, b: P) -> P {
+pub(super) fn cross(a: P, b: P) -> P {
     [0, 1, 2].map(|k| {
         let (i, j) = ((k + 1) % 3, (k + 2) % 3);
         a[i] * b[j] - a[j] * b[i]

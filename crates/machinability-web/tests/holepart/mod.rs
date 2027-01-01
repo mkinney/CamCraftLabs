@@ -8,6 +8,7 @@ mod crossing;
 mod drafted;
 mod floor;
 mod more;
+mod round;
 mod side;
 mod sloped;
 
@@ -83,7 +84,15 @@ pub enum Cut {
         bore: Bore,
         from_top: bool,
     },
-    /// The same along Y into a round bar, its axis at x = `off` and `z`.
+    /// The same with a round of this radius between its wall and the face that it opens on, which
+    /// lies that much past the end of `bore`.
+    Rounded {
+        at: [f64; 2],
+        bore: Bore,
+        round: f64,
+        from_top: bool,
+    },
+    /// A bore along Y into a round bar, its axis at x = `off` and `z`.
     CrossBore { off: f64, z: f64, bore: Bore },
 }
 
@@ -204,6 +213,12 @@ impl Work {
                 self.drilled(*at, *r, *z, from_top.then_some(size[2]));
             }
             Cut::Bore { at, bore, from_top } => self.upright(*at, bore, *from_top),
+            Cut::Rounded {
+                at,
+                bore,
+                round,
+                from_top,
+            } => self.rounded(*at, bore, *round, *from_top),
             Cut::CrossBore { off, z, bore } => self.cross_bore(*off, *z, bore),
             Cut::Level { y, z, r } => {
                 let ends = [[0.0, *y, *z], [size[0], *y, *z]];

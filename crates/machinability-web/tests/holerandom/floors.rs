@@ -159,7 +159,13 @@ pub fn in_a_floor(n: &mut Random) -> Option<Sample> {
         let at = [AT[0] + far * angle.cos(), AT[1] + far * angle.sin()];
         let lines = outline(&bore, true);
         all.push((Turned { at, lines }, z));
-        holes.push(Small { at, step, bore });
+        let round = 0.0;
+        holes.push(Small {
+            at,
+            step,
+            bore,
+            round,
+        });
         // The next one beside it, or anywhere.
         angle += if n.one_in(2) && far > 3.0 {
             (2.0 * mouth + n.wall()) / far
