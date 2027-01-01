@@ -20,7 +20,7 @@ const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? "
 
 // The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is a card of
 // list.js (one finding, or the places of a group); findings: all findings of the part; fixes: the hole and
-// radius fixes of the result (CamCraftLabs#312); apply(pick, {box, title, at}): runs the fix.
+// radius fixes of the result (CamCraftLabs#312); apply(pick, {box, card, at}): runs the fix.
 export function fixButtons(card, findings, fixes, apply) {
   const texts = fixTexts(card, fixes);
   const picks = fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b), FIX_RULE);
@@ -34,11 +34,12 @@ export function fixButtons(card, findings, fixes, apply) {
   for (const { text, pick } of picks) {
     const b = el("button", "", text);
     b.type = "button";
+    b.dataset.pick = JSON.stringify(pick);
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       const li = wrap.closest("li");
       const at = li ? [...li.parentElement.children].indexOf(li) : 0;
-      apply(pick, { box, title: cardWhat(card), at });
+      apply(pick, { box, card, at });
     });
     buttons.append(b);
   }
@@ -46,6 +47,17 @@ export function fixButtons(card, findings, fixes, apply) {
   if (more) wrap.append(more);
   return wrap;
 }
+
+// The button in `list` that asks for the fix `pick`, and its outcome box: {} when its card is not in the list
+// now, null for the fix of all corners, whose button is not in a card.
+export function outcomeOf(list, pick) {
+  if (!Object.keys(pick).length) return null;
+  const button = [...list.querySelectorAll(".fixes button")].find((b) => b.dataset.pick === JSON.stringify(pick));
+  return button ? { button, box: button.closest(".fix-card").querySelector(".fix-outcome") } : {};
+}
+
+// The title of a fixed card; `first`: its first finding in the language of now, as the outcome lists it.
+export const titleAfter = (card, first) => cardWhat({ places: card.places, first: first ?? card.first });
 
 // Writes the result of a fix in the "Apply fix" section: the download link `link` (to `href`, as `name`),
 // the check after it and the findings gone, still there and new. r: the answer of the module. The page's
@@ -118,8 +130,8 @@ export function showBusy(box, text) {
 }
 
 // A refused fix (fixtext.js `refusal`): the reason, the next step and, when a smaller radius
-// fits, "Try again with R..." that calls `retry(radius)`.
-export function showRefusal(box, info, retry) {
+// fits, "Try again with R..." that calls `retry(radius)`. `focus`: scroll to it and focus it.
+export function showRefusal(box, info, retry, focus = true) {
   box.className = "fix-outcome refused";
   box.replaceChildren(el("p", "reason", info.text), el("p", "next", info.next));
   if (info.retry !== null) {
@@ -131,7 +143,8 @@ export function showRefusal(box, info, retry) {
     });
     box.append(b);
   }
-  reveal(box);
+  box.hidden = false;
+  if (focus) reveal(box);
 }
 
 // The card a done fix leaves in the list, in the place of the card whose button was pressed:

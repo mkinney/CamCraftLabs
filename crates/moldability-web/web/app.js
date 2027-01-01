@@ -87,7 +87,7 @@ async function changeLanguage() {
   if (!r.ok) return say(() => t("Cannot change the language: {error}", { error: r.error }));
   choices = r;
   showChoices();
-  await run();
+  await run({ same: true });
 }
 
 // A part with no findings: the filters and the key's lines about findings have nothing to act on.
@@ -124,21 +124,25 @@ function clearResult() {
 const NO_NOTE = () => "";
 const TIP = () => t(PLUGIN_TIP);
 let note = NO_NOTE;
+let asked = null; // {file, options, unused} of the last check
 
-async function run() {
+// `same`: the last check again, in another language: with its settings, not with those typed since.
+async function run({ same = false } = {}) {
   if (!module || !current) return;
   const mine = ++runs;
   const file = current;
-  const unused = presses.unused();
+  const again = same && asked?.file === file;
+  const unused = again ? asked.unused : presses.unused();
   const tip = note;
   let opts;
   try {
-    opts = options(values());
+    opts = again ? { ...asked.options, language: language.tag() } : options(values());
   } catch (e) {
     say(told(e));
     clearResult(); // the result on the page can be of another file
     return;
   }
+  asked = { file, options: opts, unused };
   say(() => t("Reading and checking {name}...", { name: file.name }));
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));

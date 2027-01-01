@@ -22,8 +22,9 @@ import { showOtherWays } from "./otherways.js";
 import { readPage } from "./page-text.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
-import { doneCard, fixButtons, reveal, showBusy, showFixed, showRefusal } from "./fixcard.js";
-import { FIX_RULE, hasFixFinding, refusal } from "./fixtext.js";
+import { fixButtons, showBusy, showRefusal } from "./fixcard.js";
+import { createFixKept } from "./fixkept.js";
+import { FIX_RULE, hasFixFinding } from "./fixtext.js";
 import { createFullScreen } from "./fullscreen.js";
 import { createPicker } from "./machines.js";
 import { createMaterialFind } from "./materials.js";
@@ -47,6 +48,9 @@ let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#3
 // The options and findings of the shown result: a fix runs with the settings of its report, not with
 // settings changed since (CamCraftLabs#334: "flip the part" after a top-only check found no corner).
 let shown = null;
+let asked = null; // {file, options} of the last check, for the same one in another language (CamCraftLabs#1676)
+let fixing = Promise.resolve(); // the fix that runs
+const kept = createFixKept($, say, (r, opts) => showResult(r, opts)); // what a fix left on the page
 
 // "Apply fix" (CamCraftLabs#264): the rule's own default radius, 1.3 times the smallest tool
 // radius (src/fixweb.rs, machinability::fix).
@@ -89,11 +93,11 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
+  $("fix-all-outcome").hidden = true;
   rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);
-  $("fix-all-outcome").hidden = true;
   live($("fix-radius"), (field) => {
     field.placeholder = t("{radius} (default)", { radius: (RADIUS_FACTOR * opts.tool_min_radius).toFixed(2) });
   });
@@ -104,6 +108,7 @@ let runs = 0;
 
 function clearResult() {
   fixes = [];
+  kept.forget();
   shown = null;
   rotate.clear();
   full?.leave(); // the view goes away, and the message is on the page
@@ -117,21 +122,25 @@ function clearResult() {
   $("fix-result").hidden = true;
 }
 
-// `keepFix`: the last fix stays on the page, for a check of the same part in another language.
-async function run({ keepFix = false } = {}) {
+const inLanguage = ({ language: _, ...opts }) => (language.tag() === "en" ? opts : { ...opts, language: language.tag() });
+
+// `same`: the last check again, in another language: with its settings, not with those typed since.
+async function run({ same = false } = {}) {
   if (!reader || !current) return;
   const mine = ++runs;
   const file = current;
   const note = notes;
   const failed = (write) => say(() => (note.failed() ? sentences(t("{text}.", { text: write().replace(/\.$/, "") }), note.failed()) : write()));
+  const again = same && asked?.file === file;
   let opts;
   try {
-    opts = rotate.options(readOptions($));
-    if (language.tag() !== "en") opts.language = language.tag();
+    opts = inLanguage(again ? asked.options : rotate.options(readOptions($)));
   } catch (e) {
     failed(told(e));
     return;
   }
+  asked = { file, options: opts };
+  if (!again) kept.forget();
   say(() => t("Reading and checking {name}...", { name: file.name }));
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -147,20 +156,21 @@ async function run({ keepFix = false } = {}) {
   const seconds = ((performance.now() - t0) / 1000).toFixed(1);
   say(() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.analysis.problems, seconds }), note.done()));
   showResult(r, opts);
-  if (!keepFix) $("fix-result").hidden = true;
+  $("fix-result").hidden = true;
 }
 
 // Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
 // changed part again and offers it as a download. The page goes on with the changed part.
-// `from` is where the button is (CamCraftLabs#334): {box, title, at} for a card (its outcome box,
-// its title and its place in the list), or null for "Round all sharp inside corners". The
+// `from` is where the button is (CamCraftLabs#334): {box, card, at} for a card (its outcome box,
+// the card and its place in the list), or null for "Round all sharp inside corners". The
 // outcome shows there as well as in the Result area.
-async function applyFix(pick, from = null) {
+const applyFix = (pick, from) => (fixing = makeFix(pick, from));
+async function makeFix(pick, from = null) {
   if (!reader || !current || !shown || !hasFixFinding(shown.findings)) return;
   const box = from?.box ?? $("fix-all-outcome");
   let request;
   try {
-    request = { rule: FIX_RULE, options: shown.options, stamp: new Date().toISOString().slice(0, 19), ...pick };
+    request = { rule: FIX_RULE, options: inLanguage(shown.options), stamp: new Date().toISOString().slice(0, 19), ...pick };
     const radius = $("fix-radius").value.trim();
     if (radius) {
       request.radius = Number(radius);
@@ -182,13 +192,7 @@ async function applyFix(pick, from = null) {
   const r = await reader.fix(file.name, file.bytes, request);
   if (mine !== runs) return;
   if (!r.ok) {
-    const info = refusal(file.name, r);
-    say(info.text);
-    // One click to try again with the radius that fits; it stays in the field for the next fix.
-    showRefusal(box, info, (radius) => {
-      $("fix-radius").value = String(radius);
-      applyFix(pick, from);
-    });
+    kept.refuse(pick, file.name, r);
     return;
   }
   // A design's fix is a STEP file too: the page changes the shape, not the design.
@@ -199,19 +203,26 @@ async function applyFix(pick, from = null) {
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
   notes = NO_NOTES;
-  const fixed = showFixed({ link: $("fix-download"), summary: $("fix-summary"), list: $("fix-lines") }, r, download, name);
-  say(fixed.line);
-  showResult(r, request.options);
-  $("fix-result").hidden = false;
-  if (!from) {
-    reveal($("fix-result"));
-    return;
-  }
-  // The card's findings are gone, so the card is too: a "Fixed" card takes its place.
-  const done = doneCard(from.title, fixed.line, fixed.summary, fixed.lines, download, name);
-  const ol = $("findings");
-  ol.insertBefore(done.li, ol.children[from.at] ?? null);
-  reveal(done.box);
+  asked = { file: current, options: request.options };
+  kept.done(from, r, { source: file, made: current, request, name, href: download });
+}
+
+// The last result in another language. After a fix, the same fix of the same file again, for the checker's
+// words: the changed part, its name and its link stay as they are.
+async function sayAgain() {
+  await fixing; // a fix that runs is not lost
+  const fix = kept.of(current);
+  if (!fix) return run({ same: true });
+  const mine = ++runs;
+  const { source, request, name } = fix;
+  say(() => t("Reading and checking {name}...", { name }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
+  request.options = inLanguage(request.options);
+  const r = await reader.fix(source.name, source.bytes, request);
+  if (mine !== runs) return;
+  if (r.ok) kept.show(r);
+  else say(() => t("Cannot check {name}: {error}", { name, error: r.error }));
 }
 
 // Stops showing the last result: a file that cannot be checked must not leave it on the page.
@@ -293,7 +304,7 @@ async function start() {
     $("stage").hidden = true;
     $("view-key").hidden = true;
   }
-  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, (card, findings) => fixButtons(card, findings, fixes, applyFix));
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, (card, findings) => fixButtons(card, findings, fixes, applyFix), kept.written);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
     // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
@@ -346,7 +357,7 @@ const language = createLanguage(
     keep: (tag) => history.replaceState(null, "", withLanguage(location.pathname + location.search, tag) + location.hash),
   },
   showPage,
-  () => run({ keepFix: true }),
+  sayAgain,
 );
 // Hardened after machining is for steels only (CamCraftLabs#617); a search can change the material too.
 for (const [id, event] of [["material", "change"], ["material-find", "input"]]) $(id).addEventListener(event, () => offerHardened($));

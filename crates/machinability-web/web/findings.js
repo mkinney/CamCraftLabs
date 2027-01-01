@@ -167,7 +167,8 @@ export function cardBody(li, card, look, select) {
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
 // extra(card, findings): an element to add at the end of a card (the "Apply fix" buttons), or null.
-export function createFindings(ui, view, extra = () => null) {
+// written(): after each new list, for what else stands in it (app.js: the outcome of a fix).
+export function createFindings(ui, view, extra = () => null, written = () => {}) {
   let findings = [];
   let looks = []; // the analysis's card of each finding (pictures, title, sources)
   let cards = [];
@@ -320,6 +321,7 @@ export function createFindings(ui, view, extra = () => null) {
     if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
     choose(-1);
     refresh();
+    written();
   }
 
   // Chooses the first card of a rule (CamCraftLabs#282: a title in the score table): shows its kind
