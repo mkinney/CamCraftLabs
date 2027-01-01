@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP-tiedostot (.step, .stp), STL-tiedostot ja SolidCraft-mallit (.sc, .solidcraft). STEP on parempi kuin STL: siinä on tarkat pinnat. Vihje: SolidCraftissa <1>lisäosa</1> tarkistaa avoimen mallin, joka säilyttää parametrinsa.",
 "Injection press (optional)": "Ruiskuvalukone (valinnainen)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "Tarkistaa yhden osan ruiskutusannoksen, sulkuvoiman ja muotin koon kyseisellä koneella. Syöttökanavaa ja jakokanavaa ei lasketa mukaan; jos mikään lähde ei anna jotakin rajaa, se kerrotaan, rajaa ei arvata. <1>Koneet ja niiden luvut</1>",
+"Pull direction (the way the moving half leaves the part)": "Ulosvetosuunta (suunta, johon liikkuva muottipuolisko irtoaa osasta)",
 "+Z, up (default)": "+Z, ylös (oletus)",
 "-Z, down": "-Z, alas",
 "Parting plane height along the pull, in mm (optional)": "Jakotason korkeus ulosvetosuunnassa, mm (valinnainen)",

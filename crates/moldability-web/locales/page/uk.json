@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "Файли STEP (.step, .stp), файли STL і проєкти SolidCraft (.sc, .solidcraft). STEP кращий за STL: у ньому точні грані. Підказка: у SolidCraft <1>плагін</1> перевіряє відкритий проєкт, який зберігає свої параметри.",
 "Injection press (optional)": "Термопластавтомат (необов'язково)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "Перевіряє порцію розплаву, зусилля змикання та розмір форми для однієї деталі на цьому термопластавтоматі. Центральний і розвідний ливники не враховано; якщо межі немає в жодному джерелі, про це сказано, її не вгадують. <1>Термопластавтомати та їхні числа</1>",
+"Pull direction (the way the moving half leaves the part)": "Напрямок рознімання (куди рухома половина форми відходить від деталі)",
 "+Z, up (default)": "+Z, угору (типово)",
 "-Z, down": "-Z, униз",
 "Parting plane height along the pull, in mm (optional)": "Висота площини рознімання вздовж напрямку рознімання, у mm (необов'язково)",

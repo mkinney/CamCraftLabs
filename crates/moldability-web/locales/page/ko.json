@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP 파일(.step, .stp), STL 파일, SolidCraft 설계(.sc, .solidcraft). STEP이 STL보다 낫습니다. 정확한 면이 있기 때문입니다. 팁: SolidCraft에서는 <1>플러그인</1>이 열린 설계를 검사하며, 설계는 매개변수를 유지합니다.",
 "Injection press (optional)": "사출 성형기 (선택 사항)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "그 사출 성형기에서 부품 하나의 샷, 형체력, 금형 크기를 검사합니다. 스프루와 러너는 계산에 넣지 않습니다. 어떤 출처에도 없는 한계는 추측하지 않고 없다고 밝힙니다. <1>사출 성형기와 그 수치</1>",
+"Pull direction (the way the moving half leaves the part)": "빠짐 방향 (가동측 절반이 부품에서 떨어지는 방향)",
 "+Z, up (default)": "+Z, 위 (기본값)",
 "-Z, down": "-Z, 아래",
 "Parting plane height along the pull, in mm (optional)": "빠짐 방향을 따른 분형면 높이, mm 단위 (선택 사항)",
