@@ -4,10 +4,14 @@
 //! it runs. The names of the materials and processes too (CamCraftLabs#1515).
 //! Provenance: our own code.
 
+#[path = "../../build-support/inputs.rs"]
+mod inputs;
 #[path = "../../build-support/keyed_locales.rs"]
 mod locales;
 #[path = "../../build-support/review.rs"]
 mod review;
+#[path = "../../build-support/review_table.rs"]
+mod review_table;
 #[path = "../../build-support/tables.rs"]
 mod tables;
 
@@ -16,6 +20,11 @@ use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+/// The catalogs whose texts the plugin shows: its own, the mold crate's findings, and the cards,
+/// pictures and part readers of the machinability crate (docs/decisions/1107-moldability-locales.md).
+/// A language is reviewed when each of them says so (CamCraftLabs#1633).
+const CATALOGS: [&str; 3] = ["locales", "../mold/locales", "../machinability/locales"];
+
 fn main() -> Result<(), Box<dyn Error>> {
     let here = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);
     let out = PathBuf::from(std::env::var("OUT_DIR")?);
@@ -23,31 +32,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let tables = tables::tables(&languages)?;
     std::fs::write(out.join("locales.rs"), names + &tables)?;
     std::fs::write(out.join("row_names.rs"), row_names(&here)?)?;
-    std::fs::write(out.join("reviewed.rs"), reviewed(&here)?)?;
+    std::fs::write(
+        out.join("reviewed.rs"),
+        review_table::table(&CATALOGS.map(|dir| here.join(dir)))?,
+    )?;
     Ok(())
-}
-
-/// The `REVIEWED` table of the plugin (CamCraftLabs#1633): the languages that both this crate's
-/// catalogs and the mold crate's say that a native speaker reviewed them. The build refuses a
-/// catalog whose `_note` holds no word on the review.
-fn reviewed(here: &Path) -> Result<String, Box<dyn Error>> {
-    let own = review::files(&here.join("locales"))?;
-    let mold = review::files(&here.join("../mold/locales"))?;
-    let both: Vec<&str> = own
-        .iter()
-        .map(String::as_str)
-        .filter(|tag| mold.iter().any(|m| m == tag))
-        .collect();
-    let mut out = String::from(
-        "/// The languages whose catalogs say that a native speaker reviewed them \
-         (CamCraftLabs#1633): empty while no catalog says it. The Settings and the saved report \
-         drop the machine-translation notice for these.\npub const REVIEWED: &[&str] = &[\n",
-    );
-    for tag in both {
-        let _ = writeln!(out, "    {tag:?},");
-    }
-    out.push_str("];\n");
-    Ok(out)
 }
 
 /// The names of the rows of the material and process tables as `ENGLISH` and `OTHERS`, by
@@ -57,8 +46,7 @@ fn row_names(here: &Path) -> Result<String, Box<dyn Error>> {
     let mut english = BTreeMap::new();
     for table in ["materials", "processes"] {
         let path = here.join(format!("../../data/mold/{table}.json"));
-        println!("cargo:rerun-if-changed={}", path.display());
-        let data: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+        let data: serde_json::Value = serde_json::from_str(&inputs::text(&path)?)?;
         let rows = data.get("rows").and_then(|r| r.as_object());
         for (id, row) in rows.ok_or_else(|| format!("{}: no rows", path.display()))? {
             let name = row.get("name").and_then(|n| n.as_str());

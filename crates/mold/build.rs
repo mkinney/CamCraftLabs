@@ -4,6 +4,8 @@
 mod build_catalog;
 #[path = "../../build-support/collect.rs"]
 mod collect;
+#[path = "../../build-support/inputs.rs"]
+mod inputs;
 #[path = "../../build-support/keyed_locales.rs"]
 mod locales;
 #[path = "../../build-support/packed.rs"]

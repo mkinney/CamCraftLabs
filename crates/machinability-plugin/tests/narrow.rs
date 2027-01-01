@@ -7,7 +7,7 @@ use machinability::Settings;
 use machinability::text::with_language;
 use machinability_plugin::list::Saved;
 use machinability_plugin::report::{Cell, LAYOUT, Widget, first, screen};
-use machinability_plugin::text::{CATALOGS, LANGUAGES, NOT_IN_PANEL, language_choices, t, tf};
+use machinability_plugin::text::{CATALOGS, LANGUAGES, NOT_IN_PANEL, language_field, t, tf};
 use plugin_panel::{WIDTH, width};
 
 /// Tenths of a point: the room of a row of buttons, the edges of one, the gap after it, a letter.
@@ -178,9 +178,10 @@ fn the_languages_are_the_catalogs() {
 /// that is written from right to left, and a saved one gives an English panel (CamCraftLabs#1106).
 #[test]
 fn the_settings_offer_no_right_to_left_language() {
-    let choices = language_choices();
+    let field = language_field();
+    let choices = field["oneOf"].as_array().expect("choices");
     assert_eq!(choices.len(), LANGUAGES.len() + 1);
-    for choice in &choices {
+    for choice in choices {
         let tag = choice["const"].as_str().expect("a tag");
         assert!(!findings::bidi::is_rtl(tag), "{tag}");
     }

@@ -1,27 +1,30 @@
-//! The Settings and the saved report say that the languages beside English are machine translated
-//! and no native speaker has reviewed them (CamCraftLabs#1633).
+//! The Settings and the saved report say which languages are machine translated and not reviewed by
+//! a native speaker (CamCraftLabs#1633).
 //! Provenance: our own tests on parts drawn for this repository.
 
 use machinability::text::with_language;
 use moldability_plugin::options::{check_schema, settings};
 use moldability_plugin::page::html;
 use moldability_plugin::text::{LANGUAGES, REVIEWED};
-use plugin_panel::notice::NOTICE;
+use plugin_panel::notice::{MARK, NOTICE, language_field, unreviewed};
 use serde_json::json;
 
-/// The dialog of the Settings says the sentence while any offered language has no native
-/// speaker's review. No catalog says it today, so the sentence stands for all of them.
+/// The dialog has the shared field with this plugin's languages: each choice has the mark while its
+/// own language is unreviewed. What a mixed set shows is in crates/plugin-panel/tests/notice.rs.
 #[test]
-fn the_language_field_says_that_the_languages_are_machine_translated() {
-    assert!(
-        REVIEWED.is_empty(),
-        "a catalog says it was reviewed; the tests of the notice must say what happens then"
-    );
+fn each_unreviewed_language_of_the_settings_has_the_mark() {
     let schema = check_schema().expect("schema");
     let language = &schema["properties"]["language"];
-    assert_eq!(language["description"], json!(NOTICE));
-    // Every language the Settings offer is one the sentence speaks of.
-    assert!(!LANGUAGES.is_empty());
+    let shared = language_field(LANGUAGES, REVIEWED);
+    assert_eq!(language["oneOf"], shared["oneOf"]);
+    assert_eq!(language.get("description"), shared.get("description"));
+    let choices = language["oneOf"].as_array().expect("choices");
+    assert_eq!(choices.len(), LANGUAGES.len() + 1);
+    for choice in choices {
+        let tag = choice["const"].as_str().expect("tag");
+        let title = choice["title"].as_str().expect("title");
+        assert_eq!(title.ends_with(MARK), unreviewed(tag, REVIEWED), "{title}");
+    }
 }
 
 /// The saved report of `name` in `language`, as the plugin makes it: the run that checks speaks
@@ -40,12 +43,12 @@ fn report(name: &str, language: &str) -> String {
     })
 }
 
-/// The saved report says it too: the sentence stands for a language the check speaks and not for
-/// English, the language the texts were written in.
+/// The saved report says it too: the sentence stands for an unreviewed language that the check
+/// speaks and not for English, the language the texts were written in.
 #[test]
 fn the_report_says_it_in_the_language_of_the_check() {
-    let german = report("draft", "de");
-    assert!(german.contains(NOTICE), "the German report says it");
-    let english = report("draft", "en");
-    assert!(!english.contains(NOTICE), "the English report does not");
+    for tag in ["de", "fr", "en"] {
+        let says = report("draft", tag).contains(NOTICE);
+        assert_eq!(says, unreviewed(tag, REVIEWED), "{tag}");
+    }
 }
