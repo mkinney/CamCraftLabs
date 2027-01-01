@@ -96,7 +96,7 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
         ("fix-like", "Fix all like this"),
         ("fix-all", "Fix all sharp corners"),
         ("fix-relieve-diagonal", "Relieve the corners"),
-        ("fix-relieve-side", "Relieve to one side"),
+        ("other-sides", "Try the other sides"),
     ] {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(title), "{entry}");
     }
@@ -153,7 +153,7 @@ fn the_panel_only_entries_say_so() {
             "fix-like",
             "fix-all",
             "fix-relieve-diagonal",
-            "fix-relieve-side",
+            "other-sides",
             "show-all",
             "step-back",
             "step-next",

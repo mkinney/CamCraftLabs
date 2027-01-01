@@ -99,6 +99,6 @@ export function drawEnvelope(holder, e) {
   });
   svg.append(
     node("text", { x: PAD, y: rows.length * ROW + 18, "font-size": 11, fill: "currentColor" },
-      `Box: the travel. Dashed line: ${pct(e.threshold)}, past which points come off. ${e.turned ? "The part is turned a quarter turn on the table." : ""}`),
+      `Box: the travel. Dashed line: ${pct(e.threshold)}, past which points come off. ${e.turned ? "The part is rotated a quarter on the table." : ""}`),
   );
 }

@@ -9,6 +9,8 @@
   "severity.note": "Wskazówka",
   "severity.unsafe": "Niebezpieczne",
   "severity.will_fail": "Niewykonalne według projektu",
+  "sides.ask": "Części nie da się wykonać od góry. Naciśnij „{button}”.",
+  "sides.not_now": "Teraz nie ma czego próbować: ten przycisk jest dla części, której nie da się wykonać od góry.",
   "size.stock": "półfabrykat",
   "size.travel": "przesuw obrabiarki",
   "status.intent_changed": "Założenia obróbki projektu zmieniły się: naciśnij „Check part”, aby ich użyć.",

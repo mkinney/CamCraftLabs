@@ -9,6 +9,8 @@
   "severity.note": "Notă",
   "severity.unsafe": "Periculoasă",
   "severity.will_fail": "Nu se poate executa așa cum a fost proiectată",
+  "sides.ask": "Piesa nu poate fi realizată de sus. Apăsați {button}.",
+  "sides.not_now": "Acum nu este nimic de încercat: butonul este pentru o piesă care nu poate fi realizată de sus.",
   "size.stock": "semifabricat",
   "size.travel": "cursa mașinii",
   "status.intent_changed": "Intenția de prelucrare a proiectului s-a schimbat: apăsați Check part ca să evaluați cu ea.",

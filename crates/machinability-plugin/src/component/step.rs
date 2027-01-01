@@ -51,7 +51,9 @@ fn no_check(entry: &str, params: &Value) -> Result<bool, PluginError> {
     let row = params.get("row").and_then(Value::as_str);
     let needs = match entry {
         "show" => row.is_some_and(|r| {
-            crate::ways::picked(r).is_some() || crate::report::parse_row(r).is_ok()
+            crate::ways::picked(r).is_some()
+                || crate::other_sides::picked(r).is_some()
+                || crate::report::parse_row(r).is_ok()
         }),
         steps::FIX | "fix-all" => true,
         fix if fix.starts_with(steps::FIX) => {

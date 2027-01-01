@@ -76,9 +76,9 @@ pub fn overhangs(acc: &Access, setups: &[Setup]) -> Vec<usize> {
     let mut out: Vec<usize> = side
         .into_iter()
         .filter(|&f| {
-            acc.samples
-                .iter()
-                .any(|sm| sm.face == f && sm.n[2] < -MIN_APPROACH)
+            let own = acc.samples.of_face(f).iter();
+            own.map(|&i| acc.samples[i as usize].n[2])
+                .any(|z| z < -MIN_APPROACH)
         })
         .collect();
     out.sort_unstable();

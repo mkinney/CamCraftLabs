@@ -86,6 +86,54 @@ fn away_share(f: &FaceInfo, samples: &[Sample], d: V) -> f64 {
     w / f.total
 }
 
+/// The faces of a part as some directions touch them: worked out once, then used for each choice of these
+/// directions (CamCraftLabs#1642).
+pub struct Touched {
+    faces: Vec<FaceInfo>,
+    /// Per face, one bit for each direction that the face turns away from somewhere.
+    away: Vec<u32>,
+    dirs: Vec<V>,
+}
+
+impl Touched {
+    /// `touch` has one bit for each of `dirs`.
+    pub fn new(samples: &[Sample], touch: &[u32], dirs: &[V]) -> Touched {
+        let faces = faces(samples, touch, dirs.len());
+        let away_of = |f: &FaceInfo| {
+            let away = |k: &usize| away_share(f, samples, dirs[*k]) >= AWAY_SHARE;
+            (0..dirs.len()).filter(away).fold(0, |all, k| all | 1 << k)
+        };
+        let away = faces.iter().map(away_of).collect();
+        let dirs = dirs.to_vec();
+        Touched { faces, away, dirs }
+    }
+
+    /// [`apply`] for the directions with the indexes `own`: the bit `k` of `mask` is for the `k`th of them.
+    pub fn clear(&self, samples: &[Sample], mask: &mut [u32], own: &[usize]) {
+        for (f, away) in self.faces.iter().zip(&self.away) {
+            let floor = f.plane.and_then(|n| {
+                own.iter().position(|&j| {
+                    self.dirs[j][2].abs() >= FLOOR
+                        && dot(n, self.dirs[j]) >= FLOOR
+                        && f.total > 0.0
+                        && f.reached[j] / f.total >= FLOOR_SHARE
+                })
+            });
+            for (k, &j) in own.iter().enumerate() {
+                let other_floor = floor.is_some_and(|k0| k0 != k);
+                if !other_floor && away >> j & 1 == 0 {
+                    continue;
+                }
+                for &i in &f.samples {
+                    if dot(samples[i].n, self.dirs[j]) < MIN_APPROACH {
+                        mask[i] &= !(1 << k);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Clears the reach bits that are only an edge-on touch:
 /// - a plane face normal to +Z (or -Z) that the top (or the bottom) reaches over most of its area
 ///   is a floor, cut from that side; the other directions, which would only run along it, do not
@@ -94,28 +142,8 @@ fn away_share(f: &FaceInfo, samples: &[Sample], d: V) -> f64 {
 ///   side) counts for that direction only where it faces the tool by `MIN_APPROACH` or more, not
 ///   along the outline where the tool grazes it.
 pub fn apply(samples: &[Sample], mask: &mut [u32], dirs: &[V]) {
-    for f in faces(samples, mask, dirs.len()) {
-        let floor = f.plane.and_then(|n| {
-            (0..dirs.len()).find(|&k| {
-                dirs[k][2].abs() >= FLOOR
-                    && dot(n, dirs[k]) >= FLOOR
-                    && f.total > 0.0
-                    && f.reached[k] / f.total >= FLOOR_SHARE
-            })
-        });
-        for (k, d) in dirs.iter().enumerate() {
-            let other_floor = floor.is_some_and(|k0| k0 != k);
-            let away = away_share(&f, samples, *d) >= AWAY_SHARE;
-            if !other_floor && !away {
-                continue;
-            }
-            for &i in &f.samples {
-                if dot(samples[i].n, *d) < MIN_APPROACH {
-                    mask[i] &= !(1 << k);
-                }
-            }
-        }
-    }
+    let all: Vec<usize> = (0..dirs.len()).collect();
+    Touched::new(samples, mask, dirs).clear(samples, mask, &all);
 }
 
 #[cfg(test)]
