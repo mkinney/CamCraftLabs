@@ -2,8 +2,6 @@
 // the safety lines, then the steps in the order of work, one line each; a click opens the reason and
 // the sources. The texts are the checker's, in its language, put in with textContent only.
 
-import { speak } from "./bidi.js";
-
 function element(tag, text, ...children) {
   const e = document.createElement(tag);
   if (text) e.textContent = text;
@@ -23,11 +21,10 @@ const step = (s) => element("li", "", element("details", "",
   element("summary", s.line), element("p", s.more), element("ul", "", ...s.sources.map(source))));
 
 // `pour`: what the checker gives, null for a process without advice: the section goes away.
-export function showPour(box, pour, language = "en") {
+export function showPour(box, pour) {
   box.hidden = !pour;
   box.replaceChildren();
   if (!pour) return;
-  speak(box, language);
   const safety = element("ol", "", ...pour.steps.filter((s) => s.safety).map(step));
   const work = element("ol", "", ...pour.steps.filter((s) => !s.safety).map(step));
   work.start = safety.children.length + 1;

@@ -4,6 +4,8 @@
 // come before the checker is loaded, when the dropdown has no press yet: so the press that is asked for
 // is kept here, and never read back from the address or the dropdown. Original code.
 
+import { live, t } from "./i18n.js";
+
 // The press that an address names, or null.
 export const sharedPress = (search) => new URLSearchParams(search).get("press")?.trim().toLowerCase() || null;
 
@@ -23,13 +25,20 @@ export function createPresses({ table, said, select, process }) {
   let asked = sharedPress(location.search) ?? "";
   let unknown = false;
 
-  const say = (text) => {
-    said.textContent = text;
-    said.hidden = !text;
-    return text;
+  // `write` gives the message in the language of the moment.
+  const say = (write) => {
+    live(said, () => {
+      said.textContent = write();
+      said.hidden = !write();
+    });
+    return write;
   };
+  const SILENT = () => "";
 
   const nameOf = (link) => link.closest("tbody").querySelector(".press-name").textContent;
+
+  // The name of a press in the dropdown, whose entries are made again for another language.
+  const nameIn = (id) => [...select.options].find((o) => o.value === id)?.textContent ?? id;
 
   // The address names the press that is asked for.
   const keepAddress = () => {
@@ -42,7 +51,7 @@ export function createPresses({ table, said, select, process }) {
     for (const a of links) {
       const chosen = !unknown && a.dataset.press === asked;
       a.closest("tbody").classList.toggle("chosen", chosen);
-      a.textContent = chosen ? "Chosen" : "Use this press";
+      a.textContent = chosen ? t("Chosen") : t("Use this press");
       // All these links have the same words: a screen reader's list of links needs the name too.
       a.setAttribute("aria-label", `${a.textContent}: ${nameOf(a)}`);
       a.nextElementSibling.hidden = !chosen;
@@ -57,14 +66,15 @@ export function createPresses({ table, said, select, process }) {
     unknown = false;
     if (!ready) {
       show();
-      return say(`Press for the next check: ${nameOf(links.find((a) => a.dataset.press === id))}.`);
+      const link = links.find((a) => a.dataset.press === id);
+      return say(() => t("Press for the next check: {name}.", { name: nameOf(link) }));
     }
     const entry = [...select.options].find((o) => o.value && o.value === id);
     if (!entry) {
       unknown = true;
       select.value = "";
       show();
-      return say(`This page does not know the press "${id}". The list has every press that it knows.`);
+      return say(() => t('This page does not know the press "{id}". The list has every press that it knows.', { id }));
     }
     if (process.value !== "injection") {
       process.value = "injection";
@@ -72,7 +82,7 @@ export function createPresses({ table, said, select, process }) {
     }
     select.value = id;
     show();
-    return say(`Press for the next check: ${entry.textContent}.`);
+    return say(() => t("Press for the next check: {name}.", { name: nameIn(id) }));
   }
 
   table.addEventListener("click", (e) => {
@@ -85,12 +95,14 @@ export function createPresses({ table, said, select, process }) {
   select.addEventListener("change", () => {
     asked = select.value;
     unknown = false;
-    say("");
+    say(SILENT);
     show();
   });
   // Back and forward between the places of this page (#presses, #machine): an address from before the
   // last choice gets the press of the page, as the page keeps its choice.
   addEventListener("popstate", keepAddress);
+
+  live(table, show);
 
   return {
     // The page's address `address` (a path and its query) with the press in it.
@@ -98,16 +110,18 @@ export function createPresses({ table, said, select, process }) {
       const [path, search = ""] = address.split("?");
       return path + withPress(search, asked);
     },
-    // Once the dropdown has its presses: sets it to the press that is asked for. Returns what to say.
+    // Once the dropdown has its presses: sets it to the press that is asked for. Returns what
+    // writes the message.
     open() {
       ready = true;
-      return asked ? choose(asked) : "";
+      return asked ? choose(asked) : SILENT;
     },
-    // What a check must say when it runs without the press that the address names, or "".
+    // Writes what a check must say when it runs without the press that the address names, or "".
     unused() {
-      if (unknown) return `Checked without a press: this page does not know the press "${asked}".`;
-      if (!asked || process.value === "injection") return "";
-      return `Checked without the press ${select.selectedOptions[0].textContent}: a press is for injection molding only.`;
+      const id = asked;
+      if (unknown) return () => t('Checked without a press: this page does not know the press "{id}".', { id });
+      if (!id || process.value === "injection") return SILENT;
+      return () => t("Checked without the press {name}: a press is for injection molding only.", { name: nameIn(id) });
     },
   };
 }

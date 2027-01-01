@@ -1,0 +1,1 @@
+- Changed: the short ledge that stays where a hole runs into a groove that is open to the same face, for example where a sprue meets its runner, is a note with its thickness and takes no points. A thin wall along a groove stays a fault, also beside such a ledge (new texts in the other languages: machine translation, not reviewed by a native speaker) (CamCraftLabs#1686).

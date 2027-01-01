@@ -237,8 +237,8 @@ function flowPage(search = "", more = {}) {
     pick: () => ++state.count,
     fresh: (mine) => mine === state.count,
     useFile: async (f, how, link) => { used.push([f, how, link]); },
-    clear: (message) => { state.status = message; },
-    say: (text) => { state.status = text; },
+    clear: (write) => { state.status = write(); },
+    say: (write) => { state.status = write(); },
     check: notChecked,
     ...more,
   });

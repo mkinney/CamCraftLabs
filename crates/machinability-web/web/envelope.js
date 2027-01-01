@@ -3,11 +3,13 @@
 // An axis past the threshold of MACH-NEAR-TRAVEL is drawn in the costly colour. Our own drawing;
 // the numbers are the analysis's `envelope` (src/near.rs). Text goes in with textContent only.
 
+import { mark, sentences, t } from "./i18n.js";
+
 export const COSTLY = "#e69f00"; // the costly colour of the legend and the 3D view
 const PLAIN = { part: "#8c8c8c", workholding: "#c8c8c8", tool: "#5a5a5a" };
-const NAMES = { part: "part", workholding: "workholding", tool: "tool and holder" };
+const NAMES = { part: mark("part {size} mm"), workholding: mark("workholding {size} mm"), tool: mark("tool and holder {size} mm") };
 
-const mm = (x) => `${Math.round(x)} mm`;
+const mm = (x) => String(Math.round(x));
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 // The rows of the drawing: [{axis, tight, travel, used, share, label, segments: [{kind, mm, colour}]}].
@@ -21,13 +23,13 @@ export function envelopeRows(e) {
       travel: e.travel[k],
       used: e.part[k],
       share: e.share[k],
-      label: `${axis}: ${mm(e.part[k])} of ${mm(e.travel[k])}, ${pct(e.share[k])}`,
+      label: t("{axis}: {part} mm of {travel} mm, {share}", { axis, part: mm(e.part[k]), travel: mm(e.travel[k]), share: pct(e.share[k]) }),
       segments: [{ kind: "part", mm: e.part[k], colour: tight ? COSTLY : PLAIN.part }],
     });
   }
   const tight = e.tight[2];
   const left = e.z_room - e.tool;
-  const room = left >= 0 ? `${mm(left)} to spare` : `${mm(-left)} short`;
+  const room = left >= 0 ? t("{size} mm to spare", { size: mm(left) }) : t("{size} mm short", { size: mm(-left) });
   rows.push({
     axis: "Z",
     tight,
@@ -35,8 +37,9 @@ export function envelopeRows(e) {
     used: e.z_used,
     share: e.share[2],
     label:
-      `Z: ${mm(e.z_used)} of ${mm(e.travel[2])}, ${pct(e.share[2])} (workholding ${mm(e.workholding)} + part ${mm(e.part[2])} + ` +
-      `tool and holder ${mm(e.tool)}); ${mm(Math.max(e.z_room, 0))} above the part for the tool, ${room}`,
+      t("Z: {used} mm of {travel} mm, {share} (workholding {workholding} mm + part {part} mm + tool and holder {tool} mm); {above} mm above the part for the tool, {room}", {
+        used: mm(e.z_used), travel: mm(e.travel[2]), share: pct(e.share[2]), workholding: mm(e.workholding), part: mm(e.part[2]), tool: mm(e.tool), above: mm(Math.max(e.z_room, 0)), room,
+      }),
     segments: ["workholding", "part", "tool"].map((kind) => ({
       kind,
       mm: kind === "part" ? e.part[2] : kind === "tool" ? e.tool : e.workholding,
@@ -81,7 +84,7 @@ export function drawEnvelope(holder, e) {
   const W = 640, BAR = 18, ROW = 50, PAD = 8;
   const inner = W - 2 * PAD;
   svg.setAttribute("viewBox", `0 0 ${W} ${rows.length * ROW + 24}`);
-  svg.append(node("title", {}, `The part in the machine travel: ${rows.map((r) => r.label).join("; ")}`));
+  svg.append(node("title", {}, `${t("The part in the machine travel")}: ${rows.map((r) => r.label).join("; ")}`));
   rows.forEach((row, i) => {
     const y = i * ROW + 22;
     const g = node("g", { class: row.tight ? "env-row tight" : "env-row", "data-axis": row.axis });
@@ -89,16 +92,16 @@ export function drawEnvelope(holder, e) {
     const l = layout(row, inner);
     for (const s of l.segments) {
       const r = node("rect", { x: PAD + s.x, y, width: Math.max(s.w, 0), height: BAR, fill: s.colour, stroke: "#fff", "stroke-width": 0.5 });
-      r.append(node("title", {}, `${NAMES[s.kind]} ${mm(s.mm)}`));
+      r.append(node("title", {}, t(NAMES[s.kind], { size: mm(s.mm) })));
       g.append(r);
     }
     g.append(node("rect", { x: PAD, y, width: l.travelW, height: BAR, fill: "none", stroke: row.tight ? COSTLY : "#333", "stroke-width": row.tight ? 2.5 : 1 }));
-    const t = PAD + e.threshold * l.travelW;
-    g.append(node("line", { x1: t, x2: t, y1: y - 2, y2: y + BAR + 2, stroke: "#333", "stroke-dasharray": "3 2" }));
+    const past = PAD + e.threshold * l.travelW;
+    g.append(node("line", { x1: past, x2: past, y1: y - 2, y2: y + BAR + 2, stroke: "#333", "stroke-dasharray": "3 2" }));
     svg.append(g);
   });
   svg.append(
     node("text", { x: PAD, y: rows.length * ROW + 18, "font-size": 11, fill: "currentColor" },
-      `Box: the travel. Dashed line: ${pct(e.threshold)}, past which points come off. ${e.turned ? "The part is rotated a quarter on the table." : ""}`),
+      sentences(t("Box: the travel. Dashed line: {share}, past which points come off.", { share: pct(e.threshold) }), e.turned && t("The part is rotated a quarter on the table."))),
   );
 }

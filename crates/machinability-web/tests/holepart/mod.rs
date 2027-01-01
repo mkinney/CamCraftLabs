@@ -7,6 +7,7 @@ mod bore;
 mod crossing;
 mod drafted;
 mod floor;
+mod groove;
 mod more;
 mod round;
 mod side;
@@ -20,6 +21,7 @@ pub use {
     crossing::{Crossed, crossed, slot_by_a_step},
     drafted::{Drafted, drafted},
     floor::{Floored, Small, floored, slotted},
+    groove::{Grooved, Top, grooved},
     more::Rim,
     side::{Piece, sided},
     sloped::{Slope, on_a_cone, round_edged, sloped},

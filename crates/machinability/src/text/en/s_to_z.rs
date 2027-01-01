@@ -355,6 +355,9 @@ pub const ENTRIES: Entries = &[
     ("web.edge.limit", "{ratio} x D = {limit} mm or more"),
     ("web.edge.measure", "centre {centre} mm from the side ({ratio} x D)"),
     ("web.edge.why", "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine."),
+    ("web.ledge.no_fix", "Nothing to do. The ledge is part of this shape."),
+    ("web.ledge.what", "hole D{d} at {at} runs into a groove and leaves a short ledge of {web} mm to face {face}"),
+    ("web.ledge.why", "The hole runs into a groove that is open to the same face, so a short, thin ledge stays beside it. A sprue that meets a runner looks like this. It takes no points."),
     ("web.measure", "web {web} mm"),
     // A sentence of its own: what the check could not measure, and why.
     ("web.not_measured", "Wall not measured: from D{d} at {at} to face {face}, about {web} mm. The check measures only to flat faces, cylinders and plain cones."),

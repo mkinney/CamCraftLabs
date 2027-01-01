@@ -4,6 +4,8 @@
 // on iPhone) or the browser refuses, the pane fills the window instead (an overlay), with the same
 // button and Esc. Both ways set the class `full` on the pane, and style.css lays it out from that.
 
+import { live, t } from "./i18n.js";
+
 // pane: the element that fills the screen; button: the toggle; onChange(on): after the layout
 // changed, to size the canvas. Returns {leave, mode}; mode(): "native", "overlay" or null.
 export function createFullScreen(pane, button, onChange, doc = document, win = window) {
@@ -15,6 +17,11 @@ export function createFullScreen(pane, button, onChange, doc = document, win = w
   let asking = false; // the browser was asked for full screen and has not answered
   let scroll = [0, 0]; // where the page was; the pane leaves the page's flow, so the page may jump
 
+  const label = () => {
+    button.textContent = mode ? t("Exit full screen") : t("Full screen");
+  };
+  live(button, label);
+
   function show(next) {
     asking = false;
     if (mode === next) return;
@@ -22,7 +29,7 @@ export function createFullScreen(pane, button, onChange, doc = document, win = w
     mode = next;
     pane.classList.toggle("full", mode !== null);
     root.classList.toggle("view-full", mode !== null); // the page behind does not scroll
-    button.textContent = mode ? "Exit full screen" : "Full screen";
+    label();
     if (was && !mode) win.scrollTo(...scroll);
     onChange(mode !== null);
   }
