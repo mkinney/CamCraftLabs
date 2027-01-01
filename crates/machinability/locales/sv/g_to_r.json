@@ -294,6 +294,7 @@
   "reader.no_start": "kan inte starta STEP-läsaren ({error}); bygg den med `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "STEP-läsare: ingen stdin",
   "reader.output": "Utdata från STEP-läsaren: {error}",
+  "relief.round_wall": "anmärkning {n}: en vägg i det här hörnet är rund; en hörnsläppning är för två plana väggar",
   "report.faces.one": "{n} yta",
   "report.faces.other": "{n} ytor",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | verktygsradie {radius} mm",

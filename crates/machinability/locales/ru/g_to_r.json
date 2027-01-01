@@ -308,6 +308,7 @@
   "reader.no_start": "нельзя запустить читатель STEP ({error}); соберите его командой `docker build -t {image} tools/step-reader`",
   "reader.no_stdin": "Читатель STEP: нет stdin",
   "reader.output": "Вывод читателя STEP: {error}",
+  "relief.round_wall": "замечание {n}: одна из стенок этого угла круглая; разгрузка угла подходит для двух плоских стенок",
   "report.faces.few": "{n} грани",
   "report.faces.many": "{n} граней",
   "report.faces.one": "{n} грань",

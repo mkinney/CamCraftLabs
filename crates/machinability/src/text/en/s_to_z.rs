@@ -24,6 +24,10 @@ pub const ENTRIES: Entries = &[
     ("setups.sides.one", "{n} setup: {sides}"),
     ("setups.sides.other", "{n} setups: {sides}"),
     ("setups.what", "the part needs {setups}"),
+    // A sharp inside corner: its measured value beside a round or a short wall, and one with little left.
+    ("sharp.corner.little", "The tool leaves less than {least} mm here. The corner still counts, because its walls change direction by {deg} degrees or more and something may have to fit into it; that angle is our own limit."),
+    ("sharp.corner.round", "inside radius 0 mm, beside a round wall"),
+    ("sharp.corner.short", "inside radius 0 mm, beside a wall too short for the tool"),
     // A part of bent sheet metal, its holes, tabs and corners. `t` is the sheet thickness, and the
     // blank is the flat piece before it is bent.
     ("sheet.corner.at", "in {t} mm sheet, one near {at}"),

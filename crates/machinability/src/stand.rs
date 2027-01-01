@@ -54,6 +54,11 @@ impl<'a> Stand<'a> {
         }
     }
 
+    /// The axis that is vertical in the setups, in the directions of the file.
+    pub fn up(&self) -> V {
+        back(self.up, [0.0, 0.0, 1.0])
+    }
+
     /// [`Brep::frame`], in the directions of the file.
     pub fn frame(&self) -> Option<V> {
         self.frame.map(|f| back(self.up, f))

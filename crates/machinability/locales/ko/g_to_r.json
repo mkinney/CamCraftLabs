@@ -294,6 +294,7 @@
   "reader.no_start": "STEP 리더를 시작할 수 없습니다 ({error}); `docker build -t {image} tools/step-reader`로 빌드하십시오",
   "reader.no_stdin": "STEP 리더: stdin 없음",
   "reader.output": "STEP 리더 출력: {error}",
+  "relief.round_wall": "지적 사항 {n}: 이 코너의 한쪽 벽이 둥근 벽임; 코너 릴리프는 평평한 두 벽에만 해당",
   "report.faces.one": "면 {n}개",
   "report.faces.other": "면 {n}개",
   "report.facts": "{setups} | {x} x {y} x {z} mm | {faces} | {material} | 공구 반경 {radius} mm",
