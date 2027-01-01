@@ -22,12 +22,12 @@ const EQUAL: f64 = 2e-3;
 const END: f64 = 0.9998;
 
 /// The face is flat and square to the hole.
-fn level(hole: &Stack, f: &Face) -> bool {
+pub(crate) fn level(hole: &Stack, f: &Face) -> bool {
     f.kind == "plane" && dot(f.normal, hole.axis).abs() > 0.9999
 }
 
 /// The face lies in the plane of the other one and looks the same way.
-fn same_plane(m: &Face, f: &Face) -> bool {
+pub(crate) fn same_plane(m: &Face, f: &Face) -> bool {
     let way = m.vertices.first().zip(f.vertices.first());
     let level = |(a, b): (&V, &V)| dot(sub(*b, *a), m.normal).abs() < MEET;
     let flat = m.kind == "plane" && f.kind == "plane";

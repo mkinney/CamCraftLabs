@@ -117,6 +117,10 @@ SolidCraft keeps the panel-only entries out of the Plugins menu: the ones that t
 
 When a hole is near a side that the check cannot measure to (a free surface, for example), the tabs **Fix** and **All** and the report say "Wall not measured: …" with the place and the reason, and the answer on top is "Not ready: check incomplete" (CamCraftLabs#1618). It is no finding and takes no points. The reply of `rate` has these sentences in `not_measured`, which is empty when everything was measured. One gap is not named there yet: a thin wall beside a countersink in a sloping face can be missed (CamCraftLabs#1698).
 
+### A short ledge at a groove
+
+Where a hole runs into a groove that is open to the same face, as a sprue into a runner, a short, thin ledge stays. The tab **All** and the report show it as a note, with its thickness and "Nothing to do." (CamCraftLabs#1686). It takes no points and does not change the answer on top. A thin wall that goes on along a groove is still a problem to fix.
+
 ### Another way to make it
 
 Some parts should not be milled at all (CamCraftLabs#1296). When the plugin sees one, the rows under the score in the tab **All** say "Another way to make it: …", above the setups: a bent strip with the size of the flat piece to cut and bend, a round part for the lathe, a flat outline to cut from plate, simple pieces to make apart and join, a part to print first, or how much of the block becomes chips. Each says what that way costs. It is advice, takes no points, and is not there when milling is right. **Settings** has **Machines you have**, which puts a way that you can do first, and **First try with little load**. The reply of `rate` has it in `other_ways`. What it looks for and where its numbers are from: [machinability.md](machinability.md#another-way-to-make-it-camcraftlabs1296).

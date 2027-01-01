@@ -54,6 +54,8 @@ pub(crate) struct Wall {
 #[derive(Debug, Default)]
 pub(crate) struct Found {
     pub least: Option<Wall>,
+    /// The thinnest short ledge at a groove (`hole_ledge.rs`): it is a note, and hides no other wall.
+    pub ledge: Option<Wall>,
     /// Walls to faces that can be measured on the mesh only.
     pub rough: Vec<Wall>,
 }
@@ -67,9 +69,16 @@ impl Found {
         }
     }
 
+    fn add_ledge(&mut self, wall: Wall) {
+        if self.ledge.is_none_or(|w| wall.web < w.web) {
+            self.ledge = Some(wall);
+        }
+    }
+
     pub fn join(&mut self, more: Found) {
         self.rough.extend(more.rough);
         more.least.into_iter().for_each(|w| self.add(w, true));
+        more.ledge.into_iter().for_each(|w| self.add_ledge(w));
     }
 }
 
@@ -349,6 +358,12 @@ impl<'a> Part<'a> {
             let face = c.face;
             let wall = Wall { web, face };
             if look.surface.is_some() {
+                if pair.is_none() && web < self.min_wall - SLACK && self.is_ledge(hole, &c, f) {
+                    // The search goes on: a thicker wall beside the ledge is a fault all the same.
+                    found.add_ledge(wall);
+                    cells.retain(|x| x.face != face || x.wall() != c.wall());
+                    continue;
+                }
                 found.least = (web < self.min_wall - SLACK).then_some(wall);
                 break;
             }

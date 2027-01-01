@@ -318,10 +318,11 @@ fn the_round_end_of_a_hole_beside_a_drilling_is_still_named() {
 #[test]
 fn the_sprue_of_boss_pim_gets_one_finding() {
     // The D3 hole starts in the flat end of the D12.1 hole, 0.76 inside its wall. The ledge between the
-    // sprue and the parting face stays; the wall of 0.57 was found before CamCraftLabs#1618 too.
+    // sprue and the parting face is a note (hole_ledges.rs); the wall of 0.57 was found before
+    // CamCraftLabs#1618 too.
     let data = "/../../data/mold/make/boss-pim.halves.step";
     let path = format!("{}{data}", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(path).expect("the file is there");
     let a = plain_text(&text);
-    assert_eq!(thin(&a), [0.71, 0.57], "{:?}", a.report.findings);
+    assert_eq!(thin(&a), [0.57], "{:?}", a.report.findings);
 }

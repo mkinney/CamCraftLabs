@@ -16,7 +16,7 @@ use crate::hole_wall::{Part, SLACK, Wall};
 use crate::hole_wall_cell::WIDEST;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
-use crate::text::{f1, f2, tr};
+use crate::text::{f1, f2, t, tr};
 use crate::{hole_kinds, hole_tube};
 use findings::Severity;
 use std::collections::BTreeSet;
@@ -104,6 +104,9 @@ pub fn check(
         );
         if let Some(w) = wall {
             told.side(i, w.face, w.web);
+        }
+        if let Some((w, g)) = found.ledge.zip(h.groups.first()) {
+            out.hits.push(ledge_hit(rules, g, w, s));
         }
         let in_line = hole_kinds::between_ends(mesh, h, floors);
         if let Some((a, b, web)) = in_line.filter(|x| x.2 < s.min_wall - SLACK) {
@@ -291,6 +294,23 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings, cut: bool) ->
             at: g.centre,
         },
     )
+}
+
+/// A short ledge at a groove: it is meant to be there, so it takes no points and has no fix.
+fn ledge_hit(rules: &Rules, g: &CylGroup, w: Wall, s: &Settings) -> Hit {
+    let (web, face) = (w.web, w.face);
+    let centre = web + g.radius;
+    let mut h = side_hit(rules, g, Side { web, centre, face }, s, false);
+    let (d, at) = (f1(2.0 * g.radius), p3(g.centre));
+    let what = tr!("web.ledge.what", d = d, at = at, web = f2(web), face = face);
+    let title = crate::groups::title(&h.finding).to_string();
+    h.finding.what = format!("{title}: {what}");
+    h.finding.severity = Severity::Note;
+    h.finding.why.text = t("web.ledge.why").into();
+    h.finding.suggestions = Vec::new();
+    h.finding.no_safe_suggestion = Some(t("web.ledge.no_fix").into());
+    h.points = Some(0.0);
+    h
 }
 
 fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -> Hit {
