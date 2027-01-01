@@ -96,8 +96,8 @@ export function drawEnvelope(holder, e) {
       g.append(r);
     }
     g.append(node("rect", { x: PAD, y, width: l.travelW, height: BAR, fill: "none", stroke: row.tight ? COSTLY : "#333", "stroke-width": row.tight ? 2.5 : 1 }));
-    const t = PAD + e.threshold * l.travelW;
-    g.append(node("line", { x1: t, x2: t, y1: y - 2, y2: y + BAR + 2, stroke: "#333", "stroke-dasharray": "3 2" }));
+    const past = PAD + e.threshold * l.travelW;
+    g.append(node("line", { x1: past, x2: past, y1: y - 2, y2: y + BAR + 2, stroke: "#333", "stroke-dasharray": "3 2" }));
     svg.append(g);
   });
   svg.append(

@@ -66,7 +66,7 @@ export function readSelect(select) {
   });
 }
 
-// ui: {find, select, info}. Typing in `find` narrows the list; emptying it brings all back.
+// ui: {find, select, note}. Typing in `find` narrows the list; emptying it brings all back.
 export function createMaterialFind(ui) {
   const all = readSelect(ui.select);
   function refill() {
@@ -75,7 +75,7 @@ export function createMaterialFind(ui) {
     const groups = shown.length ? shown : all;
     const chosen = keep || ui.select.value;
     const query = ui.find.value;
-    say(ui.info, () => infoText(shown, query, chosen));
+    say(ui.note, () => infoText(shown, query, chosen));
     // The page's own elements are moved, so that a change of the language reaches the hidden ones too.
     for (const g of groups) g.element.replaceChildren(...g.materials.map((m) => m.option));
     ui.select.replaceChildren(...groups.map((g) => g.element));

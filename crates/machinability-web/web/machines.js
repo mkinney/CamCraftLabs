@@ -63,7 +63,7 @@ function option(value, text) {
   return o;
 }
 
-// ui: {find, maker, machine, info, travel, coolant?} elements; list: the machines.
+// ui: {find, maker, machine, note, travel, coolant?} elements; list: the machines.
 export function createPicker(ui, list) {
   const byId = new Map(list.map((m) => [m.id, m]));
   let filled = null; // the travel text that the last pick put in the field
@@ -88,11 +88,11 @@ export function createPicker(ui, list) {
       filled = travelField(m);
       ui.travel.value = filled;
       if (ui.coolant) ui.coolant.value = coolantAfterPick(m, ui.coolant.value);
-      say(ui.info, () => about(m));
+      say(ui.note, () => about(m));
     } else {
       if (filled !== null && ui.travel.value === filled) ui.travel.value = "";
       filled = null;
-      say(ui.info, "");
+      say(ui.note, "");
     }
   }
 
@@ -104,7 +104,7 @@ export function createPicker(ui, list) {
     if (filled === null || ui.travel.value === filled) return;
     filled = null;
     ui.machine.value = "";
-    say(ui.info, () => t("Machine travel typed by hand."));
+    say(ui.note, () => t("Machine travel typed by hand."));
   });
   refill();
 }

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { TIGHT, boxSize, labelText, nearAxes, overAxes } from "./boxes.js";
-import { COSTLY, envelopeRows, layout } from "./envelope.js";
+import { COSTLY, drawEnvelope, envelopeRows, layout } from "./envelope.js";
 
 // The `envelope` of the analysis (src/near.rs) for a 330 x 100 x 120 mm part on a 356 x 300 x 300
 // travel, 60 mm vise, 100 mm tool and holder.
@@ -48,6 +48,26 @@ test("Z stacks workholding, part and tool; a row past its travel still fits the 
   assert.deepEqual(l.segments.map((s) => Math.round(s.x)), [0, 120, 360]);
   const over = layout({ ...z, used: 400 }, 600);
   assert.equal(over.travelW, 450, "the travel box is shorter than the bar that overflows it");
+});
+
+test("the drawing has a bar per axis with its words, and goes when there is no envelope", (ctx) => {
+  const element = (tag) => ({
+    tag, attrs: {}, children: [], textContent: "",
+    setAttribute(k, v) { this.attrs[k] = v; },
+    append(...list) { this.children.push(...list); },
+    replaceChildren(...list) { this.children = list; },
+  });
+  globalThis.document = { createElementNS: (_ns, tag) => element(tag) };
+  ctx.after(() => delete globalThis.document);
+  const svg = element("svg");
+  const holder = { hidden: true, querySelector: () => svg };
+  drawEnvelope(holder, e);
+  const rows = svg.children.filter((n) => n.tag === "g");
+  assert.deepEqual([holder.hidden, rows.map((g) => g.attrs["data-axis"])], [false, ["X", "Y", "Z"]]);
+  assert.equal(rows[0].children[0].textContent, "X: 330 mm of 356 mm, 93%");
+  assert.equal(svg.children.at(-1).textContent, "Box: the travel. Dashed line: 70%, past which points come off.");
+  drawEnvelope(holder, null);
+  assert.deepEqual([holder.hidden, svg.children], [true, []]);
 });
 
 test("the 3D envelope box gets the tight axes on the file's axes, with the share in the label", () => {

@@ -297,7 +297,7 @@ async function start() {
     reader = await load(await fetch("machinability_web.wasm", { cache: "no-cache" }));
     const m = reader.machines();
     if (m.ok) {
-      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel"), coolant: $("coolant") }, m.machines);
+      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), note: $("machine-info"), travel: $("travel"), coolant: $("coolant") }, m.machines);
     } else {
       sayIn($("machine-info"), () => t("The machine list did not load: {error}", { error: m.error }));
     }
@@ -328,7 +328,7 @@ const showRotary = () => {
 $("directions").addEventListener("change", showRotary);
 showRotary();
 // Type-to-search in the grouped material list (CamCraftLabs#289).
-createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
+createMaterialFind({ find: $("material-find"), select: $("material"), note: $("material-info") });
 // The language of the page (CamCraftLabs#1676, language.js). Another one checks the part again, as the
 // findings come from the checker. After the material list, which reads its names in English.
 say(() => t("Loading the reader..."));

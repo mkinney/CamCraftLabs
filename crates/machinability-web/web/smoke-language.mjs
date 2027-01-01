@@ -142,15 +142,17 @@ async function main() {
       await choose(tag);
       const s = await evaluate(SHOWN);
       const at = `${a.page} in ${tag}`;
-      assert.deepEqual([s.tag, s.lang, s.dir, s.note, s.same], [tag, lang, tag === "ar" ? "rtl" : "ltr", true, true], at);
-      assert.equal(await evaluate(`document.getElementById(${JSON.stringify(field)}).value`), value, `${at}: the setting stays`);
-      assert.deepEqual(s.rules, english.rules, `${at}: the same findings`);
-      assert.equal(s.search, `?${address && `${address}&`}lang=${tag}`, at);
-      assert.notEqual(s.lead, english.lead, at);
+      // A fault does not stop the run: one run names them all.
+      const same = (name, is, want) => JSON.stringify(is) === JSON.stringify(want) || faults.push(`${at}: ${name}: ${JSON.stringify(is)}, not ${JSON.stringify(want)}`);
+      same("language, direction, line, no reload", [s.tag, s.lang, s.dir, s.note, s.same], [tag, lang, tag === "ar" ? "rtl" : "ltr", true, true]);
+      same("the setting stays", await evaluate(`document.getElementById(${JSON.stringify(field)}).value`), value);
+      same("the same findings", s.rules, english.rules);
+      same("the address", s.search.slice(1).split("&").sort(), [...(address ? [address] : []), `lang=${tag}`].sort());
+      if (s.lead === english.lead) faults.push(`${at}: the first paragraph is in English`);
       if (s.missing) faults.push(`${at}: no entry for ${JSON.stringify(s.missing.split("\n"))}`);
       for (const over of await evaluate(OVER)) faults.push(`${at}, 360 px: ${over}`);
-      const same = [...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
-      if (same.length) faults.push(`${at}: in English still: ${JSON.stringify(same)}`);
+      const still = [...new Set(await evaluate(SENTENCES))].filter((x) => sentences.has(x));
+      if (still.length) faults.push(`${at}: in English still: ${JSON.stringify(still)}`);
     }
     await choose("en");
     const back = await evaluate(SHOWN);
