@@ -218,6 +218,9 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
     if !spec.motions.is_empty() {
         out.push_str(&format!("motions = {}\n", list(&spec.motions)));
     }
+    if spec.cycle_wins_in_block {
+        out.push_str("cycle_wins_in_block = true\n");
+    }
     for r in &spec.rules {
         let (lines, sentence, refs) = shape(r, &spec.control, &spec.skip_qualifiers, facts)?;
         let page_fact = refs

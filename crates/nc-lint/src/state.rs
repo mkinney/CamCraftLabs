@@ -7,6 +7,8 @@ use serde::Deserialize;
 use crate::token::{Block, Code};
 use crate::unread::Unknown;
 
+pub use crate::step::{MoveKind, Step};
+
 /// Axis letters, in the order of [`Pos`].
 pub const AXES: [char; 6] = ['X', 'Y', 'Z', 'A', 'B', 'C'];
 
@@ -29,49 +31,6 @@ const NO_MOVE: [i64; 5] = [40, 100, 650, 520, 920];
 /// Probing (skip) moves: G31 (Fanuc, Haas) and G38.2 to G38.5 (LinuxCNC). The
 /// position of the named axes after them is the trip point, not known to us.
 const PROBE: [i64; 5] = [310, 382, 383, 384, 385];
-
-/// What kind of motion a block commands.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MoveKind {
-    Rapid,
-    Feed,
-    /// An arc; `cw` is G02.
-    Arc {
-        cw: bool,
-    },
-    /// A drilling cycle at one hole; the end is the hole bottom.
-    Cycle,
-    /// A probing (skip) move: G31 on Fanuc and Haas, G38.x on LinuxCNC.
-    Probe,
-}
-
-/// The motion of one block.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Step {
-    pub line: usize,
-    pub kind: MoveKind,
-    pub start: Pos,
-    pub end: Pos,
-    /// Arc centre (absolute, in the arc plane's axes X/Y/Z), when given by I/J/K.
-    pub center: Option<[Option<f64>; 3]>,
-    /// Arc radius word R, when given.
-    pub radius: Option<f64>,
-    pub feed: Option<f64>,
-    pub inverse_time: bool,
-    /// Plane code times ten (170, 180, 190).
-    pub plane: i64,
-}
-
-impl Step {
-    /// Indices (into X/Y/Z) of the two axes of the arc plane.
-    pub fn plane_axes(&self) -> (usize, usize) {
-        match self.plane {
-            180 => (2, 0),
-            190 => (1, 2),
-            _ => (0, 1),
-        }
-    }
-}
 
 /// The plane that a control has active when a program starts.
 #[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
@@ -109,6 +68,9 @@ pub struct Modal {
     /// The control's own motion codes, besides G00 to G03. Their path is not followed: a block
     /// in such a mode gives no [`Step`].
     pub motions: Vec<Code>,
+    /// A fixed cycle and a motion code in one block leave the fixed cycle active whatever the
+    /// order (`cycle_wins_in_block` of the rule set). False: the code written last is the mode.
+    pub cycle_wins_in_block: bool,
     /// The modes that a line may have changed in a way that is not known.
     pub unknown: Unknown,
     pub(crate) cycle_z: Option<f64>,
@@ -132,6 +94,7 @@ impl Default for Modal {
             cancelled: false,
             cycles: Vec::new(),
             motions: Vec::new(),
+            cycle_wins_in_block: false,
             unknown: Unknown::default(),
             cycle_z: None,
         }
@@ -150,10 +113,11 @@ pub fn moves_axis(block: &Block) -> bool {
 
 impl Modal {
     /// The state at program start of a control with its own cycles and motion codes.
-    pub fn for_control(cycles: Vec<Code>, motions: Vec<Code>) -> Self {
+    pub fn for_control(cycles: Vec<Code>, motions: Vec<Code>, cycle_wins_in_block: bool) -> Self {
         Modal {
             cycles,
             motions,
+            cycle_wins_in_block,
             ..Modal::default()
         }
     }
@@ -179,15 +143,24 @@ impl Modal {
             })
     }
 
-    /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
+    /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`). With
+    /// `cycle_wins_in_block`, a fixed cycle in the block stands whatever the order of the codes;
+    /// a G80 written last still cancels it.
     pub fn block_motion(&self, block: &Block) -> Option<Option<Code>> {
         let mut out = None;
+        let mut cycle = None;
         for c in block.codes(G) {
             if self.follows(c) {
+                if self.is_cycle(c) {
+                    cycle = Some(c);
+                }
                 out = Some(Some(c));
             } else if c.1 == 800 {
                 out = Some(None);
             }
+        }
+        if self.cycle_wins_in_block && cycle.is_some() && !matches!(out, Some(None)) {
+            return Some(cycle);
         }
         out
     }
