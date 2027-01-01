@@ -138,15 +138,10 @@ impl<'a> Look<'a> {
         self.ended.load(Ordering::Relaxed)
     }
 
-    /// Ends the search: not all will be checked.
-    pub fn end(&self) {
-        self.ended.store(true, Ordering::Relaxed);
-    }
-
     fn goes_on(&self) -> bool {
         let share = self.done.load(Ordering::Relaxed) as f64 / MOST;
         if !self.has_ended() && !(self.go_on)(share.min(0.95)) {
-            self.end();
+            self.ended.store(true, Ordering::Relaxed);
         }
         !self.has_ended()
     }

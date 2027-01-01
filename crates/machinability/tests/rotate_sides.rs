@@ -17,6 +17,7 @@ use machinability::rotate::rate;
 use machinability::settings::{parse_directions, six_axes};
 use machinability::{Settings, near, reader};
 use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn hint(b: &Brep, s: &Settings) -> Value {
@@ -129,13 +130,29 @@ fn the_height_in_the_machine_is_that_of_the_side_that_is_up() {
     assert_eq!(part("+x,+y"), part("+x"));
 }
 
-/// What is not true in the hints for the parts of the folder `dir`, each laid on the sides that `lays`
-/// gives for its number, with the settings `s`.
-fn untrue_in(dir: &str, lays: impl Fn(usize) -> Vec<usize> + Sync, s: &Settings) -> Vec<String> {
+/// The B-rep facts in the folder `dir` and in those under it.
+fn parts_in(dir: &Path) -> Vec<PathBuf> {
     let files = std::fs::read_dir(dir).expect("parts").flatten();
-    let mut paths: Vec<_> = files.map(|f| f.path()).collect();
-    paths.retain(|p| p.to_string_lossy().ends_with(".brep.json"));
-    paths.sort();
+    let mut all: Vec<PathBuf> = files
+        .flat_map(|f| match f.path() {
+            p if p.is_dir() => parts_in(&p),
+            p if p.to_string_lossy().ends_with(".brep.json") => vec![p],
+            _ => vec![],
+        })
+        .collect();
+    all.sort();
+    all
+}
+
+/// What is not true in the hints for the parts of the folder `dir`, each laid on the sides that `lays`
+/// gives for its number, with the settings `s`; `at_once` parts at the same time.
+fn untrue_in(
+    (dir, at_once): (&str, usize),
+    lays: impl Fn(usize) -> Vec<usize> + Sync,
+    s: &Settings,
+) -> Vec<String> {
+    let paths = parts_in(Path::new(dir));
+    println!("{} parts", paths.len());
     let next = AtomicUsize::new(0);
     let work = || {
         let mut found = Vec::new();
@@ -158,7 +175,7 @@ fn untrue_in(dir: &str, lays: impl Fn(usize) -> Vec<usize> + Sync, s: &Settings)
         }
     };
     std::thread::scope(|threads| {
-        let all: Vec<_> = (0..4).map(|_| threads.spawn(work)).collect();
+        let all: Vec<_> = (0..at_once).map(|_| threads.spawn(work)).collect();
         let done = all.into_iter().map(|t| t.join().expect("a part"));
         done.flatten().collect()
     })
@@ -168,21 +185,22 @@ fn untrue_in(dir: &str, lays: impl Fn(usize) -> Vec<usize> + Sync, s: &Settings)
 #[test]
 fn every_hint_for_the_stored_parts_is_true() {
     let dir = common::data("parts");
-    let found = untrue_in(&dir, |k| vec![k % 6], &Settings::default());
+    let found = untrue_in((&dir, 4), |k| vec![k % 6], &Settings::default());
     assert_eq!(found, Vec::<String>::new());
 }
 
-/// The same for each of the six sides, and for the B-rep facts of another folder: some minutes with
-/// `MACHINABILITY_PARTS=<folder> cargo test --release --test rotate_sides -- --ignored --nocapture`.
+/// The same for each of the six sides and for every part that is stored in this repository, those of the mold
+/// plugins too: some minutes with `cargo test --release --test rotate_sides -- --ignored --nocapture`.
+/// `MACHINABILITY_PARTS=<folder>` takes the B-rep facts of another folder in place of these, and
 /// `MACHINABILITY_TRAVEL=1` gives the parts a machine.
 #[test]
 #[ignore = "takes minutes"]
 fn every_hint_for_a_folder_of_parts_is_true() {
-    let dir = std::env::var("MACHINABILITY_PARTS").unwrap_or_else(|_| common::data("parts"));
+    let dir = std::env::var("MACHINABILITY_PARTS").unwrap_or_else(|_| common::data(".."));
     let mut s = Settings::default();
     if std::env::var("MACHINABILITY_TRAVEL").is_ok() {
         s.travel = Some([500.0, 400.0, 350.0]);
     }
-    let found = untrue_in(&dir, |_| (0..6).collect(), &s);
+    let found = untrue_in((&dir, 9), |_| (0..6).collect(), &s);
     assert_eq!(found, Vec::<String>::new());
 }

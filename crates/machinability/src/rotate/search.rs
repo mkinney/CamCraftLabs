@@ -1,7 +1,8 @@
 //! Which way up helps (CamCraftLabs#1642): each other side alone, then each with the side opposite to it,
 //! then the smallest set of sides that makes the part. Each way that a quick look (look.rs) does not
 //! rule out is checked with the check itself, and the search stops at the first kind of way that helps.
-//! That the part cannot be made with a side up is said last: when no set of sides makes it.
+//! A way that leaves something open, a place out of reach or a corner, is named only when no set of sides
+//! makes the whole part: `advise` looks for the sets at one place, before all such ways.
 //! With a machine travel, a side that makes the part larger than the machine is no way at all.
 //! Provenance: our own rules of order.
 
@@ -41,63 +42,95 @@ pub fn advise(
             ..Rotation::default()
         }));
     }
-    let top = six_axes()[0];
-    // One side, or one side and then flipped over: a side and the one opposite to it.
-    let others = fit.iter().filter(|d| **d != top);
-    let mut one: Vec<Way> = others.map(|d| look.way(&[*d])).collect();
-    let mut two: Vec<Way> = Vec::new();
-    let out = unreached(a);
-    // From the top a tool reaches all, and the part fits there: what stops it, stops it from each side.
-    let is_reached = out.is_empty() && fit.contains(&top);
-    let reached = |x: &Analysis| !is_reached && unreached(x).is_empty();
-    // What a way must be, and the quick look that does not rule it out: the part can be made; then a way
-    // that leaves some places, which the text names; then one from which a tool reaches all, but another
-    // reason stops the part.
-    type Kind<'k> = (&'k dyn Fn(&Glance) -> bool, &'k dyn Fn(&Analysis) -> bool);
-    let kinds: [Kind; 3] = [
-        (&|g| g.open.is_empty() && !g.blocked && !g.stopped, &is_made),
-        (&|g| !g.blocked && !g.stopped, &|x| !is_stopped(x)),
-        (&|g| !is_reached && g.open.is_empty(), &reached),
-    ];
-    let mut found = None;
-    for (n, (may, fits)) in kinds.into_iter().enumerate() {
-        if n == 2 && !look.never {
-            // The last kind says that the part "cannot be made": first the sets of sides that make it.
-            let sets = smallest(&look, &fit)?;
-            if sets.is_made() || look.has_ended() {
-                return none(brep, &look, &fit, no_fit, sets).map(Some);
-            }
-            found = Some(sets);
-        }
-        look.check_all(&mut one, may)?;
-        if let Some(best) = best(&one, fits) {
-            return Ok(Some(rotated(brep, a, best, &look)));
-        }
-        if two.is_empty() && !look.has_ended() {
-            // A side and its opposite one fit alike, so they stand beside each other.
-            two = fit.chunks(2).map(|d| look.way(d)).collect();
-        }
-        look.check_all(&mut two, may)?;
-        if let Some(best) = best(&two, fits) {
-            return Ok(Some(rotated(brep, a, best, &look)));
+    let mut ways = Ways::new(&look, &fit);
+    // First one side, or one side and then the one opposite to it, that makes the whole part.
+    let whole = |g: &Glance| g.open.is_empty() && !g.blocked && !g.stopped;
+    if let Some(best) = ways.first(&whole, &is_made)? {
+        return Ok(Some(rotated(brep, a, best, &look, true)));
+    }
+    if look.has_ended() {
+        return Ok(Some(not_all(no_fit)));
+    }
+    // Every kind of way below leaves something open. So the sets of sides stand here, before all of them: one
+    // that makes the whole part is the answer. None does when a place is out of reach from all the sides, or
+    // when something stops the part from each: then they are looked at last, for what they still say.
+    let all = look.glance(&fit);
+    let mut sets = None;
+    if all.open.is_empty() && !look.never {
+        let found = smallest(&look, &fit, &all)?;
+        if found.make_all() {
+            return none(brep, &look, &fit, no_fit, (all, found)).map(Some);
         }
         if look.has_ended() {
-            return Ok(Some(Rotation {
-                complete: false,
-                text: t("sideup.ended").into(),
-                no_fit,
-                ..Rotation::default()
-            }));
+            return Ok(Some(not_all(no_fit)));
+        }
+        sets = Some(found);
+    }
+    let complete = sets.as_ref().is_none_or(|s| s.complete);
+    // From the top a tool reaches all, and the part fits there: what stops it, stops it from each side.
+    let is_reached = unreached(a).is_empty() && fit.contains(&six_axes()[0]);
+    // What a way must be, and the quick look that does not rule it out: one that leaves some places, which the
+    // text names; then one from which a tool reaches all, but another reason stops the part. The last one says
+    // that the part "cannot be made", so it needs that all the sets were tried.
+    type Kind<'k> = (&'k dyn Fn(&Glance) -> bool, &'k dyn Fn(&Analysis) -> bool);
+    let some: Kind = (&|g| !g.blocked && !g.stopped, &|x| !is_stopped(x));
+    let never: Kind = (&|g| g.open.is_empty(), &|x| unreached(x).is_empty());
+    let last = (complete && !is_reached).then_some(never);
+    for (may, fits) in [Some(some), last].into_iter().flatten() {
+        if let Some(best) = ways.first(may, fits)? {
+            return Ok(Some(rotated(brep, a, best, &look, complete)));
+        }
+        if look.has_ended() {
+            return Ok(Some(not_all(no_fit)));
         }
     }
-    if is_reached {
+    if is_reached && complete {
         return Ok(None);
     }
-    let sets = match found {
+    let sets = match sets {
         Some(sets) => sets,
-        None => smallest(&look, &fit)?,
+        None => smallest(&look, &fit, &all)?,
     };
-    none(brep, &look, &fit, no_fit, sets).map(Some)
+    none(brep, &look, &fit, no_fit, (all, sets)).map(Some)
+}
+
+/// The ways with one setup, and those with one side and then the one opposite to it.
+struct Ways<'l, 'p> {
+    look: &'l Look<'p>,
+    fit: &'l [V],
+    one: Vec<Way>,
+    /// Looked at only when no side alone helps.
+    two: Vec<Way>,
+}
+
+impl<'l, 'p> Ways<'l, 'p> {
+    fn new(look: &'l Look<'p>, fit: &'l [V]) -> Self {
+        let others = fit.iter().filter(|d| **d != six_axes()[0]);
+        Ways {
+            look,
+            fit,
+            one: others.map(|d| look.way(&[*d])).collect(),
+            two: Vec::new(),
+        }
+    }
+
+    /// The best way that `fits` takes, of those that the quick look `may` leaves: one side before two.
+    fn first(
+        &mut self,
+        may: &dyn Fn(&Glance) -> bool,
+        fits: &dyn Fn(&Analysis) -> bool,
+    ) -> Result<Option<(&[V], &Analysis)>, String> {
+        self.look.check_all(&mut self.one, may)?;
+        if best(&self.one, fits).is_some() {
+            return Ok(best(&self.one, fits));
+        }
+        if self.two.is_empty() && !self.look.has_ended() {
+            // A side and its opposite one fit alike, so they stand beside each other.
+            self.two = self.fit.chunks(2).map(|d| self.look.way(d)).collect();
+        }
+        self.look.check_all(&mut self.two, may)?;
+        Ok(best(&self.two, fits))
+    }
 }
 
 /// The best of the checked ways that `fits` takes: the part is held in each setup, then the highest score,
@@ -115,8 +148,24 @@ fn best<'w>(all: &'w [Way], fits: &dyn Fn(&Analysis) -> bool) -> Option<(&'w [V]
     }))
 }
 
-/// The hint to rotate the part as the check `to` from `ups` has it; `a` is the check from the top.
-fn rotated(brep: &Brep, a: &Analysis, (ups, to): (&[V], &Analysis), look: &Look) -> Rotation {
+/// The hint when the time was over before a way was found.
+fn not_all(no_fit: Vec<String>) -> Rotation {
+    Rotation {
+        text: sentences(&[too_large(&no_fit), ended(false)]),
+        no_fit,
+        ..Rotation::default()
+    }
+}
+
+/// The hint to rotate the part as the check `to` from `ups` has it; `a` is the check from the top, and
+/// `complete` is false when a set of sides that does better may have been missed.
+fn rotated(
+    brep: &Brep,
+    a: &Analysis,
+    (ups, to): (&[V], &Analysis),
+    look: &Look,
+    complete: bool,
+) -> Rotation {
     let sides = labels(ups);
     let faces = unreached(to);
     let verdict = &to.verdict;
@@ -136,22 +185,31 @@ fn rotated(brep: &Brep, a: &Analysis, (ups, to): (&[V], &Analysis), look: &Look)
         tr!("sideup.made", verdict = verdict)
     };
     let gone = super::gone(a, to);
+    let no_fit = labels(&look.sides().1);
+    let complete = complete && !look.has_ended();
+    let text = [
+        head,
+        then,
+        hold_text(to),
+        too_large(&no_fit),
+        ended(complete),
+    ];
     Rotation {
         made: is_made(to),
         verdict: verdict.clone(),
         directions: names(ups),
         gone_text: (!gone.is_empty()).then(|| tr!("sideup.gone", n = gone.len())),
-        text: sentences(&[head, then, hold_text(to), ended(look)]),
+        text: sentences(&text),
         sides,
         faces,
         gone,
         needs: None,
-        no_fit: labels(&look.sides().1),
-        complete: !look.has_ended(),
+        no_fit,
+        complete,
     }
 }
 
-/// No side and no two opposite sides help: what stays out of reach from every side of `fit`, and the
+/// No side and no two opposite sides help: what stays out of reach from every side of `fit` (`all`), and the
 /// smallest set of them that makes the rest, or why none does, as `sets` has it. With the sides `no_fit` up
 /// the part does not fit the machine: then the text speaks of the other sides.
 fn none(
@@ -159,24 +217,21 @@ fn none(
     look: &Look,
     fit: &[V],
     no_fit: Vec<String>,
-    Sets { all, best }: Sets,
+    (all, sets): (Glance, Sets),
 ) -> Result<Rotation, String> {
-    let mut text = vec![t("sideup.none").to_string()];
-    if !no_fit.is_empty() {
-        text.push(tr!("sideup.no_fit", sides = no_fit.join(", ")));
-    }
+    let mut text = vec![t("sideup.none").to_string(), too_large(&no_fit)];
     if !all.open.is_empty() {
         let id = ["sideup.none.faces_left", "sideup.none.faces"][usize::from(no_fit.is_empty())];
         text.push(tr!(id, faces = super::places(brep, &all.open)));
     }
     let mut needs = None;
-    let set = match best {
+    let set = match sets.best {
         Some((sides, None)) => look.check(&sides)?.map(|a| (sides, a)),
         Some((sides, Some(a))) => Some((sides, a)),
         None => None,
     };
     // Also when only two opposite sides fit, which were tried before: what stops the part is named.
-    if set.is_none() && !look.has_ended() {
+    if set.is_none() && sets.complete && !look.has_ended() {
         if let Some(every) = look.check(fit)?.filter(is_stopped) {
             let id =
                 ["sideup.none.never_left", "sideup.none.never"][usize::from(no_fit.is_empty())];
@@ -201,41 +256,42 @@ fn none(
             verdict: a.verdict,
         });
     }
-    text.push(ended(look));
+    let complete = sets.complete && !look.has_ended();
+    text.push(ended(complete));
     Ok(Rotation {
         text: sentences(&text),
         faces: all.open,
         needs,
         no_fit,
-        complete: !look.has_ended(),
+        complete,
         ..Rotation::default()
     })
 }
 
 /// What the sets of sides give.
 struct Sets {
-    /// The quick look from all the sides that fit.
-    all: Glance,
     /// The set to name, with its check; without one when the quick look says that it is stopped.
     best: Option<(Vec<V>, Option<Analysis>)>,
+    /// Each set was checked or ruled out, or a smaller one was found.
+    complete: bool,
 }
 
 impl Sets {
-    /// Nothing stops the part from the sides of the set.
-    fn is_made(&self) -> bool {
+    /// The set makes the whole part: a tool reaches every place, and nothing else stops it.
+    fn make_all(&self) -> bool {
         let check = self.best.as_ref().and_then(|(_, a)| a.as_ref());
-        check.is_some_and(|a| !is_stopped(a))
+        check.is_some_and(is_made)
     }
 }
 
-/// The smallest set of the sides `fit` from which a tool reaches all that it reaches from any of them and
-/// nothing else stops the part; the smallest that reaches so much when each of them is stopped. No smaller
+/// The smallest set of the sides `fit` from which a tool reaches all that it reaches from any of them (`all`)
+/// and nothing else stops the part; the smallest that reaches so much when each of them is stopped. No smaller
 /// set does as well: each was ruled out by the quick look or by its own check. One that holds the part in
 /// each setup comes before one of the same size that does not.
-fn smallest(look: &Look, fit: &[V]) -> Result<Sets, String> {
-    let all = look.glance(fit);
+fn smallest(look: &Look, fit: &[V], all: &Glance) -> Result<Sets, String> {
+    let found = |best, complete| Ok(Sets { best, complete });
     if all.blocked {
-        return Ok(Sets { all, best: None });
+        return found(None, true);
     }
     let mut stopped = None;
     let mut left = MOST_SETS;
@@ -258,25 +314,23 @@ fn smallest(look: &Look, fit: &[V]) -> Result<Sets, String> {
                 let checked = if may { look.check(&sides)? } else { None };
                 let Some(a) = checked else {
                     // Not all were checked, so nothing is said of the others.
-                    look.end();
-                    return Ok(Sets { all, best: free });
+                    return found(free, false);
                 };
                 left -= 1;
                 if is_stopped(&a) {
                     stopped.get_or_insert((sides, Some(a)));
                 } else if not_held(&a).is_empty() {
-                    let best = Some((sides, Some(a)));
-                    return Ok(Sets { all, best });
+                    return found(Some((sides, Some(a))), true);
                 } else {
                     free.get_or_insert((sides, Some(a)));
                 }
             }
         }
         if free.is_some() {
-            return Ok(Sets { all, best: free });
+            return found(free, true);
         }
     }
-    Ok(Sets { all, best: stopped })
+    found(stopped, true)
 }
 
 /// The sets of `size` of the six sides that are not two opposite ones, those with the top first.
@@ -296,6 +350,14 @@ fn labels(sides: &[V]) -> Vec<String> {
     sides.iter().map(|d| label(*d)).collect()
 }
 
+/// The sides with which the part is larger than the machine, as a sentence; empty when there is none.
+fn too_large(sides: &[String]) -> String {
+    if sides.is_empty() {
+        return String::new();
+    }
+    tr!("sideup.no_fit", sides = sides.join(", "))
+}
+
 /// The sides on which nothing holds the part, as a sentence; empty when there is none.
 fn hold_text(a: &Analysis) -> String {
     let free = not_held(a);
@@ -306,7 +368,7 @@ fn hold_text(a: &Analysis) -> String {
 }
 
 /// That not every way was tried, when that is so.
-fn ended(look: &Look) -> String {
-    let id = look.has_ended().then_some("sideup.ended");
+fn ended(complete: bool) -> String {
+    let id = (!complete).then_some("sideup.ended");
     id.map(|id| t(id).to_string()).unwrap_or_default()
 }

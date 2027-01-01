@@ -137,6 +137,18 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
     let named: Vec<String> = serde_json::from_value(hint["no_fit"].clone()).unwrap_or_default();
     let over: Vec<String> = over.iter().map(|d| label(*d)).collect();
     say(named == over, format!("{text} | larger with {over:?}"));
+    let words = format!("machine travel with this side up: {}.", over.join(", "));
+    say(
+        over.is_empty() || text.contains(&words),
+        format!("{text} | without {words}"),
+    );
+    // Whatever a hint leaves open, a corner or a place out of reach: only when no set of sides makes the whole
+    // part. A hint that names such a set is held against the smaller ones below.
+    let is_whole = hint["needs"]["made"] == true && faces.is_empty();
+    if hint["made"] != true && !is_whole {
+        let set = any_set();
+        say(set.is_none(), format!("{text} | but {set:?} makes it"));
+    }
     if !directions.is_empty() {
         let set = parse_directions(directions).expect("directions");
         say(within(&set), format!("{text} | larger than the machine"));
@@ -153,20 +165,10 @@ pub fn untrue(b: &Brep, a: &Analysis, hint: &Value, s: &Settings) -> Vec<String>
             real.setups == set.len(),
             format!("{text} | {}", real.setups_text),
         );
-        // "Cannot be made" is said of a side only when no set of sides makes the part.
-        if stops(&real) {
-            let set = any_set();
-            say(set.is_none(), format!("{text} | but {set:?} makes it"));
-        }
         return out;
     }
     let way = one_way(&made);
     say(way.is_none(), format!("{text} | but {way:?} makes it"));
-    let words = format!("machine travel with this side up: {}.", over.join(", "));
-    say(
-        over.is_empty() || text.contains(&words),
-        format!("{text} | without {words}"),
-    );
     let six = from(b, &fit, free);
     say(open(&six) == faces, format!("{text} | {:?}", open(&six)));
     let needs = &hint["needs"];
