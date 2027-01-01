@@ -27,6 +27,9 @@ pub struct SharpBend {
     /// True when the outside is a round about the inside edge, which only a bend has. A square
     /// outside corner can also be milled, so it counts only in a part with another bend.
     pub round: bool,
+    /// The outside of the bend: the round faces about the inside edge, and each pair of planes that
+    /// meet at a square corner behind it.
+    pub outside: Vec<Vec<usize>>,
 }
 
 /// The two plane faces of a straight edge that are not in one plane.
@@ -58,31 +61,34 @@ pub fn sharp(brep: &Brep, t: f64) -> Vec<SharpBend> {
             continue;
         }
         let d = edge_dir(e);
-        let round = brep.faces.iter().any(|f| {
+        let about = brep.faces.iter().filter(|f| {
             f.kind == "cylinder"
                 && f.concave == Some(false)
                 && f.radius.is_some_and(|r| (r - t).abs() <= near)
                 && f.axis.is_some_and(|x| dot(unit(x), d).abs() > 0.999)
                 && f.origin.is_some_and(|o| off_line(o, e) <= near)
         });
+        let rounds: Vec<Vec<usize>> = about.map(|f| vec![f.id]).collect();
         // `f` is the other side of the sheet behind the flat `of`
         let behind = |f: &Face, of: &Face| {
             dot(unit(f.normal), unit(of.normal)) < -0.999
                 && f.origin
                     .is_some_and(|o| (dot(sub(e.mid, o), unit(of.normal)) - t).abs() <= near)
         };
-        let square = || {
-            brep.edges.iter().any(|o| {
-                flats(brep, o).is_some_and(|(x, y)| {
-                    (behind(x, a) && behind(y, b)) || (behind(x, b) && behind(y, a))
-                })
-            })
-        };
-        if round || square() {
+        let square = brep.edges.iter().filter_map(|o| {
+            let (x, y) = flats(brep, o)?;
+            let fits = (behind(x, a) && behind(y, b)) || (behind(x, b) && behind(y, a));
+            fits.then(|| vec![x.id, y.id])
+        });
+        let round = !rounds.is_empty();
+        let mut outside = rounds;
+        outside.extend(square);
+        if !outside.is_empty() {
             out.push(SharpBend {
                 faces: [a.id, b.id],
                 at: e.mid,
                 round,
+                outside,
             });
         }
     }

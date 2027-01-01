@@ -3,7 +3,8 @@
 //! polylines, so the faces meet without gaps. Provenance: our own code on the textbook method
 //! (parameter-space constrained Delaunay triangulation); the `spade` crate triangulates.
 
-use crate::uvloop::{clearance, closed_loop, densify, inside, open_poles};
+use crate::uvloop::{clearance, closed_loop, densify, grid, inside, open_poles};
+use crate::whole::range_loop;
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 
@@ -21,6 +22,10 @@ pub trait Chart {
     fn normal(&self, u: f64, v: f64) -> V;
     /// The period of u and of v, when the surface closes on itself.
     fn periods(&self) -> (Option<f64>, Option<f64>);
+    /// The whole range of (u, v), when it has an end on every side.
+    fn range(&self) -> Option<((f64, f64), (f64, f64))> {
+        None
+    }
     /// Factors for u and v before the triangulation (a ruled direction is pressed flat so
     /// that the triangles run along it), and the steps of the interior grid (None: no grid
     /// lines in that direction).
@@ -202,7 +207,8 @@ pub struct FaceMesh {
 /// The (u, v) of one boundary loop's points.
 type UvLoop = Vec<(f64, f64)>;
 
-/// Triangulates a face from its boundary loops (3D points, in loop order, not closed).
+/// Triangulates a face from its boundary loops (3D points, in loop order, not closed). A face with
+/// no loop is the whole of a closed surface (whole.rs).
 pub fn mesh_face(
     chart: &dyn Chart,
     loops: &[Vec<V>],
@@ -233,8 +239,15 @@ pub fn mesh_face(
             uv_loops.push(out);
         }
     }
-    if uv_loops.is_empty() {
+    // A boundary whose loops came to nothing is no boundary, and not that of the whole surface.
+    let whole = loops.is_empty();
+    if uv_loops.is_empty() && !whole {
         return Err("the face has no boundary".into());
+    }
+    if whole {
+        let (lp, uvs) = range_loop(chart, tol).ok_or("the face has no boundary")?;
+        kept.push(lp);
+        uv_loops.push(uvs);
     }
     let (mut lo, mut hi) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
     for q in uv_loops.iter().flatten() {
@@ -251,15 +264,15 @@ pub fn mesh_face(
     // would leave long triangles between it and the grid that cut through a curved face: the
     // segment gets points at the grid step, on its straight chord (so the neighbour face, which
     // has the same chord, meets it without a gap).
-    let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = if lay.ustep.is_some() || lay.vstep.is_some()
-    {
-        kept.iter()
-            .zip(&uv_loops)
-            .map(|(lp, uvs)| densify(lp, uvs, (lay.ustep, lay.vstep), chart.freeform()))
-            .unzip()
-    } else {
-        (kept, uv_loops)
-    };
+    let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) =
+        if !whole && (lay.ustep.is_some() || lay.vstep.is_some()) {
+            kept.iter()
+                .zip(&uv_loops)
+                .map(|(lp, uvs)| densify(lp, uvs, (lay.ustep, lay.vstep), chart.freeform()))
+                .unzip()
+        } else {
+            (kept, uv_loops)
+        };
     let at = |q: (f64, f64)| (q.0 * lay.su, q.1 * lay.sv);
     let scaled: Vec<Vec<(f64, f64)>> = uv_loops
         .iter()
@@ -379,17 +392,4 @@ fn unwrap(x: f64, near: f64, period: Option<f64>) -> f64 {
         Some(p) if p > 0.0 => x + ((near - x) / p).round() * p,
         _ => x,
     }
-}
-
-/// Grid values strictly between `lo` and `hi`; with `ends`, also `lo` and `hi` (a grid line in
-/// the other direction then has points on the edge of the box, which the clearance test drops).
-fn grid(lo: f64, hi: f64, step: Option<f64>, ends: bool) -> Vec<f64> {
-    let Some(step) = step.filter(|s| *s > 0.0) else {
-        return if ends { vec![lo, hi] } else { Vec::new() };
-    };
-    let n = (((hi - lo) / step).ceil() as usize).clamp(1, 400);
-    (0..=n)
-        .map(|i| lo + (hi - lo) * i as f64 / n as f64)
-        .filter(|x| ends || (*x > lo && *x < hi))
-        .collect()
 }

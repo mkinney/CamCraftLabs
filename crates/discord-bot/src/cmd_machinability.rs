@@ -72,10 +72,13 @@ pub fn answer(name: &str, bytes: &[u8]) -> String {
         0 => "No findings.".to_string(),
         n => format!("{n} finding(s), most serious first."),
     };
-    let head = format!(
-        "`{name}`: score {:.0} ({}), {}. {count}\n",
-        a.score, a.verdict, a.setups_text
-    );
+    // With a face that could not be read there is no score, and the text of the setups says why.
+    let score = if a.unread.is_empty() {
+        format!("score {:.0} ({})", a.score, a.verdict)
+    } else {
+        a.verdict.clone()
+    };
+    let head = format!("`{name}`: {score}, {}. {count}\n", a.setups_text);
     file_answer(&head, &found)
 }
 

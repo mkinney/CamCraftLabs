@@ -35,8 +35,12 @@ pub fn find(brep: &Brep) -> Option<OtherWay> {
     ends.sort_by(|a, b| b.area.total_cmp(&a.area));
     let (lo, hi) = brep.bbox();
     let middle = scale(add(lo, hi), 0.5);
+    // A ball or a ring has neither: it is tried along the three axes of the drawing.
+    let bare = round.is_empty() && ends.is_empty();
     let ends = ends.iter().take(TRIED).map(|f| (unit(f.normal), middle));
-    let mut all = axes.chain(ends);
+    let drawn = [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]].map(|axis| (axis, middle));
+    let drawn = drawn.into_iter().filter(|_| bare);
+    let mut all = axes.chain(ends).chain(drawn);
     let holes: Vec<_> = cyl::groups(brep)
         .into_iter()
         .filter(|g| g.is_hole())

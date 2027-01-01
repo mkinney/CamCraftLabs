@@ -105,7 +105,7 @@ fn a_turned_wall_that_leans_keeps_its_odd_angle() {
 fn a_side_that_the_plan_does_not_use_does_not_count() {
     let b = block(&outline(0.0, 0.0), &outline(0.0, 4.0));
     for turn in TURNS {
-        assert_eq!(rated(&b, &SIX, turn).setups, 1, "at {turn}");
+        assert_eq!(rated(&b, &SIX, turn).setups, Some(1), "at {turn}");
     }
     check("leans from the top", &b, &[Z], 1);
     check("leans from the top", &b, &SIX, 1);

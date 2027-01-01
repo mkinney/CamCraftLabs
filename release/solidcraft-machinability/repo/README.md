@@ -18,17 +18,31 @@ plugin's source code and its full guide are in CamCraftLabs.
 [mkinney/solidcraft-machinability](https://github.com/mkinney/solidcraft-machinability/issues/new/choose).
 Include the plugin version (Preferences > Plugins) and, if you can, the part (a `.step` file is enough).
 
-![A part rated in SolidCraft: score, setups and findings](docs/images/05-rated-score-and-findings.png)
+## Examples
 
-| | |
-|---|---|
-| ![Findings marked on the model](docs/cover.png) | ![Fix chosen: 8 of the 11 sharp corners rounded](docs/images/07-apply-fix-result.png) |
-| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the finding's corners as a normal undoable step: 8 of 11 here, and it says why 3 stay. The score stays 0: the part's other findings remain. |
-| ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
-| A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
+The folder [examples](examples/README.md) has small made-up parts to try the plugin with, each as a
+SolidCraft design and a STEP file. Here are three of them.
 
-The pictures in this README are from SolidCraft 0.68.0 (macOS) with the plugin at v0.4.0, except
-**Install from URL**, which is from an earlier version.
+### A pocket with sharp inside corners
+
+![A tray with a square pocket. The walls of the pocket are blue. The panel says: can't be made yet, sharp inside corner, 4 places.](examples/2-sharp-pocket.png)
+
+A round end mill cannot cut the four sharp corners, and **Fix this** in the panel's tab **Fix** rounds
+them all in one step.
+
+### A deep, narrow slot
+
+![A block with a narrow slot in the top. The walls of the slot are blue. The panel says: deep and narrow pocket or slot.](examples/3-deep-slot.png)
+
+The slot is 5 times as deep as it is wide, and **Fix this** widens it for a stiffer, common end mill.
+
+### Four holes
+
+![A block with four holes in a row. The small one is blue. The panel lists a deep hole, and a hole whose diameter is not a common drill size.](examples/5-holes.png)
+
+One hole is too deep for its size, and one is not the size of a common drill.
+
+**[All examples, with their files, the scores and the parts after the change](examples/README.md)**
 
 ## Install in SolidCraft
 
@@ -74,6 +88,11 @@ GitHub lists for it. To pin a version, add it to the name:
 the URL is not checked against it, so the screen says "Not in the Workshop, not reviewed". (The Mac
 App Store build of SolidCraft installs plugins from a file only.)
 
+![Install from URL with mkinney/solidcraft-machinability typed in](docs/images/02-install-from-github.png)
+
+The two pictures of the install are older than the plugin: the install screen is from SolidCraft 0.68.0
+(macOS) with the plugin at v0.4.0, and **Install from URL** is from an earlier version.
+
 ## Use it
 
 1. Open a design.
@@ -87,8 +106,9 @@ App Store build of SolidCraft installs plugins from a file only.)
    **Machinability** panel opens on the right with the score, the verdict, the setups and the
    findings. If the list is cut off, make the panel taller, or close or fold a panel that stands
    beside it in the same column.
-4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
-   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
+4. The tab **Fix** shows one problem at a time, and **Fix this** does what its text says. The tab **All**
+   has the whole list: click a finding to select its faces in the model. For a sharp inside corner,
+   **Fix chosen** rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
    has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
    past the corner instead. For a hole or a
    small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,

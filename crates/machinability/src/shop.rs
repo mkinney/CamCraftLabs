@@ -45,12 +45,17 @@ pub fn face_numbers(a: &Analysis) -> Vec<Vec<String>> {
 /// The report of `a`; `faces[n]` names the faces of finding `n`. The part is the file name
 /// without its folder: a report goes to a shop, the folder does not.
 pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
-    let verdict = tr!(
-        "shop.verdict",
-        score = f0(a.score),
-        verdict = a.verdict,
-        problems = a.problems
-    );
+    let verdict = if a.unread.is_empty() {
+        tr!(
+            "shop.verdict",
+            score = f0(a.score),
+            verdict = a.verdict,
+            problems = a.problems
+        )
+    } else {
+        let verdict = crate::groups::capital(&a.verdict);
+        format!("{verdict}: {}{}", a.problems, crate::text::full_stop())
+    };
     let settings = vec![
         (tr!("shop.material"), a.material.clone()),
         (

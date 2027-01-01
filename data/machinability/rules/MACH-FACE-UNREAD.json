@@ -1,0 +1,18 @@
+{
+  "severity": "note",
+  "title": "Face not checked",
+  "why": "The program could not read this face of the file, so no check looked at it. What a tool can reach, and how thick, deep or wide a place is, can depend on this face, so that is not judged on the other faces either. There is a result only for a closed fold or a counterbore that does not touch this face, and for what the settings say by themselves. No score or size of the part is given.",
+  "source": "Own rule: a face that is not checked is named (CamCraftLabs#1630)",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Look at this face yourself: can a cutter reach it, and are there sharp inside corners or thin walls?",
+      "trade_off": "The program cannot tell you."
+    },
+    {
+      "fix": "Draw this face again in a simpler way, and check the part again.",
+      "trade_off": "The shape can change a little."
+    }
+  ],
+  "seeded_by": "../../machinability-web/tests/unread_damage.rs"
+}

@@ -3,18 +3,20 @@
 //! Provenance: our own code; the STEP parser and the B-rep conversion are the monstertruck-io
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
-use crate::chart::{GenericChart, cylinder_chart, normal_at, plane_chart, torus_tube};
+use crate::chart::normal_at;
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
-use crate::mesh::{self, Chart};
+use crate::mesh;
 pub use crate::read_error::ReadError;
-use crate::surfaces::{surface_kind, surface_name, unread_surface};
-use machinability::brep::{Brep, Edge, Face};
-use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
+use crate::shell_audit::{self, Kept, Outcome};
+use crate::surfaces::{Entities, bare, shell_faces, surface_name, unread_surfaces};
+use crate::{shell_face, stand_in, voids};
+use machinability::brep::{Brep, Edge, UNREAD};
+use machinability::geom::{V, cross, dot, scale};
 use monstertruck_io::step::load::Table;
 use monstertruck_io::step::load::step_geometry::{
-    BoundedCurve, Curve3D, ElementarySurface, ParametricCurve, Point3, Surface,
+    BoundedCurve, Curve3D, ParametricCurve, Point3, Surface,
 };
-use monstertruck_topology::compress::{CompressedEdgeIndex, CompressedShell};
+use monstertruck_topology::compress::CompressedShell;
 
 /// Largest STEP text that the page reads (bytes); larger files get a clean error.
 pub const MAX_STEP_BYTES: usize = 64 * 1024 * 1024;
@@ -103,6 +105,39 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
 /// [`read_within`], stopped at the first face that takes the mesh over `most` triangles, so that
 /// a small file of many large faces does not use up the memory first (CamCraftLabs#760).
 pub fn read_capped(text: &str, deflection: f64, most: usize) -> Result<Brep, ReadError> {
+    let limits = Limits {
+        most,
+        stand_ins: false,
+    };
+    read_with(text, deflection, limits)
+}
+
+/// The part for a rating (CamCraftLabs#1630): as [`read`], but a face that cannot be read does not
+/// refuse the part. Its place is closed by a stand-in of the kind [`UNREAD`], about which the
+/// analysis says only that it is not checked. For nothing that measures or changes the part. When the
+/// edges round such a face are in doubt too, or a face is missing beside it, the part is refused.
+pub fn read_to_rate(text: &str) -> Result<Brep, ReadError> {
+    let limits = Limits {
+        most: MAX_TRIANGLES,
+        stand_ins: true,
+    };
+    read_with(text, DEFLECTION, limits)
+}
+
+/// Why a file with a face that is not read is refused, and not rated without this face.
+const DOUBT: &str = "The part cannot be rated without this face, because another face is missing too, \
+                     or an edge does not lie on the faces that it joins";
+
+/// What a reading takes.
+#[derive(Clone, Copy)]
+struct Limits {
+    /// The most triangles.
+    most: usize,
+    /// A face that cannot be read gets a stand-in.
+    stand_ins: bool,
+}
+
+fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadError> {
     if !(deflection.is_finite() && deflection > 0.0) {
         return Err("the mesh deflection must be a length above 0".into());
     }
@@ -134,10 +169,15 @@ pub fn read_capped(text: &str, deflection: f64, most: usize) -> Result<Brep, Rea
     }
     // A face on a surface kind that the reader does not take is named with its kind, before
     // the conversion fails on it with a bare lookup error.
-    if let Some(e) = unread_surface(text) {
-        return Err(e.into());
+    let plain = bare(text);
+    let entities = Entities::new(&plain);
+    let refused = unread_surfaces(&entities);
+    if let Some((_, e)) = refused.first().filter(|_| !limits.stand_ins) {
+        return Err(e.clone().into());
     }
-    let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
+    let planes = (!refused.is_empty()).then(|| stand_in::planes(text, &plain, &entities));
+    let table = Table::from_step(planes.as_deref().unwrap_or(text))
+        .map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
     ids.sort_unstable();
     if ids.is_empty() {
@@ -149,28 +189,47 @@ pub fn read_capped(text: &str, deflection: f64, most: usize) -> Result<Brep, Rea
         faces: Vec::new(),
         edges: Vec::new(),
     };
+    let mut shells = Vec::new();
+    // The faces that the file lists, and those of them that were not read.
+    let (mut listed, mut unread) = (0, refused.clone());
     for id in ids {
         let Some(shell) = table.shell.get(&id) else {
             continue;
         };
-        let cs = table
-            .to_compressed_shell(shell)
-            .map_err(|e| format!("shell #{id} cannot be converted: {e}"))?;
-        add_shell(&mut b, &cs, k, deflection, most)?;
+        let kept = shell_audit::convert(&table, id, shell, listed)?;
+        listed += kept.listed;
+        let base = b.faces.len();
+        unread.extend(add_shell(&mut b, &kept, k, deflection, limits, &refused)?);
+        shells.push((id, base..b.faces.len()));
     }
+    // With a face missing (CamCraftLabs#1656) the numbers of the page are not those of the file, and
+    // a face that was not read would be marked as another one.
+    let all_there = listed == b.faces.len() && listed == shell_faces(&entities).len();
+    if let Some((_, e)) = unread.first().filter(|_| !all_there) {
+        return Err(format!("{e}. {DOUBT}").into());
+    }
+    if b.faces.iter().all(|f| f.kind == UNREAD) {
+        return Err("no face of the part can be read".into());
+    }
+    voids::turn(&mut b, &shells, &entities);
     finish(&mut b);
     Ok(b)
 }
 
-type Shell = CompressedShell<Point3, Curve3D, Surface>;
+pub(crate) type Shell = CompressedShell<Point3, Curve3D, Surface>;
 
+/// Adds the faces and edges of a shell. Gives the faces whose surface does not fit their boundary, each
+/// with its number and the error; `refused` are those of a kind that is not read.
 fn add_shell(
     b: &mut Brep,
-    cs: &Shell,
+    kept: &Kept,
     k: f64,
     deflection: f64,
-    most: usize,
-) -> Result<(), ReadError> {
+    limits: Limits,
+    refused: &[(usize, String)],
+) -> Result<Vec<(usize, String)>, ReadError> {
+    let cs = &kept.shell;
+    let most = limits.most;
     let tol = deflection / k;
     // In a closed shell each step of an edge is a side of two triangles, so more than 3/2 steps
     // for each triangle that is allowed is over the cap before a face is meshed.
@@ -193,77 +252,46 @@ fn add_shell(
         .map(|e| edge_points(&e.curve, tol * 0.01))
         .collect();
     let base = b.faces.len();
-    for (i, f) in cs.faces.iter().enumerate() {
+    let mut outcomes = Vec::with_capacity(cs.faces.len());
+    let (mut unfit, mut first) = (Vec::new(), None);
+    for (i, (f, number)) in cs.faces.iter().zip(&kept.numbers).enumerate() {
         let id = base + i;
-        let loops = face_loops(&f.boundaries, &polylines);
-        let sign = if f.orientation { 1.0 } else { -1.0 };
-        let kind = surface_kind(&f.surface);
-        let chart: Box<dyn Chart + '_> = match &f.surface {
-            Surface::ElementarySurface(ElementarySurface::Plane(pl)) => Box::new(plane_chart(pl)),
-            Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
-                Box::new(cylinder_chart(c, &f.surface)?)
+        let kind = refused.iter().find(|(n, _)| n == number);
+        let read = match kind {
+            Some((_, e)) => Err((Outcome::Kind, e.clone())),
+            None => {
+                let alone = kept.listed == 1;
+                shell_face::read(id, (f, alone), (&polylines, &fine), k, tol).map_err(|e| {
+                    let name = surface_name(&f.surface);
+                    (Outcome::Unfit, format!("face {number} ({name}): {e}"))
+                })
             }
-            // How far an edge of the file may lie off its face does not follow the mesh asked for.
-            _ => Box::new(GenericChart::new(&f.surface, DEFLECTION / k)),
         };
-        let m = mesh::mesh_face(chart.as_ref(), &loops, sign, tol)
-            .map_err(|e| format!("face {id} ({}): {e}", surface_name(&f.surface)))?;
-        triangles += m.triangles.len();
+        let (face, outcome) = match read {
+            Ok(face) => (face, Outcome::Read),
+            Err((_, e)) if !limits.stand_ins => return Err(e.into()),
+            Err((outcome, e)) => {
+                first.get_or_insert_with(|| e.clone());
+                if outcome == Outcome::Unfit {
+                    unfit.push((*number, e));
+                }
+                let loops = shell_face::loops(&f.boundaries, &polylines);
+                (stand_in::face(id, &loops, k), outcome)
+            }
+        };
+        outcomes.push(outcome);
+        triangles += face.triangles.len();
         if triangles > most {
             return Err(ReadError::TooLarge { most });
         }
-        let vertices: Vec<V> = m.vertices.iter().map(|v| scale(*v, k)).collect();
-        let mut face = Face {
-            tolerance: 0.0,
-            id,
-            kind: kind.into(),
-            area: 0.0,
-            normal: [0.0; 3],
-            origin: None,
-            axis: None,
-            radius: None,
-            concave: None,
-            vertices,
-            triangles: m.triangles,
-        };
-        let (area, nsum, big) = face_sums(&face);
-        // Planes and cylinders: exact from the fine boundary; freeform faces: integrated over
-        // the surface in (u, v) (CamCraftLabs#258); else the mesh area.
-        face.area = mesh::boundary_area(chart.as_ref(), &face_loops(&f.boundaries, &fine))
-            .or(m.area)
-            .map(|a| a * k * k)
-            .unwrap_or(area);
-        // A freeform face takes the surface normal at the middle of its (u, v) box, as the
-        // OpenCascade reader does: the largest triangle of a curved wall leans by its chord
-        // error, and a wall that leans down reads as an overhang (CamCraftLabs#258).
-        let mid = m.mid_normal;
-        face.normal = match kind {
-            "plane" => unit(nsum),
-            "cylinder" => big.1,
-            _ if len(mid) > 1e-12 && mid.iter().all(|x| x.is_finite()) => unit(mid),
-            _ => big.1,
-        };
-        if let Surface::ElementarySurface(ElementarySurface::Plane(pl)) = &f.surface {
-            face.origin = Some(scale(p(pl.origin()), k));
-        }
-        if let Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) = &f.surface {
-            let ch = cylinder_chart(c, &f.surface)?;
-            let (o, a) = (scale(ch.o, k), ch.axis);
-            face.origin = Some(o);
-            face.axis = Some(a);
-            face.radius = Some(ch.r * k);
-            // a hole or pocket wall when the outward normal points to the axis
-            let d = sub(big.2, o);
-            let radial = sub(d, scale(a, dot(d, a)));
-            face.concave = Some(dot(radial, big.1) < 0.0);
-        }
-        // The round that a torus is (CamCraftLabs#1081).
-        if let Some((r, away)) = torus_tube(&f.surface) {
-            face.radius = Some(r * k);
-            face.concave = Some(away != f.orientation);
-        }
         b.faces.push(face);
     }
+    if let Some(e) = first
+        && !shell_audit::is_sound(cs, &outcomes, &polylines, DEFLECTION / k)
+    {
+        return Err(format!("{e}. {DOUBT}").into());
+    }
+    stand_in::turn(&mut b.faces[base..]);
     // Edges with exactly two faces (a seam edge has one face twice and is left out).
     let mut owners: Vec<Vec<usize>> = vec![Vec::new(); cs.edges.len()];
     for (i, f) in cs.faces.iter().enumerate() {
@@ -300,29 +328,7 @@ fn add_shell(
             normals,
         });
     }
-    Ok(())
-}
-
-/// The boundary loops of a face as 3D points (not closed), from the edge polylines.
-fn face_loops(boundaries: &[Vec<CompressedEdgeIndex>], polylines: &[Vec<V>]) -> Vec<Vec<V>> {
-    boundaries
-        .iter()
-        .map(|bd| {
-            let mut pts = Vec::new();
-            for ei in bd {
-                let Some(line) = polylines.get(ei.index) else {
-                    continue;
-                };
-                let mut seg = line.clone();
-                if !ei.orientation {
-                    seg.reverse();
-                }
-                seg.pop(); // the next edge starts here
-                pts.extend(seg);
-            }
-            pts
-        })
-        .collect()
+    Ok(unfit)
 }
 
 /// Points of an edge curve from its start to its end, by the mesh tolerance and angle.
@@ -335,28 +341,6 @@ fn edge_points<C: BoundedCurve + ParametricCurve<Point = Point3>>(c: &C, tol: f6
     (0..=n)
         .map(|i| p(c.subs(t0 + (t1 - t0) * i as f64 / n as f64)))
         .collect()
-}
-
-/// Area, area-weighted normal sum, and the largest triangle (area, unit normal, centre).
-fn face_sums(f: &Face) -> (f64, V, (f64, V, V)) {
-    let (mut area, mut nsum, mut big) = (0.0, [0.0; 3], (0.0, [0.0; 3], [0.0; 3]));
-    for t in &f.triangles {
-        let (Some(a), Some(b), Some(c)) = (
-            f.vertices.get(t[0]),
-            f.vertices.get(t[1]),
-            f.vertices.get(t[2]),
-        ) else {
-            continue;
-        };
-        let x = cross(sub(*b, *a), sub(*c, *a));
-        let l = len(x) / 2.0;
-        area += l;
-        nsum = add(nsum, scale(x, 0.5));
-        if l > big.0 {
-            big = (l, unit(x), scale(add(add(*a, *b), *c), 1.0 / 3.0));
-        }
-    }
-    (area, nsum, big)
 }
 
 /// Volume from the closed mesh; when the mesh came out inside-out, every face is turned.

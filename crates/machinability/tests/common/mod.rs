@@ -160,10 +160,11 @@ pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Ve
             seen.join("\n")
         ));
     }
-    if a.setups as u64 != want["setups"].as_u64().expect("setups") {
+    if a.setups.map(|n| n as u64) != want["setups"].as_u64() {
         fails.push(format!(
             "{name}: setups {} {:?}",
-            a.setups, a.setup_directions
+            a.setups.unwrap_or_default(),
+            a.setup_directions
         ));
     }
     let (lo, hi) = (
