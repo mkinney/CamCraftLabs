@@ -19,13 +19,15 @@ cargo build -p moldability-web --release --target wasm32-unknown-unknown --locke
 rm -rf "$out"
 mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/moldability_web.wasm "$out/moldability_web.wasm"
-cp "$here"/web/index.html "$here"/web/app.js "$here"/web/design-file.js "$here"/web/mold-files.js "$here"/web/mold-settings.js "$here"/web/pour.js "$here"/web/presses.js "$here"/web/mold.css "$out/"
+cp "$here"/web/index.html "$here"/web/app.js "$here"/web/catalogs.js "$here"/web/design-file.js "$here"/web/mold-files.js "$here"/web/mold-settings.js "$here"/web/pour.js "$here"/web/presses.js "$here"/web/mold.css "$out/"
 # The table of the injection presses, from data/mold (CamCraftLabs#1672).
 python3 -I "$here/presses.py" page "$out/index.html"
-for f in bidi boxes camera clean design-step dropzone edges file-name files findings fullscreen gestures glue link list palette theme view viewbar; do
+for f in bidi boxes camera clean design-step dropzone edges file-name files findings fullscreen gestures glue i18n language link list page-text palette sketch-text theme view viewbar; do
   cp "$shared/$f.js" "$out/$f.js"
 done
 cp "$shared/style.css" "$out/style.css"
+# The words of the page in each language (CamCraftLabs#1676): page-<language>.json.
+python3 -I scripts/page-text/page_texts.py build moldability-web "$out"
 # The example parts of the two buttons: test parts of the checks (data/mold/expected.json).
 cp data/mold/parts/undercut.step data/mold/parts/boss.step "$out/"
 echo "built $out"

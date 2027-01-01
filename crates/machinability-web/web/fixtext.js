@@ -2,6 +2,8 @@
 // when the fix is done, and the reason, the next step and the radius to try again with when it is
 // refused. Original code; no DOM here, so Node tests it directly (fixtext.test.mjs).
 
+import { t, tn } from "./i18n.js";
+
 // The one rule with a fix on the page (CamCraftLabs#264).
 export const FIX_RULE = "MACH-SHARP-CORNER";
 
@@ -9,12 +11,12 @@ export const FIX_RULE = "MACH-SHARP-CORNER";
 // button and the card buttons are shown only then.
 export const hasFixFinding = (findings) => (findings ?? []).some((f) => f.rule_id === FIX_RULE);
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
 // The line of a fix that is done: `name` the changed file, `o` the answer's outcome, `left` the
 // number of findings of the changed part.
 export function doneText(name, o, left) {
-  return `${name}: ${plural(o.corners, "corner")} rounded with R${Number(o.radius.toFixed(2))}; ${plural(o.gone.length, "finding")} gone, ${left} left.`;
+  const corners = tn(o.corners, "{n} corner", "{n} corners");
+  const findings = tn(o.gone.length, "{n} finding", "{n} findings");
+  return t("{name}: {corners} rounded with R{radius}; {findings} gone, {left} left.", { name, corners, radius: Number(o.radius.toFixed(2)), findings, left });
 }
 
 // A refused fix: {text, next, retry}. `text` names the file and the reason (with the radius tried
@@ -23,10 +25,10 @@ export function doneText(name, o, left) {
 export function refusal(name, r) {
   const fits = r.radius_fits;
   const retry = typeof fits === "number" && Number.isFinite(fits) && fits > 0 ? fits : null;
-  const text = `Cannot apply the fix to ${name}: ${r.error}. Nothing was changed.`;
+  const text = t("Cannot apply the fix to {name}: {error}. Nothing was changed.", { name, error: r.error });
   const next =
     retry !== null
-      ? `Try again with R${retry} (it goes in the Corner radius field), or round these corners in your CAD program.`
-      : "Round these corners in your CAD program, or with the SolidCraft plugin.";
+      ? t("Try again with R{radius} (it goes in the Corner radius field), or round these corners in your CAD program.", { radius: retry })
+      : t("Round these corners in your CAD program, or with the SolidCraft plugin.");
   return { text, next, retry };
 }

@@ -32,6 +32,10 @@ on:
       - "data/machinability/**"
       - "crates/moldability-web/**"
       - "crates/mold/**"
+      # The words of the two pages in each language (CamCraftLabs#1676).
+      - "scripts/page-text/**"
+      - "crates/moldability-plugin/locales/**"
+      - "crates/machinability-plugin/locales/**"
       - "data/mold/**"
       - "build-support/**"
       - "tools/solidcraft-parts/**"

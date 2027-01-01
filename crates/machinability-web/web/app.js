@@ -4,33 +4,37 @@
 // design is made into STEP in the browser first (CamCraftLabs#430, design-file.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
-import { apart } from "./bidi.js";
 import { nearAxes } from "./boxes.js";
+import { CATALOGS } from "./catalogs.js";
 import { cleanItem } from "./clean.js";
 import { INTENT_SET, PLUGIN_TIP, designToStep } from "./design-file.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
-import { isDesign, notChecked } from "./files.js";
+import { isDesign, kindsText, notChecked } from "./files.js";
 import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { showHoldWays } from "./holdways.js";
-import { RESULT_IDS, createLanguage } from "./language.js";
-import { createLinkFlow } from "./link.js";
+import { Told, live, say as sayIn, sentences, t, tn, told } from "./i18n.js";
+import { createLanguage, sharedLanguage, withLanguage } from "./language.js";
+import { createLinkFlow, pageAddress } from "./link.js";
 import { offerHardened, readOptions } from "./options.js";
 import { showOtherWays } from "./otherways.js";
+import { readPage } from "./page-text.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
-import { doneCard, fixTextBox, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
-import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
-import { cardWhat, fixPicks, fixTexts } from "./list.js";
+import { doneCard, fixButtons, reveal, showBusy, showFixed, showRefusal } from "./fixcard.js";
+import { FIX_RULE, hasFixFinding, refusal } from "./fixtext.js";
 import { createFullScreen } from "./fullscreen.js";
-import { createPicker }from "./machines.js";
+import { createPicker } from "./machines.js";
 import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
 const $ = (id) => document.getElementById(id);
+const say = (message) => sayIn($("status"), message); // a text, or what writes it in the chosen language
+// The words of index.html, read before anything changes the page (CamCraftLabs#1676).
+const showPage = readPage(document.body, document.querySelector("title"));
 
 let reader = null;
 let view = null;
@@ -47,43 +51,10 @@ let shown = null;
 // radius (src/fixweb.rs, machinability::fix).
 const RADIUS_FACTOR = 1.3;
 const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
-// Findings of one rule with the same measured value and limit are one problem in many places.
-const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
-
-function el(tag, className, text) {
-  const e = document.createElement(tag);
-  if (className) e.className = className;
-  if (text !== undefined && text !== null) e.textContent = text;
-  return e;
-}
-
-// The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
-// a card of list.js (one finding, or the places of a group); findings: all findings of the part.
-function fixButtons(card, findings) {
-  const texts = fixTexts(card, fixes);
-  const picks = fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b), FIX_RULE);
-  // Fixes that only SolidCraft makes, as text: holes, radii (CamCraftLabs#312), corner relief (#1285).
-  const more = texts.length ? fixTextBox(texts, picks.length > 0) : null;
-  if (!picks.length) return more;
-  // The buttons, and under them the outcome of the fix (CamCraftLabs#334).
-  const wrap = el("div", "fix-card");
-  const buttons = el("p", "fixes");
-  const box = outcomeBox();
-  for (const { text, pick } of picks) {
-    const b = el("button", "", text);
-    b.type = "button";
-    b.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const li = wrap.closest("li");
-      const at = li ? [...li.parentElement.children].indexOf(li) : 0;
-      applyFix(pick, { box, title: cardWhat(card), at });
-    });
-    buttons.append(b);
-  }
-  wrap.append(buttons, box);
-  if (more) wrap.append(more);
-  return wrap;
-}
+// What the status adds to the result of a design, or to a check of it that fails: functions, as the
+// language can change. They hold for the part until the next "Check again".
+const NO_NOTES = { done: () => "", failed: () => "" };
+let notes = NO_NOTES;
 
 // A part with no findings (CamCraftLabs#337): "No problems found.", the checks that ran and "Not checked"
 // (clean.js). The finding filters, the list's help and the key's lines about findings are hidden.
@@ -98,15 +69,17 @@ function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
   // A part with a face that could not be read has no score and no size; the setups text says why.
-  $("score-value").textContent = a.score === null ? "No score" : `Score ${Math.round(a.score)} of 100`;
+  $("score-value").textContent = a.score === null ? t("No score") : t("Score {score} of 100", { score: Math.round(a.score) });
   $("verdict").textContent = `(${a.verdict})`;
   showOtherWays(document, $("other-ways"), r);
-  $("setups").textContent =
-    `${apart(a.setups_text)}. ` +
-    (a.setup_plan_text ? `Plan: ${apart(a.setup_plan_text)}. ` : "") +
-    (a.bbox_size ? `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` : "") +
-    `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
-    (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
+  const unit = r.reader.mm_per_unit;
+  $("setups").textContent = sentences(
+    t("{text}.", { text: a.setups_text }),
+    a.setup_plan_text && t("Plan: {plan}.", { plan: a.setup_plan_text }),
+    a.bbox_size && t("Part size {size} mm.", { size: a.bbox_size.map((x) => x.toFixed(1)).join(" x ") }),
+    tn(r.reader.faces, "Read {n} face ({kinds}).", "Read {n} faces ({kinds}).", { kinds: kindsText(r.reader.kinds) }),
+    unit !== 1 && (unit === 25.4 ? t("The file is in inches; shown in mm.") : t("The file is in metres; shown in mm.")),
+  );
   showHoldWays(document, $("hold-ways"), a);
   drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
@@ -114,12 +87,14 @@ function showResult(r, opts) {
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   shown = { options: opts, findings: a.report.findings };
-  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? [], $("findings").lang || "en"));
+  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !hasFixFinding(a.report.findings);
   $("fix-all-outcome").hidden = true;
-  $("fix-radius").placeholder = `${(RADIUS_FACTOR * opts.tool_min_radius).toFixed(2)} (default)`;
+  live($("fix-radius"), (field) => {
+    field.placeholder = t("{radius} (default)", { radius: (RADIUS_FACTOR * opts.tool_min_radius).toFixed(2) });
+  });
 }
 
 // Each run gets a number; a run that a newer file or click replaced does not show its result.
@@ -139,22 +114,22 @@ function clearResult() {
   $("fix-result").hidden = true;
 }
 
-// `note`: what to add to the status line of the result (for a design); `failNote`: the same for a
-// check that fails.
-async function run(note = "", failNote = "") {
+// `keepFix`: the last fix stays on the page, for a check of the same part in another language.
+async function run({ keepFix = false } = {}) {
   if (!reader || !current) return;
   const mine = ++runs;
   const file = current;
-  const status = $("status");
-  const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
+  const note = notes;
+  const failed = (write) => say(() => (note.failed() ? sentences(t("{text}.", { text: write().replace(/\.$/, "") }), note.failed()) : write()));
   let opts;
   try {
-    opts = language.add(readOptions($));
+    opts = readOptions($);
+    if (language.tag() !== "en") opts.language = language.tag();
   } catch (e) {
-    failed(e.message);
+    failed(told(e));
     return;
   }
-  status.textContent = `Reading and checking ${file.name}...`;
+  say(() => t("Reading and checking {name}...", { name: file.name }));
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));
   if (mine !== runs) return;
@@ -162,13 +137,14 @@ async function run(note = "", failNote = "") {
   const r = await reader.analyze(file.name, file.bytes, opts);
   if (mine !== runs) return;
   if (!r.ok) {
-    failed(`Cannot check ${file.name}: ${r.error}`);
+    failed(() => t("Cannot check {name}: {error}", { name: file.name, error: r.error }));
     clearResult();
     return;
   }
-  status.replaceChildren(`${file.name}: `, language.words(r.analysis.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
+  const seconds = ((performance.now() - t0) / 1000).toFixed(1);
+  say(() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.analysis.problems, seconds }), note.done()));
   showResult(r, opts);
-  $("fix-result").hidden = true;
+  if (!keepFix) $("fix-result").hidden = true;
 }
 
 // Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
@@ -178,7 +154,6 @@ async function run(note = "", failNote = "") {
 // outcome shows there as well as in the Result area.
 async function applyFix(pick, from = null) {
   if (!reader || !current || !shown || !hasFixFinding(shown.findings)) return;
-  const status = $("status");
   const box = from?.box ?? $("fix-all-outcome");
   let request;
   try {
@@ -186,25 +161,26 @@ async function applyFix(pick, from = null) {
     const radius = $("fix-radius").value.trim();
     if (radius) {
       request.radius = Number(radius);
-      if (!Number.isFinite(request.radius)) throw new Error("Corner radius: give a number in mm");
+      if (!Number.isFinite(request.radius)) throw new Told("Corner radius: give a number in mm");
     }
   } catch (e) {
-    status.textContent = e.message;
-    showRefusal(box, { text: e.message, next: "Correct the Corner radius field and press the button again.", retry: null });
+    say(told(e));
+    showRefusal(box, { text: e.message, next: t("Correct the Corner radius field and press the button again."), retry: null });
     return;
   }
   // A fix is a run too: a newer file or click replaces it.
   const mine = ++runs;
   const file = current;
-  status.textContent = `Rounding corners of ${file.name} and checking it again...`;
-  showBusy(box, status.textContent);
+  const busy = () => t("Rounding corners of {name} and checking it again...", { name: file.name });
+  say(busy);
+  showBusy(box, busy());
   await new Promise((resolve) => setTimeout(resolve, 20));
   if (mine !== runs) return;
   const r = await reader.fix(file.name, file.bytes, request);
   if (mine !== runs) return;
   if (!r.ok) {
     const info = refusal(file.name, r);
-    status.textContent = info.text;
+    say(info.text);
     // One click to try again with the radius that fits; it stays in the field for the next fix.
     showRefusal(box, info, (radius) => {
       $("fix-radius").value = String(radius);
@@ -212,7 +188,6 @@ async function applyFix(pick, from = null) {
     });
     return;
   }
-  const o = r.outcome;
   // A design's fix is a STEP file too: the page changes the shape, not the design.
   const name = file.name.replace(/(-fixed)?\.(step|stp|sc|solidcraft)$/i, "") + "-fixed.step";
   setFile({ name, bytes: new TextEncoder().encode(r.step) });
@@ -220,20 +195,9 @@ async function applyFix(pick, from = null) {
   flow.showAddress(null);
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
-  const link = $("fix-download");
-  link.href = download;
-  link.download = name;
-  link.textContent = `Download changed STEP (${name})`;
-  const grown = o.volume_after - o.volume_before;
-  status.textContent = doneText(name, o, r.analysis.report.findings.length);
-  $("fix-summary").textContent =
-    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${apart(o.verdict_after)}). ` +
-    `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
-  const lines = [];
-  for (const [head, list] of [["Gone", o.gone], ["Still there", o.kept], ["New", o.new]]) {
-    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${apart(l.what)}`));
-  }
-  $("fix-lines").replaceChildren(...lines);
+  notes = NO_NOTES;
+  const fixed = showFixed({ link: $("fix-download"), summary: $("fix-summary"), list: $("fix-lines") }, r, download, name);
+  say(fixed.line);
   showResult(r, request.options);
   $("fix-result").hidden = false;
   if (!from) {
@@ -241,7 +205,7 @@ async function applyFix(pick, from = null) {
     return;
   }
   // The card's findings are gone, so the card is too: a "Fixed" card takes its place.
-  const done = doneCard(from.title, status.textContent, $("fix-summary").textContent, lines, download, name);
+  const done = doneCard(from.title, fixed.line, fixed.summary, fixed.lines, download, name);
   const ol = $("findings");
   ol.insertBefore(done.li, ol.children[from.at] ?? null);
   reveal(done.box);
@@ -253,7 +217,7 @@ function drop(message) {
   setFile(null);
   $("again").disabled = true;
   clearResult();
-  $("status").textContent = message;
+  say(message);
 }
 
 // A new file replaces the last one and is checked at once. Any other file gets a message
@@ -266,36 +230,35 @@ async function useFile(file, how, link = null) {
   const message = notChecked(file, how);
   if (message) {
     // A file that is not checked clears the last result; "not a file" leaves it.
-    if (file) drop(message.text);
-    else $("status").textContent = message.text;
+    if (file) drop(() => message.text);
+    else say(() => message.text);
     return;
   }
   // The first design waits for the reader's download: the old result goes first.
-  if (isDesign(file.name)) drop(`Reading the design ${file.name}...`);
+  if (isDesign(file.name)) drop(() => t("Reading the design {name}...", { name: file.name }));
   let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
-  let note = "";
-  let failNote = "";
+  notes = NO_NOTES;
   if (isDesign(file.name)) {
-    const r = await designToStep(file.name, bytes, (text) => {
-      if (mine === picks) $("status").textContent = text;
+    const r = await designToStep(file.name, bytes, (write) => {
+      if (mine === picks) say(write);
     });
     if (mine !== picks) return;
     if (!r.ok) {
-      drop(`Cannot read the design ${file.name}: ${r.error.replace(/\.$/, "")}.`);
+      drop(() => t("Cannot read the design {name}: {error}.", { name: file.name, error: String(r.error).replace(/\.$/, "") }));
       return;
     }
     // The machining intent that the design keeps goes into the settings before the check.
     const intent = await readIntent(bytes);
     if (mine !== picks) return;
-    note = [applyIntent(intent, $, showRotary), PLUGIN_TIP].filter(Boolean).map((x) => ` ${x}`).join("");
+    const taken = applyIntent(intent, $, showRotary);
+    notes = { done: () => sentences(taken(), t(PLUGIN_TIP)), failed: () => (intent.intent ? t(INTENT_SET) : "") };
     offerHardened($);
-    if (intent.intent) failNote = INTENT_SET;
     bytes = r.step;
   }
   setFile({ name: file.name, bytes });
   $("again").disabled = false;
-  await run(note, failNote);
+  await run();
 }
 
 // The link wiring (CamCraftLabs#429, link.js): the address that names the linked part, the box, and
@@ -305,10 +268,10 @@ const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
   fresh: (mine) => mine === picks,
   useFile,
   clear: drop,
-  say: (text) => {
-    $("status").textContent = text;
-  },
+  say,
   check: notChecked,
+  // The address keeps the language that it has (CamCraftLabs#1676).
+  address: (path, link) => withLanguage(pageAddress(path, link), sharedLanguage(location.search)),
 });
 
 async function start() {
@@ -326,7 +289,7 @@ async function start() {
     $("stage").hidden = true;
     $("view-key").hidden = true;
   }
-  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, (card, findings) => fixButtons(card, findings, fixes, applyFix));
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
     // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
@@ -336,15 +299,14 @@ async function start() {
     if (m.ok) {
       createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel"), coolant: $("coolant") }, m.machines);
     } else {
-      $("machine-info").textContent = `The machine list did not load: ${m.error}`;
+      sayIn($("machine-info"), () => t("The machine list did not load: {error}", { error: m.error }));
     }
-    $("status").textContent = view
-      ? "Ready. Drop a STEP file or a SolidCraft design, or choose one."
-      : "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.";
+    say(() => sentences(t("Ready. Drop a STEP file or a SolidCraft design, or choose one."), !view && t("This browser has no WebGL, so the 3D view is off.")));
   } catch (e) {
-    $("status").textContent = `The reader did not load: ${e.message}`;
+    say(() => t("The reader did not load: {error}", { error: e.message }));
     return;
   }
+  await language.ready; // a part of the address is checked once, in the chosen language
   flow.ready();
   await flow.openShared();
 }
@@ -355,9 +317,10 @@ $("file").addEventListener("change", (e) => {
   e.target.value = "";
   useFile(file, "Choose");
 });
-$("again").addEventListener("click", () => run());
-// Another language checks the part again: the words come from the checker (language.js).
-const language = createLanguage({ select: $("language"), note: $("language-note"), results: RESULT_IDS.map($) }, () => localStorage, () => run());
+$("again").addEventListener("click", () => {
+  notes = NO_NOTES;
+  run();
+});
 // The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
 const showRotary = () => {
   $("rotary-settings").hidden = $("directions").value !== "4axis";
@@ -366,6 +329,21 @@ $("directions").addEventListener("change", showRotary);
 showRotary();
 // Type-to-search in the grouped material list (CamCraftLabs#289).
 createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
+// The language of the page (CamCraftLabs#1676, language.js). Another one checks the part again, as the
+// findings come from the checker. After the material list, which reads its names in English.
+say(() => t("Loading the reader..."));
+const language = createLanguage(
+  { select: $("language"), note: $("language-note"), root: document.documentElement },
+  CATALOGS,
+  {
+    search: () => location.search,
+    languages: navigator.languages,
+    storage: () => localStorage,
+    keep: (tag) => history.replaceState(null, "", withLanguage(location.pathname + location.search, tag) + location.hash),
+  },
+  showPage,
+  () => run({ keepFix: true }),
+);
 // Hardened after machining is for steels only (CamCraftLabs#617); a search can change the material too.
 for (const [id, event] of [["material", "change"], ["material-find", "input"]]) $(id).addEventListener(event, () => offerHardened($));
 offerHardened($);
@@ -381,6 +359,7 @@ async function loadExample(name, response) {
   flow.showAddress(null);
   const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;
+  notes = NO_NOTES;
   setFile({ name, bytes });
   $("again").disabled = false;
   await run();

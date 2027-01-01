@@ -10,19 +10,19 @@
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 </head>
-<body>
+<body data-drop="Drop the STEP file anywhere to check it">
 <main>
 <header class="top">
-<h1>machinability</h1>
+<h1 translate="no">machinability</h1>
 <div id="theme" role="group" aria-label="Colour theme">
 <button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
 <button type="button" value="light" aria-pressed="false">Light</button>
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
 <div class="language">
-<label for="language">Language of the result</label>
-<select id="language" aria-describedby="language-note">
-<option value="en" selected>English</option>
+<label for="language">Language</label>
+<select id="language" data-code>
+<option value="en" lang="en" selected>English</option>
 <option value="ar" lang="ar">العربية</option>
 <option value="bg" lang="bg">Български</option>
 <option value="cs" lang="cs">Čeština</option>
@@ -49,7 +49,7 @@
 </select>
 </div>
 </header>
-<p id="language-note" class="hint" aria-live="polite" hidden></p>
+<p id="language-note" class="hint" aria-live="polite" hidden>Machine translated, not reviewed by a native speaker. <a href="https://github.com/mkinney/CamCraftLabs/issues/new" rel="noopener noreferrer">Report a wrong word</a></p>
 <p class="lead">Drop a STEP file or a SolidCraft design of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.</p>
 <p class="examples">Not sure? See the <a href="examples/">example reports of the SolidCraft test parts</a>.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
@@ -201,7 +201,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <div class="machine-picker">
 <input id="machine-find" type="search" placeholder="for example 770 or Shapeoko" autocomplete="off" aria-describedby="machine-info">
 <select id="maker" aria-label="Maker"><option value="">Any maker</option></select>
-<select id="machine" aria-label="Model"><option value="">None: type the travel below</option></select>
+<select id="machine" data-code aria-label="Model"><option value="">None: type the travel below</option></select>
 </div>
 <p id="machine-info" class="hint" aria-live="polite"></p>
 <label for="travel">Machine travel X, Y, Z in mm (optional; a picked machine fills it, and you can change it)</label>
@@ -237,7 +237,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <section aria-live="polite">
 <h2>Result</h2>
-<p id="status">Loading the reader...</p>
+<p id="status" data-code>Loading the reader...</p>
 <div id="score" class="score" hidden>
 <p><span id="score-value" class="value"></span> <span id="verdict"></span></p>
 <div id="other-ways" class="other-ways" hidden></div>
@@ -260,7 +260,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <div id="fix-result" tabindex="-1" hidden>
 <p id="fix-summary"></p>
 <ul id="fix-lines"></ul>
-<p><a id="fix-download" download>Download changed STEP</a></p>
+<p><a id="fix-download" data-code download>Download changed STEP</a></p>
 </div>
 </section>
 
@@ -288,13 +288,13 @@ Coming: thread and hole data taken from the design instead of typed in.
 </span>
 <button type="button" data-toggle="colours" title="The colours of the shown findings; the chosen finding stays yellow">Finding colours</button>
 <span class="group" role="group" aria-label="Standard views; click again or Shift-click for the back side">
-<button type="button" data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
-<button type="button" data-view="top" title="Top; again or Shift: Bottom">Top</button>
-<button type="button" data-view="front" title="Front; again or Shift: Back">Front</button>
-<button type="button" data-view="right" title="Right; again or Shift: Left">Right</button>
+<button type="button" data-code data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
+<button type="button" data-code data-view="top" title="Top; again or Shift: Bottom">Top</button>
+<button type="button" data-code data-view="front" title="Front; again or Shift: Back">Front</button>
+<button type="button" data-code data-view="right" title="Right; again or Shift: Left">Right</button>
 </span>
 <button type="button" data-fit title="The whole part in the view">Fit all</button>
-<button type="button" id="full-screen" title="The 3D view on the whole screen; Esc leaves">Full screen</button>
+<button type="button" id="full-screen" data-code title="The 3D view on the whole screen; Esc leaves">Full screen</button>
 </div>
 </div>
 </div>

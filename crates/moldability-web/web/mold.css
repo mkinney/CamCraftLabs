@@ -1,6 +1,5 @@
 /* What the moldability page adds to the machinability page's style.css (CamCraftLabs#428): its
    colours and layout are that file's, light and dark. */
-body.dragging::after { content: "Drop the STEP or STL file or the SolidCraft design anywhere to check it"; }
 .install { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 1rem; margin-top: 1.5rem; }
 .install h2 { margin: 0.25rem 0; }
 .install code { overflow-wrap: anywhere; }
@@ -22,7 +21,7 @@ body.dragging::after { content: "Drop the STEP or STL file or the SolidCraft des
 .presses .unknown { color: var(--muted); }
 .presses .more td { border-top: none; padding-top: 0; }
 .presses tr:not(.more) > * { border-bottom: none; }
-.presses summary { cursor: pointer; width: max-content; color: var(--muted); }
+.presses summary { cursor: pointer; width: max-content; max-width: 100%; color: var(--muted); }
 .presses details ul { margin: 0.25rem 0 0.4rem; padding-inline-start: 1.3rem; }
 .presses tbody.chosen { background: var(--panel); outline: 2px solid var(--accent); outline-offset: -1px; }
 .press-said { background: var(--panel); border-inline-start: 4px solid var(--accent); padding: 0.4rem 0.8rem; }

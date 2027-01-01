@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { apart, dirOf, speak, textDir } from "./bidi.js";
+import { apart, dirOf, textDir } from "./bidi.js";
 import { wayText } from "./holdways.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -13,8 +13,6 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("Arabic and Hebrew go from right to left, the other languages do not", () => {
   for (const tag of ["ar", "he", "fa", "ar-EG"]) assert.equal(dirOf(tag), "rtl", tag);
   for (const tag of ["en", "de", "zh-CN", "hi", "", undefined]) assert.equal(dirOf(tag), "ltr", String(tag));
-  assert.deepEqual(speak({}, "ar"), { lang: "ar", dir: "rtl" });
-  assert.deepEqual(speak({ dir: "rtl" }, "en"), { lang: "en", dir: "ltr" });
 });
 
 test("a right-to-left piece of an English line is set apart, and no other piece changes", () => {

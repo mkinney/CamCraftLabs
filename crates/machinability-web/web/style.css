@@ -141,21 +141,21 @@
   --panel: #262626;
 }
 
-body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--text); background: var(--bg); }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--text); background: var(--bg); overflow-wrap: break-word; }
 main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
 a { color: var(--link); }
 header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
 h1 { margin-bottom: 0.25rem; }
 .language { font-size: 0.85rem; }
-.language label { display: inline; font-weight: 400; margin: 0 0.25rem 0 0; }
+.language label { display: inline; font-weight: 400; margin: 0; margin-inline-end: 0.25rem; }
 #theme { display: flex; gap: 0; font-size: 0.85rem; }
 #theme button { padding: 0.15rem 0.6rem; border-radius: 0; }
-#theme button:first-child { border-radius: 4px 0 0 4px; }
-#theme button:last-child { border-radius: 0 4px 4px 0; }
-#theme button + button { border-left-width: 0; }
+#theme button:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+#theme button:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+#theme button + button { border-inline-start-width: 0; }
 #theme button[aria-pressed="true"] { background: var(--pressed-bg); color: var(--pressed-text); border-color: var(--pressed-bg); }
 .lead { margin-top: 0; }
-.privacy { background: var(--privacy-bg); border-left: 4px solid var(--privacy-border); padding: 0.5rem 0.75rem; }
+.privacy { background: var(--privacy-bg); border-inline-start: 4px solid var(--privacy-border); padding: 0.5rem 0.75rem; }
 label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
 select, input, button, textarea { font: inherit; }
 select, input, textarea { background: var(--field-bg); color: var(--field-text); border: 1px solid var(--field-border); border-radius: 3px; }
@@ -171,7 +171,7 @@ select, input[type="text"] { max-width: 100%; }
 /* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
    frame lets every event through to the page below it. */
 body.dragging::after {
-  content: "Drop the STEP file anywhere to check it";
+  content: attr(data-drop);
   position: fixed; inset: 0; z-index: 10; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.5rem; font-weight: 700; color: var(--accent);
@@ -194,6 +194,8 @@ th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: st
 #deductions .num { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 #deductions .rid { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, monospace; }
 #deductions tfoot th, #deductions tfoot td { font-weight: 700; border-top: 2px solid var(--field-border); }
+/* A long word of another language breaks in a narrow cell (CamCraftLabs#1676). */
+:root:not([lang="en"]) #deductions :is(th, td) { overflow-wrap: anywhere; }
 .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-inline-end: 0.4rem; vertical-align: -0.05rem; }
 .dot.unsafe { background: var(--sev-unsafe); }
 .dot.will_fail { background: var(--sev-will-fail); }
@@ -206,8 +208,8 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 .legend button.kind[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: transparent; }
 .legend button.kind[aria-pressed="false"] .sw { background: transparent; outline: 1px solid var(--muted); }
 .legend button:disabled { opacity: 0.4; cursor: default; }
-.legend .sw { margin-left: 0; }
-.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; border: 1px solid var(--view-bg); }
+.legend .sw { margin-inline-start: 0; }
+.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin-inline: 0.6rem 0.25rem; border: 1px solid var(--view-bg); }
 .sw.unsafe { background: var(--sev-unsafe); }
 .sw.will_fail { background: var(--sev-will-fail); }
 .sw.costly { background: var(--sev-costly); }
@@ -217,7 +219,7 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 .sc-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
 /* The rest of the drop box hint, behind "More" (CamCraftLabs#330). */
 .sc-more { font-size: 0.9rem; color: var(--muted); margin: 0.25rem 0 0; }
-.sc-more summary { cursor: pointer; width: max-content; }
+.sc-more summary { cursor: pointer; width: max-content; max-width: 100%; }
 /* The envelope drawing under the score (CamCraftLabs#278). */
 .envelope-box { margin: 0.75rem 0; max-width: 40rem; }
 .envelope { width: 100%; height: auto; }
@@ -250,11 +252,11 @@ main > :not(.workspace), footer { max-width: 56rem; }
    buttons. The part's edges are --view-edge on the dark view, and --view-edge-solid on Solid grey
    faces and on coloured faces (view.js). */
 .viewbar { position: absolute; top: 0.35rem; left: 0.35rem; right: 0.35rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; pointer-events: none; font-size: 0.8rem; }
-.viewbar .group { display: inline-flex; }
+.viewbar .group { display: inline-flex; flex-wrap: wrap; max-width: 100%; }
 .viewbar button { pointer-events: auto; padding: 0.15rem 0.45rem; border: 1px solid var(--field-border); background: var(--button-bg); color: var(--button-text); border-radius: 0; }
-.viewbar > button, .viewbar .group button:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-.viewbar > button, .viewbar .group button:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-.viewbar .group button + button { border-left: none; }
+.viewbar > button, .viewbar .group button:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.viewbar > button, .viewbar .group button:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.viewbar .group button + button { border-inline-start: none; }
 .viewbar button[aria-pressed="true"] { background: var(--pressed-bg); border-color: var(--pressed-bg); color: var(--pressed-text); }
 /* Narrow screen: the heading, filters and view (.pane-top) stick to the top; the key under them
    scrolls away before the list, so the sticky block leaves room for the list (CamCraftLabs#333).
@@ -266,8 +268,8 @@ main > :not(.workspace), footer { max-width: 56rem; }
 /* The key under the 3D view (CamCraftLabs#333): one line per item; a swatch sits at the left of its
    own line, and every text starts at the same place, with or without a swatch. */
 .view-key { list-style: none; padding: 0; margin-bottom: 0.5rem; }
-.view-key li { position: relative; padding-left: 1.4rem; margin: 0.25rem 0; }
-.view-key .sw { position: absolute; left: 0; top: 0.2rem; margin: 0; }
+.view-key li { position: relative; padding-inline-start: 1.4rem; margin: 0.25rem 0; }
+.view-key .sw { position: absolute; inset-inline-start: 0; top: 0.2rem; margin: 0; }
 /* The name of the file being checked, under the chooser (CamCraftLabs#333). The chooser is emptied
    after each pick, so its own "No file chosen" text is hidden: this line names the file instead. */
 #file { color: transparent; background: transparent; border: none; padding: 0; max-width: 100%; }
@@ -329,6 +331,9 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }
 .finding .pics svg.closeup { cursor: zoom-in; }
+/* The words of a sketch in another language (sketch-text.js): the numbers of the drawing, in order. */
+.sketch-words { width: 240px; max-width: 100%; }
+.sketch-words ol { margin: 0.2rem 0 0; padding-inline-start: 1.5rem; font-size: 0.85rem; }
 .finding ul.fix { margin: 0.2rem 0 0.4rem; padding-inline-start: 1.3rem; }
 .finding ul.fix li { margin-bottom: 0.3rem; }
 .finding .trade { display: block; color: var(--muted); font-size: 0.85rem; }

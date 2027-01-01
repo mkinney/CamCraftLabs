@@ -2,6 +2,8 @@
 // the kind filter, the face colours of the shown kinds and the up/down step. Original code; no DOM
 // here, so Node tests it directly (list.test.mjs).
 
+import { t, tn } from "./i18n.js";
+
 // The kinds of finding, worst first, as in the legend.
 export const KINDS = ["unsafe", "will_fail", "costly", "note"];
 const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
@@ -32,13 +34,17 @@ export function buildCards(findings, marks) {
   return cards;
 }
 
+// How many places a card has, and a title with what it says.
+export const placesText = (n) => tn(n, "{n} place", "{n} places");
+export const pair = (title, text) => t("{title}: {text}", { title, text });
+
 // The `what` line of a card: a group (CamCraftLabs#263) gives its title (the text of `what` before
 // ": ") and its count, not the place of its first finding.
 export function cardWhat(card) {
   const f = card.first;
   if (card.places.length < 2) return f.what;
   const i = f.what.indexOf(": ");
-  return `${i < 0 ? f.what : f.what.slice(0, i)}: ${card.places.length} places`;
+  return pair(i < 0 ? f.what : f.what.slice(0, i), placesText(card.places.length));
 }
 
 // The place of one finding of a group: where it is, and what differs from the other places (the
@@ -47,7 +53,7 @@ export function placeText(f) {
   const i = f.what.indexOf(": ");
   const what = i < 0 ? "" : f.what.slice(i + 2);
   const where = f.location?.detail ?? "";
-  return where && what ? `${where}: ${what}` : where || what;
+  return where && what ? pair(where, what) : where || what;
 }
 
 // The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
@@ -57,10 +63,9 @@ export function placeText(f) {
 export function fixPicks(card, findings, same, rule = "MACH-SHARP-CORNER") {
   if (card.first?.rule_id !== rule) return [];
   const numbers = card.places.map((p) => p.index + 1);
-  const one = numbers.length === 1;
-  const out = [{ text: one ? "Apply fix: round this corner" : `Apply fix: round these ${numbers.length} corners`, pick: { findings: numbers } }];
+  const out = [{ text: tn(numbers.length, "Apply fix: round this corner", "Apply fix: round these {n} corners"), pick: { findings: numbers } }];
   const like = findings.filter((f) => same(f, card.first)).length;
-  if (like > numbers.length) out.push({ text: `Round all ${like} corners like this`, pick: { like: numbers[0] } });
+  if (like > numbers.length) out.push({ text: t("Round all {n} corners like this", { n: like }), pick: { like: numbers[0] } });
   return out;
 }
 
@@ -80,7 +85,7 @@ export function total(deductions) {
   const problems = deductions.reduce((n, d) => n + (d.problems ?? 0), 0);
   const findings = deductions.reduce((n, d) => n + d.count, 0);
   const sum = deductions.reduce((n, d) => n + d.points, 0);
-  return { problems, findings, points: sum, text: sum > CAP ? `${points(sum)} (capped at ${CAP})` : points(sum) };
+  return { problems, findings, points: sum, text: sum > CAP ? `${points(sum)} ${t("(capped at {cap})", { cap: CAP })}` : points(sum) };
 }
 
 // The index of the first card of a rule (the score table links to it), or -1.
@@ -92,7 +97,7 @@ export const firstCard = (cards, rule) => cards.findIndex((c) => c.first.rule_id
 // title, ok, text}). An empty list when the card's rule has none.
 export function fixTexts(card, offers) {
   const n = (card.places[0]?.index ?? -1) + 1;
-  return (offers ?? []).filter((o) => o.finding === n).map((o) => (o.ok ? `${o.title}: ${o.text}.` : `${o.title}: not here (${o.text}).`));
+  return (offers ?? []).filter((o) => o.finding === n).map((o) => (o.ok ? t("{title}: {text}.", o) : t("{title}: not here ({text}).", o)));
 }
 
 // The number of cards of each kind, for the legend: {unsafe: n, will_fail: n, costly: n, note: n}.
