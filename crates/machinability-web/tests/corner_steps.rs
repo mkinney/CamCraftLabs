@@ -46,7 +46,9 @@ fn sharp(name: &str, opening: &[Pt], r: f64, least: f64) {
             let slight = left[k] < 0.1 || turn_at(opening, k) < 1.2;
             assert!(*has || slight, "{name}, bend {k}: {}", left[k]);
         }
-        assert_eq!(a.score, 39.0, "{name}");
+        // The corner stops the part, also where EDM can make it: at most 69 then (CamCraftLabs#1644).
+        assert!(a.outlook.is_some(), "{name}: {}", a.verdict);
+        assert!(a.score <= 69.0, "{name}: {}", a.score);
     }
 }
 
