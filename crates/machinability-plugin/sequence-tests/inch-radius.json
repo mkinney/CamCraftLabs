@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#1669: the R4 corners of a pocket in an inch design grow to R5 in their Fillet feature: the bodies of the same fix in a mm design.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": true, "action": "grow-radius"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": true, "action": "grow-radius"}},
+    {"command": "inspect.measure", "same_as": 2},
+    {"command": "edit.undo"}
+  ]
+}

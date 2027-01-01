@@ -1,0 +1,17 @@
+{
+  "description": "CamCraftLabs#1669: Make mold on the boss part in an inch design: the two halves have the volumes and the place of those in a mm design.",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 2, "corner": [-30, -20, 0], "body_name": "Boss"}},
+    {"command": "solid.cylinder", "params": {"diameter": 12, "height": 11, "base": [0, 0, 1], "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 3, "height": 14, "base": [0, 0, -1], "operation": "cut"}},
+    {"entry": "make-mold", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"made": true, "applied": true}},
+    {"command": "inspect.measure", "expect": {"body_count": 2}},
+    {"command": "edit.undo"},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "make-mold", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"made": true, "applied": true}},
+    {"command": "inspect.measure", "same_as": 6},
+    {"command": "edit.undo"}
+  ]
+}

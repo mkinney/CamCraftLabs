@@ -1,0 +1,19 @@
+{
+  "description": "CamCraftLabs#1669: Fix draft and Round corners on the open box in an inch design: each time the bodies of the same fix in a mm design.",
+  "design": "draft.sc",
+  "steps": [
+    {"entry": "fix-draft", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"entry": "fix-corners", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-draft", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "same_as": 2},
+    {"command": "edit.undo"},
+    {"entry": "fix-corners", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "same_as": 5},
+    {"command": "edit.undo"}
+  ]
+}

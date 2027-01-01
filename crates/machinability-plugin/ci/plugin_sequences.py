@@ -23,7 +23,8 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # A step's "fillets": n counts the fillet rows of its `document.inspect` timeline. "$SCRATCH" in a
 # step's text is the run's own folder, where a step may save the design and open it again
 # (`file.save_as`, `doc.open`; CamCraftLabs#396). A step's "absent": [keys] are keys its result must
-# not have. A sequence's "user_data" is what the plugin's user storage holds before the first step,
+# not have. "same_as": k on an `inspect.measure` step asks for the bodies of step k (from 1): as many, with the
+# same volumes in the same places (CamCraftLabs#1669). A sequence's "user_data" is what the plugin's user storage holds before the first step,
 # {key: value}, for example what an older version left there (CamCraftLabs#462). A step with
 # "dialog": true is the user's run from the entry's dialog, which sends its other fields too; without
 # it, a step with an entry and no "panel" is the call of a script, which keeps nothing (CamCraftLabs#1631).
@@ -163,6 +164,17 @@ def run_steps(sc, steps, design, scratch, n, user_data=None, pid="machinability"
     return results, json.dumps(error) if not isinstance(error, str) else error
 
 
+# What "same_as" compares of two `inspect.measure` results.
+MEASURED = ("body_count", "total", "bodies")
+
+
+def differs(got, first):
+    """Where the measurement `got` is not `first`, which must be one of at least one body."""
+    if not isinstance(first, dict) or not first.get("bodies"):
+        return ["that step measured no body"]
+    return contains(got, {k: first[k] for k in MEASURED if k in first}, "result")
+
+
 def check_steps(steps, results, error):
     """Each step's expectations against its result; the last step may expect an error."""
     fails = []
@@ -181,6 +193,9 @@ def check_steps(steps, results, error):
         fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
         fails += [f"{label}: result.{k} is there: {got[k]!r}" for k in s.get("absent", [])
                   if isinstance(got, dict) and k in got]
+        if "same_as" in s:
+            first = step_result(results[s["same_as"] - 1])
+            fails += [f"{label}: not as in step {s['same_as']}: {e}" for e in differs(got, first)]
         if "fillets" in s and fillets(got) != s["fillets"]:
             fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
     if error is not None and not (steps and "expect_error" in steps[-1]):

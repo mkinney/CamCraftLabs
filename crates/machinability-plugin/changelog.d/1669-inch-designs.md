@@ -1,0 +1,2 @@
+- Fixed: in a design set to inches, the buttons that round corners, grow a radius, change a drill size, shorten a hole or make it a through hole, widen a slot and turn a round edge into a chamfer now make the same change as in a mm design. Before, SolidCraft read our millimetres as inches, so it refused the change or our check stopped it, and nothing was fixed (CamCraftLabs#1669).
+- Fixed: **Show jaws** draws the jaws in their real size in a design set to inches (CamCraftLabs#1669).
