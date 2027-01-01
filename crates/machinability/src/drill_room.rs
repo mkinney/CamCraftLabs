@@ -8,6 +8,7 @@ use crate::clear;
 use crate::cyl::{self, CylGroup};
 use crate::disc::{self, Solid};
 use crate::exact_round;
+use crate::false_folds::Balls;
 use crate::geom::{Mesh, Sample, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::has_full_ring;
 use crate::outlines::{GENTLE, Outline, Seen3, bulge, on_line, outlines};
@@ -60,6 +61,7 @@ struct Facts<'a> {
     curved: Vec<bool>,
     /// The cylinders, by the number of their face.
     round: Vec<Option<Wall>>,
+    balls: Balls,
 }
 
 impl<'a> Facts<'a> {
@@ -71,6 +73,7 @@ impl<'a> Facts<'a> {
             flat: faces().map(|f| f.kind == "plane").collect(),
             curved: faces().map(|f| !known(f)).collect(),
             round: faces().map(Wall::new).collect(),
+            balls: Balls::new(brep),
         }
     }
 
@@ -232,7 +235,10 @@ impl Hole {
             };
         }
         let inside = |e: &[Solid; 2]| disc::gap(e[0].at, e[1].at) < circle;
-        let mut ends = outlines(&near, &facts.curved);
+        // A fold that only the mesh of a ball has is nothing of the part.
+        let all = outlines(&near, &facts.curved).into_iter();
+        let (none, mut ends): (Vec<Outline>, Vec<Outline>) =
+            all.partition(|o| facts.balls.has_no(o, &seen));
         // The flats: lines of the mesh inside the circle where the true edge is on it or outside.
         let walls = own
             .iter()
@@ -300,8 +306,10 @@ impl Hole {
                 match (bulge(&o, &all), inside(&o.ends)) {
                     (Some(_), true) if !open_face(o.face) => metal.push(o),
                     (_, true) => doubt.push(o),
+                    // It rises away from its shadow: round a wider step that is not into the circle.
                     (Some(more), false)
-                        if disc::gap(o.ends[0].at, o.ends[1].at) - more < circle =>
+                        if disc::side(o.ends[0].at, o.ends[1].at, [0.0, 0.0]) < 0.0
+                            && disc::gap(o.ends[0].at, o.ends[1].at) - more < circle =>
                     {
                         doubt.push(o);
                     }
@@ -311,7 +319,10 @@ impl Hole {
         }
         // Inside all these lines a surface is in the way for sure. Between them and the circle it is
         // so only when it has an outline there: one that covers all of it is found by the first look.
-        let gaps = doubt.iter().map(|o| disc::gap(o.ends[0].at, o.ends[1].at));
+        let gaps = doubt
+            .iter()
+            .chain(&none)
+            .map(|o| disc::gap(o.ends[0].at, o.ends[1].at));
         let least = deepest.min(over.deepest());
         let cover = on_axis((gaps.fold(least, f64::min) - same).max(AXIS));
         let inner = |o: &Outline| disc::level_on(o.ends[0], o.ends[1], circle);

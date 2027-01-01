@@ -1,6 +1,7 @@
 //! Loose bodies over the hole of [`super::mouths`] that come to a known distance from its axis, as
 //! STEP text (CamCraftLabs#1617). Our own code; the entities are those of ISO 10303-42.
 
+use super::domes;
 use super::leaning::Leaning;
 use super::mouths::MID;
 use super::{P, Step, X, Z};
@@ -33,6 +34,10 @@ pub enum Shape {
     Strips(f64, [f64; 2]),
     /// A whole ring of [`super::leaning`]; `near` is how far its middle lies beside the axis.
     Leaning(Leaning),
+    /// A whole ball of this radius.
+    Ball(f64),
+    /// A lens of this radius: two caps of a ball of the second radius, a larger one.
+    Lens(f64, f64),
 }
 
 /// A body whose nearest point is `near` from the axis of the hole, in the direction `turn`
@@ -141,6 +146,11 @@ impl Lid {
             }
             Shape::Piece(r, lean, spline) => self.piece(s, z, (r, lean), spline),
             Shape::Leaning(ring) => ring.faces(s, self.near, z),
+            Shape::Ball(r) => domes::ball(s, self.at(self.near + r, 0.0, z + r), r),
+            Shape::Lens(wide, r) => {
+                let up = r - (r * r - wide * wide).sqrt();
+                domes::lens(s, self.at(self.near + wide, 0.0, z + up), wide, r)
+            }
             Shape::Strips(t, at) => self.strips(s, z, t, at),
             Shape::Ring(t) => {
                 let (far, o) = (self.near + t, [MID, MID, z + t]);

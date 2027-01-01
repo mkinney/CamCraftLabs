@@ -9,6 +9,8 @@ pub mod coarse;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod dice;
 #[allow(dead_code)] // each test file compiles this module for itself
+pub mod domes;
+#[allow(dead_code)] // each test file compiles this module for itself
 pub mod post;
 
 pub mod freeform;
