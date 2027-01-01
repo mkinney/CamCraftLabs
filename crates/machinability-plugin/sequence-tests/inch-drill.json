@@ -10,10 +10,10 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix-finding", "params": {"action": "smaller-drill", "near": [0, 0, 6.93], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "smaller-drill"}},
-    {"command": "inspect.measure", "same_as": 2},
+    {"command": "inspect.measure", "as_step": 2},
     {"command": "edit.undo"},
     {"entry": "fix-finding", "params": {"action": "larger-drill", "near": [0, 0, 6.93], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "larger-drill"}},
-    {"command": "inspect.measure", "same_as": 5},
+    {"command": "inspect.measure", "as_step": 5},
     {"command": "edit.undo"}
   ]
 }

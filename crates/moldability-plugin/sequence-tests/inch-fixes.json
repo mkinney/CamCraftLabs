@@ -10,10 +10,10 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix-draft", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
-    {"command": "inspect.measure", "same_as": 2},
+    {"command": "inspect.measure", "as_step": 2},
     {"command": "edit.undo"},
     {"entry": "fix-corners", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
-    {"command": "inspect.measure", "same_as": 5},
+    {"command": "inspect.measure", "as_step": 5},
     {"command": "edit.undo"}
   ]
 }

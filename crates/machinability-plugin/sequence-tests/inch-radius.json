@@ -7,7 +7,7 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix-finding", "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5}, "expect": {"applied": true, "action": "grow-radius"}},
-    {"command": "inspect.measure", "same_as": 2},
+    {"command": "inspect.measure", "as_step": 2},
     {"command": "edit.undo"}
   ]
 }

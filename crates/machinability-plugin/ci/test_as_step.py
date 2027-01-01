@@ -1,4 +1,4 @@
-"""Tests of the "same_as" check of a sequence step (CamCraftLabs#1669). Original tests."""
+"""Tests of the "as_step" check of a sequence step (CamCraftLabs#1669). Original tests."""
 import os
 import sys
 import unittest
@@ -12,8 +12,8 @@ def measured(volume, x):
     return {"body_count": 1, "total": {"volume_mm3": volume}, "bodies": [body]}
 
 
-class SameAs(unittest.TestCase):
-    steps = [{"command": "inspect.measure"}, {"command": "inspect.measure", "same_as": 1}]
+class AsStep(unittest.TestCase):
+    steps = [{"command": "inspect.measure"}, {"command": "inspect.measure", "as_step": 1}]
 
     def fails(self, first, second):
         return seq.check_steps(self.steps, [first, second], None)
@@ -30,6 +30,14 @@ class SameAs(unittest.TestCase):
     def test_a_first_step_without_a_body_is_no_yardstick(self):
         self.assertTrue(self.fails({}, measured(1, 0)))
         self.assertTrue(self.fails({"body_count": 0, "bodies": []}, measured(1, 0)))
+
+    def test_a_refused_fix_says_why_when_it_should_have_been_applied(self):
+        steps = [{"entry": "fix-finding", "expect": {"applied": True}}]
+        fails = seq.check_steps(steps, [{"result": {"applied": False, "why": "no such edge"}}], None)
+        self.assertEqual(len(fails), 2)
+        self.assertIn("no such edge", fails[1])
+        steps[0]["expect"] = {"applied": False}
+        self.assertEqual(seq.check_steps(steps, [{"result": {"applied": False, "why": "no such edge"}}], None), [])
 
 
 if __name__ == "__main__":

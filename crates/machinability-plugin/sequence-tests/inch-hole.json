@@ -13,10 +13,10 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix-finding", "params": {"action": "through", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "through"}},
-    {"command": "inspect.measure", "same_as": 5},
+    {"command": "inspect.measure", "as_step": 5},
     {"command": "edit.undo"},
     {"entry": "fix-finding", "params": {"action": "shorten", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "shorten"}},
-    {"command": "inspect.measure", "same_as": 8},
+    {"command": "inspect.measure", "as_step": 8},
     {"command": "edit.undo"}
   ]
 }

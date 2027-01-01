@@ -11,7 +11,7 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "make-mold", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"made": true, "applied": true}},
-    {"command": "inspect.measure", "same_as": 6},
+    {"command": "inspect.measure", "as_step": 6},
     {"command": "edit.undo"}
   ]
 }

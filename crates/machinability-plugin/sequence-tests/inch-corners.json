@@ -13,13 +13,13 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "fix", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "corners": 4, "new_count": 0}},
-    {"command": "inspect.measure", "same_as": 2},
+    {"command": "inspect.measure", "as_step": 2},
     {"command": "edit.undo"},
     {"entry": "fix", "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}},
-    {"command": "inspect.measure", "same_as": 5},
+    {"command": "inspect.measure", "as_step": 5},
     {"command": "edit.undo"},
     {"entry": "fix-finding", "params": {"action": "relieve-side", "finding": 1}, "expect": {"applied": true, "corners": 1}},
-    {"command": "inspect.measure", "same_as": 8},
+    {"command": "inspect.measure", "as_step": 8},
     {"command": "edit.undo"}
   ]
 }

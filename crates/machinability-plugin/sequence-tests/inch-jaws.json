@@ -9,7 +9,7 @@
     {"command": "edit.undo"},
     {"command": "document.units", "params": {"units": "in"}},
     {"entry": "show-jaws", "params": {"setup": "right", "jaws": "v", "directions": "6"}, "expect": {"jaws": {"kind": "V", "side": "right"}}},
-    {"command": "inspect.measure", "same_as": 4},
+    {"command": "inspect.measure", "as_step": 4},
     {"command": "edit.undo"}
   ]
 }
