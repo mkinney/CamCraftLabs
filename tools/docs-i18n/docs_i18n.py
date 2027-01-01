@@ -18,6 +18,7 @@ import feedback  # noqa: E402
 import jobs  # noqa: E402
 import links  # noqa: E402
 import mdbook  # noqa: E402
+import rendered  # noqa: E402
 import report  # noqa: E402
 import segment  # noqa: E402
 import terms as term_uses  # noqa: E402
@@ -189,7 +190,9 @@ def cmd_feedback(a, src, pages) -> int:
         print('note     the new text is much shorter than the text of now: if it is for one sentence only, use --text')
     new, terms = feedback.stored(text, place, url), glossary.enforced(feedback.hide(place.seg.text, ui)[0])
     other = sorted(set(old['other_sense']) | set(a.other_sense))
-    bad = feedback.errors(place, new, kinds, ui)
+    adds = additions.Additions(src.project, a.target, src.path, src.commit, lang, 'folder', memory)
+    why = rendered.refusal(h, new, on, pages, ui, adds)
+    bad = ([why] if why else []) + feedback.errors(place, new, kinds, ui)
     bad += ['--other-sense: the segment does not have the term %s' % t for t in a.other_sense if t not in terms]
     if terms and not a.accept:
         for t in terms:

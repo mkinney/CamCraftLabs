@@ -14,7 +14,7 @@ import docs_full_lib as fl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_report as dr  # noqa: E402
 
-LINES = "Lies **Datei** zuerst.\n\nDann:\\\nEins.\\\nZwei."
+LINES = "Lies **Datei** zuerst.\\\nDann:\\\nEins.\\\nZwei."
 RECORD = {"hash": "0123456789abcdef", "source": "x", "text": LINES.replace("Datei", "File"), "reviewed": True}
 
 
@@ -24,7 +24,7 @@ class ReaderLinesTests(unittest.TestCase):
         self.assertEqual(links.segments, {"Titel": False, RECORD["hash"]: True, "Ende.": False})
         self.assertEqual(len(links.links), 1)
         html = docs_md.Renderer(lambda *a: None, lambda *a: "").render(links.text)
-        self.assertRegex(html, r"<p>Lies <strong>Datei</strong> zuerst\.</p>\n<p>Dann:<br>\s*Eins\.<br>\s*Zwei\.[^<]</p>")
+        self.assertRegex(html, r"<p>Lies <strong>Datei</strong> zuerst\.<br>\s*Dann:<br>\s*Eins\.<br>\s*Zwei\.[^<]</p>")
 
 
 if __name__ == "__main__":

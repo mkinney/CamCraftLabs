@@ -11,8 +11,7 @@ weight = 1
 
 > Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
 
-[Asenna CamCraft](@/guide/getting-started/install.md)
-
+[Asenna CamCraft](@/guide/getting-started/install.md)\
 Seuraa sitten ohjeita:\
 [Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md) mallin tuonnista tarkistettuun ohjelmaan,\
 tai käy läpi levytavaran CNC-yläjyrsintyö ohjeessa [Ensimmäinen yläjyrsinkappaleesi](@/guide/getting-started/first-router-part.md).\

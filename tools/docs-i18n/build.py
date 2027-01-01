@@ -160,7 +160,7 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
     return out
 
 
-def _on_one_line(built: str, memory: Memory) -> str:
+def on_one_line(built: str, memory: Memory) -> str:
     """The page without the line breaks of a reader, so that its structure can be compared with the English page."""
     parts = report.joined(segment.parse(built), memory.records.values())
     return segment.render(parts, lambda s: checks.one_line(s.text))
@@ -188,7 +188,7 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
             continue
         english = _with_ids(text, lambda s: show_labels(s.text, ui), layout, linked)
         bare, found = adds.take_off(built, path, _unreviewed(text, memory, ui))
-        found += checks.page_errors(english, _on_one_line(bare, memory)) + checks.anchor_errors(built)
+        found += checks.page_errors(english, on_one_line(bare, memory)) + checks.anchor_errors(built)
         found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors + (check_index(folder, pages, adds) if adds.target == 'labs' else [])

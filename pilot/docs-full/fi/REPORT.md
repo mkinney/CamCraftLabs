@@ -603,7 +603,8 @@ Three more segments have the reader's text and are marked as reviewed:
 
 - CamCraftLabs#1719, `guide/model-to-machine.md`: *ohjelman ylätunniste* for *ohjelman alku*, *jäähdytys* for *lastuamisneste*. The
   sentence is word for word, so it has *sanat* again, where an agent had put *koodit* after CamCraftLabs#1714.
-- CamCraftLabs#1721, `guide/getting-started/_index.md`: a long paragraph in lines. Only the full stop at its end was added.
+- CamCraftLabs#1721, `guide/getting-started/_index.md`: a long paragraph in lines. Only the full stop at its end was added, and
+  the empty line after the first line is a line break: the page keeps its one paragraph.
 - CamCraftLabs#1713, `guide/model-to-machine.md`: the reader answered that the button name **Show work envelope** stays. So the text is
   the one that was there.
 
