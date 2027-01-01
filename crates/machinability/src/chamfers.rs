@@ -11,9 +11,11 @@ use crate::edges::{reaching, side};
 use crate::geom::{V, cross, dot, len, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
-use crate::text::{f0, f1, face_near, sentences, tr};
+use crate::text::{f0, f1, face_near, faces_near, sentences, tr};
 use findings::Severity;
 use serde::Serialize;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 
 pub const RULE: &str = "MACH-EDGE-CHAMFER";
 
@@ -76,15 +78,76 @@ pub struct Chamfers {
 
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
-    for c in edgegeo::chamfers(brep, &s.directions) {
-        match cut(rules, brep, acc, set, s, &c) {
+    for one in halves(brep, &edgegeo::chamfers(brep, &s.directions)) {
+        match cut(rules, brep, acc, set, s, &one) {
             Some(Cut::Tool(t)) => out.tools.push(t),
             Some(Cut::Odd(h)) => out.hits.push(*h),
             None => continue,
         }
-        out.faces.push(c.face);
+        out.faces.extend(one.faces.iter().copied());
     }
     out
+}
+
+/// One chamfer as a finding sees it: a single face, or the two faces of one cone that a seam
+/// splits, with the whole length of the cone (CamCraftLabs#1651).
+#[derive(Debug)]
+struct One {
+    faces: Vec<usize>,
+    width: f64,
+    length: f64,
+    axis: Option<V>,
+}
+
+/// The chamfers as findings: the faces of one cone split along a seam are one chamfer with the
+/// whole length of the cone, as many CAD programs write a cone in two halves (CamCraftLabs#1651).
+/// Two cones on one axis, one at each end of a hole, share no seam and keep their own findings.
+fn halves(brep: &Brep, cs: &[Chamfer]) -> Vec<One> {
+    let at: HashMap<usize, usize> = cs.iter().enumerate().map(|(i, c)| (c.face, i)).collect();
+    // Union the chamfers whose faces share a smooth seam of the one cone.
+    let mut parent: Vec<usize> = (0..cs.len()).collect();
+    for e in &brep.edges {
+        if e.faces.len() != 2 || e.faces[0] == e.faces[1] {
+            continue;
+        }
+        let (Some(&i), Some(&j)) = (at.get(&e.faces[0]), at.get(&e.faces[1])) else {
+            continue;
+        };
+        if edgegeo::same_cone(brep, e.faces[0], e.faces[1]) {
+            let (ri, rj) = (root(&parent, i), root(&parent, j));
+            parent[ri] = rj;
+        }
+    }
+    let mut out: Vec<One> = Vec::new();
+    let mut root_of: HashMap<usize, usize> = Default::default();
+    for (i, c) in cs.iter().enumerate() {
+        let root = root(&parent, i);
+        match root_of.entry(root) {
+            Entry::Occupied(o) => {
+                let k = *o.get();
+                out[k].faces.push(c.face);
+                out[k].length += c.length;
+            }
+            Entry::Vacant(v) => {
+                v.insert(out.len());
+                out.push(One {
+                    faces: vec![c.face],
+                    width: c.width,
+                    length: c.length,
+                    axis: c.axis,
+                });
+            }
+        }
+    }
+    out
+}
+
+/// The root of `x` in the union-find table `parent`.
+fn root(parent: &[usize], mut x: usize) -> usize {
+    while parent[x] != x {
+        x = parent[x];
+    }
+    x
 }
 
 /// A MACH-ODD-ANGLE hit on `faces` is left out when all of them are chamfers of this rule; a hit
@@ -104,21 +167,21 @@ fn cut(
     acc: &Access,
     set: &[usize],
     s: &Settings,
-    c: &Chamfer,
+    o: &One,
 ) -> Option<Cut> {
-    let face = brep.faces.get(c.face)?;
-    let ks = reaching(acc, c.face, set, s);
+    let face = brep.faces.get(o.faces[0])?;
+    let ks = reaching(acc, o.faces[0], set, s);
     // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
     // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
     let tilt = |k: usize| -> Option<f64> {
         let d = s.directions[k];
-        if let Some(a) = c.axis
+        if let Some(a) = o.axis
             && dot(a, d).abs() < 0.9999
         {
             return None;
         }
-        let normal = match c.axis {
-            Some(_) => face_tilt_cos(brep, c.face, d)?,
+        let normal = match o.axis {
+            Some(_) => face_tilt_cos(brep, o.faces[0], d)?,
             None => dot(face.normal, d),
         };
         let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();
@@ -132,7 +195,10 @@ fn cut(
         .find(|(_, t)| stock_angle(*t).is_some())
         .or_else(|| tilts.first().copied())?;
     let (from, flipped) = side(s, set, k);
-    let size = tr!("chamfer.size", width = f1(c.width), length = f1(c.length));
+    let size = tr!("chamfer.size", width = f1(o.width), length = f1(o.length));
+    // The faces of the text: `3` for one face, `3, 7` for the two halves of one cone.
+    let listed: Vec<String> = o.faces.iter().map(ToString::to_string).collect();
+    let face_list = listed.join(", ");
     if let Some(a) = stock_angle(deg) {
         return Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
@@ -141,22 +207,31 @@ fn cut(
                     "chamfer.tool",
                     angle = f0(a),
                     side = from,
-                    face = c.face,
+                    face = face_list,
                     size = size
                 ),
                 flipped,
             ]),
-            faces: vec![c.face],
+            faces: o.faces.clone(),
         }));
     }
     let included = 2.0 * (90.0 - deg);
-    let at = brep.centre(face);
+    let at = if o.faces.len() == 1 {
+        brep.centre(face)
+    } else {
+        edgegeo::middle(brep, &o.faces)
+    };
+    let detail = if o.faces.len() == 1 {
+        face_near(o.faces[0], &p3(at))
+    } else {
+        faces_near(&face_list, &p3(at))
+    };
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
     let spec = HitSpec {
         rule: RULE,
         severity: Some(Severity::Costly),
         what: tr!("chamfer.odd.what", size = size, deg = f1(deg), side = from),
-        detail: face_near(c.face, &p3(at)),
+        detail,
         measure: Some((
             tr!(
                 "chamfer.odd.measure",
@@ -166,7 +241,7 @@ fn cut(
             tr!("chamfer.odd.limit", list = angles.join(", ")),
         )),
         extra: sentences(&[tr!("chamfer.odd.why", included = f0(included)), flipped]),
-        faces: vec![c.face],
+        faces: o.faces.clone(),
         at,
     };
     Some(Cut::Odd(Box::new(hit(rules, spec))))
@@ -191,3 +266,7 @@ fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
     }
     (w > 0.0).then_some(sum / w)
 }
+
+#[cfg(test)]
+#[path = "chamfers_halves_tests.rs"]
+mod tests;

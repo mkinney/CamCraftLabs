@@ -279,6 +279,30 @@ fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
     })
 }
 
+/// True when `a` and `b` are two faces of one cone, split along a seam: the surface runs smooth
+/// over the edge between them, so that edge is a seam of the cone and not a step between two
+/// cones (CamCraftLabs#1637, and the two halves of one chamfer cone are one chamfer,
+/// CamCraftLabs#1651). The reader's exact normals of the two faces agree along a seam; a file
+/// that gives none: the seam of a cone is its generatrix, a straight line.
+pub fn same_cone(brep: &Brep, a: usize, b: usize) -> bool {
+    if a == b {
+        return false;
+    }
+    let cone = |id: usize| brep.faces.get(id).is_some_and(|f| f.kind == "cone");
+    if !(cone(a) && cone(b)) {
+        return false;
+    }
+    brep.edges.iter().any(|e| {
+        e.faces.len() == 2
+            && e.faces.contains(&a)
+            && e.faces.contains(&b)
+            && match &e.normals {
+                Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,
+                None => e.line,
+            }
+    })
+}
+
 /// Ball-end passes over a convex arc of radius `r` and angle `angle` (radians) with a ball of
 /// radius `ball`, for a scallop (cusp) of height `h`: the angle step between passes, and the
 /// passes, `ceil(angle / step) + 1` (a pass on each end). The cusp between two passes lies

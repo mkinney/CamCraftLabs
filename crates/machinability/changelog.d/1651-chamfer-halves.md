@@ -1,0 +1,1 @@
+- A chamfer or countersink written as two half cones is one MACH-EDGE-CHAMFER finding of the whole length, with both faces marked, not two of half the length (CamCraftLabs#1651). Two countersinks on one axis, one at each end of a hole, stay two.
