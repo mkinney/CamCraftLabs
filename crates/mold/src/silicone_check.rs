@@ -14,6 +14,7 @@ use crate::data::{Row, Table, materials as material_table, name_of};
 use crate::rules::{Rules, rules};
 use crate::settings::{Settings, label};
 use crate::silicone_extra::{self as extra, Amounts, ThinWall, Vent};
+use crate::silicone_gaps as gaps;
 use crate::silicone_liquid::{LiquidFacts, known, room, sentences, worked};
 use crate::silicone_ways::{self as ways, Direction};
 use crate::stretch::{Silicone, Stretch, StretchSettings, stretch};
@@ -123,8 +124,8 @@ pub struct Facts {
     pub directions: Vec<Direction>,
     /// The thinnest wall of the part, where what is cast must run through.
     pub thin_wall: Option<ThinWall>,
-    /// The narrowest space between two faces of the part, where the silicone must run in.
-    pub narrow_gap: Option<crate::silicone_gaps::NarrowGap>,
+    /// The narrowest slot, hole or pocket of the part, where the silicone must run in.
+    pub narrow_gap: Option<gaps::NarrowGap>,
     /// Where a vent would let each pocket's air out: its highest point.
     pub vents: Vec<Vent>,
     pub amounts: Amounts,
@@ -325,7 +326,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         fill_up,
         directions,
         thin_wall,
-        narrow_gap: crate::silicone_gaps::narrowest_gap(brep, s.spacing),
+        narrow_gap: gaps::of_pour(brep, s.spacing, &a.silicone),
         vents: extra::vents(&a),
         amounts,
         lines: Vec::new(),
@@ -353,7 +354,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
         None => lines.push(tr!("silicone.check.filled", material = cast_name)),
     }
-    lines.extend(crate::silicone_gaps::lines(&facts));
+    lines.extend(gaps::lines(&facts));
     lines.extend(extra::amount_lines(
         &facts.amounts,
         ask,
