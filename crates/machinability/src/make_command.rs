@@ -1,7 +1,8 @@
 //! `machinability make <file>` (CamCraftLabs#1295): the Make it page as text, JSON or HTML.
 //! Provenance: our own CLI.
 
-use super::{Coolants, needs_value, setting, unknown_argument, unknown_format};
+use super::options::{Coolants, setting};
+use super::{needs_value, unknown_argument, unknown_format};
 use machinability::text::{t, tf};
 use machinability::worksheet::{self, Answers, page, words};
 use machinability::{Settings, reader};
@@ -35,7 +36,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             other => return Err(unknown_argument(other)),
         }
     }
-    if answers.any() && args.iter().any(|a| a == "--material") {
+    let is_material = |a: &String| a == "--material" || a.starts_with("--material=");
+    if answers.any() && args.iter().any(is_material) {
         return Err(t("worksheet.answer_and_material").into());
     }
     coolants.apply(&mut s);

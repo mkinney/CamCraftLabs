@@ -17,6 +17,30 @@ pub fn at((x, y, h): (f64, f64, f64), (cx, cy, z): (f64, f64, f64)) -> Box3 {
     [low, [low[0] + x, low[1] + y, z + h]]
 }
 
+/// A block of `size` with its lowest corner at the origin, without the boxes `cut`.
+pub fn without(size: V, cut: &[Box3]) -> Brep {
+    let lines: [Vec<f64>; 3] = std::array::from_fn(|k| {
+        let mut x: Vec<f64> = cut.iter().flat_map(|b| [b[0][k], b[1][k]]).collect();
+        x.extend([0.0, size[k]]);
+        x.sort_by(f64::total_cmp);
+        x.dedup();
+        x
+    });
+    let mut left: Vec<Box3> = Vec::new();
+    for x in lines[0].windows(2) {
+        for y in lines[1].windows(2) {
+            for z in lines[2].windows(2) {
+                let (lo, hi) = ([x[0], y[0], z[0]], [x[1], y[1], z[1]]);
+                let within = |b: &Box3| (0..3).all(|k| b[0][k] <= lo[k] && hi[k] <= b[1][k]);
+                if !cut.iter().any(within) {
+                    left.push([lo, hi]);
+                }
+            }
+        }
+    }
+    joined(&left)
+}
+
 /// The part that the boxes make together.
 pub fn joined(boxes: &[Box3]) -> Brep {
     let lines: [Vec<f64>; 3] = std::array::from_fn(|k| {

@@ -288,6 +288,7 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-like",
             "fix-all",
             "show-all",
+            "other-sides",
             "show",
             "make-it-ask",
             "show",
@@ -328,7 +329,7 @@ fn the_panel_and_listener_name_real_entries() {
         "fix-chamfer-edge",
         "fix-widen-slot",
         "fix-relieve-diagonal",
-        "fix-relieve-side",
+        "other-sides",
     ] {
         assert_eq!(effect(e), Some(json!("edit")), "{e}");
     }
@@ -468,4 +469,14 @@ fn the_intent_finish_field_says_what_it_keeps() {
         p["description"],
         json!(machinability_plugin::text::t("field.intent.finish.help"))
     );
+}
+
+/// CamCraftLabs#1642: SolidCraft gives a click on a row 30 seconds and no cancel button; the search has both
+/// as a job of its own.
+#[test]
+fn the_other_sides_are_a_job_of_their_own() {
+    let m = m();
+    let all = m["runtime"]["entries"].as_array().expect("entries");
+    let own = all.iter().find(|e| e["name"] == "other-sides");
+    assert_eq!(own.expect("other-sides")["job"], true);
 }

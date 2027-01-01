@@ -13,10 +13,10 @@
       }
     },
     {
-      "entry": "fix-relieve-side",
+      "entry": "show",
       "params": {
         "panel": "machinability",
-        "event": "press",
+        "event": "select",
         "row": {
           "$row": {
             "step": 1,
@@ -24,6 +24,24 @@
             "kind": "group"
           }
         }
+      }
+    },
+    {
+      "entry": "show",
+      "params": {
+        "panel": "machinability",
+        "event": "select",
+        "row": "w2"
+      },
+      "expect": {
+        "way": "fix-relieve-side"
+      }
+    },
+    {
+      "entry": "fix-row",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
       },
       "expect": {
         "applied": true,
@@ -76,7 +94,7 @@
         "event": "press",
         "row": {
           "$row": {
-            "step": 6,
+            "step": 8,
             "rule": "MACH-SHARP-CORNER",
             "kind": "group"
           }

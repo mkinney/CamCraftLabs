@@ -236,7 +236,7 @@
   "narrow.what": "cajera, ranura o grabado (cara del fondo {face}) de {width} mm de ancho y {depth} mm de profundidad",
   "narrow.why": "La herramienta más pequeña del juego tiene {tool} mm de diámetro; esta característica tiene {width} mm de ancho.",
   "near.at": "pieza entera, eje {axis}",
-  "near.at_turned": "pieza entera, eje {axis}, pieza girada un cuarto de vuelta sobre la mesa",
+  "near.at_turned": "pieza entera, eje {axis}, pieza rotada un cuarto de vuelta sobre la mesa",
   "near.limit": "{limit} mm ({percent}% de {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}: {used} de {travel} mm, {percent}%",

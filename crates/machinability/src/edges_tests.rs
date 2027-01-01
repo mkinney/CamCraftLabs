@@ -1,4 +1,5 @@
 use super::*;
+use crate::access::Samples;
 use crate::brep::Edge;
 
 fn round(face: usize, radius: f64, exact: bool) -> Round {
@@ -132,7 +133,7 @@ fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
         w: 1.0,
     };
     let acc = Access {
-        samples: (1..=4).map(sample).collect(),
+        samples: Samples::new((1..=4).map(sample).collect()).into(),
         mask: vec![1; 4],
         touch: vec![1; 4],
     };
@@ -173,7 +174,7 @@ fn a_face_that_no_direction_reaches_does_not_hide_the_rest_of_its_chain() {
     let rules = crate::rules::rules().unwrap();
     for (second, want) in [(1, vec![vec![2]]), (0, vec![])] {
         let acc = Access {
-            samples: (1..=2).map(sample).collect(),
+            samples: Samples::new((1..=2).map(sample).collect()).into(),
             mask: vec![0, second],
             touch: vec![0, second],
         };

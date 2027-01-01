@@ -9,6 +9,8 @@
   "severity.note": "Opmerking",
   "severity.unsafe": "Onveilig",
   "severity.will_fail": "Niet te maken zoals ontworpen",
+  "sides.ask": "Het onderdeel kan niet van boven worden gemaakt. Druk op {button}.",
+  "sides.not_now": "Er valt nu niets te proberen: die knop is voor een onderdeel dat niet van boven kan worden gemaakt.",
   "size.stock": "ruw materiaal",
   "size.travel": "slag van de machine",
   "status.intent_changed": "De bewerkingsintentie van het ontwerp is gewijzigd: kies Check part om daarmee te beoordelen.",

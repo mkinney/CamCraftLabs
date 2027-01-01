@@ -236,7 +236,7 @@
   "narrow.what": "tasca, scanalatura o incisione (faccia di fondo {face}): larghezza {width} mm e profondità {depth} mm",
   "narrow.why": "L'utensile più piccolo del set ha un diametro di {tool} mm; questo elemento è largo {width} mm.",
   "near.at": "tutto il pezzo, asse {axis}",
-  "near.at_turned": "tutto il pezzo, asse {axis}, pezzo girato di un quarto di giro sulla tavola",
+  "near.at_turned": "tutto il pezzo, asse {axis}, pezzo ruotato di un quarto di giro sulla tavola",
   "near.limit": "{limit} mm ({percent}% di {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}: {used} di {travel} mm, {percent}%",

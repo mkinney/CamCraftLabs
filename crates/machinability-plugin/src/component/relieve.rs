@@ -1,5 +1,5 @@
 //! Corner relief (CamCraftLabs#1285): `fix` with a `shape`, `fix-finding` with a relief action, and
-//! the panel buttons `fix-relieve-diagonal` and `fix-relieve-side`. The cuts are one call, so one
+//! the ways `fix-relieve-diagonal` and `fix-relieve-side` of the panel. The cuts are one call, so one
 //! Undo takes them back. When the check after them fails, they are deleted again, so that the panel
 //! can say why; any other error after the first cut fails the call, and SolidCraft rolls it back.
 //! Unlike the round, this fix takes a design with several bodies: a key may stand in its pocket.

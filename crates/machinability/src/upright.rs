@@ -29,15 +29,15 @@ pub struct Cut {
 /// The walls among `faces` that the side of a tool cuts: from the top or the bottom, when `s` allows
 /// it, and in the setups `set` of the plan. Another side of the settings does not count: the plan cuts
 /// a wall that leans from the top without it, and there the wall does lean. Only the walls that a note
-/// is about are asked for, since each one costs rays.
+/// is about are asked for, since each one costs rays. `axis` is the vertical one (`Stand::up`).
 pub fn cut_by_the_side(
-    brep: &Brep,
+    (brep, axis): (&Brep, V),
     (mesh, acc): (&Mesh, &Access),
     set: &[usize],
     s: &Settings,
     faces: &dyn Fn(&Face) -> bool,
 ) -> Cut {
-    let up = vertical(&s.directions);
+    let up = vertical(&s.directions, axis);
     let sides: Vec<V> = set
         .iter()
         .filter_map(|k| s.directions.get(*k))
@@ -57,7 +57,7 @@ pub fn cut_by_the_side(
         .collect();
     // The area of each face, what is open up or down, and what is open at all.
     let mut area = vec![[0.0; 3]; brep.faces.len()];
-    for sample in &acc.samples {
+    for sample in acc.samples.iter() {
         let Some([up, sides]) = ways.get(sample.face) else {
             continue;
         };
@@ -92,9 +92,9 @@ pub fn cut_by_the_side(
     }
 }
 
-/// The directions of `all` that run up or down: the axis that a part is rotated about in plan
-/// (frame.rs).
-fn vertical(all: &[V]) -> Vec<V> {
-    let up = |d: &&V| dot(**d, [0.0, 0.0, 1.0]).abs() > 0.9999;
+/// The directions of `all` that run up or down: along the axis that a part is rotated about in plan
+/// (stand.rs).
+fn vertical(all: &[V], axis: V) -> Vec<V> {
+    let up = |d: &&V| dot(**d, axis).abs() > 0.9999;
     all.iter().filter(up).copied().collect()
 }

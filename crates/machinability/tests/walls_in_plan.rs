@@ -5,6 +5,8 @@
 
 #[path = "common/cuts.rs"]
 mod cuts;
+#[path = "common/laid.rs"]
+mod laid;
 #[path = "common/shapes.rs"]
 mod shapes;
 #[path = "common/turned.rs"]
@@ -15,7 +17,7 @@ use machinability::Analysis;
 use machinability::brep::Brep;
 use machinability::geom::V;
 use shapes::{P, Shape, Z, closed, down, up, walls};
-use turned::rated;
+use turned::{rated, signature};
 
 const TURNS: [f64; 4] = [0.0, 17.0, 45.0, 90.0];
 const DOWN: V = [0.0, 0.0, -1.0];
@@ -85,6 +87,30 @@ fn an_upright_wall_has_no_odd_angle_at_any_turn_in_plan() {
         let o = outline(deg, 0.0);
         for directions in [&[Z][..], &[DOWN], &SIX] {
             check(&format!("wall {deg}"), &block(&o, &o), directions, 0);
+        }
+    }
+}
+
+/// A part that lies on its side in the file and is rated from there only (CamCraftLabs#1642) gets the
+/// same findings and score as the part that stands, from the top: with upright walls and with walls
+/// that lean.
+#[test]
+fn a_part_rated_from_a_side_has_the_angles_of_the_rotated_part() {
+    for deg in [3.0, 5.0, 7.125, 20.0] {
+        for (x, want) in [(0.0, 0), (4.0, 1)] {
+            let b = block(&outline(deg, 0.0), &outline(deg, x));
+            for side in &SIX[2..] {
+                // The top of the block looks away from `side` when `side` is up.
+                let (laid, top) = (laid::upright(&b, *side), side.map(|k| -k));
+                for both in [false, true] {
+                    let n = 1 + usize::from(both);
+                    let stands = rated(&b, &SIX[..n], 0.0);
+                    let lies = rated(&laid, &[top, *side][..n], 0.0);
+                    let name = format!("{deg} degrees, lean {x}, top to {top:?}, {n} sides");
+                    assert_eq!(angles(&lies).len(), want, "{name}: {:?}", angles(&lies));
+                    assert_eq!(signature(&lies), signature(&stands), "{name}");
+                }
+            }
         }
     }
 }

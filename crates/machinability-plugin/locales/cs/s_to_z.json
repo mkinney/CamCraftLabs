@@ -9,6 +9,8 @@
   "severity.note": "Poznámka",
   "severity.unsafe": "Nebezpečné",
   "severity.will_fail": "Nelze vyrobit podle návrhu",
+  "sides.ask": "Součást nelze vyrobit shora. Stiskněte {button}.",
+  "sides.not_now": "Teď není co zkoušet: toto tlačítko je pro součást, kterou nelze vyrobit shora.",
   "size.stock": "polotovar",
   "size.travel": "pojezd stroje",
   "status.intent_changed": "Záměr obrábění návrhu se změnil: použije ho Check part.",

@@ -8,10 +8,10 @@ use crate::access::Access;
 use crate::brep::{Brep, Edge, Face};
 use crate::cyl;
 use crate::drafts;
-use crate::frame::seen;
 use crate::geom::{Mesh, V, add, dot, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::stand::Stand;
 use crate::text::{f1, faces, tr};
 use crate::upright;
 use findings::Severity;
@@ -105,11 +105,11 @@ pub fn check(
 ) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
-    let frame = brep.frame();
-    let leans = |f: &Face| tilt(seen(frame, f.normal)).is_some();
-    let cut = upright::cut_by_the_side(brep, (mesh, acc), set, s, &leans);
+    let part = Stand::new(brep, &s.directions);
+    let leans = |f: &Face| tilt(part.seen(f.normal)).is_some();
+    let cut = upright::cut_by_the_side((brep, part.up()), (mesh, acc), set, s, &leans);
     let is_cut = |face: usize| cut.planned.get(face) == Some(&true);
-    let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
+    let dirs: Vec<V> = s.directions.iter().map(|&d| part.seen(d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
         .iter_mut()
@@ -127,7 +127,7 @@ pub fn check(
             at,
         }),
     };
-    let square_walls = brep.square_walls();
+    let square_walls = part.square_walls();
     let square_cos = ALIGN_DEG.to_radians().cos();
     // Square to the part along a second block direction, as a hole in the leg of a gusset that is
     // held on its long side (CamCraftLabs#1255). Not square to a corner cut.
@@ -154,7 +154,7 @@ pub fn check(
         holes.iter().any(|g| beside(&g))
     };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        let n = seen(frame, f.normal);
+        let n = part.seen(f.normal);
         if drafts::draft_of(n, &dirs).is_some() || is_cut(f.id) {
             continue;
         }
@@ -172,7 +172,7 @@ pub fn check(
         } else {
             g.axis
         };
-        if let Some(t) = tilt(seen(frame, dir)).filter(|_| !square(dir)) {
+        if let Some(t) = tilt(part.seen(dir)).filter(|_| !square(dir)) {
             for f in &g.faces {
                 add_to(dir, t, *f, true, g.centre);
             }

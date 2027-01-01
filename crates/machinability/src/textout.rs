@@ -38,10 +38,12 @@ pub struct Problem<'a> {
     pub places: Vec<&'a Finding>,
 }
 
-/// The problems of the analysis: its groups (CamCraftLabs#263), in their order.
+/// The problems of the analysis: its groups (CamCraftLabs#263), in their order, without those that a
+/// rotated part does not have (CamCraftLabs#1642).
 pub fn problems(a: &Analysis) -> Vec<Problem<'_>> {
     a.groups
         .iter()
+        .filter(|g| a.is_group_listed(g))
         .filter_map(|g| {
             let places: Vec<&Finding> = g
                 .findings
@@ -198,6 +200,7 @@ pub fn text(a: &Analysis, o: Options) -> String {
     let p = o.paint;
     let mut s = String::new();
     let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
+    s += &a.rotate_lines(|l| wrap(l, TEXT_WIDTH).join("\n"), "\n");
     let _ = writeln!(s, "{}", facts(a));
     s += &other_ways::paragraphs(&a.other_ways, TEXT_WIDTH);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
@@ -211,7 +214,8 @@ pub fn text(a: &Analysis, o: Options) -> String {
         let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
-    if list.is_empty() {
+    s += &a.gone_line(str::to_string);
+    if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n{}", a.summary, t("report.notes"));
     }
     let mut src = Sources::default();
@@ -300,12 +304,9 @@ pub fn text(a: &Analysis, o: Options) -> String {
 pub fn markdown(a: &Analysis, o: Options) -> String {
     let md = |t: &str| t.replace('|', "\\|").replace('*', "\\*");
     let mut s = String::new();
-    let _ = writeln!(
-        s,
-        "## {}\n\n{}\n",
-        head_line(a, &md(file_name(a))),
-        md(&facts(a))
-    );
+    let _ = writeln!(s, "## {}\n", head_line(a, &md(file_name(a))));
+    s += &a.rotate_lines(md, "\n\n");
+    let _ = writeln!(s, "{}\n", md(&facts(a)));
     s += &other_ways::markdown(&a.other_ways, &md);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "- {}", md(&line));
@@ -319,7 +320,8 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
-    if list.is_empty() {
+    s += &a.gone_line(md);
+    if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(t("report.notes")));
     }
     let mut src = Sources::default();

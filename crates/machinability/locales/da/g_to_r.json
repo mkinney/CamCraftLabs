@@ -236,7 +236,7 @@
   "narrow.what": "lomme, not eller gravering (bundflade {face}) er {width} mm bred og {depth} mm dyb",
   "narrow.why": "Det mindste værktøj i sættet har en diameter på {tool} mm; dette formelement er {width} mm bredt.",
   "near.at": "hele delen, akse {axis}",
-  "near.at_turned": "hele delen, akse {axis}, delen drejet en kvart omgang på maskinbordet",
+  "near.at_turned": "hele delen, akse {axis}, delen vendt en kvart omgang på maskinbordet",
   "near.limit": "{limit} mm ({percent} % af {travel} mm)",
   "near.measure": "{used} mm ({percent} %)",
   "near.what": "{axis}: {used} af {travel} mm, {percent} %",

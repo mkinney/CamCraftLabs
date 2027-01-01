@@ -236,7 +236,7 @@
   "narrow.what": "Tasche, Nut oder Gravur (Bodenfläche {face}) ist {width} mm breit und {depth} mm tief",
   "narrow.why": "Das kleinste Werkzeug im Satz hat {tool} mm Durchmesser; dieses Merkmal ist {width} mm breit.",
   "near.at": "ganzes Teil, {axis}-Achse",
-  "near.at_turned": "ganzes Teil, {axis}-Achse, Teil um eine Vierteldrehung auf dem Maschinentisch gedreht",
+  "near.at_turned": "ganzes Teil, {axis}-Achse, Teil auf dem Maschinentisch um eine Vierteldrehung anders hingelegt",
   "near.limit": "{limit} mm ({percent}% von {travel} mm)",
   "near.measure": "{used} mm ({percent}%)",
   "near.what": "{axis}: {used} von {travel} mm, {percent}%",

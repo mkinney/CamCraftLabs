@@ -154,20 +154,30 @@ impl Camera {
 
 /// The SVG picture of `a` on `brep` as seen from `view`.
 pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
+    svg_of(brep, a, view, |_| true)
+}
+
+/// [`svg`] with the marks of the findings that `shown` takes, by their number in the report.
+pub(crate) fn svg_of(
+    brep: &Brep,
+    a: &Analysis,
+    view: View,
+    shown: impl Fn(usize) -> bool,
+) -> String {
     let mesh = Mesh::from_brep(brep);
     // The most serious severity of each marked face.
     let mut face_sev: BTreeMap<usize, Severity> = BTreeMap::new();
-    for (m, f) in a.marks.iter().zip(&a.report.findings) {
+    let marks = a.marks.iter().zip(&a.report.findings).enumerate();
+    let marks: Vec<_> = marks.filter(|(i, _)| shown(*i)).map(|(_, m)| m).collect();
+    for (m, f) in &marks {
         for &id in &m.faces {
             let e = face_sev.entry(id).or_insert(f.severity);
             *e = (*e).min(f.severity);
         }
     }
     let colours = face_sev.into_iter().map(|(k, s)| (k, colour(s))).collect();
-    let dots: Vec<Dot> = a
-        .marks
+    let dots: Vec<Dot> = marks
         .iter()
-        .zip(&a.report.findings)
         .map(|(m, f)| Dot {
             at: m.at,
             number: m.group + 1,
@@ -175,7 +185,7 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             title: format!("{} {}: {}", m.group + 1, f.rule_id, f.what),
         })
         .collect();
-    let n = a.report.findings.len();
+    let n = dots.len();
     let label = tr!(
         one_or(n, "picture.part.one", "picture.part.other"),
         file = a.file,
