@@ -4,7 +4,7 @@
 use crate::brep::{Brep, Face};
 use crate::cbore;
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, dot, len, scale, sub};
+use crate::geom::{Mesh, V, cross, dot, len, scale, sub, unit};
 use crate::hole_cross;
 use crate::hole_open;
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
@@ -141,6 +141,44 @@ fn side_faces(brep: &Brep, g: &CylGroup) -> Vec<usize> {
     hole_open::side(brep, g, &next).map_or_else(Vec::new, |(faces, _)| faces)
 }
 
+/// True when a flat face closes an end of the hole: the axis of the hole passes through the
+/// face, or the whole face lies inside the wall (CamCraftLabs#1641: a flat ring beside the mouth
+/// of a through hole, with about the area of the hole, is no floor). Provenance: our own geometry.
+fn closes(g: &CylGroup, f: &Face) -> bool {
+    let slack = 1e-3 * (1.0 + g.depth);
+    let outside = |p: V| {
+        let d = sub(p, g.centre);
+        len(sub(d, scale(g.axis, dot(d, g.axis)))) > g.radius + slack
+    };
+    !f.vertices.iter().any(|p| outside(*p)) || on_axis(f, g)
+}
+
+/// True when the axis of the hole passes through the region of `f`, read from its own triangles.
+fn on_axis(f: &Face, g: &CylGroup) -> bool {
+    let axis = unit(g.axis);
+    let reference = if axis[2].abs() < 0.9 {
+        [0.0, 0.0, 1.0]
+    } else {
+        [1.0, 0.0, 0.0]
+    };
+    let u = unit(cross(axis, reference));
+    let v = cross(axis, u);
+    let at = |p: &V| (dot(*p, u), dot(*p, v));
+    let c = at(&g.centre);
+    let side = |p: (f64, f64), q: (f64, f64)| (q.0 - p.0) * (c.1 - p.1) - (q.1 - p.1) * (c.0 - p.0);
+    f.triangles.iter().any(|t| {
+        let (Some(a), Some(b), Some(d)) = (
+            f.vertices.get(t[0]).map(at),
+            f.vertices.get(t[1]).map(at),
+            f.vertices.get(t[2]).map(at),
+        ) else {
+            return false;
+        };
+        let (s1, s2, s3) = (side(a, b), side(b, d), side(d, a));
+        (s1 >= 0.0 && s2 >= 0.0 && s3 >= 0.0) || (s1 <= 0.0 && s2 <= 0.0 && s3 <= 0.0)
+    })
+}
+
 fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     let mut out = Ends::default();
     let disc = std::f64::consts::PI * g.radius * g.radius;
@@ -162,7 +200,7 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
         let along = dot(f.normal, g.axis).abs();
         match f.kind.as_str() {
             "plane" if along > 0.9999 => {
-                if (f.area - disc).abs() < 0.08 * disc {
+                if (f.area - disc).abs() < 0.08 * disc && closes(g, f) {
                     out.flat_bottom = true;
                     out.bottom = Some(other);
                 }
