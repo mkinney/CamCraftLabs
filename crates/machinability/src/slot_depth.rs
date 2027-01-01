@@ -1,13 +1,12 @@
 //! Full-width slot screening; provenance: Bralla, Design for Manufacturability Handbook, 2nd ed., p. 4.69,
 //! with our own material extension and geometry (see docs/decisions/639-slot-depth.md).
-use crate::access::Access;
 use crate::brep::Brep;
-use crate::geom::{Mesh, cross, dot, sub, unit};
+use crate::geom::{cross, dot, sub, unit};
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, f2, tr};
-use crate::walls::{Floor, pocket_floors};
+use crate::walls::Floor;
 
 /// Two opposite flat walls longer than twice the measured width distinguish a slot
 /// from a square pocket. Ray probes in pocket_floors establish the gap is air.
@@ -36,18 +35,13 @@ fn slot_width(b: &Brep, fl: &Floor) -> Option<f64> {
     .then_some(width)
 }
 
-/// Called by the same analysis used by the CLI, web page and plugin.
-pub fn check(
-    r: &Rules,
-    b: &Brep,
-    mesh: &Mesh,
-    acc: &Access,
-    s: &Settings,
-    m: &Material,
-) -> Vec<Hit> {
+/// Called by the same analysis used by the CLI, web page and plugin. `floors` are the
+/// [`crate::walls::pocket_floors`] of the part.
+pub fn check(r: &Rules, b: &Brep, floors: &[Floor], s: &Settings, m: &Material) -> Vec<Hit> {
     let limit = m.slot_depth_ratio.unwrap_or(s.max_depth_ratio);
-    pocket_floors(b, mesh, acc, s)
-        .into_iter()
+    floors
+        .iter()
+        .cloned()
         .filter_map(|mut fl| {
             fl.width = slot_width(b, &fl)?;
             fl.ratio = fl.depth / fl.width;

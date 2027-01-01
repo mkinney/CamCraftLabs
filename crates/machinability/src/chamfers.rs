@@ -1,4 +1,5 @@
-//! MACH-EDGE-CHAMFER (CamCraftLabs#425): outside chamfers. A chamfer at the angle of a stock
+//! MACH-EDGE-CHAMFER (CamCraftLabs#425): outside chamfers, and the countersinks of holes
+//! (CamCraftLabs#1619, cones.rs). A chamfer at the angle of a stock
 //! chamfer tool is cut in one pass per edge: no finding, only a line of the tool list. Any other
 //! angle is cut with the part tilted or in many 3D passes (costly). Provenance: our own rule; the
 //! stock angles are those of the Shars 2022 Tool Catalog p. 100 and Little Machine Shop catalog
@@ -6,10 +7,12 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
+use crate::cones::{self, InHole};
+use crate::cyl::CylGroup;
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
-use crate::geom::{V, cross, dot, len, sub};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::geom::dot;
+use crate::rules::{FLAT_CHAMFER, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
 use crate::text::{f0, f1, face_near, sentences, tr};
 use findings::Severity;
@@ -23,9 +26,6 @@ pub const RULE: &str = "MACH-EDGE-CHAMFER";
 /// countersinks (p. 18). The 45 degree double-angle cutters of Machinery's Handbook p. 814 are
 /// arbor cutters for a horizontal mill, not shank tools, so 45 is not here.
 pub const STOCK_ANGLES: [f64; 5] = [60.0, 82.0, 90.0, 100.0, 120.0];
-/// A tilt closer than this to a stock angle counts as that angle, degrees.
-const ANGLE_TOL: f64 = 0.5;
-
 /// The stock chamfer-tool angle (included, degrees) for a chamfer face whose normal is `tilt`
 /// degrees from the tool axis. That tilt is also the angle between the chamfer face and the face
 /// square to the tool (the top face, for a chamfer cut from the top). The flank of a tool of
@@ -39,7 +39,7 @@ pub fn stock_angle(tilt: f64) -> Option<f64> {
     STOCK_ANGLES
         .iter()
         .copied()
-        .find(|a| (a - included).abs() <= ANGLE_TOL)
+        .find(|a| (a - included).abs() <= cones::ANGLE_TOL)
 }
 
 /// A tool the part needs that is no finding (CamCraftLabs#425): a stock chamfer tool for a
@@ -76,8 +76,9 @@ pub struct Chamfers {
 
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
+    let holes = cones::holes(brep);
     for c in edgegeo::chamfers(brep, &s.directions) {
-        match cut(rules, brep, acc, set, s, &c) {
+        match cut(rules, (brep, &holes), acc, set, s, &c) {
             Some(Cut::Tool(t)) => out.tools.push(t),
             Some(Cut::Odd(h)) => out.hits.push(*h),
             None => continue,
@@ -100,13 +101,15 @@ enum Cut {
 
 fn cut(
     rules: &Rules,
-    brep: &Brep,
+    (brep, holes): (&Brep, &[CylGroup]),
     acc: &Access,
     set: &[usize],
     s: &Settings,
     c: &Chamfer,
 ) -> Option<Cut> {
     let face = brep.faces.get(c.face)?;
+    let within = c.axis.and_then(|a| cones::in_hole(brep, holes, c.face, a));
+    let sink = within.is_some();
     let ks = reaching(acc, c.face, set, s);
     // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
     // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
@@ -118,7 +121,7 @@ fn cut(
             return None;
         }
         let normal = match c.axis {
-            Some(_) => face_tilt_cos(brep, c.face, d)?,
+            Some(_) => cones::tilt_cos(brep, c.face, d)?,
             None => dot(face.normal, d),
         };
         let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();
@@ -137,57 +140,60 @@ fn cut(
         return Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
             text: sentences(&[
-                tr!(
-                    "chamfer.tool",
-                    angle = f0(a),
-                    side = from,
-                    face = c.face,
-                    size = size
-                ),
+                if sink {
+                    tr!(
+                        "sink.tool",
+                        angle = f0(a),
+                        side = from,
+                        face = c.face,
+                        size = size
+                    )
+                } else {
+                    tr!(
+                        "chamfer.tool",
+                        angle = f0(a),
+                        side = from,
+                        face = c.face,
+                        size = size
+                    )
+                },
                 flipped,
             ]),
             faces: vec![c.face],
         }));
     }
     let included = 2.0 * (90.0 - deg);
+    // The larger of two drills leaves the cone of its point where the smaller hole goes on.
+    if within == Some(InHole::Step) && cones::is_drill_point(included) {
+        return None;
+    }
     let at = brep.centre(face);
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
+    let (tilt, wide) = (f1(deg), f0(included));
+    let (what, measured, why) = if sink {
+        (
+            tr!("sink.odd.what", size = size, deg = tilt, side = from),
+            tr!("sink.odd.measure", deg = tilt, included = wide),
+            tr!("sink.odd.why", included = wide),
+        )
+    } else {
+        (
+            tr!("chamfer.odd.what", size = size, deg = tilt, side = from),
+            tr!("chamfer.odd.measure", deg = tilt, included = wide),
+            tr!("chamfer.odd.why", included = wide),
+        )
+    };
     let spec = HitSpec {
         rule: RULE,
         severity: Some(Severity::Costly),
-        what: tr!("chamfer.odd.what", size = size, deg = f1(deg), side = from),
+        what,
         detail: face_near(c.face, &p3(at)),
-        measure: Some((
-            tr!(
-                "chamfer.odd.measure",
-                deg = f1(deg),
-                included = f0(included)
-            ),
-            tr!("chamfer.odd.limit", list = angles.join(", ")),
-        )),
-        extra: sentences(&[tr!("chamfer.odd.why", included = f0(included)), flipped]),
+        measure: Some((measured, tr!("chamfer.odd.limit", list = angles.join(", ")))),
+        extra: sentences(&[why, flipped]),
         faces: vec![c.face],
         at,
     };
-    Some(Cut::Odd(Box::new(hit(rules, spec))))
-}
-
-/// The mean cosine between a face's facet normals and `d`.
-fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
-    let f = brep.faces.get(face)?;
-    let (mut sum, mut w) = (0.0, 0.0);
-    for t in &f.triangles {
-        let (Some(a), Some(b), Some(c)) = (
-            f.vertices.get(t[0]),
-            f.vertices.get(t[1]),
-            f.vertices.get(t[2]),
-        ) else {
-            continue;
-        };
-        // twice the area times the unit normal
-        let n = cross(sub(*b, *a), sub(*c, *a));
-        sum += dot(n, d);
-        w += len(n);
-    }
-    (w > 0.0).then_some(sum / w)
+    // Tilted, a flat chamfer lies square to the tool; the cone of a countersink never does.
+    let met: &[&str] = if sink { &[] } else { &[FLAT_CHAMFER] };
+    Some(Cut::Odd(Box::new(hit_with(rules, spec, met))))
 }

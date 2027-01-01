@@ -131,6 +131,7 @@ fn wall_height(brep: &Brep, acc: &Access, face: usize, idx: &[usize], s: &Settin
 }
 
 /// A pocket or slot floor that a tool direction reaches, with the walls on both sides of it.
+#[derive(Clone)]
 pub struct Floor {
     pub face: usize,
     /// Depth over width of the median probe.
@@ -145,10 +146,10 @@ pub struct Floor {
 }
 
 /// Pockets and slots: from a floor that a direction reaches, the width between the walls
-/// and the height of the walls.
-pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+/// and the height of the walls. `floors` are the [`pocket_floors`] of the part.
+pub fn deep(rules: &Rules, floors: &[Floor], s: &Settings) -> Vec<Hit> {
     let mut out = Vec::new();
-    for fl in pocket_floors(brep, mesh, acc, s) {
+    for fl in floors.iter().cloned() {
         let Floor {
             face,
             ratio,

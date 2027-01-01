@@ -182,7 +182,7 @@ fn levels(lo: f64, hi: f64) -> impl Iterator<Item = f64> {
 /// whole ring; a round pocket corner, a slot end and a corner relief never are. The wall changes
 /// only at the depth of one of its points, so one look between each two depths misses no ring,
 /// however short.
-fn has_full_ring(brep: &Brep, mesh: &Mesh, g: &CylGroup) -> bool {
+pub(crate) fn has_full_ring(brep: &Brep, mesh: &Mesh, g: &CylGroup) -> bool {
     let mut at: Vec<f64> = g
         .faces
         .iter()
