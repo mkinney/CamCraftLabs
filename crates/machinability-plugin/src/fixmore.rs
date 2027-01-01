@@ -247,7 +247,7 @@ pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
     Ok(out)
 }
 
-/// A `timeline.edit` or `timeline.redefine` reply that lists features which now fail, or says
+/// A `timeline.edit` or `timeline.delete` reply that lists features which now fail, or says
 /// that the feature is after the timeline marker (so the change is not built): the edit must be
 /// taken back.
 pub fn failing(reply: &Value) -> Option<String> {

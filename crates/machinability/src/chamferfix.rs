@@ -1,8 +1,9 @@
 //! "Chamfer instead of the round" (CamCraftLabs#573): the round outside edge of a MACH-EDGE-ROUND
 //! finding (an edge break) made a 45 degree chamfer whose two edges are the round's own tangent
 //! lines, so that a 90 degree chamfer mill cuts it in one pass (chamfers.rs: a tool line, no
-//! finding). The plugin turns the Fillet feature that made the round into a Chamfer feature of
-//! the same edges (SolidCraft `timeline.redefine`), one command, so one Undo takes it back.
+//! finding). The plugin deletes the Fillet feature that made the round and adds a Chamfer feature of
+//! the same edges, both in one run, so one Undo takes it back. SolidCraft's `timeline.redefine`
+//! keeps the type of a feature, so it cannot do this (CamCraftLabs#1669).
 //! Provenance: our own geometry; the stock chamfer-tool angles are those of chamfers.rs.
 
 use crate::analysis::Analysis;
@@ -126,7 +127,10 @@ pub fn words(b: &Bevel) -> String {
 pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str, chamfer: &Value) -> Edit {
     let mut params = chamfer.clone();
     if let Some(m) = params.as_object_mut() {
+        m.insert("type".into(), json!("chamfer"));
         m.insert("distance".into(), json!(b.radius));
+        // As SolidCraft's own new chamfers; a feature without it is read as one of an old design.
+        m.insert("measure".into(), json!("exact"));
     }
     Edit {
         action: Action::Chamfer,
@@ -136,8 +140,10 @@ pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str, chamfer: &Value) -> Ed
         at: b.at,
         axis: None,
         near: b.radius + 0.5,
-        commands: vec![json!({"command": "timeline.redefine", "params": {
-            "feature": feature, "command": "solid.chamfer", "params": params}})],
+        commands: vec![
+            json!({"command": "timeline.delete", "params": {"features": [feature]}}),
+            json!({"command": "timeline.add", "params": {"feature": params}}),
+        ],
         volume_change: -b.removed,
         volume_most: Some(-b.removed_most),
         text: tr!("fix.chamfer.done", what = words(b), feature = name),

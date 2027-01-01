@@ -1,6 +1,6 @@
 //! The hole and radius fixes (CamCraftLabs#312), and the chamfer and widen-slot fixes
 //! (CamCraftLabs#573): the tool entry `fix-finding` and the panel buttons `fix-<action>`. Each
-//! fix is one SolidCraft command in this one call, so one Undo takes it back; the design is
+//! fix is one call, mostly of one SolidCraft command, so one Undo takes it back; the design is
 //! checked after it, and any error from the command on fails the call,
 //! so SolidCraft rolls it back. A fix that cannot be done here applies nothing and says why in
 //! the panel. Split from component.rs to keep each file short.
@@ -92,8 +92,8 @@ fn fillet_edit(r: &Round, part: &Part, body: &str) -> Result<Result<Edit, String
     )
 }
 
-/// The `timeline.redefine` that makes the Fillet feature of round edge `b` a Chamfer feature of
-/// the same edges (CamCraftLabs#573), or why it cannot.
+/// The edit that puts a Chamfer feature of the same edges in the place of the Fillet feature of
+/// round edge `b` (CamCraftLabs#573), or why it cannot.
 fn chamfer_edit(b: &Bevel, part: &Part, body: &str) -> Result<Result<Edit, String>, PluginError> {
     Ok(
         made_by(&b.faces, part, body)?.and_then(|(made, inspected)| {
@@ -185,6 +185,11 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
                 if name == "timeline.add"
                     && let Some(why) = crate::partial::failed(&reply)
                 {
+                    // After an earlier command of the fix only SolidCraft can put the design
+                    // back: the call fails.
+                    if i > 0 {
+                        return Err(PluginError::Unsupported(why).into());
+                    }
                     take_back(&name, &reply)?;
                     return refused(act, Some(n), &why);
                 }

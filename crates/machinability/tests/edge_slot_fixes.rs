@@ -80,13 +80,14 @@ fn a_round_edge_becomes_a_chamfer_and_its_finding_is_gone_after_rate_again() {
         "Fillet2",
         &json!({"edges": [[30, 0, 12]]}),
     );
-    assert_eq!(e.commands.len(), 1);
-    let c = &e.commands[0];
-    assert_eq!(c["command"], "timeline.redefine");
-    assert_eq!(c["params"]["feature"], 4);
-    assert_eq!(c["params"]["command"], "solid.chamfer");
-    assert_eq!(c["params"]["params"]["distance"], 7.0);
-    assert_eq!(c["params"]["params"]["edges"], json!([[30, 0, 12]]));
+    assert_eq!(
+        e.commands,
+        [
+            json!({"command": "timeline.delete", "params": {"features": [4]}}),
+            json!({"command": "timeline.add", "params": {"feature": {"type": "chamfer",
+                "edges": [[30, 0, 12]], "distance": 7.0, "measure": "exact"}}}),
+        ]
+    );
     assert!(
         e.text.contains("45 deg chamfer, 7.00 mm each way"),
         "{}",

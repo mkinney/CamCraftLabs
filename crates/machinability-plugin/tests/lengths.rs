@@ -67,11 +67,10 @@ fn a_timeline_command_names_the_unit_where_it_holds_the_feature() {
         ),
         json!({"feature": 7, "set": {"radius": "4mm"}})
     );
-    let chamfer = json!({"feature": 9, "command": "solid.chamfer",
-        "params": {"edges": [[30, 0, 12]], "distance": 7.0}});
+    let chamfer = json!({"feature": {"type": "chamfer", "edges": [[30, 0, 12]], "distance": 7.0}});
     assert_eq!(
-        with_units("timeline.redefine", &chamfer)["params"],
-        json!({"edges": [[30, 0, 12]], "distance": "7mm"})
+        with_units("timeline.add", &chamfer)["feature"],
+        json!({"type": "chamfer", "edges": [[30, 0, 12]], "distance": "7mm"})
     );
     // The fillet that tests a corner, and makes it in a moved component.
     let test = partial::feature(&[], 1.3, "Part");

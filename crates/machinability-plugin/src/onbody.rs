@@ -8,13 +8,16 @@
 
 use serde_json::{Value, json};
 
-/// The parameters of a fix's `command`, limited to `body`. A `timeline.*` command names the
-/// feature it changes, so it stays as it is.
+/// The parameters of a fix's `command`, limited to `body`, as is the Chamfer feature that a fix adds
+/// (CamCraftLabs#1669). Any other `timeline.*` command names the feature it changes, so it stays as it is.
 pub fn on_body(command: &str, params: &Value, body: &str) -> Value {
     let mut out = params.clone();
     match command {
         "solid.cylinder" => out["targets"] = json!([body]),
         "solid.fillet" | "solid.offset_face" | "solid.draft" => out["body"] = body.into(),
+        "timeline.add" if params["feature"]["type"] == "chamfer" => {
+            out["feature"]["body"] = body.into();
+        }
         _ => {}
     }
     out

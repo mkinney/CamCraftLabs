@@ -33,12 +33,12 @@ pub const MIN_HOST_VERSION: &str = plugin_panel::host::SOLIDCRAFT;
 /// (CamCraftLabs#398, `storage@0.1`) and the machining intent (CamCraftLabs#396); they are in no
 /// command group either, and reach no other plugin's data.
 /// `timeline.add` tests a corner fix's fillet, and makes it, or an offset of the walls, for a part in
-/// a moved component (CamCraftLabs#1446), and `timeline.delete` only takes back a
+/// a moved component (CamCraftLabs#1446), and `timeline.delete` takes back a
 /// fillet or the reliefs that the same run made: each test, and the fix when the check after it
-/// fails (CamCraftLabs#461, partial.rs; CamCraftLabs#1285). `timeline.redefine` turns the Fillet feature of a round outside
-/// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
-/// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
-pub const COMMANDS: [&str; 22] = [
+/// fails (CamCraftLabs#461, partial.rs; CamCraftLabs#1285). The chamfer fix (CamCraftLabs#573)
+/// uses both on a feature of the user: it deletes the Fillet feature of a round outside edge and
+/// adds a Chamfer feature of the same edges. The slot fix is a `solid.offset_face`.
+pub const COMMANDS: [&str; 21] = [
     "inspect.measure",
     "file.export_step",
     "component.list",
@@ -58,7 +58,6 @@ pub const COMMANDS: [&str; 22] = [
     "timeline.edit",
     "timeline.add",
     "timeline.delete",
-    "timeline.redefine",
     "storage.get",
     "storage.set",
 ];

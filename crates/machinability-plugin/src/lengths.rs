@@ -35,7 +35,6 @@ pub fn with_units(command: &str, params: &Value) -> Value {
     let at = match command {
         "timeline.add" => out.get_mut("feature"),
         "timeline.edit" => out.get_mut("set"),
-        "timeline.redefine" => out.get_mut("params"),
         c if c.starts_with("solid.") => Some(&mut out),
         _ => None,
     };
