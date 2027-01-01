@@ -5,7 +5,7 @@
 //! on what conducts, and that its wire is fed through the part: Wikipedia, Electrical discharge machining,
 //! sections Generalities and Wire EDM, read 2026-12-31.
 
-use crate::analysis::Analysis;
+use crate::analysis::{Analysis, analyze_on, applied};
 use crate::bodies;
 use crate::brep::{Brep, edge_dir};
 use crate::geom::{Mesh, V, add, dot, scale, unit};
@@ -14,6 +14,7 @@ use crate::material::Material;
 use crate::rotate::Rotation;
 use crate::rules::{Hit, Weights, rules};
 use crate::settings::{Settings, label, setups_text, six_axes};
+use crate::stock::stands_tilted;
 use crate::text::{t, tr};
 use findings::{Finding, Severity};
 use serde::{Deserialize, Serialize};
@@ -131,7 +132,8 @@ fn own_setups(s: &Settings, setups: &[String]) -> Vec<String> {
 }
 
 /// The way to make a sharp inside corner that the tool leaves round. EDM cuts only what conducts: the metals of
-/// the material list. A line beside the corner says where the wire or the electrode gets in.
+/// the material list. A line beside the corner says where the wire or the electrode gets in. The
+/// corner runs along a tool direction (corners.rs), and `within` leaves only those in which the part fits.
 fn corner(brep: &Brep, mesh: &Mesh, h: &Hit, material: &Material) -> Option<Way> {
     if !["P", "M", "K", "N", "S"].contains(&&material.group[..]) {
         return None;
@@ -148,6 +150,35 @@ fn corner(brep: &Brep, mesh: &Mesh, h: &Hit, material: &Material) -> Option<Way>
         [true, true] => None,
         _ => Some(Way::SinkerEdm),
     }
+}
+
+/// The outlook `found` of a check with the directions of `s`, when it says "possible" with a machine travel: a
+/// tilted part that is over the travel gives no setup. MACH-TRAVEL asks a tilted part only whether it fits in
+/// some orientation (stock.rs), so the check runs once more with the directions in which it does stand.
+pub(crate) fn within(
+    found: Option<Outlook>,
+    (file, brep, mesh): (&str, &Brep, &Mesh),
+    s: &Settings,
+    travel: Option<V>,
+) -> Result<Option<Outlook>, String> {
+    let (Some(o), Some(t)) = (&found, travel) else {
+        return Ok(found);
+    };
+    let mut own = s.clone();
+    own.directions.retain(|d| stands_tilted(brep, *d, t));
+    if o.kind != Kind::Possible || own.directions.len() == s.directions.len() {
+        return Ok(found);
+    }
+    if own.directions.is_empty() {
+        let open = vec![crate::scoring::title(&rules()?, "MACH-TRAVEL")];
+        let none = Outlook { open, ..o.clone() };
+        return Ok(Some(none.judged()));
+    }
+    let to = analyze_on(file, brep, mesh, None, &own)?;
+    let there = there(&to, s, &to.setup_directions);
+    // Nothing stops the part from there: then the ways that were found stand.
+    let is_same = there.kind == Kind::Possible && to.outlook.is_none();
+    Ok(if is_same { found } else { Some(there) })
 }
 
 /// The outlook of a part that is made as the check `to` has it, with a setup from each of `sides`. They are not
@@ -167,7 +198,8 @@ pub(crate) fn there(to: &Analysis, s: &Settings, sides: &[String]) -> Outlook {
 
 /// The hint with a tilted setup for each slanted hole that stays out of reach from the six sides: the check runs
 /// more with the axes of these holes beside the sides, and then with the setups that it takes alone. It counts
-/// only when they leave nothing open.
+/// only when they leave nothing open. A direction in which the part, as it stands tilted, is over the machine
+/// travel is not tried.
 pub(crate) fn tilted(
     (file, brep): (&str, &Brep),
     s: &Settings,
@@ -185,6 +217,9 @@ pub(crate) fn tilted(
             axes.push(axis);
         }
     }
+    let travel = applied(s)?.0.travel;
+    let stands = |d: &V| travel.is_none_or(|t| stands_tilted(brep, *d, t));
+    axes.retain(stands);
     if !is_open || axes.is_empty() || axes.len() > TILTS || !go_on(0.95) {
         return Ok(None);
     }
@@ -192,6 +227,7 @@ pub(crate) fn tilted(
     own.directions = six_axes();
     own.directions
         .extend(axes.iter().flat_map(|a| [*a, scale(*a, -1.0)]));
+    own.directions.retain(stands);
     let sides = crate::analysis::analyze(file, brep, &own)?.setup_directions;
     own.directions.retain(|d| sides.contains(&label(*d)));
     let to = crate::analysis::analyze(file, brep, &own)?;

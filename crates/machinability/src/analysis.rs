@@ -157,6 +157,7 @@ pub(crate) fn analyze_on(
     s: &Settings,
 ) -> Result<Analysis, String> {
     let rules = rules()?;
+    let asked = s;
     let (s, spec, mat_id, mat) = applied(s)?;
     let s = &s;
     let (lo, hi) = brep.bbox();
@@ -318,6 +319,7 @@ pub(crate) fn analyze_on(
     let score = score - lost;
     let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let outlook = outlook::of((brep, mesh), s, &hits, &mat, &setup_directions);
+    let outlook = outlook::within(outlook, (file, brep, mesh), asked, s.travel)?;
     let cap = outlook.as_ref().map(|o| o.cap(&rules.weights));
     let mut score = cap.map_or(score, |cap| score.min(cap));
     // A bent sheet part is better made another way: its milling score is capped (CamCraftLabs#314).

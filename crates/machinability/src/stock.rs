@@ -3,7 +3,7 @@
 //! stands in each setup: the side that is up gives its height (CamCraftLabs#1642).
 
 use crate::brep::Brep;
-use crate::geom::{V, add, scale, sub};
+use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
 use crate::text::tr;
@@ -21,6 +21,29 @@ pub(crate) fn stands(size: V, up: V, travel: V) -> bool {
     let (a, b) = (size[(k + 1) % 3], size[(k + 2) % 3]);
     let lies = |x: f64, y: f64| a <= x + TOL && b <= y + TOL;
     size[k] <= travel[2] + TOL && (lies(travel[0], travel[1]) || lies(travel[1], travel[0]))
+}
+
+/// Whether the part, as it stands with `up` on top, is within the machine `travel`, also when it is tilted
+/// (CamCraftLabs#1644): its corners are measured along `up` and across it, so nothing is left to the fixture.
+/// On the table it lies with one axis of the file level, either way round.
+pub(crate) fn stands_tilted(brep: &Brep, up: V, travel: V) -> bool {
+    let along = |d: V| {
+        let all = brep.faces.iter().flat_map(|f| &f.vertices);
+        let (lo, hi) = all.fold((f64::MAX, f64::MIN), |(lo, hi), v| {
+            (lo.min(dot(*v, d)), hi.max(dot(*v, d)))
+        });
+        hi - lo
+    };
+    let up = unit(up);
+    let lies = |x: f64, y: f64| x <= travel[0] + TOL && y <= travel[1] + TOL;
+    let axes: [V; 3] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let level = axes.map(|k| cross(up, k));
+    along(up) <= travel[2] + TOL
+        && level.iter().filter(|a| len(**a) > 1e-3).any(|a| {
+            let a = unit(*a);
+            let (x, y) = (along(a), along(cross(up, a)));
+            lies(x, y) || lies(y, x)
+        })
 }
 
 /// The sides of `ups` with which the part does not fit the travel of `s`; none without a travel.

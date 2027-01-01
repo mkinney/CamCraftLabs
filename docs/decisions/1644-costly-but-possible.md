@@ -12,9 +12,20 @@ one place (`outlook.rs`) from the findings and from what the search for other si
   setup along a slanted hole, wire EDM for a sharp corner that goes through, sinker EDM for one that is open to one end.
 - *Not known* names the rules that have no way. It is the answer whenever the shape does not show a way.
 - *Not in one piece* stands for a closed room only: a closed shell inside another one, whose faces no tool reaches.
-- *Impossible* stays for the block, the machine travel, a closed fold and a bent sheet part: no way of this list changes them.
+- *Impossible* stays for the block, the machine travel and a closed fold: no way of this list changes them. A bent sheet part is impossible
+  only when a finding still stops it with the other sides up. Else it gets the answer of these sides, "costly, but possible" or "not
+  known", and its score stays at most 10.
 
 A place that a tool reaches only in part, and a setup in which nothing was found to hold the part, count as open too.
+
+**Within the travel, as the part stands when it is cut.** With a machine travel, no way counts in which the part is larger than the machine. A
+tilted part is measured on its corners: its height along the tilted axis within Z, and its two sizes across it within X and Y, either way
+round, with one axis of the file level. A block of 90 x 200 x 50 mm with a hole at 45 degrees about X stands (200 + 50) / 1.414 = 176.8 mm
+high, so with 120 mm of Z it gets no tilt and the verdict is "not known". The same holds when the machine tilts the part (`4axis`, `3+2`):
+the directions that do not fit are left out, and the check says what is still open. A corner for EDM runs along a tool direction, and
+only directions that fit count; no travel of an EDM machine is known to the check, so the one that was given stands for it. Without a
+travel nothing is measured. MACH-TRAVEL itself still asks a tilted part only whether it fits in some orientation
+([1642](1642-rotate-the-part.md)), so a part that nothing else stops keeps its plain verdict.
 
 **The score.** The points off stay. With a way for everything the score is at most 69 (`possible_score_cap`), so it is never
 "moderate"; in every other case it is at most 39 as before, and 10 for a bent sheet part. Three examples by hand:

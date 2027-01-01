@@ -389,14 +389,18 @@ CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and B
 | Verdict | When | Highest score |
 |---|---|---|
 | "costly, but possible; 3 setups: top, right, front; 1 or 2 with 4 or 5 axes" | with these sides up the check finds nothing that stops the part | 69 |
-| "costly, but possible; 1 setup: top-front; the part tilted for a slanted hole" | the six sides do not reach a slanted hole, and with a setup along its axis nothing stops the part | 69 |
+| "costly, but possible; 1 setup: top-front; the part tilted for a slanted hole" | the six sides do not reach a slanted hole, and with a setup along its axis nothing stops the part; with a machine travel, the part as it stands tilted is within it | 69 |
 | "costly, but possible; wire EDM for sharp inside corners" | a straight line beside each corner runs free right through the part, and the material is a metal | 69 |
 | "costly, but possible; sinker EDM for sharp inside corners" | that line is free to one end only, and the material is a metal | 69 |
 | "not known whether it can be made; still open: ..." | a finding that stops the part has no way that the check can show; the rules are named | 39 |
 | "cannot be made in one piece: no tool gets into a closed room" | the part has a room that is closed all round | 39 |
-| "impossible on 3-axis as designed" | the part is larger than the block or the machine travel in each way that was tried, or it is a bent sheet part or has a closed fold | 39 (sheet: 10) |
+| "impossible on 3-axis as designed" | the part is larger than the block or the machine travel in each way that was tried, or it has a closed fold, or it is a bent sheet part that a finding still stops with the other sides up | 39 (sheet: 10) |
 
 "Possible" needs a way for each finding that stops the part, also for a place that a tool reaches only in part and for a setup in which nothing was found to hold the part. Several ways stand side by side. More axes help to reach a place and change no cutter: a sharp inside corner stays sharp with 5 axes. With `4axis` or `3+2` chosen, what the machine reaches by itself is no finding, so the verdict is the plain one of the score; the sides are counted for a 3-axis mill only, and the words "1 or 2 with 4 or 5 axes" are a hint, not a check.
+
+With a machine travel, "possible" counts only ways in which the part, as it stands when it is cut, is within the travel: the side that is up gives the height, and a tilted part is measured along the tilted axis (Z) and across it (X and Y, either way round). A block of 90 x 60 x 50 mm tilted by 45 degrees stands 77.8 mm high; with less Z it is not tilted, and the verdict is "not known". For wire and sinker EDM the same travel is asked, because the check knows no size of an EDM machine. Without a travel nothing is measured.
+
+A bent sheet part gets the answer of the other sides too, so it can be "costly, but possible; ...; better made another way: cut and bent from sheet"; its score stays at most 10.
 
 These are "not known", because nothing measures them yet: room for a T-slot or lollipop cutter, a broach, a smaller or longer cutter, and a part made in two pieces. The findings, the requirement `no "cannot be made"` and the setups (`setups`) are the same as before. Each rating of a part without such a finding is the same too. JSON has it in `outlook`: `kind` (`possible`, `not_known`, `not_in_one_piece`, `impossible`), `setups`, `ways` (`tilt`, `wire_edm`, `sinker_edm`) and `open`. Decision: [decisions/1644-costly-but-possible.md](decisions/1644-costly-but-possible.md).
 
