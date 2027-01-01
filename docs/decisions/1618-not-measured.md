@@ -35,8 +35,10 @@ face and the web as numbers, a second field can stand beside this one.
 break, when it is the hole's own mouth or end, when the way to it is no wall (it does not go through material from the
 one hole into the other), or when another check tells the same wall. When a step of a proof fails, the face is measured.
 Every other wall is meant to be measured, or to be said as "Wall not measured" with the place. That does not hold yet
-for a leaning drilling that rises to the step of a counterbore: there the number can be too large, and near the limit
-nothing is said (CamCraftLabs#1664). The other known gaps are under "What can still be missed".
+in two places. For a leaning drilling that rises to the step of a counterbore the number can be too large, and near the
+limit nothing is said (CamCraftLabs#1664). Beside a countersink in a face that slopes 2 degrees or more the number can
+be too large, or nothing is said, also for a wall far under the limit (CamCraftLabs#1698). The other known gaps are
+under "What can still be missed".
 
 *For one part of the hole only* (`hole_mouth.rs`). What is left out is left out for the part of the hole that it belongs
 to: the part that comes out at that mouth, or that ends at that floor. A wider part of the same hole behind it is
@@ -89,7 +91,7 @@ and the step of a counterbore over it was silent.
 | `goes_on` | an end of one part of the hole where the next part starts with the same radius | the next part has that wall |
 | `is_closed` | nothing: it says at which ends no mouth is ahead | a floor, a step, a drill point, a cone step and a tip are such ends, and all walls ahead count there |
 | `thinnest` | a face that is not there, or is hidden | the face in front of it is nearer, and is measured |
-| `search`, hidden pieces | a piece of a face that no straight way through material reaches, after four cuts in four | the same. A visible place smaller than 1/16 of a triangle of the mesh can be missed |
+| `search`, hidden pieces | a piece of a face that no straight way through material reaches, after four cuts in four | the same. A visible place smaller than 1/16 of a triangle of the mesh can be missed. This is perhaps also why a wall beside a countersink in a sloping face is missed (a guess, CamCraftLabs#1698) |
 | `search`, no way between the two | a face next to the hole | it is where the hole opens. A face that is *not* next to it is said to be not measured (`touches`) |
 | `MIN_DEPTH` | a piece that shares less than 0.001 mm of depth | noise of the model |
 | `told_by_the_flat` | the wall where a slot's end goes over into its flat wall | only when MACH-THIN-WALL has a finding with that flat wall and the side. It takes the middle value over a face: a side beside a small part of the flat wall gives none, and then the end of the slot tells the wall |
@@ -107,7 +109,10 @@ and the step of a counterbore over it was silent.
 
 *What can still be missed*, so that nobody takes the list for more than it is: the wall between a leaning drilling that
 rises to the step of a counterbore and that step, where the number can be too large, and near the limit nothing is said
-(CamCraftLabs#1664; a level one and one that falls to the bore are measured). A thin place at the round corner of a
+(CamCraftLabs#1664; a level one and one that falls to the bore are measured). The wall between a countersink in a face
+that slopes 2 degrees or more and a side, or a second such countersink (CamCraftLabs#1698): with slopes of 2 to 20
+degrees and walls of 0.30 to 0.80 mm, all 36 pairs were silent, and beside a flat side a wall of 0.30 mm was told as
+0.41 to 0.97 mm or not at all. Counterbores in the same faces are measured. A thin place at the round corner of a
 pocket, and a place smaller than 1/16 of a triangle of the mesh, see the table. A hole whose own wall is a free surface
 or a cone with no axis to be found is not seen as a hole; the wall between two parts of one hole, for example a flat step
 just under a countersink, is not looked for. At a mouth the sharp lip between the face and a cone from the far side

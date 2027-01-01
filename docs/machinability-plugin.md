@@ -115,7 +115,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu: the ones that t
 
 ### What could not be measured
 
-When a hole is near a side that the check cannot measure to (a free surface, for example), the tabs **Fix** and **All** and the report say "Wall not measured: …" with the place and the reason, and the answer on top is "Not ready: check incomplete" (CamCraftLabs#1618). It is no finding and takes no points. The reply of `rate` has these sentences in `not_measured`, which is empty when everything was measured.
+When a hole is near a side that the check cannot measure to (a free surface, for example), the tabs **Fix** and **All** and the report say "Wall not measured: …" with the place and the reason, and the answer on top is "Not ready: check incomplete" (CamCraftLabs#1618). It is no finding and takes no points. The reply of `rate` has these sentences in `not_measured`, which is empty when everything was measured. One gap is not named there yet: a thin wall beside a countersink in a sloping face can be missed (CamCraftLabs#1698).
 
 ### Another way to make it
 
