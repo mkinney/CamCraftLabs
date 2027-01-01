@@ -258,15 +258,18 @@ fn throat(seed: u64) -> Case {
     under(r, shape, near, false, mesh)
 }
 
-/// A D10 hole under a throat of D9.87 with a tube of R8, as in #1659.
+/// Throats as in #1659 that reach in by 0.015 to 0.09 mm, between the points of the mesh: radius of
+/// the hole, of the tube, where its side to the axis begins and ends in degrees, free in the throat.
 #[test]
 fn a_rounded_throat_within_the_error_of_the_mesh_is_not_silent() {
-    none_wrong(
-        MESHES
-            .into_iter()
-            .map(|mesh| under(5.0, Shape::Strips(8.0, [130.0, 237.0]), 4.935, false, mesh)),
-        2,
-    );
+    let throats = [
+        (4.575, 16.031, [137.187, 222.641], 4.485),
+        (7.136, 22.460, [123.701, 203.105], 7.094),
+        (1.201, 6.792, [105.690, 201.183], 1.176),
+        (3.625, 7.193, [160.408, 198.844], 3.610),
+    ];
+    let of = |(r, tube, side, near)| under(r, Shape::Strips(tube, side), near, false, None);
+    none_wrong(throats.into_iter().map(of), 4);
 }
 
 /// The plate of #1659: its hole is a narrow cone, D36.41 below and D36.50 above, and its lower rim

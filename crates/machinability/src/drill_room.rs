@@ -241,12 +241,12 @@ impl Hole {
             .filter(inside);
         // The general rule: what is not known is in doubt, neither metal nor nothing. The true surface
         // of a plane or a cylinder is known, and that of the faces in `clear`, which are not looked
-        // at. Of any other face only the corners of its mesh are true points. Where one of them lies
-        // in the circle, metal is in the way. Where none does, a line between them decides nothing;
-        // nor does one across a face that goes round the mouth of this hole, which may be narrower
-        // than the line is off.
-        let corner = |(_, c): &&Seen3| c.iter().any(|p| p.at[0].hypot(p.at[1]) < circle);
-        let sure_faces: HashSet<usize> = near.iter().filter(corner).map(|(t, _)| t.face).collect();
+        // at. Of any other face only the corners of its outlines are true points (the mesh puts more
+        // on a straight line between two of them). Where one of them lies in the circle, metal is in
+        // the way. Where none does, a line between them decides nothing; nor does one across a face
+        // that goes round the mouth of this hole, which may be narrower than the line is off.
+        let corner = |o: &&Outline| o.ends.iter().any(|p| p.at[0].hypot(p.at[1]) < circle);
+        let sure_faces: HashSet<usize> = ends.iter().filter(corner).map(|o| o.face).collect();
         let curved = |face: usize| facts.curved.get(face) == Some(&true);
         let open_face = |face: usize| {
             (curved(face) || self.beside.contains(&face)) && !sure_faces.contains(&face)
@@ -284,7 +284,7 @@ impl Hole {
                 let line = l.map(seen);
                 o.ends.iter().all(|p| on_line(*p, line, same))
             };
-            o.ends.iter().any(|p| p.at[0].hypot(p.at[1]) < circle)
+            corner(&o)
                 || (o.edge_on && facts.flat.get(o.face) == Some(&true))
                 || facts.straight(o.face).any(on)
         };
