@@ -1,0 +1,1 @@
+- The **Language** field of the settings marks each language that no native speaker has reviewed, in its name: "machine translation, not reviewed". The tooltip says that mistakes are possible in a marked language and the English text counts. The saved report says it too, when its language is such a one. English and a reviewed language have no mark (CamCraftLabs#1633).

@@ -5,6 +5,9 @@
 //! Provenance: our own tests.
 #![allow(dead_code)]
 
+#[path = "../../../../build-support/review.rs"]
+mod review;
+
 use findings::catalog::Catalogs;
 use findings::plural;
 use std::collections::{BTreeMap, BTreeSet};
@@ -189,8 +192,9 @@ pub fn catalog_errors(catalogs: &Catalogs, data: &[(String, String)]) -> Vec<Str
     out
 }
 
-/// What is wrong with the files of `locales/` themselves: each says that no native speaker has
-/// reviewed it, and its `_reviewed` list names texts of the file. Gives the tags too.
+/// What is wrong with the files of `locales/` themselves: each has a word on whether a native
+/// speaker has reviewed it (CamCraftLabs#1633), and its `_reviewed` list names texts of the file.
+/// Gives the tags too.
 pub fn file_errors(locales: &Path) -> (BTreeSet<String>, Vec<String>) {
     let (mut tags, mut out) = (BTreeSet::new(), Vec::new());
     for dir in std::fs::read_dir(locales).expect("locales").flatten() {
@@ -200,9 +204,9 @@ pub fn file_errors(locales: &Path) -> (BTreeSet<String>, Vec<String>) {
             let json = std::fs::read_to_string(file.path()).expect("file");
             let read: serde_json::Value = serde_json::from_str(&json).expect("json");
             let note = read["_note"].as_str().unwrap_or_default();
-            if !note.contains("Not reviewed by a native speaker") {
+            if let Err(why) = review::reviewed(note) {
                 out.push(format!(
-                    "{at}: `_note` does not say that it is not reviewed"
+                    "{at}: `_note` has no word on whether a native speaker reviewed it: {why}"
                 ));
             }
             let reviewed = read["_reviewed"].as_array().cloned().unwrap_or_default();
