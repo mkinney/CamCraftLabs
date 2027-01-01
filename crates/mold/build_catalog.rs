@@ -1,15 +1,12 @@
 //! Collect independent English catalog fragments. Provenance: our own standard-library code.
+use super::inputs;
 use std::error::Error;
 use std::fmt::Write as _;
 use std::path::Path;
 
 pub fn write(here: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
     let dir = here.join("src/catalog/en");
-    println!("cargo:rerun-if-changed={}", dir.display());
-    let mut paths = std::fs::read_dir(&dir)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<Result<Vec<_>, _>>()?;
-    paths.sort();
+    let paths = inputs::folder(&dir)?;
     let mut text = String::new();
     let mut parts = Vec::new();
     for (i, path) in paths.iter().enumerate() {

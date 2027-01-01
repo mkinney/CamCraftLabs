@@ -3,6 +3,8 @@
 #[allow(dead_code)] // The shared collector also serves crates with Rust check modules.
 #[path = "../../build-support/collect.rs"]
 mod collect;
+#[path = "../../build-support/inputs.rs"]
+mod inputs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let here = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);

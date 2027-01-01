@@ -1,6 +1,8 @@
 //! Independent catalog collection regressions. Provenance: our own synthetic fragment files.
 #[path = "../build_catalog.rs"]
 mod build_catalog;
+#[path = "../../../build-support/inputs.rs"]
+mod inputs;
 #[path = "../src/catalog/order.rs"]
 mod order;
 
