@@ -296,6 +296,8 @@
   "web.edge.measure": "centru la {centre} mm de latură ({ratio} x D)",
   "web.edge.why": "Dacă un șurub sau un știft preia sarcină aici, muchia se poate rupe: distanța de 1.5 x D până la muchie este o regulă de rezistență pentru îmbinări, nu o regulă de așchiere. Un alezaj pentru rulment sau un alezaj de trecere poate fi acceptabil.",
   "web.measure": "punte de material {web} mm",
+  "web.not_measured": "Perete nemăsurat: de la D{d} la {at} până la fața {face}, aproximativ {web} mm. Verificarea măsoară numai până la fețe plane, cilindri și conuri simple.",
   "web.pair.what": "găurile D{a} la {at} și D{b} la {other} lasă între ele o punte de material de {web} mm",
-  "web.side.what": "gaura D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}"
+  "web.side.what": "gaura D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}",
+  "web.slot.what": "canalul sau decupajul rotunjit D{d} la {at} lasă o punte de material de {web} mm până la fața laterală {face}"
 }

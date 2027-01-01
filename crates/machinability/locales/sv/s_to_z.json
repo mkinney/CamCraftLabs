@@ -296,6 +296,8 @@
   "web.edge.measure": "centrum {centre} mm från sidan ({ratio} x D)",
   "web.edge.why": "Om en skruv eller ett stift bär last här kan kanten rivas upp: kantavståndet 1.5 x D är en hållfasthetsregel för förband, inte en skärteknisk regel. En urborrning för lager eller frigång kan vara godtagbar.",
   "web.measure": "materialbrygga {web} mm",
+  "web.not_measured": "Väggen är inte mätt: från D{d} vid {at} till yta {face}, ungefär {web} mm. Kontrollen mäter bara till plana ytor, cylindrar och enkla koner.",
   "web.pair.what": "hålen D{a} vid {at} och D{b} vid {other} lämnar en materialbrygga på {web} mm mellan sig",
-  "web.side.what": "hålet D{d} vid {at} lämnar en materialbrygga på {web} mm till sidoytan {face}"
+  "web.side.what": "hålet D{d} vid {at} lämnar en materialbrygga på {web} mm till sidoytan {face}",
+  "web.slot.what": "det rundade spåret eller urtaget D{d} vid {at} lämnar en materialbrygga på {web} mm till sidoytan {face}"
 }

@@ -81,6 +81,12 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
+    /// A sphere of radius `r` about `o`.
+    #[allow(dead_code)] // each test file compiles this module for itself
+    pub fn ball(&mut self, o: P, z: P, x: P, r: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("SPHERICAL_SURFACE('',#{a},{r:.9})"))
+    }
     pub fn vertex(&mut self, p: P) -> (usize, P) {
         let q = self.pt(p);
         (self.add(format!("VERTEX_POINT('',#{q})")), p)

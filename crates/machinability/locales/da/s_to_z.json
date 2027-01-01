@@ -296,6 +296,8 @@
   "web.edge.measure": "centrum {centre} mm fra siden ({ratio} x D)",
   "web.edge.why": "Hvis en skrue eller stift bærer belastning her, kan kanten rives over: kantafstanden på 1.5 x D er en styrkeregel for samlinger, ikke en regel for spåntagning. En boring til et leje eller et frigangshul kan være i orden.",
   "web.measure": "tynd mellemvæg på {web} mm",
+  "web.not_measured": "Væggen er ikke målt: fra D{d} ved {at} til flade {face}, cirka {web} mm. Kontrollen måler kun til plane flader, cylindre og enkle kegler.",
   "web.pair.what": "hullerne D{a} ved {at} og D{b} ved {other} efterlader en tynd mellemvæg på {web} mm mellem sig",
-  "web.side.what": "hullet D{d} ved {at} efterlader en tynd mellemvæg på {web} mm til sideflade {face}"
+  "web.side.what": "hullet D{d} ved {at} efterlader en tynd mellemvæg på {web} mm til sideflade {face}",
+  "web.slot.what": "den afrundede not eller udskæring D{d} ved {at} efterlader en tynd mellemvæg på {web} mm til sideflade {face}"
 }

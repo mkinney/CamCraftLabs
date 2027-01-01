@@ -296,6 +296,8 @@
   "web.edge.measure": "keskipiste {centre} mm sivupinnasta ({ratio} x D)",
   "web.edge.why": "Jos ruuvi tai tappi kantaa tässä kuormaa, reuna voi repeytyä: reunaetäisyys 1.5 x D on liitosten lujuussääntö, ei lastuamissääntö. Laakerin reikä tai vapaareikä voi olla kunnossa.",
   "web.measure": "kannas {web} mm",
+  "web.not_measured": "Seinämää ei mitattu: D{d} (kohdassa {at}) – pinta {face}, noin {web} mm. Tarkistus mittaa vain tasopintoihin, lieriöihin ja yksinkertaisiin kartioihin.",
   "web.pair.what": "reikien D{a} (kohdassa {at}) ja D{b} (kohdassa {other}) väliin jää {web} mm levyinen kannas",
-  "web.side.what": "reiän D{d} (kohdassa {at}) ja sivupinnan {face} väliin jää {web} mm levyinen kannas"
+  "web.side.what": "reiän D{d} (kohdassa {at}) ja sivupinnan {face} väliin jää {web} mm levyinen kannas",
+  "web.slot.what": "pyöristetyn uran tai aukon D{d} (kohdassa {at}) ja sivupinnan {face} väliin jää {web} mm levyinen kannas"
 }

@@ -296,6 +296,8 @@
   "web.edge.measure": "centro a {centre} mm do lado ({ratio} x D)",
   "web.edge.why": "Se um parafuso ou pino suporta carga aqui, a borda pode rasgar: a distância de 1.5 x D até a borda é uma regra de resistência para juntas, não uma regra de corte. Um furo de rolamento ou de passagem pode estar bem assim.",
   "web.measure": "alma {web} mm",
+  "web.not_measured": "Parede não medida: de D{d} em {at} até a face {face}, cerca de {web} mm. A verificação só mede até faces planas, cilindros e cones simples.",
   "web.pair.what": "os furos D{a} em {at} e D{b} em {other} deixam uma alma de {web} mm entre eles",
-  "web.side.what": "o furo D{d} em {at} deixa uma alma de {web} mm até a face lateral {face}"
+  "web.side.what": "o furo D{d} em {at} deixa uma alma de {web} mm até a face lateral {face}",
+  "web.slot.what": "a ranhura ou o corte arredondado D{d} em {at} deixa uma alma de {web} mm até a face lateral {face}"
 }
