@@ -11,6 +11,8 @@ use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "template/moldability_presses.rs"]
+mod moldability_presses;
 #[path = "template/moldability_readme.rs"]
 mod moldability_readme;
 #[path = "template/nc2sc.rs"]
