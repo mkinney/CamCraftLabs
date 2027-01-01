@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Ulosvetosuunta (suunta, johon liikkuva muottipuolisko irtoaa osasta; silikonimuotilla suunta ylöspäin, kun silikoni kaadetaan)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Tasopinta (sen normaali) tai suora särmä"},
   "field.pull_xyz": {"from": "d122544c", "text": "Ulosvetosuunta muodossa x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Huoneen lämpötila, C (0 = ei annettu; tietolehdet koskevat lämpötilaa 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Huoneen lämpötila, C (0 = ei annettu; tietolehdet koskevat lämpötilaa 23 C, Sirayan tietolehdet lämpötilaa 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Porrastetun jakolinjan sulkupinnat, muodossa F3,F7 (tyhjä = ei yhtään)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Sivukeernat: suunnat, joihin luistit irtoavat osasta poikittain ulosvetosuuntaan nähden, muodossa +y tai +y;-x (tyhjä = ei yhtään)"},
   "field.silicone": {"from": "01023ffc", "text": "Muotin silikoni, kerros mallikappaletta vasten (vain silikonimuotti)"},

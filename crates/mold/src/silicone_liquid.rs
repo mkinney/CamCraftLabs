@@ -17,6 +17,9 @@ const FINE_MM: f64 = 0.1;
 /// The data sheets give their values for this temperature, C, and a room this far from it is
 /// said to be colder or warmer (our own cut).
 pub const SHEET_C: f64 = 23.0;
+/// Siraya gives the pot life of its Defiant grades at this temperature, C (materials.json, the
+/// `conditions` of those rows).
+const DEFIANT_C: f64 = 25.0;
 const NEAR_C: f64 = 3.0;
 
 /// One liquid with what is known of it and what follows from that.
@@ -183,7 +186,7 @@ fn size(mm: f64) -> String {
 }
 
 /// The name of a missing value, as a reader knows it.
-fn value_name(id: &str) -> &'static str {
+pub fn value_name(id: &str) -> &'static str {
     match id {
         "viscosity" => t("silicone.check.value.viscosity"),
         "pot_life" => t("silicone.check.value.pot_life"),
@@ -253,15 +256,31 @@ pub fn sentences(f: &LiquidFacts, over_mm: f64, ask: &SiliconeAsk) -> Vec<String
     out
 }
 
-/// What the room does to the values of a data sheet, when it is not near 23 C.
-pub fn room(ask: &SiliconeAsk) -> Option<String> {
-    let c = ask.room_c?;
-    let id = if c < SHEET_C - NEAR_C {
-        "silicone.check.room.cold"
-    } else if c > SHEET_C + NEAR_C {
-        "silicone.check.room.warm"
-    } else {
-        return None;
+/// What the room does to the values of a data sheet, when it is not near the temperature of the
+/// silicone's sheet; and that a typed pot life is taken as it is.
+pub fn room(ask: &SiliconeAsk) -> Vec<String> {
+    let Some(c) = ask.room_c else {
+        return Vec::new();
     };
-    Some(tr!(id, room = f1(c), sheet = SHEET_C))
+    // The sheet of the silicone and the sheet of its backing, when there is one.
+    let sheet = |id: &Option<String>| match id {
+        Some(id) if id.starts_with("siraya-defiant") => DEFIANT_C,
+        _ => SHEET_C,
+    };
+    let (face, back) = (sheet(&ask.silicone), sheet(&ask.backing));
+    let back = if ask.backing.is_some() { back } else { face };
+    let (low, high) = (face.min(back), face.max(back));
+    // Colder than the warmer sheet, or warmer than the colder one: the sheet that it is far from.
+    let (id, sheet) = if c < high - NEAR_C {
+        ("silicone.check.room.cold", high)
+    } else if c > low + NEAR_C {
+        ("silicone.check.room.warm", low)
+    } else {
+        return Vec::new();
+    };
+    let mut out = vec![tr!(id, room = f1(c), sheet = sheet)];
+    if ask.typed.pot_life_min.is_some() || ask.cast.pot_life_min.is_some() {
+        out.push(t("silicone.check.room.typed").to_string());
+    }
+    out
 }

@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Släppriktning (den väg den rörliga formhalvan lämnar detaljen; för en silikonform, riktningen uppåt medan silikonet hälls)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Plan yta (dess normal) eller rak kant"},
   "field.pull_xyz": {"from": "d122544c", "text": "Släppriktning som x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Rumstemperatur, C (0 = inte angiven; datablad gäller för 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Rumstemperatur, C (0 = inte angiven; datablad gäller för 23 C, Sirayas för 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Tätningsytor på en stegad delningslinje, som F3,F7 (tomt = inga)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Sidokärnor: de vägar sliderna lämnar detaljen, tvärs släppriktningen, som +y eller +y;-x (tomt = inga)"},
   "field.silicone": {"from": "01023ffc", "text": "Formens silikon, skiktet på mastermodellen (endast silikonform)"},

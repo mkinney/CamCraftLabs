@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Kierunek otwierania formy (w którym ruchoma połowa odchodzi od części; dla formy silikonowej kierunek do góry podczas zalewania silikonem)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Płaska powierzchnia (jej normalna) lub prosta krawędź"},
   "field.pull_xyz": {"from": "d122544c", "text": "Kierunek otwierania formy jako x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Temperatura pomieszczenia, C (0 = nie podano; karty techniczne dotyczą 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Temperatura pomieszczenia, C (0 = nie podano; karty techniczne dotyczą 23 C, karty Siraya 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Powierzchnie zamykające schodkowej linii podziału, w postaci F3,F7 (puste = brak)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Suwaki boczne: kierunki, w których suwaki odchodzą od części, w poprzek kierunku otwierania formy, w postaci +y lub +y;-x (puste = brak)"},
   "field.silicone": {"from": "01023ffc", "text": "Silikon formy, warstwa na modelu wzorcowym (tylko forma silikonowa)"},

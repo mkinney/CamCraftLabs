@@ -26,9 +26,17 @@ pub struct Built {
     pub rest: Vec<String>,
 }
 
+/// True when `name` begins with one of the words `with`, as a whole word or its plural: "Mold box
+/// top", "Silicone_1" and "Inserts" do, "Moldy gear" and "Doorstop" do not, so such a part is not
+/// taken for a piece.
 fn begins(name: &str, with: &[&str]) -> bool {
     let name = name.trim().to_lowercase();
-    with.iter().any(|w| name.starts_with(w))
+    let whole = |w: &&str| {
+        let rest = name.strip_prefix(*w);
+        let rest = rest.map(|r| r.strip_prefix('s').unwrap_or(r));
+        rest.is_some_and(|r| !r.starts_with(char::is_alphabetic))
+    };
+    with.iter().any(whole)
 }
 
 /// Sorts `bodies` by their names. None when no body is silicone: the design has no built mold.

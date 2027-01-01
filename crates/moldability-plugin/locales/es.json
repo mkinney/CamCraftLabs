@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Dirección de desmoldeo (el sentido en que la mitad móvil se separa de la pieza; para un molde de silicona, el sentido hacia arriba mientras se vierte la silicona)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Cara plana (su normal) o arista recta"},
   "field.pull_xyz": {"from": "d122544c", "text": "Dirección de desmoldeo como x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Temperatura ambiente, C (0 = no indicada; las hojas de datos son para 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Temperatura ambiente, C (0 = no indicada; las hojas de datos son para 23 C, las de Siraya para 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Caras de cierre de una línea de partición escalonada, como F3,F7 (vacío = ninguna)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Acciones laterales: los sentidos en que las correderas se separan de la pieza, transversales a la dirección de desmoldeo, como +y o +y;-x (vacío = ninguna)"},
   "field.silicone": {"from": "01023ffc", "text": "Silicona del molde, la capa sobre el modelo maestro (solo molde de silicona)"},

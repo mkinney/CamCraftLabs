@@ -103,3 +103,18 @@ fn the_saved_report_has_the_lines_of_the_check() {
         assert!(page.contains(&said), "no {line:?} in the report");
     }
 }
+
+/// The reply carries the same sentences as the panel, and whether Make mold can work: another
+/// program sees that the check is not whole though `rating.verdict` is of the findings alone
+/// (CamCraftLabs#1693).
+#[test]
+fn the_reply_has_the_open_sentences() {
+    let values = json!({"process": "resin-silicone", "material": "smooth-cast-300", "pull": "+z"});
+    let c = checked_with("blind-pocket", &values, Some("the mold is too large"));
+    let mut reply = json!({});
+    moldability_plugin::reply::state(&mut reply, &c.panel);
+    assert_eq!(reply["mold_ready"], json!(c.panel.mold_ready));
+    assert_eq!(reply["open"], json!(c.panel.steps.open));
+    let open = reply["open"].as_array().expect("open");
+    assert!(!open.is_empty(), "{reply}");
+}

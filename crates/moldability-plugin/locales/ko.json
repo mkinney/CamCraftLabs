@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "빠짐 방향 (가동측 절반이 부품에서 떨어지는 방향; 실리콘 몰드에서는 실리콘을 붓는 동안 위가 되는 방향)"},
   "field.pull_pick": {"from": "4b32e959", "text": "평평한 면 (그 법선) 또는 직선 모서리"},
   "field.pull_xyz": {"from": "d122544c", "text": "빠짐 방향을 x,y,z로"},
-  "field.room": {"from": "6fca3ad9", "text": "실내 온도, C (0 = 지정하지 않음; 데이터 시트는 23 C 기준)"},
+  "field.room": {"from": "aa48f423", "text": "실내 온도, C (0 = 지정하지 않음; 데이터 시트는 23 C 기준, Siraya의 데이터 시트는 25 C 기준)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "계단식 분형선의 셧오프 면, F3,F7처럼 (비워 둠 = 없음)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "사이드 액션: 슬라이드가 부품에서 떨어지는 방향, 빠짐에 직각으로, +y 또는 +y;-x처럼 (비워 둠 = 없음)"},
   "field.silicone": {"from": "01023ffc", "text": "몰드의 실리콘, 마스터에 닿는 층 (실리콘 몰드만)"},
