@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP-filer (.step, .stp), STL-filer och SolidCraft-konstruktioner (.sc, .solidcraft). STEP är bättre än STL: det har de exakta ytorna. Tips: i SolidCraft kontrollerar <1>insticksprogrammet</1> den öppna konstruktionen, som behåller sina parametrar.",
 "Injection press (optional)": "Formsprutningsmaskin (valfritt)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "Kontrollerar skottet, låskraften och formens storlek för en detalj på den maskinen. Ingötet och fördelningskanalen räknas inte med; en gräns som ingen källa anger redovisas som okänd, den gissas inte. <1>Maskinerna och deras värden</1>",
+"Pull direction (the way the moving half leaves the part)": "Släppriktning (den väg den rörliga formhalvan lämnar detaljen)",
 "+Z, up (default)": "+Z, uppåt (förval)",
 "-Z, down": "-Z, nedåt",
 "Parting plane height along the pull, in mm (optional)": "Delningsplanets höjd längs släppriktningen, i mm (valfritt)",

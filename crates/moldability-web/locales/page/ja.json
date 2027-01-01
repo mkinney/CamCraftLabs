@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP ファイル（.step、.stp）、STL ファイル、SolidCraft の設計（.sc、.solidcraft）。STL より STEP が適しています。正確な面を持っているからです。ヒント：SolidCraft では、<1>プラグイン</1>が、パラメーターを保持したままの開いている設計を検査します。",
 "Injection press (optional)": "射出成形機（任意）",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "その射出成形機で、部品一個のショット量、型締力、金型サイズを検査します。スプルーとランナーは計算に入りません。どの出典にもない限界値は、推測せずにその旨を示します。<1>射出成形機とその数値</1>",
+"Pull direction (the way the moving half leaves the part)": "型抜き方向（可動側が部品から離れる向き）",
 "+Z, up (default)": "+Z、上（既定）",
 "-Z, down": "-Z、下",
 "Parting plane height along the pull, in mm (optional)": "型抜き方向に沿ったパーティング面の高さ、mm 単位（任意）",

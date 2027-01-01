@@ -7,6 +7,7 @@
 "STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <1>plugin</1> checks the open design, which keeps its parameters.": "STEP-Dateien (.step, .stp), STL-Dateien und SolidCraft-Konstruktionen (.sc, .solidcraft). STEP ist besser als STL: Es enthält die exakten Flächen. Tipp: In SolidCraft prüft das <1>Plugin</1> die offene Konstruktion, die ihre Parameter behält.",
 "Injection press (optional)": "Spritzgießmaschine (optional)",
 "Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <1>The presses and their numbers</1>": "Prüft Schuss, Schließkraft und Formgröße für ein Teil auf dieser Maschine. Angusskegel und Verteilerkanal werden nicht mitgezählt; wenn keine Quelle eine Grenze nennt, wird das gesagt und nicht geraten. <1>Die Maschinen und ihre Zahlen</1>",
+"Pull direction (the way the moving half leaves the part)": "Entformungsrichtung (die Richtung, in der die bewegliche Formhälfte das Bauteil verlässt)",
 "+Z, up (default)": "+Z, nach oben (Standard)",
 "-Z, down": "-Z, nach unten",
 "Parting plane height along the pull, in mm (optional)": "Höhe der Trennebene in Entformungsrichtung, in mm (optional)",
