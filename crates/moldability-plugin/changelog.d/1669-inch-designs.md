@@ -1,0 +1,1 @@
+- Fixed: in a design set to inches, **Round corners** and **Make mold** now make the same change as in a mm design. Before, they sent their sizes in mm without the unit and SolidCraft read them as inches, so **Round corners** said that nothing was changed (CamCraftLabs#1669).

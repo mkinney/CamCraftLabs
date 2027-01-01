@@ -229,8 +229,8 @@ impl Part {
                 }
             }
             "solid.offset_face" if self.moved => {
-                // A plain number would be in the design's own unit.
-                let distance = params["distance"].as_f64().map(|d| format!("{d}mm"));
+                // A plain number would be in the design's own unit (lengths.rs).
+                let distance = params["distance"].as_f64().map(crate::lengths::mm);
                 let feature = json!({"type": "offset_face", "faces": params["faces"],
                     "distance": distance, "body": params["body"]});
                 return ("timeline.add".into(), json!({ "feature": feature }));

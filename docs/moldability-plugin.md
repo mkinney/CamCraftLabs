@@ -139,6 +139,9 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   click closes it; one step is open at a time and no face is selected. The `check` reply has the
   steps under `pour`, with the whole address of each source. Any other process has one line that
   says so, and no `pour` in the reply.
+- **Inch designs:** all sizes are in mm, also in a design set to inches. Each size that a fix or
+  **Make mold** sends to SolidCraft names its unit (`lengths.rs` of the machinability plugin), so the
+  change is the same in both (CamCraftLabs#1669).
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section

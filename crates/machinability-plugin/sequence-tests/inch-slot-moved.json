@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#1669: a deep slot in a component that is turned and moved, in an inch design, is widened to the volume of moved-component-slot.json.",
+  "design": "deep_slot.sc",
+  "steps": [
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Body1"], "component": "Part"}},
+    {"command": "occurrence.move", "params": {"occurrence": "Part", "axis": [0, 0, 1], "angle": "90 deg", "move_grounded": true}},
+    {"command": "occurrence.move", "params": {"occurrence": "Part", "translate": [100, 0, 50], "move_grounded": true}},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "widen-slot", "near": [100, 0, 70], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "widen-slot"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 92909.40579864269}}}
+  ]
+}
