@@ -5,6 +5,8 @@
 
 pub type P = [f64; 3];
 
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod bore;
 pub mod coarse;
 #[allow(dead_code)] // each test file compiles this module for itself
 pub mod dice;

@@ -6,12 +6,13 @@
 //! Provenance: our own code on school geometry (a line of a cone or a ball cut by a plane or a
 //! cylinder).
 
-use crate::brep::{Brep, Face};
+use crate::brep::{Brep, Edge, Face};
 use crate::cones::tilt_cos;
 use crate::cyl::CylGroup;
 use crate::exact_round;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
-use crate::outlines::{joined, spot};
+use crate::outlines::{joined, spot, welded};
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
 
@@ -223,9 +224,10 @@ fn least(c: &Turned, at: &Frame, beside: &[&Face], [a, b]: [V; 2]) -> Option<f64
 /// The sides of the triangles of `f` that belong to one triangle only: its edges in the mesh.
 fn border(f: &Face) -> Vec<[V; 2]> {
     let mut sides: HashMap<_, ([V; 2], usize)> = HashMap::new();
+    let points = welded(&f.vertices);
     for t in &f.triangles {
         for (i, j) in [(0, 1), (1, 2), (2, 0)] {
-            let (Some(a), Some(b)) = (f.vertices.get(t[i]), f.vertices.get(t[j])) else {
+            let (Some(a), Some(b)) = (points.get(t[i]), points.get(t[j])) else {
                 continue;
             };
             let (p, q) = (spot(*a), spot(*b));
@@ -288,6 +290,41 @@ fn inmost(f: &Face, at: &Frame, corners: &[V]) -> Option<f64> {
     fits.reduce(f64::min)
 }
 
+/// The cone or ball `f`, when it is one about the axis of `at` through all of `corners`.
+fn turned(brep: &Brep, f: &Face, at: &Frame, corners: &[V]) -> Option<Turned> {
+    match f.kind.as_str() {
+        "sphere" => ball(brep, f, at, corners),
+        "cone" => cone(brep, f, at, corners),
+        _ => None,
+    }
+}
+
+/// The level circles about the axis of `at` on which the face `f`, a cone or a ball about it, meets
+/// another cone, ball or round about it: two such faces meet in nothing else. Each by its radius and
+/// its height.
+fn circles(brep: &Brep, f: &Face, at: &Frame) -> Vec<(f64, f64)> {
+    let about = |x: &Face| {
+        let border = border(x);
+        let corners: Vec<V> = joined(&border).iter().flatten().copied().collect();
+        let known = match x.kind.as_str() {
+            "torus" => inmost(x, at, &corners).is_some(),
+            _ => turned(brep, x, at, &corners).is_some(),
+        };
+        known && told(x, at, &border)
+    };
+    let level = |e: &Edge| {
+        let [a, b, mid] = [e.a, e.b, e.mid].map(|p| at.round(p));
+        let same = |p: &Round| (p.r - a.r).abs() < ON && (p.high - a.high).abs() < ON;
+        (same(&b) && same(&mid)).then_some((a.r, a.high))
+    };
+    let own = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
+    let between = own.filter(|e| {
+        let other = e.faces.iter().filter(|x| **x != f.id);
+        other.filter_map(|x| brep.faces.get(*x)).any(about)
+    });
+    between.filter_map(level).collect()
+}
+
 /// The cones, balls and rounds of `rims`, faces of `brep`, about the axis of the hole `g` that lie wholly
 /// outside its circle, and the lines of the mesh for their edges: where such a line runs inside the
 /// circle it is no metal. `same` is the length that counts as none.
@@ -312,18 +349,25 @@ pub fn outside(brep: &Brep, rims: &[&Face], g: &CylGroup, same: f64) -> (Vec<usi
         let clear = if f.kind == "torus" {
             inmost(f, &at, &corners).is_some_and(|r| r >= circle)
         } else {
-            let turned = match f.kind.as_str() {
-                "sphere" => ball(brep, f, &at, &corners),
-                _ => cone(brep, f, &at, &corners),
-            };
-            turned.is_some_and(|c| {
+            turned(brep, f, &at, &corners).is_some_and(|c| {
                 let own = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
                 let beside = own.flat_map(|e| &e.faces).filter(|x| **x != f.id);
                 let beside: Vec<&Face> = beside.filter_map(|x| brep.faces.get(*x)).collect();
                 // The radius of a cone grows along it, and that of a ball grows up to its middle
                 // and then shrinks: the least one lies on an edge.
                 let least = |line: &[V; 2]| least(&c, &at, &beside, *line);
-                edges.iter().all(|l| least(l).is_some_and(|r| r >= circle))
+                let rings = OnceCell::new();
+                // On a level circle about the axis the corners tell the radius.
+                let on_ring = |line: &[V; 2]| {
+                    let near = |p: &V, (r, high): &(f64, f64)| {
+                        let p = at.round(*p);
+                        (p.r - r).abs() < ON && (p.high - high).abs() < ON
+                    };
+                    let mut all = rings.get_or_init(|| circles(brep, f, &at)).iter();
+                    all.any(|c| line.iter().all(|p| near(p, c)))
+                };
+                let out = |l: &[V; 2]| least(l).is_some_and(|r| r >= circle) || on_ring(l);
+                edges.iter().all(out)
             })
         };
         if clear {

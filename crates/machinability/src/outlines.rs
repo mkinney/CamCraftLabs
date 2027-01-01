@@ -50,6 +50,25 @@ pub fn spot(p: V) -> [i64; 3] {
     p.map(|x| (x * 1.618_034e5).round() as i64)
 }
 
+/// The points `all`, with the same numbers for those that differ by rounding only. Two of them can
+/// lie on both sides of a step of [`spot`], and then only a part of a seam would be found twice.
+pub fn welded(all: &[V]) -> Vec<V> {
+    let mut first: HashMap<[i64; 3], V> = HashMap::with_capacity(all.len());
+    let mut weld = |p: &V| {
+        let beside = |k: i32| {
+            // Each corner of a small box round the point.
+            let to = |axis: i32| if k >> axis & 1 == 0 { -NONE } else { NONE };
+            spot([p[0] + to(0), p[1] + to(1), p[2] + to(2)])
+        };
+        let known = (0..8).find_map(|k| first.get(&beside(k)).copied());
+        known.unwrap_or_else(|| {
+            first.insert(spot(*p), *p);
+            *p
+        })
+    };
+    all.iter().map(&mut weld).collect()
+}
+
 /// The edges of `near` where the shadow of the surface may end: the edge of a face, or a fold where
 /// both triangles lie on one side of it. Pieces of one straight line are one edge: the mesh of a
 /// face that is `curved`, by its number, puts points on the straight lines of its edges, and those
@@ -173,22 +192,19 @@ pub fn on_line(p: Solid, [a, b]: [Solid; 2], same: f64) -> bool {
     len(sub(ap, scale(ab, t))) < same
 }
 
-/// How far the true edge may lie outside the outline `o`, where the shadow bulges out: its
-/// neighbours in `all` turn to the side of the shadow, one of them as gently as a round edge does.
-/// The line itself is then on metal. None where the shadow does not bulge.
-pub fn bulge(o: &Outline, all: &[Outline]) -> Option<f64> {
+/// True when the shadow bulges out at the outline `o`: its neighbours in `all` turn to the side of
+/// the shadow, one of them as gently as a round edge does. The line itself is then on metal.
+pub fn bulges(o: &Outline, all: &[Outline]) -> bool {
     if o.edge_on {
-        return None;
+        return false;
     }
     let [p, q] = o.ends;
-    let (mut left, mut most) = (true, 0.0_f64);
+    let (mut left, mut gentle) = (true, false);
     let mut turn = |from: Solid, far: Solid| {
         let side = disc::side(p.at, q.at, far.at) / o.long();
         left &= side > -NONE;
         let sin = side / apart(from, far);
-        if side > NONE && sin < GENTLE {
-            most = most.max(sin);
-        }
+        gentle |= side > NONE && sin < GENTLE;
     };
     for x in all.iter().filter(|x| x.face == o.face && !x.edge_on) {
         if spot(place(x.ends[1])) == spot(place(p)) {
@@ -198,9 +214,7 @@ pub fn bulge(o: &Outline, all: &[Outline]) -> Option<f64> {
             turn(q, x.ends[1]);
         }
     }
-    // An arc that turns by as much from line to line rises by an eighth of that over each; twice
-    // that leaves room for one that bends more here.
-    (left && most > 0.0).then_some(o.long() * most / 4.0)
+    left && gentle
 }
 
 #[cfg(test)]
@@ -219,6 +233,17 @@ mod tests {
         let out = joined(&lines);
         let want = vec![[p(0.0, 0.0), p(4.0, 0.0)], [p(4.0, 0.0), p(5.0, 1e-3)]];
         assert_eq!(out, want);
+    }
+
+    /// A step of `spot` lies at half of its length.
+    #[test]
+    fn points_on_both_sides_of_a_step_are_one() {
+        let half = 0.5 / 1.618_034e5;
+        let (a, b) = ([half - 1e-11, 1.0, 2.0], [half + 1e-11, 1.0, 2.0]);
+        assert_ne!(spot(a), spot(b));
+        assert_eq!(welded(&[a, b]), vec![a, a]);
+        let far = [half + 1e-3, 1.0, 2.0];
+        assert_eq!(welded(&[a, far]), vec![a, far]);
     }
 
     /// The sides of a shadow on a round of R10 in steps of 0.2 rad, and on a hole of it.
@@ -243,7 +268,7 @@ mod tests {
         };
         for (hole, want) in [(false, true), (true, false)] {
             let all: Vec<Outline> = (0..3).map(|i| side(i, hole)).collect();
-            assert_eq!(bulge(&all[1], &all).is_some(), want);
+            assert_eq!(bulges(&all[1], &all), want);
         }
     }
 }

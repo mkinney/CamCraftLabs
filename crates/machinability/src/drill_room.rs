@@ -7,11 +7,12 @@ use crate::brep::{Brep, Edge, Face};
 use crate::clear;
 use crate::cyl::{self, CylGroup};
 use crate::disc::{self, Solid};
+use crate::drill_proof::{Known, Look, OFF, rise};
 use crate::exact_round;
 use crate::false_folds::Balls;
 use crate::geom::{Mesh, Sample, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::has_full_ring;
-use crate::outlines::{GENTLE, Outline, Seen3, bulge, on_line, outlines};
+use crate::outlines::{Outline, Seen3, bulges, on_line, outlines};
 use crate::raygrid::RayGrid;
 use crate::rim::{self, Flats};
 use crate::rounds_over::{Shadows, Wall, turned};
@@ -28,9 +29,6 @@ const COARSE: f64 = 0.5;
 /// How far outside the circle a line of the mesh still counts, in mm: the true edge lies up to 0.1 mm
 /// off it (the deflection of the readers).
 const BESIDE: f64 = 0.15;
-/// How far the true surface may lie outside a fold of its mesh at most, in mm: the deflection of the
-/// readers.
-const OFF: f64 = 0.1;
 /// What covers this circle covers the axis, in mm.
 const AXIS: f64 = 1e-6;
 
@@ -77,6 +75,22 @@ impl<'a> Facts<'a> {
         }
     }
 
+    /// What is known of the true surface of the face `face` (drill_proof.rs).
+    fn known(&self, face: usize) -> Known {
+        if self.flat.get(face) == Some(&true) {
+            return Known::Plane;
+        }
+        if let Some(Some(wall)) = self.round.get(face) {
+            return Known::Cylinder(*wall);
+        }
+        if let Some((middle, r)) = self.balls.of(face) {
+            return Known::Ball(middle, r);
+        }
+        let f = self.brep.faces.get(face);
+        let r = f.and_then(|f| exact_round::radius(self.brep, f));
+        Known::Mesh(r.map_or(OFF, |r| rise(r.abs())))
+    }
+
     /// The straight edges of the face `face`.
     fn straight(&self, face: usize) -> impl Iterator<Item = [V; 2]> {
         // A short arc has two points in the mesh too, but its middle lies beside the line.
@@ -101,7 +115,7 @@ pub enum Way {
 #[derive(Debug, Clone, Copy)]
 pub struct Top {
     metal: f64,
-    /// A line of the mesh that may be metal or not.
+    /// What is not proven to leave the drill its way (drill_proof.rs).
     doubt: f64,
 }
 
@@ -236,23 +250,28 @@ impl Hole {
         }
         let inside = |e: &[Solid; 2]| disc::gap(e[0].at, e[1].at) < circle;
         // A fold that only the mesh of a ball has is nothing of the part.
-        let all = outlines(&near, &facts.curved).into_iter();
+        let all_ends = outlines(&near, &facts.curved);
         let (none, mut ends): (Vec<Outline>, Vec<Outline>) =
-            all.partition(|o| facts.balls.has_no(o, &seen));
+            all_ends.iter().partition(|o| facts.balls.has_no(o, &seen));
         // The flats: lines of the mesh inside the circle where the true edge is on it or outside.
-        let walls = own
-            .iter()
-            .flat_map(|(_, c)| [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]])
-            .chain(self.edges.iter().map(|e| e.map(seen)))
-            .filter(inside);
-        // The general rule: what is not known is in doubt, neither metal nor nothing. The true surface
-        // of a plane or a cylinder is known, and that of the faces in `clear`, which are not looked
-        // at. Of any other face only the corners of its outlines are true points (the mesh puts more
-        // on a straight line between two of them). Where one of them lies in the circle, metal is in
-        // the way. Where none does, a line between them decides nothing; nor does one across a face
-        // that goes round the mouth of this hole, which may be narrower than the line is off.
+        let sides = |(_, c): &Seen3| [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]];
+        let own = own.iter().flat_map(sides);
+        let on_sure: Vec<[Solid; 2]> = own.chain(self.edges.iter().map(|e| e.map(seen))).collect();
+        let walls = on_sure.iter().copied().filter(inside);
+        let rings = rim::rings(&near, &ends, &facts.curved, (circle, same));
+        let flats = Flats::new(walls.collect(), rings);
+        // First what is metal for sure. The true surface of a plane or a cylinder is known, and that
+        // of the faces in `clear`, which are not looked at. Of any other face only the corners of its
+        // outlines are true points (the mesh puts more on a straight line between two of them).
+        // Where one of them lies in the circle, metal is in the way. Where none does, a line between
+        // them decides nothing; nor does one across a face that goes round the mouth of this hole,
+        // which may be narrower than the line is off. A flat of a rim tells nothing of its face.
         let corner = |o: &&Outline| o.ends.iter().any(|p| p.at[0].hypot(p.at[1]) < circle);
-        let sure_faces: HashSet<usize> = ends.iter().filter(corner).map(|o| o.face).collect();
+        let sure_faces: HashSet<usize> = ends
+            .iter()
+            .filter(|o| corner(o) && !flats.hold(o, same))
+            .map(|o| o.face)
+            .collect();
         let curved = |face: usize| facts.curved.get(face) == Some(&true);
         let open_face = |face: usize| {
             (curved(face) || self.beside.contains(&face)) && !sure_faces.contains(&face)
@@ -262,20 +281,20 @@ impl Hole {
         let off = |face: usize| {
             let f = facts.brep.faces.get(face);
             let r = f.and_then(|f| exact_round::radius(facts.brep, f));
-            r.map_or(OFF, |r| (r * GENTLE * GENTLE / 8.0).clamp(0.0, OFF))
+            r.map_or(OFF, rise)
         };
         let folds = ends.iter().filter(|o| {
             let close = o.fold && curved(o.face) && open_face(o.face);
             close && disc::gap(o.ends[0].at, o.ends[1].at) < circle + off(o.face)
         });
-        let mut doubt: Vec<Outline> = folds.copied().collect();
-        let rings = rim::rings(&near, &ends, &facts.curved, (circle, same));
-        let over = Shadows::new(&ends, &facts.round, &seen, &|a| turned(a, [u, v, d]));
+        // The lines that may be no metal: inside them no cover is looked for.
+        let mut unsure: Vec<Outline> = folds.copied().collect();
+        let way = |a: V| turned(a, [u, v, d]);
+        let over = Shadows::new(&ends, &facts.round, &seen, &way);
         ends.retain(|o| {
             let [a, b] = o.ends.map(|p| p.at);
             disc::gap(a, b) < circle + BESIDE && !over.hold(o, same)
         });
-        let flats = Flats::new(walls.collect(), rings);
         let deepest = flats.deepest().min(g.radius);
         if deepest < COARSE * g.radius {
             return Top {
@@ -303,34 +322,39 @@ impl Hole {
             let long = open.iter().map(Outline::long).fold(0.0, f64::max);
             let all = outlines(&look(g.radius + BESIDE + 2.0 * long).1, &facts.curved);
             for o in open {
-                match (bulge(&o, &all), inside(&o.ends)) {
-                    (Some(_), true) if !open_face(o.face) => metal.push(o),
-                    (_, true) => doubt.push(o),
-                    // It rises away from its shadow: round a wider step that is not into the circle.
-                    (Some(more), false)
-                        if disc::side(o.ends[0].at, o.ends[1].at, [0.0, 0.0]) < 0.0
-                            && disc::gap(o.ends[0].at, o.ends[1].at) - more < circle =>
-                    {
-                        doubt.push(o);
-                    }
-                    _ => {}
+                if !inside(&o.ends) {
+                    continue;
+                }
+                if bulges(&o, &all) && !open_face(o.face) {
+                    metal.push(o);
+                } else {
+                    unsure.push(o);
                 }
             }
         }
         // Inside all these lines a surface is in the way for sure. Between them and the circle it is
         // so only when it has an outline there: one that covers all of it is found by the first look.
-        let gaps = doubt
+        let gaps = unsure
             .iter()
             .chain(&none)
             .map(|o| disc::gap(o.ends[0].at, o.ends[1].at));
         let least = deepest.min(over.deepest());
         let cover = on_axis((gaps.fold(least, f64::min) - same).max(AXIS));
         let inner = |o: &Outline| disc::level_on(o.ends[0], o.ends[1], circle);
-        let whole = |o: &Outline| o.ends[0].level.max(o.ends[1].level);
-        let level = |o: &Outline| inner(o).unwrap_or(whole(o));
+        // The one place that says "nothing": where neither metal was found nor the proof is open.
+        let look = Look {
+            near: &near,
+            ends: &all_ends,
+            sure: &on_sure,
+            over: &over,
+            circle,
+            same,
+            seen: &seen,
+            way: &way,
+        };
         Top {
             metal: metal.iter().filter_map(inner).fold(cover, f64::max),
-            doubt: doubt.iter().map(level).fold(f64::MIN, f64::max),
+            doubt: look.open(&|f| facts.known(f), &|f| facts.straight(f).collect()),
         }
     }
 }

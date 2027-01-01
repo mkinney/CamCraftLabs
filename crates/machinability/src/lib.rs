@@ -45,6 +45,7 @@ mod directions;
 mod disc;
 pub mod drafts;
 mod drill_first;
+mod drill_proof;
 mod drill_room;
 pub mod edgegeo;
 pub mod edges;

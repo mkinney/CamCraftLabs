@@ -27,6 +27,9 @@ pub enum Shape {
     /// leans: its lower edge is this much further out. The flat faces are written as B-spline
     /// surfaces when true.
     Piece(f64, f64, bool),
+    /// An upright box, as wide and as deep as [`Shape::Box`], whose near side is a B-spline surface
+    /// that bulges to the axis: the middle of it is this much nearer than its two ends.
+    Bulge(f64, f64, f64),
     /// A whole ring (torus) about the axis, its tube of this radius: `near` is free inside it.
     Ring(f64),
     /// The same ring in two faces that meet at these two angles round the tube, in degrees: 0 is
@@ -54,14 +57,14 @@ const THICK: f64 = 2.0;
 
 impl Lid {
     /// The point `out` from the axis in the direction of the lid, and `beside` to the left of it.
-    fn at(&self, out: f64, beside: f64, z: f64) -> P {
+    pub(super) fn at(&self, out: f64, beside: f64, z: f64) -> P {
         let (sin, cos) = self.turn.sin_cos();
         let (x, y) = (out * cos - beside * sin, out * sin + beside * cos);
         [MID + x, MID + y, z]
     }
 
     /// The direction `out` and `beside` make.
-    fn way(&self, out: f64, beside: f64) -> P {
+    pub(super) fn way(&self, out: f64, beside: f64) -> P {
         let (sin, cos) = self.turn.sin_cos();
         [out * cos - beside * sin, out * sin + beside * cos, 0.0]
     }
@@ -73,6 +76,7 @@ impl Lid {
                 let (a, b, w) = (self.near, self.near + deep, wide / 2.0);
                 self.prism(s, z, &[(a, -w), (b, -w), (b, w), (a, w)])
             }
+            Shape::Bulge(wide, deep, out) => self.bulge(s, z, (wide, deep, out)),
             Shape::Pin(r) => {
                 let middle = self.at(self.near + r, 0.0, z);
                 let (low, high, wall) = tube(s, middle, Z, r, THICK, true);

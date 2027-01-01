@@ -19,6 +19,11 @@ impl Balls {
         Balls(brep.faces.iter().map(ball).collect())
     }
 
+    /// The middle and the radius of the ball `face`.
+    pub fn of(&self, face: usize) -> Option<(V, f64)> {
+        *self.0.get(face)?
+    }
+
     /// True when `o` is a fold of the mesh of a ball and the shadow of the true ball does not end
     /// there: it ends at the edges of the face and half way up the ball, and both ends of `o` lie
     /// further from there than a step of the mesh. `seen` gives a point in the axes of the look.

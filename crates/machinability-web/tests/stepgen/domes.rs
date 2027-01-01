@@ -62,6 +62,63 @@ impl Dome {
         s.text(&faces)
     }
 
+    /// The same with a counterbore of the radius `wide` that goes `deep` under the lowest point of its
+    /// own rim.
+    pub fn counterbored(&self, wide: f64, deep: f64) -> String {
+        let mut s = Step::new();
+        let over = Dome { r: wide, ..*self };
+        let floor = (self.ball.powi(2) - (self.off + wide).powi(2)).sqrt() - deep;
+        let (low, step) = (self.ring(&mut s, 0.0), self.ring(&mut s, floor));
+        let (foot, high) = (
+            over.ring(&mut s, floor),
+            over.rim(&mut s, |x, y| {
+                let z = (self.ball * self.ball - x * x - y * y).sqrt();
+                [z, -x / z, -y / z]
+            }),
+        );
+        let mut faces = vec![self.wall(&mut s, [low, step])];
+        faces.push(over.wall(&mut s, [foot, high]));
+        let ledge = s.plane(self.middle(floor), Z, X);
+        let round: [&[(usize, bool)]; 2] = [&[(foot.1, true)], &[(step.1, false)]];
+        faces.push(s.face_with_holes(ledge, true, &round));
+        faces.extend(self.skin(&mut s, low.1, Some(high.1), None));
+        s.text(&faces)
+    }
+
+    /// The hole in a round bar whose upper end is a hollow bowl of the radius `ball`, beside the
+    /// lowest point of the bowl.
+    pub fn bowl(&self) -> String {
+        let (mut s, ball) = (Step::new(), self.ball);
+        let (wide, foot) = (0.97 * ball, -ball - 10.0);
+        let edge = -(ball * ball - wide * wide).sqrt();
+        let low = self.ring(&mut s, foot);
+        let high = self.rim(&mut s, |x, y| {
+            let z = (ball * ball - x * x - y * y).sqrt();
+            [-z, x / z, y / z]
+        });
+        let mut faces = vec![self.wall(&mut s, [low, high])];
+        let ends = [foot, edge].map(|z| {
+            let v = s.vertex([wide, 0.0, z]);
+            (v, s.arc(v, v, [0.0, 0.0, z], Z, X, wide))
+        });
+        let [(a, under), (b, over)] = ends;
+        let (seam, wall) = (s.line(a, b), s.cylinder([0.0; 3], Z, X, wide));
+        let round = [(under, true), (seam, true), (over, false), (seam, false)];
+        faces.push(s.face(wall, true, &round));
+        let bottom = s.vertex([0.0, 0.0, -ball]);
+        let side = s.arc(b, bottom, [0.0; 3], Y, X, ball);
+        let skin = s.ball_surface([0.0; 3], ball);
+        let round: [&[(usize, bool)]; 2] = [
+            &[(over, true), (side, true), (side, false)],
+            &[(high.1, false)],
+        ];
+        faces.push(s.face_with_holes(skin, false, &round));
+        let floor = s.plane([0.0, 0.0, foot], DOWN, X);
+        let round: [&[(usize, bool)]; 2] = [&[(under, false)], &[(low.1, true)]];
+        faces.push(s.face_with_holes(floor, true, &round));
+        s.text(&faces)
+    }
+
     /// The same hole in a cone with the same foot that falls by `steep` for each mm from its tip.
     pub fn on_cone(&self, steep: f64) -> String {
         let mut s = Step::new();

@@ -6,7 +6,7 @@
 use crate::brep::Face;
 use crate::disc::{self, Solid};
 use crate::geom::{V, dot, unit};
-use crate::outlines::{Outline, on_line};
+use crate::outlines::{Outline, on_line, place};
 use std::f64::consts::{PI, TAU};
 
 /// A line of the mesh becomes this many on the true arc: then they are off by a thousandth of what
@@ -14,6 +14,11 @@ use std::f64::consts::{PI, TAU};
 const PIECES: usize = 32;
 /// A corner this near a surface lies on it, in mm.
 const ON: f64 = 1e-4;
+
+/// Gives a point in the axes of the look.
+pub type See<'a> = &'a dyn Fn(V) -> Solid;
+/// Gives a direction in the axes of the look.
+pub type Way<'a> = &'a dyn Fn(V) -> V;
 
 /// A cylinder of the part: a point of its axis, its axis, its radius, and whether metal is inside.
 #[derive(Debug, Clone, Copy)]
@@ -93,6 +98,31 @@ impl Wall {
         let ends = [push(a, sa), push(b, sb)];
         Some((vec![Outline { ends, ..*o }], !self.solid))
     }
+
+    /// For a cylinder that is seen as a circle: whether this lies outside the circle `circle` of the
+    /// drill, or all round it. None for one that is seen from the side.
+    pub fn leaves(&self, circle: f64, seen: See, way: Way) -> Option<bool> {
+        let [x, y] = seen(self.o).at;
+        let far = x.hypot(y);
+        let upright = way(self.axis)[2].abs() > 1.0 - 1e-8;
+        upright.then_some(far >= self.r + circle || far + circle <= self.r)
+    }
+
+    /// For one that is seen from the side: how far the point `p` lies inside the line where the
+    /// surface turns away from the look on the side of `p`, and how near the axis of the hole this
+    /// line comes.
+    pub fn turn(&self, p: Solid, seen: See, way: Way) -> (f64, f64) {
+        let c = seen(self.o).at;
+        let [x, y, _] = way(self.axis);
+        let long = x.hypot(y);
+        let off = |q: [f64; 2]| (q[1] * x - q[0] * y) / long;
+        let s = off([p.at[0] - c[0], p.at[1] - c[1]]);
+        (self.r - s.abs(), (off(c) + self.r.copysign(s)).abs())
+    }
+
+    pub fn radius(&self) -> f64 {
+        self.r
+    }
 }
 
 /// The true shadows of round walls.
@@ -102,6 +132,8 @@ pub struct Shadows {
     pub metal: Vec<Outline>,
     /// Lines of the mesh that the true ones stand for.
     pub chords: Vec<[Solid; 2]>,
+    /// The outlines of which the true shadow is in `metal`, each with its face.
+    known: Vec<(usize, [Solid; 2])>,
 }
 
 impl Shadows {
@@ -119,6 +151,7 @@ impl Shadows {
             };
             if let Some((metal, chord)) = wall.shadow(o, seen, way) {
                 out.metal.extend(metal);
+                out.known.push((o.face, o.ends));
                 if chord {
                     out.chords.push(o.ends);
                 }
@@ -131,6 +164,12 @@ impl Shadows {
     pub fn hold(&self, o: &Outline, same: f64) -> bool {
         let on = |l: &[Solid; 2]| o.ends.iter().all(|p| on_line(*p, *l, same));
         self.chords.iter().any(on)
+    }
+
+    /// True when `metal` holds the true shadow for the outline itself.
+    pub fn knows(&self, o: &Outline) -> bool {
+        let is = |l: &[Solid; 2]| l.map(place) == o.ends.map(place);
+        self.known.iter().any(|(f, l)| *f == o.face && is(l))
     }
 
     /// How near the axis of the hole those lines come.
