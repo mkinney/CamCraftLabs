@@ -620,3 +620,17 @@ CamCraftLabs#1715 has *alkutiedot* and *lastuamisneste*: it is the reader's own 
 
 Check of `site/content`: 0 page errors, 0 segments missing; glossary: 8745 uses, 7132 ok, 1263 other sense, 350 violations. The three new
 violations are "cut": the check had taken *lastuamisneste* for *lastuaminen*.
+
+## One case in a list after a colon (2027-01-01)
+
+CamCraftLabs#1728, `guide/getting-started/first-run.md`: the same native reader put the list of what the browser shows into the object form:
+*aihion, koneen, postprosessorin* for *aihio, kone, postprosessori*. The words are the reader's own, the icons and the bold of the page are as
+they were, and the segment is marked as reviewed.
+
+An agent then read the lists after a colon in all Finnish segments. One more had mixed cases and was changed, **not** marked as reviewed:
+`72c6b157` in `operations-3d.md`, *valinnat useasta mallista* for *valintoja useasta mallista*, between *seinä* and *peittoalue*.
+
+**Left as they were.** A list with all its words in the basic form, also after a verb with an object (*lisää levyn: koko, reikäjako, kierre*): its words
+agree with each other. Names of the app and of controls, which are not inflected. A partitive after a negation (*ei karaa, kiertoakselia*).
+
+Check of `site/content`: 0 page errors, 0 segments missing; glossary as before (350 violations).
