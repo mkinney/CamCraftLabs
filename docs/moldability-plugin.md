@@ -139,6 +139,9 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   click closes it; one step is open at a time and no face is selected. The `check` reply has the
   steps under `pour`, with the whole address of each source. Any other process has one line that
   says so, and no `pour` in the reply.
+- **Inch designs:** all sizes are in mm, also in a design set to inches. Each size that a fix or
+  **Make mold** sends to SolidCraft names its unit (`lengths.rs` of the machinability plugin), so the
+  change is the same in both (CamCraftLabs#1669).
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section
@@ -170,10 +173,103 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.
+- The call of a script or an agent keeps nothing (CamCraftLabs#1631): a `check` that leaves out a field which
+  the dialog always sends, and a fix, **Make mold** or `export-report` with settings that no press in the
+  panel sent (`src/call.rs`). The saved settings and the panel's check stay as they are, so calls at
+  the same time do not stop each other. The selection stays too, but **Make mold** clears it when it has made
+  the mold (CamCraftLabs#1678). Each run reads only its own STEP export, as in the
+  [machinability plugin](machinability-plugin.md) ("A call keeps nothing"), and the CI checks 40 times, 8 at
+  a time (`ci/at_once_check.py`). Two runs from the dialog that save at the same moment: SolidCraft keeps the first
+  and refuses the second, sometimes with "permission denied: user-storage: ... the settings were not saved ...". No
+  permission is missing, and nothing of your design was changed, also when the run was a fix: run the second one
+  again ("Two people's settings at once" in the same guide has the reason).
+  The plugin has one panel file, `moldability-panel.json`, and never made one for each design.
 - The reply of `check` holds the whole result for a script or an agent: process, material, pull,
   parting, nominal wall, `rules` (rule id to count), `finding_count`, and each finding with its rule,
   severity, text, faces, row id and point. The row id names the bodies of the faces (`src/row_id.rs`), so
   a click finds the body also when the design has copies (CamCraftLabs#1382).
+
+## The silicone mold (CamCraftLabs#961)
+
+The process **Resin casting into silicone** checks a part for a one-piece silicone mold, or one of
+a face coat and a backing (`mold check --process resin-silicone`, [mold.md](mold.md)):
+
+- **Findings:** trapped air in both pours (RESIN-AIR, costly, with the faces of each pocket) and
+  the stretch that lets the part out beside the elongation at break (RESIN-STRETCH). They stand in
+  the tabs **Fix** and **All** like any finding, and a click selects their faces.
+- **Details** (tab **All**): how much air each pour traps, level roofs under which bubbles can
+  stay, what the board closes, the most stretch, and for the silicone and for what is cast the
+  bubbles that stay and the narrowest gap that fills. A missing value is named with the field to
+  type it in.
+- **Two ways up, each chosen by itself:** the pull is the way up while the silicone is poured over
+  the master, and `fill_up` is the way up while the mold is filled with what is cast (turned over,
+  the same way, or an axis of its own). The first line of the details names both.
+- **Also in the details:** with `all_directions`, the trapped air of each pour for each of the six
+  axes, in two sentences, each with its own best way up (for the silicone, what the board closes
+  counts too); the backing
+  silicone's own bubbles; the thinnest wall of the part beside the gap that what is cast runs
+  through; and the amounts: grams of what is cast, and of silicone when the box is given.
+- **Pour:** eleven steps of advice for making the mold and for the pour, each with its source (the
+  step on vibration names none): the
+  hardness, cure trouble, which grades need a vacuum, mixing, pigment, a brushed face coat, the
+  release between two halves, vibration, pressure, when the mold is ready, and the room temperature.
+- **Mold:** **Make mold** stays grey with the reason. The block of silicone is `mold make` of the
+  command line, and the MoldCraft plugin builds silicone molds in the design.
+
+The fields (`src/silicone.rs`), under two headings of the dialog. 0 is "not given":
+
+| Field | Meaning |
+|---|---|
+| `silicone`, `backing` | the silicone on the master, and a softer one behind it; every grade of the table with values of its own, or your own |
+| `silicone_viscosity`, `silicone_pot_life`, `silicone_density` | your own values, before the data sheet's |
+| `label_weight`, `label_volume` | the net weight and volume of the label, which give the density when no other is known |
+| `elongation`, `modulus`, `backing_elongation` | elongation at break and stress at 100 % stretch |
+| `cast_viscosity`, `cast_pot_life`, `cast_density` | the values of what is cast |
+| `silicone_over` | silicone over the highest point of the master, 12.7 mm when left as it is |
+| `pressure` | bar above the atmosphere while it sets |
+| `vacuum`, `vacuum_time`, `vacuum_in_box` | the pressure that is left, how long, and whether the vacuum is on the poured box and not on the cup |
+| `box_height` | for the room that a vacuum on the poured box needs: twice the silicone |
+| `vibration`, `room` | each adds its line; neither changes a number |
+| `off_board` | the master held off the board |
+| `fill_up` | the way up while the mold is filled: `turned` (over from the silicone pour, as it is left), `same`, or `+z`, `-z`, `+y`, `-y`, `+x`, `-x`; the pull stays the way up of the silicone pour |
+| `all_directions` | also the trapped air of each pour with each of the six axes up, to choose the two ways up; off: the chosen ways alone |
+| `box_length`, `box_width` | the inside of the mold box, for the amount of silicone |
+| `silicone_filled` | the silicone carries filler, such as recycled silicone or a powder: no bubble sizes for it or its backing, the stretch finding says that the elongation at break is the fresh silicone's, and the amount is a volume without a weight |
+
+With another process the fields stay as they are saved and are not read, so a value typed for a
+silicone mold never stops another check.
+
+**A mold that stands built beside its part** (`src/built.rs`, `src/component/whole_mold.rs`): when
+the design has a body whose name begins with Silicone, as MoldCraft names it, **Check part** with
+this process checks the part alone and then the mold round it, in one press. The pieces are found
+by how their names begin: Silicone (the silicone; a Silicone clip is rigid), Insert (rigid
+inserts), and Support shell, Shell, Mold top, Mold bottom, Lid, Floor or Door (the shell and box
+pieces, each tried for the way it comes off). The one body left is the part; with none or several
+the check is refused and names them. The details then say which body was taken for what, the
+thinnest silicone of each piece, and each finding of the mold, or that nothing is wrong. The reply
+has the answer of `check-mold` under `mold` and those lines under `mold_lines`. No STEP file is
+exported for this process, so a silicone that is a mesh does not stop the check of the part.
+
+**A part whose mesh does not follow its faces** (`src/whole.rs`): an imported solid can come with its mesh in another order than its faces. Every other process refuses such a part ("SolidCraft's mesh of the part does not fit its faces"). The check for a silicone mold reads it as one surface instead: the trapped air, the amounts and the thinnest wall are found, no finding names a face, the stretch that lets the part out is not measured, and the reply has `whole_mesh: true` with a line that says so. The same sentence keeps the answer at "Not ready: check incomplete". The mesh must still be closed and stand where the body's edges are. A piece of a built mold with such a mesh is read by its smooth patches, each ending at its sharp sides as a face does, because the check of the mold asks of each face whether it lies on the master.
+
+**How the part is read.** For this process the check reads the part from SolidCraft's own lists
+(`src/component/listed.rs`), as `check-part` does, and not from the STEP export: the trapped air is
+found on one closed mesh, and the STEP reader meshes each face alone, which leaves cracks between
+round faces (the fluted cup was refused as "not one closed surface"). So a part inside a moved or
+turned component is refused for this process, with the reason and what to do.
+
+## check-mold: a silicone mold that another plugin built
+
+Entry `check-mold` (`src/check_mold.rs`, CamCraftLabs#961) is for the plugin that built a silicone
+mold in the design, such as MoldCraft. It takes the bodies by name and returns what `mold finished`
+and `mold shell` measure ([tools/mold-finished.md](tools/mold-finished.md),
+[tools/mold-shell.md](tools/mold-shell.md)); the contract is in
+[tools/moldability-reply.md](tools/moldability-reply.md). Like `check-part` it reads SolidCraft's
+own lists, writes no file, keeps no settings, shows no panel and changes nothing, and what it
+refuses comes back as a normal reply. The bodies must stand in the design itself or in a component
+that is not moved, each under its own name. SolidCraft headless runs it in
+`package-tests/check-mold*.json` on a made-up mold (`tools/mold-parts/silicone-mold.json`); its
+measures are tested natively too. It has not been called from MoldCraft yet.
 
 ## check-part: the check another plugin calls
 
@@ -279,6 +375,13 @@ the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
   translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
   reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
   overwrite.
+- **The machine-translation notice** (CamCraftLabs#1633): the **Language** field of the settings marks
+  each language that no native speaker has reviewed in its name ("machine translation, not
+  reviewed"), and a saved report in such a language says it in one sentence. The English texts are in
+  `crates/plugin-panel/src/notice.rs`. The build reads the review mark from the `_note` of each catalog
+  of this crate, of `mold`, of `machinability` and of `machinability-plugin` (the names of the faces)
+  into `REVIEWED` (`src/text.rs`); both go away for a language when all its catalogs say it was
+  reviewed.
 - **The language** is the **Language** field of the settings (CamCraftLabs#1504): each language by
   its own name, kept with the other settings. **Apply** in the dialog saves it and answers in it
   at once: the texts in the panel's lists, the findings and the refusals. **Check part** and **Export

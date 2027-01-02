@@ -16,10 +16,10 @@ use crate::card::{self, Card};
 use crate::groups::{self, Group};
 use crate::hints::{self, Hint};
 use crate::pictures;
-use crate::render::{View, colour, esc, hex, number_colour, svg};
+use crate::render::{View, colour, esc, hex, number_colour, svg, svg_of};
 use crate::summary;
 use crate::table;
-use crate::text::{f0, f1, language, one_or, t, tr};
+use crate::text::{f0, f1, full_stop, language, one_or, t, tr};
 use findings::catalog::fill;
 use findings::{Finding, Severity, bidi};
 use std::fmt::{Display, Write};
@@ -120,6 +120,31 @@ fn places(n: usize) -> String {
     )
 }
 
+/// The score, the verdict, the setups and the size; a part with an unread face has only the verdict and
+/// why there is no more.
+fn score(a: &Analysis) -> String {
+    let score = format!("<span class=\"score\">{}</span>", f0(a.score));
+    let verdict = format!("<strong>{}</strong>", esc(&a.verdict));
+    let setups = esc(&a.setups_text);
+    let Some([x, y, z]) = a.bbox_size.map(|v| v.map(f1)) else {
+        let verdict = groups::capital(&a.verdict);
+        return format!(
+            "<strong>{}</strong>: {setups}{}",
+            esc(&verdict),
+            full_stop()
+        );
+    };
+    let args: [(&str, &dyn Display); 6] = [
+        ("score", &score),
+        ("verdict", &verdict),
+        ("setups", &setups),
+        ("x", &x),
+        ("y", &y),
+        ("z", &z),
+    ];
+    with_markup("page.score", &args)
+}
+
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
     let _ = write!(
@@ -134,17 +159,17 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         css()
     );
     let _ = writeln!(s, "<h1>{}</h1>", esc(&tr!("page.heading", file = a.file)));
-    let score = format!("<span class=\"score\">{}</span>", f0(a.score));
-    let verdict = format!("<strong>{}</strong>", esc(&a.verdict));
-    let args: [(&str, &dyn Display); 6] = [
-        ("score", &score),
-        ("verdict", &verdict),
-        ("setups", &esc(&a.setups_text)),
-        ("x", &f1(a.bbox_size[0])),
-        ("y", &f1(a.bbox_size[1])),
-        ("z", &f1(a.bbox_size[2])),
-    ];
-    let _ = writeln!(s, "<p>{}</p>", with_markup("page.score", &args));
+    let _ = writeln!(s, "<p>{}</p>", score(a));
+    let first = a.rotate.as_ref().map(|t| esc(&t.text));
+    let option = a.rotate.as_ref().and_then(|t| t.option()).map(|o| esc(&o));
+    // How to rotate the part (CamCraftLabs#1642), and how to check it that way.
+    if let Some(rotate) = first {
+        let option = option.unwrap_or_default();
+        let _ = writeln!(
+            s,
+            "<p class=\"rotate\"><strong>{rotate}</strong> {option}</p>"
+        );
+    }
     s.push_str(&crate::other_ways::html(&a.other_ways));
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
@@ -173,7 +198,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     s.push_str(&table::html(&a.deductions, |rule| {
         a.groups
             .iter()
-            .find(|g| g.rule_id == rule)
+            .find(|g| g.rule_id == rule && a.is_group_listed(g))
             .map(|g| format!("f{}", g.id + 1))
     }));
     if a.report.findings.is_empty() {
@@ -181,16 +206,21 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     } else {
         let _ = writeln!(s, "<h2>{}</h2><div class=\"pics\">", te("page.pictures"));
         for v in [View::Iso, View::IsoBack] {
-            s.push_str(&svg(brep, a, v));
+            // No mark without its card: those that go away when it is rotated are one line.
+            s.push_str(&svg_of(brep, a, v, |i| a.is_listed(i)));
         }
         let legend = te("page.pictures.legend");
         let _ = writeln!(s, "</div>\n<p class=\"dim\">{legend}</p>");
         // The problems and their places (CamCraftLabs#263).
         let count = tr!("page.findings.count", problems = a.problems);
         let _ = writeln!(s, "<h2>{}</h2>", esc(&count));
+        s.push_str(&not_measured(a));
+        if let Some(line) = a.rotate.as_ref().and_then(|t| t.gone_text.as_deref()) {
+            let _ = writeln!(s, "<p class=\"gone\">{}</p>", esc(line));
+        }
         s.push_str("<ol class=\"flist\">\n");
         let cards = card::cards(brep, a);
-        for g in &a.groups {
+        for g in a.groups.iter().filter(|g| a.is_group_listed(g)) {
             let first = g.findings.first().copied();
             if let (Some(f), Some(k)) = (
                 first.and_then(|i| a.report.findings.get(i)),
@@ -224,6 +254,12 @@ pub(crate) fn setup_hints(all: &[Hint]) -> String {
     out
 }
 
+/// What a check could not measure (CamCraftLabs#1618), one line each.
+fn not_measured(a: &Analysis) -> String {
+    let line = |x: &String| format!("<p class=\"not-measured\">{}</p>\n", esc(x));
+    a.not_measured.iter().map(line).collect()
+}
+
 /// A report with no findings (CamCraftLabs#337, docs/decisions/337-clean-report.md): one plain
 /// picture of the part labelled "The part" (no dots, so no dot legend and no second corner), the
 /// one-line headline, the checks that ran in a closed list, one per line, and "Not checked" as a
@@ -233,9 +269,10 @@ fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
     s.push_str(&svg(brep, a, View::Iso));
     let _ = write!(
         s,
-        "</div>\n<h2>{}</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
+        "</div>\n<h2>{}</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n{}<details class=\"checks\"><summary>{}</summary><ul>",
         te("page.findings"),
         summary::no_problems(),
+        not_measured(a),
         esc(&summary::checks_label(a.checks.len()))
     );
     for c in &a.checks {

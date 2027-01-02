@@ -356,5 +356,5 @@ fn the_size_numbers_restate_the_envelope_text() {
             assert_eq!((&v.src, &v.page), (&env.src, &env.page), "{id}.{key}");
         }
     }
-    assert_eq!(seen, 3 + 3 + 3 + 2 + 3 + 3);
+    assert_eq!(seen, 3 + 3 + 3 + 2 + 3 + 3 + 3 + 3);
 }

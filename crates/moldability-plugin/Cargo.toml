@@ -1,7 +1,7 @@
 [package]
 name = "moldability-plugin"
 description = "Moldability: the mold part checks (draft, undercuts, walls, corners, ribs, bosses) as a SolidCraft plugin, findings in a docked panel (CamCraftLabs#371)"
-version = "0.3.10"
+version = "0.4.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -21,7 +21,8 @@ crate-type = ["cdylib", "rlib"]
 findings = { path = "../findings" }
 machinability = { path = "../machinability" }
 machinability-plugin = { path = "../machinability-plugin", default-features = false }
-machinability-web = { path = "../machinability-web" }
+# Without the exported functions of the page: its clock is no import that SolidCraft gives.
+machinability-web = { path = "../machinability-web", default-features = false }
 mold = { path = "../mold" }
 # The panel layout shared with the machinability plugin (CamCraftLabs#575).
 plugin-panel = { path = "../plugin-panel" }

@@ -35,7 +35,7 @@ fn check(mut b: Brep, fill_up: P, degrees: f64) -> Air {
     let s = AirSettings {
         silicone_up: UP,
         fill_up: Some(spun(fill_up, degrees)),
-        pressure_bar: None,
+        ..AirSettings::default()
     };
     air(&mold::rules::rules().expect("rules"), &b, &s).expect("a closed part")
 }

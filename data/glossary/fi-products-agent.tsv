@@ -138,7 +138,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 534	subprogram	separate block of program that the main program calls	fi	aliohjelma	agent claude-opus-5-5 2026-12-19	agent	
 535	macro	control program that uses variables, arithmetic and conditions	fi	makro	agent claude-opus-5-5 2026-12-19	agent	
 536	control dialect	the particular variant of G-code that one maker's control accepts	fi	ohjauksen murre	agent claude-opus-5-5 2026-12-19	agent	also: ohjauskohtainen G-koodi
-537	word	one letter and its number in an NC program	fi	sana	agent claude-opus-5-5 2026-12-19	agent	in an NC program
+537	word	one letter and its number in an NC program	fi	sana	agent claude-opus-5-5 2026-12-19	agent	in an NC program; a native reader writes koodi for G, M and T words: G-, M- ja T-koodit (CamCraftLabs#1714)
 538	decimal point	the separator in a number, which some controls require to read a length in full units	fi	desimaalipiste	agent claude-opus-5-5 2026-12-19	agent	the NC character is a point, so not desimaalipilkku
 539	machine position	position measured from the machine's own zero	fi	konepaikka	agent claude-opus-5-5 2026-12-19	agent	also: asema koneen koordinaatistossa
 540	incremental	positions given as a distance from the previous position	fi	inkrementaalinen	agent claude-opus-5-5 2026-12-19	agent	

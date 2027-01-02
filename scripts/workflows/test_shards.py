@@ -15,7 +15,7 @@ JOBS = dict(zip(JOBS[1::2], JOBS[2::2]))
 
 
 # A small workspace: the packages that the shards name, and some others.
-SPACE = {"mold": ["a", "b", "c"], "refs": ["x"], "findings": [], **{name: ["x"] for part in SHARDS.values() for name in part}}
+SPACE = {"mold": ["a", "b", "c"], "machinability-web": ["a", "b", "c", "d"], "refs": ["x"], "findings": [], **{name: ["x"] for part in SHARDS.values() for name in part}}
 
 
 def runs(space: dict) -> list[list[str]]:

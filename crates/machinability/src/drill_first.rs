@@ -62,8 +62,10 @@ pub fn helps(
     h: &Hit,
     holes: &[&CylGroup],
 ) -> bool {
-    // The edge distance of a joint is about strength: no order of work helps it.
-    if h.finding.rule_id == EDGE && h.finding.severity == Severity::Note {
+    // The edge distance of a joint is about strength: no order of work helps it. The end of a slot
+    // is milled, not drilled.
+    let drilled = || holes.iter().all(|g| g.is_hole());
+    if h.finding.rule_id == EDGE && (h.finding.severity == Severity::Note || !drilled()) {
         return false;
     }
     let mut others = h.faces.iter().filter_map(|f| brep.faces.get(*f));

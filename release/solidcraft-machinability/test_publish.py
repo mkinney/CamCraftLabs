@@ -19,6 +19,7 @@ import unittest
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import example_files  # noqa: E402
 import publish  # noqa: E402
 import test_workshop  # noqa: E402
 
@@ -260,7 +261,8 @@ class PublishTest(Base):
         import repo_files  # the install screenshots (CamCraftLabs#319) go public too
 
         images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
-        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"] | images)
+        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"] | images
+                         | example_files.of(self.repo_files))
         self.assertIn("not allowed there: ci/install-solidcraft-cli.sh", "\n".join(self.report))
         self.assertTrue(sh.has("git", "commit"))
 
@@ -387,7 +389,8 @@ class PublishTest(Base):
         import repo_files  # the install screenshots (CamCraftLabs#319) go public too
 
         images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
-        self.assertEqual(template | {"LICENSE", test_workshop.workshop.FILE}, publish.CORE | publish.EXTRAS["machinability"] | images)
+        self.assertEqual(template | {"LICENSE", test_workshop.workshop.FILE}, publish.CORE | publish.EXTRAS["machinability"] | images
+                         | example_files.of(template))
 
 
 if __name__ == "__main__":

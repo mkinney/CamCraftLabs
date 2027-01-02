@@ -12,6 +12,9 @@ use serde_json::{Value, json};
 /// The format of the replies (`reply_format`). A change that removes or renames a field, or
 /// changes its type, raises it; a new field does not.
 pub const REPLY_FORMAT: u32 = 1;
+/// The format of the reply for a part with a face that could not be read (CamCraftLabs#1630): `score` and
+/// `setups` are `null`. The reply of any other part keeps [`REPLY_FORMAT`].
+pub const UNREAD_FORMAT: u32 = 2;
 /// The rule whose findings the `fix` entry rounds.
 pub const SHARP_CORNER: &str = "MACH-SHARP-CORNER";
 
@@ -38,11 +41,15 @@ pub fn fix_calls(rule: &str, n: usize, offers: &[Offer]) -> Vec<Value> {
 /// Puts the reply format in a `rate` reply, and each finding's fix calls in its `fix_calls`
 /// (empty when no automatic fix applies: the guide and the panel give the suggested changes).
 pub fn add(reply: &mut Value, offers: &[Offer]) {
-    reply["reply_format"] = REPLY_FORMAT.into();
+    let unread = reply["unread"].as_array().is_some_and(|x| !x.is_empty());
+    let format = if unread { UNREAD_FORMAT } else { REPLY_FORMAT };
+    reply["reply_format"] = format.into();
     if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
         for (i, f) in list.iter_mut().enumerate() {
             let rule = f["rule_id"].as_str().unwrap_or_default().to_string();
-            f["fix_calls"] = Value::Array(fix_calls(&rule, i + 1, offers));
+            // Every fix refuses a part that is not wholly known.
+            let calls = (!unread).then(|| fix_calls(&rule, i + 1, offers));
+            f["fix_calls"] = Value::Array(calls.unwrap_or_default());
         }
     }
 }

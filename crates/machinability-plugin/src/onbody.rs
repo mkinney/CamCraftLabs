@@ -8,8 +8,8 @@
 
 use serde_json::{Value, json};
 
-/// The parameters of a fix's `command`, limited to `body`. A `timeline.*` command names the
-/// feature it changes, so it stays as it is.
+/// The parameters of a fix's `command`, limited to `body`. A `timeline.*` command and
+/// `solid.convert_blend` name the feature they change, so they stay as they are.
 pub fn on_body(command: &str, params: &Value, body: &str) -> Value {
     let mut out = params.clone();
     match command {

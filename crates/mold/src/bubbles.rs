@@ -8,21 +8,26 @@
 //! equations reference, section 6.2, row "Drag"); the mean speed of a liquid that runs down between
 //! two upright plates, g w^2 rho / (12 mu) (Duque, "Poiseuille flow", "Planar flow"); Boyle's law.
 //! Standard gravity: NIST, CODATA value "standard acceleration of gravity" (exact).
+//! A gap under a layer of the liquid has the head of that layer too: the same flow between two
+//! plates with the pressure of the layer at its top. A bubble under a vacuum is larger by Boyle's
+//! law and rises with the same speeds.
 //! Links and assumptions: docs/decisions/961-bubble-estimate.md.
 
-use crate::air::pressed;
+use crate::air::{ATMOSPHERE_BAR, pressed};
 use serde::Serialize;
 
 const GRAVITY: f64 = 9.80665;
 /// 18 and 12 of the two speeds, see above. A gap has the 12 too.
 const STILL_SURFACE: f64 = 18.0;
 const FREE_SURFACE: f64 = 12.0;
-/// The formulas hold for slow flow only, well under a Reynolds number of 1 (our own cut).
+/// The formulas hold for slow flow only: a Reynolds number over 1 is refused (our own cut; the
+/// silicones and resins of the table are a thousand times under it).
 const MOST_REYNOLDS: f64 = 1.0;
 const PA_S_PER_CP: f64 = 1e-3;
 const KG_M3_PER_G_CM3: f64 = 1000.0;
 const S_PER_MIN: f64 = 60.0;
 const MM_PER_M: f64 = 1000.0;
+const MBAR_PER_BAR: f64 = 1000.0;
 
 /// A mixed liquid. Every value is above 0.
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -67,4 +72,48 @@ pub fn estimate(liquid: &Liquid, depth_mm: f64) -> Option<Estimate> {
 /// The diameter in open air of a bubble that has `mm` at `bar` above the atmosphere.
 pub fn in_open_air(mm: f64, bar: f64) -> f64 {
     mm / pressed(1.0, bar).cbrt()
+}
+
+/// The narrowest upright gap of `length_mm` that the liquid runs through in its pot life when
+/// `over_mm` of the liquid stands over its top, mm. The front at the depth x moves at
+/// k (1 + over / x) with k = g w^2 rho / (12 mu), so the time to the length L is
+/// (L - over ln(1 + L / over)) / k. With nothing over it this is [`Estimate::gap_mm`]. None when
+/// a value is not above 0, or `over_mm` is below 0.
+pub fn gap_under(liquid: &Liquid, length_mm: f64, over_mm: f64) -> Option<f64> {
+    let (l, h) = (length_mm / MM_PER_M, over_mm / MM_PER_M);
+    let way = if h > 0.0 { l - h * (l / h).ln_1p() } else { l };
+    let k = way / (liquid.pot_life_min * S_PER_MIN);
+    let mu = liquid.viscosity_cp * PA_S_PER_CP;
+    let rho = liquid.density_g_cm3 * KG_M3_PER_G_CM3;
+    let w = (FREE_SURFACE * mu * k / (rho * GRAVITY)).sqrt() * MM_PER_M;
+    (h >= 0.0 && w.is_finite() && w > 0.0).then_some(w)
+}
+
+/// What a vacuum takes out of the mixed liquid before it is poured.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Degassed {
+    /// How many times wider a bubble is at this pressure than in open air.
+    pub wider: f64,
+    /// A bubble that is larger than this in open air gets out from the bottom while the vacuum
+    /// holds, if the liquid stays as thin as when mixed, mm.
+    pub leaves_over_mm: f64,
+}
+
+/// `minutes` at `left_mbar` of absolute pressure over `depth_mm` of the liquid. The bubble has
+/// Boyle's size there and the slower of the two speeds. None when the pressure is not between 0
+/// and the atmosphere, or the bubble would rise too fast for the formulas.
+pub fn degassed(liquid: &Liquid, depth_mm: f64, minutes: f64, left_mbar: f64) -> Option<Degassed> {
+    let share = left_mbar / MBAR_PER_BAR / ATMOSPHERE_BAR;
+    if !(share > 0.0 && share <= 1.0) {
+        return None;
+    }
+    let held = Liquid {
+        pot_life_min: minutes,
+        ..*liquid
+    };
+    let there = estimate(&held, depth_mm)?.leaves_over_mm;
+    Some(Degassed {
+        wider: 1.0 / share.cbrt(),
+        leaves_over_mm: there * share.cbrt(),
+    })
 }

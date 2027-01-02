@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 8745,
-    "ok": 7156,
-    "other_sense": 1242,
+    "ok": 7132,
+    "other_sense": 1263,
     "violations": [
      {
       "page": "guide/automate/cli.md",
@@ -38,6 +38,16 @@
       "page": "guide/automate/mcp.md",
       "hash": "e822ded331cccddf",
       "term": "path"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ca308e0f3f1de122",
+      "term": "cut"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "0a44881de2e01792",
+      "term": "cut"
      },
      {
       "page": "guide/check-and-post/machines.md",
@@ -103,6 +113,11 @@
       "page": "guide/check-and-post/posting.md",
       "hash": "26bdeb1f6b885d52",
       "term": "dwell"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "26bdeb1f6b885d52",
+      "term": "cut"
      },
      {
       "page": "guide/check-and-post/posting.md",

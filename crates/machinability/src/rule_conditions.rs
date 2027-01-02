@@ -9,6 +9,7 @@
 /// (CamCraftLabs#617).
 /// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is
 /// (CamCraftLabs#641).
+/// `flat_chamfer`: chamfers.rs, a chamfer that is no countersink (CamCraftLabs#1619).
 /// `square_part`: corners.rs, something square goes into the pocket (CamCraftLabs#1285).
 pub const CONDITIONS: &[&str] = &[
     THROUGH_HOLE,
@@ -22,6 +23,7 @@ pub const CONDITIONS: &[&str] = &[
     SHEET_TAB,
     SHEET_CORNER,
     SQUARE_PART,
+    FLAT_CHAMFER,
 ];
 pub const THROUGH_HOLE: &str = "through_hole";
 pub const HARD_EDGE: &str = "hard_edge";
@@ -40,3 +42,5 @@ pub const SHEET_TAB: &str = "sheet_narrow_tab";
 pub const SHEET_CORNER: &str = "sheet_sharp_corner";
 /// A square part goes into the pocket, or may (squarefit.rs).
 pub const SQUARE_PART: &str = "square_part";
+/// A chamfer along an edge, which lies flat to the tool when the part is tilted.
+pub const FLAT_CHAMFER: &str = "flat_chamfer";

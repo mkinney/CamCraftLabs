@@ -9,6 +9,8 @@
   "severity.note": "Bemærkning",
   "severity.unsafe": "Farlig",
   "severity.will_fail": "Kan ikke fremstilles, som den er konstrueret",
+  "sides.ask": "Delen kan ikke laves fra oversiden. Klik på {button}.",
+  "sides.not_now": "Der er intet at prøve nu: den knap er til en del, der ikke kan laves fra oversiden.",
   "size.stock": "råemne",
   "size.travel": "maskinens vandring",
   "status.intent_changed": "Designets bearbejdningsforudsætninger er ændret: klik på Check part for at bruge dem.",

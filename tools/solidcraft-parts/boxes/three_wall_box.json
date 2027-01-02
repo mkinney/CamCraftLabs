@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1629 test part 'three_wall_box': the box without its wall at y 0: two corners still join three walls. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 15], [80, 0, 15], [0, 60, 15], [80, 60, 15]], "radius": 5}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 2}},
+    {"command": "solid.box", "params": {"length": 82, "width": 7, "height": 40, "corner": [-1, -1, -1], "name": "Wall", "operation": "cut"}}
+  ]
+}

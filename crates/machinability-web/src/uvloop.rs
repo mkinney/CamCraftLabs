@@ -185,3 +185,16 @@ pub fn clearance(loops: &[Vec<(f64, f64)>], p: (f64, f64)) -> f64 {
     }
     best
 }
+
+/// Grid values strictly between `lo` and `hi`; with `ends`, also `lo` and `hi` (a grid line in
+/// the other direction then has points on the edge of the box, which the clearance test drops).
+pub fn grid(lo: f64, hi: f64, step: Option<f64>, ends: bool) -> Vec<f64> {
+    let Some(step) = step.filter(|s| *s > 0.0) else {
+        return if ends { vec![lo, hi] } else { Vec::new() };
+    };
+    let n = (((hi - lo) / step).ceil() as usize).clamp(1, 400);
+    (0..=n)
+        .map(|i| lo + (hi - lo) * i as f64 / n as f64)
+        .filter(|x| ends || (*x > lo && *x < hi))
+        .collect()
+}

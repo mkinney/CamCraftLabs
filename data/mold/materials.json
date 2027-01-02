@@ -411,6 +411,405 @@
         "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true}
       }
     },
+    "dragon-skin-10-very-fast": {
+      "name": "Smooth-On Dragon Skin 10 Very Fast (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 23000, "max": 23000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 4, "max": 4, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 22, "max": 22, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 475, "max": 475, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 102, "max": 102, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-10-fast": {
+      "name": "Smooth-On Dragon Skin 10 Fast (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 23000, "max": 23000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 8, "max": 8, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 22, "max": 22, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 475, "max": 475, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 102, "max": 102, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-10-medium": {
+      "name": "Smooth-On Dragon Skin 10 Medium (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 23000, "max": 23000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 20, "max": 20, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 22, "max": 22, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 475, "max": 475, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 102, "max": 102, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-10-slow": {
+      "name": "Smooth-On Dragon Skin 10 Slow (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 23000, "max": 23000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 22, "max": 22, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 475, "max": 475, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 102, "max": 102, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-10-af": {
+      "name": "Smooth-On Dragon Skin 10 AF (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 23000, "max": 23000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 20, "max": 20, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 22, "max": 22, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 475, "max": 475, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 102, "max": 102, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-15": {
+      "name": "Smooth-On Dragon Skin 15 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 21000, "max": 21000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 40, "max": 40, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 40, "max": 40, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 771, "max": 771, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 537, "max": 537, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 112, "max": 112, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-20": {
+      "name": "Smooth-On Dragon Skin 20 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 20000, "max": 20000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.08, "max": 1.08, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 25, "max": 25, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 49, "max": 49, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 620, "max": 620, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 550, "max": 550, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 120, "max": 120, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-30": {
+      "name": "Smooth-On Dragon Skin 30 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 20000, "max": 20000, "unit": "cP", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.08, "max": 1.08, "unit": "relative to water", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 86, "max": 86, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 364, "max": 364, "unit": "%", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 500, "max": 500, "unit": "psi", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 108, "max": 108, "unit": "pli", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-10-nv": {
+      "name": "Smooth-On Dragon Skin 10 NV (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 6000, "max": 6000, "unit": "cP", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.07, "max": 1.07, "unit": "relative to water", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 15, "max": 15, "unit": "min", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 27, "max": 27, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 663, "max": 663, "unit": "%", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 400, "max": 400, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 90, "max": 90, "unit": "pli", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-20-nv": {
+      "name": "Smooth-On Dragon Skin 20 NV (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 4000, "max": 4000, "unit": "cP", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.09, "max": 1.09, "unit": "relative to water", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 6, "max": 6, "unit": "min", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 41, "max": 41, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 672, "max": 672, "unit": "%", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 440, "max": 440, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 138, "max": 138, "unit": "pli", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "dragon-skin-25-nv": {
+      "name": "Smooth-On Dragon Skin 25 NV (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 5000, "max": 5000, "unit": "cP", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.1, "max": 1.1, "unit": "relative to water", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 10, "max": 10, "unit": "min", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 66, "max": 66, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 616, "max": 616, "unit": "%", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 490, "max": 490, "unit": "psi", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 139, "max": 139, "unit": "pli", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "dragonskin-nv", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-935": {
+      "name": "Smooth-On Smooth-Sil 935 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 40000, "max": 40000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 170, "max": 170, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 300, "max": 300, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 650, "max": 650, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 115, "max": 115, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-936": {
+      "name": "Smooth-On Smooth-Sil 936 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 21000, "max": 21000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.21, "max": 1.21, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 60, "max": 60, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 180, "max": 180, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 500, "max": 500, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 550, "max": 550, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 110, "max": 110, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-940": {
+      "name": "Smooth-On Smooth-Sil 940 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 35000, "max": 35000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 200, "max": 200, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 300, "max": 300, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 600, "max": 600, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 100, "max": 100, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-945": {
+      "name": "Smooth-On Smooth-Sil 945 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 30000, "max": 30000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.24, "max": 1.24, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 25, "max": 25, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 260, "max": 260, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 320, "max": 320, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 700, "max": 700, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 120, "max": 120, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-950": {
+      "name": "Smooth-On Smooth-Sil 950 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 35000, "max": 35000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.24, "max": 1.24, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 272, "max": 272, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 320, "max": 320, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 725, "max": 725, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 155, "max": 155, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "smooth-sil-960": {
+      "name": "Smooth-On Smooth-Sil 960 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 30000, "max": 30000, "unit": "cP", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.25, "max": 1.25, "unit": "relative to water", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 280, "max": 280, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 270, "max": 270, "unit": "%", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 650, "max": 650, "unit": "psi", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 110, "max": 110, "unit": "pli", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "smoothsil", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "bbdino-0030": {
+      "name": "BBDINO 00-30 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Working time and cure time at 23 C. The chart names no test method, and gives no viscosity, density, modulus or tear strength.", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true}
+      }
+    },
+    "bbdino-super-elastic": {
+      "name": "BBDINO Super Elastic 6 to 8A (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 1000, "max": 1000, "unit": "%", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 30, "max": 30, "unit": "kgf/cm2", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Working time and cure time at 23 C. The chart names no test method, and gives no viscosity, density, modulus or tear strength.", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true}
+      }
+    },
+    "bbdino-15a": {
+      "name": "BBDINO 15A (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 950, "max": 950, "unit": "%", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 35, "max": 35, "unit": "kgf/cm2", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Working time and cure time at 23 C. The chart names no test method, and gives no viscosity, density, modulus or tear strength.", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true}
+      }
+    },
+    "bbdino-18-20a": {
+      "name": "BBDINO 18 to 20A (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 950, "max": 950, "unit": "%", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 40, "max": 40, "unit": "kgf/cm2", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Working time and cure time at 23 C. The chart names no test method, and gives no viscosity, density, modulus or tear strength.", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true}
+      }
+    },
+    "bbdino-30a": {
+      "name": "BBDINO 30A (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "pot_life": {"min": 30, "max": 30, "unit": "min", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 900, "max": 900, "unit": "%", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 50, "max": 50, "unit": "kgf/cm2", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Working time and cure time at 23 C. The chart names no test method, and gives no viscosity, density, modulus or tear strength.", "src": "bbdino-chart", "page": "comparison chart, read 2026-12-29", "checked": true}
+      }
+    },
+    "mold-max-10": {
+      "name": "Smooth-On Mold Max 10 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 15000, "max": 15000, "unit": "cP", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.15, "max": 1.15, "unit": "relative to water", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 35, "max": 35, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 529, "max": 529, "unit": "%", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 473, "max": 473, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 100, "max": 100, "unit": "pli", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "mold-max-20": {
+      "name": "Smooth-On Mold Max 20 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 25000, "max": 25000, "unit": "cP", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 49, "max": 49, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 512, "max": 512, "unit": "%", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 555, "max": 555, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 110, "max": 110, "unit": "pli", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "mold-max-25": {
+      "name": "Smooth-On Mold Max 25 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 25000, "max": 25000, "unit": "cP", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 60, "max": 60, "unit": "min", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 80, "max": 80, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 375, "max": 375, "unit": "%", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 577, "max": 577, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 130, "max": 130, "unit": "pli", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "mold-max-30": {
+      "name": "Smooth-On Mold Max 30 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 25000, "max": 25000, "unit": "cP", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 110, "max": 110, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 300, "max": 300, "unit": "%", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 577, "max": 577, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 125, "max": 125, "unit": "pli", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "mold-max-40": {
+      "name": "Smooth-On Mold Max 40 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 45000, "max": 45000, "unit": "cP", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.14, "max": 1.14, "unit": "relative to water", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 190, "max": 190, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 250, "max": 250, "unit": "%", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 550, "max": 550, "unit": "psi", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 120, "max": 120, "unit": "pli", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldmax", "page": "PDF p. 1, technical table, read 2026-12-29", "checked": true}
+      }
+    },
+    "siraya-defiant-10": {
+      "name": "Siraya Tech Defiant 10 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 6000, "max": 6000, "unit": "cP", "text": "the page prints the unit as pcs; it is read here as cP", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.1, "max": 1.1, "unit": "relative to water", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 15, "max": 15, "unit": "min", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 28, "max": 28, "unit": "psi", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 650, "max": 800, "unit": "%", "text": "the user manual gives 650 %, the technical data page 800 %; the lower one is used", "src": "siraya-defiant-manual", "page": "Defiant 10 user manual, technical data, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 4.5, "max": 4.5, "unit": "MPa", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 12, "max": 12, "unit": "kN/m", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Pot life and cure time at 25 C. The maker's pages name no test method.", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true}
+      }
+    },
+    "siraya-defiant-15": {
+      "name": "Siraya Tech Defiant 15 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 9000, "max": 9000, "unit": "cP", "text": "the page prints the unit as pcs; it is read here as cP", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.1, "max": 1.1, "unit": "relative to water", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 15, "max": 15, "unit": "min", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 35, "max": 35, "unit": "psi", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 550, "max": 650, "unit": "%", "text": "the user manual gives 550 %, the technical data page 650 %; the lower one is used", "src": "siraya-defiant-manual", "page": "Defiant 15 user manual, technical data, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 5.5, "max": 5.5, "unit": "MPa", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 15, "max": 15, "unit": "kN/m", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Pot life and cure time at 25 C. The maker's pages name no test method.", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true}
+      }
+    },
+    "siraya-defiant-25": {
+      "name": "Siraya Tech Defiant 25 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 12000, "max": 12000, "unit": "cP", "text": "the page prints the unit as pcs; it is read here as cP", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "specific_gravity": {"min": 1.1, "max": 1.12, "unit": "relative to water", "text": "the technical data page gives 1.1, the user manual 1.12", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "pot_life": {"min": 15, "max": 15, "unit": "min", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "modulus_100": {"min": 45, "max": 45, "unit": "psi", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "elongation_break": {"min": 550, "max": 850, "unit": "%", "text": "the technical data page gives 550 %, the user manual 850 %; the lower one is used", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "tensile_strength": {"min": 6, "max": 6, "unit": "MPa", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "tear_die_b": {"min": 20, "max": 20, "unit": "kN/m", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true},
+        "conditions": {"text": "Pot life and cure time at 25 C. The maker's pages name no test method.", "src": "siraya-defiant-tds", "page": "section 2, technical data, read 2026-12-29", "checked": true}
+      }
+    },
     "mold-star": {
       "name": "Smooth-On Mold Star 15 SLOW, 16 FAST, 30 (platinum silicone)",
       "kind": "silicone",
@@ -463,6 +862,23 @@
         "demold": { "min": 4, "max": 240, "unit": "min", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
         "humidity": { "max": 50, "unit": "% RH", "text": "below", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
         "pressure_cure": { "max": 60, "unit": "psi", "src": "smoothcast300", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "jesmonite-ac100": {
+      "name": "Jesmonite AC100 (acrylic polymer and mineral base, a filled mix)",
+      "kind": "resin",
+      "values": {
+        "wet_density": {"min": 1845, "max": 1845, "unit": "kg/m3", "src": "jesmonite-ac100", "page": "p. 1, specifications, read 2026-12-29", "checked": true},
+        "initial_set": {"min": 15, "max": 20, "unit": "min", "text": "at 18 C, with no retarder", "src": "jesmonite-ac100", "page": "p. 1, specifications, read 2026-12-29", "checked": true},
+        "size_change": {"min": 0.15, "max": 0.15, "unit": "%", "text": "it expands on setting, so the master must be smaller, not larger", "src": "jesmonite-ac100", "page": "p. 1, specifications, read 2026-12-29", "checked": true}
+      }
+    },
+    "jesmonite-ac830": {
+      "name": "Jesmonite AC830 (acrylic polymer and cement, a filled mix)",
+      "kind": "resin",
+      "values": {
+        "wet_density": {"min": 2050, "max": 2050, "unit": "kg/m3", "src": "jesmonite-ac830", "page": "p. 1, specifications, read 2026-12-29", "checked": true},
+        "size_change": {"min": 0.1, "max": 0.1, "unit": "%", "text": "drying shrinkage", "src": "jesmonite-ac830", "page": "p. 1, specifications, read 2026-12-29", "checked": true}
       }
     },
     "rubber": {

@@ -1,0 +1,25 @@
+{
+  "entry": "check",
+  "description": "A built silicone mold with a fault (CamCraftLabs#961): a rigid insert stands inside the part. The part alone has no finding, so the one finding, the rule count and the verdict of the answer are those of the mold: a clean answer beside a faulty mold would be wrong.",
+  "design": "built-mold-bad-insert.sc",
+  "params": {
+    "process": "resin-silicone",
+    "silicone": "dragon-skin-20-nv",
+    "fill_up": "same"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "process": "resin-silicone",
+        "finding_count": 1,
+        "rules": {"RESIN-INSERT": 1},
+        "rating": {"verdict": "costly"},
+        "mold": {
+          "schema": 1,
+          "checked": true,
+          "finding_count": 1
+        }
+      }
+    }
+  }
+}

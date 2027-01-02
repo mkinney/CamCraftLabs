@@ -14,7 +14,7 @@ pub const ENTRIES: Entries = &[
     ("cli.shell.limits", "Each half moves in a straight line, in the order in which the halves are given; a half that is off is in nobody's way. Less than {touch} mm in the way is not told from the mesh of a round face, so it is not reported. No source gives a draft for the shell, or an undercut that the silicone lets go, so no limit is applied to them."),
     ("cli.shell.pull", "--pull belongs after the --shell that it is for, once for each"),
     ("cli.shell.straight", "    {pct} % of its surface on the silicone has less than {least} degree of draft"),
-    ("cli.shell.straight_faces", "    {pct} % of its surface on the silicone has less than {least} degree of draft: {faces}. The half rubs along these faces until it is off"),
+    ("cli.shell.straight_faces", "    {pct} % of its surface on the silicone has less than {least} degree of draft: {faces}. The half rubs along these faces until it is off, and catches on one that leans the wrong way"),
     ("cli.shell.usage", "  mold shell --silicone FILE [--silicone FILE]... --shell FILE [--pull DIR]
              [--shell FILE [--pull DIR]]... [--format text|json]
       Whether the rigid shell round a silicone mold (the mother mold) comes off: what is in the

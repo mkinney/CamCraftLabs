@@ -208,13 +208,14 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     Ok(s)
 }
 
-/// The settings of a fix: the saved rating settings, with any rating field `params` gives on
-/// top (a tool call may pass `tool_min_radius`, say).
+/// The settings of a fix: the saved rating settings, with any rating field `params` gives on top, and
+/// the side that a click chose, unless `params` name their own `directions`.
 pub fn merged(saved: &Value, params: &Value) -> Value {
     let mut out = dialog_values(saved);
     if let (Some(o), Value::Object(p)) = (out.as_object_mut(), dialog_values(params)) {
         o.extend(p);
     }
+    crate::other_sides::keep(saved, params, &mut out);
     out
 }
 
@@ -330,12 +331,11 @@ pub fn rate_schema() -> Result<Value, String> {
     props.insert("vise_width".into(), vise);
     // The user's language (CamCraftLabs#1504): the panel, the refusals and the findings in it
     // after the next press. The labels of plugin.json (the ribbon, the menu, the dialog titles)
-    // stay English: they are made when the package is built.
-    props.insert(
-        "language".into(),
-        json!({"type": "string", "title": t("field.language"), "default": "en",
-               "oneOf": crate::text::language_choices()}),
-    );
+    // stay English: they are made when the package is built. A language that no native
+    // speaker has reviewed has a mark in its name (CamCraftLabs#1633).
+    let mut language = crate::text::language_field();
+    language["title"] = json!(t("field.language"));
+    props.insert("language".into(), language);
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
     props.insert(

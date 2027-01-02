@@ -1,2 +1,0 @@
-- A check that a script starts with other settings and no language keeps Chinese, and no longer sets it back to English (CamCraftLabs#1538).
-- The page that says why a check failed stays in the language of its reason, also after a check of another design in another language (CamCraftLabs#1538).

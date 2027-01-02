@@ -2,7 +2,7 @@
   "description": "CamCraftLabs#1515: another design is opened while the panel shows a rating. The two design.changed listeners take the rating off the panel, also when the user enters the workspace there, and give it back on the rated design.",
   "design": "slot_plate.sc",
   "steps": [
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
     {"entry": "changed", "params": {"design": {"document_id": "another-design", "revision": "seq:1"}}, "expect": {"rated": false, "state": "other_design"}},
     {"entry": "intent", "params": {"design": {"document_id": "another-design", "revision": "seq:1"}}, "expect": {"lists": true}},
     {"entry": "changed", "params": {"workspace": "machinability", "design": {"document_id": "another-design", "revision": "seq:2"}}, "expect": {"rated": false, "state": "other_design"}},

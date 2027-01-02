@@ -9,6 +9,8 @@
   "severity.note": "Notering",
   "severity.unsafe": "Farlig",
   "severity.will_fail": "Kan inte tillverkas som konstruerad",
+  "sides.ask": "Detaljen kan inte tillverkas uppifrån. Tryck på {button}.",
+  "sides.not_now": "Det finns inget att prova nu: den knappen är för en detalj som inte kan tillverkas uppifrån.",
   "size.stock": "råämne",
   "size.travel": "maskinens rörelseområde",
   "status.intent_changed": "Konstruktionens bearbetningsavsikt har ändrats: Check part för att bedöma med den.",

@@ -5,9 +5,13 @@
 use crate::Check;
 use crate::catalog::{f2, t, tr, without_step};
 use findings::{Fix, ShopReport};
+use machinability::text::full_stop;
 
-/// The process of the check: the casting process, else injection.
+/// The process of the check: the casting process, the silicone mold's own, else injection.
 pub fn process(c: &Check) -> String {
+    if c.silicone.is_some() {
+        return c.process.clone();
+    }
     c.cast
         .as_ref()
         .map_or_else(|| "injection".to_string(), |f| f.process.clone())
@@ -79,5 +83,6 @@ fn for_people(fix: &str) -> String {
     if sentence == fix {
         return fix.to_string();
     }
-    format!("{}.", sentence.trim_end_matches('.'))
+    let sentence = sentence.trim_end_matches(['.', '。', '।']);
+    format!("{sentence}{}", full_stop())
 }

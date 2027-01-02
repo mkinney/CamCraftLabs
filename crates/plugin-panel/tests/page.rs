@@ -51,6 +51,7 @@ fn page(text: &str) -> Page {
         answer: [s(), s()],
         open: vec![s()],
         verdict: s(),
+        notice: Some(s()),
         picture: Some(Picture {
             svg: "<svg></svg>".into(),
             caption: s(),
@@ -86,7 +87,7 @@ fn every_text_is_escaped() {
     let plain = html(&page("mark"));
     let count = plain.matches("mark").count();
     assert_eq!(out.matches(&esc(BAD)).count(), count);
-    assert_eq!(count, 17, "each field once, and the title twice");
+    assert_eq!(count, 18, "each field once, and the title twice");
 }
 
 #[test]
@@ -121,7 +122,7 @@ fn a_right_to_left_page_keeps_its_values_in_order() {
     let marked = "العمق <bdi dir=\"ltr\">-0.375 mm</bdi>";
     assert_eq!(
         out.matches(marked).count(),
-        15,
+        16,
         "each text but the page title"
     );
     let plain = arabic("de");
@@ -227,4 +228,29 @@ fn the_full_list_has_each_finding_the_worst_first() {
     }];
     let of: Vec<Part> = sections(&s).collect();
     assert_eq!((of[0].title.as_str(), of[0].list.len()), ("Taps", 1));
+}
+
+/// The notice of a machine translation (CamCraftLabs#1633): after the verdict, escaped like every
+/// other text, and left out of a page that has none.
+#[test]
+fn the_notice_stands_after_the_verdict_and_is_escaped() {
+    let p = Page {
+        verdict: "VERDICT".into(),
+        notice: Some(BAD.into()),
+        ..Page::default()
+    };
+    let out = html(&p);
+    let notice = format!("<p class=\"notice\" dir=\"ltr\">{}</p>", esc(BAD));
+    assert!(out.contains(&notice), "{out}");
+    let (verdict, at) = (
+        out.find("VERDICT").expect("verdict"),
+        out.find(&notice).expect("notice"),
+    );
+    assert!(verdict < at, "the notice stands after the verdict");
+    let quiet = html(&Page {
+        verdict: "VERDICT".into(),
+        ..Page::default()
+    });
+    // The class of the CSS stays; the paragraph of a page without a notice does not.
+    assert!(!quiet.contains("<p class=\"notice\""), "{quiet}");
 }

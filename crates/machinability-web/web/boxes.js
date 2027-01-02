@@ -3,11 +3,14 @@
 // X, Y and Z sizes labelled; the part sits in the middle of it (no setup position is known). An
 // axis on which the part is longer than the box is drawn in the colour of "cannot be made as
 // designed". The stock size is drawn the same way. Each box has a toggle button, on when the box
-// is first set. The part is measured as it lies in the file; the MACH-TRAVEL and MACH-STOCK checks
-// also try the part turned, so an axis can be marked while the part fits when turned.
+// is first set. The part is measured as it lies in the file; the MACH-STOCK check also tries the part
+// rotated, so an axis can be marked while the part fits when rotated.
 // MACH-NEAR-TRAVEL (CamCraftLabs#278): an envelope axis that the part uses past the rule's threshold
-// is drawn in the costly colour, and its label gives the share. When the rule turned the part a
-// quarter turn on the table, the envelope box is drawn turned the same way (nearAxes, boxSize).
+// is drawn in the costly colour, and its label gives the share. When the part stands in the
+// machine another way than in the file (a quarter round on the table, or another side up), the envelope
+// box is drawn round it the same way (nearAxes, boxSize).
+
+import { t } from "./i18n.js";
 
 export const AXES = ["X", "Y", "Z"];
 export const NAMES = { envelope: "Envelope", stock: "Stock" };
@@ -49,30 +52,31 @@ export function boxEdges(centre, size) {
 // The label text of one axis (`axis`, an axis of the file) of a box. `near`: nearAxes() for the
 // envelope, or null. With it the head names the machine axis that lies along the file axis, and a
 // tight axis gives what the rule measured on it: the part on X and Y; on Z the part, the
-// workholding and the tool together, since the share counts all three. When the rule turned the
-// part, the envelope head says "(turned)": its letter is the machine axis, while the Stock box
+// workholding and the tool together, since the share counts all three. When the part
+// stands another way than in the file, the envelope head says "(rotated)": its letter is the machine axis, while the Stock box
 // keeps the file's letters, so the two boxes can name the same edge with different letters.
 export function labelText(name, axis, size, part, near = null) {
   const m = near ? near.axis[axis] : axis;
-  const head = name === "stock" ? `Stock ${AXES[axis]}` : near?.turned ? `${AXES[m]} (turned)` : AXES[m];
+  const head = name === "stock" ? t("Stock {axis}", { axis: AXES[axis] }) : near?.turned ? t("{axis} (rotated)", { axis: AXES[m] }) : AXES[m];
   const pct = () => `${Math.round(near.share[axis] * 100)}%`;
-  let tail = "";
-  if (part[axis] > size[axis] + 1e-6) tail = `, part ${short(part[axis])}`;
-  else if (near?.tight[axis] && m === 2) tail = `, part ${short(part[axis])} + workholding + tool = ${short(near.used[axis])} (${pct()})`;
-  else if (near?.tight[axis]) tail = `, part ${short(near.used[axis])} (${pct()})`;
-  return `${head} ${short(size[axis])} mm${tail}`;
+  const values = { head, size: short(size[axis]), part: short(part[axis]) };
+  if (part[axis] > size[axis] + 1e-6) return t("{head} {size} mm, part {part}", values);
+  if (near?.tight[axis] && m === 2) return t("{head} {size} mm, part {part} + workholding + tool = {used} ({share})", { ...values, used: short(near.used[axis]), share: pct() });
+  if (near?.tight[axis]) return t("{head} {size} mm, part {part} ({share})", { ...values, part: short(near.used[axis]), share: pct() });
+  return `${head} ${values.size} mm`;
 }
 
 // The analysis's MACH-NEAR-TRAVEL envelope (src/near.rs) on the axes of the file, or null without
 // one: per file axis, the machine axis along it (`axis`), the travel (`size`), whether it is tight,
 // its share and what the share measured (`used`: the part, or on Z part + workholding + tool).
-// When the rule turned the part a quarter turn, machine X lies along the file's Y: the envelope
-// box is then drawn turned around the part, so that every share sits next to its own travel.
+// `envelope.axes` has the axis of the file along the machine X, Y and Z: when the rule rotated the part a
+// quarter on the table, machine X lies along the file's Y, and with the right side up (CamCraftLabs#1642)
+// machine Z along its X. The envelope box is drawn that way, so every share sits next to its own travel.
 export function nearAxes(envelope) {
   if (!envelope) return null;
-  const axis = envelope.turned ? [1, 0, 2] : [0, 1, 2];
+  const axis = [0, 1, 2].map((k) => envelope.axes.indexOf(k));
   return {
-    turned: Boolean(envelope.turned),
+    turned: axis.some((m, k) => m !== k),
     axis,
     size: axis.map((m) => envelope.travel[m]),
     tight: axis.map((m) => Boolean(envelope.tight[m])),
@@ -81,11 +85,11 @@ export function nearAxes(envelope) {
   };
 }
 
-// The box size of `name` on the file's axes: the envelope turned with the part when the rule
-// turned it (nearAxes), any other box as given.
+// The box size of `name` on the file's axes: the envelope as the part stands in the machine (nearAxes),
+// any other box as given.
 export function boxSize(name, size, near) {
   if (!size) return null;
-  return name === "envelope" && near?.turned ? [size[1], size[0], size[2]] : size;
+  return name === "envelope" && near ? near.axis.map((m) => size[m]) : size;
 }
 
 const VS = `

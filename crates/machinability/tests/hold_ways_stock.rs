@@ -85,7 +85,7 @@ fn the_plan_and_the_advice_give_one_answer_about_the_stock() {
                         directions: six_axes(),
                         ..Settings::default()
                     };
-                    let acc = access::compute(&mesh, &six);
+                    let acc = access::compute(brep, &mesh, &six);
                     for set in SETS {
                         for machine_stock_faces in [false, true] {
                             for vise_width in VISES {
@@ -195,7 +195,7 @@ fn stock_wider_than_the_vise_names_the_opening_and_holds_with_a_larger_one() {
         vise_width: 60.0,
         ..Settings::default()
     };
-    let acc = access::compute(&mesh, &s);
+    let acc = access::compute(&b, &mesh, &s);
     let setups = plan::plan(&b, &mesh, &acc, &[5, 4, 3, 2, 1, 0], &s);
     let front = &setups[0];
     let Hold::WideStock { gap } = front.hold else {

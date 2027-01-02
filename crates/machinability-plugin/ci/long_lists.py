@@ -9,6 +9,7 @@ import os
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
+import dialog
 import drawn_rows
 
 ROWS = 1500
@@ -86,7 +87,8 @@ def every_language(zip_path, full, parts, scratch):
         pl.speak(settings, pid, language)
         _, err = pl.sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
             {"path": installed, "approval": approval, "entry": "rate",
-             "params": {"directions": pl.DIRECTIONS, "language": language}})], settings)
+             "params": dialog.of_entry(installed, "rate", {"directions": pl.DIRECTIONS, "language": language})})],
+            settings)
         if err:
             return {}, [f"rate: {err}"]
         data = pl.user_data(settings, pid)

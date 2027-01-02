@@ -71,7 +71,7 @@ fn must(s: Severity) -> bool {
 
 /// `text` as a sentence: with a full stop when it has no end mark.
 fn sentence(text: &str) -> String {
-    if text.ends_with(['.', '!', '?', '。', '！', '？']) {
+    if text.ends_with(['.', '!', '?', '。', '！', '？', '।']) {
         text.to_string()
     } else {
         format!("{text}{}", full_stop())
@@ -138,7 +138,8 @@ pub fn steps(c: &Checked) -> Result<Steps, String> {
         material: crate::choices::material_name(&c.shown.material)?,
         mold: c.bodies == 1
             && !mold::rotational::is_rotational(process)
-            && !mold::rubber::is_rubber(process),
+            && !mold::rubber::is_rubber(process)
+            && !mold::silicone_check::is_silicone_check(process),
         ..Steps::default()
     })
 }

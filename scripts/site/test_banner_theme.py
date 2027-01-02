@@ -1,4 +1,4 @@
-"""The evaluation banner follows the theme on every page of the site (CamCraftLabs#1513).
+"""The line at the top of a page (sitelib.LINES) follows the theme on every page of the site (CamCraftLabs#1513).
 
 Provenance: our own test, with the small cascade of test_docs_contrast.py. The same pages in a real browser, with
 their own Auto / Light / Dark switch, are in banner-theme-test.mjs.

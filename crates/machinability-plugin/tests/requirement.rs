@@ -311,7 +311,7 @@ fn the_score_term_uses_the_score_the_panel_shows() {
         Verdict::Failed
     );
     assert_eq!(
-        judge(&format!("setups={}", a.setups), &a).verdict,
+        judge(&format!("setups={}", a.setups.expect("setups")), &a).verdict,
         Verdict::Passed
     );
     assert_eq!(judge("setups<1", &a).verdict, Verdict::Failed);

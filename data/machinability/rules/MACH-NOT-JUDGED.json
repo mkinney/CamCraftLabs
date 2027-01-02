@@ -1,0 +1,14 @@
+{
+  "severity": "note",
+  "title": "Hole that was not judged",
+  "why": "The mesh of an edge of this hole is so coarse that its flats cannot be told from metal in the way of a drill. The hole may be right or wrong: the check does not know. This costs no points.",
+  "source": "Own rule: the check says what it cannot tell",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Look at the hole in the model: a drill as wide as the hole needs a free, straight way along its axis.",
+      "trade_off": "You check it by eye."
+    }
+  ],
+  "seeded_by": "../../machinability-web/tests/not_judged.rs"
+}

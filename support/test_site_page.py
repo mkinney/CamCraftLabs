@@ -19,10 +19,10 @@ COMMIT, POSTS = sl.load_posts(DATA / "posts.toml")
 
 
 class SitePageTests(unittest.TestCase):
-    def test_site_form_has_banner_commit_and_the_safety_notice(self):
+    def test_site_form_has_the_commit_and_the_safety_notice(self):
         html = build_page.build([], POSTS, {}, COMMIT, site_commit="abc1234")
-        self.assertIn("Labs evaluation build - not a released tool", html)
-        self.assertIn("Build commit: <code>abc1234</code>", html)
+        self.assertNotIn("labs-banner", html)  # its own notice says what is true (CamCraftLabs#1614)
+        self.assertIn("/commit/abc1234\"><code>abc1234</code></a>", html)
         self.assertIn("A tier is not a safety certificate", html)
         self.assertIn('<a href="../">All tools</a>', html)
         self.assertEqual([], build_page.missing_names(html, POSTS))
@@ -44,7 +44,7 @@ class SitePageTests(unittest.TestCase):
 
     def test_site_files_hold_the_style_and_both_filters(self):
         files = build_page.site_files()
-        self.assertIn("labs-banner", files["style.css"])
+        self.assertIn(".labs-build{", files["style.css"])
         self.assertIn("function filt()", files["filter.js"])
         self.assertIn("function mfilt()", files["filter.js"])
 

@@ -8,10 +8,12 @@
 //! (CamCraftLabs#1275).
 //! Provenance: our own geometry; the joined sets are the textbook union-find.
 
+use crate::stretch::LEAST_DEPTH_MM;
 use crate::stretch_joint::{Joint, boxes_meet};
 use crate::stretch_section::Sets;
 use crate::topo::closest_on_triangle;
 use machinability::geom::{Mesh, V, add, dot, len, scale, sub, unit};
+use std::cell::OnceCell;
 use std::collections::HashMap;
 
 /// Corners closer together than this are one corner, mm.
@@ -34,12 +36,12 @@ fn piece(mesh: &Mesh, k: usize) -> usize {
 }
 
 impl Space {
-    /// `opening` is the height of the board along `out`; `u` and `v` are level.
-    pub fn new(mesh: &Mesh, opening: f64, (u, v, out): (V, V, V)) -> Space {
+    /// `board` is the height of the board along `out`, when there is one; `u` and `v` are level.
+    pub fn new(mesh: &Mesh, board: Option<f64>, (u, v, out): (V, V, V)) -> Space {
         let joint = Joint::new(mesh);
         let outside = mesh.tris.len();
         let mut sets = Sets::new(piece(mesh, joint.pieces.len()));
-        let on_board = |p: V| opening - dot(p, out) < ON_BOARD_MM;
+        let on_board = |p: V| board.is_some_and(|h| h - dot(p, out) < ON_BOARD_MM);
         join_corners(mesh, &joint, on_board, &mut sets);
         join_pieces(mesh, &joint, on_board, &mut sets);
         let ways = [scale(out, -1.0), u, scale(u, -1.0), v, scale(v, -1.0)];
@@ -96,6 +98,62 @@ impl Space {
             // In the joint itself there is no silicone.
             Some((_, i)) if self.joint.holds(mesh, i, p) => false,
             Some((_, i)) => self.joint.at(i, p).any(|k| open(piece(mesh, k))),
+        }
+    }
+}
+
+/// How silicone comes to a place on the part.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Comes {
+    /// From beside or above the part: also with the part on a board.
+    Beside,
+    /// Only from under the part: a board closes this place.
+    Below,
+    Never,
+}
+
+/// True when silicone on the surface at `p`, whose normal is `n`, can go straight along `way` past
+/// the part. It is looked at `LEAST_DEPTH_MM` off the surface, and in a narrower slot in its middle.
+pub(crate) fn leaves(mesh: &Mesh, p: V, n: V, way: V) -> bool {
+    let near = add(p, scale(n, OFF_MM));
+    let across = mesh.hit(near, n).map_or(f64::MAX, |(far, _)| far);
+    let start = add(near, scale(n, LEAST_DEPTH_MM.min(across / 2.0)));
+    !mesh.blocked(start, way)
+}
+
+/// The space round the part with a board at its opening and with none. Each is worked out when it
+/// is first asked for.
+pub(crate) struct Spaces<'a> {
+    mesh: &'a Mesh,
+    opening: f64,
+    frame: (V, V, V),
+    with_board: OnceCell<Space>,
+    open_below: OnceCell<Space>,
+}
+
+impl<'a> Spaces<'a> {
+    pub fn new(mesh: &'a Mesh, opening: f64, frame: (V, V, V)) -> Spaces<'a> {
+        Spaces {
+            mesh,
+            opening,
+            frame,
+            with_board: OnceCell::new(),
+            open_below: OnceCell::new(),
+        }
+    }
+
+    /// How silicone comes to the point `p` of the surface, whose normal is `n`.
+    pub fn comes(&self, p: V, n: V) -> Comes {
+        let space = |board| Space::new(self.mesh, board, self.frame);
+        let with_board = self.with_board.get_or_init(|| space(Some(self.opening)));
+        if with_board.reaches(self.mesh, p, n) {
+            return Comes::Beside;
+        }
+        let open_below = self.open_below.get_or_init(|| space(None));
+        if open_below.reaches(self.mesh, p, n) {
+            Comes::Below
+        } else {
+            Comes::Never
         }
     }
 }

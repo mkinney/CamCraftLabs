@@ -7,7 +7,7 @@
     {"command": "component.move_bodies", "params": {"bodies": ["Block"], "component": "Second"}},
     {"command": "occurrence.move", "params": {"occurrence": "Second", "axis": [1, 0, 0], "angle": "90 deg", "move_grounded": true}},
     {"command": "occurrence.move", "params": {"occurrence": "Second", "translate": [0, 200, 70], "move_grounded": true}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 17, "faces_named": 17}},
-    {"entry": "fix", "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "faces": 17, "faces_named": 17}},
+    {"entry": "fix", "dialog": true, "params": {"shape": "diagonal"}, "expect": {"applied": true, "corners": 4}}
   ]
 }

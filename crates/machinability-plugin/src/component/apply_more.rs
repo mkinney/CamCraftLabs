@@ -8,18 +8,19 @@
 
 use super::apply::{FixFailed, FixFrom, refuse, take_back};
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, user_storage};
+use super::craft::plugin::{control, log};
+use super::quiet::user_storage;
 use super::read;
 use super::relieve::{Of, relieve};
 use super::{
-    bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, shown, stored, token,
+    bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, settings_of, shown,
+    stored, token,
 };
 use crate::fixmore::{self, Planned, Which};
-use crate::options;
 use crate::placed::Part;
 use crate::text::{t, tf};
 use machinability::chamferfix::{self, Bevel};
-use machinability::holefix::{self, Action, Edit, Round};
+use machinability::holefix::{Action, Edit, Round};
 use machinability::relief::Options;
 use serde_json::{Value, json};
 
@@ -83,22 +84,18 @@ fn made_by(faces: &[usize], part: &Part, body: &str) -> Result<Made, PluginError
 
 /// The `timeline.edit` of the Fillet feature that made radius `r`, or why there is none.
 fn fillet_edit(r: &Round, part: &Part, body: &str) -> Result<Result<Edit, String>, PluginError> {
-    Ok(
-        made_by(&r.faces, part, body)?.and_then(|(made, inspected)| {
-            fixmore::fillet_feature(&made, &inspected)
-                .map(|(id, name)| holefix::round_edit(r, &id, &name))
-        }),
-    )
+    Ok(made_by(&r.faces, part, body)?
+        .and_then(|(made, inspected)| fixmore::grow_edit(r, &made, &inspected)))
 }
 
-/// The `timeline.redefine` that makes the Fillet feature of round edge `b` a Chamfer feature of
-/// the same edges (CamCraftLabs#573), or why it cannot.
+/// The `solid.convert_blend` that makes the Fillet feature of round edge `b` a Chamfer feature
+/// (CamCraftLabs#573), or why it cannot.
 fn chamfer_edit(b: &Bevel, part: &Part, body: &str) -> Result<Result<Edit, String>, PluginError> {
     Ok(
         made_by(&b.faces, part, body)?.and_then(|(made, inspected)| {
             let (id, name) = fixmore::fillet_feature(&made, &inspected)?;
-            let params = fixmore::chamfer_params(&inspected, &name)?;
-            Ok(chamferfix::bevel_edit(b, &id, &name, &params))
+            fixmore::chamferable(&inspected, &name)?;
+            Ok(chamferfix::bevel_edit(b, &id, &name))
         }),
     )
 }
@@ -137,12 +134,9 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             fixmore::which(params).map_err(|e| unchanged(invalid("finding", e)))?,
         ),
     };
-    let saved = stored("settings")
-        .map_err(unchanged)?
-        .unwrap_or_else(|| json!({}));
     // The design's machining intent over the saved settings (CamCraftLabs#395).
-    let (s, used, design) =
-        super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
+    let values = settings_of(params).map_err(unchanged)?;
+    let (s, used, design) = super::intent::settings(&values).map_err(unchanged)?;
     // The part's bodies only: a design with the jaws of Show jaws drawn is one body still
     // (CamCraftLabs#1250), and the export leaves the fixture bodies out too.
     let all = bodies().map_err(unchanged)?;
@@ -176,6 +170,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         },
     };
     control::progress(0.4, act.title());
+    let mut warned = None;
     for (i, c) in edit.commands.iter().enumerate() {
         let name = c["command"].as_str().unwrap_or_default();
         // On the part's body alone: a fixture that touches it stays whole (onbody.rs).
@@ -193,6 +188,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
                 if let Some(why) = fixmore::failing(&reply) {
                     return Err(PluginError::Unsupported(why).into());
                 }
+                warned = warned.or(fixmore::warned(&name, &reply));
             }
             // SolidCraft refused the first command: nothing was changed.
             Err(PluginError::CommandFailed(f)) if i == 0 => {
@@ -220,7 +216,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     // As the corner fix (apply.rs): the requirement's verdict, best effort.
     crate::requirement::add_read(&mut rated, super::requirement::current());
     crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
-    let status = fixmore::status(&edit, &outcome);
+    let status = fixmore::status(&edit, &outcome, warned.as_deref());
     let now = token()?;
     super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
     let line = super::step::after_fix(&now, &mut rated.model, &status, !outcome.new.is_empty());
@@ -232,7 +228,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     user_storage::remove("row")?;
     // As the corner fix (apply.rs): the rating of the fixed shape, with the design only.
     remember(&crate::rated::design_only(&now), &saved, &line)?;
-    let mut reply = fixmore::reply(&edit, &outcome);
+    let mut reply = fixmore::reply(&edit, &outcome, warned.as_deref());
     reply["rating"] = rated.reply;
     say(log::Level::Info, &format!("machinability: {status}"));
     Ok(reply)

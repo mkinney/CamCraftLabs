@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1629 test part 'round_floor_box': the box with a round along its floor too: a drawn tray, with a piece of a ball in each corner. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 30, "corner": [0, 0, 0]}},
+    {"command": "solid.fillet", "params": {"edges": [[0, 0, 15], [80, 0, 15], [0, 60, 15], [80, 60, 15]], "radius": 5}},
+    {"command": "solid.fillet", "params": {"edges": [[40, 0, 0]], "radius": 4}},
+    {"command": "solid.shell", "params": {"faces": [[40, 30, 30]], "thickness": 2}}
+  ]
+}

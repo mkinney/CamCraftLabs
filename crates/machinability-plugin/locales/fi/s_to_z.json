@@ -9,6 +9,8 @@
   "severity.note": "Huomautus",
   "severity.unsafe": "Vaarallinen",
   "severity.will_fail": "Ei voida valmistaa suunnitellussa muodossa",
+  "sides.ask": "Osaa ei voi valmistaa yläpuolelta. Napsauta painiketta {button}.",
+  "sides.not_now": "Nyt ei ole mitään kokeiltavaa: painike on osalle, jota ei voi valmistaa yläpuolelta.",
   "size.stock": "aihio",
   "size.travel": "koneen liikealue",
   "status.intent_changed": "Mallin koneistuksen lähtötiedot ovat muuttuneet: ota ne käyttöön painikkeella Check part.",

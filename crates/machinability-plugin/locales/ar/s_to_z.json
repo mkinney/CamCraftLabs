@@ -9,6 +9,8 @@
   "severity.note": "للعلم",
   "severity.unsafe": "غير آمن",
   "severity.will_fail": "لا يمكن صنعه كما صُمم",
+  "sides.ask": "لا يمكن تصنيع القطعة من الأعلى. اضغط {button}.",
+  "sides.not_now": "لا يوجد ما يُجرَّب الآن: هذا الزر لقطعة لا يمكن تصنيعها من الأعلى.",
   "size.stock": "الخامة",
   "size.travel": "مشوار محاور الماكينة",
   "status.intent_changed": "تغيرت متطلبات التشغيل في التصميم: اضغط Check part لاستخدامها.",

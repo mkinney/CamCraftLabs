@@ -32,6 +32,10 @@ on:
       - "data/machinability/**"
       - "crates/moldability-web/**"
       - "crates/mold/**"
+      # The words of the two pages in each language (CamCraftLabs#1676).
+      - "scripts/page-text/**"
+      - "crates/moldability-plugin/locales/**"
+      - "crates/machinability-plugin/locales/**"
       - "data/mold/**"
       - "build-support/**"
       - "tools/solidcraft-parts/**"
@@ -102,7 +106,7 @@ jobs:
           RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
           export RUSTFLAGS
           sh scripts/site/build.sh target/site
-      - name: Check the output (links, banner, build commit, no home path, host name or e-mail)
+      - name: Check the output (links, the line of each page, build commit, no home path, host name or e-mail)
         run: python3 -I scripts/site/check_site.py target/site
       - name: No runner path in any output file (text or binary)
         run: |

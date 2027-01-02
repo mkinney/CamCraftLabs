@@ -24,6 +24,10 @@ pub const ENTRIES: Entries = &[
     ("setups.sides.one", "{n} setup: {sides}"),
     ("setups.sides.other", "{n} setups: {sides}"),
     ("setups.what", "the part needs {setups}"),
+    // A sharp inside corner: its measured value beside a round or a short wall, and one with little left.
+    ("sharp.corner.little", "The tool leaves less than {least} mm here. The corner still counts, because its walls change direction by {deg} degrees or more and something may have to fit into it; that angle is our own limit."),
+    ("sharp.corner.round", "inside radius 0 mm, beside a round wall"),
+    ("sharp.corner.short", "inside radius 0 mm, beside a wall too short for the tool"),
     // A part of bent sheet metal, its holes, tabs and corners. `t` is the sheet thickness, and the
     // blank is the flat piece before it is bent.
     ("sheet.corner.at", "in {t} mm sheet, one near {at}"),
@@ -94,6 +98,49 @@ pub const ENTRIES: Entries = &[
     ("side.left", "left"),
     ("side.right", "right"),
     ("side.top", "top"),
+    // How to rotate a part that cannot be made from the top (CamCraftLabs#1642), the first line of the
+    // result: `sideup.<side>` or `two`, then `made`, `rest` or `stopped`, then `not_held`. `{rules}` are titles.
+    // Say "rotate", never "turn": in a shop, turning is work on a lathe. With no such side: `none`, then `none.<what>`.
+    // `trying`, `failed` and `ended` say how the search goes; `{reason}` is a sentence part such as `broke`.
+    ("sideup.back", "Rotate the part: back side up."),
+    ("sideup.bottom", "Rotate the part: bottom side up."),
+    ("sideup.broke", "the check stopped"),
+    ("sideup.check", "Check it with this side up"),
+    ("sideup.ended", "Not every way was tried: that takes too long for this part."),
+    ("sideup.failed", "The other sides could not be tried ({reason}). The result from the top stands."),
+    ("sideup.front", "Rotate the part: front side up."),
+    ("sideup.gone", "Findings that go away when it is rotated: {n}."),
+    ("sideup.heading", "Rotate the part"),
+    ("sideup.left", "Rotate the part: left side up."),
+    ("sideup.made", "Then it can be made in one setup ({verdict})."),
+    ("sideup.made.two", "Then it can be made ({verdict})."),
+    // With a machine travel: `no_fit.all` stands alone; `no_fit` comes after `none`, and then the two
+    // texts `none.<what>_left` speak of the sides that it does not name.
+    ("sideup.no_fit", "The part is larger than the machine travel with this side up: {sides}."),
+    ("sideup.no_fit.all", "The part is larger than the machine travel with any side up."),
+    ("sideup.none", "No single way up helps."),
+    ("sideup.none.faces", "Out of reach from every side: {faces}."),
+    ("sideup.none.faces_left", "Out of reach from the other sides: {faces}."),
+    ("sideup.none.never", "With all six sides, too, the part cannot be made as designed: {rules}."),
+    ("sideup.none.never_left", "With all the other sides, too, the part cannot be made as designed: {rules}."),
+    ("sideup.none.rest", "The rest can be made with a setup from each of these sides: {sides} ({verdict})."),
+    ("sideup.none.rest_stopped", "With a setup from each of these sides a tool reaches the rest: {sides}. But the part still cannot be made as designed: {rules}."),
+    ("sideup.none.sides", "It can be made with a setup from each of these sides: {sides} ({verdict})."),
+    ("sideup.none.stopped", "With a setup from each of these sides a tool reaches every place: {sides}. But the part still cannot be made as designed: {rules}."),
+    ("sideup.not_held", "Nothing was found to hold the part by with this side up: {sides}."),
+    ("sideup.now", "Checked with this side up: {sides}."),
+    ("sideup.option", "To check it that way: --directions={directions}"),
+    ("sideup.rest", "Then the rest can be made ({verdict}), but a tool does not reach all of: {faces}."),
+    ("sideup.right", "Rotate the part: right side up."),
+    ("sideup.stopped", "Then a tool reaches every place, but the part still cannot be made as designed: {rules}."),
+    ("sideup.top", "Check from the top again"),
+    ("sideup.trying", "The part cannot be made from the top. Trying the other sides..."),
+    ("sideup.two", "It needs two setups: {first}, then {second}."),
+    // The countersink of a hole (CamCraftLabs#1619).
+    ("sink.odd.measure", "countersink {deg} deg to the face square to the tool: a {included} deg included tool"),
+    ("sink.odd.what", "countersink in a hole, {size}, {deg} deg to the face square to the tool, from the {side}: no stock countersink"),
+    ("sink.odd.why", "No stock countersink or chamfer tool has a {included} deg included angle, so the cone needs a special tool, or many 3D passes with a ball end mill."),
+    ("sink.tool", "{angle} deg countersink from the {side}: the countersink on face {face}, {size}."),
     // Slots cut at full width.
     ("slot.limit", "{limit} x width or less"),
     ("slot.what", "slot is {width} mm wide and {depth} mm deep in {material}"),
@@ -117,6 +164,7 @@ pub const ENTRIES: Entries = &[
     ("speed.what", "the smallest tool ({tool} mm) wants {rpm} rpm in {material}; the {machine} spindle tops out at {top} rpm"),
     ("speed.why", "At the top speed the tool cuts at {percent} % of the catalogue's starting surface speed ({sfm} sfm; {source})."),
     // A part larger than its stock or than the machine travel. The sizes are `(x, y, z)`.
+    ("stock.travel.up.what", "part {part} mm does not fit the machine travel {limit} mm with this side up: {sides}"),
     ("stock.travel.what", "part {part} mm does not fit the machine travel {limit} mm"),
     ("stock.what", "part {part} mm does not fit the stock {limit} mm"),
     // The summary of a rating. `{checks}` are rule titles, `{sides}` sides of the part; the page
@@ -195,6 +243,10 @@ pub const ENTRIES: Entries = &[
     ("thread.unified.pitch", "{tpi} threads per inch is not a UNC, UNF or UNEF pitch for {size}"),
     ("thread.unified.secondary", "a secondary Unified size"),
     ("thread.unified.size", "thread '{spec}': {size} is not a Unified (UN) size"),
+    // The end of a blind hole (CamCraftLabs#1619): `{included}`, `{low}`, `{high}` in degrees.
+    ("tip.odd.limit", "{low} to {high} deg included, the point of a common drill"),
+    ("tip.odd.measure", "{included} deg included"),
+    ("tip.odd.what", "the hole D{d} ends in a cone of {included} deg included: no common drill has this point"),
     // Room for the tool holder (CamCraftLabs#1294), as `hints.*`: `mill` or `drill`, one of `back`,
     // `back_free`, `long` and `slim`, then `limit`. `{faces}` is `face 3` or `faces 3 and 5`.
     ("tool_room.back", "From the other side a holder up to {wide} mm across has room when the drill sticks out as far. Drill it from there if your holder is no larger, or use a longer drill."),
@@ -214,6 +266,23 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    ("unjudged.what", "the hole D{d} was not judged: an edge of it is too coarse in the mesh"),
+    // A face that the reader could not read (MACH-FACE-UNREAD).
+    // `unread.numbers` stands where the setups and the size stand, and gets a full stop there; `{faces}`
+    // are face numbers. `unread.verdict` stands in place of a verdict of the score. `{list}` in
+    // `unread.held` is the titles of checks, each with its face numbers: `sharp inside corner: 5, 7`.
+    (
+        "unread.held",
+        "These checks found something, but it could not be judged, because the program could not read \
+         these faces: {faces}. Look at it yourself; the numbers are faces: {list}.",
+    ),
+    (
+        "unread.numbers",
+        "No score, size, number of setups or other way to make the part is given, because the file has \
+         faces that could not be read: {faces}",
+    ),
+    ("unread.verdict", "not fully checked"),
+    ("unread.what", "face {face} could not be read, so it is not checked"),
     // The verdict of a score. It stands in brackets after the score, or before a full stop.
     ("verdict.easy", "easy"),
     ("verdict.hard", "hard"),
@@ -251,8 +320,6 @@ pub const ENTRIES: Entries = &[
     ("way.bend.radius.unknown", "The tightest bend has an inside radius of {r} mm: ask the seller of the sheet whether {material} of this thickness takes it."),
     ("way.bend.what", "This is a bent strip. Do not mill it: cut a flat piece of {t} x {w} x {l} mm and bend it, in a vise or a press."),
     ("way.bend.what_maybe", "This has the shape of a bent strip. Perhaps it can be cut as a flat piece of {t} x {w} x {l} mm and bent, in a vise or a press."),
-    ("way.bend.what_sheet", "This is bent sheet metal, {t} mm thick. Do not mill it: cut it flat and bend it, in a vise or a press."),
-    ("way.bend.what_sheet_maybe", "This has the shape of bent sheet metal, {t} mm thick. Perhaps it can be cut flat and bent, in a vise or a press."),
     ("way.have", "You have a machine for this."),
     ("way.have_not", "This needs a machine that you did not name; a shop can do it."),
     ("way.heading", "Another way to make it"),
@@ -288,7 +355,13 @@ pub const ENTRIES: Entries = &[
     ("web.edge.limit", "{ratio} x D = {limit} mm or more"),
     ("web.edge.measure", "centre {centre} mm from the side ({ratio} x D)"),
     ("web.edge.why", "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine."),
+    ("web.ledge.no_fix", "Nothing to do. The ledge is part of this shape."),
+    ("web.ledge.what", "hole D{d} at {at} runs into a groove and leaves a short ledge of {web} mm to face {face}"),
+    ("web.ledge.why", "The hole runs into a groove that is open to the same face, so a short, thin ledge stays beside it. A sprue that meets a runner looks like this. It takes no points."),
     ("web.measure", "web {web} mm"),
+    // A sentence of its own: what the check could not measure, and why.
+    ("web.not_measured", "Wall not measured: from D{d} at {at} to face {face}, about {web} mm. The check measures only to flat faces, cylinders and plain cones."),
     ("web.pair.what", "holes D{a} at {at} and D{b} at {other} leave a web of {web} mm between them"),
     ("web.side.what", "hole D{d} at {at} leaves a web of {web} mm to side face {face}"),
+    ("web.slot.what", "rounded slot or cut D{d} at {at} leaves a web of {web} mm to side face {face}"),
 ];

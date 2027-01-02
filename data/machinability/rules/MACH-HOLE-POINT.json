@@ -1,0 +1,22 @@
+{
+  "severity": "costly",
+  "title": "Blind hole with an odd point angle",
+  "why": "The end of a blind hole has the shape of the drill's point. Common drills have points of 90 to 140 degrees; any other point needs a drill that is ground for it, or many 3D passes with a small ball end mill.",
+  "source": "Machinery's Handbook (31st ed., Industrial Press) online edition, Sharpening Twist Drills, https://online.flippingbook.com/view/954192180/1180; Mitsubishi Materials, Advanced Drilling: Parts, properties and functions, https://mmc-carbide.com/permanent/courses/81/parts%2c-properties-and-functions.html",
+  "source_checked": true,
+  "pages": [
+    "point angles (printed p. 1063), read 2026-12-31",
+    "point angles of high-speed steel and solid drills, read 2026-12-31"
+  ],
+  "suggestions": [
+    {
+      "fix": "Let the hole end in the point of a common drill, for example 118 degrees.",
+      "trade_off": "The end of the hole changes a little; check the depth that the mating part needs."
+    },
+    {
+      "fix": "Keep the angle and have a drill ground to it.",
+      "trade_off": "A special drill costs more, and it takes time to get."
+    }
+  ],
+  "seeded_by": "../../machinability-web/tests/hole_point.rs"
+}

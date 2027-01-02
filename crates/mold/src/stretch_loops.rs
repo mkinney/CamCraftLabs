@@ -167,8 +167,7 @@ fn necks(branch: usize, b: &Branch) -> Vec<Loop> {
                     passes_mm: widest,
                     from_mm: c.h,
                     to_mm: c.h,
-                    faces: Vec::new(),
-                    at: [0.0; 3],
+                    ..Neck::default()
                 },
                 branch,
                 first: c.k,

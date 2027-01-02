@@ -50,7 +50,6 @@ CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_s
 html[data-labs-page] .docs-wip{border-color:var(--labs-note-border);background:var(--labs-note-bg);
 color:var(--labs-text)}
 .docs-unofficial{border-inline-start:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
-.docs-unofficial .labs-banner{margin:.4rem 0}
 .docs-nav{font-size:14px;margin:0 0 1rem}.docs-nav a{white-space:nowrap}
 .docs blockquote{border-inline-start:3px solid #999;margin:1rem 0;padding:0 .8rem}
 .docs-table{overflow-x:auto;margin:1rem 0}.docs-table table{width:auto;min-width:50%}
@@ -106,11 +105,11 @@ def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str, links: dr.Li
     paras, _, foot = parsed[id(pg)]
     p, here = pg.project, pg.site
     article = links.put(dl.render(pg, links.text, pages, here)[0])
-    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, dl.unofficial([p], commit, len(here.split("/"))),
+    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, dl.unofficial([p], len(here.split("/"))),
                       nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here),
                       f"<article>\n{article}\n</article>", footer(foot, here)])
     return dl.shell(pg.lang, f"{pg.title} ({p.title}, {pg.lang}, unofficial translation)", p.official(pg.path),
-                    here, html)
+                    here, html, commit)
 
 
 def index_langs(text: str) -> list[str]:
@@ -129,10 +128,10 @@ def project_index(root: Path, p: dl.Project, pages: dict, natives: dict[str, str
     page = dl.Page(p, "", "", here)
     article, r = dl.render(page, rest, pages, here)
     others = [(f"{here}/{lang}/", lang, dl.LANGS[lang]) for lang in langs]
-    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial([p], commit, 2),
+    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial([p], 2),
                       nav(here, crumbs(p), others), f"<article>\n{article}\n</article>",
                       footer(dl.labs_footer(f"{p.name} index", commit), here)])
-    return dl.shell("en", r.title or p.title, p.home, here, html), paras, langs
+    return dl.shell("en", r.title or p.title, p.home, here, html, commit), paras, langs
 
 
 def lang_index(p: dl.Project, lang: str, paras: list[str], langs: list[str], pages: dict, commit: str) -> str:
@@ -142,10 +141,10 @@ def lang_index(p: dl.Project, lang: str, paras: list[str], langs: list[str], pag
                     for pg in mine)
     title = f"{p.title} docs: translation preview, {dl.LANGS[lang]}"
     html = "\n".join([dl.banner_html([paras[langs.index(lang)], paras[-1]], [lang], here),
-                      dl.unofficial([p], commit, 3), nav(here, crumbs(p, lang), []),
+                      dl.unofficial([p], 3), nav(here, crumbs(p, lang), []),
                       f'<h1 lang="en">{escape(title)}</h1>\n<ul>\n{items}</ul>',
                       footer(dl.labs_footer(f"{p.name} {lang} index", commit), here)])
-    return dl.shell(lang, title, p.home, here, html)
+    return dl.shell(lang, title, p.home, here, html, commit)
 
 
 def licence_page(root: Path, p: dl.Project, commit: str) -> str:
@@ -161,10 +160,10 @@ def licence_page(root: Path, p: dl.Project, commit: str) -> str:
         f'(<a href="{src}">{escape(p.notice)}</a> in the Labs repository): {toc}.</p>\n'
         f"<p>The {p.title} name is used only to name the source, as LICENSE-BRAND 2c allows. No logo, icon or "
         "other Brand Material is used, and these pages do not copy the look of the official site.</p>")
-    html = "\n".join([dl.banner_html([dl.BANNER_EN.format(url=p.home)], [], here), dl.unofficial([p], commit, 3),
+    html = "\n".join([dl.banner_html([dl.BANNER_EN.format(url=p.home)], [], here), dl.unofficial([p], 3),
                       nav(here, crumbs(p), []), f"<h1>{p.title} book: licences and notices</h1>\n{intro}\n{parts}",
                       footer(dl.labs_footer(f"{p.name} licence", commit), here)])
-    return dl.shell("en", f"{p.title} book: licences and notices", p.home, here, html)
+    return dl.shell("en", f"{p.title} book: licences and notices", p.home, here, html, commit)
 
 
 def joint_banner(projects, banners: dict) -> tuple[list[str], list[str]]:
@@ -215,19 +214,19 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str,
             out.append(f'<h3 lang="{lang}"><a href="{p.name}/{lang}/">{escape(dl.LANGS[lang])}</a> '
                        f'<span lang="en">({lang})</span>{db.note(n)}</h3>\n<ul class="docs-pages" lang="{lang}">{items}</ul>')
         out.append(f"{source}\n</section>")
-    html = "\n".join([dl.banner_html(paras[-1:], [], here), *out, dl.unofficial(list(projects), commit, 1), *about,
+    html = "\n".join([dl.banner_html(paras[-1:], [], here), *out, dl.unofficial(list(projects), 1), *about,
                       dl.others_html(list(zip(langs, paras)), here),
                       footer(dl.labs_footer("docs index", commit), here)])
-    return dl.with_lang_script(dl.shell("en", "Translated docs: an unofficial preview", "", here, html), here)
+    return dl.with_lang_script(dl.shell("en", "Translated docs: an unofficial preview", "", here, html, commit), here)
 
 
 def review_page(projects, states: dict, banners: dict, known: bool, commit: str) -> str:
     here = dr.REVIEW
     paras, langs = joint_banner(projects, banners)
-    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial(list(projects), commit, 2),
+    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial(list(projects), 2),
                       nav(here, [(f"{SITE}/", "Docs previews")], []), dr.review_article(projects, states, known),
                       footer(dl.labs_footer("docs review", commit), here)])
-    return dl.shell("en", "Translated docs: the state for reviewers", "", here, html)
+    return dl.shell("en", "Translated docs: the state for reviewers", "", here, html, commit)
 
 
 def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh: Path | None = None,

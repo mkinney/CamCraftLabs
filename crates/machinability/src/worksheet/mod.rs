@@ -203,7 +203,7 @@ pub fn make(file: &str, brep: &Brep, s: &Settings, answers: &Answers) -> Result<
         .enumerate()
         .map(|(i, c)| features::find((brep, &mesh), &a, c, &clamps[i + 1..], &s))
         .collect();
-    let acc = access::compute(&mesh, &s);
+    let acc = access::compute(brep, &mesh, &s);
     let floors = walls::pocket_floors(brep, &mesh, &acc, &s);
     let widths: Vec<f64> = floors.iter().map(|f| f.width).collect();
     let mills = tools::end_mills(

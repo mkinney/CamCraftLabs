@@ -26,19 +26,32 @@ pub mod cbore_table;
 pub mod chamferfix;
 pub mod chamfers;
 pub mod checks;
+mod clear;
 pub mod closeup;
 mod command;
+pub mod cones;
 pub mod coolant;
+pub mod cornergeo;
+mod cornerjudge;
+mod cornerpath;
+mod cornerroom;
 pub mod corners;
+mod cornersearch;
+mod cornersection;
 pub mod cornerwall;
 pub mod cyl;
 pub mod data_texts;
 mod directions;
+mod disc;
 pub mod drafts;
 mod drill_first;
+mod drill_proof;
+mod drill_room;
 pub mod edgegeo;
 pub mod edges;
 pub mod engage;
+pub mod exact_round;
+mod false_folds;
 mod find_again;
 pub mod finish;
 pub mod fix;
@@ -53,11 +66,25 @@ pub mod hold;
 mod holder_room;
 pub mod holdgeo;
 pub mod holdways;
+mod hole_break;
+mod hole_cone;
 pub mod hole_cross;
 pub mod hole_edge;
+mod hole_kinds;
+mod hole_ledge;
+mod hole_mouth;
+mod hole_notch;
 pub mod hole_open;
+mod hole_pair;
 mod hole_side;
+mod hole_sight;
+mod hole_skin;
 pub mod hole_small;
+mod hole_stack;
+mod hole_surface;
+mod hole_tube;
+mod hole_wall;
+mod hole_wall_cell;
 pub mod holefix;
 pub mod holes;
 pub mod jaws;
@@ -65,6 +92,7 @@ mod jaws_fit;
 mod jaws_geo;
 pub mod jaws_script;
 mod jaws_soft;
+pub mod look;
 mod loose;
 pub mod machines;
 mod mark_corner;
@@ -79,6 +107,7 @@ mod one_tool;
 pub mod other_ways;
 mod outline;
 mod outline_rests;
+mod outlines;
 mod overlap;
 mod own_piece;
 mod own_piece_room;
@@ -96,8 +125,11 @@ pub mod reader;
 pub mod relief;
 pub mod relief_apply;
 pub mod render;
+mod rim;
 mod room_below;
+pub mod rotate;
 mod rounds;
+mod rounds_over;
 mod roundstock;
 pub mod rules;
 mod saw_slot;
@@ -108,6 +140,7 @@ pub mod sheet_bend;
 pub mod sheet_corners;
 pub mod sheet_flat;
 pub mod sheet_holes;
+mod sheet_skins;
 pub mod shop;
 pub mod sizes;
 mod slanted_end;
@@ -120,6 +153,7 @@ mod soft_places;
 mod soft_tips;
 pub mod specs;
 pub mod squarefit;
+mod stand;
 pub mod stock;
 mod stockhold;
 pub mod summary;
@@ -133,6 +167,8 @@ pub mod textout;
 pub mod threads;
 pub mod through;
 pub mod tubes;
+pub mod unread;
+mod upright;
 mod verdict;
 pub mod walls;
 pub mod workhold;
@@ -150,6 +186,18 @@ pub fn analyze_file(path: &str, s: &Settings) -> Result<Analysis, String> {
 pub fn analyze_upload(name: &str, bytes: &[u8], s: &Settings) -> Result<Analysis, String> {
     let b = reader::load_upload(name, bytes)?;
     analyze(name, &b, s)
+}
+
+/// Like `analyze_with_brep`, and says how to rotate a part that cannot be made from the top; `trying` is
+/// called before the other sides are tried.
+pub fn rate_file(
+    path: &str,
+    s: &Settings,
+    trying: impl FnOnce(),
+) -> Result<(brep::Brep, Analysis), String> {
+    let b = reader::load(path)?;
+    let a = rotate::rate_and_say(path, &b, s, trying)?;
+    Ok((b, a))
 }
 
 /// Like `analyze_file`, and also gives the part, for a picture.

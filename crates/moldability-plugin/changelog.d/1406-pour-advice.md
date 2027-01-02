@@ -1,2 +1,0 @@
-- Casting in sand or a metal mold: the new last tab **Pour** has **Before you pour**, advice for somebody who casts for the first time. The safety lines come first, then the steps in the order of work. Click a line to read why and where it comes from.
-- Casting: the second of two bosses on a thin plate is no longer told that the plate cuts it off from its feeder.

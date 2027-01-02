@@ -12,6 +12,7 @@ use crate::pair::{Pair, narrowest_pair};
 use crate::roundstock;
 use crate::settings::{Settings, label};
 use crate::sizes::square_to;
+use crate::stand::Stand;
 use crate::stockhold;
 use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
@@ -117,7 +118,7 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
         let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
         !s.machine_stock_faces && set.iter().any(along)
     });
-    let stock = brep.stock_faces();
+    let stock = Stand::new(brep, &s.directions).stock_faces();
     let on_stock = |f: &Face| stock.get(f.id).copied().unwrap_or(false);
     let flats: Vec<usize> = round.as_ref().map_or(Vec::new(), |r| {
         let flat = |f: &&Face| on_stock(f) && dot(f.normal, r.axis).abs() < ALIGN;

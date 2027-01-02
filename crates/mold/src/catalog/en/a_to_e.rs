@@ -83,13 +83,15 @@ pub const ENTRIES: Entries = &[
     ("check.part.casting", "a casting"),
     ("check.part.rotational", "a rotational part"),
     ("check.part.rubber", "a rubber part"),
+    ("check.part.silicone", "a part for a silicone mold"),
     ("check.parting.raised", "The parting plane stands at {to} mm, raised from the part's lowest point at {from} mm: the part stands on an edge rounding or chamfer ({faces} faces) that would hold it in the mold there, so the plane goes to the top of the rounding."),
-    ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational} and {rubber}"),
+    ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational}, {rubber} and {silicone}"),
     ("check.shutoff", "shut-off faces are checked for injection molding only"),
     ("check.threads", "threads: MOLD-THREAD checks injection molding only"),
     // The command line of `mold check` and `mold render`. Commands, options, ids, file formats and the
     // words in capitals for a value (`MM`, `FILE`) are typed as they stand here, in every language.
     ("cli.argument", "unknown argument {argument}"),
+    ("cli.check.silicone_only", "--silicone, --backing and --all-directions are for a silicone mold (--process resin-silicone), not for {process}"),
     ("cli.check.usage", "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
@@ -134,6 +136,12 @@ pub const ENTRIES: Entries = &[
              [--process rubber [--hardness SHORE_A]]
       Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
       as a cost with no limit, hardness note); mold make refuses it.
+             [--process resin-silicone --material RESIN [--silicone ID] [--backing ID]
+              [--fill-up turned|same|+z|..|X,Y,Z] [--all-directions]]
+      A silicone mold and what is cast in it (RESIN-AIR, RESIN-STRETCH). --silicone is the
+      silicone on the master and --backing the softer one behind a face coat. --fill-up is the
+      way up while the mold is filled (default turned: turned over after the silicone pour).
+      --all-directions gives the trapped air with each of the six axes up.
   mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below

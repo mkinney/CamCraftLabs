@@ -16,10 +16,18 @@ use std::fmt::Display;
 
 mod en;
 mod names;
-pub use names::{LANGUAGES, NOT_IN_PANEL, language_choices};
+pub use names::{LANGUAGES, NOT_IN_PANEL, language_field};
 mod locales {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
+
+mod reviewed {
+    include!(concat!(env!("OUT_DIR"), "/reviewed.rs"));
+}
+
+/// The languages whose catalogs say that a native speaker reviewed them (CamCraftLabs#1633): the
+/// Settings drop the mark and the saved report the sentence for these.
+pub use reviewed::REVIEWED;
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,

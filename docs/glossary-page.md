@@ -70,6 +70,7 @@ python3 -I scripts/glossary/suggestions.py read issue.json --write     # and put
 | unclear or empty, or a remark after a term (`chuck: this is wrong`) | a question to post on the issue, with nothing of the reader's text in it |
 | a language that the script does not know, or two languages for one word | the same question, which asks for the language too |
 | about a page of a guide | a line for you: read it, then [tools/docs-i18n](../tools/docs-i18n/README.md) |
+| `page reviewed` (the link "I have read this page, it is good") | the same line; [what to do](docs-previews.md#a-page-that-a-native-speaker-has-read) |
 | too long, edited, or with characters that are not seen | an error with the reason: look at the issue on GitHub |
 
 The pull request with the rows says `Fixes #12`. When it is merged, the workflow `translation-thanks` posts a short thank-you with a

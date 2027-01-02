@@ -1,0 +1,1 @@
+- For a silicone mold (CamCraftLabs#961): the answer is **Not ready: check incomplete**, and no longer **Can be made, but costly**, when the stretch at demolding was not measured: the part has no flat face at the opening to stand on, or a hole, a pocket or a hollow holds the silicone.

@@ -79,6 +79,37 @@ pub fn part(d: f64, depth: f64, relief: f64, cone: bool, through: bool) -> Brep 
     b
 }
 
+/// A turned solid with a full-diameter wall from z=0 down to -depth, a shoulder, and a
+/// smaller pilot that runs on to the open bottom of the part: a counterbore over a
+/// through hole (CamCraftLabs#1640). `below` is the pilot's length under the shoulder.
+pub fn part_cbore_through(d: f64, pilot_d: f64, depth: f64, below: f64) -> Brep {
+    let mut b = Brep {
+        volume: 1.0,
+        faces: vec![],
+        edges: vec![],
+    };
+    let r = d / 2.0;
+    let pr = pilot_d / 2.0;
+    let outer = r + 5.0;
+    let bottom = -depth - below;
+    b.volume = PI * outer * outer * (depth + below) - PI * r * r * depth - PI * pr * pr * below;
+    surface(&mut b, "cylinder", outer, 0.0, outer, bottom, false);
+    let top = surface(&mut b, "plane", outer, 0.0, r, 0.0, false);
+    let wall = surface(&mut b, "cylinder", r, 0.0, r, -depth, true);
+    edge(&mut b, top, wall, r, 0.0);
+    let shoulder = surface(&mut b, "plane", r, -depth, pr, -depth, false);
+    let pilot = surface(&mut b, "cylinder", pr, -depth, pr, bottom, true);
+    edge(&mut b, wall, shoulder, r, -depth);
+    edge(&mut b, shoulder, pilot, pr, -depth);
+    let foot = surface(&mut b, "plane", outer, bottom, pr, bottom, false);
+    b.faces[foot].normal = [0.0, 0.0, -1.0];
+    for t in &mut b.faces[foot].triangles {
+        t.swap(1, 2);
+    }
+    edge(&mut b, pilot, foot, pr, bottom);
+    b
+}
+
 fn surface(b: &mut Brep, kind: &str, r0: f64, z0: f64, r1: f64, z1: f64, inside: bool) -> usize {
     let id = b.faces.len();
     let mut vertices = Vec::new();

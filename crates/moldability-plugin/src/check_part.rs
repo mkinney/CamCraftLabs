@@ -20,7 +20,8 @@ pub struct Wanted {
 
 /// Reads the parameters: `process`, `material`, `pull` and `side_actions` as `check` takes them,
 /// `parting` as the exact coordinate of the plane along the pull (below zero too; left out: the
-/// default plane), and `bodies`, a list of names.
+/// default plane), `bodies`, a list of names, and for the process `resin-silicone` the fields of
+/// a silicone mold (silicone.rs).
 pub fn wanted(params: &Value) -> Result<Wanted, String> {
     let mut asked = json!({});
     for key in ["process", "material", "pull", "side_actions"] {
@@ -28,6 +29,12 @@ pub fn wanted(params: &Value) -> Result<Wanted, String> {
             None | Some(Value::Null) => {}
             Some(v) if v.is_string() => asked[key] = v.clone(),
             Some(_) => return Err(tf("error.check_part.text", &[("field", &key)])),
+        }
+    }
+    // The fields of a silicone mold (CamCraftLabs#961), as the dialog has them.
+    for key in crate::silicone::FIELDS {
+        if let Some(v) = params.get(key).filter(|v| !v.is_null()) {
+            asked[key] = v.clone();
         }
     }
     let mut settings = options::settings(&asked)?;
@@ -124,9 +131,19 @@ pub fn check(
     listed: &[(Listed, f64)],
     memory: Option<Memory>,
 ) -> Result<Checked, String> {
-    let brep = direct::brep(listed)?;
+    // Only the check for a silicone mold can do without the faces (whole.rs).
+    let (brep, whole) = match mold::silicone_check::is_silicone_check(&s.process) {
+        true => crate::whole::or_whole(listed)?,
+        false => (direct::brep(listed)?, false),
+    };
     let faces: Vec<Value> = listed.iter().map(|(l, _)| l.faces.clone()).collect();
     let mut checked = crate::check_brep(&brep, s, &[], bodies, &faces, memory)?;
+    // Without a panel the reply alone says which parts of the check could not run.
+    checked.panel.steps.open = crate::steps::open::open(&checked.check, s)?;
+    if whole {
+        crate::whole::tell(&mut checked);
+    }
+    checked.reply["open"] = json!(checked.panel.steps.open);
     shorten(&mut checked.reply);
     checked.reply["checked"] = json!(true);
     checked.reply["draft_used"] = draft_used(s)?;

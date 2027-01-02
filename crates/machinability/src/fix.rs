@@ -6,7 +6,8 @@
 
 use crate::analysis::Analysis;
 use crate::brep::{Brep, edge_len};
-use crate::geom::{V, dot, len, sub};
+use crate::cornergeo::{self, Wall};
+use crate::geom::{V, len, sub};
 use crate::settings::Settings;
 use crate::text::{f0, tr};
 use findings::Finding;
@@ -26,7 +27,9 @@ pub const RADIUS_FACTOR: f64 = 1.3;
 pub enum Pick {
     All,
     Numbers(Vec<usize>),
-    /// Every finding of the same group as this one (same rule, measured value and limit).
+    /// This finding, which comes first, and every other one of its group (same rule, measured value
+    /// and limit). A corner beside a round wall, or beside a flat that is too short for the tool, has
+    /// its own measured value (corners.rs), so it is never in one group with a plain corner.
     Like(usize),
 }
 
@@ -55,6 +58,9 @@ pub struct Target {
     pub faces: Vec<usize>,
     pub length: f64,
     pub angle: f64,
+    /// Its two walls at the edge, when one of them is round (CamCraftLabs#1635).
+    #[serde(skip)]
+    pub round: Option<[Wall; 2]>,
 }
 
 /// The corners that the pick takes. Refuses a rule without a fix, a number out of range, a
@@ -89,9 +95,8 @@ pub fn targets(brep: &Brep, a: &Analysis, rule: &str, pick: &Pick) -> Result<Vec
         }
         Pick::Like(n) => {
             let key = group_key(of_rule(*n)?);
-            (1..=list.len())
-                .filter(|m| group_key(&list[m - 1]) == key)
-                .collect()
+            let others = (1..=list.len()).filter(|m| m != n && group_key(&list[m - 1]) == key);
+            std::iter::once(*n).chain(others).collect()
         }
     };
     if numbers.is_empty() {
@@ -124,16 +129,17 @@ pub(crate) fn corner(brep: &Brep, number: usize, at: V, faces: &[usize]) -> Resu
                 && len(sub(e.mid, at)) < 1e-3
         })
         .ok_or_else(|| tr!("fix.no_edge", n = number))?;
-    let normal = |f: usize| brep.faces.get(f).map(|x| x.normal).unwrap_or([0.0; 3]);
-    let (na, nb) = (normal(e.faces[0]), normal(e.faces[1]));
+    let walls = cornergeo::walls(brep, e).ok_or_else(|| tr!("fix.no_edge", n = number))?;
     // The void between two walls: their outward normals are pi minus the corner's angle apart.
-    let angle = std::f64::consts::PI - dot(na, nb).clamp(-1.0, 1.0).acos();
+    let angle = std::f64::consts::PI - cornergeo::turn(&walls);
+    let flat = |f: &usize| brep.faces.get(*f).is_some_and(|f| f.kind == "plane");
     Ok(Target {
         number,
         at,
         faces: e.faces.clone(),
         length: edge_len(e),
         angle,
+        round: (!e.faces.iter().all(flat)).then_some(walls),
     })
 }
 
@@ -147,7 +153,10 @@ pub fn fillet_area(r: f64, angle: f64) -> f64 {
 pub fn added_volume(targets: &[Target], r: f64) -> f64 {
     targets
         .iter()
-        .map(|t| t.length * fillet_area(r, t.angle))
+        .map(|t| {
+            let round = t.round.and_then(|w| cornergeo::fillet_area(&w, r));
+            t.length * round.unwrap_or_else(|| fillet_area(r, t.angle))
+        })
         .sum()
 }
 

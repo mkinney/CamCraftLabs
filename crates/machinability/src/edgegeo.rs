@@ -6,6 +6,7 @@
 //! formula `scallop-ball-flat` of data/formulas/formulas.jsonl, which a test checks.
 
 use crate::brep::{Brep, Face, edge_dir};
+use crate::cones::{self, Holes, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::HashMap;
@@ -29,7 +30,7 @@ pub const MAX_CHAMFER_WIDTH: f64 = 12.7;
 pub struct Round {
     pub face: usize,
     pub radius: f64,
-    /// The radius is the surface's own (a cylinder); else estimated from the mesh.
+    /// The radius is the surface's own, as the file has it; else estimated from the mesh.
     pub exact: bool,
     /// Angle across the round, in radians.
     pub angle: f64,
@@ -66,11 +67,12 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                 }
             }
             "torus" => {
-                if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0) {
+                let (r, exact) = radius(brep, f);
+                if let Some(r) = r.filter(|r| *r > 0.0) {
                     out.push(Round {
                         face: f.id,
                         radius: r,
-                        exact: false,
+                        exact,
                         angle: ASSUMED_ANGLE,
                         length: f.area / (r * ASSUMED_ANGLE),
                         axis: None,
@@ -81,13 +83,14 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                 // A sphere round is the corner where rounded edges meet (an eighth of a sphere at
                 // a square corner): no length of its own. A larger piece of a sphere (a dome, a
                 // ball end) is not an edge round.
-                if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0)
+                let (r, exact) = radius(brep, f);
+                if let Some(r) = r.filter(|r| *r > 0.0)
                     && f.area <= MAX_CORNER_SPHERE * std::f64::consts::PI * r * r
                 {
                     out.push(Round {
                         face: f.id,
                         radius: r,
-                        exact: false,
+                        exact,
                         angle: ASSUMED_ANGLE,
                         length: 0.0,
                         axis: None,
@@ -98,6 +101,15 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
         }
     }
     out
+}
+
+/// The radius of a torus or sphere face, below 0 for an inside round, and whether it is that of the
+/// file (CamCraftLabs#1638) or only [`mesh_radius`].
+pub fn radius(brep: &Brep, f: &Face) -> (Option<f64>, bool) {
+    match crate::exact_round::radius(brep, f) {
+        Some(r) => (Some(r), true),
+        None => (mesh_radius(f), false),
+    }
 }
 
 /// The smallest radius of curvature of a face, from its mesh: positive when the face is convex
@@ -171,19 +183,24 @@ pub struct Chamfer {
     pub width: f64,
     /// Length along the edge, in mm.
     pub length: f64,
-    /// A cone's axis (the one tool direction it can be cut from with a chamfer tool).
+    /// A cone's own axis (a chamfer tool cuts it only along that one).
     pub axis: Option<V>,
 }
 
 /// The chamfer faces of a part: a narrow plane between two convex edges along it, or a cone
 /// whose slant is at most the widest chamfer tool. `dirs` are the tool directions (a cone counts
-/// only around one of them).
+/// only around one of them). The point that a drill leaves at the end of a hole is not one.
 pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
     let mut out = Vec::new();
+    let holes = Holes::new(brep);
+    let point = |c: &Chamfer| {
+        let of = c.axis.and_then(|a| cones::in_hole(brep, &holes, c.face, a));
+        of == Some(InHole::Point)
+    };
     for f in &brep.faces {
         match f.kind.as_str() {
             "plane" => out.extend(plane_chamfer(brep, f)),
-            "cone" => out.extend(cone_chamfer(brep, f, dirs)),
+            "cone" => out.extend(cone_chamfer(brep, &holes, f, dirs).filter(|c| !point(c))),
             _ => {}
         }
     }
@@ -230,33 +247,20 @@ fn plane_chamfer(brep: &Brep, f: &Face) -> Option<Chamfer> {
     })
 }
 
-fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
-    let normals: Vec<V> = f
-        .triangles
-        .iter()
-        .filter_map(|t| {
-            let (a, b, c) = (
-                f.vertices.get(t[0])?,
-                f.vertices.get(t[1])?,
-                f.vertices.get(t[2])?,
-            );
-            let n = cross(sub(*b, *a), sub(*c, *a));
-            (len(n) > 1e-12).then(|| unit(n))
-        })
-        .collect();
-    if normals.is_empty() {
-        return None;
-    }
-    // Around a tool direction every facet leans the same: its normal keeps one angle to it.
-    let axis = dirs.iter().find(|d| {
-        let m: Vec<f64> = normals.iter().map(|n| dot(*n, **d)).collect();
-        let lo = m.iter().copied().fold(f64::MAX, f64::min);
-        let hi = m.iter().copied().fold(f64::MIN, f64::max);
-        hi - lo < 0.04 && lo.abs() < 0.996 && lo.abs() > 0.087
+fn cone_chamfer(brep: &Brep, holes: &Holes, f: &Face, dirs: &[V]) -> Option<Chamfer> {
+    // The tool direction can be a little off the axis of the cone, which is the one that counts.
+    let own = holes.axis(brep, f);
+    let along = |d: &V| match own {
+        Some(a) => (dot(a, *d).abs() >= 0.9999).then(|| scale(a, dot(a, *d).signum())),
+        None => Some(*d),
+    };
+    let axis = dirs.iter().filter_map(along).find(|a| {
+        let lean = cones::leans(f, *a).map(|[lo, _]| lo.abs());
+        lean.is_some_and(|lo| lo < 0.996 && lo > 0.087)
     })?;
-    let cos = normals.iter().map(|n| dot(*n, *axis)).sum::<f64>() / normals.len() as f64;
+    let cos = cones::tilt_cos(brep, f.id, axis)?;
     let sin = (1.0 - cos * cos).max(0.0).sqrt();
-    let width = brep.extent(f, *axis) / sin.max(1e-9);
+    let width = brep.extent(f, axis) / sin.max(1e-9);
     if width > MAX_CHAMFER_WIDTH || width <= 1e-6 {
         return None;
     }
@@ -264,7 +268,7 @@ fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
         face: f.id,
         width,
         length: f.area / width,
-        axis: Some(*axis),
+        axis: Some(axis),
     })
 }
 

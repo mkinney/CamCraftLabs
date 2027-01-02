@@ -21,7 +21,7 @@ import docs_site as ds  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-STUB = f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n"
+STUB = f"{sl.build_line(COMMIT)}\n"
 MAC_FILE = "~/Library/Application Support/Claude/claude_desktop_config.json"
 OWN = ("index.html", "nclint-web/index.html", "docs/index.html", "docs/camcraft/index.html", "docs/guidebook/index.html")
 GUIDE_PAGE = "docs/guide/index.html"
@@ -40,7 +40,7 @@ class CommittedGuideTests(unittest.TestCase):
             self.assertGreater(len(df.build(out, COMMIT)), 1)
             for site in (out, out / "nclint-web"):
                 site.mkdir(exist_ok=True)
-                (site / "index.html").write_text(STUB)
+                (site / "index.html").write_text(sl.banner("" if site == out else site.name) + STUB)
             for check in (cs.check, dc.check, dfc.check):
                 self.assertEqual(check(out), [], check.__module__)
 
@@ -55,7 +55,7 @@ class GuideOnlyTests(unittest.TestCase):
             for name in {*OWN, GUIDE_PAGE}:
                 page = Path(tmp) / name
                 page.parent.mkdir(parents=True, exist_ok=True)
-                page.write_text(STUB + (text if name == rel else ""), encoding="utf-8")
+                page.write_text(sl.banner(sl.folder_of(name.rpartition("/")[0])) + STUB + (text if name == rel else ""), encoding="utf-8")
             return cs.check(Path(tmp))
 
     def test_the_guide_may_have_them(self):

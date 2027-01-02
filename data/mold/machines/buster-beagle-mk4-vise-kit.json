@@ -1,0 +1,79 @@
+{
+  "name": "Buster Beagle MK4 with the pneumatic vise kit",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 3,
+      "unit": "in3",
+      "src": "w-buster-beagle-mk4",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "shot_web": {
+      "max": 3,
+      "unit": "in3",
+      "text": "standard chamber",
+      "src": "w-inventorssource-mk3-mk4",
+      "page": "product options, read 2026-12-31",
+      "checked": true
+    },
+    "clamp": {
+      "max": 1.8,
+      "unit": "t",
+      "text": "about 2 tons, measured by the maker, only with the pneumatic vise kit; the page does not say which ton, so it is read as the American ton, the smallest",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "160 W x 145 H x 195 D mm",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "mold_box_a": {
+      "max": 160,
+      "unit": "mm",
+      "text": "W; both mold halves together, only with the pneumatic vise kit",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "mold_box_b": {
+      "max": 145,
+      "unit": "mm",
+      "text": "H",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "mold_box_c": {
+      "max": 195,
+      "unit": "mm",
+      "text": "D",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "mounting": {
+      "text": "the vise kit needs 2 more 2020 aluminium extrusions under it on the MK3 frame",
+      "src": "w-buster-beagle-vise",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "nozzle": {
+      "text": "threaded onto the chamber",
+      "src": "w-buster-beagle-mk4",
+      "page": "product text, read 2026-12-31",
+      "checked": true
+    },
+    "injection_pressure": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "sprue_seat": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    }
+  }
+}

@@ -7,6 +7,7 @@ use crate::brep::{Brep, Face};
 use crate::geom::{V, add, cross, dot, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::stand::Stand;
 use crate::text::{f2, tr};
 
 fn centre(brep: &Brep) -> V {
@@ -20,22 +21,16 @@ fn centre(brep: &Brep) -> V {
 /// of the file.
 pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
     let (lo, hi) = brep.bbox();
-    let (size, dirs): (V, [V; 3]) = match brep.frame() {
-        Some(f) => {
-            let square = [-f[1], f[0], 0.0];
-            let z = [0.0, 0.0, 1.0];
-            (
-                [
-                    crate::sizes::extent(brep, f),
-                    crate::sizes::extent(brep, square),
-                    crate::sizes::extent(brep, z),
-                ],
-                [f, square, z],
-            )
-        }
+    let own = Stand::new(brep, &s.directions).axes();
+    let (size, dirs): (V, [(V, usize); 3]) = match own {
+        Some(own) => (own.map(|(d, _)| crate::sizes::extent(brep, d)), own),
         None => (
             sub(hi, lo),
-            [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+            [
+                ([1.0, 0.0, 0.0], 0),
+                ([0.0, 1.0, 0.0], 1),
+                ([0.0, 0.0, 1.0], 2),
+            ],
         ),
     };
     let k = (0..3).min_by(|a, b| size[*a].total_cmp(&size[*b]))?;
@@ -46,10 +41,10 @@ pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
     let faces: Vec<usize> = brep
         .faces
         .iter()
-        .filter(|f| f.kind == "plane" && dot(f.normal, dirs[k]).abs() > 0.9999)
+        .filter(|f| f.kind == "plane" && dot(f.normal, dirs[k].0).abs() > 0.9999)
         .map(|f| f.id)
         .collect();
-    let axis = ["X", "Y", "Z"][k];
+    let axis = ["X", "Y", "Z"][dirs[k].1];
     Some(hit(
         rules,
         HitSpec {

@@ -1,17 +1,54 @@
 //! A tiny ISO 10303-21 writer for the B-spline face tests (CamCraftLabs#258), and the two test
 //! solids it writes, whose exact volume and areas are known: a block with a saddle top (a
-//! bilinear B-spline patch) and a quarter cylinder whose round face is an exact rational
-//! B-spline (weights 1, sqrt(2)/2, 1). Our own code; the entities are those of ISO 10303-42.
-
-use std::f64::consts::FRAC_1_SQRT_2;
+//! bilinear B-spline patch) and a quarter cylinder (quarter.rs). Our own code; the
+//! entities are those of ISO 10303-42.
 
 pub type P = [f64; 3];
 
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod bore;
+pub mod coarse;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod dice;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod domes;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod post;
+
 pub mod freeform;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod halves;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod leaning;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod lids;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod mouths;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod plate;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod sloped;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod turned;
 
 pub const X: P = [1.0, 0.0, 0.0];
 pub const Y: P = [0.0, 1.0, 0.0];
 pub const Z: P = [0.0, 0.0, 1.0];
+
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod damage;
+#[allow(dead_code)]
+pub mod flats;
+#[allow(dead_code)]
+pub mod quarter;
+#[allow(dead_code)]
+pub mod solids;
+#[allow(dead_code)]
+pub mod strips;
+#[allow(dead_code)]
+pub mod walls;
+#[allow(dead_code)]
+pub mod whole;
 
 /// Writes closed shells: points, lines, circles, planes, B-spline surfaces and faces.
 pub struct Step {
@@ -46,23 +83,11 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
-    /// A cylinder of radius `r` about `z` through `o`.
+    /// A sphere of radius `r` about `o`.
     #[allow(dead_code)] // each test file compiles this module for itself
-    pub fn cylinder(&mut self, o: P, z: P, x: P, r: f64) -> usize {
+    pub fn ball(&mut self, o: P, z: P, x: P, r: f64) -> usize {
         let a = self.axis(o, z, x);
-        self.add(format!("CYLINDRICAL_SURFACE('',#{a},{r:.9})"))
-    }
-    /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
-    #[allow(dead_code)] // each test file compiles this module for itself
-    pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
-        let a = self.axis(o, z, x);
-        self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
-    }
-    /// A torus about `z`: the middle of its tube, of radius `r`, runs `far` from `o`.
-    #[allow(dead_code)]
-    pub fn torus(&mut self, o: P, z: P, x: P, far: f64, r: f64) -> usize {
-        let a = self.axis(o, z, x);
-        self.add(format!("TOROIDAL_SURFACE('',#{a},{far:.9},{r:.9})"))
+        self.add(format!("SPHERICAL_SURFACE('',#{a},{r:.9})"))
     }
     pub fn vertex(&mut self, p: P) -> (usize, P) {
         let q = self.pt(p);
@@ -182,13 +207,23 @@ impl Step {
     }
 
     /// The whole file with one closed shell of `faces`, in millimetres.
-    pub fn text(mut self, faces: &[usize]) -> String {
-        let f: Vec<String> = faces.iter().map(|f| format!("#{f}")).collect();
-        let shell = self.add(format!("CLOSED_SHELL('',({}))", f.join(",")));
-        let solid = self.add(format!("MANIFOLD_SOLID_BREP('part',#{shell})"));
+    pub fn text(self, faces: &[usize]) -> String {
+        self.solids(&[faces])
+    }
+
+    /// The whole file with one solid for each list of faces, in millimetres.
+    pub fn solids(mut self, solids: &[&[usize]]) -> String {
+        let mut ids = Vec::new();
+        for faces in solids {
+            let f: Vec<String> = faces.iter().map(|f| format!("#{f}")).collect();
+            let shell = self.add(format!("CLOSED_SHELL('',({}))", f.join(",")));
+            let solid = self.add(format!("MANIFOLD_SOLID_BREP('part',#{shell})"));
+            ids.push(format!("#{solid}"));
+        }
+        let solids = ids.join(",");
         let o = self.axis([0.0; 3], Z, X);
         let rep = self.add(format!(
-            "ADVANCED_BREP_SHAPE_REPRESENTATION('part',(#{solid},#{o}),#9)"
+            "ADVANCED_BREP_SHAPE_REPRESENTATION('part',({solids},#{o}),#9)"
         ));
         // The product-definition chain from PRODUCT to the shape representation (CamCraftLabs#1081):
         // a conforming STEP reader, OpenCascade, transfers a shape representation as a root only
@@ -328,59 +363,5 @@ pub fn bspline_pyramid(weights: Option<[[f64; 2]; 2]>) -> String {
     let bottom = s.plane([0.0; 3], [0.0, 0.0, -1.0], X);
     let back: Vec<(usize, bool)> = eb.iter().rev().map(|e| (*e, false)).collect();
     faces.push(s.face(bottom, true, &back));
-    s.text(&faces)
-}
-
-/// A quarter cylinder: radius 10 round the y axis, x >= 0 and z >= 0, 20 long; its round face is
-/// a rational B-spline. Volume 500 pi; round face area 100 pi.
-pub fn rational_quarter_cylinder() -> String {
-    let mut s = Step::new();
-    let r = 10.0;
-    let (o0, a0, c0) = (
-        s.vertex([0.0, 0.0, 0.0]),
-        s.vertex([r, 0.0, 0.0]),
-        s.vertex([0.0, 0.0, r]),
-    );
-    let (o1, a1, c1) = (
-        s.vertex([0.0, 20.0, 0.0]),
-        s.vertex([r, 20.0, 0.0]),
-        s.vertex([0.0, 20.0, r]),
-    );
-    let ny = [0.0, -1.0, 0.0];
-    let arc0 = s.arc(a0, c0, [0.0; 3], ny, X, r);
-    let arc1 = s.arc(a1, c1, [0.0, 20.0, 0.0], ny, X, r);
-    let (oa0, oc0) = (s.line(o0, a0), s.line(o0, c0));
-    let (oa1, oc1) = (s.line(o1, a1), s.line(o1, c1));
-    let (oo, aa, cc) = (s.line(o0, o1), s.line(a0, a1), s.line(c0, c1));
-    let w = FRAC_1_SQRT_2;
-    let rows = vec![
-        vec![[r, 0.0, 0.0], [r, 20.0, 0.0]],
-        vec![[r, 0.0, r], [r, 20.0, r]],
-        vec![[0.0, 0.0, r], [0.0, 20.0, r]],
-    ];
-    let weights = vec![vec![1.0, 1.0], vec![w, w], vec![1.0, 1.0]];
-    let round = s.bspline((2, 1), &rows, Some(&weights));
-    // The surface normal (d/du x d/dv) points to the axis: the face is reversed.
-    let mut faces = vec![s.face(
-        round,
-        false,
-        &[(aa, true), (arc1, true), (cc, false), (arc0, false)],
-    )];
-    let p = s.plane([0.0; 3], ny, X);
-    faces.push(s.face(p, true, &[(oa0, true), (arc0, true), (oc0, false)]));
-    let p = s.plane([0.0, 20.0, 0.0], Y, X);
-    faces.push(s.face(p, true, &[(oc1, true), (arc1, false), (oa1, false)]));
-    let p = s.plane([0.0; 3], [0.0, 0.0, -1.0], X);
-    faces.push(s.face(
-        p,
-        true,
-        &[(oo, true), (oa1, true), (aa, false), (oa0, false)],
-    ));
-    let p = s.plane([0.0; 3], [-1.0, 0.0, 0.0], Z);
-    faces.push(s.face(
-        p,
-        true,
-        &[(oc0, true), (cc, true), (oc1, false), (oo, false)],
-    ));
     s.text(&faces)
 }

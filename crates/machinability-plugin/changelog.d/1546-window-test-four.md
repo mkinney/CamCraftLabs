@@ -1,2 +1,0 @@
-- **Check part** on the **Inspect** tab opens its form with the settings that you saved. Before, the form had the defaults, and **Run** saved them over yours without a word. In the Plugins menu this is now **Settings**; **Rate this design** is no longer there (CamCraftLabs#1546).
-- With two designs open, the tab **Fix** no longer shows the step of the other design under "Not checked yet". When you go back to the checked design, its answer, its status, its step and its buttons stand again together (CamCraftLabs#1546).

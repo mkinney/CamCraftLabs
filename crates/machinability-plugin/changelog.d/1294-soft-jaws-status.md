@@ -1,1 +1,0 @@
-- Fixed: the status line of the soft jaws of **Show jaws** fits the three rows of the panel with a side that has no name and numbers to a micron, in every language (CamCraftLabs#1294). It said more before, so with a long side name or long numbers its end — the grip length — was cut off in the panel; the reply still had it.
