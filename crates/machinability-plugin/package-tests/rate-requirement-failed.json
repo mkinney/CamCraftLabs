@@ -7,6 +7,6 @@
   "expect": {
     "reply": {"result": {"rules": {"MACH-SHARP-CORNER": 72},
       "requirement": {"verdict": "failed", "label": "Failed",
-                      "summary": "Failed: score>=70 (score 39), no \"cannot be made\" (72 findings cannot be made as designed)."}}}
+                      "summary": "Failed: score>=70 (score 61), no \"cannot be made\" (72 findings cannot be made as designed)."}}}
   }
 }

@@ -17,16 +17,16 @@ const result = (...severities) => ({
   rotated: { now: "Checked with another side up: left.", back: "Back", trying: "Trying", none: "No way", failed: "Failed" },
 });
 const TOP = { directions: "top", material: "x" };
-const LEFT = { ok: true, check: "Check it", rotate: { text: "Rotate the part: left side up.", directions: "-x", gone: [0, 2], gone_text: "Gone: 2." } };
+const LEFT = { ok: true, check: "Check it", rotate: { text: "Rotate the part: left side up.", directions: "-x", gone: [0, 2], gone_text: "Gone: 2." }, part: { score: 69, verdict: "costly, but possible; 1 setup: left" } };
 const FILE = { name: "a.step", bytes: new Uint8Array(1) };
 
 function page(answer) {
   const box = holder();
   const asked = [];
-  const calls = { again: 0, stop: 0, gone: [] };
+  const calls = { again: 0, stop: 0, gone: [], part: [] };
   const asker = { stop: () => calls.stop++, ask: async (...x) => (asked.push(x), answer) };
   const rotate = createRotate(doc, box, asker, () => calls.again++);
-  const show = (r, opts) => rotate.show(FILE, r, opts, (list) => calls.gone.push(list));
+  const show = (r, opts) => rotate.show(FILE, r, opts, (list) => calls.gone.push(list), (part) => calls.part.push(part));
   return { box, asked, calls, rotate, show };
 }
 
@@ -50,6 +50,8 @@ test("the hint is the first line, with its button and the count of what goes awa
   assert.deepEqual([text.tag, text.textContent, button.textContent, gone.textContent], ["strong", LEFT.rotate.text, "Check it", "Gone: 2."]);
   assert.equal(p.box.hidden, false);
   assert.deepEqual(p.calls.gone, [[], [0, 2]]);
+  // The score and the verdict of the part come with it (CamCraftLabs#1644).
+  assert.deepEqual(p.calls.part, [LEFT.part]);
 });
 
 test("the button rotates the check and leaves the setting; the way back is there; a new part starts from the top", async () => {
@@ -98,7 +100,7 @@ test("a line stands at once while the other sides are tried, and the hint takes 
   const box = holder();
   const asker = { stop() {}, ask: () => new Promise((done) => (answer = done)) };
   const rotate = createRotate(doc, box, asker, () => {});
-  const shown = rotate.show(FILE, result("will_fail"), TOP, () => {});
+  const shown = rotate.show(FILE, result("will_fail"), TOP, () => {}, () => {});
   assert.deepEqual([box.hidden, box.inside.map((x) => x.textContent)], [false, ["Trying"]]);
   answer(LEFT);
   await shown;

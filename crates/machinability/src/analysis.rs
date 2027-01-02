@@ -8,6 +8,7 @@ use crate::look;
 use crate::material::Material;
 use crate::near::{self, Envelope};
 use crate::other_ways::{self, OtherWay};
+use crate::outlook::{self, Outlook};
 use crate::rules::{Hit, rules};
 pub use crate::scoring::{Deduction, sort_deductions};
 use crate::scoring::{score, title};
@@ -38,6 +39,10 @@ pub struct Analysis {
     /// face could not be read: see `unread`.
     pub score: f64,
     pub verdict: String,
+    /// Whether and how a part with a finding that says "cannot be made" can still be made
+    /// (CamCraftLabs#1644). Absent without such a finding.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outlook: Option<Outlook>,
     /// None when a face could not be read, as `bbox_size`.
     pub setups: Option<usize>,
     /// The faces that could not be read (CamCraftLabs#1630). With one, nothing that needs the whole part
@@ -156,6 +161,7 @@ pub(crate) fn analyze_on(
     s: &Settings,
 ) -> Result<Analysis, String> {
     let rules = rules()?;
+    let asked = s;
     let (s, spec, mat_id, mat) = applied(s)?;
     let s = &s;
     let (lo, hi) = brep.bbox();
@@ -324,19 +330,15 @@ pub(crate) fn analyze_on(
     }
     sort_deductions(&mut deductions);
     let score = score - lost;
-    let impossible = hits
-        .iter()
-        .any(|h| h.finding.severity == Severity::WillFail);
-    let mut score = if impossible {
-        score.min(rules.weights.impossible_score_cap)
-    } else {
-        score
-    };
+    let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
+    let outlook = outlook::of((brep, mesh), s, &hits, &mat, &setup_directions);
+    let outlook = outlook::within(outlook, (file, brep, mesh), asked, s.travel)?;
+    let cap = outlook.as_ref().map(|o| o.cap(&rules.weights));
+    let mut score = cap.map_or(score, |cap| score.min(cap));
     // A bent sheet part is better made another way: its milling score is capped (CamCraftLabs#314).
     if sheet.is_some() {
         score = score.min(rules.weights.sheet_score_cap);
     }
-    let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
         .zip(&group_of)
@@ -362,7 +364,8 @@ pub(crate) fn analyze_on(
         checks,
         file: file.into(),
         score,
-        verdict: crate::verdict::verdict(impossible, sheet.is_some(), score),
+        verdict: crate::verdict::verdict(outlook.as_ref(), sheet.is_some(), score),
+        outlook,
         setups: Some(set.len()),
         unread: Vec::new(),
         setups_text: setups_text(&setup_directions),

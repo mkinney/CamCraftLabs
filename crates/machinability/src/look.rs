@@ -136,6 +136,10 @@ impl<'a> Look<'a> {
         })
     }
 
+    pub fn settings(&self) -> &Settings {
+        self.settings
+    }
+
     /// Whether `go_on` said no: some of what was asked for was not checked.
     pub fn has_ended(&self) -> bool {
         self.ended.load(Ordering::Relaxed)

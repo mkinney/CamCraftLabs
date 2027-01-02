@@ -64,8 +64,8 @@ fn apart(a: &Box3, b: &Box3) -> f64 {
     len(sub(a.0, b.0)) + len(sub(a.1, b.1))
 }
 
-/// The bodies of `brep`, numbered in the order of their first face.
-pub fn bodies(brep: &Brep) -> Bodies {
+/// The shell of each face, named by its first face: faces that share an edge are one shell.
+fn shells(brep: &Brep) -> Vec<usize> {
     let n = brep.faces.len();
     let mut up: Vec<usize> = (0..n).collect();
     for e in &brep.edges {
@@ -76,7 +76,13 @@ pub fn bodies(brep: &Brep) -> Bodies {
             }
         }
     }
-    let shell: Vec<usize> = (0..n).map(|i| root(&mut up, i)).collect();
+    (0..n).map(|i| root(&mut up, i)).collect()
+}
+
+/// The bodies of `brep`, numbered in the order of their first face.
+pub fn bodies(brep: &Brep) -> Bodies {
+    let shell = shells(brep);
+    let (n, mut up) = (shell.len(), shell.clone());
     let mut roots = shell.clone();
     roots.sort_unstable();
     roots.dedup();
@@ -112,6 +118,50 @@ pub fn bodies(brep: &Brep) -> Bodies {
         of,
         count: names.len(),
     }
+}
+
+/// Whether the triangles of `faces` close: each side is there once each way.
+fn is_closed(brep: &Brep, faces: &[usize]) -> bool {
+    let key = |v: &V| v.map(|x| (x * 1e4).round() as i64);
+    let mut sides = std::collections::BTreeMap::<_, i64>::new();
+    for f in faces.iter().filter_map(|f| brep.faces.get(*f)) {
+        for t in &f.triangles {
+            for (i, j) in [(0, 1), (1, 2), (2, 0)] {
+                let (Some(a), Some(b)) = (f.vertices.get(t[i]), f.vertices.get(t[j])) else {
+                    return false;
+                };
+                let (a, b) = (key(a), key(b));
+                let way = if a < b { 1 } else { -1 };
+                *sides.entry((a.min(b), a.max(b))).or_default() += way;
+            }
+        }
+    }
+    sides.iter().all(|((a, b), n)| *n == 0 || a == b)
+}
+
+/// The faces of the closed rooms of the part (CamCraftLabs#1644): a closed shell with its material outside, in a
+/// larger one. Each side of each triangle must meet another one, so a gap in the mesh makes no room.
+pub fn rooms(brep: &Brep) -> Vec<usize> {
+    let all = shells(brep);
+    let size = |r: usize| {
+        let part = |f: usize| all.get(f) == Some(&r);
+        (volume(brep, part), bbox(brep, part))
+    };
+    let is_root = |r: &usize| all[*r] == *r;
+    let mut roots: Vec<usize> = (0..all.len()).filter(is_root).collect();
+    if roots.len() < 2 {
+        return Vec::new();
+    }
+    let sizes: Vec<(f64, Box3)> = roots.iter().map(|r| size(*r)).collect();
+    roots.retain(|r| {
+        let (v, b) = size(*r);
+        let own: Vec<usize> = (0..all.len()).filter(|f| all[*f] == *r).collect();
+        let is_in = v < 0.0 && sizes.iter().any(|(w, c)| *w > -v && within(&b, c));
+        is_in && is_closed(brep, &own)
+    });
+    (0..all.len())
+        .filter(|f| roots.contains(&all[*f]))
+        .collect()
 }
 
 /// Body `k` alone, its faces numbered from 0, and the number each of them has in `brep`.

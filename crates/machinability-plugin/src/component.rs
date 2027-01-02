@@ -149,6 +149,15 @@ fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
 
 /// Rates the design, draws the panel and keeps the rating; gives the reply and the rating.
 fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), PluginError> {
+    rate_with(params, updated, &crate::other_sides::Sides::default())
+}
+
+/// [`rate_run`] with the score and the verdict that the other `sides` gave (CamCraftLabs#1644).
+fn rate_with(
+    params: &Value,
+    updated: bool,
+    sides: &crate::other_sides::Sides,
+) -> Result<(Value, crate::Rated), PluginError> {
     let values = if options::is_panel_event(params) {
         crate::other_sides::settings(params, stored("settings")?)
     } else {
@@ -162,6 +171,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, crate::Rated), Plug
         language::remember(&save)?;
     }
     let mut rated = check::part(&s)?;
+    (sides.settle(&mut rated)).map_err(PluginError::Unsupported)?;
     // The intent's row goes under the score, above the requirement's (#396).
     crate::requirement::add(&mut rated, requirement.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());

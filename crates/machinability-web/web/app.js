@@ -28,7 +28,7 @@ import { FIX_RULE, hasFixFinding } from "./fixtext.js";
 import { createFullScreen } from "./fullscreen.js";
 import { createPicker } from "./machines.js";
 import { createMaterialFind } from "./materials.js";
-import { showTable } from "./scoretable.js";
+import { showScore, showTable } from "./scoretable.js";
 import { createAsker, createRotate } from "./rotate.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -75,9 +75,7 @@ function showClean(clean) {
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
-  // A part with a face that could not be read has no score and no size; the setups text says why.
-  $("score-value").textContent = a.score === null ? t("No score") : t("Score {score} of 100", { score: Math.round(a.score) });
-  $("verdict").textContent = `(${a.verdict})`;
+  showScore($, a);
   showOtherWays(document, $("other-ways"), r);
   const unit = r.reader.mm_per_unit;
   $("setups").textContent = sentences(
@@ -95,7 +93,7 @@ function showResult(r, opts) {
   fixes = r.fixes ?? [];
   shown = { file: current, options: opts, findings: a.report.findings };
   $("fix-all-outcome").hidden = true;
-  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone));
+  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone), (part) => showScore($, part));
   showClean(a.report.findings.length === 0);
   showNotMeasured(document, $("not-measured"), a.not_measured ?? []);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));

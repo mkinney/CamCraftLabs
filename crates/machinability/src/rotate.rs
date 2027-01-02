@@ -12,6 +12,7 @@ use crate::geom::V;
 use crate::groups::Group;
 pub use crate::look::GoOn;
 use crate::look::{UNDERCUT, stops};
+use crate::outlook::{self, Outlook};
 use crate::plan::{Hold, faces_text};
 use crate::rules::p3;
 use crate::settings::{Settings, top_only};
@@ -57,6 +58,10 @@ pub struct Rotation {
     /// tried, and `sides` and `needs` have none of them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub no_fit: Vec<String>,
+    /// Whether the part can be made with these sides up, and by which ways (CamCraftLabs#1644); absent when the
+    /// sides were not tried to the end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outlook: Option<Outlook>,
     /// Every way was tried or ruled out: false when the time was over or the sides could not be tried.
     pub complete: bool,
 }
@@ -91,13 +96,21 @@ pub fn rate_and_say(
         trying();
         let start = Instant::now();
         a.rotate = hint(file, brep, &a, s, &|_| start.elapsed() < LIMIT);
+        let there = a.rotate.as_ref().and_then(|r| r.outlook.clone());
+        outlook::settle(&mut a, there.as_ref())?;
     }
     Ok(a)
 }
 
-/// [`advise`]; when it fails, the hint says so in plain words, and the first result stands.
+/// [`advise`], with a tilted setup for a slanted hole (outlook.rs); when it fails, the hint says so in plain
+/// words, and the first result stands.
 pub fn hint(file: &str, brep: &Brep, a: &Analysis, s: &Settings, go_on: &GoOn) -> Option<Rotation> {
-    advise(file, brep, a, s, go_on).unwrap_or_else(|e| Some(failed(&e)))
+    let mut hint = advise(file, brep, a, s, go_on).unwrap_or_else(|e| Some(failed(&e)))?;
+    // A tilted check that fails proves nothing: the part stays "not known".
+    if let Ok(Some(way)) = outlook::tilted((file, brep), s, &hint, go_on) {
+        hint.outlook = Some(way);
+    }
+    Some(hint)
 }
 
 /// The hint when the other sides could not be tried.

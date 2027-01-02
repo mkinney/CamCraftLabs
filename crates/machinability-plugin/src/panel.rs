@@ -42,6 +42,15 @@ pub fn short_place(detail: &str) -> String {
     t
 }
 
+/// The score and the verdict of a rating, in one sentence.
+pub fn score_line(a: &Analysis) -> String {
+    let score = format!("{:.0}", a.score);
+    tf(
+        "rating.score",
+        &[("score", &score), ("verdict", &a.verdict)],
+    )
+}
+
 /// The lines of the rating (CamCraftLabs#309), kept with the list so that a click draws them again:
 /// the score sentence, then the rest: the setups and material, the part. Each is whole.
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
@@ -55,13 +64,7 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         return first.chain([why]).collect();
     };
     let sentences = [
-        tf(
-            "rating.score",
-            &[
-                ("score", &format!("{:.0}", a.score)),
-                ("verdict", &a.verdict),
-            ],
-        ),
+        score_line(a),
         tf(
             "rating.setups",
             &[

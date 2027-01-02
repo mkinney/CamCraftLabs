@@ -33,7 +33,7 @@ An end mill is round, so it cannot leave a sharp upright corner inside a pocket.
 this tray are one problem in four places. Click **Fix this** in the tab **Fix**: it rounds
 the corners with R3.9, a little more than the radius of a 6 mm end mill.
 
-- As drawn: score 39, impossible on 3-axis as designed, 1 setup: top. Found: 4 x MACH-SHARP-CORNER.
+- As drawn: score 69, costly, but possible; sinker EDM for sharp inside corners, 1 setup: top. Found: 4 x MACH-SHARP-CORNER.
 - After the change: score 100, easy, 1 setup: top. Found: nothing.
 - Files: [2-sharp-pocket.sc](2-sharp-pocket.sc), [2-sharp-pocket.step](2-sharp-pocket.step), after the change [2-sharp-pocket-after.sc](2-sharp-pocket-after.sc), [2-sharp-pocket-after.step](2-sharp-pocket-after.step)
 

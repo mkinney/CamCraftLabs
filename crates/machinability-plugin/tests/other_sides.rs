@@ -71,7 +71,7 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let (a, s) = (&top.analysis, &top.settings);
     let hint = advise("part", &top.brep, a, s, &|_| true).expect("advise");
     let mut m = top.model.clone();
-    m.sides = other_sides::answer(hint.as_ref());
+    m.sides = other_sides::answer(hint.as_ref(), None);
     assert!(!works(&m));
     let rows = head(&m, 3);
     let made = "Rotate the part: front side up. Then it can be made in one setup (";
@@ -108,7 +108,7 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let click = json!({"panel": "machinability", "event": "select", "row": rows[1].0});
     let there = check(&click);
     assert_eq!(there.analysis.setup_directions, ["front"]);
-    assert!(!there.analysis.verdict.contains("impossible"));
+    assert!(there.analysis.outlook.is_none());
     let rows = head(&there.model, 2);
     assert_eq!(rows[0].1, "Checked with this side up: front.");
     assert_eq!(rows[1].1, "Check from the top again");
@@ -116,6 +116,88 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let back = check(&json!({"panel": "machinability", "event": "select", "row": rows[1].0}));
     assert_eq!(back.analysis.setup_directions, ["top"]);
     assert_eq!(back.model.sides, top.model.sides);
+}
+
+/// The answer gives the score and the verdict too (CamCraftLabs#1644), in the reply, the panel and the report, and
+/// the requirement is judged by them; it still counts each finding. The answer of an older panel has none.
+#[test]
+fn the_answer_gives_the_score_and_the_verdict() {
+    let mut r = check(&json!({"panel": "machinability", "event": "press"}));
+    let mut kept = r.model.clone();
+    assert_eq!(r.analysis.score, 39.0);
+    let hint = advise("part", &r.brep, &r.analysis, &r.settings, &|_| true).expect("advise");
+    let sides = other_sides::answer(hint.as_ref(), r.model.sides.from.clone());
+    sides.settle(&mut r).expect("settle");
+    let want = "costly, but possible; 1 setup: front";
+    assert_eq!(r.reply["verdict"], want);
+    let score = r.reply["score"].as_f64().expect("score");
+    assert!(score > 39.0 && score <= 69.0, "{score}");
+    assert!(r.report.verdict.contains(want), "{}", r.report.verdict);
+    machinability_plugin::requirement::add(&mut r, Some("score>=40 no \"cannot be made\""));
+    let terms = &r.reply["requirement"]["checks"];
+    assert_eq!(
+        (&terms[0]["verdict"], &terms[1]["verdict"]),
+        (&json!("passed"), &json!("failed"))
+    );
+    assert!(!other_sides::take(&mut kept, &r.model));
+    assert_eq!(kept.rating, r.model.rating);
+    assert!(kept.rating[0].contains(want), "{:?}", kept.rating);
+    assert!(kept.steps.is_some_and(|s| s.failed));
+
+    let mut old = json!(sides);
+    old.as_object_mut().expect("an object").remove("outlook");
+    let old: Sides = serde_json::from_value(old).expect("an older panel");
+    let mut r = check(&json!({"panel": "machinability", "event": "press"}));
+    old.settle(&mut r).expect("settle");
+    assert_eq!(r.analysis.score, 39.0);
+}
+
+/// The settings are saved for all designs, so a check of another design can change them while the panel keeps
+/// the answer for this one. Export report checks the part again with the new ones: from a block that is too
+/// small it is impossible, whatever the other sides gave before. With the same settings the answer stands.
+#[test]
+fn an_answer_counts_only_for_the_settings_that_it_was_found_with() {
+    let press = json!({"panel": "machinability", "event": "press"});
+    let rated_from = |stock: Option<V>| {
+        let values = json!({"tool_min_radius": 3.1});
+        let (mut s, _) = intent::settings(&values, None).expect("settings");
+        s.stock = stock;
+        let part = Part::still(on_its_side());
+        rate_part(part, &s, &["Body1".into()], &[], None).expect("rate")
+    };
+    let first = rated_from(None);
+    let (a, s) = (&first.analysis, &first.settings);
+    let hint = advise("part", &first.brep, a, s, &|_| true).expect("advise");
+    let sides = other_sides::answer(hint.as_ref(), first.model.sides.from.clone());
+    // As the panel keeps it in its file.
+    let kept: Sides = serde_json::from_str(&json!(sides).to_string()).expect("read");
+
+    let mut same = rated_from(None);
+    kept.settle(&mut same).expect("settle");
+    assert_eq!(
+        same.analysis.verdict,
+        "costly, but possible; 1 setup: front"
+    );
+    kept.stay(&mut same);
+    assert_eq!(same.model.sides, sides);
+
+    let mut small = rated_from(Some([1.0; 3]));
+    let before = (small.reply.clone(), small.report.verdict.clone());
+    kept.settle(&mut small).expect("settle");
+    assert_eq!(small.analysis.verdict, "impossible on 3-axis as designed");
+    assert!(small.analysis.score <= 39.0);
+    assert_eq!((small.reply.clone(), small.report.verdict.clone()), before);
+    let own = small.model.sides.clone();
+    kept.stay(&mut small);
+    let now = &small.model.sides;
+    assert_eq!(*now, own);
+    assert!(now.outlook.is_none() && now.gone.is_empty());
+
+    // An answer that does not say its settings, as of an older panel, is not used.
+    let old = Sides { from: None, ..kept };
+    let mut r = check(&press);
+    old.settle(&mut r).expect("settle");
+    assert_eq!(r.analysis.score, 39.0);
 }
 
 /// A fix names a finding by its number in the check that the panel shows, so it checks from the same
@@ -196,11 +278,11 @@ fn the_rows_name_no_finding_and_only_a_stopped_part_from_the_top_has_them() {
 /// list keeps every finding.
 #[test]
 fn a_search_that_failed_says_so_and_can_be_tried_again() {
-    let failed = other_sides::answer(Some(&machinability::rotate::failed("no part")));
+    let failed = other_sides::answer(Some(&machinability::rotate::failed("no part")), None);
     assert!(failed.ask && failed.gone.is_empty());
     assert!(failed.lines[0].text.contains("no part"), "{failed:?}");
     let top = check(&json!({"panel": "machinability", "event": "press"}));
     let stopped = advise("part", &top.brep, &top.analysis, &top.settings, &|_| false);
-    let stopped = other_sides::answer(stopped.expect("advise").as_ref());
+    let stopped = other_sides::answer(stopped.expect("advise").as_ref(), None);
     assert!(stopped.ask, "{stopped:?}");
 }

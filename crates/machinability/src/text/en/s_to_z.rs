@@ -284,11 +284,20 @@ pub const ENTRIES: Entries = &[
     ("unread.verdict", "not fully checked"),
     ("unread.what", "face {face} could not be read, so it is not checked"),
     // The verdict of a score. It stands in brackets after the score, or before a full stop.
+    // With a finding that says "cannot be made" (CamCraftLabs#1644): `costly` with its ways (`axes`, `tilt`,
+    // `wire`, `sinker`, joined by "; "), or why it is not known (`{rules}` are titles). Say "rotate", never "turn".
+    ("verdict.axes", "{setups}; 1 or 2 with 4 or 5 axes"),
+    ("verdict.costly", "costly, but possible; {ways}"),
     ("verdict.easy", "easy"),
     ("verdict.hard", "hard"),
     ("verdict.impossible", "impossible on 3-axis as designed"),
     ("verdict.moderate", "moderate"),
+    ("verdict.not_known", "not known whether it can be made; still open: {rules}"),
+    ("verdict.one_piece", "cannot be made in one piece: no tool gets into a closed room"),
     ("verdict.sheet", "{verdict}; better made another way: cut and bent from sheet"),
+    ("verdict.sinker", "sinker EDM for sharp inside corners"),
+    ("verdict.tilt", "the part tilted for a slanted hole"),
+    ("verdict.wire", "wire EDM for sharp inside corners"),
     // Where the viewer of a picture stands. The names in `view.unknown` are typed by the user.
     ("view.back", "Back"),
     ("view.bottom", "Bottom"),

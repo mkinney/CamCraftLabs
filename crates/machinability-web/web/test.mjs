@@ -46,6 +46,14 @@ function summary(a) {
   };
 }
 
+// What the page shows in the end: the first result, with the score and the verdict of the answer for the other
+// sides (CamCraftLabs#1644). The command line gives both at once.
+async function shown(first, name, step, options) {
+  const { ok, error, part } = await reader.rotate(name, step, options);
+  assert.equal(ok, true, error);
+  return summary({ ...first.analysis, ...part });
+}
+
 // loft_overhang is compared with the six sides: from the top only, the coarse stored mesh of its
 // face 7 makes the CLI call part of that face unreachable (see the test
 // loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in tests/parts.rs).
@@ -56,9 +64,10 @@ for (const p of PARTS) {
     const six = SIX_SIDES.has(p);
     const flags = six ? ["--directions", "6"] : [];
     const out = execFileSync(cli, ["analyze", join(parts, `${p}.brep.json`), "--format", "json", ...flags], { encoding: "utf8" });
-    const r = await reader.analyze(`${p}.step`, await readFile(join(parts, `${p}.step`)), six ? { directions: "6" } : undefined);
+    const asked = [`${p}.step`, await readFile(join(parts, `${p}.step`)), six ? { directions: "6" } : undefined];
+    const r = await reader.analyze(...asked);
     assert.equal(r.ok, true, r.error);
-    const [page, line] = [summary(r.analysis), summary(JSON.parse(out))];
+    const [page, line] = [await shown(r, ...asked), summary(JSON.parse(out))];
     if (six) {
       // CamCraftLabs#336: with the top in the plan, the same coarse face 7 makes the CLI add a left
       // setup (loft_overhang_six_sides_plans_differ_only_by_the_left_setup_of_face_7 in
@@ -189,10 +198,11 @@ test("the tool directions default to the top only, and the 4-axis choice matches
   const step = await readFile(join(parts, "three_setups.step"));
   const brep = join(parts, "three_setups.brep.json");
   for (const [page, flags] of [[undefined, []], ["4axis-a", ["--directions", "4axis"]], ["4axis-b-reclamp", ["--directions", "4axis-b-reclamp"]]]) {
-    const r = await reader.analyze("three_setups.step", step, page ? { directions: page } : undefined);
+    const asked = ["three_setups.step", step, page ? { directions: page } : undefined];
+    const r = await reader.analyze(...asked);
     assert.equal(r.ok, true, r.error);
     const out = execFileSync(cli, ["analyze", brep, "--format", "json", ...flags], { encoding: "utf8" });
-    assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)), String(page));
+    assert.deepEqual(await shown(r, ...asked), summary(JSON.parse(out)), String(page));
   }
   const top = await reader.analyze("three_setups.step", step);
   assert.equal(top.analysis.setups_text, "1 setup: top");

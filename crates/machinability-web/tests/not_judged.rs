@@ -8,6 +8,8 @@ mod stepgen;
 
 use findings::Severity;
 use machinability::brep::Brep;
+use machinability::outlook::Kind;
+use machinability::rotate;
 use machinability::{Analysis, Settings, analyze};
 use machinability_web::step;
 use stepgen::coarse;
@@ -92,5 +94,28 @@ fn a_hole_through_a_bore_of_its_own_size_is_judged() {
     for upright in ["cylinder face 0", "cylinder face 1"] {
         let wall = walls.iter().find(|f| f.what.contains(upright));
         assert!(wall.is_none(), "{wall:?}");
+    }
+}
+
+/// A plate under a loose block of its own size: from the top no tool gets to the plate, and with the
+/// bottom and the right side up one does. That makes the part "costly, but possible" only when its hole was
+/// judged; else nobody knows, and the verdict names just that rule (CamCraftLabs#1644).
+#[test]
+fn a_part_with_a_hole_that_was_not_judged_is_not_said_to_be_possible() {
+    let bar: Bar = ([0.0, 0.0, 20.0], [24.0, 24.0, 30.0]);
+    let fine = || step::read(&coarse::text(&[bar])).expect("the plate");
+    for (b, kind, open) in [
+        (fine(), Kind::Possible, &[][..]),
+        (
+            coarse(&[0.0, 100.0, 200.0], &[bar]),
+            Kind::NotKnown,
+            &["Hole that was not judged"],
+        ),
+    ] {
+        let a = rotate::rate("part", &b, &Settings::default()).expect("an analysis");
+        let o = a.outlook.as_ref().expect("a finding stops the part");
+        assert_eq!(o.kind, kind, "{}", a.verdict);
+        assert_eq!(o.open, open, "{}", a.verdict);
+        assert_eq!(a.score > 39.0, kind == Kind::Possible, "{}", a.score);
     }
 }

@@ -145,20 +145,24 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
     }
 }
 
-/// How to rotate a part that cannot be made from the top (CamCraftLabs#1642): `{ok, rotate, check}`, with
-/// `rotate` null when there is no hint, and `check` the words of the button that goes there. It takes
-/// several checks, so the page asks for it after the first result. Never panics on bad input.
+/// How to rotate a part that cannot be made from the top (CamCraftLabs#1642): `{ok, rotate, check, part}`, with
+/// `rotate` null when there is no hint, `check` the words of the button that goes there, and `part` the score
+/// and the verdict of the part with what the hint found (CamCraftLabs#1644). It takes several checks, so the
+/// page asks for it after the first result. Never panics on bad input.
 pub fn rotate_json(name: &str, step_text: &str, options: &str) -> String {
     let run = || -> Result<Value, String> {
         let s = settings(options)?;
         let brep = step::read_to_rate(step_text).map_err(|e| e.to_string())?;
-        let a = machinability::analyze(name, &brep, &s)?;
+        let mut a = machinability::analyze(name, &brep, &s)?;
         let start = crate::clock::now_ms();
         let limit = machinability::rotate::LIMIT.as_secs_f64() * 1000.0;
         let go_on = |_: f64| crate::clock::now_ms() - start < limit;
         let rotate = machinability::rotate::hint(name, &brep, &a, &s, &go_on);
         let check = machinability::rotate::check();
-        let mut out = json!({ "ok": true, "rotate": rotate, "check": check });
+        let there = rotate.as_ref().and_then(|r| r.outlook.as_ref());
+        machinability::outlook::settle(&mut a, there)?;
+        let part = json!({ "score": a.score, "verdict": a.verdict });
+        let mut out = json!({ "ok": true, "rotate": rotate, "check": check, "part": part });
         findings::bidi::answer(&mut out, machinability::text::language());
         Ok(out)
     };

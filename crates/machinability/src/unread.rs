@@ -204,6 +204,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     a.checks.retain(has_result);
 
     a.score = f64::NAN;
+    a.outlook = None;
     a.verdict = t(if fails {
         "verdict.impossible"
     } else {

@@ -132,7 +132,8 @@ fn hollow() -> Brep {
 fn an_undercut_from_every_side_stays_and_is_named() {
     let b = hollow();
     let a = rated(&b, &Settings::default());
-    assert!(a.verdict.contains("impossible"), "{}", a.verdict);
+    let want = "cannot be made in one piece: no tool gets into a closed room";
+    assert_eq!(a.verdict, want);
     let t = a.rotate.as_ref().expect("rotate");
     assert!(!t.made && t.sides.is_empty() && t.directions.is_empty());
     // The six walls of the room are the faces that do not lie on the outside of the block.
@@ -188,16 +189,20 @@ fn a_part_that_is_right_from_the_top_is_as_before() {
     );
 }
 
-/// The first check and its settings stay: only the hint is new.
+/// The first check and its settings stay: new are the hint, and the verdict and the score that it gives
+/// (CamCraftLabs#1644).
 #[test]
 fn the_check_from_the_top_stays_as_it_is() {
     let b = opens_to([-1.0, 0.0, 0.0]);
     let s = Settings::default();
     let mut a = rated(&b, &s);
     assert_eq!(a.setup_directions, ["top"]);
-    assert!(a.verdict.contains("impossible"));
+    assert_eq!(a.verdict, "costly, but possible; 1 setup: left");
     let hint = a.rotate.take();
     let before = analyze("part", &b, &s).expect("analyze");
+    assert!(before.verdict.starts_with("not known"));
+    (a.verdict, a.score) = (before.verdict.clone(), before.score);
+    a.outlook = before.outlook.clone();
     let json = |a: &Analysis| serde_json::to_string(a).expect("json");
     assert_eq!(json(&a), json(&before));
     let again = advise("part", &b, &before, &s, &|_| true);
@@ -319,7 +324,7 @@ fn what_stays_out_of_reach_is_in_the_text() {
             continue;
         }
         let there = analyze(name, &b, &settings(&t.directions)).expect("analyze");
-        let clean = undercuts(&there) == 0 && !there.verdict.contains("impossible");
+        let clean = undercuts(&there) == 0 && there.outlook.is_none();
         assert_eq!(t.made, clean, "{name}: {}", t.text);
         let free = |p: &machinability::plan::Setup| p.hold == machinability::plan::Hold::None;
         for p in there.setup_plan.iter().filter(|p| free(p)) {

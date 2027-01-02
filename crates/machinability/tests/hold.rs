@@ -145,7 +145,10 @@ fn a_part_with_no_pair_and_no_seat_cannot_be_held() {
             .text
             .contains("No setup of the plan can be held.")
     );
-    assert_eq!(a.verdict, "impossible on 3-axis as designed");
+    assert!(
+        a.verdict
+            .starts_with("not known whether it can be made; still open: ")
+    );
     // The usual answers are offered: plinth, soft jaws, fixture plate, tape or glue, rotary axis.
     let fixes: Vec<&str> = hold[0].suggestions.iter().map(|s| s.fix.as_str()).collect();
     assert_eq!(fixes.len(), 5, "{fixes:?}");

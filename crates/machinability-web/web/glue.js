@@ -83,8 +83,8 @@ export async function load(wasmBytesOrResponse) {
   return {
     // Returns {ok, analysis, faces, reader} or {ok: false, error}. `step` is the file's bytes.
     analyze: (name, step, options = {}) => call("analyze", name, options, step),
-    // How to rotate a part that cannot be made from the top (CamCraftLabs#1642): {ok, rotate, check}, `rotate`
-    // null without a hint. It takes several checks of the part, so rotate-worker.js asks.
+    // How to rotate a part that cannot be made from the top (CamCraftLabs#1642): {ok, rotate, check,
+    // part}, `rotate` null without a hint, `part` the score and verdict with it. It takes several checks of the part, so rotate-worker.js asks.
     rotate: (name, step, options = {}) => call("rotate", name, options, step),
     // "Apply fix" (CamCraftLabs#264). `request` is {rule, options, radius, findings, like, stamp}
     // (src/fixweb.rs). Returns what `analyze` returns for the changed part, with `step` (its

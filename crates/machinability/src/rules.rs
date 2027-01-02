@@ -30,6 +30,9 @@ pub struct Weights {
     #[serde(default)]
     pub place_cap: f64,
     pub impossible_score_cap: f64,
+    /// The highest score of a part that is costly, but possible (CamCraftLabs#1644): under "moderate".
+    #[serde(default = "no_cap")]
+    pub possible_score_cap: f64,
     /// The highest score of a bent sheet part (MACH-SHEET-PART, CamCraftLabs#314): it is better
     /// made another way. A table without it caps nothing.
     #[serde(default = "no_cap")]

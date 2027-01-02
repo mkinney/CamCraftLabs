@@ -11,6 +11,7 @@ use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::geom::V;
 use crate::look::{AT_ONCE, Glance, GoOn, Look, Way};
+use crate::outlook::{self, Kind};
 use crate::settings::{Settings, label, six_axes};
 use crate::text::{sentences, t, tr};
 
@@ -174,7 +175,9 @@ fn rotated(
         (_, [up, ..]) => t(super::side_up(*up)).into(),
         _ => String::new(),
     };
-    let then = if is_stopped(to) {
+    let outlook = outlook::there(to, look.settings(), &sides);
+    // "Can be made" with a way for what the tool leaves: the verdict names it (CamCraftLabs#1644).
+    let then = if is_stopped(to) && outlook.kind != Kind::Possible {
         tr!("sideup.stopped", rules = super::stopping(to).join(", "))
     } else if !faces.is_empty() {
         let faces = super::places(brep, &faces);
@@ -205,6 +208,7 @@ fn rotated(
         gone,
         needs: None,
         no_fit,
+        outlook: Some(outlook),
         complete,
     }
 }
@@ -224,7 +228,7 @@ fn none(
         let id = ["sideup.none.faces_left", "sideup.none.faces"][usize::from(no_fit.is_empty())];
         text.push(tr!(id, faces = super::places(brep, &all.open)));
     }
-    let mut needs = None;
+    let (mut needs, mut outlook) = (None, None);
     let set = match sets.best {
         Some((sides, None)) => look.check(&sides)?.map(|a| (sides, a)),
         Some((sides, Some(a))) => Some((sides, a)),
@@ -236,10 +240,13 @@ fn none(
             let id =
                 ["sideup.none.never_left", "sideup.none.never"][usize::from(no_fit.is_empty())];
             text.push(tr!(id, rules = super::stopping(&every).join(", ")));
+            let sides = &every.setup_directions;
+            outlook = Some(outlook::there(&every, look.settings(), sides));
         }
     } else if let Some((sides, a)) = set {
         let named = labels(&sides).join(", ");
-        text.push(if !is_stopped(&a) {
+        let there = outlook::there(&a, look.settings(), &labels(&sides));
+        text.push(if !is_stopped(&a) || there.kind == Kind::Possible {
             let whole = all.open.is_empty();
             let id = ["sideup.none.rest", "sideup.none.sides"][usize::from(whole)];
             tr!(id, sides = named, verdict = a.verdict)
@@ -249,6 +256,7 @@ fn none(
             tr!(id, sides = named, rules = super::stopping(&a).join(", "))
         });
         text.push(hold_text(&a));
+        outlook = Some(there);
         needs = Some(Needs {
             sides: labels(&sides),
             directions: names(&sides),
@@ -263,6 +271,7 @@ fn none(
         faces: all.open,
         needs,
         no_fit,
+        outlook,
         complete,
         ..Rotation::default()
     })

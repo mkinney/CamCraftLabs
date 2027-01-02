@@ -3,7 +3,7 @@
   "design": "slot_plate.sc",
   "steps": [
     {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1},
-     "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 63}}},
+     "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 64}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "group"}}},
      "expect": {"only": null, "fix_area": ["Fix chosen: rounds 72 corners with R1.3."],
                 "status": "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."}},

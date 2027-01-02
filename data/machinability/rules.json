@@ -10,6 +10,7 @@
     "place_factor": 0.05,
     "place_cap": 0.25,
     "impossible_score_cap": 39,
+    "possible_score_cap": 69,
     "sheet_score_cap": 10,
     "material_floor": 0.6
   }
