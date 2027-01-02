@@ -2034,6 +2034,7 @@
   "silicone.check.filled": {"from": "ebbd5544", "text": "{material} 是含填料的混合物。它可能永久困住气泡，其填料也可能沉降，因此不给出它的气泡尺寸。形状检查仍然有效。"},
   "silicone.check.gap": {"from": "a7a3267e", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}。硅胶必须流进去。"},
   "silicone.check.gap.narrow": {"from": "d596ec4e", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}。仅靠自重，硅胶在其适用期内，只有当这种与零件高度同深的空间宽于约 {fills} mm 时才能将其充满，因此该处可能充不满。先用刷子薄薄刷涂第一层、抽真空或使用更稀的硅胶会有帮助。这是一个估算。"},
+  "silicone.check.gap.round": {"from": "34392bcc", "text": "这是一个圆孔。圆孔比相同宽度的槽充满得更慢，因此用来与它比较的缝隙，要宽于针对硅胶给出的缝隙。"},
   "silicone.check.gap.wide": {"from": "1e2be19c", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}：宽于硅胶在其适用期内靠自重充满这种与零件高度同深的空间所需的 {fills} mm。这是一个估算。"},
   "silicone.check.headroom.ask": {"from": "adf0f364", "text": "对浇好的模框抽真空时，模框内部高度至少须为 {need} mm，即硅胶高度的两倍。请输入模框的高度以便检查。"},
   "silicone.check.headroom.low": {"from": "4b97344a", "text": "模框内部高 {high} mm。对浇好的模框抽真空需要 {need} mm，即硅胶高度的两倍，否则硅胶会溢出。"},

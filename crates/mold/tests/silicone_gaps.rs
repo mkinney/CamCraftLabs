@@ -105,7 +105,7 @@ fn the_narrowest_space_is_the_pocket_the_groove_or_the_hole() {
         ("blind-pocket", 15.0, false, 7),
         ("grooved-ring", 8.0, false, 3),
         ("housing-side-hole", 8.0, true, 15),
-        ("flanged-pipe", 5.5, true, 8),
+        ("flanged-pipe", 5.5, true, 15),
     ] {
         let gap = narrowest_gap(&example(name), 1.0, None).expect("a gap");
         assert!((gap.mm - mm).abs() < 0.05, "{name}: {}", gap.mm);
@@ -163,7 +163,12 @@ fn a_slot_that_tapers_is_given_near_its_narrow_end() {
         quad(0, [1.0, 0.0, 0.0], straight),
         quad(1, [-1.0, 0.0, 0.0], sloped),
     ];
-    let gap = narrowest_gap(&part(slot), 1.0, None).expect("a gap");
+    let gap = narrowest_gap(&part(slot.clone()), 1.0, None).expect("a gap");
+    assert!(gap.mm > 0.2 && gap.mm < 1.0, "{}", gap.mm);
+    // On a large part, where one place covers the whole slot, it is still the narrow end.
+    let mut large = box_faces([0.0, 0.0, -40.0], [300.0, 300.0, -20.0], 2, false);
+    large.extend(slot);
+    let gap = narrowest_gap(&part(large), 1.0, None).expect("a gap");
     assert!(gap.mm > 0.2 && gap.mm < 1.0, "{}", gap.mm);
 }
 
@@ -259,6 +264,52 @@ fn a_small_face_of_a_large_part_is_sampled_more_finely() {
     assert_eq!(gap.faces, [1, 6]);
 }
 
+/// Upright fins 300 mm long over a large plate, `gaps` mm apart, each 1 mm thick.
+fn comb(gaps: &[f64]) -> Vec<Face> {
+    let mut faces = box_faces([0.0, 0.0, -30.0], [300.0, 300.0, -10.0], 0, false);
+    let mut x = 100.0;
+    for (i, gap) in [0.0].iter().chain(gaps).enumerate() {
+        x += gap;
+        faces.extend(box_faces(
+            [x, 0.0, 0.0],
+            [x + 1.0, 300.0, 10.0],
+            6 * (i + 1),
+            false,
+        ));
+        x += 1.0;
+    }
+    faces
+}
+
+/// On a large part one place reaches over several slots. The narrow slot between wider ones is
+/// still the answer: its own rays agree, and the many rays of the wide slots do not outvote them.
+#[test]
+fn a_narrow_slot_between_wider_ones_is_not_outvoted() {
+    let gap = narrowest_gap(&part(comb(&[4.0, 4.0, 0.1, 4.0, 4.0])), 1.0, None).expect("a gap");
+    assert!((gap.mm - 0.1).abs() < 0.001, "{}", gap.mm);
+    // The right side of the third fin and the left side of the fourth.
+    assert_eq!(gap.faces, [23, 28]);
+    let even = narrowest_gap(&part(comb(&[4.0; 5])), 1.0, None).expect("a gap");
+    assert!((even.mm - 4.0).abs() < 0.001, "{}", even.mm);
+}
+
+/// With a space that the board closes, only what lies under the part is left out: the 2 mm
+/// between the legs under the slab. The 3 mm slot beside it is open at the top, and is kept.
+#[test]
+fn a_slot_that_is_open_at_the_top_is_kept_beside_a_space_that_the_board_closes() {
+    let mut faces = box_faces([0.0, 0.0, 10.0], [40.0, 40.0, 15.0], 0, false);
+    faces.extend(box_faces([0.0; 3], [5.0, 40.0, 10.0], 6, false));
+    faces.extend(box_faces([7.0, 0.0, 0.0], [12.0, 40.0, 10.0], 12, false));
+    faces.extend(box_faces([60.0, 0.0, 0.0], [65.0, 40.0, 15.0], 18, false));
+    faces.extend(box_faces([68.0, 0.0, 0.0], [73.0, 40.0, 15.0], 24, false));
+    let table = part(faces);
+    let free = narrowest_gap(&table, 1.0, None).expect("a gap");
+    assert!((free.mm - 2.0).abs() < 0.001, "{}", free.mm);
+    let on_board = narrowest_gap(&table, 1.0, Some([0.0, 0.0, 1.0])).expect("a gap");
+    assert!((on_board.mm - 3.0).abs() < 0.001, "{}", on_board.mm);
+    assert_eq!(on_board.faces, [23, 28]);
+}
+
 /// A part that was read as one surface has one face for everything: the groove of the ring is
 /// still found, at that face.
 #[test]
@@ -327,4 +378,5 @@ fn a_round_hole_is_held_against_a_wider_gap() {
     let want = format!("wider than the {:.2} mm", plates * (32.0_f64 / 12.0).sqrt());
     let lines = text(&c);
     assert!(lines.contains(&want), "no {want:?} in {lines}");
+    assert!(lines.contains("This is an estimate. It is a round hole."));
 }

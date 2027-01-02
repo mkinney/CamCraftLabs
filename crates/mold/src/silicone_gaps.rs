@@ -7,7 +7,7 @@
 //! the ratio of the two textbook speeds of slow flow, in a round tube (Hagen-Poiseuille,
 //! g rho d2 / 32 mu) and between two plates (g rho w2 / 12 mu).
 
-use crate::catalog::tr;
+use crate::catalog::{t, tr};
 use crate::hit::face_list;
 use crate::sample::{WALL_OPPOSITE, dist, samples, spacing_for};
 use crate::silicone_check::Facts;
@@ -22,6 +22,8 @@ const NEAR: f64 = 1.5;
 /// A place needs this many rays that meet a face which looks back (our own cut): one ray alone
 /// can be a flaw of the mesh.
 const LEAST: usize = 3;
+/// Rays of one place agree when the longest is at most this many times the shortest (our own cut).
+const AGREE: f64 = 1.25;
 /// The most faces that a line names.
 const MOST_FACES: usize = 6;
 /// The ray starts this far off the surface, mm.
@@ -33,13 +35,16 @@ const WELD_MM: f64 = 1e-6;
 const SMALL: f64 = 16.0;
 /// About this many samples for such a face.
 const FINE: f64 = 24.0;
+/// About this many finer samples in all, so that a part with very many small faces stays quick:
+/// each face then gets fewer, and none when that would be fewer than a place needs.
+const FINE_ALL: f64 = 6000.0;
 /// A round hole fills like a gap between plates that is this much narrower: sqrt(32 / 12).
 const TUBE: f64 = 1.632_993_161_855_452;
 
 /// The narrowest space of the part.
 #[derive(Debug, Clone, Serialize)]
 pub struct NarrowGap {
-    /// The width of the space, mm: the median of the rays of its place.
+    /// The width of the space, mm: the middle one of the shortest rays of its place that agree.
     pub mm: f64,
     /// The faces on both sides of it.
     pub faces: Vec<usize>,
@@ -105,23 +110,30 @@ fn fine_samples(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
     for t in &mesh.tris {
         by_face.entry(t.face).or_default().push(*t);
     }
+    let area = |tris: &Vec<Tri>| tris.iter().map(|t| t.area).sum::<f64>();
+    let is_small = |a: f64| a > 0.0 && a < SMALL * spacing * spacing;
+    let small: Vec<(f64, Vec<Tri>)> = by_face.into_values().map(|t| (area(&t), t)).collect();
+    let small: Vec<(f64, Vec<Tri>)> = small.into_iter().filter(|f| is_small(f.0)).collect();
+    let each = FINE.min(FINE_ALL / small.len().max(1) as f64);
     let mut out = samples(mesh, spacing);
-    for tris in by_face.into_values() {
-        let area: f64 = tris.iter().map(|t| t.area).sum();
-        if area > 0.0 && area < SMALL * spacing * spacing {
-            let small = Mesh {
-                tris,
-                ..Mesh::default()
-            };
-            out.extend(samples(&small, (area / FINE).sqrt()));
-        }
+    if each < LEAST as f64 {
+        return out;
+    }
+    for (area, tris) in small {
+        let face = Mesh {
+            tris,
+            ..Mesh::default()
+        };
+        let fine = samples(&face, (area / each).sqrt());
+        out.extend(fine.into_iter().take(4 * each as usize));
     }
     out
 }
 
 /// The outward rays of the samples that meet a face which looks back at them. A ray out of a
-/// closed void is left out, and with `board_up` one that stands over the board too: its middle
-/// sees the board straight below, so it can lie in the space that the board closes.
+/// closed void is left out, and with `board_up` one that stands under the part and over the board
+/// too: its middle sees the part straight above and the board straight below, so it can lie in the
+/// space that the board closes. A hole that is open at the top sees no part above, and is kept.
 fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
     let voids = void_tris(mesh);
     let mut out = Vec::new();
@@ -143,7 +155,9 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
         }
         let mm = t + OFF_MM;
         let middle = add(sm.p, scale(sm.n, mm / 2.0));
-        if board_up.is_some_and(|up| mesh.hit(middle, scale(up, -1.0)).is_none()) {
+        let closed =
+            |up: V| mesh.hit(middle, scale(up, -1.0)).is_none() && mesh.hit(middle, up).is_some();
+        if board_up.is_some_and(closed) {
             continue;
         }
         out.push(Ray {
@@ -156,11 +170,12 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
     out
 }
 
-/// The narrowest space of the part: of every place with at least [`LEAST`] rays near one another,
-/// the one whose median ray is the shortest. `board_up` is the way up of the silicone pour when the
-/// board closes a space under the master: what stands over the board is then left out. None for a
-/// part whose faces look at no other face, such as a block or a ball, and when no place has that
-/// many rays.
+/// The narrowest space of the part. A place is the rays near one ray; its width is that of the
+/// shortest [`LEAST`] rays in it that agree, so that a narrow slot beside wider ones is not lost
+/// among their rays, and one stray ray still sets no number. The narrowest place wins. `board_up`
+/// is the way up of the silicone pour when the board closes a space under the master: what the
+/// board closes is then left out. None for a part whose faces look at no other face, such as a
+/// block or a ball, and when no place has that many rays that agree.
 pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<NarrowGap> {
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() || !(spacing.is_finite() && spacing > 0.0) {
@@ -174,42 +189,44 @@ pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<N
     for (i, r) in rays.iter().enumerate() {
         grid.entry(cell(r.p)).or_default().push(i);
     }
+    // The rays near `r`, as (length, index), shortest first.
     let place = |r: &Ray| {
         let c = cell(r.p);
-        let mut all: Vec<usize> = Vec::new();
+        let mut all: Vec<(f64, usize)> = Vec::new();
         for dx in -1..=1 {
             for dy in -1..=1 {
                 for dz in -1..=1 {
                     let list = grid.get(&[c[0] + dx, c[1] + dy, c[2] + dz]);
-                    let close = |i: &&usize| rays.get(**i).is_some_and(|o| dist(o.p, r.p) <= near);
-                    all.extend(list.into_iter().flatten().filter(close));
+                    let close = |i: &usize| {
+                        let o = rays.get(*i).filter(|o| dist(o.p, r.p) <= near)?;
+                        Some((o.mm, *i))
+                    };
+                    all.extend(list.into_iter().flatten().filter_map(close));
                 }
             }
         }
+        all.sort_by(|a, b| a.0.total_cmp(&b.0));
         all
     };
-    let median = |place: &[usize]| {
-        let mut mm: Vec<f64> = place
-            .iter()
-            .filter_map(|i| Some(rays.get(*i)?.mm))
-            .collect();
-        mm.sort_by(f64::total_cmp);
-        mm.get(mm.len() / 2).copied()
+    // The shortest rays of a place that agree, when there are enough of them.
+    let agreed = |place: Vec<(f64, usize)>| {
+        let agree = |i: &usize| {
+            let (low, far) = (place.get(*i)?.0, place.get(*i + LEAST - 1)?.0);
+            (far <= low * AGREE).then_some(low)
+        };
+        let (first, low) = (0..place.len()).find_map(|i| Some((i, agree(&i)?)))?;
+        let group = place.iter().skip(first).take_while(|r| r.0 <= low * AGREE);
+        let group: Vec<usize> = group.map(|r| r.1).collect();
+        let middle = rays.get(*group.get(group.len() / 2)?)?;
+        Some((middle, group))
     };
-    let places = rays.iter().map(|r| (r, place(r)));
-    let (centre, place, mm) = places
-        .filter(|(_, place)| place.len() >= LEAST)
-        .filter_map(|(r, place)| {
-            let mm = median(&place)?;
-            Some((r, place, mm))
-        })
-        .min_by(|a, b| a.2.total_cmp(&b.2))?;
+    let places = rays.iter().filter_map(|r| agreed(place(r)));
+    let (centre, place) = places.min_by(|a, b| a.0.mm.total_cmp(&b.0.mm))?;
+    let mm = centre.mm;
     let sides = || place.iter().filter_map(|i| rays.get(*i));
-    // The faces that most rays of the place start on or meet, so that both sides are named.
+    // The faces that most of those rays start on or meet, so that both sides are named.
     let mut count: BTreeMap<usize, usize> = BTreeMap::new();
-    // Only the rays that are about as long as the width: a longer one is of a wider space beside.
-    let narrow = sides().filter(|r| r.mm <= mm * 1.25);
-    for id in narrow.flat_map(|r| [r.face, r.met]) {
+    for id in sides().flat_map(|r| [r.face, r.met]) {
         *count.entry(id).or_default() += 1;
     }
     let mut faces: Vec<(usize, usize)> = count.into_iter().collect();
@@ -269,5 +286,11 @@ pub fn wall(facts: &Facts) -> Option<String> {
 
 /// The line of the narrowest space of the part, for the silicone.
 pub fn gap(facts: &Facts) -> Option<String> {
-    facts.narrow_gap.as_ref().map(|g| gap_line(g, facts))
+    let gap = facts.narrow_gap.as_ref()?;
+    let line = gap_line(gap, facts);
+    let known = facts.silicone.gap_under_mm.is_some() || facts.silicone.estimate.is_some();
+    match gap.round && known {
+        true => Some(format!("{line} {}", t("silicone.check.gap.round"))),
+        false => Some(line),
+    }
 }
