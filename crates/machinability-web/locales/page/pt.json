@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Tamanho do material bruto: informe três números X, Y, Z em mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Curso da máquina: informe três números X, Y, Z em mm",
 "Vise or fixture height: give a number in mm": "Altura da morsa ou do dispositivo de fixação: informe um número em mm",
-"Tool length: give a number in mm": "Comprimento da ferramenta: informe um número em mm"
+"Tool length: give a number in mm": "Comprimento da ferramenta: informe um número em mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "O <1>plugin Machinability</1> para o SolidCraft foi lançado. Esta página usa o código mais recente, que pode estar à frente da versão lançada. Os resultados podem estar errados, portanto confira-os.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Um suporte para um motor pequeno antes da verificação: uma placa com cantos arredondados, um bolsão escalonado com um furo, quatro furos escareados para parafusos, dois furos roscados e um rasgo.",
+"Your part": "Sua peça",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "O mesmo suporte. Há um anel em volta do bolsão escalonado, e as paredes do bolsão são azuis: uma fresa redonda não consegue fazer os oito cantos vivos entre elas.",
+"Hard to mill: square corners": "Difícil de fresar: cantos vivos",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "O mesmo suporte depois da correção. Os oito cantos do bolsão agora são arredondados: estão verdes, com um anel verde em volta do bolsão.",
+"Fixed with one click": "Corrigido com um clique",
+"An example part of ours, with the real finding of this check and its real fix.": "Uma peça de exemplo nossa, com o achado real desta verificação e a correção real."
 }

@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Размер на заготовката: задайте три числа X, Y, Z в mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Ход на машината: задайте три числа X, Y, Z в mm",
 "Vise or fixture height: give a number in mm": "Височина на менгемето или приспособлението: задайте число в mm",
-"Tool length: give a number in mm": "Дължина на инструмента: задайте число в mm"
+"Tool length: give a number in mm": "Дължина на инструмента: задайте число в mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плъгинът Machinability</1> за SolidCraft е публикуван. Тази страница използва най-новия код, който може да изпреварва публикуваната версия. Резултатите може да са грешни, затова ги проверявайте.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Стойка за малък двигател преди проверката: плоча със заоблени ъгли, стъпаловиден джоб с отвор, четири зенкеровани отвора за винтове, два резбови отвора и канал.",
+"Your part": "Вашият детайл",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Същата стойка. Около стъпаловидния джоб има пръстен, а стените на джоба са сини: кръгла фреза не може да направи осемте прави ъгъла между тях.",
+"Hard to mill: square corners": "Трудно за фрезоване: прави ъгли",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Същата стойка след корекцията. Осемте ъгъла на джоба вече са заоблени: те са зелени, със зелен пръстен около джоба.",
+"Fixed with one click": "Коригирано с едно щракване",
+"An example part of ours, with the real finding of this check and its real fix.": "Наш примерен детайл с истинска забележка от тази проверка и истинската ѝ корекция."
 }

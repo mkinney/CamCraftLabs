@@ -7,11 +7,13 @@
 // - translate="no": stays English (a name, a source). data-code: a script writes it (i18n.js live);
 //   data-code="all": its attributes too.
 // - data-t: a text with data in it: each number of it is {1}, {2} ... (the table of the presses).
-// - The attributes of ATTRIBUTES are texts too.
+// - The attributes of ATTRIBUTES are texts too. A number alone is no text.
+// The site build adds its bar, its line, its picture and its build commit to the page: these are read too.
 
 import { has, rich, t } from "./i18n.js";
 
-const ATTRIBUTES = ["title", "aria-label", "placeholder", "label", "data-label", "data-drop"];
+const ATTRIBUTES = ["title", "aria-label", "alt", "placeholder", "label", "data-label", "data-drop", "data-to-dark", "data-to-light"];
+const LETTERS = /[a-z]{2}/i;
 const NUMBER = /\d(?:[\d.,/-]*\d)?/g;
 
 const wordsIn = (e) => e.textContent.trim() !== "";
@@ -55,7 +57,7 @@ export function readPage(root, title = null) {
     if (e.getAttribute("translate") === "no" || e.dataset.code === "all" || e.localName === "script") return;
     for (const name of ATTRIBUTES) {
       const english = e.getAttribute(name);
-      if (english && /[a-z]{2}/i.test(english)) writers.push(() => e.setAttribute(name, t(english)));
+      if (english && LETTERS.test(english)) writers.push(() => e.setAttribute(name, t(english)));
     }
     if (e.hasAttribute("data-code")) return;
     if (e.hasAttribute("data-t")) {
@@ -77,6 +79,7 @@ export function readPage(root, title = null) {
       return;
     }
     const { text, parts, before, after } = sentence(e);
+    if (!LETTERS.test(text)) return;
     writers.push(() => {
       e.replaceChildren(...before, ...rich(text, parts), ...after);
       marked(e, text);

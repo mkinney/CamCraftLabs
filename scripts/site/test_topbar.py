@@ -110,10 +110,10 @@ class TopBarSiteTests(unittest.TestCase):
                 self.assertEqual(html.count("<nav"), html.count("</nav>"))
                 bar = tb.bar_of(html)
                 up = "../" * (len(rel.parts) - 1)
-                for tool_id, label, _, _ in tools:
+                for tool_id, label, _, _, words in tools:
                     href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
                     self.assertIn(f'<a href="{href}"', bar)
-                    self.assertIn(f">{label}</a>", bar)
+                    self.assertIn(f">{tb.said(label, words)}</a>", bar)
                 self.assertIn(f'href="{up or "./"}"', bar)
                 self.assertIn('href="https://github.com/mkinney/CamCraftLabs"', bar)
                 # The bar comes first in the body, before the line of the page, if it has one.
@@ -147,7 +147,7 @@ class TopBarSiteTests(unittest.TestCase):
 
     def test_the_current_tool_is_marked(self):
         def current(rel):
-            return re.findall(r'<a href="[^"]*"([^>]*)>([^<]+)</a>', tb.bar_of((self.out / rel).read_text()))
+            return re.findall(r'<a href="[^"]*"([^>]*)>(?:<span translate="no">)?([^<]+)(?:</span>)?</a>', tb.bar_of((self.out / rel).read_text()))
 
         marks = {label: attrs for attrs, label in current("machinability/index.html")}
         self.assertEqual(marks["machinability"], ' aria-current="page"')
@@ -178,13 +178,13 @@ class TopBarUnitTests(unittest.TestCase):
     def test_a_new_web_tool_shows_on_every_page(self):
         reg = {"tool": [{"id": "a", "row": "a", "web": True}, {"id": "b", "row": "b"}, {"id": "nc-sim", "row": "nc-sim", "label": "nc sim", "web": True}]}
         tools = tb.web_tools(reg)
-        self.assertEqual(tools, [("a", "a", "help", ""), ("nc-sim", "nc sim", "help", "")])
+        self.assertEqual(tools, [("a", "a", "help", "", False), ("nc-sim", "nc sim", "help", "", False)])
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             build(out, tools)
             for page in out.rglob("*.html"):
                 up = "../" * (len(page.relative_to(out).parts) - 1)
-                self.assertIn(f'<a href="{up}nc-sim/">nc sim</a>', tb.bar_of(page.read_text()))
+                self.assertIn(f'<a href="{up}nc-sim/"><span translate="no">nc sim</span></a>', tb.bar_of(page.read_text()))
             self.assertEqual(tb.problems(out, tools), [])
             self.assertTrue(tb.problems(out, [*tools, tb.Entry("run-sheet", "run sheet")]))
 
@@ -213,14 +213,14 @@ class TopBarUnitTests(unittest.TestCase):
     def test_the_menu_has_groups_and_nc2sc_under_its_name(self):
         """CamCraftLabs#1258: named groups, and the longer text of nc2sc as the title of its link."""
         bar = tb.render(Path("index.html"), tb.web_tools())
-        groups = re.findall(r'<li class="labs-group"><span class="labs-group-name" id="([^"]+)">([^<]+)</span>\n'
+        groups = re.findall(r'<li class="labs-group"><span class="labs-group-name" id="([^"]+)">(?:<span translate="no">)?([^<]+)(?:</span>)?</span>\n'
                             r'<ul aria-labelledby="([^"]+)">(.*?)</ul></li>', bar, re.S)
-        self.assertEqual([(name, re.findall(r">([^<]+)</a>", links)) for _, name, _, links in groups], [
+        self.assertEqual([(name, re.findall(r">([^<]+)(?:</span>)?</a>", links)) for _, name, _, links in groups], [
             ("Check a program", ["nc-lint", "post checker", "nc2sc"]), ("Check a part", ["machinability", "moldability"]),
             ("Shop drawings", ["pdf2sc"]), ("SolidCraft", ["plugins"]), ("Language", ["translations", "glossary"]), ("Help", ["formulas", "support"])])
         self.assertTrue(all(own == by for own, _, by, _ in groups))
-        self.assertIn('<a href="nc2sc/" title="G-code to SolidCraft">nc2sc</a>', bar)
-        self.assertIn('<a href="pdf2sc/" title="Mark the dimensions of a shop drawing">pdf2sc</a>', bar)
+        self.assertIn('<a href="nc2sc/" title="G-code to SolidCraft"><span translate="no">nc2sc</span></a>', bar)
+        self.assertIn('<a href="pdf2sc/" title="Mark the dimensions of a shop drawing"><span translate="no">pdf2sc</span></a>', bar)
         with self.assertRaises(tb.TopbarError):
             tb.web_tools({"tool": [{"id": "a", "row": "a", "web": True, "menu": "x"}]})
 
@@ -239,12 +239,13 @@ class TopBarUnitTests(unittest.TestCase):
         self.assertIn('<button id="labs-menu" class="labs-menu" type="button" aria-expanded="false" aria-controls="labs-tools">', bar)
         self.assertIn('id="labs-tools"', bar)
         self.assertIn('aria-label="Switch to dark theme"', bar)
+        self.assertIn('data-to-dark="Switch to dark theme" data-to-light="Switch to light theme"', bar)
         self.assertNotIn("$", bar)
         css = (HERE / "topbar.css").read_text(encoding="utf-8")
         self.assertNotRegex(css, r"position:\s*(fixed|sticky|absolute)")
         self.assertIn(":focus-visible", css)
         js = (HERE / "topbar.js").read_text(encoding="utf-8")
-        for want in ("Switch to ${", "aria-expanded", "localStorage", "prefers-color-scheme"):
+        for want in ("dataset.toLight : b.dataset.toDark", "aria-expanded", "localStorage", "prefers-color-scheme"):
             self.assertIn(want, js)
 
     def test_the_links_fold_by_measure_and_the_open_tool_stands_beside_the_button(self):
@@ -257,7 +258,7 @@ class TopBarUnitTests(unittest.TestCase):
                            ("docs/glossary/index.html", "glossary"), ("docs/guide/index.html", "translations")):
             pick = tb.render(Path(page), tools).split('<div class="labs-pick">')[1].split("</div>")[0]
             self.assertIn('id="labs-menu"', pick)
-            self.assertIn(f'<span class="labs-here"><span class="labs-unseen">Open now: </span>{name}</span>', pick)
+            self.assertIn(f'<span class="labs-here"><span class="labs-unseen">Open now:</span> <span translate="no">{name}</span></span>', pick)
         for name in ("topbar.css", "tool_pages.css"):
             css = (HERE / name).read_text(encoding="utf-8")
             for block in re.findall(r"@media[^{]*width[^{]*\{(.*?)\n\}", css, re.S):

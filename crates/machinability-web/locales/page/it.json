@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Dimensioni del grezzo: indicare tre numeri X, Y, Z in mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Corsa della macchina: indicare tre numeri X, Y, Z in mm",
 "Vise or fixture height: give a number in mm": "Altezza della morsa o del dispositivo portapezzo: indicare un numero in mm",
-"Tool length: give a number in mm": "Lunghezza dell'utensile: indicare un numero in mm"
+"Tool length: give a number in mm": "Lunghezza dell'utensile: indicare un numero in mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "Il <1>plugin Machinability</1> per SolidCraft è pubblicato. Questa pagina usa il codice più recente, che può essere più avanti della versione pubblicata. I risultati possono essere sbagliati, quindi controllateli.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Un supporto per un piccolo motore prima del controllo: una piastra con angoli arrotondati, una tasca a gradini con un foro, quattro fori svasati per viti, due fori filettati e un'asola.",
+"Your part": "Il vostro pezzo",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Lo stesso supporto. Un anello circonda la tasca a gradini e le pareti della tasca sono blu: una fresa tonda non può fare gli otto spigoli vivi tra di esse.",
+"Hard to mill: square corners": "Difficile da fresare: spigoli vivi",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Lo stesso supporto dopo la correzione. Gli otto spigoli della tasca ora sono arrotondati: sono verdi, con un anello verde intorno alla tasca.",
+"Fixed with one click": "Corretto con un clic",
+"An example part of ours, with the real finding of this check and its real fix.": "Un nostro pezzo di esempio, con il vero rilievo di questo controllo e la sua vera correzione."
 }

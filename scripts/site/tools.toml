@@ -8,6 +8,8 @@
 #           `row` when it is not given. The bar lists every web tool.
 # `menu`    the group of a web tool in that bar (CamCraftLabs#1258): program, part, drawing, plugins, language or help
 #           (MENU in topbar.py); in a group the tools keep the order of this file. Default: help.
+# `words`   true when `label` is words ("post checker") and not a name ("nc-lint"): a page in another language
+#           translates it (CamCraftLabs#1704).
 # `title`   optional: a longer text for the tool's link in the bar, shown when the pointer is on it.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
 # `state`   optional: the status word when a person sets it (prototype, alpha or pilot), in place of the computed one;
@@ -42,6 +44,7 @@ issues = [27]
 id = "postcheck-web"
 row = "postcheck-web"
 label = "post checker"
+words = true
 group = "check"
 web = true
 menu = "program"
@@ -120,6 +123,7 @@ issues = [20]
 id = "formulas-web"
 row = "formulas-web"
 label = "formulas"
+words = true
 group = "facts"
 web = true
 menu = "help"
@@ -158,6 +162,7 @@ issues = [31]
 id = "support"
 row = "support-tiers"
 label = "support"
+words = true
 group = "review"
 web = true
 menu = "help"

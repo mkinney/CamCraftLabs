@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Dimensions du brut : donnez trois nombres X, Y, Z en mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Course de la machine : donnez trois nombres X, Y, Z en mm",
 "Vise or fixture height: give a number in mm": "Hauteur de l'étau ou du montage d'usinage : donnez un nombre en mm",
-"Tool length: give a number in mm": "Longueur d'outil : donnez un nombre en mm"
+"Tool length: give a number in mm": "Longueur d'outil : donnez un nombre en mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "Le <1>plugin Machinability</1> pour SolidCraft est publié. Cette page utilise le code le plus récent, qui peut être en avance sur la version publiée. Les résultats peuvent être faux, vérifiez-les donc.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Un support pour un petit moteur avant la vérification : une plaque aux coins arrondis, une poche étagée avec un alésage, quatre trous de vis fraisés, deux trous taraudés et une rainure.",
+"Your part": "Votre pièce",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Le même support. Un anneau entoure la poche étagée, et les parois de la poche sont bleues : une fraise ronde ne peut pas faire les huit coins vifs entre elles.",
+"Hard to mill: square corners": "Difficile à fraiser : coins vifs",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Le même support après la correction. Les huit coins de la poche sont maintenant arrondis : ils sont verts, avec un anneau vert autour de la poche.",
+"Fixed with one click": "Corrigé en un clic",
+"An example part of ours, with the real finding of this check and its real fix.": "Une de nos pièces d'exemple, avec le vrai constat de cette vérification et sa vraie correction."
 }

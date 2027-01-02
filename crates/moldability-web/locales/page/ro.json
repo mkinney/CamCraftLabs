@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Mașina pentru următoarea verificare: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Această pagină nu cunoaște mașina „{id}”. Lista conține toate mașinile pe care le cunoaște.",
 "Checked without a press: this page does not know the press \"{id}\".": "Verificat fără mașină: această pagină nu cunoaște mașina „{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "Verificat fără mașina {name}: o mașină de injectat este numai pentru injectare în matriță."
+"Checked without the press {name}: a press is for injection molding only.": "Verificat fără mașina {name}: o mașină de injectat este numai pentru injectare în matriță.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Pluginul Moldability</1> pentru SolidCraft este lansat. Această pagină folosește cel mai nou cod, care poate fi înaintea versiunii lansate. Rezultatele pot fi greșite, așa că verificați-le.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "O cutie cu o fereastră într-un perete, văzută dinspre un colț, cu fețele cu probleme colorate.",
+"The check found:": "Verificarea a găsit:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Verificarea pentru matriță a unei piese exemplu: fețele fără unghi de înclinare și degajarea sunt colorate. Făcută de comanda mold la fiecare generare a site-ului."
 }

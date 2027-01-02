@@ -86,7 +86,7 @@
 }
 .labs-hero-say ul {
   margin: 0;
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 /* The strip of a plugin (strip.css) as the picture of its page. */
 .labs-hero .labs-strip {
@@ -191,13 +191,14 @@
     display: block;
     text-align: center;
     font-size: 0.8rem;
+    hyphens: auto;
   }
   .labs-hero .labs-strip img {
     margin-bottom: 0.3rem;
   }
   .labs-hero .labs-strip li + li::before {
     top: 1.5rem;
-    left: -0.75rem;
+    inset-inline-start: -0.75rem;
     width: 0.5rem;
     height: 0.9rem;
     clip-path: polygon(0 0, 100% 50%, 0 100%);

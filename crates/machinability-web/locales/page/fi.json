@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Aihion koko: anna kolme lukua X, Y, Z, mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Koneen liikealue: anna kolme lukua X, Y, Z, mm",
 "Vise or fixture height: give a number in mm": "Ruuvipuristimen tai kiinnitysvälineen korkeus: anna luku, mm",
-"Tool length: give a number in mm": "Työkalun pituus: anna luku, mm"
+"Tool length: give a number in mm": "Työkalun pituus: anna luku, mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraftin <1>Machinability-lisäosa</1> on julkaistu. Tämä sivu käyttää uusinta koodia, joka voi olla julkaistua versiota edellä. Tulokset voivat olla vääriä, joten tarkista ne.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Pienen moottorin kiinnike ennen tarkistusta: levy, jossa on pyöristetyt kulmat, porrastettu tasku ja siinä reikä, neljä upotettua ruuvinreikää, kaksi kierrereikää ja ura.",
+"Your part": "Sinun osasi",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Sama kiinnike. Porrastetun taskun ympärillä on rengas, ja taskun seinämät ovat sinisiä: pyöreä jyrsin ei pysty tekemään niiden väliin kahdeksaa terävää kulmaa.",
+"Hard to mill: square corners": "Vaikea jyrsiä: terävät kulmat",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Sama kiinnike korjauksen jälkeen. Taskun kahdeksan kulmaa ovat nyt pyöreitä: ne ovat vihreitä, ja taskun ympärillä on vihreä rengas.",
+"Fixed with one click": "Korjattu yhdellä napilla",
+"An example part of ours, with the real finding of this check and its real fix.": "Oma esimerkkiosamme, jossa on tämän tarkistuksen todellinen havainto ja sen todellinen korjaus."
 }

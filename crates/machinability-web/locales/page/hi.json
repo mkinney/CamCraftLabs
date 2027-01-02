@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "स्टॉक का साइज़: mm में तीन संख्याएँ X, Y, Z दें",
 "Machine travel: give three numbers X, Y, Z in mm": "मशीन का ट्रैवल: mm में तीन संख्याएँ X, Y, Z दें",
 "Vise or fixture height: give a number in mm": "वाइस या फिक्सचर की ऊँचाई: mm में एक संख्या दें",
-"Tool length: give a number in mm": "टूल की लंबाई: mm में एक संख्या दें"
+"Tool length: give a number in mm": "टूल की लंबाई: mm में एक संख्या दें",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft के लिए <1>Machinability प्लगइन</1> जारी हो चुका है। यह पेज सबसे नया कोड चलाता है, जो जारी संस्करण से आगे हो सकता है। परिणाम गलत हो सकते हैं, इसलिए उन्हें जाँच लें।",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "जाँच से पहले एक छोटी मोटर का माउंट: गोल कोनों वाली प्लेट, बोर वाली सीढ़ीदार पॉकेट, पेंच के चार काउंटरसिंक छेद, दो चूड़ीदार छेद और एक स्लॉट।",
+"Your part": "आपका पार्ट",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "वही माउंट। उसकी सीढ़ीदार पॉकेट के चारों ओर एक घेरा है और पॉकेट की दीवारें नीली हैं: गोल कटर उनके बीच के आठ नुकीले कोने नहीं बना सकता।",
+"Hard to mill: square corners": "मिलिंग में कठिन: नुकीले कोने",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "सुधार के बाद वही माउंट। पॉकेट के आठों कोने अब गोल हैं: वे हरे हैं और पॉकेट के चारों ओर हरा घेरा है।",
+"Fixed with one click": "एक क्लिक में ठीक",
+"An example part of ours, with the real finding of this check and its real fix.": "हमारा एक उदाहरण पार्ट, इस जाँच की असली टिप्पणी और उसके असली सुधार के साथ।"
 }

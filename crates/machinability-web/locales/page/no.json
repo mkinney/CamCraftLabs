@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Råemnestørrelse: oppgi tre tall X, Y, Z i mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Maskinvandring: oppgi tre tall X, Y, Z i mm",
 "Vise or fixture height: give a number in mm": "Høyde på skrustikke eller fikstur: oppgi et tall i mm",
-"Tool length: give a number in mm": "Verktøylengde: oppgi et tall i mm"
+"Tool length: give a number in mm": "Verktøylengde: oppgi et tall i mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Programtillegget Machinability</1> for SolidCraft er utgitt. Denne siden kjører den nyeste koden, som kan ligge foran utgivelsen. Resultatene kan være feil, så kontroller dem.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Et feste for en liten motor før kontrollen: en plate med runde hjørner, en trinnformet lomme med en boring, fire forsenkede skruehull, to gjengehull og et spor.",
+"Your part": "Din del",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Det samme festet. Det er en ring rundt den trinnformede lommen, og veggene i lommen er blå: en rund fres kan ikke lage de åtte skarpe hjørnene mellom dem.",
+"Hard to mill: square corners": "Vanskelig å frese: skarpe hjørner",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Det samme festet etter rettingen. De åtte hjørnene i lommen er runde nå: de er grønne, med en grønn ring rundt lommen.",
+"Fixed with one click": "Rettet med ett klikk",
+"An example part of ours, with the real finding of this check and its real fix.": "En av våre egne eksempeldeler, med det ekte funnet fra denne kontrollen og den ekte rettingen."
 }

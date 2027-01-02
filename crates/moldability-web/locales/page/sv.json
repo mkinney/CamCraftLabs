@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Maskin för nästa kontroll: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Den här sidan känner inte till maskinen ”{id}”. Listan har varje maskin som den känner till.",
 "Checked without a press: this page does not know the press \"{id}\".": "Kontrollerat utan maskin: den här sidan känner inte till maskinen ”{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "Kontrollerat utan maskinen {name}: en maskin är endast för formsprutning."
+"Checked without the press {name}: a press is for injection molding only.": "Kontrollerat utan maskinen {name}: en maskin är endast för formsprutning.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Insticksprogrammet Moldability</1> för SolidCraft är utgivet. Den här sidan kör den nyaste koden, som kan ligga före den utgivna versionen. Resultaten kan vara fel, så kontrollera dem.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "En låda med ett fönster i en vägg, sedd från ett hörn, med problemytorna i färg.",
+"The check found:": "Kontrollen hittade:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Formkontrollen av en exempeldetalj: ytorna utan släppning och motsläppningen är i färg. Gjord av kommandot mold varje gång webbplatsen byggs."
 }

@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Wtryskarka do następnej kontroli: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Ta strona nie zna wtryskarki „{id}”. Na liście są wszystkie wtryskarki, które zna.",
 "Checked without a press: this page does not know the press \"{id}\".": "Sprawdzono bez wtryskarki: ta strona nie zna wtryskarki „{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "Sprawdzono bez wtryskarki {name}: wtryskarka służy tylko do formowania wtryskowego."
+"Checked without the press {name}: a press is for injection molding only.": "Sprawdzono bez wtryskarki {name}: wtryskarka służy tylko do formowania wtryskowego.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Wtyczka Moldability</1> do SolidCraft jest wydana. Ta strona używa najnowszego kodu, który może wyprzedzać wydaną wersję. Wyniki mogą być błędne, więc je sprawdź.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Pudełko z oknem w jednej ścianie, widziane od naroża, z kolorowymi powierzchniami sprawiającymi problem.",
+"The check found:": "Kontrola znalazła:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Kontrola formowalności przykładowej części: powierzchnie bez pochylenia i podcięcie są kolorowe. Wykonuje ją polecenie mold przy każdym budowaniu witryny."
 }

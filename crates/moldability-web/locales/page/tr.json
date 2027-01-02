@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Sonraki kontrolün makinesi: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Bu sayfa “{id}” makinesini tanımıyor. Listede, tanıdığı tüm makineler vardır.",
 "Checked without a press: this page does not know the press \"{id}\".": "Makine olmadan kontrol edildi: bu sayfa “{id}” makinesini tanımıyor.",
-"Checked without the press {name}: a press is for injection molding only.": "{name} makinesi olmadan kontrol edildi: makine yalnızca enjeksiyon kalıplama içindir."
+"Checked without the press {name}: a press is for injection molding only.": "{name} makinesi olmadan kontrol edildi: makine yalnızca enjeksiyon kalıplama içindir.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft için <1>Moldability eklentisi</1> yayımlandı. Bu sayfa en yeni kodu çalıştırır ve bu kod yayımlanan sürümden ileride olabilir. Sonuçlar yanlış olabilir, bu yüzden onları denetleyin.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Bir duvarında pencere olan bir kutu, köşeden görünüm, sorunlu yüzeyler renkli.",
+"The check found:": "Denetimin buldukları:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Bir örnek parçanın kalıp denetimi: çıkma açısı olmayan yüzeyler ve ters açı renklidir. Sitenin her derlemesinde mold komutuyla yapılır."
 }

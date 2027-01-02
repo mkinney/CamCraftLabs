@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Tamaño de la pieza en bruto: indique tres números X, Y, Z en mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Recorrido de la máquina: indique tres números X, Y, Z en mm",
 "Vise or fixture height: give a number in mm": "Altura del tornillo de banco o del utillaje: indique un número en mm",
-"Tool length: give a number in mm": "Longitud de la herramienta: indique un número en mm"
+"Tool length: give a number in mm": "Longitud de la herramienta: indique un número en mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "El <1>plugin Machinability</1> para SolidCraft está publicado. Esta página usa el código más reciente, que puede ir por delante de la versión publicada. Los resultados pueden ser erróneos, así que compruébelos.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Un soporte para un motor pequeño antes de la comprobación: una placa con esquinas redondeadas, una cajera escalonada con un taladro, cuatro agujeros avellanados para tornillos, dos agujeros roscados y una ranura.",
+"Your part": "Su pieza",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "El mismo soporte. Hay un anillo alrededor de la cajera escalonada y las paredes de la cajera son azules: una fresa redonda no puede hacer las ocho esquinas vivas que hay entre ellas.",
+"Hard to mill: square corners": "Difícil de fresar: esquinas vivas",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "El mismo soporte después de la corrección. Las ocho esquinas de la cajera ahora son redondeadas: son verdes, con un anillo verde alrededor de la cajera.",
+"Fixed with one click": "Corregido con un clic",
+"An example part of ours, with the real finding of this check and its real fix.": "Una pieza de ejemplo nuestra, con el hallazgo real de esta comprobación y su corrección real."
 }

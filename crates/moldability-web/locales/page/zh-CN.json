@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "下次检查使用的注塑机：{name}。",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "本页面没有收录注塑机“{id}”。列表中有已收录的所有注塑机。",
 "Checked without a press: this page does not know the press \"{id}\".": "未按注塑机检查：本页面没有收录注塑机“{id}”。",
-"Checked without the press {name}: a press is for injection molding only.": "未按注塑机 {name} 检查：注塑机仅用于注塑成型。"
+"Checked without the press {name}: a press is for injection molding only.": "未按注塑机 {name} 检查：注塑机仅用于注塑成型。",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "用于 SolidCraft 的 <1>Moldability 插件</1>已发布。本页面运行最新代码，可能比已发布的版本更新。结果可能有误，请自行核对。",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "一个侧壁上开有窗口的盒子，从一角看去，有问题的面以颜色标出。",
+"The check found:": "检查发现：",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "示例零件的模具检查：没有脱模斜度的面和倒扣以颜色标出。每次构建网站时由 mold 命令生成。"
 }

@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-ATTRIBUTES = ('title', 'aria-label', 'placeholder', 'label', 'data-label', 'data-drop')
+ATTRIBUTES = ('title', 'aria-label', 'alt', 'placeholder', 'label', 'data-label', 'data-drop', 'data-to-dark', 'data-to-light')
 NUMBER = re.compile(r'\d(?:[\d.,/-]*\d)?')
 VOID = {'meta', 'link', 'input', 'br', 'img', 'hr'}
 LETTERS = re.compile(r'[a-z]{2}', re.I)
@@ -113,7 +113,7 @@ def html_texts(source: str) -> list[str]:
             out.append(numbered(e.text()))
         elif any(isinstance(n, str) and n.strip() for n in e.nodes) and not any(
                 n.has('data-t') for n in e.nodes if isinstance(n, Element)):
-            out.append(sentence(e))
+            out.extend(x for x in [sentence(e)] if LETTERS.search(x))
         else:
             for n in e.nodes:
                 if isinstance(n, Element):

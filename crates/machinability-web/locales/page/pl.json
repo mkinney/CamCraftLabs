@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Wymiary półfabrykatu: podaj trzy liczby X, Y, Z w mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Przesuw obrabiarki: podaj trzy liczby X, Y, Z w mm",
 "Vise or fixture height: give a number in mm": "Wysokość imadła lub uchwytu obróbkowego: podaj liczbę w mm",
-"Tool length: give a number in mm": "Długość narzędzia: podaj liczbę w mm"
+"Tool length: give a number in mm": "Długość narzędzia: podaj liczbę w mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Wtyczka Machinability</1> do SolidCraft jest wydana. Ta strona używa najnowszego kodu, który może wyprzedzać wydaną wersję. Wyniki mogą być błędne, więc je sprawdź.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Uchwyt małego silnika przed kontrolą: płyta z zaokrąglonymi narożami, stopniowana kieszeń z otworem, cztery pogłębione otwory na śruby, dwa otwory gwintowane i rowek.",
+"Your part": "Twoja część",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Ten sam uchwyt. Wokół stopniowanej kieszeni jest pierścień, a ściany kieszeni są niebieskie: okrągły frez nie wykona ośmiu ostrych naroży między nimi.",
+"Hard to mill: square corners": "Trudne do frezowania: ostre naroża",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Ten sam uchwyt po poprawce. Osiem naroży kieszeni jest teraz zaokrąglonych: są zielone, z zielonym pierścieniem wokół kieszeni.",
+"Fixed with one click": "Poprawione jednym kliknięciem",
+"An example part of ours, with the real finding of this check and its real fix.": "Nasza przykładowa część z prawdziwą uwagą z tej kontroli i jej prawdziwą poprawką."
 }

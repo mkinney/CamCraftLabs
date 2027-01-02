@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Vstřikovací stroj pro příští kontrolu: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Tato stránka nezná vstřikovací stroj „{id}“. V seznamu jsou všechny stroje, které zná.",
 "Checked without a press: this page does not know the press \"{id}\".": "Zkontrolováno bez vstřikovacího stroje: tato stránka nezná stroj „{id}“.",
-"Checked without the press {name}: a press is for injection molding only.": "Zkontrolováno bez stroje {name}: vstřikovací stroj je jen pro vstřikování plastů."
+"Checked without the press {name}: a press is for injection molding only.": "Zkontrolováno bez stroje {name}: vstřikovací stroj je jen pro vstřikování plastů.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Plugin Moldability</1> pro SolidCraft je vydaný. Tato stránka používá nejnovější kód, který může být napřed před vydanou verzí. Výsledky mohou být chybné, proto je kontrolujte.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Krabice s oknem v jedné stěně, pohled z rohu, problémové plochy jsou barevné.",
+"The check found:": "Kontrola našla:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Kontrola ukázkové součásti pro výrobu ve formě: plochy bez úkosu a podkos jsou barevné. Vytváří ji příkaz mold při každém sestavení webu."
 }

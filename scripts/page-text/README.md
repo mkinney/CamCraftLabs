@@ -9,6 +9,8 @@ Write it in English, once:
 - in `index.html`: as it is. An element with words of its own is one text; an element inside it is `<1>...</1>` in the catalog.
 - in a script: `t("Score {score} of 100", { score })`, `tn(n, "{n} place", "{n} places")` for a count, `mark("...")` where a table holds the text, and `rich("See the <1>notes</1>.", [link])` for a sentence with an element in it. Give `say()` and `live()` a function, so that a change of the language writes the text again.
 
+The site build adds texts to both pages too (CamCraftLabs#1704): the top bar (`scripts/site/topbar.py`, `topbar.html`), the line at the top (`sitelib.LINES`), the picture (`heroes.py`, `strips.py`) and the build commit. `page_texts.py` reads them from the functions that write them. A label of the bar that is words and not a name has `words = true` in `tools.toml`. `scripts/site/page-language-test.mjs` looks at the built site.
+
 Then add its translation in each language. The English text is the key, so a changed text needs new translations too.
 
 ```sh

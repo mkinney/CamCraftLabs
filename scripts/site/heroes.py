@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 import strips  # noqa: E402
-from hero_draw import HeroError, headings, part_svg, sketch_svg, text_thumb  # noqa: E402
+from hero_draw import DOT_TITLE, HeroError, headings, part_svg, sketch_svg, text_thumb  # noqa: E402
 
 CSS_NAME = "labs-hero.css"
 # The tool pages that get a picture, in the order of the top bar.
@@ -46,7 +46,12 @@ POSTCHECK_CONTROL = "tormach-pathpilot"
 MACH_PART = "data/machinability/solidcraft/sharp_corner.brep.json"
 MACH_NAME = "sharp_corner"
 MOLD_PART = "data/mold/parts/undercut.brep.json"
-MOLD_NAME = "undercut"
+# What the check finds in it, and what its picture shows. The page of moldability has a language list, so these words
+# have translations (CamCraftLabs#1704): the headings are the titles of these rules, which every plugin catalog has.
+MOLD_RULES = ("MOLD-UNDERCUT", "MOLD-DRAFT", "MOLD-CORNER")
+MOLD_LABEL = "A box with a window in one wall, seen from a corner, with its problem faces in colour."
+MOLD_CAPTION = ("The mold check of an example part: the faces with no draft and the undercut are in colour. "
+                "Made by the mold command on every build of the site.")
 # The tool pages with the strip of their plugin. Moldability keeps its picture: the strip ends with a mold, and only the
 # plugin makes molds, the page does not.
 STRIPS = ("machinability",)
@@ -145,12 +150,19 @@ def formulas_thumb(compute: dict) -> str:
 def part_hero(page: str, label_from: str, name: str, label: str, caption: str) -> str:
     """The first SVG of a `render --page` output, and beside it what the tool found, in the tool's words."""
     svg = part_svg(page, label_from, name)
-    found = headings(svg)
+    return part_figure(svg, headings(svg), label, caption)
+
+
+def part_figure(svg: str, found: list[str], label: str, caption: str) -> str:
+    """The picture SVG with the words LABEL, and the headings FOUND beside it. No role="img" on the whole: the picture
+    says its own words, and the list and the caption are text. A mark of the picture says its heading and not the
+    details of the finding, so each text here is one that the page can show in another language."""
+    svg = re.sub(r'(<svg\b[^>]*\baria-label=")[^"]*', lambda m: m.group(1) + escape(label, quote=True), svg, count=1)
+    svg = DOT_TITLE.sub(lambda m: f"<g><title>{m.group(1).split(': ')[0]}</title>", svg)
     items = "".join(f"<li>{escape(x)}</li>" for x in found)
-    return figure(
-        f'<div class="labs-hero-row">\n{svg}\n<div class="labs-hero-say"><p class="labs-hero-title">The check '
-        f'found:</p>\n<ul>{items}</ul></div>\n</div>',
-        f"{label} The check found: {'; '.join(found)}.", caption)
+    return (f'<figure class="labs-hero">\n<div class="labs-hero-row">\n{svg}\n<div class="labs-hero-say">'
+            f'<p class="labs-hero-title">The check found:</p>\n<ul>{items}</ul></div>\n</div>\n'
+            f"<figcaption>{escape(caption)}</figcaption>\n</figure>")
 
 
 def machinability_hero(cli: str) -> str:
@@ -163,14 +175,17 @@ def machinability_hero(cli: str) -> str:
         "are in colour. Made by the machinability command on every build of the site.")
 
 
+def mold_found() -> list[str]:
+    """The titles of MOLD_RULES."""
+    rules = ROOT / "data/mold/rules"
+    return [json.loads((rules / f"{rule}.json").read_text(encoding="utf-8"))["title"] for rule in MOLD_RULES]
+
+
 def moldability_hero(cli: str) -> str:
-    page = run([cli, "render", MOLD_PART, "--page"])
-    return part_hero(
-        page, "undercut.brep.json", f"the example part {MOLD_NAME}",
-        f"The mold check of the example part {MOLD_NAME}, a box with a window in one wall, with its "
-        "missing draft and its undercut in colour.",
-        f"The mold check of the example part {MOLD_NAME}, a box with a window in one wall: the faces with "
-        "no draft and the undercut are in colour. Made by the mold command on every build of the site.")
+    svg = part_svg(run([cli, "render", MOLD_PART, "--page"]), "undercut.brep.json", "the example part")
+    if headings(svg) != mold_found():
+        raise HeroError(f"the mold check finds {headings(svg)} in {MOLD_PART}: put these rules into MOLD_RULES")
+    return part_figure(svg, mold_found(), MOLD_LABEL, MOLD_CAPTION)
 
 
 def strip_hero(name: str) -> str:

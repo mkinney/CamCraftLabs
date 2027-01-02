@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Maschine für die nächste Prüfung: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Diese Seite kennt die Maschine „{id}“ nicht. Die Liste enthält jede Maschine, die sie kennt.",
 "Checked without a press: this page does not know the press \"{id}\".": "Ohne Maschine geprüft: Diese Seite kennt die Maschine „{id}“ nicht.",
-"Checked without the press {name}: a press is for injection molding only.": "Ohne die Maschine {name} geprüft: Eine Spritzgießmaschine ist nur für das Spritzgießen."
+"Checked without the press {name}: a press is for injection molding only.": "Ohne die Maschine {name} geprüft: Eine Spritzgießmaschine ist nur für das Spritzgießen.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "Das <1>Plugin Moldability</1> für SolidCraft ist veröffentlicht. Diese Seite nutzt den neuesten Code, der weiter sein kann als die Veröffentlichung. Ergebnisse können falsch sein, prüfen Sie sie also.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Ein Kasten mit einem Fenster in einer Wand, von einer Ecke aus gesehen, mit farbigen Problemflächen.",
+"The check found:": "Die Prüfung hat gefunden:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Die Formprüfung eines Beispielteils: Die Flächen ohne Formschräge und die Hinterschneidung sind farbig. Vom Befehl mold bei jedem Bau der Website erstellt."
 }

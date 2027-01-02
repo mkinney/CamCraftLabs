@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Розмір заготовки: вкажіть три числа X, Y, Z у mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Хід осей верстата: вкажіть три числа X, Y, Z у mm",
 "Vise or fixture height: give a number in mm": "Висота лещат або пристосування: вкажіть число в mm",
-"Tool length: give a number in mm": "Довжина інструмента: вкажіть число в mm"
+"Tool length: give a number in mm": "Довжина інструмента: вкажіть число в mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плагін Machinability</1> для SolidCraft випущено. Ця сторінка використовує найновіший код, який може випереджати випуск. Результати можуть бути хибними, тому перевіряйте їх.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Кріплення для невеликого двигуна до перевірки: плита із заокругленими кутами, ступінчаста кишеня з отвором, чотири зенковані отвори під гвинти, два різьбові отвори та паз.",
+"Your part": "Ваша деталь",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Те саме кріплення. Ступінчасту кишеню обведено кільцем, а стінки кишені сині: кругла фреза не може зробити вісім гострих кутів між ними.",
+"Hard to mill: square corners": "Складно для фрези: гострі кути",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Те саме кріплення після виправлення. Вісім кутів кишені тепер заокруглені: вони зелені, а кишеню обведено зеленим кільцем.",
+"Fixed with one click": "Виправлено одним клацанням",
+"An example part of ours, with the real finding of this check and its real fix.": "Наша деталь для прикладу зі справжнім зауваженням цієї перевірки та його справжнім виправленням."
 }

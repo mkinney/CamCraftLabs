@@ -8,7 +8,7 @@
   page_texts.py build <page> <folder>     writes page-<language>.json for the built page (build.sh)
 
 <page> is machinability-web or moldability-web. English is the source and the key: a text is written once, in
-index.html or in a script, and its translations stand in crates/<page>/locales/<file>/<language>.json:
+index.html, in a script or in what the site build adds (scripts/site), and its translations stand in crates/<page>/locales/<file>/<language>.json:
 shared (both pages), page, presses (the table of the presses) and sketches. from-plugin.json names the texts
 that the plugins have already, {English: id}: they are taken from there. README.md has the rest.
 """
@@ -23,9 +23,13 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(Path(__file__).parent), str(ROOT / 'scripts/plugin-text')]
+sys.path[:0] = [str(Path(__file__).parent), str(ROOT / 'scripts/plugin-text'), str(ROOT / 'scripts/site')]
 
+import build_site  # noqa: E402
 import catalog_jobs  # noqa: E402
+import heroes  # noqa: E402
+import sitelib  # noqa: E402
+import topbar  # noqa: E402
 from find_texts import html_texts, read, script_texts, sketch_phrases  # noqa: E402
 from plugin_words import catalogs  # noqa: E402
 
@@ -66,6 +70,14 @@ def presses() -> str:
     return module.html_table(module.presses())
 
 
+def site(page: str) -> str:
+    """What the build of the site adds to the page (CamCraftLabs#1704): the bar, its line, its picture and the build commit."""
+    tool = page.removesuffix('-web')
+    picture = heroes.strip_hero(tool) if tool in heroes.STRIPS else heroes.part_figure(
+        '<svg aria-label=""></svg>', heroes.mold_found(), heroes.MOLD_LABEL, heroes.MOLD_CAPTION)
+    return topbar.render(Path(tool, 'index.html'), topbar.web_tools()) + build_site.top_of_page(tool) + picture + sitelib.build_line('0' * 40)
+
+
 @lru_cache(maxsize=None)
 def collect(page: str) -> tuple[dict[str, list[str]], dict[str, str], list[str]]:
     """({file: texts}, {counted text: its text for one}, lines of a script that go around the catalog)."""
@@ -75,6 +87,7 @@ def collect(page: str) -> tuple[dict[str, list[str]], dict[str, str], list[str]]
         texts += [*found, *counted]
         counts |= counted
         wrong += ['%s: %s' % (path.name, line) for line in around]
+    texts += html_texts(site(page))
     out = {'page': texts}
     if page == 'moldability-web':
         out['presses'] = html_texts(presses())

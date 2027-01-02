@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "अगली जाँच के लिए मशीन: {name}।",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "इस पेज को मशीन “{id}” पता नहीं है। सूची में वे सभी मशीनें हैं जो इसे पता हैं।",
 "Checked without a press: this page does not know the press \"{id}\".": "बिना मशीन के जाँचा गया: इस पेज को मशीन “{id}” पता नहीं है।",
-"Checked without the press {name}: a press is for injection molding only.": "मशीन {name} के बिना जाँचा गया: इंजेक्शन मशीन केवल इंजेक्शन मोल्डिंग के लिए होती है।"
+"Checked without the press {name}: a press is for injection molding only.": "मशीन {name} के बिना जाँचा गया: इंजेक्शन मशीन केवल इंजेक्शन मोल्डिंग के लिए होती है।",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft के लिए <1>Moldability प्लगइन</1> जारी हो चुका है। यह पेज सबसे नया कोड चलाता है, जो जारी संस्करण से आगे हो सकता है। परिणाम गलत हो सकते हैं, इसलिए उन्हें जाँच लें।",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "एक दीवार में खिड़की वाला डिब्बा, कोने से देखा गया, समस्या वाले फ़ेस रंगीन।",
+"The check found:": "जाँच में मिला:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "एक उदाहरण पार्ट की मोल्ड जाँच: बिना ड्राफ्ट वाले फ़ेस और अंडरकट रंगीन हैं। साइट के हर बिल्ड पर mold कमांड से बनती है।"
 }

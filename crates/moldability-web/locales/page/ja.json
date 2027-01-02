@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "次の検査で使う射出成形機：{name}。",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "このページに射出成形機「{id}」は登録されていません。登録されているものはすべて一覧にあります。",
 "Checked without a press: this page does not know the press \"{id}\".": "射出成形機なしで検査しました：このページに射出成形機「{id}」は登録されていません。",
-"Checked without the press {name}: a press is for injection molding only.": "射出成形機 {name} なしで検査しました：射出成形機は射出成形でのみ使います。"
+"Checked without the press {name}: a press is for injection molding only.": "射出成形機 {name} なしで検査しました：射出成形機は射出成形でのみ使います。",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft 用の <1>Moldability プラグイン</1>は公開済みです。このページは最新のコードで動作し、公開版より新しいことがあります。結果が間違っていることもあるため、確認してください。",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "一方の壁に窓がある箱を角から見た図。問題のある面に色が付いています。",
+"The check found:": "検査で見つかったもの：",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "サンプル部品の成形性検査：抜き勾配のない面とアンダカットに色が付いています。サイトをビルドするたびに mold コマンドで作成します。"
 }

@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "毛坯尺寸：请输入以 mm 为单位的三个数值 X、Y、Z",
 "Machine travel: give three numbers X, Y, Z in mm": "机床行程：请输入以 mm 为单位的三个数值 X、Y、Z",
 "Vise or fixture height: give a number in mm": "虎钳或夹具高度：请输入以 mm 为单位的数值",
-"Tool length: give a number in mm": "刀具长度：请输入以 mm 为单位的数值"
+"Tool length: give a number in mm": "刀具长度：请输入以 mm 为单位的数值",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "用于 SolidCraft 的 <1>Machinability 插件</1>已发布。本页面运行最新代码，可能比已发布的版本更新。结果可能有误，请自行核对。",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "检查前的小型电机安装座：一块圆角板，带有含孔的阶梯型腔、四个沉头螺钉孔、两个螺纹孔和一个槽。",
+"Your part": "您的零件",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "同一个安装座。阶梯型腔周围有一个圆环，型腔的壁为蓝色：圆形铣刀无法加工出壁之间的八个直角。",
+"Hard to mill: square corners": "难以铣削：直角",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "修正后的同一个安装座。型腔的八个角现在是圆角：它们为绿色，型腔周围有一个绿色圆环。",
+"Fixed with one click": "一键修正",
+"An example part of ours, with the real finding of this check and its real fix.": "我们的一个示例零件，显示本检查的真实发现及其真实修正。"
 }

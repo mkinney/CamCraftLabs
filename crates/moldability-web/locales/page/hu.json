@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "A következő ellenőrzés gépe: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Ez az oldal nem ismeri ezt a gépet: „{id}”. A listában minden gép szerepel, amelyet ismer.",
 "Checked without a press: this page does not know the press \"{id}\".": "Gép nélkül ellenőrizve: ez az oldal nem ismeri ezt a gépet: „{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "E gép nélkül ellenőrizve: {name}; a fröccsöntő gép csak fröccsöntéshez való."
+"Checked without the press {name}: a press is for injection molding only.": "E gép nélkül ellenőrizve: {name}; a fröccsöntő gép csak fröccsöntéshez való.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "A SolidCraft programhoz készült <1>Moldability bővítmény</1> megjelent. Ez az oldal a legújabb kódot futtatja, amely a kiadás előtt járhat. Az eredmények hibásak lehetnek, ezért ellenőrizze őket.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Doboz, egyik falában ablakkal, sarok felől nézve, a problémás lapok színesek.",
+"The check found:": "Az ellenőrzés ezt találta:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Egy példaalkatrész formázhatósági ellenőrzése: az oldalferdeség nélküli lapok és az alámetszés színesek. A mold parancs készíti a webhely minden felépítésekor."
 }

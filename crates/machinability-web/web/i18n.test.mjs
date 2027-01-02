@@ -138,12 +138,14 @@ test("the texts of a page: sentences with their links, attributes, and the marks
     h("a", { "data-code": "all", "aria-label": "Use this press" }, "Use"),
     h("td", {}, h("span", { "data-t": "" }, "Shot 1,5 to 30 g")),
     h("p", {}, "New words"),
+    h("img", { alt: "A plate" }),
+    h("b", {}, "1"),
   );
   const show = readPage(body);
-  const [p, label, h1, select, use, td, fresh] = body.children;
+  const [p, label, h1, select, use, td, fresh, img, number] = body.children;
   setWords("de", {
     "Drop it": "Ablegen", "Get <1>the plugin</1> with <2/>.": "Mit <2/>: <1>das Plugin</1>.", "Rotary axis": "Drehachse",
-    Press: "Presse", None: "FALSCH", "Use this press": "FALSCH", "Shot {1} to {2} g": "Schuss {1} bis {2} g",
+    Press: "Presse", None: "FALSCH", "Use this press": "FALSCH", "Shot {1} to {2} g": "Schuss {1} bis {2} g", "A plate": "Eine Platte",
   });
   show();
   assert.equal(body.getAttribute("data-drop"), "Ablegen");
@@ -154,6 +156,7 @@ test("the texts of a page: sentences with their links, attributes, and the marks
   assert.deepEqual([select.getAttribute("aria-label"), select.textContent], ["Presse", "None"]);
   assert.deepEqual([use.getAttribute("aria-label"), use.textContent], ["Use this press", "Use"]);
   assert.equal(td.textContent, "Schuss 1,5 bis 30 g");
+  assert.deepEqual([img.getAttribute("alt"), number.textContent, number.lang], ["Eine Platte", "1", undefined], "a number alone is no text");
   assert.deepEqual([fresh.textContent, fresh.lang, p.lang], ["New words", "en", undefined], "a text without a translation is marked as English");
   setWords("en", {});
   show();

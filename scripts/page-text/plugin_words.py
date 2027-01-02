@@ -40,7 +40,7 @@ def short_hash(text: str) -> str:
 
 
 def data_texts() -> dict[str, dict[str, str]]:
-    """The names that the checkers take from data/: the presses and the materials."""
+    """The names that the checkers take from data/: the presses, the titles of the mold rules and the materials."""
     mold, machinability = {}, {}
     for path in sorted((ROOT / 'data/mold/machines').glob('*.json')):
         record = load(path)
@@ -48,6 +48,8 @@ def data_texts() -> dict[str, dict[str, str]]:
         for key, value in record['values'].items():
             if value.get('text'):
                 mold['mold.machine.%s.values.%s.text' % (path.stem, key)] = value['text']
+    for path in sorted((ROOT / 'data/mold/rules').glob('*.json')):
+        mold['mold.rule.%s.title' % path.stem] = load(path)['title']
     materials = load(ROOT / 'data/machinability/materials.json')
     for name, material in materials['materials'].items():
         machinability['machinability.materials.materials.%s.name' % name] = material['name']

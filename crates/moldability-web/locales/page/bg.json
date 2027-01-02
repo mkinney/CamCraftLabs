@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Шприцмашина за следващата проверка: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Тази страница не познава шприцмашината „{id}“. В списъка са всички шприцмашини, които познава.",
 "Checked without a press: this page does not know the press \"{id}\".": "Проверено без шприцмашина: тази страница не познава шприцмашината „{id}“.",
-"Checked without the press {name}: a press is for injection molding only.": "Проверено без шприцмашината {name}: шприцмашина се използва само при шприцване."
+"Checked without the press {name}: a press is for injection molding only.": "Проверено без шприцмашината {name}: шприцмашина се използва само при шприцване.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плъгинът Moldability</1> за SolidCraft е публикуван. Тази страница използва най-новия код, който може да изпреварва публикуваната версия. Резултатите може да са грешни, затова ги проверявайте.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Кутия с прозорец в едната стена, гледана откъм ъгъл, с цветно отбелязани проблемни повърхности.",
+"The check found:": "Проверката намери:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Проверка за леене на примерен детайл: повърхностите без наклон и подсичането са цветни. Създава се от командата mold при всяко изграждане на сайта."
 }

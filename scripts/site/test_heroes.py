@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from math import sqrt
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -166,7 +167,7 @@ class TextHeroes(unittest.TestCase):
 class PartHeroes(unittest.TestCase):
     def test_part_hero_takes_the_first_svg_and_names_the_part(self):
         hero = heroes.part_hero(RENDER_PAGE, "p.brep.json", "the part", "the part", "caption")
-        self.assertIn('aria-label="the part seen from the Iso view, 3 finding(s) marked"', hero)
+        self.assertIn('role="img" aria-label="the part"', hero)
         self.assertNotIn("p.brep.json", hero)
         self.assertNotIn('width=', re.search(r'<svg[^>]*>', hero).group(0))  # the CSS gives the size
         self.assertNotIn("w3.org", hero)  # an SVG in HTML needs no namespace; the page names no other host
@@ -177,7 +178,17 @@ class PartHeroes(unittest.TestCase):
     def test_part_hero_says_what_the_check_found_in_its_words(self):
         hero = heroes.part_hero(RENDER_PAGE, "p.brep.json", "the part", "A part.", "caption")
         self.assertIn("<ul><li>Sharp inside corner</li><li>Thin wall</li></ul>", hero)
-        self.assertIn('aria-label="A part. The check found: Sharp inside corner; Thin wall."', hero)
+        # The picture says its own words and its marks say the headings; the list is text for a screen reader too.
+        self.assertEqual(["A part."], re.findall(r'aria-label="([^"]*)"', hero))
+        self.assertEqual(["Sharp inside corner", "Sharp inside corner", "Thin wall"], re.findall(r"<title>([^<]*)</title>", hero))
+        self.assertNotIn("role=", hero[: hero.index("<svg")])
+
+    def test_the_words_of_the_mold_picture_are_those_that_the_page_translates(self):
+        svg = RENDER_PAGE.replace("p.brep.json", "undercut.brep.json")
+        with mock.patch.object(heroes, "run", return_value=svg), self.assertRaisesRegex(heroes.HeroError, "MOLD_RULES"):
+            heroes.moldability_hero("mold")  # the check finds other things: the catalogs would lack them
+        with mock.patch.object(heroes, "run", return_value=svg), mock.patch.object(heroes, "mold_found", return_value=["Sharp inside corner", "Thin wall"]):
+            self.assertIn(f'aria-label="{heroes.MOLD_LABEL}"', heroes.moldability_hero("mold"))
 
     def test_part_hero_needs_a_marked_finding(self):
         with self.assertRaises(heroes.HeroError):

@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Машина для следующей проверки: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Эта страница не знает машину «{id}». В списке есть все машины, которые она знает.",
 "Checked without a press: this page does not know the press \"{id}\".": "Проверено без машины: эта страница не знает машину «{id}».",
-"Checked without the press {name}: a press is for injection molding only.": "Проверено без машины {name}: машина нужна только для литья под давлением."
+"Checked without the press {name}: a press is for injection molding only.": "Проверено без машины {name}: машина нужна только для литья под давлением.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плагин Moldability</1> для SolidCraft выпущен. Эта страница использует самый новый код, который может опережать выпуск. Результаты могут быть неверными, поэтому проверяйте их.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Коробка с окном в одной стенке, вид со стороны угла, проблемные грани выделены цветом.",
+"The check found:": "Проверка нашла:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Проверка детали-примера на литьё в форму: грани без уклона и поднутрение выделены цветом. Создаётся командой mold при каждой сборке сайта."
 }
