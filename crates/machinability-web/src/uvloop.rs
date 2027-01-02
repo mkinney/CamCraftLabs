@@ -111,6 +111,67 @@ pub fn open_poles(
     (pts, qs)
 }
 
+/// Puts every loop after the first into the first loop's range along each coordinate the surface
+/// repeats on: the loops are unrolled one by one from a point of the first loop, and a loop that
+/// lies further than half a period from that point lands outside the band the face is unrolled
+/// to, where its triangles are dropped and the opening it marks stays covered (a hole into a
+/// cross bore whose seam is on the other side, CamCraftLabs#1650). A loop that already lies
+/// within the range keeps its place; one wider than the range is put as close to it as it can.
+pub fn align(uvs: &mut [Vec<(f64, f64)>], periods: (Option<f64>, Option<f64>)) {
+    if uvs.len() < 2 {
+        return;
+    }
+    for (along_u, period) in [(true, periods.0), (false, periods.1)] {
+        let Some(period) = period.filter(|p| *p > 0.0) else {
+            continue;
+        };
+        // The range of every loop along this coordinate, in one pass of its own, so that no
+        // borrow of `uvs` is left when the loops are shifted below.
+        let ranges: Vec<(f64, f64)> = uvs.iter().map(|lp| loop_range(lp, along_u)).collect();
+        let (lo, hi) = ranges[0];
+        let middle = (lo + hi) / 2.0;
+        for (i, lp) in uvs.iter_mut().enumerate().skip(1) {
+            let (mn, mx) = ranges[i];
+            let centre = (mn + mx) / 2.0;
+            // The whole periods that bring the loop's middle to the first loop's middle, and the
+            // one beside them: the one with the least of the loop outside the range, and of
+            // those the nearest to where the loop was.
+            let near = ((middle - centre) / period).round() as isize;
+            let mut best = (f64::MAX, 0isize);
+            // The whole periods beside the one that brings the middle to the middle, and the
+            // shift of none: a loop that already lies within the range must never be moved.
+            for k in std::iter::once(0isize).chain(near.saturating_sub(1)..=near + 1) {
+                let (a, b) = (mn + k as f64 * period, mx + k as f64 * period);
+                let out = (lo - a).max(0.0) + (b - hi).max(0.0);
+                if out < best.0 - 1e-9 || ((out - best.0).abs() <= 1e-9 && k.abs() < best.1.abs()) {
+                    best = (out, k);
+                }
+            }
+            if best.1 != 0 {
+                let shift = best.1 as f64 * period;
+                for q in lp.iter_mut() {
+                    if along_u {
+                        q.0 += shift;
+                    } else {
+                        q.1 += shift;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The least and the greatest of a loop's `u` (or `v`, when `along_u` is false).
+fn loop_range(lp: &[(f64, f64)], along_u: bool) -> (f64, f64) {
+    let (mut lo, mut hi) = (f64::MAX, f64::MIN);
+    for q in lp {
+        let x = if along_u { q.0 } else { q.1 };
+        lo = lo.min(x);
+        hi = hi.max(x);
+    }
+    (lo, hi)
+}
+
 /// A segment whose (u, v) length is within [`NOISE`] of a whole number of grid steps is that
 /// whole number: rounding noise must not turn a ratio of 1 into 2 parts and put a point half way
 /// along the chord of a boundary step (CamCraftLabs#1081).
