@@ -205,6 +205,9 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, gh: Path | None = None,
     if dm.OLD in moved and index.is_file():  # the pilot is all in the guide: one table for both
         index.write_text(dm.without_pilot(index.read_text(encoding="utf-8")), encoding="utf-8")
     add_above_footer(index, table + ("\n" if dm.OLD in moved else REVIEW_NOTE))
+    for page in (out / dl.SITE / "index.html", index):  # docs_site.py does not know which pages of the guide were read
+        if page.is_file():
+            page.write_text(rv.box(page.read_text(encoding="utf-8"), {pg.lang for pg in pages if pg.read}), encoding="utf-8")
     return [SITE, *written]
 
 

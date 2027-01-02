@@ -134,6 +134,9 @@ What we do with such an issue, when the reader says "Yes" to "Is this your nativ
 2. Build the pages again ([how](../tools/docs-i18n/README.md#run)), at the commit that they have now. A page with every
    segment reviewed has the line "Read by a native speaker" with the last of the days, in its language, in the place of "not
    natively reviewed". The words are in `pilot/docs-full/memory/<lang>/read.jsonl`; a new language needs them too.
+   The box "Unofficial" of `/docs/` and `/docs/review/` then says no longer that no one has reviewed the pages. It says, in
+   English and in each language with a page that was read, that a page which no native speaker has checked says so at its start
+   (`box` in `docs_reviewed.py`; the words are in the same file, and no native speaker has reviewed them).
 3. The pull request says `Fixes #N`, and no page, file or comment names the reader without their yes.
 
 A segment whose English text changes later loses the mark by itself: the memory finds a segment by its English text, so the new

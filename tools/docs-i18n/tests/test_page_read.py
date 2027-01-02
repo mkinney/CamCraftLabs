@@ -55,14 +55,14 @@ class PageRead(test_pipeline.Pipeline):
         self.in_labs('commit', '-q', '-m', 'x')
         return page_read.git(self.labs, 'rev-parse', 'HEAD').decode().strip()
 
-    def build(self):
+    def build(self, *more, out='pilot/docs-full/fi/site'):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(docs_i18n.main([
                 'build', '--repo', self.english, '--ref', 'HEAD', '--path', 'site/content', '--lang', 'fi', '--memory',
-                os.path.join(self.labs, MEMORY), '--out', os.path.join(self.labs, 'pilot/docs-full/fi/site')]), 0)
+                os.path.join(self.labs, MEMORY), '--out', os.path.join(self.labs, out), *more]), 0)
 
-    def built_page(self, name='guide/_index.md'):
-        with open(os.path.join(self.labs, 'pilot/docs-full/fi/site/fi', name), encoding='utf-8') as fh:
+    def built_page(self, name='guide/_index.md', out='pilot/docs-full/fi/site'):
+        with open(os.path.join(self.labs, out, 'fi', name), encoding='utf-8') as fh:
             return fh.read()
 
     def read(self, *more, address='docs/guide/fi/site/guide/'):
@@ -117,6 +117,26 @@ class PageRead(test_pipeline.Pipeline):
         self.assertEqual(code, 0, out)
         self.assertIn('English    %s  Clamp the stock.' % key('Clamp the stock.'), out)
         self.assertEqual(self.reviewed(), {'Stock', 'Turn the spindle on.'})
+
+    def test_a_sentence_of_another_page_that_came_onto_the_page_since_is_not_marked(self):
+        # `Turn it off.` had its record at the version that was read, but on the page spindle: the reader did not see it here
+        self.put('site/content/guide/_index.md', PAGE + '\nTurn it off.\n')
+        self.commit()
+        self.build()
+        code, out = self.read()
+        self.assertEqual(code, 0, out)
+        self.assertIn('4 segments; 3 marked as reviewed, 0 reviewed before, 0 changed since, 1 with a new English text', out)
+        self.assertIn('English    %s  Turn it off.' % key('Turn it off.'), out)
+        self.assertEqual(self.reviewed(), {'Stock', 'Place the stock.', 'Turn the spindle on.'})
+        self.build()
+        self.assertIn('Konekäännös', self.built_page())
+
+    def test_a_description_that_nobody_read_keeps_the_notice_in_the_pages_for_the_project(self):
+        self.read()
+        self.build()
+        self.build('--target', 'project', out='project')
+        self.assertNotIn('Konekäännös', self.built_page())  # the Labs page does not show the description
+        self.assertIn('Konekäännös', self.built_page(out='project'))
 
     def test_english_text_that_changes_after_the_reading_brings_the_notice_back(self):
         self.read()
