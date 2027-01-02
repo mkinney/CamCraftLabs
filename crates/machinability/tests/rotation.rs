@@ -6,6 +6,8 @@
 //! the crate's own analysis.
 
 mod common;
+#[path = "common/laid.rs"]
+mod laid;
 #[path = "common/plates.rs"]
 mod plates;
 #[path = "common/shapes.rs"]
@@ -17,7 +19,7 @@ use machinability::brep::Brep;
 use machinability::geom::dot;
 use machinability::plan::Hold;
 use machinability::settings::six_axes;
-use machinability::{Settings, analyze, drafts};
+use machinability::{Analysis, Settings, analyze, drafts};
 use plates::{gusset, plate, pocketed, pointed, taper};
 use shapes::tray;
 use turned::{about_z, compare, from, has, rated, signature, turn};
@@ -238,6 +240,43 @@ fn a_tool_from_a_side_finds_the_same_when_it_turns_with_the_part() {
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The block of MACH-WASTE follows the side that is up (CamCraftLabs#1663): the tube turned 30
+/// degrees about Z, checked from the right, keeps the share of the block the part really rotated
+/// so that its right side is up keeps, and the two rate the same.
+#[test]
+fn the_waste_block_follows_the_side_that_is_up() {
+    let path = common::data("parts/thin_tube.brep.json");
+    let b = turn(&machinability::reader::load(&path).expect("load"), 30.0);
+    let up = [1.0, 0.0, 0.0];
+    let side = rated(&b, &[up], 0.0);
+    let really =
+        analyze(&path, &laid::upright(&b, up), &from(&[[0.0, 0.0, 1.0]])).expect("analysis");
+    let (base, got) = (signature(&really), signature(&side));
+    if let Some(why) = compare(&base, &got, 0.0) {
+        panic!("side vs really rotated: {why}");
+    }
+    let waste = |a: &Analysis| {
+        a.report
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "MACH-WASTE")
+            .map(|f| f.what.clone())
+    };
+    let side_waste = waste(&side);
+    assert_eq!(side_waste, waste(&really));
+    assert!(side_waste.is_some(), "no MACH-WASTE from the side");
+    // The same job written the other way: the part laid with its top to the right, checked from
+    // +x, is the part as stored checked from the top, with no waste of the block.
+    let from_the_right =
+        analyze(&path, &on_its_side(&b), &from(&[[1.0, 0.0, 0.0]])).expect("analysis");
+    let from_the_top = analyze(&path, &b, &from(&[[0.0, 0.0, 1.0]])).expect("analysis");
+    let (base, got) = (signature(&from_the_top), signature(&from_the_right));
+    if let Some(why) = compare(&base, &got, 0.0) {
+        panic!("laid from +x vs as stored from top: {why}");
+    }
+    assert!(!has(&from_the_right, "MACH-WASTE"));
 }
 
 /// A drafted wall names the tool direction as the settings give it, not as the part's own frame

@@ -1,0 +1,2 @@
+- A part offered all six sides no longer rates worse than the sides it needs: the sharp-corner findings of a side that no setup uses are gone, so a part that can be made from the top and the right stays easy with all six sides (CamCraftLabs#1663).
+- A check from a side measures the stock block ("the part keeps X % of its stock block", MACH-WASTE) about the side that is up: such a part keeps the same share as the part really rotated so, and the two rate the same (CamCraftLabs#1663).

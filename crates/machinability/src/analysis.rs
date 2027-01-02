@@ -171,7 +171,7 @@ pub(crate) fn analyze_on(
     let acc: Access = known.unwrap_or_else(|| access::compute(brep, mesh, s));
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
-    hits.extend(corners::sharp(&rules, brep, mesh, &acc, s));
+    hits.extend(corners::sharp(&rules, brep, mesh, &acc, s, &set));
     let round = radii::check(&rules, brep, mesh, &acc, &set, s);
     hits.extend(round.hits);
     // One look for the floors serves three checks: its probes are a good part of the work on a part

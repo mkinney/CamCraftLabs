@@ -122,3 +122,26 @@ fn slots_in_three_sides_name_the_sides_that_make_it() {
     let blocks = [0, 1, 4, 5].map(|runs| (ups.clone(), runs));
     assert_eq!(named(&blocks), 4);
 }
+
+/// All six sides offered at once (CamCraftLabs#1663): the check plans the same two setups as with
+/// `+z,+x` alone, and a corner that no setup uses is not counted, so the part rates the same and
+/// nothing says "along back".
+#[test]
+fn six_sides_count_no_corner_that_no_setup_uses() {
+    let b = cells::without(SIZE, &[slot([0.0, 0.0, 1.0], 0), slot([1.0, 0.0, 0.0], 1)]);
+    let s = &Settings::default();
+    let two = from(&b, &parse_directions("+z,+x").expect("directions"), s);
+    let six = from(&b, &six_axes(), s);
+    let sharp = |a: &Analysis| {
+        a.report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "MACH-SHARP-CORNER")
+            .count()
+    };
+    assert_eq!(sharp(&two), 0);
+    assert_eq!(sharp(&six), 0, "{}", six.verdict);
+    assert_eq!(six.score, two.score);
+    assert_eq!(six.setup_directions, two.setup_directions);
+    assert!(!stops(&six));
+}
