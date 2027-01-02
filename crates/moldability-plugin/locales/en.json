@@ -178,7 +178,7 @@
   "field.pull": "Pull direction (the way the moving half leaves the part; for a silicone mold, the way up while the silicone is poured)",
   "field.pull_pick": "Flat face (its normal) or straight edge",
   "field.pull_xyz": "Pull direction as x,y,z",
-  "field.room": "Room temperature, C (0 = not given; data sheets are for 23 C)",
+  "field.room": "Room temperature, C (0 = not given; data sheets are for 23 C, Siraya's for 25 C)",
   "field.shutoff_faces": "Shut-off faces of a stepped parting line, as F3,F7 (empty = none)",
   "field.side_actions": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
   "field.silicone": "Silicone of the mold, the layer on the master (silicone mold only)",

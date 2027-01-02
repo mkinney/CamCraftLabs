@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 import docs_lib as dl
 import glossary_data as gd
+import sitelib as sl
 
 TEMPLATE = "translation-feedback.yml"  # in .github/ISSUE_TEMPLATE
 TITLE = "translation feedback: "
@@ -77,7 +78,9 @@ def problems(here: str, lang: str, text: str) -> list[str]:
         return bad + [f'{here}: {len(read)} links "{READ_LABEL}"']
     for url in read:
         got = parse_qs(urlsplit(url).query)
-        about = re.fullmatch(r"(.*) \(version [0-9a-f]{7,40}\)", got.pop("about", [""])[0])
+        about = re.fullmatch(r"(.*) \(version ([0-9a-f]{7,40})\)", got.pop("about", [""])[0])
         if not url.startswith(dl.FORM) or not about or got | {"about": [about.group(1)]} != want | {"text": [READ]}:
             bad.append(f'{here}: "{READ_LABEL}" is not for this page, language and version')
+        elif sl.build_line(about.group(2)) not in text:
+            bad.append(f'{here}: "{READ_LABEL}" names another version than the build commit of the page')
     return bad

@@ -31,7 +31,7 @@ Aseta manifestin arvot ylimmällä tasolla ennen koukkuja. Totuusarvoisten kyvyk
 | `serves` | Konetyypin merkkijono tai taulukko: `mill`, `lathe`, `mill-turn`, `plasma`, `wire_edm`, `sinker_edm`, `waterjet`. Sisäänrakennetuilla on myös rekisteritunniste. |
 | `programUnits` | Tuetut ohjelman yksiköt, yleensä `"mm inch"` tai `"mm"`. Tuumapyyntö edellyttää arvoa `inch`. |
 | `endUnits` | Yksikkösanat, kuten `"G20 G21"` tai `"G700 G710"`; `"note"` tukee niiden sijaan huomautusta. Vaaditaan EndUnits-valintaa varten. |
-| `coolantModes` | Lukee arvon `Coolant` ja kirjoittaa koneen valitun jäähdytysnestekoodin. Ilman sitä muut kuin tulvajäähdytystä koskevat pyynnöt hylätään. |
+| `coolantModes` | Lukee arvon `Coolant` ja kirjoittaa koneen valitun jäähdytyskoodin. Ilman sitä muut kuin tulvajäähdytystä koskevat pyynnöt hylätään. |
 | `afterModes` | Toteuttaa toiminnon `AfterOperation`, mukaan lukien pyydetyt pysäytykset tai kotiasemaan ajot sekä asetuksen vaihdon pysäytykset. |
 | `liveTooling` | Toteuttaa säteittäisen työstön pyörivillä työkaluilla karan C-kulmia käyttäen. |
 | `partInSpindle` | Kirjoittaa jyrsinkoneella osion, jossa kappale on karassa: aihion `G43 H`, työpöydän aseman nollapisteen siirron ja `M3` tai `M4`, ei työkalunvaihtoa, ja X säteenä. |
@@ -150,7 +150,7 @@ Työkiertotyypit ovat `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BO
 | `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Siirron indeksi tai vanha G-koodi sekä asetuksen alkupiste yksikössä mm. |
 | `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Aihion rajat ja sorvauksen pyyhkäisysäde yksikössä mm. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Suunnaltaan käännettyjen X/Y-akselien kirjaimet; WCS:n kiertokulma Z-akselin ympäri asteina; kiertotila `bake` tai `control`. |
-| `Coolant`; `AfterOperation`; `SetupChange` | Lastuamisnestepyyntö, osion lopun toimenpide ja seuraavan asetuksen nimi asetuksen vaihtoa varten. Ilmoittamaton lastuamisneste tarkoittaa tulvajäähdytystä; ilmoittamaton toimenpide tarkoittaa jatkamista. |
+| `Coolant`; `AfterOperation`; `SetupChange` | Jäähdytyspyyntö, osion lopun toimenpide ja seuraavan asetuksen nimi asetuksen vaihtoa varten. Ilmoittamaton jäähdytys tarkoittaa tulvajäähdytystä; ilmoittamaton toimenpide tarkoittaa jatkamista. |
 | `ClearancePlane`, `RetractPlane`, `TopOfStock` | Osion korkeudet mm. |
 | `OperationName`, `OperationKind`, `SetupName`, `ToolOrientation` | Tunnistetiedot ja selitteet; sorvaustyökalun suuntakoodi 1–9 määrittää myös kärjen ohjauspisteen niissä sorvausosioissa, joita se koskee. |
 | `command` | Liike- tai elinkaaritapahtuman nimi. |
@@ -217,7 +217,7 @@ Sovellus tarkistaa dokumentin ennen postprosessorin ajamista. Se hylkää tulost
 | Ohjelman yksikkö / `programUnits` | Valitse tuettu ohjelman yksikkö tai kyseiselle yksikölle testattu postprosessori. |
 | `EndUnits` / `endUnits` | Poista pyydetty yksikön vaihto ohjelman lopussa tai käytä postprosessoria, joka toteuttaa sen. |
 | `Explain G-code is on` | Poista Explain käytöstä tai toteuta tuettu kommenttimuoto. Korjaa virheellinen commentMax tai selitystaulukko. |
-| `does not declare coolantModes` | Käytä Flood-tilaa tai postprosessoria, joka lukee pyydetyn lastuamisnesteen. Myös koneen puuttuva lastuamisnestekoodi täytyy korjata. |
+| `does not declare coolantModes` | Käytä Flood-tilaa tai postprosessoria, joka lukee pyydetyn jäähdytyksen. Myös koneen puuttuva jäähdytyskoodi täytyy korjata. |
 | `does not declare afterModes` | Käytä Continue-toimintoa, valitse sopiva Between setups -tila tai käytä postprosessoria, joka kirjoittaa vaaditun pysäytyksen/kotiinajon. |
 | `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` tai `millSpindleReverse` | Postprosessori ei pysty ilmaisemaan pyydettyä karan/kierteen toimintaa. Valitse testattu postprosessori, joka tukee sitä; älä pelkästään lisää lippua. |
 | `floatingTapping is not declared` / hienoavartamisen siirtymä tai valmius | Käytä postprosessoria, joka toteuttaa kyseisen työkierron. Hienoavartamisessa varmista generoitu sivuttaissiirtymä. Fanuc-postprosessori kirjoittaa koodin `G76` sanan `Q` kanssa vain, kun konetiedostossa ilmoitetaan `spindle.orientation: true` ja `spindle.fine_bore_shift` (`+X`, `-X`, `+Y` tai `-Y`, sen mukaan kuin ohjauksen parametri No. 5101 sen asettaa) ja työvaiheen siirtymä on kyseisen suunnan mukainen. |
@@ -248,7 +248,7 @@ target/debug/post --trace trace.txt --log warnings.txt --units mm example.cps ex
 
 Asennetuissa versioissa komentoa `post` voi kutsua suoraan (Windowsissa `post.exe`). Lisää `--machine path/to/machine.mch` antaaksesi konetiedot. Lisää ilmoitetuille valinnoille `--option key=value`, jonka voi toistaa; työkalu tarkistaa avaimen, tyypin ja arvoalueen. `--units` hyväksyy vain arvon `mm` tai `inch`. `--program <n>` asettaa O-sanan ohjelmanumeron (1–99999) ja `--comment <text>` ohjelman kommentin O-sanan riville. Esimerkiksi `--option airTest=true` tuottaa Haasin ilma-ajotestiohjelman. Kolme sijaintiin perustuvaa tiedostopolkua ovat aina skripti, syötevirta ja tulosteohjelma, tässä järjestyksessä.
 
-Lue `example.nc`, varoitusluettelo ja `trace.txt`. Jäljityslohko nimeää syötetietueen ja sen tuottamat rivit. Suodatetun tietueen kohdalla lukee `(no output)`; otsake- ja lopetuslohkoilla ei ole tietueindeksiä. JavaScript-diagnostiikka viittaa tiedostoon `user.cps` lähdekoodin sijainneilla, joiden numerointi alkaa luvusta 1.
+Lue `example.nc`, varoitusluettelo ja `trace.txt`. Jäljityslohko nimeää syötetietueen ja sen tuottamat rivit. Suodatetun tietueen kohdalla lukee `(no output)`; ohjelman ylätunniste- ja lopetuslohkoilla ei ole tietueindeksiä. JavaScript-diagnostiikka viittaa tiedostoon `user.cps` lähdekoodin sijainneilla, joiden numerointi alkaa luvusta 1.
 
 **Tämä työkalu ei aja asiakirjan tarkistusporttia.** Se kirjoittaa tulosteen ja ilmoittaa onnistumisesta, vaikka moottori raportoisi varoituksia. Yksi poikkeus on: kun `onCommand` suodatti tietueen, työkalu ei kirjoita ohjelmaa ja ilmoittaa epäonnistumisesta. `--allow-swallowed` kirjoittaa vajaan ohjelman; nielty liike jää silti viimeksi kirjoitettuun pisteeseen, ja nielty työkierto alkaa silti reiän kohdalta. Varoitukset menevät stderr-virtaan tai, jos `--log` on annettu, sen kohteeseen, myös tässä epäonnistumisessa, ja myös jäljitys kirjoitetaan. Loki kirjoitetaan vain, kun varoituksia on, joten vanha loki voi olla vanhentunut; käytä jokaisella ajokerralla uusia tiedostopolkuja. Jäsennys-, skripti-, valitsin- ja tiedostovirheet palauttavat epäonnistumisen. Työkalu kirjoittaa ohjelman, lokin ja jäljityksen väliaikaistiedostoon kohteen viereen ja nimeää sen sitten uudelleen kohteen päälle. Jos kirjoitus epäonnistuu, virheilmoitus nimeää tiedoston, ja kyseisessä polussa jo ollut ohjelma säilyy ennallaan: sen nimelle ei jää puoliksi kirjoitettua ohjelmaa. Älä lähetä tätä virheenkorjaustulostetta koneelle tarkistettuna ohjelmana.
 

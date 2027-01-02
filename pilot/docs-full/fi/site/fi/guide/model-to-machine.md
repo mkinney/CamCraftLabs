@@ -22,7 +22,7 @@ Kappale kulkee viiden vaiheen läpi. Jokainen vaihe antaa yhden asian seuraavall
 |---|---|---|---|
 | 1. **CAD** | Piirtää muodon. Se ei tiedä mitään työkaluista eikä koneista. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
 | 2. **CAM** | Määrittää aihion, kappaleen kiinnityksen, työkalut ja työvaiheet. Luo työstöradan ja tarkistaa sen sitten ylileikkausten ja törmäysten varalta. | CamCraft | CL-data (projektin sisällä), tallennetaan `.cc`-tiedostoon |
-| 3. **Post** | Muuntaa neutraalin työstöradan yhden ohjauksen G-koodimurteeksi: koodit, lukumuoto, ohjelman alku, työkalunvaihto, lastuamisneste. | CamCraftin mukana toimitettavat `.cps`-postprosessorit | G-koodi (`.nc` ja muut tiedostopäätteet) |
+| 3. **Post** | Muuntaa neutraalin työstöradan yhden ohjauksen G-koodimurteeksi: sanat, lukumuoto, ohjelman ylätunniste, työkalunvaihto, jäähdytys. | CamCraftin mukana toimitettavat `.cps`-postprosessorit | G-koodi (`.nc` ja muut tiedostopäätteet) |
 | 4. **Ohjaus** | Lukee G-koodia rivi riviltä ja ohjaa moottoreita. Jokainen merkki puhuu omaa murrettaan ja hylkää sen, mitä se ei tunne. | PathPilot, Mach3 ja Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Käynnissä oleva ohjelma ja koneenkäyttäjän määrittämät siirrot |
 | 5. **Machine** | Akselit, kara tai lanka, työkalunvaihtaja, kiertoakselin työpöytä. Koneen koko ja raja-arvot ratkaisevat, mikä on mahdollista. | Tormach, Sienci AltMill, Haas | Lastuja (tai kipinöitä) |
 

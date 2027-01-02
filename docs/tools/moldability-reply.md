@@ -16,6 +16,7 @@ schema numbers. Schema **1** applies to the entry result, inside SolidCraft's
 | `rating.text` | display string; never parse it |
 | `finding_count` | integer, length of `findings` |
 | `findings` | array of the records below |
+| `open` | array of strings, in the language of the panel: each part of the check that could not run or could not judge, as a whole sentence. Empty when the check is whole. With a sentence here the panel says "Not ready: check incomplete" in place of "Ready to make" or "Can be made, but costly"; a finding that must be fixed is still said first. `rating.verdict` does not change with it: the verdict counts the findings alone. Never parse the sentences; test whether the array is empty |
 
 `cannot_be_made` means an unsafe or will-fail finding exists under the selected
 process, material and settings. `ready` is the check's result, not a guarantee
@@ -122,7 +123,7 @@ The findings are RESIN-AIR and RESIN-STRETCH. The reply also has `silicone`:
 | `silicone.silicone_up`, `silicone.fill_up` | three numbers each: up while the silicone is poured, and up while the mold is filled |
 | `silicone.directions` | empty unless `all_directions` was true; else six records, one for each axis: `up` (three numbers), `label` (`+Z`), `pockets` and `air_cm3` (two numbers each: the silicone poured with that axis up, then the mold filled with that axis up; the two do not depend on each other) and `board_cm3` |
 | `silicone.thin_wall` | null for a part with no wall; else `mm`, `faces` (face ids) and `at`: the thinnest wall, as the part check measures a wall |
-| `silicone.amounts` | `part_cm3`; `cast_g`, `silicone_cm3` and `silicone_g`, each a number or null (the weight needs a density, the silicone needs `box_length` and `box_width`) |
+| `silicone.amounts` | `part_cm3`; `cast_g`, `silicone_cm3` and `silicone_g`, each a number or null (the weight needs a density, the silicone needs `box_length` and `box_width`). `silicone_g` is also null for a silicone that carries filler and for a mold of two layers, whose split is not known |
 | `silicone.lines` | display strings; never parse them |
 
 ## Check a silicone mold for another plugin

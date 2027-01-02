@@ -36,6 +36,8 @@ LANES: dict[str, Lane] = {
         events=['pull_request', 'push'],
         pull_request=[
             "tools/docs-i18n/**",
+            "scripts/site/docs_inline.py",
+            "scripts/site/docs_md.py",
             "scripts/glossary/**",
             "data/glossary/**",
             ".github/ISSUE_TEMPLATE/docs-feedback.yml",
@@ -43,6 +45,8 @@ LANES: dict[str, Lane] = {
         ],
         push=[
             "tools/docs-i18n/**",
+            "scripts/site/docs_inline.py",
+            "scripts/site/docs_md.py",
             "scripts/glossary/**",
             "data/glossary/**",
             ".github/ISSUE_TEMPLATE/docs-feedback.yml",

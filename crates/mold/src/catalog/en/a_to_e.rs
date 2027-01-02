@@ -136,6 +136,12 @@ pub const ENTRIES: Entries = &[
              [--process rubber [--hardness SHORE_A]]
       Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
       as a cost with no limit, hardness note); mold make refuses it.
+             [--process resin-silicone --material RESIN [--silicone ID] [--backing ID]
+              [--fill-up turned|same|+z|..|X,Y,Z] [--all-directions]]
+      A silicone mold and what is cast in it (RESIN-AIR, RESIN-STRETCH). --silicone is the
+      silicone on the master and --backing the softer one behind a face coat. --fill-up is the
+      way up while the mold is filled (default turned: turned over after the silicone pour).
+      --all-directions gives the trapped air with each of the six axes up.
   mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below

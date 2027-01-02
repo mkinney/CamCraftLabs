@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Kalıp açılma yönü (hareketli yarının parçadan ayrıldığı yön; silikon kalıp için, silikon dökülürken yukarı bakan yön)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Düz yüz (normali) veya düz kenar"},
   "field.pull_xyz": {"from": "d122544c", "text": "Kalıp açılma yönü, x,y,z olarak"},
-  "field.room": {"from": "6fca3ad9", "text": "Oda sıcaklığı, C (0 = belirtilmemiş; teknik veri sayfaları 23 C içindir)"},
+  "field.room": {"from": "aa48f423", "text": "Oda sıcaklığı, C (0 = belirtilmemiş; teknik veri sayfaları 23 C içindir, Siraya'nınkiler 25 C içindir)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Kademeli ayırma çizgisinin kapama yüzeyleri, F3,F7 gibi (boş = yok)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Yan maçalar: sürgülerin parçadan ayrıldığı, kalıp açılma yönüne dik yönler, +y veya +y;-x gibi (boş = yok)"},
   "field.silicone": {"from": "01023ffc", "text": "Kalıbın silikonu, ana modelin üzerindeki katman (yalnızca silikon kalıp)"},
