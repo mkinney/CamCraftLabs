@@ -44,11 +44,85 @@ pub const UNREAD_SURFACES: [(&str, &str); 5] = [
     ("SURFACE_REPLICA", "surface replica"),
 ];
 
-/// The faces whose surface is a kind that the reader does not take, each with its number and the error
-/// to show. Without it such a file fails with a bare lookup error that names neither the face nor the
-/// kind. The number is the place of the face in the file: shell by shell, in the order of each shell.
-/// The page numbers the faces in the same way when the STEP library drops none (shell_audit.rs).
-pub(crate) fn unread_surfaces(all: &Entities) -> Vec<(usize, String)> {
+/// A face whose surface the reader refuses, named before the conversion tries it.
+pub(crate) struct Refused {
+    /// The place of the face in the file, as [`unread_surfaces`] counts.
+    pub number: usize,
+    /// The surface entity that [`crate::stand_in::planes`] puts a plane in place of.
+    pub entity: u64,
+    /// The error to show, naming the face and why.
+    pub message: String,
+}
+
+/// Why the STEP library refuses a torus surface, in our words, or [`None`] when it reads it
+/// (CamCraftLabs#1656). The library (monstertruck-io, src/step/load/step_types/surface.rs)
+/// refuses a torus whose radii are not positive lengths, a torus that cuts through itself (its
+/// tube radius more than the radius it runs about), and a degenerate torus that names its inner
+/// sheet. The threshold below is the library's own (monstertruck-core, TOLERANCE: 1e-6 of the
+/// two radii together), so the pre-scan marks no torus the library reads; a face the library
+/// leaves out beside this check is named by the count of the faces of the file against the part
+/// (shell_audit.rs).
+fn torus_refusal(kind: &str, args: &str) -> Option<&'static str> {
+    let inner = args.trim().trim_start_matches('(').trim_end_matches(')');
+    let all: Vec<&str> = inner.split(',').map(str::trim).collect();
+    let degenerate = kind == "DEGENERATE_TOROIDAL_SURFACE";
+    // The last fields are the two radii, and for a degenerate torus the sheet to take.
+    let need = if degenerate { 3 } else { 2 };
+    if all.len() < need {
+        return None;
+    }
+    let tail = &all[all.len() - need..];
+    let (Ok(major), Ok(minor)) = (tail[0].parse::<f64>(), tail[1].parse::<f64>()) else {
+        return None;
+    };
+    if degenerate && !matches!(tail[2], ".T." | ".F.") {
+        return None;
+    }
+    if !major.is_finite() || !minor.is_finite() {
+        return Some("its radii are no lengths");
+    }
+    if major <= 0.0 || minor <= 0.0 {
+        return Some("its radii are no positive lengths");
+    }
+    if degenerate && tail[2] == ".F." {
+        return Some("it names the inner sheet of a degenerate torus, which is no surface");
+    }
+    if minor - major > 1e-6 * (major + minor) {
+        return Some(
+            "its tube is fatter than the radius it runs about, so the surface cuts through itself",
+        );
+    }
+    None
+}
+
+/// The error for the faces the reader refuses before the conversion (CamCraftLabs#1656): the
+/// first names the face and why, and the rest say how many faces and where.
+pub(crate) fn error(refused: &[Refused]) -> String {
+    let Some(first) = refused.first() else {
+        return "no face of the file can be read".to_string();
+    };
+    if refused.len() < 2 {
+        return first.message.clone();
+    }
+    let ids: Vec<String> = refused
+        .iter()
+        .map(|r| format!("face {}", r.number))
+        .collect();
+    format!(
+        "{} ({} faces of the file cannot be read: {})",
+        first.message,
+        refused.len(),
+        ids.join(", ")
+    )
+}
+
+/// The faces whose surface the reader does not take, and the tori that the STEP library refuses,
+/// each with its number, the surface entity and the error to show. Without it such a file fails
+/// with a bare lookup error that names neither the face nor the kind, or the library leaves the
+/// face out of the part without a word (CamCraftLabs#1656). The number is the place of the face
+/// in the file: shell by shell, in the order of each shell. The page numbers the faces in the
+/// same way when the STEP library drops none (shell_audit.rs).
+pub(crate) fn unread_surfaces(all: &Entities) -> Vec<Refused> {
     let mut out = Vec::new();
     for (id, face) in shell_faces(all).into_iter().enumerate() {
         // ORIENTED_FACE('name', *, #face, .T.) stands for the face that it names.
@@ -65,11 +139,25 @@ pub(crate) fn unread_surfaces(all: &Entities) -> Vec<(usize, String)> {
         };
         let kind = surface.kind;
         if let Some((_, words)) = UNREAD_SURFACES.iter().find(|(k, _)| *k == kind) {
-            let e = format!(
-                "face {id}: {words} ({kind}) is not supported yet; the page reads planes, cylinders, \
-                 cones, spheres, tori, B-spline surfaces (rational ones too) and swept surfaces"
-            );
-            out.push((id, e));
+            out.push(Refused {
+                number: id,
+                entity: surface.id,
+                message: format!(
+                    "face {id}: {words} ({kind}) is not supported yet; the page reads planes, cylinders, \
+                     cones, spheres, tori, B-spline surfaces (rational ones too) and swept surfaces"
+                ),
+            });
+        } else if matches!(kind, "TOROIDAL_SURFACE" | "DEGENERATE_TOROIDAL_SURFACE")
+            && let Some(why) = torus_refusal(kind, surface.args)
+        {
+            out.push(Refused {
+                number: id,
+                entity: surface.id,
+                message: format!(
+                    "face {id}: the torus of this face is refused by the STEP library ({why}); \
+                     the face is missing from the part"
+                ),
+            });
         }
     }
     out

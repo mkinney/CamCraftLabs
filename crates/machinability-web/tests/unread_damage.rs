@@ -215,11 +215,11 @@ fn others(v: &Value) -> Vec<String> {
 
 /// 300 made-up files with one to three damaged faces, whose right answer is known from what was done to
 /// them. A face whose surface is missing, with nothing else wrong, is CamCraftLabs#1656: such files are
-/// made up too, and only counted.
+/// made up too, and the reader names every face it leaves out.
 #[test]
 fn a_sweep_of_damaged_files_names_the_right_faces_or_refuses() {
     let mut dice = Dice(1630);
-    let (mut rated, mut refused, mut library) = (0, 0, 0);
+    let (mut rated, mut refused) = (0, 0);
     let (mut kept, mut lost) = (0, 0);
     while rated + refused < 300 {
         let (good, n) = made_up(&mut dice);
@@ -242,7 +242,14 @@ fn a_sweep_of_damaged_files_names_the_right_faces_or_refuses() {
         }
         let what = format!("{hurt:?}");
         if hurt.iter().all(|(_, d)| *d == Damage::NoSurface) {
-            library += 1;
+            // The library leaves every damaged face out of the part, and the reader says how many
+            // faces and where (CamCraftLabs#1656).
+            let v = answer(&text);
+            let e = v["error"].as_str().unwrap_or_else(|| panic!("{what}: {v}"));
+            for (k, _) in &hurt {
+                assert!(e.contains(&format!("face {k}")), "{what}: {e}");
+            }
+            refused += 1;
             continue;
         }
         let v = answer(&text);
@@ -284,8 +291,6 @@ fn a_sweep_of_damaged_files_names_the_right_faces_or_refuses() {
         });
         assert!(right, "{what}: {e}");
     }
-    println!(
-        "rated {rated}, refused {refused}, only #1656 {library}; findings kept {kept}, left out {lost}"
-    );
+    println!("rated {rated}, refused {refused}; findings kept {kept}, left out {lost}");
     assert!(rated >= 100 && refused >= 100, "{rated} {refused}");
 }

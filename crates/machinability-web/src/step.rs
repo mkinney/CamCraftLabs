@@ -8,7 +8,8 @@ use crate::chart::normal_at;
 use crate::mesh;
 pub use crate::read_error::ReadError;
 use crate::shell_audit::{self, Kept, Outcome};
-use crate::surfaces::{Entities, bare, shell_faces, surface_name, unread_surfaces};
+use crate::surfaces::{self, Entities, bare, shell_faces, surface_name, unread_surfaces};
+pub use crate::units::unit_scale;
 use crate::{shell_face, stand_in, voids};
 use machinability::brep::{Brep, Edge, UNREAD};
 use machinability::geom::{V, cross, dot, scale};
@@ -30,61 +31,6 @@ pub const MAX_TRIANGLES: usize = 200_000;
 
 pub fn p(x: Point3) -> V {
     [x.x, x.y, x.z]
-}
-
-/// Millimetres per model unit: millimetre files are 1, inch files 25.4, metre files 1000.
-/// Any other length unit (centimetre, foot, ...) is refused: reading it as mm would make every
-/// size, and every finding that depends on size, wrong by that factor.
-pub fn unit_scale(text: &str) -> Result<f64, String> {
-    let up = text.to_ascii_uppercase();
-    let compact: String = up.chars().filter(|c| !c.is_whitespace()).collect();
-    // A conversion-based unit (inch) names the unit; its factor is itself given in mm, so the
-    // SI unit inside it must not be read as the file's unit. Only a conversion-based unit in a
-    // LENGTH_UNIT entity counts: a degree angle unit (PLANE_ANGLE_UNIT) is not a length unit.
-    for (at, _) in compact.match_indices("CONVERSION_BASED_UNIT(") {
-        let start = compact[..at].rfind(';').map_or(0, |i| i + 1);
-        let end = compact[at..].find(';').map_or(compact.len(), |i| at + i);
-        if !compact[start..end].contains("LENGTH_UNIT(") {
-            continue;
-        }
-        let rest = &compact[at + "CONVERSION_BASED_UNIT(".len()..];
-        return if rest.starts_with("'INCH'") {
-            Ok(25.4)
-        } else {
-            let name: String = rest.chars().skip(1).take_while(|c| *c != '\'').collect();
-            Err(format!(
-                "the length unit '{}' is not supported; the page reads millimetre, inch and metre files",
-                name.to_lowercase()
-            ))
-        };
-    }
-    let mut found: Vec<f64> = Vec::new();
-    for part in compact.split("SI_UNIT(").skip(1) {
-        let args = part.split(')').next().unwrap_or("");
-        let Some((prefix, unit)) = args.split_once(',') else {
-            continue;
-        };
-        if unit != ".METRE." {
-            continue; // an angle, area or volume unit
-        }
-        let k = match prefix {
-            ".MILLI." => 1.0,
-            "$" => 1000.0,
-            other => {
-                return Err(format!(
-                    "the length unit SI_UNIT({other},.METRE.) is not supported; the page reads millimetre, inch and metre files"
-                ));
-            }
-        };
-        if !found.contains(&k) {
-            found.push(k);
-        }
-    }
-    match found.as_slice() {
-        [k] => Ok(*k),
-        [] => Err("the STEP file names no length unit".into()),
-        _ => Err("the STEP file names more than one length unit".into()),
-    }
 }
 
 /// Reads the STEP text. Faces that cannot be meshed are an error that names the face, and a part
@@ -168,14 +114,17 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
         );
     }
     // A face on a surface kind that the reader does not take is named with its kind, before
-    // the conversion fails on it with a bare lookup error.
+    // the conversion fails on it with a bare lookup error; a torus that the STEP library refuses
+    // (CamCraftLabs#1656) is named the same way, before the library leaves it out in silence.
     let plain = bare(text);
     let entities = Entities::new(&plain);
     let refused = unread_surfaces(&entities);
-    if let Some((_, e)) = refused.first().filter(|_| !limits.stand_ins) {
-        return Err(e.clone().into());
+    if !limits.stand_ins && !refused.is_empty() {
+        return Err(surfaces::error(&refused).into());
     }
-    let planes = (!refused.is_empty()).then(|| stand_in::planes(text, &plain, &entities));
+    let to_plane: Vec<u64> = refused.iter().map(|r| r.entity).collect();
+    let planes =
+        (!refused.is_empty()).then(|| stand_in::planes(text, &plain, &entities, &to_plane));
     let table = Table::from_step(planes.as_deref().unwrap_or(text))
         .map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
@@ -191,22 +140,50 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
     };
     let mut shells = Vec::new();
     // The faces that the file lists, and those of them that were not read.
-    let (mut listed, mut unread) = (0, refused.clone());
+    let named: Vec<(usize, String)> = refused
+        .iter()
+        .map(|r| (r.number, r.message.clone()))
+        .collect();
+    let (mut listed, mut unread) = (0, named);
+    let mut lost: Vec<(usize, String)> = Vec::new();
     for id in ids {
         let Some(shell) = table.shell.get(&id) else {
             continue;
         };
         let kept = shell_audit::convert(&table, id, shell, listed)?;
         listed += kept.listed;
+        if !kept.lost.is_empty() {
+            // The faces the library leaves out are named below, after every shell has been told.
+            lost.extend(kept.lost);
+            continue;
+        }
         let base = b.faces.len();
         unread.extend(add_shell(&mut b, &kept, k, deflection, limits, &refused)?);
         shells.push((id, base..b.faces.len()));
     }
     // With a face missing (CamCraftLabs#1656) the numbers of the page are not those of the file, and
-    // a face that was not read would be marked as another one.
+    // a face that was not read would be marked as another one. The count is the backstop for a face
+    // the reader leaves out without naming it.
     let all_there = listed == b.faces.len() && listed == shell_faces(&entities).len();
-    if let Some((_, e)) = unread.first().filter(|_| !all_there) {
-        return Err(format!("{e}. {DOUBT}").into());
+    if !all_there {
+        let e = match unread.first() {
+            Some((_, e)) => {
+                let mut e = format!("{e}. {DOUBT}");
+                if !lost.is_empty() {
+                    e.push_str(". ");
+                    e.push_str(&shell_audit::missing_faces(&lost, listed));
+                }
+                e
+            }
+            None if !lost.is_empty() => shell_audit::missing_faces(&lost, listed),
+            None => format!(
+                "the part holds {} faces but the file lists {}: the reader leaves a face out \
+                 without naming it",
+                b.faces.len(),
+                listed
+            ),
+        };
+        return Err(e.into());
     }
     if b.faces.iter().all(|f| f.kind == UNREAD) {
         return Err("no face of the part can be read".into());
@@ -219,14 +196,14 @@ fn read_with(text: &str, deflection: f64, limits: Limits) -> Result<Brep, ReadEr
 pub(crate) type Shell = CompressedShell<Point3, Curve3D, Surface>;
 
 /// Adds the faces and edges of a shell. Gives the faces whose surface does not fit their boundary, each
-/// with its number and the error; `refused` are those of a kind that is not read.
+/// with its number and the error; `refused` are those whose surface is not read.
 fn add_shell(
     b: &mut Brep,
     kept: &Kept,
     k: f64,
     deflection: f64,
     limits: Limits,
-    refused: &[(usize, String)],
+    refused: &[surfaces::Refused],
 ) -> Result<Vec<(usize, String)>, ReadError> {
     let cs = &kept.shell;
     let most = limits.most;
@@ -256,9 +233,9 @@ fn add_shell(
     let (mut unfit, mut first) = (Vec::new(), None);
     for (i, (f, number)) in cs.faces.iter().zip(&kept.numbers).enumerate() {
         let id = base + i;
-        let kind = refused.iter().find(|(n, _)| n == number);
+        let kind = refused.iter().find(|r| r.number == *number);
         let read = match kind {
-            Some((_, e)) => Err((Outcome::Kind, e.clone())),
+            Some(r) => Err((Outcome::Kind, r.message.clone())),
             None => {
                 let alone = kept.listed == 1;
                 shell_face::read(id, (f, alone), (&polylines, &fine), k, tol).map_err(|e| {
