@@ -194,14 +194,21 @@ def reviewed(files: dict[str, dict]) -> set[str]:
 
 
 def save(folder: Path, texts: dict[str, str], done: set[str]) -> None:
+    """Writes the locale files of a language. The `_note` of a file stays while no text of it
+    changed (CamCraftLabs#1690): a file written again with the same texts keeps its review mark,
+    and a file that gains or changes a text carries the "Not reviewed" note again."""
     folder.mkdir(parents=True, exist_ok=True)
     parts: dict[str, dict[str, str]] = {}
     for text_id in sorted(texts):
         parts.setdefault(part(text_id), {})[text_id] = texts[text_id]
     for name, rows in parts.items():
         own = sorted(done & set(rows))
-        body = {'_note': NOTE, **({'_reviewed': own} if own else {}), **rows}
-        with open(folder / (name + '.json'), 'w', encoding='utf-8', newline='\n') as fh:
+        path = folder / (name + '.json')
+        old = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+        kept = {k: v for k, v in old.items() if not k.startswith('_')}
+        note = old.get('_note', NOTE) if kept == rows else NOTE
+        body = {'_note': note, **({'_reviewed': own} if own else {}), **rows}
+        with open(path, 'w', encoding='utf-8', newline='\n') as fh:
             fh.write(json.dumps(body, ensure_ascii=False, indent=2) + '\n')
 
 

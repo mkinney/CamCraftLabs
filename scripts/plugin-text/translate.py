@@ -8,7 +8,10 @@
   cargo test -p moldability-plugin --test translations              # what is wrong with a catalog
 
 A job holds only texts that the catalog lacks or that were made from another English text. A text
-that a native speaker reviewed is never replaced: `merge` refuses it.
+that a native speaker reviewed is never replaced: `merge` refuses it. A merge that adds or changes
+a machine text needs `--by`, which names the model: without it the merge writes nothing for that
+catalog, so a review mark never covers a text that nobody named (CamCraftLabs#1690). A catalog
+that the merge leaves as it is keeps its `_note`, reviewed or not.
 Provenance: our own code; the glossary reader is tools/docs-i18n/glossary.py (CamCraftLabs#768).
 """
 
@@ -178,9 +181,15 @@ def ends(text):
 
 
 def merge(texts, lang, answers, by, root=ROOT):
-    """Puts answer-*.json ({"crate/id": "text"}) in the catalogs; returns what was refused."""
+    """Puts answer-*.json ({"crate/id": "text"}) in the catalogs; returns what was refused.
+
+    The review mark follows the texts (CamCraftLabs#1690): a catalog that gains or changes a
+    machine text loses its "Reviewed" note - with `--by` the note becomes the "Not reviewed" one,
+    and without it the merge writes nothing for that catalog. A catalog that the merge leaves as
+    it is keeps its note, reviewed or not."""
     catalogs = {crate: read(locale(crate, lang, root)) for crate in texts}
     pairs = counted_pairs(texts, lang)
+    changed = {crate: 0 for crate in texts}
     problems = []
     for path in sorted(answers.glob("answer-*.json")):
         for full, text in read(path).items():
@@ -197,13 +206,20 @@ def merge(texts, lang, answers, by, root=ROOT):
             elif catalogs[crate].get(key, {}).get("reviewed"):
                 problems.append(f"{path.name}: {full}: a native speaker reviewed it; not replaced")
             else:
-                catalogs[crate][key] = {"from": source["from"], "text": text}
+                entry = {"from": source["from"], "text": text}
+                if catalogs[crate].get(key) != entry:
+                    changed[crate] += 1
+                catalogs[crate][key] = entry
     for crate, catalog in catalogs.items():
         derived = {f"{base}.{form}" for c, base in pairs if c == crate for form in ("few", "many")}
         for key in [k for k in catalog if k[0] != "_" and k not in texts[crate] and k not in derived]:
             del catalog[key]
         catalog["_language"] = NAMES[lang]
-        if by or "_note" not in catalog:
+        if changed[crate] and not by:
+            problems.append(f"{crate}: {changed[crate]} text(s) are new or changed; without --by the merge "
+                            f"names no model, so nothing was written for {crate} and its review mark stands")
+            continue
+        if changed[crate] or "_note" not in catalog:
             catalog["_note"] = NOTE.format(by=by or "no model named")
         write(locale(crate, lang, root), catalog)
     return problems

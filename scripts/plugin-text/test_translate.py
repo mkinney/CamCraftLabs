@@ -71,6 +71,42 @@ class Translate(unittest.TestCase):
                 self.assertEqual(len(self.merge(answer)), 1)
                 self.assertEqual(len(translate.wanted(TEXTS, "de", self.root)), 4)
 
+    def test_a_changed_text_without_by_writes_nothing_and_keeps_the_mark(self):
+        # CamCraftLabs#1690: a merge that adds or changes a machine text and names no model writes
+        # nothing, so the "Reviewed" note never covers a text nobody named.
+        self.merge(GERMAN)
+        catalog = self.catalog()
+        catalog["_note"] = "Reviewed by a native speaker."
+        translate.write(translate.locale("mold", "de", self.root), catalog)
+        problems = self.merge({"mold/a.fix": "Anderer Text"}, by="")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("mold", problems[0])
+        self.assertEqual(self.catalog()["a.fix"], {"from": "11111111", "text": "Formschräge ergänzen"})
+        self.assertEqual(self.catalog()["_note"], "Reviewed by a native speaker.")
+
+    def test_an_unchanged_catalog_keeps_its_review_note(self):
+        # CamCraftLabs#1690: a merge that changes no machine text keeps the note, with --by too.
+        self.merge(GERMAN)
+        catalog = self.catalog()
+        catalog["_note"] = "Reviewed by a native speaker."
+        translate.write(translate.locale("mold", "de", self.root), catalog)
+        self.merge(GERMAN, by="")
+        self.assertEqual(self.catalog()["_note"], "Reviewed by a native speaker.")
+        self.merge(GERMAN)
+        self.assertEqual(self.catalog()["_note"], "Reviewed by a native speaker.")
+
+    def test_a_changed_text_with_by_loses_the_mark(self):
+        # CamCraftLabs#1690: with a model named, the merge writes the text and the note goes back
+        # to "Not reviewed by a native speaker".
+        self.merge(GERMAN)
+        catalog = self.catalog()
+        catalog["_note"] = "Reviewed by a native speaker."
+        translate.write(translate.locale("mold", "de", self.root), catalog)
+        self.assertEqual(self.merge({"mold/a.fix": "Anderer Text"}), [])
+        self.assertEqual(self.catalog()["a.fix"]["text"], "Anderer Text")
+        self.assertIn("Not reviewed by a native speaker", self.catalog()["_note"])
+        self.assertIn("a model, 2026-12-23", self.catalog()["_note"])
+
     def test_a_text_that_english_no_longer_has_is_dropped(self):
         self.merge(GERMAN)
         catalog = self.catalog() | {"a.gone": {"from": "55555555", "text": "weg"}}

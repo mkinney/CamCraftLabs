@@ -89,6 +89,31 @@ class Rounds(unittest.TestCase):
         self.assertEqual(saved['wall.limit'], 'mindestens {t} mm bei 45°')
         self.assertEqual(saved['_reviewed'], ['wall.what'])
 
+    def test_a_reviewed_file_keeps_its_note_while_no_text_changed(self):
+        # CamCraftLabs#1690: a file written again with the same texts keeps its review mark;
+        # a changed text carries the "Not reviewed" note again.
+        self.assertEqual(self.run_tool('jobs', 'a')[0], 0)
+        self.answer('a', {'wall.what': 'Fläche {face} ist {t} mm dick', 'wall.limit': '{t} mm oder mehr bei 45°'})
+        self.assertEqual(self.run_tool('take', 'a')[0], 0)
+        saved = json.loads(self.locale().read_text(encoding='utf-8'))
+        self.assertIn('Not reviewed by a native speaker', saved['_note'])
+        # A native speaker reviews the file: the note says so.
+        saved['_note'] = 'Reviewed by a native speaker.'
+        self.locale().write_text(json.dumps(saved), encoding='utf-8')
+        # The same texts again: the file keeps its note.
+        self.assertEqual(self.run_tool('jobs', 'b')[0], 0)
+        self.answer('b', {'wall.what': 'Fläche {face} ist {t} mm dick', 'wall.limit': '{t} mm oder mehr bei 45°'})
+        self.assertEqual(self.run_tool('take', 'b')[0], 0)
+        saved = json.loads(self.locale().read_text(encoding='utf-8'))
+        self.assertEqual(saved['_note'], 'Reviewed by a native speaker.')
+        # A changed text: the mark goes.
+        self.assertEqual(self.run_tool('jobs', 'c')[0], 0)
+        self.answer('c', {'wall.what': 'Fläche {face} ist {t} mm dick', 'wall.limit': 'mindestens {t} mm bei 45°'})
+        self.assertEqual(self.run_tool('take', 'c')[0], 0)
+        saved = json.loads(self.locale().read_text(encoding='utf-8'))
+        self.assertIn('Not reviewed by a native speaker', saved['_note'])
+        self.assertEqual(saved['wall.limit'], 'mindestens {t} mm bei 45°')
+
     def test_an_answer_with_another_shape_stops(self):
         self.run_tool('jobs', 'a')
         self.answer('a', [{'id': 'wall.what', 'text': 'x'}])

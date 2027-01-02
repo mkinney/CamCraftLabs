@@ -4,11 +4,13 @@
 
 use machinability::Settings;
 use machinability::text::with_language;
+use machinability_plugin::make_it;
 use machinability_plugin::options::rate_schema;
 use machinability_plugin::page::html;
 use machinability_plugin::rate;
 use machinability_plugin::text::{LANGUAGES, REVIEWED};
 use plugin_panel::notice::{MARK, NOTICE, language_field, unreviewed};
+use serde_json::json;
 
 /// The dialog has the shared field with this plugin's languages: each choice has the mark while its
 /// own language is unreviewed. What a mixed set shows is in crates/plugin-panel/tests/notice.rs.
@@ -49,5 +51,35 @@ fn the_report_says_it_in_the_language_of_the_check() {
     for tag in ["de", "fr", "en"] {
         let says = report("deep_hole", tag).contains(NOTICE);
         assert_eq!(says, unreviewed(tag, REVIEWED), "{tag}");
+    }
+}
+
+/// The page of `name` as the plugin makes it in `language`: the run that rates speaks the
+/// language, and the page of the run is made inside the run (component.rs), as the saved report
+/// above is.
+fn make_it_page(name: &str, language: &str) -> String {
+    let path = format!(
+        "{}/../../data/machinability/solidcraft/{name}.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path:?}: {e}"));
+    with_language(language, || {
+        let rated = rate(&text, &Settings::default(), &["Body1".into()], &[]).expect("rate");
+        let (answers, _) = make_it::answers(&json!({})).expect("answers");
+        let sheet = make_it::sheet_of(&rated.brep, name, &rated.settings, &answers).expect("sheet");
+        make_it::html(&sheet)
+    })
+}
+
+/// The Make it page says it too (CamCraftLabs#1690): the sentence stands for an unreviewed
+/// language that the page is made in, and not for English, the language the texts were written
+/// in, nor for a language the catalogs say was reviewed.
+#[test]
+fn the_make_it_page_says_it() {
+    for tag in ["de", "fr", "en"] {
+        let page = make_it_page("deep_hole", tag);
+        let says = page.contains(NOTICE);
+        assert_eq!(says, unreviewed(tag, REVIEWED), "{tag}");
+        assert_eq!(page.contains("class=\"notice\""), says, "{tag}");
     }
 }
