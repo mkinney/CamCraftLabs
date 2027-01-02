@@ -18,6 +18,44 @@ pub struct Kept {
     pub numbers: Vec<usize>,
     /// How many faces the file lists for the shell.
     pub listed: usize,
+    /// The faces of the file that the library leaves out of the part, each with its number in the
+    /// file and why (CamCraftLabs#1656). The reader refuses them by name.
+    pub lost: Vec<(usize, String)>,
+}
+
+/// Why the library left a face out, in words that name its surface.
+fn face_loss(report: &ShellLoadReport) -> String {
+    for (what, why, tally) in report.losses() {
+        if what != LossCategory::Face {
+            continue;
+        }
+        return match tally.first_detail.as_deref() {
+            Some(detail) => detail.to_string(),
+            None => why.description().to_string(),
+        };
+    }
+    "its surface could not be converted".to_string()
+}
+
+/// The error for the faces that the STEP library leaves out of the part (CamCraftLabs#1656): it
+/// says how many and which, and why, because a part with a face missing is judged as a smaller
+/// part and every finding with it.
+pub fn missing_faces(lost: &[(usize, String)], listed: usize) -> String {
+    let where_: Vec<String> = lost.iter().map(|(n, _)| format!("face {n}")).collect();
+    let mut why: Vec<&str> = Vec::new();
+    for (_, e) in lost {
+        if !why.contains(&e.as_str()) {
+            why.push(e);
+        }
+    }
+    format!(
+        "The STEP library leaves {} of the {} faces of the file out of the part ({}): {}. \
+         The file cannot be read: a part with a face missing would be judged as a smaller part",
+        lost.len(),
+        listed,
+        where_.join(", "),
+        why.join("; ")
+    )
 }
 
 /// Whether the library lost a part of a boundary. A `VERTEX_LOOP`, the point at the end of a cone or
@@ -29,8 +67,8 @@ fn is_torn(report: &ShellLoadReport) -> bool {
 }
 
 /// Converts the shell `id`, whose first face has the number `first` in the file. A face with a
-/// damaged boundary is an error that names it. Faces that the library drops are only counted
-/// (CamCraftLabs#1656).
+/// damaged boundary is an error that names it. Faces that the library drops are named with their
+/// number and the reason (CamCraftLabs#1656), and the reader refuses them.
 pub fn convert(table: &Table, id: u64, shell: &ShellHolder, first: usize) -> Result<Kept, String> {
     let convert = |shell: &ShellHolder| {
         let done = table.to_compressed_shell_reported(shell);
@@ -39,6 +77,7 @@ pub fn convert(table: &Table, id: u64, shell: &ShellHolder, first: usize) -> Res
     let (all, report) = convert(shell)?;
     let listed = shell.cfs_faces.len();
     let mut numbers: Vec<usize> = (first..first + listed).collect();
+    let mut lost: Vec<(usize, String)> = Vec::new();
     if report.lost(LossCategory::Face) > 0 || is_torn(&report) {
         // The report counts and names no face, so each one is converted alone.
         numbers.clear();
@@ -46,10 +85,13 @@ pub fn convert(table: &Table, id: u64, shell: &ShellHolder, first: usize) -> Res
             let mut alone = shell.clone();
             alone.cfs_faces = vec![face.clone()];
             let (one, report) = convert(&alone)?;
+            let number = first + i;
             if one.faces.is_empty() {
+                // The library leaves the face out of the part: it is named, not passed over
+                // (CamCraftLabs#1656).
+                lost.push((number, face_loss(&report)));
                 continue;
             }
-            let number = first + i;
             if is_torn(&report) {
                 return Err(format!(
                     "face {number}: a part of its boundary is missing in the file or cannot be read"
@@ -65,6 +107,7 @@ pub fn convert(table: &Table, id: u64, shell: &ShellHolder, first: usize) -> Res
         shell: all,
         numbers,
         listed,
+        lost,
     })
 }
 

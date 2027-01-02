@@ -4,7 +4,7 @@
 //! Provenance: our own code; the plane of a loop is Newell's method (textbook geometry).
 
 use crate::mesh::{PlaneChart, mesh_face};
-use crate::surfaces::{DATA, Entities, Entity, UNREAD_SURFACES, refs};
+use crate::surfaces::{DATA, Entities, Entity, refs};
 use machinability::brep::{Face, UNREAD};
 use machinability::geom::{V, add, cross, len, scale, sub, unit};
 use std::collections::BTreeSet;
@@ -109,14 +109,14 @@ pub fn turn(faces: &mut [Face]) {
     }
 }
 
-/// The STEP text with a plane in place of each surface that the reader does not take, so that the
-/// other faces of the shell are still read. The faces on such a plane get stand-ins. `all` are the
+/// The STEP text with a plane in place of each surface entity in `replace`, so that the other
+/// faces of the shell are still read. The faces on such a plane get stand-ins. `all` are the
 /// entities of the text, and `plain` the text that they were found in ([`crate::surfaces::bare`]).
-pub fn planes(text: &str, plain: &str, all: &Entities) -> String {
+pub fn planes(text: &str, plain: &str, all: &Entities, replace: &[u64]) -> String {
     // A complex entity is not among the entities; its number is only known to be another one.
     let used = refs(plain).into_iter().max().unwrap_or(0);
     let free = |k: u64| used.saturating_add(k);
-    let is_unread = |e: &&Entity| UNREAD_SURFACES.iter().any(|(k, _)| *k == e.kind);
+    let is_unread = |e: &&Entity| replace.contains(&e.id);
     let mut out = String::with_capacity(text.len());
     let mut from = plain.find(DATA).map_or(0, |i| i + DATA.len());
     out.push_str(&text[..from]);
