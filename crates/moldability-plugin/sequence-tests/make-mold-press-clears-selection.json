@@ -1,0 +1,11 @@
+{
+  "description": "CamCraftLabs#1678, CamCraftLabs#1546: the same with Make mold pressed in the panel: nothing is selected after it, so that Fit frames the whole mold.",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
+    {"entry": "check", "dialog": true, "params": {"machine": "pim-150a", "material": "ps"}},
+    {"command": "select.set", "params": {"items": [{"type": "body", "name": "Fixture: movable jaw"}]}},
+    {"entry": "make-mold", "params": {"panel": "moldability", "event": "press"}, "expect": {"applied": true, "made": true}},
+    {"command": "named_selection.save", "params": {"name": "kept"}, "expect_error": "nothing to keep"}
+  ]
+}
