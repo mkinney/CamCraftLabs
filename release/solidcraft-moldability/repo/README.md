@@ -266,7 +266,7 @@ mold; the MoldCraft plugin builds them, and it can call these checks.
 
 **A mold that is already built.** When the design has the silicone beside your part, as MoldCraft
 leaves it, **Check part** checks both in one press: the part alone, then the mold round it. It
-finds the pieces by how their names begin: Silicone, Insert, and Support shell, Shell, Mold top,
+finds the pieces by the first word of their names: Silicone, Insert, and Support shell, Shell, Mold top,
 Mold bottom, Lid, Floor or Door for the rigid pieces. The one body left is your part. The details
 of the tab **All** then say which body was taken for what, the thinnest silicone, and any half of
 the shell or box that does not come off freely. If you built the mold by hand, give its bodies

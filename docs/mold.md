@@ -442,7 +442,7 @@ findings give the numbers; `--format json` has them under `silicone`.
 
 The lines also give the backing silicone's own bubbles, the thinnest wall of the part beside the
 gap that what is cast runs through, the amounts (the grams of what is cast, and of silicone when
-the box is given), and with `--all-directions` the trapped air of each pour for each of the six
+the box is given; a volume alone for a mold with a backing or with filler), and with `--all-directions` the trapped air of each pour for each of the six
 axes, each pour with its own best way up. `--pull` is the way up while the silicone is poured;
 `--fill-up` (`turned`, `same`, or a direction as `--pull` takes it) is the way up while the mold is
 filled, chosen apart from it.

@@ -1,0 +1,1 @@
+- A piece of a built silicone mold whose name was typed with the next word joined on ("SiliconeA", "MoldTop", "ShellA") is found again: a capital after a small letter begins a new word (CamCraftLabs#1693).
