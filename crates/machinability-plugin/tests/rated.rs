@@ -1,5 +1,5 @@
 //! Is the panel's rating current? (CamCraftLabs#310): a row click or a new design token never
-//! makes a rating stale; a change of a body's volume, area or bounding box does. The same entries run
+//! makes a rating stale; a change of a body's volume, area, centre of mass or bounding box does. The same entries run
 //! through SolidCraft headless in CI (sequence-tests/*.json).
 
 use machinability_plugin::list::model_file;
@@ -55,7 +55,7 @@ fn the_shape_is_each_body_rounded_so_the_same_design_gives_the_same_shape() {
     assert_ne!(Some(&a), shape(34945.450708).as_ref());
     assert_eq!(
         a,
-        "\"Plate\":349440000,221400000,-600000,-400000,0,600000,400000,40000,;"
+        "\"Plate\":349440000,221400000,0,0,20000000,-600000,-400000,0,600000,400000,40000,;"
     );
     assert_eq!(rated::fingerprint(r#"{"error": "no design"}"#), None);
     assert_eq!(rated::fingerprint("not json"), None);

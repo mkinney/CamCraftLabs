@@ -284,7 +284,8 @@ those names.
 - Rib spacing is checked between parallel ribs only; the space between a rib and a wall is not
   checked. A boss joined to a wall or rib is found when it goes at least half round.
 - After an edit the panel says the check is out of date; press **Check part**. A change that
-  leaves every body's volume, area and bounding box as they were is not noticed.
+  leaves every body's volume, area and bounding box as they were is not noticed. Versions after
+  0.4.1 notice it when it moves the centre of mass of a body, as one moved hole does.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
   very large design is refused with a message and can be checked with the command-line tool.
 - Only draft and sharp inside corners have a fix button; the other fixes are advice. A radius that
