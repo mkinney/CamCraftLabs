@@ -1,7 +1,7 @@
 // What a person made or typed stays when the language changes (CamCraftLabs#1676), for smoke-language.mjs in
-// headless Chrome: a fixed part and its download link, a refused fix with its button to try again, the chosen
-// file, every setting (one that is wrong too), the result with the settings that it was made with, and the
-// message of a check that was refused.
+// headless Chrome: the chosen finding, a fixed part and its download link, a refused fix with its button to try
+// again, the chosen file, every setting (one that is wrong too), the result with the settings that it was made
+// with, and the message of a check that was refused.
 // Original code on the DevTools protocol (chrome.mjs).
 
 import assert from "node:assert/strict";
@@ -60,9 +60,38 @@ const REFUSED = `(() => {
   return !!box?.checkVisibility() && !!box.querySelector("button.retry");
 })()`;
 
-// A part with four sharp corners, whose first fix is refused, as its radius is too large.
-async function fixPart({ evaluate, until, checked, choose }) {
-  await evaluate(WATCH);
+// The chosen card and place, by their number, and the faces that they mark. Run in the page.
+const CHOSEN = `(() => {
+  const items = [...document.querySelectorAll("#findings > li")];
+  const places = [...document.querySelectorAll("#findings .place")];
+  return {
+    card: items.findIndex((li) => li.classList.contains("chosen") && li.getAttribute("aria-current") === "true"),
+    place: places.findIndex((b) => b.classList.contains("chosen") && b.checkVisibility()),
+    faces: document.getElementById("findings").dataset.marked,
+    clear: !document.getElementById("clear").disabled,
+  };
+})()`;
+
+// The first card, and then the last place of a group, stay chosen in another language (CamCraftLabs#1692).
+async function checkChosen({ page, evaluate, choose }) {
+  for (const [pick, n] of [["#findings > li", 0], ["#findings .place", -1]]) {
+    const there = await evaluate(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(pick)})].at(${n}); e?.closest("details")?.setAttribute("open", ""); e?.click(); return !!e; })()`);
+    if (!there) continue;
+    const before = await evaluate(CHOSEN);
+    assert.ok(before.card >= 0 && before.clear && Number(before.faces) > 0 && (pick.endsWith("li") || before.place >= 0), `${pick}: ${JSON.stringify(before)}`);
+    for (const tag of ["de", "en"]) {
+      await choose(tag);
+      assert.deepEqual(await evaluate(CHOSEN), before, `${page} in ${tag}: the chosen finding stays chosen (${pick})`);
+    }
+    await evaluate(`document.getElementById("clear").click()`);
+    await choose("de");
+    assert.equal((await evaluate(CHOSEN)).card, -1, `${page}: nothing is chosen after Clear`);
+    await choose("en");
+  }
+}
+
+// Opens the part with four sharp corners.
+async function openPart({ checked }) {
   const step = JSON.stringify(await readFile(PART, "utf8"));
   await checked(
     `const d = new DataTransfer();
@@ -73,6 +102,26 @@ async function fixPart({ evaluate, until, checked, choose }) {
     "the part with sharp corners",
     false, // no way up helps a sharp corner
   );
+}
+
+// "Round all sharp inside corners" leaves none: its link is on the page, in another language too (CamCraftLabs#1692).
+async function checkFixAll({ evaluate, until, checked, choose }) {
+  await openPart({ checked });
+  await evaluate(`document.getElementById("fix-radius").value = ""; document.getElementById("fix-all").click()`);
+  await until(`document.getElementById("fix-download").checkVisibility()`, "the link of the fix of all corners");
+  const { link } = await evaluate(KEPT);
+  assert.ok(link?.text?.startsWith("ISO-10303-21;"), "the changed STEP of all corners");
+  for (const tag of ["de", "en"]) {
+    await choose(tag, false);
+    assert.equal(await evaluate(`document.getElementById("fix-download").checkVisibility() && !document.getElementById("fix").checkVisibility()`), true, `the link in ${tag}`);
+    assert.deepEqual((await evaluate(KEPT)).link, link, `the same changed STEP in ${tag}`);
+  }
+}
+
+// The part with four sharp corners: its first fix is refused, as its radius is too large.
+async function fixPart({ evaluate, until, checked, choose }) {
+  await evaluate(WATCH);
+  await openPart({ checked });
   await evaluate(`document.getElementById("fix-radius").value = "50"; document.querySelector("#findings .fixes button").click()`);
   await until(REFUSED, "a fix with R50 is refused");
   await choose("de", false);
@@ -125,6 +174,7 @@ async function checkRefused({ page, evaluate, until, checked, choose }) {
 // Changes the language of `page` with a result on it, in English before and after.
 export async function checkKept({ page, evaluate, until, checked, choose }) {
   const fixes = page === "machinability";
+  await checkChosen({ page, evaluate, choose });
   if (fixes) await fixPart({ evaluate, until, checked, choose });
   await evaluate(TYPE);
   const before = await evaluate(KEPT);
@@ -140,5 +190,6 @@ export async function checkKept({ page, evaluate, until, checked, choose }) {
     else if (fixes) assert.ok(there.gone === 4 && there.title !== card.title && !there.text.includes("Sharp inside corner"), `the card of the fix is in ${tag}: ${JSON.stringify(there)}`);
   }
   await checkRefused({ page, evaluate, until, checked, choose });
-  return `${Object.keys(before.fields).length} settings, the file and the result stay${fixes ? ", and the fixed part with its link and a refused fix" : ""}, and so does a refused check`;
+  if (fixes) await checkFixAll({ evaluate, until, checked, choose });
+  return `the chosen finding, ${Object.keys(before.fields).length} settings, the file and the result stay${fixes ? ", and the fixed part with its link and a refused fix" : ""}, and so does a refused check`;
 }

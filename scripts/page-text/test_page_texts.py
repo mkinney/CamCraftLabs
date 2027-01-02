@@ -93,6 +93,8 @@ class TheFinder(unittest.TestCase):
         sketch = ('<svg xmlns="http://www.w3.org/2000/svg"><text x="10" y="20">draft</text><text x="10" y="34">angle</text>'
                   '<text x="10" y="90">wall</text><text x="80" y="95">1.5</text></svg>')
         self.assertEqual(sketch_phrases(sketch), ['draft angle', 'wall'])
+        with self.assertRaisesRegex(ValueError, 'words in <desc>'):
+            sketch_phrases(sketch.replace('<text', '<desc>A wall.</desc><text', 1))
 
 
 if __name__ == '__main__':

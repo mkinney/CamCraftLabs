@@ -174,6 +174,7 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
   let cards = [];
   let items = []; // the <li> of each card
   let chosen = -1; // the chosen card
+  let chosenPlace = null; // the finding number of the chosen place of that card, or null
   const shown = new Set(KINDS);
   const buttons = new Map();
 
@@ -210,6 +211,7 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
     items[chosen]?.removeAttribute("aria-current");
     for (const p of ui.list.querySelectorAll(".place.chosen")) p.classList.remove("chosen");
     chosen = i;
+    chosenPlace = null;
     ui.clear.disabled = i < 0;
     if (i < 0) return mark(null);
     const li = items[i];
@@ -237,6 +239,7 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
   function choosePlace(i, place, button) {
     choose(i, { keep: true });
     button.classList.add("chosen");
+    chosenPlace = place.index;
     mark(place.faces, cards[i].first.rule_id);
   }
 
@@ -258,6 +261,7 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
         const where = f && placeText(f);
         const b = el("button", "place", where || t("Place {n}", { n: place.index + 1 }));
         b.type = "button";
+        b.dataset.index = String(place.index);
         if (where) b.dir = textDir(where);
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -311,7 +315,10 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
   // analysis's card of each finding, same order, with its pictures and sources). empty: the item
   // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
   // gone: the findings that are not listed (rotate.js, CamCraftLabs#1642).
-  function show(list, marks, cardsOfFindings = [], empty = null, gone = []) {
+  // same: the findings on the page in another language: the chosen one stays chosen, as it does when only
+  // `gone` changes (CamCraftLabs#1692).
+  function show(list, marks, cardsOfFindings = [], empty = null, gone = [], same = false) {
+    const was = (same || list === findings) && chosen >= 0 ? { first: cards[chosen].places[0].index, place: chosenPlace } : null;
     findings = list;
     looks = cardsOfFindings;
     cards = listed(buildCards(list, marks), gone);
@@ -319,9 +326,23 @@ export function createFindings(ui, view, extra = () => null, written = () => {})
     chosen = -1;
     ui.list.replaceChildren(...items);
     if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
-    choose(-1);
+    if (!was || !chooseAgain(was)) choose(-1);
     refresh();
     written();
+  }
+
+  // Chooses what was chosen before the list was written anew, by the number of its finding. False when it is
+  // not listed now.
+  function chooseAgain({ first, place }) {
+    const i = cards.findIndex((c) => c.places[0].index === first);
+    if (i < 0) return false;
+    const at = cards[i].places.find((p) => p.index === place);
+    const button = at && items[i].querySelector(`.place[data-index="${place}"]`);
+    if (button) {
+      button.closest("details").open = true;
+      choosePlace(i, at, button);
+    } else choose(i);
+    return true;
   }
 
   // Chooses the first card of a rule (CamCraftLabs#282: a title in the score table): shows its kind

@@ -147,7 +147,12 @@ def script_texts(source: str) -> tuple[list[str], dict[str, str], list[str]]:
 
 
 def sketch_phrases(source: str) -> list[str]:
-    """The labels of a sketch. Lines under each other at one place are one phrase (sketch-text.js)."""
+    """The labels of a sketch. Lines under each other at one place are one phrase (sketch-text.js).
+
+    The page gives a sketch its title in the chosen language; any other words would stay English."""
+    if other := [e.tag.split('}')[-1] for e in ET.fromstring(source).iter()
+                 if (e.text or '').strip() and not e.tag.endswith(('}title', '}text', '}tspan'))]:
+        raise ValueError('a sketch has words in <%s>, which no catalog translates: use <text>' % other[0])
     lines = [(float(e.get('x')), float(e.get('y')), ''.join(e.itertext()))
              for e in ET.fromstring(source).iter() if e.tag.endswith('}text')]
     groups, before = [], None

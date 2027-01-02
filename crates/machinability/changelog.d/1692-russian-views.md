@@ -1,0 +1,1 @@
+- Russian: the names of the views are the usual words, for example "Слева" and "Сверху" in place of "Лево" and "Верх" (CamCraftLabs#1692).

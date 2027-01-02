@@ -51,7 +51,7 @@ let shown = null;
 let asked = null; // {file, options} of the last check, for the same one in another language (CamCraftLabs#1676)
 let refused = null; // says that the last check stopped at a wrong setting; null after another one or a fix
 let fixing = Promise.resolve(); // the fix that runs
-const kept = createFixKept($, say, (r, opts) => showResult(r, opts)); // what a fix left on the page
+const kept = createFixKept($, say, (...result) => showResult(...result)); // what a fix left on the page
 
 // "Apply fix" (CamCraftLabs#264): the rule's own default radius, 1.3 times the smallest tool
 // radius (src/fixweb.rs, machinability::fix).
@@ -71,8 +71,9 @@ function showClean(clean) {
   for (const li of document.querySelectorAll("#view-key li[data-findings]")) li.hidden = clean;
 }
 
-// opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
-function showResult(r, opts) {
+// opts: the options of the run; its travel and stock are drawn as boxes in the 3D view. same: the result on the
+// page in another language, so the chosen finding stays chosen.
+function showResult(r, opts, same = false) {
   const a = r.analysis;
   $("score").hidden = false;
   showScore($, a);
@@ -93,7 +94,7 @@ function showResult(r, opts) {
   fixes = r.fixes ?? [];
   shown = { file: current, options: opts, findings: a.report.findings };
   $("fix-all-outcome").hidden = true;
-  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone), (part) => showScore($, part));
+  rotate.show(current, r, opts, (gone) => list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []), gone, same), (part) => showScore($, part));
   showClean(a.report.findings.length === 0);
   showNotMeasured(document, $("not-measured"), a.not_measured ?? []);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
@@ -159,7 +160,7 @@ async function run({ same = false } = {}) {
   }
   const seconds = ((performance.now() - t0) / 1000).toFixed(1);
   say(refused ?? (() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.analysis.problems, seconds }), note.done())));
-  showResult(r, opts);
+  showResult(r, opts, again);
   $("fix-result").hidden = true;
 }
 
@@ -227,7 +228,7 @@ async function sayAgain() {
   request.options = inLanguage(request.options);
   const r = await reader.fix(source.name, source.bytes, request);
   if (mine !== runs) return;
-  if (r.ok) kept.show(r);
+  if (r.ok) kept.show(r, true);
   if (r.ok && refused) say(refused);
   if (!r.ok) say(() => t("Cannot check {name}: {error}", { name, error: r.error }));
 }

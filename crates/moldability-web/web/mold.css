@@ -28,7 +28,7 @@
 /* The other languages have longer words (CamCraftLabs#1676): the table stays in the column of the page. */
 @media (min-width: 48.01rem) {
   :root:not([lang="en"]) .presses { font-size: 0.85rem; }
-  :root:not([lang="en"]) .presses :is(th, td) { padding-inline: 0.4rem; }
+  :root:not([lang="en"]) .presses :is(th, td) { padding-inline: 0.25rem; } /* 0.4rem is 18 px too wide in German with DejaVu Sans (CamCraftLabs#1692) */
 }
 @media (min-width: 48.01rem) and (max-width: 62rem) {
   :root:not([lang="en"]) .presses :is(th, td) { overflow-wrap: anywhere; }

@@ -97,7 +97,8 @@ function showClean(clean) {
   for (const li of document.querySelectorAll("#view-key li[data-findings]")) li.hidden = clean;
 }
 
-function showResult(r, name) {
+// same: the result on the page in another language, so the chosen finding stays chosen.
+function showResult(r, name, same) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
@@ -106,7 +107,7 @@ function showResult(r, name) {
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({});
-  list.show(findings, c.marks, r.cards, cleanItem(document, c.checks));
+  list.show(findings, c.marks, r.cards, cleanItem(document, c.checks), [], same);
   showClean(findings.length === 0);
   showPour($("pour"), r.pour);
 }
@@ -157,7 +158,7 @@ async function run({ same = false } = {}) {
     return;
   }
   const seconds = ((performance.now() - t0) / 1000).toFixed(1);
-  showResult(r, file.name);
+  showResult(r, file.name, again);
   say(() => sentences(t("{name}: {problems} (checked in {seconds} s).", { name: file.name, problems: r.check.problems, seconds }), unused(), tip()));
 }
 
