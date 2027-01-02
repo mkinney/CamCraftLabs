@@ -239,7 +239,7 @@ pub fn mesh_face(
             uv_loops.push(out);
         }
     }
-    // Each loop after the first is put into the first loop's range along a coordinate the surface
+    // Each loop is put into the widest loop's range along a coordinate the surface
     // repeats on: an opening further than half a period from the first loop's start would
     // otherwise be unrolled outside the band of the face, and its triangles dropped (CamCraftLabs#1650).
     align(&mut uv_loops, (pu, pv));

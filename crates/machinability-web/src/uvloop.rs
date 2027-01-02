@@ -111,12 +111,13 @@ pub fn open_poles(
     (pts, qs)
 }
 
-/// Puts every loop after the first into the first loop's range along each coordinate the surface
-/// repeats on: the loops are unrolled one by one from a point of the first loop, and a loop that
-/// lies further than half a period from that point lands outside the band the face is unrolled
-/// to, where its triangles are dropped and the opening it marks stays covered (a hole into a
-/// cross bore whose seam is on the other side, CamCraftLabs#1650). A loop that already lies
-/// within the range keeps its place; one wider than the range is put as close to it as it can.
+/// Puts every loop into the widest loop's range along each coordinate the surface repeats on:
+/// the loops are unrolled one by one from a point of the first loop, and a loop that lies
+/// further than half a period from that point lands outside the band the face is unrolled to,
+/// where its triangles are dropped and the opening it marks stays covered (a hole into a cross
+/// bore whose seam is on the other side, CamCraftLabs#1650). The widest loop is the reference and
+/// not the first: the bounds of a STEP face are a set, and the outer one may come after an
+/// opening. A loop that already lies within the range keeps its place.
 pub fn align(uvs: &mut [Vec<(f64, f64)>], periods: (Option<f64>, Option<f64>)) {
     if uvs.len() < 2 {
         return;
@@ -128,12 +129,13 @@ pub fn align(uvs: &mut [Vec<(f64, f64)>], periods: (Option<f64>, Option<f64>)) {
         // The range of every loop along this coordinate, in one pass of its own, so that no
         // borrow of `uvs` is left when the loops are shifted below.
         let ranges: Vec<(f64, f64)> = uvs.iter().map(|lp| loop_range(lp, along_u)).collect();
-        let (lo, hi) = ranges[0];
+        let wider = |w: (f64, f64), r: (f64, f64)| if r.1 - r.0 > w.1 - w.0 { r } else { w };
+        let (lo, hi) = ranges.iter().copied().fold(ranges[0], wider);
         let middle = (lo + hi) / 2.0;
-        for (i, lp) in uvs.iter_mut().enumerate().skip(1) {
+        for (i, lp) in uvs.iter_mut().enumerate() {
             let (mn, mx) = ranges[i];
             let centre = (mn + mx) / 2.0;
-            // The whole periods that bring the loop's middle to the first loop's middle, and the
+            // The whole periods that bring the loop's middle to the widest loop's middle, and the
             // one beside them: the one with the least of the loop outside the range, and of
             // those the nearest to where the loop was.
             let near = ((middle - centre) / period).round() as isize;

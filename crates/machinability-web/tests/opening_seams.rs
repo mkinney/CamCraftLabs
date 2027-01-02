@@ -132,6 +132,51 @@ fn the_opening_stays_open_at_every_seam() {
     }
 }
 
+/// The bounds of a STEP face are a set: a file may list an opening before the outer loop. The
+/// drill goes right through here, so the wall has two openings, and both stay open in every order
+/// of the three loops, with the seam at each 15 degrees that does not run through an opening
+/// (they reach 24.6 degrees to each side of 90 and of 270 degrees).
+#[test]
+fn two_openings_stay_open_in_every_order_of_the_loops() {
+    let full = std::f64::consts::TAU * R * 2.0 * HALF;
+    let exact = full - 2.0 * (full - exact_area());
+    let below: Vec<V> = opening().iter().map(|p| [p[0], p[1], -p[2]]).collect();
+    let mut wrong = Vec::new();
+    for seam in (0..360i32).step_by(15) {
+        if (seam % 180 - 90).abs() < 25 {
+            continue;
+        }
+        let chart = chart(f64::from(seam));
+        let named = [
+            ("outer", outer(&chart)),
+            ("upper", opening()),
+            ("lower", below.clone()),
+        ];
+        for order in [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ] {
+            let names = order.map(|i| named[i].0);
+            let loops = order.map(|i| named[i].1.clone());
+            let m = mesh_face(&chart, &loops, -1.0, 0.1).expect("the face meshes");
+            let got = mesh_area(&m);
+            // With an opening covered the mesh is 2.7% too large.
+            if (got - exact).abs() >= 0.004 * exact {
+                wrong.push(format!("seam {seam} degrees, {names:?}: {got:.1} mm2"));
+            }
+            on_the_wall(f64::from(seam), &m);
+        }
+    }
+    assert!(
+        wrong.is_empty(),
+        "the exact area is {exact:.1} mm2, but: {wrong:#?}"
+    );
+}
+
 /// The seam at 90 degrees runs through the opening: the file cuts the seam where the opening
 /// crosses it (at y = +-DR, the top of the bore) and the wall is one loop, dipping into the
 /// opening at both sides of the unrolled band. The mesher keeps the opening open here too.
