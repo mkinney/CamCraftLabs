@@ -6,12 +6,12 @@
 {"hash": "7c56bda531f922ef", "source": "Where you read the values", "text": "Mistä arvot luetaan", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "427444d95d7251e2", "source": "Tormach PathPilot", "text": "Tormach PathPilot", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "342bc5ca4db8d1be", "source": "A `DEBUG` line for each value, without a stop", "text": "`DEBUG`-rivi jokaisesta arvosta, ilman pysäytystä", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "c0a1a6f4d2329452", "source": "LinuxCNC", "text": "LinuxCNC", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "c0a1a6f4d2329452", "source": "LinuxCNC", "text": "LinuxCNC", "model": "Claude Sonnet draft (Opus for refused), page read CamCraftLabs#1746", "date": "2027-01-02", "reviewed": "yes", "other_sense": []}
 {"hash": "d25e16711b476612", "source": "Fanuc", "text": "Fanuc", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "4a0a39f78a8544ad", "source": "Measure only: the `#3006` stop names them", "text": "Vain mittaus: `#3006`-pysäytys nimeää ne", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "a62d395c919c2a0c", "source": "Haas", "text": "Haas", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "a62d395c919c2a0c", "source": "Haas", "text": "Haas", "model": "Claude Sonnet draft (Opus for refused), page read CamCraftLabs#1746", "date": "2027-01-02", "reviewed": "yes", "other_sense": []}
 {"hash": "0705b3ac45f20198", "source": "Doosan DNM", "text": "Doosan DNM", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "1cbd2bab04f24a0c", "source": "Mach4", "text": "Mach4", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "1cbd2bab04f24a0c", "source": "Mach4", "text": "Mach4", "model": "Claude Sonnet draft (Opus for refused), page read CamCraftLabs#1746", "date": "2027-01-02", "reviewed": "yes", "other_sense": []}
 {"hash": "c8d9f357e367f63c", "source": "Mazak", "text": "Mazak", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "3f8de29d35a76d30", "source": "Measure only: the stop comment before `M00` names them", "text": "Vain mittaus: pysäytyksen kommentti ennen koodia `M00` nimeää ne", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "d372a094cc20a309", "source": "Siemens 840D", "text": "Siemens 840D", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}

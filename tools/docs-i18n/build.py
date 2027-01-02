@@ -27,9 +27,12 @@ from protect import has_words, hide, labels, show_labels, ui_label
 APP_NAMES = frozenset({'Recipes'})
 
 
-def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
-    """True when a segment of the page with words has no reviewed translation: the page needs the notice."""
-    found = (memory.get(s.text) for s in segment.segments(text) if has_words(hide(s.text, ui)[0]))
+def _unreviewed(text: str, adds: Additions, ui: dict[str, str]) -> bool:
+    """True when a segment of the page with words has no reviewed translation: the page needs the notice. On the Labs
+    preview a text that the page does not show does not count: no reader can have read it there."""
+    hidden = segment.not_shown(text) if adds.target == 'labs' else set()
+    found = (adds.memory.get(s.text) for s in segment.segments(text)
+             if s.text not in hidden and has_words(hide(s.text, ui)[0]))
     return any(r is None or r['reviewed'] != 'yes' for r in found)
 
 
@@ -91,7 +94,7 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
         return shown_text(s.text, r['text'], ui, names)
 
     page = _with_ids(text, one, layout, linked)
-    return adds.add(page, path, _unreviewed(text, memory, ui)), count
+    return adds.add(page, path, _unreviewed(text, adds, ui)), count
 
 
 def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
@@ -201,7 +204,7 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
             errors.append('%s: %s' % (name, e))
             continue
         english = _with_ids(text, lambda s: show_labels(s.text, ui), layout, linked)
-        bare, found = adds.take_off(built, path, _unreviewed(text, memory, ui))
+        bare, found = adds.take_off(built, path, _unreviewed(text, adds, ui))
         found += checks.page_errors(english, on_one_line(bare, memory)) + checks.anchor_errors(built)
         found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]

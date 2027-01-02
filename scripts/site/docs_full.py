@@ -14,8 +14,8 @@ writes OUT/docs/guide/ (nothing when pilot/docs-full has no page):
 and the guide's part of /docs/ (docs_start.py) and of /docs/review/, which docs_site.py wrote before; the pages of the
 CamCraft pilot that the guide has too send the browser on to it (docs_moved.py). FILE and COUNT: as for docs_site.py.
 
-Each page: the work-in-progress banner first, "not natively reviewed" in its language, the English original and the
-CamCraft commit, the language switch and "Report a wrong translation" (docs_report.py), the note on shop terms with
+Each page: the work-in-progress banner first, "not natively reviewed" in its language (or the day when a native
+speaker had read it, docs_reviewed.py), the English original and the CamCraft commit, the language switch and "Report a wrong translation" (docs_report.py), the note on shop terms with
 no source (docs_terms.py), previous and next, and its "Suggest a change" line last. Exit 1 when a page has no banner or footer
 (or one for another page, or in other words than the translation memory), 2 for bad arguments. docs_check.py and docs_full_check.py check the output.
 """
@@ -85,7 +85,7 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     if not r.title:  # a website page has its title in the front matter; a user-guide page in its text (`# Title`)
         article = f"{dr.heading(f'<h1>{escape(pg.title)}</h1>', links.front.get('title', ''))}\n{article}"
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
-    notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
+    notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else rv.line(pg.lang, pg.read)
     notice += f"{dt.note(pg.lang)}<p>{dr.page_link(pg)}</p>"
     source = (f'<p class="docs-full-source" lang="en"><a href="{escape(pg.english)}" hreflang="en">English original</a>'
               f" · translated from CamCraft {fp.source_link(pg.commit)}</p>")
@@ -187,9 +187,9 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, gh: Path | None = None,
         seq = [by_key[(lang, *k)] for k, _ in entries if (lang, *k) in by_key]
         for pg in seq:
             links = dr.Links(pg, pg.body, records, dr.front_texts(pg.text) if pg.front else (), elsewhere=True)
-            pg.reviewed = not pg.notice and rv.complete(links.segments)
+            pg.read = "" if pg.notice else rv.day(links)
             late = behind.notice(pg, pg.commit)
-            dl.write(out, pg.site, rv.mark(page_html(pg, seq, by_key, commit, links, late), pg.reviewed))
+            dl.write(out, pg.site, rv.mark(page_html(pg, seq, by_key, commit, links, late), pg.read))
             state.pages += 1
             state.segments.update(links.segments)
             written.append(pg.site)
@@ -205,6 +205,9 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, gh: Path | None = None,
     if dm.OLD in moved and index.is_file():  # the pilot is all in the guide: one table for both
         index.write_text(dm.without_pilot(index.read_text(encoding="utf-8")), encoding="utf-8")
     add_above_footer(index, table + ("\n" if dm.OLD in moved else REVIEW_NOTE))
+    for page in (out / dl.SITE / "index.html", index):  # docs_site.py does not know which pages of the guide were read
+        if page.is_file():
+            page.write_text(rv.box(page.read_text(encoding="utf-8"), {pg.lang for pg in pages if pg.read}), encoding="utf-8")
     return [SITE, *written]
 
 

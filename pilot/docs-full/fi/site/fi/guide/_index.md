@@ -9,8 +9,6 @@ weight = 1
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/_index.md>.
 
-> Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
-
 Aloita tästä: [Asennus](@/guide/getting-started/install.md) → [Ensimmäinen käynnistys](@/guide/getting-started/first-run.md) → [Asetukset](@/guide/set-up/setups.md) → [Työvaiheet](@/guide/operations/_index.md) → [Tarkistus](@/guide/check-and-post/_index.md) → [Postprosessorin ajo](@/guide/check-and-post/posting.md).
 
 Oletko uusi CNC-koneistuksessa, tai etkö ole varma, minkä tiedoston tai postprosessorin tarvitset? Lue ensin [Mallista koneelle](@/guide/model-to-machine.md). Se näyttää viisi vaihetta CADista koneelle ja sen, miten konetiedosto ja postprosessori eroavat toisistaan.

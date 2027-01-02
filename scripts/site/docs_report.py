@@ -31,6 +31,7 @@ REVIEW = f"{dl.SITE}/review"
 # One private character per segment stands for its link while the page is rendered: no letter, so a heading keeps its id
 FIRST, LAST = 0xF0000, 0xFFFFD
 MARK = re.compile(f"[{chr(FIRST)}-{chr(LAST)}]")
+BOLD = re.compile(r"\*\*[^*]+\*\*")
 IN_HEADING = re.compile(rf"(<h([1-6])\b[^>]*>(?:(?!</h\2>).)*?)({MARK.pattern})</h\2>", re.S)
 
 # A flag is no text of the page: a reader who copies a sentence must not get it (feedback removes one that is copied).
@@ -63,17 +64,17 @@ def records(root: Path, p: dl.Project, lang: str) -> list[dict]:
                 r = json.loads(line) if line else {}
                 if r:
                     out.append({"hash": key(r["source"]), "source": r["source"], "text": r["text"],
-                                "reviewed": r.get("reviewed") == "yes"})
+                                "reviewed": r.get("reviewed") == "yes", "date": r.get("date", "")})
             except (ValueError, KeyError, TypeError) as e:
                 raise dl.DocsError(f"{p.memory}/{lang}/{f.name} line {n}: not a memory record") from e
     return out
 
 
 def front_texts(text: str) -> list[tuple[str, str]]:
-    """(key, text) of the texts in the front matter of a website page: its title and its description."""
+    """(key, text) of the texts in the front matter that the page shows: its title, not its description."""
     parts = segment.parse(text)
     return [(before.split("=")[0].strip(), p.text) for before, p in zip(parts, parts[1:])
-            if isinstance(p, segment.Seg) and p.kind == "front"]
+            if isinstance(p, segment.Seg) and p.kind == "front" and before.startswith("title")]
 
 
 def page_link(pg: dl.Page) -> str:
@@ -104,6 +105,8 @@ class Links:
     def __init__(self, pg: dl.Page, body: str, memory: list[dict], front=(), elsewhere: bool = False):
         self.page, self.links, self.on_top = pg, [], not elsewhere
         self.segments: dict[str, bool] = {}
+        self.days: set[str] = set()  # of the reviewed records: when a native speaker read them
+        self.unread = False  # a segment that no reviewed record fits
         self.text = body
         if MARK.search(body):
             raise dl.DocsError(f"{pg.project.pages}/{pg.lang}/{pg.path}: a private character that the links need")
@@ -121,6 +124,11 @@ class Links:
             h = fits[0]["hash"] if len(fits) == 1 else ""
             if h or has_words(hide(text, {})[0]):
                 self.segments[h or text] = bool(fits) and all(r["reviewed"] for r in fits)
+                days = {r.get("date", "") for r in fits if r["reviewed"]}
+                self.days |= days
+                # `3. **Post**`, with no record of its own: a number and a label of the app, which nobody translated
+                copied = not has_words(hide(BOLD.sub("", text), {})[0]) and all(r["text"] != text for r in fits)
+                self.unread = self.unread or not days and not copied
             return h
 
         def one(s: segment.Seg) -> str:

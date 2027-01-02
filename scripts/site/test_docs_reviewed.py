@@ -85,30 +85,64 @@ class OldAddressTests(start.Built):
             self.assertTrue(self.missing(site, rv.ENGLISH.sub("", self.html(site))), site)
 
     def test_no_page_of_today_is_marked_as_reviewed(self):
-        self.assertEqual([f for f in self.out.rglob("*.html") if rv.META in f.read_text(encoding="utf-8")], [])
+        self.assertEqual([f for f in self.out.rglob("*.html") if rv.META.search(f.read_text(encoding="utf-8"))], [])
 
 
 class ReviewedTests(unittest.TestCase):
     """A page without the notice: good when the translation memory says that each segment is reviewed."""
 
-    def errors(self, reviewed: str) -> list[str]:
+    LINE = '<p class="docs-native-read" lang="de">Von einem Muttersprachler gelesen: 2027-01-02</p>'
+
+    def errors(self, reviewed: str, change=lambda html: html, more=(), end: str = "") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             root, out = Path(tmp) / "root", Path(tmp) / "out"
             sample.write(root, {("de", "user-guide", "a.md"): "# A\n\nText.\n"})
             page = root / fl.SOURCE / "de/user-guide/de/a.md"
-            page.write_text(sample.page("de", "user-guide", "a.md", "# Titel\n\nEin Satz.\n", notice=False), encoding="utf-8")
+            page.write_text(sample.page("de", "user-guide", "a.md", "# Titel\n\nEin Satz.\n" + end, notice=False), encoding="utf-8")
             with (root / fl.MEMORY / "de/a.jsonl").open("w", encoding="utf-8") as f:
-                for source, text, state in (("Title", "Titel", "yes"), ("A sentence.", "Ein Satz.", reviewed)):
-                    f.write(json.dumps({"source": source, "text": text, "reviewed": state}) + "\n")
+                for source, text, state, day in (("Title", "Titel", "yes", "2027-01-01"),
+                                                 ("A sentence.", "Ein Satz.", reviewed, "2027-01-02"), *more):
+                    f.write(json.dumps({"source": source, "text": text, "reviewed": state, "date": day}) + "\n")
             df.build(out, start.COMMIT, root)
             file = out / "docs/guide/de/user-guide/a/index.html"
-            return [e for e in dc.check_page(out, file, {}) if WHAT in e]
+            self.html = change(file.read_text(encoding="utf-8"))
+            file.write_text(self.html, encoding="utf-8")
+            return [e for e in dc.check_page(out, file, {}) if WHAT in e or "has read it" in e]
 
-    def test_a_reviewed_page_needs_no_line(self):
+    def test_a_page_that_was_read_has_the_new_line_with_the_last_day(self):
         self.assertEqual(self.errors("yes"), [])
+        self.assertEqual(self.html.count(self.LINE), 1)
+        self.assertNotIn("docs-full-review", self.html)
+
+    def test_a_page_with_one_segment_that_is_not_reviewed_has_no_new_line(self):
+        self.errors("no")
+        self.assertNotIn("docs-native-read", self.html)
+
+    def test_a_translation_of_two_english_texts_needs_one_reviewed_record(self):
+        self.assertEqual(self.errors("yes", more=[("One sentence.", "Ein Satz.", "no", "2026-12-23")]), [])
+        self.assertIn(self.LINE, self.html)
+
+    def test_a_label_of_the_app_has_no_record_and_a_bold_text_has_one(self):
+        self.assertEqual(self.errors("yes", end="\n| A1 |\n|---|\n| 3. **Post** |\n"), [])
+        self.assertIn(self.LINE, self.html)
+        bold = ("**In short**", "**Kurz**", "no", "2026-12-23")
+        self.assertEqual(len(self.errors("yes", end="\n**Kurz**\n", more=[bold])), 1)
+        self.assertEqual(len(self.errors("yes", end="\nNoch ein Satz.\n")), 1)  # no record at all
+
+    def test_the_check_finds_a_new_line_that_is_lost_wrong_or_beside_the_old_one(self):
+        old = '<p class="docs-full-review" lang="de">Nicht geprüft.</p>'
+        for change in (lambda h: h.replace(self.LINE, ""), lambda h: h.replace("gelesen: 2027-01-02", "gelesen: 2027-01-03"),
+                       lambda h: h.replace(self.LINE, self.LINE + old), lambda h: rv.META.sub("", h),
+                       lambda h: h.replace(self.LINE, self.LINE * 2)):
+            self.assertEqual(len(self.errors("yes", change)), 1)
 
     def test_a_page_that_lost_its_notice_is_found(self):
         self.assertEqual(len(self.errors("no")), 1)
+
+    def test_each_language_has_the_words_of_the_new_line(self):
+        for lang in fl.languages(dl.ROOT):
+            text, of = rv.words(lang)
+            self.assertEqual((of, text.count("{{date}}")), (lang, 1), f"no words in {rv.MEMORY}/{lang}/read.jsonl")
 
 
 if __name__ == "__main__":

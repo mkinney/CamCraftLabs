@@ -9,8 +9,6 @@ aliases = ["guide/install/"]
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/install.md>.
 
-> Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
-
 CamCraft on testaukseen tarkoitettu ohjelmisto, jonka versio on vielä alle 1.0. Ennen kuin lastuat metallia, tarkista jokainen ohjelma koneesi omalla simuloinnilla ja tee sille kuivaharjoitusajo kara pysäytettynä ja Z nostettuna.
 
 Lataamiseen ei tarvita GitHub-tiliä. Avaa [uusin julkaisu](https://github.com/NeoTech/Camcraft/releases/latest), vieritä alas **Assets**-luetteloon ja napsauta yhtä tiedostoa. Älä välitä kahdesta tiedostosta, joiden nimi on **Source code**: ne on tarkoitettu ohjelmoijille.

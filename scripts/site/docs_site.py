@@ -105,7 +105,10 @@ def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str, links: dr.Li
     paras, _, foot = parsed[id(pg)]
     p, here = pg.project, pg.site
     article = links.put(dl.render(pg, links.text, pages, here)[0])
-    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, dl.unofficial([p], len(here.split("/"))),
+    read, about = rv.day(links), dl.unofficial([p], len(here.split("/")))
+    if read:  # then the notice does not say that no one has
+        about = about.replace("no one has reviewed it, and the English", "the English") + rv.line(pg.lang, read)
+    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, about,
                       nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here),
                       f"<article>\n{article}\n</article>", footer(foot, here)])
     return dl.shell(pg.lang, f"{pg.title} ({p.title}, {pg.lang}, unofficial translation)", p.official(pg.path),
@@ -117,8 +120,9 @@ def index_langs(text: str) -> list[str]:
 
 
 def project_index(root: Path, p: dl.Project, pages: dict, natives: dict[str, str],
-                  commit: str) -> tuple[str, list[str], list[str]]:
-    """(html, banner paragraphs, languages) of /docs/<project>/ from the pilot's index.md."""
+                  commit: str, read: set[str]) -> tuple[str, list[str], list[str]]:
+    """(html, banner paragraphs, languages) of /docs/<project>/ from the pilot's index.md. READ: the languages with a
+    page that a native speaker has read."""
     where = f"{p.pages}/index.md"
     text = (root / where).read_text(encoding="utf-8")
     langs = index_langs(text)
@@ -131,7 +135,7 @@ def project_index(root: Path, p: dl.Project, pages: dict, natives: dict[str, str
     html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial([p], 2),
                       nav(here, crumbs(p), others), f"<article>\n{article}\n</article>",
                       footer(dl.labs_footer(f"{p.name} index", commit), here)])
-    return dl.shell("en", r.title or p.title, p.home, here, html, commit), paras, langs
+    return rv.box(dl.shell("en", r.title or p.title, p.home, here, html, commit), read), paras, langs
 
 
 def lang_index(p: dl.Project, lang: str, paras: list[str], langs: list[str], pages: dict, commit: str) -> str:
@@ -182,16 +186,17 @@ def joint_banner(projects, banners: dict) -> tuple[list[str], list[str]]:
     return paras + [dl.BANNER_EN.format(url=first.home).replace(f"<{first.home}>", links)], langs
 
 
-def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str, behind: db.Behind) -> str:
-    """SOURCES: project -> a footer line of its pages (it names the commit of the English pages)."""
+def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str, behind: db.Behind, read: dict) -> str:
+    """SOURCES: project -> a footer line of its pages (it names the commit of the English pages). READ: project -> its
+    languages with a page that a native speaker has read."""
     here = SITE
     paras, langs = joint_banner(projects, banners)
     out = ["<h1>Translated docs: an unofficial preview</h1>"]
     about = ["<h2>About these pages</h2>",
              "<p>CamCraft Labs tries a translation pipeline "
              f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on '
-             "CamCraft's guide and on pages of the SolidCraft book. A model translated them; no one has reviewed them "
-             "yet. They are here so that readers of these languages can say what is wrong: a flag after each paragraph "
+             "CamCraft's guide and on pages of the SolidCraft book. A model translated them; no native speaker has "
+             "reviewed most of them yet. They are here so that readers of these languages can say what is wrong: a flag after each paragraph "
              'opens an issue form in the Labs repository. <a href="review/">The state of each language, for '
              "reviewers</a>.</p>",
              "<p>The official documentation is in English: "
@@ -201,7 +206,8 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str,
         mine = [pg for pg in pages.values() if pg.project is p]
         src = re.search(r"commit=([0-9a-f]{7,40})", sources.get(p.name, ""))
         out.append(f'<section class="docs-project">\n<h2 id="{p.name}"><a href="{p.name}/">{HEADINGS[p.name]}</a></h2>')
-        out.append('<p class="docs-review">Unofficial and machine translated. No native speaker has reviewed it.</p>')
+        state = rv.SAYS[0].upper() + rv.SAYS[1:] if read[p.name] else "No native speaker has reviewed it"
+        out.append(f'<p class="docs-review">Unofficial and machine translated. {state}.</p>')
         out += [behind.about("book")] if p is dl.SOLIDCRAFT else []
         source = (f"<p>Pages of <code>{escape(p.root)}</code> in the {escape(p.title)} repository"
                    + (f", at commit <code>{src.group(1)[:10]}</code>" if src else "")
@@ -251,32 +257,35 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
         parsed[id(pg)] = (paras, body, foot)
         sources.setdefault(pg.project.name, foot)
     written, reports = [], dr.open_reports(gh) if gh else []
+    read: dict[str, set[str]] = {p.name: set() for p in projects}
     memory = {(p.name, lang): dr.records(root, p, lang) for p in projects for lang in langs_of[p.name]}
     states = {(p.name, lang): dr.State(reports=dr.reports_of(reports, [p], lang)) for p in projects
               for lang in langs_of[p.name]}
     for pg in pages:
         links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
         late = behind.notice(pg, commits[pg.project.name])
-        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links, late), rv.complete(links.segments)))
+        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links, late), rv.day(links)))
+        read[pg.project.name] |= {pg.lang} if rv.day(links) else set()
         written.append(pg.site)
         state = states[pg.project.name, pg.lang]
         state.pages += 1
         state.segments.update(links.segments)
     banners = {}
     for p in projects:
-        html, paras, langs = project_index(root, p, by_key, natives[p.name], commit)
+        html, paras, langs = project_index(root, p, by_key, natives[p.name], commit, read[p.name])
         dl.write(out, f"{SITE}/{p.name}", html)
         banners[p.name] = (paras, langs)
         written.append(f"{SITE}/{p.name}")
         for lang in langs:
-            dl.write(out, f"{SITE}/{p.name}/{lang}", lang_index(p, lang, paras, langs, by_key, commit))
+            dl.write(out, f"{SITE}/{p.name}/{lang}", rv.box(lang_index(p, lang, paras, langs, by_key, commit), read[p.name] & {lang}))
             written.append(f"{SITE}/{p.name}/{lang}")
         if p.notice:
             dl.write(out, f"{SITE}/{p.name}/licence", licence_page(root, p, commit))
             written.append(f"{SITE}/{p.name}/licence")
-    dl.write(out, dr.REVIEW, review_page(projects, states, banners, gh is not None, commit))
+    some = set().union(*read.values())
+    dl.write(out, dr.REVIEW, rv.box(review_page(projects, states, banners, gh is not None, commit), some))
     written.append(dr.REVIEW)
-    dl.write(out, SITE, docs_index(projects, by_key, banners, sources, commit, behind))
+    dl.write(out, SITE, rv.box(docs_index(projects, by_key, banners, sources, commit, behind, read), some))
     (out / SITE / "docs.css").write_text(CSS, encoding="utf-8")
     (out / SITE / dl.LANG_SCRIPT).write_text((HERE / dl.LANG_SCRIPT).read_text(encoding="utf-8"), encoding="utf-8")
     return [SITE, *written]

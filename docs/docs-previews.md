@@ -54,7 +54,7 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 | `scripts/site/docs_report.py` | the language switch, the "Report a wrong translation" links and `/docs/review/`; `--gh FILE` of `docs_site.py` (the file of `fetch_gh.py`) gives the open reports, and without it they are "not known" |
 | `scripts/site/docs_start.py`, `docs-lang.js` | the guide on top of `/docs/`, and `/docs/guide/`; the languages of the reader's browser first |
 | `scripts/site/docs_moved.py` | the old addresses of the CamCraft pilot |
-| `scripts/site/docs_reviewed.py` | the line "not natively reviewed": the check of it, and the mark of a page that needs none |
+| `scripts/site/docs_reviewed.py` | the line "not natively reviewed", or the day when a native speaker had read the page: the second line, and the check of both |
 | `scripts/site/docs_behind.py` | the notice that the English page has changed, and the numbers of each language, from the count of [behind.py](../tools/docs-i18n/README.md#after-a-camcraft-release-refresh-the-pages); alone it checks both on the built site |
 | `scripts/site/docs_check.py` | checks the output |
 | `scripts/site/docs-phone-test.mjs` | opens pages of the built site in headless Chrome at 360 px with scripts off: no sideways scrolling, the switch and the report links in view and large enough to tap, no flag in a copied text. With `docs-start-look.mjs`: the home page, `/docs/` and `/docs/guide/` at 360 and 1200 px in light and dark (on the phone links of 44 px; contrast 7:1 on the docs pages), the languages of four browsers first, and the old addresses. With `docs-behind-look.mjs`: a page with the notice that its English page has changed, in the same sizes and colours. CI keeps its pictures (`docs-phone-screenshots`) |
@@ -104,9 +104,9 @@ banner has words in both languages and the canonical link, and the footer names 
 canonical (but `/docs/`), `lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no
 script but the top bar's (the start pages: also `docs-lang.js`), and every link inside the site goes to a page that exists and to an id on it.
 It also fails when a translated page is without the line "not natively reviewed" in its language (an old address: also in
-English; the contents of a language: in English). A page needs no line only when the translation memory says that a native
-speaker reviewed each of its segments; the build then writes `<meta name="labs-native-review" content="yes">` in it. A page
-that has neither lost its notice (CamCraftLabs#1346). `check_site.py` keeps its privacy check
+English; the contents of a language: in English). Only when the translation memory says that a native
+speaker reviewed each segment that the page shows, the build writes the line "Read by a native speaker" with the day instead, and
+the day in `<meta name="labs-native-review">` (CamCraftLabs#1718). A page that has neither line lost its notice (CamCraftLabs#1346). `check_site.py` keeps its privacy check
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
@@ -121,18 +121,26 @@ page and its version: the Labs commit that the page was built from. The page its
 
 What we do with such an issue, when the reader says "Yes" to "Is this your native language?" (else we ask on the issue):
 
-1. Take the page at that version: `git show <version>:pilot/...`. Each segment of the page whose translation is still the same
-   gets `"reviewed": "yes"` and the day of the issue as its `date` in the translation memory. A segment whose text changed since
-   then does not: the reader has not seen it.
-2. Build the pages again ([how](../tools/docs-i18n/README.md#run)). A page with every segment reviewed has no line "not
-   natively reviewed" any more.
+1. Mark the page, with the address and the version of the issue and the day of the issue:
+
+   ```sh
+   python3 -I tools/docs-i18n/page_read.py docs/guide/fi/site/guide/ --version SHA --issue 1745 --date 2027-01-02 --repo ../Camcraft
+   ```
+
+   Each segment of the page whose English text and translation are still those of that version gets `"reviewed": "yes"` and
+   the day in the translation memory. A segment that changed since then does not: the reader has not seen it. The command
+   prints those, so that we can ask the reader, and the description in the front matter, which our page does not show.
+   A segment that other pages have too is one record, so it is reviewed on all of them.
+2. Build the pages again ([how](../tools/docs-i18n/README.md#run)), at the commit that they have now. A page with every
+   segment reviewed has the line "Read by a native speaker" with the last of the days, in its language, in the place of "not
+   natively reviewed". The words are in `pilot/docs-full/memory/<lang>/read.jsonl`; a new language needs them too.
+   The box "Unofficial" of `/docs/` and `/docs/review/` then says no longer that no one has reviewed the pages. It says, in
+   English and in each language with a page that was read, that a page which no native speaker has checked says so at its start
+   (`box` in `docs_reviewed.py`; the words are in the same file, and no native speaker has reviewed them).
 3. The pull request says `Fixes #N`, and no page, file or comment names the reader without their yes.
 
 A segment whose English text changes later loses the mark by itself: the memory finds a segment by its English text, so the new
 text starts as not reviewed, and the page has the line "not natively reviewed" again.
-
-Not built yet (CamCraftLabs#1718): one command for step 1, and the line "read by a native speaker" with the date in the place of
-the old line.
 
 ## Add a language or a page
 

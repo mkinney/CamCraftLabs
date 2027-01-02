@@ -283,3 +283,11 @@ def render(parts: list, translate) -> str:
 
 def segments(text: str) -> list[Seg]:
     return [p for p in parse(text) if isinstance(p, Seg)]
+
+
+def not_shown(text: str) -> set[str]:
+    """The descriptions in the front matter that no other place of the page has: the Labs preview does not show them."""
+    parts = parse(text)
+    hidden = {i for i, (before, p) in enumerate(zip(parts, parts[1:]), 1)
+              if isinstance(p, Seg) and p.kind == 'front' and before.startswith('description')}
+    return {parts[i].text for i in hidden} - {p.text for i, p in enumerate(parts) if isinstance(p, Seg) and i not in hidden}
