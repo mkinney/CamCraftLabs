@@ -48,7 +48,8 @@ BODY = re.compile(r"<body\b[^>]*>", re.I)
 HTML_TAG = re.compile(r"<html\b[^>]*>", re.I)
 
 
-# The groups of the menu, in their order (CamCraftLabs#1258): key -> the name that a narrow screen shows.
+# The groups of the menu, in their order (CamCraftLabs#1258): key -> the name that a narrow screen shows. A page with a
+# language list shows the bar in the chosen language (CamCraftLabs#1704), but not the names: translate="no".
 MENU = {"program": "Check a program", "part": "Check a part", "drawing": "Shop drawings", "plugins": "SolidCraft",
         "language": "Language", "help": "Help"}
 
@@ -58,17 +59,19 @@ class TopbarError(Exception):
 
 
 class Entry(NamedTuple):
-    """One link of the bar: a folder of the site or an https address, its text, its group, a longer text or ""."""
+    """One link of the bar: a folder of the site or an https address, its text, its group, a longer text or "", and
+    whether its text is words ("glossary") and not a name ("nc-lint")."""
 
     id: str
     label: str
     group: str = "help"
     title: str = ""
+    words: bool = False
 
 
 # The pages of the menu that are no web tool of the registry.
-PAGES = [Entry("plugins", "plugins", "plugins", "Plugins for SolidCraft"), Entry("docs", "translations", "language"),
-         Entry(GLOSSARY, "glossary", "language")]
+PAGES = [Entry("plugins", "plugins", "plugins", "Plugins for SolidCraft", True), Entry("docs", "translations", "language", words=True),
+         Entry(GLOSSARY, "glossary", "language", words=True)]
 
 
 def web_tools(registry: dict | None = None) -> list[Entry]:
@@ -77,7 +80,7 @@ def web_tools(registry: dict | None = None) -> list[Entry]:
     pages = [] if registry is not None else PAGES
     registry = tool_registry.load() if registry is None else registry
     tools = [Entry(tool_registry.external_url(t["url"]) if "url" in t else t["id"], t.get("label", t["row"]),
-                   t.get("menu", "help"), t.get("title", "")) for t in registry.get("tool", []) if t.get("web")]
+                   t.get("menu", "help"), t.get("title", ""), t.get("words", False)) for t in registry.get("tool", []) if t.get("web")]
     for t in tools:
         if t.group not in MENU:
             raise TopbarError(f"{t.id}: menu must be one of {', '.join(MENU)}, not {t.group!r}")
@@ -88,6 +91,11 @@ def partial() -> Template:
     """topbar.html without its first line (the provenance comment)."""
     text = (HERE / "topbar.html").read_text(encoding="utf-8")
     return Template(text.split("\n", 1)[1].strip())
+
+
+def said(text: str, words: bool) -> str:
+    """A text of the bar: words as they are, a name with the mark that keeps it in every language."""
+    return escape(text) if words else f'<span translate="no">{escape(text)}</span>'
 
 
 def page_place(rel: Path) -> tuple[int, str, bool]:
@@ -115,12 +123,12 @@ def render(rel: Path, tools: list[Entry], template: Template | None = None) -> s
             current = ""
             if tool.id == here_tool:
                 current = ' aria-current="page"' if is_index else ' aria-current="true"'
-                here = f'<span class="labs-here"><span class="labs-unseen">Open now: </span>{escape(tool.label)}</span>\n'
+                here = f'<span class="labs-here"><span class="labs-unseen">Open now:</span> {said(tool.label, False)}</span>\n'
             href = tool.id if tool.id.startswith("https://") else f"{up}{tool.id}/"
             title = f' title="{escape(tool.title, quote=True)}"' if tool.title else ""
-            rows.append(f'<li><a href="{escape(href, quote=True)}"{current}{title}>{escape(tool.label)}</a></li>')
+            rows.append(f'<li><a href="{escape(href, quote=True)}"{current}{title}>{said(tool.label, tool.words)}</a></li>')
         if rows:
-            items.append(f'<li class="labs-group"><span class="labs-group-name" id="labs-group-{key}">{escape(name)}</span>\n'
+            items.append(f'<li class="labs-group"><span class="labs-group-name" id="labs-group-{key}">{said(name, name != "SolidCraft")}</span>\n'
                          f'<ul aria-labelledby="labs-group-{key}">\n' + "\n".join(rows) + "\n</ul></li>")
     return (template or partial()).substitute(
         home=up or "./",

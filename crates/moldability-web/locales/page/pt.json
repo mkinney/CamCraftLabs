@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Injetora para a próxima verificação: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Esta página não conhece a injetora “{id}”. A lista tem todas as injetoras que ela conhece.",
 "Checked without a press: this page does not know the press \"{id}\".": "Verificado sem injetora: esta página não conhece a injetora “{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "Verificado sem a injetora {name}: uma injetora é só para moldagem por injeção."
+"Checked without the press {name}: a press is for injection molding only.": "Verificado sem a injetora {name}: uma injetora é só para moldagem por injeção.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "O <1>plugin Moldability</1> para o SolidCraft foi lançado. Esta página usa o código mais recente, que pode estar à frente da versão lançada. Os resultados podem estar errados, portanto confira-os.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Uma caixa com uma janela em uma parede, vista de um canto, com as faces com problema em cores.",
+"The check found:": "A verificação encontrou:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "A verificação de moldagem de uma peça de exemplo: as faces sem ângulo de saída e a contrassaída estão em cores. Feita pelo comando mold a cada geração do site."
 }

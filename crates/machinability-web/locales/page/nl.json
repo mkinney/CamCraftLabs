@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Afmetingen ruw materiaal: geef drie getallen X, Y, Z in mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Slag van de machine: geef drie getallen X, Y, Z in mm",
 "Vise or fixture height: give a number in mm": "Hoogte van de bankschroef of de opspanmal: geef een getal in mm",
-"Tool length: give a number in mm": "Gereedschapslengte: geef een getal in mm"
+"Tool length: give a number in mm": "Gereedschapslengte: geef een getal in mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "De <1>plug-in Machinability</1> voor SolidCraft is uitgebracht. Deze pagina gebruikt de nieuwste code, die verder kan zijn dan de uitgebrachte versie. Resultaten kunnen fout zijn, dus controleer ze.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Een houder voor een kleine motor voor de controle: een plaat met ronde hoeken, een getrapte kamer met een boring, vier verzonken schroefgaten, twee tapgaten en een sleuf.",
+"Your part": "Uw onderdeel",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Dezelfde houder. Om de getrapte kamer staat een ring en de wanden van de kamer zijn blauw: een ronde frees kan de acht scherpe hoeken ertussen niet maken.",
+"Hard to mill: square corners": "Moeilijk te frezen: scherpe hoeken",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Dezelfde houder na de correctie. De acht hoeken van de kamer zijn nu rond: ze zijn groen, met een groene ring om de kamer.",
+"Fixed with one click": "Met één klik verholpen",
+"An example part of ours, with the real finding of this check and its real fix.": "Een voorbeeldonderdeel van ons, met de echte bevinding van deze controle en de echte correctie."
 }

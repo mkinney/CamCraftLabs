@@ -78,6 +78,11 @@ def live_arg(value: str) -> tuple[str, Path]:
     return page_id, Path(folder)
 
 
+def top_of_page(tool: str) -> str:
+    """What the site puts at the top of a browser page: its line and a link home."""
+    return f'{sl.banner(tool)}<p><a href="../">All tools</a></p>'
+
+
 def add_live_page(live: Path, dest: Path, commit: str) -> None:
     """Copy a built browser page and add its line, a link home and, at the end, the build commit."""
     if dest.exists():
@@ -87,8 +92,7 @@ def add_live_page(live: Path, dest: Path, commit: str) -> None:
     html = index.read_text(encoding="utf-8")
     if "<main>" not in html or "</main>" not in html:
         raise SystemExit(f"build_site: the {dest.name} page has no <main>; cannot add its line")
-    nav = '<p><a href="../">All tools</a></p>'
-    html = html.replace("<main>", f"<main>\n{sl.banner(dest.name)}{nav}", 1)
+    html = html.replace("<main>", f"<main>\n{top_of_page(dest.name)}", 1)
     top, end = html.rsplit("</main>", 1)
     html = f"{top}{sl.build_line(commit)}\n</main>{end}"
     index.write_text(html, encoding="utf-8")

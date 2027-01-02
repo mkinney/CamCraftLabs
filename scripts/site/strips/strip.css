@@ -9,11 +9,13 @@
 /* The parts are mid grey with dark edges: in the dark they need a ground that is not near black. */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .labs-strip img { background: #30343b; } }
 :root[data-theme="dark"] .labs-strip img { background: #30343b; }
-.labs-strip li + li::before { content: ""; position: absolute; top: calc(50% - 1.5rem); left: -1.75rem; width: 1rem; height: 1.5rem; background: var(--labs-accent, #2a5bd7); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.labs-strip li + li::before { content: ""; position: absolute; top: calc(50% - 1.5rem); inset-inline-start: -1.75rem; width: 1rem; height: 1.5rem; background: var(--labs-accent, #2a5bd7); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+/* From right to left the next picture is on the left (CamCraftLabs#1704). */
+[dir="rtl"] .labs-strip li + li::before { transform: scaleX(-1); }
 /* A phone: one below the other, each with its words beside it, and the arrows point down. */
 @media (max-width: 40rem) {
   .labs-strip { grid-template-columns: 1fr; gap: 1rem; }
-  .labs-strip li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.9rem; align-items: center; text-align: left; }
+  .labs-strip li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.9rem; align-items: center; text-align: start; }
   .labs-strip img { margin: 0; }
-  .labs-strip li + li::before { top: -0.8rem; left: 4.95rem; width: 1.1rem; height: 0.6rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .labs-strip li + li::before { top: -0.8rem; inset-inline-start: 4.95rem; width: 1.1rem; height: 0.6rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 }

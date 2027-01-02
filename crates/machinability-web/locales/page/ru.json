@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Размер заготовки: укажите три числа X, Y, Z в mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Ход станка: укажите три числа X, Y, Z в mm",
 "Vise or fixture height: give a number in mm": "Высота тисков или приспособления: укажите число в mm",
-"Tool length: give a number in mm": "Длина инструмента: укажите число в mm"
+"Tool length: give a number in mm": "Длина инструмента: укажите число в mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плагин Machinability</1> для SolidCraft выпущен. Эта страница использует самый новый код, который может опережать выпуск. Результаты могут быть неверными, поэтому проверяйте их.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Крепление для небольшого двигателя до проверки: плита со скруглёнными углами, ступенчатый карман с отверстием, четыре зенкованных отверстия под винты, два резьбовых отверстия и паз.",
+"Your part": "Ваша деталь",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "То же крепление. Ступенчатый карман обведён кольцом, а стенки кармана синие: круглая фреза не может сделать восемь острых углов между ними.",
+"Hard to mill: square corners": "Сложно для фрезы: острые углы",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "То же крепление после исправления. Восемь углов кармана теперь скруглены: они зелёные, а карман обведён зелёным кольцом.",
+"Fixed with one click": "Исправлено одним щелчком",
+"An example part of ours, with the real finding of this check and its real fix.": "Наша деталь для примера с настоящим замечанием этой проверки и его настоящим исправлением."
 }

@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Råämnets storlek: ange tre tal X, Y, Z i mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Maskinens rörelseområde: ange tre tal X, Y, Z i mm",
 "Vise or fixture height: give a number in mm": "Skruvstyckets eller fixturens höjd: ange ett tal i mm",
-"Tool length: give a number in mm": "Verktygslängd: ange ett tal i mm"
+"Tool length: give a number in mm": "Verktygslängd: ange ett tal i mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Insticksprogrammet Machinability</1> för SolidCraft är utgivet. Den här sidan kör den nyaste koden, som kan ligga före den utgivna versionen. Resultaten kan vara fel, så kontrollera dem.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Ett fäste för en liten motor före kontrollen: en platta med runda hörn, en stegad ficka med ett hål, fyra försänkta skruvhål, två gängade hål och ett spår.",
+"Your part": "Din detalj",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Samma fäste. Runt den stegade fickan finns en ring, och fickans väggar är blå: en rund fräs kan inte göra de åtta skarpa hörnen mellan dem.",
+"Hard to mill: square corners": "Svår att fräsa: skarpa hörn",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Samma fäste efter rättningen. Fickans åtta hörn är runda nu: de är gröna, med en grön ring runt fickan.",
+"Fixed with one click": "Rättat med ett klick",
+"An example part of ours, with the real finding of this check and its real fix.": "En egen exempeldetalj, med den verkliga anmärkningen från den här kontrollen och dess verkliga rättning."
 }

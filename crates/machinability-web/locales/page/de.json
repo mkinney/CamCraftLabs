@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Rohteilmaß: Geben Sie drei Zahlen X, Y, Z in mm an",
 "Machine travel: give three numbers X, Y, Z in mm": "Verfahrweg der Maschine: Geben Sie drei Zahlen X, Y, Z in mm an",
 "Vise or fixture height: give a number in mm": "Höhe von Schraubstock oder Vorrichtung: Geben Sie eine Zahl in mm an",
-"Tool length: give a number in mm": "Werkzeuglänge: Geben Sie eine Zahl in mm an"
+"Tool length: give a number in mm": "Werkzeuglänge: Geben Sie eine Zahl in mm an",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "Das <1>Plugin Machinability</1> für SolidCraft ist veröffentlicht. Diese Seite nutzt den neuesten Code, der weiter sein kann als die Veröffentlichung. Ergebnisse können falsch sein, prüfen Sie sie also.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Eine Halterung für einen kleinen Motor vor der Prüfung: eine Platte mit runden Ecken, eine gestufte Tasche mit einer Bohrung, vier gesenkte Schraubenlöcher, zwei Gewindebohrungen und ein Langloch.",
+"Your part": "Ihr Teil",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Dieselbe Halterung. Um die gestufte Tasche liegt ein Ring, und die Wände der Tasche sind blau: Ein runder Fräser kann die acht scharfen Ecken zwischen ihnen nicht herstellen.",
+"Hard to mill: square corners": "Schwer zu fräsen: scharfe Ecken",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Dieselbe Halterung nach der Korrektur. Die acht Ecken der Tasche sind jetzt rund: Sie sind grün, mit einem grünen Ring um die Tasche.",
+"Fixed with one click": "Mit einem Klick korrigiert",
+"An example part of ours, with the real finding of this check and its real fix.": "Ein Beispielteil von uns, mit dem echten Befund dieser Prüfung und seiner echten Korrektur."
 }

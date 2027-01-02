@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "素材寸法：X、Y、Z の三つの数値を mm 単位で入力してください",
 "Machine travel: give three numbers X, Y, Z in mm": "機械のストローク：X、Y、Z の三つの数値を mm 単位で入力してください",
 "Vise or fixture height: give a number in mm": "バイスまたは治具の高さ：mm 単位の数値を入力してください",
-"Tool length: give a number in mm": "工具長：mm 単位の数値を入力してください"
+"Tool length: give a number in mm": "工具長：mm 単位の数値を入力してください",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft 用の <1>Machinability プラグイン</1>は公開済みです。このページは最新のコードで動作し、公開版より新しいことがあります。結果が間違っていることもあるため、確認してください。",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "検査前の小型モーター用マウント：角の丸い板に、穴のある段付きポケット、四つの皿ねじ穴、二つのねじ穴、長穴があります。",
+"Your part": "あなたの部品",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "同じマウント。段付きポケットが輪で囲まれ、ポケットの壁が青色です。丸い工具では、壁の間の八つの直角コーナーを加工できません。",
+"Hard to mill: square corners": "フライス加工が難しい：直角コーナー",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "修正後の同じマウント。ポケットの八つのコーナーは丸くなり、緑色で示され、ポケットは緑の輪で囲まれています。",
+"Fixed with one click": "ワンクリックで修正",
+"An example part of ours, with the real finding of this check and its real fix.": "当サイトのサンプル部品です。この検査の実際の指摘事項と、その実際の修正を示しています。"
 }

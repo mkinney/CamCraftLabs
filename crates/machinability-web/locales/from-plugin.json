@@ -143,5 +143,8 @@
  "lever plunger": "mold:mold.machine.precious-plastic-v2.values.injection_pressure.text",
  "Tormach injection molder (on a PCNC mill)": "mold:mold.machine.tormach.name",
  "mold halves held in a machinist's vise": "mold:mold.machine.tormach.values.clamp.text",
- "metal": "machinability:material.group.other"
+ "metal": "machinability:material.group.other",
+ "Face that the pull cannot release": "mold:mold.rule.MOLD-UNDERCUT.title",
+ "Face without enough draft": "mold:mold.rule.MOLD-DRAFT.title",
+ "Corner radius": "mold:mold.rule.MOLD-CORNER.title"
 }

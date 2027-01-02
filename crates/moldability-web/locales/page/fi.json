@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Kone seuraavaan tarkistukseen: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Tämä sivu ei tunne konetta ”{id}”. Luettelossa on jokainen kone, jonka se tuntee.",
 "Checked without a press: this page does not know the press \"{id}\".": "Tarkistettu ilman konetta: tämä sivu ei tunne konetta ”{id}”.",
-"Checked without the press {name}: a press is for injection molding only.": "Tarkistettu ilman konetta {name}: kone on vain ruiskuvalua varten."
+"Checked without the press {name}: a press is for injection molding only.": "Tarkistettu ilman konetta {name}: kone on vain ruiskuvalua varten.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraftin <1>Moldability-lisäosa</1> on julkaistu. Tämä sivu käyttää uusinta koodia, joka voi olla julkaistua versiota edellä. Tulokset voivat olla vääriä, joten tarkista ne.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Laatikko, jonka yhdessä seinämässä on ikkuna, kulmasta katsottuna, ongelmapinnat väritettyinä.",
+"The check found:": "Tarkistus löysi:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Esimerkkiosan muottitarkistus: pinnat, joissa ei ole päästöä, ja vastahellitys on väritetty. Tehty mold-komennolla aina, kun sivusto koostetaan."
 }

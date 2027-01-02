@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "مقاس الخامة: أدخل ثلاثة أرقام X, Y, Z بوحدة mm",
 "Machine travel: give three numbers X, Y, Z in mm": "مشوار محاور الماكينة: أدخل ثلاثة أرقام X, Y, Z بوحدة mm",
 "Vise or fixture height: give a number in mm": "ارتفاع الملزمة أو تجهيزة التثبيت: أدخل رقمًا بوحدة mm",
-"Tool length: give a number in mm": "طول الأداة: أدخل رقمًا بوحدة mm"
+"Tool length: give a number in mm": "طول الأداة: أدخل رقمًا بوحدة mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "صدرت <1>إضافة Machinability</1> لبرنامج SolidCraft. تشغّل هذه الصفحة أحدث شيفرة، وقد تكون أحدث من الإصدار المنشور. قد تكون النتائج خاطئة، لذا تحقق منها.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "حامل لمحرك صغير قبل الفحص: لوح بأركان مستديرة، وجيب متدرج فيه ثقب، وأربعة ثقوب براغٍ غاطسة، وثقبان ملولبان، وشق.",
+"Your part": "قطعتك",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "الحامل نفسه. تحيط حلقة بجيبه المتدرج، وجدران الجيب زرقاء: لا تستطيع أداة قطع مستديرة صنع الأركان الثمانية القائمة بينها.",
+"Hard to mill: square corners": "صعب التفريز: أركان قائمة",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "الحامل نفسه بعد التصحيح. أركان الجيب الثمانية مستديرة الآن: لونها أخضر، وحول الجيب حلقة خضراء.",
+"Fixed with one click": "صُحّح بنقرة واحدة",
+"An example part of ours, with the real finding of this check and its real fix.": "قطعة مثال من عندنا، مع ملاحظة حقيقية من هذا الفحص وتصحيحها الحقيقي."
 }

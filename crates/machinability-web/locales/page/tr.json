@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Ham parça ölçüsü: mm olarak üç sayı X, Y, Z verin",
 "Machine travel: give three numbers X, Y, Z in mm": "Tezgahın eksen hareket mesafesi: mm olarak üç sayı X, Y, Z verin",
 "Vise or fixture height: give a number in mm": "Mengene veya bağlama aparatı yüksekliği: mm olarak bir sayı verin",
-"Tool length: give a number in mm": "Takım uzunluğu: mm olarak bir sayı verin"
+"Tool length: give a number in mm": "Takım uzunluğu: mm olarak bir sayı verin",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "SolidCraft için <1>Machinability eklentisi</1> yayımlandı. Bu sayfa en yeni kodu çalıştırır ve bu kod yayımlanan sürümden ileride olabilir. Sonuçlar yanlış olabilir, bu yüzden onları denetleyin.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Denetimden önce küçük bir motorun bağlantı parçası: köşeleri yuvarlak bir plaka, delikli kademeli bir cep, dört havşalı vida deliği, iki dişli delik ve bir kanal.",
+"Your part": "Parçanız",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Aynı bağlantı parçası. Kademeli cebin çevresinde bir halka var ve cebin duvarları mavi: yuvarlak bir freze aralarındaki sekiz keskin köşeyi yapamaz.",
+"Hard to mill: square corners": "Frezelemesi zor: keskin köşeler",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Düzeltmeden sonra aynı bağlantı parçası. Cebin sekiz köşesi artık yuvarlak: yeşil renkteler ve cebin çevresinde yeşil bir halka var.",
+"Fixed with one click": "Tek tıklamayla düzeltildi",
+"An example part of ours, with the real finding of this check and its real fix.": "Bizim bir örnek parçamız; bu denetimin gerçek bulgusu ve gerçek düzeltmesiyle."
 }

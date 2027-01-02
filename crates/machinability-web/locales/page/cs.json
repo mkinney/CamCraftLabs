@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Rozměr polotovaru: zadejte tři čísla X, Y, Z v mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Pojezd stroje: zadejte tři čísla X, Y, Z v mm",
 "Vise or fixture height: give a number in mm": "Výška svěráku nebo přípravku: zadejte číslo v mm",
-"Tool length: give a number in mm": "Délka nástroje: zadejte číslo v mm"
+"Tool length: give a number in mm": "Délka nástroje: zadejte číslo v mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Plugin Machinability</1> pro SolidCraft je vydaný. Tato stránka používá nejnovější kód, který může být napřed před vydanou verzí. Výsledky mohou být chybné, proto je kontrolujte.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Držák malého motoru před kontrolou: deska se zaoblenými rohy, stupňovitá kapsa s otvorem, čtyři zahloubené otvory pro šrouby, dva závitové otvory a drážka.",
+"Your part": "Vaše součást",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Stejný držák. Kolem stupňovité kapsy je kroužek a stěny kapsy jsou modré: kulatá fréza nedokáže vyrobit osm ostrých rohů mezi nimi.",
+"Hard to mill: square corners": "Těžko se frézuje: ostré rohy",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Stejný držák po opravě. Osm rohů kapsy je teď zaoblených: jsou zelené a kolem kapsy je zelený kroužek.",
+"Fixed with one click": "Opraveno jedním kliknutím",
+"An example part of ours, with the real finding of this check and its real fix.": "Naše ukázková součást se skutečným nálezem této kontroly a jeho skutečnou opravou."
 }

@@ -172,5 +172,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Dimensiunea semifabricatului: introduceți trei numere X, Y, Z în mm",
 "Machine travel: give three numbers X, Y, Z in mm": "Cursa mașinii: introduceți trei numere X, Y, Z în mm",
 "Vise or fixture height: give a number in mm": "Înălțimea menghinei sau a dispozitivului de prindere: introduceți un număr în mm",
-"Tool length: give a number in mm": "Lungimea sculei: introduceți un număr în mm"
+"Tool length: give a number in mm": "Lungimea sculei: introduceți un număr în mm",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Pluginul Machinability</1> pentru SolidCraft este lansat. Această pagină folosește cel mai nou cod, care poate fi înaintea versiunii lansate. Rezultatele pot fi greșite, așa că verificați-le.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Un suport pentru un motor mic înainte de verificare: o placă cu colțuri rotunjite, un buzunar în trepte cu un alezaj, patru găuri de șurub teșite, două găuri filetate și un canal.",
+"Your part": "Piesa dvs.",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Același suport. În jurul buzunarului în trepte este un inel, iar pereții buzunarului sunt albaștri: o freză rotundă nu poate face cele opt colțuri ascuțite dintre ei.",
+"Hard to mill: square corners": "Greu de frezat: colțuri ascuțite",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Același suport după corectare. Cele opt colțuri ale buzunarului sunt acum rotunjite: sunt verzi, cu un inel verde în jurul buzunarului.",
+"Fixed with one click": "Corectat cu un clic",
+"An example part of ours, with the real finding of this check and its real fix.": "O piesă exemplu de-a noastră, cu observația reală a acestei verificări și corectarea ei reală."
 }

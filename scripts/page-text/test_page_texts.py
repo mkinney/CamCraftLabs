@@ -36,6 +36,17 @@ class TheCatalogs(unittest.TestCase):
         with mock.patch.object(page_texts, 'split', return_value=(less, counts, wrong)):
             self.assertEqual(page_texts.check('moldability-web', 'de'), ['moldability-web page/de: no text of the page is "%s"' % gone])
 
+    def test_what_the_site_adds_to_a_page_is_read_too(self):
+        for page, name in (('machinability-web', 'Machinability'), ('moldability-web', 'Moldability')):
+            texts = [x for rows in page_texts.split(page)[0].values() for x in rows]
+            for want in ('All tools', 'Switch to light theme', 'Help', 'glossary', 'Open now:', 'Build commit: <1><2/></1>'):
+                self.assertIn(want, texts, page)
+            self.assertTrue([x for x in texts if x.startswith('The <1>%s plugin</1> for SolidCraft is released.' % name)], page)
+            self.assertFalse({'nc-lint', 'nc2sc', 'GitHub', 'CamCraft Labs', 'SolidCraft'} & set(texts), 'names stay as they are')
+        mold = page_texts.split('moldability-web')[0]['page']
+        self.assertEqual([x for x in page_texts.heroes.mold_found() if x not in mold], [])
+        self.assertIn('Your part', page_texts.split('machinability-web')[0]['page'])
+
     def test_a_wrong_entry_is_named(self):
         wrong = lambda english, entry, one=None, language='de': page_texts.wrong_entry(english, one, entry, language)  # noqa: E731
         self.assertEqual(wrong('Wall {wall} mm', 'Wand {wall} mm'), [])
@@ -72,8 +83,8 @@ class TheFinder(unittest.TestCase):
                 '<p>Get\n <a href="#x">the plugin</a> with <code>npm</code>.</p>'
                 '<label><input type="checkbox"> Rotary axis</label>'
                 '<select data-code aria-label="Press"><option>None</option></select>'
-                '<td><span data-t>Shot 1.5 to 30 g</span></td><a data-code="all" aria-label="Use">Use</a>')
-        self.assertEqual(html_texts(page), ['Mold it', 'Get <1>the plugin</1> with <2/>.', 'Rotary axis', 'Press', 'Shot {1} to {2} g'])
+                '<td><span data-t>Shot 1.5 to 30 g</span></td><a data-code="all" aria-label="Use">Use</a><img alt="A plate"><b>1</b>')
+        self.assertEqual(html_texts(page), ['Mold it', 'Get <1>the plugin</1> with <2/>.', 'Rotary axis', 'Press', 'Shot {1} to {2} g', 'A plate'])
 
     def test_a_script(self):
         found, counted, around = script_texts(

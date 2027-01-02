@@ -40,7 +40,7 @@ class Fox(unittest.TestCase):
             html = page.read_text(encoding="utf-8")
             with self.subTest(page=rel.as_posix()):
                 self.assertIn(f'<img class="labs-logo" src="{up}labs-fox.svg?v={logo}" width="28" height="28" alt="">'
-                              "<span>CamCraft Labs</span>", tb.bar_of(html))
+                              '<span id="labs-name" translate="no">CamCraft Labs</span>', tb.bar_of(html))
                 self.assertIn(f'<link rel="icon" href="{up}labs-icon.svg?v={icon}" type="image/svg+xml">', html)
                 self.assertRegex(tb.CSP.search(html).group(2), r"img-src [^;]*'self'")
         self.assertEqual(tb.problems(self.out), [])

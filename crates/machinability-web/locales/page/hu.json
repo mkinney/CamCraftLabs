@@ -171,5 +171,13 @@
 "Stock size: give three numbers X, Y, Z in mm": "Az előgyártmány mérete: adjon meg három számot, X, Y, Z, mm-ben",
 "Machine travel: give three numbers X, Y, Z in mm": "A gép mozgástartománya: adjon meg három számot, X, Y, Z, mm-ben",
 "Vise or fixture height: give a number in mm": "A satu vagy befogókészülék magassága: adjon meg egy számot mm-ben",
-"Tool length: give a number in mm": "Szerszámhossz: adjon meg egy számot mm-ben"
+"Tool length: give a number in mm": "Szerszámhossz: adjon meg egy számot mm-ben",
+"The <1>Machinability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "A SolidCraft programhoz készült <1>Machinability bővítmény</1> megjelent. Ez az oldal a legújabb kódot futtatja, amely a kiadás előtt járhat. Az eredmények hibásak lehetnek, ezért ellenőrizze őket.",
+"A mount for a small motor, before the check: a plate with round corners, a stepped pocket with a bore, four sunk screw holes, two tapped holes and a slot.": "Egy kis motor tartója az ellenőrzés előtt: lemez lekerekített sarkokkal, lépcsős zseb furattal, négy süllyesztett csavarfurat, két menetes furat és egy horony.",
+"Your part": "Az Ön alkatrésze",
+"The same mount. A ring is round its stepped pocket, and the walls of the pocket are blue: a round cutter cannot make the eight square corners between them.": "Ugyanaz a tartó. A lépcsős zseb körül gyűrű van, a zseb falai kékek: egy kerek maró nem tudja elkészíteni a köztük lévő nyolc éles sarkot.",
+"Hard to mill: square corners": "Nehezen marható: éles sarkok",
+"The same mount after the fix. The eight corners of the pocket are round now: they are green, with a green ring round the pocket.": "Ugyanaz a tartó a javítás után. A zseb nyolc sarka már lekerekített: zöldek, és a zseb körül zöld gyűrű van.",
+"Fixed with one click": "Egy kattintással javítva",
+"An example part of ours, with the real finding of this check and its real fix.": "Saját példaalkatrészünk, ennek az ellenőrzésnek a valódi észrevételével és annak valódi javításával."
 }

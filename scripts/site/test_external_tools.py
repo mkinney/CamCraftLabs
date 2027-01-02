@@ -24,7 +24,7 @@ class ExternalTools(unittest.TestCase):
         entries = bs.compute_entries('## Utilities\n| Tool | Description | Status |\n| --- | --- | --- |\n| Remote | A tool | yes |\n', tools, {'issues': [], 'prs': []})
         self.assertEqual(entries[0]['url'], 'https://example.org/tool/')
         # web_tools accepts the same schema whether loaded from tools.toml or a fragment.
-        self.assertEqual(topbar.web_tools(tools), [('https://example.org/tool/', 'Remote', 'help', '')])
+        self.assertEqual(topbar.web_tools(tools), [('https://example.org/tool/', 'Remote', 'help', '', False)])
 
     def test_menu_order_and_docs_current(self):
         tools = topbar.web_tools()

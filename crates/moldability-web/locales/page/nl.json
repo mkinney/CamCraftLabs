@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Machine voor de volgende controle: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Deze pagina kent de machine ‘{id}’ niet. De lijst bevat elke machine die ze kent.",
 "Checked without a press: this page does not know the press \"{id}\".": "Gecontroleerd zonder machine: deze pagina kent de machine ‘{id}’ niet.",
-"Checked without the press {name}: a press is for injection molding only.": "Gecontroleerd zonder de machine {name}: een spuitgietmachine is alleen voor spuitgieten."
+"Checked without the press {name}: a press is for injection molding only.": "Gecontroleerd zonder de machine {name}: een spuitgietmachine is alleen voor spuitgieten.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "De <1>plug-in Moldability</1> voor SolidCraft is uitgebracht. Deze pagina gebruikt de nieuwste code, die verder kan zijn dan de uitgebrachte versie. Resultaten kunnen fout zijn, dus controleer ze.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Een doos met een venster in één wand, gezien vanaf een hoek, met de probleemvlakken in kleur.",
+"The check found:": "De controle vond:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "De matrijscontrole van een voorbeeldonderdeel: de vlakken zonder lossingshoek en de achtersnijding zijn in kleur. Gemaakt door de opdracht mold bij elke build van de site."
 }

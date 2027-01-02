@@ -32,7 +32,7 @@
     const b = document.getElementById("labs-theme");
     if (!b) return;
     const now = shown();
-    const text = `Switch to ${now === "dark" ? "light" : "dark"} theme`;
+    const text = now === "dark" ? b.dataset.toLight : b.dataset.toDark;
     b.setAttribute("aria-label", text);
     b.setAttribute("title", text);
     b.dataset.mode = now;
@@ -133,7 +133,11 @@
     const bar = document.getElementById("labs-bar");
     const theme = document.getElementById("labs-theme");
     const menu = document.getElementById("labs-menu");
-    if (theme) theme.addEventListener("click", toggle);
+    if (theme) {
+      theme.addEventListener("click", toggle);
+      // A page with a language list writes both texts in the chosen language (page-text.js, CamCraftLabs#1704).
+      new MutationObserver(label).observe(theme, { attributeFilter: ["data-to-dark", "data-to-light"] });
+    }
     const list = document.getElementById("labs-tools");
     if (menu && bar && list) {
       fit(bar, menu, list);

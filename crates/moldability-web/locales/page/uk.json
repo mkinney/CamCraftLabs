@@ -70,5 +70,9 @@
 "Press for the next check: {name}.": "Термопластавтомат для наступної перевірки: {name}.",
 "This page does not know the press \"{id}\". The list has every press that it knows.": "Ця сторінка не знає термопластавтомата «{id}». У списку є всі термопластавтомати, які вона знає.",
 "Checked without a press: this page does not know the press \"{id}\".": "Перевірено без термопластавтомата: ця сторінка не знає термопластавтомата «{id}».",
-"Checked without the press {name}: a press is for injection molding only.": "Перевірено без термопластавтомата {name}: він потрібен лише для лиття під тиском."
+"Checked without the press {name}: a press is for injection molding only.": "Перевірено без термопластавтомата {name}: він потрібен лише для лиття під тиском.",
+"The <1>Moldability plugin</1> for SolidCraft is released. This page runs the newest code, which can be ahead of the release. Results can be wrong, so check them.": "<1>Плагін Moldability</1> для SolidCraft випущено. Ця сторінка використовує найновіший код, який може випереджати випуск. Результати можуть бути хибними, тому перевіряйте їх.",
+"A box with a window in one wall, seen from a corner, with its problem faces in colour.": "Коробка з вікном в одній стінці, вигляд з боку кута, проблемні грані виділено кольором.",
+"The check found:": "Перевірка знайшла:",
+"The mold check of an example part: the faces with no draft and the undercut are in colour. Made by the mold command on every build of the site.": "Перевірка деталі-прикладу на лиття у форму: грані без ухилу та піднутрення виділено кольором. Створюється командою mold під час кожної збірки сайту."
 }
