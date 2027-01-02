@@ -26,11 +26,14 @@ summary: "The wire EDM page is refreshed in all 37 languages in one pull request
   notice below names it and its pages, and the refresh runs as the README describes, one language in one pull
   request, with one more full reading of every changed safety warning.
 - *A new release is noticed without a person* (Done means item 3): `tools/docs-i18n/newest.py`, run by the
-  nightly `docs-behind` lane after the count. It compares the newest CamCraft release with the newest `vN.N.0`
-  that `releases.d/` names; when it is newer, it opens one issue that names the release, its commit and the
-  pages behind for each language (from the count the lane already made), and later runs bring the open issue up
-  to date. A closed issue is left closed; a release that `releases.d/` already names writes nothing. The script
-  changes no code and starts nothing: the refresh stays a pull request of a person or an agent.
+  nightly `docs-behind` lane after the count. It takes the release that the count compares the website with (the
+  newest `vN.N.0`, so a later patch release does not hide it), once it is published. When that is newer than
+  each one that `releases.d/` names, it opens one issue that names the release, its commit and the website pages
+  behind for each language, and later runs bring the open issue up to date. A release that `releases.d/` already
+  names opens no issue, but its open issue goes on being updated: naming it is the first step of the refresh, and
+  the numbers are needed during the refresh. A closed issue is left closed, and no second one is opened for the
+  same release. The script changes no code and starts nothing: the refresh stays a pull request of a person or an
+  agent.
 - *The last known count is made in this pull request* (`behind.py count --out tools/docs-i18n/behind.last.json`).
   The README makes it a pull request of its own after the last language, because a count made while a language is
   still behind would show that language behind; here all 37 languages land together, so the count is made here,
