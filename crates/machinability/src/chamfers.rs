@@ -17,7 +17,6 @@ use crate::settings::Settings;
 use crate::text::{self, f0, f1, sentences, tr};
 use findings::Severity;
 use serde::Serialize;
-use std::collections::HashMap;
 
 pub const RULE: &str = "MACH-EDGE-CHAMFER";
 
@@ -78,49 +77,25 @@ pub struct Chamfers {
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
     let holes = Holes::new(brep);
-    for group in halves(brep, edgegeo::chamfers(brep, &s.directions)) {
-        let judge = |parts: &[Chamfer]| cut(rules, (brep, &holes), acc, set, s, parts);
-        // Faces that cannot be measured together surely are judged each for itself.
-        let cuts = match judge(&group) {
-            Ok(one) => vec![one],
-            Err(Unsure) => group
-                .iter()
-                .filter_map(|c| judge(std::slice::from_ref(c)).ok())
-                .collect(),
+    let all = edgegeo::chamfers(brep, &s.directions);
+    let judge = |parts: &[Chamfer]| cut(rules, (brep, &holes), acc, set, s, parts);
+    for group in cone_parts::groups(brep, all.clone(), &s.directions) {
+        let of_cone = match &group[..] {
+            [_] => None,
+            _ => judge(&group).ok().flatten(),
         };
-        for c in cuts.into_iter().flatten() {
+        let marked = of_cone.as_ref().map_or(&[][..], Cut::faces).to_vec();
+        // Each face that the one result of a cone does not mark is judged alone, as it was found.
+        let alone = all
+            .iter()
+            .filter(|c| group.iter().any(|g| g.face == c.face) && !marked.contains(&c.face))
+            .filter_map(|c| judge(std::slice::from_ref(c)).ok().flatten());
+        for c in of_cone.into_iter().chain(alone) {
+            out.faces.extend(c.faces());
             match c {
-                Cut::Tool(t) => {
-                    out.faces.extend(&t.faces);
-                    out.tools.push(t);
-                }
-                Cut::Odd(h) => {
-                    out.faces.extend(&h.faces);
-                    out.hits.push(*h);
-                }
+                Cut::Tool(t) => out.tools.push(t),
+                Cut::Odd(h) => out.hits.push(*h),
             }
-        }
-    }
-    out
-}
-
-/// The chamfers in groups, one for each finding: the faces of one cone split along a seam are one
-/// chamfer, as many CAD programs write a cone in two halves (CamCraftLabs#1651). Two cones on one
-/// axis, one at each end of a hole, share no seam and keep their own findings.
-fn halves(brep: &Brep, cs: Vec<Chamfer>) -> Vec<Vec<Chamfer>> {
-    let group_of: HashMap<usize, usize> = cone_parts::groups(brep)
-        .iter()
-        .flat_map(|g| g.iter().filter_map(|&f| Some((f, *g.first()?))))
-        .collect();
-    let mut out: Vec<Vec<Chamfer>> = Vec::new();
-    let mut place: HashMap<usize, usize> = HashMap::new();
-    for c in cs {
-        // A plane stands alone under its own number, which no cone has.
-        let key = group_of.get(&c.face).copied().unwrap_or(c.face);
-        let k = *place.entry(key).or_insert(out.len());
-        match out.get_mut(k) {
-            Some(group) => group.push(c),
-            None => out.push(vec![c]),
         }
     }
     out
@@ -150,9 +125,19 @@ enum Cut {
     Odd(Box<Hit>),
 }
 
+impl Cut {
+    /// The faces that the result marks.
+    fn faces(&self) -> &[usize] {
+        match self {
+            Cut::Tool(t) => &t.faces,
+            Cut::Odd(h) => &h.faces,
+        }
+    }
+}
+
 /// The tilt of the chamfer `c` from the direction `d`, in degrees; that of a cone from its own axis,
-/// along which the direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat or by the side of an end mill: not
-/// a chamfer.
+/// along which the direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat
+/// or by the side of an end mill: not a chamfer.
 fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
     let cos = match c.axis {
         Some(a) if dot(a, d).abs() < 0.9999 => return None,
@@ -271,7 +256,3 @@ fn cut(
     let met: &[&str] = if sink { &[] } else { &[FLAT_CHAMFER] };
     Ok(Some(Cut::Odd(Box::new(hit_with(rules, spec, met)))))
 }
-
-#[cfg(test)]
-#[path = "chamfers_halves_tests.rs"]
-mod tests;

@@ -4,7 +4,6 @@
 
 use super::*;
 use crate::brep::Edge;
-use crate::edgegeo::chamfers;
 
 const Z: V = [0.0, 0.0, 1.0];
 /// The axis of the cone.
@@ -131,50 +130,97 @@ fn two_cones_that_touch_along_a_line_give_no_size() {
     assert!(size(&b, &[0, 1], Z).is_none());
 }
 
-#[test]
-fn groups_join_over_seams_alone() {
-    let faces = (0..4).map(|i| piece(i, (5.0, 8.0), (0.0, 90.0)));
-    let mut b = part(faces.collect());
-    let edge = |faces: [usize; 2], normals: [V; 2]| Edge {
-        faces: faces.to_vec(),
-        line: false,
-        a: [0.0; 3],
-        b: [1.0; 3],
-        mid: [0.5; 3],
-        normals: Some(normals),
+/// The faces of `b`, each a chamfer about Z, in groups.
+fn grouped(b: &Brep) -> Vec<Vec<usize>> {
+    about(b, &[Z]).iter().map(|g| faces(g)).collect()
+}
+
+fn about(b: &Brep, dirs: &[V]) -> Vec<Vec<Chamfer>> {
+    let chamfer = |f: &Face| Chamfer {
+        face: f.id,
+        width: 4.0,
+        length: 20.0,
+        axis: (f.kind == "cone").then_some(dirs[0]),
     };
-    let x = [1.0, 0.0, 0.0];
-    b.edges = vec![
-        edge([3, 2], [Z, Z]),
-        edge([2, 0], [x, x]),
-        edge([0, 1], [x, Z]),
-    ];
-    assert_eq!(groups(&b), [vec![0, 2, 3], vec![1]]);
+    groups(b, b.faces.iter().map(chamfer).collect(), dirs)
+}
+
+fn faces(group: &[Chamfer]) -> Vec<usize> {
+    group.iter().map(|c| c.face).collect()
+}
+
+/// The point of the cone at a radius and an angle in degrees, and its normal there.
+fn on(r: f64, deg: f64) -> (V, V) {
+    let (s, c) = deg.to_radians().sin_cos();
+    let (lean, rise) = (38.5_f64.to_radians().cos(), 38.5_f64.to_radians().sin());
+    let at = [AT[0] + r * c, AT[1] + r * s, (r - 5.0) / steep()];
+    (at, [-lean * c, -lean * s, rise])
+}
+
+/// The straight seam at an angle, from R5 to R8.
+fn seam(faces: [usize; 2], deg: f64, exact: bool) -> Edge {
+    let n = on(6.5, deg).1;
+    Edge {
+        faces: faces.to_vec(),
+        line: true,
+        a: on(5.0, deg).0,
+        b: on(8.0, deg).0,
+        mid: on(6.5, deg).0,
+        normals: exact.then_some([n, n]),
+    }
+}
+
+/// The two halves of the cone with these edges.
+fn two(edges: Vec<Edge>) -> Brep {
+    let half = |i: usize| piece(i, (5.0, 8.0), (180.0 * i as f64, 180.0 * (i + 1) as f64));
+    let mut b = part(vec![half(0), half(1)]);
+    b.edges = edges;
+    b
 }
 
 #[test]
-fn a_cone_in_thin_slices_keeps_its_own_axis() {
+fn the_halves_of_one_cone_are_one_group() {
+    for exact in [true, false] {
+        let b = two(vec![seam([0, 1], 180.0, exact), seam([1, 0], 0.0, exact)]);
+        assert_eq!(grouped(&b), [vec![0, 1]]);
+    }
+}
+
+#[test]
+fn faces_with_no_seam_are_no_group() {
+    // No edge between them, as the countersinks at the two ends of a hole.
+    assert_eq!(grouped(&two(vec![])), [vec![0], vec![1]]);
+    // An edge over which the surface does not run smooth.
+    let mut step = seam([0, 1], 180.0, true);
+    step.normals = Some([Z, [1.0, 0.0, 0.0]]);
+    assert_eq!(grouped(&two(vec![step])), [vec![0], vec![1]]);
+    // A plane chamfer beside a cone.
+    let mut b = two(vec![seam([0, 1], 180.0, false)]);
+    b.faces[1].kind = "plane".into();
+    assert_eq!(grouped(&b), [vec![0], vec![1]]);
+}
+
+#[test]
+fn an_edge_or_a_normal_off_the_cone_makes_no_group() {
+    let mut off = seam([0, 1], 180.0, true);
+    off.mid[2] += 0.05;
+    assert_eq!(grouped(&two(vec![off])), [vec![0], vec![1]]);
+    let mut turned = seam([0, 1], 180.0, true);
+    turned.normals = Some([on(6.5, 181.0).1; 2]);
+    assert_eq!(grouped(&two(vec![turned])), [vec![0], vec![1]]);
+}
+
+#[test]
+fn a_cone_in_thin_slices_is_one_group_about_its_own_axis() {
     // One flat facet leans the same from any direction: a slice alone also fits the X axis.
-    let x = [1.0, 0.0, 0.0];
     let slices = (0..72).map(|i| piece(i, (5.0, 8.0), (5.0 * i as f64, 5.0 * (i + 1) as f64)));
     let mut b = part(slices.collect());
-    for f in &mut b.faces {
-        f.area = 3.0;
-    }
-    b.edges = (0..72)
-        .map(|i| Edge {
-            faces: vec![i, (i + 1) % 72],
-            line: true,
-            a: [0.0; 3],
-            b: [1.0; 3],
-            mid: [0.5; 3],
-            normals: None,
-        })
-        .collect();
-    let found = chamfers(&b, &[x, Z]);
-    assert_eq!(found.len(), 72);
-    assert!(found.iter().all(|c| c.axis == Some(Z)));
+    let edge = |i: usize| seam([i, (i + 1) % 72], 5.0 * (i + 1) as f64, false);
+    b.edges = (0..72).map(edge).collect();
+    let all = about(&b, &[[1.0, 0.0, 0.0], Z]);
+    assert_eq!(all.len(), 1);
+    assert_eq!(all[0].len(), 72);
+    assert!(all[0].iter().all(|c| c.axis == Some(Z)));
     let (w, l) = whole();
-    let all: Vec<usize> = (0..72).collect();
-    is(size(&b, &all, Z), w, l);
+    is(size(&b, &faces(&all[0]), Z), w, l);
 }

@@ -184,11 +184,13 @@ fn count(a: &Analysis) -> usize {
 }
 
 #[test]
-fn a_cone_too_wide_for_a_chamfer_tool_is_none_in_rings_either() {
-    // 10 / sin(50) = 13.05 mm wide, more than the widest tool (12.7); each ring alone is less.
-    for rings in [&[(5.0, WHOLE)][..], &[(10.0, WHOLE), (5.0, WHOLE)]] {
-        assert_eq!(count(&block(100.0, 15.0, rings, 4, false)), 0);
-    }
+fn rings_too_wide_together_for_a_chamfer_tool_are_judged_each_for_itself() {
+    // 10 / sin(50) = 13.05 mm wide, more than the widest tool (12.7); each ring alone is less. No one
+    // finding can stand for the two, so each keeps its own, as on `main`.
+    let tools = |rings: &[(f64, &[Sector])]| count(&block(100.0, 15.0, rings, 4, false));
+    assert_eq!(tools(&[(5.0, WHOLE)]), 0);
+    assert_eq!(tools(&[(10.0, WHOLE), (5.0, WHOLE)]), 2);
+    assert_eq!(tools(&[(11.0, WHOLE), (8.0, WHOLE), (5.0, WHOLE)]), 3);
 }
 
 #[test]

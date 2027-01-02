@@ -5,11 +5,21 @@ summary: "MACH-EDGE-CHAMFER: the faces of one cone are one finding of one size, 
 
 ## CamCraftLabs#1651 - a chamfer or countersink in two half cones is counted once
 
-**Decided.** In `chamfers::check` (`crates/machinability/src/chamfers.rs`), the chamfer faces
-of one cone that a seam splits are one group before the cut is judged: the faces of a cone chamfer
-that share an edge the surface runs smooth over (`edgegeo::same_cone`, moved from `hole_cross.rs`
-where CamCraftLabs#1637 wrote it). `cone_parts::groups` joins the cone faces over those seams. Two countersinks on one axis, one at each end of a hole, share no seam
-and stay two findings.
+**Decided.** One rule: faces are one finding only when they lie on the same cone, so one axis line,
+one tip and one angle. `cone_parts::groups` is the one place where faces get together. It joins
+chamfer faces over their seams, and `one_cone` must hold for all of them: one cone goes through the
+corners of their meshes, within the 0.01 mm of that file; the ends and the middle of each of their
+edges lie on it; and the exact normals there are those of the cone, within `cones::ANGLE_TOL`. Each
+other face is judged alone. `edgegeo::chamfers` finds the chamfer faces one by one, so a group can
+only replace findings of its own faces. Two countersinks on one axis, one at each end of a hole,
+share no seam and stay two findings.
+
+**A seam alone is no proof.** Two cones can touch along a straight edge and have the same normals
+there: included angles of 77 and 103 degrees, open to +Z and to -X, or two rounds of a tapered
+pocket. They are two findings, in any order of the faces and of the setups.
+
+**No finding is lost.** A face that the one finding of its cone does not mark is judged alone, and it
+keeps the finding that it has alone, if any.
 
 **Access is judged for each half.** The seam proves one surface, not equal access: a cover can lie
 over one half alone. The finding (or the tool line of a stock angle) stays when the tool reaches any
@@ -22,21 +32,21 @@ around it, or both, so no face can be taken to span the slant or the turn. `cone
 one cone to the corners of all the faces. The width is the slant from the smallest to the largest
 radius that they cover. The length is the mean over that slant of the arc that they cover at one
 height, which for one face is its area over its width, as before. The number of the faces, their
-order and the place of the seams do not change it. `edgegeo::chamfers` judges the cone as a whole
-too: one wider than the widest chamfer tool, or the point of a drill, is no chamfer in rings either.
+order and the place of the seams do not change it.
 
-**When the size is not sure, each face is judged alone**, as before this change: the faces do not lie
-on one cone (two rounds of a pocket that touch along a line), they cover a place twice, or a height
-between their ends has none of them (a cover hides the middle one of three rings). A single face
-keeps its own width and length.
+**When the size is not sure, each face is judged alone**, as before this change: they cover a place twice, or a height
+between their ends has none of them (a cover hides the middle one of three rings). So is each ring
+of a cone that is wider than the widest chamfer tool: no one finding can stand for them. A single
+face keeps its own width and length.
 
 **Why.** Many CAD programs write a cone as two halves; MACH-EDGE-CHAMFER then counted one
 chamfer or countersink twice, and the two cost more points than the whole. The part of our own in
 the issue (a D10 through hole with a 77 degree countersink to D16) read once at 40.8 mm with whole
-faces and twice at 20.4 mm in halves. The seam test is the reader's: the exact normals of the two
+faces and twice at 20.4 mm in halves. The seam test (`edgegeo::smooth`, from CamCraftLabs#1637) is the reader's: the exact normals of the two
 faces agree along a seam (CamCraftLabs#1081), and a file without edge normals takes the straight
-generatrix. The tests are `chamfers_halves_tests.rs` (the grouping) and, in
-`crates/machinability-web/tests`, `chamfer_halves.rs` (the part in one face and in two),
+generatrix. The tests are `cone_parts_tests.rs` (the grouping and the size),
+`crates/machinability/tests/chamfer_cones.rs` (cones that touch, and 2,000 random groups of cones
+against each face alone) and, in `crates/machinability-web/tests`, `chamfer_halves.rs` (the part in one face and in two),
 `chamfer_parts.rs` (rings, halves, both, a missing quarter) and `chamfer_cover.rs` (a cover over one half, in both orders, and over both).
 
 **With cones.rs (CamCraftLabs#1619).** The angle of each half and the question whether it lies in a

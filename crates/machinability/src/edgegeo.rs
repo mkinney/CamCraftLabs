@@ -6,7 +6,6 @@
 //! formula `scallop-ball-flat` of data/formulas/formulas.jsonl, which a test checks.
 
 use crate::brep::{Brep, Edge, Face, edge_dir};
-use crate::cone_parts;
 use crate::cones::{self, Holes, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
@@ -190,36 +189,21 @@ pub struct Chamfer {
 
 /// The chamfer faces of a part: a narrow plane between two convex edges along it, or a cone
 /// whose slant is at most the widest chamfer tool. `dirs` are the tool directions (a cone counts
-/// only around one of them). The point that a drill leaves at the end of a hole is not one. A cone in
-/// several faces is judged as a whole: each of its faces is one, or none is (CamCraftLabs#1651).
+/// only around one of them). The point that a drill leaves at the end of a hole is not one.
 pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
     let mut out = Vec::new();
     let holes = Holes::new(brep);
-    let point = |f: &Face, a: V| cones::in_hole(brep, &holes, f.id, a) == Some(InHole::Point);
-    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        out.extend(plane_chamfer(brep, f));
-    }
-    for group in cone_parts::groups(brep) {
-        let faces: Vec<&Face> = group.iter().filter_map(|&f| brep.faces.get(f)).collect();
-        // The whole cone about its one axis; a single face, or faces that are not surely one cone,
-        // each for itself.
-        let whole = cone_axis(brep, &holes, &faces, dirs)
-            .filter(|_| group.len() > 1)
-            .and_then(|a| Some((a, cone_parts::size(brep, &group, a)?.0)));
-        if let Some((axis, width)) = whole {
-            if width <= MAX_CHAMFER_WIDTH && !faces.iter().any(|f| point(f, axis)) {
-                out.extend(faces.iter().filter_map(|f| cone_chamfer(brep, f, axis)));
-            }
-            continue;
-        }
-        for f in faces {
-            let Some(axis) = cone_axis(brep, &holes, &[f], dirs) else {
-                continue;
-            };
-            out.extend(cone_chamfer(brep, f, axis).filter(|_| !point(f, axis)));
+    let point = |c: &Chamfer| {
+        let of = c.axis.and_then(|a| cones::in_hole(brep, &holes, c.face, a));
+        of == Some(InHole::Point)
+    };
+    for f in &brep.faces {
+        match f.kind.as_str() {
+            "plane" => out.extend(plane_chamfer(brep, f)),
+            "cone" => out.extend(cone_chamfer(brep, &holes, f, dirs).filter(|c| !point(c))),
+            _ => {}
         }
     }
-    out.sort_by_key(|c| c.face);
     out
 }
 
@@ -263,27 +247,17 @@ fn plane_chamfer(brep: &Brep, f: &Face) -> Option<Chamfer> {
     })
 }
 
-/// The axis of the cone that `faces` are, along one of `dirs`. The tool direction can be a little off
-/// the axis of the cone, which is the one that counts.
-fn cone_axis(brep: &Brep, holes: &Holes, faces: &[&Face], dirs: &[V]) -> Option<V> {
-    let own = faces.iter().find_map(|f| holes.axis(brep, f));
+fn cone_chamfer(brep: &Brep, holes: &Holes, f: &Face, dirs: &[V]) -> Option<Chamfer> {
+    // The tool direction can be a little off the axis of the cone, which is the one that counts.
+    let own = holes.axis(brep, f);
     let along = |d: &V| match own {
         Some(a) => (dot(a, *d).abs() >= 0.9999).then(|| scale(a, dot(a, *d).signum())),
         None => Some(*d),
     };
-    dirs.iter().filter_map(along).find(|a| {
-        let all: Option<Vec<[f64; 2]>> = faces.iter().map(|f| cones::leans(f, *a)).collect();
-        let Some(all) = all else {
-            return false;
-        };
-        let lo = all.iter().map(|l| l[0]).fold(f64::MAX, f64::min);
-        let hi = all.iter().map(|l| l[1]).fold(f64::MIN, f64::max);
-        // All faces lean the same, as the facets of one do.
-        hi - lo < 0.04 && lo.abs() < 0.996 && lo.abs() > 0.087
-    })
-}
-
-fn cone_chamfer(brep: &Brep, f: &Face, axis: V) -> Option<Chamfer> {
+    let axis = dirs.iter().filter_map(along).find(|a| {
+        let lean = cones::leans(f, *a).map(|[lo, _]| lo.abs());
+        lean.is_some_and(|lo| lo < 0.996 && lo > 0.087)
+    })?;
     let cos = cones::tilt_cos(brep, f.id, axis)?;
     let sin = (1.0 - cos * cos).max(0.0).sqrt();
     let width = brep.extent(f, axis) / sin.max(1e-9);
@@ -316,7 +290,8 @@ pub fn same_cone(brep: &Brep, a: usize, b: usize) -> bool {
         .any(|e| e.faces.len() == 2 && e.faces.contains(&a) && e.faces.contains(&b) && smooth(e))
 }
 
-/// True when the edge `e` between two cone faces can be a seam of one cone ([`same_cone`]).
+/// True when the edge `e` between two cone faces can be a seam of one cone ([`same_cone`]). Two
+/// cones that touch along a straight line have such an edge too: it is no proof of one cone.
 pub(crate) fn smooth(e: &Edge) -> bool {
     match &e.normals {
         Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,

@@ -5,8 +5,9 @@
 //! and the turn of the surface about the axis of the cone at one height.
 
 use crate::brep::{Brep, Face};
-use crate::edgegeo::smooth;
-use crate::geom::{V, dot, sub};
+use crate::cones::ANGLE_TOL;
+use crate::edgegeo::{Chamfer, MAX_CHAMFER_WIDTH, smooth};
+use crate::geom::{V, dot, sub, unit};
 use crate::sizes::square_to;
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
@@ -26,35 +27,114 @@ const ROUNDS: usize = 60;
 /// A turn smaller than this, in radians, is none.
 const NO_TURN: f64 = 1e-6;
 
-/// The cone faces of a part in groups: the faces of one cone, joined over the seams between them.
-/// Two cones with no seam between them are two groups.
-pub(crate) fn groups(brep: &Brep) -> Vec<Vec<usize>> {
-    let cones = brep.faces.iter().filter(|f| f.kind == "cone");
-    let mut group_of: HashMap<usize, usize> = cones.map(|f| (f.id, f.id)).collect();
+/// The chamfers of a part in groups, one for each cone. This is the one place where faces get
+/// together, by one rule: they are joined over seams, and they all lie on the same cone
+/// ([`one_cone`]). A seam alone proves nothing, as two cones can touch along a line. Any other face
+/// is a group of its own, unchanged. The faces of a group get the axis of their cone.
+pub(crate) fn groups(brep: &Brep, cs: Vec<Chamfer>, dirs: &[V]) -> Vec<Vec<Chamfer>> {
+    let cones: HashMap<usize, V> = cs.iter().filter_map(|c| Some((c.face, c.axis?))).collect();
+    let mut next: HashMap<usize, Vec<usize>> = HashMap::new();
     for e in brep.edges.iter().filter(|e| smooth(e)) {
-        let [a, b] = e.faces[..] else {
-            continue;
-        };
-        let (Some(&i), Some(&j)) = (group_of.get(&a), group_of.get(&b)) else {
-            continue;
-        };
-        if i != j {
-            for g in group_of.values_mut().filter(|g| **g == j) {
-                *g = i;
+        if let [a, b] = e.faces[..]
+            && a != b
+            && cones.contains_key(&a)
+            && cones.contains_key(&b)
+        {
+            next.entry(a).or_default().push(b);
+            next.entry(b).or_default().push(a);
+        }
+    }
+    let axis_of = |faces: &[usize]| {
+        let own = faces.iter().filter_map(|f| cones.get(f));
+        let mut axes: Vec<V> = Vec::new();
+        for a in own.chain(dirs) {
+            if !axes.iter().any(|b| dot(*a, *b).abs() > 1.0 - 1e-12) {
+                axes.push(*a);
             }
         }
-    }
-    let mut out: Vec<(usize, Vec<usize>)> = Vec::new();
-    for f in &brep.faces {
-        let Some(&g) = group_of.get(&f.id) else {
-            continue;
-        };
-        match out.iter_mut().find(|(k, _)| *k == g) {
-            Some((_, faces)) => faces.push(f.id),
-            None => out.push((g, vec![f.id])),
+        axes.into_iter().find(|a| one_cone(brep, faces, *a))
+    };
+    let mut left = cs;
+    let mut out = Vec::new();
+    while let Some(first) = left.first().map(|c| c.face) {
+        let free = |f: usize| left.iter().any(|c| c.face == f);
+        let (mut faces, mut axis) = (joined(first, &next, |_, f| free(f)), None);
+        if faces.len() > 1 {
+            axis = axis_of(&faces);
+            if axis.is_none() {
+                // More than one cone: only the faces that lie on the cone of the first one.
+                faces = joined(first, &next, |have, f| {
+                    free(f) && axis_of(&[have, &[f]].concat()).is_some()
+                });
+                axis = axis_of(&faces).filter(|_| faces.len() > 1);
+            }
+        }
+        let (mut group, rest): (Vec<Chamfer>, Vec<Chamfer>) =
+            left.into_iter().partition(|c| faces.contains(&c.face));
+        left = rest;
+        let band = axis.and_then(|a| size(brep, &faces, a));
+        if band.is_some_and(|(width, _)| width <= MAX_CHAMFER_WIDTH) {
+            group.iter_mut().for_each(|c| c.axis = axis);
+            out.push(group);
+        } else {
+            // No one band that a chamfer tool can cut, so no one finding can stand for them.
+            out.extend(group.into_iter().map(|c| vec![c]));
         }
     }
-    out.into_iter().map(|(_, faces)| faces).collect()
+    out
+}
+
+/// The face `first` and those that are joined to it over `next`, each one that `fits` the faces
+/// found before it.
+fn joined(
+    first: usize,
+    next: &HashMap<usize, Vec<usize>>,
+    fits: impl Fn(&[usize], usize) -> bool,
+) -> Vec<usize> {
+    let (mut all, mut seen, mut k) = (vec![first], vec![first], 0);
+    while let Some(f) = all.get(k).copied() {
+        for &n in next.get(&f).into_iter().flatten() {
+            if !seen.contains(&n) {
+                seen.push(n);
+                if fits(&all, n) {
+                    all.push(n);
+                }
+            }
+        }
+        k += 1;
+    }
+    all
+}
+
+/// True when `faces` lie on one cone about `axis`, so one axis line, one tip and one angle. Each
+/// corner of the mesh lies on that cone; so do the ends and the middle of each edge, which are on the
+/// true surface, and the exact normals there are those of the cone.
+fn one_cone(brep: &Brep, faces: &[usize], axis: V) -> bool {
+    let all: Option<Vec<&Face>> = faces.iter().map(|&f| brep.faces.get(f)).collect();
+    let Some(cone) = all.and_then(|all| Cone::fit(&all, axis)) else {
+        return false;
+    };
+    let on = |p: V| {
+        let [x, y, h] = cone.local(p);
+        (x.hypot(y) - cone.radius(h)).abs() < ON
+    };
+    let square = |p: V, n: V| {
+        let [x, y, _] = cone.local(p);
+        let r = x.hypot(y);
+        // At the tip there is no normal.
+        let [a, b, c] = cone.frame.map(|d| dot(unit(n), d));
+        let cos = (a * x / r + b * y / r - c * cone.slope) / cone.slope.hypot(1.0);
+        r < ON || cos.abs() > ANGLE_TOL.to_radians().cos()
+    };
+    let mut sides = brep.edges.iter().flat_map(|e| {
+        let mine = e.faces.iter().enumerate();
+        mine.filter(|(_, f)| faces.contains(f))
+            .map(move |(i, _)| (e, i))
+    });
+    sides.all(|(e, i)| {
+        let normal = e.normals.as_ref().and_then(|n| n.get(i));
+        [e.a, e.b, e.mid].into_iter().all(on) && normal.is_none_or(|n| square(e.mid, *n))
+    })
 }
 
 /// The corners of a face's triangles.
