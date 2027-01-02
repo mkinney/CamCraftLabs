@@ -5,7 +5,8 @@
 import { doneCard, outcomeOf, reveal, showFixed, showRefusal, titleAfter } from "./fixcard.js";
 import { refusal } from "./fixtext.js";
 
-// get(id): the page's element; say(message): the status line; showResult(r, options): shows a result.
+// get(id): the page's element; say(message): the status line; showResult(r, options, same): shows a result,
+// `same`: the one on the page in other words.
 export function createFixKept(get, say, showResult) {
   let fix = null; // the fix whose part is on the page: {source, made, request, name, href, card, line, at, done}
   let refused = null; // the last fix, when it was refused: {pick, name, r}
@@ -22,15 +23,17 @@ export function createFixKept(get, say, showResult) {
     showRefusal(box, refusal(refused.name, refused.r), retry, focus);
   }
 
-  // r: the module's answer to the fix.
-  function show(r) {
+  // r: the module's answer to the fix; `same`: the one on the page in another language.
+  function show(r, same = false) {
     const { request, name, href, card, line } = fix;
     const made = showFixed({ link: get("fix-download"), summary: get("fix-summary"), list: get("fix-lines") }, r, href, name);
     say(made.line);
     // The card's findings are gone, so the card is too: a "Fixed" card takes its place (written).
     if (card) fix.done = doneCard(titleAfter(card, r.outcome.gone[line]), made.line, made.summary, made.lines, href, name);
-    showResult(r, request.options);
-    get("fix-result").hidden = false;
+    showResult(r, request.options, same);
+    // A fix without a card has its link only here, so it shows also when no sharp corner is left and the
+    // section "Apply fix" goes away (CamCraftLabs#1692). A "Fixed" card has a link of its own.
+    get("fix-result").hidden = !!fix.done && get("fix").hidden;
   }
 
   return {

@@ -319,7 +319,7 @@ async function main() {
       const a = document.getElementById("fix-download");
       return {
         score: document.getElementById("score-value").textContent,
-        shown: !document.getElementById("fix-result").hidden,
+        shown: a.checkVisibility() && document.activeElement?.id === "fix-result", // on the page, not only not hidden (CamCraftLabs#1692)
         href: a.getAttribute("href"), download: a.getAttribute("download"),
         gone: [...document.querySelectorAll("#fix-lines li.gone")].length,
       };
