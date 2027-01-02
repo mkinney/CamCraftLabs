@@ -344,6 +344,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             lines.extend(extra::backing_lines(b, over_mm, ask));
         }
     }
+    lines.extend(gaps::gap(&facts));
     lines.push(t("silicone.check.pour.cast").to_string());
     match &facts.cast {
         Some(cast) => {
@@ -354,7 +355,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
         None => lines.push(tr!("silicone.check.filled", material = cast_name)),
     }
-    lines.extend(gaps::lines(&facts));
+    lines.extend(gaps::wall(&facts));
     lines.extend(extra::amount_lines(
         &facts.amounts,
         ask,

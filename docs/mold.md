@@ -441,7 +441,8 @@ fields of the plugin's dialog and of `mold::silicone_ask::SiliconeAsk`. The line
 findings give the numbers; `--format json` has them under `silicone`.
 
 The lines also give the backing silicone's own bubbles, the thinnest wall of the part beside the
-gap that what is cast runs through, the amounts (the grams of what is cast, and of silicone when
+gap that what is cast runs through, the narrowest slot, hole or pocket of the part that was found
+beside the gap that the silicone fills, the amounts (the grams of what is cast, and of silicone when
 the box is given; a volume alone for a mold with a backing or with filler), and with `--all-directions` the trapped air of each pour for each of the six
 axes, each pour with its own best way up. `--pull` is the way up while the silicone is poured;
 `--fill-up` (`turned`, `same`, or a direction as `--pull` takes it) is the way up while the mold is

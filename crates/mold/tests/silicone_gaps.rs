@@ -186,6 +186,79 @@ fn a_space_that_no_silicone_reaches_is_left_out() {
     assert!((gap.expect("a gap").mm - 15.0).abs() < 0.05);
 }
 
+/// The wall of an upright tube of radius `r` as one cylinder face of 48 flats, from z 0 to `h`:
+/// the wall of a hole when `hole`, with the material outside, or else the skin of a pin.
+fn tube(id: usize, r: f64, h: f64, hole: bool) -> Face {
+    let n = 48;
+    let ring = |z: f64| {
+        (0..n).map(move |i| {
+            let a = std::f64::consts::TAU * i as f64 / n as f64;
+            [r * a.cos(), r * a.sin(), z]
+        })
+    };
+    let flat = |i: usize| {
+        let (b0, b1, t0, t1) = (i, (i + 1) % n, n + i, n + (i + 1) % n);
+        match hole {
+            false => [[b0, b1, t1], [b0, t1, t0]],
+            true => [[b0, t1, b1], [b0, t0, t1]],
+        }
+    };
+    Face {
+        kind: "cylinder".into(),
+        radius: Some(r),
+        concave: Some(hole),
+        vertices: ring(0.0).chain(ring(h)).collect(),
+        triangles: (0..n).flat_map(flat).collect(),
+        ..quad(id, [0.0; 3], [[0.0; 3]; 4])
+    }
+}
+
+/// A hole is round when its rays run across the inside of a cylinder. The ring between a pin and
+/// its bore is as wide as a slot and fills like one, though its outer wall is such an inside.
+#[test]
+fn a_ring_round_a_pin_is_a_slot_and_no_round_hole() {
+    let hole = narrowest_gap(&part(vec![tube(0, 3.0, 10.0, true)]), 1.0, None).expect("a gap");
+    assert!(hole.round && (hole.mm - 6.0).abs() < 0.1, "{}", hole.mm);
+    for (pin, bore) in [(5.0, 6.0), (10.0, 10.5), (5.0, 7.0)] {
+        let ring = vec![tube(0, bore, 10.0, true), tube(1, pin, 10.0, false)];
+        let gap = narrowest_gap(&part(ring), 1.0, None).expect("a gap");
+        assert!(!gap.round, "{pin} in {bore}");
+        assert!((gap.mm - (bore - pin)).abs() < 0.1, "{}", gap.mm);
+        assert_eq!(gap.faces, [0, 1]);
+    }
+}
+
+/// A void is left out too when the part was read as one surface, and so is a loose piece that
+/// lies in the void: nothing of it can be reached.
+#[test]
+fn a_void_of_a_part_read_as_one_surface_is_left_out() {
+    let mut faces = box_faces([0.0; 3], [30.0; 3], 0, false);
+    faces.extend(box_faces([14.0, 10.0, 10.0], [16.0, 20.0, 20.0], 6, true));
+    let mut loose = faces.clone();
+    for f in &mut faces {
+        f.id = 0;
+    }
+    assert!(narrowest_gap(&part(faces), 1.0, None).is_none());
+    loose.extend(box_faces([14.5, 11.0, 11.0], [15.5, 19.0, 19.0], 12, false));
+    assert!(narrowest_gap(&part(loose), 1.0, None).is_none());
+}
+
+/// On a large part the samples lie several mm apart. A small face is sampled again more finely,
+/// so that the half millimetre under a 2 mm block on a 300 mm plate is still found.
+#[test]
+fn a_small_face_of_a_large_part_is_sampled_more_finely() {
+    let mut faces = box_faces([0.0; 3], [300.0, 300.0, 20.0], 0, false);
+    faces.extend(box_faces(
+        [150.0, 150.0, 20.5],
+        [152.0, 152.0, 22.5],
+        6,
+        false,
+    ));
+    let gap = narrowest_gap(&part(faces), 1.0, None).expect("a gap");
+    assert!((gap.mm - 0.5).abs() < 0.01, "{}", gap.mm);
+    assert_eq!(gap.faces, [1, 6]);
+}
+
 /// A part that was read as one surface has one face for everything: the groove of the ring is
 /// still found, at that face.
 #[test]
@@ -210,9 +283,7 @@ fn the_space_is_set_beside_the_gap_that_the_silicone_fills() {
     };
     let lines = text(&check("blind-pocket", DOWN, known.clone()));
     assert!(
-        lines.contains(
-            "on the part is about 15.00 mm wide, at F6, F7, F9, F10: wider than the 0.27 mm"
-        ),
+        lines.contains("on the part is about 15.00 mm wide, at F7, F9: wider than the 0.27 mm"),
         "{lines}"
     );
     for plain in [
@@ -224,9 +295,7 @@ fn the_space_is_set_beside_the_gap_that_the_silicone_fills() {
     ] {
         let lines = text(&check("blind-pocket", DOWN, plain));
         assert!(
-            lines.contains(
-                "is about 15.00 mm wide, at F6, F7, F9, F10. The silicone must run into it."
-            ),
+            lines.contains("is about 15.00 mm wide, at F7, F9. The silicone must run into it."),
             "{lines}"
         );
     }

@@ -147,6 +147,9 @@ fn a_capital_after_the_word_begins_a_new_word() {
     assert_eq!(b.inserts, names(&["InsertB"]));
     assert_eq!(b.shell, names(&["MoldTop", "ShellA"]));
     assert_eq!(b.part().expect("one part"), "Ball");
+    // A clip of the silicone mold stays rigid when its name is joined.
+    let b = built(&names(&["Ball", "Silicone", "SiliconeClip"])).expect("a mold");
+    assert_eq!(b.shell, names(&["SiliconeClip"]));
     // Capitals all through are one word.
     let b = built(&names(&["MOLDY GEAR", "Silicone"])).expect("a mold");
     assert_eq!(b.rest, names(&["MOLDY GEAR"]));

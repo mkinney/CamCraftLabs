@@ -208,7 +208,8 @@ a face coat and a backing (`mold check --process resin-silicone`, [mold.md](mold
   axes, in two sentences, each with its own best way up (for the silicone, what the board closes
   counts too); the backing
   silicone's own bubbles; the thinnest wall of the part beside the gap that what is cast runs
-  through; and the amounts: grams of what is cast, and of silicone when the box is given (a volume
+  through; the narrowest slot, hole or pocket of the part that was found, beside the gap that the
+  silicone fills; and the amounts: grams of what is cast, and of silicone when the box is given (a volume
   alone for a mold with a backing or with filler).
 - **Pour:** eleven steps of advice for making the mold and for the pour, each with its source (the
   step on vibration names none): the
@@ -244,7 +245,8 @@ silicone mold never stops another check.
 the design has a body whose name begins with Silicone, as MoldCraft names it, **Check part** with
 this process checks the part alone and then the mold round it, in one press. The pieces are found
 by the first word of their names, whole or as a plural (a capital after a small letter begins a
-new word, so "SiliconeA" counts): Silicone (the silicone; a Silicone clip is rigid), Insert (rigid
+new word, so "SiliconeA" counts; the first word alone decides, so any name that begins with
+Support, Mold or Door is a piece): Silicone (the silicone; a Silicone clip is rigid), Insert (rigid
 inserts), and Support shell, Shell, Mold top, Mold bottom, Lid, Floor or Door (the shell and box
 pieces, each tried for the way it comes off). The one body left is the part; with none or several
 the check is refused and names them. The details then say which body was taken for what, the

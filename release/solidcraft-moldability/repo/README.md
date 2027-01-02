@@ -242,7 +242,8 @@ silicone is poured.
   way up for the casting: turned over, the same way, or an axis of its own. Switch on "all six
   axes" in Settings to see the trapped air of each pour for each way up, each with its own best.
 - **Thin walls and amounts**: the thinnest wall of the part beside the gap that what you cast still
-  runs through, and how many grams to mix. Give the length and width of your box for the silicone.
+  runs through, the narrowest slot, hole or pocket that was found on it beside the gap that the
+  silicone fills, and how many grams to mix. Give the length and width of your box for the silicone.
 - **Pour**: advice from the makers' own sheets for making the mold and pouring.
 
 Choose your silicone from the list. Many makers give no viscosity or density: then the panel names

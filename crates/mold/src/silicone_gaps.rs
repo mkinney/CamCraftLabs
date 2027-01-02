@@ -13,7 +13,7 @@ use crate::sample::{WALL_OPPOSITE, dist, samples, spacing_for};
 use crate::silicone_check::Facts;
 use crate::silicone_liquid::size;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, cross, dot, scale};
+use machinability::geom::{Mesh, Sample, Tri, V, add, cross, dot, scale};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -28,6 +28,11 @@ const MOST_FACES: usize = 6;
 const OFF_MM: f64 = 1e-3;
 /// Vertices nearer than this are one, mm, for telling the shells of the mesh apart.
 const WELD_MM: f64 = 1e-6;
+/// A face of less area than this many squares of the spacing is sampled again, more finely, so
+/// that a hole narrower than the spacing still gets its rays (our own cut).
+const SMALL: f64 = 16.0;
+/// About this many samples for such a face.
+const FINE: f64 = 24.0;
 /// A round hole fills like a gap between plates that is this much narrower: sqrt(32 / 12).
 const TUBE: f64 = 1.632_993_161_855_452;
 
@@ -39,7 +44,7 @@ pub struct NarrowGap {
     /// The faces on both sides of it.
     pub faces: Vec<usize>,
     pub at: V,
-    /// True when the space is a round hole: most of its rays start on the inside of a cylinder.
+    /// True when the space is a round hole: most of its rays run across the inside of a cylinder.
     pub round: bool,
 }
 
@@ -51,47 +56,76 @@ struct Ray {
     met: usize,
 }
 
-/// The faces of each closed void of the part: a shell of the mesh whose normals point into it, so
-/// that its volume comes out below zero. No silicone gets into such a void.
-fn void_faces(mesh: &Mesh) -> BTreeSet<usize> {
+/// The triangles of each closed void of the part: a shell of the mesh that is closed (each edge
+/// is of two triangles) and whose normals point into it, so that its volume comes out below zero.
+/// No silicone gets into such a void. The shells are told apart by the triangles, so a part that
+/// was read as one surface has its voids left out too.
+fn void_tris(mesh: &Mesh) -> BTreeSet<usize> {
+    type Key = [i64; 3];
     let key = |p: V| p.map(|x| (x / WELD_MM).round() as i64);
-    // Faces that share a vertex are of one shell: each face points at the first face of its shell.
-    let mut at: BTreeMap<[i64; 3], usize> = BTreeMap::new();
-    let mut shell: BTreeMap<usize, usize> = BTreeMap::new();
-    fn root(shell: &BTreeMap<usize, usize>, mut f: usize) -> usize {
-        while let Some(&up) = shell.get(&f).filter(|up| **up != f) {
-            f = up;
+    fn root(shell: &[usize], mut i: usize) -> usize {
+        while let Some(&up) = shell.get(i).filter(|up| **up != i) {
+            i = up;
         }
-        f
+        i
     }
-    for t in &mesh.tris {
-        shell.entry(t.face).or_insert(t.face);
-        for p in [t.a, t.b, t.c] {
-            let other = *at.entry(key(p)).or_insert(t.face);
-            let (a, b) = (root(&shell, t.face), root(&shell, other));
-            shell.insert(a.max(b), a.min(b));
+    // Triangles that share a vertex are of one shell: each points at the first of its shell.
+    let mut at: BTreeMap<Key, usize> = BTreeMap::new();
+    let mut shell: Vec<usize> = (0..mesh.tris.len()).collect();
+    let mut edges: BTreeMap<(Key, Key), (usize, usize)> = BTreeMap::new();
+    for (i, t) in mesh.tris.iter().enumerate() {
+        let k = [key(t.a), key(t.b), key(t.c)];
+        for v in k {
+            let other = *at.entry(v).or_insert(i);
+            let (a, b) = (root(&shell, i), root(&shell, other));
+            if let Some(up) = shell.get_mut(a.max(b)) {
+                *up = a.min(b);
+            }
+        }
+        for (u, v) in [(k[0], k[1]), (k[1], k[2]), (k[2], k[0])] {
+            edges.entry((u.min(v), u.max(v))).or_insert((0, i)).0 += 1;
         }
     }
+    let open = edges.values().filter(|(n, _)| *n != 2);
+    let open: BTreeSet<usize> = open.map(|(_, i)| root(&shell, *i)).collect();
     let mut six: BTreeMap<usize, f64> = BTreeMap::new();
-    for t in &mesh.tris {
-        *six.entry(root(&shell, t.face)).or_default() += dot(t.a, cross(t.b, t.c));
+    for (i, t) in mesh.tris.iter().enumerate() {
+        *six.entry(root(&shell, i)).or_default() += dot(t.a, cross(t.b, t.c));
     }
-    let faces = shell.keys().copied();
-    faces
-        .filter(|f| six.get(&root(&shell, *f)).is_some_and(|v| *v < 0.0))
-        .collect()
+    let void = |i: &usize| {
+        let r = root(&shell, *i);
+        !open.contains(&r) && six.get(&r).is_some_and(|v| *v < 0.0)
+    };
+    (0..mesh.tris.len()).filter(void).collect()
+}
+
+/// The samples of the mesh at `spacing`, and finer ones of each small face.
+fn fine_samples(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
+    let mut by_face: BTreeMap<usize, Vec<Tri>> = BTreeMap::new();
+    for t in &mesh.tris {
+        by_face.entry(t.face).or_default().push(t.clone());
+    }
+    let mut out = samples(mesh, spacing);
+    for tris in by_face.into_values() {
+        let area: f64 = tris.iter().map(|t| t.area).sum();
+        if area > 0.0 && area < SMALL * spacing * spacing {
+            let small = Mesh {
+                tris,
+                ..Mesh::default()
+            };
+            out.extend(samples(&small, (area / FINE).sqrt()));
+        }
+    }
+    out
 }
 
 /// The outward rays of the samples that meet a face which looks back at them. A ray out of a
 /// closed void is left out, and with `board_up` one that stands over the board too: its middle
 /// sees the board straight below, so it can lie in the space that the board closes.
 fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
-    let voids = void_faces(mesh);
+    let voids = void_tris(mesh);
     let mut out = Vec::new();
-    for sm in samples(mesh, spacing) {
-        if voids.contains(&sm.face) {
-            continue;
-        }
+    for sm in fine_samples(mesh, spacing) {
         let from = add(sm.p, scale(sm.n, OFF_MM));
         let Some((t, k)) = mesh.hit(from, sm.n) else {
             continue;
@@ -99,7 +133,12 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
         let Some(tri) = mesh.tris.get(k) else {
             continue;
         };
-        if dot(sm.n, tri.n) > WALL_OPPOSITE {
+        if voids.contains(&k) || dot(sm.n, tri.n) > WALL_OPPOSITE {
+            continue;
+        }
+        // The triangle that the ray starts on lies just behind its start.
+        let own = mesh.hit(from, scale(sm.n, -1.0)).map(|(_, own)| own);
+        if !voids.is_empty() && own.is_none_or(|own| voids.contains(&own)) {
             continue;
         }
         let mm = t + OFF_MM;
@@ -120,7 +159,8 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
 /// The narrowest space of the part: of every place with at least [`LEAST`] rays near one another,
 /// the one whose median ray is the shortest. `board_up` is the way up of the silicone pour when the
 /// board closes a space under the master: what stands over the board is then left out. None for a
-/// part whose faces look at no other face, such as a block or a ball.
+/// part whose faces look at no other face, such as a block or a ball, and when no place has that
+/// many rays.
 pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<NarrowGap> {
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() || !(spacing.is_finite() && spacing > 0.0) {
@@ -165,16 +205,27 @@ pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<N
         })
         .min_by(|a, b| a.2.total_cmp(&b.2))?;
     let sides = || place.iter().filter_map(|i| rays.get(*i));
-    let faces: BTreeSet<usize> = sides().flat_map(|r| [r.face, r.met]).collect();
-    // A round hole: most rays of the place start on the inside of a cylinder.
+    // The faces that most rays of the place start on or meet, so that both sides are named.
+    let mut count: BTreeMap<usize, usize> = BTreeMap::new();
+    // Only the rays that are about as long as the width: a longer one is of a wider space beside.
+    let narrow = sides().filter(|r| r.mm <= mm * 1.25);
+    for id in narrow.flat_map(|r| [r.face, r.met]) {
+        *count.entry(id).or_default() += 1;
+    }
+    let mut faces: Vec<(usize, usize)> = count.into_iter().collect();
+    faces.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    let faces: BTreeSet<usize> = faces.iter().take(MOST_FACES).map(|f| f.0).collect();
+    // A round hole: most rays of the place run from the inside of a cylinder to the inside of
+    // one. A ring between a pin and its bore meets the outside of the pin, and is a slot.
     let bore = |id: usize| {
         let face = brep.faces.iter().find(|f| f.id == id);
         face.is_some_and(|f| f.kind == "cylinder" && f.concave == Some(true))
     };
-    let round = 2 * sides().filter(|r| bore(r.face)).count() > place.len();
+    let across = sides().filter(|r| bore(r.face) && bore(r.met));
+    let round = 2 * across.count() > place.len();
     Some(NarrowGap {
         mm,
-        faces: faces.into_iter().take(MOST_FACES).collect(),
+        faces: faces.into_iter().collect(),
         at: centre.p,
         round,
     })
@@ -210,11 +261,13 @@ fn gap_line(gap: &NarrowGap, facts: &Facts) -> String {
     }
 }
 
-/// The lines of the two narrow places: the thinnest wall, for what is cast, and the narrowest
-/// space of the part, for the silicone.
-pub fn lines(facts: &Facts) -> Vec<String> {
+/// The line of the thinnest wall, for what is cast.
+pub fn wall(facts: &Facts) -> Option<String> {
     let wall = facts.thin_wall.as_ref();
-    let wall = wall.map(|w| crate::silicone_extra::wall_line(w, facts.cast.as_ref()));
-    let gap = facts.narrow_gap.as_ref().map(|g| gap_line(g, facts));
-    wall.into_iter().chain(gap).collect()
+    wall.map(|w| crate::silicone_extra::wall_line(w, facts.cast.as_ref()))
+}
+
+/// The line of the narrowest space of the part, for the silicone.
+pub fn gap(facts: &Facts) -> Option<String> {
+    facts.narrow_gap.as_ref().map(|g| gap_line(g, facts))
 }
