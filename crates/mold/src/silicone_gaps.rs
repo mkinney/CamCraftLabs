@@ -103,7 +103,7 @@ fn void_tris(mesh: &Mesh) -> BTreeSet<usize> {
 fn fine_samples(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
     let mut by_face: BTreeMap<usize, Vec<Tri>> = BTreeMap::new();
     for t in &mesh.tris {
-        by_face.entry(t.face).or_default().push(t.clone());
+        by_face.entry(t.face).or_default().push(*t);
     }
     let mut out = samples(mesh, spacing);
     for tris in by_face.into_values() {
