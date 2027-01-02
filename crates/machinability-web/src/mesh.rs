@@ -3,7 +3,7 @@
 //! polylines, so the faces meet without gaps. Provenance: our own code on the textbook method
 //! (parameter-space constrained Delaunay triangulation); the `spade` crate triangulates.
 
-use crate::uvloop::{clearance, closed_loop, densify, grid, inside, open_poles};
+use crate::uvloop::{align, clearance, closed_loop, densify, grid, inside, open_poles};
 use crate::whole::range_loop;
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
@@ -239,6 +239,10 @@ pub fn mesh_face(
             uv_loops.push(out);
         }
     }
+    // Each loop is put into the widest loop's range along a coordinate the surface
+    // repeats on: an opening further than half a period from the first loop's start would
+    // otherwise be unrolled outside the band of the face, and its triangles dropped (CamCraftLabs#1650).
+    align(&mut uv_loops, (pu, pv));
     // A boundary whose loops came to nothing is no boundary, and not that of the whole surface.
     let whole = loops.is_empty();
     if uv_loops.is_empty() && !whole {
