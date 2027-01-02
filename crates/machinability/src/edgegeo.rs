@@ -5,7 +5,8 @@
 //! passes on a convex arc is the law of cosines; on a flat floor (an infinite radius) it is the
 //! formula `scallop-ball-flat` of data/formulas/formulas.jsonl, which a test checks.
 
-use crate::brep::{Brep, Face, edge_dir};
+use crate::brep::{Brep, Edge, Face, edge_dir};
+use crate::cone_parts;
 use crate::cones::{self, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
@@ -189,21 +190,37 @@ pub struct Chamfer {
 
 /// The chamfer faces of a part: a narrow plane between two convex edges along it, or a cone
 /// whose slant is at most the widest chamfer tool. `dirs` are the tool directions (a cone counts
-/// only around one of them). The point that a drill leaves at the end of a hole is not one.
+/// only around one of them). The point that a drill leaves at the end of a hole is not one. A cone in
+/// several faces is judged as a whole: each of its faces is one, or none is (CamCraftLabs#1651).
 pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
     let mut out = Vec::new();
     let holes = cones::holes(brep);
-    let point = |c: &Chamfer| {
-        let of = c.axis.and_then(|a| cones::in_hole(brep, &holes, c.face, a));
-        of == Some(InHole::Point)
-    };
-    for f in &brep.faces {
-        match f.kind.as_str() {
-            "plane" => out.extend(plane_chamfer(brep, f)),
-            "cone" => out.extend(cone_chamfer(brep, f, dirs).filter(|c| !point(c))),
-            _ => {}
+    let point =
+        |faces: &[usize], a: V| cones::in_hole(brep, &holes, faces, a) == Some(InHole::Point);
+    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
+        out.extend(plane_chamfer(brep, f));
+    }
+    for group in cone_parts::groups(brep) {
+        let faces: Vec<&Face> = group.iter().filter_map(|&f| brep.faces.get(f)).collect();
+        // The whole cone about its one axis; a single face, or faces that are not surely one cone,
+        // each for itself.
+        let whole = cone_axis(&faces, dirs)
+            .filter(|_| group.len() > 1)
+            .and_then(|a| Some((a, cone_parts::size(brep, &group, a)?.0)));
+        if let Some((axis, width)) = whole {
+            if width <= MAX_CHAMFER_WIDTH && !point(&group, axis) {
+                out.extend(faces.iter().filter_map(|f| cone_chamfer(brep, f, axis)));
+            }
+            continue;
+        }
+        for f in faces {
+            let Some(axis) = cone_axis(&[f], dirs) else {
+                continue;
+            };
+            out.extend(cone_chamfer(brep, f, axis).filter(|_| !point(&[f.id], axis)));
         }
     }
+    out.sort_by_key(|c| c.face);
     out
 }
 
@@ -247,33 +264,26 @@ fn plane_chamfer(brep: &Brep, f: &Face) -> Option<Chamfer> {
     })
 }
 
-fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
-    let normals: Vec<V> = f
-        .triangles
-        .iter()
-        .filter_map(|t| {
-            let (a, b, c) = (
-                f.vertices.get(t[0])?,
-                f.vertices.get(t[1])?,
-                f.vertices.get(t[2])?,
-            );
-            let n = cross(sub(*b, *a), sub(*c, *a));
-            (len(n) > 1e-12).then(|| unit(n))
-        })
-        .collect();
+/// The direction of `dirs` that the cone faces `faces` lie around: every facet leans the same from
+/// it, so its normal keeps one angle to it.
+fn cone_axis(faces: &[&Face], dirs: &[V]) -> Option<V> {
+    let normals = cone_parts::normals(faces);
     if normals.is_empty() {
         return None;
     }
-    // Around a tool direction every facet leans the same: its normal keeps one angle to it.
     let axis = dirs.iter().find(|d| {
         let m: Vec<f64> = normals.iter().map(|n| dot(*n, **d)).collect();
         let lo = m.iter().copied().fold(f64::MAX, f64::min);
         let hi = m.iter().copied().fold(f64::MIN, f64::max);
         hi - lo < 0.04 && lo.abs() < 0.996 && lo.abs() > 0.087
-    })?;
-    let cos = cones::tilt_cos(brep, f.id, *axis)?;
+    });
+    axis.copied()
+}
+
+fn cone_chamfer(brep: &Brep, f: &Face, axis: V) -> Option<Chamfer> {
+    let cos = cones::tilt_cos(brep, f.id, axis)?;
     let sin = (1.0 - cos * cos).max(0.0).sqrt();
-    let width = brep.extent(f, *axis) / sin.max(1e-9);
+    let width = brep.extent(f, axis) / sin.max(1e-9);
     if width > MAX_CHAMFER_WIDTH || width <= 1e-6 {
         return None;
     }
@@ -281,7 +291,7 @@ fn cone_chamfer(brep: &Brep, f: &Face, dirs: &[V]) -> Option<Chamfer> {
         face: f.id,
         width,
         length: f.area / width,
-        axis: Some(*axis),
+        axis: Some(axis),
     })
 }
 
@@ -298,15 +308,17 @@ pub fn same_cone(brep: &Brep, a: usize, b: usize) -> bool {
     if !(cone(a) && cone(b)) {
         return false;
     }
-    brep.edges.iter().any(|e| {
-        e.faces.len() == 2
-            && e.faces.contains(&a)
-            && e.faces.contains(&b)
-            && match &e.normals {
-                Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,
-                None => e.line,
-            }
-    })
+    brep.edges
+        .iter()
+        .any(|e| e.faces.len() == 2 && e.faces.contains(&a) && e.faces.contains(&b) && smooth(e))
+}
+
+/// True when the edge `e` between two cone faces can be a seam of one cone ([`same_cone`]).
+pub(crate) fn smooth(e: &Edge) -> bool {
+    match &e.normals {
+        Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,
+        None => e.line,
+    }
 }
 
 /// Ball-end passes over a convex arc of radius `r` and angle `angle` (radians) with a ball of

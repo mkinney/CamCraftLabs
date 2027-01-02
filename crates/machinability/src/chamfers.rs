@@ -7,6 +7,7 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
+use crate::cone_parts;
 use crate::cones::{self, InHole};
 use crate::cyl::CylGroup;
 use crate::edgegeo::{self, Chamfer};
@@ -79,16 +80,26 @@ pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settin
     let mut out = Chamfers::default();
     let holes = cones::holes(brep);
     for group in halves(brep, edgegeo::chamfers(brep, &s.directions)) {
-        match cut(rules, (brep, &holes), acc, set, s, &group) {
-            Some(Cut::Tool(t)) => {
-                out.faces.extend(&t.faces);
-                out.tools.push(t);
+        let judge = |parts: &[Chamfer]| cut(rules, (brep, &holes), acc, set, s, parts);
+        // Faces that cannot be measured together surely are judged each for itself.
+        let cuts = match judge(&group) {
+            Ok(one) => vec![one],
+            Err(Unsure) => group
+                .iter()
+                .filter_map(|c| judge(std::slice::from_ref(c)).ok())
+                .collect(),
+        };
+        for c in cuts.into_iter().flatten() {
+            match c {
+                Cut::Tool(t) => {
+                    out.faces.extend(&t.faces);
+                    out.tools.push(t);
+                }
+                Cut::Odd(h) => {
+                    out.faces.extend(&h.faces);
+                    out.hits.push(*h);
+                }
             }
-            Some(Cut::Odd(h)) => {
-                out.faces.extend(&h.faces);
-                out.hits.push(*h);
-            }
-            None => {}
         }
     }
     out
@@ -98,25 +109,16 @@ pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settin
 /// chamfer, as many CAD programs write a cone in two halves (CamCraftLabs#1651). Two cones on one
 /// axis, one at each end of a hole, share no seam and keep their own findings.
 fn halves(brep: &Brep, cs: Vec<Chamfer>) -> Vec<Vec<Chamfer>> {
-    let at: HashMap<usize, usize> = cs.iter().enumerate().map(|(i, c)| (c.face, i)).collect();
-    // Union the chamfers whose faces share a smooth seam of the one cone.
-    let mut parent: Vec<usize> = (0..cs.len()).collect();
-    for e in &brep.edges {
-        let [a, b] = e.faces[..] else {
-            continue;
-        };
-        let (Some(&i), Some(&j)) = (at.get(&a), at.get(&b)) else {
-            continue;
-        };
-        if edgegeo::same_cone(brep, a, b) {
-            let (ri, rj) = (root(&parent, i), root(&parent, j));
-            parent[ri] = rj;
-        }
-    }
+    let group_of: HashMap<usize, usize> = cone_parts::groups(brep)
+        .iter()
+        .flat_map(|g| g.iter().filter_map(|&f| Some((f, *g.first()?))))
+        .collect();
     let mut out: Vec<Vec<Chamfer>> = Vec::new();
-    let mut group_of: HashMap<usize, usize> = HashMap::new();
-    for (i, c) in cs.into_iter().enumerate() {
-        let k = *group_of.entry(root(&parent, i)).or_insert(out.len());
+    let mut place: HashMap<usize, usize> = HashMap::new();
+    for c in cs {
+        // A plane stands alone under its own number, which no cone has.
+        let key = group_of.get(&c.face).copied().unwrap_or(c.face);
+        let k = *place.entry(key).or_insert(out.len());
         match out.get_mut(k) {
             Some(group) => group.push(c),
             None => out.push(vec![c]),
@@ -125,18 +127,23 @@ fn halves(brep: &Brep, cs: Vec<Chamfer>) -> Vec<Vec<Chamfer>> {
     out
 }
 
-/// The root of `x` in the union-find table `parent`.
-fn root(parent: &[usize], mut x: usize) -> usize {
-    while parent[x] != x {
-        x = parent[x];
-    }
-    x
-}
-
 /// A MACH-ODD-ANGLE hit on `faces` is left out when all of them are chamfers of this rule; a hit
 /// with no faces is kept.
 pub fn only_chamfers(faces: &[usize], chamfers: &[usize]) -> bool {
     !faces.is_empty() && faces.iter().all(|f| chamfers.contains(f))
+}
+
+/// The faces of a group have no size together that is sure ([`cone_parts::size`]).
+struct Unsure;
+
+/// The width and the length of the faces `open` of one chamfer: a single face has its own.
+fn size_of(brep: &Brep, open: &[&Chamfer]) -> Result<(f64, f64), Unsure> {
+    if let [one] = open {
+        return Ok((one.width, one.length));
+    }
+    let faces: Vec<usize> = open.iter().map(|c| c.face).collect();
+    let axis = open.first().and_then(|c| c.axis).ok_or(Unsure)?;
+    cone_parts::size(brep, &faces, axis).ok_or(Unsure)
 }
 
 enum Cut {
@@ -157,7 +164,7 @@ fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
     (deg > 5.0 && deg < 85.0).then_some(deg)
 }
 
-/// The cut of one chamfer: a face, or the halves of one cone. Access is judged for each half: the
+/// The cut of one chamfer: a face, or the parts of one cone. Access is judged for each part: the
 /// result describes and marks those that the tool reaches, and there is none when it reaches none.
 fn cut(
     rules: &Rules,
@@ -166,17 +173,16 @@ fn cut(
     set: &[usize],
     s: &Settings,
     group: &[Chamfer],
-) -> Option<Cut> {
-    let within: Vec<InHole> = group
-        .iter()
-        .filter_map(|c| cones::in_hole(brep, holes, c.face, c.axis?))
-        .collect();
-    let sink = !within.is_empty();
+) -> Result<Option<Cut>, Unsure> {
+    let parts: Vec<usize> = group.iter().map(|c| c.face).collect();
+    let axis = group.first().and_then(|c| c.axis);
+    let within = axis.and_then(|a| cones::in_hole(brep, holes, &parts, a));
+    let sink = within.is_some();
     let reach: Vec<(&Chamfer, Vec<usize>)> = group
         .iter()
         .map(|c| (c, reaching(acc, c.face, set, s)))
         .collect();
-    // For each direction, the setups first: the halves that it reaches and their mean tilt.
+    // For each direction, the setups first: the parts that it reaches and their mean tilt.
     let others = (0..s.directions.len()).filter(|k| !set.contains(k));
     let ways: Vec<(usize, f64, Vec<&Chamfer>)> = set
         .iter()
@@ -193,21 +199,20 @@ fn cut(
         })
         .collect();
     // A direction where a stock tool fits, else the first one that reaches it.
-    let (k, deg, open) = ways
-        .iter()
-        .find(|(_, t, _)| stock_angle(*t).is_some())
-        .or_else(|| ways.first())?;
+    let fits = ways.iter().find(|(_, t, _)| stock_angle(*t).is_some());
+    let Some((k, deg, open)) = fits.or_else(|| ways.first()) else {
+        return Ok(None);
+    };
     let (k, deg) = (*k, *deg);
     let faces: Vec<usize> = open.iter().map(|c| c.face).collect();
-    let width = open.iter().map(|c| c.width).fold(0.0, f64::max);
-    let length: f64 = open.iter().map(|c| c.length).sum();
+    let (width, length) = size_of(brep, open)?;
     let (from, flipped) = side(s, set, k);
     let size = tr!("chamfer.size", width = f1(width), length = f1(length));
-    // `3` for one face, `3, 7` for the two halves of one cone.
+    // `3` for one face, `3, 7` for the parts of one cone.
     let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
     if let Some(a) = stock_angle(deg) {
         let face = ids.join(", ");
-        return Some(Cut::Tool(ToolLine {
+        return Ok(Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
             text: sentences(&[
                 if sink {
@@ -230,12 +235,12 @@ fn cut(
                 flipped,
             ]),
             faces,
-        }));
+        })));
     }
     let included = 2.0 * (90.0 - deg);
     // The larger of two drills leaves the cone of its point where the smaller hole goes on.
-    if within.contains(&InHole::Step) && cones::is_drill_point(included) {
-        return None;
+    if within == Some(InHole::Step) && cones::is_drill_point(included) {
+        return Ok(None);
     }
     let at = edgegeo::middle(brep, &faces);
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
@@ -265,7 +270,7 @@ fn cut(
     };
     // Tilted, a flat chamfer lies square to the tool; the cone of a countersink never does.
     let met: &[&str] = if sink { &[] } else { &[FLAT_CHAMFER] };
-    Some(Cut::Odd(Box::new(hit_with(rules, spec, met))))
+    Ok(Some(Cut::Odd(Box::new(hit_with(rules, spec, met)))))
 }
 
 #[cfg(test)]

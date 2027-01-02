@@ -29,6 +29,7 @@ pub mod checks;
 mod clear;
 pub mod closeup;
 mod command;
+mod cone_parts;
 pub mod cones;
 pub mod coolant;
 pub mod cornergeo;

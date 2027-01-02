@@ -3,6 +3,7 @@
 //! Provenance: our own geometry on the B-rep faces and the exact normals of their edges.
 
 use crate::brep::{Brep, Face};
+use crate::cone_parts;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::MAX_DRILL;
@@ -83,14 +84,20 @@ pub struct End<'a> {
 /// The ends of `holes` that a cone closes in a point, each once.
 pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
     let mut out: Vec<(V, End)> = Vec::new();
-    for f in brep.faces.iter().filter(|f| f.kind == "cone") {
-        let Some(hole) = holes.iter().find(|g| touches(brep, g, f.id)) else {
+    // A cone in rings has its tip in one face and the wall at another (CamCraftLabs#1651).
+    for cone in cone_parts::groups(brep) {
+        let at_wall = |g: &&CylGroup| cone.iter().any(|&f| touches(brep, g, f));
+        let Some(hole) = holes.iter().find(at_wall) else {
             continue;
         };
-        let (Some(tip), Some(cos)) = (tip(f, hole), tilt_cos(brep, f.id, hole.axis)) else {
+        let pointed = |&f: &usize| {
+            let at = tip(brep.faces.get(f)?, hole)?;
+            Some((at, tilt_cos(brep, f, hole.axis)?))
+        };
+        let Some((tip, cos)) = cone.iter().find_map(pointed) else {
             continue;
         };
-        if in_hole(brep, holes, f.id, hole.axis) != Some(InHole::Point) {
+        if in_hole(brep, holes, &cone, hole.axis) != Some(InHole::Point) {
             continue;
         }
         // The halves of one cone meet in its tip.
@@ -98,11 +105,11 @@ pub fn ends<'a>(brep: &Brep, holes: &'a [CylGroup]) -> Vec<End<'a>> {
             .iter_mut()
             .find(|(t, _)| len(sub(*t, tip)) < 2.0 * POINT);
         if let Some((_, end)) = known {
-            end.faces.push(f.id);
+            end.faces.extend(cone);
             continue;
         }
         let end = End {
-            faces: vec![f.id],
+            faces: cone,
             hole,
             included: 2.0 * cos.abs().clamp(0.0, 1.0).asin().to_degrees(),
         };
@@ -129,24 +136,29 @@ fn touches(brep: &Brep, g: &CylGroup, face: usize) -> bool {
     brep.edges.iter().any(|e| both(&e.faces))
 }
 
-/// What the cone `face` along `d` is to the round hole whose wall it touches; None for a cone that
-/// touches no hole, or that looks away from the hole's axis (a chamfer on the outside of a tube).
-pub fn in_hole(brep: &Brep, holes: &[CylGroup], face: usize, d: V) -> Option<InHole> {
-    let f = brep.faces.get(face)?;
+/// What a cone along `d` is to the round hole whose wall it touches; None for a cone that touches no
+/// hole, or that looks away from the hole's axis (a chamfer on the outside of a tube). `parts` are
+/// the faces in which the file writes it: one can touch the wall and another hold the tip.
+pub fn in_hole(brep: &Brep, holes: &[CylGroup], parts: &[usize], d: V) -> Option<InHole> {
+    let faces: Vec<&Face> = parts.iter().filter_map(|&f| brep.faces.get(f)).collect();
+    let wall = |g: &CylGroup| parts.iter().any(|&f| touches(brep, g, f));
     let mut own = holes
         .iter()
-        .filter(|g| dot(g.axis, d).abs() > 0.9999 && touches(brep, g, face));
+        .filter(|g| dot(g.axis, d).abs() > 0.9999 && wall(g));
     let g = own.next()?;
     let step = own.next().is_some();
     // The largest facet tells on which side of the cone the material lies.
     let facet = |[a, b, c]: [V; 3]| (cross(sub(b, a), sub(c, a)), add(a, add(b, c)));
-    let (n, sum) = corners(f)
+    let (n, sum) = faces
+        .iter()
+        .flat_map(|f| corners(f))
         .map(facet)
         .max_by(|x, y| len(x.0).total_cmp(&len(y.0)))?;
     if dot(n, from_axis(g, scale(sum, 1.0 / 3.0))) >= 0.0 {
         return None;
     }
-    Some(match (tip(f, g).is_some(), step) {
+    let pointed = faces.iter().any(|f| tip(f, g).is_some());
+    Some(match (pointed, step) {
         (true, _) => InHole::Point,
         (false, true) => InHole::Step,
         (false, false) => InHole::Sink,
