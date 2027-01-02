@@ -131,11 +131,15 @@ The two pictures of the install are older than the plugin: the install screen is
 The plugin's texts in every language but English (**Settings** > **Language**) are machine translations
 that no native speaker has reviewed, the safety lines included; the English text counts.
 
-The plugin can miss a problem. The places that we know of stand first in the notes of version 0.8.0, in
-the [changelog](CHANGELOG.md).
+**Click Check part yourself after each change of the design.** When you move a hole, a slot or a pocket
+inside the part, the panel does not see it: the old answer stays, "Ready to make" too, although the part
+can now have a problem. After a change of a body's volume, area or outside size the panel says "Not
+checked yet".
 
-After you change the design, the panel says the rating is out of date: click **Check part**. The
-full guide, with every button and setting, is
+The plugin can miss a problem. The most important places that we know of stand first in the notes of
+version 0.8.0, in the [changelog](CHANGELOG.md).
+
+The full guide, with every button and setting, is
 [docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
 in CamCraftLabs.
 

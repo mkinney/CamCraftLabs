@@ -23,9 +23,14 @@ are as in 0.7.0.
 stand right after the minimum SolidCraft and before what is new. Limits that only show a problem that is none, cost
 time or look wrong stand at the end. The first list has:
 
+- a hole, a slot or a pocket that is moved inside the part after the check: the panel does not see it, and the old
+  answer stays, "Ready to make" too (CamCraftLabs#1733). It is the first of the list, with what to do: press **Check
+  part** after each change. 0.7.0 has the same limit, but it had no "Ready to make" on top;
 - a face that the STEP reader leaves out without a word (CamCraftLabs#1656, as in 0.7.0);
 - a thin wall beside a countersink in a sloping face, where a leaning hole rises to a step, or at the round
-  corner of a pocket (CamCraftLabs#1698, CamCraftLabs#1664, [CamCraftLabs#1618](1618-not-measured.md));
+  corner of a pocket, and the sharp lip at a pointed cone from the far side (CamCraftLabs#1698, CamCraftLabs#1664, [CamCraftLabs#1618](1618-not-measured.md));
+- a countersink at an odd angle whose cone is wider than 12.7 mm (`MAX_CHAMFER_WIDTH` in
+  `crates/machinability/src/edgegeo.rs`; CamCraftLabs#1619);
 - the hint that the jaws can crush the part, which speaks less often than in 0.7.0
   ([CamCraftLabs#1290](1290-crush-and-thick-stock.md));
 - **Try the other sides**, which can say "can be made" for a hole that was not judged from that side
@@ -33,6 +38,9 @@ time or look wrong stand at the end. The first list has:
 - a slot with a bend or a branch at an angle (CamCraftLabs#1311, CamCraftLabs#1379), where to measure a round part
   (CamCraftLabs#1357, CamCraftLabs#1395), a vise grip on a small area (CamCraftLabs#1262), and a joint that a fix
   breaks (CamCraftLabs#1726).
+
+The list is not complete, and the public README says "the most important places". Left out is a round in a narrow
+notch that is drawn in a few flats (CamCraftLabs#1674).
 
 **What a user can take for a fault.** The notes say it in plain words:
 
@@ -45,6 +53,8 @@ time or look wrong stand at the end. The first list has:
 - A hole of 1 to 2.5 mm is a note, whatever its depth and material
   ([CamCraftLabs#1617](1617-hole-small-limits.md)). In titanium, stainless steel or a nickel alloy, or when it was deep,
   0.7.0 called it costly.
+- A part that stands higher than the Z travel "cannot be made" that way up, where 0.7.0 called it costly
+  (CamCraftLabs#1642).
 - Some files with a damaged edge are refused now ([CamCraftLabs#1630](1630-unread-face.md)).
 
 **Two designs.** The window trial of the state before CamCraftLabs#1598
@@ -81,7 +91,7 @@ their settings at the same moment (CamCraftLabs#1631).
 
 The entries of the `machinability` crate stay in its own `changelog.d/`, as they did for 0.7.0. What a user of
 the plugin sees of them (the walls of a deep slot, CamCraftLabs#1563, the names of materials, CamCraftLabs#1503,
-and cones in two halves, CamCraftLabs#1637) is in the notes.
+cones in two halves, CamCraftLabs#1637, and a part higher than the Z travel, CamCraftLabs#1642) is in the notes.
 
 **The public README and the store page** name the tabs and the buttons as they are now. Their pictures stay.
 
