@@ -10,7 +10,7 @@
      "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"},
      "expect": {"moved": false, "status": "Das ist der erste Schritt."}},
-    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "language": "en"},
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1, "language": "en"},
      "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
     {"entry": "step-back", "params": {"panel": "machinability", "event": "press"},
      "expect": {"moved": false, "status": "This is the first step."}},

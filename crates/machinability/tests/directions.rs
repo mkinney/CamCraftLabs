@@ -128,7 +128,7 @@ fn the_sides_have_plain_names() {
 #[test]
 fn top_only_does_not_reach_the_side_pockets() {
     let (b, a) = run("top");
-    assert_eq!(a.setups, 1);
+    assert_eq!(a.setups, Some(1));
     assert!(undercut_on(&b, &a, FRONT) && undercut_on(&b, &a, RIGHT));
 }
 
@@ -141,7 +141,7 @@ fn four_axis_reaches_the_front_pocket_but_not_the_x_end() {
     assert!(undercut_on(&b, &a, RIGHT), "the +X end needs a re-clamp");
     // With a re-clamp the end is reached too, and nothing is out of reach.
     let (_, a) = run("4axis-reclamp");
-    assert_eq!(a.setups, 3, "{:?}", a.setup_directions);
+    assert_eq!(a.setups, Some(3), "{:?}", a.setup_directions);
     assert!(
         a.report
             .findings

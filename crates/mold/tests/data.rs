@@ -153,7 +153,7 @@ fn the_tables_hold_every_row_of_sections_3_to_5() {
     );
     assert_eq!(
         x.rows.len(),
-        research_rows("### 4. Machine table", "**Mold mounting**") + 4 // CamCraftLabs#972
+        research_rows("### 4. Machine table", "**Mold mounting**") + 4 + 4 // CamCraftLabs#972, #1675
     );
     let kind = |k: &str| m.rows.values().filter(|r| r.kind == k).count();
     // Section 5.1 has five plastics, and CamCraftLabs#609 adds seven engineering resins; 5.3 has
@@ -161,8 +161,8 @@ fn the_tables_hold_every_row_of_sections_3_to_5() {
     // pewter process (section 3).
     assert_eq!(kind("plastic"), 5 + 7);
     assert_eq!(kind("epoxy"), 4);
-    assert_eq!(kind("silicone"), 4 + 3); // CamCraftLabs#961: grade reference rows.
-    assert_eq!(kind("resin"), 1);
+    assert_eq!(kind("silicone"), 4 + 3 + 17 + 5 + 5 + 3); // CamCraftLabs#961: grade reference rows.
+    assert_eq!(kind("resin"), 1 + 2);
     // Section 5.2: aluminium, the zinc alloys (Zamak 2, 3, 5, ZA-8, ZA-12), bronze, pewter.
     assert!(kind("metal") >= 8);
     assert_eq!(research_rows("#### 5.3", "Epoxy cure rules"), 8);

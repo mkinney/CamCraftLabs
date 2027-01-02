@@ -11,18 +11,48 @@
 <link rel="stylesheet" href="mold.css">
 <script src="theme.js"></script>
 </head>
-<body>
+<body data-drop="Drop the STEP or STL file or the SolidCraft design anywhere to check it">
 <main>
 <header class="top">
-<h1>moldability</h1>
+<h1 translate="no">moldability</h1>
 <div id="theme" role="group" aria-label="Colour theme">
 <button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
 <button type="button" value="light" aria-pressed="false">Light</button>
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
+<div class="language">
+<label for="language">Language</label>
+<select id="language" data-code>
+<option value="en" lang="en" selected>English</option>
+<option value="bg" lang="bg">Български</option>
+<option value="cs" lang="cs">Čeština</option>
+<option value="da" lang="da">Dansk</option>
+<option value="de" lang="de">Deutsch</option>
+<option value="es" lang="es">Español</option>
+<option value="fi" lang="fi">Suomi</option>
+<option value="fr" lang="fr">Français</option>
+<option value="hi" lang="hi">हिन्दी</option>
+<option value="hu" lang="hu">Magyar</option>
+<option value="it" lang="it">Italiano</option>
+<option value="ko" lang="ko">한국어</option>
+<option value="nl" lang="nl">Nederlands</option>
+<option value="no" lang="nb">Norsk bokmål</option>
+<option value="pl" lang="pl">Polski</option>
+<option value="pt" lang="pt-BR">Português (Brasil)</option>
+<option value="ro" lang="ro">Română</option>
+<option value="ru" lang="ru">Русский</option>
+<option value="sv" lang="sv">Svenska</option>
+<option value="tr" lang="tr">Türkçe</option>
+<option value="uk" lang="uk">Українська</option>
+<option value="ja" lang="ja">日本語</option>
+<option value="zh-CN" lang="zh-CN">简体中文</option>
+</select>
+</div>
 </header>
+<p id="language-note" class="hint" aria-live="polite" hidden>Machine translated, not reviewed by a native speaker. <a href="https://github.com/mkinney/CamCraftLabs/issues/new" rel="noopener noreferrer">Report a wrong word</a></p>
 <p class="lead">Drop a STEP or STL file or a SolidCraft design of a part to see if it can be injection molded or gravity cast: draft, undercuts, walls, corners, ribs and bosses, each problem with its reason and fixes, and its faces marked in 3D.</p>
 <p class="examples">Not sure? See the <a href="examples/">example reports of the mold test parts</a>.</p>
+<p class="examples">Does it know your press? See the <a href="#presses">injection presses it knows</a>.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
 
 <section>
@@ -41,16 +71,13 @@
 <p id="link-hint" class="hint">Public files only. Your browser asks that site for the file, with no sign-in and no cookies; nothing is uploaded. The address of this page then opens the same part, so you can share it.</p>
 </div>
 <div class="settings">
-<label for="language">Language of the findings</label>
-<select id="language" disabled aria-describedby="language-help"><option value="en" lang="en">English</option></select>
-<p id="language-help" class="hint">The findings, their fixes and the lists of processes and materials change; the rest of this page, the labels of the cards and the sketches are English. The translations were made by an AI model and not reviewed by a native speaker: when a text is unclear, the English one counts.</p>
 <label for="process">Process</label>
-<select id="process" disabled><option value="injection">Injection molding</option></select>
+<select id="process" data-code disabled><option value="injection">Injection molding</option></select>
 <label for="material">Material</label>
-<select id="material" disabled><option value="pp">Polypropylene</option></select>
+<select id="material" data-code disabled><option value="pp">Polypropylene</option></select>
 <label for="machine">Injection press (optional)</label>
-<select id="machine" disabled aria-describedby="machine-help"><option value="">None</option></select>
-<p id="machine-help" class="hint">Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed.</p>
+<select id="machine" data-code disabled aria-describedby="machine-help"><option value="">None</option></select>
+<p id="machine-help" class="hint">Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed. <a href="#presses">The presses and their numbers</a></p>
 <label for="pull">Pull direction (the way the moving half leaves the part)</label>
 <select id="pull">
 <option value="+z" selected>+Z, up (default)</option>
@@ -82,7 +109,7 @@
 
 <section aria-live="polite">
 <h2>Result</h2>
-<p id="status">Loading the checker...</p>
+<p id="status" data-code>Loading the checker...</p>
 <div id="summary" class="score" hidden>
 <p><span id="problems" class="value"></span></p>
 <p id="facts"></p>
@@ -108,13 +135,13 @@
 </span>
 <button type="button" data-toggle="colours" title="The colours of the shown findings; the chosen finding stays yellow">Finding colours</button>
 <span class="group" role="group" aria-label="Standard views; click again or Shift-click for the back side">
-<button type="button" data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
-<button type="button" data-view="top" title="Top; again or Shift: Bottom">Top</button>
-<button type="button" data-view="front" title="Front; again or Shift: Back">Front</button>
-<button type="button" data-view="right" title="Right; again or Shift: Left">Right</button>
+<button type="button" data-code data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
+<button type="button" data-code data-view="top" title="Top; again or Shift: Bottom">Top</button>
+<button type="button" data-code data-view="front" title="Front; again or Shift: Back">Front</button>
+<button type="button" data-code data-view="right" title="Right; again or Shift: Left">Right</button>
 </span>
 <button type="button" data-fit title="The whole part in the view">Fit all</button>
-<button type="button" id="full-screen" title="The 3D view on the whole screen; Esc leaves">Full screen</button>
+<button type="button" id="full-screen" data-code title="The 3D view on the whole screen; Esc leaves">Full screen</button>
 </div>
 </div>
 </div>
@@ -134,12 +161,21 @@
 
 <section id="pour" class="pour" hidden></section>
 
+<section id="presses">
+<h2>Injection presses it knows</h2>
+<p>The numbers are from the source beside them; we did not test any of these presses. What no source gives is <strong>not known</strong>. Our records of the sources give a clamp force in t and do not say if that is the US ton or the metric tonne, so it is not converted. Only the Buster Beagle vise kit is: its maker says about 2 tons, and we read that as US tons, the smallest, which is 1.8 t. <strong>More</strong> says what the page checks on a press and what it does not.</p>
+<p>In SolidCraft: <strong>Moldability</strong> &gt; <strong>Settings</strong> &gt; <strong>Mold</strong> &gt; <strong>Injection machine</strong>.</p>
+<p id="press-said" class="press-said" role="status" hidden></p>
+<!-- PRESSES: build.sh puts the table of presses.py here -->
+<p>Do you have a missing number or press? <a href="https://github.com/mkinney/CamCraftLabs/issues/new" rel="noopener noreferrer">Open an issue</a> and say where the number is from. For a home-made or changed press, see <a href="https://github.com/mkinney/CamCraftLabs/issues/1671" rel="noopener noreferrer">issue #1671</a>.</p>
+</section>
+
 <section id="install" class="install">
 <h2>Install in SolidCraft</h2>
 <p>The same checks run inside SolidCraft, on the open design: click a finding and SolidCraft selects its faces. The plugin is <a href="https://github.com/mkinney/solidcraft-moldability" rel="noopener noreferrer">mkinney/solidcraft-moldability</a>.</p>
 <ol>
 <li>In SolidCraft open <strong>Preferences &gt; Plugins</strong>.</li>
-<li>Choose <strong>Install from GitHub</strong> and paste <code>mkinney/solidcraft-moldability</code>.</li>
+<li>Choose <strong>Install from URL…</strong>, paste <code>mkinney/solidcraft-moldability</code> and choose <strong>Review package</strong>.</li>
 <li>Review what the plugin asks for, give it an empty folder for its work files, and choose <strong>Install</strong>.</li>
 <li>The <strong>Moldability</strong> button is on the <strong>Inspect</strong> tab.</li>
 </ol>

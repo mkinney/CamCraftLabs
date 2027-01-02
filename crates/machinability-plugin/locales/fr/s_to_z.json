@@ -9,6 +9,8 @@
   "severity.note": "Remarque",
   "severity.unsafe": "Dangereux",
   "severity.will_fail": "Non réalisable tel que conçu",
+  "sides.ask": "La pièce est irréalisable par le dessus. Appuyez sur {button}.",
+  "sides.not_now": "Rien à essayer maintenant : ce bouton est pour une pièce irréalisable par le dessus.",
   "size.stock": "brut",
   "size.travel": "course de la machine",
   "status.intent_changed": "L'intention d'usinage de la conception a changé : appuyez sur Check part pour évaluer avec elle.",

@@ -26,10 +26,11 @@ ROOT = Path(__file__).resolve().parents[2]
 REST = "rest"
 
 # Packages whose tests are too long for one job, with the number of parts. Raise it when a part
-# nears 15 minutes.
-SPLIT = {"mold": 2}
+# nears 15 minutes. A test file is never divided: `hole_walls_random` of machinability-web takes 14
+# minutes alone, and three parts keep the next longest files out of its part.
+SPLIT = {"mold": 2, "machinability-web": 3}
 
-# The other packages that do geometry, in two shards of about the same time.
+# The other packages that do geometry, in two shards.
 SHARDS: dict[str, tuple[str, ...]] = {
     "machinability": (
         "machinability",
@@ -37,7 +38,6 @@ SHARDS: dict[str, tuple[str, ...]] = {
         "make-parametric-plugin",
     ),
     "pages-and-moldability": (
-        "machinability-web",
         "moldability-plugin",
         "moldability-web",
     ),

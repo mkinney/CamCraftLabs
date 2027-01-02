@@ -71,7 +71,7 @@ pub fn is_panel_event(params: &Value) -> bool {
 /// user's settings and shown again by **Settings**.
 pub fn dialog_values(params: &Value) -> Value {
     let mut out = Map::new();
-    for key in FIELDS {
+    for key in FIELDS.into_iter().chain(crate::silicone::FIELDS) {
         if let Some(v) = params.get(key).filter(|v| !v.is_null()) {
             out.insert(key.to_string(), v.clone());
         }
@@ -143,6 +143,7 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         .map_err(|e| field_error("material", &e))?;
     s.process = process;
     s.material = material;
+    s.silicone = crate::silicone::ask(params, &s.process)?;
     s.pull = pull(params)?.unwrap_or(s.pull);
     if let Some(h) = number(params, "parting")? {
         // Below zero: the default plane (see PARTING_LOWEST).

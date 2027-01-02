@@ -128,7 +128,7 @@ class StatusTests(unittest.TestCase):
             write_site(out)
             html = bs.status_html([e], "owner/labs", "abc1234")
             self.assertIn("[host]", html)
-            (out / "status").mkdir()
+            (out / "status").mkdir(exist_ok=True)
             (out / "status" / "index.html").write_text(html)
             self.assertEqual(cs.check(out), [])
 
@@ -174,16 +174,16 @@ class ReadmeTests(unittest.TestCase):
 
 
 def write_site(out: Path, commit="abc1234", extra_index=""):
-    """A small valid site: the index, the nclint-web page and one more page (r1), with the cache rules
+    """A small valid site: the index, the nclint-web page and one more page (status), with the cache rules
     and versioned links as build.sh makes them (CamCraftLabs#329)."""
     (out / "site.css").write_text(sl.SITE_CSS)
     shutil.copyfile(HERE / "htaccess", out / ".htaccess")
-    ids = ["nclint-web", "r1", "docs"]  # docs: the translated docs that the index links (CamCraftLabs#768)
+    ids = ["nclint-web", "status", "docs"]  # docs: the translated docs that the index links (CamCraftLabs#768)
     links = "".join(f'<a href="{i}/">{i}</a>' for i in ids)
-    (out / "index.html").write_text(sl.page("Index", links + extra_index, commit, depth=0))
+    (out / "index.html").write_text(sl.page("Index", links + extra_index, commit, depth=0, here=""))
     for i in ids:
         (out / i).mkdir()
-        (out / i / "index.html").write_text(sl.page(i, "<p>ok</p>", commit))
+        (out / i / "index.html").write_text(sl.page(i, "<p>ok</p>", commit, here=i))
     versions.Versions(out).apply()
 
 
@@ -203,14 +203,14 @@ class OutputCheckTests(unittest.TestCase):
         self.assertTrue(any("nclint-web" in e for e in cs.check(self.out)))
 
     def test_broken_index_link(self):
-        write_site(self.out, extra_index='<a href="gone/">x</a><a href="r1/missing.html">y</a>')
+        write_site(self.out, extra_index='<a href="gone/">x</a><a href="status/missing.html">y</a>')
         errs = cs.check(self.out)
         self.assertEqual(sum("does not resolve" in e for e in errs), 2, errs)
 
     def test_link_that_leaves_the_output(self):
         write_site(self.out)
-        (self.out / "r1" / "index.html").write_text(
-            sl.page("r1", '<a href="../../index.html">up</a>', "abc1234")
+        (self.out / "status" / "index.html").write_text(
+            sl.page("status", '<a href="../../index.html">up</a>', "abc1234")
         )
         self.assertTrue(any("does not resolve" in e for e in cs.check(self.out)))
 
@@ -220,8 +220,8 @@ class OutputCheckTests(unittest.TestCase):
 
     def test_other_external_links_and_scripts_fail(self):
         write_site(self.out, extra_index='<a href="https://example.org/x">x</a>')
-        (self.out / "r1" / "index.html").write_text(
-            sl.page("r1", '<script src="https://cdn.example.net/a.js"></script>', "abc1234")
+        (self.out / "status" / "index.html").write_text(
+            sl.page("status", '<script src="https://cdn.example.net/a.js"></script>', "abc1234")
         )
         errs = cs.check(self.out)
         self.assertTrue(any("example.org" in e for e in errs), errs)
@@ -229,26 +229,69 @@ class OutputCheckTests(unittest.TestCase):
 
     def test_script_from_github_fails_but_a_local_script_passes(self):
         write_site(self.out)
-        p = self.out / "r1" / "index.html"
-        p.write_text(sl.page("r1", '<script src="https://github.com/x/y/raw/a.js"></script>', "abc1234"))
+        p = self.out / "status" / "index.html"
+        p.write_text(sl.page("status", '<script src="https://github.com/x/y/raw/a.js"></script>', "abc1234"))
         self.assertTrue(any("external script" in e for e in cs.check(self.out)))
-        p.write_text(sl.page("r1", '<script src="//github.com/x.js"></script>', "abc1234"))
+        p.write_text(sl.page("status", '<script src="//github.com/x.js"></script>', "abc1234"))
         self.assertTrue(any("external script" in e for e in cs.check(self.out)))
-        (self.out / "r1" / "app.js").write_text("let a = 1;")
-        p.write_text(sl.page("r1", '<script src="app.js"></script>', "abc1234"))
+        (self.out / "status" / "app.js").write_text("let a = 1;")
+        p.write_text(sl.page("status", '<script src="app.js"></script>', "abc1234"))
         self.assertEqual(cs.check(self.out), [])
 
-    def test_page_without_banner(self):
+    def test_each_page_has_its_own_line_and_no_other(self):
         write_site(self.out)
-        p = self.out / "r1" / "index.html"
-        p.write_text(p.read_text().replace(sl.BANNER, "Hello"))
-        self.assertTrue(any("no evaluation banner" in e for e in cs.check(self.out)))
+        home, tool, plain = (self.out / d / "index.html" for d in ("", "nclint-web", "status"))
+        for page, text, want in (
+            (home, home.read_text().replace(sl.LINES[""], "Hello"), "index.html: not its line of sitelib.LINES (home)"),
+            (tool, tool.read_text().replace(sl.CHECK, ""), "nclint-web/index.html: not its line of sitelib.LINES (nclint-web)"),
+            (tool, tool.read_text().replace(sl.LINES["nclint-web"], sl.LINES["machinability"]), "(nclint-web)"),
+            (plain, plain.read_text().replace("<h1>", sl.banner("nclint-web") + "<h1>"),
+             "status/index.html: a line that sitelib.LINES does not give it"),
+        ):
+            with self.subTest(want=want):
+                good = page.read_text()
+                page.write_text(text)
+                errs = cs.check(self.out)
+                page.write_text(good)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn(want, errs[0])
+        self.assertEqual(cs.check(self.out), [])
+
+    def test_the_old_words_fail_on_every_page(self):
+        write_site(self.out)
+        p = self.out / "docs" / "index.html"
+        p.write_text(p.read_text().replace("ok", "Labs evaluation build - not a released tool"))
+        self.assertEqual(cs.check(self.out), [f"docs/index.html: old words: {w!r}" for w in cs.OLD_WORDS])
+
+    def test_a_new_page_needs_an_entry(self):
+        write_site(self.out)
+        (self.out / "new").mkdir()
+        (self.out / "new" / "index.html").write_text(sl.page("new", "<p>x</p>", "abc1234"))
+        self.assertEqual(cs.check(self.out), ["new/index.html: no entry of sitelib.LINES says what is true for this page"])
+
+    def test_the_support_page_keeps_its_own_notice(self):
+        self.assertEqual(cs.line_errors("support", f"<b>{sl.OWN_WORDS['support']}</b>"), [])
+        self.assertEqual(len(cs.line_errors("support", "<p>tiers</p>")), 1)
 
     def test_page_without_build_commit(self):
         write_site(self.out)
-        p = self.out / "r1" / "index.html"
-        p.write_text(p.read_text().replace("Build commit: <code>abc1234</code>", "Build commit: <code></code>"))
+        p = self.out / "status" / "index.html"
+        p.write_text(p.read_text().replace("Build commit: ", ""))
         self.assertTrue(any("no build commit" in e for e in cs.check(self.out)))
+
+    def test_the_commit_is_short_links_the_whole_one_and_stands_once(self):
+        sha = "0123456789abcdef0123456789abcdef01234567"
+        write_site(self.out, commit=sha)
+        self.assertEqual(cs.check(self.out), [])
+        p = self.out / "status" / "index.html"
+        good = p.read_text()
+        self.assertIn(f'<a href="{sl.LABS}/commit/{sha}"><code>01234567</code></a>', good)
+        for bad in (good.replace("<code>01234567</code>", f"<code>{sha}</code>"),
+                    good.replace("<code>01234567</code>", "<code>fff99999</code>"),
+                    good.replace("</body>", sl.build_line(sha) + "</body>")):
+            p.write_text(bad)
+            self.assertEqual(cs.check(self.out),
+                             ["status/index.html: not one build commit of 8 letters that links the whole one"])
 
     def test_unknown_commit_counts_as_missing(self):
         write_site(self.out, commit="unknown")
@@ -256,7 +299,7 @@ class OutputCheckTests(unittest.TestCase):
 
     def test_pages_with_different_commits(self):
         write_site(self.out)
-        p = self.out / "r1" / "index.html"
+        p = self.out / "status" / "index.html"
         p.write_text(p.read_text().replace("abc1234", "fff9999"))
         self.assertTrue(any("different build commits" in e for e in cs.check(self.out)))
 
@@ -275,19 +318,19 @@ class OutputCheckTests(unittest.TestCase):
             with self.subTest(bad=bad), tempfile.TemporaryDirectory() as t:
                 out = Path(t)
                 write_site(out)
-                (out / "r1" / "report.txt").write_text(bad)
+                (out / "status" / "report.txt").write_text(bad)
                 self.assertTrue(cs.check(out), f"not caught: {bad}")
 
     def test_file_names_and_github_are_not_host_names(self):
         write_site(self.out)
-        (self.out / "r1" / "report.txt").write_text(
+        (self.out / "status" / "report.txt").write_text(
             "run example.nc and site.css, see data.json, github.com, version 1.2.3, e.g. this, i.e. that."
         )
         self.assertEqual(cs.check(self.out), [])
 
     def test_home_path_in_a_page_fails(self):
         write_site(self.out)
-        (self.out / "r1" / "index.html").write_text(sl.page("r1", "<pre>/Users/x/y</pre>", "abc1234"))
+        (self.out / "status" / "index.html").write_text(sl.page("status", "<pre>/Users/x/y</pre>", "abc1234"))
         self.assertTrue(any("home path" in e for e in cs.check(self.out)))
 
     def test_cli_exit_codes(self):

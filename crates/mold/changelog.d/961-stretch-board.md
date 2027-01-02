@@ -1,0 +1,1 @@
+- The check for a silicone mold (CamCraftLabs#961) measures the stretch with the part open below when the master is held off the board. A pocket that faces down and is wider inside than its mouth then counts in `stretch_held`; before, the check said "no stretch" there.

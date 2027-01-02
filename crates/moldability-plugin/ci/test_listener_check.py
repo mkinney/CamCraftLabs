@@ -102,17 +102,19 @@ class OtherDesign(unittest.TestCase):
             if entry == "check":
                 data = lc.pl.user_data(settings, "moldability")
                 with open(lc.pl.user_data_path(settings, "moldability"), "w", encoding="utf-8") as f:
-                    json.dump(dict(data, listener={"document_id": "checked"}, list_counts=[["findings", 9], ["pour", 2]],
+                    json.dump(dict(data, listener={"document_id": "checked"}, drawn_rows="0 1 9", list_counts=[["findings", 9], ["pour", 2]],
                                    list_rows=[["findings", [["none|0", 0]], "a"], ["pour", [], "b"]]), f)
                 return {"result": {}}, None
             own = params["design"]["document_id"] == "checked"
-            result = {"lists_of_the_check": own} if entry == "leave" else (
+            kept = "listener" in lc.pl.user_data(settings, "moldability")
+            result = {"lists_of_the_check": own if kept else None} if entry == "leave" else (
                 {"checked": True, "stale": False} if own else {"checked": False})
             limit = 500_000 if call["path"] == "capped" else 100_000_000_000
             used = spend + COST.get(language, 0)
             return {"result": wrong or result, "usage": {"fuel_consumed": used, "fuel_limit": limit}}, None
 
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(lc.pl, "sc_run", sc_run):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(lc.pl, "sc_run", sc_run), \
+                mock.patch.object(lc, "of_entry", lambda _package, _entry, params: params):
             log = io.StringIO()
             with redirect_stdout(log):
                 fails = lc.other_design(release(d), (["sc"], "full", "ok"), (["sc"], "capped", "ok"),
@@ -126,18 +128,22 @@ class OtherDesign(unittest.TestCase):
             runs = [(path, entry, params) for x, path, entry, params in seen if x == language]
             self.assertEqual(runs[0][2], dict(lc.REVIEW, language=language))
             self.assertEqual([e for _, e, _ in runs],
-                             ["check", "changed", "leave", "changed", "leave", "changed", "changed", "leave", "changed"])
+                             ["check", "changed", "leave", "changed", "leave", "changed", "changed", "leave", "changed",
+                              "changed", "leave", "changed", "changed", "leave"])
             ids = [p["design"]["document_id"] for _, _, p in runs[1:]]
-            self.assertEqual(ids, ["another-design"] * 2 + ["checked"] * 2 + ["another-design", "checked", "checked", "another-design"])
-            # Only the step into the workspace, and the longest list at the end, run on the release zip.
-            self.assertEqual([path for path, _, _ in runs[-2:]], ["full"] * 2)
-            for path, _, params in runs[1:-2]:
+            self.assertEqual(ids, ["another-design"] * 2 + ["checked"] * 2 + ["another-design", "checked", "checked"]
+                             + ["another-design"] * 6)
+            # Only the step into the workspace, and the longest lists at the end, run on the release zip.
+            self.assertEqual([path for path, _, _ in runs[-7:]], ["full"] * 7)
+            for path, _, params in runs[1:-7]:
                 self.assertEqual(path, "full" if "workspace" in params else "capped")
+        self.assertIn("to a long list, the lists: 3 runs, the most fuel 150,000 of 500,000: hu", log)
+        self.assertIn("a long list entered: 3 runs, the most fuel 150,000 of 650,000: hu", log)
         self.assertIn("and back, the lists: 3 runs, the most fuel 150,000 of 500,000: hu", log)
 
     def test_a_run_over_its_fuel_or_with_another_reply_fails(self):
         fails, _, _ = self.run_all(spend=460_000)
-        self.assertEqual(len(fails), 5)
+        self.assertEqual(len(fails), 9)
         self.assertTrue(all(f.startswith("hu, ") and "over 500000" in f for f in fails), fails)
         fails, _, _ = self.run_all(spend=960_000)
         self.assertTrue(any("entered" in f and "over 650000" in f for f in fails), fails)

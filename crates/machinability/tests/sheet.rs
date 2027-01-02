@@ -52,7 +52,7 @@ fn the_bracket_is_a_sheet_part_with_the_process_advice_and_scores_well_under_20(
 fn the_sheet_is_found_with_its_thickness_and_bends() {
     let b = load("sheet_bracket");
     let mesh = Mesh::from_brep(&b);
-    let acc = access::compute(&mesh, &Settings::default());
+    let acc = access::compute(&b, &mesh, &Settings::default());
     let sh = sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN).expect("a sheet part");
     assert!((sh.thickness - 1.5).abs() < 0.01, "{}", sh.thickness);
     assert!(sh.share > 0.9, "{}", sh.share);
@@ -79,7 +79,7 @@ fn a_part_of_one_thickness_without_bends_or_a_whole_tube_is_no_sheet_part() {
     ] {
         let b = load(name);
         let mesh = Mesh::from_brep(&b);
-        let acc = access::compute(&mesh, &Settings::default());
+        let acc = access::compute(&b, &mesh, &Settings::default());
         assert_eq!(
             sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN),
             None,
@@ -181,6 +181,34 @@ fn a_fold_split_in_two_faces_is_one_closed_fold() {
             "{off}: {:?}",
             of(&a, "MACH-UNDERCUT")
         );
+    }
+}
+
+/// SolidCraft writes the round inside of the hem as two faces that meet at an edge: the part is the
+/// same bent sheet, and the hem counts in the length of its flat piece (CamCraftLabs#1629): 93.06 mm
+/// without it, its leg of 8 mm, and pi x (0.25 + 0.445 x 1.5).
+#[test]
+fn a_hem_in_two_faces_is_laid_flat_too() {
+    let (mut split, c, id) = split_fold(0.0);
+    let mut between = split.edges[0].clone();
+    between.faces = vec![c, id];
+    split.edges.push(between);
+    // The hem is on the inside of the bracket: the unrolling may start on the outside.
+    let mut outside = split.clone();
+    let below = |f: &&mut machinability::brep::Face| f.kind == "plane" && f.normal[1] < -0.999;
+    let base = outside.faces.iter_mut().filter(below);
+    let base = base.max_by(|a, b| a.area.total_cmp(&b.area));
+    base.expect("base").area += 0.01;
+    for (what, b) in [
+        ("one face", load("sheet_bracket")),
+        ("two faces", split),
+        ("from the outside", outside),
+    ] {
+        let a = analyze("hem", &b, &Settings::default()).expect("analyze");
+        assert_eq!(of(&a, "MACH-SHEET-PART").len(), 1, "{what}");
+        let bend = a.other_ways.iter().find(|w| w.id == "bend");
+        let long = bend.and_then(|w| w.size).expect(what)[2];
+        assert!((long - 103.94).abs() < 0.02, "{what}: {long}");
     }
 }
 

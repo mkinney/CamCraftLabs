@@ -4,6 +4,7 @@
   "steps": [
     {
       "entry": "rate",
+      "dialog": true,
       "params": {
         "directions": "6",
         "tool_min_radius": 1

@@ -109,10 +109,8 @@ pub const ENTRIES: Entries = &[
     ("hole.slanted.limit", "square (0 degrees)"),
     ("hole.slanted.measure", "{angle} degrees off square"),
     ("hole.slanted.what", "D{d} hole meets face {face} at {angle} degrees to its axis"),
-    ("hole.small.deep", "the hole is deeper than {ratio} x its diameter"),
     ("hole.small.limit", "D{d} mm or more"),
-    ("hole.small.tough", "{material} work-hardens or is tough"),
-    ("hole.small.why", "It is costly here because {reasons}."),
+    ("hole.small.why", "Under {limit} mm it is costly."),
     ("hole.through", "The material under the floor is {floor} mm (less than {ratio} x the diameter), and a drill would come out square on an outside face (face {face}), so a through hole is one of the fixes."),
     // The vise jaws the plugin draws round the part (CamCraftLabs#1085): the names of the
     // fixture bodies and of the features that draw them, as the person sees them in the design.
@@ -229,7 +227,7 @@ pub const ENTRIES: Entries = &[
     ("mcp.input.hardened", "The part is hardened (quenched) after machining (default false). For a steel, MACH-HARDEN then reports sharp inside edges (floor edges included), blind holes and thin sections beside thick ones."),
     ("mcp.input.machine", "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used. A machine with specs from its operator manual (list_machines: has_specs) also gives its top spindle speed, and the travel and spindle speed findings cite the manual page"),
     ("mcp.input.material", "Work material, an id of list_materials (default aluminum-6061); for example steel-1018 (cold-rolled), steel-a36 (hot-rolled), stainless-304, titanium-6al4v, acetal (Delrin), hardwood"),
-    ("mcp.input.min_drill", "Smallest practical drill diameter in mm (default 3.0); a smaller hole is MACH-HOLE-SMALL. The smallest tool's diameter is the limit when it is smaller; 0 turns the check off."),
+    ("mcp.input.min_drill", "Smallest practical drill diameter in mm (default 2.5); a smaller hole is MACH-HOLE-SMALL. The smallest tool's diameter is the limit when it is smaller; 0 turns the check off."),
     ("mcp.input.own", "The machines and tools that are there. Another way to make the part (other_ways in the answer) that they can do comes first."),
     ("mcp.input.path", "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)"),
     ("mcp.input.prototype", "The part is a first try with little load (default false), so other_ways can say to print it first."),
@@ -270,7 +268,7 @@ pub const ENTRIES: Entries = &[
     // A part that uses most of the machine travel. `{axis}` is X, Y or Z; the tool hangs from the
     // spindle in its holder, and the workholding (a vise) is under the part.
     ("near.at", "whole part, {axis} axis"),
-    ("near.at_turned", "whole part, {axis} axis, part turned a quarter turn on the table"),
+    ("near.at_turned", "whole part, {axis} axis, part rotated a quarter on the table"),
     ("near.limit", "{limit} mm ({percent}% of {travel} mm)"),
     ("near.measure", "{used} mm ({percent}%)"),
     ("near.what", "{axis}: {used} of {travel} mm, {percent}%"),
@@ -338,6 +336,7 @@ pub const ENTRIES: Entries = &[
     ("reader.no_start", "cannot start the STEP reader ({error}); build it with `docker build -t {image} tools/step-reader`"),
     ("reader.no_stdin", "STEP reader: no stdin"),
     ("reader.output", "STEP reader output: {error}"),
+    ("relief.round_wall", "finding {n}: a wall of this corner is round; a corner relief is for two flat walls"),
     // The text and Markdown reports. `.limit`, `.tool`, `.why` and `.sources.label` are labels before their
     // text; up to 9 letters keep the texts in line. `--all` and `--sources` are options to type, and
     // `{setup}` is the text of `plan.setup`.

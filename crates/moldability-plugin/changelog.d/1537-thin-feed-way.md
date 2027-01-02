@@ -1,1 +1,0 @@
-- Casting: the note `CAST-THIN-FEED` no longer speaks on a part that gets thicker towards its feeder, or on a thin section close to the thick metal under the feeder.

@@ -1,0 +1,9 @@
+{
+  "entry": "check-mold",
+  "description": "A body that the design does not have is a normal refusal, so the caller's run goes on (CamCraftLabs#961).",
+  "design": "silicone-mold.sc",
+  "params": {"master": "Nobody", "silicone": ["Skin"]},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": false, "error": "The design has no body `Nobody`."}}
+  }
+}

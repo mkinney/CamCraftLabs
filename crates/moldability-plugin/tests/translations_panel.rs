@@ -244,8 +244,10 @@ fn a_language_tag_finds_its_catalog() {
         ("da-DK", "Kontrollér delen"),
         ("bg", "Проверка на детайла"),
         ("bg-BG", "Проверка на детайла"),
+        ("hi", "पार्ट जाँचें"),
+        ("hi-IN", "पार्ट जाँचें"),
         // No catalog: English.
-        ("hi", "Check part"),
+        ("ar", "Check part"),
         ("zh-TW", "Check part"),
         ("den", "Check part"),
         ("", "Check part"),

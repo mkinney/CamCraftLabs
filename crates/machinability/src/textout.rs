@@ -38,10 +38,12 @@ pub struct Problem<'a> {
     pub places: Vec<&'a Finding>,
 }
 
-/// The problems of the analysis: its groups (CamCraftLabs#263), in their order.
+/// The problems of the analysis: its groups (CamCraftLabs#263), in their order, without those that a
+/// rotated part does not have (CamCraftLabs#1642).
 pub fn problems(a: &Analysis) -> Vec<Problem<'_>> {
     a.groups
         .iter()
+        .filter(|g| a.is_group_listed(g))
         .filter_map(|g| {
             let places: Vec<&Finding> = g
                 .findings
@@ -116,25 +118,31 @@ fn first_places(places: &[String]) -> String {
 /// The head line: the file, its score and the verdict.
 fn head_line(a: &Analysis, file: &str) -> String {
     let (score, verdict) = (f0(a.score), &a.verdict);
+    if !a.unread.is_empty() {
+        return format!("{file}: {verdict}");
+    }
     tr!("report.head", file = file, score = score, verdict = verdict)
 }
 
 /// "1 setup (from +Z) | 120.0 x 80.0 x 40.0 mm | 56 faces | aluminum-6061 | tool radius 3 mm"
 fn facts(a: &Analysis) -> String {
+    let (Some(n), Some(size)) = (a.setups, a.bbox_size) else {
+        return a.setups_text.clone();
+    };
     let sides = a.setup_directions.join(", ");
     let setups = if sides.is_empty() {
-        tr!("setups.measure", n = a.setups)
+        tr!("setups.measure", n = n)
     } else {
-        let id = one_or(a.setups, "report.setups.one", "report.setups.other");
-        tr!(id, n = a.setups, sides = sides)
+        let id = one_or(n, "report.setups.one", "report.setups.other");
+        tr!(id, n = n, sides = sides)
     };
     let faces = one_or(a.faces, "report.faces.one", "report.faces.other");
     tr!(
         "report.facts",
         setups = setups,
-        x = f1(a.bbox_size[0]),
-        y = f1(a.bbox_size[1]),
-        z = f1(a.bbox_size[2]),
+        x = f1(size[0]),
+        y = f1(size[1]),
+        z = f1(size[2]),
         faces = tr!(faces, n = a.faces),
         material = a.material,
         radius = points(a.tool_min_radius),
@@ -192,6 +200,7 @@ pub fn text(a: &Analysis, o: Options) -> String {
     let p = o.paint;
     let mut s = String::new();
     let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
+    s += &a.rotate_lines(|l| wrap(l, TEXT_WIDTH).join("\n"), "\n");
     let _ = writeln!(s, "{}", facts(a));
     s += &other_ways::paragraphs(&a.other_ways, TEXT_WIDTH);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
@@ -205,8 +214,11 @@ pub fn text(a: &Analysis, o: Options) -> String {
         let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
-    if list.is_empty() {
+    s += &a.gone_line(str::to_string);
+    if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n{}", a.summary, t("report.notes"));
+    } else if !a.not_measured.is_empty() {
+        let _ = writeln!(s, "{}\n", a.not_measured.join("\n"));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
@@ -294,12 +306,9 @@ pub fn text(a: &Analysis, o: Options) -> String {
 pub fn markdown(a: &Analysis, o: Options) -> String {
     let md = |t: &str| t.replace('|', "\\|").replace('*', "\\*");
     let mut s = String::new();
-    let _ = writeln!(
-        s,
-        "## {}\n\n{}\n",
-        head_line(a, &md(file_name(a))),
-        md(&facts(a))
-    );
+    let _ = writeln!(s, "## {}\n", head_line(a, &md(file_name(a))));
+    s += &a.rotate_lines(md, "\n\n");
+    let _ = writeln!(s, "{}\n", md(&facts(a)));
     s += &other_ways::markdown(&a.other_ways, &md);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "- {}", md(&line));
@@ -313,8 +322,11 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
-    if list.is_empty() {
+    s += &a.gone_line(md);
+    if a.groups.is_empty() {
         let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(t("report.notes")));
+    } else if !a.not_measured.is_empty() {
+        let _ = writeln!(s, "{}\n", md(&a.not_measured.join("\n\n")));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {

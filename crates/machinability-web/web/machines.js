@@ -4,6 +4,8 @@
 // The list is data/machinability/machines.json, given by the WebAssembly module. Text is put in
 // the page with textContent only.
 
+import { mark, say, sentences, t } from "./i18n.js";
+
 export const MM_PER_INCH = 25.4;
 
 // 13.25, 7.5, 14: at most 2 decimals, no trailing zeros.
@@ -34,7 +36,9 @@ export function travelText(m) {
 export const travelField = (m) => m.travel_mm.map(short).join(", ");
 
 // The names of the coolant choices (CamCraftLabs#290), as the page's Coolant list.
-export const COOLANT_NAMES = { flood: "flood", mist: "mist", air: "air blast only", none: "none (dry)" };
+export const COOLANT_NAMES = { flood: mark("flood"), mist: mark("mist"), air: mark("air blast only"), none: mark("none (dry)") };
+const KINDS = { mill: mark("mill"), router: mark("router") };
+const named = (names, word) => (names[word] ? t(names[word]) : word);
 
 // The coolant setting after a pick: the machine's when its data names one, else the current
 // choice (CamCraftLabs#290: "filled from the machine picker when the machine data says").
@@ -43,9 +47,13 @@ export const coolantAfterPick = (m, current) => (m && m.coolant ? m.coolant : cu
 // What the page says about a picked machine: its travel, the maker's figures and the source, and
 // its coolant when the data names one.
 export function about(m) {
-  const note = m.note ? ` Note: ${m.note}.` : "";
-  const coolant = m.coolant ? ` Coolant: ${COOLANT_NAMES[m.coolant] ?? m.coolant} (${m.coolant_source ?? "machine data"}).` : "";
-  return `${m.maker} ${m.model} (${m.kind}): ${travelText(m)}. The maker gives ${m.published}. Source: ${m.source}, read ${m.read}.${note}${coolant}`;
+  return sentences(
+    t("{machine} ({kind}): {travel}. The maker gives {published}. Source: {source}, read {date}.", {
+      machine: `${m.maker} ${m.model}`, kind: named(KINDS, m.kind), travel: travelText(m), published: m.published, source: m.source, date: m.read,
+    }),
+    m.note && t("Note: {note}.", { note: m.note }),
+    m.coolant && t("Coolant: {coolant} ({source}).", { coolant: named(COOLANT_NAMES, m.coolant), source: m.coolant_source ?? t("machine data") }),
+  );
 }
 
 function option(value, text) {
@@ -55,7 +63,7 @@ function option(value, text) {
   return o;
 }
 
-// ui: {find, maker, machine, info, travel, coolant?} elements; list: the machines.
+// ui: {find, maker, machine, note, travel, coolant?} elements; list: the machines.
 export function createPicker(ui, list) {
   const byId = new Map(list.map((m) => [m.id, m]));
   let filled = null; // the travel text that the last pick put in the field
@@ -66,7 +74,8 @@ export function createPicker(ui, list) {
   function refill() {
     const keep = ui.machine.value;
     const found = choices(list, ui.maker.value, ui.find.value);
-    const none = option("", found.length ? "None: type the travel below" : "No machine matches; type the travel below");
+    const none = option("", "");
+    say(none, () => (found.length ? t("None: type the travel below") : t("No machine matches; type the travel below")));
     ui.machine.replaceChildren(none, ...found.map((m) => option(m.id, ui.maker.value ? m.model : `${m.maker} ${m.model}`)));
     ui.machine.value = found.some((m) => m.id === keep) ? keep : "";
     ui.machine.dataset.count = String(found.length);
@@ -79,11 +88,11 @@ export function createPicker(ui, list) {
       filled = travelField(m);
       ui.travel.value = filled;
       if (ui.coolant) ui.coolant.value = coolantAfterPick(m, ui.coolant.value);
-      ui.info.textContent = about(m);
+      say(ui.note, () => about(m));
     } else {
       if (filled !== null && ui.travel.value === filled) ui.travel.value = "";
       filled = null;
-      ui.info.textContent = "";
+      say(ui.note, "");
     }
   }
 
@@ -95,7 +104,7 @@ export function createPicker(ui, list) {
     if (filled === null || ui.travel.value === filled) return;
     filled = null;
     ui.machine.value = "";
-    ui.info.textContent = "Machine travel typed by hand.";
+    say(ui.note, () => t("Machine travel typed by hand."));
   });
   refill();
 }

@@ -46,7 +46,7 @@ class SiteTests(unittest.TestCase):
         (cls.out / "site.css").write_text(sl.SITE_CSS)
         for site in (cls.out, cls.out / "nclint-web"):
             site.mkdir(exist_ok=True)
-            (site / "index.html").write_text(f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n")
+            (site / "index.html").write_text(sl.banner("" if site == cls.out else site.name) + sl.build_line(COMMIT))
         gp.build(cls.out, COMMIT)
         cls.data = gd.load()
 
@@ -90,7 +90,7 @@ class SiteTests(unittest.TestCase):
 
     def test_a_second_run_or_a_missing_link_is_an_error(self):
         with self.assertRaises(dl.DocsError):
-            gp.add_links(self.out, self.data["langs"])
+            gp.add_links(self.out, self.data["langs"], COMMIT)
         page = self.out / "docs" / "index.html"
         before = page.read_text(encoding="utf-8")
         self.addCleanup(page.write_text, before, encoding="utf-8")
@@ -99,7 +99,8 @@ class SiteTests(unittest.TestCase):
 
     def test_the_glossary_and_each_page_of_a_guide_have_the_button_for_suggestions(self):
         for site, lang in (("docs/camcraft/de", "de"), ("docs/solidcraft/zh-CN/guide/parameters", "zh-CN")):
-            self.assertIn(gp.suggest.button(site, lang), self.text(site))
+            self.assertIn(gp.suggest.button(site, lang, COMMIT), self.text(site))
+            self.assertEqual(gp.suggest.READ_LABEL in self.text(site), site.endswith("parameters"))  # not on the contents
         self.assertNotIn(gp.suggest.MARK, self.text("docs"))
         page = self.text(gp.SITE)
         self.assertLess(page.index('id="gl-ideas"'), page.index('id="gl-app"'))  # there without JavaScript too

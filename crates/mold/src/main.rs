@@ -48,6 +48,24 @@ fn run(args: &[String]) -> Result<(), String> {
                         process = Some(val("--process")?);
                         continue;
                     }
+                    // The silicone of a silicone mold and its backing (CamCraftLabs#961).
+                    "--silicone" => {
+                        s.silicone.silicone = Some(val("--silicone")?);
+                        continue;
+                    }
+                    "--backing" => {
+                        s.silicone.backing = Some(val("--backing")?);
+                        continue;
+                    }
+                    // Up while the mold is filled: `turned` (over), `same`, or as `--pull`.
+                    "--fill-up" => {
+                        s.silicone.fill = mold::silicone_ask::Fill::read(&val("--fill-up")?)?;
+                        continue;
+                    }
+                    "--all-directions" => {
+                        s.silicone.all_directions = true;
+                        continue;
+                    }
                     _ => {}
                 }
                 if check_option(a, &mut it, &mut s)? {
@@ -65,6 +83,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 mold::settings::process_and_material(process.as_deref(), material.as_deref())?;
             s.process = p;
             s.material = m;
+            s.silicone.only_for(&s.process)?;
             let file = file.ok_or(t("cli.check.usage"))?;
             let (c, press) = match machine.as_deref() {
                 Some(m) => mold::press::check_file(&file, &s, m).map(|(c, p)| (c, Some(p)))?,
@@ -140,6 +159,9 @@ fn run(args: &[String]) -> Result<(), String> {
                     }
                     for n in &press_notes {
                         println!("{n}");
+                    }
+                    for line in c.silicone.iter().flat_map(|k| &k.lines) {
+                        println!("{line}");
                     }
                     if !c.hints.is_empty() {
                         println!("{}", tf("cli.hints", &[("n", &c.hints.len())]));

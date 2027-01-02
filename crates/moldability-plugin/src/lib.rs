@@ -17,6 +17,9 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+pub mod built;
+pub mod call;
+pub mod check_mold;
 pub mod check_part;
 pub mod choices;
 mod dialog;
@@ -45,9 +48,11 @@ pub mod pour;
 pub mod reply;
 pub mod report;
 pub mod row_id;
+pub mod silicone;
 pub mod stale;
 pub mod steps;
 pub mod text;
+pub mod whole;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
@@ -144,6 +149,20 @@ pub fn check_within(
     memory: Option<Memory>,
 ) -> Result<Checked, String> {
     let brep = read_step(step_text)?;
+    check_read(brep, s, marks, (bodies, copies), model_faces, memory)
+}
+
+/// [`check_within`] of a part that is read already: from the STEP text, or from SolidCraft's own
+/// lists (direct.rs), as the check for a silicone mold needs it (CamCraftLabs#961): the trapped air
+/// is found on one closed mesh, and the faces of a STEP file are meshed each alone.
+pub fn check_read(
+    brep: Brep,
+    s: &mold::Settings,
+    marks: &[Value],
+    (bodies, copies): (&[String], &[String]),
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Checked, String> {
     let mut out = check_brep(&brep, s, marks, bodies, model_faces, memory)?;
     let of = steps::make::Checked {
         part: &out.check,

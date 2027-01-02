@@ -3,7 +3,7 @@
   "design": "draft.sc",
   "steps": [
     {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
-    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
+    {"entry": "check", "dialog": true, "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
     {"entry": "fix-draft", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
     {"command": "inspect.measure", "expect": {"body_count": 2, "bodies": [
       {"name": "Body1", "volume_mm3": 10724.568054735018},

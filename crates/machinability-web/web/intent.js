@@ -7,6 +7,9 @@
 // no ZIP64); a plugin's main document is plugins/<plugin id>/data.json in it (SolidCraft
 // docs/plugins.md, "Design storage"). Only that one entry is read; nothing is fetched or sent.
 
+import { mark, sentences, t } from "./i18n.js";
+import { nameOf } from "./materials.js";
+
 export const DATA_PATH = "plugins/machinability/data.json";
 // SolidCraft keeps a plugin's main document to at most 16 MiB (docs/plugins.md, "Design storage").
 const MAX_BYTES = 16 * 1024 * 1024;
@@ -16,11 +19,11 @@ const END = 0x06054b50;
 
 // The plugin's machines (crates/machinability-plugin/src/intent.rs MACHINES), with its words.
 export const MACHINES = {
-  "3axis": "3-axis mill, from the top only",
-  "6": "3-axis mill, the part turned to any of its six sides",
-  "3+2": "3+2: the six sides and the 45 degree directions",
-  "4axis": "4-axis indexer around X (A axis)",
-  "4axis-b": "4-axis indexer around Y (B axis)",
+  "3axis": mark("3-axis mill, from the top only"),
+  "6": mark("3-axis mill, the part turned to any of its six sides"),
+  "3+2": mark("3+2: the six sides and the 45 degree directions"),
+  "4axis": mark("4-axis indexer around X (A axis)"),
+  "4axis-b": mark("4-axis indexer around Y (B axis)"),
 };
 // The intent's fields (intent.rs FIELDS, docs/schemas/machinability-plugin/intent.schema.json),
 // each optional: a field the design leaves out stays the page's setting.
@@ -70,22 +73,31 @@ async function inflate(data) {
 
 const positive = (x, max) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
 
+// An answer with its error in the language of the moment that reads it.
+const wrong = (english, values, more = {}) => ({
+  ...more,
+  get error() {
+    return t(english, values);
+  },
+});
+const unread = (english, values) => wrong(english, values, { intent: null });
+
 // The intent's fields checked, as the plugin keeps them (only the fields it sets): the intent,
 // or a reason it does not read.
 export function checkIntent(i) {
-  if (typeof i !== "object" || i === null || Array.isArray(i)) return { error: "it is not an object" };
+  if (typeof i !== "object" || i === null || Array.isArray(i)) return wrong(mark("it is not an object"));
   const extra = Object.keys(i).find((k) => !FIELDS.includes(k));
-  if (extra !== undefined) return { error: `"${extra}" is not an intent field` };
+  if (extra !== undefined) return wrong(mark('"{field}" is not an intent field'), { field: extra });
   const has = (k) => i[k] !== undefined && i[k] !== null;
-  if (has("material") && (typeof i.material !== "string" || !i.material.trim())) return { error: "its material is not a name" };
-  if (has("machine") && !Object.hasOwn(MACHINES, i.machine)) return { error: `machine "${i.machine}" is not one of ${Object.keys(MACHINES).join(", ")}` };
-  if (has("finish_ra") && !positive(i.finish_ra, 50)) return { error: "its finish is not an Ra in µm" };
-  if (has("tool_min_diameter") && !positive(i.tool_min_diameter, 200)) return { error: "its smallest tool is not a diameter in mm" };
+  if (has("material") && (typeof i.material !== "string" || !i.material.trim())) return wrong(mark("its material is not a name"));
+  if (has("machine") && !Object.hasOwn(MACHINES, i.machine)) return wrong(mark('machine "{machine}" is not one of {list}'), { machine: i.machine, list: Object.keys(MACHINES).join(", ") });
+  if (has("finish_ra") && !positive(i.finish_ra, 50)) return wrong(mark("its finish is not an Ra in µm"));
+  if (has("tool_min_diameter") && !positive(i.tool_min_diameter, 200)) return wrong(mark("its smallest tool is not a diameter in mm"));
   if (has("stock") && !(Array.isArray(i.stock) && i.stock.length === 3 && i.stock.every((x) => positive(x, 100000)))) {
-    return { error: "its stock is not three sizes in mm" };
+    return wrong(mark("its stock is not three sizes in mm"));
   }
   for (const k of ["hardened", "square_fit"]) {
-    if (has(k) && typeof i[k] !== "boolean") return { error: `its ${k} is not true or false` };
+    if (has(k) && typeof i[k] !== "boolean") return wrong(mark("its {field} is not true or false"), { field: k });
   }
   return { intent: Object.fromEntries(FIELDS.filter(has).map((k) => [k, i[k]])) };
 }
@@ -96,24 +108,24 @@ export async function readIntent(bytes) {
   if (!(bytes.length >= 4 && u32(bytes, 0) === LOCAL)) return { intent: null };
   const e = zipEntry(bytes, DATA_PATH);
   if (!e) return { intent: null };
-  if (e.size > MAX_BYTES) return { intent: null, error: "the plugin's data is larger than 16 MiB" };
+  if (e.size > MAX_BYTES) return unread(mark("the plugin's data is larger than 16 MiB"));
   let raw;
   try {
     if (e.method === 0) raw = e.data;
     else if (e.method === 8) raw = await inflate(e.data);
-    else return { intent: null, error: `its compression (${e.method}) is not one SolidCraft writes` };
+    else return unread(mark("its compression ({method}) is not one SolidCraft writes"), { method: e.method });
   } catch {
-    return { intent: null, error: "the plugin's data does not unpack" };
+    return unread(mark("the plugin's data does not unpack"));
   }
   let doc;
   try {
     doc = JSON.parse(new TextDecoder().decode(raw));
   } catch {
-    return { intent: null, error: "the plugin's data is not JSON" };
+    return unread(mark("the plugin's data is not JSON"));
   }
   if (doc?.intent === undefined || doc?.intent === null) return { intent: null };
   const r = checkIntent(doc.intent);
-  if (!r.intent) return { intent: null, error: r.error };
+  if (!r.intent) return Object.defineProperty(r, "intent", { value: null, enumerable: true });
   // An empty intent is none, as in the plugin (intent.rs `stored`).
   return Object.keys(r.intent).length ? r : { intent: null };
 }
@@ -144,22 +156,22 @@ export function pageSettings(i) {
 export function intentNote(i, materialName) {
   const parts = [];
   if (i.material !== undefined) parts.push(materialName);
-  if (i.machine !== undefined) parts.push(MACHINES[i.machine]);
+  if (i.machine !== undefined) parts.push(t(MACHINES[i.machine]));
   if (i.finish_ra !== undefined) parts.push(`Ra ${i.finish_ra} µm`);
-  if (i.tool_min_diameter !== undefined) parts.push(`${i.tool_min_diameter} mm smallest tool (radius ${i.tool_min_diameter / 2} mm)`);
-  if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
-  if (i.hardened !== undefined) parts.push(i.hardened ? "hardened after machining" : "not hardened");
-  if (i.square_fit !== undefined) parts.push(i.square_fit ? "something square goes into its pockets" : "nothing square goes into its pockets");
-  return `It was checked with its machining intent, now in the settings above: ${parts.join(", ")}.`;
+  if (i.tool_min_diameter !== undefined) parts.push(t("{d} mm smallest tool (radius {r} mm)", { d: i.tool_min_diameter, r: i.tool_min_diameter / 2 }));
+  if (i.stock !== undefined) parts.push(t("stock {size} mm", { size: i.stock.join(" x ") }));
+  if (i.hardened !== undefined) parts.push(i.hardened ? t("hardened after machining") : t("not hardened"));
+  if (i.square_fit !== undefined) parts.push(i.square_fit ? t("something square goes into its pockets") : t("nothing square goes into its pockets"));
+  return t("It was checked with its machining intent, now in the settings above: {list}.", { list: parts.join(", ") });
 }
 
 // Puts the machining intent of a design (the answer of readIntent) into the page's settings and gives
-// the sentence for the status, "" when the design keeps none (CamCraftLabs#396, CamCraftLabs#430).
+// what writes the sentence for the status, "" when the design keeps none (CamCraftLabs#396, CamCraftLabs#430).
 // Only the fields that the intent sets change; a material or finish that this page does not list
 // stays as it was. `get(id)` gives the page's control of that id; `showRotary()` shows or hides the
 // rotary settings.
 export function applyIntent(r, get, showRotary) {
-  if (!r.intent) return r.error ? `Its machining intent does not read (${r.error}); the settings are as they were.` : "";
+  if (!r.intent) return () => (r.error ? t("Its machining intent does not read ({error}); the settings are as they were.", { error: r.error }) : "");
   const s = pageSettings(r.intent);
   if (s.directions !== undefined) {
     get("directions").value = s.directions;
@@ -172,19 +184,19 @@ export function applyIntent(r, get, showRotary) {
     get("material-find").dispatchEvent(new Event("input"));
   }
   const kept = [];
-  for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
+  for (const [id, value, none] of [["material", s.material, mark('this page has no material "{value}", so it stays as it was')], ["finish", s.finish, mark('this page has no finish "{value}", so it stays as it was')]]) {
     if (value === undefined) continue;
     const before = get(id).value;
     get(id).value = value;
     if (get(id).value !== value) {
       get(id).value = before;
-      kept.push(`this page has no ${id} "${value}", so it stays as it was`);
+      kept.push(() => t(none, { value }));
     }
   }
   if (s.radius !== undefined) get("radius").value = s.radius;
   if (s.stock !== undefined) get("stock").value = s.stock;
   if (s.hardened !== undefined) get("hardened").checked = s.hardened;
   if (s.squareFit !== undefined) get("square-fit").value = s.squareFit;
-  const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
-  return `${intentNote(r.intent, name)}${kept.length ? ` (${kept.join("; ")})` : ""}`;
+  const chosen = get("material").value === s.material ? get("material").selectedOptions[0] : null;
+  return () => sentences(intentNote(r.intent, chosen ? nameOf(chosen) : s.material), kept.length && `(${kept.map((write) => write()).join("; ")})`);
 }

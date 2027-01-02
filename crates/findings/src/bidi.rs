@@ -1,11 +1,8 @@
 //! Values in a text that goes from right to left (CamCraftLabs#1106): the direction of a language, and
 //! the parts of an Arabic or Hebrew text that keep their own order. There a browser draws `-0.375` as
-//! `0.375-`, `1-5` as `5-1` and `0.5 mm` as `mm 0.5`, which is another value on a shop report. The
-//! docs pages of the Labs site solve the same with scripts/site/docs_signs.py (CamCraftLabs#768).
-//!
-//! A text in a language that goes from left to right is never changed.
-//! Provenance: our own code, from the behaviour that Unicode Standard Annex #9 (the bidirectional
-//! algorithm) gives digits, signs and separators.
+//! `0.375-`, `1-5` as `5-1` and `0.5 mm` as `mm 0.5`, which is another value on a shop report. A text
+//! that goes from left to right is never changed. For the docs: scripts/site/docs_signs.py (CamCraftLabs#768).
+//! Provenance: our own code, from the behaviour that Unicode Standard Annex #9 gives digits and signs.
 
 use serde_json::Value;
 use std::ops::Range;
@@ -27,10 +24,8 @@ const COMPARE: &str = "≤≥<>~≈±";
 
 /// True for a language (a tag of a catalog) that is written from right to left.
 pub fn is_rtl(language: &str) -> bool {
-    matches!(
-        language.split(['-', '_']).next(),
-        Some("ar" | "fa" | "he" | "ur")
-    )
+    let tag = language.split(['-', '_']).next();
+    matches!(tag, Some("ar" | "fa" | "he" | "ur"))
 }
 
 /// The `dir` attribute of a page in `language`, with the space before it; none for left to right.
@@ -95,7 +90,7 @@ fn trail(s: &str) -> usize {
     let mut chars = s.chars().rev();
     let Some(c) = chars.next() else { return 0 };
     let before = chars.next();
-    let inch = c == '"' && before.is_some_and(|b| b.is_ascii_digit());
+    let inch = c == '"' && before.is_some_and(char::is_numeric);
     let alone = before.is_none_or(char::is_whitespace);
     let own = c.is_whitespace()
         || (PUNCTUATION.contains(c) && !inch)
@@ -116,6 +111,15 @@ fn lone_bracket(s: &str) -> Option<usize> {
     open.first().copied()
 }
 
+/// True for a quote that can begin a name: not after a number (`½"` is an inch mark), and after a letter only
+/// when the name follows at once. The second quote of `ה"קדח" ` ("the "hole" ") must not take an inch mark.
+fn opens(before: Option<char>, next: Option<char>) -> bool {
+    if before.is_some_and(is_word_end) {
+        return next.is_some_and(char::is_alphanumeric);
+    }
+    !before.is_some_and(char::is_alphanumeric)
+}
+
 /// The place in `text[a..b]` of the quote that closes a name begun before it: in `"קדח 3"` ("hole 3")
 /// it is no inch mark. A quote between two letters of the language (`מ"מ`, "mm") is a part of the word.
 fn closing_quote(text: &str, a: usize, b: usize) -> Option<usize> {
@@ -132,7 +136,7 @@ fn closing_quote(text: &str, a: usize, b: usize) -> Option<usize> {
                     }
                     open = None;
                 }
-                None if !before.is_some_and(|p: char| p.is_ascii_alphanumeric()) => open = Some(i),
+                None if opens(before, next) => open = Some(i),
                 _ => {}
             }
         }

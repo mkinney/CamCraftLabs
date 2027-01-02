@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dialog  # noqa: E402
 from plugin_ci import contains, first_json, install_zip  # noqa: E402
 
 
@@ -22,8 +23,13 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # A step's "fillets": n counts the fillet rows of its `document.inspect` timeline. "$SCRATCH" in a
 # step's text is the run's own folder, where a step may save the design and open it again
 # (`file.save_as`, `doc.open`; CamCraftLabs#396). A step's "absent": [keys] are keys its result must
-# not have. A sequence's "user_data" is what the plugin's user storage holds before the first step,
-# {key: value}, for example what an older version left there (CamCraftLabs#462).
+# not have. "as_step": k on an `inspect.measure` step asks for the bodies of step k (from 1): as many, with the
+# same volumes in the same places (CamCraftLabs#1669). A sequence's "user_data" is what the plugin's user storage holds before the first step,
+# {key: value}, for example what an older version left there (CamCraftLabs#462). A step with
+# "dialog": true is the user's run from the entry's dialog, which sends its other fields too; without
+# it, a step with an entry and no "panel" is the call of a script, which keeps nothing (CamCraftLabs#1631).
+# A step {"$call": {"step": k}} is the first fix call in the reply of step k, unchanged, as an agent sends
+# it; with "in": "rating", of the rating a fix replied with; with "entry", the first call of that entry.
 
 SCRATCH = "$SCRATCH"
 
@@ -70,6 +76,20 @@ def row_of(ref, results):
     raise ValueError(f"step {k} has no finding of {rule} at {near}")
 
 
+def call_of(ref, results):
+    """The entry and the parameters of the fix call that a {"$call": ...} step names, or None while step k
+    has not run."""
+    k = ref["step"]
+    if len(results) < k:
+        return None
+    reply = step_result(results[k - 1])
+    for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", []):
+        for call in f.get("fix_calls", []):
+            if ref.get("entry") in (None, call["entry"]):
+                return call
+    raise ValueError(f"step {k} has no fix call for {ref}")
+
+
 def fillets(result):
     """The fillet features in the timeline of a `document.inspect` result."""
     rows = result.get("timeline", []) if isinstance(result, dict) else []
@@ -81,6 +101,9 @@ def resolve(value, results):
     if isinstance(value, dict):
         if set(value) == {"$row"}:
             return row_of(value["$row"], results)
+        if "$call" in value:
+            call = call_of(value["$call"], results)
+            return call and {**{k: v for k, v in value.items() if k != "$call"}, **call}
         out = {}
         for k, v in value.items():
             r = resolve(v, results)
@@ -99,8 +122,11 @@ def script(steps, installed, approval):
     commands = []
     for s in steps:
         if "entry" in s:
+            params = s.get("params", {})
+            if s.get("dialog"):
+                params = dialog.of_entry(installed, s["entry"], params)
             commands.append({"command": "plugin.run", "params": {
-                "path": installed, "approval": approval, "entry": s["entry"], "params": s.get("params", {})}})
+                "path": installed, "approval": approval, "entry": s["entry"], "params": params}})
         else:
             commands.append({"command": s["command"], "params": s.get("params", {})})
     return {"commands": commands}
@@ -138,11 +164,22 @@ def run_steps(sc, steps, design, scratch, n, user_data=None, pid="machinability"
     return results, json.dumps(error) if not isinstance(error, str) else error
 
 
+# What "as_step" compares of two `inspect.measure` results.
+MEASURED = ("body_count", "total", "bodies")
+
+
+def differs(got, first):
+    """Where the measurement `got` is not `first`, which must be one of at least one body."""
+    if not isinstance(first, dict) or not first.get("bodies"):
+        return ["that step measured no body"]
+    return contains(got, {k: first[k] for k in MEASURED if k in first}, "result")
+
+
 def check_steps(steps, results, error):
     """Each step's expectations against its result; the last step may expect an error."""
     fails = []
     for i, s in enumerate(steps):
-        label = f"step {i + 1} ({s.get('entry') or s.get('command')})"
+        label = f"step {i + 1} ({s.get('entry') or s.get('command') or 'a returned call'})"
         if "expect_error" in s:
             if i != len(steps) - 1:
                 fails.append(f"{label}: only the last step may expect an error")
@@ -153,9 +190,16 @@ def check_steps(steps, results, error):
             fails.append(f"{label}: did not run: {error}")
             break
         got = step_result(results[i])
-        fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
+        wrong = [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
+        # A fix that was refused says why.
+        if wrong and isinstance(got, dict) and got.get("applied") is False:
+            wrong.append(f"{label}: the plugin says: {got.get('why') or got.get('status')}")
+        fails += wrong
         fails += [f"{label}: result.{k} is there: {got[k]!r}" for k in s.get("absent", [])
                   if isinstance(got, dict) and k in got]
+        if "as_step" in s:
+            first = step_result(results[s["as_step"] - 1])
+            fails += [f"{label}: not as in step {s['as_step']}: {e}" for e in differs(got, first)]
         if "fillets" in s and fillets(got) != s["fillets"]:
             fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
     if error is not None and not (steps and "expect_error" in steps[-1]):

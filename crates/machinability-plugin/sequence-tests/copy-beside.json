@@ -8,7 +8,7 @@
     {"command": "occurrence.move", "params": {"occurrence": "Part", "translate": [100, 0, 50], "move_grounded": true}},
     {"command": "occurrence.copy", "params": {"component": "Part"}},
     {"command": "occurrence.move", "params": {"occurrence": "Part:2", "translate": [200, 0, 0], "move_grounded": true}},
-    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "bodies": ["Body1", "Body1 (Part:2)"], "faces": 11, "faces_named": 11, "findings": [{"at": [90, 10, 66]}, {"at": [110, 10, 66]}, {"at": [110, -10, 66]}, {"at": [90, -10, 66]}]}},
+    {"entry": "rate", "dialog": true, "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}, "bodies": ["Body1", "Body1 (Part:2)"], "faces": 11, "faces_named": 11, "findings": [{"at": [90, 10, 66]}, {"at": [110, 10, 66]}, {"at": [110, -10, 66]}, {"at": [90, -10, 66]}]}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 7, "rule": "MACH-SHARP-CORNER"}}}},
     {"command": "select.boundary", "params": {}, "expect": {"body": "Body1"}}
   ]

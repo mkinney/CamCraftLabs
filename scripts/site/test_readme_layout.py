@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 
 import build_site as bs  # noqa: E402
 
-STATUS_WORDS = {"works", "pilot", "planned"}
+STATUS_WORDS = {"works", "pilot", "prototype", "planned"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 

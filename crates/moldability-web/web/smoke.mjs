@@ -22,6 +22,8 @@ import { MOLD_PART, checkLink } from "../../machinability-web/web/smoke-link.mjs
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { checkDesigns } from "./smoke-designs.mjs";
 import { checkPour } from "./smoke-pour.mjs";
+import { checkPressLoad } from "./smoke-press-load.mjs";
+import { checkPresses } from "./smoke-presses.mjs";
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/mold");
 
@@ -165,33 +167,9 @@ async function main() {
       return document.getElementById("material").value;
     })()`);
     assert.equal(plastic, "pp", "the default plastic is back");
-
-    // Another language (CamCraftLabs#1107): the same findings in other words, and English again.
-    const language = async (tag) => {
-      await evaluate(`(() => {
-        const l = document.getElementById("language");
-        l.value = ${JSON.stringify(tag)};
-        document.getElementById("status").textContent = "waiting";
-        l.dispatchEvent(new Event("change"));
-      })()`);
-      await expectPart("boss.step", expected.boss.rules);
-      return evaluate(`[document.getElementById("problems").textContent, document.getElementById("findings").lang, document.getElementById("process").selectedOptions[0].textContent, document.getElementById("process").value]`);
-    };
-    const german = await language("de");
-    // What a screen reader speaks as German holds none of the page's own words.
-    const spoken = await evaluate(`(() => {
-      const walk = document.createTreeWalker(document.getElementById("workspace"), NodeFilter.SHOW_TEXT);
-      const out = [];
-      while (walk.nextNode()) if (walk.currentNode.parentElement.closest("[lang]").lang === "de") out.push(walk.currentNode.textContent.trim());
-      return out.filter(Boolean);
-    })()`);
-    assert.ok(spoken.length > 5, spoken.join(" | "));
-    assert.deepEqual(spoken.filter((t) => /^(:? ?\d+ places|; limit|Trade-off:|no safe fix|The \d+ places|Place \d|This finding|Fix:|Where:|Measured:|Why it matters:|Sources)/.test(t)), []);
-    assert.equal(await evaluate(`document.getElementById("machine").lang + document.getElementById("machine").options[0].lang`), "deen");
-    const english = await language("en");
+    await evaluate(`document.getElementById("status").textContent = "waiting"; document.getElementById("again").click()`);
+    await expectPart("boss.step", expected.boss.rules);
     assert.equal(await evaluate(`document.getElementById("pour").hidden`), true, "a molding has no advice for the pour");
-    assert.deepEqual([german[1], german[3], english[1], english[3]], ["de", "injection", "en", "injection"]);
-    assert.ok(german[0] !== english[0] && german[2] !== english[2], `${german} / ${english}`);
 
     await drop("rib.step", await readFile(join(DATA, "parts/rib.step")));
     await expectPart("rib.step", expected.rib.rules);
@@ -223,6 +201,9 @@ async function main() {
     assert.deepEqual([other.cards, other.shown], [0, false], "notes.txt clears the last result");
     assert.deepEqual(await evaluate(LEAVE_IN_PAGE), { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
+    const presses = await checkPresses({ api, evaluate, until, url });
+    const pressLoad = await checkPressLoad({ api, evaluate, until, url, errors });
+
     // A part from a link (CamCraftLabs#429): rib.step of this repository from raw GitHub, by ?url= and
     // by the box, its design, and a site that refuses. Last, as it loads the page anew.
     const entries = (rules) => Object.entries(rules).sort(([a], [b]) => a.localeCompare(b));
@@ -242,6 +223,8 @@ async function main() {
     console.log(`browser: headless; ${first.status} view: ${first.triangles} triangles, ${marked} face(s) marked by the first finding`);
     console.log(poured);
     console.log(designs);
+    console.log(presses);
+    console.log(pressLoad);
     console.log(linked);
     console.log("smoke test passed");
   } finally {

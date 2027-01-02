@@ -128,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [mold-1, mold-2, machinability, pages-and-moldability, rest]
+        shard: [mold-1, mold-2, machinability-web-1, machinability-web-2, machinability-web-3, machinability, pages-and-moldability, rest]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -276,6 +276,10 @@ jobs:
         run: python3 -I -m unittest discover -s scripts/glossary -p 'test_*.py'
       - name: Plugin translation worksheets (CamCraftLabs#711)
         run: python3 -I -m unittest discover -s scripts/plugin-text -v
+      - name: Every text of the Machinability and Moldability pages has its words in every language (CamCraftLabs#1676)
+        run: |
+          python3 -I scripts/page-text/page_texts.py check
+          python3 -I -m unittest discover -s scripts/page-text -v
       - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
@@ -336,7 +340,7 @@ jobs:
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site --path machinability/
       # CamCraftLabs#1513: the two pages with a theme switch of their own.
-      - name: The evaluation banner of the machinability and moldability pages, light and dark, in headless Chrome
+      - name: The line at the top of the machinability and moldability pages, light and dark, in headless Chrome
         run: node scripts/site/banner-theme-test.mjs target/site
       # CamCraftLabs#428: the deployed form of the moldability page checks its example parts, with the
       # shared top bar of the whole site.
@@ -550,6 +554,11 @@ jobs:
           --zip "$ZIP" --sequences crates/machinability-plugin/sequence-tests
           --designs tools/solidcraft-parts/designs
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: 40 ratings, 8 at a time, with one settings folder and one work folder (CamCraftLabs#1631, #1632)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/at_once.py
+          --zip "$ZIP" --designs tools/solidcraft-parts/designs
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once" --pairs 200
       - name: The design-changed listener within half its fixed 1,000,000 fuel, on the memory parts and an eight-body part (CamCraftLabs#384)
         run: >-
           python3 -I crates/machinability-plugin/ci/plugin_ci.py listener
@@ -563,6 +572,38 @@ jobs:
             target/machinability-plugin/dist
             target/machinability-plugin/out
             target/machinability-plugin/steps
+  # Runs at the same time on the two other systems (CamCraftLabs#1631): a file lock and the replacement of a
+  # file are the system's own. The zip is that of the job above, so nothing is built here.
+  machinability_at_once:
+    needs: [changes, machinability_plugin]
+    if: needs.changes.outputs.machinability_plugin == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: machinability-plugin
+          path: target/machinability-plugin
+      - name: Install SolidCraft headless (checked by digest)
+        shell: bash
+        run: sh tools/solidcraft-cli/install.sh "$RUNNER_TEMP/tools" solidcraft-cli
+      - name: 40 ratings, 8 at a time, with one settings folder and one work folder
+        shell: bash
+        run: |
+          python -I -X utf8 crates/machinability-plugin/ci/at_once.py \
+            --zip "$(ls target/machinability-plugin/dist/machinability-*.zip)" \
+            --designs tools/solidcraft-parts/designs \
+            --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once"
   # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
   # run every test design through it and the page's reader against the CLI's stored output.
   # CamCraftLabs#430: the job took 73 of its 75 minutes when its 7 GB cache was lost. Now:
@@ -632,9 +673,9 @@ jobs:
       - name: Test a part from a link (which links, size and type checks, refusals; the linked smoke-test parts are the repository's; CamCraftLabs#429)
         run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
       - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
-        run: node --test crates/machinability-web/web/options.test.mjs crates/machinability-web/web/otherways.test.mjs
-      - name: Test the language list of the page and the direction of its words (CamCraftLabs#1106)
-        run: node --test crates/machinability-web/web/language.test.mjs crates/machinability-web/web/bidi.test.mjs
+        run: node --test crates/machinability-web/web/options.test.mjs crates/machinability-web/web/otherways.test.mjs crates/machinability-web/web/rotate.test.mjs
+      - name: Test the languages of the page and the direction of its words (CamCraftLabs#1106, #1676)
+        run: node --test crates/machinability-web/web/language.test.mjs crates/machinability-web/web/i18n.test.mjs crates/machinability-web/web/bidi.test.mjs
       - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
         run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)
@@ -679,6 +720,20 @@ jobs:
         run: |
           target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
           node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html
+      - name: Fonts for the pictures of the page in other scripts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - name: The page in every language in headless Chrome, with pictures (CamCraftLabs#1676)
+        run: |
+          mkdir -p target/languages
+          cp -r target/machinability-web target/languages/machinability
+          node crates/machinability-web/web/smoke-language.mjs target/languages machinability --shots "$RUNNER_TEMP/languages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: machinability-languages
+          path: ${{ runner.temp }}/languages
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: machinability-web
@@ -943,6 +998,13 @@ jobs:
         with:
           name: make-parametric-plugin
           path: package
+      - name: Swap for the largest design (CamCraftLabs#1605)
+        run: |
+          sudo fallocate -l 8G /mnt/corpus-swap
+          sudo chmod 600 /mnt/corpus-swap
+          sudo mkswap /mnt/corpus-swap
+          sudo swapon /mnt/corpus-swap
+          free -m
       - name: Run the plugin on the designs of this part (apply, change each parameter, set it back)
         env:
           PART: ${{ matrix.part }}
@@ -1081,6 +1143,11 @@ jobs:
           python3 -I crates/moldability-plugin/ci/sequences_check.py \
             --zip "$ZIP" --sequences crates/moldability-plugin/sequence-tests \
             --designs "$designs" --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: 40 checks, 8 at a time, with one settings folder and one work folder (CamCraftLabs#1631)
+        run: >-
+          python3 -I crates/moldability-plugin/ci/at_once_check.py
+          --zip "$ZIP" --designs "$PKG/tests"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/at-once" --pairs 200
       - name: The design-changed listener within half its fixed fuel, current and out of date (CamCraftLabs#566)
         run: >-
           python3 -I crates/moldability-plugin/ci/listener_check.py
@@ -1131,6 +1198,17 @@ jobs:
         run: node --test crates/machinability-web/web/smoke-link.test.mjs
       - name: Smoke test the page in headless Chrome (a part from a link needs the network)
         run: node crates/moldability-web/web/smoke.mjs target/labs --no-bar
+      - name: Fonts for the pictures of the page in other scripts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - name: The page in every language in headless Chrome, with pictures (CamCraftLabs#1676)
+        run: node crates/machinability-web/web/smoke-language.mjs target/labs moldability --shots "$RUNNER_TEMP/languages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: moldability-languages
+          path: ${{ runner.temp }}/languages
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: moldability-web
@@ -1743,6 +1821,7 @@ jobs:
       - machinability_reader
       - machinability_page
       - machinability_browsers
+      - machinability_at_once
       - make_parametric_plugin
       - parameter-return
       - corpus_parts

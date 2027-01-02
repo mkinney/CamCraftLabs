@@ -19,7 +19,7 @@ fn run(s: &Settings) -> Analysis {
 
 /// The clean part's size along X, Y and Z (20 x 40 x 60 in some order).
 fn size() -> [f64; 3] {
-    run(&Settings::default()).bbox_size
+    run(&Settings::default()).bbox_size.expect("size")
 }
 
 fn near(a: &Analysis) -> Vec<&findings::Finding> {

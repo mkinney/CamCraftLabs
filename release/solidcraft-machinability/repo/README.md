@@ -18,21 +18,35 @@ plugin's source code and its full guide are in CamCraftLabs.
 [mkinney/solidcraft-machinability](https://github.com/mkinney/solidcraft-machinability/issues/new/choose).
 Include the plugin version (Preferences > Plugins) and, if you can, the part (a `.step` file is enough).
 
-![A part rated in SolidCraft: score, setups and findings](docs/images/05-rated-score-and-findings.png)
+## Examples
 
-| | |
-|---|---|
-| ![Findings marked on the model](docs/cover.png) | ![Fix chosen: 8 of the 11 sharp corners rounded](docs/images/07-apply-fix-result.png) |
-| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the finding's corners as a normal undoable step: 8 of 11 here, and it says why 3 stay. The score stays 0: the part's other findings remain. |
-| ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
-| A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
+The folder [examples](examples/README.md) has small made-up parts to try the plugin with, each as a
+SolidCraft design and a STEP file. Here are three of them.
 
-The pictures in this README are from SolidCraft 0.68.0 (macOS) with the plugin at v0.4.0, except
-**Install from URL**, which is from an earlier version.
+### A pocket with sharp inside corners
+
+![A tray with a square pocket. The walls of the pocket are blue. The panel says: can't be made yet, sharp inside corner, 4 places.](examples/2-sharp-pocket.png)
+
+A round end mill cannot cut the four sharp corners, and **Fix this** in the panel's tab **Fix** rounds
+them all in one step.
+
+### A deep, narrow slot
+
+![A block with a narrow slot in the top. The walls of the slot are blue. The panel says: deep and narrow pocket or slot.](examples/3-deep-slot.png)
+
+The slot is 5 times as deep as it is wide, and **Fix this** widens it for a stiffer, common end mill.
+
+### Four holes
+
+![A block with four holes in a row. The small one is blue. The panel lists a deep hole, and a hole whose diameter is not a common drill size.](examples/5-holes.png)
+
+One hole is too deep for its size, and one is not the size of a common drill.
+
+**[All examples, with their files, the scores and the parts after the change](examples/README.md)**
 
 ## Install in SolidCraft
 
-You need SolidCraft 0.77.0 or later on the desktop (macOS, Windows or Linux). The steps below
+You need SolidCraft 0.78.0 or later on the desktop (macOS, Windows or Linux). The steps below
 were walked through on SolidCraft 0.60.2 on macOS.
 
 1. Download `machinability-<version>.zip` from the
@@ -69,9 +83,15 @@ No restart is needed. To install straight from GitHub instead of a downloaded zi
 **Install from URL…** on the same page (step 6), paste `mkinney/solidcraft-machinability`, click
 **Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
 GitHub lists for it. To pin a version, add it to the name:
-`mkinney/solidcraft-machinability@v0.2.2`. The plugin is not in the SolidCraft Workshop yet, so the
-screen says "Not in the Workshop, not reviewed". (The Mac App Store build of SolidCraft installs
-plugins from a file only.)
+`mkinney/solidcraft-machinability@v0.2.2`. The plugin is also in the
+[SolidCraft Workshop](https://workshop.solidcraft.io/plugin/mkinney/machinability); an install from
+the URL is not checked against it, so the screen says "Not in the Workshop, not reviewed". (The Mac
+App Store build of SolidCraft installs plugins from a file only.)
+
+![Install from URL with mkinney/solidcraft-machinability typed in](docs/images/02-install-from-github.png)
+
+The two pictures of the install are older than the plugin: the install screen is from SolidCraft 0.68.0
+(macOS) with the plugin at v0.4.0, and **Install from URL** is from an earlier version.
 
 ## Use it
 
@@ -85,8 +105,9 @@ plugins from a file only.)
    are fine for a first try, and the next time it shows what you chose. Click **Apply**. Then the
    **Machinability** panel opens on the right with one answer on top, for example "Can't be made yet".
    The tab **Fix** goes through the problems one step at a time: **Fix this** does the step, and
-   **Why?** gives the reason. The tab **All** has every finding, the score and the setups. If the
-   list is cut off, make the panel taller, or close or fold a panel that stands beside it in the
+   **Why?** gives the reason. The tab **All** has every finding, the score and the setups; for a part
+   that cannot be made from the top, **Try the other sides** there says how to rotate it. If the list
+   is cut off, make the panel taller, or close or fold a panel that stands beside it in the
    same column.
 4. In the tab **All**, click a finding to select its faces in the model. For a sharp inside corner,
    **Fix chosen** rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a
@@ -107,8 +128,11 @@ plugins from a file only.)
    first speed and feed, and what to measure. It also saves a page to print,
    `machinability-make-it.html`. It is advice: run the program in the air first.
 
-The plugin's texts in every language but English are machine translations that no native speaker has
-reviewed, the safety lines included.
+The plugin's texts in every language but English (**Settings** > **Language**) are machine translations
+that no native speaker has reviewed, the safety lines included; the English text counts.
+
+The plugin can miss a problem. The places that we know of stand first in the notes of version 0.8.0, in
+the [changelog](CHANGELOG.md).
 
 After you change the design, the panel says the rating is out of date: click **Check part**. The
 full guide, with every button and setting, is
@@ -181,6 +205,9 @@ machinability.fix {"finding": 3}
   ... model the next stage ...
 machinability.rate {}
 ```
+
+A call keeps nothing of its own: your saved settings and the panel stay as they are, and many calls can
+run at the same time. It uses the settings that it is given and the defaults, not the ones you saved.
 
 The guide's "Agents and scripts" section in CamCraftLabs has every field.
 

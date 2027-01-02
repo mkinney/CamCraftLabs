@@ -1,0 +1,9 @@
+{
+  "entry": "check-mold",
+  "description": "A made-up silicone mold (CamCraftLabs#961): a block with the master in it, a tray as its shell and the part 1/1.02 of the master. Nothing is wrong: the scale fits a shrinkage of 2 %, and the tray comes off downward.",
+  "design": "silicone-mold.sc",
+  "params": {"master": "Master", "silicone": ["Skin"], "shell": ["Shell"], "shell_pulls": ["-z"], "part": "Part", "shrink": 2},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true, "finding_count": 0, "rating": {"verdict": "ready"}}}
+  }
+}

@@ -237,8 +237,8 @@ function flowPage(search = "", more = {}) {
     pick: () => ++state.count,
     fresh: (mine) => mine === state.count,
     useFile: async (f, how, link) => { used.push([f, how, link]); },
-    clear: (message) => { state.status = message; },
-    say: (text) => { state.status = text; },
+    clear: (write) => { state.status = write(); },
+    say: (write) => { state.status = write(); },
     check: notChecked,
     ...more,
   });
@@ -280,6 +280,20 @@ test("a refused link takes the link out of the address and says so", async () =>
     assert.equal(p.state.address, PLAIN, "the address no longer names a part");
     assert.match(p.state.status, /did not give the file \(HTTP 404\)/);
     assert.equal(p.used.length, 0);
+  } finally {
+    p.restore();
+  }
+});
+
+test("a page that keeps more in its address keeps it when a link fails (the press, CamCraftLabs#1672)", async () => {
+  const address = (path, link) => `${pageAddress(path, link)}${link ? "&" : "?"}press=tormach`;
+  const p = flowPage(`?url=${encodeURIComponent("https://files.example/gone.step")}&press=tormach`, { address });
+  globalThis.fetch = async () => new Response(null, { status: 404 });
+  try {
+    await p.flow.openShared();
+    assert.equal(p.state.address, `${PLAIN}?press=tormach`);
+    p.flow.showAddress(PART);
+    assert.equal(p.state.address, `${pageAddress(PLAIN, PART)}&press=tormach`);
   } finally {
     p.restore();
   }

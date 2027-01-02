@@ -3,7 +3,7 @@
 // as a person's browser does:
 //   before  opens the live page before a deploy (the old build) and notes its build commit;
 //   after   opens it again after the deploy with a normal load (no cache bypass, no hard reload) and
-//           checks that the page is the new build (the build commit in the banner is --commit), that
+//           checks that the page is the new build (the link of the build commit at its end holds --commit), that
 //           every relative CSS and JS link of the page carries its content version (?v=<12 hex>), and
 //           that the Light and Dark buttons switch the colours of the page (the bug of #329: new
 //           buttons over an old cached style sheet that had no theme colours). It also uses the page
@@ -33,7 +33,7 @@ const FACTS = `(() => {
     .map((e) => e.getAttribute("href") ?? e.getAttribute("src")).filter(rel);
   const r = document.documentElement;
   return {
-    commit: document.querySelector(".labs-banner code")?.textContent?.trim() ?? null,
+    commit: document.querySelector(".labs-build a")?.href.split("/").pop() ?? null,
     links,
     buttons: [...document.querySelectorAll("#theme button")].map((b) => b.value),
     effective: r.dataset.themeEffective ?? null,
@@ -58,7 +58,7 @@ function args(argv) {
 // The findings of the "after" run; an empty list is a pass. Exported for live-test.test.mjs.
 export function problems(facts, commit) {
   const bad = [];
-  if (facts.commit !== commit) bad.push(`the page is build ${facts.commit ?? "(no banner)"}, not ${commit}: an older page was shown`);
+  if (facts.commit !== commit) bad.push(`the page is build ${facts.commit ?? "(no build commit)"}, not ${commit}: an older page was shown`);
   for (const l of facts.links) if (!VERSIONED.test(l)) bad.push(`link without a content version: ${l}`);
   if (facts.links.length === 0) bad.push("the page has no CSS or JS link");
   return bad;

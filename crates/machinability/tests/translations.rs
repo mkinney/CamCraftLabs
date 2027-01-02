@@ -18,15 +18,15 @@ fn each_language_has_every_text_with_its_numbers_and_codes() {
 }
 
 #[test]
-fn each_locale_file_says_that_it_is_not_reviewed() {
+fn each_locale_file_says_whether_a_native_speaker_reviewed_it() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
     let (tags, found) = file_errors(&dir);
     assert!(found.is_empty(), "{}", found.join("\n"));
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
     for tag in [
-        "bg", "cs", "da", "de", "es", "fi", "fr", "hi", "hu", "it", "ja", "ko", "nl", "no", "pl",
-        "pt", "ro", "ru", "sv", "tr", "uk", "zh-cn",
+        "ar", "bg", "cs", "da", "de", "es", "fi", "fr", "hi", "hu", "it", "ja", "ko", "nl", "no",
+        "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh-cn",
     ] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }

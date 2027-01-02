@@ -149,8 +149,9 @@ fn the_hexagon_plate_keeps_its_whole_rating_at_every_turn() {
 }
 
 /// The kite of CamCraftLabs#1255: its four sides lean 18.0 and 29.6 degrees off its long axis,
-/// further than the 15 degrees a draft may lean. The frame follows the axis, not one of its
-/// sides, so the plate shows the two 18.0 degree angles of its long sides at every turn, as it
+/// further than the 15 degrees a draft may lean. The side of a tool from the top cuts them all
+/// (CamCraftLabs#1639); a tool from a side cuts none unless the part is rotated. The frame follows
+/// the axis, not one of its sides, so with the tool from the sides the plate shows the two 18.0 degree angles of its long sides at every rotation, as it
 /// does straight; the 29.6 degree sides are the other side of a 60 degree cutter face and carry
 /// no note. Before the fix the frame followed one of the sides and the part showed three notes
 /// (42.4, 36.0 and 11.6 degrees) instead.
@@ -158,13 +159,17 @@ fn the_hexagon_plate_keeps_its_whole_rating_at_every_turn() {
 fn the_kite_is_measured_from_its_axis_at_every_turn() {
     let outline: Vec<P> = vec![[-20.0, 0.0], [0.0, -11.37], [35.0, 0.0], [0.0, 11.37]];
     let b = plate(&outline, false);
-    let up = &top_only();
-    let base = rated(&b, up, 0.0);
+    for deg in [0.0, 17.0, 45.0, 73.0] {
+        let got = odd_angles(&rated(&b, &top_only(), deg));
+        assert!(got.is_empty(), "from the top at {deg} deg: {got:?}");
+    }
+    let sides = &six_axes()[2..];
+    let base = rated(&b, sides, 0.0);
     let want = odd_angles(&base);
     assert_eq!(want.len(), 2, "{want:?}");
     assert!(want.iter().all(|w| w.contains("18.0")), "{want:?}");
     for deg in [17.0, 45.0, 73.0] {
-        let got = rated(&b, up, deg);
+        let got = rated(&b, sides, deg);
         assert_eq!(odd_angles(&got), want, "at {deg} deg");
         if let Some(why) = compare(&signature(&base), &signature(&got), deg) {
             panic!("kite: {why}");

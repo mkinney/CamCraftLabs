@@ -6,7 +6,7 @@
 use machinability::text::with_language;
 use machinability_plugin::rated::fingerprint;
 use moldability_plugin::choices::{materials, row_name};
-use moldability_plugin::kept::{Kept, first_cells};
+use moldability_plugin::kept::{Kept, first_cells, unchecked_cells};
 use moldability_plugin::mold_rows::{kept as mold_of, over as mold_over};
 use moldability_plugin::report::{later_status_over, shown_over};
 use moldability_plugin::stale::{FIRST_ROWS, Last, Page, Shown, heard};
@@ -174,6 +174,33 @@ fn another_design_and_back() {
                 let reply = c.hear(&token("a", 1), 100.0, &values);
                 assert_eq!(reply, json!({"checked": true, "stale": false}));
                 assert_eq!(c.screen.whole(), before.whole(), "{tag}, {part}");
+            }
+        });
+    }
+}
+
+/// A new design that opens while the workspace stays open, when no check is kept (CamCraftLabs#1563): its panel
+/// has the "It checks:" lines at once, with the stored settings, and no button that needs a check is on.
+/// [`another_design_and_back`] has the same beside a checked design. That SolidCraft runs the listener for a new
+/// design is seen in the window only.
+#[test]
+fn a_new_design_says_at_once_what_it_checks() {
+    let source = include_str!("../src/component/drawn.rs");
+    assert!(source.contains("&tab, Some(&noted), values);"));
+    for tag in tags() {
+        with_language(tag, || {
+            for values in [json!({}), casting()] {
+                let now = token("new", 1);
+                let stored = || Ok::<_, Infallible>(Some(values.clone()));
+                let heard = heard(None, &now, false, stored, || shape(1.0)).expect("no error");
+                assert_eq!(heard, (json!({"checked": false}), Page::First), "{tag}");
+                let tab = mold_tab::top();
+                let page = Screen::of(unchecked_cells(None, &now, &tab, Some(""), Some(&values)));
+                let (_, lines) = steps::first(Some(&values));
+                let lines: String = lines.iter().map(|(_, text)| plain(text)).collect();
+                assert!(!lines.is_empty(), "{tag}");
+                assert_eq!(page.words("step"), lines, "{tag}");
+                assert_eq!(page.rows("on"), [], "{tag}");
             }
         });
     }

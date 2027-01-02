@@ -3,10 +3,13 @@
 // face colours. Choosing a card marks its faces in yellow; choosing it again, or Clear, drops the
 // mark. Up and down move between the shown cards. Text is put in the page with textContent only.
 
-import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, placeText, step } from "./list.js";
+import { textDir } from "./bidi.js";
+import { mark as english, rich, t, tn } from "./i18n.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, listed, placeText, placesText, step } from "./list.js";
+import { sketchText } from "./sketch-text.js";
 
-export const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
-const LEGEND = { unsafe: "unsafe", will_fail: "cannot be made as designed", costly: "costly", note: "note" };
+export const SEVERITY = { unsafe: english("Unsafe"), will_fail: english("Cannot be made as designed"), costly: english("Costly"), note: english("Note") };
+const LEGEND = { unsafe: english("unsafe"), will_fail: english("cannot be made as designed"), costly: english("costly"), note: english("note") };
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -15,16 +18,13 @@ function el(tag, className, text) {
   return e;
 }
 
-// The page's own words are English while the checker's can be in another language (CamCraftLabs#1107).
-function english(e) {
-  e.setAttribute("lang", "en");
-  e.setAttribute("dir", "ltr");
+// A text of the checker beside a label: <bdi> with the direction of the text, so "-3 mm" keeps its
+// order in a right-to-left list (CamCraftLabs#1106).
+function said(text) {
+  const e = el("bdi", "", text);
+  e.dir = textDir(text ?? "");
   return e;
 }
-const own = (text) => english(el("span", "", text));
-// A text of the checker beside a label: <bdi> takes its direction from the text, so "-3 mm" keeps its
-// order in a right-to-left list (CamCraftLabs#1106).
-const said = (text) => el("bdi", "", text);
 
 // A picture that the analysis drew (our own SVG, CamCraftLabs#269), put in the page as inline SVG
 // so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
@@ -49,9 +49,9 @@ export function inlineSvg(source, doc = document) {
 }
 
 // "<strong>Label:</strong> text": the labels are bold, the text after them is not.
-function labelled(className, label, text) {
+function labelled(className, name, words) {
   const p = el("p", className);
-  p.append(english(el("strong", "", `${label}:`)), " ", said(text));
+  p.append(el("strong", "", name), " ", said(words));
   return p;
 }
 
@@ -83,7 +83,7 @@ function picture(className, svg, alt) {
   pic.setAttribute("class", className);
   pic.setAttribute("role", "img");
   pic.setAttribute("aria-label", alt);
-  return english(pic);
+  return pic;
 }
 
 // The text of a card, from its first finding (a group shares its rule, reason, source and fixes;
@@ -96,21 +96,21 @@ export function cardBody(li, card, look, select) {
   const f = card.first;
   const n = card.places.length;
   const head = el("div", "head");
-  head.append(english(el("span", "sev", SEVERITY[card.kind] ?? card.kind)), el("span", "rule", f.rule_id));
-  if (n > 1) head.append(english(el("span", "count", `${n} places`)));
+  head.append(el("span", "sev", SEVERITY[card.kind] ? t(SEVERITY[card.kind]) : card.kind), el("span", "rule", f.rule_id));
+  if (n > 1) head.append(el("span", "count", placesText(n)));
   const what = el("p", "what title");
   // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
-  const rest = n > 1 ? own(`${n} places`) : look?.rest && said(look.rest);
-  what.append(el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what)));
-  if (look && rest) what.append(": ", rest);
+  const rest = n > 1 ? el("span", "", placesText(n)) : look?.rest && said(look.rest);
+  const title = el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what));
+  what.append(...(look && rest ? rich("<1/>: <2/>", [title, rest]) : [title]));
   li.append(head, what);
   const pics = el("div", "pics");
   if (look?.closeup) {
-    const alt = card.faces.length ? "Close-up of the part with the faces of this finding highlighted" : "The whole part (this finding marks no face)";
+    const alt = card.faces.length ? t("Close-up of the part with the faces of this finding highlighted") : t("The whole part (this finding marks no face)");
     const pic = picture("closeup", look.closeup, alt);
     if (pic) {
       const tip = document.createElementNS(pic.namespaceURI, "title");
-      tip.textContent = "Show this finding in the 3D view";
+      tip.textContent = t("Show this finding in the 3D view");
       pic.prepend(tip);
       pic.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -119,54 +119,56 @@ export function cardBody(li, card, look, select) {
       pics.append(pic);
     }
   }
-  const sketch = look?.sketch ? picture("sketch", look.sketch, `Sketch of the problem (${look.title})`) : null;
-  if (sketch) pics.append(sketch);
+  const sketch = look?.sketch ? picture("sketch", look.sketch, t("Sketch of the problem ({title})", { title: look.title })) : null;
+  if (sketch) pics.append(sketchText(sketch));
   if (pics.childElementCount) li.append(pics);
-  if (n === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
+  if (n === 1 && f.location?.detail) li.append(labelled("where", t("Where:"), f.location.detail));
   if (f.why.measured) {
-    const measure = labelled("measure", "Measured", f.why.measured);
-    measure.append(own("; limit"), " ", said(f.why.limit ?? "-"));
+    const measure = el("p", "measure");
+    measure.append(el("strong", "", t("Measured:")), " ", ...rich("<1/>; limit <2/>", [said(f.why.measured), said(f.why.limit ?? "-")]));
     li.append(measure);
   }
-  li.append(labelled("why", "Why it matters", f.why.text));
+  li.append(labelled("why", t("Why it matters:"), f.why.text));
   const fixes = el("div", "fix-list");
   if ((f.suggestions ?? []).length) {
-    const label = el("p");
-    label.append(english(el("strong", "", "Fix:")));
+    const head = el("p");
+    head.append(el("strong", "", t("Fix:")));
     const list = el("ul", "fix");
     for (const s of f.suggestions) {
       const item = el("li", "", s.fix);
       const trade = el("span", "trade");
-      trade.append(own("Trade-off:"), ` ${s.trade_off}`);
+      trade.append(...rich("Trade-off: <1/>", [said(s.trade_off)]));
       item.append(trade);
       list.append(item);
     }
-    fixes.append(label, list);
+    fixes.append(head, list);
   } else if (f.no_safe_suggestion) {
-    const none = labelled("", "Fix", "");
-    none.append(own("no safe fix:"), ` ${f.no_safe_suggestion}`);
+    const none = el("p");
+    none.append(el("strong", "", t("Fix:")), " ", ...rich("no safe fix: <1/>", [said(f.no_safe_suggestion)]));
     fixes.append(none);
   }
   li.append(fixes);
   const sources = look?.sources ?? [];
   if (sources.length) {
-    const box = english(el("details", "sources"));
+    const box = el("details", "sources");
     const summary = el("summary");
-    summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
-    const list = el("ol");
+    summary.append(...rich("<1>Sources</1> ({n})", [el("strong")], { n: sources.length }));
+    const list = el("ol"); // the titles of the sources are English in each language
+    list.lang = "en";
+    list.dir = "ltr";
     list.append(...sources.map(sourceLine));
     box.append(summary, list);
     box.addEventListener("click", (e) => e.stopPropagation());
     li.append(box);
   }
-  const box = { "MACH-TRAVEL": "the Envelope box", "MACH-STOCK": "the Stock box" }[f.rule_id];
-  if (card.faces.length === 0)
-    li.append(english(el("p", "where", `This finding is about the whole part; it marks ${box ? `${box} in the 3D view` : "no face"}.`)));
+  const box = { "MACH-TRAVEL": english("This finding is about the whole part; it marks the Envelope box in the 3D view."), "MACH-STOCK": english("This finding is about the whole part; it marks the Stock box in the 3D view.") }[f.rule_id];
+  if (card.faces.length === 0) li.append(el("p", "where", t(box ?? english("This finding is about the whole part; it marks no face."))));
 }
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
 // extra(card, findings): an element to add at the end of a card (the "Apply fix" buttons), or null.
-export function createFindings(ui, view, extra = () => null) {
+// written(): after each new list, for what else stands in it (app.js: the outcome of a fix).
+export function createFindings(ui, view, extra = () => null, written = () => {}) {
   let findings = [];
   let looks = []; // the analysis's card of each finding (pictures, title, sources)
   let cards = [];
@@ -249,14 +251,14 @@ export function createFindings(ui, view, extra = () => null) {
     if (card.places.length > 1) {
       // The places of a group, collapsed: each one marks its own faces.
       const det = el("details", "places");
-      det.append(english(el("summary", "", `The ${card.places.length} places`)));
+      det.append(el("summary", "", tn(card.places.length, "The {n} place", "The {n} places")));
       const ol = el("ol");
       for (const place of card.places) {
         const f = findings[place.index];
-        const text = f && placeText(f);
-        const b = text ? el("button", "place", text) : english(el("button", "place", `Place ${place.index + 1}`));
+        const where = f && placeText(f);
+        const b = el("button", "place", where || t("Place {n}", { n: place.index + 1 }));
         b.type = "button";
-        if (text) b.dir = "auto";
+        if (where) b.dir = textDir(where);
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           choosePlace(i, place, b);
@@ -293,7 +295,7 @@ export function createFindings(ui, view, extra = () => null) {
   function refresh() {
     const n = counts(cards);
     for (const [kind, b] of buttons) {
-      b.replaceChildren(el("span", `sw ${kind}`), `${LEGEND[kind]} (${n[kind]})`);
+      b.replaceChildren(el("span", `sw ${kind}`), `${t(LEGEND[kind])} (${n[kind]})`);
       b.setAttribute("aria-pressed", String(shown.has(kind)));
       b.classList.toggle("empty", n[kind] === 0);
       b.disabled = n[kind] === 0;
@@ -308,16 +310,18 @@ export function createFindings(ui, view, extra = () => null) {
   // Shows the findings of a new analysis (marks: the faces of each finding, same order; cards: the
   // analysis's card of each finding, same order, with its pictures and sources). empty: the item
   // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
-  function show(list, marks, cardsOfFindings = [], empty = null) {
+  // gone: the findings that are not listed (rotate.js, CamCraftLabs#1642).
+  function show(list, marks, cardsOfFindings = [], empty = null, gone = []) {
     findings = list;
     looks = cardsOfFindings;
-    cards = buildCards(list, marks);
+    cards = listed(buildCards(list, marks), gone);
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0 && empty) ui.list.append(empty);
+    if (list.length === 0 && empty) ui.list.append(empty); // not when only `gone` empties the list
     choose(-1);
     refresh();
+    written();
   }
 
   // Chooses the first card of a rule (CamCraftLabs#282: a title in the score table): shows its kind

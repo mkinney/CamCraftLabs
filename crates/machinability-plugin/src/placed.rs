@@ -57,6 +57,11 @@ pub fn export(list: &Value, own: &[String], fixtures: bool) -> Export {
 }
 
 impl Part {
+    /// The part, when each of its faces was read: what changes a part or holds it needs them all.
+    pub fn all_read(self) -> Result<Self, String> {
+        crate::whole(&self.brep).map(|()| self)
+    }
+
     /// A part that is not moved.
     pub fn still(brep: Brep) -> Part {
         Part {
@@ -224,8 +229,8 @@ impl Part {
                 }
             }
             "solid.offset_face" if self.moved => {
-                // A plain number would be in the design's own unit.
-                let distance = params["distance"].as_f64().map(|d| format!("{d}mm"));
+                // A plain number would be in the design's own unit (lengths.rs).
+                let distance = params["distance"].as_f64().map(crate::lengths::mm);
                 let feature = json!({"type": "offset_face", "faces": params["faces"],
                     "distance": distance, "body": params["body"]});
                 return ("timeline.add".into(), json!({ "feature": feature }));

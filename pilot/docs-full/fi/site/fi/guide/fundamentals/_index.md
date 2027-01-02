@@ -19,7 +19,7 @@ Periaatteet ovat yleistä koneistustietoa: vakiokaavat ja työosaston eteenpäin
 2. [Työkalun valinta ja ulottuma](@/guide/fundamentals/tool-selection.md)
 3. [Työstöratastrategia](@/guide/fundamentals/toolpath-strategy.md)
 4. [Jäykkyys, värinä ja taipuma](@/guide/fundamentals/rigidity.md)
-5. [Lastun poisto ja lastuamisneste](@/guide/fundamentals/chips-and-coolant.md)
+5. [Lastun poisto ja jäähdytys](@/guide/fundamentals/chips-and-coolant.md)
 6. [Pinta, sen laatu ja toleranssi](@/guide/fundamentals/surface-finish.md)
 7. [Ohjelman koeajo](@/guide/fundamentals/proving-out.md)
 8. [Postprosessorin ja koneen erikoisuudet](@/guide/fundamentals/post-and-machine.md)

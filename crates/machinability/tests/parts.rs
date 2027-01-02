@@ -72,7 +72,7 @@ fn the_slot_plate_has_one_group_of_72_corners() {
 }
 
 /// CamCraftLabs#267: the demo part's counts follow the tool radius, not the reader. The page (3 mm,
-/// the default since CamCraftLabs#261) gave 12 sharp corners and 8 undercuts; a CLI run with the
+/// the default since CamCraftLabs#261) gave 12 sharp corners and 7 undercuts (8 before CamCraftLabs#1617: its D3 hole); a CLI run with the
 /// old 1 mm default gave 20 and 7. The smaller tool reaches into the narrow features, and a corner
 /// counts only when a direction along it reaches both its walls (a 3 mm tool cannot enter the
 /// 6 mm T-slot neck or the 1.2 mm slot). The page and the CLI give the same findings for the part
@@ -90,7 +90,7 @@ fn the_demo_part_counts_follow_the_tool_radius() {
     };
     let three = counts(3.0);
     assert_eq!(three["MACH-SHARP-CORNER"], 12, "{three:?}");
-    assert_eq!(three["MACH-UNDERCUT"], 8, "{three:?}");
+    assert_eq!(three["MACH-UNDERCUT"], 7, "{three:?}");
     assert_eq!(three["MACH-SMALL-FEATURE"], 2, "{three:?}");
     let one = counts(1.0);
     assert_eq!(one["MACH-SHARP-CORNER"], 20, "{one:?}");

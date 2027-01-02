@@ -99,8 +99,19 @@ async function wheelZooms(b, selector, where) {
   }
 }
 
+// The hint how to rotate the part (CamCraftLabs#1642) comes some time after the first result, above the
+// view, and can be a line longer than the one that says "trying": the browser then moves the page by
+// that line, with no wheel. So the page rests only when the hint stands.
+async function untilHint(b, ms = 60_000) {
+  const text = () => b.evaluate(`document.getElementById("rotate")?.textContent ?? ""`);
+  for (const deadline = Date.now() + ms; /Trying the other sides/.test(await text()); await sleep(100)) {
+    assert.ok(Date.now() < deadline, `the hint how to rotate the part: not in ${ms / 1000} s`);
+  }
+}
+
 // The whole check. Returns a line for the log.
 export async function checkWheelAndFull(b) {
+  await untilHint(b);
   // Room to scroll both ways. The control: a wheel beside the view does scroll this page, so the
   // wheel turns of this test are real ones.
   await b.evaluate(`document.getElementById("stage").scrollIntoView({ block: "center" })`);

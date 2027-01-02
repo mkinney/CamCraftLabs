@@ -168,7 +168,7 @@ fn a_test_fillet_is_solidcrafts_fillet_feature_and_its_reply_is_read() {
     let test = partial::test_feature(&corners(2), 3.9, "Part");
     assert_eq!(test["feature"]["body"], "Part");
     assert_eq!(test["feature"]["type"], "fillet");
-    assert_eq!(test["feature"]["radius"], "3.9");
+    assert_eq!(test["feature"]["radius"], "3.9mm");
     assert_eq!(
         test["feature"]["edges"],
         json!([[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
@@ -195,6 +195,7 @@ fn corners(n: usize) -> Vec<Target> {
             faces: vec![],
             length: 1.0,
             angle: std::f64::consts::FRAC_PI_2,
+            round: None,
         })
         .collect()
 }

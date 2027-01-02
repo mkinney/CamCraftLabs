@@ -11,6 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { checkNoRequests, checkNotices } from "../../machinability-web/web/page-scan.mjs";
+import "./test-presses.mjs"; // the list of injection presses (CamCraftLabs#1672)
 
 const [buildArg, cliArg] = process.argv.slice(2);
 assert.ok(buildArg && cliArg, "usage: node test.mjs <build-dir> <mold-cli>");
@@ -139,9 +140,9 @@ test("the page offers each language, and no language changes a finding (CamCraft
   const tags = choices.languages.map((l) => l.id);
   assert.deepEqual([tags[0], tags.includes("de")], ["en", true]);
   assert.ok(tags.includes("nl"));
-  // The page fills its list from the module and says that nobody reviewed the texts.
-  assert.match(html, /<label for="language">/);
-  assert.match(html, /id="language-help"[^>]*>[^\n]*not reviewed by a native speaker/);
+  // The list of the page has the languages of the module (CamCraftLabs#1676).
+  const list = html.match(/<select id="language"[^>]*>([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...list.matchAll(/value="([^"]+)"/g)].map((m) => m[1]).sort(), [...tags].sort());
   assert.equal(settings.options({ process: "injection", material: "pp", pull: "+z", parting: "", texture: "", unit: "mm", language: "en" }).language, undefined);
   const same = (c) => [c.report.findings.map((f) => [f.rule_id, f.severity]), c.marks.map((m) => m.faces), c.rating.verdict, c.nominal_wall];
   const ids = (x) => x.processes.map((p) => [p.id, p.materials.map((m) => m.id)]);
@@ -203,20 +204,22 @@ test("each injection press of the list is taken, as by mold check --machine (Cam
   assert.match(settings.summaryText(withPress, reader, false), /On the Buster Beagle MK2 .* sprue and runner not counted\. The shot counts/);
 });
 
-test("the line under the count marks the checker's own words (CamCraftLabs#1107)", async () => {
+test("the line under the count is in the language of the page (CamCraftLabs#1676)", async () => {
+  const i18n = await built("i18n.js");
   const bytes = await readFile(join(data, "test-parts", "rounded_box.step"));
   const r = await check("rounded_box.step", bytes, { language: "de", machine: "buster-beagle-mk2" });
   assert.equal(r.ok, true, r.error);
-  const parts = settings.summaryParts(r.check, r.reader, false);
-  assert.equal(parts.map((p) => p.text).join(""), settings.summaryText(r.check, r.reader, false));
-  const small = { ...r.check, press: { line: "iki plaka", notes: ["ısı"] } };
-  assert.match(settings.summaryText(small, r.reader, false, "tr"), /İki plaka\. Isı\./, "Turkish has two letters i");
-  const own = parts.filter((p) => p.own).map((p) => p.text).join("|");
-  assert.ok(own.includes(r.check.parting_note), own);
-  assert.ok(own.includes(r.check.press.line), own);
-  const page = parts.filter((p) => !p.own).map((p) => p.text).join("|");
-  assert.match(page, /^Pull .*parting plane at .*Nominal wall .*Faces: /s);
-  for (const text of [r.check.parting_note, r.check.press.line, ...r.check.press.notes]) assert.ok(!page.includes(text), page);
+  try {
+    i18n.setWords("de", JSON.parse(await readFile(join(dir, "page-de.json"), "utf8")));
+    const line = settings.summaryText(r.check, r.reader, false);
+    for (const text of [r.check.parting_note, r.check.press.line.slice(1)]) assert.ok(line.includes(text), line);
+    assert.doesNotMatch(line, /\b(Pull|parting plane|Nominal wall|Faces|Part size|counts)\b/, line);
+    i18n.setWords("tr", {});
+    const small = { ...r.check, press: { line: "iki plaka", notes: ["ısı"] } };
+    assert.match(settings.summaryText(small, r.reader, false), /İki plaka\. Isı\./, "Turkish has two letters i");
+  } finally {
+    i18n.setWords("en", {});
+  }
 });
 
 test("the page says why the parting plane was raised over a rounded lower edge (CamCraftLabs#971)", async () => {

@@ -193,7 +193,7 @@ fn render_findings(args: &Value) -> Result<String, String> {
         .ok_or_else(|| tr!("mcp.required", input = "path"))?;
     let view = View::parse(args.get("view").and_then(Value::as_str).unwrap_or("iso"))?;
     let s = settings_from(args)?;
-    let (b, a) = crate::analyze_with_brep(path, &s)?;
+    let (b, a) = crate::rate_file(path, &s, || {})?;
     match args.get("format").and_then(Value::as_str).unwrap_or("svg") {
         "svg" => Ok(svg(&b, &a, view)),
         "html" => Ok(html(&b, &a)),
@@ -343,6 +343,6 @@ fn analyze_part(args: &Value) -> Result<String, String> {
         .and_then(Value::as_str)
         .ok_or_else(|| tr!("mcp.required", input = "path"))?;
     let s = settings_from(args)?;
-    let a = crate::analyze_file(path, &s)?;
+    let (_, a) = crate::rate_file(path, &s, || {})?;
     serde_json::to_string_pretty(&a).map_err(|e| tr!("mcp.error.result", error = e))
 }

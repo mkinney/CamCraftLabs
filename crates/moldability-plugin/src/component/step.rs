@@ -4,15 +4,17 @@
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2, after the machinability
 //! plugin's component/step.rs.
 
+use super::craft::plugin::log;
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{log, ui_v2 as ui};
 use super::drawn::{
     current, draw, draw_kept, first_tab, keep_failed, keep_open, last_check, status,
 };
+use super::quiet::{self, ui};
 use super::{apply, fingerprint, run, say, selection, stored, token};
 use crate::fix::Kind;
 use crate::kept;
 use crate::options::PANEL;
+use crate::stale;
 use crate::steps::{self, Steps};
 use crate::text::t;
 use plugin_panel::lines;
@@ -25,10 +27,29 @@ fn refuse(line: &str) -> Result<Value, PluginError> {
     Ok(json!({"moved": false, "applied": false, "status": line}))
 }
 
+/// Whether the press of `entry` needs a check that the open design does not have (CamCraftLabs#1597). A call
+/// of a script is no press: its fixes check the design themselves.
+pub(super) fn no_check(entry: &str, params: &Value) -> Result<bool, PluginError> {
+    if !crate::options::is_panel_event(params) || !stale::needs_check(entry) {
+        return Ok(false);
+    }
+    let last = last_check()?;
+    Ok(stale::refused(last.as_ref(), &token()?, fingerprint().as_deref()).is_some())
+}
+
+/// Such a press: nothing is changed, and the panel says why.
+pub(super) fn not_checked() -> Result<Value, PluginError> {
+    refuse(&current()?.err().unwrap_or_else(|| t("step.press").into()))
+}
+
 /// Selects the faces of the step that `steps` shows, so that they are blue on the part, and with
 /// `fit` frames them. Only while the design has the checked shape: a command that SolidCraft
 /// refuses would fail the whole call.
 pub(super) fn select(steps: &Steps, fit: bool) {
+    // The step of a program's call shows nowhere: what the user selected stays.
+    if quiet::on() {
+        return;
+    }
     let Some(step) = steps.now().filter(|s| steps::has_faces(&s.row)) else {
         return;
     };

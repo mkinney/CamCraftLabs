@@ -20,8 +20,8 @@ test("the reader is loaded with the first design, once for all designs", async (
   const toStep = createToStep(async () => ((loads += 1), reader));
   assert.equal(loads, 0, "nothing is loaded before a design");
   const said = [];
-  assert.deepEqual(await toStep("a.sc", [1], (t) => said.push(t)), { ok: true, step: [1] });
-  assert.deepEqual(await toStep("b.sc", [2], (t) => said.push(t)), { ok: true, step: [2] });
+  assert.deepEqual(await toStep("a.sc", [1], (write) => said.push(write())), { ok: true, step: [1] });
+  assert.deepEqual(await toStep("b.sc", [2], (write) => said.push(write())), { ok: true, step: [2] });
   assert.equal(loads, 1);
   assert.deepEqual(said, ["read a.sc", "read b.sc"]);
 });
@@ -33,6 +33,7 @@ test("a reader that does not load is a plain error, and the next design tries ag
     if (loads === 1) throw new TypeError("no answer");
     return reader;
   });
-  assert.deepEqual(await toStep("a.sc", [1], () => {}), { ok: false, error: "the design reader did not load (no answer)" });
+  const r = await toStep("a.sc", [1], () => {});
+  assert.deepEqual([r.ok, String(r.error)], [false, "the design reader did not load (no answer)"]);
   assert.equal((await toStep("a.sc", [1], () => {})).ok, true);
 });

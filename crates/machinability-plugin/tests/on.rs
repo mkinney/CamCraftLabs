@@ -66,7 +66,7 @@ fn text(s: &Saved, table: &str) -> String {
 fn every_button_that_can_be_grey_has_a_flag() {
     let mut all: Vec<&str> = switched(&LAYOUT).collect();
     all.sort_unstable();
-    assert_eq!(all.len(), 10);
+    assert_eq!(all.len(), 11);
     let got = flags(&demo());
     assert_eq!(got.keys().map(String::as_str).collect::<Vec<_>>(), all);
     // Check part and Settings work in every design, so they have none.
@@ -233,7 +233,7 @@ fn without_a_record_the_buttons_of_the_rated_design_stay_on() {
         cells.map(flag).collect()
     };
     let rated = all(Design::Rated);
-    assert!(rated.len() == 10 && rated.values().all(|on| *on));
+    assert!(rated.len() == 11 && rated.values().all(|on| *on));
     let changed = all(Design::Changed);
     assert_eq!(changed.len(), rated.len());
     assert!(!changed[&path("fix-all")] && changed[&path("show-all")]);

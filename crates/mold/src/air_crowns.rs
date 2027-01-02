@@ -148,7 +148,12 @@ impl<'a> Near<'a> {
 }
 
 /// The triangles whose box reaches between `lo` and `hi` along each of the axes `axes`.
-fn within<'a>(near: &[&'a Tri], axes: std::ops::Range<usize>, lo: V, hi: V) -> Vec<&'a Tri> {
+pub(crate) fn within<'a>(
+    near: &[&'a Tri],
+    axes: std::ops::Range<usize>,
+    lo: V,
+    hi: V,
+) -> Vec<&'a Tri> {
     let reaches = |t: &&Tri| {
         axes.clone().all(|k| {
             let v = [t.a[k], t.b[k], t.c[k]];
@@ -191,7 +196,7 @@ fn crown(c: &Columns, near: &[&Tri], side: Side, p: V) -> Crown {
 }
 
 /// The height ranges of the surface between two places, highest first.
-fn between(near: &[&Tri], p: [f64; 2], q: [f64; 2]) -> Vec<(f64, f64)> {
+pub(crate) fn between(near: &[&Tri], p: [f64; 2], q: [f64; 2]) -> Vec<(f64, f64)> {
     let mut walls: Vec<(f64, f64)> = near.iter().filter_map(|t| cut(t, p, q)).collect();
     walls.sort_by(|a, b| b.1.total_cmp(&a.1));
     walls

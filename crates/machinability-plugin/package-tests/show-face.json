@@ -1,7 +1,7 @@
 {
   "entry": "show",
-  "description": "A click on a finding's row selects its faces: here face 0 of the first body.",
+  "description": "A call for a finding's row selects its faces: here face 0 of the first body. A click needs a check first (CamCraftLabs#1597): sequence-tests/grouped-list.json has it.",
   "design": "clean.sc",
-  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": "1|0.0", "value": null},
+  "params": {"row": "1|0.0"},
   "expect": {"reply": {"result": {"selected": 1}}}
 }

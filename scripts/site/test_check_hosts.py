@@ -33,7 +33,7 @@ class HostRuleTests(unittest.TestCase):
         write_site(self.out)
 
     def page(self, body: str) -> list[str]:
-        (self.out / "r1" / "index.html").write_text(sl.page("r1", body, "abc1234"))
+        (self.out / "status" / "index.html").write_text(sl.page("status", body, "abc1234"))
         return cs.check(self.out)
 
     def test_known_post_and_machine_files_are_not_hosts(self):
@@ -47,8 +47,8 @@ class HostRuleTests(unittest.TestCase):
                 self.assertTrue(self.page(bad), f"not caught: {bad}")
 
     def test_member_access_in_a_js_or_css_file_is_not_a_host(self):
-        (self.out / "r1" / "filter.js").write_text("var t=d.type;r.hidden=x.checked;d.dataset.tiers.split(' ');")
-        (self.out / "r1" / "style.css").write_text(".t-Gold{background:#fff}a.st{color:red}")
+        (self.out / "status" / "filter.js").write_text("var t=d.type;r.hidden=x.checked;d.dataset.tiers.split(' ');")
+        (self.out / "status" / "style.css").write_text(".t-Gold{background:#fff}a.st{color:red}")
         self.assertEqual(cs.check(self.out), [])
 
     def test_real_hosts_are_still_caught_in_prose(self):
@@ -85,20 +85,20 @@ class HostRuleTests(unittest.TestCase):
                     "var m='someone@example.com';", "var h='nas.home.arpa';", "/* pi.home */",
                     "var h='mail.example.ch';"):
             with self.subTest(bad=bad):
-                (self.out / "r1" / "app.js").write_text(bad)
+                (self.out / "status" / "app.js").write_text(bad)
                 self.assertTrue(cs.check(self.out), f"not caught: {bad}")
 
     def test_only_link_js_may_name_the_two_public_sites_it_reads(self):
         # CamCraftLabs#429: the real link.js passes; the same hosts in another script, and another host
         # in link.js, do not.
         real = (ROOT / "crates" / "machinability-web" / "web" / "link.js").read_text(encoding="utf-8")
-        (self.out / "r1" / "link.js").write_text(real, encoding="utf-8")
+        (self.out / "status" / "link.js").write_text(real, encoding="utf-8")
         self.assertEqual(cs.check(self.out), [])
         for name, bad in (("app.js", "var u='https://workshop.solidcraft.io/api/index.json';"),
                           ("app.js", "var h='raw.githubusercontent.com';"),
                           ("link.js", "var u='https://example.org/x';"), ("link.js", "var h='example.org';")):
             with self.subTest(name=name, bad=bad):
-                f = self.out / "r1" / name
+                f = self.out / "status" / name
                 f.write_text(bad)
                 self.assertTrue(cs.check(self.out), f"not caught: {bad}")
                 f.unlink()
@@ -121,8 +121,8 @@ class SupportPageInSiteTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(cs.check(out), [])
             html = (out / "support" / "index.html").read_text(encoding="utf-8")
-            self.assertIn(sl.BANNER, html)
-            self.assertIn("Build commit: <code>abc1234</code>", html)
+            self.assertIn(sl.build_line("abc1234"), html)
+            self.assertNotIn("labs-banner", html)  # its own notice says what is true
             self.assertIn("not a safety certificate", html)
 
     def test_registry_lists_the_support_page_in_folder_support(self):

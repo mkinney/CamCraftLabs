@@ -5,9 +5,11 @@
 //! Provenance: our own code.
 
 use super::{Last, Shown, changed};
+use crate::layout::LAYOUT;
 use crate::steps;
 use crate::text::t;
 use machinability_plugin::rated;
+use plugin_panel::switch;
 use serde_json::{Value, json};
 
 /// The most rows that the tab Fix has without a check. The settings can change while the other design is
@@ -24,8 +26,8 @@ pub enum Page {
     Over(Option<Shown>),
 }
 
-/// The listener's reply and page on the design `now`, which the user entered the workspace on or not; the
-/// step in `clears` the panel when the tables of its check are not kept (component/lists.rs).
+/// The listener's reply and page on the design `now`. The step into the workspace `clears` the panel of a
+/// design without a check of its own first, and draws the whole page.
 /// `values` reads the stored dialog values, and is called only when the page names them.
 pub fn heard<E>(
     last: Option<&Last>,
@@ -48,6 +50,23 @@ pub fn heard<E>(
 /// Whether the open design has no check of its own: no record at all, or the record of another design.
 pub fn unchecked(last: Option<&Last>, now: &Value) -> bool {
     last.is_none_or(|l| !l.is_of_design(now))
+}
+
+/// Whether a press of the button `entry` needs a check: each one that can be grey does.
+pub fn needs_check(entry: &str) -> bool {
+    switch::switched(&LAYOUT).any(|e| e == entry)
+}
+
+/// The line of a press that needs a check on the design `now` names, which has the shape `shape`; `None` when
+/// `last` is the check of just that design as it is now (CamCraftLabs#1597). A design of the same shape is
+/// not enough: its panel says that it was not checked.
+pub fn refused(last: Option<&Last>, now: &Value, shape: Option<&str>) -> Option<String> {
+    match last {
+        None => Some(t("status.not_checked_yet").into()),
+        Some(l) if !l.is_of_design(now) => Some(t("step.press").into()),
+        Some(l) if !l.is_of_shape(shape) => Some(l.pressed(now, shape)),
+        Some(_) => None,
+    }
 }
 
 /// What the panel of the check `last` shows on another design, `now`, with the stored dialog `values`;

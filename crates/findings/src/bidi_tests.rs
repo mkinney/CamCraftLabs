@@ -82,6 +82,10 @@ fn a_quote_that_closes_a_name_is_no_inch_mark() {
             "עומק 3 מ\"מ, קוטר 1/4\" כאן",
             "עומק 3 מ\"מ, קוטר ⟦1/4\"⟧ כאן",
         ),
+        // A name with a joined prefix, and a fraction sign, begin no name that takes the inch mark.
+        ("ה\"קדח\" קוטר 1/4\" כאן", "ה\"קדח\" קוטר ⟦1/4\"⟧ כאן"),
+        ("الـ\"ثقب\" قطره 1/4\" هنا", "الـ\"ثقب\" قطره ⟦1/4\"⟧ هنا"),
+        ("קוטר ½\" ואז 3/8\" כאן", "קוטר ⟦½\"⟧ ואז ⟦3/8\"⟧ כאן"),
     ] {
         assert_eq!(seen(text), want);
         assert_eq!(isolate(&isolate(text)), isolate(text));

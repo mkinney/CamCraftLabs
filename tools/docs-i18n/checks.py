@@ -42,6 +42,7 @@ NOT_TEXT = re.compile(CODE + r'|<!--.*?-->')
 LOOSE = re.compile(r'<!--|-->|<(?=[A-Za-z/!?])|\{\{|\}\}|\{[%#]|%\}|`')
 # a backslash with the sign it escapes (\x00: code, a link, a file name or a tag)
 ESCAPE = re.compile(r'\\[!-/:-@\[-`{-~\x00]?')
+LINE_END = re.compile(r'\\\n')  # in a translation that a reader broke into lines
 TAG = re.compile(r'<(/?)([A-Za-z][A-Za-z0-9-]*)(?:\s[^>]*?)?(/?)>')
 VOID = {'area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 
@@ -106,6 +107,18 @@ def nested(text: str) -> bool:
         elif not still_open or still_open.pop() != name:
             return False
     return not still_open
+
+
+def one_line(text: str) -> str:
+    """A paragraph that a reader wrote in several lines, on one line; any other text as it is.
+
+    A line ends with a backslash (a line break), and each is plain text of a paragraph."""
+    lines = LINE_END.split(text)
+    try:
+        found = [(p.kind, p.text) for p in segment.parse(text) if isinstance(p, segment.Seg)]
+    except segment.SegmentError:
+        return text
+    return ' '.join(lines) if found == [('paragraph', line) for line in lines] else text
 
 
 def _starts_like_block(text: str) -> bool:

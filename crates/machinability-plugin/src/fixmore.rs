@@ -222,10 +222,18 @@ pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, Stri
     Ok((id.clone(), name))
 }
 
-/// The parameters of a Chamfer feature on the edges of the Fillet feature `name` (its
-/// `timeline.inspect` reply): its `edges`, and its `body` and `tangent_chain` when it has them.
-/// The chamfer's distance is set by the fix (chamferfix::bevel_edit).
-pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
+/// The `timeline.edit` that grows radius `r` in its Fillet feature, from the same two replies, or
+/// why there is none: a size that a parameter may drive gets no number (driven.rs).
+pub fn grow_edit(r: &Round, made_by: &Value, inspected: &Value) -> Result<Edit, String> {
+    let (id, name) = fillet_feature(made_by, inspected)?;
+    crate::driven::plain_radius(inspected, &name)?;
+    Ok(holefix::round_edit(r, &id, &name))
+}
+
+/// Whether the Fillet feature `name` (its `timeline.inspect` reply) can become a Chamfer feature,
+/// or why not: a constant radius on picked edges. What else SolidCraft's `solid.convert_blend`
+/// does not take it refuses itself, with its reason, and the design stays as it was.
+pub fn chamferable(inspected: &Value, name: &str) -> Result<(), String> {
     let def = inspected.get("definition").unwrap_or(&Value::Null);
     if def
         .get("type")
@@ -234,20 +242,13 @@ pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
     {
         return Err(tf("fillet.chamfer_not_constant", &[("name", &name)]));
     }
-    let edges = def
-        .get("edges")
+    def.get("edges")
         .filter(|e| e.as_array().is_some_and(|a| !a.is_empty()))
-        .ok_or_else(|| tf("fillet.chamfer_faces", &[("name", &name)]))?;
-    let mut out = json!({ "edges": edges });
-    for k in ["body", "tangent_chain"] {
-        if let Some(v) = def.get(k).filter(|v| !v.is_null()) {
-            out[k] = v.clone();
-        }
-    }
-    Ok(out)
+        .map(|_| ())
+        .ok_or_else(|| tf("fillet.chamfer_faces", &[("name", &name)]))
 }
 
-/// A `timeline.edit` or `timeline.redefine` reply that lists features which now fail, or says
+/// A `timeline.edit` or `solid.convert_blend` reply that lists features which now fail, or says
 /// that the feature is after the timeline marker (so the change is not built): the edit must be
 /// taken back.
 pub fn failing(reply: &Value) -> Option<String> {
@@ -259,6 +260,19 @@ pub fn failing(reply: &Value) -> Option<String> {
         tf(
             "fix.others_fail",
             &[("features", &Value::Array(list.clone()))],
+        )
+    })
+}
+
+/// What SolidCraft warns of in the reply of a `solid.convert_blend`: a setting of the fillet that
+/// the chamfer does not have (`warnings`, SolidCraft 0.78.0 `crates/engine/src/cmd/edit.rs`).
+pub fn warned(command: &str, reply: &Value) -> Option<String> {
+    let list = reply.get("warnings").and_then(Value::as_array)?;
+    let said: Vec<&str> = list.iter().filter_map(Value::as_str).collect();
+    (command == "solid.convert_blend" && !said.is_empty()).then(|| {
+        tf(
+            "fix.command_said",
+            &[("command", &command), ("reason", &said.join("; "))],
         )
     })
 }
@@ -296,9 +310,9 @@ pub fn check_part(
     )
 }
 
-/// The panel's status line after a fix.
-pub fn status(e: &Edit, o: &Outcome) -> String {
-    tf(
+/// The panel's status line after a fix, with what SolidCraft [`warned`] of.
+pub fn status(e: &Edit, o: &Outcome, warned: Option<&str>) -> String {
+    let done = tf(
         "fix.done",
         &[
             ("n", &e.number),
@@ -307,7 +321,11 @@ pub fn status(e: &Edit, o: &Outcome) -> String {
             ("left", &o.kept.len()),
             ("new", &o.new.len()),
         ],
-    )
+    );
+    match warned {
+        Some(why) => format!("{done} ({why})"),
+        None => done,
+    }
 }
 
 /// A fix that applies nothing: the reply and the panel's status line.
@@ -327,7 +345,7 @@ pub fn refusal(act: Action, number: Option<usize>, why: &str) -> (Value, String)
 }
 
 /// The reply of a fix that was applied.
-pub fn reply(e: &Edit, o: &Outcome) -> Value {
+pub fn reply(e: &Edit, o: &Outcome, warned: Option<&str>) -> Value {
     let list = |l: &[machinability::fix::Line]| -> Vec<Value> {
         l.iter()
             .map(|x| json!({"rule_id": x.rule_id, "what": x.what}))
@@ -350,7 +368,7 @@ pub fn reply(e: &Edit, o: &Outcome) -> Value {
         "gone": list(&o.gone),
         "kept": list(&o.kept),
         "new": list(&o.new),
-        "status": status(e, o),
+        "status": status(e, o, warned),
     })
 }
 

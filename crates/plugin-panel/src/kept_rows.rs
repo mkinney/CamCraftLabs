@@ -7,6 +7,7 @@
 
 use crate::Cell;
 use crate::rows::{empty_after, path, rows_of};
+use crate::unchecked::Rows;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -115,6 +116,20 @@ pub fn counts(cells: &[(String, Cell)], tables: &[(&str, usize)]) -> String {
 pub fn few(counts: &str) -> bool {
     let rows: Vec<(String, usize)> = serde_json::from_str(counts).unwrap_or_default();
     rows.iter().map(|(_, n)| n).sum::<usize>() <= MOST_ENTERED
+}
+
+/// `rows` with at least as many in each of `tables` as `counts` says ([`counts`]'s text). Both are emptied in
+/// one go then, and a listener does not read the empty rows of the one to find where the other begins
+/// (CamCraftLabs#1600).
+pub fn at_least(mut rows: Rows, counts: Option<&str>, tables: &[&str]) -> Rows {
+    let kept: Option<Vec<(String, usize)>> = counts.and_then(|s| serde_json::from_str(s).ok());
+    for (bind, n) in kept.unwrap_or_default() {
+        let own = rows.iter_mut().find(|(b, ..)| *b == bind);
+        if let Some((.., rows)) = own.filter(|(b, ..)| tables.contains(b)) {
+            *rows = n.max(*rows);
+        }
+    }
+    rows
 }
 
 /// Adds to `page` the empty texts of every row that `tables` have under it; `counts` is [`counts`]'s text.

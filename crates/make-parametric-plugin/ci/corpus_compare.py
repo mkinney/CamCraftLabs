@@ -145,7 +145,12 @@ def retyped(groups):
     return {m["param"]: f"({m['expression']}) * 1" for g in groups for m in g["members"]}
 
 
-def verdict(base, mine, hand, sketch=False):
+def names_of(groups):
+    """The parameter that an Apply of `groups` gives each of their inputs, by the input's name."""
+    return {m["param"]: g["name"] for g in groups for m in g["members"]}
+
+
+def verdict(base, mine, hand, sketch=False, names=None):
     """One new parameter's result. `mine` is the parametrised design's change and `hand` the same
     change typed into the original design's inputs; each is {"up": state, "back": state,
     "error": text} as far as it came. Returns (result, reasons):
@@ -160,12 +165,13 @@ def verdict(base, mine, hand, sketch=False):
       crates/engine/src/cmd/parameters.rs, `keep_dimension_start`; reported:
       https://github.com/tangency-labs/solidcraft/issues/38040). Listed, not counted as follows;
     - "fail": the parameter does something else than the typed numbers, or nothing when they do
-      something."""
+      something.
+    `names` are the parameters that only the design of `mine` has (names_of)."""
     if "up" not in mine:
         why = refusal(mine)
         if "up" in hand:
             return "fail", [f"refused, but not when typed by hand: {why}"]
-        if refusal(hand) != why:
+        if refusal(hand) != unnamed(why, names):
             return "fail", [f"refused: {why}; typed by hand, for another reason: {refusal(hand)}"]
         return "limit", [f"refused, also typed by hand: {why}"]
     if "up" not in hand:
@@ -179,7 +185,7 @@ def verdict(base, mine, hand, sketch=False):
     if stuck:
         if not back_problems(base, hand):
             return "fail", [f"does not return, but does when typed by hand: {s}" for s in stuck]
-        wrong, elsewhere = other_return(base, mine, hand)
+        wrong, elsewhere = other_return(base, mine, hand, names)
         if wrong:
             return "fail", ([f"does not return, and not as typed by hand: {w}" for w in wrong]
                             + [f"typed by hand it does not return either: {s}"
@@ -206,6 +212,15 @@ def refusal(run):
     return str(reply["error"]) if isinstance(reply, dict) and reply.get("error") else why
 
 
+def unnamed(why, names):
+    """`why` as SolidCraft words it for the design without the plugin's parameters. Since 0.78.0 a
+    refusal names the parameter behind each dimension, "`d1` (`sketch_angle`)", and "`d1`" where there
+    is none. Only the name that the plugin gave to that very dimension is left out (CamCraftLabs#1605)."""
+    for param, name in (names or {}).items():
+        why = why.replace(f"`{param}` (`{name}`)", f"`{param}`")
+    return why
+
+
 def other_faults(base, mine, hand):
     """What is wrong in `mine` and not in `hand`, or the other way round: features that fail in only
     one of them, else another size."""
@@ -216,13 +231,13 @@ def other_faults(base, mine, hand):
     return shape_differs(hand, mine)
 
 
-def other_return(base, mine, hand):
+def other_return(base, mine, hand, names=None):
     """Two changes that both did not come back: (what differs between their ends, what is only in
     another place)."""
     if "back" in mine and "back" in hand:
         return (other_faults(base, mine["back"], hand["back"]),
                 place_differs(hand["back"], mine["back"]))
-    if "back" not in mine and "back" not in hand and refusal(mine) == refusal(hand):
+    if "back" not in mine and "back" not in hand and unnamed(refusal(mine), names) == refusal(hand):
         return [], []
     ends = ["it came to an end" if "back" in r else refusal(r) for r in (mine, hand)]
     return [f"{ends[0]}; typed by hand: {ends[1]}"], []

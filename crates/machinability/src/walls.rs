@@ -6,6 +6,7 @@ use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::stand::{Stand, reference};
 use crate::text::{f1, f2, face_near, tr};
 use std::collections::BTreeMap;
 
@@ -23,11 +24,9 @@ const PROBES: usize = 150;
 const SIDE_DEG: f64 = 10.0;
 
 pub(crate) fn samples_of(acc: &Access, face: usize) -> Vec<usize> {
-    let all: Vec<usize> = (0..acc.samples.len())
-        .filter(|&i| acc.samples[i].face == face)
-        .collect();
+    let all = acc.samples.of_face(face);
     let step = all.len().div_ceil(PROBES).max(1);
-    all.into_iter().step_by(step).collect()
+    all.iter().step_by(step).map(|&i| i as usize).collect()
 }
 
 /// Thickness behind each planar face (median of probes) against the limits.
@@ -132,6 +131,7 @@ fn wall_height(brep: &Brep, acc: &Access, face: usize, idx: &[usize], s: &Settin
 }
 
 /// A pocket or slot floor that a tool direction reaches, with the walls on both sides of it.
+#[derive(Clone)]
 pub struct Floor {
     pub face: usize,
     /// Depth over width of the median probe.
@@ -146,10 +146,10 @@ pub struct Floor {
 }
 
 /// Pockets and slots: from a floor that a direction reaches, the width between the walls
-/// and the height of the walls.
-pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+/// and the height of the walls. `floors` are the [`pocket_floors`] of the part.
+pub fn deep(rules: &Rules, floors: &[Floor], s: &Settings) -> Vec<Hit> {
     let mut out = Vec::new();
-    for fl in pocket_floors(brep, mesh, acc, s) {
+    for fl in floors.iter().cloned() {
         let Floor {
             face,
             ratio,
@@ -205,7 +205,7 @@ const FULL: f64 = 0.6;
 /// floor; the median probe counts.
 pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Floor> {
     let mut out = Vec::new();
-    let frame = brep.frame();
+    let frame = Stand::new(brep, &s.directions).frame();
     let hole_faces: Vec<usize> = crate::cyl::groups(brep)
         .iter()
         .filter(|g| g.is_hole())
@@ -311,15 +311,10 @@ pub fn across(
 /// The two directions, square to `d` and to each other, in which the width of `floor` is first
 /// measured. A long, narrow and straight floor gives its own, across and along itself, so a slot with
 /// no plane wall along it keeps its width when it is turned in its plate (CamCraftLabs#1311). Any
-/// other floor takes the part's own sides (`frame` is [`Brep::frame`]), not the axes of the file, so
+/// other floor takes the part's own sides (`frame` is `Stand::frame`), not the axes of the file, so
 /// the width does not depend on how the part is turned (CamCraftLabs#1212).
 pub fn floor_axes(frame: Option<V>, floor: &Face, d: V) -> [V; 2] {
-    let reference = if d[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        frame.unwrap_or([1.0, 0.0, 0.0])
-    };
-    let u = unit(cross(d, reference));
+    let u = unit(cross(d, reference(frame, d)));
     let v = cross(d, u);
     let (wide, [x, y]) = crate::sizes::width(floor.vertices.iter(), u, v);
     let long = add(scale(u, -y), scale(v, x));

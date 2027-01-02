@@ -2,9 +2,11 @@
 //! makes a rating stale; a change of a body's volume, area or bounding box does. The same entries run
 //! through SolidCraft headless in CI (sequence-tests/*.json).
 
+use machinability_plugin::list::model_file;
 use machinability_plugin::listen::{self, Listen};
 use machinability_plugin::rated;
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 const RATED: &str = "Rated the design as it is now.";
 const STALE: &str = "The design has changed since this rating: press Check part.";
@@ -202,24 +204,44 @@ fn each_design_keeps_its_own_rating() {
     assert!(rated::of_design(Some(&failed), &of("a", 2)).is_none());
 }
 
-/// The designs a new rating pushes out are named, so that their panel files are emptied; a
-/// rating of a kept design drops none.
+/// A plugin can delete no file (CamCraftLabs#1632): a new design takes the panel file of the one that it
+/// pushes out, so there is one file for each kept design and never one that nothing uses.
 #[test]
-fn the_dropped_designs_are_named_for_their_panel_files() {
+fn a_new_design_takes_the_panel_file_of_the_one_it_pushes_out() {
+    let files = |all: &Value| -> BTreeSet<String> {
+        let names = all["files"].as_object().expect("files").values();
+        names.map(|v| v.as_str().expect("name").into()).collect()
+    };
     let mut all = Value::Null;
-    for i in 0..rated::KEEP_DESIGNS {
+    let mut first = BTreeSet::new();
+    for i in 0..3 * rated::KEEP_DESIGNS {
         let t = of(&format!("d{i}"), 1);
-        let next = rated::with_rating(Some(&all), &t, rated::record(&t, None, RATED));
-        assert!(rated::dropped(Some(&all), &next).is_empty());
-        all = next;
+        // The file is known before the rating is kept, and is the same one after it.
+        let before = rated::panel_file(Some(&all), &t);
+        all = rated::with_rating(Some(&all), &t, rated::record(&t, None, RATED));
+        assert_eq!(rated::panel_file(Some(&all), &t), before);
+        assert_eq!(files(&all).len(), (i + 1).min(rated::KEEP_DESIGNS));
+        if i + 1 == rated::KEEP_DESIGNS {
+            first = files(&all);
+        }
     }
-    let again = of("d3", 2);
+    assert_eq!(files(&all), first);
+    // Another rating of a kept design leaves every file with its design.
+    let again = of("d20", 2);
     let next = rated::with_rating(Some(&all), &again, rated::record(&again, None, RATED));
-    assert!(rated::dropped(Some(&all), &next).is_empty(), "d3 kept");
-    let t = of("new", 1);
-    let after = rated::with_rating(Some(&next), &t, rated::record(&t, None, RATED));
-    assert_eq!(rated::dropped(Some(&next), &after), ["d0"]);
-    assert!(rated::dropped(None, &after).is_empty());
+    assert_eq!(next["files"], all["files"]);
+}
+
+/// The ratings of an older version name no files: each design has the one made from its id.
+#[test]
+fn the_panels_of_an_older_version_keep_their_files() {
+    let mut old = rated::with_rating(None, &of("a", 1), Value::Null);
+    old.as_object_mut().expect("object").remove("files");
+    let name = Some(model_file("a"));
+    assert_eq!(rated::panel_file(Some(&old), &of("a", 2)), name);
+    let next = rated::with_rating(Some(&old), &of("b", 1), Value::Null);
+    assert_eq!(next["files"]["a"], json!(name));
+    assert_eq!(rated::panel_file(Some(&old), &Value::Null), None);
 }
 
 /// Switching to a design with no rating, or to another design than the panel shows, says so in

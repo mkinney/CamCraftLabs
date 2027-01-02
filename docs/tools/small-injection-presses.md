@@ -1,9 +1,11 @@
 # EMCO and Buster Beagle machine checks
 
 The Moldability plugin's machine picker includes EMCO Model 999 and
-Buster Beagle MK1, MK2 and MK3. The same ids are available to the
+Buster Beagle MK1 to MK4. The same ids are available to the
 `mold::fit::check` API:
-`emco-999`, `buster-beagle-mk1`, `buster-beagle-mk2`, `buster-beagle-mk3`.
+`emco-999`, `buster-beagle-mk1`, `buster-beagle-mk2`, `buster-beagle-mk3`,
+`buster-beagle-mk3-vise-kit`, `buster-beagle-mk4`, `buster-beagle-mk4-vise-kit`,
+`buster-beagle-mk4-extension`.
 
 `mold check` and the browser part-check page take a machine too
 (CamCraftLabs#972). They check one cavity of the part alone, before any mold
@@ -44,6 +46,19 @@ for MK1, MK2 and MK3 respectively in the
 the feed system and cavity count, then applies the process shot-share range.
 A part exceeding that range receives MOLD-SHOT. Review the missing-data
 notes too: a shot that fits does not establish clamp, pressure or mold fit.
+
+The MK4 chamber holds 3 cubic inches, and 5 with the maker's
+[extension](https://www.busterbeagle3d.com/product/mk4-stainless-steel-chamber-and-plunger-extension/36);
+the full 5 need the air cylinder with 300 mm stroke (CamCraftLabs#1675).
+
+Choose an entry "with the pneumatic vise kit" only for a press that has the
+maker's [vise kit](https://www.busterbeagle3d.com/product/aluminum-pneumatic-vise-kit/34).
+Its clamp is about 2 tons by the maker's own measurement, read as US tons
+(1.8 t), and the largest mold is 160 x 145 x 195 mm, both halves together.
+The build plan holds the mold in a 4 inch drill press vise; no source gives
+the force or the mold size of that, so they stay unknown in the plain entries.
+The build plan gives no nozzle seat and no injection pressure. We did not test
+any of these presses.
 
 EMCO is Educational Machinery Corp.'s Model 999. Its shot volume and other
 limits remain open pending a maker source or machine measurements. The

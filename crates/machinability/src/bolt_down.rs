@@ -31,6 +31,6 @@ pub fn helps(mesh: &Mesh, brep: &Brep, s: &Settings, plan: &[Setup], h: &Hit) ->
     }
     let low = all_vertices(brep).map(|v| dot(*v, d));
     let low = low.fold(f64::MAX, f64::min);
-    let wide = SCREW_ROOM * crate::hole_small::limit(s);
+    let wide = SCREW_ROOM * crate::hole_small::for_new_holes(s);
     room::screw(&mesh.tris, d, low + s.min_grip, wide)
 }

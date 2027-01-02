@@ -1595,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "moldability-plugin"
-version = "0.3.10"
+version = "0.4.1"
 dependencies = [
  "findings",
  "machinability",

@@ -1,4 +1,4 @@
-//! The examples of CamCraftLabs#637 on a block 40 x 40 x 30 with one blind hole. They seed
+//! The limits of CamCraftLabs#1617 on a block 40 x 40 x 30 with one blind hole. They seed
 //! MACH-HOLE-SMALL (its `seeded_by`), which no part of expected.json fires.
 
 use super::*;
@@ -32,54 +32,44 @@ fn one(a: &Analysis) -> &Finding {
     f[0]
 }
 
+/// Nothing down to 2.5 mm, a note down to 1 mm, costly under it: at each depth and in each material.
 #[test]
-fn a_small_shallow_hole_in_aluminium_is_a_note() {
-    let a = rate(1.0, 2.0, &Settings::default());
-    let f = one(&a);
-    assert_eq!(f.severity, Severity::Note);
-    assert_eq!(f.why.measured.as_deref(), Some("D1.00 mm"));
-    assert_eq!(f.why.limit.as_deref(), Some("D3 mm or more"));
-    assert!(!f.why.text.contains("costly here"), "{}", f.why.text);
-    f.validate().unwrap_or_else(|e| panic!("{e:?}"));
-}
-
-#[test]
-fn a_small_deep_hole_in_stainless_is_costly_and_names_both_reasons() {
-    let a = rate(1.0, 8.0, &in_material("stainless-304"));
-    let f = one(&a);
-    assert_eq!(f.severity, Severity::Costly);
-    assert!(
-        f.why.text.contains("deeper than 3 x its diameter and")
-            && f.why.text.contains("work-hardens or is tough"),
-        "{}",
-        f.why.text
-    );
-}
-
-#[test]
-fn depth_alone_or_a_tough_material_alone_makes_it_costly() {
-    let deep = rate(1.0, 8.0, &Settings::default());
-    assert_eq!(one(&deep).severity, Severity::Costly);
-    assert!(!one(&deep).why.text.contains("tough"));
-    for id in ["stainless-304", "titanium-6al4v"] {
-        let a = rate(1.0, 2.0, &in_material(id));
-        assert_eq!(one(&a).severity, Severity::Costly, "{id}");
-        assert!(!one(&a).why.text.contains("is deeper than"), "{id}");
-    }
-    // Carbon steel is not in the tough group.
-    let steel = rate(1.0, 2.0, &in_material("steel-1018"));
-    assert_eq!(one(&steel).severity, Severity::Note);
-}
-
-#[test]
-fn a_hole_of_the_limit_or_more_gives_nothing() {
-    for d in [3.0, 2.9995, 3.3, 8.0] {
-        for id in ["aluminum-6061", "stainless-304"] {
-            let a = rate(d, 8.0, &in_material(id));
-            assert!(small(&a).is_empty(), "D{d} {id}");
+fn the_size_alone_makes_a_hole_nothing_a_note_or_costly() {
+    use Severity::{Costly, Note};
+    for (d, want) in [
+        (8.0, None),
+        (3.0, None),
+        (2.6, None),
+        (2.5, None),
+        (2.4995, None),
+        (2.4, Some(Note)),
+        (1.0, Some(Note)),
+        (0.9995, Some(Note)),
+        (0.9, Some(Costly)),
+        (0.5, Some(Costly)),
+    ] {
+        for depth in [2.0, 10.0] {
+            for id in ["aluminum-6061", "steel-1018", "stainless-304"] {
+                let a = rate(d, depth, &in_material(id));
+                let got: Vec<Severity> = small(&a).iter().map(|f| f.severity).collect();
+                assert_eq!(got, Vec::from_iter(want), "D{d} x {depth}, {id}");
+            }
         }
     }
-    assert_eq!(small(&rate(2.9, 8.0, &Settings::default())).len(), 1);
+}
+
+#[test]
+fn the_words_say_why_and_name_the_limit() {
+    let a = rate(1.0, 2.0, &Settings::default());
+    let f = one(&a);
+    assert_eq!(f.why.measured.as_deref(), Some("D1.00 mm"));
+    assert_eq!(f.why.limit.as_deref(), Some("D2.5 mm or more"));
+    assert!(f.why.text.contains("slow and easy to break"), "{f:?}");
+    assert!(!f.why.text.contains("costly"), "{}", f.why.text);
+    f.validate().unwrap_or_else(|e| panic!("{e:?}"));
+    let a = rate(0.9, 2.0, &Settings::default());
+    let text = &one(&a).why.text;
+    assert!(text.ends_with("Under 1 mm it is costly."), "{text}");
 }
 
 #[test]
@@ -89,7 +79,7 @@ fn the_limit_is_a_setting_and_follows_a_smaller_tool() {
         tool_min_radius,
         ..Settings::default()
     };
-    assert_eq!(limit(&Settings::default()), 3.0);
+    assert_eq!(limit(&Settings::default()), 2.5);
     // A mold shop with a 1 mm end mill: a D1 hole is normal there, a D0.8 hole is not.
     let mold = with(3.0, 0.5);
     assert_eq!(limit(&mold), 1.0);

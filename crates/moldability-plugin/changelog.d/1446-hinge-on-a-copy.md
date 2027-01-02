@@ -1,1 +1,0 @@
-- **Check part**: a living hinge that is picked on a copy of the part (`Body1 (Part:2)`) is refused with the name of the part to pick it on. Before, the refusal said that the face is not in the design any more and to pick it again, which gave the same refusal (CamCraftLabs#1446).

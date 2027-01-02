@@ -82,6 +82,10 @@ pub struct Settings {
     /// of `mold make` (CamCraftLabs#1471). None: the material's production limit.
     #[serde(default)]
     pub measured_ratio: Option<f64>,
+    /// The silicone, its values and the way of pouring, for the `resin-silicone` process
+    /// (CamCraftLabs#961); no other process reads it.
+    #[serde(default)]
+    pub silicone: crate::silicone_ask::SiliconeAsk,
 }
 
 fn injection() -> String {
@@ -111,6 +115,7 @@ impl Default for Settings {
             threads: Vec::new(),
             flow_leaders: Vec::new(),
             measured_ratio: None,
+            silicone: crate::silicone_ask::SiliconeAsk::default(),
         }
     }
 }
@@ -129,6 +134,8 @@ pub fn goes_with(process: &str, material: &str, title: &str) -> Result<(), Strin
         crate::rubber::materials_of()?
     } else if crate::cast::is_casting(&process) {
         crate::cast::metals(&process)?
+    } else if crate::silicone_check::is_silicone_check(&process) {
+        crate::silicone_check::CAST.map(String::from).to_vec()
     } else {
         return Ok(());
     };
@@ -184,6 +191,11 @@ pub fn process_and_material(
         let (id, _) = crate::rubber::material(m)?;
         return Ok((p, id));
     }
+    // A silicone mold (CamCraftLabs#961) takes a casting resin or a filled mix.
+    if crate::silicone_check::is_silicone_check(&p) {
+        let m = material.unwrap_or(crate::silicone_check::DEFAULT_MATERIAL);
+        return Ok((p, crate::silicone_check::material(m)?));
+    }
     let metals = crate::cast::metals(&p)?.join(", ");
     let m = material.ok_or_else(|| tr!("settings.metal", process = p, list = metals))?;
     let (id, _) = crate::cast::metal(&p, m)?;
@@ -191,6 +203,22 @@ pub fn process_and_material(
 }
 
 impl Settings {
+    /// Hinge (CamCraftLabs#626), thread (CamCraftLabs#644) and shut-off (CamCraftLabs#623) marks
+    /// are checked for injection molding only: another process refuses them rather than drop them
+    /// unchecked. `part` is what that process makes.
+    pub fn refuse_injection_marks(&self, part: &str) -> Result<(), String> {
+        if !self.shutoff_faces.is_empty() {
+            return Err(tr!("check.shutoff"));
+        }
+        if !self.hinges.is_empty() {
+            return Err(tr!("check.hinge", part = part));
+        }
+        if !self.threads.is_empty() {
+            return Err(tr!("check.threads"));
+        }
+        Ok(())
+    }
+
     /// True when face `id` carries the texture.
     pub fn textured(&self, id: usize) -> bool {
         self.texture_depth.is_some_and(|d| d > 0.0)

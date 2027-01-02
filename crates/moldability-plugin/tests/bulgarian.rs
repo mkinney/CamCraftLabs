@@ -78,7 +78,7 @@ const SAYS: [(&str, &str); 21] = [
     // The factor of the size, and not "times larger".
     ("cli.finished.scale", "пъти размера на детайла"),
     // Without added pressure, and not outdoors.
-    ("cli.bubbles.pressed", "При атмосферно налягане"),
+    ("cli.bubbles.pressed", "при атмосферно налягане"),
     // The sprue, runners and gates, and not the feeding of a casting.
     ("fit.feed", "леяковата система"),
     // Up to that length, and not by it.

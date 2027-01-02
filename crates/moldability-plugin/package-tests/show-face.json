@@ -1,7 +1,7 @@
 {
   "entry": "show",
-  "description": "A click on a finding's row selects its faces: here face 0 of Body1, which the row names.",
+  "description": "A call for a finding's row selects its faces: here face 0 of Body1, which the row names. A click needs a check first (CamCraftLabs#1597): sequence-tests/full-list.json has it.",
   "design": "draft.sc",
-  "params": {"panel": "moldability", "event": "select", "path": "/findings", "row": "1|Body1.0", "value": null},
+  "params": {"row": "1|Body1.0"},
   "expect": {"reply": {"result": {"selected": 1}}}
 }

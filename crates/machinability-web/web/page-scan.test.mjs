@@ -55,7 +55,7 @@ test("the moldability page passes with link.js, design-file.js and the link poli
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
-  const shared = sh.match(/^for f in ([a-z -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
+  const shared = sh.match(/^for f in ([a-z0-9 -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
   const site = await mkdtemp(join(tmpdir(), "page-scan-"));
   const dir = join(site, "moldability");
   const reader = "../machinability/design-reader/";

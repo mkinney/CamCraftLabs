@@ -231,6 +231,20 @@ class Sequences(unittest.TestCase):
         with self.assertRaises(ValueError):
             seq.row_of({"step": 1, "rule": "MACH-HOLE-DEEP"}, [RATE])
 
+    def test_a_step_may_be_the_call_that_a_reply_returned(self):
+        def reply(n):
+            return {"findings": [{"fix_calls": []}, {"fix_calls": [
+                {"entry": "fix-finding", "params": {"finding": n}}, {"entry": "fix", "params": {"finding": n}}]}]}
+        results = [{"result": dict(reply(2), rating=reply(5))}]
+        step = {"$call": {"step": 1, "entry": "fix"}, "expect": {"applied": True}}
+        self.assertEqual(seq.resolve(step, results),
+                         {"entry": "fix", "params": {"finding": 2}, "expect": {"applied": True}})
+        self.assertEqual(seq.resolve({"$call": {"step": 1, "in": "rating"}}, results),
+                         {"entry": "fix-finding", "params": {"finding": 5}})
+        self.assertIsNone(seq.resolve(step, []))
+        with self.assertRaises(ValueError):
+            seq.resolve({"$call": {"step": 1, "entry": "fix-all"}}, results)
+
     def test_a_row_reference_may_name_a_group_or_a_rule_row(self):
         rate = {"result": {"groups": [
             {"rule_id": "MACH-SHARP-CORNER", "row": "g1|0.1", "rule_row": "r1|0.1"},

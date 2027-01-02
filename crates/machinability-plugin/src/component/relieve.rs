@@ -1,5 +1,5 @@
 //! Corner relief (CamCraftLabs#1285): `fix` with a `shape`, `fix-finding` with a relief action, and
-//! the panel buttons `fix-relieve-diagonal` and `fix-relieve-side`. The cuts are one call, so one
+//! the ways `fix-relieve-diagonal` and `fix-relieve-side` of the panel. The cuts are one call, so one
 //! Undo takes them back. When the check after them fails, they are deleted again, so that the panel
 //! can say why; any other error after the first cut fails the call, and SolidCraft rolls it back.
 //! Unlike the round, this fix takes a design with several bodies: a key may stand in its pocket.
@@ -8,11 +8,11 @@
 use super::apply::{FixFailed, FixFrom, model_faces, refuse, row_pick, show_fixed};
 use super::craft::plugin::control;
 use super::craft::plugin::types::PluginError;
-use super::{bodies, invalid, memory, read, run, stored};
+use super::{bodies, invalid, memory, read, run, settings_of};
+use crate::STEP_FILE;
 use crate::fixmore::{self, Which};
 use crate::relieve as rules;
 use crate::text::{t, tf};
-use crate::{STEP_FILE, options};
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::relief::{self, Options};
 use serde_json::{Value, json};
@@ -39,11 +39,8 @@ fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFailed> {
-    let saved = stored("settings")
-        .map_err(unchanged)?
-        .unwrap_or_else(|| json!({}));
-    let (s, used, design) =
-        super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
+    let values = settings_of(params).map_err(unchanged)?;
+    let (s, used, design) = super::intent::settings(&values).map_err(unchanged)?;
     let pick = match &of {
         Of::Fix(FixFrom::Params) => {
             Some(crate::fix::pick(params).map_err(|e| unchanged(invalid("finding", e)))?)
@@ -129,6 +126,7 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
     control::progress(0.55, t("progress.checking_again"));
     let after = read::part(crate::fix::FIXED_FILE, &all, &parts)?;
     let checked = after
+        .and_then(crate::placed::Part::all_read)
         .map_err(|e| tf("fix.unreadable", &[("reason", &e)]))
         .and_then(|after| {
             Ok((

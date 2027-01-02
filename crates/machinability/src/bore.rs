@@ -138,6 +138,14 @@ pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Ve
         let room = mesh
             .hit(g.centre, direction)
             .map(|(t, _)| (t - g.depth / 2.0).max(0.0));
+        // A ray along the axis that meets nothing leaves the part through an opening: the
+        // hole is open below its floor, as a counterbore over a smaller through hole is,
+        // and the boring has its chip room however small the hole at the floor is
+        // (CamCraftLabs#1640). Only a mesh that carries the floor face can show this:
+        // an empty mesh proves nothing and keeps the "could not be measured" finding.
+        if room.is_none() && mesh.tris.iter().any(|t| t.face == floor) {
+            continue;
+        }
         if room.is_some_and(|room| room + EPS >= ROOM * d) {
             continue;
         }

@@ -23,10 +23,10 @@ schema = 1
 [[status]]
 post = "Fanuc"
 stage = "software checks pass"
-missing = ["no accepted report from a real control", "no machine file"]
+missing = ["no accepted report from a real control"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Haas"
@@ -38,27 +38,27 @@ release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
 post = "Siemens 840D"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no machine file", "no read-back result"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Siemens 810M"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Heidenhain"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no machine file", "no read-back result"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Mazak"
@@ -71,42 +71,42 @@ release = "CamCraft main 49a77a95ad9a"
 [[status]]
 post = "Tormach PathPilot"
 stage = "software checks pass"
-missing = ["no accepted report from a real control", "no nc-lint result", "4th axis not tested"]
+missing = ["no accepted report from a real control", "4th axis not tested"]
 open_issues = []
-last_update = "2026-12-22"
-release = "CamCraft 0.30.0 (5a93fab8a12e)"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "grblHAL"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "4th axis not tested"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result", "4th axis not tested"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "TinyG"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "LinuxCNC"
 stage = "software checks pass"
-missing = ["no accepted report from a real control", "no nc-lint result"]
+missing = ["no accepted report from a real control"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Grbl 1.1"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "Grbl simulator read-back is not reliable yet (CamCraftLabs#26)"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result", "Grbl simulator read-back is not reliable yet (CamCraftLabs#26)"]
 open_issues = ["CamCraftLabs#26"]
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "FluidNC"
@@ -134,11 +134,11 @@ release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
 post = "Mach4"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "4th axis not tested"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result", "4th axis not tested"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "RichAuto DSP A11"
@@ -197,12 +197,28 @@ last_update = "2026-12-06"
 release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
+post = "Siemens Sinumerik Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no golden program", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
+
+[[status]]
 post = "Centroid CNC12 Lathe"
 stage = "post exists"
 missing = ["no accepted report from a real control", "no machine file", "no golden program", "no nc-lint result", "no read-back result"]
 open_issues = []
 last_update = "2026-12-22"
 release = "CamCraft main 8525821c4d17"
+
+[[status]]
+post = "Doosan Puma Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no golden program", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[status]]
 post = "Tormach PathPilot Plasma"
@@ -270,11 +286,11 @@ release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
 post = "Grbl 1.1 Laser"
-stage = "post exists"
-missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no read-back result"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-30"
+release = "CamCraft 0.34.0 (bd18d80c2221)"
 
 [[ask]]
 id = "fanuc-control-check"
@@ -1402,6 +1418,26 @@ id = "centroid-cnc12-lathe-review"
 post = "Centroid CNC12 Lathe"
 type = "review"
 who = "Do you know the Centroid CNC12 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "siemens-sinumerik-lathe-review"
+post = "Siemens Sinumerik Lathe"
+type = "review"
+who = "Do you know the Siemens Sinumerik 808D or 801T control of a lathe? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "doosan-puma-lathe-review"
+post = "Doosan Puma Lathe"
+type = "review"
+who = "Do you know the Doosan Puma control of a lathe? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
 we_send = "the list of the post's options with the default of each, and what each option writes"
 we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
 time = "about 20 minutes"

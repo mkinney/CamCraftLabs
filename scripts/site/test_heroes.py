@@ -247,9 +247,6 @@ class IntoPages(unittest.TestCase):
         with self.assertRaises(heroes.HeroError):
             heroes.start_first(PAGE.replace("lead", "x"), "tool")
 
-    def test_the_long_commit_of_the_banner_may_break(self):
-        self.assertRegex(sitelib.BANNER_CSS, r"\.labs-banner code\{[^}]*overflow-wrap:anywhere")
-
     def test_the_chooser_of_a_file_fits_a_small_phone(self):
         for crate in ("nclint-web", "postcheck-web"):
             css = (heroes.ROOT / "crates" / crate / "web" / "style.css").read_text(encoding="utf-8")

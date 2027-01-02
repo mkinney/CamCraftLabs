@@ -1,8 +1,10 @@
 //! "Chamfer instead of the round" (CamCraftLabs#573): the round outside edge of a MACH-EDGE-ROUND
 //! finding (an edge break) made a 45 degree chamfer whose two edges are the round's own tangent
 //! lines, so that a 90 degree chamfer mill cuts it in one pass (chamfers.rs: a tool line, no
-//! finding). The plugin turns the Fillet feature that made the round into a Chamfer feature of
-//! the same edges (SolidCraft `timeline.redefine`), one command, so one Undo takes it back.
+//! finding). The plugin turns the Fillet feature that made the round into a Chamfer feature in its
+//! place (SolidCraft `solid.convert_blend`), one command, so one Undo takes it back. The feature
+//! keeps its edges and the expression of its size, so a parameter that drove the radius drives the
+//! chamfer (CamCraftLabs#1669).
 //! Provenance: our own geometry; the stock chamfer-tool angles are those of chamfers.rs.
 
 use crate::analysis::Analysis;
@@ -12,7 +14,7 @@ use crate::edgegeo::{self, Round};
 use crate::geom::{V, add, dot, scale, sub, unit};
 use crate::holefix::{Action, EDGE_ROUND, Edit, finding};
 use crate::settings::{Settings, label};
-use crate::text::{f0, f1, f2, tr};
+use crate::text::{f0, f1, tr};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::f64::consts::FRAC_PI_2;
@@ -114,20 +116,15 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
 pub fn words(b: &Bevel) -> String {
     tr!(
         "fix.chamfer.what",
-        r = f2(b.radius),
+        r = crate::edges::radius_words(b.radius),
         deg = f0(b.tool),
         side = b.from
     )
 }
 
-/// The edit of a [`Bevel`] once the plugin knows the Fillet feature that made the round and the
-/// Chamfer parameters of its edges (`chamfer`: `edges`, and `body` and `tangent_chain` when the
-/// fillet had them; the distance is set here).
-pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str, chamfer: &Value) -> Edit {
-    let mut params = chamfer.clone();
-    if let Some(m) = params.as_object_mut() {
-        m.insert("distance".into(), json!(b.radius));
-    }
+/// The edit of a [`Bevel`] once the plugin knows the Fillet feature that made the round. It sends
+/// no size: the chamfer takes the fillet's own, a number or an expression.
+pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str) -> Edit {
     Edit {
         action: Action::Chamfer,
         number: b.number,
@@ -136,8 +133,8 @@ pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str, chamfer: &Value) -> Ed
         at: b.at,
         axis: None,
         near: b.radius + 0.5,
-        commands: vec![json!({"command": "timeline.redefine", "params": {
-            "feature": feature, "command": "solid.chamfer", "params": params}})],
+        commands: vec![json!({"command": "solid.convert_blend", "params": {
+            "feature": feature, "target": "chamfer"}})],
         volume_change: -b.removed,
         volume_most: Some(-b.removed_most),
         text: tr!("fix.chamfer.done", what = words(b), feature = name),

@@ -6,6 +6,7 @@
 
 use crate::bytes::Bytes;
 use crate::plane::{far_loops, loops};
+use crate::size::{absurd_leave, adaptive_too_long, cutter_too_wide, too_big};
 use camcraft_cl::cl::Toolpath;
 use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use camcraft_motion::entry::Entry3D;
@@ -128,48 +129,6 @@ pub fn check_path(
         }
     }
     Ok(())
-}
-
-/// True when the job is legitimately huge (a part metres wide cut with a tool
-/// a tenth of a millimetre wide takes minutes, not a hang). The time-limit
-/// property is for jobs of at most about 500 passes across, 500 levels, and
-/// 20 000 passes in all (the passes across, one time for each level).
-pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bool {
-    let Some((lo, hi)) = region.bounds() else {
-        return false;
-    };
-    let span = (hi.x - lo.x).max(hi.y - lo.y);
-    let width = widths
-        .iter()
-        .copied()
-        .filter(|s| s.is_finite() && *s > 0.0)
-        .fold(f64::INFINITY, f64::min);
-    let levels = if stepdown.is_finite() && stepdown > 0.0 {
-        depth / stepdown
-    } else {
-        0.0
-    };
-    let across = span / width;
-    across > 500.0 || levels > 500.0 || across * levels.max(1.0) > 20_000.0
-}
-
-/// The most Adaptive passes across a region that the search runs. The time of
-/// CamCraft's Adaptive planner grows with them: up to 29 s in a release build
-/// at 100, 75 to 89 s at 318 (`docs/never-crash.md`, triage of 2026-12-24).
-const MAX_ADAPTIVE_PASSES: f64 = 100.0;
-
-/// True when an Adaptive job with this pass step takes minutes to plan.
-pub fn adaptive_too_long(region: &Region, step: f64) -> bool {
-    region
-        .bounds()
-        .is_some_and(|(lo, hi)| (hi.x - lo.x).max(hi.y - lo.y) / step > MAX_ADAPTIVE_PASSES)
-}
-
-/// A stock to leave of more than 100 m is a finding class (see
-/// `findings/contour_gen/`): CamCraft accepts it and runs out of memory, so
-/// the search skips it and goes on.
-fn absurd_leave(leave: f64) -> bool {
-    leave.abs() > 1e5
 }
 
 /// A region from bytes: up to `n` loops, unioned. None also for loops on
@@ -333,6 +292,7 @@ fn run_contour(region: &Region, p: &ContourParams, strict: bool) -> Result<bool,
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
     ) || absurd_leave(p.stock_to_leave)
+        || cutter_too_wide(p.tool_diameter)
     {
         return Ok(false);
     }

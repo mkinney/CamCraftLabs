@@ -38,13 +38,25 @@ class ExternalTools(unittest.TestCase):
             self.assertIn(f'href="{up}pdf2sc/"', bar)
 
     def test_the_status_page_lists_a_tool_of_another_repository(self):
-        entries = bs.compute_entries('', registry.load(), {'issues': [], 'prs': []})
-        for name in ('nc2sc', 'pdf2sc'):
+        facts = {'mkinney/nc2sc': {'tag': 'v9.8.7', 'published': '2031-02-03T04:05:06Z', 'merged': 41}}
+        entries = bs.compute_entries('', registry.load(), {'issues': [], 'prs': [], 'tools': facts})
+        for name, state in (('nc2sc', 'pilot'), ('pdf2sc', 'alpha')):
             with self.subTest(name=name):
                 entry = next(e for e in entries if e['id'] == name)
                 html = bs.status_html([entry], 'mkinney/CamCraftLabs', 'abc1234')
                 self.assertIn(f'href="../{name}/"', html)
                 self.assertIn('independent of tangency labs', html.lower())
+                # CamCraftLabs#1615: its word and its own numbers, not the empty issue list of this repository.
+                self.assertIn(f'>{state}</span>', html)
+                self.assertIn(f'Repository: <a href="https://github.com/mkinney/{name}">', html)
+                self.assertNotIn('Tracked issues', html)
+                for said in ('v9.8.7</a> (2031-02-03)', 'Merged pull requests: <a href="https://github.com/mkinney/nc2sc/pulls?q=is%3Apr+is%3Amerged">41</a>'):
+                    (self.assertIn if name == 'nc2sc' else self.assertNotIn)(said, html)
+
+    def test_a_word_that_is_not_one_of_the_list_is_refused(self):
+        from unittest import mock
+        with mock.patch.object(registry, 'STATES', ('pilot',)), self.assertRaisesRegex(ValueError, 'state must be'):
+            registry.load()
 
     def test_checker_limits_the_external_exception_to_registered_anchors(self):
         import tempfile

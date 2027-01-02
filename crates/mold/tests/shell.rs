@@ -98,6 +98,19 @@ fn a_leaning_wall_is_draft_one_way_and_a_hook_the_other() {
     assert!(s.report.findings.is_empty(), "{s:?}");
 }
 
+#[test]
+fn a_wall_that_leans_the_wrong_way_a_little_has_no_draft() {
+    // 1.1 degrees the wrong way over 10 mm: the silicone reaches over the half by 10 x tan 1.1
+    // = 0.19 mm, under the 0.2 mm of a finding. The wall is the whole surface on the silicone.
+    let d = 10.0 * 1.1f64.to_radians().tan();
+    let skin = bar(&[[0.0, 0.0], [20.0, 0.0], [20.0 + d, 10.0], [0.0, 10.0]]);
+    let half = bar(&[[20.0, 0.0], [34.0, 0.0], [34.0, 10.0], [20.0 + d, 10.0]]);
+    let s = look(skin, vec![("half", half, Some(UP))]);
+    assert!(s.report.findings.is_empty(), "{s:?}");
+    near(s.halves[0].straight_pct, 100.0, 1e-9);
+    assert_eq!(s.halves[0].straight, [3]);
+}
+
 /// A half ring round Z from `r` to `out`, 25 mm high, on the side of +Y or -Y.
 fn half_ring(r: f64, out: f64, around: usize, turn: f64) -> Brep {
     let at = |r: f64, i: usize, z: f64| {

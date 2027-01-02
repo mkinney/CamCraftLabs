@@ -230,12 +230,9 @@ pub fn proposed_record(id: Option<&str>, a: &Analysis) -> Value {
 /// The proposals of `record` when it is of the design `id`, else none: a click confirms only
 /// what the panel of that design shows.
 pub fn proposed_for(record: Option<&Value>, id: Option<&str>) -> Vec<String> {
-    let Some(r) = record.filter(|r| id.is_some() && r.get("design").and_then(Value::as_str) == id)
-    else {
-        return Vec::new();
-    };
-    r.get("threads")
-        .and_then(Value::as_array)
+    record
+        .filter(|r| is_of(Some(r), id))
+        .and_then(|r| r.get("threads")?.as_array())
         .map(|a| {
             a.iter()
                 .filter_map(Value::as_str)
@@ -243,6 +240,12 @@ pub fn proposed_for(record: Option<&Value>, id: Option<&str>) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// Whether `record` ([`PROPOSED`]) is of the design `id`.
+pub fn is_of(record: Option<&Value>, id: Option<&str>) -> bool {
+    let design = record.and_then(|r| r.get("design")?.as_str());
+    id.is_some() && design == id
 }
 
 /// The entry's input schema: no field confirms every proposal of the rating shown. SolidCraft opens

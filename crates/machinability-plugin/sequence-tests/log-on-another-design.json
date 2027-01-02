@@ -1,0 +1,14 @@
+{
+  "description": "CamCraftLabs#1602: the slot plate is rated, saved and opened from the file, which is another design to SolidCraft and has no check. Save the log to a file works there, also twice, and the rating of the first design stays the current one: the listener still says other_design, not not_rated.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "dialog": true, "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"command": "file.save_as", "params": {"path": "$SCRATCH/unchecked.sc"}},
+    {"command": "doc.open", "params": {"path": "$SCRATCH/unchecked.sc"}},
+    {"entry": "log-save", "params": {"panel": "machinability", "event": "press"}, "expect": {"saved": "machinability-log.txt", "lines": 1}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": false, "state": "other_design"}},
+    {"entry": "intent", "params": {"design": null}, "expect": {"lists": true}},
+    {"entry": "log-save", "params": {"panel": "machinability", "event": "press"}, "expect": {"saved": "machinability-log.txt", "lines": 1}},
+    {"entry": "changed", "params": {"workspace": "machinability"}, "expect": {"rated": false, "state": "other_design"}}
+  ]
+}

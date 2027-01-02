@@ -5,13 +5,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { TIGHT, boxSize, labelText, nearAxes, overAxes } from "./boxes.js";
-import { COSTLY, envelopeRows, layout } from "./envelope.js";
+import { COSTLY, drawEnvelope, envelopeRows, layout } from "./envelope.js";
 
 // The `envelope` of the analysis (src/near.rs) for a 330 x 100 x 120 mm part on a 356 x 300 x 300
 // travel, 60 mm vise, 100 mm tool and holder.
 const e = {
   travel: [356, 300, 300],
   part: [330, 100, 120],
+  axes: [0, 1, 2],
   turned: false,
   workholding: 60,
   tool: 100,
@@ -50,6 +51,26 @@ test("Z stacks workholding, part and tool; a row past its travel still fits the 
   assert.equal(over.travelW, 450, "the travel box is shorter than the bar that overflows it");
 });
 
+test("the drawing has a bar per axis with its words, and goes when there is no envelope", (ctx) => {
+  const element = (tag) => ({
+    tag, attrs: {}, children: [], textContent: "",
+    setAttribute(k, v) { this.attrs[k] = v; },
+    append(...list) { this.children.push(...list); },
+    replaceChildren(...list) { this.children = list; },
+  });
+  globalThis.document = { createElementNS: (_ns, tag) => element(tag) };
+  ctx.after(() => delete globalThis.document);
+  const svg = element("svg");
+  const holder = { hidden: true, querySelector: () => svg };
+  drawEnvelope(holder, e);
+  const rows = svg.children.filter((n) => n.tag === "g");
+  assert.deepEqual([holder.hidden, rows.map((g) => g.attrs["data-axis"])], [false, ["X", "Y", "Z"]]);
+  assert.equal(rows[0].children[0].textContent, "X: 330 mm of 356 mm, 93%");
+  assert.equal(svg.children.at(-1).textContent, "Box: the travel. Dashed line: 70%, past which points come off.");
+  drawEnvelope(holder, null);
+  assert.deepEqual([holder.hidden, svg.children], [true, []]);
+});
+
 test("the 3D envelope box gets the tight axes on the file's axes, with the share in the label", () => {
   const n = nearAxes(e);
   assert.deepEqual(n, {
@@ -76,6 +97,7 @@ test("a turned part: the envelope box is turned with it, and each share sits by 
   const t = {
     travel: [100, 60, 500],
     part: [90, 50, 10],
+    axes: [1, 0, 2],
     turned: true,
     workholding: 0,
     tool: 0,
@@ -93,15 +115,24 @@ test("a turned part: the envelope box is turned with it, and each share sits by 
   const filePart = [50, 90, 10];
   // the part fits the turned box on every axis, so nothing is drawn OVER where the rule says costly
   assert.deepEqual(overAxes(filePart, size), [false, false, false]);
-  assert.equal(labelText("envelope", 0, size, filePart, n), "Y (turned) 60 mm, part 50 (83%)");
-  assert.equal(labelText("envelope", 1, size, filePart, n), "X (turned) 100 mm, part 90 (90%)");
-  assert.equal(labelText("envelope", 2, size, filePart, n), "Z (turned) 500 mm");
-  // the Stock box keeps the file's letters and has no "(turned)" note
+  assert.equal(labelText("envelope", 0, size, filePart, n), "Y (rotated) 60 mm, part 50 (83%)");
+  assert.equal(labelText("envelope", 1, size, filePart, n), "X (rotated) 100 mm, part 90 (90%)");
+  assert.equal(labelText("envelope", 2, size, filePart, n), "Z (rotated) 500 mm");
+  // the Stock box keeps the file's letters and has no "(rotated)" note
   assert.equal(labelText("stock", 0, [80, 50, 40], filePart), "Stock X 80 mm");
 });
 
-// Review of PR #303 (NIT): a part the rule did not turn has no "(turned)" note on the envelope.
+// Review of PR #303 (NIT): a part the rule did not turn has no "(rotated)" note on the envelope.
 test("an envelope that is not turned has no turned note", () => {
   const n = nearAxes({ ...e, tight: [false, false, false] });
   assert.equal(labelText("envelope", 0, [356, 300, 300], [100, 100, 120], n), "X 356 mm");
+});
+
+// CamCraftLabs#1642: a bar of 400 x 60 x 40 with its right side up stands 400 mm high in 350 mm of Z.
+test("with another side up the envelope box stands round the part as the machine has it", () => {
+  const n = nearAxes({ ...e, travel: [500, 300, 350], part: [40, 60, 400], axes: [2, 1, 0], tight: [false, false, false] });
+  const size = boxSize("envelope", [500, 300, 350], n);
+  assert.deepEqual(size, [350, 300, 500]);
+  assert.deepEqual(overAxes([400, 60, 40], size), [true, false, false]);
+  assert.equal(labelText("envelope", 0, size, [400, 60, 40], n), "Z (rotated) 350 mm, part 400");
 });

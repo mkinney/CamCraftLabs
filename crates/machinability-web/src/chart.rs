@@ -242,6 +242,14 @@ impl Chart for GenericChart<'_> {
     fn periods(&self) -> (Option<f64>, Option<f64>) {
         (self.s.period_u(), self.s.period_v())
     }
+    fn range(&self) -> Option<((f64, f64), (f64, f64))> {
+        let ((u0, u1), (v0, v1)) = {
+            let (u, v) = self.s.try_range_tuple();
+            (u?, v?)
+        };
+        let ends = [u0, u1, v0, v1].iter().all(|x| x.is_finite());
+        ends.then_some(((u0, v0), (u1, v1)))
+    }
     fn freeform(&self) -> bool {
         !matches!(self.s, Surface::ElementarySurface(_))
     }

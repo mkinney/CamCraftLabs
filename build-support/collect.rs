@@ -2,6 +2,7 @@
 //! a table, so that a new rule adds files and no line to a shared list (CamCraftLabs#695).
 //! Provenance: our own code; standard library only.
 
+use super::inputs;
 use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -9,14 +10,9 @@ use std::path::{Path, PathBuf};
 /// The files of `dir` with the extension `ext`, by file stem in order. A file with another
 /// extension is an error, so that a misspelled name is not left out in silence.
 fn files(dir: &Path, ext: &str) -> Result<Vec<(String, PathBuf)>, Box<dyn Error>> {
-    println!("cargo:rerun-if-changed={}", dir.display());
     let mut out = Vec::new();
-    for entry in std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))? {
-        let path = entry?.path();
+    for path in inputs::folder(dir)? {
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-        if stem.starts_with('.') {
-            continue;
-        }
         if path.extension().and_then(|e| e.to_str()) != Some(ext) {
             return Err(format!("{}: not a .{ext} file", path.display()).into());
         }
