@@ -138,4 +138,11 @@ fn make_mold_frames_the_mold_after_it_makes_it() {
     let clear = source.find("run(\"select.set\", &json!({\"items\": []}))");
     let clear = clear.expect("the selection is cleared");
     assert!(made < Some(clear) && clear < fit, "cleared before the fit");
+    // Only for a press: a program's call leaves the selection and the view (CamCraftLabs#1678). CI runs
+    // both in SolidCraft (sequence-tests/make-mold-*-selection.json).
+    let press = source.find("if !quiet::on() {").expect("the guard");
+    assert!(
+        made < Some(press) && press < clear,
+        "framed only for a press"
+    );
 }

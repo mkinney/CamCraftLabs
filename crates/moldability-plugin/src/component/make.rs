@@ -109,13 +109,17 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     // The view frames the mold that was made, not the part inside the block where the view
     // was before (CamCraftLabs#1515). SolidCraft's Fit frames what is selected, when something is, and
     // a finding or a step leaves its faces selected: so the selection goes first (CamCraftLabs#1546). A
-    // refused view command cannot unmake the mold.
-    let framed = run("select.set", &json!({"items": []})).and_then(|_| run("view.fit", &json!({})));
-    if let Err(e) = framed {
-        say(
-            log::Level::Warn,
-            &format!("moldability: the view is not framed on the mold ({e:?})"),
-        );
+    // refused view command cannot unmake the mold. The call of a program leaves the user's selection
+    // and view as they are (CamCraftLabs#1678): Fit would frame what the user selected, not the mold.
+    if !quiet::on() {
+        let framed =
+            run("select.set", &json!({"items": []})).and_then(|_| run("view.fit", &json!({})));
+        if let Err(e) = framed {
+            say(
+                log::Level::Warn,
+                &format!("moldability: the view is not framed on the mold ({e:?})"),
+            );
+        }
     }
     let text = make_mold::made(&planned.made.plan, planned.panel.must());
     // The design is the mold now: the panel says so, and does not send the user to check it.

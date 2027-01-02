@@ -1,0 +1,11 @@
+{
+  "description": "CamCraftLabs#1678: the user has the jaw selected and a script runs Make mold: the mold is made and the jaw, and nothing else, is still selected.",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
+    {"command": "select.set", "params": {"items": [{"type": "body", "name": "Fixture: movable jaw"}]}},
+    {"entry": "make-mold", "params": {"machine": "pim-150a", "material": "ps"}, "expect": {"applied": true, "made": true}},
+    {"command": "named_selection.save", "params": {"name": "kept"}, "expect": {"count": 1}},
+    {"command": "named_selection.list", "expect": {"selections": [{"name": "kept", "items": [{"type": "body", "name": "Fixture: movable jaw"}]}]}}
+  ]
+}

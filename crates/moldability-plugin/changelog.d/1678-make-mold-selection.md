@@ -1,0 +1,1 @@
+- **Make mold** that a script or an agent runs now leaves what you have selected, and your view, as they are. 0.4.1 cleared the selection and moved the view to the mold. **Make mold** pressed in the panel still frames the whole mold (CamCraftLabs#1678).
