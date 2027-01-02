@@ -21,3 +21,9 @@ summary: "mold shell looks at the rigid shell of a silicone mold: the halves com
 **Limits.** No tilting, no two moves. A hook smaller than the distance between the points can be missed on a large body.
 
 **Cost to change.** The plugin's silicone process can call `shell::shell` with the bodies of the open design. A limit needs a source and one line in the rule table.
+
+## After a review (2026-12-29)
+
+**Decided.** A place that leans the wrong way is in the share with no draft. A point of a half looks at the silicone, so it has draft when it looks against the pull, and it leans the wrong way when it looks along the pull. Point 4 counted only the places within 1 degree of the pull on both sides. So a wall with 1.1 degrees the wrong way over 10 mm, which hooks by 0.19 mm, was neither a finding (point 3: 0.2 mm) nor in the share, and the half read as clean. Now each place with less than 1 degree of draft counts, also below zero, and the text says that the half catches on a face that leans the wrong way.
+
+**Limits.** A face that is held outright, as the floor of a tray that is pulled up through its silicone, is in the share too. It is a finding as well.

@@ -43,7 +43,11 @@ fn add(
 pub fn check_schema() -> Result<Value, String> {
     let mut ids = vec!["injection"];
     ids.extend(mold::cast::CASTING);
-    ids.extend([mold::rotational::PROCESS, mold::rubber::PROCESS]);
+    ids.extend([
+        mold::rotational::PROCESS,
+        mold::rubber::PROCESS,
+        mold::silicone_check::PROCESS,
+    ]);
     let titled = |id: &str| Ok(choice(id, &process_title(id)?));
     let processes: Vec<Value> = ids.into_iter().map(titled).collect::<Result<_, String>>()?;
     let materials: Vec<Value> = named(materials()?).collect();
@@ -199,6 +203,7 @@ pub fn check_schema() -> Result<Value, String> {
         Some("section.threads"),
         text(),
     );
+    crate::silicone::add(&mut props)?;
     Ok(json!({"type": "object", "additionalProperties": true,
              "x-solidcraft-field-order": "declared", "properties": props}))
 }

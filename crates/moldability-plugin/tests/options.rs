@@ -158,6 +158,9 @@ fn every_choice_of_the_dialog_is_taken() {
             mold::rotational::materials().expect("plastics")[0].clone()
         } else if mold::rubber::is_rubber(id) {
             mold::rubber::materials_of().expect("rubbers")[0].clone()
+        } else if mold::silicone_check::is_silicone_check(id) {
+            // A silicone mold (CamCraftLabs#961) takes what is cast in it.
+            mold::silicone_check::CAST[0].to_string()
         } else {
             mold::cast::metals(id).expect("metals")[0].clone()
         };
@@ -173,6 +176,8 @@ fn every_choice_of_the_dialog_is_taken() {
             .any(|r| r == id)
         {
             mold::rubber::PROCESS.to_string()
+        } else if mold::silicone_check::CAST.contains(&id) {
+            mold::silicone_check::PROCESS.to_string()
         } else {
             mold::cast::CASTING
                 .iter()
@@ -225,8 +230,9 @@ fn a_panel_click_saves_no_settings_and_a_call_with_none_keeps_them() {
     let given = json!({"material": "abs", "extra": 1, "pull": null});
     assert_eq!(settings_to_save(&given), Some(json!({"material": "abs"})));
     assert_eq!(dialog_values(&given), json!({"material": "abs"}));
+    // The fields of a silicone mold are kept too, and listed in their own file (silicone.rs).
     assert_eq!(
-        options::FIELDS.len(),
+        options::FIELDS.len() + moldability_plugin::silicone::FIELDS.len(),
         check_schema().unwrap()["properties"]
             .as_object()
             .unwrap()

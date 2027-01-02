@@ -4,6 +4,7 @@
 // are kept while the user picks findings; a new part keeps them too.
 
 import { VIEWS } from "./camera.js";
+import { live, t } from "./i18n.js";
 import { DEFAULT_OPTIONS } from "./view.js";
 
 // bar: the toolbar element (index.html #viewbar); view: the 3D view (view.js createView).
@@ -30,27 +31,27 @@ export function createViewBar(bar, view) {
 
   // The standard view shown now ({name, back}), or null once the view moved.
   let current = null;
-  function mark() {
+  function name() {
     for (const b of q("button[data-view]")) {
       const on = current?.name === b.dataset.view;
       press(b, on);
-      b.textContent = VIEWS[b.dataset.view][on && current.back ? 1 : 0].label;
+      b.textContent = t(VIEWS[b.dataset.view][on && current.back ? 1 : 0].label);
     }
   }
   for (const b of q("button[data-view]"))
     b.addEventListener("click", (e) => {
-      const name = b.dataset.view;
-      const back = e.shiftKey || (current?.name === name && !current.back);
-      view.standard(name, back);
-      current = { name, back };
-      mark();
+      const standard = b.dataset.view;
+      const back = e.shiftKey || (current?.name === standard && !current.back);
+      view.standard(standard, back);
+      current = { name: standard, back };
+      name();
     });
   view.onMove(() => {
     current = null;
-    mark();
+    name();
   });
   bar.querySelector("button[data-fit]")?.addEventListener("click", () => view.fitAll());
 
   apply();
-  mark();
+  live(bar, name);
 }

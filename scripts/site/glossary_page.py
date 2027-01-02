@@ -147,7 +147,7 @@ def targets(out: Path) -> list[tuple[Path, str, str]]:
     return found
 
 
-def add_links(out: Path, langs) -> int:
+def add_links(out: Path, langs, commit: str) -> int:
     done = targets(out)
     for f, here, lang in done:
         text = f.read_text(encoding="utf-8")
@@ -156,7 +156,7 @@ def add_links(out: Path, langs) -> int:
         at = nav.end() if lang and nav else others.start() if others else text.rfind(FOOT)
         if at < 0 or LINK in text:
             raise dl.DocsError(f"{here}: no place for the link to the glossary, or it has one already")
-        added = link(here, lang, langs) + (f"\n{suggest.button(here, lang)}" if lang else "")
+        added = link(here, lang, langs) + (f"\n{suggest.button(here, lang, commit)}" if lang else "")
         f.write_text(f"{text[:at]}\n{added}\n{text[at:]}", encoding="utf-8")
     return len(done)
 
@@ -168,7 +168,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT) -> int:
     for name in FILES:
         (out / SITE / name).write_text((HERE / name).read_text(encoding="utf-8"), encoding="utf-8")
     (out / SITE / DATA).write_text(gd.script(data), encoding="utf-8")
-    return add_links(out, data["langs"])
+    return add_links(out, data["langs"], commit)
 
 
 def problems(out: Path) -> list[str]:

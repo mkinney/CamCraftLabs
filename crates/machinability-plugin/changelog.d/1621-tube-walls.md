@@ -1,0 +1,1 @@
+- Fixed: the wall of a tube comes from its two radii, so a wall of exactly 1.00 mm is no longer read as 0.99 mm and called thin (CamCraftLabs#1621).

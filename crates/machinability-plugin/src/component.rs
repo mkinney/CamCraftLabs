@@ -35,7 +35,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 }
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
-    let reply = commands::run(command, &args.to_string())?;
+    let reply = commands::run(command, &crate::lengths::sent(command, args))?;
     serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 

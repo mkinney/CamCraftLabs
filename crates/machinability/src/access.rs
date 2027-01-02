@@ -4,6 +4,7 @@
 
 use crate::approach::Touched;
 use crate::brep::Brep;
+use crate::drill_room::{Drilled, Seen, Way};
 use crate::geom::{Mesh, Sample, V, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
@@ -73,6 +74,8 @@ pub struct Touch {
     touch: Vec<u32>,
     directions: Vec<V>,
     faces: Touched,
+    /// For each direction, the walls of [`Access::unjudged`] from there.
+    unjudged: Vec<Vec<usize>>,
 }
 
 pub struct Access {
@@ -83,6 +86,10 @@ pub struct Access {
     /// One bit for each direction: a tool from it touches this sample, edge-on included. Wall
     /// heights use it: the tool's flank along a wall measures the wall.
     pub touch: Vec<u32>,
+    /// The walls of holes where the mesh does not tell whether a drill comes down: a rim that is too
+    /// coarse, or a round edge over it within the error of the mesh (CamCraftLabs#1617). They are no
+    /// undercuts, but holes that were not judged.
+    pub unjudged: Vec<usize>,
 }
 
 /// The reach of each direction over the surface `mesh` of the part `brep`.
@@ -91,22 +98,37 @@ pub fn compute(brep: &Brep, mesh: &Mesh, s: &Settings) -> Access {
         samples,
         touch,
         faces,
+        unjudged,
         ..
     } = touches(brep, mesh, s);
     let all: Vec<usize> = (0..s.directions.len()).collect();
-    Access::new(samples, touch, &faces, &all)
+    Access::new(samples, touch, (&faces, &unjudged), &all)
 }
 
 /// What the directions of `s` touch.
 pub fn touches(brep: &Brep, mesh: &Mesh, s: &Settings) -> Touch {
+    let drilled = Drilled::new(brep, mesh, s.tool_min_radius);
     let rounds = crate::exact_round::Rounds::new(brep);
     let samples = Samples::new(rounds.straighten(crate::geom::sample_surface(mesh, s.spacing)));
     let mut mask = vec![0u32; samples.len()];
+    let mut unjudged = vec![Vec::new(); s.directions.len()];
     // One direction's grid at a time: each bit of the mask needs only its own direction, and
     // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
     for (k, d) in s.directions.iter().enumerate() {
         let grid = RayGrid::new(mesh, *d);
+        let mut seen = Seen::new();
         for (sm, m) in samples.iter().zip(mask.iter_mut()) {
+            // The wall of a hole that is smaller than the smallest tool is a drill's: the point
+            // beside it would lie in the opposite wall (CamCraftLabs#1617). Its axis says that it
+            // is upright, so the lean of a facet does not count.
+            if let Some(way) = drilled.reaches(sm, *d, (mesh, &grid), &mut seen) {
+                *m |= u32::from(way == Way::Free) << k;
+                let open = &mut unjudged[k];
+                if way == Way::Unknown && !open.contains(&sm.face) {
+                    open.push(sm.face);
+                }
+                continue;
+            }
             let nd = dot(sm.n, *d);
             if nd < -FACING {
                 continue;
@@ -133,6 +155,7 @@ pub fn touches(brep: &Brep, mesh: &Mesh, s: &Settings) -> Touch {
         samples: Arc::new(samples),
         touch: mask,
         directions: s.directions.clone(),
+        unjudged,
     }
 }
 
@@ -147,21 +170,32 @@ impl Touch {
             bits.iter().enumerate().map(bit).sum()
         };
         let touch = self.touch.iter().map(own).collect();
-        Some(Access::new(self.samples.clone(), touch, &self.faces, &bits))
+        let sides = (&self.faces, &self.unjudged[..]);
+        Some(Access::new(self.samples.clone(), touch, sides, &bits))
     }
 }
 
 impl Access {
-    /// `own` are the indexes of the directions in `faces`.
-    fn new(samples: Arc<Samples>, touch: Vec<u32>, faces: &Touched, own: &[usize]) -> Access {
+    /// `own` are the indexes of the directions in `faces` and `unjudged`.
+    fn new(
+        samples: Arc<Samples>,
+        touch: Vec<u32>,
+        (faces, unjudged): (&Touched, &[Vec<usize>]),
+        own: &[usize],
+    ) -> Access {
         // Not edge-on: floors from their own side, rounded faces not where the tool grazes them
         // (CamCraftLabs#336).
         let mut mask = touch.clone();
         faces.clear(&samples, &mut mask, own);
+        let open = own.iter().filter_map(|k| unjudged.get(*k)).flatten();
+        let mut unjudged: Vec<usize> = open.copied().collect();
+        unjudged.sort_unstable();
+        unjudged.dedup();
         Access {
             samples,
             mask,
             touch,
+            unjudged,
         }
     }
 
@@ -257,7 +291,7 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
     }
     let mut out = Vec::new();
     for f in &brep.faces {
-        if total[f.id] < 1.0 {
+        if total[f.id] < 1.0 || acc.unjudged.contains(&f.id) {
             continue;
         }
         let frac = reached[f.id] / total[f.id];

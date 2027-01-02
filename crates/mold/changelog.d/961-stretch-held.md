@@ -1,0 +1,1 @@
+- The check for a silicone mold (CamCraftLabs#961) has `stretch_held` in its facts: how many faces in a hole, a pocket or a hollow hold the silicone, where the stretch is not measured.

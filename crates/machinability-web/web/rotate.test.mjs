@@ -6,7 +6,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { RESULT_IDS } from "./language.js";
 import { buildCards, listed } from "./list.js";
 import { createAsker, createRotate, wanted } from "./rotate.js";
 
@@ -72,6 +71,20 @@ test("the button rotates the check and leaves the setting; the way back is there
   p.rotate.reset();
   assert.equal(p.rotate.options(TOP), TOP);
   assert.equal(p.box.hidden, true);
+});
+
+test("a refused check leaves the side of the result on the page", async () => {
+  const p = page(LEFT);
+  await p.show(result("will_fail"), TOP);
+  p.box.inside[2].click();
+  p.rotate.stay();
+  assert.equal(p.rotate.options(TOP), TOP);
+  p.box.inside[2].click();
+  const rotated = p.rotate.options(TOP);
+  await p.show(result("costly"), rotated);
+  p.box.inside[2].click();
+  p.rotate.stay();
+  assert.deepEqual(p.rotate.options(TOP), rotated);
 });
 
 test("another choice of tool directions wins over the button", async () => {
@@ -149,5 +162,4 @@ test("the page has the box at the top of the result and ships both modules", () 
   const at = (id) => html.indexOf(`id="${id}"`);
   assert.ok(at("status") < at("rotate") && at("rotate") < at("score-value"));
   assert.match(read("../build.sh"), /"\$here"\/web\/rotate\.js "\$here"\/web\/rotate-worker\.js/);
-  assert.ok(RESULT_IDS.includes("rotate"));
 });

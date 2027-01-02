@@ -1,13 +1,16 @@
 //! What keeps a part from "Ready to make" though the rating found nothing (CamCraftLabs#1386): each
-//! part of the check that the user asked for and that could not run, as a whole sentence. The
-//! requirement of the design is in requirement.rs.
+//! part of the check that the user asked for and that could not run, each place that a check could
+//! not measure, and each hole that could not be judged, as a whole sentence. The requirement of the
+//! design is in requirement.rs.
 //! Provenance: our own code; the checks are the machinability crate's.
 
 use crate::faces::ScFace;
 use crate::tapped::thread_in_name;
 use crate::text::{t, tf};
+use machinability::checks::not_judged;
 use machinability::tapped::key;
-use machinability::{Analysis, Settings, freeform, harden, material};
+use machinability::text::full_stop;
+use machinability::{Analysis, Settings, freeform, groups, harden, material};
 use serde_json::Value;
 
 /// Whether the names of some faces were not read: a `model.faces` call failed (`null`), or the
@@ -25,7 +28,8 @@ pub fn open(
     sc: &[ScFace],
     unread: bool,
 ) -> Result<Vec<String>, String> {
-    let mut out = Vec::new();
+    // What a check met and could not measure (CamCraftLabs#1618).
+    let mut out = a.not_measured.clone();
     let (id, material) = material::lookup(&s.material)?;
     if s.hardened && !harden::applies(s, &material) {
         out.push(t("step.open.harden").to_string());
@@ -46,7 +50,24 @@ pub fn open(
     if unread {
         out.push(t("step.open.faces").to_string());
     }
+    out.extend(unjudged(a));
     Ok(out)
+}
+
+/// The holes for which the check does not know whether a drill comes down (CamCraftLabs#1617), each
+/// text once. Their finding is a note, which is no step, but the part is not known to be ready.
+fn unjudged(a: &Analysis) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let all = a.report.findings.iter();
+    for f in all.filter(|f| f.rule_id == not_judged::RULE) {
+        // The finding is "title: what is wrong", and here the second part says it all.
+        let what = f.what.split_once(": ").map_or(&*f.what, |(_, what)| what);
+        let line = format!("{}{}", groups::capital(what), full_stop());
+        if !out.contains(&line) {
+            out.push(line);
+        }
+    }
+    out
 }
 
 /// The threads that the design confirms or a face names, and that no hole was checked for.

@@ -201,6 +201,7 @@ def press(ident, record, sources):
             if label not in at:
                 at.append(label)
     checked, unchecked = checks(values, mold_checked)
+    at_pages = [(src, [(labels, place(p)) for p, labels in at.items()]) for src, at in cited.items()]
     return {
         "id": ident,
         "name": record["name"],
@@ -209,10 +210,7 @@ def press(ident, record, sources):
         "checked": checked,
         "unchecked": unchecked,
         "main": [n for src in dict.fromkeys(values[k]["src"] for k in main) for n in names(sources[src]["cite"])],
-        "cited": [
-            (names(sources[src]["cite"]), "; ".join(f"{', '.join(labels)}: {place(p)}" for p, labels in at.items()))
-            for src, at in cited.items()
-        ],
+        "cited": [(names(sources[src]["cite"]), places) for src, places in at_pages],
     }
 
 
@@ -229,7 +227,21 @@ def presses():
 
 def html_link(name):
     text, address = map(escape, (name[0], name[1] or ""))
-    return f'<a href="{address}" rel="noopener noreferrer">{text}</a>' if address else text
+    return f'<a href="{address}" rel="noopener noreferrer" translate="no">{text}</a>' if address else f'<span translate="no">{text}</span>'
+
+
+# What a cell can hold beside numbers and needs no translation: units, the letters of a size, and signs.
+PLAIN = re.compile(r"(?:in|cm)[²³]|\b(?:in|mm|oz|g|t|psi|bar|x|[WHDL])\b|[\d\s.,;()/°-]")
+
+
+def words_html(text, apart="; "):
+    """Each piece with words as <span data-t>, which the page shows in its language (CamCraftLabs#1676)."""
+    pieces = [(f"<span data-t>{escape(p)}</span>" if PLAIN.sub("", p) else escape(p)) for p in text.split(apart)]
+    return apart.join(pieces)
+
+
+def line_html(label, text):
+    return f"<li>{words_html(label)}: {text}</li>"
 
 
 def html_press(r):
@@ -238,22 +250,25 @@ def html_press(r):
         f'<tbody id="press-{ident}" role="rowgroup">',
         '<tr role="row">',
         f'<th scope="row" role="rowheader"><span class="press-name">{name}</span>',
-        f'<a class="press-use" data-press="{ident}" href="?press={ident}#presses" aria-label="Use this press: {name}">Use this press</a>',
+        f'<a class="press-use" data-code="all" data-press="{ident}" href="?press={ident}#presses" aria-label="Use this press: {name}">Use this press</a>',
         '<a class="press-go" href="#machine" hidden>Go to the settings</a></th>',
     ]
     # One source in the table; every source, with its pages, stands under "More".
-    source = html_link(r["main"][0]) if r["main"] else "none yet"
+    source = html_link(r["main"][0]) if r["main"] else words_html("none yet")
     if len(r["main"]) > 1:
-        source += f", and {len(r['main']) - 1} more"
-    for label, cell in zip(COLUMNS, [*map(escape, r["cells"]), source]):
-        unknown = ' class="unknown"' if cell == NOT_KNOWN else ""
-        lines.append(f'<td role="cell" data-label="{label}"{unknown}>{cell}</td>')
+        source += ", " + words_html(f"and {len(r['main']) - 1} more")
+    for label, cell in zip(COLUMNS, [*map(words_html, r["cells"]), source]):
+        unknown = ' class="unknown"' if cell == words_html(NOT_KNOWN) else ""
+        fixed = "" if "<" in cell else ' translate="no"'
+        lines.append(f'<td role="cell" data-label="{label}"{unknown}><span{fixed}>{cell}</span></td>')
     lines += ["</tr>", '<tr class="more" role="row"><td colspan="6" role="cell"><details><summary>More</summary>', "<ul>"]
-    lines.append(f"<li>Checked on this press: {escape(', '.join(r['checked']) or 'nothing yet')}.</li>")
+    lines.append(line_html("Checked on this press", words_html(", ".join(r["checked"]) or "nothing yet", ", ") + "."))
     if r["unchecked"]:
-        lines.append(f"<li>Not checked: {escape(', '.join(r['unchecked']))}.</li>")
-    lines += [f"<li>{escape(label)}: {escape(text)}</li>" for label, text in r["more"]]
-    lines += [f"<li>Source: {' and '.join(map(html_link, ns))} ({escape(where)})</li>" for ns, where in r["cited"]]
+        lines.append(line_html("Not checked", ", ".join(words_html(x, "\0") for x in r["unchecked"]) + "."))
+    lines += [line_html(label, words_html(text)) for label, text in r["more"]]
+    for ns, at in r["cited"]:
+        where = "; ".join(f"{words_html(', '.join(labels), ', ')}: {words_html(page)}" for labels, page in at)
+        lines.append(line_html("Source", f"{', '.join(map(html_link, ns))} ({where})"))
     return "\n".join([*lines, "</ul></details></td></tr>", "</tbody>"])
 
 

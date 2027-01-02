@@ -246,6 +246,7 @@
   "field.wall.help": "short, long eller nummeret på en flade. Tomt: den korteste væg.",
   "fillet.chamfer_faces": "Fillet-featuren \"{name}\" vælger flader, ikke kanter, så en Chamfer kan ikke overtage dem; lav affasningen i hånden",
   "fillet.chamfer_not_constant": "Fillet-featuren \"{name}\" er ikke en afrunding med konstant radius; lav affasningen der i hånden",
+  "fillet.driven": "radius i Fillet-featuren \"{name}\" er udtrykket \"{expression}\"; målet kan afhænge af en parameter, så der skrives ikke et tal over det; ret det under Parametre",
   "fillet.no_faces": "SolidCraft fandt ingen af afrundingens flader",
   "fillet.not_constant": "Fillet-featuren \"{name}\" er ikke en afrunding med konstant radius; ret den der",
   "fillet.other_feature": "radiussen er lavet af featuren \"{name}\" ({kind}), ikke af en Fillet-feature; ret radiussen i den feature",

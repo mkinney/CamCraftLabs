@@ -6,9 +6,30 @@
 pub type P = [f64; 3];
 
 #[allow(dead_code)] // each test file compiles this module for itself
+pub mod bore;
+pub mod coarse;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod dice;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod domes;
+#[allow(dead_code)] // each test file compiles this module for itself
 pub mod post;
 
 pub mod freeform;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod halves;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod leaning;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod lids;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod mouths;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod plate;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod sloped;
+#[allow(dead_code)] // each test file compiles this module for itself
+pub mod turned;
 
 pub const X: P = [1.0, 0.0, 0.0];
 pub const Y: P = [0.0, 1.0, 0.0];
@@ -62,23 +83,11 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
-    /// A cylinder of radius `r` about `z` through `o`.
+    /// A sphere of radius `r` about `o`.
     #[allow(dead_code)] // each test file compiles this module for itself
-    pub fn cylinder(&mut self, o: P, z: P, x: P, r: f64) -> usize {
+    pub fn ball(&mut self, o: P, z: P, x: P, r: f64) -> usize {
         let a = self.axis(o, z, x);
-        self.add(format!("CYLINDRICAL_SURFACE('',#{a},{r:.9})"))
-    }
-    /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
-    #[allow(dead_code)] // each test file compiles this module for itself
-    pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
-        let a = self.axis(o, z, x);
-        self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
-    }
-    /// A torus about `z`: the middle of its tube, of radius `r`, runs `far` from `o`.
-    #[allow(dead_code)]
-    pub fn torus(&mut self, o: P, z: P, x: P, far: f64, r: f64) -> usize {
-        let a = self.axis(o, z, x);
-        self.add(format!("TOROIDAL_SURFACE('',#{a},{far:.9},{r:.9})"))
+        self.add(format!("SPHERICAL_SURFACE('',#{a},{r:.9})"))
     }
     pub fn vertex(&mut self, p: P) -> (usize, P) {
         let q = self.pt(p);

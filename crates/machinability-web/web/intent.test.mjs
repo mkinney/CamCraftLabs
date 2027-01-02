@@ -65,7 +65,7 @@ test("only the settings that the intent sets change, and a name the page does no
       set value(x) { v = !listed || listed.includes(x) ? x : ""; }, // as a <select> does
       checked: true,
       dispatchEvent() {},
-      get selectedOptions() { return [{ textContent: `${v} name (default)` }]; },
+      get selectedOptions() { return [{ defaultSelected: true, textContent: `${v} name (default)` }]; },
     };
   };
   const page = () => {
@@ -73,15 +73,15 @@ test("only the settings that the intent sets change, and a name the page does no
     return { ids, $: (id) => ids[id] };
   };
   const a = page();
-  assert.equal(applyIntent({ intent: null }, a.$, assert.fail), "");
-  assert.match(applyIntent({ intent: null, error: "x" }, a.$, assert.fail), /does not read \(x\); the settings are as they were\.$/);
+  assert.equal(applyIntent({ intent: null }, a.$, assert.fail)(), "");
+  assert.match(applyIntent({ intent: null, error: "x" }, a.$, assert.fail)(), /does not read \(x\); the settings are as they were\.$/);
   assert.equal(a.ids.directions.value, "top");
   let rotary = 0;
   const note = applyIntent({ intent: { material: "peek", machine: "4axis-b" } }, a.$, () => (rotary += 1));
-  assert.equal(note, "It was checked with its machining intent, now in the settings above: peek name, 4-axis indexer around Y (B axis).");
+  assert.equal(note(), "It was checked with its machining intent, now in the settings above: peek name, 4-axis indexer around Y (B axis).");
   assert.deepEqual([a.ids.directions.value, a.ids.rotary.value, a.ids.reclamp.checked, a.ids.radius.value, rotary], ["4axis", "b", false, "3", 1]);
   const b = page();
-  assert.match(applyIntent({ intent: { material: "unobtainium" } }, b.$, assert.fail), /\(this page has no material "unobtainium", so it stays as it was\)$/);
+  assert.match(applyIntent({ intent: { material: "unobtainium" } }, b.$, assert.fail)(), /\(this page has no material "unobtainium", so it stays as it was\)$/);
   assert.equal(b.ids.material.value, "aluminum-6061");
 });
 

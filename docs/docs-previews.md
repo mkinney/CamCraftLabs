@@ -113,6 +113,27 @@ install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build
 The full guide under `docs/guide/` has three more lists (`GUIDE_LINK_HOSTS`, `GUIDE_TEXT_HOSTS`, `GUIDE_HOME_PATH`): what
 CamCraft's own English guide links and names. No other page may use them.
 
+## A page that a native speaker has read
+
+Beside "Got suggestions?" each translated page has the link "I have read this page, it is good" (`scripts/site/suggest.py`).
+It opens the same [form](../.github/ISSUE_TEMPLATE/translation-feedback.yml) with the text `page reviewed`, the language, the
+page and its version: the Labs commit that the page was built from. The page itself sends nothing.
+
+What we do with such an issue, when the reader says "Yes" to "Is this your native language?" (else we ask on the issue):
+
+1. Take the page at that version: `git show <version>:pilot/...`. Each segment of the page whose translation is still the same
+   gets `"reviewed": "yes"` and the day of the issue as its `date` in the translation memory. A segment whose text changed since
+   then does not: the reader has not seen it.
+2. Build the pages again ([how](../tools/docs-i18n/README.md#run)). A page with every segment reviewed has no line "not
+   natively reviewed" any more.
+3. The pull request says `Fixes #N`, and no page, file or comment names the reader without their yes.
+
+A segment whose English text changes later loses the mark by itself: the memory finds a segment by its English text, so the new
+text starts as not reviewed, and the page has the line "not natively reviewed" again.
+
+Not built yet (CamCraftLabs#1718): one command for step 1, and the line "read by a native speaker" with the date in the place of
+the old line.
+
 ## Add a language or a page
 
 Commit the pilot pages (tools/docs-i18n `build --target labs`); the next build of `main` publishes them. A new

@@ -35,9 +35,9 @@ pub const MIN_HOST_VERSION: &str = plugin_panel::host::SOLIDCRAFT;
 /// `timeline.add` tests a corner fix's fillet, and makes it, or an offset of the walls, for a part in
 /// a moved component (CamCraftLabs#1446), and `timeline.delete` only takes back a
 /// fillet or the reliefs that the same run made: each test, and the fix when the check after it
-/// fails (CamCraftLabs#461, partial.rs; CamCraftLabs#1285). `timeline.redefine` turns the Fillet feature of a round outside
-/// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
-/// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
+/// fails (CamCraftLabs#461, partial.rs; CamCraftLabs#1285). `solid.convert_blend` turns the Fillet
+/// feature of a round outside edge into a Chamfer feature in its place, with the expression of its
+/// size (CamCraftLabs#573, #1669); the slot fix is a `solid.offset_face`.
 pub const COMMANDS: [&str; 22] = [
     "inspect.measure",
     "file.export_step",
@@ -53,12 +53,12 @@ pub const COMMANDS: [&str; 22] = [
     "view.fit",
     "solid.cylinder",
     "solid.offset_face",
+    "solid.convert_blend",
     "inspect.face_kernel_info",
     "timeline.inspect",
     "timeline.edit",
     "timeline.add",
     "timeline.delete",
-    "timeline.redefine",
     "storage.get",
     "storage.set",
 ];

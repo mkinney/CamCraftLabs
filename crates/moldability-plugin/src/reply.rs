@@ -10,6 +10,16 @@ pub fn versioned(mut reply: Value) -> Value {
     reply
 }
 
+/// What the answer of the panel rests on, for another program: whether Make mold can work, as the
+/// grey button shows it (CamCraftLabs#1515), and each part of the check that could not run, as
+/// the sentences of steps/open.rs (CamCraftLabs#1693). With a sentence there the panel says "Not
+/// ready: check incomplete" in place of "Ready to make" or "Can be made, but costly"; a finding that
+/// must be fixed is still said first, and `rating.verdict` stays that of the findings.
+pub fn state(reply: &mut Value, panel: &crate::kept::Kept) {
+    reply["mold_ready"] = json!(panel.mold_ready);
+    reply["open"] = json!(panel.steps.open);
+}
+
 /// A fix refused normally, without retaining geometry changes.
 pub fn refused(status: &str) -> Value {
     versioned(json!({"applied": false, "status": status}))

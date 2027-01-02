@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { apart, dirOf, speak, textDir } from "./bidi.js";
+import { apart, dirOf, runsApart, textDir } from "./bidi.js";
 import { wayText } from "./holdways.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -13,8 +13,6 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("Arabic and Hebrew go from right to left, the other languages do not", () => {
   for (const tag of ["ar", "he", "fa", "ar-EG"]) assert.equal(dirOf(tag), "rtl", tag);
   for (const tag of ["en", "de", "zh-CN", "hi", "", undefined]) assert.equal(dirOf(tag), "ltr", String(tag));
-  assert.deepEqual(speak({}, "ar"), { lang: "ar", dir: "rtl" });
-  assert.deepEqual(speak({ dir: "rtl" }, "en"), { lang: "en", dir: "ltr" });
 });
 
 test("a right-to-left piece of an English line is set apart, and no other piece changes", () => {
@@ -27,6 +25,16 @@ test("a text that starts with a value still goes from right to left", () => {
   assert.equal(textDir("\u20663 mm\u2069 أو أكثر"), "rtl");
   assert.equal(textDir("EDM أو التخليق"), "rtl");
   for (const text of ["3 mm", "3 mm or more", "-3", ""]) assert.equal(textDir(text), "auto", text);
+});
+
+test("numbers, units and Latin names in an Arabic text of the page keep their order", () => {
+  const shown = (text) => runsApart(text).replaceAll("\u2066", "[").replaceAll("\u2069", "]");
+  assert.equal(shown("ألومنيوم 6061-T6 (الافتراضي)"), "ألومنيوم [6061-T6] (الافتراضي)");
+  assert.equal(shown("(تم الفحص في {seconds} s)."), "(تم الفحص في [{seconds} s]).");
+  assert.equal(shown("أكثر من 70 % (MACH-NEAR-TRAVEL): لون"), "أكثر من [70 % (MACH-NEAR-TRAVEL)]: لون");
+  assert.equal(shown("3 mm = R1.5، 1/8 بوصة"), "[3 mm = R1.5]، [1/8] بوصة");
+  assert.equal(shown("الحد +Z أو -3 mm"), "الحد [+Z] أو [-3 mm]");
+  assert.equal(shown("انظر <1>الملاحظات</1> في <2/>، {name}"), "انظر <1>الملاحظات</1> في <2/>، {name}");
 });
 
 // The same languages as the reports (crates/findings/src/bidi.rs).

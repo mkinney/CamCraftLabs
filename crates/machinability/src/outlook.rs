@@ -8,6 +8,7 @@
 use crate::analysis::{Analysis, analyze_on, applied};
 use crate::bodies;
 use crate::brep::{Brep, edge_dir};
+use crate::checks::not_judged;
 use crate::geom::{Mesh, V, add, dot, scale, unit};
 use crate::look::{GoOn, UNDERCUT, stops};
 use crate::material::Material;
@@ -109,10 +110,10 @@ pub(crate) fn of(
     Some(out.judged())
 }
 
-/// A finding that needs a way. A place that a tool reaches only in part, and a setup in which nothing holds the
-/// part, count too: "possible" is said of the whole part.
+/// A finding that needs a way. A place that a tool reaches only in part, a setup in which nothing holds the
+/// part, and a hole that was not judged count too: "possible" is said of the whole part.
 fn is_open(rule: &str, severity: Severity) -> bool {
-    stops(severity) || [UNDERCUT, HOLD].contains(&rule)
+    stops(severity) || [UNDERCUT, HOLD, not_judged::RULE].contains(&rule)
 }
 
 /// The title of the rule, which a finding's text starts with.

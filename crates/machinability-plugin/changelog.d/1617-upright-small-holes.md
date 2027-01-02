@@ -1,0 +1,1 @@
+- Fixed: a hole that a drill reaches along its axis is no longer called a face that the tool cannot reach when it is as small as the smallest tool or smaller, for example an upright 3 mm hole (CamCraftLabs#1617).

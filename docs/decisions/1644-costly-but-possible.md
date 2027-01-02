@@ -16,7 +16,8 @@ one place (`outlook.rs`) from the findings and from what the search for other si
   only when a finding still stops it with the other sides up. Else it gets the answer of these sides, "costly, but possible" or "not
   known", and its score stays at most 10.
 
-A place that a tool reaches only in part, and a setup in which nothing was found to hold the part, count as open too.
+A place that a tool reaches only in part, a setup in which nothing was found to hold the part, and a hole that was not judged
+(MACH-NOT-JUDGED) count as open too.
 
 **Within the travel, as the part stands when it is cut.** With a machine travel, no way counts in which the part is larger than the machine. A
 tilted part is measured on its corners: its height along the tilted axis within Z, and its two sizes across it within X and Y, either way

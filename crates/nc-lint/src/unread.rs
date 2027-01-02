@@ -206,6 +206,7 @@ impl Modal {
             ..Modal::for_control(
                 std::mem::take(&mut self.cycles),
                 std::mem::take(&mut self.motions),
+                self.cycle_wins_in_block,
             )
         };
     }

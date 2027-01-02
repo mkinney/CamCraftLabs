@@ -246,6 +246,7 @@
   "field.wall.help": "short, long या किसी फ़ेस की संख्या। खाली: छोटी दीवार।",
   "fillet.chamfer_faces": "Fillet फ़ीचर \"{name}\" किनारे नहीं, फ़ेस चुनता है, इसलिए Chamfer उन्हें नहीं ले सकता; चैम्फर हाथ से बनाएँ",
   "fillet.chamfer_not_constant": "Fillet फ़ीचर \"{name}\" स्थिर त्रिज्या वाला फिलेट नहीं है; वहाँ चैम्फर हाथ से बनाएँ",
+  "fillet.driven": "Fillet फ़ीचर \"{name}\" की त्रिज्या व्यंजक \"{expression}\" है; यह माप किसी पैरामीटर पर निर्भर हो सकता है, इसलिए इसके ऊपर कोई संख्या नहीं लिखी जाती; इसे Parameters में बदलें",
   "fillet.no_faces": "SolidCraft को राउंड का कोई फ़ेस नहीं मिला",
   "fillet.not_constant": "Fillet फ़ीचर \"{name}\" स्थिर त्रिज्या वाला फिलेट नहीं है; इसे वहीं बदलें",
   "fillet.other_feature": "त्रिज्या {kind} फ़ीचर \"{name}\" से बनी है, Fillet फ़ीचर से नहीं; त्रिज्या उसी फ़ीचर में बदलें",

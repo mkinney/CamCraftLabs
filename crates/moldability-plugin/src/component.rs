@@ -14,8 +14,8 @@ use crate::options;
 use crate::text::{t, tf};
 use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, design_state, files, forms, log};
-use machinability_plugin::rated;
+use craft::plugin::{commands, control, design_state, forms, log};
+use machinability_plugin::{lengths::sent, rated};
 use quiet::user_storage;
 use serde_json::{Value, json};
 
@@ -32,7 +32,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 }
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
-    let reply = commands::run(command, &args.to_string())?;
+    let reply = commands::run(command, &sent(command, args))?;
     serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 
@@ -188,6 +188,9 @@ fn checked(
     (bodies, copies): (&[String], &[String]),
     memory: machinability_plugin::Memory,
 ) -> Result<crate::Checked, PluginError> {
+    if mold::silicone_check::is_silicone_check(&s.process) {
+        return listed::checked(s, marks, (bodies, copies), memory);
+    }
     let (faces, named) = (model_faces(bodies), (bodies, copies));
     crate::check_within(text, s, marks, named, &faces, Some(memory))
         .map_err(PluginError::Unsupported)
@@ -197,25 +200,14 @@ fn check(params: &Value) -> Result<Value, PluginError> {
     Ok(run_check(params)?.reply)
 }
 
-/// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
-/// that is open, and writes the shop report as one web page to the approved folder (page.rs).
-fn export_report(params: &Value) -> Result<Value, PluginError> {
-    let checked = run_check(params)?;
-    let page = crate::page::html(&checked);
-    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, page.as_bytes())?;
-    let name = design::full_name(crate::REPORT_FILE)?;
-    status(&tf("status.exported", &[("file", &name)]))?;
-    let mut reply = checked.reply;
-    reply["saved"] = json!(crate::REPORT_FILE);
-    Ok(reply)
-}
-
 /// Checks the design with the settings of the call, draws the panel and keeps the check.
 fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let params = &with_pick(params)?;
-    let s = settings_for(params)?;
+    let mut s = settings_for(params)?;
     // Before the settings are saved: a hinge on a copy must not stay in them.
-    let (bodies, copies) = to_check()?;
+    let (mut bodies, copies) = to_check()?;
+    // A silicone mold that stands built beside its part is checked after the part (#961).
+    let built = whole_mold::built_of(&s.process, &mut bodies)?;
     hinge::not_on_a_copy(params, &bodies, &copies).map_err(|e| invalid("hinge_faces", e))?;
     let marks = hinge_marks(params)?;
     if let Some(save) = options::settings_to_save(params) {
@@ -230,17 +222,24 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     }
     let (token, shape) = (token()?, fingerprint());
     control::progress(0.1, t("progress.exporting"));
-    let text = export(&bodies)?;
+    // The check for a silicone mold reads SolidCraft's lists, and no STEP file.
+    let silicone = mold::silicone_check::is_silicone_check(&s.process);
+    let text = if silicone {
+        String::new()
+    } else {
+        export(&bodies)?
+    };
     control::progress(0.3, t("progress.checking"));
+    // The mold is looked at first: what it finds counts in the rating and the report of the part.
+    let mold_reply = whole_mold::looked(built.as_ref(), &mut s.silicone)?;
     let named = (bodies.as_slice(), copies.as_slice());
     let mut checked = checked(&text, &s, &marks, named, limits::memory())?;
     drop(text);
+    whole_mold::add(&mut checked, built.as_ref(), mold_reply);
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
     checked.complete(values_for(params)?, &s, &marks, &bodies, all);
-    // Whether Make mold can work stands in the reply too, as the grey button shows it
-    // (CamCraftLabs#1515).
-    checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
+    crate::reply::state(&mut checked.reply, &checked.panel);
     draw_kept(&checked.panel, &token, shape)?;
     step::select(&checked.panel.steps, false);
     Ok(checked)
@@ -346,7 +345,8 @@ impl Plugin {
             _ if step::no_check(&entry, &p)? => step::not_checked(),
             "check" => check(&p),
             "check-part" => part::entry(&p),
-            "export-report" => export_report(&p),
+            "check-mold" => whole_mold::entry(&p),
+            "export-report" => design::export_report(&p),
             "show" => show(&p),
             "show-all" => step::show_all(),
             "settings" => settings(),
@@ -384,11 +384,13 @@ mod design;
 mod drawn;
 mod language;
 mod limits;
+mod listed;
 mod lists;
 mod make;
 mod panel;
 mod part;
 mod step;
+mod whole_mold;
 use design::{components, export, no_place, parts, selection, to_check};
 use drawn::{draw, draw_kept, keep, last_check, status};
 

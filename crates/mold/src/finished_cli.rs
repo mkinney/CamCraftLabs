@@ -2,9 +2,8 @@
 //! silicone mold. Provenance: our own CLI.
 
 use crate::catalog::{f0, f2, faces_near, t, tr};
-use crate::finished::{
-    Body, Cover, Finished, MOST_SHRINK_PCT, Mold, TOUCH_MM, along, factor, finished,
-};
+use crate::finished::{Body, Cover, Finished, MOST_SHRINK_PCT, Mold, TOUCH_MM, finished};
+use crate::finished_scale::{along, factor};
 use crate::hit::face_list;
 use crate::render_cli::{needs_value, unknown_argument};
 use crate::rules;
@@ -85,6 +84,14 @@ fn text(f: &Finished) -> String {
             ),
             None => tr!("cli.finished.no_wall", file = p.name),
         });
+        if let Some(g) = &p.to_opening {
+            lines.push(tr!(
+                "cli.finished.to_opening",
+                gap = f2(g.mm),
+                cavity = faces_near(&[g.from_face], g.from),
+                other = faces_near(&[g.to_face], g.to)
+            ));
+        }
         let pct = f0(p.cavity_pct);
         lines.push(if p.openings.is_empty() {
             tr!("cli.finished.shut", pct = pct)
@@ -93,7 +100,8 @@ fn text(f: &Finished) -> String {
             tr!("cli.finished.open", pct = pct, faces = faces)
         });
     }
-    for i in f.inserts.iter().filter(|i| i.cover == Cover::Silicone) {
+    let shown = |i: &&crate::finished::Insert| matches!(i.cover, Cover::Silicone | Cover::Unknown);
+    for i in f.inserts.iter().filter(shown) {
         let g = &i.nearest;
         lines.push(tr!(
             "cli.finished.insert",
@@ -102,6 +110,9 @@ fn text(f: &Finished) -> String {
             place = faces_near(&[g.from_face], g.from),
             part = faces_near(&[g.to_face], g.to)
         ));
+        if i.cover == Cover::Unknown {
+            lines.push(t("cli.finished.unchecked").into());
+        }
     }
     if let Some(s) = &f.scale {
         lines.push(tr!(
@@ -111,6 +122,9 @@ fn text(f: &Finished) -> String {
             pct = s.shrink_pct,
             asked = factor(s.asked[0])
         ));
+        if !s.volume_exact {
+            lines.push(tr!("cli.finished.mesh_volume", off = factor(s.volume_off)));
+        }
     }
     lines.extend(f.report.findings.iter().map(findings::render_text));
     lines.push(tr!("cli.finished.limits", touch = TOUCH_MM));

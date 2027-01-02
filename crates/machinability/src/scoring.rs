@@ -42,30 +42,40 @@ pub fn sort_deductions(d: &mut [Deduction]) {
 /// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule
 /// costs its weight by severity, a further problem of the rule a quarter, a further place of
 /// one problem a small share up to a cap; one rule costs at most twice its weight. A group with
-/// its own points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
+/// its own points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap. One with
+/// 0 points (a short ledge, CamCraftLabs#1686) leaves the points of the rule's other groups as they are.
 pub(crate) fn score<'a>(
     r: &Rules,
     groups: impl Iterator<Item = (&'a Group, Option<f64>)>,
 ) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    // rule -> (places of each problem, the largest weight, the worst severity, sum of graded points)
-    type Rule = (Vec<usize>, f64, Severity, Option<f64>);
+    // rule -> (places of each problem, the largest weight, the worst severity, sum of graded points,
+    // the problems and the places without points)
+    type Rule = (Vec<usize>, f64, Severity, Option<f64>, [usize; 2]);
     let mut by_rule: BTreeMap<&str, Rule> = BTreeMap::new();
     for (g, own) in groups {
         let weight = groups::weight(g.severity, w);
-        let e = by_rule
-            .entry(g.rule_id.as_str())
-            .or_insert((Vec::new(), weight, g.severity, None));
-        e.0.push(g.count);
+        let e = by_rule.entry(g.rule_id.as_str()).or_insert((
+            Vec::new(),
+            weight,
+            g.severity,
+            None,
+            [0; 2],
+        ));
+        if own == Some(0.0) {
+            e.4 = [e.4[0] + 1, e.4[1] + g.count];
+        } else {
+            e.0.push(g.count);
+        }
         e.1 = e.1.max(weight);
         e.2 = e.2.min(g.severity);
-        if let Some(p) = own {
+        if let Some(p) = own.filter(|p| *p > 0.0) {
             e.3 = Some(e.3.unwrap_or(0.0) + p);
         }
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (places, weight, severity, graded)) in by_rule {
+    for (id, (places, weight, severity, graded, free)) in by_rule {
         let points = match graded {
             Some(sum) => sum.min(weight * w.repeat_cap),
             None => groups::rule_points(weight, &places, w),
@@ -75,8 +85,8 @@ pub(crate) fn score<'a>(
             rule_id: id.into(),
             title: title(r, id),
             severity,
-            count: places.iter().sum(),
-            problems: places.len(),
+            count: places.iter().sum::<usize>() + free[1],
+            problems: places.len() + free[0],
             points,
         });
     }

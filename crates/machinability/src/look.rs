@@ -17,6 +17,7 @@ use crate::sheet::{self, Fold};
 use crate::small;
 use crate::stock;
 use crate::text::{language, t, with_language};
+use crate::walls::{Floor, pocket_floors};
 use findings::Severity;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -50,13 +51,15 @@ pub(crate) struct Open {
 /// The undercuts without the faces that another finding explains. A tool cannot get beside the walls of a
 /// feature that is narrower than the tool: the small feature finding says it. No tool enters the gap of a
 /// closed fold (the inside of a hem): its walls and the fold are MACH-CLOSED-FOLD's (CamCraftLabs#314).
+/// `floors` are the [`pocket_floors`] of the part.
 pub(crate) fn open(
     rules: &Rules,
-    (brep, mesh): (&Brep, &Mesh),
+    brep: &Brep,
+    floors: &[Floor],
     acc: &Access,
     s: &Settings,
 ) -> Open {
-    let small = small::check(rules, brep, mesh, acc, s);
+    let small = small::check(rules, floors, s);
     let folds = sheet::folds(brep, s);
     let mut undercuts = access::undercuts(rules, brep, acc, s);
     let in_small = |f: &usize| small.iter().any(|h| h.faces.contains(f));
@@ -164,7 +167,8 @@ impl<'a> Look<'a> {
         // All six sides were looked along, so the other branch is for a side that is not one of them.
         let seen = self.touch.from(sides);
         let acc = seen.unwrap_or_else(|| access::compute(self.brep, &self.mesh, &s));
-        let hits = open(&self.rules, (self.brep, &self.mesh), &acc, &s).undercuts;
+        let floors = pocket_floors(self.brep, &self.mesh, &acc, &s);
+        let hits = open(&self.rules, self.brep, &floors, &acc, &s).undercuts;
         let mut open: Vec<usize> = hits.iter().flat_map(|h| h.faces.clone()).collect();
         open.sort_unstable();
         open.dedup();

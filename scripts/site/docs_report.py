@@ -108,7 +108,7 @@ class Links:
         if MARK.search(body):
             raise dl.DocsError(f"{pg.project.pages}/{pg.lang}/{pg.path}: a private character that the links need")
         try:
-            parts = segment.parse(body)
+            parts = report.joined(segment.parse(body), memory)
         except segment.SegmentError as e:
             raise dl.DocsError(f"{pg.project.pages}/{pg.lang}/{pg.path}: {e}") from e
         texts = [text for _, text in front] + [p.text for p in parts if isinstance(p, segment.Seg)]

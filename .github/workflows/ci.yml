@@ -128,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [mold-1, mold-2, machinability, pages-and-moldability, rest]
+        shard: [mold-1, mold-2, machinability-web-1, machinability-web-2, machinability-web-3, machinability, pages-and-moldability, rest]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -276,6 +276,10 @@ jobs:
         run: python3 -I -m unittest discover -s scripts/glossary -p 'test_*.py'
       - name: Plugin translation worksheets (CamCraftLabs#711)
         run: python3 -I -m unittest discover -s scripts/plugin-text -v
+      - name: Every text of the Machinability and Moldability pages has its words in every language (CamCraftLabs#1676)
+        run: |
+          python3 -I scripts/page-text/page_texts.py check
+          python3 -I -m unittest discover -s scripts/page-text -v
       - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
@@ -670,8 +674,8 @@ jobs:
         run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
       - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
         run: node --test crates/machinability-web/web/options.test.mjs crates/machinability-web/web/otherways.test.mjs crates/machinability-web/web/rotate.test.mjs
-      - name: Test the language list of the page and the direction of its words (CamCraftLabs#1106)
-        run: node --test crates/machinability-web/web/language.test.mjs crates/machinability-web/web/bidi.test.mjs
+      - name: Test the languages of the page and the direction of its words (CamCraftLabs#1106, #1676)
+        run: node --test crates/machinability-web/web/language.test.mjs crates/machinability-web/web/i18n.test.mjs crates/machinability-web/web/bidi.test.mjs
       - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
         run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)
@@ -716,6 +720,20 @@ jobs:
         run: |
           target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
           node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html
+      - name: Fonts for the pictures of the page in other scripts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - name: The page in every language in headless Chrome, with pictures (CamCraftLabs#1676)
+        run: |
+          mkdir -p target/languages
+          cp -r target/machinability-web target/languages/machinability
+          node crates/machinability-web/web/smoke-language.mjs target/languages machinability --shots "$RUNNER_TEMP/languages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: machinability-languages
+          path: ${{ runner.temp }}/languages
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: machinability-web
@@ -1180,6 +1198,17 @@ jobs:
         run: node --test crates/machinability-web/web/smoke-link.test.mjs
       - name: Smoke test the page in headless Chrome (a part from a link needs the network)
         run: node crates/moldability-web/web/smoke.mjs target/labs --no-bar
+      - name: Fonts for the pictures of the page in other scripts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - name: The page in every language in headless Chrome, with pictures (CamCraftLabs#1676)
+        run: node crates/machinability-web/web/smoke-language.mjs target/labs moldability --shots "$RUNNER_TEMP/languages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: moldability-languages
+          path: ${{ runner.temp }}/languages
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: moldability-web

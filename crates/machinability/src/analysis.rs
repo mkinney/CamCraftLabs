@@ -16,8 +16,8 @@ use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
-    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
-    sheet, sheet_bend, specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    hold, holdways, hole_cross, hole_edge, hole_small, hole_tube, holes, material, plan, questions,
+    radii, sheet, sheet_bend, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -77,6 +77,10 @@ pub struct Analysis {
     /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
     /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
     pub summary: String,
+    /// What a check could not measure, each a whole sentence with the reason (CamCraftLabs#1618):
+    /// no finding and no points, but the part is not fully checked. Absent when there is nothing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub not_measured: Vec<String>,
     pub bbox_size: Option<V>,
     /// Not a number when a face could not be read, as `score`.
     pub volume: f64,
@@ -170,7 +174,10 @@ pub(crate) fn analyze_on(
     hits.extend(corners::sharp(&rules, brep, mesh, &acc, s));
     let round = radii::check(&rules, brep, mesh, &acc, &set, s);
     hits.extend(round.hits);
-    let open = look::open(&rules, (brep, mesh), &acc, s);
+    // One look for the floors serves three checks: its probes are a good part of the work on a part
+    // with many pockets.
+    let floors = walls::pocket_floors(brep, mesh, &acc, s);
+    let open = look::open(&rules, brep, &floors, &acc, s);
     hits.extend(open.undercuts);
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, mesh, &acc, &set, s);
@@ -180,14 +187,20 @@ pub(crate) fn analyze_on(
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
-    hits.extend(crate::slot_depth::check(&rules, brep, mesh, &acc, s, &mat));
-    hits.extend(walls::deep(&rules, brep, mesh, &acc, s));
-    hits.extend(walls::thin(&rules, brep, mesh, &acc, s));
+    hits.extend(crate::slot_depth::check(&rules, brep, &floors, s, &mat));
+    hits.extend(walls::deep(&rules, &floors, s));
+    let flat_hits = walls::thin(&rules, brep, mesh, &acc, s);
+    let flats: Vec<Vec<usize>> = flat_hits.iter().map(|h| h.faces.clone()).collect();
+    hits.extend(flat_hits);
     let tube_hits = tubes::thin(&rules, brep, mesh, &acc, s);
-    // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
-    let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
-    hits.extend(tube_hits);
-    hits.extend(hole_edge::check(&rules, brep, mesh, s, &tube_faces));
+    // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets MACH-HOLE-EDGE (#612) only for a wall
+    // thinner than that finding tells (CamCraftLabs#1618).
+    let tubes: Vec<Vec<usize>> = tube_hits.iter().map(|h| h.faces.clone()).collect();
+    let fold_faces: Vec<usize> = open.folds.iter().flat_map(|f| f.faces.clone()).collect();
+    let edges = hole_edge::check(&rules, (brep, mesh), s, (&tubes, &flats), &fold_faces);
+    let once = |h: &Hit| !hole_tube::told_better(h, &edges.hits, s);
+    hits.extend(tube_hits.into_iter().filter(once));
+    hits.extend(edges.hits);
     hits.extend(open.small);
     hits.extend(sheet::fold_hits(&rules, brep, &open.folds, s));
     // One look for a sheet serves both: its rays are a good part of the work on a large part.
@@ -214,7 +227,7 @@ pub(crate) fn analyze_on(
     })?);
     hits.extend(holes::check(&rules, brep, mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, mesh));
-    hits.extend(hole_small::check(&rules, brep, s, &mat));
+    hits.extend(hole_small::check(&rules, brep, s));
     // The part stands in the machine as its setups have it.
     let mut placed = s.clone();
     placed.directions = set.iter().map(|&k| s.directions[k]).collect();
@@ -340,7 +353,14 @@ pub(crate) fn analyze_on(
     let problems = groups::summary(&groups);
     let questions = questions::ask(brep, s, &tapped, (&mat_id, &mat))?;
     Ok(Analysis {
-        summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
+        summary: summary::summary_with(
+            hits.len(),
+            &problems,
+            &setup_directions,
+            &checks,
+            &edges.not_measured,
+        ),
+        not_measured: edges.not_measured,
         checks,
         file: file.into(),
         score,

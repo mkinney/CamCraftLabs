@@ -15,6 +15,16 @@ summary: "mold bubbles gives two bubble sizes and a gap width from viscosity, po
 6. Flow with a Reynolds number over 1 is refused. That cut is our own.
 7. The same time and depth give the narrowest upright gap that the liquid runs through by its own weight (flow between two plates), with the air free to leave at the bottom. The gap starts at the surface of the liquid and goes down the whole depth, so only the liquid in it pushes. With liquid standing over the gap a narrower one can fill: the text and the guide say so, and that width is not worked out. Wetting is left out.
 
+8. **After a review of the whole estimate (2026-12-29).** Nothing in the three formulas changed. Added, each from the same sources:
+   - `--over`: a gap under a layer of the liquid. The flow between the plates has the layer's pressure at its top, so the front at the depth `x` moves `(1 + h/x)` times as fast. Integrated: the time to the length `L` is `(L - h ln(1 + L/h)) / k`.
+   - `--vacuum` with `--vacuum-time`: a bubble in a vacuum before the pour has Boyle's size and the slower of the two speeds. The pressure is the absolute one that is left, in mbar: near a full vacuum a pressure "below the atmosphere" would have to be known to a hundredth of a bar.
+   - Of a range in the table, the size that stays is worked out from the thin end and the other numbers from the thick end. Before, all three used the thick end, which made "does not get out" too large a claim.
+   - The texts no longer say that a gap "is not filled": the width is a rough guide, and what moves it each way is named. The line on pressure says that pressure makes bubbles smaller and slower and lets air dissolve; that it does not help them out; and that the dissolving is not worked out (it needs the solubility and the diffusion of air in each liquid, which no data sheet of ours gives).
+   - The line on silicones that get thinner when stirred was the wrong way round: a rising bubble shears the liquid far less than a viscometer, so such a liquid is thicker for the bubble.
+   - "About a fifth larger" for a viscosity that doubles: with `μ = μ0 2^(t/T)` the bubble rises `(1 - 1/2) / ln 2 = 0.72` of the way, so the size grows by `sqrt(1 / 0.72) = 1.18`. The doubling is an example and no maker's definition of pot life.
+
+   Not added, because no source that we read gives a number for these liquids: bubbles that cling to a surface, walls close to the bubble, many bubbles together, a yield stress (the filled mixes), vibration, and the change with temperature.
+
 **Why.** The issue asks for the smallest bubble that can rise out before the material sets, and for gaps too narrow to fill in that time. The three formulas are the usual ones of slow flow. Each link is to the version that was read.
 
 | Formula | Source and place | From the source to the formula |

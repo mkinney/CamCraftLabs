@@ -40,6 +40,7 @@ export function createAsker(makeWorker = () => new Worker(new URL("./rotate-work
 // box: the element above the score; asker: createAsker(); again(): runs the check again.
 export function createRotate(doc, box, asker, again) {
   let to = null; // the directions of the side that the check is rotated to, or null
+  let at = null; // the same for the result on the page
   const make = (tag, text) => {
     const e = doc.createElement(tag);
     e.textContent = text;
@@ -67,8 +68,12 @@ export function createRotate(doc, box, asker, again) {
     clear,
     // Another part starts from the top.
     reset() {
-      to = null;
+      to = at = null;
       clear();
+    },
+    // A check that was refused: the result before it stays on the page, with its side.
+    stay() {
+      to = at;
     },
     // The options of a run: the setting's own, or the side that the button chose. A setting other
     // than "from the top only" wins.
@@ -82,6 +87,7 @@ export function createRotate(doc, box, asker, again) {
     // what the hint found (CamCraftLabs#1644).
     async show(file, r, opts, gone, score) {
       clear();
+      at = to;
       gone([]);
       if (to) {
         fill(make("strong", r.rotated.now), " ", button(r.rotated.back, null));

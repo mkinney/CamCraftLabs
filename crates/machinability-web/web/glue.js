@@ -8,6 +8,7 @@
 // is replaced by a fresh instance before the next file.
 
 import { MAX_FILE_MB } from "./files.js";
+import { t } from "./i18n.js";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -55,7 +56,7 @@ export async function open(wasmBytesOrResponse) {
     try {
       const ptr = x.input_buffer(n.length + o.length + s.length);
       // Over the module's limit: it made no buffer, so there is nowhere to write (CamCraftLabs#379).
-      if (!ptr) return { ok: false, error: `the file is larger than ${MAX_FILE_MB} MB` };
+      if (!ptr) return { ok: false, error: t("the file is larger than {size} MB", { size: MAX_FILE_MB }) };
       // The memory may have grown while the buffer was made, so the view is taken after.
       const view = new Uint8Array(x.memory.buffer, ptr, n.length + o.length + s.length);
       view.set(n, 0);
@@ -65,7 +66,7 @@ export async function open(wasmBytesOrResponse) {
       return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
     } catch (e) {
       x = (await WebAssembly.instantiate(module, imports)).exports;
-      return { ok: false, error: `the reader stopped on this file (${e.message})` };
+      return { ok: false, error: t("the reader stopped on this file ({error})", { error: e.message }) };
     }
   }
 

@@ -45,8 +45,14 @@ struct Beside<'a> {
 }
 
 /// The side face with the thinnest web that is worth a finding: web under `min_wall`, or the
-/// centre under 1.5 x D from it.
-pub(crate) fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Option<Side> {
+/// centre under 1.5 x D from it. `told` knows whether a finding tells this wall to that face already.
+pub(crate) fn nearest_side(
+    brep: &Brep,
+    mesh: &Mesh,
+    g: &CylGroup,
+    s: &Settings,
+    told: impl Fn(usize, f64) -> bool,
+) -> Option<Side> {
     let reach = (g.radius + s.min_wall).max(EDGE_RATIO * 2.0 * g.radius) - 1e-6;
     let mut best: Option<Side> = None;
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
@@ -78,6 +84,7 @@ pub(crate) fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings)
         if let Some(web) = b.web()
             && web + g.radius < reach
             && best.is_none_or(|x| web < x.web)
+            && !told(f.id, web)
         {
             best = Some(Side {
                 web,

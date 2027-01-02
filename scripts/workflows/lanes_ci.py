@@ -36,6 +36,8 @@ LANES: dict[str, Lane] = {
         events=['pull_request', 'push'],
         pull_request=[
             "tools/docs-i18n/**",
+            "scripts/site/docs_inline.py",
+            "scripts/site/docs_md.py",
             "scripts/glossary/**",
             "data/glossary/**",
             ".github/ISSUE_TEMPLATE/docs-feedback.yml",
@@ -43,6 +45,8 @@ LANES: dict[str, Lane] = {
         ],
         push=[
             "tools/docs-i18n/**",
+            "scripts/site/docs_inline.py",
+            "scripts/site/docs_md.py",
             "scripts/glossary/**",
             "data/glossary/**",
             ".github/ISSUE_TEMPLATE/docs-feedback.yml",
@@ -133,6 +137,7 @@ LANES: dict[str, Lane] = {
             "data/machinability/**",
             "build-support/**",
             "tools/solidcraft-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
         push=[
             ".github/workflows/ci.yml",
@@ -148,6 +153,7 @@ LANES: dict[str, Lane] = {
             "data/machinability/**",
             "build-support/**",
             "tools/solidcraft-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
     ),
     "make_parametric_plugin": Lane(
@@ -260,6 +266,7 @@ LANES: dict[str, Lane] = {
             "data/mold/**",
             "build-support/**",
             "tools/mold-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
         push=[
             ".github/workflows/ci.yml",
@@ -274,6 +281,7 @@ LANES: dict[str, Lane] = {
             "data/mold/**",
             "build-support/**",
             "tools/mold-parts/designs/**",
+            "scripts/page-text/**",  # the words of the page (CamCraftLabs#1676)
         ],
     ),
     "nclint_web": Lane(

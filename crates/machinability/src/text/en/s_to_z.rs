@@ -136,6 +136,11 @@ pub const ENTRIES: Entries = &[
     ("sideup.top", "Check from the top again"),
     ("sideup.trying", "The part cannot be made from the top. Trying the other sides..."),
     ("sideup.two", "It needs two setups: {first}, then {second}."),
+    // The countersink of a hole (CamCraftLabs#1619).
+    ("sink.odd.measure", "countersink {deg} deg to the face square to the tool: a {included} deg included tool"),
+    ("sink.odd.what", "countersink in a hole, {size}, {deg} deg to the face square to the tool, from the {side}: no stock countersink"),
+    ("sink.odd.why", "No stock countersink or chamfer tool has a {included} deg included angle, so the cone needs a special tool, or many 3D passes with a ball end mill."),
+    ("sink.tool", "{angle} deg countersink from the {side}: the countersink on face {face}, {size}."),
     // Slots cut at full width.
     ("slot.limit", "{limit} x width or less"),
     ("slot.what", "slot is {width} mm wide and {depth} mm deep in {material}"),
@@ -238,6 +243,10 @@ pub const ENTRIES: Entries = &[
     ("thread.unified.pitch", "{tpi} threads per inch is not a UNC, UNF or UNEF pitch for {size}"),
     ("thread.unified.secondary", "a secondary Unified size"),
     ("thread.unified.size", "thread '{spec}': {size} is not a Unified (UN) size"),
+    // The end of a blind hole (CamCraftLabs#1619): `{included}`, `{low}`, `{high}` in degrees.
+    ("tip.odd.limit", "{low} to {high} deg included, the point of a common drill"),
+    ("tip.odd.measure", "{included} deg included"),
+    ("tip.odd.what", "the hole D{d} ends in a cone of {included} deg included: no common drill has this point"),
     // Room for the tool holder (CamCraftLabs#1294), as `hints.*`: `mill` or `drill`, one of `back`,
     // `back_free`, `long` and `slim`, then `limit`. `{faces}` is `face 3` or `faces 3 and 5`.
     ("tool_room.back", "From the other side a holder up to {wide} mm across has room when the drill sticks out as far. Drill it from there if your holder is no larger, or use a longer drill."),
@@ -257,6 +266,7 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    ("unjudged.what", "the hole D{d} was not judged: an edge of it is too coarse in the mesh"),
     // A face that the reader could not read (MACH-FACE-UNREAD).
     // `unread.numbers` stands where the setups and the size stand, and gets a full stop there; `{faces}`
     // are face numbers. `unread.verdict` stands in place of a verdict of the score. `{list}` in
@@ -354,7 +364,13 @@ pub const ENTRIES: Entries = &[
     ("web.edge.limit", "{ratio} x D = {limit} mm or more"),
     ("web.edge.measure", "centre {centre} mm from the side ({ratio} x D)"),
     ("web.edge.why", "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine."),
+    ("web.ledge.no_fix", "Nothing to do. The ledge is part of this shape."),
+    ("web.ledge.what", "hole D{d} at {at} runs into a groove and leaves a short ledge of {web} mm to face {face}"),
+    ("web.ledge.why", "The hole runs into a groove that is open to the same face, so a short, thin ledge stays beside it. A sprue that meets a runner looks like this. It takes no points."),
     ("web.measure", "web {web} mm"),
+    // A sentence of its own: what the check could not measure, and why.
+    ("web.not_measured", "Wall not measured: from D{d} at {at} to face {face}, about {web} mm. The check measures only to flat faces, cylinders and plain cones."),
     ("web.pair.what", "holes D{a} at {at} and D{b} at {other} leave a web of {web} mm between them"),
     ("web.side.what", "hole D{d} at {at} leaves a web of {web} mm to side face {face}"),
+    ("web.slot.what", "rounded slot or cut D{d} at {at} leaves a web of {web} mm to side face {face}"),
 ];
