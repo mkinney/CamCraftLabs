@@ -13,7 +13,7 @@ use crate::sample::{WALL_OPPOSITE, dist, samples, spacing_for};
 use crate::silicone_check::Facts;
 use crate::silicone_liquid::size;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, Sample, Tri, V, add, cross, dot, scale};
+use machinability::geom::{Mesh, Sample, Tri, V, add, cross, dot, len, scale, sub};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -40,6 +40,61 @@ const FINE: f64 = 24.0;
 const FINE_ALL: f64 = 6000.0;
 /// A round hole fills like a gap between plates that is this much narrower: sqrt(32 / 12).
 const TUBE: f64 = 1.632_993_161_855_452;
+
+/// The same radius, mm: a pin and its bore that differ by less are taken to touch.
+const SAME_MM: f64 = 1e-3;
+
+/// How far each triangle of a round face can lie off its cylinder, mm: the height of the arc over
+/// the flat that stands for it. 0 for a face that is no cylinder or has no axis.
+fn flats(mesh: &Mesh, brep: &Brep) -> Vec<f64> {
+    let round = |id: usize| {
+        let f = brep
+            .faces
+            .iter()
+            .find(|f| f.id == id && f.kind == "cylinder")?;
+        Some((f.axis?, f.radius?))
+    };
+    let by_face: BTreeMap<usize, Option<(V, f64)>> =
+        brep.faces.iter().map(|f| (f.id, round(f.id))).collect();
+    let off = |t: &Tri| {
+        let Some((axis, r)) = by_face.get(&t.face).copied().flatten() else {
+            return 0.0;
+        };
+        let across = |e: V| {
+            len(sub(
+                e,
+                scale(axis, dot(e, axis) / dot(axis, axis).max(1e-12)),
+            ))
+        };
+        let edges = [sub(t.b, t.a), sub(t.c, t.b), sub(t.a, t.c)];
+        let chord = edges.into_iter().map(across).fold(0.0, f64::max);
+        r - (r * r - chord * chord / 4.0).max(0.0).sqrt()
+    };
+    mesh.tris.iter().map(off).collect()
+}
+
+/// True when a ray of `mm` between the faces `a` and `b` is the flaw of a joint that touches: a
+/// pin in a bore of the same radius, and a ray no longer than the flats of the two meshes (`off`,
+/// for the two triangles) can leave between them. Such a sliver is no space to fill.
+fn touches(brep: &Brep, (a, b): (usize, usize), off: f64, mm: f64) -> bool {
+    let face = |id: usize| {
+        brep.faces
+            .iter()
+            .find(|f| f.id == id && f.kind == "cylinder")
+    };
+    let (Some(a), Some(b)) = (face(a), face(b)) else {
+        return false;
+    };
+    let (Some(ra), Some(rb)) = (a.radius, b.radius) else {
+        return false;
+    };
+    let slack = a.tolerance + b.tolerance;
+    let pair = a.concave.is_some() && b.concave.is_some() && a.concave != b.concave;
+    pair && (ra - rb).abs() <= SAME_MM + slack && mm <= off + slack + SKIN_MM
+}
+
+/// The mate of a joint that touches is looked for from this far off the skin, mm.
+const SKIN_MM: f64 = 1e-7;
 
 /// The narrowest space of the part.
 #[derive(Debug, Clone, Serialize)]
@@ -134,8 +189,11 @@ fn fine_samples(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
 /// closed void is left out, and with `board_up` one that stands under the part and over the board
 /// too: its middle sees the part straight above and the board straight below, so it can lie in the
 /// space that the board closes. A hole that is open at the top sees no part above, and is kept.
-fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
+/// A ray across a joint that touches is left out too ([`touches`]).
+fn rays(mesh: &Mesh, brep: &Brep, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
     let voids = void_tris(mesh);
+    let flats = flats(mesh, brep);
+    let flat = |k: Option<usize>| k.and_then(|k| flats.get(k)).copied().unwrap_or(0.0);
     let mut out = Vec::new();
     for sm in fine_samples(mesh, spacing) {
         let from = add(sm.p, scale(sm.n, OFF_MM));
@@ -154,6 +212,17 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
             continue;
         }
         let mm = t + OFF_MM;
+        // A sample of a pin or a bore whose mate lies within the flats of the two meshes, just
+        // over its skin or just under it, is of a joint that touches.
+        let joint = |way: f64| {
+            let d = scale(sm.n, way);
+            let (t, k) = mesh.hit(add(sm.p, scale(d, SKIN_MM)), d)?;
+            let met = mesh.tris.get(k)?.face;
+            Some(touches(brep, (sm.face, met), flat(own) + flat(Some(k)), t))
+        };
+        if flat(own) > 0.0 && [1.0, -1.0].into_iter().any(|way| joint(way) == Some(true)) {
+            continue;
+        }
         let middle = add(sm.p, scale(sm.n, mm / 2.0));
         let closed =
             |up: V| mesh.hit(middle, scale(up, -1.0)).is_none() && mesh.hit(middle, up).is_some();
@@ -182,7 +251,7 @@ pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<N
         return None;
     }
     let s = spacing_for(&mesh, spacing);
-    let rays = rays(&mesh, s, board_up);
+    let rays = rays(&mesh, brep, s, board_up);
     let near = NEAR * s;
     let cell = |p: V| p.map(|x| (x / near).floor() as i64);
     let mut grid: BTreeMap<[i64; 3], Vec<usize>> = BTreeMap::new();
