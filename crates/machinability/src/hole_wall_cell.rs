@@ -8,6 +8,7 @@ use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::{Map, Surface};
 use crate::hole_wall::STEEP;
+use std::collections::BTreeMap;
 
 /// Steps of a golden section search: the range is then 4e-6 of what it was.
 const STEPS: usize = 26;
@@ -55,6 +56,9 @@ pub(crate) struct Look<'a> {
     pub limit: f64,
     /// The parts of the hole that come out at the face (`hole_mouth.rs`).
     pub mouth: Vec<Section>,
+    /// The parts of the hole that end at a floor or a step which a finding of MACH-THIN-WALL tells
+    /// with this face, and the places of those findings in `Part::floors` (CamCraftLabs#1660).
+    pub over: BTreeMap<usize, Vec<usize>>,
 }
 
 impl Look<'_> {

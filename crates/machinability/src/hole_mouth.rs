@@ -10,7 +10,7 @@ use crate::hole_stack::{Section, Stack};
 use crate::hole_surface::Surface;
 use crate::hole_wall::{MEET, OPENS, Part};
 use crate::hole_wall_cell::{Cell, Look};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A part is wider than another by more than this (mm).
 const WIDER: f64 = 1e-2;
@@ -56,6 +56,29 @@ impl Part<'_> {
                 .any(|t| t.contains(&f.id) && t.contains(&x))
         };
         self.parts_at(hole, |m| m != f.id && flat(m) && with(m))
+    }
+
+    /// The parts of the hole that end at a floor or a step which a finding of MACH-THIN-WALL tells
+    /// together with a face that is not square to the hole, and the places of those findings in
+    /// [`Part::floors`]. The wall beside such a part is the least place of the material over the
+    /// step, while the finding tells the middle thickness of it: the finding is left to the wall
+    /// of the hole (CamCraftLabs#1660).
+    pub(crate) fn told_over(&self, hole: &Stack, f: &Face) -> BTreeMap<usize, Vec<usize>> {
+        if level(hole, f) {
+            return BTreeMap::new();
+        }
+        let flat = |x: usize| self.brep.faces.get(x).is_some_and(|x| level(hole, x));
+        let mut out: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+        for (i, m) in hole.met.iter().enumerate() {
+            for x in m.iter().filter(|x| **x != f.id && flat(**x)) {
+                for (k, t) in self.floors.iter().enumerate() {
+                    if t.contains(&f.id) && t.contains(x) {
+                        out.entry(i).or_default().push(k);
+                    }
+                }
+            }
+        }
+        out
     }
 
     /// The thinnest place is where the round wall of a cut goes over into a flat wall, the side is
