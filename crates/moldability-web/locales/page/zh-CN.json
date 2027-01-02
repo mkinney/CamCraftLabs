@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} 不是 STEP 或 STL 文件，也不是 SolidCraft 设计。请粘贴指向以 .step、.stp、.stl、.sc 或 .solidcraft 结尾的文件的链接。",
 "Parting plane height: give a number in mm": "分型面高度：请输入以 mm 为单位的数值",
 "Texture depth: give a number in mm": "纹理深度：请输入以 mm 为单位的数值",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "外观（可见）面：请输入面编号，如 F3,F7 或 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "按毫米读取：STL 文件不注明单位，因此请核对尺寸。",
 "Read as inches: an STL file names no unit, so check the size.": "按英寸读取：STL 文件不注明单位，因此请核对尺寸。",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "按 {size} mm 为单位读取：STL 文件不注明单位，因此请核对尺寸。",

@@ -14,10 +14,10 @@ import { isDesign, kindsText, notChecked } from "./files.js";
 import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { showHoldWays } from "./holdways.js";
-import { Told, live, say as sayIn, sentences, t, tn, told } from "./i18n.js";
+import { live, mark, say as sayIn, sentences, t, tn, told } from "./i18n.js";
 import { createLanguage, sharedLanguage, withLanguage } from "./language.js";
 import { createLinkFlow, pageAddress } from "./link.js";
-import { offerHardened, readOptions } from "./options.js";
+import { numberOf, offerHardened, readOptions } from "./options.js";
 import { showOtherWays } from "./otherways.js";
 import { readPage } from "./page-text.js";
 import { createDropzone } from "./dropzone.js";
@@ -176,11 +176,8 @@ async function makeFix(pick, from = null) {
   let request;
   try {
     request = { rule: FIX_RULE, options: inLanguage(shown.options), stamp: new Date().toISOString().slice(0, 19), ...pick };
-    const radius = $("fix-radius").value.trim();
-    if (radius) {
-      request.radius = Number(radius);
-      if (!Number.isFinite(request.radius)) throw new Told("Corner radius: give a number in mm");
-    }
+    const radius = numberOf($("fix-radius"), mark("Corner radius: give a number in mm"));
+    if (radius !== undefined) request.radius = radius;
   } catch (e) {
     say(told(e));
     showRefusal(box, { text: e.message, next: t("Correct the Corner radius field and press the button again."), retry: null });

@@ -13,6 +13,15 @@ export function optional(text, wrong) {
   return x;
 }
 
+// The face ids of an optional field, as the checker reads them (mold::settings::parse_faces). Refused here, so
+// that the message names the field of the page (CamCraftLabs#1703).
+export function faceIds(text, wrong) {
+  const typed = text?.trim();
+  if (!typed) return undefined;
+  if (!typed.split(",").every((id) => /^[Ff]*\+?[0-9]+$/.test(id.trim()))) throw new Told(wrong);
+  return typed;
+}
+
 // values: the texts of the form fields. An empty field leaves its option out (the default).
 export function options(values) {
   const o = { process: values.process, material: values.material, pull: values.pull, stl_unit: values.unit };
@@ -20,7 +29,8 @@ export function options(values) {
   const texture = optional(values.texture, mark("Texture depth: give a number in mm"));
   if (parting !== undefined) o.parting = parting;
   if (texture !== undefined) o.texture_depth = texture;
-  if (values.cosmetic?.trim()) o.cosmetic_faces = values.cosmetic.trim();
+  const cosmetic = faceIds(values.cosmetic, mark("Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7"));
+  if (cosmetic) o.cosmetic_faces = cosmetic;
   // A press is for injection molding only (CamCraftLabs#972).
   if (values.machine && values.process === "injection") o.machine = values.machine;
   // English is the checker's default (CamCraftLabs#1107).

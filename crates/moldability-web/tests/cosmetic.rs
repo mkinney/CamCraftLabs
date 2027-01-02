@@ -42,6 +42,8 @@ fn bad_cosmetic_faces_are_refused() {
         json!({"cosmetic_faces":"top"}),
         json!({"cosmetic_faces":[0]}),
     ] {
-        assert!(moldability_web::report::settings(&bad.to_string()).is_err());
+        let error = moldability_web::report::settings(&bad.to_string()).unwrap_err();
+        // Words, not the name of the option in the code (CamCraftLabs#1703).
+        assert!(!error.contains("cosmetic_faces"), "{error}");
     }
 }

@@ -94,7 +94,7 @@ fn with_options(o: Options) -> Result<(Settings, f64), String> {
     }
     if let Some(faces) = o.cosmetic_faces.filter(|f| !f.trim().is_empty()) {
         s.cosmetic_faces =
-            mold::settings::parse_faces(&faces).map_err(|e| format!("cosmetic_faces: {e}"))?;
+            mold::settings::parse_faces(&faces).map_err(|e| format!("cosmetic faces: {e}"))?;
     }
     if let Some(d) = o.texture_depth {
         if !(d.is_finite() && d > 0.0 && d <= 5.0) {

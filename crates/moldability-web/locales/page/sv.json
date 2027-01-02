@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} är inte en STEP- eller STL-fil eller en SolidCraft-konstruktion. Länka till en fil som slutar på .step, .stp, .stl, .sc eller .solidcraft.",
 "Parting plane height: give a number in mm": "Delningsplanets höjd: ange ett tal i mm",
 "Texture depth: give a number in mm": "Mönstringsdjup: ange ett tal i mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Kosmetiska (synliga) ytor: ange ytnummer, till exempel F3,F7 eller 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Läst som millimeter: en STL-fil anger ingen enhet, så kontrollera storleken.",
 "Read as inches: an STL file names no unit, so check the size.": "Läst som tum: en STL-fil anger ingen enhet, så kontrollera storleken.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Läst som enheter på {size} mm: en STL-fil anger ingen enhet, så kontrollera storleken.",

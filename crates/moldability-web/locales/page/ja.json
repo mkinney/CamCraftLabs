@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} は STEP や STL のファイルでも SolidCraft の設計でもありません。末尾が .step、.stp、.stl、.sc、.solidcraft のいずれかのファイルへのリンクを貼り付けてください。",
 "Parting plane height: give a number in mm": "パーティング面の高さ：mm 単位の数値を入力してください",
 "Texture depth: give a number in mm": "シボの深さ：mm 単位の数値を入力してください",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "外観面：F3,F7 または 3,7 のように面の番号を入力してください",
 "Read as millimetres: an STL file names no unit, so check the size.": "ミリメートルとして読み込みました。STL ファイルには単位の記載がないため、寸法を確認してください。",
 "Read as inches: an STL file names no unit, so check the size.": "インチとして読み込みました。STL ファイルには単位の記載がないため、寸法を確認してください。",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "{size} mm を単位として読み込みました。STL ファイルには単位の記載がないため、寸法を確認してください。",

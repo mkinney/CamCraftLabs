@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "Nem STEP- vagy STL-fájl és nem SolidCraft-terv: {name}. Illesszen be egy linket olyan fájlra, amelynek a végződése .step, .stp, .stl, .sc vagy .solidcraft.",
 "Parting plane height: give a number in mm": "Az osztósík magassága: adjon meg egy számot mm-ben",
 "Texture depth: give a number in mm": "A textúra mélysége: adjon meg egy számot mm-ben",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Látható lapok: adja meg a lapok számát, például F3,F7 vagy 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Milliméterként beolvasva: az STL-fájl nem nevez meg mértékegységet, ezért ellenőrizze a méretet.",
 "Read as inches: an STL file names no unit, so check the size.": "Hüvelykként beolvasva: az STL-fájl nem nevez meg mértékegységet, ezért ellenőrizze a méretet.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "{size} mm-es egységként beolvasva: az STL-fájl nem nevez meg mértékegységet, ezért ellenőrizze a méretet.",

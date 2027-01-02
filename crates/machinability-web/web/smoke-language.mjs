@@ -1,7 +1,7 @@
 // Headless-browser test of the languages of a tool page (CamCraftLabs#1676): each language of the list
 // writes the whole page with no text missing, the part and its settings stay, the findings are the same, and
 // at 360 px no text runs out of its button; the address, the kept choice and the browser's language; English
-// loads no catalog, another language one; what the person made or typed stays (smoke-kept.mjs). `--shots <folder>`
+// loads no catalog, another language one; what the person made or typed stays (smoke-kept.mjs), and a wrong setting is refused (smoke-wrong.mjs). `--shots <folder>`
 // also saves pictures of the page, for a person to look at. Original code on the DevTools protocol (chrome.mjs); no npm packages: Node 22+.
 // <site-dir> holds the folder <page>/ of the built page: machinability or moldability.
 // Usage: node crates/machinability-web/web/smoke-language.mjs <site-dir> <page> [--shots <folder>] [--chrome <path>]
@@ -12,6 +12,7 @@ import { join, resolve } from "node:path";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkKept } from "./smoke-kept.mjs";
+import { checkWrong } from "./smoke-wrong.mjs";
 
 // The setting that each page keeps over the languages, another value of its address, and the languages of the
 // pictures: a long one, one without spaces, one from right to left where the page has it, and one more.
@@ -180,6 +181,7 @@ async function main() {
 
     await choose("en");
     const kept = await checkKept({ page: a.page, evaluate, until, checked, choose });
+    const wrong = a.page === "machinability" ? `; ${await checkWrong({ api, evaluate, until, checked, choose })}` : "";
 
     // The address wins over the kept choice, and that over the browser's languages.
     await choose("nl");
@@ -192,7 +194,7 @@ async function main() {
     assert.equal((await open("", "fr")).lang, "fr", "the first visit has the language of the browser");
 
     assert.deepEqual(errors, [], "the console stays clean");
-    console.log(`${a.page}: ${tags.length} languages, each text has its words and fits 360 px; ${english.rules.length} cards of findings in each; the address, the kept choice and the browser's language; ${kept}`);
+    console.log(`${a.page}: ${tags.length} languages, each text has its words and fits 360 px; ${english.rules.length} cards of findings in each; the address, the kept choice and the browser's language; ${kept}${wrong}`);
   } finally {
     clearTimeout(watchdog);
     ws?.close();

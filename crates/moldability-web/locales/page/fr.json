@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} n'est ni un fichier STEP ou STL ni une conception SolidCraft. Collez un lien vers un fichier qui se termine par .step, .stp, .stl, .sc ou .solidcraft.",
 "Parting plane height: give a number in mm": "Hauteur du plan de joint : donnez un nombre en mm",
 "Texture depth: give a number in mm": "Profondeur du grainage : donnez un nombre en mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Faces d'aspect (visibles) : donnez des numéros de face, comme F3,F7 ou 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Lu en millimètres : un fichier STL n'indique aucune unité, vérifiez donc la taille.",
 "Read as inches: an STL file names no unit, so check the size.": "Lu en pouces : un fichier STL n'indique aucune unité, vérifiez donc la taille.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Lu en unités de {size} mm : un fichier STL n'indique aucune unité, vérifiez donc la taille.",

@@ -170,6 +170,7 @@ test("the form fields become the options of the checker", async () => {
   const o = settings.options({ ...form, parting: "0", texture: "0.05" });
   assert.deepEqual([o.parting, o.texture_depth], [0, 0.05]);
   assert.equal(settings.options({ ...form, cosmetic: " F0,F7 " }).cosmetic_faces, "F0,F7");
+  assert.equal(settings.options({ ...form, cosmetic: " " }).cosmetic_faces, undefined);
   assert.throws(() => settings.options({ ...form, texture: "deep" }), /Texture depth: give a number in mm/);
   // Every value of the pull and unit lists is taken.
   const values = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
@@ -178,6 +179,19 @@ test("the form fields become the options of the checker", async () => {
   for (const pull of values("pull")) for (const unit of values("unit")) {
     const r = await check("clean.step", bytes, settings.options({ ...form, pull, unit }));
     assert.equal(r.ok, true, `${pull} ${unit}: ${r.error}`);
+  }
+});
+
+// The page refuses the face lists that the checker refuses, and no other (CamCraftLabs#1703).
+test("a wrong list of cosmetic faces is refused with the name of its field", async () => {
+  const form = { process: "injection", material: "abs", pull: "+z", parting: "", texture: "", unit: "mm" };
+  const bytes = await step("clean");
+  for (const [cosmetic, right] of [["F0", true], ["0, f1", true], ["FF1", true], ["+1", true], ["x7", false], ["F0,", false], ["F0 F1", false], ["1.5", false], ["-1", false], ["F", false]]) {
+    if (right) assert.equal(settings.options({ ...form, cosmetic }).cosmetic_faces, cosmetic);
+    else assert.throws(() => settings.options({ ...form, cosmetic }), /^(Error: )?Cosmetic \(show\) faces: give face numbers, like F3,F7 or 3,7$/, cosmetic);
+    const r = await check("clean.step", bytes, { material: "abs", cosmetic_faces: cosmetic });
+    assert.equal(r.ok, right, `${cosmetic}: ${r.error}`);
+    if (!right) assert.match(r.error, /^cosmetic faces: /);
   }
 });
 

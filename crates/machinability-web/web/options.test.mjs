@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { HARDEN_GROUP, offerHardened, readOptions } from "./options.js";
+import { HARDEN_GROUP, numberOf, offerHardened, readOptions } from "./options.js";
 import { OWN } from "./otherways.js";
 
 // The page's form: `values[id]` is a control's value (or {value, checked}); a missing id is a fault.
@@ -109,4 +109,15 @@ test("the vise and the tool length are numbers in mm", () => {
   assert.equal(o.tool_length, 75);
   assert.throws(() => readOptions(form({ ...page, workholding: "tall" })), /Vise or fixture height: give a number in mm/);
   assert.throws(() => readOptions(form({ ...page, "tool-length": "75mm" })), /Tool length: give a number in mm/);
+});
+
+// The browser gives an empty value for a text that is no number (CamCraftLabs#1703).
+test("a text that is no number is not an empty field", () => {
+  const wrong = { value: "", validity: { badInput: true } };
+  const empty = { value: "", validity: { badInput: false } };
+  assert.throws(() => readOptions(form({ ...page, workholding: wrong })), /Vise or fixture height: give a number in mm/);
+  assert.throws(() => readOptions(form({ ...page, "tool-length": wrong })), /Tool length: give a number in mm/);
+  const o = readOptions(form({ ...page, workholding: empty, "tool-length": empty }));
+  assert.deepEqual([o.workholding_height, o.tool_length], [undefined, undefined]);
+  assert.equal(numberOf({ value: "0", validity: { badInput: false } }, "wrong"), 0);
 });

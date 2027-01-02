@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name}은(는) STEP 또는 STL 파일이나 SolidCraft 설계가 아닙니다. .step, .stp, .stl, .sc 또는 .solidcraft로 끝나는 파일의 링크를 붙여 넣으십시오.",
 "Parting plane height: give a number in mm": "분형면 높이: mm 단위의 숫자를 입력하십시오",
 "Texture depth: give a number in mm": "텍스처 깊이: mm 단위의 숫자를 입력하십시오",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "겉으로 보이는 면: F3,F7 또는 3,7처럼 면 번호를 입력하십시오",
 "Read as millimetres: an STL file names no unit, so check the size.": "밀리미터로 읽었습니다. STL 파일에는 단위가 나와 있지 않으므로 크기를 확인하십시오.",
 "Read as inches: an STL file names no unit, so check the size.": "인치로 읽었습니다. STL 파일에는 단위가 나와 있지 않으므로 크기를 확인하십시오.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "{size} mm 단위로 읽었습니다. STL 파일에는 단위가 나와 있지 않으므로 크기를 확인하십시오.",
