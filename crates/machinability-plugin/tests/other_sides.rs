@@ -71,7 +71,7 @@ fn a_part_on_its_side_is_asked_answered_checked_and_brought_back() {
     let (a, s) = (&top.analysis, &top.settings);
     let hint = advise("part", &top.brep, a, s, &|_| true).expect("advise");
     let mut m = top.model.clone();
-    m.sides = other_sides::answer(hint.as_ref());
+    m.sides = other_sides::answer(hint.as_ref(), None);
     assert!(!works(&m));
     let rows = head(&m, 3);
     let made = "Rotate the part: front side up. Then it can be made in one setup (";
@@ -126,7 +126,7 @@ fn the_answer_gives_the_score_and_the_verdict() {
     let mut kept = r.model.clone();
     assert_eq!(r.analysis.score, 39.0);
     let hint = advise("part", &r.brep, &r.analysis, &r.settings, &|_| true).expect("advise");
-    let sides = other_sides::answer(hint.as_ref());
+    let sides = other_sides::answer(hint.as_ref(), r.model.sides.from.clone());
     sides.settle(&mut r).expect("settle");
     let want = "costly, but possible; 1 setup: front";
     assert_eq!(r.reply["verdict"], want);
@@ -139,7 +139,7 @@ fn the_answer_gives_the_score_and_the_verdict() {
         (&terms[0]["verdict"], &terms[1]["verdict"]),
         (&json!("passed"), &json!("failed"))
     );
-    other_sides::take(&mut kept, &r.model);
+    assert!(!other_sides::take(&mut kept, &r.model));
     assert_eq!(kept.rating, r.model.rating);
     assert!(kept.rating[0].contains(want), "{:?}", kept.rating);
     assert!(kept.steps.is_some_and(|s| s.failed));
@@ -230,11 +230,11 @@ fn the_rows_name_no_finding_and_only_a_stopped_part_from_the_top_has_them() {
 /// list keeps every finding.
 #[test]
 fn a_search_that_failed_says_so_and_can_be_tried_again() {
-    let failed = other_sides::answer(Some(&machinability::rotate::failed("no part")));
+    let failed = other_sides::answer(Some(&machinability::rotate::failed("no part")), None);
     assert!(failed.ask && failed.gone.is_empty());
     assert!(failed.lines[0].text.contains("no part"), "{failed:?}");
     let top = check(&json!({"panel": "machinability", "event": "press"}));
     let stopped = advise("part", &top.brep, &top.analysis, &top.settings, &|_| false);
-    let stopped = other_sides::answer(stopped.expect("advise").as_ref());
+    let stopped = other_sides::answer(stopped.expect("advise").as_ref(), None);
     assert!(stopped.ask, "{stopped:?}");
 }

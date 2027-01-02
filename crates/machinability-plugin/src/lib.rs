@@ -34,6 +34,7 @@ pub mod lengths;
 pub mod list;
 pub mod listen;
 pub mod lists;
+pub mod made_from;
 pub mod make_it;
 pub mod manifest;
 pub mod on;
@@ -248,6 +249,7 @@ pub fn rate_part(
     model.overview = overview::lines(&rating, &model, &todo);
     model.steps = Some(todo);
     model.sides = other_sides::sides(&analysis, s);
+    model.sides.from = made_from::made_from(brep, s);
     reply["groups"] = report::groups(&model);
     let saved = list::Saved::new(model, t("status.rated"));
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).

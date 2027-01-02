@@ -10,6 +10,10 @@ one place (`outlook.rs`) from the findings and from what the search for other si
 
 - *Costly, but possible* stands only with its way, and only when each finding that stops the part has one: other sides up, a tilted
   setup along a slanted hole, wire EDM for a sharp corner that goes through, sinker EDM for one that is open to one end.
+  An end of a corner is open only when it is proven (`cornerfree.rs`): no face has a point in the open between the two walls,
+  right at the line of the corner, from its middle out of the part. So a ledge of 0.001 mm closes it as one of 1 mm does. A
+  curved face counts 0.1 mm earlier, because its mesh may lie that far off. What is not proven counts as closed, and a corner that is
+  closed at both ends is *not known*.
 - *Not known* names the rules that have no way. It is the answer whenever the shape does not show a way.
 - *Not in one piece* stands for a closed room only: a closed shell inside another one, whose faces no tool reaches.
 - *Impossible* stays for the block, the machine travel and a closed fold: no way of this list changes them. A bent sheet part is impossible
@@ -45,6 +49,10 @@ already, so its own number counts. "1 or 2 with 4 or 5 axes" is a hint from the 
 part; `rotate.outlook` has what the other sides give. The reply of the plugin's `other-sides` has `score` and `verdict`. The findings,
 their severities, `setups` and the requirement `no "cannot be made"` are as before.
 
+**A kept answer.** The plugin keeps the answer of the other sides with a hash of what it was made from: the part, the settings as they
+apply (design intent, stock, machine, directions, threads) and the version of the plugin. A new rating takes the answer only with the same
+hash; else it has its own score and verdict, and the button asks again. A panel of an older version has no hash, so its answer is not used.
+
 **Why.** "Impossible" was said of parts that a shop makes each day with a second setup or a wire, and a reader who trusts it gives up. A
 wrong "possible" costs more than a "not known", so the burden is on the way. That EDM works on what conducts, and that its wire is
 fed through the part: Wikipedia, [Electrical discharge machining](https://en.wikipedia.org/wiki/Electrical_discharge_machining), sections
@@ -52,7 +60,7 @@ Generalities and Wire EDM. That a wire needs a corner that goes through is the c
 
 **Dropped.** A new severity for the findings: requirements and reports count them. A second search for sides: the one of CamCraftLabs#1642
 is used. A way without a check, such as "a T-slot cutter may do it": the room for it is not measured. No cap at all for a possible part: one
-slanted hole would be "moderate". To call every metal corner possible: an edge that is covered at both ends has no way in.
+slanted hole would be "moderate". A look at one point 0.05 mm beside the corner, alone: a ledge of 0.03 mm passed below it. To call every metal corner possible: an edge that is covered at both ends has no way in.
 
 **Cost to change.** The cap is one number in `rules.json`. A new way is one value of `Way`, its words and its proof in `outlook.rs`. Scores of
 older reports of parts with a finding "cannot be made" can be up to 30 points lower than today's.

@@ -9,6 +9,7 @@ use crate::analysis::{Analysis, analyze_on, applied};
 use crate::bodies;
 use crate::brep::{Brep, edge_dir};
 use crate::checks::not_judged;
+use crate::cornerfree;
 use crate::geom::{Mesh, V, add, dot, scale, unit};
 use crate::look::{GoOn, UNDERCUT, stops};
 use crate::material::Material;
@@ -133,8 +134,9 @@ fn own_setups(s: &Settings, setups: &[String]) -> Vec<String> {
 }
 
 /// The way to make a sharp inside corner that the tool leaves round. EDM cuts only what conducts: the metals of
-/// the material list. A line beside the corner says where the wire or the electrode gets in. The
-/// corner runs along a tool direction (corners.rs), and `within` leaves only those in which the part fits.
+/// the material list. The wire or the electrode gets in from an end to which the corner itself is proven free
+/// (cornerfree.rs) and a line beside it is too; an end that is not proven counts as closed. The corner runs along
+/// a tool direction (corners.rs), and `within` leaves only those in which the part fits.
 fn corner(brep: &Brep, mesh: &Mesh, h: &Hit, material: &Material) -> Option<Way> {
     if !["P", "M", "K", "N", "S"].contains(&&material.group[..]) {
         return None;
@@ -146,9 +148,11 @@ fn corner(brep: &Brep, mesh: &Mesh, h: &Hit, material: &Material) -> Option<Way>
     let normal = |k: usize| Some(brep.faces.get(*h.faces.get(k)?)?.normal);
     let beside = add(h.at, scale(unit(add(normal(0)?, normal(1)?)), 0.05));
     let d = edge_dir(edge);
-    match [d, scale(d, -1.0)].map(|to| mesh.blocked(beside, to)) {
-        [false, false] => Some(Way::WireEdm),
-        [true, true] => None,
+    let [up, down] = cornerfree::free(brep, mesh, edge);
+    let is_free = |free: bool, to: V| free && !mesh.blocked(beside, to);
+    match [is_free(up, d), is_free(down, scale(d, -1.0))] {
+        [true, true] => Some(Way::WireEdm),
+        [false, false] => None,
         _ => Some(Way::SinkerEdm),
     }
 }

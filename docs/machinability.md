@@ -390,8 +390,8 @@ CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and B
 |---|---|---|
 | "costly, but possible; 3 setups: top, right, front; 1 or 2 with 4 or 5 axes" | with these sides up the check finds nothing that stops the part | 69 |
 | "costly, but possible; 1 setup: top-front; the part tilted for a slanted hole" | the six sides do not reach a slanted hole, and with a setup along its axis nothing stops the part; with a machine travel, the part as it stands tilted is within it | 69 |
-| "costly, but possible; wire EDM for sharp inside corners" | a straight line beside each corner runs free right through the part, and the material is a metal | 69 |
-| "costly, but possible; sinker EDM for sharp inside corners" | that line is free to one end only, and the material is a metal | 69 |
+| "costly, but possible; wire EDM for sharp inside corners" | each corner itself is proven free along its whole line, right through the part, and the material is a metal | 69 |
+| "costly, but possible; sinker EDM for sharp inside corners" | that line is proven free to one end only (a ledge of any width closes an end), and the material is a metal | 69 |
 | "not known whether it can be made; still open: ..." | a finding that stops the part has no way that the check can show; the rules are named | 39 |
 | "cannot be made in one piece: no tool gets into a closed room" | the part has a room that is closed all round | 39 |
 | "impossible on 3-axis as designed" | the part is larger than the block or the machine travel in each way that was tried, or it has a closed fold, or it is a bent sheet part that a finding still stops with the other sides up | 39 (sheet: 10) |

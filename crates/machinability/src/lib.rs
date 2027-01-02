@@ -31,6 +31,7 @@ pub mod closeup;
 mod command;
 pub mod cones;
 pub mod coolant;
+mod cornerfree;
 pub mod cornergeo;
 mod cornerjudge;
 mod cornerpath;

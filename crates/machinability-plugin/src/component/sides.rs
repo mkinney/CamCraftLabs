@@ -5,11 +5,13 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, control};
+use super::quiet::{self, user_storage};
 use super::{
-    check, draw_kept, intent, keep, load, quiet, requirement, settings_of, shown, status, step,
-    to_failure, token,
+    check, draw_kept, intent, keep, load, remember, requirement, settings_of, shown, status, step,
+    tapped, to_failure, token,
 };
 use crate::failure;
+use crate::list::{Model, Saved};
 use crate::other_sides::{self, LIMIT};
 use crate::text::t;
 use machinability::rotate::{self, Rotation};
@@ -47,16 +49,35 @@ pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
             (json!({"tried": true, "rotate": hint}), Some(hint))
         }
         Ok((rated, hint)) => {
-            other_sides::take(&mut saved.model, &rated.model);
+            if other_sides::take(&mut saved.model, &rated.model) {
+                saved = whole(&now, saved.model, &rated)?;
+            }
             (reply(&rated, hint.as_ref()), hint)
         }
     };
-    saved.model.sides = other_sides::answer(hint.as_ref());
+    // With other settings the part may need no other side: then the rating's own words stand.
+    if hint.is_some() || saved.model.sides.ask {
+        let from = saved.model.sides.from.take();
+        saved.model.sides = other_sides::answer(hint.as_ref(), from);
+    }
     keep(&now, &saved)?;
     draw_kept(&now, &saved)?;
     shown(&now)?;
     out["sides"] = json!(saved.model.sides);
     Ok(out)
+}
+
+/// The panel of the design `now` names with the whole new rating `rated`, whose `model` it gets: nothing is chosen
+/// in it, as after **Check part**.
+fn whole(now: &Value, model: Model, rated: &crate::Rated) -> Result<Saved, PluginError> {
+    let resting = model.steps.as_ref().map(|s| s.resting());
+    let resting = resting.unwrap_or_else(|| t("status.rated").to_string());
+    let saved = Saved::new(model, resting.as_str());
+    tapped::keep(now, &rated.analysis)?;
+    step::select(&saved.model, false);
+    remember(now, &saved, &resting)?;
+    user_storage::remove("row")?;
+    Ok(saved)
 }
 
 /// The hint, and the score and the verdict of the part with it (CamCraftLabs#1644).
@@ -79,7 +100,7 @@ fn tried(params: &Value) -> Result<(crate::Rated, Option<Rotation>), PluginError
     if control::cancelled() {
         return Err(PluginError::Cancelled);
     }
-    let sides = other_sides::answer(hint.as_ref());
+    let sides = other_sides::answer(hint.as_ref(), rated.model.sides.from.clone());
     (sides.settle(&mut rated)).map_err(PluginError::Unsupported)?;
     crate::requirement::add(&mut rated, requirement::current()?.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());
