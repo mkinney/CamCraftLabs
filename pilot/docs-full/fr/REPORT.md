@@ -296,3 +296,24 @@ Class B:
 Open for a native reader: *Passe à vide* for a spring pass can read as an air cut. *Table rotative* for "rotary" is the glossary word, but a rotary can be a head.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Third run (2026-12-30)
+
+CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0) and `d4955b89a2`. The run refreshed `docs/user-guide` only: the wire EDM page (`agie-wire-edm.md`) has one new paragraph (the round corners of a STEP solid are written as arcs) and one changed one (an opening of straight walls must be convex, and the facets of a mesh pass when they are long enough). `plan` gave the 2 segments of this page; every other paragraph is as it was. The pages are built from `d4955b89a2`, and the count after the run shows 0 pages behind for this language.
+
+1. Draft by qwen4 (labs-q1610-qwen4), with the rules of the language and the old translation of each paragraph.
+2. The tool's checks: `apply` (tokens, numbers, code, links, glossary), then `build` and `check`: 0 page errors, 0 segments missing.
+3. Meaning read by the agent of the run, each translation beside the English. No correction came out of it.
+4. No glossary flag in the segments of this run, and no new word decision, so `rules.d/fr.md` is unchanged.
+
+This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/fr.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+No correction came out of the meaning read; pages were rebuilt at `485ba2026f` and checked.
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 954 uses, 774 ok, 125 declared another sense, 55 violations.
+
+This is not a native review. Tokens and time were not recorded.

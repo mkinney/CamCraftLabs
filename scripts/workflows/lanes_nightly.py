@@ -21,6 +21,7 @@ LANES: dict[str, Lane] = {
         events=['pull_request'],
         pull_request=[
             "tools/docs-i18n/behind.py",
+            "tools/docs-i18n/newest.py",
         ],
         push=[
         ],

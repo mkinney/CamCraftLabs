@@ -1,19 +1,17 @@
 {
- "counted": "2026-12-28",
+ "counted": "2027-01-01",
  "format": 2,
  "parts": {
   "book": {
-   "commit": "c1b9f8c351a455837b9834f51aea8964de360468",
-   "date": "2026-12-28",
+   "commit": "35e165ef2926e50ab61bc2c92a6c5fdce0b63d3f",
+   "date": "2027-01-02",
    "shown": "main",
    "sources": {
-    "f04d12018cb3fda02edeb7afb546b40ea0396e3f": {
+    "6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5": {
      "changed": {
-      "guide/getting-started.md": "text",
-      "guide/parameters.md": "text",
-      "introduction.md": "text"
+      "guide/parameters.md": "text"
      },
-     "date": "2026-12-19",
+     "date": "2026-12-30",
      "pages": [
       "guide/design-approach.md",
       "guide/getting-started.md",
@@ -32,7 +30,43 @@
      "changed": {},
      "date": "2026-12-28",
      "main": {
-      "guide/automate/mcp.md": "text"
+      "developers/ai-agents.md": "text",
+      "guide/automate/ai.md": "text",
+      "guide/automate/cli.md": "text",
+      "guide/automate/mcp.md": "text",
+      "guide/check-and-post/machines.md": "text",
+      "guide/check-and-post/order-of-operations.md": "text",
+      "guide/check-and-post/posting.md": "text",
+      "guide/fundamentals/feeds-and-speeds.md": "text",
+      "guide/fundamentals/proving-out.md": "text",
+      "guide/fundamentals/surface-finish.md": "text",
+      "guide/getting-started/first-4axis-part.md": "text",
+      "guide/getting-started/first-continuous-4axis-part.md": "text",
+      "guide/getting-started/first-router-part.md": "text",
+      "guide/getting-started/first-run.md": "text",
+      "guide/getting-started/install.md": "text",
+      "guide/getting-started/keyboard-and-mouse.md": "text",
+      "guide/getting-started/workflows.md": "text",
+      "guide/model-to-machine.md": "text",
+      "guide/multi-axis/checks.md": "text",
+      "guide/multi-axis/machines-and-tcp.md": "text",
+      "guide/multi-axis/operations-multiaxis.md": "safety",
+      "guide/operations/_index.md": "text",
+      "guide/operations/operations-2d.md": "text",
+      "guide/operations/operations-3d.md": "safety",
+      "guide/operations/operations-edm.md": "text",
+      "guide/operations/operations-laser.md": "text",
+      "guide/operations/operations-plasma.md": "text",
+      "guide/operations/operations-turning.md": "text",
+      "guide/reference/glossary.md": "text",
+      "guide/reference/migrating.md": "text",
+      "guide/reference/post-processors.md": "text",
+      "guide/reference/refusals.md": "text",
+      "guide/reference/troubleshooting.md": "text",
+      "guide/reference/windows-troubleshooting.md": "text",
+      "guide/set-up/setups.md": "text",
+      "guide/set-up/tools.md": "text",
+      "guide/set-up/workholding.md": "text"
      },
      "pages": [
       "_index.md",
@@ -105,13 +139,13 @@
    }
   },
   "user-guide": {
-   "commit": "78c99fa741159a9e8456a4baf54be298147d4dec",
-   "date": "2026-12-28",
+   "commit": "485ba2026fa8702e87091060be95f53cab10e857",
+   "date": "2027-01-02",
    "shown": "main",
    "sources": {
-    "bd18d80c222137b0524f2539fe69a41881d2aeb4": {
+    "485ba2026fa8702e87091060be95f53cab10e857": {
      "changed": {},
-     "date": "2026-12-28",
+     "date": "2027-01-02",
      "pages": [
       "agie-wire-edm.md",
       "brother-hs70a-first-test.md",

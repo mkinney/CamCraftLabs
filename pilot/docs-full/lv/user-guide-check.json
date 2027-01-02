@@ -1,12 +1,12 @@
 {
- "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
+ "commit": "485ba2026fa8702e87091060be95f53cab10e857",
  "languages": {
   "lv": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 593,
-    "ok": 471,
+    "uses": 596,
+    "ok": 474,
     "other_sense": 65,
     "violations": [
      {
@@ -31,7 +31,7 @@
      },
      {
       "page": "agie-wire-edm.md",
-      "hash": "b5270006058030f7",
+      "hash": "809aaedb811cece7",
       "term": "wall"
      },
      {

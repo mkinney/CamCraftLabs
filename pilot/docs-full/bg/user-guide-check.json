@@ -1,13 +1,13 @@
 {
- "commit": "bd18d80c222137b0524f2539fe69a41881d2aeb4",
+ "commit": "485ba2026fa8702e87091060be95f53cab10e857",
  "languages": {
   "bg": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 106,
-    "ok": 90,
-    "other_sense": 13,
+    "uses": 108,
+    "ok": 91,
+    "other_sense": 14,
     "violations": [
      {
       "page": "milling-machine-simulator-2.md",

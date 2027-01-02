@@ -51,6 +51,7 @@ on:
       - "crates/offset-check/**"
       - "lane/offset-check.toml"
       - "tools/docs-i18n/behind.py"
+      - "tools/docs-i18n/newest.py"
   push:
     branches: [main]
     paths:
@@ -98,9 +99,13 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs_behind == 'true'
     # CamCraftLabs#1491: how many translated docs pages are behind their English page. The numbers are a report: the job
-    # fails only when the count cannot be made.
+    # fails only when the count cannot be made. CamCraftLabs#1610: the nightly also notices a new CamCraft release and
+    # keeps one issue that names it and the pages behind for each language.
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,6 +114,12 @@ jobs:
         run: |
           python3 -I tools/docs-i18n/behind.py count --limit 300 --out "$RUNNER_TEMP/docs-behind.json"
           python3 -I tools/docs-i18n/behind.py report "$RUNNER_TEMP/docs-behind.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Notice a new CamCraft release
+        # Only the nightly and a run by hand write the issue; a pull request run only counts.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/docs-i18n/newest.py --repo "$GITHUB_REPOSITORY" --count "$RUNNER_TEMP/docs-behind.json"
   windows:
     needs: changes
     if: needs.changes.outputs.windows == 'true'

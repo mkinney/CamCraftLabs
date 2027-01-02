@@ -284,3 +284,32 @@ Class B:
   an inflected or a fitting word that the check does not know. The others are in segments that this run did not change.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Third run (2026-12-30)
+
+CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0) and `d4955b89a2`. The run refreshed `docs/user-guide` only: the wire EDM page (`agie-wire-edm.md`) has one new paragraph (the round corners of a STEP solid are written as arcs) and one changed one (an opening of straight walls must be convex, and the facets of a mesh pass when they are long enough). `plan` gave the 2 segments of this page; every other paragraph is as it was. The pages are built from `d4955b89a2`, and the count after the run shows 0 pages behind for this language.
+
+1. Draft by qwen4 (labs-q1610-qwen4), with the rules of the language and the old translation of each paragraph.
+2. The tool's checks: `apply` (tokens, numbers, code, links, glossary), then `build` and `check`: 0 page errors, 0 segments missing.
+3. Meaning read by the agent of the run, each translation beside the English. No correction came out of it.
+4. Glossary flags kept, with the reason (below).
+
+### Glossary flags kept, with the reason
+
+- `6c595ab1`: "round" (needs borobiltze): "borobilduak" is the adjectival form, which the check does not count. Kept.
+- `809aaedb`: "control" (needs zenbakizko kontrol): the kept wording of the unchanged sentence says "Kontrolak", the established word of the pages. Kept.
+
+This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/eu.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 6c595ab1: fixed "Arkak" -> "Arkuak", "saretagatik" ("because of the mesh") -> "saretatik" ("from the mesh"), ergative "-ek" on CamCraft/Wire Contour, "ditu" agreement, and the G03 clause.
+- 809aaedb: "Saretagaren alderdiak" -> "Saretaren alderdiek" (correct genitive and ergative plural).
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 675 uses, 498 ok, 81 declared another sense, 96 violations.
+
+This is not a native review. Tokens and time were not recorded.

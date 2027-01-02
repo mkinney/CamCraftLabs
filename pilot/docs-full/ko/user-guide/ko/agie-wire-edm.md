@@ -20,7 +20,9 @@ CamCraft는 공칭 윤곽, 리소스 매니페스트, 피스 스크립트를 직
 
 관통 개구부가 하나이고, 양쪽 끝면이 평면이며, 벽이 수직인 20 mm 두께의 남기는 판을 사용합니다. 다른 판 두께는 거부됩니다. 컨트롤에서는 다이 사이클을 20 mm에서만 확인했습니다. Wire Contour의 **Geometry** 탭에서 **Edges**를 선택하고, 개구부 위쪽 테두리의 모서리선 하나를 두 번 클릭하여 테두리 전체를 선택하거나, 연결된 모서리선을 Ctrl+클릭 또는 Shift+클릭으로 하나씩 선택합니다. 와이어 쪽을 **Die**로 설정하고, 분리된 슬러그를 셋업이 받치는 경우 **Freed piece captured**를 설정합니다. CamCraft는 선택한 테두리를 판의 전체 높이 개구부와 비교합니다. 막힌 포켓, 바깥쪽 모서리선 또는 불완전한 테두리는 거부됩니다.
 
-개구부는 볼록해야 합니다. 컨트롤은 다이를 개구부 안쪽으로 오프셋하므로 개구부의 각 모서리는 판의 안쪽 모서리입니다. 20 mm 행의 황삭 오프셋(0.245 mm)이 공칭 꼭짓점에 0.002 mm를 초과하여 남기는 모서리는 검사를 통과하지 못합니다. 직각 모서리는 통과하지 못합니다. 예제의 각진 양 끝처럼 미세한 패싯은 통과합니다. 각 벽과 소재 가장자리 사이에 판과 소재를 0.4 mm 이상 남기십시오.
+솔리드(STEP 모델)의 둥근 모서리는 원호로 기록됩니다. CamCraft는 Wire Contour와 마찬가지로 모델의 메시에서 각 원호를 다시 읽으며, ISO 객체에는 개구부 도면과 같은 `G03` 블록이 있습니다. 그러면 **직선과 원호로 이루어진 DXF 체인의 다이 개구부**의 조건이 적용됩니다. 원호를 기록할 수 없으면 CamCraft는 패싯을 직선 벽으로 사용하고, 거부 시 원호를 기록하지 않은 이유도 알려 줍니다.
+
+직선 벽의 개구부는 볼록해야 합니다. 컨트롤은 다이를 개구부 안쪽으로 오프셋하므로 개구부의 각 모서리는 판의 안쪽 모서리입니다. 20 mm 행의 황삭 오프셋(0.245 mm)이 공칭 꼭짓점에 0.002 mm를 초과하여 남기는 모서리는 검사를 통과하지 못합니다. 직각 모서리는 통과하지 못합니다. 메시의 패싯은 예제의 각진 양 끝처럼, 황삭 모서리를 서로 떨어뜨려 유지할 만큼 충분히 길면 통과합니다. 각 벽과 소재 가장자리 사이에 판과 소재를 0.4 mm 이상 남기십시오.
 
 2 mm 와이어 삽입 구멍 전체를 개구부 안에 배치합니다. CamCraft는 구멍에서 리드가 3 mm 이상이고 수직 진입점 양쪽에 직선 벽이 각각 3 mm 이상 있는 가장 가까운 직선 벽으로 진입합니다. 진입점은 다른 모든 벽에서 0.4 mm 이상 떨어져 있습니다. ISO 오브젝트는 진입점에서부터 반시계 방향으로 공칭 개구부를 나열하며, 셋업 스크립트는 다이 쪽(`c_die`)을 명시합니다.
 
@@ -211,4 +213,4 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-d
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ko&commit=bd18d80c222137b0524f2539fe69a41881d2aeb4).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ko&commit=485ba2026fa8702e87091060be95f53cab10e857) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ko&commit=485ba2026fa8702e87091060be95f53cab10e857).

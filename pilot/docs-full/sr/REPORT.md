@@ -655,3 +655,26 @@ Class B:
 Open for a native reader: A hole is *рупа* and *отвор*. *Лежиште* for the seat of a fixture.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Third run (2026-12-30)
+
+CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0) and `d4955b89a2`. The run refreshed `docs/user-guide` only: the wire EDM page (`agie-wire-edm.md`) has one new paragraph (the round corners of a STEP solid are written as arcs) and one changed one (an opening of straight walls must be convex, and the facets of a mesh pass when they are long enough). `plan` gave the 2 segments of this page; every other paragraph is as it was. The pages are built from `d4955b89a2`, and the count after the run shows 0 pages behind for this language.
+
+1. Draft by qwen4 (labs-q1610-qwen4), with the rules of the language and the old translation of each paragraph.
+2. The tool's checks: `apply` (tokens, numbers, code, links, glossary), then `build` and `check`: 0 page errors, 0 segments missing.
+3. Meaning read by the agent of the run, each translation beside the English. The final pass found the ending of the kept last sentence changed ("ивице припремака" for the old "ивице припремка"); the old ending was restored, and the page rebuilt.
+4. No glossary flag in the segments of this run, and no new word decision, so `rules.d/sr.md` is unchanged.
+
+This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/sr.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 6c595ab1: fixed plural "као луци" -> "као лукови" and word order "исте блокове `G03`".
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 0 uses, 0 ok, 0 declared another sense, 0 violations.
+
+This is not a native review. Tokens and time were not recorded.
