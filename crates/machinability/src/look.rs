@@ -173,9 +173,9 @@ impl<'a> Look<'a> {
         open.sort_unstable();
         open.dedup();
         let blocked = is_stop(&hits);
-        let sharp = || corners::sharp(&self.rules, self.brep, &self.mesh, &acc, &s);
+        let set = acc.setups(self.brep, &s);
+        let sharp = || corners::sharp(&self.rules, self.brep, &self.mesh, &acc, &s, &set);
         let loose = || {
-            let set = acc.setups(self.brep, &s);
             let plan = plan::plan(self.brep, &self.mesh, &acc, &set, &s);
             hold::check(&self.rules, self.brep, &plan, &s)
         };

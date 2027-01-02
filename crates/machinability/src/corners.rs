@@ -66,12 +66,33 @@ fn sharp_edge(brep: &Brep, e: &Edge) -> Option<[Wall; 2]> {
     inside.then_some(walls)
 }
 
+/// The direction indices a corner counts for: the chosen setups, or every direction of the settings
+/// when no setup was chosen (CamCraftLabs#1663). A corner counts only for a side that a setup uses,
+/// so more sides to choose from never make a part worse.
+fn chosen(setups: &[usize], directions: &[V]) -> Vec<usize> {
+    if setups.is_empty() {
+        return (0..directions.len()).collect();
+    }
+    setups
+        .iter()
+        .filter_map(|&k| (k < directions.len()).then_some(k))
+        .collect()
+}
+
 /// The sharp inside corners: a concave edge that runs along a tool axis, with the void closed on at
 /// least three sides across that axis, or with no tool from a side that can cut it
 /// (CamCraftLabs#1356), where the smallest tool leaves more than a slight bend has (cornerjudge.rs).
-fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
+fn sharp_corners(
+    brep: &Brep,
+    mesh: &Mesh,
+    acc: &Access,
+    s: &Settings,
+    setups: &[usize],
+) -> Vec<Corner> {
     let mut out = Vec::new();
     let frame = Stand::new(brep, &s.directions).frame();
+    let dirs = chosen(setups, &s.directions);
+    let sides: Vec<V> = dirs.iter().map(|&k| s.directions[k]).collect();
     let mut rooms = None;
     // How much of each face a tool reaches, for each direction that a corner asks about.
     let reach: Vec<OnceCell<Vec<f64>>> = s.directions.iter().map(|_| OnceCell::new()).collect();
@@ -86,22 +107,23 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
         let (fa, fb) = (e.faces[0], e.faces[1]);
         let d = edge_dir(e);
         let along = |t: &V| dot(*t, d).abs() > 0.9999;
-        if !s.directions.iter().any(along) {
+        if !sides.iter().any(along) {
             continue;
         }
         let [na, nb] = walls.map(|w| w.normal);
         let rooms = rooms.get_or_insert_with(|| Rooms::new(brep));
         // A tool from the first of these directions decides when it reaches both walls.
-        let first = s.directions.iter().position(along);
-        let own = || first.is_some_and(|k| reached(k, [fa, fb]));
+        let first = sides.iter().position(along);
+        let own = || first.is_some_and(|j| reached(dirs[j], [fa, fb]));
         // A slight bend is none, open or closed (CamCraftLabs#1636).
         let Some(bend) = judge(rooms, e, &walls, s.tool_min_radius, own) else {
             continue;
         };
         // The corner counts for a direction that runs along the edge and that reaches both walls, or
         // the two that the tool touches: it has no room in front of a tiny flat in a narrow corner.
-        let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
-            along(t) && (reached(*k, [fa, fb]) || bend.short.is_some_and(|f| reached(*k, f)))
+        let Some((_, axis)) = sides.iter().enumerate().find(|(j, t)| {
+            along(t)
+                && (reached(dirs[*j], [fa, fb]) || bend.short.is_some_and(|f| reached(dirs[*j], f)))
         }) else {
             continue;
         };
@@ -129,16 +151,27 @@ fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Co
 /// The findings of the sharp inside corners. In a design with several bodies each body is also
 /// looked at alone: a key that stands in its pocket hides the corners it has to fit into, and the
 /// pocket is milled without it (CamCraftLabs#1285).
-pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
-    let mut found = sharp_corners(brep, mesh, acc, s);
+pub fn sharp(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    acc: &Access,
+    s: &Settings,
+    setups: &[usize],
+) -> Vec<Hit> {
+    let mut found = sharp_corners(brep, mesh, acc, s, setups);
     let all = bodies::bodies(brep);
     // The mesh of each body with a corner, for the advice.
     let mut alone: Vec<Option<Mesh>> = (0..all.count).map(|_| None).collect();
     if all.count > 1 {
+        let sides: Vec<V> = chosen(setups, &s.directions)
+            .iter()
+            .map(|&k| s.directions[k])
+            .collect();
         let body = |e: &Edge| e.faces.first().and_then(|f| all.of.get(*f)).copied();
         let along = |e: &Edge| {
             let d = edge_dir(e);
-            s.directions.iter().any(|t| dot(*t, d).abs() > 0.9999)
+            sides.iter().any(|t| dot(*t, d).abs() > 0.9999)
         };
         for (k, slot) in alone.iter_mut().enumerate() {
             let edges: Vec<usize> = (0..brep.edges.len())
@@ -156,7 +189,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
             let mesh = Mesh::from_brep(&part);
             if hidden {
                 let acc = access::compute(&part, &mesh, s);
-                for (i, axis) in sharp_corners(&part, &mesh, &acc, s) {
+                for (i, axis) in sharp_corners(&part, &mesh, &acc, s, setups) {
                     if let Some(i) = edges.get(i).filter(|i| !found.iter().any(|(j, _)| j == *i)) {
                         found.push((*i, axis));
                     }
@@ -219,7 +252,9 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
 
 /// True when an allowed direction across the edge lets an end mill cut the corner sharp: the
 /// square end of the tool fits between the two walls with its tip on the edge, and the whole
-/// width of the smallest tool is free, at a quarter, a half and three quarters of the edge.
+/// width of the smallest tool is free, at a quarter, a half and three quarters of the edge. An
+/// offered side counts here even when no setup uses it (CamCraftLabs#1663): the machine can come
+/// from any side it is offered, to cut a corner open from the side.
 fn cut_from_a_side(mesh: &Mesh, e: &Edge, na: V, nb: V, s: &Settings) -> bool {
     // About 1 degree, as a wall counts in access.rs.
     const LEAN: f64 = 0.02;
