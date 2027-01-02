@@ -1,1 +1,0 @@
-- Changed: a hole of 2.5 mm or more is no longer called small. From 2.5 down to 1 mm it is a note, and under 1 mm it is costly, whatever its depth and material (CamCraftLabs#1617).

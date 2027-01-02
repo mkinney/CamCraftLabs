@@ -103,20 +103,22 @@ The two pictures of the install are older than the plugin: the install screen is
 3. Click **Check part**. The dialog **Settings** opens (material, coolant, tool directions, smallest
    tool radius, stock, machine, and whether a steel part is hardened after machining); the defaults
    are fine for a first try, and the next time it shows what you chose. Click **Apply**. Then the
-   **Machinability** panel opens on the right with the score, the verdict, the setups and the
-   findings. If the list is cut off, make the panel taller, or close or fold a panel that stands
-   beside it in the same column.
-4. The tab **Fix** shows one problem at a time, and **Fix this** does what its text says. The tab **All**
-   has the whole list: click a finding to select its faces in the model. For a sharp inside corner,
-   **Fix chosen** rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
-   has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
-   past the corner instead. For a hole or a
-   small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,
-   **Smaller common drill**, **Larger common drill** and **Grow the radius to the tool** fix the
-   chosen row, each also as one step that **Undo** takes back. For a round on an outside edge,
+   **Machinability** panel opens on the right with one answer on top, for example "Can't be made yet".
+   The tab **Fix** goes through the problems one step at a time: **Fix this** does the step, and
+   **Why?** gives the reason. The tab **All** has every finding, the score and the setups; for a part
+   that cannot be made from the top, **Try the other sides** there says how to rotate it. If the list
+   is cut off, make the panel taller, or close or fold a panel that stands beside it in the
+   same column.
+4. In the tab **All**, click a finding to select its faces in the model. For a sharp inside corner,
+   **Fix chosen** rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a
+   square part has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a
+   small round past the corner instead: click that line under the finding, then **Fix chosen**. For a
+   hole or a small inside radius, **Fix chosen** can do **Make it a through hole**, **Shorten the
+   hole**, **Smaller common drill**, **Larger common drill** or **Grow the radius to the tool**, each
+   also as one step that **Undo** takes back. For a round on an outside edge,
    **Chamfer instead of the round** makes it a 45° chamfer of the same width; for a deep narrow
    slot, **Widen to a common cutter** moves its walls back to the next common end mill size. A
-   button that cannot work on the chosen row is grey, and the text under the list says why.
+   button that cannot work on the chosen row is grey, and the text above the list says why.
 5. When the rating proposes threads for tap drill holes ("looks like a tap drill for M5 x 0.8"),
    **Confirm threads** in the ribbon of the workspace **Machinability** keeps them in the design and
    rates again, with those holes checked as threads. That ribbon also has **Settings**, **Edit
@@ -126,8 +128,18 @@ The two pictures of the install are older than the plugin: the install screen is
    first speed and feed, and what to measure. It also saves a page to print,
    `machinability-make-it.html`. It is advice: run the program in the air first.
 
-After you change the design, the panel says the rating is out of date: click **Check part**. The
-full guide, with every button and setting, is
+The plugin's texts in every language but English (**Settings** > **Language**) are machine translations
+that no native speaker has reviewed, the safety lines included; the English text counts.
+
+**Click Check part yourself after each change of the design.** When you move a hole, a slot or a pocket
+inside the part, the panel does not see it: the old answer stays, "Ready to make" too, although the part
+can now have a problem. After a change of a body's volume, area or outside size the panel says "Not
+checked yet".
+
+The plugin can miss a problem. The most important places that we know of stand first in the notes of
+version 0.8.0, in the [changelog](CHANGELOG.md).
+
+The full guide, with every button and setting, is
 [docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
 in CamCraftLabs.
 

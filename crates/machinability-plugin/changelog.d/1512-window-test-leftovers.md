@@ -1,7 +1,0 @@
-- The status after a fix counts places and steps in one sentence ("Fixed. 9 places to fix in 2 steps (was 17).").
-- The status under the counts names the tab Fix when the blue faces mark the step shown, and says until when they stay.
-- The lines of the tab All stand under their step's number, and say "or fix it now" when the tab Fix has a button for the finding.
-- **Save the log to a file** names the plugin's work folder until an export has named one.
-- The rating of a design with more than one body says that all its bodies are checked as one part.
-- The **Fix corners** dialog says where the finding number stands, and the finish field of Edit intent says what it keeps. The titles of the fields are short enough for the dialog, and Rate no longer speaks of a "Rating results panel".
-- The log and the report are named with the file first and the folder after it in brackets, so a long folder does not push the file name out of sight.

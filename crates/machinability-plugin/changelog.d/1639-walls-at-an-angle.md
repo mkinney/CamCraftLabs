@@ -1,1 +1,0 @@
-- An upright wall at an angle in plan is no longer called an odd angle that needs a tilted part (CamCraftLabs#1639): the side of any end mill cuts it. A wall that leans from the tool, a wall with something over it and a hole in a wall at an angle in plan keep their note. The walls of a narrow V are upright walls too.

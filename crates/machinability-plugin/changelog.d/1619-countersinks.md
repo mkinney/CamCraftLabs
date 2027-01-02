@@ -1,1 +1,0 @@
-- Fixed: a countersink of 60, 82, 90, 100 or 120 degrees is no longer called a chamfer at an odd angle: its angle is that of the cone itself, and it is called a countersink. The point that a drill leaves in a blind hole is no chamfer either (CamCraftLabs#1619). A blind hole that ends in a cone which no common drill leaves (under 90 or over 140 degrees) has a finding of its own.

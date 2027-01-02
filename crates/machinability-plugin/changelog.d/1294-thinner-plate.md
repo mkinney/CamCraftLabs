@@ -1,1 +1,0 @@
-- New hint for the first setup: a flat part that is only just thicker than a plate that dealers have is told the height at which the thinner plate is enough, in metric and inch sizes (CamCraftLabs#1294). It speaks for 6061, and with inch sizes for 7075, 2024 and A36 steel. It costs no points.
