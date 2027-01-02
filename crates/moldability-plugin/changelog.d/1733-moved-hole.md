@@ -1,0 +1,1 @@
+- A hole, a boss or a pocket that you move inside the part after a check is now seen: the panel says that the check is out of date. 0.4.1 and older kept the old answer. Still not seen is a move that is even on both sides, such as two equal holes that go apart by the same amount: press **Check part** yourself after such a change (CamCraftLabs#1733).

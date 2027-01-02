@@ -131,10 +131,10 @@ The two pictures of the install are older than the plugin: the install screen is
 The plugin's texts in every language but English (**Settings** > **Language**) are machine translations
 that no native speaker has reviewed, the safety lines included; the English text counts.
 
-**Click Check part yourself after each change of the design.** When you move a hole, a slot or a pocket
-inside the part, the panel does not see it: the old answer stays, "Ready to make" too, although the part
-can now have a problem. After a change of a body's volume, area or outside size the panel says "Not
-checked yet".
+**Click Check part yourself after each change of the design.** After most changes the panel says "Not
+checked yet", but not after each one. When you move two equal holes apart by the same amount, or turn a
+bolt circle around its middle, the old answer stays, "Ready to make" too, although the part can now have
+a problem. Version 0.8.0 and older do not see any hole, slot or pocket that you move inside the part.
 
 The plugin can miss a problem. The most important places that we know of stand first in the notes of
 version 0.8.0, in the [changelog](CHANGELOG.md).

@@ -15,8 +15,9 @@ made yet". The tab **Fix** goes through the problems one step at a time. The tab
 then the score and each setup with how it holds the part.
 **Edit intent** keeps the material, machine and stock in the design, so every later rating uses them.
 
-**Click Check part again after each change of the design.** The panel does not see a hole, a slot or a
-pocket that you move inside the part: the old answer stays, "Ready to make" too.
+**Click Check part again after each change of the design.** The panel does not see each change: when you
+move two equal holes apart by the same amount, the old answer stays, "Ready to make" too. Version 0.8.0
+and older do not see any hole, slot or pocket that you move inside the part.
 
 ![A block part rated 0 of 100, impossible on 3-axis as designed, with its one setup and the findings that cost the most points first](docs/images/05-rated-score-and-findings.png)
 

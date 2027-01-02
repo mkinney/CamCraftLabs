@@ -1,13 +1,15 @@
 //! Is the panel's rating the design as it is now? (CamCraftLabs#310). A rating is kept in the
 //! plugin's user storage with the design's token and the design's shape: each body's name,
-//! volume, area and bounding box from SolidCraft's read-only `inspect.measure`. The token alone
+//! volume, area, centre of mass and bounding box from SolidCraft's read-only `inspect.measure`. The token alone
 //! cannot say it: SolidCraft gives the design a fresh token on every committed edit call, and
 //! the plugin's own `rate` and row-click (`show`) entries are edit calls, so the token stored at
 //! rating time can be out of date without any change of shape (SolidCraft 0.60.2
 //! `docs/plugins.md`, "Design revisions and notifications"). The shape decides: a row click or
 //! any other call that leaves the bodies as they were never makes a rating stale; a change of
-//! geometry that changes a body's volume, area or bounding box does (moving a slot inside a body
-//! may change none of them). The shape is kept as a short text, its fingerprint: the listener
+//! geometry that changes one of these measures does. A hole, a slot or a pocket that is moved inside a body
+//! changes only the centre of mass (CamCraftLabs#1733); a move that is even on both sides of it, as of two
+//! equal holes that go apart by the same amount, changes none of them and is not seen. The shape is kept
+//! as a short text, its fingerprint: the listener
 //! must compare it within SolidCraft's fixed listener budget (CamCraftLabs#384, listen.rs).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
@@ -31,6 +33,9 @@ struct Body {
     volume_mm3: Option<f64>,
     #[serde(default)]
     area_mm2: Option<f64>,
+    /// Exact, in mm; none for a body that is not closed.
+    #[serde(default)]
+    center_of_mass: Option<[Option<f64>; 3]>,
     #[serde(default)]
     bbox: Option<Bbox>,
 }
@@ -43,18 +48,25 @@ struct Bbox {
     max: Vec<Option<f64>>,
 }
 
-/// A measure rounded so that the same shape always gives the same text: 1e-4 mm, mm^2, mm^3,
-/// written as a whole number of those units; `-` for no number.
-fn q(out: &mut String, x: Option<f64>) {
+/// The steps of a millimetre (mm^2, mm^3) that a measure is rounded to.
+const STEPS: f64 = 1e4;
+
+/// The steps of a millimetre that the centre of mass is rounded to. A small hole moves the centre of a
+/// large plate by little: a D2 hole that goes 0.01 mm aside in a plate of 200 x 200 mm by 8e-7 mm.
+const CENTRE_STEPS: f64 = 1e7;
+
+/// A measure rounded so that the same shape always gives the same text: a whole number of `steps` of a
+/// unit; `-` for no number.
+fn q(out: &mut String, x: Option<f64>, steps: f64) {
     match x {
-        Some(x) if x.is_finite() => out.push_str(&((x * 1e4).round() as i64).to_string()),
+        Some(x) if x.is_finite() => out.push_str(&((x * steps).round() as i64).to_string()),
         _ => out.push('-'),
     }
     out.push(',');
 }
 
 /// The design's shape from the reply text of `inspect.measure` (no `names_only`): for each body
-/// its name, volume, area and bounding box, rounded, in one line. The fixture bodies the plugin
+/// its name, volume, area, centre of mass and bounding box, rounded, in one line. The fixture bodies the plugin
 /// draws (CamCraftLabs#1085, `machinability::jaws::prefix`) are not the design's shape: drawing
 /// the jaws or taking them away never makes a rating stale. `None` when the reply has no
 /// bodies list. Two designs have the same fingerprint exactly when they have the same shape.
@@ -95,11 +107,14 @@ pub fn shape(measure: &str) -> Option<Shape> {
         };
         out.push_str(&serde_json::to_string(&b.name).ok()?);
         out.push(':');
-        q(out, b.volume_mm3);
-        q(out, b.area_mm2);
+        q(out, b.volume_mm3, STEPS);
+        q(out, b.area_mm2, STEPS);
+        for x in b.center_of_mass.iter().flatten() {
+            q(out, *x, CENTRE_STEPS);
+        }
         if let Some(bbox) = &b.bbox {
             for x in bbox.min.iter().chain(&bbox.max) {
-                q(out, *x);
+                q(out, *x, STEPS);
             }
         }
         out.push(';');
