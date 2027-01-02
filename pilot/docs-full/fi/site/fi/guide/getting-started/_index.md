@@ -9,8 +9,6 @@ weight = 1
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/_index.md>.
 
-> Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
-
 [Asenna CamCraft](@/guide/getting-started/install.md)\
 Seuraa sitten ohjeita:\
 [Ensimmäinen käyttökerta](@/guide/getting-started/first-run.md) mallin tuonnista tarkistettuun ohjelmaan,\

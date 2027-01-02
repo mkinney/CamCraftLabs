@@ -4,7 +4,7 @@
 {"hash": "d0db8b5e364b6989", "source": "Options", "text": "Valitsimet", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "8e37953d23daca5f", "source": "Value", "text": "Arvo", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "b86ad17151ebe272", "source": "Environment variable", "text": "Ympäristömuuttuja", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "c74ea9dc9cd25b58", "source": "What it does", "text": "Mitä se tekee", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "c74ea9dc9cd25b58", "source": "What it does", "text": "Mitä se tekee", "model": "Claude Sonnet draft (Opus for refused), page read CamCraftLabs#1746", "date": "2027-01-02", "reviewed": "yes", "other_sense": []}
 {"hash": "140bedbf9c3f6d56", "source": "none", "text": "ei mitään", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "b4dc66dde806261b", "source": "off", "text": "pois", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "e0f66aec6e1f04d4", "source": "Print the help text and exit.", "text": "Tulosta ohjeteksti ja lopeta.", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": ["exit"]}

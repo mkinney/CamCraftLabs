@@ -658,3 +658,21 @@ Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed
 Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 553 uses, 469 ok, 71 declared another sense, 13 violations.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Five pages read by a native reader (2027-01-02)
+
+The same native reader read five pages at the Labs commit `e0733433f5` and says that they are good. `page_read.py` marked their
+segments as reviewed; no text changed, and none had changed since that commit.
+
+| Page | Issue | Segments | Marked now | Reviewed before |
+|---|---|---|---|---|
+| `_index.md` | CamCraftLabs#1744 | 4 | 4 | 0 |
+| `guide/_index.md` | CamCraftLabs#1745 | 12 | 12 | 0 |
+| `guide/model-to-machine.md` | CamCraftLabs#1746 | 261 | 255 | 6 |
+| `guide/getting-started/_index.md` | CamCraftLabs#1747 | 3 | 2 | 1 |
+| `guide/getting-started/install.md` | CamCraftLabs#1748 | 48 | 48 | 0 |
+
+**Not marked.** The descriptions in the front matter of the last four pages: the Labs page does not show them, so the reader has
+not seen them.
+
+Check of `site/content`: 0 page errors, 0 segments missing; glossary as before (350 violations).

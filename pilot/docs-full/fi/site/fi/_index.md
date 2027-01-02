@@ -8,8 +8,6 @@ template = "index.html"
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/_index.md>.
 
-> Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
-
 CamCraft on CAM-ohjelma: tuot 3D-mallin, kuvaat aihion, työkappaleen nollapisteen ja työkalut, lisäät koneistustyövaiheet ja tuotat postprosessorilla NC-ohjelman (G-koodin) jyrsinkoneellesi tai sorvillesi. Se toimii Windowsissa, Linuxissa ja macOS:ssä, ja se on kirjoitettu Rustilla.
 
 Jokainen työstörata tarkistetaan kappaletta, aihiota, kappaleen kiinnitysvälineitä ja konetta vasten ennen kuin se voidaan ajaa postprosessorilla. Kun CamCraft ei pysty osoittamaan, että ohjelma on turvallinen, se kieltäytyy kirjoittamasta sitä ja kertoo syyn.

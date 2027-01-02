@@ -40,11 +40,12 @@ def old_site(pg: fl.FullPage) -> str:
     return dl.site_dir(dl.CAMCRAFT, pg.lang, pg.path)
 
 
-def page(lang: str, title: str, english: str, banner: str, review: list[tuple[str, str]], old: str, new: str, commit: str) -> str:
+def page(lang: str, title: str, english: str, banner: str, review: list[tuple[str, str]], old: str, new: str, commit: str,
+         read: str = "") -> str:
     """The page at OLD that sends the browser to NEW. LANG: the language of TITLE. REVIEW: (language, "not natively
-    reviewed" in it); none when a native speaker has reviewed all of it."""
+    reviewed" in it); none when a native speaker had read all of it on the day READ."""
     href = escape(dl.relative(f"{new}/", old))
-    lines = "".join(f'<p class="docs-full-review" lang="{tag}">{escape(words)}</p>\n' for tag, words in review)
+    lines = "".join(f'<p class="docs-full-review" lang="{tag}">{escape(words)}</p>\n' for tag, words in review) or rv.line(lang, read)
     html = "\n".join([
         banner, fp.unofficial(), f'<h1>{escape(title)}</h1>\n{lines}<p lang="en">This page is now a part of the '
         f'full CamCraft guide:</p>\n<p class="docs-big"><a href="{href}">{escape(title)}</a></p>',
@@ -70,17 +71,18 @@ def forward(out: Path, pages: list[fl.FullPage], commit: str) -> set[str]:
         site = old_site(pg)
         if pg.part == "user-guide" and site in old:
             html = page(pg.lang, pg.title, pg.english, dl.banner_html(pg.banner, [pg.lang], site),
-                        review(pg.lang, [pg], fl.NOTICE_EN), site, pg.site, commit)
-            dl.write(out, site, rv.mark(html, pg.reviewed))
+                        review(pg.lang, [pg], fl.NOTICE_EN), site, pg.site, commit, pg.read)
+            dl.write(out, site, rv.mark(html, pg.read))
             moved.add(site)
     langs = [lang for lang in dl.LANGS if f"{OLD}/{lang}" in old]
     for lang in langs:
         site = f"{OLD}/{lang}"
         if all(s in moved for s in old if s.startswith(site + "/")):
             mine = [pg for pg in pages if pg.lang == lang]
+            read = max(pg.read for pg in mine) if all(pg.read for pg in mine) else ""
             html = page(lang, f"CamCraft: {dl.LANGS[lang]}", fl.REPO, fp.home_banner(pages, [lang], site),
-                        review(lang, mine, f"Machine translated. {fp.review(mine)}"), site, f"{fl.SITE}/{lang}", commit)
-            dl.write(out, site, rv.mark(html, all(pg.reviewed for pg in mine)))
+                        review(lang, mine, f"Machine translated. {fp.review(mine)}"), site, f"{fl.SITE}/{lang}", commit, read)
+            dl.write(out, site, rv.mark(html, read))
             moved.add(site)
     if langs and all(f"{OLD}/{lang}" in moved for lang in langs):
         dl.write(out, OLD, page("en", "The CamCraft guide", fl.REPO, fp.home_banner(pages, [], OLD),

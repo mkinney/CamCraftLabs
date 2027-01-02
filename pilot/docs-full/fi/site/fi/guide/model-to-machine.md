@@ -8,8 +8,6 @@ weight = 0
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/model-to-machine.md>.
 
-> Tämä sivu on konekäännös. Yksikään äidinkielinen puhuja ei ole vielä tarkistanut sitä. Jos se poikkeaa englanninkielisestä sivusta, englanninkielinen sivu on oikeassa.
-
 Tämä sivu vastaa kysymyksiin, joita uudet käyttäjät esittävät ensimmäisinä. Mikä on postprosessori? Miten se eroaa konetiedostosta? Mikä postprosessori sopii ohjaukselleni? Minkä tiedoston tuon CAD-ohjelmastani? Mihin 3D-tulostus sijoittuu? Jokaisessa osiossa on linkki sivulle, jolla asia kerrotaan tarkemmin.
 
 <a id="the-five-steps"></a>

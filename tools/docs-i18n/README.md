@@ -163,7 +163,7 @@ paths are refused; see [memory path recovery](../../docs/tools/docs-i18n-memory-
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment (duplicate field names are refused, including escaped spellings of the same name; diagnostics quote and escape the field name): `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; `apply` never replaces such a segment. A page with an unreviewed segment has a "machine translation"
-notice.
+notice. With `--target labs` a description in the front matter does not count for that: the preview does not show it.
 
 Memory loading refuses malformed JSON and invalid field types with the filename and line number. Text fields must be
 strings; `other_sense` must be a list of strings. Refused input is left unchanged.
@@ -200,6 +200,11 @@ built from.
 - `--segment ID` names the paragraph when the text of the issue finds none or more than one; the command lists ids.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.
+
+### A page that a reader found good
+
+[page_read.py](page_read.py) marks each segment of a page that a native speaker has read, in one step, and prints the segments that
+changed since ([when and how](../../docs/docs-previews.md#a-page-that-a-native-speaker-has-read)). It changes no text.
 
 ### Report a wrong translation
 

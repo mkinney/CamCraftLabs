@@ -105,7 +105,10 @@ def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str, links: dr.Li
     paras, _, foot = parsed[id(pg)]
     p, here = pg.project, pg.site
     article = links.put(dl.render(pg, links.text, pages, here)[0])
-    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, dl.unofficial([p], len(here.split("/"))),
+    read, about = rv.day(links), dl.unofficial([p], len(here.split("/")))
+    if read:  # then the notice does not say that no one has
+        about = about.replace("no one has reviewed it, and the English", "the English") + rv.line(pg.lang, read)
+    html = "\n".join([dl.banner_html(paras, [pg.lang], here) + late, about,
                       nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here),
                       f"<article>\n{article}\n</article>", footer(foot, here)])
     return dl.shell(pg.lang, f"{pg.title} ({p.title}, {pg.lang}, unofficial translation)", p.official(pg.path),
@@ -190,8 +193,8 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str,
     about = ["<h2>About these pages</h2>",
              "<p>CamCraft Labs tries a translation pipeline "
              f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on '
-             "CamCraft's guide and on pages of the SolidCraft book. A model translated them; no one has reviewed them "
-             "yet. They are here so that readers of these languages can say what is wrong: a flag after each paragraph "
+             "CamCraft's guide and on pages of the SolidCraft book. A model translated them; no native speaker has "
+             "reviewed most of them yet. They are here so that readers of these languages can say what is wrong: a flag after each paragraph "
              'opens an issue form in the Labs repository. <a href="review/">The state of each language, for '
              "reviewers</a>.</p>",
              "<p>The official documentation is in English: "
@@ -257,7 +260,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
     for pg in pages:
         links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
         late = behind.notice(pg, commits[pg.project.name])
-        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links, late), rv.complete(links.segments)))
+        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links, late), rv.day(links)))
         written.append(pg.site)
         state = states[pg.project.name, pg.lang]
         state.pages += 1
