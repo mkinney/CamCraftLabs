@@ -596,3 +596,27 @@ The same words in 11 other segments were changed by an agent, and these are **no
 **Left as they were.** *Sana* for a word with one other letter and its value (F, S, O, P, Q, H, D, A, B, C, X), for EDM, axis and taper
 words, for the words of an option and for a word of the language: the reader has not said that *koodi* fits there. *Reitti* where it is a
 way through space, such as a tool that feeds back out the same way.
+
+## More corrections of the same native reader (2027-01-01)
+
+Three more segments have the reader's text and are marked as reviewed:
+
+- CamCraftLabs#1719, `guide/model-to-machine.md`: *ohjelman ylätunniste* for *ohjelman alku*, *jäähdytys* for *lastuamisneste*. The
+  sentence is word for word, so it has *sanat* again, where an agent had put *koodit* after CamCraftLabs#1714.
+- CamCraftLabs#1721, `guide/getting-started/_index.md`: a long paragraph in lines. Only the full stop at its end was added, and
+  the empty line after the first line is a line break: the page keeps its one paragraph.
+- CamCraftLabs#1713, `guide/model-to-machine.md`: the reader answered that the button name **Show work envelope** stays. So the text is
+  the one that was there.
+
+The same words in 30 other segments were changed by an agent, and these are **not** marked as reviewed:
+
+- *ohjelman ylätunniste* for *otsikko*, *otsikkotiedot*, *otsake* and *alkuosa*, where the English is the header of an NC program (9).
+- *jäähdytys* for *lastuamisneste* and *jäähdytysneste*, where the English is the function, a setting, a code or what a machine has (23; two
+  segments have both words).
+
+**Left as they were.** *Lastuamisneste* where the fluid itself is meant: it reaches the tip, flushes chips or goes through the tool. *Otsikko*
+and *otsake* for the header of a file, a record, a list or a window. *Ohjelman alku* for "program start". The segment of
+CamCraftLabs#1715 has *alkutiedot* and *lastuamisneste*: it is the reader's own text.
+
+Check of `site/content`: 0 page errors, 0 segments missing; glossary: 8745 uses, 7132 ok, 1263 other sense, 350 violations. The three new
+violations are "cut": the check had taken *lastuamisneste* for *lastuaminen*.

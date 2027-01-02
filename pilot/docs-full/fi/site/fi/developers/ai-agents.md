@@ -116,7 +116,7 @@ Testikappaleet ovat arvokkaita: todelliset muodot löytävät todellisia vikoja.
 2. **Jos CNC-konettasi ei ole mukana**, avaa issue (tai kysy Discordissa) otsikolla `Machine: <make model>` ja ilmoita:
    - ohjaus ja sen versio (esimerkiksi ”Mach3”, ”LinuxCNC 2.9”, ”Fanuc 0i-MF”);
    - liikealueet X-, Y- ja Z-suunnassa sekä tuumat tai mm;
-   - karan pyörimisnopeuden alue, työkalunvaihtaja tai käsin tehtävät työkalunvaihdot, lastuamisneste, kosketusjärjestelmä;
+   - karan pyörimisnopeuden alue, työkalunvaihtaja tai käsin tehtävät työkalunvaihdot, jäähdytys, kosketusjärjestelmä;
    - mitä nollapisteen siirtoja käytät (G54...);
    - lyhyt ohjelma, jonka ohjauksen tiedetään hyväksyvän ja jonka olet kirjoittanut käsin tai ottanut ohjauksen käyttöohjeesta.
 3. **Ensimmäinen lastuaminen on koeajo ilmassa.** Aja jokainen uusi ohjelma kappaleen yläpuolella (tai ohjauksen simulaattorissa), ennen kuin lastuat metallia tai puuta, ja kerro, mitä ohjaus teki – hälytykset, rivi, jolle se pysähtyi, ja kaikki odottamaton.

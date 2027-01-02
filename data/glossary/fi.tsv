@@ -118,7 +118,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 116	component	one part or subassembly placed in an assembly	fi	kone-elin	IATE 1628630	medium	
 117	through	going all the way through the part	fi			needs book source	no termbase entry in the shop sense
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	fi			needs book source	no termbase entry in the shop sense
-119	program	the NC program the machine runs	fi	ohjelma	IATE 1757054	medium	
+119	program	the NC program the machine runs	fi	ohjelma	IATE 1757054	medium	a native reader writes ohjelman ylätunniste for the header of a program (CamCraftLabs#1719)
 120	collet	slotted sleeve that grips a tool or bar when tightened	fi	kiinnitysholkki	IATE 1629200	medium	
 121	flat pattern	unfolded flat shape of a sheet metal part	fi			needs book source	no termbase entry in the shop sense
 122	island	raised area inside a pocket that must not be cut	fi			needs book source	accepted entry has no term in this language
@@ -230,7 +230,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 228	dowel	precision pin for locating parts	fi	kohdistustappi	IATE 1594128	high	
 229	tool number	pocket/station number of a tool in the changer or turret	fi			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	fi			needs book source	accepted entry has no term in this language
-231	coolant	cutting fluid or air that cools and clears chips	fi	lastuamisneste	IATE 1629392	medium	
+231	coolant	cutting fluid or air that cools and clears chips	fi	lastuamisneste	IATE 1629392	medium	sense: the fluid itself; a native reader writes jäähdytys for the function, the setting or the code of the machine (CamCraftLabs#1719)
 232	overlap	how far a closed cut continues past its start	fi	limittyminen	IATE 1405353	high	
 233	adaptive	roughing strategy that keeps the tool engagement constant	fi			needs book source	no termbase entry in the shop sense
 234	cycle	a built-in control routine such as a drilling cycle	fi			needs book source	no termbase entry in the shop sense
