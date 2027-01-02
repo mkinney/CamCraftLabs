@@ -12,8 +12,9 @@ use crate::hit::face_list;
 use crate::sample::{WALL_OPPOSITE, dist, samples, spacing_for};
 use crate::silicone_check::Facts;
 use crate::silicone_liquid::size;
+use crate::topo::closest_on_triangle;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, Sample, Tri, V, add, cross, dot, scale};
+use machinability::geom::{Mesh, Sample, Tri, V, add, cross, dot, len, scale, sub};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -40,6 +41,72 @@ const FINE: f64 = 24.0;
 const FINE_ALL: f64 = 6000.0;
 /// A round hole fills like a gap between plates that is this much narrower: sqrt(32 / 12).
 const TUBE: f64 = 1.632_993_161_855_452;
+
+/// The same radius and the same axis, mm: a pin and its bore that differ by less touch.
+const SAME_MM: f64 = 1e-3;
+
+/// A cylinder face: its axis as a unit vector through `origin`, its radius, whether it is the
+/// wall of a hole, its tolerance, and `high`, how far its flats lie off the cylinder, mm: the
+/// height of the arc over the widest flat of its mesh.
+struct Round {
+    axis: V,
+    origin: V,
+    r: f64,
+    hole: bool,
+    tol: f64,
+    high: f64,
+}
+
+/// The cylinder faces of the part by their ids. One without an axis, an origin or a radius is
+/// left out, and is measured by its rays alone.
+fn rounds(mesh: &Mesh, brep: &Brep) -> BTreeMap<usize, Round> {
+    let round = |f: &machinability::brep::Face| {
+        let (axis, long) = (f.axis?, len(f.axis?));
+        let ok = f.kind == "cylinder" && long > 0.0;
+        ok.then_some(Round {
+            axis: scale(axis, 1.0 / long),
+            origin: f.origin?,
+            r: f.radius?,
+            hole: f.concave?,
+            tol: f.tolerance,
+            high: 0.0,
+        })
+    };
+    let each = brep.faces.iter().filter_map(|f| Some((f.id, round(f)?)));
+    let mut out: BTreeMap<usize, Round> = each.collect();
+    for t in &mesh.tris {
+        let Some(c) = out.get_mut(&t.face) else {
+            continue;
+        };
+        let across = |e: V| len(sub(e, scale(c.axis, dot(e, c.axis))));
+        let edges = [sub(t.b, t.a), sub(t.c, t.b), sub(t.a, t.c)];
+        let chord = edges.into_iter().map(across).fold(0.0, f64::max);
+        c.high = c
+            .high
+            .max(c.r - (c.r * c.r - chord * chord / 4.0).max(0.0).sqrt());
+    }
+    out
+}
+
+/// The width of the ring between a pin and a bore on one axis, mm: the radius of the bore less
+/// that of the pin, below zero for a press fit. None for two faces that are no such pair.
+fn ring(a: &Round, b: &Round) -> Option<f64> {
+    let slack = SAME_MM + a.tol + b.tol;
+    let apart = len(cross(sub(b.origin, a.origin), a.axis));
+    let one_axis = len(cross(a.axis, b.axis)) <= 1e-6 && apart <= slack;
+    let (bore, pin) = if a.hole { (a, b) } else { (b, a) };
+    (a.hole != b.hole && one_axis).then_some(bore.r - pin.r)
+}
+
+/// How near the mesh of `b` can lie to a point of the mesh of `a` when the two are a pin and its
+/// bore that touch, mm: the heights of the flats of both, their tolerances, and how far a press
+/// fit overlaps. None when they are no such joint: other axes, a ring that is open, or an
+/// overlap of more than those heights.
+fn joint(a: &Round, b: &Round) -> Option<f64> {
+    let (slack, flats) = (SAME_MM + a.tol + b.tol, a.high + b.high);
+    let d = ring(a, b).filter(|d| *d <= slack && *d >= -(flats + slack))?;
+    Some(flats + slack + d.min(0.0).abs())
+}
 
 /// The narrowest space of the part.
 #[derive(Debug, Clone, Serialize)]
@@ -134,8 +201,11 @@ fn fine_samples(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
 /// closed void is left out, and with `board_up` one that stands under the part and over the board
 /// too: its middle sees the part straight above and the board straight below, so it can lie in the
 /// space that the board closes. A hole that is open at the top sees no part above, and is kept.
-fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
+/// A sample of a pin or a bore that touches its mate is left out too ([`joint`]).
+fn rays(mesh: &Mesh, brep: &Brep, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
     let voids = void_tris(mesh);
+    let rounds = rounds(mesh, brep);
+    let highest = rounds.values().map(|c| c.high + c.tol).fold(0.0, f64::max);
     let mut out = Vec::new();
     for sm in fine_samples(mesh, spacing) {
         let from = add(sm.p, scale(sm.n, OFF_MM));
@@ -153,7 +223,26 @@ fn rays(mesh: &Mesh, spacing: f64, board_up: Option<V>) -> Vec<Ray> {
         if !voids.is_empty() && own.is_none_or(|own| voids.contains(&own)) {
             continue;
         }
-        let mm = t + OFF_MM;
+        // A sample of a pin or a bore whose mate lies as near as the flats of the two meshes
+        // allow is of a joint that touches, also when the two meshes are the same.
+        let round = rounds.get(&sm.face);
+        let mate = |t: &Tri, _: f64| {
+            let reach = round
+                .zip(rounds.get(&t.face))
+                .and_then(|(a, b)| joint(a, b));
+            let near = dist(sm.p, closest_on_triangle(sm.p, t.a, t.b, t.c));
+            reach.filter(|r| near <= *r).map_or(f64::INFINITY, |_| near)
+        };
+        let within = |a: &Round| 2.0 * (a.high + a.tol + highest + SAME_MM);
+        if round.is_some_and(|a| mesh.nearest(sm.p, within(a), None, mate).is_some()) {
+            continue;
+        }
+        // The ring between a pin and a bore on one axis is as wide as their radii say, which is
+        // nearer the truth than a ray between the flats of two meshes.
+        let ring = round
+            .zip(rounds.get(&tri.face))
+            .and_then(|(a, b)| ring(a, b));
+        let mm = ring.filter(|d| *d > 0.0).unwrap_or(t + OFF_MM);
         let middle = add(sm.p, scale(sm.n, mm / 2.0));
         let closed =
             |up: V| mesh.hit(middle, scale(up, -1.0)).is_none() && mesh.hit(middle, up).is_some();
@@ -182,7 +271,7 @@ pub fn narrowest_gap(brep: &Brep, spacing: f64, board_up: Option<V>) -> Option<N
         return None;
     }
     let s = spacing_for(&mesh, spacing);
-    let rays = rays(&mesh, s, board_up);
+    let rays = rays(&mesh, brep, s, board_up);
     let near = NEAR * s;
     let cell = |p: V| p.map(|x| (x / near).floor() as i64);
     let mut grid: BTreeMap<[i64; 3], Vec<usize>> = BTreeMap::new();
