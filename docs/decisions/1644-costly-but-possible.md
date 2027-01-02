@@ -11,7 +11,8 @@ one place (`outlook.rs`) from the findings and from what the search for other si
 - *Costly, but possible* stands only with its way, and only when each finding that stops the part has one: other sides up, a tilted
   setup along a slanted hole, wire EDM for a sharp corner that goes through, sinker EDM for one that is open to one end.
   An end of a corner is open only when it is proven (`cornerfree.rs`): no face has a point in the open between the two walls,
-  right at the line of the corner, from its middle out of the part. So a ledge of 0.001 mm closes it as one of 1 mm does. A
+  right at the line of the corner, from its middle out of the part. So a ledge of 0.001 mm closes it as one of 1 mm does, and so does a bar less than
+  0.05 mm beside it, where no wire has room. A
   curved face counts 0.1 mm earlier, because its mesh may lie that far off. What is not proven counts as closed, and a corner that is
   closed at both ends is *not known*.
 - *Not known* names the rules that have no way. It is the answer whenever the shape does not show a way.

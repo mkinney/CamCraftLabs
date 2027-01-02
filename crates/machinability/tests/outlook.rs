@@ -148,6 +148,28 @@ fn a_sharp_corner_has_a_way_only_where_the_shape_and_the_material_allow_it() {
     }
 }
 
+/// A pocket of half the depth over an opening a little smaller than it, so that a ledge runs round its floor. A
+/// wire through the opening does not reach the corners of the pocket, however narrow the ledge is: these need an
+/// electrode, and only those of the opening a wire. Without a ledge it is one opening, and a wire does it all.
+#[test]
+fn a_narrow_ledge_keeps_the_wire_out_of_the_corners_above_it() {
+    for size in BLOCKS {
+        let [x, y, z] = size;
+        for ledge in [5.0, 0.07, 0.03, 0.001, 0.0] {
+            let pocket = cells::at((50.0, 30.0, z / 2.0), (x / 2.0, y / 2.0, z / 2.0));
+            let (long, wide) = (50.0 - 2.0 * ledge, 30.0 - 2.0 * ledge);
+            let opening = cells::at((long, wide, z), (x / 2.0, y / 2.0, 0.0));
+            let a = from_top(&cells::without(size, &[pocket, opening]));
+            let o = a.outlook.as_ref().expect("outlook");
+            let want: &[Way] = match ledge > 0.0 {
+                true => &[Way::WireEdm, Way::SinkerEdm],
+                false => &[Way::WireEdm],
+            };
+            assert_eq!((o.kind, &o.ways[..]), (Kind::Possible, want), "{ledge}");
+        }
+    }
+}
+
 /// The hint and the verdict agree: with the right side up the tool reaches all, and the corners have a way.
 #[test]
 fn a_square_pocket_in_the_side_needs_the_side_up_and_the_way() {
