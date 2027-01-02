@@ -246,6 +246,7 @@
   "field.wall.help": "short, long 또는 면 번호. 비어 있으면: 짧은 벽.",
   "fillet.chamfer_faces": "Fillet 피처 \"{name}\"은(는) 모서리가 아니라 면을 선택하므로 Chamfer가 이를 받을 수 없습니다. 모따기를 직접 만드세요",
   "fillet.chamfer_not_constant": "Fillet 피처 \"{name}\"은(는) 반경이 일정한 필렛이 아닙니다. 그곳에서 모따기를 직접 만드세요",
+  "fillet.driven": "Fillet 피처 \"{name}\"의 반경은 수식 \"{expression}\"입니다. 이 치수는 매개변수에 따라 달라질 수 있으므로 숫자로 덮어쓰지 않습니다. \"매개변수\"에서 변경하세요",
   "fillet.no_faces": "SolidCraft가 둥글기의 면을 찾지 못했습니다",
   "fillet.not_constant": "Fillet 피처 \"{name}\"은(는) 반경이 일정한 필렛이 아닙니다. 그곳에서 변경하세요",
   "fillet.other_feature": "반경은 Fillet 피처가 아닌 {kind} 피처 \"{name}\"이(가) 만들었습니다. 반경은 그 피처에서 변경하세요",

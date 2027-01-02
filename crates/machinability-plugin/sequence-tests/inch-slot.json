@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#1669: a deep slot in an inch design is widened to a common cutter: the bodies of the same fix in a mm design.",
+  "design": "deep_slot.sc",
+  "steps": [
+    {"entry": "fix-finding", "params": {"action": "widen-slot", "near": [0, 0, 20], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "widen-slot"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "widen-slot", "near": [0, 0, 20], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "widen-slot"}},
+    {"command": "inspect.measure", "as_step": 2},
+    {"command": "edit.undo"}
+  ]
+}

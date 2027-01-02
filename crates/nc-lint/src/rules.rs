@@ -37,6 +37,11 @@ pub struct RuleSet {
     /// They mean something else on others, such as the `G32` feed mode of the Fagor 8035 T.
     #[serde(default)]
     pub motions: Vec<String>,
+    /// True when a fixed cycle code and a motion code in one block leave the fixed cycle active
+    /// whatever the order (Okuma OSP-P300M p.138: G00 to G03 cancel the fixed cycle only when
+    /// they stand alone). False, the default: the code written last is the mode of the block.
+    #[serde(default)]
+    pub cycle_wins_in_block: bool,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -332,7 +337,11 @@ impl RuleSet {
         for c in set.cycles.iter().chain(&set.motions) {
             parse_code(c).map_err(|e| format!("cycles or motions: {e}"))?;
         }
-        let modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
+        let modal = Modal::for_control(
+            codes(&set.cycles),
+            codes(&set.motions),
+            set.cycle_wins_in_block,
+        );
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
                 state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,

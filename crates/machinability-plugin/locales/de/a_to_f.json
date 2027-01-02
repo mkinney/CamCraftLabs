@@ -246,6 +246,7 @@
   "field.wall.help": "short, long oder die Nummer einer Fläche. Leer: die kürzere Wand.",
   "fillet.chamfer_faces": "das Verrundungsmerkmal „{name}“ wählt Flächen, nicht Kanten, also kann eine Fase sie nicht übernehmen; legen Sie die Fase von Hand an",
   "fillet.chamfer_not_constant": "das Verrundungsmerkmal „{name}“ hat keinen konstanten Radius; legen Sie die Fase dort von Hand an",
+  "fillet.driven": "der Radius des Verrundungsmerkmals „{name}“ ist der Ausdruck „{expression}“; das Maß hängt möglicherweise von einem Parameter ab, deshalb wird es nicht mit einer Zahl überschrieben; ändern Sie es unter Parameter",
   "fillet.no_faces": "SolidCraft hat keine Fläche der Rundung gefunden",
   "fillet.not_constant": "das Verrundungsmerkmal „{name}“ hat keinen konstanten Radius; ändern Sie ihn dort",
   "fillet.other_feature": "der Radius stammt aus dem Merkmal {kind} „{name}“, nicht aus einem Verrundungsmerkmal; ändern Sie den Radius in diesem Merkmal",

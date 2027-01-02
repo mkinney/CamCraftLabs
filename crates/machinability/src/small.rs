@@ -1,19 +1,17 @@
 //! Small features: a pocket, slot or engraved line that is narrower than the smallest tool.
 //! Provenance: our own geometry on the pocket floors of walls.rs; the limit is the tool set (rules.json, settings).
 
-use crate::access::Access;
-use crate::brep::Brep;
-use crate::geom::Mesh;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f2, face_near, tr};
-use crate::walls::pocket_floors;
+use crate::walls::Floor;
 
-/// One finding for each floor whose width is under the diameter of the smallest tool.
-pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+/// One finding for each of `floors`, the [`crate::walls::pocket_floors`] of the part, whose width is
+/// under the diameter of the smallest tool.
+pub fn check(rules: &Rules, floors: &[Floor], s: &Settings) -> Vec<Hit> {
     let tool = 2.0 * s.tool_min_radius;
-    pocket_floors(brep, mesh, acc, s)
-        .into_iter()
+    floors
+        .iter()
         .filter(|f| f.width < tool - 1e-6)
         .map(|f| {
             let mut faces = vec![f.face];

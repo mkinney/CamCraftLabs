@@ -25,7 +25,7 @@ Kun **STEP**-tiedostossa ei ole pituusyksikköä, työpöytäsovellus kysyy, onk
 
 ## Työkalut
 
-Reitti on tämä: vie työkaluluettelo nykyisestä CAM-järjestelmästäsi neutraalissa muodossa (useimmat järjestelmät voivat kirjoittaa CSV- tai taulukkolaskentamuotoisen työkaluluettelon), yhdistä sen sarakkeet CamCraftin työkalukenttiin, kirjoita CamCraftin työkalukirjastotiedosto ja tuo se.
+Tapa on tämä: vie työkaluluettelo nykyisestä CAM-järjestelmästäsi neutraalissa muodossa (useimmat järjestelmät voivat kirjoittaa CSV- tai taulukkolaskentamuotoisen työkaluluettelon), yhdistä sen sarakkeet CamCraftin työkalukenttiin, kirjoita CamCraftin työkalukirjastotiedosto ja tuo se.
 
 Tormach PathPilot -työkalutaulukko (`.csv`) tai Hurco WinMax -taulukko (`.TCM`) ei tarvitse tällaista tiedostoa: CamCraft tuo sen suoraan. Katso [Koneen työkalutaulukot](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax).
 

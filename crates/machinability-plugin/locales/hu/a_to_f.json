@@ -246,6 +246,7 @@
   "field.wall.help": "short, long vagy egy lap száma. Üres: a rövidebb fal.",
   "fillet.chamfer_faces": "a Fillet elem (\"{name}\") lapokat választ ki, nem éleket, ezért a Chamfer nem tudja átvenni őket; készítse el a letörést kézzel",
   "fillet.chamfer_not_constant": "a Fillet elem (\"{name}\") nem állandó sugarú lekerekítés; ott készítse el a letörést kézzel",
+  "fillet.driven": "a Fillet elem (\"{name}\") sugara a(z) \"{expression}\" kifejezés; a méret függhet egy paramétertől, ezért nem írjuk felül számmal; módosítsa a Paraméterek között",
   "fillet.no_faces": "a SolidCraft az élkerekítés egyik lapját sem találta meg",
   "fillet.not_constant": "a Fillet elem (\"{name}\") nem állandó sugarú lekerekítés; ott módosítsa",
   "fillet.other_feature": "a sugarat egy {kind} elem (\"{name}\") hozta létre, nem Fillet elem; abban az elemben módosítsa a sugarat",
