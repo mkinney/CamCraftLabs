@@ -7,13 +7,14 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
+use crate::cone_parts;
 use crate::cones::{self, Holes, InHole};
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
-use crate::geom::{dot, scale};
+use crate::geom::{V, dot, scale};
 use crate::rules::{FLAT_CHAMFER, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
-use crate::text::{f0, f1, face_near, sentences, tr};
+use crate::text::{self, f0, f1, sentences, tr};
 use findings::Severity;
 use serde::Serialize;
 
@@ -76,13 +77,26 @@ pub struct Chamfers {
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
     let holes = Holes::new(brep);
-    for c in edgegeo::chamfers(brep, &s.directions) {
-        match cut(rules, (brep, &holes), acc, set, s, &c) {
-            Some(Cut::Tool(t)) => out.tools.push(t),
-            Some(Cut::Odd(h)) => out.hits.push(*h),
-            None => continue,
+    let all = edgegeo::chamfers(brep, &s.directions);
+    let judge = |parts: &[Chamfer]| cut(rules, (brep, &holes), acc, set, s, parts);
+    for group in cone_parts::groups(brep, all.clone(), &s.directions) {
+        let of_cone = match &group[..] {
+            [_] => None,
+            _ => judge(&group).ok().flatten(),
+        };
+        let marked = of_cone.as_ref().map_or(&[][..], Cut::faces).to_vec();
+        // Each face that the one result of a cone does not mark is judged alone, as it was found.
+        let alone = all
+            .iter()
+            .filter(|c| group.iter().any(|g| g.face == c.face) && !marked.contains(&c.face))
+            .filter_map(|c| judge(std::slice::from_ref(c)).ok().flatten());
+        for c in of_cone.into_iter().chain(alone) {
+            out.faces.extend(c.faces());
+            match c {
+                Cut::Tool(t) => out.tools.push(t),
+                Cut::Odd(h) => out.hits.push(*h),
+            }
         }
-        out.faces.push(c.face);
     }
     out
 }
@@ -93,47 +107,96 @@ pub fn only_chamfers(faces: &[usize], chamfers: &[usize]) -> bool {
     !faces.is_empty() && faces.iter().all(|f| chamfers.contains(f))
 }
 
+/// The faces of a group have no size together that is sure ([`cone_parts::size`]).
+struct Unsure;
+
+/// The width and the length of the faces `open` of one chamfer: a single face has its own.
+fn size_of(brep: &Brep, open: &[&Chamfer]) -> Result<(f64, f64), Unsure> {
+    if let [one] = open {
+        return Ok((one.width, one.length));
+    }
+    let faces: Vec<usize> = open.iter().map(|c| c.face).collect();
+    let axis = open.first().and_then(|c| c.axis).ok_or(Unsure)?;
+    cone_parts::size(brep, &faces, axis).ok_or(Unsure)
+}
+
 enum Cut {
     Tool(ToolLine),
     Odd(Box<Hit>),
 }
 
+impl Cut {
+    /// The faces that the result marks.
+    fn faces(&self) -> &[usize] {
+        match self {
+            Cut::Tool(t) => &t.faces,
+            Cut::Odd(h) => &h.faces,
+        }
+    }
+}
+
+/// The tilt of the chamfer `c` from the direction `d`, in degrees; that of a cone from its own axis,
+/// along which the direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat
+/// or by the side of an end mill: not a chamfer.
+fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
+    let cos = match c.axis {
+        Some(a) if dot(a, d).abs() < 0.9999 => return None,
+        Some(a) => cones::tilt_cos(brep, c.face, scale(a, dot(a, d).signum()))?,
+        None => dot(brep.faces.get(c.face)?.normal, d),
+    };
+    let deg = cos.clamp(-1.0, 1.0).acos().to_degrees();
+    (deg > 5.0 && deg < 85.0).then_some(deg)
+}
+
+/// The cut of one chamfer: a face, or the parts of one cone. Access is judged for each part: the
+/// result describes and marks those that the tool reaches, and there is none when it reaches none.
 fn cut(
     rules: &Rules,
     (brep, holes): (&Brep, &Holes),
     acc: &Access,
     set: &[usize],
     s: &Settings,
-    c: &Chamfer,
-) -> Option<Cut> {
-    let face = brep.faces.get(c.face)?;
-    let within = c.axis.and_then(|a| cones::in_hole(brep, holes, c.face, a));
+    group: &[Chamfer],
+) -> Result<Option<Cut>, Unsure> {
+    let within = group
+        .iter()
+        .find_map(|c| cones::in_hole(brep, holes, c.face, c.axis?));
     let sink = within.is_some();
-    let ks = reaching(acc, c.face, set, s);
-    // The tilt of the face from a direction; that of a cone from its own axis, along which the
-    // direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat or by the
-    // side of an end mill: not a chamfer.
-    let tilt = |k: usize| -> Option<f64> {
-        let d = s.directions[k];
-        let normal = match c.axis {
-            Some(a) if dot(a, d).abs() < 0.9999 => return None,
-            Some(a) => cones::tilt_cos(brep, c.face, scale(a, dot(a, d).signum()))?,
-            None => dot(face.normal, d),
-        };
-        let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();
-        (deg > 5.0 && deg < 85.0).then_some(deg)
-    };
-    let tilts: Vec<(usize, f64)> = ks.iter().filter_map(|&k| tilt(k).map(|t| (k, t))).collect();
-    // A direction where a stock tool fits (the setups first), else the first one that reaches it.
-    let (k, deg) = tilts
+    let reach: Vec<(&Chamfer, Vec<usize>)> = group
+        .iter()
+        .map(|c| (c, reaching(acc, c.face, set, s)))
+        .collect();
+    // For each direction, the setups first: the parts that it reaches and their mean tilt.
+    let others = (0..s.directions.len()).filter(|k| !set.contains(k));
+    let ways: Vec<(usize, f64, Vec<&Chamfer>)> = set
         .iter()
         .copied()
-        .find(|(_, t)| stock_angle(*t).is_some())
-        .or_else(|| tilts.first().copied())?;
+        .chain(others)
+        .filter_map(|k| {
+            let (open, tilts): (Vec<&Chamfer>, Vec<f64>) = reach
+                .iter()
+                .filter(|(_, ks)| ks.contains(&k))
+                .filter_map(|(c, _)| Some((*c, tilt_of(brep, c, s.directions[k])?)))
+                .unzip();
+            let mean = tilts.iter().sum::<f64>() / tilts.len() as f64;
+            (!open.is_empty()).then_some((k, mean, open))
+        })
+        .collect();
+    // A direction where a stock tool fits, else the first one that reaches it.
+    let fits = ways.iter().find(|(_, t, _)| stock_angle(*t).is_some());
+    let Some((k, deg, open)) = fits.or_else(|| ways.first()) else {
+        return Ok(None);
+    };
+    let (k, deg) = (*k, *deg);
+    let faces: Vec<usize> = open.iter().map(|c| c.face).collect();
+    let (width, length) = size_of(brep, open)?;
     let (from, flipped) = side(s, set, k);
-    let size = tr!("chamfer.size", width = f1(c.width), length = f1(c.length));
+    let size = tr!("chamfer.size", width = f1(width), length = f1(length));
+    // `3` for one face, `3, 7` for the parts of one cone.
+    let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
     if let Some(a) = stock_angle(deg) {
-        return Some(Cut::Tool(ToolLine {
+        let face = ids.join(", ");
+        return Ok(Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
             text: sentences(&[
                 if sink {
@@ -141,7 +204,7 @@ fn cut(
                         "sink.tool",
                         angle = f0(a),
                         side = from,
-                        face = c.face,
+                        face = face,
                         size = size
                     )
                 } else {
@@ -149,21 +212,21 @@ fn cut(
                         "chamfer.tool",
                         angle = f0(a),
                         side = from,
-                        face = c.face,
+                        face = face,
                         size = size
                     )
                 },
                 flipped,
             ]),
-            faces: vec![c.face],
-        }));
+            faces,
+        })));
     }
     let included = 2.0 * (90.0 - deg);
     // The larger of two drills leaves the cone of its point where the smaller hole goes on.
     if within == Some(InHole::Step) && cones::is_drill_point(included) {
-        return None;
+        return Ok(None);
     }
-    let at = brep.centre(face);
+    let at = edgegeo::middle(brep, &faces);
     let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
     let (tilt, wide) = (f1(deg), f0(included));
     let (what, measured, why) = if sink {
@@ -183,13 +246,13 @@ fn cut(
         rule: RULE,
         severity: Some(Severity::Costly),
         what,
-        detail: face_near(c.face, &p3(at)),
+        detail: tr!("place.near", thing = text::faces(&ids), at = p3(at)),
         measure: Some((measured, tr!("chamfer.odd.limit", list = angles.join(", ")))),
         extra: sentences(&[why, flipped]),
-        faces: vec![c.face],
+        faces,
         at,
     };
     // Tilted, a flat chamfer lies square to the tool; the cone of a countersink never does.
     let met: &[&str] = if sink { &[] } else { &[FLAT_CHAMFER] };
-    Some(Cut::Odd(Box::new(hit_with(rules, spec, met))))
+    Ok(Some(Cut::Odd(Box::new(hit_with(rules, spec, met)))))
 }

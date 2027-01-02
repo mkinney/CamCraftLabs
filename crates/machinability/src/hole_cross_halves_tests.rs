@@ -204,10 +204,28 @@ fn same_cone_reads_the_seam_of_one_cone_and_not_a_step() {
         faces,
         edges,
     };
-    assert!(same_cone(&brep, 1, 2), "the two halves of one cone");
-    assert!(!same_cone(&brep, 2, 3), "a step between two cones");
-    assert!(same_cone(&brep, 4, 5), "a seam of a file without normals");
-    assert!(!same_cone(&brep, 5, 6), "a curved edge is not a seam");
-    assert!(!same_cone(&brep, 1, 7), "a cylinder is no cone");
-    assert!(!same_cone(&brep, 1, 3), "no edge between them");
+    assert!(
+        crate::edgegeo::same_cone(&brep, 1, 2),
+        "the two halves of one cone"
+    );
+    assert!(
+        !crate::edgegeo::same_cone(&brep, 2, 3),
+        "a step between two cones"
+    );
+    assert!(
+        crate::edgegeo::same_cone(&brep, 4, 5),
+        "a seam of a file without normals"
+    );
+    assert!(
+        !crate::edgegeo::same_cone(&brep, 5, 6),
+        "a curved edge is not a seam"
+    );
+    assert!(
+        !crate::edgegeo::same_cone(&brep, 1, 7),
+        "a cylinder is no cone"
+    );
+    assert!(
+        !crate::edgegeo::same_cone(&brep, 1, 3),
+        "no edge between them"
+    );
 }

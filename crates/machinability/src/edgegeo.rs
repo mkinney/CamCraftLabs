@@ -5,7 +5,7 @@
 //! passes on a convex arc is the law of cosines; on a flat floor (an infinite radius) it is the
 //! formula `scallop-ball-flat` of data/formulas/formulas.jsonl, which a test checks.
 
-use crate::brep::{Brep, Face, edge_dir};
+use crate::brep::{Brep, Edge, Face, edge_dir};
 use crate::cones::{self, Holes, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
@@ -270,6 +270,33 @@ fn cone_chamfer(brep: &Brep, holes: &Holes, f: &Face, dirs: &[V]) -> Option<Cham
         length: f.area / width,
         axis: Some(axis),
     })
+}
+
+/// True when `a` and `b` are two faces of one cone, split along a seam: the surface runs smooth
+/// over the edge between them, so that edge is a seam of the cone and not a step between two
+/// cones (CamCraftLabs#1637, and the two halves of one chamfer cone are one chamfer,
+/// CamCraftLabs#1651). The reader's exact normals of the two faces agree along a seam; a file
+/// that gives none: the seam of a cone is its generatrix, a straight line.
+pub fn same_cone(brep: &Brep, a: usize, b: usize) -> bool {
+    if a == b {
+        return false;
+    }
+    let cone = |id: usize| brep.faces.get(id).is_some_and(|f| f.kind == "cone");
+    if !(cone(a) && cone(b)) {
+        return false;
+    }
+    brep.edges
+        .iter()
+        .any(|e| e.faces.len() == 2 && e.faces.contains(&a) && e.faces.contains(&b) && smooth(e))
+}
+
+/// True when the edge `e` between two cone faces can be a seam of one cone ([`same_cone`]). Two
+/// cones that touch along a straight line have such an edge too: it is no proof of one cone.
+pub(crate) fn smooth(e: &Edge) -> bool {
+    match &e.normals {
+        Some([x, y]) => dot(unit(*x), unit(*y)) > 1.0 - 1e-6,
+        None => e.line,
+    }
 }
 
 /// Ball-end passes over a convex arc of radius `r` and angle `angle` (radians) with a ball of
