@@ -1,6 +1,6 @@
 ---
 issue: 1651
-summary: "MACH-EDGE-CHAMFER: the faces of one cone are one finding of one size, on those that a tool reaches; two countersinks on one axis stay two"
+summary: "MACH-EDGE-CHAMFER: the faces of one cone that the check finds as chamfers are one finding with their size together, on those that a tool reaches; a narrow ring can be missed (#1735); two countersinks on one axis stay two"
 ---
 
 ## CamCraftLabs#1651 - a chamfer or countersink in two half cones is counted once
@@ -31,8 +31,14 @@ faces in the file does not change the result.
 around it, or both, so no face can be taken to span the slant or the turn. `cone_parts::size` fits
 one cone to the corners of all the faces. The width is the slant from the smallest to the largest
 radius that they cover. The length is the mean over that slant of the arc that they cover at one
-height, which for one face is its area over its width, as before. The number of the faces, their
-order and the place of the seams do not change it.
+height, which for one face is its area over its width, as before. For the same surface covered, the
+number of the faces, their order and the place of the seams do not change it.
+
+**The limit: only faces that the check finds as chamfers count.** The size is that of those faces,
+not always that of the whole cone. `cones::leans` does not see every narrow ring as a cone, as on
+`main` before this change, so a cone in rings or halves can be found in part, with the size of that
+part, or not at all. Where the seams lie can decide that. CamCraftLabs#1735 has the cases and is
+open.
 
 **When the size is not sure, each face is judged alone**, as before this change: they cover a place twice, or a height
 between their ends has none of them (a cover hides the middle one of three rings). So is each ring

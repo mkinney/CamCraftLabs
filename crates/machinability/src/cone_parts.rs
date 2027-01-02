@@ -1,6 +1,7 @@
 //! One cone that the file writes in several faces (CamCraftLabs#1651): which faces belong together,
-//! and the width and the length of what they cover, measured on the joined faces. The number of the
-//! faces, their order and the place of the seams do not change the size.
+//! and the width and the length of what they cover, measured on the joined faces. For the same surface
+//! covered, the number of the faces, their order and the place of the seams do not change the size.
+//! Only faces found as chamfers come here: a narrow ring can be missed (CamCraftLabs#1735).
 //! Provenance: our own geometry on the corners of the mesh: a linear least squares fit of a circle,
 //! and the turn of the surface about the axis of the cone at one height.
 

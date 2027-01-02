@@ -1,7 +1,7 @@
-//! A chamfer or countersink that many CAD programs write as two half cones is one finding of the
-//! whole length (CamCraftLabs#1651): the plate of the issue, a 40 x 40 x 12 block with a D10
-//! through hole and a 77 degree countersink that opens it to D16, with the cone in one face and
-//! in two; and the same hole with a countersink at each end, which stays two findings.
+//! Two half cones that are both found as chamfers are one finding with their length together
+//! (CamCraftLabs#1651): the plate of the issue, a 40 x 40 x 12 block with a D10 through hole and a
+//! 77 degree countersink that opens it to D16, with the cone in one face and in two; and the same
+//! hole with a countersink at each end, which stays two findings.
 //! Provenance: our own test geometry; the entities are those of ISO 10303-42, as in the parent
 //! module (tests/stepgen), and the loops follow those of tests/split_cone.
 

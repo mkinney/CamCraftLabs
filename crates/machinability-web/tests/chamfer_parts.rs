@@ -1,6 +1,7 @@
-//! One cone in any pieces is one finding of one size (CamCraftLabs#1651): a countersink split by
-//! circles, by straight lines or by both says what it says in one face, in whatever order the file
-//! lists its faces.
+//! The pieces of one cone that are found as chamfers are one finding (CamCraftLabs#1651): the
+//! countersink of these tests, split by circles, by straight lines or by both, says what it says in
+//! one face, in whatever order the file lists its faces. Narrow rings of other parts can be missed
+//! (CamCraftLabs#1735).
 //! Provenance: our own part, a D40 block 12 mm high with the D10 hole of the issue and its 77 degree
 //! countersink to D16: 3 / sin(38.5) = 4.8 mm wide, and pi (5 + 8) = 40.8 mm long.
 
