@@ -1,6 +1,6 @@
 {
   "_language": "日本語",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#961 added or changed (the silicone mold, 2026-12-29) are an agent translation (Claude) that the same agent read once more beside the English; no second agent has read them. The texts of the presses of CamCraftLabs#1675 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#961 added or changed (the silicone mold, 2026-12-29) are an agent translation (Claude) that the same agent read once more beside the English; no second agent has read them. The texts of the presses of CamCraftLabs#1675 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts that CamCraftLabs#1693 and the gap search of CamCraftLabs#961 added or changed (2027-01-01) are an agent translation (Claude), and no second agent has read them.",
   "air.at_bottom": {"from": "9bf43719", "text": "この空気だまりの空気が抜ける高さは、模型の最も低い点より上にはなりません。模型がそこで台板に載っている場合、シリコーンはまったく入りません。模型を台板に載せた設定でもう一度検査してください。"},
   "air.fill.what": {"from": "4c69ec02", "text": "{up} を上にして充填した型には {volume} の空気が残るため、注型品のその部分に空洞ができます"},
   "air.limit": {"from": "12845c65", "text": "許容なし：空気が開口まで上昇できる必要があります"},
@@ -2032,6 +2032,10 @@
   "silicone.check.directions.cast": {"from": "fb6c71e4", "text": "注型品に閉じ込められた空気（型を充填するときに上にする向きごと）：{list}。{best} を上にすると、注型品に閉じ込められる空気が最も少なくなります。上の指摘事項は、選択した上にする向きについてのものです。"},
   "silicone.check.directions.silicone": {"from": "153d2561", "text": "シリコーンを流すときに閉じ込められた空気（上にする向きごと）：{list}。{best} を上にすると、型で失われる形状が最も少なくなります。"},
   "silicone.check.filled": {"from": "ebbd5544", "text": "{material} は充填材入りの混合物です。気泡をいつまでも抱え込むことがあり、充填材が沈むこともあるため、気泡の大きさは示しません。形状の検査はそのまま有効です。"},
+  "silicone.check.gap": {"from": "a7a3267e", "text": "部品で見つかった最も狭い溝、穴、またはポケットは幅が約 {gap} mm で、{faces} にあります。シリコーンはそこに流れ込む必要があります。"},
+  "silicone.check.gap.narrow": {"from": "d596ec4e", "text": "部品で見つかった最も狭い溝、穴、またはポケットは幅が約 {gap} mm で、{faces} にあります。シリコーンが、可使時間内に自重だけで、部品の高さと同じ深さのこのような空間を充填できるのは、幅が約 {fills} mm より広い場合に限られるため、この空間は充填されないことがあります。刷毛塗りの薄い一層目、真空、または粘度の低いシリコーンが有効です。これは推定です。"},
+  "silicone.check.gap.round": {"from": "34392bcc", "text": "これは丸穴です。丸穴は同じ幅の溝よりも充填に時間がかかるため、シリコーンについて示されているすき間よりも広いすき間と比較されます。"},
+  "silicone.check.gap.wide": {"from": "1e2be19c", "text": "部品で見つかった最も狭い溝、穴、またはポケットは幅が約 {gap} mm で、{faces} にあります。シリコーンが、部品の高さと同じ深さのこのような空間を可使時間内に自重で充填するのに必要な {fills} mm より広い幅です。これは推定です。"},
   "silicone.check.headroom.ask": {"from": "adf0f364", "text": "注いだ型枠を真空にかけるには、内側の高さが {need} mm 以上の型枠が必要です。シリコーンの高さの二倍です。型枠の高さを入力すると検査します。"},
   "silicone.check.headroom.low": {"from": "4b97344a", "text": "型枠の内側の高さは {high} mm です。注いだ型枠を真空にかけるには、シリコーンの高さの二倍の {need} mm が必要で、足りないとシリコーンがあふれます。"},
   "silicone.check.headroom.ok": {"from": "eed5dea8", "text": "型枠の内側の高さは {high} mm で、注いだ型枠を真空にかけるのに十分です。必要な高さは {need} mm です。"},

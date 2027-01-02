@@ -249,6 +249,18 @@ fn trapped_air_is_a_finding_of_the_panel() {
             .contains("The mold loses the least of the shape with -Z up")
     );
     assert!(c6.reply["silicone"]["thin_wall"]["mm"].as_f64().is_some());
+    // With +Z up the board closes the pocket, so no silicone runs into it: no narrowest space.
+    assert!(c6.reply["silicone"]["narrow_gap"].is_null());
+    // Turned over, the pocket is 15 mm wide: in the reply and in the details.
+    let turned = checked("blind-pocket", &json!({"process": PROCESS, "pull": "-z"}));
+    let gap = &turned.reply["silicone"]["narrow_gap"];
+    assert!(
+        (gap["mm"].as_f64().expect("mm") - 15.0).abs() < 0.05,
+        "{gap}"
+    );
+    assert_eq!(gap["round"], false);
+    let said = turned.panel.details.join("\n");
+    assert!(said.contains("found on the part is about 15.00 mm wide"));
     assert!(
         (c6.reply["silicone"]["amounts"]["part_cm3"]
             .as_f64()

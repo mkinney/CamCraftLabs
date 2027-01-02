@@ -1,0 +1,1 @@
+- For a silicone mold (CamCraftLabs#961): the details name the narrowest slot, hole or pocket of the part beside the gap that the silicone fills, and the reply has it as `silicone.narrow_gap`.

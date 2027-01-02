@@ -1,6 +1,6 @@
 {
   "_language": "简体中文",
-  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#961 added or changed (the silicone mold, 2026-12-29) are an agent translation (Claude) that the same agent read once more beside the English; no second agent has read them. The texts of the presses of CamCraftLabs#1675 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them.",
+  "_note": "Not reviewed by a native speaker. Agent translation (Claude Opus, 2026-12-27) of the English texts, with the shop terms of data/glossary; each text was read once more beside the English by another agent. Corrections welcome. `from` is the key of the English text; `reviewed` marks a text that a native speaker has read. The texts that CamCraftLabs#1503 changed are of labs-q1503-qwen4, 2026-12-28, and no second agent has read them. The texts that CamCraftLabs#961 added or changed (the silicone mold, 2026-12-29) are an agent translation (Claude) that the same agent read once more beside the English; no second agent has read them. The texts of the presses of CamCraftLabs#1675 are of Claude Opus 5.6, 2026-12-31, and no second agent has read them. The texts that CamCraftLabs#1693 and the gap search of CamCraftLabs#961 added or changed (2027-01-01) are an agent translation (Claude), and no second agent has read them.",
   "air.at_bottom": {"from": "9bf43719", "text": "此气窝中的空气排出的位置不会高于母模的最低点。如果母模在该处立在底板上，硅胶就完全进不去：请按母模立在底板上重新检查。"},
   "air.fill.what": {"from": "4c69ec02", "text": "以 {up} 朝上充填的模具会留住 {volume} 的空气，因此铸件在该处有空洞"},
   "air.limit": {"from": "12845c65", "text": "不允许：空气必须能上升到开口"},
@@ -2032,6 +2032,10 @@
   "silicone.check.directions.cast": {"from": "fb6c71e4", "text": "按充填模具时的朝上方向列出的铸件中困住的空气：{list}。{best} 朝上时，铸件困住的空气最少。上面的检查发现针对的是所选的各朝上方向。"},
   "silicone.check.directions.silicone": {"from": "153d2561", "text": "按朝上方向列出的浇注硅胶时困住的空气：{list}。{best} 朝上时，硅胶模丢失的形状最少。"},
   "silicone.check.filled": {"from": "ebbd5544", "text": "{material} 是含填料的混合物。它可能永久困住气泡，其填料也可能沉降，因此不给出它的气泡尺寸。形状检查仍然有效。"},
+  "silicone.check.gap": {"from": "a7a3267e", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}。硅胶必须流进去。"},
+  "silicone.check.gap.narrow": {"from": "d596ec4e", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}。仅靠自重，硅胶在其适用期内，只有当这种与零件高度同深的空间宽于约 {fills} mm 时才能将其充满，因此该处可能充不满。先用刷子薄薄刷涂第一层、抽真空或使用更稀的硅胶会有帮助。这是一个估算。"},
+  "silicone.check.gap.round": {"from": "34392bcc", "text": "这是一个圆孔。圆孔比相同宽度的槽充满得更慢，因此用来与它比较的缝隙，要宽于针对硅胶给出的缝隙。"},
+  "silicone.check.gap.wide": {"from": "1e2be19c", "text": "在零件上找到的最窄的槽、孔或凹槽宽约 {gap} mm，位于 {faces}：宽于硅胶在其适用期内靠自重充满这种与零件高度同深的空间所需的 {fills} mm。这是一个估算。"},
   "silicone.check.headroom.ask": {"from": "adf0f364", "text": "对浇好的模框抽真空时，模框内部高度至少须为 {need} mm，即硅胶高度的两倍。请输入模框的高度以便检查。"},
   "silicone.check.headroom.low": {"from": "4b97344a", "text": "模框内部高 {high} mm。对浇好的模框抽真空需要 {need} mm，即硅胶高度的两倍，否则硅胶会溢出。"},
   "silicone.check.headroom.ok": {"from": "eed5dea8", "text": "模框内部高 {high} mm，足以对浇好的模框抽真空，后者需要 {need} mm。"},

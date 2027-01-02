@@ -131,3 +131,26 @@ fn a_part_whose_name_only_begins_like_a_piece_is_the_part() {
     assert_eq!(b.shell, names(&["Mold-top"]));
     assert_eq!(b.rest, names(&["Ball"]));
 }
+
+/// A name that was typed with the next word joined on is still a piece: the capital begins a word.
+#[test]
+fn a_capital_after_the_word_begins_a_new_word() {
+    let b = built(&names(&[
+        "Ball",
+        "SiliconeA",
+        "MoldTop",
+        "ShellA",
+        "InsertB",
+    ]))
+    .expect("a mold");
+    assert_eq!(b.silicone, names(&["SiliconeA"]));
+    assert_eq!(b.inserts, names(&["InsertB"]));
+    assert_eq!(b.shell, names(&["MoldTop", "ShellA"]));
+    assert_eq!(b.part().expect("one part"), "Ball");
+    // A clip of the silicone mold stays rigid when its name is joined.
+    let b = built(&names(&["Ball", "Silicone", "SiliconeClip"])).expect("a mold");
+    assert_eq!(b.shell, names(&["SiliconeClip"]));
+    // Capitals all through are one word.
+    let b = built(&names(&["MOLDY GEAR", "Silicone"])).expect("a mold");
+    assert_eq!(b.rest, names(&["MOLDY GEAR"]));
+}

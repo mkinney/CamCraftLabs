@@ -28,9 +28,18 @@ pub struct Built {
 
 /// True when `name` begins with one of the words `with`, as a whole word or its plural: "Mold box
 /// top", "Silicone_1" and "Inserts" do, "Moldy gear" and "Doorstop" do not, so such a part is not
-/// taken for a piece.
+/// taken for a piece. A capital after a small letter begins a new word: "SiliconeA", "MoldTop".
 fn begins(name: &str, with: &[&str]) -> bool {
-    let name = name.trim().to_lowercase();
+    let mut last = false;
+    let mut words = String::new();
+    for c in name.trim().chars() {
+        if last && c.is_uppercase() {
+            words.push(' ');
+        }
+        last = c.is_lowercase();
+        words.push(c);
+    }
+    let name = words.to_lowercase();
     let whole = |w: &&str| {
         let rest = name.strip_prefix(*w);
         let rest = rest.map(|r| r.strip_prefix('s').unwrap_or(r));

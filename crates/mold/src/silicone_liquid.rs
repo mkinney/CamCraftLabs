@@ -177,7 +177,7 @@ pub fn worked(
     }
 }
 
-fn size(mm: f64) -> String {
+pub(crate) fn size(mm: f64) -> String {
     if mm < FINE_MM {
         format!("{mm:.3}")
     } else {
