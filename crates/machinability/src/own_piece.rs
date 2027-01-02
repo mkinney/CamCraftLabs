@@ -230,7 +230,7 @@ fn kind(
     (d, z, high): (V, f64, f64),
     round: Option<(V, f64)>,
 ) -> Option<Kind> {
-    let drill = hole_small::limit(s);
+    let drill = hole_small::for_new_holes(s);
     if let Some((o, wide)) = round {
         let thin = high >= SLENDER * wide - TOL;
         if thin && wide >= drill - TOL && wide <= MAX_DRILL + TOL {

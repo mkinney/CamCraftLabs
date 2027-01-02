@@ -136,6 +136,7 @@ fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
         samples: Samples::new((1..=4).map(sample).collect()).into(),
         mask: vec![1; 4],
         touch: vec![1; 4],
+        unjudged: Vec::new(),
     };
     let rules = crate::rules::rules().unwrap();
     for rounds in [
@@ -177,6 +178,7 @@ fn a_face_that_no_direction_reaches_does_not_hide_the_rest_of_its_chain() {
             samples: Samples::new((1..=2).map(sample).collect()).into(),
             mask: vec![0, second],
             touch: vec![0, second],
+            unjudged: Vec::new(),
         };
         for rounds in [vec![a.clone(), b.clone()], vec![b.clone(), a.clone()]] {
             let hits = round_hits(&rules, &brep, &acc, &[0], &s, rounds);

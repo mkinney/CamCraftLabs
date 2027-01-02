@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Avformingsretning (den veien den bevegelige formhalvdelen går bort fra delen; for en silikonform: retningen opp mens silikonen helles)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Plan flate (normalen til den) eller rett kant"},
   "field.pull_xyz": {"from": "d122544c", "text": "Avformingsretning som x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Romtemperatur, C (0 = ikke oppgitt; datablad gjelder for 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Romtemperatur, C (0 = ikke oppgitt; datablad gjelder for 23 C, de fra Siraya for 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Tetningsflater på en trappet delelinje, som F3,F7 (tomt = ingen)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Sidekjerner: retningene sleidene går bort fra delen, på tvers av avformingsretningen, som +y eller +y;-x (tomt = ingen)"},
   "field.silicone": {"from": "01023ffc", "text": "Silikon i støpeformen, laget på mastermodellen (bare silikonform)"},

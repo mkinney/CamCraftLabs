@@ -1,0 +1,16 @@
+{
+  "description": "CamCraftLabs#1669: a round outside edge becomes a chamfer in place of its Fillet feature, in a mm design and, with the same bodies, in an inch design; one Undo brings the round back each time.",
+  "design": "edge_round.sc",
+  "steps": [
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"entry": "fix-finding", "params": {"action": "chamfer-edge", "near": [27, 0, 9], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "chamfer-edge"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "as_step": 1},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "chamfer-edge", "near": [27, 0, 9], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "chamfer-edge"}},
+    {"command": "inspect.measure", "as_step": 3},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "as_step": 1}
+  ]
+}

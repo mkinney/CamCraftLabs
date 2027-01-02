@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "脱模方向（动模离开零件的方向；对硅胶模，为浇注硅胶时朝上的方向）"},
   "field.pull_pick": {"from": "4b32e959", "text": "平面（取其法向）或直边"},
   "field.pull_xyz": {"from": "d122544c", "text": "脱模方向，格式为 x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "室温，C（0 = 未给出；数据表为 23 C 时的值）"},
+  "field.room": {"from": "aa48f423", "text": "室温，C（0 = 未给出；数据表为 23 C 时的值，Siraya 的为 25 C）"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "阶梯分型线的碰穿面，格式如 F3,F7（空 = 无）"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "侧向抽芯：滑块横穿脱模方向离开零件的方向，格式如 +y 或 +y;-x（空 = 无）"},
   "field.silicone": {"from": "01023ffc", "text": "模具的硅胶，即母模上的那一层（仅硅胶模）"},

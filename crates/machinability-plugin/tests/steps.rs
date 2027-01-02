@@ -81,7 +81,7 @@ fn the_demo_part_has_two_to_fix_and_six_to_consider() {
     assert_eq!(top[0], "Can't be made yet");
     assert_eq!(top[1], "2 to fix, 6 to consider");
     let steps = s.model.steps.as_ref().unwrap();
-    assert_eq!((steps.must, steps.list.len()), (17, 8));
+    assert_eq!((steps.must, steps.list.len()), (16, 8));
     assert_eq!(steps.list[0].rule_id, "MACH-SHARP-CORNER");
     assert!(steps.list[0].to_fix && steps.list[1].to_fix && !steps.list[2].to_fix);
     // The first step says what, why, where and what the button does.
@@ -229,7 +229,7 @@ fn a_fix_keeps_the_step_and_counts_places() {
         .count();
     assert_eq!(
         line,
-        format!("Fixed. 9 places to fix in {in_steps} steps (was 17).")
+        format!("Fixed. 9 places to fix in {in_steps} steps (was 16).")
     );
     assert!(plugin_panel::wrap(&line, WIDTH).len() <= 3);
     let steps = after.steps.unwrap();
@@ -259,7 +259,7 @@ fn a_fix_that_raises_the_count_says_why() {
     let line = follow(&before, &mut after, None).unwrap();
     assert_eq!(
         line,
-        "Fixed. 21 places to fix in 2 steps (was 17). The fix changed the part, and the check \
+        "Fixed. 21 places to fix in 2 steps (was 16). The fix changed the part, and the check \
          counts places the part before it did not have."
     );
     // The same for the places to consider, when the places to fix did not change.

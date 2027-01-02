@@ -250,6 +250,7 @@
   "field.wall.help": "short, long nebo číslo plochy. Prázdné: kratší stěna.",
   "fillet.chamfer_faces": "prvek Fillet \"{name}\" vybírá plochy, ne hrany, takže je Chamfer nemůže převzít; zkosení vytvořte ručně",
   "fillet.chamfer_not_constant": "prvek Fillet \"{name}\" není zaoblení s konstantním poloměrem; zkosení tam vytvořte ručně",
+  "fillet.driven": "poloměr prvku Fillet \"{name}\" je výraz \"{expression}\"; rozměr může záviset na parametru, proto se nepřepíše číslem; změňte ho v části Parametry",
   "fillet.no_faces": "SolidCraft nenašel žádnou z ploch zaoblení",
   "fillet.not_constant": "prvek Fillet \"{name}\" není zaoblení s konstantním poloměrem; změňte ho tam",
   "fillet.other_feature": "poloměr vytvořil prvek {kind} \"{name}\", ne prvek Fillet; změňte poloměr v tomto prvku",

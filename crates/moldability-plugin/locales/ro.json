@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Direcția de demulare (direcția în care semimatrița mobilă se depărtează de piesă; pentru o formă din silicon, direcția în sus cât timp se toarnă siliconul)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Față plată (normala ei) sau muchie dreaptă"},
   "field.pull_xyz": {"from": "d122544c", "text": "Direcția de demulare ca x,y,z"},
-  "field.room": {"from": "6fca3ad9", "text": "Temperatura încăperii, C (0 = nedată; fișele tehnice sunt pentru 23 C)"},
+  "field.room": {"from": "aa48f423", "text": "Temperatura încăperii, C (0 = nedată; fișele tehnice sunt pentru 23 C, cele de la Siraya pentru 25 C)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "Fețele de închidere ale unei linii de separație în trepte, ca F3,F7 (gol = niciuna)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Miezuri laterale: direcțiile în care bacurile glisante părăsesc piesa, transversal pe direcția de demulare, ca +y sau +y;-x (gol = niciuna)"},
   "field.silicone": {"from": "01023ffc", "text": "Siliconul formei, stratul de pe model (numai formă din silicon)"},

@@ -15,7 +15,7 @@ use crate::text::{t, tf};
 use crate::{hinge, pick, steps};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, forms, log};
-use machinability_plugin::rated;
+use machinability_plugin::{lengths::sent, rated};
 use quiet::user_storage;
 use serde_json::{Value, json};
 
@@ -32,7 +32,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 }
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
-    let reply = commands::run(command, &args.to_string())?;
+    let reply = commands::run(command, &sent(command, args))?;
     serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 
@@ -239,9 +239,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     // Make mold counts the copies too: it takes a design with one body.
     let all = bodies.len() + copies.len();
     checked.complete(values_for(params)?, &s, &marks, &bodies, all);
-    // Whether Make mold can work stands in the reply too, as the grey button shows it
-    // (CamCraftLabs#1515).
-    checked.reply["mold_ready"] = json!(checked.panel.mold_ready);
+    crate::reply::state(&mut checked.reply, &checked.panel);
     draw_kept(&checked.panel, &token, shape)?;
     step::select(&checked.panel.steps, false);
     Ok(checked)

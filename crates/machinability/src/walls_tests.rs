@@ -51,6 +51,7 @@ fn one_face_brep(face: Face) -> (Brep, Access) {
         samples: Samples::new(samples).into(),
         mask: vec![u32::MAX; 3],
         touch: vec![u32::MAX; 3],
+        unjudged: Vec::new(),
     };
     (brep, acc)
 }

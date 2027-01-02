@@ -36,7 +36,10 @@ pub const ENTRIES: Entries = &[
       --modulus is your silicone's stress at 100 % stretch in psi, in place of the table's.
       --backing is the soft silicone behind a face coat; --silicone is then the face coat. Both
       stretch together, and each is compared with its own values (--backing-elongation,
-      --backing-modulus for your own)."),
+      --backing-modulus for your own).
+      The master is always taken as standing on the board, which closes the part at its lowest
+      level: a pocket that faces the board takes no silicone and counts for no stretch. The check
+      of the Moldability plugin has a switch for a master that is held off the board."),
     ("cli.stretch.your_backing", "your backing silicone"),
     ("cli.stretch.your_silicone", "your silicone"),
     ("stretch.inside.what", "in a hole, a pocket or a hollow these faces hold the silicone when the part leaves along {out}"),

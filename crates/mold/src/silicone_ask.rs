@@ -157,6 +157,11 @@ impl SiliconeAsk {
         Ok(())
     }
 
+    /// True when the mold has two layers: a backing of the table, or one of the user's own.
+    pub fn layered(&self) -> bool {
+        self.backing.is_some() || self.backing_elongation_pct.is_some()
+    }
+
     /// The same with the ids as the table has them: trimmed and in lower case.
     pub fn normal(&self) -> SiliconeAsk {
         let id = |x: &Option<String>| x.as_ref().map(|x| x.trim().to_ascii_lowercase());
@@ -198,8 +203,8 @@ impl SiliconeAsk {
             (ask.vacuum_min, "silicone.check.value.vacuum_time"),
             (ask.over_mm, "silicone.check.value.over"),
             (ask.box_mm, "silicone.check.value.box"),
-            (ask.box_length_mm, "silicone.check.value.box"),
-            (ask.box_width_mm, "silicone.check.value.box"),
+            (ask.box_length_mm, "silicone.check.value.box_length"),
+            (ask.box_width_mm, "silicone.check.value.box_width"),
         ] {
             positive(x, what)?;
         }

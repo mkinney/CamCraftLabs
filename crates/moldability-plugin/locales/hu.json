@@ -180,7 +180,7 @@
   "field.pull": {"from": "171dcc77", "text": "Nyitási irány (amerre a mozgó szerszámfél elhagyja az alkatrészt; szilikonformánál a felfelé mutató irány a szilikon öntésekor)"},
   "field.pull_pick": {"from": "4b32e959", "text": "Sík lap (a normálisa) vagy egyenes él"},
   "field.pull_xyz": {"from": "d122544c", "text": "Nyitási irány x,y,z alakban"},
-  "field.room": {"from": "6fca3ad9", "text": "Szobahőmérséklet, C (0 = nincs megadva; az adatlapok 23 C hőmérsékletre vonatkoznak)"},
+  "field.room": {"from": "aa48f423", "text": "Szobahőmérséklet, C (0 = nincs megadva; az adatlapok 23 C, a Siraya adatlapjai 25 C hőmérsékletre vonatkoznak)"},
   "field.shutoff_faces": {"from": "55193bb6", "text": "A lépcsős osztóvonal zárófelületeinek lapjai, így: F3,F7 (üres = nincs)"},
   "field.side_actions": {"from": "4a7b4fb2", "text": "Oldalmagok: amerre a csúszkák a nyitási irányra keresztben elhagyják az alkatrészt, így: +y vagy +y;-x (üres = nincs)"},
   "field.silicone": {"from": "01023ffc", "text": "A forma szilikonja, a mestermodellen fekvő réteg (csak szilikonformánál)"},

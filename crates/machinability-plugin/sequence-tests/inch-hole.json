@@ -1,0 +1,22 @@
+{
+  "description": "CamCraftLabs#1669: a D4 blind hole, 28 deep in a 40 x 40 x 30 block, in an inch design, made a through hole and shortened: each time the bodies of the same fix in a mm design.",
+  "design": "clean.sc",
+  "steps": [
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 30, "corner": [0, 0, 0], "body_name": "Part"}},
+    {"command": "solid.cylinder", "params": {"radius": 2, "height": 28, "base": [20, 20, 2], "operation": "cut", "targets": ["Part"]}},
+    {"entry": "fix-finding", "params": {"action": "through", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "through"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"entry": "fix-finding", "params": {"action": "shorten", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "shorten"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"command": "edit.undo"},
+    {"command": "document.units", "params": {"units": "in"}},
+    {"entry": "fix-finding", "params": {"action": "through", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "through"}},
+    {"command": "inspect.measure", "as_step": 5},
+    {"command": "edit.undo"},
+    {"entry": "fix-finding", "params": {"action": "shorten", "near": [20, 20, 30], "directions": "6", "tool_min_radius": 1}, "expect": {"applied": true, "action": "shorten"}},
+    {"command": "inspect.measure", "as_step": 8},
+    {"command": "edit.undo"}
+  ]
+}

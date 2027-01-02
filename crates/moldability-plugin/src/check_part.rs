@@ -138,9 +138,12 @@ pub fn check(
     };
     let faces: Vec<Value> = listed.iter().map(|(l, _)| l.faces.clone()).collect();
     let mut checked = crate::check_brep(&brep, s, &[], bodies, &faces, memory)?;
+    // Without a panel the reply alone says which parts of the check could not run.
+    checked.panel.steps.open = crate::steps::open::open(&checked.check, s)?;
     if whole {
         crate::whole::tell(&mut checked);
     }
+    checked.reply["open"] = json!(checked.panel.steps.open);
     shorten(&mut checked.reply);
     checked.reply["checked"] = json!(true);
     checked.reply["draft_used"] = draft_used(s)?;

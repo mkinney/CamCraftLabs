@@ -168,7 +168,10 @@ pub(crate) fn analyze_on(
     hits.extend(corners::sharp(&rules, brep, mesh, &acc, s));
     let round = radii::check(&rules, brep, mesh, &acc, &set, s);
     hits.extend(round.hits);
-    let open = look::open(&rules, (brep, mesh), &acc, s);
+    // One look for the floors serves three checks: its probes are a good part of the work on a part
+    // with many pockets.
+    let floors = walls::pocket_floors(brep, mesh, &acc, s);
+    let open = look::open(&rules, brep, &floors, &acc, s);
     hits.extend(open.undercuts);
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, mesh, &acc, &set, s);
@@ -178,17 +181,17 @@ pub(crate) fn analyze_on(
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
-    hits.extend(crate::slot_depth::check(&rules, brep, mesh, &acc, s, &mat));
-    hits.extend(walls::deep(&rules, brep, mesh, &acc, s));
+    hits.extend(crate::slot_depth::check(&rules, brep, &floors, s, &mat));
+    hits.extend(walls::deep(&rules, &floors, s));
     let flat_hits = walls::thin(&rules, brep, mesh, &acc, s);
-    let floors: Vec<Vec<usize>> = flat_hits.iter().map(|h| h.faces.clone()).collect();
+    let flats: Vec<Vec<usize>> = flat_hits.iter().map(|h| h.faces.clone()).collect();
     hits.extend(flat_hits);
     let tube_hits = tubes::thin(&rules, brep, mesh, &acc, s);
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets MACH-HOLE-EDGE (#612) only for a wall
     // thinner than that finding tells (CamCraftLabs#1618).
     let tubes: Vec<Vec<usize>> = tube_hits.iter().map(|h| h.faces.clone()).collect();
     let fold_faces: Vec<usize> = open.folds.iter().flat_map(|f| f.faces.clone()).collect();
-    let edges = hole_edge::check(&rules, (brep, mesh), s, (&tubes, &floors), &fold_faces);
+    let edges = hole_edge::check(&rules, (brep, mesh), s, (&tubes, &flats), &fold_faces);
     let once = |h: &Hit| !hole_tube::told_better(h, &edges.hits, s);
     hits.extend(tube_hits.into_iter().filter(once));
     hits.extend(edges.hits);
@@ -218,7 +221,7 @@ pub(crate) fn analyze_on(
     })?);
     hits.extend(holes::check(&rules, brep, mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, mesh));
-    hits.extend(hole_small::check(&rules, brep, s, &mat));
+    hits.extend(hole_small::check(&rules, brep, s));
     // The part stands in the machine as its setups have it.
     let mut placed = s.clone();
     placed.directions = set.iter().map(|&k| s.directions[k]).collect();

@@ -128,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [mold-1, mold-2, machinability, pages-and-moldability, rest]
+        shard: [mold-1, mold-2, machinability-web-1, machinability-web-2, machinability-web-3, machinability, pages-and-moldability, rest]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
