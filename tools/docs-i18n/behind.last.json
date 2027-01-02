@@ -1,10 +1,10 @@
 {
- "counted": "2026-12-30",
+ "counted": "2027-01-01",
  "format": 2,
  "parts": {
   "book": {
-   "commit": "b199b6618c87a8d02e240bbd6d7b40d0859c6ad7",
-   "date": "2026-12-31",
+   "commit": "35e165ef2926e50ab61bc2c92a6c5fdce0b63d3f",
+   "date": "2027-01-02",
    "shown": "main",
    "sources": {
     "6bd4f8ebfa7ab119e8cd663a6d4a5ed74ae655f5": {
@@ -53,9 +53,10 @@
       "guide/multi-axis/operations-multiaxis.md": "safety",
       "guide/operations/_index.md": "text",
       "guide/operations/operations-2d.md": "text",
-      "guide/operations/operations-3d.md": "text",
+      "guide/operations/operations-3d.md": "safety",
       "guide/operations/operations-edm.md": "text",
       "guide/operations/operations-laser.md": "text",
+      "guide/operations/operations-plasma.md": "text",
       "guide/operations/operations-turning.md": "text",
       "guide/reference/glossary.md": "text",
       "guide/reference/migrating.md": "text",
@@ -138,45 +139,13 @@
    }
   },
   "user-guide": {
-   "commit": "99411b845f07ef7e97f4a96cf126a17770169efe",
-   "date": "2026-12-31",
+   "commit": "485ba2026fa8702e87091060be95f53cab10e857",
+   "date": "2027-01-02",
    "shown": "main",
    "sources": {
-    "14d410fb8f4a36cd00469f99c566747aa6c570dc": {
+    "485ba2026fa8702e87091060be95f53cab10e857": {
      "changed": {},
-     "date": "2026-12-31",
-     "pages": [
-      "agie-wire-edm.md",
-      "brother-hs70a-first-test.md",
-      "contour-whole-model.md",
-      "milling-machine-simulator-2.md",
-      "probe.md",
-      "solidcraft-camcraft-mcp.md",
-      "start-options.md",
-      "themes.md",
-      "vendor-fixtures.md",
-      "work-origin.md"
-     ]
-    },
-    "618466ff3a99ef245ea3d3b58c23ee6dff91f3e2": {
-     "changed": {},
-     "date": "2026-12-31",
-     "pages": [
-      "agie-wire-edm.md",
-      "brother-hs70a-first-test.md",
-      "contour-whole-model.md",
-      "milling-machine-simulator-2.md",
-      "probe.md",
-      "solidcraft-camcraft-mcp.md",
-      "start-options.md",
-      "themes.md",
-      "vendor-fixtures.md",
-      "work-origin.md"
-     ]
-    },
-    "d4955b89a2f8b5ecc31e62334bdf916aa33375c5": {
-     "changed": {},
-     "date": "2026-12-31",
+     "date": "2027-01-02",
      "pages": [
       "agie-wire-edm.md",
       "brother-hs70a-first-test.md",

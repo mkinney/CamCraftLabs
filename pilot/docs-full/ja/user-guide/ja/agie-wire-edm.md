@@ -20,9 +20,9 @@ CamCraftは、公称輪郭、リソースマニフェストおよびピースス
 
 厚さ20 mmで、一つの貫通開口、平らな端面、垂直な壁を持つ、残す側のプレートを使用します。他のプレート厚さは拒否されます。制御装置がダイのサイクルを確認したのは20 mmのみだからです。Wire Contour（輪郭）の**Geometry**タブで**Edges**を選択し、開口の上部リムのエッジを一つダブルクリックしてリム全体を選択するか、つながったエッジを一つずつCtrl+クリックまたはShift+クリックします。ワイヤ側を**Die**に設定し、切り離されたスラグを段取りが保持する場合は**Freed piece captured**を設定します。CamCraftは、選択されたリムをプレートの全高にわたる開口と比較します。めくら穴のポケット、外側のエッジ、不完全なリムは拒否されます。
 
-ソリッド（STEPモデル）の丸みのあるコーナーは円弧として書き込まれます。CamCraftは各円弧をモデルのメッシュから読み戻し、Wire Contourと同じように、ISOオブジェクトには開口の図面と同じ`G03`ブロックがあります。次に**直線と円弧のDXFチェーンからのダイ開口**の条件が適用されます。円弧を書けない場合、CamCraftはファセットを直線の壁として使用し、拒否は円弧を書かなかった理由も伝えます。
+ソリッド（STEPモデル）の丸みのあるコーナーは円弧として書き込まれます。CamCraftはWire Contourと同様にモデルのメッシュから各円弧を読み戻し、ISOオブジェクトには開口の図面と同じ`G03`ブロックが含まれます。次に**直線と円弧のDXFチェーンからのダイ開口**の条件が適用されます。円弧を書けない場合、CamCraftはファセットを直線の壁として使用し、拒否時には円弧を書かなかった理由も伝えます。
 
-直線の壁の開口は凸でなければなりません。制御装置はダイを開口の内側へオフセットするので、開口の各コーナーはプレートの内側コーナーになります。20 mmの行の荒削りオフセット(0.245 mm)によって、公称頂点に0.002 mmを超える削り残しが出る場合、各コーナーは失敗します。直角のコーナーは失敗します。メッシュのファセットは、例のファセット状端部のようなものでも、荒削りのコーナーを互いに離して保てる十分に長さがあれば合格します。各壁と素材端の間に、少なくとも0.4 mmのプレートと素材を残します。
+直線の壁の開口は凸でなければなりません。制御装置はダイを開口の内側へオフセットするので、開口の各コーナーはプレートの内側コーナーになります。20 mmの行の荒削りオフセット(0.245 mm)によって、公称頂点に0.002 mmを超える削り残しが出る場合、各コーナーは失敗します。直角のコーナーは失敗します。メッシュのファセットは、例のファセット状端部のようなものでも、荒削りのコーナーを互いに離して保てる十分な長さがあれば合格します。各壁と素材端の間に、少なくとも0.4 mmのプレートと素材を残します。
 
 開口の内側に、2 mmの結線穴全体を配置します。CamCraftは、穴から少なくとも3 mmのリードがあり、垂直なアプローチの両側に少なくとも3 mmの直線の壁がある、最も近い直線の壁へ進入します。アプローチ点は、他の各壁から少なくとも0.4 mmの位置に留まります。ISOオブジェクトはアプローチから反時計回りに公称開口を列挙し、段取りスクリプトはダイ側(`c_die`)を記載します。
 
@@ -213,4 +213,4 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-d
 
 ---
 
-**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ja&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ja&commit=618466ff3a99ef245ea3d3b58c23ee6dff91f3e2)。
+**変更を提案:**[翻訳を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28ja%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ja&commit=485ba2026fa8702e87091060be95f53cab10e857)または[英文を修正する](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28ja%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=ja&commit=485ba2026fa8702e87091060be95f53cab10e857)。

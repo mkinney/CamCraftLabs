@@ -308,3 +308,15 @@ CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0
 - `6c595ab1`: "round" (needs Rundung): "The round corners" is the adjectival sense; the page already says "runde Ebene" and "Ecken mit R2", and Rundung is the noun of a fillet. Kept: "Die runden Ecken".
 
 This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/de.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 809aaedb: "aus geraden Wände" -> "aus geraden Wänden" (dative plural).
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 985 uses, 792 ok, 181 declared another sense, 12 violations.
+
+This is not a native review. Tokens and time were not recorded.

@@ -109,6 +109,20 @@ class NewestRelease(unittest.TestCase):
     def test_no_release_is_nothing(self):
         self.assertIsNone(newest.plan(None, 'abc123', {}, []))
 
+    def test_tag_commit_peels_annotated_tag_under_repos_endpoint(self):
+        self.assertEqual(newest.tag_commit('deadbeef', 'commit'), 'deadbeef')
+        seen = []
+        orig = newest.gh_json
+        try:
+            def fake(endpoint, data=None):
+                seen.append(endpoint)
+                return {'object': {'sha': 'cafebabe'}}
+            newest.gh_json = fake
+            self.assertEqual(newest.tag_commit('12345678', 'tag'), 'cafebabe')
+        finally:
+            newest.gh_json = orig
+        self.assertEqual(seen, ['repos/NeoTech/Camcraft/git/tags/12345678'])
+
 
 if __name__ == '__main__':
     unittest.main()

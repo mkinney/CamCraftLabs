@@ -1,13 +1,13 @@
 {
- "commit": "618466ff3a99ef245ea3d3b58c23ee6dff91f3e2",
+ "commit": "485ba2026fa8702e87091060be95f53cab10e857",
  "languages": {
   "ar": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 571,
-    "ok": 490,
-    "other_sense": 56,
+    "ok": 489,
+    "other_sense": 57,
     "violations": [
      {
       "page": "agie-wire-edm.md",

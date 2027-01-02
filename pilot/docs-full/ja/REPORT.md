@@ -292,3 +292,16 @@ CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0
 4. No glossary flag in the segments of this run, and no new word decision, so `rules.d/ja.md` is unchanged.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/ja.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 6c595ab1: placed "Wire Contourと同様に" before reading arcs from the mesh so it unambiguously modifies the first clause.
+- 809aaedb: fixed grammar "十分に長さ" -> "十分な長さ".
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 975 uses, 844 ok, 118 declared another sense, 13 violations.
+
+This is not a native review. Tokens and time were not recorded.

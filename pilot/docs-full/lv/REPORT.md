@@ -298,3 +298,16 @@ CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0
 - `809aaedb`: "wall" (needs sānu siena): the kept wording of the unchanged sentence says "sienu", as the earlier runs have it. Kept.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/lv.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 6c595ab1: fixed "tā kā" ("since") -> "tāpat kā" ("as"), "noraida" (verb) -> "noraidījums" ("a refusal"), "kā par atveres rasējumu" -> "kā atveres rasējumam", and "sieta" -> "režģa" per rules.d/lv.md.
+- 809aaedb: "Sieta fasetes" -> "Režģa fasetes" per rules.d/lv.md (mesh: režģis).
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 596 uses, 474 ok, 65 declared another sense, 57 violations.
+
+This is not a native review. Tokens and time were not recorded.

@@ -1,5 +1,5 @@
 {
- "commit": "14d410fb8f4a36cd00469f99c566747aa6c570dc",
+ "commit": "485ba2026fa8702e87091060be95f53cab10e857",
  "languages": {
   "es": {
    "page_errors": [],
@@ -7,13 +7,8 @@
    "glossary": {
     "uses": 914,
     "ok": 778,
-    "other_sense": 133,
+    "other_sense": 134,
     "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "809aaedb811cece7",
-      "term": "square"
-     },
      {
       "page": "brother-hs70a-first-test.md",
       "hash": "cb966ab62d2d3a45",

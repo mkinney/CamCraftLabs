@@ -563,3 +563,15 @@ CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0
 - `6c595ab1`: "wall" (needs جدار): "جدران" is the broken plural of the glossary word, which the check does not count. Kept.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/ar.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 809aaedb: "الركن العمودي (بزاوية قائمة)" -> "الركن ذو الزاوية القائمة" per rules.d/ar.md, with `other_sense: ["square"]` (as in earlier site segments).
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 571 uses, 489 ok, 57 declared another sense, 25 violations.
+
+This is not a native review. Tokens and time were not recorded.

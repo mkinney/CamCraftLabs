@@ -65,7 +65,7 @@ def tag_commit(sha: str, kind: str) -> str:
     """The commit of a tag: the tag object's commit when the tag is annotated."""
     if kind != 'tag':
         return sha
-    obj = gh_json('%s/git/tags/%s' % (SOURCE, sha))
+    obj = gh_json('repos/%s/git/tags/%s' % (SOURCE, sha))
     return obj['object']['sha']
 
 

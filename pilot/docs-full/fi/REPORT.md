@@ -645,3 +645,16 @@ An agent then read the lists after a colon in all Finnish segments. One more had
 agree with each other. Names of the app and of controls, which are not inflected. A partitive after a negation (*ei karaa, kiertoakselia*).
 
 Check of `site/content`: 0 page errors, 0 segments missing; glossary as before (350 violations).
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/fi.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+Corrections applied through `plan`, `apply`, `build` and `check` (left `reviewed: no`):
+
+- 6c595ab1: restored omitted "(STEP-mallin)", fixed "avauksen" -> "aukon" and typo "suoriina" -> "suorina".
+- 809aaedb: "karkeat nurkat" ("coarse corners") -> "niiden rouhintanurkat" ("their rough corners", matching "rouhintasiirto").
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 553 uses, 469 ok, 71 declared another sense, 13 violations.
+
+This is not a native review. Tokens and time were not recorded.

@@ -368,3 +368,13 @@ CamCraft's pages changed between `bd18d80c22` (the commit of the release v0.34.0
 - `6c595ab1`: "chain" (needs lanac): the quoted section title has "lanca", a valid inflection that the closed list does not hold. Kept.
 
 This is not a native review. Tokens and time were not recorded.
+
+## Meaning read of the wire EDM update (2027-01-01)
+
+Checked `docs/user-guide/agie-wire-edm.md` against CamCraft `main` (`485ba2026f`, 2027-01-02): no upstream text change since `d4955b89a2`. Both changed paragraphs of the 2026-12-30 run (`6c595ab1` and `809aaedb`) were read beside the English for numbers, units, limits, glossary terms, kept English names and `rules.d/hr.md`, and the user-guide pages were rebuilt from `485ba2026f`.
+
+No correction came out of the meaning read; pages were rebuilt at `485ba2026f` and checked.
+
+Check of `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 617 uses, 473 ok, 64 declared another sense, 80 violations.
+
+This is not a native review. Tokens and time were not recorded.
