@@ -12,7 +12,7 @@ const RULE: &str = "MACH-HOLE-POINT";
 
 /// One finding for each such end of a hole.
 pub fn run(p: &Part) -> Result<Vec<Hit>, String> {
-    let holes = cones::holes(p.brep);
+    let holes = cones::Holes::new(p.brep);
     let mut out = Vec::new();
     for e in cones::ends(p.brep, &holes) {
         if cones::is_drill_point(e.included) {
