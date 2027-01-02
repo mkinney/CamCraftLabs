@@ -12,7 +12,7 @@ use crate::hole_pair::{SAME, Told};
 use crate::hole_side::{EDGE_RATIO, Side, nearest_side};
 use crate::hole_stack::Stack;
 use crate::hole_surface::apart;
-use crate::hole_wall::{Part, SLACK, Wall};
+use crate::hole_wall::{Found, Part, SLACK, Wall};
 use crate::hole_wall_cell::WIDEST;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
@@ -28,6 +28,9 @@ pub const RULE: &str = "MACH-HOLE-EDGE";
 pub struct Edges {
     pub hits: Vec<Hit>,
     pub not_measured: Vec<String>,
+    /// The places in the findings of MACH-THIN-WALL that a wall beside a hole tells with the least
+    /// value (CamCraftLabs#1660): the analysis leaves those findings to the wall of the hole.
+    pub told: BTreeSet<usize>,
 }
 
 /// The findings: one for each hole with its least wall under `min_wall`, or else a note for each of
@@ -100,7 +103,7 @@ pub fn check(
             (|a, b| part.one_side(a, b), sides),
             s,
             (h, known),
-            found.least,
+            &found,
         );
         if let Some(w) = wall {
             told.side(i, w.face, w.web);
@@ -135,7 +138,7 @@ impl Edges {
         ),
         s: &Settings,
         (h, known): (&Stack, Option<f64>),
-        least: Option<Wall>,
+        found: &Found,
     ) -> Option<Wall> {
         let level = |g: &&CylGroup| !h.taper && (!h.cut || h.whole && g.is_hole());
         let bores = h.groups.iter().filter(level);
@@ -144,7 +147,7 @@ impl Edges {
             .filter_map(|g| Some((g, side_of(g)?)))
             .filter(|x| news(x.1.web))
             .collect();
-        let least = least.filter(|w| news(w.web));
+        let least = found.least.filter(|w| news(w.web));
         let thin = sides
             .iter()
             .filter(|(_, side)| side.web < s.min_wall - 1e-6)
@@ -158,6 +161,9 @@ impl Edges {
             };
             self.hits
                 .push(side_hit(rules, g, side, s, h.cut && !h.whole));
+            // The wall is the least place of the material over the step, and the finding of
+            // MACH-THIN-WALL tells the middle thickness of it (CamCraftLabs#1660).
+            self.told.extend(found.told.iter().copied());
             Some(w)
         } else if let Some((g, side)) = thin {
             self.hits.push(side_hit(rules, g, *side, s, false));
@@ -201,6 +207,18 @@ impl Edges {
         self.hits.push(pair_hit(rules, x, y, web, s));
         Some(web)
     }
+}
+
+/// The findings of MACH-THIN-WALL that remain when the walls beside the holes are told
+/// (CamCraftLabs#1660): a finding over a floor or a step of a hole, with a face that is not square
+/// to it, is left to the wall of the hole, which tells the least place of the material. One that
+/// says how tall a wall is stays, as a tall tube wall does (CamCraftLabs#1618).
+pub fn left_to_holes(hits: Vec<Hit>, told: &BTreeSet<usize>, thin: &str) -> Vec<Hit> {
+    hits.into_iter()
+        .enumerate()
+        .filter(|(i, h)| !told.contains(i) || h.finding.why.limit.as_deref() != Some(thin))
+        .map(|(_, h)| h)
+        .collect()
 }
 
 /// The thinnest wall to a face that the check cannot measure to, and the sentence about it.

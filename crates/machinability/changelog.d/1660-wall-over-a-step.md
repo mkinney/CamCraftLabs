@@ -1,0 +1,1 @@
+- The wall over the step of a counterbore under a top that is not square to the hole is told once, by the least wall beside the hole: the MACH-THIN-WALL finding over that step is left to it, and the hole's wall tells the least value (CamCraftLabs#1660).

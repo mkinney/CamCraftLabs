@@ -10,6 +10,7 @@ mod holerate;
 #[allow(dead_code)]
 mod stepgen;
 
+use findings::Severity;
 use holepart::{Bore, Cut, End, Piece, Slope, on_a_cone, part, plain, round_edged, sided, sloped};
 use holerate::{bar, both, none, one, plain_text, rated_text, thin};
 
@@ -227,5 +228,57 @@ fn the_floor_of_a_hole_is_no_side_of_another() {
             Cut::CrossBore { off, z, bore },
         ];
         one(name, &rated_text(&part(bar(15.0, 40.0), &cuts)), 0.4);
+    }
+}
+
+#[test]
+fn the_wall_over_a_step_under_a_sloping_top_is_told_once() {
+    // CamCraftLabs#1660: a block 60 x 40, about 50 high, whose top slopes, with an upright hole in
+    // its middle: D6 from the bottom up to a flat step, D4 on through the top. The least wall, from
+    // the rim of the D6 on the low side, square to the top, is 0.30. MACH-THIN-WALL tells the
+    // middle thickness over the step (0.46 at 3 degrees, 0.96 at 12, and nothing at 25), so the
+    // place is told once, with the least wall: by MACH-THIN-WALL with a level top, by
+    // MACH-HOLE-EDGE under a sloping one.
+    let part = |degrees: f64| {
+        let low = 50.0 - 30.0 * degrees.to_radians().tan();
+        let block = Slope {
+            size: [60.0, 40.0],
+            low,
+            degrees,
+        };
+        let step = block.top(27.0) - 0.30 / degrees.to_radians().cos();
+        let bore = Bore {
+            wall: vec![[0.0, 3.0], [step, 3.0], [step, 2.0], [200.0, 2.0]],
+            end: End::Through,
+        };
+        sloped(block, [30.0, 20.0], &bore)
+    };
+    let told = |degrees: f64| {
+        let a = rated_text(&part(degrees));
+        let one: Vec<_> = a
+            .report
+            .findings
+            .iter()
+            .filter(|f| {
+                matches!(f.rule_id.as_str(), "MACH-THIN-WALL" | "MACH-HOLE-EDGE")
+                    && f.severity == Severity::Costly
+            })
+            .collect();
+        assert_eq!(one.len(), 1, "{degrees}: {:?}", a.report.findings);
+        let f = one[0];
+        let measured = f.why.measured.as_deref().expect("measured");
+        let number: f64 = measured
+            .split(' ')
+            .nth(1)
+            .expect("a number")
+            .trim_end_matches(" mm")
+            .parse()
+            .expect("a number");
+        assert!((number - 0.30).abs() < 0.005, "{degrees}: {measured}");
+        f.rule_id.clone()
+    };
+    assert_eq!(told(0.0), "MACH-THIN-WALL");
+    for degrees in [3.0, 12.0, 25.0] {
+        assert_eq!(told(degrees), "MACH-HOLE-EDGE");
     }
 }

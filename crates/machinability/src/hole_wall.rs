@@ -58,6 +58,8 @@ pub(crate) struct Found {
     pub ledge: Option<Wall>,
     /// Walls to faces that can be measured on the mesh only.
     pub rough: Vec<Wall>,
+    /// The places in [`Part::floors`] of the findings of MACH-THIN-WALL that the least wall tells with the least value (CamCraftLabs#1660).
+    pub told: BTreeSet<usize>,
 }
 
 impl Found {
@@ -77,6 +79,7 @@ impl Found {
 
     pub fn join(&mut self, more: Found) {
         self.rough.extend(more.rough);
+        self.told.extend(more.told);
         more.least.into_iter().for_each(|w| self.add(w, true));
         more.ledge.into_iter().for_each(|w| self.add_ledge(w));
     }
@@ -287,6 +290,7 @@ impl<'a> Part<'a> {
             face: f.id,
             limit: self.min_wall + if surface.is_some() { 0.0 } else { MESH },
             mouth: Vec::new(),
+            over: self.told_over(hole, f),
         }
     }
 
@@ -365,6 +369,12 @@ impl<'a> Part<'a> {
                     continue;
                 }
                 found.least = (web < self.min_wall - SLACK).then_some(wall);
+                // The least wall tells the MACH-THIN-WALL finding over its floor or step (CamCraftLabs#1660).
+                if pair.is_none()
+                    && let Some(k) = look.over.get(&c.wall())
+                {
+                    found.told.extend(k.iter().copied());
+                }
                 break;
             }
             found.rough.push(wall);

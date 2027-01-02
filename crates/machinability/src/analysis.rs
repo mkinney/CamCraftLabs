@@ -191,13 +191,15 @@ pub(crate) fn analyze_on(
     hits.extend(walls::deep(&rules, &floors, s));
     let flat_hits = walls::thin(&rules, brep, mesh, &acc, s);
     let flats: Vec<Vec<usize>> = flat_hits.iter().map(|h| h.faces.clone()).collect();
-    hits.extend(flat_hits);
     let tube_hits = tubes::thin(&rules, brep, mesh, &acc, s);
     // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets MACH-HOLE-EDGE (#612) only for a wall
     // thinner than that finding tells (CamCraftLabs#1618).
     let tubes: Vec<Vec<usize>> = tube_hits.iter().map(|h| h.faces.clone()).collect();
     let fold_faces: Vec<usize> = open.folds.iter().flat_map(|f| f.faces.clone()).collect();
     let edges = hole_edge::check(&rules, (brep, mesh), s, (&tubes, &flats), &fold_faces);
+    // A thin wall over a floor or a step of a hole is told by the least wall beside it (CamCraftLabs#1660).
+    let thin = tr!("limit.mm", limit = s.min_wall);
+    hits.extend(hole_edge::left_to_holes(flat_hits, &edges.told, &thin));
     let once = |h: &Hit| !hole_tube::told_better(h, &edges.hits, s);
     hits.extend(tube_hits.into_iter().filter(once));
     hits.extend(edges.hits);
