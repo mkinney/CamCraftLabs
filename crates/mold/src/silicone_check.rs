@@ -381,6 +381,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull_label: label(up),
         parting: lo,
         parting_raised: None,
+        core_faces: Vec::new(),
         process: s.process.clone(),
         material,
         nominal_wall: None,

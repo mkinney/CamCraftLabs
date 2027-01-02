@@ -4,14 +4,14 @@
 //! Provenance: our own code.
 
 use crate::catalog::{t, tr};
-use crate::hit::Hit;
+use crate::hit::{Hit, marks_of};
 use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
-    boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
-    parting, ribs, text, text_find, thread, undercut, wall_var, walls,
+    boss_gaps, bosses, core_way, corner_out, corners, draft, gussets, hinge, hints, hole_edge,
+    material, parting, ribs, text, text_find, thread, undercut, wall_var, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -38,6 +38,9 @@ pub struct Check {
     /// (CamCraftLabs#971); None when the plane stands where the settings or the part put it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parting_raised: Option<parting::Raised>,
+    /// The faces that a core forms through the parting plane (CamCraftLabs#1670, `core_way`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub core_faces: Vec<usize>,
     /// The process that was checked: injection, rotational or a casting process
     /// (CamCraftLabs#618).
     pub process: String,
@@ -119,7 +122,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     // The parting the user gave, or the default (CamCraftLabs#971).
     let (parting, parting_raised) = parting::of(brep, &mesh, &field, s.pull, s.parting);
     let nominal = field.nominal();
-    let mut held = undercut::held(brep, &mesh, &field, s.pull, parting);
+    let leaves = core_way::ways(brep, &mesh, &field, s.pull, parting);
+    let core_faces = leaves.core_faces(brep, &field);
+    let ways = leaves.draft_ways(brep, &field, s.pull, parting);
+    let mut held = leaves.held;
     // A marked thread has its own rule (MOLD-THREAD): its faces are not judged as an undercut
     // or for draft.
     let threads = thread::find(brep, &s.threads)?;
@@ -173,8 +179,18 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &s.shutoff_faces,
         s.pull,
     )?);
-    let draft_without =
-        |skip: &[usize]| draft::check(&rules, brep, &mesh, &field, skip, &s, parting, &mat);
+    let draft_without = |skip: &[usize]| {
+        draft::check(
+            &rules,
+            brep,
+            &mesh,
+            &field,
+            skip,
+            &s,
+            (parting, &ways),
+            &mat,
+        )
+    };
     // Molded lettering (CamCraftLabs#620): one MOLD-TEXT note for each logo or label that breaks
     // a limit. The draft and corner findings on its faces are folded into the note, which takes
     // their worst severity; the score still counts them as found on every face.
@@ -366,6 +382,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull_label: label(s.pull),
         parting,
         parting_raised,
+        core_faces,
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,
@@ -380,14 +397,4 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hinges: hinge_facts,
         silicone: None,
     })
-}
-
-fn marks_of(hits: &[Hit]) -> Vec<Mark> {
-    hits.iter()
-        .map(|h| Mark {
-            rule_id: h.finding.rule_id.clone(),
-            faces: h.faces.clone(),
-            at: h.at,
-        })
-        .collect()
 }

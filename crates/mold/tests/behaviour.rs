@@ -20,8 +20,10 @@ fn n(c: &mold::Check, rule: &str) -> u64 {
     counts(c).get(rule).copied().unwrap_or(0)
 }
 
+/// The inside of the open box is a core of the half below, through the parting plane at the rim
+/// (CamCraftLabs#1670).
 #[test]
-fn pulling_the_open_box_the_wrong_way_holds_its_inside() {
+fn pulling_the_open_box_the_other_way_makes_its_inside_a_core() {
     let s = Settings {
         pull: parse_pull("-z").expect("pull"),
         ..Settings::default()
@@ -33,7 +35,8 @@ fn pulling_the_open_box_the_wrong_way_holds_its_inside() {
         "lowest point along -Z is the top: {}",
         c.parting
     );
-    assert!(n(&c, "MOLD-UNDERCUT") >= 1, "{:?}", counts(&c));
+    assert_eq!(n(&c, "MOLD-UNDERCUT"), 0, "{:?}", counts(&c));
+    assert_eq!(c.core_faces, [5, 6, 7, 8, 10]);
 }
 
 #[test]

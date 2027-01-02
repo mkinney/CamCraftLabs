@@ -101,6 +101,17 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
     }
 }
 
+/// What a picture marks for each of the findings, in their order.
+pub(crate) fn marks_of(hits: &[Hit]) -> Vec<crate::check::Mark> {
+    hits.iter()
+        .map(|h| crate::check::Mark {
+            rule_id: h.finding.rule_id.clone(),
+            faces: h.faces.clone(),
+            at: h.at,
+        })
+        .collect()
+}
+
 /// `F3, F7, F9` for a list of face ids.
 pub fn face_list(ids: &[usize]) -> String {
     ids.iter()

@@ -197,16 +197,21 @@ fn a_cut_rounding_rises_as_one_beside_a_hole_with_a_low_wall() {
     }
 }
 
-/// When the raised plane would hold the hole, the plane stays for each cut, not at half height.
+/// A hole that opens upward from under the raised plane is a core of the half above
+/// (CamCraftLabs#1670): the plane rises to the top of the rounding for each cut, not to half height.
 #[test]
-fn a_cut_rounding_stays_as_one_beside_a_hole_that_the_plane_would_hold() {
+fn a_cut_rounding_rises_as_one_beside_a_hole_that_opens_upward() {
     let hole = [[5.0, 0.0], [4.0, 0.25], [4.0, 1.5], [8.0, 20.0]];
     for cuts in CUTS {
         let mut bands = rounding(cuts);
         bands.push(("plane", vec![[20.0, 2.0], [20.0, 20.0]]));
         let c = run(&block(&bands, &hole));
-        let r = c.parting_raised.as_ref();
-        assert!(r.is_none(), "{cuts:?}: {r:?}");
+        let to = c.parting_raised.as_ref().map(|r| r.to);
+        assert!(
+            to.is_some_and(|z| (z - 2.0).abs() < 1e-6),
+            "{cuts:?}: {to:?}"
+        );
+        assert_eq!(held(&c), [0; 0], "{cuts:?}");
     }
 }
 

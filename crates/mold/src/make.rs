@@ -63,6 +63,7 @@ pub fn make_of(
     if s.crucible.is_some() || s.crucible_cm3.is_some() {
         return Err(t("make.gravity_crucible").into());
     }
+    crate::make_checks::no_core_through(&check)?;
     let rules = rules()?;
     let (mats, machs, procs) = (materials()?, machines()?, processes()?);
     // An epoxy tool (CamCraftLabs#236): the epoxy and its cure shrinkage.

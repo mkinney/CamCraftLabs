@@ -177,38 +177,39 @@ fn kept(name: &str, b: &Brep) {
     assert!(undercuts(&c) > 0, "{name}: the undercut is hidden");
 }
 
-/// Walls that open upward from a sharp bottom edge are walls, whatever stands on them.
+/// Walls that open upward from a sharp bottom edge: the plane goes to their top, where the part is
+/// widest (CamCraftLabs#1670), whatever stands on them.
 #[test]
-fn a_sharp_bottom_under_drafted_walls_keeps_the_default() {
-    kept("frustum", &part(5.0, &[band("plane", &[[6.0, 10.0]])]));
+fn walls_that_open_upward_raise_the_plane_to_their_top() {
+    let frustum = part(5.0, &[band("plane", &[[6.0, 10.0]])]);
+    raised("frustum", &frustum, 10.0, 4);
     for deg in [0.2_f64, 1.0, 2.0, 3.0, 10.0] {
         let w = 20.0 + 20.0 * deg.to_radians().tan();
         let side = || band("plane", &[[w, 20.0]]);
-        kept(&format!("{deg} deg"), &part(20.0, &[side()]));
+        raised(&format!("{deg} deg"), &part(20.0, &[side()]), 20.0, 4);
         let rim = band("plane", &[[w, 25.0]]);
-        kept(&format!("{deg} deg, a rim"), &part(20.0, &[side(), rim]));
+        let b = part(20.0, &[side(), rim]);
+        raised(&format!("{deg} deg, a rim"), &b, 20.0, 4);
         let top: Vec<[f64; 2]> = arc(0.0, 2.0, 0, 8, 8)
             .iter()
             .map(|p| [w - p[1], 20.0 + p[0]])
             .collect();
         let top = band("cylinder", &top);
-        kept(
-            &format!("{deg} deg, a round top"),
-            &part(20.0, &[side(), top]),
-        );
+        let b = part(20.0, &[side(), top]);
+        raised(&format!("{deg} deg, a round top"), &b, 20.0, 4);
     }
 }
 
-/// A wall that leans a little against its way out is an undercut whatever its kind of surface: the
-/// ray meets it close by, and the hit counts as soon as the face does not run along the pull.
+/// At the lowest plane, typed, a wall that leans a little against its way out is an undercut whatever
+/// its kind of surface: the ray meets it close by, and the hit counts as soon as the face does not run along the pull.
 #[test]
 fn a_small_lean_against_the_way_out_is_held_on_every_kind_of_face() {
     for kind in ["plane", "cone", "other"] {
         for deg in [0.2_f64, 0.5, 1.0, 1.1, 1.2] {
             let w = 20.0 + 20.0 * deg.to_radians().tan();
             let b = part(20.0, &[band(kind, &[[w, 20.0]])]);
-            kept(&format!("{kind}, {deg} deg"), &b);
-            let c = check(&b, None);
+            let c = check(&b, Some(0.0));
+            assert!(undercuts(&c) > 0, "{kind}, {deg} deg");
             let drafts = |f: &&findings::Finding| f.rule_id == "MOLD-DRAFT";
             let draft = c.report.findings.iter().filter(drafts).count();
             assert_eq!(
@@ -219,18 +220,20 @@ fn a_small_lean_against_the_way_out_is_held_on_every_kind_of_face() {
     }
 }
 
-/// A side at 45 degrees all the way to the top of the part leads to no wall: no chamfer.
+/// A side at 45 degrees all the way to the top of the part leads to no wall: no chamfer, but a wall
+/// that leans outward (CamCraftLabs#1670).
 #[test]
-fn a_leaning_side_up_to_the_top_keeps_the_default() {
-    kept("45 deg", &part(10.0, &[band("plane", &[[20.0, 10.0]])]));
+fn a_leaning_side_up_to_the_top_raises_the_plane() {
+    let b = part(10.0, &[band("plane", &[[20.0, 10.0]])]);
+    raised("45 deg", &b, 10.0, 4);
 }
 
-/// A rounding under walls that open upward: the walls themselves hook, so the plane stays.
+/// A rounding under walls that open upward: the plane goes to the top of the walls.
 #[test]
-fn a_rounding_under_walls_that_open_upward_keeps_the_default() {
+fn a_rounding_under_walls_that_open_upward_raises_to_their_top() {
     let round = band("cylinder", &arc(18.0, 2.0, 0, 8, 8));
     let wall = band("plane", &[[21.0, 20.0]]);
-    kept("rounded", &part(18.0, &[round, wall]));
+    raised("rounded", &part(18.0, &[round, wall]), 20.0, 8);
 }
 
 /// The same R2 rounding as one, two or three faces one above the other gives the same plane,
@@ -264,13 +267,20 @@ fn a_shallow_chamfer_raises_the_default() {
     }
 }
 
-/// A flat ledge over the bottom is a real undercut, also when a chamfer leads to it.
+/// A flat ledge over a foot with upright sides is reported at the lowest plane. Over a foot that
+/// leans outward the plane goes to the ledge, as to the top of any such side (CamCraftLabs#1670).
 #[test]
-fn a_flat_ledge_keeps_the_default() {
-    let foot = band("plane", &[[12.0, 2.0]]);
+fn a_flat_ledge_over_an_upright_foot_keeps_the_default() {
+    let leaning = band("plane", &[[12.0, 2.0]]);
+    let foot = band("plane", &[[10.0, 2.0]]);
     let ledge = band("plane", &[[20.0, 2.0]]);
     let wall = band("plane", &[[20.0, 20.0]]);
     kept("ledge", &part(10.0, &[foot, ledge, wall]));
+    let (ledge, wall) = (
+        band("plane", &[[20.0, 2.0]]),
+        band("plane", &[[20.0, 20.0]]),
+    );
+    raised("foot", &part(10.0, &[leaning, ledge, wall]), 2.0, 8);
 }
 
 /// The per cent undercut has two decimals in the report, and the bound of 1000 % holds for the

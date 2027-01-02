@@ -84,6 +84,7 @@ pub const ENTRIES: Entries = &[
     ("check.part.rotational", "a rotational part"),
     ("check.part.rubber", "a rubber part"),
     ("check.part.silicone", "a part for a silicone mold"),
+    ("check.parting.leaning", "The parting plane stands at {to} mm, raised from the part's lowest point at {from} mm: the part is wider at {to} mm than below it, and a plane at the lowest point would hold it in the mold ({faces} faces)."),
     ("check.parting.raised", "The parting plane stands at {to} mm, raised from the part's lowest point at {from} mm: the part stands on an edge rounding or chamfer ({faces} faces) that would hold it in the mold there, so the plane goes to the top of the rounding."),
     ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational}, {rubber} and {silicone}"),
     ("check.shutoff", "shut-off faces are checked for injection molding only"),

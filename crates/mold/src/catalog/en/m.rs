@@ -53,6 +53,7 @@ pub const ENTRIES: Entries = &[
     ("make.no_seat", "{name} has no known nozzle seat, so Make mold cannot size the sprue for it. A machine gets a seat only from its maker's data. Machines with a known seat: {list}."),
     ("make.no_seat_depth", "{name} gives the radius of its nozzle but not the depth of its seat, so Make mold cannot size the sprue for it."),
     ("make.no_shrink", "mold make: no shrinkage for {id}"),
+    ("make.no_core_through", "mold make splits the mold at one flat plane: in this mold a core of one half goes through the parting plane into the other (faces {faces}), and mold make does not draw such a core"),
     ("make.no_slide", "mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned"),
     ("make.no_step", "mold make splits the mold at one flat plane: a mold for a stepped parting line (shut-off faces, MOLD-DRAFT-SHUTOFF) is not planned"),
     ("make.no_surface", "mold make: the part has no surface at the parting plane"),

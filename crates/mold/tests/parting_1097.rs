@@ -31,13 +31,15 @@ fn held(c: &Check) -> Vec<usize> {
     ids
 }
 
-/// The limit in docs/mold.md: the steep upper facets of a rounding made of flat ones read as
-/// drafted walls, so they are reported; the plane given by hand is right.
+/// The steep upper facets of a rounding made of flat ones read as drafted walls that lean outward,
+/// and the plane goes to their top (CamCraftLabs#1670), as the one given by hand.
 #[test]
-fn a_rounding_of_flat_facets_needs_the_plane_by_hand() {
+fn a_rounding_of_flat_facets_raises_the_plane() {
     let cuts: Vec<usize> = (1..STEPS).collect();
     let b = cut_block(2.0, &[[5.0, 0.0], [4.0, 0.25], [4.0, 20.0]], "plane", &cuts);
-    assert!(!held(&run(&b, None)).is_empty());
+    let c = run(&b, None);
+    assert!((c.parting - 2.0).abs() < 1e-6, "{}", c.parting);
+    assert!(held(&c).is_empty());
     assert!(held(&run(&b, Some(2.0))).is_empty());
 }
 
@@ -102,12 +104,12 @@ fn a_bottom_flat_within_its_own_tolerance_is_no_undercut() {
     }
 }
 
-/// A shallow recess in the bottom has its floor within a coarse tolerance of the plane, but does not
-/// touch it: at the plane the user gave it is a hook, whatever the tolerance.
+/// A shallow recess in the bottom that widens upward has its floor within a coarse tolerance of the
+/// plane, but does not touch it: at the plane the user gave it is a hook, whatever the tolerance.
 #[test]
 fn a_ledge_within_a_coarse_tolerance_of_the_plane_stays_found() {
     for tolerance in [1e-7, 0.01, 1.0] {
-        let mut b = block(2.0, &[[8.0, 0.0], [8.0, 0.5], [0.0, 0.5]]);
+        let mut b = block(2.0, &[[8.0, 0.0], [9.0, 0.5], [0.0, 0.5]]);
         for f in &mut b.faces {
             f.tolerance = tolerance;
         }
