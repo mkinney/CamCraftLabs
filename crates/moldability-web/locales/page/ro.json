@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} nu este un fișier STEP sau STL sau un proiect SolidCraft. Lipiți un link către un fișier care se termină în .step, .stp, .stl, .sc sau .solidcraft.",
 "Parting plane height: give a number in mm": "Înălțimea planului de separație: introduceți un număr în mm",
 "Texture depth: give a number in mm": "Adâncimea texturii: introduceți un număr în mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Fețe cosmetice (vizibile): introduceți numere de fețe, de exemplu F3,F7 sau 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Citit ca milimetri: un fișier STL nu indică nicio unitate, așa că verificați dimensiunile.",
 "Read as inches: an STL file names no unit, so check the size.": "Citit ca inchi: un fișier STL nu indică nicio unitate, așa că verificați dimensiunile.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Citit ca unități de {size} mm: un fișier STL nu indică nicio unitate, așa că verificați dimensiunile.",

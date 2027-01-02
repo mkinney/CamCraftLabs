@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} is geen STEP- of STL-bestand of SolidCraft-ontwerp. Geef een link naar een bestand dat eindigt op .step, .stp, .stl, .sc of .solidcraft.",
 "Parting plane height: give a number in mm": "Hoogte van het deelvlak: geef een getal in mm",
 "Texture depth: give a number in mm": "Textuurdiepte: geef een getal in mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Cosmetische (zicht)vlakken: geef vlaknummers, zoals F3,F7 of 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Gelezen als millimeters: een STL-bestand noemt geen eenheid, dus controleer de afmetingen.",
 "Read as inches: an STL file names no unit, so check the size.": "Gelezen als inches: een STL-bestand noemt geen eenheid, dus controleer de afmetingen.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Gelezen als eenheden van {size} mm: een STL-bestand noemt geen eenheid, dus controleer de afmetingen.",

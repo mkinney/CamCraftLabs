@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} — не файл STEP или STL и не проект SolidCraft. Вставьте ссылку на файл с окончанием .step, .stp, .stl, .sc или .solidcraft.",
 "Parting plane height: give a number in mm": "Высота разделительной плоскости: укажите число в mm",
 "Texture depth: give a number in mm": "Глубина текстуры: укажите число в mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Лицевые грани: укажите номера граней, например F3,F7 или 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Прочитано в миллиметрах: в файле STL единица не указана, поэтому проверьте размер.",
 "Read as inches: an STL file names no unit, so check the size.": "Прочитано в дюймах: в файле STL единица не указана, поэтому проверьте размер.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Прочитано в единицах по {size} mm: в файле STL единица не указана, поэтому проверьте размер.",

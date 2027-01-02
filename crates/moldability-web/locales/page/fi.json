@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} ei ole STEP- eikä STL-tiedosto eikä SolidCraft-malli. Anna linkki tiedostoon, jonka pääte on .step, .stp, .stl, .sc tai .solidcraft.",
 "Parting plane height: give a number in mm": "Jakotason korkeus: anna luku, mm",
 "Texture depth: give a number in mm": "Pintakuvion syvyys: anna luku, mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Näkyvät pinnat: anna pintojen numerot, esimerkiksi F3,F7 tai 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Luettu millimetreinä: STL-tiedosto ei kerro yksikköä, joten tarkista koko.",
 "Read as inches: an STL file names no unit, so check the size.": "Luettu tuumina: STL-tiedosto ei kerro yksikköä, joten tarkista koko.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Luettu yksikköinä, joiden koko on {size} mm: STL-tiedosto ei kerro yksikköä, joten tarkista koko.",

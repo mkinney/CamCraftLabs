@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} není soubor STEP ani STL ani návrh SolidCraft. Vložte odkaz na soubor s příponou .step, .stp, .stl, .sc nebo .solidcraft.",
 "Parting plane height: give a number in mm": "Výška dělicí roviny: zadejte číslo v mm",
 "Texture depth: give a number in mm": "Hloubka dezénu: zadejte číslo v mm",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Pohledové plochy: zadejte čísla ploch, například F3,F7 nebo 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Načteno jako milimetry: soubor STL jednotku neuvádí, proto zkontrolujte rozměr.",
 "Read as inches: an STL file names no unit, so check the size.": "Načteno jako palce: soubor STL jednotku neuvádí, proto zkontrolujte rozměr.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "Načteno v jednotkách {size} mm: soubor STL jednotku neuvádí, proto zkontrolujte rozměr.",

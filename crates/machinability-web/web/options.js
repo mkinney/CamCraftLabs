@@ -27,6 +27,15 @@ function triple(get, id, wrong) {
   return n;
 }
 
+// The number of an <input type="number">: undefined when the field is empty. A text that is no number gives an
+// empty `value` too, and only `badInput` tells the two apart (CamCraftLabs#1703).
+export function numberOf(field, wrong) {
+  const typed = field.value.trim();
+  const x = Number(typed);
+  if (field.validity?.badInput || !Number.isFinite(x)) throw new Told(wrong);
+  return typed ? x : undefined;
+}
+
 // The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
 const directions = (get) => directionsValue(get("directions").value, get("rotary").value, get("reclamp").checked);
 
@@ -49,11 +58,8 @@ export function readOptions(get) {
     ["tool-length", "tool_length", mark("Tool length: give a number in mm")],
   ];
   for (const [id, key, wrong] of heights) {
-    const t = get(id).value.trim();
-    if (!t) continue;
-    const x = Number(t);
-    if (!Number.isFinite(x)) throw new Told(wrong);
-    o[key] = x;
+    const x = numberOf(get(id), wrong);
+    if (x !== undefined) o[key] = x;
   }
   return o;
 }

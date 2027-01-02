@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} bir STEP veya STL dosyası veya SolidCraft tasarımı değil. Sonu .step, .stp, .stl, .sc veya .solidcraft olan bir dosyanın bağlantısını verin.",
 "Parting plane height: give a number in mm": "Ayırma düzlemi yüksekliği: mm olarak bir sayı verin",
 "Texture depth: give a number in mm": "Doku derinliği: mm olarak bir sayı verin",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "Görünür yüzler: yüz numaralarını verin, örneğin F3,F7 ya da 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "Milimetre olarak okundu: STL dosyası birim belirtmez, bu yüzden boyutu kontrol edin.",
 "Read as inches: an STL file names no unit, so check the size.": "İnç olarak okundu: STL dosyası birim belirtmez, bu yüzden boyutu kontrol edin.",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "{size} mm'lik birimlerle okundu: STL dosyası birim belirtmez, bu yüzden boyutu kontrol edin.",

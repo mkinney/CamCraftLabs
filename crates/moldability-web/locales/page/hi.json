@@ -57,6 +57,7 @@
 "{name} is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.": "{name} न STEP या STL फ़ाइल है, न SolidCraft डिज़ाइन। ऐसी फ़ाइल का लिंक दें जिसके नाम के अंत में .step, .stp, .stl, .sc या .solidcraft हो।",
 "Parting plane height: give a number in mm": "पार्टिंग प्लेन की ऊँचाई: mm में एक संख्या दें",
 "Texture depth: give a number in mm": "टेक्सचर की गहराई: mm में एक संख्या दें",
+"Cosmetic (show) faces: give face numbers, like F3,F7 or 3,7": "दिखने वाले फ़ेस: फ़ेस की संख्याएँ दें, जैसे F3,F7 या 3,7",
 "Read as millimetres: an STL file names no unit, so check the size.": "मिलीमीटर मानकर पढ़ा गया: STL फ़ाइल कोई इकाई नहीं बताती, इसलिए माप जाँच लें।",
 "Read as inches: an STL file names no unit, so check the size.": "इंच मानकर पढ़ा गया: STL फ़ाइल कोई इकाई नहीं बताती, इसलिए माप जाँच लें।",
 "Read as units of {size} mm: an STL file names no unit, so check the size.": "{size} mm की इकाइयाँ मानकर पढ़ा गया: STL फ़ाइल कोई इकाई नहीं बताती, इसलिए माप जाँच लें।",
