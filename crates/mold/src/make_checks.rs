@@ -77,6 +77,16 @@ pub fn choices_fit(s: &MakeSettings, run: &Runner) -> Result<(), String> {
     Ok(())
 }
 
+/// Refuses a part whose `check` has a core of one half that goes through the parting plane into the
+/// other (CamCraftLabs#1670): a flat split would leave that core loose in the wrong half.
+pub fn no_core_through(check: &crate::Check) -> Result<(), String> {
+    if check.core_faces.is_empty() {
+        return Ok(());
+    }
+    let faces = crate::hit::face_list(&check.core_faces);
+    Err(tr!("make.no_core_through", faces = faces))
+}
+
 /// The plastic's own shrinkage (the middle of its range; None without a source) and the one the
 /// cavity is scaled by, per cent: the user's, or the plastic's and the epoxy's `cure` shrinkage
 /// (MOLD-SHRINK, Bryce vol. II p. 27).

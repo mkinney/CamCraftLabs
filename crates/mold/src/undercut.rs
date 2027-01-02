@@ -81,7 +81,7 @@ fn flat_bottom(f: &Face, pull: V, parting: f64) -> bool {
 
 /// True when sample `sm` counts as on the parting plane: it lies there ([`on_plane`]), or it is on
 /// a flat bottom that does ([`flat_bottom`]).
-fn flush(brep: &Brep, sm: &Sample, pull: V, parting: f64) -> bool {
+pub(crate) fn flush(brep: &Brep, sm: &Sample, pull: V, parting: f64) -> bool {
     let Some(f) = brep.faces.get(sm.face) else {
         return on_plane(sm.p, pull, parting, 0.0);
     };

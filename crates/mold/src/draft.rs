@@ -26,11 +26,23 @@ const SIDE_PROBES: usize = 25;
 
 /// Draft of a face in degrees: the median over its samples of the angle against the way out.
 pub fn face_draft(brep: &Brep, field: &Field, idx: &[usize], pull: V, parting: f64) -> Option<f64> {
+    median_draft(field, idx, |i| {
+        draft_way(brep, &field.samples[i], pull, parting)
+    })
+}
+
+/// The way out of each sample as its draft is measured, when no core goes through the parting plane.
+pub fn plain_ways(brep: &Brep, field: &Field, pull: V, parting: f64) -> Vec<V> {
+    let way = |sm| draft_way(brep, sm, pull, parting);
+    field.samples.iter().map(way).collect()
+}
+
+/// [`face_draft`] with the way out of each sample by its number.
+fn median_draft(field: &Field, idx: &[usize], way: impl Fn(usize) -> V) -> Option<f64> {
     let mut a: Vec<f64> = idx
         .iter()
         .map(|&i| {
-            let sm = &field.samples[i];
-            dot(sm.n, draft_way(brep, sm, pull, parting))
+            dot(field.samples[i].n, way(i))
                 .clamp(-1.0, 1.0)
                 .asin()
                 .to_degrees()
@@ -123,9 +135,11 @@ fn round3(x: f64) -> f64 {
     if r == 0.0 { 0.0 } else { r }
 }
 
-/// Per (rule, inside): the faces, the smallest draft, and a point on each face.
+/// Per (rule, inside, leaves against the pull): the faces, the smallest draft, and a point on each face.
 type Group = (Vec<usize>, f64, Vec<V>);
 
+/// The draft findings and their steps. `ways` is the way out of each sample of `field`, with the
+/// parting plane at the height before it ([`plain_ways`], or with the cores of `core_way`).
 #[allow(clippy::too_many_arguments)]
 pub fn check(
     rules: &Rules,
@@ -134,7 +148,7 @@ pub fn check(
     field: &Field,
     held_faces: &[usize],
     s: &Settings,
-    parting: f64,
+    (parting, ways): (f64, &[V]),
     mat: &Material,
 ) -> Result<(Vec<Hit>, Vec<Value>), String> {
     let needs = Needs::of(rules, s, mat)?;
@@ -152,15 +166,18 @@ pub fn check(
         })
         .unwrap_or_default();
     let per_step = rules.limit("MOLD-DRAFT-TEXTURE", "deg_per_0_025_mm")?;
-    let mut groups: BTreeMap<(&str, bool), Group> = BTreeMap::new();
+    let mut groups: BTreeMap<(&str, bool, bool), Group> = BTreeMap::new();
     for f in &brep.faces {
         if held_faces.contains(&f.id) {
             continue;
         }
         let idx = field.of_face(f.id);
-        let Some(a) = face_draft(brep, field, &idx, s.pull, parting) else {
+        let Some(a) = median_draft(field, &idx, |i| ways[i]) else {
             continue;
         };
+        // A face that leaves against the pull narrows that way, so its step pulls that way.
+        // One that crosses the parting plane leaves both ways, and keeps the pull.
+        let down = idx.iter().all(|i| dot(ways[*i], s.pull) < 0.0);
         let textured = s.textured(f.id);
         let core = is_inside(mesh, field, &idx, s.pull);
         let need = needs.face(core, textured);
@@ -173,17 +190,24 @@ pub fn check(
             "MOLD-DRAFT"
         };
         let g = groups
-            .entry((rule, core))
+            .entry((rule, core, down))
             .or_insert((Vec::new(), f64::MAX, Vec::new()));
         g.0.push(f.id);
         g.1 = g.1.min(a);
         g.2.push(brep.centre(f));
     }
     let (mut hits, mut steps) = (Vec::new(), Vec::new());
-    for ((rule, core), (faces, least, points)) in groups {
+    for ((rule, core, down), (faces, least, points)) in groups {
+        let way = if down { scale(s.pull, -1.0) } else { s.pull };
         let base = needs.face(core, false);
         let need = needs.face(core, rule != "MOLD-DRAFT");
-        let step = draft_step(brep, &faces, need, s.pull, parting);
+        let step = draft_step(
+            brep,
+            &faces,
+            need,
+            way,
+            if down { -parting } else { parting },
+        );
         let at = middle(&points);
         let why = if rule == "MOLD-DRAFT" {
             let id = if core {
@@ -221,7 +245,7 @@ pub fn check(
                     what,
                     faces = face_list(&faces),
                     deg = f2(least),
-                    pull = label(s.pull)
+                    pull = label(way)
                 ),
                 detail: faces_near(&faces, at),
                 measure: Some((

@@ -190,7 +190,7 @@ impl Piece {
     }
 
     /// True inside any of the outlines: a hole of the piece counts as inside.
-    fn holds(&self, p: P) -> bool {
+    pub fn holds(&self, p: P) -> bool {
         let inside = |sides: &Vec<Side>| {
             let over = sides.iter().filter(|s| {
                 (s.a[1] > p[1]) != (s.b[1] > p[1])
@@ -274,10 +274,9 @@ fn outlines(sides: &[Side]) -> Vec<Vec<Side>> {
     sets.groups().into_iter().map(of).collect()
 }
 
-/// The separate pieces of the part where the plane at height `h` cuts the triangles (in the frame
-/// of the way out; `at` are the ones to look at). What lies in a hole of a piece belongs to that piece: a loop round the outside
-/// goes round both.
-pub(crate) fn cut(tris: &[[V; 3]], at: &[usize], h: f64) -> Vec<Piece> {
+/// Each outline where the plane at height `h` cuts the triangles (in the frame of the way out; `at`
+/// are the ones to look at), as a piece of its own.
+pub(crate) fn rings(tris: &[[V; 3]], at: &[usize], h: f64) -> Vec<Piece> {
     let mut sides = Vec::new();
     for &i in at {
         let tri = &tris[i];
@@ -299,10 +298,17 @@ pub(crate) fn cut(tris: &[[V; 3]], at: &[usize], h: f64) -> Vec<Piece> {
             });
         }
     }
-    let mut rings: Vec<Piece> = outlines(&sides)
+    outlines(&sides)
         .into_iter()
         .map(|o| Piece::new(vec![o]))
-        .collect();
+        .collect()
+}
+
+/// The separate pieces of the part where the plane at height `h` cuts the triangles (in the frame
+/// of the way out; `at` are the ones to look at). What lies in a hole of a piece belongs to that piece: a loop round the outside
+/// goes round both.
+pub(crate) fn cut(tris: &[[V; 3]], at: &[usize], h: f64) -> Vec<Piece> {
+    let mut rings = rings(tris, at, h);
     let mut sets = Sets::new(rings.len());
     for i in 0..rings.len() {
         for j in 0..i {

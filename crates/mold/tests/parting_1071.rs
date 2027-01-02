@@ -102,14 +102,16 @@ fn a_straight_through_hole_does_not_stop_the_raise() {
     }
 }
 
-/// A through hole that is straight for 1 mm and then opens upward leaves the mold upward only: a
-/// plane over the R2 rounding would hold its part from 1 to 2 mm, so the plane stays.
+/// A through hole that is straight for 1 mm and then opens upward leaves the mold upward only. Its
+/// part from 1 to 2 mm lies under a plane over the R2 rounding: a core of the half above goes
+/// through the plane there (CamCraftLabs#1670), so the plane rises.
 #[test]
-fn a_through_hole_that_opens_upward_keeps_the_default() {
+fn a_through_hole_that_opens_upward_does_not_stop_the_raise() {
     let hole = [[4.0, 0.0], [4.0, 1.0], [8.0, 20.0]];
     let c = run(&block(2.0, &hole), None, vec![]);
-    assert!(c.parting_raised.is_none(), "{:?}", c.parting_raised);
-    assert_eq!(faces(&c, "MOLD-UNDERCUT").concat(), [0, 1, 2, 3]);
+    assert!(c.parting_raised.is_some());
+    assert_eq!(undercuts(&c), 0);
+    assert!(!c.core_faces.is_empty());
     // Under an R1 rounding only the straight part lies below the plane.
     let c = run(&block(1.0, &hole), None, vec![]);
     assert!(c.parting_raised.is_some());
@@ -136,11 +138,25 @@ fn a_shallow_recess_does_not_stop_the_raise() {
     }
 }
 
-/// A recess that goes over the top of the rounding is held by a flat plane at either height, and so
-/// is one that widens upward: the plane stays, and the recess is reported.
+/// A recess that goes over the top of the rounding is a core of the half below, through the plane
+/// (CamCraftLabs#1670): the plane rises, and nothing is held.
+#[test]
+fn a_recess_over_the_raised_plane_is_a_core() {
+    for (deep, inner) in [(2.1, 8.0), (5.0, 8.0), (5.0, 3.0)] {
+        let c = run(&block(2.0, &recess(deep, inner)), None, vec![]);
+        let name = format!("{deep} mm deep, {inner} mm at the floor");
+        let to = c.parting_raised.as_ref().map(|p| p.to);
+        assert!(to.is_some_and(|z| (z - 2.0).abs() < 1e-6), "{name}: {to:?}");
+        assert_eq!(undercuts(&c), 0, "{name}");
+        assert!(!c.core_faces.is_empty(), "{name}");
+    }
+}
+
+/// A recess that widens upward is held by a flat plane at either height: the plane stays, and the
+/// recess is reported.
 #[test]
 fn a_recess_that_the_raised_plane_holds_keeps_the_default() {
-    for (deep, inner) in [(2.1, 8.0), (5.0, 8.0), (5.0, 3.0), (1.0, 9.0)] {
+    for (deep, inner) in [(1.0, 9.0), (5.0, 9.0)] {
         let c = run(&block(2.0, &recess(deep, inner)), None, vec![]);
         let name = format!("{deep} mm deep, {inner} mm at the floor");
         assert!(c.parting_raised.is_none(), "{name}");

@@ -16,9 +16,10 @@
 //! Provenance: our own geometry.
 
 use crate::catalog::tr;
+use crate::core_way::ways;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected};
-use crate::undercut::{self, runs_along};
+use crate::undercut::{held_faces, runs_along};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{Sample, V, cross, dot, len, sub, unit};
 use serde::Serialize;
@@ -42,6 +43,10 @@ const CHAMFER: f64 = 0.258_819;
 /// side that flares out over a rounding).
 const CARRY: f64 = 0.052_336;
 
+/// At most this many heights are tried for walls that lean outward, from the top down (our own
+/// choice: each costs a whole look at the samples).
+const HEIGHTS: usize = 4;
+
 /// What the default parting plane was raised over: the height it would have had, the height it
 /// has, and the faces of the rounding or chamfer under it.
 #[derive(Debug, Clone, Serialize)]
@@ -51,8 +56,13 @@ pub struct Raised {
     pub from: f64,
     /// The height the parting plane was raised to, in mm: the top of the rounding or chamfer.
     pub to: f64,
-    /// The faces of the rounding or chamfer under the plane, by id.
+    /// The faces of the rounding or chamfer under the plane, by id; with `leaning` the faces that
+    /// the plane at its first height would hold.
     pub faces: Vec<usize>,
+    /// The plane was raised over walls that lean outward, not over a rounding or chamfer
+    /// (CamCraftLabs#1670).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub leaning: bool,
 }
 
 /// The lowest and the highest point along the pull of the faces `ids`.
@@ -137,7 +147,97 @@ pub fn of(
         .flat_map(|f| f.vertices.iter())
         .map(|v| dot(*v, pull))
         .fold(f64::MAX, f64::min);
-    default(brep, mesh, field, pull, low)
+    let (at, raised) = default(brep, mesh, field, pull, low);
+    match over_leaning_walls(brep, mesh, field, pull, (low, at)) {
+        Some(r) => (r.to, Some(r)),
+        None => (at, raised),
+    }
+}
+
+/// True when face `f` leans outward somewhere: it faces against the pull there, and it is neither
+/// horizontal nor runs along the pull.
+fn leans_out(f: &Face, pull: V) -> bool {
+    let out = |n: V| dot(n, pull) < -FLAT && len(cross(n, pull)) > FLAT;
+    if f.kind == "plane" || runs_along(f, pull) {
+        return f.kind == "plane" && out(unit(f.normal));
+    }
+    f.triangles.iter().any(|t| {
+        let [Some(a), Some(b), Some(c)] = t.map(|i| f.vertices.get(i)) else {
+            return false;
+        };
+        let n = cross(sub(*b, *a), sub(*c, *a));
+        len(n) > 1e-12 && out(unit(n))
+    })
+}
+
+/// The sides of the part that lean outward from the plane at `at` up, as joined faces: each starts at
+/// the plane or under it and goes on over it through faces that lean outward too. Left out is a
+/// rounding or chamfer that leads to a wall: that is the lower edge, which [`default`] judges.
+fn leaning_sides(brep: &Brep, pull: V, at: f64) -> Vec<usize> {
+    let over = |id: &usize| heights(brep, &[*id], pull).1 > at + SAME;
+    let out: Vec<usize> = (brep.faces.iter().enumerate())
+        .filter_map(|(id, f)| (over(&id) && leans_out(f, pull)).then_some(id))
+        .collect();
+    if out.is_empty() {
+        return out;
+    }
+    let adj = adjacency(brep);
+    connected(&out, &adj)
+        .into_iter()
+        .filter(|group| {
+            let (lo, hi) = heights(brep, group, pull);
+            let edge = |id: &usize| rounding_or_chamfer(&brep.faces[*id], pull, true);
+            lo <= at + SAME && !(group.iter().all(edge) && rises_above(brep, &adj, group, hi, pull))
+        })
+        .flatten()
+        .collect()
+}
+
+/// The plane over walls that lean outward from the bottom of the part, as those of a tray or a cup
+/// that is widest at its rim (CamCraftLabs#1670). At `at` such walls are held; the plane goes to the
+/// top of one of their faces when that frees all of them and holds no face that was free. The height
+/// that leaves the fewest faces held counts, and of two such the lower one. None: no side leans so,
+/// or no height frees them. `low` is the lowest point of the part.
+fn over_leaning_walls(
+    brep: &Brep,
+    mesh: &machinability::geom::Mesh,
+    field: &Field,
+    pull: V,
+    (low, at): (f64, f64),
+) -> Option<Raised> {
+    // Most parts have no such side: no ray is needed for them.
+    let sides = leaning_sides(brep, pull, at);
+    let mut tops: Vec<f64> = sides
+        .iter()
+        .map(|id| heights(brep, &[*id], pull).1)
+        .filter(|top| *top > at + SAME)
+        .collect();
+    if tops.is_empty() {
+        return None;
+    }
+    let held_at = |h: f64| -> BTreeSet<usize> {
+        let held = ways(brep, mesh, field, pull, h).held;
+        held_faces(brep, field, &held).into_iter().collect()
+    };
+    let before = held_at(at);
+    if !sides.iter().any(|id| before.contains(id)) {
+        return None;
+    }
+    tops.sort_by(f64::total_cmp);
+    tops.dedup_by(|a, b| (*a - *b).abs() <= SAME);
+    let (to, after) = tops
+        .into_iter()
+        .rev()
+        .take(HEIGHTS)
+        .map(|top| (top, held_at(top)))
+        .filter(|(_, after)| after.is_subset(&before) && !sides.iter().any(|id| after.contains(id)))
+        .min_by(|a, b| a.1.len().cmp(&b.1.len()).then(a.0.total_cmp(&b.0)))?;
+    Some(Raised {
+        from: low,
+        to,
+        faces: before.difference(&after).copied().collect(),
+        leaning: true,
+    })
 }
 
 /// The default parting plane for a part whose lowest point along the pull is `low`: the top of
@@ -158,7 +258,7 @@ pub fn default(
     if !brep.faces.iter().enumerate().any(stands_on) {
         return (low, None);
     }
-    let held_low = undercut::held(brep, mesh, field, pull, low);
+    let held_low = ways(brep, mesh, field, pull, low).held;
     let held: BTreeSet<usize> = field
         .samples
         .iter()
@@ -230,7 +330,7 @@ pub fn default(
     // there: the plane rises only when the mold can leave all of that downward too, so it must free
     // those faces whole and hold nothing that was free (CamCraftLabs#1071).
     if !unclear.is_empty() || wall < to - SAME {
-        let held_to = undercut::held(brep, mesh, field, pull, to);
+        let held_to = ways(brep, mesh, field, pull, to).held;
         // A sample of the rounding itself within one sampling spacing of the raised plane does
         // not count as newly held (CamCraftLabs#1173): the plane crosses the rounding at its
         // tangent rim there, the way out flips across the plane, and the chord of the mesh at
@@ -256,12 +356,21 @@ pub fn default(
             from: low,
             to,
             faces,
+            leaning: false,
         }),
     )
 }
 
 /// The note of a raised plane, for the report: which height was used and why.
 pub fn raised_note(r: &Raised) -> String {
+    if r.leaning {
+        return tr!(
+            "check.parting.leaning",
+            from = format!("{:.2}", r.from),
+            to = format!("{:.2}", r.to),
+            faces = r.faces.len()
+        );
+    }
     tr!(
         "check.parting.raised",
         from = format!("{:.2}", r.from),

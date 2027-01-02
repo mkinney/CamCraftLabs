@@ -136,7 +136,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         (&mat_id, &mat),
         &s.side_actions,
     )?);
-    let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &skip, &s, parting, &mat)?;
+    let ways = draft::plain_ways(brep, &field, s.pull, parting);
+    let at = (parting, &ways[..]);
+    let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &skip, &s, at, &mat)?;
     hits.extend(draft_hits);
     hits.extend(part::corners(&rules, brep, &out, &adj)?);
     hits.extend(part::angles(&rules, brep, &out, &adj)?);
@@ -177,6 +179,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull_label: label(s.pull),
         parting,
         parting_raised: None,
+        core_faces: Vec::new(),
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,

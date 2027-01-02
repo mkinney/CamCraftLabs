@@ -15,9 +15,9 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   (CamCraftLabs#1546). The dialog has: process,
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
-  defaults are the CLI's (injection, PP, +Z, the lowest point of the part or the top of a rounded lower edge, no
-  side action, no texture). When the plane was raised over a rounded lower edge, the summary says
-  why and the reply has `parting_raised` (`from`, `to`, `faces`; null otherwise; CamCraftLabs#971). The pull may also be typed x,y,z (`pull_xyz`) or taken from a picked flat face or
+  defaults are the CLI's (injection, PP, +Z, the lowest point of the part, or the top of a rounded lower edge or of walls that lean outward, no
+  side action, no texture). When the plane was raised, the summary says
+  why and the reply has `parting_raised` (`from`, `to`, `faces`, and `leaning` over walls that lean outward; null otherwise; CamCraftLabs#971, CamCraftLabs#1670). The pull may also be typed x,y,z (`pull_xyz`) or taken from a picked flat face or
   straight edge (`pull_pick`, `src/pick.rs`;
   [decisions/570-pull-direction.md](decisions/570-pull-direction.md)). The processes are
   injection, the gravity casting processes, rotational molding of hollow parts in HDPE or

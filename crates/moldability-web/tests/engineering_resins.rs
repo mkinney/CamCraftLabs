@@ -59,11 +59,12 @@ fn open_box(outside: f64, inside: f64) -> Brep {
     read(&t)
 }
 
-/// A round tube along Z, `n` segments round: inside radius `ri`, outside radius `ro`, 20 mm
-/// long, with an inside bead of radius `rb` from z 8 to 10.
+/// A round tube along Z, closed by a floor 2 mm thick, `n` segments round: inside radius `ri`,
+/// outside radius `ro`, 20 mm long, with an inside bead of radius `rb` from z 8 to 10. In an open
+/// tube a core from each side would meet at the bead, and nothing is held (CamCraftLabs#1670).
 fn tube_with_bead(ri: f64, ro: f64, rb: f64, n: usize) -> Brep {
     let p = [
-        [ri, 0.0],
+        [0.0, 0.0],
         [ro, 0.0],
         [ro, 20.0],
         [ri, 20.0],
@@ -71,7 +72,8 @@ fn tube_with_bead(ri: f64, ro: f64, rb: f64, n: usize) -> Brep {
         [rb, 10.0],
         [rb, 8.0],
         [ri, 8.0],
-        [ri, 0.0],
+        [ri, 2.0],
+        [0.0, 2.0],
     ];
     let at = |i: usize, k: usize| -> V {
         let a = TAU * (k % n) as f64 / n as f64;
@@ -81,8 +83,13 @@ fn tube_with_bead(ri: f64, ro: f64, rb: f64, n: usize) -> Brep {
     let mut t = Vec::new();
     for i in 0..p.len() - 1 {
         for k in 0..n {
-            t.push([at(i, k), at(i + 1, k + 1), at(i + 1, k)]);
-            t.push([at(i, k), at(i, k + 1), at(i + 1, k + 1)]);
+            // At the axis one triangle of the two has no area.
+            if p[i + 1][0] > 0.0 {
+                t.push([at(i, k), at(i + 1, k + 1), at(i + 1, k)]);
+            }
+            if p[i][0] > 0.0 {
+                t.push([at(i, k), at(i, k + 1), at(i + 1, k + 1)]);
+            }
         }
     }
     read(&t)
