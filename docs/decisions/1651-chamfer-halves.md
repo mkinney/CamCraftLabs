@@ -40,9 +40,9 @@ generatrix. The tests are `chamfers_halves_tests.rs` (the grouping) and, in
 `chamfer_parts.rs` (rings, halves, both, a missing quarter) and `chamfer_cover.rs` (a cover over one half, in both orders, and over both).
 
 **With cones.rs (CamCraftLabs#1619).** The angle of each half and the question whether it lies in a
-hole come from `cones::tilt_cos` and `cones::in_hole`. The halves of the end of a blind hole are
-joined there by their common tip (`cones::ends`). A chamfer has no tip, so that rule cannot group
-it, and the seam stays the rule here.
+hole come from `cones::tilt_cos` and `cones::in_hole`. The parts of a cone in a
+hole are joined there about the axis of the hole (`Holes::whole`). A chamfer on the outside has no
+hole, so that rule cannot group it, and the seam stays the rule here.
 
 **Dropped.** Merging inside `edgegeo::chamfers`: its `Chamfer` has one face, and
 `small_setup::only_chamfers` asks per face, so the merge belongs where a finding is made.

@@ -7,7 +7,7 @@
 
 use crate::brep::{Brep, Edge, Face, edge_dir};
 use crate::cone_parts;
-use crate::cones::{self, InHole};
+use crate::cones::{self, Holes, InHole};
 use crate::corners::is_concave;
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::HashMap;
@@ -184,7 +184,7 @@ pub struct Chamfer {
     pub width: f64,
     /// Length along the edge, in mm.
     pub length: f64,
-    /// A cone's axis (the one tool direction it can be cut from with a chamfer tool).
+    /// A cone's own axis (a chamfer tool cuts it only along that one).
     pub axis: Option<V>,
 }
 
@@ -194,9 +194,8 @@ pub struct Chamfer {
 /// several faces is judged as a whole: each of its faces is one, or none is (CamCraftLabs#1651).
 pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
     let mut out = Vec::new();
-    let holes = cones::holes(brep);
-    let point =
-        |faces: &[usize], a: V| cones::in_hole(brep, &holes, faces, a) == Some(InHole::Point);
+    let holes = Holes::new(brep);
+    let point = |f: &Face, a: V| cones::in_hole(brep, &holes, f.id, a) == Some(InHole::Point);
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
         out.extend(plane_chamfer(brep, f));
     }
@@ -204,20 +203,20 @@ pub fn chamfers(brep: &Brep, dirs: &[V]) -> Vec<Chamfer> {
         let faces: Vec<&Face> = group.iter().filter_map(|&f| brep.faces.get(f)).collect();
         // The whole cone about its one axis; a single face, or faces that are not surely one cone,
         // each for itself.
-        let whole = cone_axis(&faces, dirs)
+        let whole = cone_axis(brep, &holes, &faces, dirs)
             .filter(|_| group.len() > 1)
             .and_then(|a| Some((a, cone_parts::size(brep, &group, a)?.0)));
         if let Some((axis, width)) = whole {
-            if width <= MAX_CHAMFER_WIDTH && !point(&group, axis) {
+            if width <= MAX_CHAMFER_WIDTH && !faces.iter().any(|f| point(f, axis)) {
                 out.extend(faces.iter().filter_map(|f| cone_chamfer(brep, f, axis)));
             }
             continue;
         }
         for f in faces {
-            let Some(axis) = cone_axis(&[f], dirs) else {
+            let Some(axis) = cone_axis(brep, &holes, &[f], dirs) else {
                 continue;
             };
-            out.extend(cone_chamfer(brep, f, axis).filter(|_| !point(&[f.id], axis)));
+            out.extend(cone_chamfer(brep, f, axis).filter(|_| !point(f, axis)));
         }
     }
     out.sort_by_key(|c| c.face);
@@ -264,20 +263,24 @@ fn plane_chamfer(brep: &Brep, f: &Face) -> Option<Chamfer> {
     })
 }
 
-/// The direction of `dirs` that the cone faces `faces` lie around: every facet leans the same from
-/// it, so its normal keeps one angle to it.
-fn cone_axis(faces: &[&Face], dirs: &[V]) -> Option<V> {
-    let normals = cone_parts::normals(faces);
-    if normals.is_empty() {
-        return None;
-    }
-    let axis = dirs.iter().find(|d| {
-        let m: Vec<f64> = normals.iter().map(|n| dot(*n, **d)).collect();
-        let lo = m.iter().copied().fold(f64::MAX, f64::min);
-        let hi = m.iter().copied().fold(f64::MIN, f64::max);
+/// The axis of the cone that `faces` are, along one of `dirs`. The tool direction can be a little off
+/// the axis of the cone, which is the one that counts.
+fn cone_axis(brep: &Brep, holes: &Holes, faces: &[&Face], dirs: &[V]) -> Option<V> {
+    let own = faces.iter().find_map(|f| holes.axis(brep, f));
+    let along = |d: &V| match own {
+        Some(a) => (dot(a, *d).abs() >= 0.9999).then(|| scale(a, dot(a, *d).signum())),
+        None => Some(*d),
+    };
+    dirs.iter().filter_map(along).find(|a| {
+        let all: Option<Vec<[f64; 2]>> = faces.iter().map(|f| cones::leans(f, *a)).collect();
+        let Some(all) = all else {
+            return false;
+        };
+        let lo = all.iter().map(|l| l[0]).fold(f64::MAX, f64::min);
+        let hi = all.iter().map(|l| l[1]).fold(f64::MIN, f64::max);
+        // All faces lean the same, as the facets of one do.
         hi - lo < 0.04 && lo.abs() < 0.996 && lo.abs() > 0.087
-    });
-    axis.copied()
+    })
 }
 
 fn cone_chamfer(brep: &Brep, f: &Face, axis: V) -> Option<Chamfer> {

@@ -6,7 +6,7 @@
 
 use crate::brep::{Brep, Face};
 use crate::edgegeo::smooth;
-use crate::geom::{V, cross, dot, len, sub, unit};
+use crate::geom::{V, dot, sub};
 use crate::sizes::square_to;
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
@@ -55,17 +55,6 @@ pub(crate) fn groups(brep: &Brep) -> Vec<Vec<usize>> {
         }
     }
     out.into_iter().map(|(_, faces)| faces).collect()
-}
-
-/// The unit normals of the facets of `faces`.
-pub(crate) fn normals(faces: &[&Face]) -> Vec<V> {
-    faces
-        .iter()
-        .flat_map(|f| corners(f))
-        .map(|[a, b, c]| cross(sub(b, a), sub(c, a)))
-        .filter(|n| len(*n) > 1e-12)
-        .map(unit)
-        .collect()
 }
 
 /// The corners of a face's triangles.

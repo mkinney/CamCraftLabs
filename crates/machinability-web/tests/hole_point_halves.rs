@@ -60,3 +60,34 @@ fn two_blind_holes_on_one_axis_have_two_ends() {
     assert_eq!(ends(&turned(&line)).0, [1, 1]);
     assert_eq!(ends(&turned_in_halves(&line)).0, [2, 2]);
 }
+
+/// Two D6 blind holes that meet tip to tip with a web of 0.01 mm: 118 degrees is the point of a
+/// drill and 77 is not. Near tips do not make them one end.
+#[test]
+fn two_ends_tip_to_tip_are_judged_each_by_its_own_angle() {
+    let line = |below: f64, above: f64| {
+        let deep = |angle: f64| 3.0 / (angle / 2.0).to_radians().tan();
+        [
+            (0.0, 20.0),
+            (3.0, 20.0 - deep(below)),
+            (3.0, 0.0),
+            (20.0, 0.0),
+            (20.0, 40.0),
+            (3.0, 40.0),
+            (3.0, 20.01 + deep(above)),
+            (0.0, 20.01),
+        ]
+    };
+    for (below, above, count) in [
+        (118.0, 77.0, 1),
+        (77.0, 118.0, 1),
+        (77.0, 77.0, 2),
+        (118.0, 118.0, 0),
+    ] {
+        let line = line(below, above);
+        let whole = ends(&turned(&line)).0;
+        assert_eq!(whole, vec![1; count], "{below}, {above}");
+        let halves = ends(&turned_in_halves(&line)).0;
+        assert_eq!(halves, vec![2; count], "{below}, {above}");
+    }
+}

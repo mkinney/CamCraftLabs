@@ -6,6 +6,7 @@
 
 use crate::brep::Brep;
 use crate::cyl;
+use crate::hole_wall::SLACK;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, f2, tr};
@@ -13,9 +14,6 @@ use findings::Severity;
 
 pub const RULE: &str = "MACH-HOLE-SMALL";
 
-/// A hole this much under the limit (mm) still counts as the limit: a D3 hole of a STEP file in
-/// inches is not exactly 3.
-const SLACK: f64 = 1e-3;
 /// The least hole for production, in mm: Bralla, p. 4.50.
 const PRODUCTION: f64 = 3.0;
 /// Under this diameter (mm) the hole is costly, whatever its depth and material: our own number.

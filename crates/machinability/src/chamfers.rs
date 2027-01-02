@@ -8,11 +8,10 @@
 use crate::access::Access;
 use crate::brep::Brep;
 use crate::cone_parts;
-use crate::cones::{self, InHole};
-use crate::cyl::CylGroup;
+use crate::cones::{self, Holes, InHole};
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
-use crate::geom::{V, dot};
+use crate::geom::{V, dot, scale};
 use crate::rules::{FLAT_CHAMFER, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
 use crate::text::{self, f0, f1, sentences, tr};
@@ -78,7 +77,7 @@ pub struct Chamfers {
 
 pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Chamfers {
     let mut out = Chamfers::default();
-    let holes = cones::holes(brep);
+    let holes = Holes::new(brep);
     for group in halves(brep, edgegeo::chamfers(brep, &s.directions)) {
         let judge = |parts: &[Chamfer]| cut(rules, (brep, &holes), acc, set, s, parts);
         // Faces that cannot be measured together surely are judged each for itself.
@@ -151,13 +150,13 @@ enum Cut {
     Odd(Box<Hit>),
 }
 
-/// The tilt of the chamfer `c` from the direction `d`, in degrees; a cone only round its own axis.
-/// A floor (tilt 0) or a wall (90) of that direction is cut flat or by the side of an end mill: not
+/// The tilt of the chamfer `c` from the direction `d`, in degrees; that of a cone from its own axis,
+/// along which the direction must run. A floor (tilt 0) or a wall (90) of that direction is cut flat or by the side of an end mill: not
 /// a chamfer.
 fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
     let cos = match c.axis {
         Some(a) if dot(a, d).abs() < 0.9999 => return None,
-        Some(_) => cones::tilt_cos(brep, c.face, d)?,
+        Some(a) => cones::tilt_cos(brep, c.face, scale(a, dot(a, d).signum()))?,
         None => dot(brep.faces.get(c.face)?.normal, d),
     };
     let deg = cos.clamp(-1.0, 1.0).acos().to_degrees();
@@ -168,15 +167,15 @@ fn tilt_of(brep: &Brep, c: &Chamfer, d: V) -> Option<f64> {
 /// result describes and marks those that the tool reaches, and there is none when it reaches none.
 fn cut(
     rules: &Rules,
-    (brep, holes): (&Brep, &[CylGroup]),
+    (brep, holes): (&Brep, &Holes),
     acc: &Access,
     set: &[usize],
     s: &Settings,
     group: &[Chamfer],
 ) -> Result<Option<Cut>, Unsure> {
-    let parts: Vec<usize> = group.iter().map(|c| c.face).collect();
-    let axis = group.first().and_then(|c| c.axis);
-    let within = axis.and_then(|a| cones::in_hole(brep, holes, &parts, a));
+    let within = group
+        .iter()
+        .find_map(|c| cones::in_hole(brep, holes, c.face, c.axis?));
     let sink = within.is_some();
     let reach: Vec<(&Chamfer, Vec<usize>)> = group
         .iter()
