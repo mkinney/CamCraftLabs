@@ -292,7 +292,7 @@ fn the_page_promises_nothing_and_says_what_it_does_not_know() {
 fn the_html_page_is_one_file_with_closed_whys_and_drawn_jaws() {
     for part in PARTS {
         let s = sheet(part);
-        let html = page::html(&s);
+        let html = page::html(&s, None);
         assert!(!html.contains("<script") && !html.contains(" src="));
         assert!(!html.contains("<details open"));
         // CamCraftLabs#1106: each text can get the marks of a right-to-left page.
@@ -305,6 +305,28 @@ fn the_html_page_is_one_file_with_closed_whys_and_drawn_jaws() {
         let more = usize::from(part == "spacer_block");
         assert_eq!(html.matches("<svg").count(), drawn + more, "{part}");
     }
+}
+
+/// The page carries a machine-translation notice when its caller gives one (CamCraftLabs#1690):
+/// the plugin hands over the sentence of `plugin_panel::notice` for an unreviewed language, and
+/// the page keeps it in English, in its own paragraph under the heading.
+#[test]
+fn the_page_carries_a_notice_when_its_caller_gives_one() {
+    let s = sheet("knob");
+    let plain = page::html(&s, None);
+    assert!(!plain.contains("class=\"notice\""), "no notice without one");
+    let notice = "Machine translation, not reviewed by a native speaker. Mistakes are possible.";
+    let html = page::html(&s, Some(notice));
+    assert!(html.contains("<p class=\"notice\" dir=\"ltr\">"), "{html}");
+    assert!(html.contains(notice), "{html}");
+    assert!(
+        html.find("<h1>").expect("a heading") < html.find("class=\"notice\"").expect("a notice"),
+        "{html}"
+    );
+    assert!(
+        findings::bidi::unmarked(&html).is_empty(),
+        "the notice passes the bidi marks"
+    );
 }
 
 fn cli(args: &[&str]) -> (bool, String, String) {

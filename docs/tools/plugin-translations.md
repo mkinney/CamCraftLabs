@@ -20,6 +20,12 @@ stays English until SolidCraft tells plugins its language.
 Change `text`. If you are a native speaker and have read it beside the English,
 add `"reviewed": "2026-12-23"` (the date, no name): a new run then leaves it alone.
 
+The `_note` of a catalog file says whether a native speaker has reviewed the whole file.
+`merge` keeps the note of a catalog whose texts it leaves as they are; a merge that adds
+or changes a machine text needs `--by`, which names the model, and puts the "Not reviewed
+by a native speaker" note back. Without `--by` it writes nothing for that catalog, so a
+review mark never covers a text that nobody named (CamCraftLabs#1690).
+
 ## Make or update a language
 
 ```sh

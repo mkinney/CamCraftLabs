@@ -212,7 +212,7 @@ fn the_pages_run_from_right_to_left() {
         let sheet = machinability::worksheet::make("part", &brep, &settings, &Default::default());
         [
             machinability::page::html(&brep, &analysis),
-            machinability::worksheet::page::html(&sheet.expect("a sheet")),
+            machinability::worksheet::page::html(&sheet.expect("a sheet"), None),
         ]
     });
     for page in pages {

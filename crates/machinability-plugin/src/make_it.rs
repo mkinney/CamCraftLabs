@@ -6,7 +6,7 @@
 
 use crate::list::Model;
 use crate::report::Cell;
-use crate::text::{t, tf};
+use crate::text::{REVIEWED, language, t, tf};
 use machinability::Settings;
 use machinability::brep::Brep;
 use machinability::worksheet::{self, Answers, Sheet, page, words};
@@ -84,9 +84,14 @@ pub fn sheet_of(brep: &Brep, name: &str, s: &Settings, a: &Answers) -> Result<Sh
     worksheet::make(name, brep, s, a)
 }
 
-/// The page to print.
+/// The page to print: it carries the sentence of a machine translation when the plugin's language
+/// is unreviewed (CamCraftLabs#1690), as the saved report does. The machinability crate knows the
+/// texts but not the review mark of the catalogs, so the plugin hands the sentence over.
 pub fn html(sheet: &Sheet) -> String {
-    page::html(sheet)
+    page::html(
+        sheet,
+        plugin_panel::notice::report_notice(language(), REVIEWED),
+    )
 }
 
 /// The page as the tab shows it: each heading, and its lines with their numbers.

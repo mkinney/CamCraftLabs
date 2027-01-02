@@ -45,3 +45,7 @@ one of them.
 
 A native speaker who has read a text adds its id to `_reviewed` at the top of its file:
 `"_reviewed": ["wall.what", "wall.why"]`. The tool never replaces such a text.
+
+The `_note` of each locale file says that no native speaker has reviewed the file. `take`
+keeps a file's note while no text of it changes, and a file that gains or changes a text
+carries the "Not reviewed by a native speaker" note again (CamCraftLabs#1690).

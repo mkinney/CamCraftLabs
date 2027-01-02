@@ -52,7 +52,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let json = serde_json::to_string_pretty(&sheet).map_err(|e| e.to_string())?;
             println!("{json}");
         }
-        "html" => print!("{}", page::html(&sheet)),
+        // The CLI writes English only, so the page carries no machine-translation notice.
+        "html" => print!("{}", page::html(&sheet, None)),
         "text" => print!("{}", words::text(&sheet, why)),
         other => return Err(unknown_format(other)),
     }
