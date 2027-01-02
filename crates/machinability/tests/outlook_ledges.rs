@@ -88,3 +88,20 @@ fn a_bar_across_the_line_far_from_the_corner_closes_it() {
         assert!(o.ways.contains(&Way::WireEdm), "{thin}: {o:?}");
     }
 }
+
+/// A bar at the foot that leaves a slit of `gap` mm between it and one wall of the corner: it does not touch the
+/// corner, but no wire has room beside it. The pocket's other corners go through.
+#[test]
+fn a_bar_just_beside_the_corner_closes_it_too() {
+    for gap in [0.001, 0.01, 0.03] {
+        // The bar is 1 mm wide, stands out of the left wall and is 5 mm long and 1 mm high.
+        let b = block(&[
+            opening(0.0, 1.0, 40.0),
+            [[20.0, 20.0, 0.0], [70.0, 20.0 + gap, 1.0]],
+            [[25.0, 20.0, 0.0], [70.0, 50.0, 1.0]],
+            [[20.0, 21.0 + gap, 0.0], [70.0, 50.0, 1.0]],
+        ]);
+        let o = outlook(&b, "top");
+        assert!(o.ways.contains(&Way::SinkerEdm), "{gap}: {o:?}");
+    }
+}
