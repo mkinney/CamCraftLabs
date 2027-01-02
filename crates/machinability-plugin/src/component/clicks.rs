@@ -227,14 +227,14 @@ pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
         false => None,
     };
     // From the sides that the panel shows; what it says of the other sides stands in the report and
-    // stays in the panel (#1642).
+    // stays in the panel (#1642), while the settings are those of that answer (#1644).
     let again = kept.as_ref().map(|s| other_sides::again(params, &s.model));
     let sides = kept.as_ref().map(|s| s.model.sides.clone());
     let again = again.as_ref().unwrap_or(params);
     let (mut reply, mut rated) = rate_with(again, false, &sides.unwrap_or_default())?;
     if let (Some(kept), Ok(Some(mut saved))) = (&kept, load(&now)) {
-        kept.model.sides.report(&mut rated.report);
-        saved.model.sides = kept.model.sides.clone();
+        saved.model.sides = kept.model.sides.clone().still(&rated);
+        saved.model.sides.report(&mut rated.report);
         keep(&now, &saved)?;
     }
     let page = kept.and_then(|s| s.model.make_it);

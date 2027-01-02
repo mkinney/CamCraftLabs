@@ -9,6 +9,7 @@ use crate::analysis::{Analysis, analyze_on, applied};
 use crate::bodies;
 use crate::brep::{Brep, edge_dir};
 use crate::checks::not_judged;
+use crate::cornergeo;
 use crate::geom::{Mesh, V, add, dot, scale, unit};
 use crate::look::{GoOn, UNDERCUT, stops};
 use crate::material::Material;
@@ -27,6 +28,9 @@ const SHEET: &str = "MACH-SHEET-PART";
 const FIXED: [&str; 3] = ["MACH-STOCK", "MACH-TRAVEL", "MACH-CLOSED-FOLD"];
 /// So many slanted axes are tried at once: the choice of the setups doubles with each direction.
 const TILTS: usize = 3;
+/// How far from the corner, in mm, the line runs that says where a wire or an electrode gets in: a ledge that is
+/// wider than this stops it. All sharp corners of the stored parts get the same answer from 0.05 mm down to this.
+const AT_CORNER: f64 = 1e-4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -143,8 +147,8 @@ fn corner(brep: &Brep, mesh: &Mesh, h: &Hit, material: &Material) -> Option<Way>
         .edges
         .iter()
         .find(|e| e.mid == h.at && e.faces == h.faces)?;
-    let normal = |k: usize| Some(brep.faces.get(*h.faces.get(k)?)?.normal);
-    let beside = add(h.at, scale(unit(add(normal(0)?, normal(1)?)), 0.05));
+    let [na, nb] = cornergeo::walls(brep, edge)?.map(|w| w.normal);
+    let beside = add(h.at, scale(unit(add(na, nb)), AT_CORNER));
     let d = edge_dir(edge);
     match [d, scale(d, -1.0)].map(|to| mesh.blocked(beside, to)) {
         [false, false] => Some(Way::WireEdm),

@@ -16,6 +16,9 @@ one place (`outlook.rs`) from the findings and from what the search for other si
   only when a finding still stops it with the other sides up. Else it gets the answer of these sides, "costly, but possible" or "not
   known", and its score stays at most 10.
 
+A wire needs its way right at the corner: with a ledge below it, however narrow (from 0.0001 mm), the corner is for sinker EDM. The plugin
+keeps the answer of the other sides with the settings of its check, and uses it in a later report only when these are still the same.
+
 A place that a tool reaches only in part, a setup in which nothing was found to hold the part, and a hole that was not judged
 (MACH-NOT-JUDGED) count as open too.
 

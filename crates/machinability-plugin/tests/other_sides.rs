@@ -126,7 +126,7 @@ fn the_answer_gives_the_score_and_the_verdict() {
     let mut kept = r.model.clone();
     assert_eq!(r.analysis.score, 39.0);
     let hint = advise("part", &r.brep, &r.analysis, &r.settings, &|_| true).expect("advise");
-    let sides = other_sides::answer(hint.as_ref());
+    let sides = other_sides::answer(hint.as_ref()).of(&r.settings);
     sides.settle(&mut r).expect("settle");
     let want = "costly, but possible; 1 setup: front";
     assert_eq!(r.reply["verdict"], want);
@@ -148,6 +148,54 @@ fn the_answer_gives_the_score_and_the_verdict() {
     old.as_object_mut().expect("an object").remove("outlook");
     let old: Sides = serde_json::from_value(old).expect("an older panel");
     let mut r = check(&json!({"panel": "machinability", "event": "press"}));
+    old.settle(&mut r).expect("settle");
+    assert_eq!(r.analysis.score, 39.0);
+}
+
+/// The settings are saved for all designs, so a check of another design can change them while the panel keeps
+/// the answer for this one. Export report checks the part again with the new ones: from a block that is too
+/// small it is impossible, whatever the other sides gave before. With the same settings the answer stands.
+#[test]
+fn an_answer_counts_only_for_the_settings_that_it_was_found_with() {
+    let press = json!({"panel": "machinability", "event": "press"});
+    let rated_from = |stock: Option<V>| {
+        let values = json!({"tool_min_radius": 3.1});
+        let (mut s, _) = intent::settings(&values, None).expect("settings");
+        s.stock = stock;
+        let part = Part::still(on_its_side());
+        rate_part(part, &s, &["Body1".into()], &[], None).expect("rate")
+    };
+    let first = rated_from(None);
+    let (a, s) = (&first.analysis, &first.settings);
+    let hint = advise("part", &first.brep, a, s, &|_| true).expect("advise");
+    let sides = other_sides::answer(hint.as_ref()).of(s);
+    // As the panel keeps it in its file.
+    let kept: Sides = serde_json::from_str(&json!(sides).to_string()).expect("read");
+
+    let mut same = rated_from(None);
+    kept.settle(&mut same).expect("settle");
+    assert_eq!(
+        same.analysis.verdict,
+        "costly, but possible; 1 setup: front"
+    );
+    assert_eq!(kept.clone().still(&same), sides);
+
+    let mut small = rated_from(Some([1.0; 3]));
+    let before = (small.reply.clone(), small.report.verdict.clone());
+    kept.settle(&mut small).expect("settle");
+    assert_eq!(small.analysis.verdict, "impossible on 3-axis as designed");
+    assert!(small.analysis.score <= 39.0);
+    assert_eq!((small.reply.clone(), small.report.verdict.clone()), before);
+    let now = kept.clone().still(&small);
+    assert_eq!(now, small.model.sides);
+    assert!(now.outlook.is_none() && now.gone.is_empty());
+
+    // An answer that does not say its settings, as of an older panel, is not used.
+    let old = Sides {
+        checked: None,
+        ..kept
+    };
+    let mut r = check(&press);
     old.settle(&mut r).expect("settle");
     assert_eq!(r.analysis.score, 39.0);
 }

@@ -10,7 +10,7 @@ use super::{
     to_failure, token,
 };
 use crate::failure;
-use crate::other_sides::{self, LIMIT};
+use crate::other_sides::{self, LIMIT, Sides};
 use crate::text::t;
 use machinability::rotate::{self, Rotation};
 use serde_json::{Value, json};
@@ -21,7 +21,7 @@ const CHECKED: f64 = 0.4;
 /// The call of a program (../call.rs) has its answer in the reply alone, for the settings that it gives.
 pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
     if quiet::on() {
-        let (rated, hint) = tried(params)?;
+        let (rated, hint, _) = tried(params)?;
         return Ok(reply(&rated, hint.as_ref()));
     }
     let now = token()?;
@@ -39,19 +39,20 @@ pub(super) fn try_others(params: &Value) -> Result<Value, PluginError> {
             return Ok(json!({"tried": false, "status": why}));
         }
     };
-    let (mut out, hint) = match tried(params) {
+    let (mut out, sides) = match tried(params) {
         Err(PluginError::Cancelled) => return Err(PluginError::Cancelled),
         // The first result stands, and the line says why there is no other one.
         Err(e) => {
             let hint = rotate::failed(&failure::plain(&to_failure(&e)).problem);
-            (json!({"tried": true, "rotate": hint}), Some(hint))
+            let sides = other_sides::answer(Some(&hint));
+            (json!({"tried": true, "rotate": hint}), sides)
         }
-        Ok((rated, hint)) => {
+        Ok((rated, hint, sides)) => {
             other_sides::take(&mut saved.model, &rated.model);
-            (reply(&rated, hint.as_ref()), hint)
+            (reply(&rated, hint.as_ref()), sides)
         }
     };
-    saved.model.sides = other_sides::answer(hint.as_ref());
+    saved.model.sides = sides;
     keep(&now, &saved)?;
     draw_kept(&now, &saved)?;
     shown(&now)?;
@@ -65,8 +66,9 @@ fn reply(rated: &crate::Rated, hint: Option<&Rotation>) -> Value {
     json!({"tried": true, "rotate": hint, "score": a.score, "verdict": a.verdict})
 }
 
-/// The open part rated with the settings of the run (component.rs `settings_of`), and the hint for it.
-fn tried(params: &Value) -> Result<(crate::Rated, Option<Rotation>), PluginError> {
+/// The open part rated with the settings of the run (component.rs `settings_of`), the hint for it, and what the
+/// panel says of it.
+fn tried(params: &Value) -> Result<(crate::Rated, Option<Rotation>, Sides), PluginError> {
     let start = clock::now();
     let (s, used, design) = intent::settings(&settings_of(params)?)?;
     let mut rated = check::part(&s)?;
@@ -79,9 +81,9 @@ fn tried(params: &Value) -> Result<(crate::Rated, Option<Rotation>), PluginError
     if control::cancelled() {
         return Err(PluginError::Cancelled);
     }
-    let sides = other_sides::answer(hint.as_ref());
+    let sides = other_sides::answer(hint.as_ref()).of(&rated.settings);
     (sides.settle(&mut rated)).map_err(PluginError::Unsupported)?;
     crate::requirement::add(&mut rated, requirement::current()?.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());
-    Ok((rated, hint))
+    Ok((rated, hint, sides))
 }

@@ -52,6 +52,14 @@ pub struct Sides {
     /// Whether and how the part can be made with them (CamCraftLabs#1644); a panel of an older version has none.
     #[serde(default)]
     pub outlook: Option<Outlook>,
+    /// The settings of the check that the answer is for, as text: a number that is read from JSON again can
+    /// differ in its last digit. None when they were not tried, and in a panel of an older version.
+    #[serde(default)]
+    pub checked: Option<String>,
+}
+
+fn key(s: &Settings) -> Option<String> {
+    serde_json::to_string(s).ok()
 }
 
 impl Sides {
@@ -60,10 +68,33 @@ impl Sides {
         !p.findings.is_empty() && p.findings.iter().all(|n| self.gone.contains(n))
     }
 
+    /// The answer as that for a check with the settings `s`.
+    pub fn of(mut self, s: &Settings) -> Sides {
+        self.checked = key(s);
+        self
+    }
+
+    /// Whether it is the answer for a check with the settings `s`: with another stock, machine or material the
+    /// other sides can give another one.
+    fn is_of(&self, s: &Settings) -> bool {
+        self.checked.is_some() && self.checked == key(s)
+    }
+
+    /// What a new rating `rated` of the same part says of the sides: the answer that the panel has, or its own
+    /// when the settings are not those of the answer any more.
+    pub fn still(self, rated: &Rated) -> Sides {
+        match self.is_of(&rated.settings) {
+            true => self,
+            false => rated.model.sides.clone(),
+        }
+    }
+
     /// Puts the score and the verdict that the answer gives in a new rating of the same part (CamCraftLabs#1644):
-    /// its reply, its first sentence and its report. Before `requirement::add`, which judges the score.
+    /// its reply, its first sentence and its report; not in one with other settings. Before
+    /// `requirement::add`, which judges the score.
     pub fn settle(&self, rated: &mut Rated) -> Result<(), String> {
-        let Some(there) = &self.outlook else {
+        let there = self.outlook.as_ref();
+        let Some(there) = there.filter(|_| self.is_of(&rated.settings)) else {
             return Ok(());
         };
         let a = &mut rated.analysis;
@@ -146,7 +177,7 @@ pub fn chosen(used: &Value) -> Option<String> {
     machine.flatten().map(String::from)
 }
 
-/// What the panel says once they were tried.
+/// What the panel says once they were tried; [`Sides::of`] adds for which settings.
 pub fn answer(hint: Option<&Rotation>) -> Sides {
     let Some(r) = hint else {
         return Sides {
@@ -166,6 +197,7 @@ pub fn answer(hint: Option<&Rotation>) -> Sides {
         gone: r.gone.iter().map(|i| i + 1).collect(),
         gone_text: r.gone_text.clone(),
         outlook: r.outlook.clone(),
+        checked: None,
     }
 }
 
